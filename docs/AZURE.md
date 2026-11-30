@@ -10,6 +10,39 @@ The goal is the owner's: **pay less**. Today the platform costs about $66 a mont
 one Vercel Pro seat at $20 and Neon Launch at about $11 for both databases (PLATFORM § Cost). The
 Microsoft Nonprofits **Azure Grant** gives $2,000 of Azure credit a year (PLATFORM § Nonprofit offers).
 
+## Access (2026-11-30)
+
+The club's Azure is its own directory, the association's Microsoft Entra tenant, with one subscription on
+the Azure Plan. The nonprofit credit is spent before the card on file. The values live in `.env.local` and
+nowhere in this public repository; the app reads none of them.
+
+| Variable | What it holds |
+| --- | --- |
+| `AZURE_TENANT` | the tenant's `*.onmicrosoft.com` domain, which `az login --tenant` takes |
+| `AZURE_TENANT_ID` | the tenant's id |
+| `AZURE_SUBSCRIPTION_ID` | the subscription every command names |
+| `AZURE_ADMIN_USER` | **the default sign-in**: the tenant's own administrator account, on its `onmicrosoft.com` domain |
+| `AZURE_ADMIN_USER_2` | a second administrator, invited to the subscription |
+| `AZURE_CONFIG_DIR` | the `az` CLI's profile folder that holds the club's sign-in alone |
+
+**The CLI keeps the club in its own profile.** The development machine's default `az` profile may be signed
+in to another organisation's tenant, and a command run there acts on that tenant. So every club command
+runs with `AZURE_CONFIG_DIR` set to the club's folder and names the subscription:
+
+```bash
+export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"
+az login --tenant "$AZURE_TENANT" --use-device-code   # once; sign in as AZURE_ADMIN_USER
+az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+az group list --subscription "$AZURE_SUBSCRIPTION_ID" -o table
+```
+
+`--use-device-code` prints a code: the owner opens the page, types it and signs in. An AI agent starts the
+command and never types a password. The sign-in lasts until it goes unused for about 90 days; then
+`az login` again. No service principal exists yet. When something unattended needs one (a CI job, a
+migration), it gets the Contributor role on this subscription alone, and its secret goes only to
+`.env.local`, the Vercel project and the GitHub environment. Before the first paid resource, the budget
+alert in Part 2, step 1.
+
 ## In one screen
 
 | Piece | Today | Proposed | Why | When |
