@@ -22,7 +22,7 @@ nowhere in this public repository; the app reads none of them.
 | `AZURE_TENANT_ID` | the tenant's id |
 | `AZURE_SUBSCRIPTION_ID` | the subscription every command names |
 | `AZURE_ADMIN_USER` | **the default sign-in**: the tenant's own administrator account, on its `onmicrosoft.com` domain |
-| `AZURE_ADMIN_USER_2` | a second administrator, invited to the subscription |
+| `AZURE_ADMIN_USER_2` | **the account the CLI works as**: a guest invited from the club's own mail domain, Owner on the subscription |
 | `AZURE_CONFIG_DIR` | the `az` CLI's profile folder that holds the club's sign-in alone |
 
 **The CLI keeps the club in its own profile.** The development machine's default `az` profile may be signed
@@ -31,13 +31,18 @@ runs with `AZURE_CONFIG_DIR` set to the club's folder and names the subscription
 
 ```bash
 export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"
-az login --tenant "$AZURE_TENANT" --use-device-code   # once; sign in as AZURE_ADMIN_USER
+az config set core.enable_broker_on_windows=false   # once: sign in through the browser, not a Windows dialog
+az login --tenant "$AZURE_TENANT"                   # once; sign in as AZURE_ADMIN_USER_2
 az account set --subscription "$AZURE_SUBSCRIPTION_ID"
 az group list --subscription "$AZURE_SUBSCRIPTION_ID" -o table
 ```
 
-`--use-device-code` prints a code: the owner opens the page, types it and signs in. An AI agent starts the
-command and never types a password. The sign-in lasts until it goes unused for about 90 days; then
+**The guest signs in through the tenant only.** `AZURE_ADMIN_USER_2` has no Microsoft account of its own, so
+the general sign-in page answers «We couldn't find an account with that username». It signs in at
+`https://portal.azure.com/<AZURE_TENANT>` or through `az login --tenant`, with a one-time code Microsoft emails
+to it (Entra ID → External Identities → «Email one-time passcode» stays on). `az login` opens the browser and
+the owner signs in; `--use-device-code` prints a code to type instead. An AI agent starts the command and
+never types a password or the emailed code. The sign-in lasts until it goes unused for about 90 days; then
 `az login` again. No service principal exists yet. When something unattended needs one (a CI job, a
 migration), it gets the Contributor role on this subscription alone, and its secret goes only to
 `.env.local`, the Vercel project and the GitHub environment. Before the first paid resource, the budget
