@@ -48,6 +48,22 @@ migration), it gets the Contributor role on this subscription alone, and its sec
 `.env.local`, the Vercel project and the GitHub environment. Before the first paid resource, the budget
 alert in Part 2, step 1.
 
+**What exists (2026-11-30).** Three resource groups in Germany West Central, beside the Neon and Vercel
+regions, each tagged `app=brasovrunners`, `env=<name>`, `managed-by=az-cli`, `funded-by=azure-grant`:
+
+| Resource group | Holds | `.env.local` |
+| --- | --- | --- |
+| `rg-brasovrunners-shared` | what both environments share: the email domain, logs, an image registry | `AZURE_RG_SHARED` |
+| `rg-brasovrunners-qa` | QA's own resources | `AZURE_RG_QA` |
+| `rg-brasovrunners-production` | production's own resources | `AZURE_RG_PRODUCTION` |
+
+`AZURE_LOCATION` is `germanywestcentral`. The other groups in the subscription (`rg-foto-ai*`,
+`dashboards`, `azure-signup-rg`) are not the platform's and nothing here touches them. The providers the
+parts below need are registered: `Microsoft.App`, `Microsoft.OperationalInsights`,
+`Microsoft.ContainerRegistry`, `Microsoft.Communication`, `Microsoft.DBforPostgreSQL`. The budget
+`bvr-monthly` is 150 a month in the billing currency, emailing the working account at 50%, 80% and 100%
+spent and at 100% forecast. Nothing that costs money is created yet.
+
 ## In one screen
 
 | Piece | Today | Proposed | Why | When |
