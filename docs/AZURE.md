@@ -10,6 +10,60 @@ The goal is the owner's: **pay less**. Today the platform costs about $66 a mont
 one Vercel Pro seat at $20 and Neon Launch at about $11 for both databases (PLATFORM § Cost). The
 Microsoft Nonprofits **Azure Grant** gives $2,000 of Azure credit a year (PLATFORM § Nonprofit offers).
 
+## Access (2026-11-30)
+
+The club's Azure is its own directory, the association's Microsoft Entra tenant, with one subscription on
+the Azure Plan. The nonprofit credit is spent before the card on file. The values live in `.env.local` and
+nowhere in this public repository; the app reads none of them.
+
+| Variable | What it holds |
+| --- | --- |
+| `AZURE_TENANT` | the tenant's `*.onmicrosoft.com` domain, which `az login --tenant` takes |
+| `AZURE_TENANT_ID` | the tenant's id |
+| `AZURE_SUBSCRIPTION_ID` | the subscription every command names |
+| `AZURE_ADMIN_USER` | **the default sign-in**: the tenant's own administrator account, on its `onmicrosoft.com` domain |
+| `AZURE_ADMIN_USER_2` | **the account the CLI works as**: a guest invited from the club's own mail domain, Owner on the subscription |
+| `AZURE_CONFIG_DIR` | the `az` CLI's profile folder that holds the club's sign-in alone |
+
+**The CLI keeps the club in its own profile.** The development machine's default `az` profile may be signed
+in to another organisation's tenant, and a command run there acts on that tenant. So every club command
+runs with `AZURE_CONFIG_DIR` set to the club's folder and names the subscription:
+
+```bash
+export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"
+az config set core.enable_broker_on_windows=false   # once: sign in through the browser, not a Windows dialog
+az login --tenant "$AZURE_TENANT"                   # once; sign in as AZURE_ADMIN_USER_2
+az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+az group list --subscription "$AZURE_SUBSCRIPTION_ID" -o table
+```
+
+**The guest signs in through the tenant only.** `AZURE_ADMIN_USER_2` has no Microsoft account of its own, so
+the general sign-in page answers «We couldn't find an account with that username». It signs in at
+`https://portal.azure.com/<AZURE_TENANT>` or through `az login --tenant`, with a one-time code Microsoft emails
+to it (Entra ID → External Identities → «Email one-time passcode» stays on). `az login` opens the browser and
+the owner signs in; `--use-device-code` prints a code to type instead. An AI agent starts the command and
+never types a password or the emailed code. The sign-in lasts until it goes unused for about 90 days; then
+`az login` again. No service principal exists yet. When something unattended needs one (a CI job, a
+migration), it gets the Contributor role on this subscription alone, and its secret goes only to
+`.env.local`, the Vercel project and the GitHub environment. Before the first paid resource, the budget
+alert in Part 2, step 1.
+
+**What exists (2026-11-30).** Three resource groups in Germany West Central, beside the Neon and Vercel
+regions, each tagged `app=brasovrunners`, `env=<name>`, `managed-by=az-cli`, `funded-by=azure-grant`:
+
+| Resource group | Holds | `.env.local` |
+| --- | --- | --- |
+| `rg-brasovrunners-shared` | what both environments share: the email domain, logs, an image registry | `AZURE_RG_SHARED` |
+| `rg-brasovrunners-qa` | QA's own resources | `AZURE_RG_QA` |
+| `rg-brasovrunners-production` | production's own resources | `AZURE_RG_PRODUCTION` |
+
+`AZURE_LOCATION` is `germanywestcentral`. The other groups in the subscription (`rg-foto-ai*`,
+`dashboards`, `azure-signup-rg`) are not the platform's and nothing here touches them. The providers the
+parts below need are registered: `Microsoft.App`, `Microsoft.OperationalInsights`,
+`Microsoft.ContainerRegistry`, `Microsoft.Communication`, `Microsoft.DBforPostgreSQL`. The budget
+`bvr-monthly` is 150 a month in the billing currency, emailing the working account at 50%, 80% and 100%
+spent and at 100% forecast. Nothing that costs money is created yet.
+
 ## In one screen
 
 | Piece | Today | Proposed | Why | When |
