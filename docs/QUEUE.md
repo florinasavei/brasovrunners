@@ -20,8 +20,7 @@ This section is the one page a session with none of the conversation reads; `yar
   identity line's fallback when the box on «Pagini» → «Contact» is empty; the terms' §7 drops the logo and the name from
   the copyright sentence (the logo's authorship is disputed; the club will draw another) and adds `identity` (the club's
   name, «BVR» and signs are the association's); «© <year> <club>» in the footer's fold; production's `robots.txt`
-  naming no AI crawler — training allowed (the owner, the same day: «why not?»); `LICENSE` and `README.md` § Ownership naming «Asociația Sportivă Alergători cu Jumătate
-  de Normă (Brașov Runners) · CIF 52207751» and the president. Its release entry is `.release/ccr-ad8d04f6-iz86dv.json`.
+  naming no AI crawler — training allowed (the owner, the same day: «why not?»); `LICENSE` and `README.md` § Ownership naming the association, its CIF, its seat (README) and the president. Its release entry is `.release/ccr-ad8d04f6-iz86dv.json`.
   `check:static`, `test:fork` and the pre-commit's 48 files pass; CI had not reported when this was written. No migration.
   **After shipping, the club's:** approve the new terms in `/admin/legal`; check
   `CLUB_LEGAL_NAME` and `CLUB_REGISTRATION_NUMBER` on the production Vercel project; the trademark at OSIM or EUIPO, a
