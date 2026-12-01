@@ -1,32 +1,77 @@
 import { z } from "zod";
 import type { Locale } from "@/i18n/routing";
+import { EMPTY_DOC, type RichTextBlock, type RichTextDoc, richTextSchema, type RichTextText } from "@/modules/content/rich-text/domain/schema";
 
 /**
- * «Anunț fixat» (§1057): one text the club pins at the top of the «Alergări» page, in both languages,
+ * «Anunț fixat» (§1057): one notice the club pins at the top of the «Alergări» page, in both languages,
  * until it unticks it — a statement the club has to be seen to have made (the owner, 2026-11-27:
  * «trebuie să pună acest mesaj pinned pe site, să fie prima chestie care apare»; 2026-12-01: «Vreau să
  * fie pe pagina de alergări»).
  *
- * Pure: no database, no environment. Stored as `{ on, open, text: { ro, en } }` in one
- * `platform_settings` row (`site-notice.ts`); no row, or a value this code cannot read, is off.
+ * Pure: no database, no environment. Stored in one `platform_settings` row (`site-notice.ts`) as
+ * `{ on, open, title: { ro, en }, body: { ro, en } }` since §NNN (the owner, 2026-12-01: «asta aș vrea să
+ * fie rich text editor»): a title of one plain line, always in sight with the pin, and the rest a
+ * document of the site's rich-text editor, held to the editor's own allowlist (`richTextSchema`) and
+ * drawn by its own renderer — nothing typed becomes markup the site did not agree to draw. No row, or a
+ * value this code cannot read, is off.
  *
- * The text is plain, typed into a box, and drawn by these rules alone — never HTML, never Markdown,
- * so nothing the club types can become markup:
- * - its first line is the notice's title, always in sight; the rest opens under it (`open` keeps it open);
- * - an empty line starts a new paragraph; a line break inside a paragraph is kept;
- * - a line that starts with «* », «- » or «• » is an item of a list;
- * - an address that starts with `https://`, `http://` or `www.` is a link, and nothing else is.
+ * The first shape, `{ on, open, text: { ro, en } }` (§1057) — a plain text whose first line was the
+ * title — is still read, because production saved one before the editor existed: `parseSiteNotice`
+ * turns it into the new shape by the rules it was drawn by (`fromPlainNotice`), so the notice in force
+ * keeps showing until the club saves it again.
  */
 
-/** The longest text one language may hold: room for a statement, not for a page. */
+/** The longest title: one line beside the pin, not a paragraph. */
+export const SITE_NOTICE_TITLE_MAX = 200;
+
+/** The longest text one language may hold, counted in its words (`richTextToPlainText`): room for a statement, not for a page. */
 export const SITE_NOTICE_MAX = 5000;
 
-export type SiteNoticeSetting = { on: boolean; open: boolean; text: { ro: string; en: string } };
+/**
+ * The form's boxes, named as the service refuses them (§NNN): a plain title and a rich text, pairs
+ * «Tradu cardul» already translates (`translate/domain/fields.ts`: `titleEn`, `bodyEnBody`).
+ */
+export const SITE_NOTICE_FIELDS = {
+  title: { ro: "titleRo", en: "titleEn" },
+  body: { ro: "bodyRoBody", en: "bodyEnBody" },
+} as const;
 
-export const DEFAULT_SITE_NOTICE_SETTING: SiteNoticeSetting = { on: false, open: false, text: { ro: "", en: "" } };
+export type SiteNoticeSetting = {
+  on: boolean;
+  open: boolean;
+  title: { ro: string; en: string };
+  body: { ro: RichTextDoc; en: RichTextDoc };
+};
 
-/** The stored shape, strictly. */
+export const DEFAULT_SITE_NOTICE_SETTING: SiteNoticeSetting = {
+  on: false,
+  open: false,
+  title: { ro: "", en: "" },
+  body: { ro: EMPTY_DOC, en: EMPTY_DOC },
+};
+
+/** A typed title as it is kept: one line, every run of spaces and line breaks one space, none around it. */
+export function normalizeNoticeTitle(raw: string): string {
+  return raw.replace(/\s+/g, " ").trim();
+}
+
+const noticeTitle = z
+  .string()
+  .max(SITE_NOTICE_TITLE_MAX)
+  .refine((title) => title === normalizeNoticeTitle(title), "a title is one trimmed line");
+
+/** The stored shape, strictly (§NNN). */
 export const siteNoticeSchema = z
+  .object({
+    on: z.boolean(),
+    open: z.boolean(),
+    title: z.object({ ro: noticeTitle, en: noticeTitle }).strict(),
+    body: z.object({ ro: richTextSchema, en: richTextSchema }).strict(),
+  })
+  .strict();
+
+/** The first shape (§1057): one plain text per language. Read, never written. */
+const plainNoticeSchema = z
   .object({
     on: z.boolean(),
     open: z.boolean(),
@@ -34,13 +79,40 @@ export const siteNoticeSchema = z
   })
   .strict();
 
-/** The stored value as this code reads it: off for anything it cannot. */
+/** The stored value as this code reads it: the new shape, the first one turned into it, or off for anything else. */
 export function parseSiteNotice(value: unknown): SiteNoticeSetting {
   const parsed = siteNoticeSchema.safeParse(value);
-  return parsed.success ? parsed.data : DEFAULT_SITE_NOTICE_SETTING;
+  if (parsed.success) return parsed.data;
+  const plain = plainNoticeSchema.safeParse(value);
+  if (!plain.success) return DEFAULT_SITE_NOTICE_SETTING;
+  const ro = fromPlainNotice(plain.data.text.ro);
+  const en = fromPlainNotice(plain.data.text.en);
+  // Through the new shape's own check, so what this returns reads again as itself: the public cache parses it twice.
+  const converted = siteNoticeSchema.safeParse({
+    on: plain.data.on,
+    open: plain.data.open,
+    title: { ro: ro.title, en: en.title },
+    body: { ro: ro.body, en: en.body },
+  });
+  return converted.success ? converted.data : DEFAULT_SITE_NOTICE_SETTING;
 }
 
-/** A typed text as it is kept: Windows line ends made plain, the spaces at each line's end and around the whole dropped. */
+/** A notice as a page draws it: its title, and the text that opens under it — empty, the title alone. */
+export type NoticeShown = { title: string; body: RichTextDoc };
+
+/**
+ * What a page in `locale` shows: nothing while the notice is off, and nothing where that language has
+ * no title — never the other language's words (§352).
+ */
+export function noticeIn(setting: SiteNoticeSetting, locale: Locale): NoticeShown | null {
+  if (!setting.on) return null;
+  const title = setting.title[locale] ?? "";
+  return title === "" ? null : { title, body: setting.body[locale] ?? EMPTY_DOC };
+}
+
+// --- The first shape's plain text (§1057), read into the new one (§NNN) --------------------------
+
+/** A typed text as it was kept: Windows line ends made plain, the spaces at each line's end and around the whole dropped. */
 export function normalizeNoticeText(raw: string): string {
   return raw
     .replace(/\r\n?/g, "\n")
@@ -50,17 +122,7 @@ export function normalizeNoticeText(raw: string): string {
     .trim();
 }
 
-/**
- * The text a page in `locale` shows: nothing while the notice is off, and nothing where that
- * language is empty — never the other language's text (§352).
- */
-export function noticeIn(setting: SiteNoticeSetting, locale: Locale): string | null {
-  if (!setting.on) return null;
-  const text = normalizeNoticeText(setting.text[locale] ?? "");
-  return text === "" ? null : text;
-}
-
-/** A run of a line: plain words, or an address drawn as a link to `href`. */
+/** A run of a line: plain words, or an address that leads to `href`. */
 export type NoticeSpan = { text: string; href?: string };
 
 export type NoticeBlock = { kind: "paragraph"; lines: NoticeSpan[][] } | { kind: "list"; items: NoticeSpan[][] };
@@ -150,4 +212,42 @@ export function noticeParts(text: string): NoticeParts {
     title: noticeSpans(lines[first].replace(BULLET, "").trim()),
     body: noticeBlocks(lines.slice(first + 1).join("\n")),
   };
+}
+
+/** The longest link the editor's allowlist keeps (`schema.ts`, `href`): a longer address stays words. */
+const LINK_MAX = 2048;
+
+/** A run of a line as the editor's text: an address carries a link to where it led. */
+function editorText(span: NoticeSpan): RichTextText {
+  return span.href && span.href.length <= LINK_MAX
+    ? { type: "text", text: span.text, marks: [{ type: "link", attrs: { href: span.href } }] }
+    : { type: "text", text: span.text };
+}
+
+const editorParagraph = (spans: readonly NoticeSpan[]): RichTextBlock => ({ type: "paragraph", content: spans.map(editorText) });
+
+/** A first line longer than a title may be, cut at the last space that leaves room for «…». */
+function cutTitle(line: string): string {
+  const room = line.slice(0, SITE_NOTICE_TITLE_MAX - 1);
+  const space = room.lastIndexOf(" ");
+  return `${space > 0 ? room.slice(0, space) : room}…`;
+}
+
+/**
+ * A text of the first shape in the new one (§NNN), by the rules it was drawn by: its first line the
+ * title, in words alone; each line of a paragraph a paragraph of the editor's, which has no line break
+ * inside one (`schema.ts` refuses a hard break, and the editor offers none); a list a bullet list; an
+ * address a link. Nothing that read is dropped: the first shape had no title length, so a longer first
+ * line is cut beside the pin and kept whole as the text's first paragraph.
+ */
+export function fromPlainNotice(text: string): NoticeShown {
+  const { title, body } = noticeParts(text);
+  const content = body.flatMap((block): RichTextBlock[] =>
+    block.kind === "list"
+      ? [{ type: "bulletList", content: block.items.map((item) => ({ type: "listItem", content: [{ type: "paragraph", content: item.map(editorText) }] })) }]
+      : block.lines.map(editorParagraph),
+  );
+  const line = normalizeNoticeTitle(title.map((span) => span.text).join(""));
+  if (line.length <= SITE_NOTICE_TITLE_MAX) return { title: line, body: { type: "doc", content } };
+  return { title: cutTitle(line), body: { type: "doc", content: [editorParagraph(title), ...content] } };
 }

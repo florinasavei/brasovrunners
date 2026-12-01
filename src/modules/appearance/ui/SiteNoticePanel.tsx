@@ -5,8 +5,10 @@ import { getTranslations } from "next-intl/server";
 import { updateSiteNoticeAction } from "@/app/[locale]/admin/settings/appearance/actions";
 import { CLUB_TIME_ZONE, formatDay } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
-import { SITE_NOTICE_MAX } from "@/modules/appearance/domain/site-notice";
+import { noticeIn, SITE_NOTICE_FIELDS, SITE_NOTICE_MAX, SITE_NOTICE_TITLE_MAX } from "@/modules/appearance/domain/site-notice";
 import type { SiteNoticeState } from "@/modules/appearance/site-notice";
+import LazyRichTextEditor from "@/modules/content/rich-text/ui/LazyRichTextEditor";
+import { richTextEditorLabels } from "@/modules/content/rich-text/ui/labels";
 import ActionForm from "@/shared/forms/ActionForm";
 import RecallField, { RecallCheckbox } from "@/shared/forms/recall";
 import { refusalMessages } from "@/shared/forms/refusal-messages";
@@ -27,8 +29,9 @@ type Props = {
 };
 
 const LANGUAGES = ["ro", "en"] as const;
-/** Each language's box: a pair «Tradu cardul» already translates (`translate/domain/fields.ts`), named as the service refuses them. */
-const TEXT_FIELD = { ro: "bodyRo", en: "bodyEn" } as const;
+/** Each language's boxes, named as the service refuses them: a plain title and a rich text «Tradu cardul» already translates (§NNN). */
+const { title: TITLE_FIELD, body: BODY_FIELD } = SITE_NOTICE_FIELDS;
+const TITLE_LABEL = { ro: "siteNotice.titleRo", en: "siteNotice.titleEn" } as const;
 const TEXT_LABEL = { ro: "siteNotice.textRo", en: "siteNotice.textEn" } as const;
 
 /** A tick box in its label, a thumb's height (the sections' ticks on «Pagina principală»). */
@@ -36,17 +39,20 @@ const TICK_SX = { display: "flex", alignItems: "center", gap: 1.25, minHeight: 4
 
 /**
  * «Anunț fixat» (§1057): the notice at the top of the «Alergări» page — two ticks (on the page; open
- * rather than folded) and its words, a language a tab (`LocaleTabPanels`, «Tradu cardul» included),
- * Save behind the §384 confirmation. Above the form, the saved notice as the page draws it in this
- * page's language (`NoticeFold`). A fold, closed on arrival with «Pe «Alergări»» or «Oprit» on its
- * line, like every card of «Aspect»; it opens by itself after its own save. A role that may not
- * change it reads what is saved.
+ * rather than folded) and, a language a tab (`LocaleTabPanels`, «Tradu cardul» included), its title of
+ * one line and its text in the site's rich-text editor (§NNN: bold, italic, headings, lists, links), Save
+ * behind the §384 confirmation. Above the form, the saved notice as the page draws it in this page's
+ * language (`NoticeFold`). A fold, closed on arrival with «Pe «Alergări»» or «Oprit» on its line, like
+ * every card of «Aspect»; it opens by itself after its own save. A role that may not change it reads
+ * what is saved.
  */
 export default async function SiteNoticePanel({ locale, state, mayEdit, openWhen }: Props) {
   const t = await getTranslations("Admin");
   const words = await confirmWords();
+  const rich = richTextEditorLabels(await getTranslations("Admin.richText"));
   const { setting } = state;
-  const preview = setting.text[locale].trim();
+  // The saved notice in this page's language, on or off: the page's own rule, read as if it were on.
+  const preview = noticeIn({ ...setting, on: true }, locale);
 
   return (
     <Panel
@@ -68,12 +74,12 @@ export default async function SiteNoticePanel({ locale, state, mayEdit, openWhen
         </Typography>
       )}
 
-      {preview !== "" && (
+      {preview && (
         <Box sx={{ mt: 1.5 }} data-testid="site-notice-preview">
           <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>
             {t(setting.on ? "siteNotice.previewOn" : "siteNotice.previewOff")}
           </Typography>
-          <NoticeFold text={preview} open={setting.open} titleId="site-notice-preview-title" />
+          <NoticeFold title={preview.title} body={preview.body} open={setting.open} titleId="site-notice-preview-title" />
         </Box>
       )}
 
@@ -85,7 +91,12 @@ export default async function SiteNoticePanel({ locale, state, mayEdit, openWhen
         <Box sx={{ mt: 1.5 }}>
           <ActionForm
             action={updateSiteNoticeAction}
-            messages={await refusalMessages({ bodyRo: t(TEXT_LABEL.ro), bodyEn: t(TEXT_LABEL.en) })}
+            messages={await refusalMessages({
+              [TITLE_FIELD.ro]: t(TITLE_LABEL.ro),
+              [TITLE_FIELD.en]: t(TITLE_LABEL.en),
+              [BODY_FIELD.ro]: t(TEXT_LABEL.ro),
+              [BODY_FIELD.en]: t(TEXT_LABEL.en),
+            })}
             confirm={{
               title: t("confirm.siteNoticeTitle"),
               body: t("confirm.siteNoticeBody"),
@@ -126,16 +137,30 @@ export default async function SiteNoticePanel({ locale, state, mayEdit, openWhen
                   locale: language,
                   label: t(`siteNotice.language.${language}`),
                   content: (
-                    <RecallField
-                      name={TEXT_FIELD[language]}
-                      label={t(TEXT_LABEL[language])}
-                      fullWidth
-                      multiline
-                      minRows={8}
-                      defaultValue={setting.text[language]}
-                      helperText={t("siteNotice.textHelp", { max: SITE_NOTICE_MAX })}
-                      slotProps={{ htmlInput: { maxLength: SITE_NOTICE_MAX, lang: language }, inputLabel: { shrink: true } }}
-                    />
+                    <Stack spacing={1.5} sx={{ pt: 2 }}>
+                      <RecallField
+                        name={TITLE_FIELD[language]}
+                        label={t(TITLE_LABEL[language])}
+                        fullWidth
+                        defaultValue={setting.title[language]}
+                        helperText={t("siteNotice.titleHelp", { max: SITE_NOTICE_TITLE_MAX })}
+                        slotProps={{ htmlInput: { maxLength: SITE_NOTICE_TITLE_MAX, lang: language }, inputLabel: { shrink: true } }}
+                      />
+                      {/* The words only (§NNN): no picture, film or table on the bar, and the save refuses one a paste brought in. */}
+                      <LazyRichTextEditor
+                        name={BODY_FIELD[language]}
+                        label={t(TEXT_LABEL[language])}
+                        summary={t(TEXT_LABEL[language])}
+                        emptyHint={t("siteNotice.textEmpty")}
+                        initialBody={setting.body[language]}
+                        accessibleSuffix={language.toUpperCase()}
+                        features={{ media: false, tables: false }}
+                        labels={rich}
+                      />
+                      <Typography variant="caption" color="text.secondary" sx={{ px: 1.75 }}>
+                        {t("siteNotice.textHelp", { max: SITE_NOTICE_MAX })}
+                      </Typography>
+                    </Stack>
                   ),
                 }))}
               />
