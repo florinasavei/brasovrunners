@@ -6,6 +6,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { HOME_SECTION_KEYS } from "@/modules/appearance/domain/home-page";
+import { SITE_NOTICE_FIELDS } from "@/modules/appearance/domain/site-notice";
 import { changeStripPicture, updateHomePage } from "@/modules/appearance/home-page";
 import { updateSiteFontSize } from "@/modules/appearance/site-font-size";
 import { LOOK_ACCENT_REFUSAL, updateSiteLook } from "@/modules/appearance/site-look";
@@ -102,21 +103,29 @@ export async function updateSiteLookAction(_previous: FormOutcome | null, form: 
 }
 
 /**
- * «Anunț fixat» (§1057): the notice at the top of the «Alergări» page — on or off, open or folded, and its
- * words in both languages. A club setting (§450) — the Administrator's at the door, and the service
- * asserts it again. Asked first (§384): every visitor sees the notice as saved, or none, from the next
- * page view. A checkbox that is off posts nothing.
+ * «Anunț fixat» (§1057): the notice at the top of the «Alergări» page — on or off, open or folded, and in
+ * both languages its title and its text, the editor's JSON (§1059). A club setting (§450) — the
+ * Administrator's at the door, and the service asserts it again. Asked first (§384): every visitor sees
+ * the notice as saved, or none, from the next page view. A checkbox that is off posts nothing.
  */
 export async function updateSiteNoticeAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
   const locale = localeOf(form);
   const path = getPathname({ locale, href: "/admin/settings/appearance" });
+  const { title, body } = SITE_NOTICE_FIELDS;
 
   try {
     const actor = await requireStaffCapability(canManageClubSettings);
     await updateSiteNotice(
       getDb(),
       actor,
-      { on: form.has("on"), open: form.has("open"), bodyRo: form.get("bodyRo"), bodyEn: form.get("bodyEn") },
+      {
+        on: form.has("on"),
+        open: form.has("open"),
+        titleRo: form.get(title.ro),
+        titleEn: form.get(title.en),
+        bodyRo: form.get(body.ro),
+        bodyEn: form.get(body.en),
+      },
       new Date(),
     );
   } catch (error) {

@@ -227,7 +227,7 @@ export default async function EventsPage({ params, query: asked }: Props) {
       <Wordmark />
 
       {/* «Anunț fixat» (§1057): the club's notice first, under its name and before the runs (the owner: «Vreau să fie pe pagina de alergări»). */}
-      {notice && <SiteNotice text={notice} open={noticeSetting.open} />}
+      {notice && <SiteNotice title={notice.title} body={notice.body} open={noticeSetting.open} />}
 
       {/* Says so when what follows is the last copy rather than today's (§281). */}
       <LastGoodNotice read={read} />
