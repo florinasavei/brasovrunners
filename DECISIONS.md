@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.23-2026-11-24 -->
+<!-- PROJECT_BASELINE: BR-V5.24-2026-12-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.23-2026-11-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.24-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32219,3 +32219,15 @@ Baseline `BR-V5.22-2026-11-23`.
 **Refused.** The name in the repository or the environment: the repository is public, and §890's rule is that what the site prints about the association is the club's to type and tick. No migration (the same `platform_settings` row), no dependency.
 
 Baseline `BR-V5.23-2026-11-24`.
+
+## 1057. «Anunț fixat»: a notice at the top of «Alergări»
+
+**The owner, 2026-11-27:** «trebuie să pună acest mesaj pinned pe site, să fie prima chestie care apare», then «fa ship la pinned notice asap!»; **2026-12-01**, of where it stands: «Vreau să fie pe pagina de alergări». The club has an official statement that a visitor must see first, for as long as the club decides.
+
+**Decision.** «Setări» → «Aspect» gets «Anunț fixat pe pagina «Alergări»», first among the tab's cards: two ticks — «Arată anunțul pe pagina «Alergări»» and «Arată textul întreg, deschis» — and the text in both languages, a language a tab with «Tradu cardul». Both languages or neither (§352), and words in both before it can be on. One `platform_settings` row (`siteNotice`), no migration; the Administrator's (§450), asked first (§384), audited with the words it set, so the trail says what the site said from when. The «Alergări» page — the site's first page while «Pagina principală» is off — draws it first: under the club's wordmark, before the page's title and the runs, as one of the page's boxed folds («Condiții de participare»'s shape) with the club's colour down its left edge. On that page only: the other pages and the backoffice are as they were. Read through the public cache like the settings beside it (§333) — no page view wakes the database for it — and a save expires it.
+
+The text is plain and drawn by four rules: its first line is the title, always in sight with a pin; an empty line starts a paragraph; a line starting with «* », «- » or «• » is a list item; an `https://`, `http://` or `www.` address is a link, opening beside the page. Never HTML or Markdown, so nothing typed becomes markup. Folded under its title by default — a native `<details>`, no script — and open on arrival with «deschis». A one-line notice is its title alone. The card shows the saved notice as the page draws it.
+
+**Refused.** A band above the header of every public page — the first build — which the owner moved to the runs page the same day. **Not in this change.** A dismiss button (it stays until the club unticks it), dates it starts and ends on, several notices at once, rich text, and the notice on other pages, in emails or in PDFs.
+
+Baseline `BR-V5.24-2026-12-01`.

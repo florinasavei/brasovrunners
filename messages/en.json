@@ -2603,6 +2603,8 @@
       "siteFontSizeBody": "Every public page of the site now opens with its text at the chosen size, for every visitor, in light and dark mode. The backoffice stays as it is. You can go back to «Normal» at any time.",
       "siteLookTitle": "Change the site's theme?",
       "siteLookBody": "Every public page now opens in the chosen theme, for every visitor. The backoffice, the emails and the PDFs stay as they are. You can go back to «Theme v1» at any time.",
+      "siteNoticeTitle": "Change the pinned notice?",
+      "siteNoticeBody": "The «Events» page now shows the notice as you saved it — or none, if it is unticked — for every visitor.",
       "homePageTitle": "Save the home page?",
       "homePageBody": "From now on the site's address opens what you chose, for every visitor: the home page or the events list. You can go back at any time.",
       "translationBudgetTitle": "Save the translation budget?",
@@ -7606,6 +7608,31 @@
           "tag": "Weekly"
         }
       }
+    },
+    "siteNotice": {
+      "title": "Notice pinned on the «Events» page",
+      "intro": "A text everyone who opens the «Events» page sees: at the top, under the club's name and before the events, until you untick it.",
+      "introMore": "The first line is the title and is always in sight; the rest opens with a press, or stays open if you tick below.",
+      "asideOn": "On «Events»",
+      "asideOff": "Off",
+      "updatedAt": "Saved {when}.",
+      "previewOn": "This is how it looks on the «Events» page now:",
+      "previewOff": "The saved text, as it would look on the «Events» page (it is off now):",
+      "on": "Show the notice on the «Events» page",
+      "onHelp": "Unticked, the notice leaves the page; the text stays here for next time.",
+      "open": "Show the whole text, open",
+      "openHelp": "Unticked, the page shows only the first line, and the rest opens with a press.",
+      "language": {
+        "ro": "Română",
+        "en": "English"
+      },
+      "textRo": "The notice's text (Romanian)",
+      "textEn": "The notice's text (English)",
+      "textHelp": "An empty line starts a paragraph; a line that starts with «* » is a list item; https:// or www. addresses become links. Up to {max} characters.",
+      "save": "Save the notice",
+      "saving": "Saving…",
+      "saved": "The notice was saved.",
+      "readOnly": "The Administrator writes the notice; here you see what is saved."
     },
     "fontSize": {
       "title": "Text size",
@@ -15833,6 +15860,7 @@
       "siteLook": "The site's theme was saved.",
       "homePage": "The home page was saved.",
       "homeStrip": "The photo strip was saved.",
+      "siteNotice": "The pinned notice was saved.",
       "clubTodoAdded": "Added to the list.",
       "clubTodoSaved": "Line saved.",
       "clubTodoUnchanged": "The line already said this; nothing changed.",
