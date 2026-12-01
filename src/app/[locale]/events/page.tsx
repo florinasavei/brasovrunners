@@ -209,7 +209,7 @@ export default async function EventsPage({ params, query: asked }: Props) {
   // The undated section under the cards, narrowed by the same filters: when it shows something, a
   // filter that empties the dated cards is not "nothing to show".
   const undatedShown = undatedRows.filter((event) => matchesListingFilter(event, filter, facts));
-  // «Anunț fixat» (§NNN): the club's notice in this page's language, from the public cache — nothing while it is off.
+  // «Anunț fixat» (§1057): the club's notice in this page's language, from the public cache — nothing while it is off.
   const noticeSetting = await cachedSiteNotice();
   const notice = noticeIn(noticeSetting, locale);
 
@@ -226,7 +226,7 @@ export default async function EventsPage({ params, query: asked }: Props) {
           also at the head of the calendar and the contact page (`DECISIONS.md` §292). `shared/ui/Wordmark` says where it may appear. */}
       <Wordmark />
 
-      {/* «Anunț fixat» (§NNN): the club's notice first, under its name and before the runs (the owner: «Vreau să fie pe pagina de alergări»). */}
+      {/* «Anunț fixat» (§1057): the club's notice first, under its name and before the runs (the owner: «Vreau să fie pe pagina de alergări»). */}
       {notice && <SiteNotice text={notice} open={noticeSetting.open} />}
 
       {/* Says so when what follows is the last copy rather than today's (§281). */}

@@ -102,7 +102,7 @@ export async function updateSiteLookAction(_previous: FormOutcome | null, form: 
 }
 
 /**
- * «Anunț fixat» (§NNN): the notice at the top of the «Alergări» page — on or off, open or folded, and its
+ * «Anunț fixat» (§1057): the notice at the top of the «Alergări» page — on or off, open or folded, and its
  * words in both languages. A club setting (§450) — the Administrator's at the door, and the service
  * asserts it again. Asked first (§384): every visitor sees the notice as saved, or none, from the next
  * page view. A checkbox that is off posts nothing.

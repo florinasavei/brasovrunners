@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import SiteNotice from "@/shared/ui/SiteNotice";
 
 /**
- * §NNN — «Anunț fixat» as the «Alergări» page draws it: an aside named by its title, the title in sight
+ * §1057 — «Anunț fixat» as the «Alergări» page draws it: an aside named by its title, the title in sight
  * with the rest in a native fold (open on arrival only when the club ticked it), the addresses as links
  * that open beside the page, and whatever was typed as text — never markup.
  */

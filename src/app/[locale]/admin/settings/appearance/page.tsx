@@ -76,7 +76,7 @@ export default async function AdminAppearancePage({ params, searchParams }: Prop
         2026-10-21: the backoffice «from a different app»; until then they opened as `primary`, §516):
         the page reads as its settings and their values. A card opens by itself after its own save.
       */}
-      {/* «Anunț fixat» (§NNN): the notice at the top of «Alergări» — first here, as it is first there. */}
+      {/* «Anunț fixat» (§1057): the notice at the top of «Alergări» — first here, as it is first there. */}
       <SiteNoticePanel locale={locale} state={notice} mayEdit={canManageClubSettings(actor.role)} openWhen={{ saved: saved === "siteNotice" }} />
       <SiteTintPanel locale={locale} state={state} mayEdit={canManageClubSettings(actor.role)} openWhen={{ saved: saved === "siteTint" }} />
       <SiteFontSizePanel locale={locale} state={fontSize} mayEdit={canManageClubSettings(actor.role)} openWhen={{ saved: saved === "siteFontSize" }} />

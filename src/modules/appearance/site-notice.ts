@@ -17,7 +17,7 @@ import {
 } from "./domain/site-notice";
 
 /**
- * «Anunț fixat» (§NNN): one `platform_settings` row, written by an Administrator under «Setări» →
+ * «Anunț fixat» (§1057): one `platform_settings` row, written by an Administrator under «Setări» →
  * «Aspect», audited with the text it set, read by the «Alergări» page through the public cache
  * (§333). No migration: the settings table takes any key (§100).
  */

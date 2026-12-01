@@ -10,7 +10,7 @@ import {
 } from "@/modules/appearance/domain/site-notice";
 
 /**
- * §NNN — «Anunț fixat»: a plain text drawn by four rules (the first line is the title, an
+ * §1057 — «Anunț fixat»: a plain text drawn by four rules (the first line is the title, an
  * empty line a paragraph, «* » an item, an http(s) or www. address a link), never markup, and off
  * for anything the code cannot read.
  */

@@ -618,7 +618,7 @@ export type AuditAction =
   | "site_font_size.changed"
   /** «Aspectul nou»: the facelift's look on the public pages switched on or off (§708). */
   | "site_look.changed"
-  /** «Anunț fixat»: the notice at the top of «Alergări», on or off, open or folded, and the words it set (§NNN). */
+  /** «Anunț fixat»: the notice at the top of «Alergări», on or off, open or folded, and the words it set (§1057). */
   | "site_notice.changed"
   /** «Pagina principală»: the home page at the site's root on or off, its hero picture and its two lines (§714). */
   | "home_page.changed"

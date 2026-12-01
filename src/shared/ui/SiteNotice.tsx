@@ -87,7 +87,7 @@ export function NoticeFold({ text, open, titleId }: { text: string; open: boolea
 }
 
 /**
- * «Anunț fixat» (§NNN): the club's notice at the top of the «Alergări» page — the site's first page
+ * «Anunț fixat» (§1057): the club's notice at the top of the «Alergări» page — the site's first page
  * while «Pagina principală» is off — under the club's name and before the runs (the owner, 2026-12-01:
  * «Vreau să fie pe pagina de alergări»). Nobody can dismiss it: it stays until the club unticks it. The
  * page passes the text in force in its language, or draws nothing. Here, beside the other public

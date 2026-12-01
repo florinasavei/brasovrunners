@@ -35,7 +35,7 @@ const TEXT_LABEL = { ro: "siteNotice.textRo", en: "siteNotice.textEn" } as const
 const TICK_SX = { display: "flex", alignItems: "center", gap: 1.25, minHeight: 44, cursor: "pointer" } as const;
 
 /**
- * «Anunț fixat» (§NNN): the notice at the top of the «Alergări» page — two ticks (on the page; open
+ * «Anunț fixat» (§1057): the notice at the top of the «Alergări» page — two ticks (on the page; open
  * rather than folded) and its words, a language a tab (`LocaleTabPanels`, «Tradu cardul» included),
  * Save behind the §384 confirmation. Above the form, the saved notice as the page draws it in this
  * page's language (`NoticeFold`). A fold, closed on arrival with «Pe «Alergări»» or «Oprit» on its

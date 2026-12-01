@@ -265,7 +265,7 @@ export const CONFIRMED_ACTIONS: Readonly<Record<string, readonly string[]>> = {
   updateSiteFontSizeAction: [],
   // «Tema v2» (§708): every visitor sees the chosen look from the next page view.
   updateSiteLookAction: [],
-  // «Anunț fixat» (§NNN): every visitor of «Alergări» sees the notice as saved, or none, from the next page view.
+  // «Anunț fixat» (§1057): every visitor of «Alergări» sees the notice as saved, or none, from the next page view.
   updateSiteNoticeAction: [],
   // «Pagina principală» (§714): the site's address opens the home page or the listing, for every visitor, from the next visit.
   updateHomePageAction: [],

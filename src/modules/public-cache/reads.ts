@@ -1240,7 +1240,7 @@ export async function cachedSiteLook(): Promise<SiteLookSetting> {
 }
 
 /**
- * «Anunț fixat» (§NNN): the notice at the top of the «Alergări» page, read by that page beside its
+ * «Anunț fixat» (§1057): the notice at the top of the «Alergări» page, read by that page beside its
  * rows and cached like the settings above, so no view of it wakes the database for a notice — a save
  * expires it (`updateSiteNotice`). When the database cannot answer, the last good copy (§447), then
  * off: never a page that fails over its notice.

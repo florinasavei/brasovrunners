@@ -11,7 +11,7 @@ const cache = vi.hoisted(() => ({ revalidatePublicContent: vi.fn() }));
 vi.mock("@/modules/public-cache/cache", () => cache);
 
 /**
- * §NNN — «Anunț fixat» under «Setări» → «Aspect»: one `platform_settings` row, the
+ * §1057 — «Anunț fixat» under «Setări» → «Aspect»: one `platform_settings` row, the
  * Administrator's (§450), audited with the words it set, both languages or neither (§352); off with no row.
  */
 const NOW = new Date("2026-11-27T09:00:00.000Z");

@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Locale } from "@/i18n/routing";
 
 /**
- * «Anunț fixat» (§NNN): one text the club pins at the top of the «Alergări» page, in both languages,
+ * «Anunț fixat» (§1057): one text the club pins at the top of the «Alergări» page, in both languages,
  * until it unticks it — a statement the club has to be seen to have made (the owner, 2026-11-27:
  * «trebuie să pună acest mesaj pinned pe site, să fie prima chestie care apare»; 2026-12-01: «Vreau să
  * fie pe pagina de alergări»).
