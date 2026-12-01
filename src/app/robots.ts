@@ -10,10 +10,27 @@ import { env } from "@/shared/config/env";
  * action link is deployed it is already excluded, rather than being indexed for however long
  * it takes someone to remember.
  *
- * Criterion 5 concerns the training-crawler policy, which BUSINESS.md §9 still lists as an
- * open owner decision. No AI user-agent is named here in either direction until it is taken —
- * inventing a policy would misrepresent the club.
+ * Criterion 5, the training-crawler policy (§NNN; the owner, 2026-12-01, after somebody tried to
+ * pass themselves off as the club): the crawlers that collect pages to train a model are refused the
+ * whole site. Search engines and the assistants' own search fetchers (OAI-SearchBot, ChatGPT-User,
+ * Claude-SearchBot, PerplexityBot…) are not named and keep the ordinary rules, so the club is still
+ * found and cited.
  */
+const AI_TRAINING_CRAWLERS = [
+  "GPTBot",
+  "ClaudeBot",
+  "anthropic-ai",
+  "Google-Extended",
+  "Applebot-Extended",
+  "CCBot",
+  "meta-externalagent",
+  "Bytespider",
+  "Amazonbot",
+  "cohere-training-data-crawler",
+  "Diffbot",
+  "omgili",
+] as const;
+
 /** The query keys an event page reads, each of which makes it the live twin's render (`i18n/live-twin.ts`, §549). */
 const EVENT_PAGE_QUERY_KEYS = ["lista", "interest", "since", "declaratie", "vin"] as const;
 
@@ -103,6 +120,7 @@ export default function robots(): MetadataRoute.Robots {
           "/*/share-image?",
         ],
       },
+      { userAgent: [...AI_TRAINING_CRAWLERS], disallow: "/" },
     ],
     sitemap: `${env.APP_BASE_URL}/sitemap.xml`,
   };

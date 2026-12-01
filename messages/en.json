@@ -13976,6 +13976,7 @@
     "back": "Back to the home page"
   },
   "Footer": {
+    "copyright": "© {year} {club}. All rights reserved.",
     "myRegistrations": "My registrations",
     "faq": "FAQ",
     "membersZone": "Members' zone",

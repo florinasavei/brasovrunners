@@ -43,6 +43,12 @@ vi.mock("@/i18n/navigation", () => ({
 
 // The three social marks render only when their URLs are configured (§372): stub them so the
 // guarded assertions below actually run in `yarn check`, not skip past a footer with no marks.
+// The club's own president (`club/legal.json`, §NNN) would add a line to the identity; the identity's own test covers it.
+vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/modules/legal-documents/templates/club-facts")>();
+  return { ...actual, CLUB_PRESIDENT_NAME: null };
+});
+
 vi.mock("@/shared/config/env", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/shared/config/env")>();
   return {

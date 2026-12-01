@@ -13976,6 +13976,7 @@
     "back": "Înapoi la prima pagină"
   },
   "Footer": {
+    "copyright": "© {year} {club}. Toate drepturile rezervate.",
     "myRegistrations": "Înscrierile mele",
     "faq": "Întrebări frecvente",
     "membersZone": "Zona membrilor",

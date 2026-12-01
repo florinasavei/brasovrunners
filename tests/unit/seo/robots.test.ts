@@ -91,3 +91,23 @@ describe("§549 robots.txt on production", () => {
     expect(isBlocked(address)).toBe(false);
   });
 });
+
+describe("BR-REQ-070-03 criterion 5 (§NNN) the training crawlers", () => {
+  const rules = robots().rules;
+  const list = Array.isArray(rules) ? rules : [rules];
+  const agents = (rule: (typeof list)[number]) => (Array.isArray(rule.userAgent) ? rule.userAgent : [rule.userAgent]);
+
+  it("refuses the crawlers that train models the whole site", () => {
+    const training = list.find((rule) => agents(rule).includes("GPTBot"));
+    expect(training?.disallow).toBe("/");
+    expect(agents(training!)).toEqual(expect.arrayContaining(["ClaudeBot", "Google-Extended", "CCBot", "Applebot-Extended"]));
+  });
+
+  it("names no search engine or assistant search fetcher, so the club is still found and cited", () => {
+    const named = list.flatMap(agents);
+    for (const agent of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "PerplexityBot"]) {
+      expect(named).not.toContain(agent);
+    }
+    expect(agents(list[0]!)).toEqual(["*"]);
+  });
+});

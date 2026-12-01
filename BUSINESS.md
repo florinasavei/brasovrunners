@@ -1100,8 +1100,9 @@ The club must approve:
 - any future event requiring questions, minors, medical data, payments, or results;
 - whether analytics is needed and what consent is required;
 - the default for the public-results consent at registration, and its wording;
-- whether AI training crawlers may use the club's published content; crawlers that retrieve
-  pages to answer questions are allowed by default so the club's events can be found.
+- ~~whether AI training crawlers may use the club's published content~~ — decided 2026-12-01
+  (`DECISIONS.md` §NNN): they may not, and production's `robots.txt` refuses them the site;
+  crawlers that retrieve pages to answer questions stay allowed so the club's events can be found.
 
 ### BR-BUS-101 — Hosting and ownership stay simple
 
