@@ -10,26 +10,11 @@ import { env } from "@/shared/config/env";
  * action link is deployed it is already excluded, rather than being indexed for however long
  * it takes someone to remember.
  *
- * Criterion 5, the training-crawler policy (§NNN; the owner, 2026-12-01, after somebody tried to
- * pass themselves off as the club): the crawlers that collect pages to train a model are refused the
- * whole site. Search engines and the assistants' own search fetchers (OAI-SearchBot, ChatGPT-User,
- * Claude-SearchBot, PerplexityBot…) are not named and keep the ordinary rules, so the club is still
- * found and cited.
+ * Criterion 5, the training-crawler policy (§NNN; the owner, 2026-12-01: «Aș vrea să permit AI, training, why
+ * not?»): allowed. No AI user-agent is named, so the crawlers that train models, the assistants' search
+ * fetchers and the search engines all read the site under the same rules as everyone: the club is known to
+ * the models, found and cited. Blocking would not stop anybody copying the site by hand.
  */
-const AI_TRAINING_CRAWLERS = [
-  "GPTBot",
-  "ClaudeBot",
-  "anthropic-ai",
-  "Google-Extended",
-  "Applebot-Extended",
-  "CCBot",
-  "meta-externalagent",
-  "Bytespider",
-  "Amazonbot",
-  "cohere-training-data-crawler",
-  "Diffbot",
-  "omgili",
-] as const;
 
 /** The query keys an event page reads, each of which makes it the live twin's render (`i18n/live-twin.ts`, §549). */
 const EVENT_PAGE_QUERY_KEYS = ["lista", "interest", "since", "declaratie", "vin"] as const;
@@ -120,7 +105,6 @@ export default function robots(): MetadataRoute.Robots {
           "/*/share-image?",
         ],
       },
-      { userAgent: [...AI_TRAINING_CRAWLERS], disallow: "/" },
     ],
     sitemap: `${env.APP_BASE_URL}/sitemap.xml`,
   };

@@ -92,22 +92,11 @@ describe("§549 robots.txt on production", () => {
   });
 });
 
-describe("BR-REQ-070-03 criterion 5 (§NNN) the training crawlers", () => {
-  const rules = robots().rules;
-  const list = Array.isArray(rules) ? rules : [rules];
-  const agents = (rule: (typeof list)[number]) => (Array.isArray(rule.userAgent) ? rule.userAgent : [rule.userAgent]);
-
-  it("refuses the crawlers that train models the whole site", () => {
-    const training = list.find((rule) => agents(rule).includes("GPTBot"));
-    expect(training?.disallow).toBe("/");
-    expect(agents(training!)).toEqual(expect.arrayContaining(["ClaudeBot", "Google-Extended", "CCBot", "Applebot-Extended"]));
-  });
-
-  it("names no search engine or assistant search fetcher, so the club is still found and cited", () => {
-    const named = list.flatMap(agents);
-    for (const agent of ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "PerplexityBot"]) {
-      expect(named).not.toContain(agent);
-    }
-    expect(agents(list[0]!)).toEqual(["*"]);
+describe("BR-REQ-070-03 criterion 5 (§NNN) the training crawlers are allowed", () => {
+  it("is one rule for every user-agent: no AI crawler is named, so none is refused anything a person may read", () => {
+    const rules = robots().rules;
+    const list = Array.isArray(rules) ? rules : [rules];
+    expect(list.map((rule) => rule.userAgent)).toEqual(["*"]);
+    for (const address of ["/ro/evenimente", "/en/events", "/ro/galerie"]) expect(isBlocked(address), address).toBe(false);
   });
 });

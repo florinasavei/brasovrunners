@@ -20,12 +20,10 @@ This section is the one page a session with none of the conversation reads; `yar
   identity line's fallback when the box on «Pagini» → «Contact» is empty; the terms' §7 drops the logo and the name from
   the copyright sentence (the logo's authorship is disputed; the club will draw another) and adds `identity` (the club's
   name, «BVR» and signs are the association's); «© <year> <club>» in the footer's fold; production's `robots.txt`
-  refusing AI training crawlers; `LICENSE` and `README.md` § Ownership naming «Asociația Sportivă Alergători cu Jumătate
+  naming no AI crawler — training allowed (the owner, the same day: «why not?»); `LICENSE` and `README.md` § Ownership naming «Asociația Sportivă Alergători cu Jumătate
   de Normă (Brașov Runners) · CIF 52207751» and the president. Its release entry is `.release/ccr-ad8d04f6-iz86dv.json`.
   `check:static`, `test:fork` and the pre-commit's 48 files pass; CI had not reported when this was written. No migration.
-  **Open question to the owner:** allow AI training crawlers after all (the session recommended allowing: it helps the
-  club be known, and blocking does not stop impersonation) — one rule in `src/app/robots.ts`, the release entry's text
-  and `BUSINESS.md` §9 to match. **After shipping, the club's:** approve the new terms in `/admin/legal`; check
+  **After shipping, the club's:** approve the new terms in `/admin/legal`; check
   `CLUB_LEGAL_NAME` and `CLUB_REGISTRATION_NUMBER` on the production Vercel project; the trademark at OSIM or EUIPO, a
   lawyer's reading of §7's identity clause, the new logo.
 - **Production and QA, as of 2026-11-18: `BR-V4.65`** (since then up to `BR-V5.26`, § Released) (2026-11-18: a question that may email the person ends in «… și trimite emailul» /
