@@ -194,6 +194,8 @@ const WRITES: Record<string, Expected> = {
   "src/modules/appearance/site-tint.ts#updateSiteTint": ["settings"],
   "src/modules/appearance/site-font-size.ts#updateSiteFontSize": ["settings"],
   "src/modules/appearance/site-look.ts#updateSiteLook": ["settings"],
+  // «Anunț fixat» (§NNN): the notice at the top of «Alergări».
+  "src/modules/appearance/site-notice.ts#updateSiteNotice": ["settings"],
   // «Pagina principală» (§714): the root and every header (the logo's address).
   "src/modules/appearance/home-page.ts#updateHomePage": ["settings"],
   "src/modules/appearance/home-page.ts#changeStripPicture": ["settings"],

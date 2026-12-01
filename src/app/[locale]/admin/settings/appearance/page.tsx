@@ -10,10 +10,12 @@ import { readHomePage } from "@/modules/appearance/home-page";
 import { listPagesForAdmin } from "@/modules/content/pages/repository";
 import { readSiteFontSize } from "@/modules/appearance/site-font-size";
 import { readSiteLook } from "@/modules/appearance/site-look";
+import { readSiteNotice } from "@/modules/appearance/site-notice";
 import { readSiteTint } from "@/modules/appearance/site-tint";
 import HomePagePanel from "@/modules/appearance/ui/HomePagePanel";
 import SiteFontSizePanel from "@/modules/appearance/ui/SiteFontSizePanel";
 import SiteLookPanel from "@/modules/appearance/ui/SiteLookPanel";
+import SiteNoticePanel from "@/modules/appearance/ui/SiteNoticePanel";
 import SiteTintPanel from "@/modules/appearance/ui/SiteTintPanel";
 import { canManageClubSettings } from "@/modules/staff-identity/domain/roles";
 import { canOpenSettingsTab } from "@/modules/staff-identity/domain/settings-tabs";
@@ -52,6 +54,7 @@ export default async function AdminAppearancePage({ params, searchParams }: Prop
   const fontSize = await readSiteFontSize(db);
   const look = await readSiteLook(db);
   const home = await readHomePage(db);
+  const notice = await readSiteNotice(db);
   // The club's own pages, for the two «Cum funcționează» buttons: by their Romanian title, a draft marked.
   const pages = (await listPagesForAdmin(db, "ro")).map((page) => ({ id: page.id, title: page.title ?? page.slug ?? page.id, published: page.editorialStatus === "PUBLISHED" }));
 
@@ -65,6 +68,7 @@ export default async function AdminAppearancePage({ params, searchParams }: Prop
         {saved === "siteLook" && <Alert severity="success">{t("look.saved")}</Alert>}
         {saved === "homePage" && <Alert severity="success">{t("homePage.saved")}</Alert>}
         {saved === "homeStrip" && <Alert severity="success">{t("homePage.strip.saved")}</Alert>}
+        {saved === "siteNotice" && <Alert severity="success">{t("siteNotice.saved")}</Alert>}
       </Box>
 
       {/*
@@ -72,6 +76,8 @@ export default async function AdminAppearancePage({ params, searchParams }: Prop
         2026-10-21: the backoffice «from a different app»; until then they opened as `primary`, §516):
         the page reads as its settings and their values. A card opens by itself after its own save.
       */}
+      {/* «Anunț fixat» (§NNN): the notice at the top of «Alergări» — first here, as it is first there. */}
+      <SiteNoticePanel locale={locale} state={notice} mayEdit={canManageClubSettings(actor.role)} openWhen={{ saved: saved === "siteNotice" }} />
       <SiteTintPanel locale={locale} state={state} mayEdit={canManageClubSettings(actor.role)} openWhen={{ saved: saved === "siteTint" }} />
       <SiteFontSizePanel locale={locale} state={fontSize} mayEdit={canManageClubSettings(actor.role)} openWhen={{ saved: saved === "siteFontSize" }} />
       {/* «Tema» (§708): the facelift's look on the public pages, and its accent (§723). */}

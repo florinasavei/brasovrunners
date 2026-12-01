@@ -2603,6 +2603,8 @@
       "siteFontSizeBody": "Fiecare pagină publică a site-ului se deschide de acum cu textul la mărimea aleasă, pentru toți vizitatorii, în ambele variante. Backoffice-ul rămâne cum e. Poți reveni oricând la «Normal».",
       "siteLookTitle": "Schimbi tema site-ului?",
       "siteLookBody": "Fiecare pagină publică se deschide de acum în tema aleasă, pentru toți vizitatorii. Backoffice-ul, emailurile și PDF-urile rămân cum sunt. Poți reveni oricând la «Tema v1».",
+      "siteNoticeTitle": "Schimbi anunțul fixat?",
+      "siteNoticeBody": "Pagina «Alergări» arată de acum anunțul așa cum l-ai salvat — sau niciunul, dacă e debifat — pentru toți vizitatorii.",
       "homePageTitle": "Salvezi pagina principală?",
       "homePageBody": "Adresa site-ului deschide de acum ce ai ales, pentru toți vizitatorii: pagina principală sau lista de alergări. Poți reveni oricând.",
       "translationBudgetTitle": "Salvezi bugetul de traduceri?",
@@ -7606,6 +7608,31 @@
           "tag": "Săptămânal"
         }
       }
+    },
+    "siteNotice": {
+      "title": "Anunț fixat pe pagina «Alergări»",
+      "intro": "Un text pe care îl vede oricine deschide pagina «Alergări»: sus, sub numele clubului și înaintea alergărilor, până îl debifezi.",
+      "introMore": "Primul rând e titlul și se vede mereu; restul se deschide la o apăsare, sau stă deschis dacă bifezi mai jos.",
+      "asideOn": "Pe «Alergări»",
+      "asideOff": "Oprit",
+      "updatedAt": "Salvat {when}.",
+      "previewOn": "Așa arată acum pe pagina «Alergări»:",
+      "previewOff": "Textul salvat, așa cum ar arăta pe pagina «Alergări» (acum e oprit):",
+      "on": "Arată anunțul pe pagina «Alergări»",
+      "onHelp": "Debifat, anunțul dispare de pe pagină; textul rămâne aici pentru data viitoare.",
+      "open": "Arată textul întreg, deschis",
+      "openHelp": "Nebifat, pe pagină se vede doar primul rând, iar restul se deschide la o apăsare.",
+      "language": {
+        "ro": "Română",
+        "en": "English"
+      },
+      "textRo": "Textul anunțului (română)",
+      "textEn": "Textul anunțului (engleză)",
+      "textHelp": "Un rând gol începe un paragraf; un rând care începe cu «* » e un punct de listă; adresele https:// sau www. devin linkuri. Până la {max} de caractere.",
+      "save": "Salvează anunțul",
+      "saving": "Se salvează…",
+      "saved": "Anunțul a fost salvat.",
+      "readOnly": "Anunțul îl scrie Administratorul; vezi aici ce e salvat."
     },
     "fontSize": {
       "title": "Mărimea textului",
@@ -15833,6 +15860,7 @@
       "siteLook": "Tema site-ului a fost salvată.",
       "homePage": "Pagina principală a fost salvată.",
       "homeStrip": "Banda de fotografii a fost salvată.",
+      "siteNotice": "Anunțul fixat a fost salvat.",
       "clubTodoAdded": "Adăugat pe listă.",
       "clubTodoSaved": "Rând salvat.",
       "clubTodoUnchanged": "Rândul spunea deja asta; nimic de schimbat.",

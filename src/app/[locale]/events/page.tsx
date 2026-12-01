@@ -41,7 +41,9 @@ import { env } from "@/shared/config/env";
 import JsonLd from "@/shared/ui/JsonLd";
 import Wordmark from "@/shared/ui/Wordmark";
 import type { listUpcomingEvents, PublicEvent, PublicEventPage } from "@/modules/events/repository";
-import { cachedDeadlines, cachedLatestPastEvent, cachedPastEvents, cachedPublishedAlbums, cachedUndatedEvents, cachedUpcomingEvents } from "@/modules/public-cache/reads";
+import { cachedDeadlines, cachedLatestPastEvent, cachedPastEvents, cachedPublishedAlbums, cachedSiteNotice, cachedUndatedEvents, cachedUpcomingEvents } from "@/modules/public-cache/reads";
+import { noticeIn } from "@/modules/appearance/domain/site-notice";
+import SiteNotice from "@/shared/ui/SiteNotice";
 import { albumSlugsByEvent } from "@/modules/content/gallery/repository";
 
 import type { CalendarLayout } from "@/modules/events/ui/EventCalendar";
@@ -207,6 +209,9 @@ export default async function EventsPage({ params, query: asked }: Props) {
   // The undated section under the cards, narrowed by the same filters: when it shows something, a
   // filter that empties the dated cards is not "nothing to show".
   const undatedShown = undatedRows.filter((event) => matchesListingFilter(event, filter, facts));
+  // «Anunț fixat» (§NNN): the club's notice in this page's language, from the public cache — nothing while it is off.
+  const noticeSetting = await cachedSiteNotice();
+  const notice = noticeIn(noticeSetting, locale);
 
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
@@ -220,6 +225,9 @@ export default async function EventsPage({ params, query: asked }: Props) {
       {/* The kit-face wordmark — moved here out of the header (`BR-V1.32`), and since 2026-09-22
           also at the head of the calendar and the contact page (`DECISIONS.md` §292). `shared/ui/Wordmark` says where it may appear. */}
       <Wordmark />
+
+      {/* «Anunț fixat» (§NNN): the club's notice first, under its name and before the runs (the owner: «Vreau să fie pe pagina de alergări»). */}
+      {notice && <SiteNotice text={notice} open={noticeSetting.open} />}
 
       {/* Says so when what follows is the last copy rather than today's (§281). */}
       <LastGoodNotice read={read} />

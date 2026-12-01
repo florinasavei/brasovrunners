@@ -9,6 +9,7 @@ import { HOME_SECTION_KEYS } from "@/modules/appearance/domain/home-page";
 import { changeStripPicture, updateHomePage } from "@/modules/appearance/home-page";
 import { updateSiteFontSize } from "@/modules/appearance/site-font-size";
 import { LOOK_ACCENT_REFUSAL, updateSiteLook } from "@/modules/appearance/site-look";
+import { updateSiteNotice } from "@/modules/appearance/site-notice";
 import { SITE_TINT_REFUSAL, updateSiteTint } from "@/modules/appearance/site-tint";
 import { canManageClubSettings } from "@/modules/staff-identity/domain/roles";
 import { requireStaffCapability } from "@/modules/staff-identity/session";
@@ -98,6 +99,32 @@ export async function updateSiteLookAction(_previous: FormOutcome | null, form: 
   revalidatePath(path);
   await flashOutcome({ saved: "siteLook" });
   redirect(`${path}?saved=siteLook#admin-alert`);
+}
+
+/**
+ * «Anunț fixat» (§NNN): the notice at the top of the «Alergări» page — on or off, open or folded, and its
+ * words in both languages. A club setting (§450) — the Administrator's at the door, and the service
+ * asserts it again. Asked first (§384): every visitor sees the notice as saved, or none, from the next
+ * page view. A checkbox that is off posts nothing.
+ */
+export async function updateSiteNoticeAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
+  const locale = localeOf(form);
+  const path = getPathname({ locale, href: "/admin/settings/appearance" });
+
+  try {
+    const actor = await requireStaffCapability(canManageClubSettings);
+    await updateSiteNotice(
+      getDb(),
+      actor,
+      { on: form.has("on"), open: form.has("open"), bodyRo: form.get("bodyRo"), bodyEn: form.get("bodyEn") },
+      new Date(),
+    );
+  } catch (error) {
+    return refused(error, form);
+  }
+  revalidatePath(path);
+  await flashOutcome({ saved: "siteNotice" });
+  redirect(`${path}?saved=siteNotice#admin-alert`);
 }
 
 /**
