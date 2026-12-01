@@ -189,7 +189,7 @@ describe("§369 the club's name leaves the platform only through the constant", 
           // A group run's safety rules (§556): the first line names the club's run, by surface.
           "Event.safetyRules.intro",
           "Event.safetyRules.introMountain",
-          // The footer's «© <year> <club>» line (§NNN), filled with the constant by `SiteFooter`.
+          // The footer's «© <year> <club>» line (§1060), filled with the constant by `SiteFooter`.
           "Footer.copyright",
           // The club's legal identity (§565): «<legal name> (<site name>) · CIF …», filled with the
           // environment's facts and the constant — `club-identity-render.test.ts` reads it filled.

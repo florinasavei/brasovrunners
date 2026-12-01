@@ -92,7 +92,7 @@ describe("§549 robots.txt on production", () => {
   });
 });
 
-describe("BR-REQ-070-03 criterion 5 (§NNN) the training crawlers are allowed", () => {
+describe("BR-REQ-070-03 criterion 5 (§1060) the training crawlers are allowed", () => {
   it("is one rule for every user-agent: no AI crawler is named, so none is refused anything a person may read", () => {
     const rules = robots().rules;
     const list = Array.isArray(rules) ? rules : [rules];

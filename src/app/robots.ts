@@ -10,7 +10,7 @@ import { env } from "@/shared/config/env";
  * action link is deployed it is already excluded, rather than being indexed for however long
  * it takes someone to remember.
  *
- * Criterion 5, the training-crawler policy (§NNN; the owner, 2026-12-01: «Aș vrea să permit AI, training, why
+ * Criterion 5, the training-crawler policy (§1060; the owner, 2026-12-01: «Aș vrea să permit AI, training, why
  * not?»): allowed. No AI user-agent is named, so the crawlers that train models, the assistants' search
  * fetchers and the search engines all read the site under the same rules as everyone: the club is known to
  * the models, found and cited. Blocking would not stop anybody copying the site by hand.

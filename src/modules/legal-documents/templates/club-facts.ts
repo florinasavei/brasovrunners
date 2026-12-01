@@ -145,16 +145,16 @@ export type ClubLegalClauses = {
   readonly photoChannels?: ClauseWords;
   /** The terms' sentence on prize money. */
   readonly prizeMoney?: ClauseWords;
-  /** The association's president, as the terms name who represents it (§NNN). */
+  /** The association's president, as the terms name who represents it (§1060). */
   readonly president?: ClauseWords;
-  /** The terms' sentence on the club's name, short name and identity signs (§NNN). */
+  /** The terms' sentence on the club's name, short name and identity signs (§1060). */
   readonly identity?: ClauseWords;
 };
 
 const CLUB_LEGAL: ClubLegalClauses = clubLegal;
 
 /**
- * The association's president as `club/legal.json` names her (§NNN): the terms' §1 and the identity
+ * The association's president as `club/legal.json` names her (§1060): the terms' §1 and the identity
  * line's «Președinte asociație» when the card on «Pagini» → «Contact» has no name typed. Null for a club
  * whose file names nobody.
  */

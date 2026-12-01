@@ -32,7 +32,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
     en: "9283b9a3be8c6e1d416a5c9b5fe6c180171892cf091a9f8448dbb01790a40813",
     both: "9fdef0318510a7786f2464f01c285e27d9faed1ef32b867c8504cf22aa12b15f",
   },
-  // Edited on purpose (§NNN): section 1 names the president who represents the association; section 7 keeps the
+  // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.
   TERMS: {
     ro: "1c72d26cacee1dcbbdc2994e4fdd324bd64f2a69a5c4f0f8016ea5bb074b81e4",

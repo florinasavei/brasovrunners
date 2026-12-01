@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.26-2026-12-01 -->
+<!-- PROJECT_BASELINE: BR-V5.27-2026-12-01 -->
 
 # Brașov Runners Platform
 
-**Baseline `BR-V5.26-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.27-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 > **Write code once, run forever, always vibe.**
 
@@ -767,7 +767,7 @@ Summary of [`SETUP.md`](./SETUP.md) §29, which is authoritative.
 
 Brașov Runners is Asociația Sportivă Alergători cu Jumătate de Normă (Brașov Runners) · CIF 52207751,
 seat: Str. Drumul cu Plopi nr. 116, Sânpetru, jud. Brașov; its president, Enescu Ardeleanu Amalia Florentina,
-represents it (`DECISIONS.md` §NNN). The name, «BVR» and the club's identity are the association's, as
+represents it (`DECISIONS.md` §1060). The name, «BVR» and the club's identity are the association's, as
 [`LICENSE`](./LICENSE) says; the club's own facts live in `club/` and the environment, never in `src/`.
 
 Brașov Runners must own the repository, domain, hosting, database, authentication, email, storage, billing, and recovery access. A freelancer receives least-privilege access and must not remain the only person capable of recovering production.

@@ -447,7 +447,7 @@ export default async function SiteFooter() {
               {/* The club's legal name and CIF (§565), inside the fold after its links (§582, amending §565): one
                   line of the panel, nothing while the legal name is unset. */}
               <ClubIdentity place="footer" />
-              {/* The copyright line (§NNN): the club's name and this year, its own line of the panel. */}
+              {/* The copyright line (§1060): the club's name and this year, its own line of the panel. */}
               <Box component="span" data-testid="footer-copyright">
                 {footer("copyright", { year: new Date().getFullYear(), club: CLUB_NAME })}
               </Box>

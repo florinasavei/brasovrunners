@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.26-2026-12-01 -->
+<!-- PROJECT_BASELINE: BR-V5.27-2026-12-01 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.26-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.27-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -2976,6 +2976,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 6. Given a request identifying as a crawler, when a public page is served, then the content is identical to what a person receives.
 7. Given production `robots.txt`, then the following are disallowed: every query permutation of the listing and the calendar, an event page asked `lista`, `interest`, `since` or `declaratie`, the live twins under `/<locale>/live/`, the registration and declaration forms, the token pages, the newsletter's pages and the share picture asked for a shape. The canonical listing, calendar and event pages stay crawlable, as do an event page with a key it does not read (`?fbclid=`), every Open Graph picture with or without Next's content-hash query (`/en/events/<slug>/opengraph-image?<hash>`), and the bare share picture named in the JSON-LD (2026-09-28, `DECISIONS.md` §549).
 8. Given robots.txt, when it is read, then it disallows `/ro/calendar/` and `/en/calendar/` (every period's own path) and still allows the bare `/ro/calendar` and `/en/calendar`; every period page's canonical is the bare calendar (2026-09-30, `DECISIONS.md` §574).
+9. Production's `robots.txt` names no AI user-agent: training crawlers, assistant search fetchers and search engines read the site under the one rule for every user-agent (2026-12-01, `DECISIONS.md` §1060).
 
 **Verification:** integration `seo/machine-readability.test.ts`; e2e `robots.spec.ts`
 
