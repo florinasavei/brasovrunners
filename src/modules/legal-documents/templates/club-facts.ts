@@ -145,9 +145,20 @@ export type ClubLegalClauses = {
   readonly photoChannels?: ClauseWords;
   /** The terms' sentence on prize money. */
   readonly prizeMoney?: ClauseWords;
+  /** The association's president, as the terms name who represents it (§1060). */
+  readonly president?: ClauseWords;
+  /** The terms' sentence on the club's name, short name and identity signs (§1060). */
+  readonly identity?: ClauseWords;
 };
 
 const CLUB_LEGAL: ClubLegalClauses = clubLegal;
+
+/**
+ * The association's president as `club/legal.json` names her (§1060): the terms' §1 and the identity
+ * line's «Președinte asociație» when the card on «Pagini» → «Contact» has no name typed. Null for a club
+ * whose file names nobody.
+ */
+export const CLUB_PRESIDENT_NAME: string | null = CLUB_LEGAL.president?.ro?.trim() || null;
 
 type ClauseLocale = "ro" | "en";
 
@@ -168,6 +179,8 @@ export const CLUB_CLAUSES: ReadonlyArray<{
   { placeholder: { ro: "<FIRMA CĂSUȚEI CLUBULUI>", en: "<THE CLUB'S MAILBOX COMPANY>" }, words: (c) => c.mailbox?.company },
   { placeholder: { ro: "<UNDE PUBLICĂ CLUBUL FOTOGRAFII>", en: "<WHERE THE CLUB PUBLISHES PHOTOGRAPHS>" }, words: (c) => c.photoChannels },
   { placeholder: { ro: "<PREMIILE ÎN BANI>", en: "<PRIZE MONEY>" }, words: (c) => c.prizeMoney },
+  { placeholder: { ro: "<PREȘEDINTELE ASOCIAȚIEI>", en: "<THE ASSOCIATION'S PRESIDENT>" }, words: (c) => c.president },
+  { placeholder: { ro: "<IDENTITATEA CLUBULUI>", en: "<THE CLUB'S IDENTITY>" }, words: (c) => c.identity },
   { placeholder: { ro: "<NUMELE FORMULARULUI DE SIGURANȚĂ>", en: "<THE SAFETY FORM'S NAME>" }, words: (_, safetyProgramme) => safetyProgramme },
 ];
 

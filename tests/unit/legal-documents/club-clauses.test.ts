@@ -31,6 +31,7 @@ describe("BR-REQ-101-01: the club's legal clauses come from club/legal.json (§8
     const found = pairs(clubLegal);
     expect(found.map(([at]) => at).sort()).toEqual([
       "dataProtectionOfficer",
+      "identity",
       "mailbox.account",
       "mailbox.company",
       "mailbox.name",
@@ -38,6 +39,7 @@ describe("BR-REQ-101-01: the club's legal clauses come from club/legal.json (§8
       "mailbox.theClubs",
       "mailbox.withCompany",
       "photoChannels",
+      "president",
       "prizeMoney",
     ]);
     for (const [at, words] of found) {

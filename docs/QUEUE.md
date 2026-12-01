@@ -9,12 +9,23 @@ Legend: **building** — a change is being implemented, reviewed and fixed on it
 **ready** — reviewed, waiting for the next small release · **waiting on the owner** — a
 decision or a click only the club can make · **released** — on production, with its baseline.
 
-## Where things stand — 2026-11-18, written for the next session (laptop or phone)
+## Where things stand — 2026-12-01, written for the next session (laptop or phone)
 
 The owner, 2026-10-10: «Soon I need to start a new session from the laptop … You need to save and document everything».
 This section is the one page a session with none of the conversation reads; `yarn handoff` checks it against GitHub.
 
-- **Production and QA: `BR-V4.65`** (2026-11-18: a question that may email the person ends in «… și trimite emailul» /
+- **2026-12-01, open: pull request #884** (`ccr-ad8d04f6-iz86dv` → `qa`, the cloud session's assigned branch name —
+  rename on landing if the batch wants one named for its work). It carries the association's identity and copyright: the
+  president, Enescu Ardeleanu Amalia Florentina, in `club/legal.json` (`president`), named in the terms' §1 and as the
+  identity line's fallback when the box on «Pagini» → «Contact» is empty; the terms' §7 drops the logo and the name from
+  the copyright sentence (the logo's authorship is disputed; the club will draw another) and adds `identity` (the club's
+  name, «BVR» and signs are the association's); «© <year> <club>» in the footer's fold; production's `robots.txt`
+  naming no AI crawler — training allowed (the owner, the same day: «why not?»); `LICENSE` and `README.md` § Ownership naming the association, its CIF, its seat (README) and the president. Its release entry is `.release/ccr-ad8d04f6-iz86dv.json`.
+  `check:static`, `test:fork` and the pre-commit's 48 files pass; CI had not reported when this was written. No migration.
+  **After shipping, the club's:** approve the new terms in `/admin/legal`; check
+  `CLUB_LEGAL_NAME` and `CLUB_REGISTRATION_NUMBER` on the production Vercel project; the trademark at OSIM or EUIPO, a
+  lawyer's reading of §7's identity clause, the new logo.
+- **Production and QA, as of 2026-11-18: `BR-V4.65`** (since then up to `BR-V5.26`, § Released) (2026-11-18: a question that may email the person ends in «… și trimite emailul» /
   «… fără email»; a scrollbar at the top of a wide table; «Poze și hărți» and «Fără punct» on the volunteers' plan; «Ziua
   cursei» in three tabs with «Lucruri de adus» and the walk-in's spare numbers; migrations `0213`, `0214`). `BR-V4.64` before
   it: «Eticheta pe BIB» (`0212`). The club's anniversary cross is on Saturday 21 November 2026.
@@ -142,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.27` | the president named, the club's identity in the terms, AI training crawlers allowed (§1060) |
 | `BR-V5.26` | «Anunț fixat»: a title and the rich-text editor (§1059) |
 | `BR-V5.25` | «Anunț fixat» easier to read (§1058) |
 | `BR-V5.24` | a notice pinned at the top of «Alergări» (§1057) |

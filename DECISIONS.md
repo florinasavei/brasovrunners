@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.26-2026-12-01 -->
+<!-- PROJECT_BASELINE: BR-V5.27-2026-12-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.26-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.27-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32251,3 +32251,21 @@ Baseline `BR-V5.25-2026-12-01`.
 **Refused.** «Doar editorul», the editor alone with its first block taken as the title: a title the club cannot see as one, and a fold toggle that could carry a link. Keeping the plain box and its typed rules: the owner asked for the editor.
 
 Baseline `BR-V5.26-2026-12-01`.
+
+## 1060. The club's identity and copyright, the president named, and the training crawlers allowed
+
+**The owner, 2026-12-01:** «Trebuie să ne pregătim să facem și ceva SEO și copyright», then «Fă toate, și vezi să fie și Amalia menționată și în cod și în TOS să nu ne fure cineva identitatea BVR», and «Practic "Președinte asociație: Enescu Ardeleanu Amalia Florentina" trebuie să apară peste tot! Cineva încerca să ne fure identitatea». And of the logo: it was made in the past by someone, from elements found online, and that person now says it is theirs; the club will draw another.
+
+**Decision.** The president is named in the club's own file, `club/legal.json` (`president`), which the platform's templates already read for the club's choices (§884): the terms' section 1 says the association is «reprezentată de președintele ei, <PREȘEDINTELE ASOCIAȚIEI>», and the identity line's «Președinte asociație: …» (§1056) falls back to it when the box on «Pagini» → «Contact» is empty, so the name shows wherever the line is ticked — every place by default. `LICENSE` and `README.md` § Ownership name her as the association's representative and say that the name, «BVR» and the club's signs are the association's, and that nobody may present themselves as the club. The terms' section 7 drops the logo and the name from the copyright sentence — a name is not a work under Law no. 8/1996, and the logo's authorship is disputed — and adds the club's clause `identity` from `club/legal.json`: the club's name, «BVR» and its signs are the association's, and nobody else may speak, organise, collect registrations or money, or open accounts and pages in the club's name without its written agreement. Approved texts are not rewritten: the change reaches the club's terms as a new version it approves in `/admin/legal`. The footer's fold gets «© <year> <the club's name>. Toate drepturile rezervate.» under the identity. BUSINESS.md §9's open question, answered by the owner the same day, «Aș vrea să permit AI, training, why not?»: AI training crawlers are allowed. Production's `robots.txt` names no AI user-agent, so the crawlers that train models read the site under the same rules as search engines and the assistants' search fetchers — the club becomes known to the models, its real association, CIF and president among what they learn, and a refusal would not stop anybody copying the site by hand.
+
+`README.md` § Ownership also names the association's legal name, its CIF and its seat as the site prints it (street and number, town, county — never the building, staircase and flat of `CLUB_REGISTERED_ADDRESS`), and `LICENSE` the legal name and the CIF: `mayCarryClubFact` in `scripts/club-facts-values.mjs` lets `secrets:check` and the §565 no-literal test pass those two values in those two files and nowhere else, so a machine whose `.env.local` holds the real values still commits (taken from pull request #877).
+
+**Amends** §1056's refusal of the name in the repository, and §565's «no legal fact in any tracked file» for `README.md` and `LICENSE` alone: the owner asked for it there, on purpose, as proof of who owns and represents the club. The code still composes the site's identity from the environment, so another club's deployment shows its own.
+
+**Refused.** `club/ORGANISATION.md` from pull request #872: it carries the registered seat with its building, staircase and flat, which no tracked file may.
+
+**Refused.** Refusing the training crawlers, which a first commit of this branch did: it protects nothing a person copying by hand cannot take, and costs the club being known.
+
+**Not in this change, and the club's:** registering the name and a new logo as a trademark (OSIM, or EUIPO for the EU), a lawyer's reading of the identity clause, and the new logo itself. The current logo stays on the site until it is replaced.
+
+Baseline `BR-V5.27-2026-12-01`.

@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.27-2026-12-01
+
+- **The association's president named in the terms, the footer, `LICENSE` and the README; the club's name and «BVR» protected in the terms; «© year» in the footer; AI training crawlers allowed, as the search engines are.** §1060.
 ## BR-V5.26-2026-12-01
 
 - **«Anunț fixat» in the rich-text editor** — a plain title, always in sight, and the text under it written with bold, italic, headings, lists and links, in both languages with «Tradu cardul», the card the width of the page; the notice saved before keeps showing, though two lines of one paragraph, like its signature, become two paragraphs. §1059.

@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { getTranslations } from "next-intl/server";
 import { type ClubIdentityPlace, showsAt } from "@/modules/contact/domain/club-identity";
-import { bareRegistrationNumber, clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
+import { bareRegistrationNumber, CLUB_PRESIDENT_NAME, clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
 import { cachedClubIdentityShown, cachedShownContactAddresses } from "@/modules/public-cache/reads";
 import { env } from "@/shared/config/env";
 import { CLUB_NAME } from "@/theme/brand";
@@ -64,9 +64,9 @@ export default async function ClubIdentity({ place }: Props) {
       ? t("line", { legalName: identity.legalName, club: CLUB_NAME, cif: identity.cif })
       : t("lineNoCif", { legalName: identity.legalName, club: CLUB_NAME })
     : null;
-  // The president's name the club typed, under the name (§1056).
-  const president =
-    showsAt(shown, "president", place) && shown.presidentName ? t("president", { name: shown.presidentName }) : null;
+  // The president's name the club typed, under the name (§1056); untyped, the one `club/legal.json` names (§1060).
+  const presidentName = shown.presidentName ?? CLUB_PRESIDENT_NAME;
+  const president = showsAt(shown, "president", place) && presidentName ? t("president", { name: presidentName }) : null;
   // The address the club typed for the site, never `CLUB_REGISTERED_ADDRESS` (its building, staircase and flat).
   const seat = showsAt(shown, "seat", place) && shown.seatAddress ? t("seat", { address: shown.seatAddress }) : null;
   const emails = showsAt(shown, "email", place) ? await cachedShownContactAddresses() : [];

@@ -91,3 +91,12 @@ describe("§549 robots.txt on production", () => {
     expect(isBlocked(address)).toBe(false);
   });
 });
+
+describe("BR-REQ-070-03 criterion 5 (§1060) the training crawlers are allowed", () => {
+  it("is one rule for every user-agent: no AI crawler is named, so none is refused anything a person may read", () => {
+    const rules = robots().rules;
+    const list = Array.isArray(rules) ? rules : [rules];
+    expect(list.map((rule) => rule.userAgent)).toEqual(["*"]);
+    for (const address of ["/ro/evenimente", "/en/events", "/ro/galerie"]) expect(isBlocked(address), address).toBe(false);
+  });
+});
