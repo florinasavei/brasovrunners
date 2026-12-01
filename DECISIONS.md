@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.24-2026-12-01 -->
+<!-- PROJECT_BASELINE: BR-V5.25-2026-12-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.24-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.25-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32231,3 +32231,13 @@ The text is plain and drawn by four rules: its first line is the title, always i
 **Refused.** A band above the header of every public page — the first build — which the owner moved to the runs page the same day. **Not in this change.** A dismiss button (it stays until the club unticks it), dates it starts and ends on, several notices at once, rich text, and the notice on other pages, in emails or in PDFs.
 
 Baseline `BR-V5.24-2026-12-01`.
+
+## 1058. «Anunț fixat» gets room to read
+
+**The owner, 2026-12-01, of the first statement on production:** «nu îmi place deloc cum arată această comunicare, nu e spațiată, arată ca naiba», then «trebuie un pic de padding sus și jos la acest container».
+
+**Decision.** The notice's card (§1057) is drawn at the reading size: the text at the body size on a 1.7 line, a gap between paragraphs, list items apart, the title larger and ruled off from the text while open, more room inside the card above the title, under the last line and at the sides from a tablet up, and more space under the card before «Alergări». The card is no wider than 960 pixels, so a line holds about a hundred characters on a laptop instead of two hundred; on a phone it keeps the whole width. Nothing else changes: the same text rules, the same fold, the same setting and the same backoffice preview, which draws the same card.
+
+**Refused.** A narrow text column inside a full-width card: tried on the live page first, it left half the card empty.
+
+Baseline `BR-V5.25-2026-12-01`.

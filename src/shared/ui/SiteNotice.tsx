@@ -10,7 +10,7 @@ import { FOLD_GLYPH_INLINE_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
 const EDGE_SX = { bgcolor: "background.paper", borderLeft: 4, borderLeftColor: "primary.main" } as const;
 
 /**
- * Room to read (§NNN; the owner, 2026-12-01, of the first statement on production: «nu e spațiată, arată ca naiba»,
+ * Room to read (§1058; the owner, 2026-12-01, of the first statement on production: «nu e spațiată, arată ca naiba»,
  * then «trebuie un pic de padding sus și jos la acest container»): wider sides from a tablet up, room above the title
  * and under the last line.
  */
@@ -114,7 +114,7 @@ export function NoticeFold({ text, open, titleId }: { text: string; open: boolea
  * «Vreau să fie pe pagina de alergări»). Nobody can dismiss it: it stays until the club unticks it. The
  * page passes the text in force in its language, or draws nothing. Here, beside the other public
  * pieces, because `modules/appearance/ui` is the backoffice's alone (§848). No wider than a column one
- * reads without losing the line (§NNN): 960 pixels on a laptop, about a hundred characters a line
+ * reads without losing the line (§1058): 960 pixels on a laptop, about a hundred characters a line
  * instead of two hundred; a phone's whole width.
  */
 export default function SiteNotice({ text, open }: { text: string; open: boolean }) {
