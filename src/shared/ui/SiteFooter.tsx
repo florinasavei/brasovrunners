@@ -12,6 +12,7 @@ import { OPEN_METEO_SITE } from "@/modules/weather/domain/credit";
 import { weatherListWords } from "@/modules/weather/words";
 import { telHref } from "@/modules/contact/domain/public-phone";
 import { cachedPublicPhone, cachedShownContactAddresses } from "@/modules/public-cache/reads";
+import { CLUB_NAME } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
 import { UNDER_LOOK } from "@/theme/look";
 import BuildBadge from "./BuildBadge";
@@ -446,6 +447,10 @@ export default async function SiteFooter() {
               {/* The club's legal name and CIF (§565), inside the fold after its links (§582, amending §565): one
                   line of the panel, nothing while the legal name is unset. */}
               <ClubIdentity place="footer" />
+              {/* The copyright line (§1060): the club's name and this year, its own line of the panel. */}
+              <Box component="span" data-testid="footer-copyright">
+                {footer("copyright", { year: new Date().getFullYear(), club: CLUB_NAME })}
+              </Box>
               {/* The last line (§480, amending §385): Open-Meteo's credit and the stamp, side by side
                   from `sm` and one under the other on a phone, at the panel's 14 pixels. */}
               <Box

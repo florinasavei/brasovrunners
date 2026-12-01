@@ -32,10 +32,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
     en: "9283b9a3be8c6e1d416a5c9b5fe6c180171892cf091a9f8448dbb01790a40813",
     both: "9fdef0318510a7786f2464f01c285e27d9faed1ef32b867c8504cf22aa12b15f",
   },
+  // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
+  // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.
   TERMS: {
-    ro: "d4f30d2e01521edb464620af19d13fc0af7f3179c40ee2c7cb57b2290162e05c",
-    en: "caad1396449f473aefd7d5f8476c8780fff8265539027a513ca5c76b83819c38",
-    both: "4354c626ce190197b1508520fa25bbfabff99e847e391e5a12f78b3d4a6e4d3a",
+    ro: "1c72d26cacee1dcbbdc2994e4fdd324bd64f2a69a5c4f0f8016ea5bb074b81e4",
+    en: "a2d5c107496f5e5045927d4d47a4e67b7448d7c0568e6a96b8eb83788ef4d3f5",
+    both: "ed7abb9aababb187d76cda7fba70bcc1e5005d46fee36d40dfbe36f2dadc3c47",
   },
   EVENT_DECLARATION: {
     ro: "63c45e16d2b21d6ff4af207718cd2c422b5c29bdf54188cf29e9283ca58d2b09",

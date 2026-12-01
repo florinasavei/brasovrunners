@@ -12,13 +12,22 @@
       "ro": "Pentru un cont Gmail obișnuit, Google prelucrează datele și după propriile reguli, nu doar în numele nostru.",
       "en": "For an ordinary Gmail account, Google also processes data under its own terms, not only on our behalf."
     },
-    "name": { "ro": "Gmail", "en": "Gmail" },
-    "theClubs": { "ro": "Gmail-ul clubului", "en": "the club's Gmail" },
+    "name": {
+      "ro": "Gmail",
+      "en": "Gmail"
+    },
+    "theClubs": {
+      "ro": "Gmail-ul clubului",
+      "en": "the club's Gmail"
+    },
     "withCompany": {
       "ro": "căsuța Gmail a clubului (Google Ireland Ltd.)",
       "en": "the club's Gmail mailbox (Google Ireland Ltd.)"
     },
-    "company": { "ro": "Google", "en": "Google" }
+    "company": {
+      "ro": "Google",
+      "en": "Google"
+    }
   },
   "photoChannels": {
     "ro": "Facebook, Instagram (Meta) sau Strava",
@@ -27,5 +36,13 @@
   "prizeMoney": {
     "ro": "Nu se acordă premii în bani.",
     "en": "No prize money is awarded."
+  },
+  "president": {
+    "ro": "Enescu Ardeleanu Amalia Florentina",
+    "en": "Enescu Ardeleanu Amalia Florentina"
+  },
+  "identity": {
+    "ro": "Numele clubului, prescurtarea „BVR” și semnele după care este recunoscut sunt ale asociației, reprezentată de președintele ei. Nimeni altcineva nu poate vorbi, organiza evenimente, strânge înscrieri sau bani ori deschide conturi și pagini în numele clubului sau sub aceste nume fără acordul scris al asociației.",
+    "en": "The club's name, the short name “BVR” and the signs by which it is known belong to the association, represented by its president. Nobody else may speak, organise events, collect registrations or money, or open accounts and pages on the club's behalf or under these names without the association's written agreement."
   }
 }
