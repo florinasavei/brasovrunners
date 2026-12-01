@@ -4565,7 +4565,7 @@
         "publicListPeriod": "Privacy notice only: how long the public participant list stays up after the event, from “Deadlines”, unit included; after that the list closes by itself",
         "newsletterTopics": "Privacy notice only: the topics of the contact page's subscription. Without it in the notice in force, the subscription does not show",
         "teamPage": "Privacy notice only: the team page's name, in quotation marks. With it in the notice in force, /admin/tasks counts the page as described",
-        "membersSignIn": "Privacy notice only: who holds the members' sign-in accounts — Microsoft Entra External ID where the site signs them in there, Zitadel otherwise. Members sign in through Microsoft only while the notice in force contains it",
+        "membersSignIn": "Privacy notice only: who holds the members' accounts, Microsoft Entra External ID or Zitadel. Members sign in through Microsoft only while the notice in force contains it",
         "series": "Only in the group-run declarations: the series' name, when the run repeats. The sentence that names it shows only for a series; a one-day run keeps the sentence with '{{event}}' and '{{eventDate}}'",
         "seriesRhythm": "Only in the group-run declarations: how often the series repeats, read off its dates (“every Tuesday at 18:30”)",
         "seriesPlace": "Only in the group-run declarations: the series' usual starting place",
