@@ -142,6 +142,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.24` | a notice pinned at the top of «Alergări» (§1057) |
 | `BR-V5.23` | the association's president under its name (§1056) |
 | `BR-V5.22` | Present and no-show message groups; the «Timp» column (§1055) |
 | `BR-V5.21` | Enter never sends the participant message; the after-race thank-you template (§1054) |

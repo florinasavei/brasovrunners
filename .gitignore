@@ -50,3 +50,6 @@ npm-debug.log*
 
 # Agent worktrees (Claude Code workflows) — never part of the repository
 .claude/worktrees/
+
+# Local-only files the club has not published (a logo before its trademark is filed) — the repository is public
+.private/

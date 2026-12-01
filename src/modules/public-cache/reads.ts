@@ -18,6 +18,8 @@ import { DEFAULT_SITE_FONT_SIZE_SETTING, parseSiteFontSize, type SiteFontSizeSet
 import { readSiteFontSize } from "@/modules/appearance/site-font-size";
 import { DEFAULT_SITE_LOOK_SETTING, parseSiteLook, type SiteLookSetting } from "@/modules/appearance/domain/site-look";
 import { readSiteLook } from "@/modules/appearance/site-look";
+import { DEFAULT_SITE_NOTICE_SETTING, parseSiteNotice, type SiteNoticeSetting } from "@/modules/appearance/domain/site-notice";
+import { readSiteNotice } from "@/modules/appearance/site-notice";
 import { DEFAULT_HOME_PAGE_SETTING, type HomePageSetting, parseHomePage } from "@/modules/appearance/domain/home-page";
 import { readHomePage } from "@/modules/appearance/home-page";
 import { readMenuOrder } from "@/modules/content/menu/menu-order";
@@ -1234,6 +1236,23 @@ export async function cachedSiteLook(): Promise<SiteLookSetting> {
     return parseSiteLook(read.value);
   } catch {
     return DEFAULT_SITE_LOOK_SETTING;
+  }
+}
+
+/**
+ * «Anunț fixat» (§1057): the notice at the top of the «Alergări» page, read by that page beside its
+ * rows and cached like the settings above, so no view of it wakes the database for a notice — a save
+ * expires it (`updateSiteNotice`). When the database cannot answer, the last good copy (§447), then
+ * off: never a page that fails over its notice.
+ */
+export async function cachedSiteNotice(): Promise<SiteNoticeSetting> {
+  try {
+    const read = await readWithLastGood("settings:site-notice", () =>
+      publicRead(["settings.site-notice"], ["settings"], async () => (await readSiteNotice(getDb())).setting),
+    );
+    return parseSiteNotice(read.value);
+  } catch {
+    return DEFAULT_SITE_NOTICE_SETTING;
   }
 }
 
