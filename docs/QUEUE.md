@@ -142,6 +142,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.26` | «Anunț fixat»: a title and the rich-text editor (§1059) |
 | `BR-V5.25` | «Anunț fixat» easier to read (§1058) |
 | `BR-V5.24` | a notice pinned at the top of «Alergări» (§1057) |
 | `BR-V5.23` | the association's president under its name (§1056) |
