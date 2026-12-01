@@ -47,6 +47,7 @@ import {
   describesRsvpAskAnswerers,
   describesRsvpMember,
   describesTeamPage,
+  describesMembersSignIn,
   MINIMUM_AGE_MERGE_FIELD,
   mergeFieldsIn,
   namesGroupRunMinor,
@@ -669,6 +670,15 @@ export async function noticeDescribesNewsletter<T extends Record<string, unknown
 export async function noticeDescribesTeamPage<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesTeamPage(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force says who holds the members' sign-in accounts (§NNN) — in every language, like
+ * `noticeDescribesTeamPage`. The gate for the members' Entra sign-in (`membersSignInByEntra`).
+ */
+export async function noticeDescribesMembersSignIn<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesMembersSignIn(notice.body));
 }
 
 /**

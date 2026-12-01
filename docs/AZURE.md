@@ -313,17 +313,50 @@ That would cost more than the other parts:
 
 **Not prepared now.** Revisit at the December review with the CPU numbers.
 
-## Part 4: staff sign-in stays on Zitadel
+## Part 4: the team stays on Zitadel; the members sign in at Entra External ID
 
-Zitadel Free costs nothing and works. Its limits are 100 daily active users, one administrator and no
-custom domain (PLATFORM's table). Microsoft Entra ID's free tier could replace it, but:
+Zitadel Free keeps the team: volunteers, organisers, administrators. Its limits are 100 daily active
+users, one administrator and no custom domain (PLATFORM's table). Moving the team would change
+`DECISIONS.md` §26, re-invite everybody and save nothing.
 
-- it would change `DECISIONS.md` §26;
-- it would re-invite every staff member;
-- it would put sign-in behind a tenant tied to the grant;
-- it saves nothing.
+The club's **members** have their own door since `DECISIONS.md` §NNN: an Entra External ID tenant, so the
+backoffice's people and the members are two directories and Zitadel's 100 daily users are the team's
+alone. External ID is free up to 50 000 monthly active users; members sign in by a one-time code sent to
+their address, no password.
 
-Reconsider only if Zitadel's single administrator or its missing custom domain becomes a real problem.
+### The members' sign-in
+
+**What exists (2026-11-30).** The external tenant `bvrmembri` (`bvrmembri.onmicrosoft.com`), created
+from the subscription into `rg-brasovrunners-shared`, data location Europe, country Romania, billed per
+monthly active user (free under 50 000). Its tenant id is `AZURE_MEMBERS_TENANT_ID` in `.env.local`. One
+tenant serves both environments; each environment has its own application in it.
+
+**The CLI, in its own profile** (the tenant is not the subscription's, so it gets a profile of its own):
+
+```bash
+export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners-members"
+az config set core.enable_broker_on_windows=false core.login_experience_v2=off   # once
+az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions            # as AZURE_ADMIN_USER_2
+```
+
+**Per environment, once:**
+
+1. An application registration, single tenant, a **Web** redirect URI
+   `<APP_BASE_URL>/api/auth/callback/microsoft-entra-id`, a client secret, and the optional ID-token
+   claim `email`.
+2. The sign-up and sign-in user flow with **Email one-time passcode**, linked to that application.
+3. On the Vercel project, the three values: `AUTH_MICROSOFT_ENTRA_ID_ID` (the application id),
+   `AUTH_MICROSOFT_ENTRA_ID_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ISSUER`
+   (`https://bvrmembri.ciamlogin.com/<tenant id>/v2.0`). Redeploy.
+
+**It switches on only when the club approves the notice.** The privacy notice's template names who holds
+the members' accounts as `{{membersSignIn}}`. Until the version in force names it in both languages,
+members keep signing in at Zitadel, with the three values set or not; once it does, `/sign-in?to=members`
+goes to Entra and Zitadel refuses a member. On production that is the club's press in `/admin/legal`
+(«start from the platform's text»), after the values are set.
+
+**Moving somebody between the doors** is the role on «Echipa» and «Retrimite invitația»: a member made a
+colleague gets Zitadel's account; a colleague made a member gets the one-time-code steps.
 
 ## Sources (read 2026-11-08)
 

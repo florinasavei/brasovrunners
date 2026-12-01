@@ -4228,7 +4228,10 @@
       "developmentOnly": "Development identities, on a local machine and in tests only. These are not real people.",
       "action": "Sign in",
       "membersTitle": "Members' sign-in",
-      "membersLead": "Sign in with the address the club made your member account for."
+      "membersLead": "Sign in with the address the club made your member account for.",
+      "membersCodeLead": "Sign in with the address the club made your member account for: you get a one-time code by email, no password. The first time, you create your account with that same address.",
+      "membersElsewhere": "A club member? Members sign in on their own page.",
+      "membersElsewhereAction": "Members' sign-in"
     },
     "staff": {
       "title": "Staff",
@@ -4562,6 +4565,7 @@
         "publicListPeriod": "Privacy notice only: how long the public participant list stays up after the event, from “Deadlines”, unit included; after that the list closes by itself",
         "newsletterTopics": "Privacy notice only: the topics of the contact page's subscription. Without it in the notice in force, the subscription does not show",
         "teamPage": "Privacy notice only: the team page's name, in quotation marks. With it in the notice in force, /admin/tasks counts the page as described",
+        "membersSignIn": "Privacy notice only: who holds the members' sign-in accounts — Microsoft Entra External ID where the site signs them in there, Zitadel otherwise. Members sign in through Microsoft only while the notice in force contains it",
         "series": "Only in the group-run declarations: the series' name, when the run repeats. The sentence that names it shows only for a series; a one-day run keeps the sentence with '{{event}}' and '{{eventDate}}'",
         "seriesRhythm": "Only in the group-run declarations: how often the series repeats, read off its dates (“every Tuesday at 18:30”)",
         "seriesPlace": "Only in the group-run declarations: the series' usual starting place",

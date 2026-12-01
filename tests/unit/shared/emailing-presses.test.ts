@@ -495,8 +495,9 @@ const OPT_OUT_PRESSES: Readonly<Record<string, { file: string; passes: RegExp }>
   assignVolunteerAction: { file: VOLUNTEERS, passes: /runVolunteer\([^;]*, press, sendEmail\)/ },
   unassignVolunteerAction: { file: VOLUNTEERS, passes: /runVolunteer\([^;]*, press, sendEmail\)/ },
   recordPaperVolunteerGuardianAction: { file: VOLUNTEERS, passes: /recordPaperVolunteerGuardian\([^;]*\{ sendEmail \},?\s*\)/ },
-  // §1000: beside it whether the press asks Zitadel (`zitadelInvite`), which «… fără invitație» never does.
-  inviteStaffAction: { file: ADMIN, passes: /\{ tierId: [^}]*, sendEmail, zitadelInvite \}/ },
+  // §1000: beside it whether the press asks Zitadel (`zitadelInvite`), which «… fără invitație» never does; and, once members
+  // sign in at Entra (§NNN), whether the invited member's invitation says Entra's code instead (`membersAtEntra`).
+  inviteStaffAction: { file: ADMIN, passes: /\{ tierId: [^}]*, sendEmail, zitadelInvite(?:, membersAtEntra: memberAtEntra)? \}/ },
   inviteMembersAction: { file: ADMIN, passes: /inviteMembers\([^;]*\bsendEmail,/ },
   moveShopOrderAction: { file: SHOP, passes: /moveOrderByClub\(getDb\(\), \{ actor, orderId, verb, sendEmail \}\)/ },
 };

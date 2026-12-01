@@ -58,6 +58,7 @@ import { DELIVERY_CHOICE_FIELD, deliveryChoiceOf } from "@/modules/notifications
 import { sendNowRefusalCode } from "@/modules/notifications/send-at-once";
 import { inEmailPress } from "@/modules/notifications/press";
 import { DEV_STAFF_COOKIE, requireStaff, requireStaffCapability } from "@/modules/staff-identity/session";
+import { membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
 import { DEV_STAFF_SIGNED_IN_COOKIE } from "@/modules/staff-identity/dev-staff-cookie";
 import {
   type InviteOutcome,
@@ -1613,8 +1614,10 @@ export async function inviteStaffAction(_previous: FormOutcome | null, form: For
     // the club's invitation nor Zitadel's account and its password email; «Retrimite invitația» sends both later.
     const sendEmail = sendEmailOf(form);
     // Zitadel asked for the account after the row commits (§123): the club's invitation then says Zitadel's steps and waits
-    // for its answer (§1000). «… fără invitație» asks Zitadel nothing.
-    const zitadelInvite = sendEmail && asksZitadel();
+    // for its answer (§1000). «… fără invitație» asks Zitadel nothing. A member, once members sign in at Entra (§NNN), is asked of
+    // nobody: the invitation says Entra's one-time code, and Zitadel keeps the team's accounts alone.
+    const memberAtEntra = text(form, "role") === "MEMBER" && (await membersSignInByEntra(getDb(), new Date()));
+    const zitadelInvite = sendEmail && asksZitadel() && !memberAtEntra;
     try {
       // The coarse gate first, so a non-Administrator never reaches the service; the service
       // asserts it again for callers that are not this action.
@@ -1632,11 +1635,15 @@ export async function inviteStaffAction(_previous: FormOutcome | null, form: For
           role: text(form, "role") as StaffRole,
           preferredLocale: toLocale(form.get("preferredLocale")),
         },
-        { tierId: tierId === "" ? null : tierId, sendEmail, zitadelInvite },
+        { tierId: tierId === "" ? null : tierId, sendEmail, zitadelInvite, membersAtEntra: memberAtEntra },
       );
       if (!sendEmail) {
         // Added, told nothing: the banner and the toast say so, and Zitadel is not asked.
         outcome = { saved: "invited", ...mailSkippedOf(sendEmail) };
+        toast = outcome;
+      } else if (memberAtEntra) {
+        // A member at Entra (§NNN): the club's invitation is the whole verb — the account is made at the first sign-in.
+        outcome = { saved: "invited" };
         toast = outcome;
       } else {
         // The allowlist row exists; now the account and its invitation, where Zitadel is the
@@ -1688,8 +1695,10 @@ export async function inviteMembersAction(_previous: FormOutcome | null, form: F
     // The question's answer (slice 4, §976): «Adaugă membrii fără invitații», the members are added and nobody is written to —
     // no invitation queued, no Zitadel account asked for; «Retrimite invitația» on each row sends both later.
     const sendEmail = sendEmailOf(form);
-    // As «Adaugă»'s (§1000): each invitation says Zitadel's steps and waits for Zitadel's answer for that member.
-    const zitadelInvite = sendEmail && asksZitadel();
+    // As «Adaugă»'s (§1000): each invitation says Zitadel's steps and waits for Zitadel's answer for that member — unless members
+    // sign in at Entra (§NNN): then no Zitadel account is asked for, and each invitation says Entra's one-time code.
+    const membersAtEntra = await membersSignInByEntra(getDb(), new Date());
+    const zitadelInvite = sendEmail && asksZitadel() && !membersAtEntra;
     try {
       const actor = await requireStaffCapability(canManageStaff);
       press.by(actor.id);
@@ -1701,10 +1710,11 @@ export async function inviteMembersAction(_previous: FormOutcome | null, form: F
         tierId: tierId === "" ? null : tierId,
         sendEmail,
         zitadelInvite,
+        membersAtEntra,
       });
       const released: ReleasedInvitation[] = [];
       const lines: MemberAccountLine[] =
-        env.STAFF_AUTH_MODE === "provider" && sendEmail
+        env.STAFF_AUTH_MODE === "provider" && sendEmail && !membersAtEntra
           ? await createMemberAccounts([...added, ...existing], async (member) => {
               const invite = await inviteZitadelUser({ email: member.email, displayName: member.displayName, locale: member.preferredLocale as Locale });
               // That member's invitation leaves once Zitadel answered for them (§1000); an address already a member has none waiting.
@@ -1783,22 +1793,26 @@ export async function resendStaffInviteAction(_previous: FormOutcome | null, for
       // «Trimite acum» or «Pune la coadă» (§540): the dialog's answer, the queue when none was offered.
       const delivery = deliveryChoiceOf(form.get(DELIVERY_CHOICE_FIELD));
       // Zitadel asked again after the row is queued (§123): the invitation says its steps and waits for its answer (§1000).
+      const membersAtEntra = await membersSignInByEntra(getDb(), new Date());
       const zitadelInvite = asksZitadel();
-      const member = await resendStaffInvitation(getDb(), actor, text(form, "email"), new Date(), delivery, { zitadelInvite });
+      const member = await resendStaffInvitation(getDb(), actor, text(form, "email"), new Date(), delivery, { zitadelInvite, membersAtEntra });
+      // A member at Entra (§NNN) has no Zitadel account to make: the invitation is Entra's one-time code, due at once. A colleague
+      // who was a member gets Zitadel's account now — the way a role change moves somebody to the team's door.
+      const atEntra = membersAtEntra && !isBackofficeRole(member.role);
       // An account never made — added «fără invitație» (slice 4) — is made now (`reinviteZitadelUser`).
       const invite =
-        env.STAFF_AUTH_MODE === "provider"
+        env.STAFF_AUTH_MODE === "provider" && !atEntra
           ? await reinviteZitadelUser({ email: member.email, displayName: member.displayName, locale: member.preferredLocale as Locale })
           : ({ kind: "unconfigured" } as const);
       // Before the response (§1000): a minute and a half after Zitadel's own email, sent then by this press, «Trimite acum» or
       // «Pune la coadă» (§1021); due at once when no email of Zitadel's is coming, for «Trimite acum»'s drain or the queue's (§540).
-      if (zitadelInvite) sendInvitationsAtTheirTurn([await releaseAfterZitadel(member.id, invite)]);
-      outcome = { saved: "reinvited", invite: invite.kind, ...(invite.kind === "failed" ? { reason: invite.reason.slice(0, 120) } : {}) };
+      if (zitadelInvite && !atEntra) sendInvitationsAtTheirTurn([await releaseAfterZitadel(member.id, invite)]);
+      outcome = atEntra ? { saved: "reinvited" } : { saved: "reinvited", invite: invite.kind, ...(invite.kind === "failed" ? { reason: invite.reason.slice(0, 120) } : {}) };
       // The provider's answer rides along: a failed or unconfigured Zitadel invite holds the green toast back (§171, §288),
       // and an info toast says what the club's own invitation was and when it leaves (`PROVIDER_FAILED_TOASTS`). Without
       // Zitadel as the provider there is no account to fail — the switcher signs people in — so the toast is the act's own,
       // as `inviteStaffAction`'s is.
-      if (env.STAFF_AUTH_MODE !== "provider") toast = delivery === "now" ? { saved: "reinvitedNow" } : { saved: "reinvited" };
+      if (env.STAFF_AUTH_MODE !== "provider" || atEntra) toast = delivery === "now" ? { saved: "reinvitedNow" } : { saved: "reinvited" };
       else if (!providerDone(invite.kind)) toast = { saved: "reinvitedProviderFailed" };
       else if (delivery === "now") toast = { ...outcome, saved: "reinvitedNow" };
     } catch (error) {

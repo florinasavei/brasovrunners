@@ -4228,7 +4228,10 @@
       "developmentOnly": "Identități de dezvoltare, doar pe calculatorul local și în teste. Nu sunt persoane reale.",
       "action": "Autentificare",
       "membersTitle": "Autentificare membri",
-      "membersLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru."
+      "membersLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru.",
+      "membersCodeLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru: primești pe email un cod de unică folosință, fără parolă. Prima dată îți faci contul, cu aceeași adresă.",
+      "membersElsewhere": "Ești membru al clubului? Membrii intră pe pagina lor.",
+      "membersElsewhereAction": "Autentificare membri"
     },
     "staff": {
       "title": "Echipa",
@@ -4562,6 +4565,7 @@
         "publicListPeriod": "Doar în nota de confidențialitate: cât rămâne pe site lista publică de participanți după eveniment, din „Termene”, cu unitatea inclusă; după aceea lista se închide singură",
         "newsletterTopics": "Doar în nota de confidențialitate: temele abonării de pe pagina de contact. Fără el în nota în vigoare, abonarea nu apare",
         "teamPage": "Doar în nota de confidențialitate: numele paginii Echipa, între ghilimele. Cu el în nota în vigoare, /admin/tasks consideră pagina descrisă",
+        "membersSignIn": "Doar în nota de confidențialitate: cine ține conturile de autentificare ale membrilor — Microsoft Entra External ID unde site-ul îi autentifică acolo, altfel Zitadel. Membrii intră prin Microsoft doar cât nota în vigoare îl conține",
         "series": "Doar în declarațiile alergărilor de grup: numele seriei, când alergarea se repetă. Propoziția care îl conține apare doar la o serie; la o alergare de o zi rămâne propoziția cu '{{event}}' și '{{eventDate}}'",
         "seriesRhythm": "Doar în declarațiile alergărilor de grup: cât de des se repetă seria, citit din datele ei („în fiecare marți, la 18:30”)",
         "seriesPlace": "Doar în declarațiile alergărilor de grup: locul de plecare obișnuit al seriei",

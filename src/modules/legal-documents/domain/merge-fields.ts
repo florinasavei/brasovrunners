@@ -538,6 +538,14 @@ export const NEWSLETTER_MERGE_FIELD = "newsletterTopics";
 export const TEAM_PAGE_MERGE_FIELD = "teamPage";
 
 /**
+ * The privacy notice's marker for who holds the club members' sign-in accounts (§NNN): filled with that provider's name in
+ * the reader's language — Microsoft Entra External ID where this site signs its members in there, Zitadel otherwise
+ * (`staff-identity/members-sign-in.ts`), so the approved sentence is true on every environment. A member signs in at Entra only
+ * while the notice in force names it in every language (`describesMembersSignIn`).
+ */
+export const MEMBERS_SIGN_IN_MERGE_FIELD = "membersSignIn";
+
+/**
  * The privacy notice's marker for the offers and benefits (§562): the register form's optional
  * «Vreau să primesc oferte și beneficii de la <club> și partenerii săi.». The same two-in-one
  * as the list's socials above: filled, when the notice is shown, with the box's own words, quoted
@@ -643,6 +651,7 @@ export const MERGE_FIELDS = [
   RSVP_MEMBER_MERGE_FIELD,
   NEWSLETTER_MERGE_FIELD,
   TEAM_PAGE_MERGE_FIELD,
+  MEMBERS_SIGN_IN_MERGE_FIELD,
   PROMOTIONAL_MATERIALS_MERGE_FIELD,
   PROMOTIONAL_MATERIALS_SHARED_MERGE_FIELD,
   GMAIL_FALLBACK_MERGE_FIELD,
@@ -1017,6 +1026,11 @@ export function describesRaffle(body: unknown): boolean {
 /** Whether a privacy notice describes the team page (§459): it names `{{teamPage}}`. Pure. */
 export function describesTeamPage(body: unknown): boolean {
   return mergeFieldsIn(body).has(TEAM_PAGE_MERGE_FIELD);
+}
+
+/** Whether a privacy notice says who holds the members' sign-in accounts (§NNN): it names `{{membersSignIn}}`. Pure. */
+export function describesMembersSignIn(body: unknown): boolean {
+  return mergeFieldsIn(body).has(MEMBERS_SIGN_IN_MERGE_FIELD);
 }
 
 /**
