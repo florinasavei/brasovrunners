@@ -1,0 +1,7 @@
+{
+  "branch": "docs/repo-names-its-owner",
+  "decisionsTitle": "The repository names the association that owns it",
+  "decisionsSection": "**The owner, 2026-11-24:** «trebuie și pe GitHub să scriem despre asociație și cui aparține: … (Brașov Runners) · CIF … · Sediul: …», and «trebuie să mă asigur că și pe GitHub președinte asociație e …».\n\n**Decision.** `README.md` (a «Cui aparține · Who owns it» section) and `LICENSE` (the copyright line) name the association, its CIF, the seat as the site prints it and its president. They are the only two files that may carry the legal name and the CIF: `mayCarryClubFact` in `scripts/club-facts-values.mjs` lets `secrets:check` and the §565 no-literal test pass those two values there and nowhere else. `CLUB_REGISTERED_ADDRESS` (its building, staircase and flat) stays out of every file, and the code still composes the identity from the environment, so another club's deployment shows its own.\n\n**Amends** §565 (no legal fact in any tracked file) for those two files alone. The site's president line (the previous release) keeps its name in the setting, typed once in the card.",
+  "changelogLine": "- **The repository names its owner** — the README and the licence name the association, its CIF, its seat and its president. §NNN.",
+  "batchLine": "the repository names the association that owns it"
+}

@@ -12239,7 +12239,7 @@ the screen still showed 5 beside them — two numbers for one person, neither vi
 *The number somebody was told is the number they keep*, and it stops being provisional.
 
 **The consents survive a rejected submission**, reversing that part of §142. The owner, watching
-it happen: "vreau sa persist inclusiv bifele, sa nu se enerveze the organizer colleague … gen vreau ca dani sa mai
+it happen: "vreau sa persist inclusiv bifele, sa nu se enerveze the organizer colleague … gen vreau ca [colegul] sa mai
 apese inca o data submit si atat!" The reasoning for dropping them was thinner than it looked: the
 tick that counts is the one on the submission that **succeeds**, and that is the one the row
 records with its version and timestamp. Making somebody re-tick three boxes to recover from a
