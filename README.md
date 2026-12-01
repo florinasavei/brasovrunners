@@ -765,8 +765,8 @@ Summary of [`SETUP.md`](./SETUP.md) §29, which is authoritative.
 
 ## Ownership
 
-Brașov Runners is an association; its president, Enescu Ardeleanu Amalia Florentina, represents
-it (`DECISIONS.md` §NNN). The name, «BVR» and the club's identity are the association's, as
+Brașov Runners is Asociația Sportivă Alergători cu Jumătate de Normă (Brașov Runners) · CIF 52207751;
+its president, Enescu Ardeleanu Amalia Florentina, represents it (`DECISIONS.md` §NNN). The name, «BVR» and the club's identity are the association's, as
 [`LICENSE`](./LICENSE) says; the club's own facts live in `club/` and the environment, never in `src/`.
 
 Brașov Runners must own the repository, domain, hosting, database, authentication, email, storage, billing, and recovery access. A freelancer receives least-privilege access and must not remain the only person capable of recovering production.
