@@ -1,0 +1,13 @@
+{
+  "branch": "feat/registrations-sort-by-time",
+  "decisionsTitle": "The registrations list sorts by «Timp»",
+  "decisionsSection": "**The owner, 2026-11-30**, of the registrations list's «Timp» column (§1055): «si vreau sa pot ordona dupa timp», then «I also wanna be able to sort by the time man...».\n\n**Decision.** «Timp» is a sortable column, fastest first on the first press. The order is the cell's own reading: the finishers by the time it shows (chip, else gun), fastest first or slowest first; then a result that is not a finish (DNF, DNS, DSQ); then a check-in with no result; then everybody else. Those groups keep that order whichever way the time runs, so flipping the arrow never puts the people with no time on top. Ties keep the list's own tie-breakers. Read only: nothing is stored, no column, no migration.\n\n**Not in this change.** Editing the time from the row, the kit summary's finishers and the eight-step «Unde a ajuns» — asked the same evening, each its own change.",
+  "changelogLine": "- **Sort the registrations by «Timp»** — finishers fastest first (or slowest), then DNF/DNS/DSQ, then checked in, then the rest. §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-037-05",
+      "text": "The registrations list sorts by «Timp»: the finishers by their shown time either way, then another result, then a check-in with no result, then the rest (2026-11-30, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "batchLine": "the registrations list sorts by «Timp»"
+}
