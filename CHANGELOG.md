@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.25-2026-12-01
+
+- **«Anunț fixat» easier to read** — the text at the body size with space between paragraphs and inside the card, the title ruled off, the card at most 960 px wide. §1058.
 ## BR-V5.24-2026-12-01
 
 - **«Anunț fixat»** — a notice the club writes under «Setări» → «Aspect», in both languages, shown first on the «Alergări» page until it is unticked; folded under its first line, or open. §1057.
