@@ -37,7 +37,7 @@ const SUMMARY_TITLE_SX = { ...TITLE_SX, display: "block" } as const;
 const PIN_SX = { ...FOLD_GLYPH_INLINE_SX, color: "primary.main" } as const;
 
 /**
- * The text as the site's renderer draws it (`RichText`, §NNN), held to the reading size of §1058 from here — the
+ * The text as the site's renderer draws it (`RichText`, §1059), held to the reading size of §1058 from here — the
  * renderer is the one every page shares: a paragraph on a 1.7 line, 14 pixels under the block before it; a list item
  * 8 pixels from the next; a heading with room above it; no margin under the last block, where the card's own room is;
  * a link a little bolder, broken anywhere rather than past the edge. The selectors outrank the renderer's own classes.
@@ -90,7 +90,7 @@ export function NoticeFold({ title, body, open, titleId }: { title: string; body
  * «Vreau să fie pe pagina de alergări»). Nobody can dismiss it: it stays until the club unticks it. The
  * page passes the notice in force in its language, or draws nothing. Here, beside the other public
  * pieces, because `modules/appearance/ui` is the backoffice's alone (§848). The width of the page's
- * column, as the runs under it (§NNN; the owner, 2026-12-01: «vreau ca acest card să fie cât e
+ * column, as the runs under it (§1059; the owner, 2026-12-01: «vreau ca acest card să fie cât e
  * domeniul»), replacing §1058's 960 pixels; the room inside the card stays.
  */
 export default function SiteNotice({ title, body, open }: { title: string; body: RichTextDoc; open: boolean }) {

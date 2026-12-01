@@ -15,7 +15,7 @@ import { EMPTY_DOC, parseRichText, type RichTextDoc } from "@/modules/content/ri
 import { isRichTextField, isTranslatableEnglishField, romanianTwinCandidates } from "@/modules/translate/domain/fields";
 
 /**
- * §1057, §NNN — «Anunț fixat»: a title of one plain line and a document of the site's rich-text editor
+ * §1057, §1059 — «Anunț fixat»: a title of one plain line and a document of the site's rich-text editor
  * in each language, held to the editor's allowlist, off for anything the code cannot read. The first
  * shape — one plain text whose first line was the title, drawn by four rules (an empty line a paragraph,
  * «* » an item, an http(s) or www. address a link) — is read into the new one, so the notice production

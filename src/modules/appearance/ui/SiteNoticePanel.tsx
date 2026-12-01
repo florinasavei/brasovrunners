@@ -29,7 +29,7 @@ type Props = {
 };
 
 const LANGUAGES = ["ro", "en"] as const;
-/** Each language's boxes, named as the service refuses them: a plain title and a rich text «Tradu cardul» already translates (§NNN). */
+/** Each language's boxes, named as the service refuses them: a plain title and a rich text «Tradu cardul» already translates (§1059). */
 const { title: TITLE_FIELD, body: BODY_FIELD } = SITE_NOTICE_FIELDS;
 const TITLE_LABEL = { ro: "siteNotice.titleRo", en: "siteNotice.titleEn" } as const;
 const TEXT_LABEL = { ro: "siteNotice.textRo", en: "siteNotice.textEn" } as const;
@@ -40,7 +40,7 @@ const TICK_SX = { display: "flex", alignItems: "center", gap: 1.25, minHeight: 4
 /**
  * «Anunț fixat» (§1057): the notice at the top of the «Alergări» page — two ticks (on the page; open
  * rather than folded) and, a language a tab (`LocaleTabPanels`, «Tradu cardul» included), its title of
- * one line and its text in the site's rich-text editor (§NNN: bold, italic, headings, lists, links), Save
+ * one line and its text in the site's rich-text editor (§1059: bold, italic, headings, lists, links), Save
  * behind the §384 confirmation. Above the form, the saved notice as the page draws it in this page's
  * language (`NoticeFold`). A fold, closed on arrival with «Pe «Alergări»» or «Oprit» on its line, like
  * every card of «Aspect»; it opens by itself after its own save. A role that may not change it reads
@@ -146,7 +146,7 @@ export default async function SiteNoticePanel({ locale, state, mayEdit, openWhen
                         helperText={t("siteNotice.titleHelp", { max: SITE_NOTICE_TITLE_MAX })}
                         slotProps={{ htmlInput: { maxLength: SITE_NOTICE_TITLE_MAX, lang: language }, inputLabel: { shrink: true } }}
                       />
-                      {/* The words only (§NNN): no picture, film or table on the bar, and the save refuses one a paste brought in. */}
+                      {/* The words only (§1059): no picture, film or table on the bar, and the save refuses one a paste brought in. */}
                       <LazyRichTextEditor
                         name={BODY_FIELD[language]}
                         label={t(TEXT_LABEL[language])}

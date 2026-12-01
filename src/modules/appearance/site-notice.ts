@@ -24,7 +24,7 @@ import {
  * «Anunț fixat» (§1057): one `platform_settings` row, written by an Administrator under «Setări» →
  * «Aspect», audited with the words it set, read by the «Alergări» page through the public cache
  * (§333). No migration: the settings table takes any key (§100), and a row of the first shape reads
- * as the new one (§NNN, `parseSiteNotice`).
+ * as the new one (§1059, `parseSiteNotice`).
  */
 
 export const SITE_NOTICE_SETTING_KEY = "siteNotice";
@@ -49,7 +49,7 @@ export async function readSiteNotice<T extends Record<string, unknown>>(db: Data
 }
 
 /**
- * The editor's JSON as posted (§NNN), read by the box every rich text is read by (`richTextBox`: the
+ * The editor's JSON as posted (§1059), read by the box every rich text is read by (`richTextBox`: the
  * allowlist and the JSON's length): nothing typed is the empty document; anything it refuses is null.
  */
 function editorDoc(value: unknown): RichTextDoc | null {
@@ -58,7 +58,7 @@ function editorDoc(value: unknown): RichTextDoc | null {
 }
 
 /**
- * Words only (§NNN): a picture, a film or a table — none on the editor's bar here, but a paste can bring
+ * Words only (§1059): a picture, a film or a table — none on the editor's bar here, but a paste can bring
  * a picture or a table in — is refused at the save, as the other boxes of words refuse them.
  */
 function holdsMoreThanWords(doc: RichTextDoc): boolean {
@@ -67,7 +67,7 @@ function holdsMoreThanWords(doc: RichTextDoc): boolean {
 
 /**
  * Saves the notice: two ticks, a title of one line and a text from the rich-text editor in each
- * language (§NNN). A club setting (§450): the Administrator's, asserted here as well as at the action.
+ * language (§1059). A club setting (§450): the Administrator's, asserted here as well as at the action.
  * Both languages or neither, the title and the text each (§352), and a title in both before it can
  * be on; a text may be empty, a title alone. Expires the public cache's settings, so the next page
  * view wears the notice as saved, or none.

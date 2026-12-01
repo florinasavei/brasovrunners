@@ -5,7 +5,7 @@ import { EMPTY_DOC, parseRichText, type RichTextDoc } from "@/modules/content/ri
 import SiteNotice from "@/shared/ui/SiteNotice";
 
 /**
- * §1057, §NNN — «Anunț fixat» as the «Alergări» page draws it: an aside named by its title, the title in
+ * §1057, §1059 — «Anunț fixat» as the «Alergări» page draws it: an aside named by its title, the title in
  * sight with a pin and the text in a native fold (open on arrival only when the club ticked it), the text
  * drawn by the site's own rich-text renderer — links that open beside the page, whatever was typed as
  * text, never markup — and a notice with no text its title alone.

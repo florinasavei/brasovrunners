@@ -12,7 +12,7 @@ const cache = vi.hoisted(() => ({ revalidatePublicContent: vi.fn() }));
 vi.mock("@/modules/public-cache/cache", () => cache);
 
 /**
- * §1057, §NNN — «Anunț fixat» under «Setări» → «Aspect»: one `platform_settings` row, the
+ * §1057, §1059 — «Anunț fixat» under «Setări» → «Aspect»: one `platform_settings` row, the
  * Administrator's (§450), audited with the words it set; a title of one line and the rich-text
  * editor's document in each language, each both languages or neither (§352); off with no row; and the
  * row of the first shape, saved before the editor, read as the new one.
@@ -54,7 +54,7 @@ const kept = (words: string) => ({
   ],
 });
 const words = (text: string) => JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
-/** Blocks the editor's allowlist takes and a notice does not (§NNN) — what a paste can bring in. */
+/** Blocks the editor's allowlist takes and a notice does not (§1059) — what a paste can bring in. */
 const one = (block: Record<string, unknown>) => JSON.stringify({ type: "doc", content: [block] });
 const TABLE = one({ type: "table", content: [{ type: "tableRow", content: [{ type: "tableCell", content: [{ type: "paragraph", content: [{ type: "text", text: "x" }] }] }] }] });
 const PICTURE = one({ type: "image", attrs: { src: "/api/media/00000000-0000-4000-8000-000000000001/web.webp" } });

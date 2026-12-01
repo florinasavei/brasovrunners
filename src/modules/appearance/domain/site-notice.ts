@@ -9,7 +9,7 @@ import { EMPTY_DOC, type RichTextBlock, type RichTextDoc, richTextSchema, type R
  * fie pe pagina de alergări»).
  *
  * Pure: no database, no environment. Stored in one `platform_settings` row (`site-notice.ts`) as
- * `{ on, open, title: { ro, en }, body: { ro, en } }` since §NNN (the owner, 2026-12-01: «asta aș vrea să
+ * `{ on, open, title: { ro, en }, body: { ro, en } }` since §1059 (the owner, 2026-12-01: «asta aș vrea să
  * fie rich text editor»): a title of one plain line, always in sight with the pin, and the rest a
  * document of the site's rich-text editor, held to the editor's own allowlist (`richTextSchema`) and
  * drawn by its own renderer — nothing typed becomes markup the site did not agree to draw. No row, or a
@@ -28,7 +28,7 @@ export const SITE_NOTICE_TITLE_MAX = 200;
 export const SITE_NOTICE_MAX = 5000;
 
 /**
- * The form's boxes, named as the service refuses them (§NNN): a plain title and a rich text, pairs
+ * The form's boxes, named as the service refuses them (§1059): a plain title and a rich text, pairs
  * «Tradu cardul» already translates (`translate/domain/fields.ts`: `titleEn`, `bodyEnBody`).
  */
 export const SITE_NOTICE_FIELDS = {
@@ -60,7 +60,7 @@ const noticeTitle = z
   .max(SITE_NOTICE_TITLE_MAX)
   .refine((title) => title === normalizeNoticeTitle(title), "a title is one trimmed line");
 
-/** The stored shape, strictly (§NNN). */
+/** The stored shape, strictly (§1059). */
 export const siteNoticeSchema = z
   .object({
     on: z.boolean(),
@@ -110,7 +110,7 @@ export function noticeIn(setting: SiteNoticeSetting, locale: Locale): NoticeShow
   return title === "" ? null : { title, body: setting.body[locale] ?? EMPTY_DOC };
 }
 
-// --- The first shape's plain text (§1057), read into the new one (§NNN) --------------------------
+// --- The first shape's plain text (§1057), read into the new one (§1059) --------------------------
 
 /** A typed text as it was kept: Windows line ends made plain, the spaces at each line's end and around the whole dropped. */
 export function normalizeNoticeText(raw: string): string {
@@ -234,7 +234,7 @@ function cutTitle(line: string): string {
 }
 
 /**
- * A text of the first shape in the new one (§NNN), by the rules it was drawn by: its first line the
+ * A text of the first shape in the new one (§1059), by the rules it was drawn by: its first line the
  * title, in words alone; each line of a paragraph a paragraph of the editor's, which has no line break
  * inside one (`schema.ts` refuses a hard break, and the editor offers none); a list a bullet list; an
  * address a link. Nothing that read is dropped: the first shape had no title length, so a longer first

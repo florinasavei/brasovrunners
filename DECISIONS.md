@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.25-2026-12-01 -->
+<!-- PROJECT_BASELINE: BR-V5.26-2026-12-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.25-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.26-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32241,3 +32241,13 @@ Baseline `BR-V5.24-2026-12-01`.
 **Refused.** A narrow text column inside a full-width card: tried on the live page first, it left half the card empty.
 
 Baseline `BR-V5.25-2026-12-01`.
+
+## 1059. «Anunț fixat»: a title and the rich-text editor (amending §1057)
+
+**The owner, 2026-12-01, of the notice's plain text box under «Setări» → «Aspect»:** «asta aș vrea să fie rich text editor», and of the two shapes offered, «Titlu + editor».
+
+**Decision.** The notice (§1057) is, in each language, a short plain «Titlu» — the line with the pin, always in sight, never a link — and under it a text written in the site's rich-text editor, the one «Despre Noi» uses: bold, italic, headings, lists and links. No picture, film or table: none is on the editor's bar here, and the save refuses one that a paste brings in, as the other boxes of words do. «Tradu cardul: RO → EN» translates both. The title is one line of at most 200 characters; the text may be empty, and the notice is then its title alone. Both languages or neither, the title and the text each (§352), a title in both before it can be on, and the text at most 5000 characters in its words. The editor's document is checked against the editor's own allowlist at the save and drawn by the site's own renderer, so nothing typed becomes markup the site did not agree to draw; the card keeps §1058's reading size, set on the renderer's output, and is the width of the page's column like the runs under it (the owner, the same day: «vreau ca acest card să fie cât e domeniul»), no longer at most 960 pixels. The setting becomes `{ on, open, title, body }` in the same `platform_settings` row, with no migration: a notice saved in the first shape is read as the new one — its first line the title, each line of a paragraph a paragraph (the editor has no line break inside one), a list a bullet list, every address a link — so the statement on production keeps showing until the club saves it again, and that save writes the new shape. Nothing that reads is dropped: the first shape had no title length, so a longer first line is cut at a word beside the pin, with «…», and kept whole as the text's first paragraph; an address longer than a link may be stays words. On production this changes one thing: the signature's two lines become two paragraphs. A line break inside a paragraph would change the editor's allowlist (`AGENTS.md` §11.3) on every page, and is not made here.
+
+**Refused.** «Doar editorul», the editor alone with its first block taken as the title: a title the club cannot see as one, and a fold toggle that could carry a link. Keeping the plain box and its typed rules: the owner asked for the editor.
+
+Baseline `BR-V5.26-2026-12-01`.

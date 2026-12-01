@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.26-2026-12-01
+
+- **«Anunț fixat» in the rich-text editor** — a plain title, always in sight, and the text under it written with bold, italic, headings, lists and links, in both languages with «Tradu cardul», the card the width of the page; the notice saved before keeps showing, though two lines of one paragraph, like its signature, become two paragraphs. §1059.
 ## BR-V5.25-2026-12-01
 
 - **«Anunț fixat» easier to read** — the text at the body size with space between paragraphs and inside the card, the title ruled off, the card at most 960 px wide. §1058.
