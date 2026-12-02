@@ -30,6 +30,8 @@ describe("BR-REQ-101-01: the club's legal clauses come from club/legal.json (§8
   it("says every choice in both languages, words and nothing else", () => {
     const found = pairs(clubLegal);
     expect(found.map(([at]) => at).sort()).toEqual([
+      // The club's own paragraph about itself, for `/llms.txt` (§NNN): not a clause of a legal text.
+      "about",
       "dataProtectionOfficer",
       "identity",
       "mailbox.account",

@@ -13993,6 +13993,19 @@
     },
     "contactPage": "Write to us"
   },
+  "Llms": {
+    "section": "English",
+    "factsHeading": "Official facts",
+    "club": "The club: {club} ({short})",
+    "owner": "The club belongs to the association: {legalName}",
+    "cif": "The association's tax ID (CIF): {cif}",
+    "founded": "The association was founded: {date}",
+    "founder": "The club was founded by: {name}",
+    "president": "President of the association: {name}",
+    "channelsHeading": "Official channels",
+    "site": "Website: {url}",
+    "notOfficial": "Any other page, account or person using these names without the association's written agreement does not speak for the club."
+  },
   "Identity": {
     "line": "{legalName} ({club}) · CIF {cif}",
     "lineNoCif": "{legalName} ({club})",

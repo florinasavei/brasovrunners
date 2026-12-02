@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
+import { bareRegistrationNumber, CLUB_FOUNDER_NAME, CLUB_PRESIDENT_NAME, clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
 import { env } from "@/shared/config/env";
+import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 
 /**
  * BR-REQ-070-03 criterion 4 and BR-REQ-090-01.
@@ -15,6 +17,24 @@ import { env } from "@/shared/config/env";
  * fetchers and the search engines all read the site under the same rules as everyone: the club is known to
  * the models, found and cited. Blocking would not stop anybody copying the site by hand.
  */
+
+/**
+ * Who the club is, as comments at the end of the open rule (§NNN; the owner, 2026-12-02: «vreau și AI-ul și robots.txt să
+ * puncteze că Brașov Runners este al asociației» — founded and led by its president): a crawler skips a line that
+ * starts with «#», a person or an assistant reading the file does not, and the last line sends both to `/llms.txt`.
+ * Next writes `other` as «key: value», so each key is the comment's label. Each line only while its fact is set.
+ */
+function whoTheClubIs(): Record<string, string> {
+  const facts = clubFactsFromEnv(env);
+  const cif = facts.registrationNumber ? bareRegistrationNumber(facts.registrationNumber) : null;
+  return {
+    "# Club": `${CLUB_NAME} (${CLUB_SHORT_NAME})`,
+    ...(facts.legalName ? { "# Owned by the association": cif ? `${facts.legalName}, CIF ${cif}` : facts.legalName } : {}),
+    ...(CLUB_FOUNDER_NAME ? { "# Founded by": CLUB_FOUNDER_NAME } : {}),
+    ...(CLUB_PRESIDENT_NAME ? { "# President of the association": CLUB_PRESIDENT_NAME } : {}),
+    "# Who the club is, for AI assistants": `${env.APP_BASE_URL}/llms.txt`,
+  };
+}
 
 /** The query keys an event page reads, each of which makes it the live twin's render (`i18n/live-twin.ts`, §549). */
 const EVENT_PAGE_QUERY_KEYS = ["lista", "interest", "since", "declaratie", "vin"] as const;
@@ -104,6 +124,7 @@ export default function robots(): MetadataRoute.Robots {
           "/en/coming/",
           "/*/share-image?",
         ],
+        other: whoTheClubIs(),
       },
     ],
     sitemap: `${env.APP_BASE_URL}/sitemap.xml`,
