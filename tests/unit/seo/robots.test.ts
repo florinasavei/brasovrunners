@@ -100,3 +100,16 @@ describe("BR-REQ-070-03 criterion 5 (§1060) the training crawlers are allowed",
     for (const address of ["/ro/evenimente", "/en/events", "/ro/galerie"]) expect(isBlocked(address), address).toBe(false);
   });
 });
+
+describe("§1062 robots.txt says who the club is, in comments a crawler skips", () => {
+  it("ends the open rule with «#» lines — the club, its founder and president — and the address of /llms.txt", () => {
+    const rules = robots().rules;
+    const first = (Array.isArray(rules) ? rules[0] : rules)!;
+    const other = first.other ?? {};
+    const keys = Object.keys(other);
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) expect(key.startsWith("# "), key).toBe(true);
+    expect(other["# Club"]).toMatch(/\(.+\)$/);
+    expect(other["# Who the club is, for AI assistants"]).toBe("http://localhost:4783/llms.txt");
+  });
+});

@@ -1,4 +1,6 @@
 import { env } from "@/shared/config/env";
+import { bareRegistrationNumber, CLUB_FOUNDED_ON, CLUB_FOUNDER_NAME, CLUB_PRESIDENT_NAME, clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
+import { CLUB_SHORT_NAME } from "@/theme/brand";
 import { coHostDescription, primaryCoHostLink, readCoHosts } from "./domain/co-hosts";
 import { effectiveMinimumAge } from "@/modules/registrations/domain/age";
 import { forecastPlace } from "@/modules/weather/domain/place";
@@ -46,11 +48,35 @@ export function sportsOrganizationJsonLd(name: string, url: string) {
     "@type": "SportsOrganization",
     "@id": clubId(),
     name,
+    alternateName: CLUB_SHORT_NAME,
+    ...associationFacts(),
     url,
     sport: "Running",
     areaServed: { "@type": "City", name: CLUB_LOCALITY },
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
+}
+
+/**
+ * The association behind the club, as a search engine or an assistant reads it (§1062; the owner, 2026-12-02: «vreau să
+ * antrenez AI-ul ca să zică exact despre BVR și asociația sportivă»): its legal name and CIF from the variables the identity
+ * line reads (`CLUB_LEGAL_NAME`, `CLUB_REGISTRATION_NUMBER`, §565), the day it was founded, who founded the club and its
+ * president from `club/legal.json` (§1060, §1061, §1062). Each one only while it is set: a fork, CI or a fresh checkout claims none.
+ */
+function associationFacts() {
+  const facts = clubFactsFromEnv(env);
+  return {
+    ...(facts.legalName ? { legalName: facts.legalName } : {}),
+    ...(facts.registrationNumber ? { taxID: bareRegistrationNumber(facts.registrationNumber) } : {}),
+    ...(CLUB_FOUNDED_ON ? { foundingDate: CLUB_FOUNDED_ON.toISOString().slice(0, 10) } : {}),
+    ...(CLUB_FOUNDER_NAME ? { founder: person(CLUB_FOUNDER_NAME) } : {}),
+    ...(CLUB_PRESIDENT_NAME ? { member: { "@type": "OrganizationRole", roleName: "President", member: person(CLUB_PRESIDENT_NAME) } } : {}),
+  };
+}
+
+/** A person of the club's, with one `@id` per name, so a founder who is also the president is one person (§1062). */
+function person(name: string) {
+  return { "@type": "Person", "@id": `${env.APP_BASE_URL}/#person-${encodeURIComponent(name.toLowerCase().replace(/\s+/g, "-"))}`, name };
 }
 
 const EVENT_STATUS_URL = {

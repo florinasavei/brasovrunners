@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.28-2026-12-02 -->
+<!-- PROJECT_BASELINE: BR-V5.29-2026-12-02 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.28-2026-12-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.29-2026-12-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -2956,6 +2956,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 19. Amends criterion 11. The share pictures carry the club's name as the lockup's artwork, drawn from `LOGO` in `@/theme/brand`; `CLUB_NAME` is not typed onto them, and a card whose logo is switched off names the club only through the host in its band (2026-10-01, `DECISIONS.md` §609).
 20. Given the home page while «Pagina principală» is on, when it renders, then it carries the club's one `SportsOrganization` block with the root's own address (2026-10-11, `DECISIONS.md` §717). Verification: e2e `home-page.spec.ts` (the page), unit `i18n/root-redirect.test.ts` (the page's source).
 21. Amends criterion 8. The event page's share row (the phone's share sheet, Facebook, WhatsApp, Instagram's picture) is the house's small 28-pixel pill with a tap band, not 44-pixel buttons; the addresses it sends are unchanged (2026-10-14, `DECISIONS.md` §767).
+22. The club's organization block carries `alternateName`, and, each while set, `legalName`, `taxID`, `foundingDate`, the `founder` and the president as an `OrganizationRole`, the founder and the president one `Person` by `@id`; it is on the home page, the listing and every standing page with one `@id` (2026-12-02, `DECISIONS.md` §1062).
 
 **Verification:** integration `seo/structured-data.test.ts`; e2e `event-page.spec.ts`
 
@@ -2977,6 +2978,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 7. Given production `robots.txt`, then the following are disallowed: every query permutation of the listing and the calendar, an event page asked `lista`, `interest`, `since` or `declaratie`, the live twins under `/<locale>/live/`, the registration and declaration forms, the token pages, the newsletter's pages and the share picture asked for a shape. The canonical listing, calendar and event pages stay crawlable, as do an event page with a key it does not read (`?fbclid=`), every Open Graph picture with or without Next's content-hash query (`/en/events/<slug>/opengraph-image?<hash>`), and the bare share picture named in the JSON-LD (2026-09-28, `DECISIONS.md` §549).
 8. Given robots.txt, when it is read, then it disallows `/ro/calendar/` and `/en/calendar/` (every period's own path) and still allows the bare `/ro/calendar` and `/en/calendar`; every period page's canonical is the bare calendar (2026-09-30, `DECISIONS.md` §574).
 9. Production's `robots.txt` names no AI user-agent: training crawlers, assistant search fetchers and search engines read the site under the one rule for every user-agent (2026-12-01, `DECISIONS.md` §1060).
+10. `/llms.txt` states, in English then Romanian, the club, the association it belongs to, its CIF, founding day, founder and president, and the official channels, each line only while its fact is set; production's `robots.txt` names the same in `#` comments and points to `/llms.txt` (2026-12-02, `DECISIONS.md` §1062).
 
 **Verification:** integration `seo/machine-readability.test.ts`; e2e `robots.spec.ts`
 
