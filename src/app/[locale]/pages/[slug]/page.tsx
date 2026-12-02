@@ -10,10 +10,12 @@ import LastGoodNotice from "@/modules/resilience/ui/LastGoodNotice";
 import { routing } from "@/i18n/routing";
 import { cachedPublishedPageBySlug, cachedPublishedPageTranslations } from "@/modules/public-cache/reads";
 import RichText from "@/modules/content/rich-text/ui/RichText";
-import { pageAlternates, slugRouteUrls } from "@/modules/seo/alternates";
+import { sportsOrganizationJsonLd } from "@/modules/events/structured-data";
+import { pageAlternates, slugRouteUrls, staticRouteUrl } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
 import ClubIdentity from "@/shared/ui/ClubIdentity";
-import { PAGE_WIDTH, PROSE_MEASURE } from "@/theme/brand";
+import JsonLd from "@/shared/ui/JsonLd";
+import { CLUB_NAME, PAGE_WIDTH, PROSE_MEASURE } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
 
@@ -95,6 +97,9 @@ export default async function StandingPage({ params }: Props) {
             club talking about itself; nothing while the facts are unset. */}
         <ClubIdentity place="pages" />
       </Box>
+      {/* The club as an organization (§NNN): a standing page — «Despre noi» first — is where a search engine or an
+          assistant reads who the club is; the same block, the same `@id`, as the listing's. */}
+      <JsonLd data={sportsOrganizationJsonLd(CLUB_NAME, staticRouteUrl(env.APP_BASE_URL, "/events", locale))} />
     </Container>
   );
 }

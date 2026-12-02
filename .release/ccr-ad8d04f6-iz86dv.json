@@ -1,0 +1,10 @@
+{
+  "branch": "ccr-ad8d04f6-iz86dv",
+  "decisionsTitle": "The club's organization block names the association behind it, on «Despre noi» too",
+  "decisionsSection": "**The owner, 2026-12-02:** «vreau să antrenez AI-ul ca să zică exact despre BVR și asociația sportivă, să punem în „Despre noi”» — after a former member began using the club's image on social networks, and with the training crawlers allowed (§1060).\n\n**Decision.** The club's `SportsOrganization` JSON-LD (BR-REQ-052-02) names the association behind it: `alternateName` the short name («BVR», `club/club.json`), `legalName` and `taxID` from `CLUB_LEGAL_NAME` and `CLUB_REGISTRATION_NUMBER` (the bare CIF, as the identity line writes it, §565), `foundingDate` and the president — a `member` in an `OrganizationRole` named «President», schema.org's way of giving a role a person — from `club/legal.json` (§1060). Each only while set: a fork, CI or a fresh checkout claims none. The block, until now on the home page and the listing, is also on every standing page — «Despre noi» first, where a reader asks who the club is — with the same `@id`, so the three are one organization. What a person reads there is unchanged: the club's own text, then the identity line (the name, the CIF, the founding day, the president).\n\n**Not in this change.** The text of «Despre noi», which the club writes in «Pagini»; a `logo` (the logo's authorship is disputed, §1060); the seat as a `PostalAddress` (the seat shown is typed in the database and is the club's to tick, §890).",
+  "changelogLine": "- **The club's structured data names the association behind it — legal name, CIF, founding day, president, «BVR» — and is on «Despre noi» and every standing page.** §NNN.",
+  "specsCriteria": [
+    { "requirement": "BR-REQ-052-02", "text": "The club's organization block carries `alternateName`, and, each while set, `legalName`, `taxID`, `foundingDate` and the president as an `OrganizationRole`; it is on the home page, the listing and every standing page with one `@id` (2026-12-02, `DECISIONS.md` §NNN)." }
+  ],
+  "batchLine": "the club's structured data names the association, on «Despre noi» too"
+}

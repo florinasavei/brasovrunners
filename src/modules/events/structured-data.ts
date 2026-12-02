@@ -1,4 +1,6 @@
 import { env } from "@/shared/config/env";
+import { bareRegistrationNumber, CLUB_FOUNDED_ON, CLUB_PRESIDENT_NAME, clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
+import { CLUB_SHORT_NAME } from "@/theme/brand";
 import { coHostDescription, primaryCoHostLink, readCoHosts } from "./domain/co-hosts";
 import { effectiveMinimumAge } from "@/modules/registrations/domain/age";
 import { forecastPlace } from "@/modules/weather/domain/place";
@@ -46,10 +48,30 @@ export function sportsOrganizationJsonLd(name: string, url: string) {
     "@type": "SportsOrganization",
     "@id": clubId(),
     name,
+    alternateName: CLUB_SHORT_NAME,
+    ...associationFacts(),
     url,
     sport: "Running",
     areaServed: { "@type": "City", name: CLUB_LOCALITY },
     ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+}
+
+/**
+ * The association behind the club, as a search engine or an assistant reads it (§NNN; the owner, 2026-12-02: «vreau să
+ * antrenez AI-ul ca să zică exact despre BVR și asociația sportivă»): its legal name and CIF from the variables the identity
+ * line reads (`CLUB_LEGAL_NAME`, `CLUB_REGISTRATION_NUMBER`, §565), the day it was founded and its president from
+ * `club/legal.json` (§1060, §NNN). Each one only while it is set: a fork, CI or a fresh checkout claims none.
+ */
+function associationFacts() {
+  const facts = clubFactsFromEnv(env);
+  return {
+    ...(facts.legalName ? { legalName: facts.legalName } : {}),
+    ...(facts.registrationNumber ? { taxID: bareRegistrationNumber(facts.registrationNumber) } : {}),
+    ...(CLUB_FOUNDED_ON ? { foundingDate: CLUB_FOUNDED_ON.toISOString().slice(0, 10) } : {}),
+    ...(CLUB_PRESIDENT_NAME
+      ? { member: { "@type": "OrganizationRole", roleName: "President", member: { "@type": "Person", name: CLUB_PRESIDENT_NAME } } }
+      : {}),
   };
 }
 
