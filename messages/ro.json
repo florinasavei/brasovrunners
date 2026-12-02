@@ -13976,7 +13976,7 @@
     "back": "Înapoi la prima pagină"
   },
   "Footer": {
-    "copyright": "© {year} {club}. Toate drepturile rezervate.",
+    "copyright": "© {year} {holder}. Toate drepturile rezervate.",
     "myRegistrations": "Înscrierile mele",
     "faq": "Întrebări frecvente",
     "membersZone": "Zona membrilor",
@@ -13996,6 +13996,7 @@
   "Identity": {
     "line": "{legalName} ({club}) · CIF {cif}",
     "lineNoCif": "{legalName} ({club})",
+    "founded": " · înființată: {date}",
     "president": "Președinte asociație: {name}",
     "seat": "Sediul: {address}",
     "email": "Email: {email}"

@@ -23,13 +23,14 @@ const state = vi.hoisted(() => ({
   env: {} as Record<string, string | undefined>,
   shown: undefined as unknown,
   filePresident: null as string | null,
+  founded: null as Date | null,
 }));
 
 // The club's own president (`club/legal.json`, §1060) is the fallback when no name is typed; these tests
 // type their own, so the file's name is held off here, and the fallback has its own test.
 vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/modules/legal-documents/templates/club-facts")>();
-  return { ...actual, get CLUB_PRESIDENT_NAME() { return state.filePresident; } };
+  return { ...actual, get CLUB_PRESIDENT_NAME() { return state.filePresident; }, get CLUB_FOUNDED_ON() { return state.founded; } };
 });
 
 vi.mock("@/shared/config/env", async (importOriginal) => {
@@ -41,6 +42,7 @@ vi.mock("@/shared/config/env", async (importOriginal) => {
 });
 
 vi.mock("next-intl/server", () => ({
+  getLocale: async () => state.locale,
   getTranslations: async (namespace: string) => {
     const catalogue = (state.locale === "ro" ? ro : en) as Record<string, object>;
     return createTranslator({ locale: state.locale, messages: catalogue[namespace] as Record<string, string>, namespace: undefined });
@@ -83,6 +85,7 @@ const text = (html: string) =>
 beforeEach(() => {
   state.locale = "ro";
   state.filePresident = null;
+  state.founded = null;
   state.env = { ...SET };
   state.shown = DEFAULT_CLUB_IDENTITY_SHOWN;
 });
@@ -160,6 +163,17 @@ describe("the president under the name (the owner, 2026-11-24)", () => {
     expect(text(await render("home"))).toBe(`${LINE} Președinte asociație: Persoană Exemplu`);
     state.shown = { ...DEFAULT_CLUB_IDENTITY_SHOWN, president: [], presidentName: null } satisfies ClubIdentityShown;
     expect(text(await render("home"))).toBe(LINE);
+  });
+});
+
+describe("§1061 the day the association was founded", () => {
+  it("closes the name's line, in each language, and nothing when the file names no day", async () => {
+    state.founded = new Date("2025-07-23T12:00:00Z");
+    expect(text(await render("contact"))).toBe(`${LINE} · înființată: 23 iulie 2025`);
+    state.locale = "en";
+    expect(text(await render("footer"))).toBe(`${LINE} · founded: 23 July 2025`);
+    state.founded = null;
+    expect(text(await render("footer"))).toBe(LINE);
   });
 });
 

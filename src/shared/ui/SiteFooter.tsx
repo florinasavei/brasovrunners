@@ -12,6 +12,8 @@ import { OPEN_METEO_SITE } from "@/modules/weather/domain/credit";
 import { weatherListWords } from "@/modules/weather/words";
 import { telHref } from "@/modules/contact/domain/public-phone";
 import { cachedPublicPhone, cachedShownContactAddresses } from "@/modules/public-cache/reads";
+import { clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
+import { env } from "@/shared/config/env";
 import { CLUB_NAME } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
 import { UNDER_LOOK } from "@/theme/look";
@@ -193,6 +195,12 @@ const FOURTH_MARK_FROM = 400;
  * in it. Off, and in the backoffice (outside the look's scope), the bar is what it was: the flags on a
  * phone only, the header's copy from `sm`. CSS alone, so the footer reads no setting.
  */
+/** Who the copyright line names (§1061): «<legal name> (<site name>)», or the site's name while the legal name is unset. */
+function copyrightHolder(): string {
+  const legalName = clubFactsFromEnv(env).legalName;
+  return legalName ? `${legalName} (${CLUB_NAME})` : CLUB_NAME;
+}
+
 export default async function SiteFooter() {
   const legal = await getTranslations("Legal");
   const footer = await getTranslations("Footer");
@@ -447,9 +455,10 @@ export default async function SiteFooter() {
               {/* The club's legal name and CIF (§565), inside the fold after its links (§582, amending §565): one
                   line of the panel, nothing while the legal name is unset. */}
               <ClubIdentity place="footer" />
-              {/* The copyright line (§1060): the club's name and this year, its own line of the panel. */}
+              {/* The copyright line (§1060): the holder and this year, its own line of the panel — the association by its
+                  legal name with the site's name in brackets while `CLUB_LEGAL_NAME` is set (§1061), else the site's name. */}
               <Box component="span" data-testid="footer-copyright">
-                {footer("copyright", { year: new Date().getFullYear(), club: CLUB_NAME })}
+                {footer("copyright", { year: new Date().getFullYear(), holder: copyrightHolder() })}
               </Box>
               {/* The last line (§480, amending §385): Open-Meteo's credit and the stamp, side by side
                   from `sm` and one under the other on a phone, at the panel's 14 pixels. */}
