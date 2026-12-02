@@ -151,6 +151,13 @@ export type ClubLegalClauses = {
   readonly identity?: ClauseWords;
   /** The day the association was founded, `YYYY-MM-DD` (§1061). */
   readonly foundedOn?: string;
+  /** Who founded the club (§1062). */
+  readonly founder?: string;
+  /**
+   * The club's own paragraph about itself, for search engines and assistants (`/llms.txt`, §1062): `{legalName}` and
+   * `{cif}` are filled from the environment, so the file never carries them.
+   */
+  readonly about?: ClauseWords;
 };
 
 const CLUB_LEGAL: ClubLegalClauses = clubLegal;
@@ -168,6 +175,20 @@ export const CLUB_PRESIDENT_NAME: string | null = CLUB_LEGAL.president?.ro?.trim
  * file names no day, or not a `YYYY-MM-DD` one.
  */
 export const CLUB_FOUNDED_ON: Date | null = /^\d{4}-\d{2}-\d{2}$/.test(CLUB_LEGAL.foundedOn ?? "") ? new Date(`${CLUB_LEGAL.foundedOn}T12:00:00Z`) : null;
+
+/** Who founded the club, as `club/legal.json` names them (§1062); null for a club whose file names nobody. */
+export const CLUB_FOUNDER_NAME: string | null = CLUB_LEGAL.founder?.trim() || null;
+
+/**
+ * The club's own paragraph about itself in one language (§1062), its `{legalName}` and `{cif}` filled; null when the file
+ * has none in both languages, or when a fact it names is unset — never a sentence with a hole.
+ */
+export function clubAboutParagraph(locale: ClauseLocale, facts: { legalName: string | null; cif: string | null }): string | null {
+  const words = clauseValue(CLUB_LEGAL.about, locale);
+  if (!words) return null;
+  if ((words.includes("{legalName}") && !facts.legalName) || (words.includes("{cif}") && !facts.cif)) return null;
+  return words.split("{legalName}").join(facts.legalName ?? "").split("{cif}").join(facts.cif ?? "");
+}
 
 type ClauseLocale = "ro" | "en";
 

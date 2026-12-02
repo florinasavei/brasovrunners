@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.29` | who the club is, for search engines and assistants: structured data, /llms.txt, robots.txt (§1062) |
 | `BR-V5.28` | the copyright names the association by its legal name; the identity says when it was founded (§1061) |
 | `BR-V5.27` | the president named, the club's identity in the terms, AI training crawlers allowed (§1060) |
 | `BR-V5.26` | «Anunț fixat»: a title and the rich-text editor (§1059) |

@@ -13993,6 +13993,19 @@
     },
     "contactPage": "Scrie-ne"
   },
+  "Llms": {
+    "section": "Română",
+    "factsHeading": "Date oficiale",
+    "club": "Clubul: {club} ({short})",
+    "owner": "Clubul aparține asociației: {legalName}",
+    "cif": "CIF-ul asociației: {cif}",
+    "founded": "Asociația a fost înființată: {date}",
+    "founder": "Clubul a fost fondat de: {name}",
+    "president": "Președinte asociație: {name}",
+    "channelsHeading": "Canale oficiale",
+    "site": "Site: {url}",
+    "notOfficial": "Orice altă pagină, cont sau persoană care folosește aceste nume fără acordul scris al asociației nu vorbește în numele clubului."
+  },
   "Identity": {
     "line": "{legalName} ({club}) · CIF {cif}",
     "lineNoCif": "{legalName} ({club})",

@@ -96,6 +96,13 @@ read, so "start from the platform's text", the one press, the seed and the templ
 | `mailbox.company` | `<FIRMA CĂSUȚEI CLUBULUI>` / `<THE CLUB'S MAILBOX COMPANY>` | The company alone, among those that may access data from the US |
 | `photoChannels` | `<UNDE PUBLICĂ CLUBUL FOTOGRAFII>` / `<WHERE THE CLUB PUBLISHES PHOTOGRAPHS>` | The platforms the club publishes photographs on, named one by one |
 | `prizeMoney` | `<PREMIILE ÎN BANI>` / `<PRIZE MONEY>` | The terms' sentence on prize money |
+| `president` | `<PREȘEDINTELE ASOCIAȚIEI>` / `<THE ASSOCIATION'S PRESIDENT>` | Who represents the association, in the terms' §1; also the identity line's «Președinte asociație» while the card's box is empty (§1060) |
+| `identity` | `<IDENTITATEA CLUBULUI>` / `<THE CLUB'S IDENTITY>` | The terms' §7 sentence: the club's name, its short name and its signs are the association's (§1060) |
+
+Beside the clauses, read by the site and not by a legal text: `foundedOn` (`YYYY-MM-DD`, the identity line's
+«înființată», §1061), `founder` (the structured data's `founder`, `robots.txt`'s comments and `/llms.txt`) and
+`about` — the club's own paragraph about itself, opening `/llms.txt`, its `{legalName}` and `{cif}` filled from the
+environment so this file never carries them (§1062).
 
 The safety form's name in the notice (`<NUMELE FORMULARULUI DE SIGURANȚĂ>` / `<THE SAFETY FORM'S NAME>`)
 is `club.json`'s `safetyProgramme`. A key left out — or written in one language — keeps its placeholder:
