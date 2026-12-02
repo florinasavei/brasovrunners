@@ -149,7 +149,7 @@ export type ClubLegalClauses = {
   readonly president?: ClauseWords;
   /** The terms' sentence on the club's name, short name and identity signs (§1060). */
   readonly identity?: ClauseWords;
-  /** The day the association was founded, `YYYY-MM-DD` (§NNN). */
+  /** The day the association was founded, `YYYY-MM-DD` (§1061). */
   readonly foundedOn?: string;
 };
 
@@ -163,7 +163,7 @@ const CLUB_LEGAL: ClubLegalClauses = clubLegal;
 export const CLUB_PRESIDENT_NAME: string | null = CLUB_LEGAL.president?.ro?.trim() || null;
 
 /**
- * The day the association was founded as `club/legal.json` writes it (§NNN; the owner, 2026-12-02: «scrie pe site și când a
+ * The day the association was founded as `club/legal.json` writes it (§1061; the owner, 2026-12-02: «scrie pe site și când a
  * fost înființată asociația»), noon UTC so no time zone moves the day; the identity line ends with it. Null when the
  * file names no day, or not a `YYYY-MM-DD` one.
  */

@@ -60,7 +60,7 @@ export default async function ClubIdentity({ place }: Props) {
   const shown = await cachedClubIdentityShown();
   const t = await getTranslations("Identity");
 
-  // The day the association was founded closes the name's line (§NNN), when `club/legal.json` names one.
+  // The day the association was founded closes the name's line (§1061), when `club/legal.json` names one.
   const founded = CLUB_FOUNDED_ON
     ? t("founded", { date: new Intl.DateTimeFormat(intlLocale(await getLocale()), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(CLUB_FOUNDED_ON) })
     : "";

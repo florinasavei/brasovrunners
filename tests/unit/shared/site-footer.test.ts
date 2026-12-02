@@ -438,7 +438,7 @@ describe("BR-REQ-041-01 §372 the footer's one row and the build stamp's one doo
     const identity = /<span[^>]*data-testid="footer-club-identity"[^>]*>([^<]*)<\/span>/.exec(panel);
     expect(identity, "the club's identity line, in the fold").not.toBeNull();
     expect(identity![1]).toBe(`Asociația Exemplu (${CLUB_NAME}) · CIF RO00000000`);
-    // The copyright names the association by its legal name, the site's name in brackets (§NNN).
+    // The copyright names the association by its legal name, the site's name in brackets (§1061).
     const copyright = /<span[^>]*data-testid="footer-copyright"[^>]*>([^<]*)<\/span>/.exec(panel);
     expect(copyright![1]).toBe(`© ${new Date().getFullYear()} Asociația Exemplu (${CLUB_NAME}). Toate drepturile rezervate.`);
   });

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.27-2026-12-01 -->
+<!-- PROJECT_BASELINE: BR-V5.28-2026-12-02 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.27-2026-12-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.28-2026-12-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32269,3 +32269,13 @@ Baseline `BR-V5.26-2026-12-01`.
 **Not in this change, and the club's:** registering the name and a new logo as a trademark (OSIM, or EUIPO for the EU), a lawyer's reading of the identity clause, and the new logo itself. The current logo stays on the site until it is replaced.
 
 Baseline `BR-V5.27-2026-12-01`.
+
+## 1061. The copyright line names the association by its legal name, and the identity says when it was founded
+
+**The owner, 2026-12-02, of the footer's «© 2026 Brașov Runners. Toate drepturile rezervate.» (§1060):** «aici cred că trebuie să scrie altfel, ca să fie valid: © 2026 Asociația Sportivă … Brașov Runners».
+
+**Decision.** The copyright line names the holder the law knows: «© <year> <legal name> (<site name>). Toate drepturile rezervate.», the legal name from `CLUB_LEGAL_NAME` — the variable the identity line and the legal texts already read (§132, §565) — and the site's name in brackets, as the identity line writes it. While the variable is unset (CI, a fresh checkout, a fork) the line names the site alone, as before. The message's placeholder becomes `{holder}`. Nothing else in the footer changes.
+
+**The owner, the same day:** «scrie pe site și când a fost înființată asociația» — the day being the one the club's fiscal registration certificate gives its CIF, 23 July 2025, on the line with the name and the CIF. **Decision.** `club/legal.json` gains `foundedOn` (`YYYY-MM-DD`), read as `CLUB_FOUNDED_ON`; the identity line's name and CIF end «· înființată pe 23 iulie 2025» («· founded on 23 July 2025»), wherever the name is ticked — the listing, «Contact», the club's pages and the footer's fold. A club whose file names no day shows the line as before.
+
+Baseline `BR-V5.28-2026-12-02`.

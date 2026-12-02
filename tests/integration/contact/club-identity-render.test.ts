@@ -166,7 +166,7 @@ describe("the president under the name (the owner, 2026-11-24)", () => {
   });
 });
 
-describe("§NNN the day the association was founded", () => {
+describe("§1061 the day the association was founded", () => {
   it("closes the name's line, in each language, and nothing when the file names no day", async () => {
     state.founded = new Date("2025-07-23T12:00:00Z");
     expect(text(await render("contact"))).toBe(`${LINE} · înființată: 23 iulie 2025`);
