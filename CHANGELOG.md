@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.28-2026-12-02
+
+- **The footer's copyright names the association by its legal name, «Brașov Runners» in brackets; the identity line says when the association was founded.** §1061.
 ## BR-V5.27-2026-12-01
 
 - **The association's president named in the terms, the footer, `LICENSE` and the README; the club's name and «BVR» protected in the terms; «© year» in the footer; AI training crawlers allowed, as the search engines are.** §1060.
