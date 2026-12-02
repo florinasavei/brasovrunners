@@ -13996,6 +13996,7 @@
   "Identity": {
     "line": "{legalName} ({club}) · CIF {cif}",
     "lineNoCif": "{legalName} ({club})",
+    "founded": " · înființată: {date}",
     "president": "Președinte asociație: {name}",
     "seat": "Sediul: {address}",
     "email": "Email: {email}"

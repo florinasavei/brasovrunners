@@ -46,7 +46,7 @@ vi.mock("@/i18n/navigation", () => ({
 // The club's own president (`club/legal.json`, §1060) would add a line to the identity; the identity's own test covers it.
 vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/modules/legal-documents/templates/club-facts")>();
-  return { ...actual, CLUB_PRESIDENT_NAME: null };
+  return { ...actual, CLUB_PRESIDENT_NAME: null, CLUB_FOUNDED_ON: null };
 });
 
 vi.mock("@/shared/config/env", async (importOriginal) => {

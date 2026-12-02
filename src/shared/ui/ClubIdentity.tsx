@@ -1,8 +1,9 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { intlLocale } from "@/i18n/dates";
 import { type ClubIdentityPlace, showsAt } from "@/modules/contact/domain/club-identity";
-import { bareRegistrationNumber, CLUB_PRESIDENT_NAME, clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
+import { bareRegistrationNumber, CLUB_FOUNDED_ON, CLUB_PRESIDENT_NAME, clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
 import { cachedClubIdentityShown, cachedShownContactAddresses } from "@/modules/public-cache/reads";
 import { env } from "@/shared/config/env";
 import { CLUB_NAME } from "@/theme/brand";
@@ -59,10 +60,14 @@ export default async function ClubIdentity({ place }: Props) {
   const shown = await cachedClubIdentityShown();
   const t = await getTranslations("Identity");
 
+  // The day the association was founded closes the name's line (§NNN), when `club/legal.json` names one.
+  const founded = CLUB_FOUNDED_ON
+    ? t("founded", { date: new Intl.DateTimeFormat(intlLocale(await getLocale()), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(CLUB_FOUNDED_ON) })
+    : "";
   const name = showsAt(shown, "name", place)
-    ? identity.cif
-      ? t("line", { legalName: identity.legalName, club: CLUB_NAME, cif: identity.cif })
-      : t("lineNoCif", { legalName: identity.legalName, club: CLUB_NAME })
+    ? (identity.cif
+        ? t("line", { legalName: identity.legalName, club: CLUB_NAME, cif: identity.cif })
+        : t("lineNoCif", { legalName: identity.legalName, club: CLUB_NAME })) + founded
     : null;
   // The president's name the club typed, under the name (§1056); untyped, the one `club/legal.json` names (§1060).
   const presidentName = shown.presidentName ?? CLUB_PRESIDENT_NAME;

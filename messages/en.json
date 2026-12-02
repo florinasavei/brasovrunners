@@ -13996,6 +13996,7 @@
   "Identity": {
     "line": "{legalName} ({club}) · CIF {cif}",
     "lineNoCif": "{legalName} ({club})",
+    "founded": " · founded: {date}",
     "president": "President of the association: {name}",
     "seat": "Registered office: {address}",
     "email": "Email: {email}"
