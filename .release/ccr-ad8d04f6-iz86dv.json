@@ -1,0 +1,7 @@
+{
+  "branch": "ccr-ad8d04f6-iz86dv",
+  "decisionsTitle": "The copyright line names the association by its legal name",
+  "decisionsSection": "**The owner, 2026-12-02, of the footer's «© 2026 Brașov Runners. Toate drepturile rezervate.» (§1060):** «aici cred că trebuie să scrie altfel, ca să fie valid: © 2026 Asociația Sportivă … Brașov Runners».\n\n**Decision.** The copyright line names the holder the law knows: «© <year> <legal name> (<site name>). Toate drepturile rezervate.», the legal name from `CLUB_LEGAL_NAME` — the variable the identity line and the legal texts already read (§132, §565) — and the site's name in brackets, as the identity line writes it. While the variable is unset (CI, a fresh checkout, a fork) the line names the site alone, as before. The message's placeholder becomes `{holder}`. Nothing else in the footer changes.",
+  "changelogLine": "- **The footer's copyright names the association by its legal name, «Brașov Runners» in brackets.** §NNN.",
+  "batchLine": "the copyright line names the association by its legal name"
+}
