@@ -97,7 +97,7 @@ export default async function StandingPage({ params }: Props) {
             club talking about itself; nothing while the facts are unset. */}
         <ClubIdentity place="pages" />
       </Box>
-      {/* The club as an organization (§NNN): a standing page — «Despre noi» first — is where a search engine or an
+      {/* The club as an organization (§1062): a standing page — «Despre noi» first — is where a search engine or an
           assistant reads who the club is; the same block, the same `@id`, as the listing's. */}
       <JsonLd data={sportsOrganizationJsonLd(CLUB_NAME, staticRouteUrl(env.APP_BASE_URL, "/events", locale))} />
     </Container>

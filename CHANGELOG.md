@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.29-2026-12-02
+
+- **Who the club is, for search engines and assistants: the structured data names the association, its CIF, founding day, founder and president, «BVR», on «Despre noi» too; `/llms.txt` says it in English and Romanian with the official channels; `robots.txt` says it in comments.** §1062.
 ## BR-V5.28-2026-12-02
 
 - **The footer's copyright names the association by its legal name, «Brașov Runners» in brackets; the identity line says when the association was founded.** §1061.

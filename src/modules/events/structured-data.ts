@@ -58,10 +58,10 @@ export function sportsOrganizationJsonLd(name: string, url: string) {
 }
 
 /**
- * The association behind the club, as a search engine or an assistant reads it (§NNN; the owner, 2026-12-02: «vreau să
+ * The association behind the club, as a search engine or an assistant reads it (§1062; the owner, 2026-12-02: «vreau să
  * antrenez AI-ul ca să zică exact despre BVR și asociația sportivă»): its legal name and CIF from the variables the identity
  * line reads (`CLUB_LEGAL_NAME`, `CLUB_REGISTRATION_NUMBER`, §565), the day it was founded, who founded the club and its
- * president from `club/legal.json` (§1060, §1061, §NNN). Each one only while it is set: a fork, CI or a fresh checkout claims none.
+ * president from `club/legal.json` (§1060, §1061, §1062). Each one only while it is set: a fork, CI or a fresh checkout claims none.
  */
 function associationFacts() {
   const facts = clubFactsFromEnv(env);
@@ -74,7 +74,7 @@ function associationFacts() {
   };
 }
 
-/** A person of the club's, with one `@id` per name, so a founder who is also the president is one person (§NNN). */
+/** A person of the club's, with one `@id` per name, so a founder who is also the president is one person (§1062). */
 function person(name: string) {
   return { "@type": "Person", "@id": `${env.APP_BASE_URL}/#person-${encodeURIComponent(name.toLowerCase().replace(/\s+/g, "-"))}`, name };
 }

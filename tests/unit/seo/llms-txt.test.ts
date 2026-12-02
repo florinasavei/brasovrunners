@@ -4,7 +4,7 @@ import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 
 /**
- * §NNN — `/llms.txt` says who the club is: the club's own paragraph, the official facts, the official channels and
+ * §1062 — `/llms.txt` says who the club is: the club's own paragraph, the official facts, the official channels and
  * that nobody else speaks for the club, English first, then Romanian. Every value here is made up.
  */
 const state = vi.hoisted(() => ({
@@ -64,7 +64,7 @@ async function text(): Promise<string> {
   return response.text();
 }
 
-describe("§NNN /llms.txt", () => {
+describe("§1062 /llms.txt", () => {
   it("names the club, the association that owns it, its CIF, founding day, founder and president, and the channels", async () => {
     state.env = { ...SET };
     state.facts = true;

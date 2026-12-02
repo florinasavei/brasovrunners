@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 /**
- * §NNN — the club's organization block names the association behind it, so a search engine or an assistant reads
+ * §1062 — the club's organization block names the association behind it, so a search engine or an assistant reads
  * exactly who the club is: the legal name and the CIF from the environment (§565), the day it was founded and its
  * president from `club/legal.json`. Every value here is made up.
  */
@@ -42,7 +42,7 @@ const { CLUB_SHORT_NAME } = await import("@/theme/brand");
 const LISTING = "https://club.example.test/ro/evenimente";
 const UNSET = { CLUB_LEGAL_NAME: undefined, CLUB_REGISTRATION_NUMBER: undefined };
 
-describe("§NNN the association behind the club, in its organization block", () => {
+describe("§1062 the association behind the club, in its organization block", () => {
   it("names the legal name, the CIF, the founding day, the founder, the president and the short name", () => {
     state.env = { CLUB_LEGAL_NAME: "Asociația Exemplu", CLUB_REGISTRATION_NUMBER: "CIF 00000000" };
     state.founded = new Date("2025-07-23T12:00:00Z");

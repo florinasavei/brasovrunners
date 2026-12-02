@@ -19,7 +19,7 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
  */
 
 /**
- * Who the club is, as comments at the end of the open rule (§NNN; the owner, 2026-12-02: «vreau și AI-ul și robots.txt să
+ * Who the club is, as comments at the end of the open rule (§1062; the owner, 2026-12-02: «vreau și AI-ul și robots.txt să
  * puncteze că Brașov Runners este al asociației» — founded and led by its president): a crawler skips a line that
  * starts with «#», a person or an assistant reading the file does not, and the last line sends both to `/llms.txt`.
  * Next writes `other` as «key: value», so each key is the comment's label. Each line only while its fact is set.

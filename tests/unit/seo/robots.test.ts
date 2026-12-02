@@ -101,7 +101,7 @@ describe("BR-REQ-070-03 criterion 5 (§1060) the training crawlers are allowed",
   });
 });
 
-describe("§NNN robots.txt says who the club is, in comments a crawler skips", () => {
+describe("§1062 robots.txt says who the club is, in comments a crawler skips", () => {
   it("ends the open rule with «#» lines — the club, its founder and president — and the address of /llms.txt", () => {
     const rules = robots().rules;
     const first = (Array.isArray(rules) ? rules[0] : rules)!;

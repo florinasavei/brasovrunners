@@ -14,7 +14,7 @@ import { env } from "@/shared/config/env";
 import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 
 /**
- * `/llms.txt` (§NNN; the owner, 2026-12-02: «vreau să antrenez AI-ul ca să zică exact despre BVR și asociația sportivă»,
+ * `/llms.txt` (§1062; the owner, 2026-12-02: «vreau să antrenez AI-ul ca să zică exact despre BVR și asociația sportivă»,
  * then «… să puncteze că Brașov Runners este al asociației», founded and led by its president): who the club is, in
  * the Markdown an assistant reads first — the club's own paragraph (`club/legal.json` → `about`), the official facts
  * (the legal name and the CIF from the environment, §565; the founding day, the founder and the president from

@@ -102,7 +102,7 @@ read, so "start from the platform's text", the one press, the seed and the templ
 Beside the clauses, read by the site and not by a legal text: `foundedOn` (`YYYY-MM-DD`, the identity line's
 «înființată», §1061), `founder` (the structured data's `founder`, `robots.txt`'s comments and `/llms.txt`) and
 `about` — the club's own paragraph about itself, opening `/llms.txt`, its `{legalName}` and `{cif}` filled from the
-environment so this file never carries them (§NNN).
+environment so this file never carries them (§1062).
 
 The safety form's name in the notice (`<NUMELE FORMULARULUI DE SIGURANȚĂ>` / `<THE SAFETY FORM'S NAME>`)
 is `club.json`'s `safetyProgramme`. A key left out — or written in one language — keeps its placeholder:

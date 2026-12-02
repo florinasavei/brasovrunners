@@ -189,7 +189,7 @@ describe("§369 the club's name leaves the platform only through the constant", 
           // A group run's safety rules (§556): the first line names the club's run, by surface.
           "Event.safetyRules.intro",
           "Event.safetyRules.introMountain",
-          // `/llms.txt`'s «Clubul: <club> (<short>)» (§NNN), filled with the constant by its route.
+          // `/llms.txt`'s «Clubul: <club> (<short>)» (§1062), filled with the constant by its route.
           "Llms.club",
           // The club's legal identity (§565): «<legal name> (<site name>) · CIF …», filled with the
           // environment's facts and the constant — `club-identity-render.test.ts` reads it filled.
@@ -347,7 +347,7 @@ describe("§887 the club's short mark, card example, safety form, slug, bucket a
         "Admin.tasks.items.rsvpMemberNotice.how.0",
         // a different value under the same name: an email's short name on a registration's row (§626)
         "Admin.registrations.rejected.line.missing",
-        // `/llms.txt`'s «Clubul: <club> (<short>)» (§NNN), the short mark from the constant
+        // `/llms.txt`'s «Clubul: <club> (<short>)» (§1062), the short mark from the constant
         "Llms.club",
       ].sort(),
     );

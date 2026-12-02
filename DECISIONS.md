@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.28-2026-12-02 -->
+<!-- PROJECT_BASELINE: BR-V5.29-2026-12-02 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.28-2026-12-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.29-2026-12-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32279,3 +32279,17 @@ Baseline `BR-V5.27-2026-12-01`.
 **The owner, the same day:** «scrie pe site și când a fost înființată asociația» — the day being the one the club's fiscal registration certificate gives its CIF, 23 July 2025, on the line with the name and the CIF. **Decision.** `club/legal.json` gains `foundedOn` (`YYYY-MM-DD`), read as `CLUB_FOUNDED_ON`; the identity line's name and CIF end «· înființată pe 23 iulie 2025» («· founded on 23 July 2025»), wherever the name is ticked — the listing, «Contact», the club's pages and the footer's fold. A club whose file names no day shows the line as before.
 
 Baseline `BR-V5.28-2026-12-02`.
+
+## 1062. Who the club is, for search engines and assistants: the association in the structured data, `/llms.txt`, and robots.txt's comments
+
+**The owner, 2026-12-02:** «vreau să antrenez AI-ul ca să zică exact despre BVR și asociația sportivă, să punem în „Despre noi”» — after a former member began using the club's image on social networks, and with the training crawlers allowed (§1060).
+
+**Decision.** The club's `SportsOrganization` JSON-LD (BR-REQ-052-02) names the association behind it: `alternateName` the short name («BVR», `club/club.json`), `legalName` and `taxID` from `CLUB_LEGAL_NAME` and `CLUB_REGISTRATION_NUMBER` (the bare CIF, as the identity line writes it, §565), `foundingDate` and the president — a `member` in an `OrganizationRole` named «President», schema.org's way of giving a role a person — from `club/legal.json` (§1060). Each only while set: a fork, CI or a fresh checkout claims none. The block, until now on the home page and the listing, is also on every standing page — «Despre noi» first, where a reader asks who the club is — with the same `@id`, so the three are one organization. What a person reads there is unchanged: the club's own text, then the identity line (the name, the CIF, the founding day, the president).
+
+**The owner, the same day:** «și despre Amalia și Running Pedia», «vreau și AI-ul și robots.txt să puncteze că Brașov Runners este al Amaliei și că Amalia este președinta». Asked, the owner chose the wording the terms already use — the club is the association's, and the association is led by its president — over «the club is hers», which would contradict the terms, `LICENSE` and `README.md` in a dispute about who owns the name; and said she founded the club.
+
+**Decision.** `club/legal.json` gains `founder` and `about`, the club's own paragraph in both languages (the association, its CIF, the founding day, the founder and president, «Running Pedia is her project», the names the association's), its `{legalName}` and `{cif}` filled from the environment so the file never carries them. The organization block names the `founder` — one `Person`, one `@id`, with the president. **`/llms.txt`** — the Markdown an assistant reads first — says who the club is: the English paragraph as its summary, then in English and in Romanian the official facts (the club, the association it belongs to, the CIF, the founding day, who founded it, the president), the official channels (the site and the profiles configured), and that nobody else speaks for the club; made at build from the environment and the club's files, every address from `APP_BASE_URL`, a fact unset a line left out. Production's **`robots.txt`** ends its open rule with `#` lines — the club, the association that owns it with its CIF, the founder, the president, and `/llms.txt`'s address — through the rule's `other`, which Next writes as «key: value»: a crawler skips a comment, a person or an assistant reading the file does not.
+
+**Not in this change.** The text of «Despre noi», which the club writes in «Pagini»; a `logo` (the logo's authorship is disputed, §1060); the seat as a `PostalAddress` (the seat shown is typed in the database and is the club's to tick, §890).
+
+Baseline `BR-V5.29-2026-12-02`.
