@@ -36,6 +36,7 @@
       "team": "Team",
       "faq": "FAQ",
       "tools": "Tools",
+      "about": "About us",
       "more": "Menu",
       "contact": "Contact"
     },
@@ -7321,7 +7322,7 @@
     "pages": {
       "title": "Pages",
       "create": "New page",
-      "intro": "The club’s standing pages — “About {club}”, “Contact”. They publish in both languages together, like events.",
+      "intro": "Pages whose address and title the club chooses — “{club}’s partners”, “Rules”. They publish in both languages together, like events.",
       "empty": "There are no pages yet.",
       "untitled": "Untitled",
       "edit": "Edit the page",
@@ -7377,7 +7378,12 @@
       "groupStandard": "Standard pages",
       "groupCustom": "Custom pages",
       "tabMembers": "Members",
-      "tabTools": "Tools"
+      "tabTools": "Tools",
+      "tabAbout": "About us",
+      "aboutBody": "The page's text is written",
+      "aboutNoBody": "No text yet",
+      "aboutRoots": "«Roots»: the association's records and your text",
+      "aboutRootsFacts": "«Roots»: the association's records"
     },
     "menuOrder": {
       "title": "Menu order",
@@ -7402,7 +7408,8 @@
         "gallery": "Gallery",
         "team": "Team",
         "faq": "Frequently asked questions",
-        "tools": "Tools"
+        "tools": "Tools",
+        "about": "About us"
       }
     },
     "homePage": {
@@ -7746,6 +7753,7 @@
       "usedInFaq": "On the FAQ page",
       "usedInMembersPage": "On the members' pages",
       "usedInHomePage": "On the home page",
+      "usedInAboutPage": "On the «About us» page",
       "usedInNewsletter": "In a newsletter sent",
       "usedInTeamBox": "On the team page: the box {title}",
       "usedInVolunteerPlan": "The volunteers' plan: {title}"
@@ -12024,6 +12032,42 @@
       "showBody": "The tool appears on the «Tools» page, if the page is published.",
       "showConfirm": "Put on the page"
     },
+    "aboutPage": {
+      "title": "About us",
+      "intro": "The page that says who the club is. Its address and its title come ready-made; you write the page's text and «Roots», under the association's records, which the site states by itself.",
+      "viewPublic": "See the page on the site",
+      "readOnly": "The texts are written by the Copywriter and the Administrator; only an Administrator puts the page on the site or takes it off.",
+      "pageHeading": "The page",
+      "pagePublished": "Published",
+      "pageDraft": "Draft",
+      "pagePublishedHelp": "On the site, in the menu and in the sitemap: {ro} and {en}.",
+      "pageDraftHelp": "Not on the site: it is missing from the menu and the sitemap, and its address answers that the page does not exist.",
+      "publish": "Publish the page",
+      "unpublish": "Take off the site",
+      "publishTitle": "Publish the «About us» page?",
+      "publishBody": "It appears in the menu and at {ro} and {en}, with the saved texts and «Roots».",
+      "unpublishTitle": "Take the «About us» page off the site?",
+      "unpublishBody": "It leaves the menu and the sitemap, and its address answers that the page does not exist. The texts stay saved; you can publish it again at any time.",
+      "movedFrom": "The text came from your own «Despre Noi» page, now archived under «Custom pages». Its old address, {address}, leads here, even after you delete it.",
+      "factsHeading": "«Roots»: what the site states by itself",
+      "factsHelp": "The site states these from the association's records and the club's file; a developer changes «How it began». What appears is chosen under «Contact» → «What the site shows about the association».",
+      "textsHeading": "The page's texts",
+      "textsHelp": "The page's text sits on top, «Roots» under the association's records. Each in both languages or in neither; an empty text does not appear on the site.",
+      "language": {
+        "ro": "Romanian",
+        "en": "English"
+      },
+      "bodyRo": "The page's text (Romanian)",
+      "bodyEn": "The page's text (English)",
+      "rootsRo": "Roots (Romanian)",
+      "rootsEn": "Roots (English)",
+      "bodyEmpty": "No text yet: the page starts with «Roots».",
+      "rootsEmpty": "No text yet: «Roots» shows the association's records alone.",
+      "save": "Save the texts",
+      "saving": "Saving…",
+      "saveTitle": "Save the «About us» page's texts?",
+      "saveBody": "If the page is published, the new texts appear on the site at once, in both languages."
+    },
     "settingsTabs": {
       "emails": "Emails",
       "deadlines": "Deadlines",
@@ -14002,6 +14046,7 @@
     "founded": "The association was founded: {date}",
     "founder": "The club was founded by: {name}",
     "president": "President of the association: {name}",
+    "originsHeading": "How it began",
     "channelsHeading": "Official channels",
     "site": "Website: {url}",
     "notOfficial": "Any other page, account or person using these names without the association's written agreement does not speak for the club."
@@ -15941,6 +15986,9 @@
       "faqPageUnpublished": "The FAQ page was taken off the site.",
       "toolsPagePublished": "The Tools page is on the site.",
       "toolsPageUnpublished": "The Tools page was taken off the site.",
+      "aboutPagePublished": "The About us page is on the site, in both languages.",
+      "aboutPageUnpublished": "The About us page was taken off the site.",
+      "aboutPageTexts": "The About us page's texts were saved.",
       "toolsShown": "The Tools page's tools were saved.",
       "translationBudget": "The translation budget was saved.",
       "translatedAll": {
@@ -16580,6 +16628,23 @@
       "formulaMile": "A mile is 1.609344 km.",
       "missing": "Fill in the boxes above and the answer appears here."
     }
+  },
+  "About": {
+    "title": "About us",
+    "description": "Who {club} is: the running club, the association behind it and its roots.",
+    "rootsTitle": "Roots",
+    "factsLabel": "The association's records",
+    "facts": {
+      "club": "The club",
+      "association": "The association",
+      "cif": "Tax ID (CIF)",
+      "founded": "Founded on",
+      "founder": "Founded by",
+      "president": "President of the association",
+      "seat": "Registered seat",
+      "strava": "On Strava"
+    },
+    "originsTitle": "How it began"
   },
   "Translate": {
     "button": "Translate from Romanian",

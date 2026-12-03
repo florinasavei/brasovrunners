@@ -36,6 +36,7 @@
       "team": "Echipa",
       "faq": "Întrebări",
       "tools": "Unelte",
+      "about": "Despre noi",
       "more": "Meniu",
       "contact": "Contact"
     },
@@ -7321,7 +7322,7 @@
     "pages": {
       "title": "Pagini",
       "create": "Pagină nouă",
-      "intro": "Paginile fixe ale clubului — „Despre {club}”, „Contact”. Se publică în ambele limbi deodată, ca evenimentele.",
+      "intro": "Pagini cu adresa și titlul alese de club — „Partenerii {club}”, „Regulament”. Se publică în ambele limbi deodată, ca evenimentele.",
       "empty": "Nu există nicio pagină încă.",
       "untitled": "Fără titlu",
       "edit": "Editează pagina",
@@ -7377,7 +7378,12 @@
       "groupStandard": "Pagini standard",
       "groupCustom": "Pagini personalizate",
       "tabMembers": "Membri",
-      "tabTools": "Unelte"
+      "tabTools": "Unelte",
+      "tabAbout": "Despre noi",
+      "aboutBody": "Textul paginii e scris",
+      "aboutNoBody": "Fără text încă",
+      "aboutRoots": "«Rădăcini»: datele asociației și textul vostru",
+      "aboutRootsFacts": "«Rădăcini»: datele asociației"
     },
     "menuOrder": {
       "title": "Ordinea meniului",
@@ -7402,7 +7408,8 @@
         "gallery": "Galerie",
         "team": "Echipa",
         "faq": "Întrebări frecvente",
-        "tools": "Unelte"
+        "tools": "Unelte",
+        "about": "Despre noi"
       }
     },
     "homePage": {
@@ -7746,6 +7753,7 @@
       "usedInFaq": "Pe pagina «Întrebări frecvente»",
       "usedInMembersPage": "Pe paginile membrilor",
       "usedInHomePage": "Pe pagina principală",
+      "usedInAboutPage": "Pe pagina «Despre noi»",
       "usedInNewsletter": "Într-un newsletter trimis",
       "usedInTeamBox": "Pe pagina Echipa: caseta {title}",
       "usedInVolunteerPlan": "Planul voluntarilor: {title}"
@@ -12024,6 +12032,42 @@
       "showBody": "Unealta apare pe pagina «Unelte», dacă pagina e publicată.",
       "showConfirm": "Pune pe pagină"
     },
+    "aboutPage": {
+      "title": "Despre noi",
+      "intro": "Pagina care spune cine e clubul. Adresa și titlul vin gata făcute; voi scrieți textul paginii și «Rădăcini», sub datele asociației, pe care site-ul le pune singur.",
+      "viewPublic": "Vezi pagina pe site",
+      "readOnly": "Textele le scriu Redactorul și Administratorul; doar un Administrator pune pagina pe site sau o retrage.",
+      "pageHeading": "Pagina",
+      "pagePublished": "Publicat",
+      "pageDraft": "Ciornă",
+      "pagePublishedHelp": "E pe site, în meniu și în sitemap: {ro} și {en}.",
+      "pageDraftHelp": "Nu e pe site: lipsește din meniu și din sitemap, iar adresa ei răspunde că pagina nu există.",
+      "publish": "Publică pagina",
+      "unpublish": "Retrage de pe site",
+      "publishTitle": "Publici pagina «Despre noi»?",
+      "publishBody": "Apare în meniu și la adresele {ro} și {en}, cu textele salvate și «Rădăcini».",
+      "unpublishTitle": "Retragi pagina «Despre noi» de pe site?",
+      "unpublishBody": "Dispare din meniu și din sitemap, iar adresa ei răspunde că pagina nu există. Textele rămân salvate; o poți publica oricând din nou.",
+      "movedFrom": "Textul a venit din pagina voastră «Despre Noi», arhivată acum în «Pagini personalizate». Adresa ei veche, {address}, duce aici și după ce o ștergeți.",
+      "factsHeading": "«Rădăcini»: ce scrie site-ul singur",
+      "factsHelp": "Le pune site-ul, din actele asociației și fișierul clubului; pașii «Cum a început» îi schimbă un programator. Ce apare alegeți în «Contact» → «Ce arată site-ul despre asociație».",
+      "textsHeading": "Textele paginii",
+      "textsHelp": "Textul paginii stă deasupra, «Rădăcini» sub datele asociației. Fiecare, în ambele limbi sau în niciuna; un text gol nu apare pe site.",
+      "language": {
+        "ro": "Română",
+        "en": "Engleză"
+      },
+      "bodyRo": "Textul paginii (română)",
+      "bodyEn": "Textul paginii (engleză)",
+      "rootsRo": "Rădăcini (română)",
+      "rootsEn": "Rădăcini (engleză)",
+      "bodyEmpty": "Niciun text încă: pagina începe cu «Rădăcini».",
+      "rootsEmpty": "Niciun text încă: «Rădăcini» arată doar datele asociației.",
+      "save": "Salvează textele",
+      "saving": "Se salvează…",
+      "saveTitle": "Salvezi textele paginii «Despre noi»?",
+      "saveBody": "Dacă pagina e publicată, textele noi apar pe site imediat, în ambele limbi."
+    },
     "settingsTabs": {
       "emails": "Emailuri",
       "deadlines": "Termene",
@@ -14002,6 +14046,7 @@
     "founded": "Asociația a fost înființată: {date}",
     "founder": "Clubul a fost fondat de: {name}",
     "president": "Președinte asociație: {name}",
+    "originsHeading": "Cum a început",
     "channelsHeading": "Canale oficiale",
     "site": "Site: {url}",
     "notOfficial": "Orice altă pagină, cont sau persoană care folosește aceste nume fără acordul scris al asociației nu vorbește în numele clubului."
@@ -15941,6 +15986,9 @@
       "faqPageUnpublished": "Pagina «Întrebări frecvente» a fost retrasă de pe site.",
       "toolsPagePublished": "Pagina «Unelte» este pe site.",
       "toolsPageUnpublished": "Pagina «Unelte» a fost retrasă de pe site.",
+      "aboutPagePublished": "Pagina «Despre noi» este pe site, în ambele limbi.",
+      "aboutPageUnpublished": "Pagina «Despre noi» a fost retrasă de pe site.",
+      "aboutPageTexts": "Textele paginii «Despre noi» au fost salvate.",
       "toolsShown": "Uneltele paginii «Unelte» au fost salvate.",
       "translationBudget": "Bugetul de traduceri a fost salvat.",
       "translatedAll": {
@@ -16580,6 +16628,23 @@
       "formulaMile": "O milă are 1,609344 km.",
       "missing": "Completează câmpurile de mai sus și rezultatul apare aici."
     }
+  },
+  "About": {
+    "title": "Despre noi",
+    "description": "Cine e {club}: clubul de alergare, asociația care îl ține și rădăcinile lui.",
+    "rootsTitle": "Rădăcini",
+    "factsLabel": "Datele asociației",
+    "facts": {
+      "club": "Clubul",
+      "association": "Asociația",
+      "cif": "CIF",
+      "founded": "Data înființării",
+      "founder": "Fondat de",
+      "president": "Președinte asociație",
+      "seat": "Sediul",
+      "strava": "Pe Strava"
+    },
+    "originsTitle": "Cum a început"
   },
   "Translate": {
     "button": "Tradu din română",

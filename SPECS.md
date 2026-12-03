@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.29-2026-12-02 -->
+<!-- PROJECT_BASELINE: BR-V5.30-2026-12-03 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.29-2026-12-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.30-2026-12-03`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -91,6 +91,7 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 15. Under «Aspectul nou» the language is the floating round button in the bottom-right corner instead of the switcher in the site header: it offers the one other language as a link named in its own words and marks no current language, it still lands on the same page in the other language, resolved on the server, and its flag is decoration over the language's code rather than beside it. This amends criteria 6 and 7 (2026-10-11, `DECISIONS.md` §722).
 16. Under «Aspectul nou» the language switcher is the footer's, on its bar at every width, instead of the one in the site header: criteria 6 and 7 hold for it as written — the current language marked rather than offered, the other a link that lands on the same page in the other language, resolved on the server, the code with the flag beside it from 600 px (below, the flags alone, BR-REQ-041-01 criterion 42). Replaces criterion 15 (2026-10-12, `DECISIONS.md` §724).
 17. Given the deployment's smoke check run while the previous build still answers (the migration window), then a root answering a 308 or a 307 to that locale's listing passes, a 308 elsewhere fails, and a 200 passes only with the home page's marker and no `__next_error__` (2026-10-12, `DECISIONS.md` §730, amending §717). Verification: unit `scripts/smoke-root.test.ts`.
+18. Given the custom page that migration 0233 moved into «Despre noi», when its old address is asked for in either language, then the response is a permanent redirect to the standard page in that language; the custom page is archived and its place in «Ordinea meniului» is the standard page's (2026-12-03, `DECISIONS.md` §1063).
 
 **Verification:** unit `i18n/alternate-path.test.ts`; integration `events/locale-switch.test.ts`; e2e `event-pages.spec.ts`
 
@@ -132,6 +133,7 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 17. The listing filter reads the old difficulty keys in an address as the migration mapped them: VERY_EASY as EASY and MODERATE as MEDIUM (2026-09-27, `DECISIONS.md` §526).
 18. Given a locale with no published translation of an event, page or album, then its static route answers 404, as the per-request route did, and never the other language's text. The 404 is kept like any page, and when that locale is then published, the publish's own tags expire the cached 404, so the next anonymous request is the page (2026-09-28, `DECISIONS.md` §549).
 19. Given a published event for the members alone, when its page, its metadata, its `.ics`, its registration form or its group-run declaration page is requested without a members' session, then the answer is the same 404 an unpublished page gives. The static page and its static `.ics` answer 404 whoever asks, a member included: they never read the session. The live twin opens the page for a member or a colleague with `noindex`, no canonical, no hreflang, no Open Graph card of the event, no structured data, no share buttons and no public participant list, answered `private, no-store`. Its `.ics` link is the twin's file, `private, no-store, max-age=0`, which serves no public event (2026-09-29, `DECISIONS.md` §552).
+20. «Despre noi» (`/ro/despre-noi`, `/en/about`) answers 404 while it is a draft; each of its two texts is saved in both languages or neither and a language never shows the other's words; «Rădăcini» states the association's facts by itself — the legal name and the CIF from the environment, the founding day, the founder and the president from `club/legal.json` — each only while it is set and under the ticks of «Ce arată site-ul despre asociație» for the club's pages, the seat only where the club typed it and ticked it (2026-12-03, `DECISIONS.md` §1063).
 
 **Verification:** integration `events/publication.test.ts`, `events/locale-switch.test.ts`; e2e `cms-publish.spec.ts`, `event-pages.spec.ts`
 
@@ -2979,6 +2981,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 8. Given robots.txt, when it is read, then it disallows `/ro/calendar/` and `/en/calendar/` (every period's own path) and still allows the bare `/ro/calendar` and `/en/calendar`; every period page's canonical is the bare calendar (2026-09-30, `DECISIONS.md` §574).
 9. Production's `robots.txt` names no AI user-agent: training crawlers, assistant search fetchers and search engines read the site under the one rule for every user-agent (2026-12-01, `DECISIONS.md` §1060).
 10. `/llms.txt` states, in English then Romanian, the club, the association it belongs to, its CIF, founding day, founder and president, and the official channels, each line only while its fact is set; production's `robots.txt` names the same in `#` comments and points to `/llms.txt` (2026-12-02, `DECISIONS.md` §1062).
+11. «Despre noi» → «Rădăcini» and `/llms.txt` list how the club began from `club/legal.json`'s `origins`, oldest first, each step with the public page that shows it and the page's words the club quotes, if any; a step is listed only whole — a day that exists, an `https:` address with no credentials, its words in both languages, its quote in both or none — and the club's own file is held to every step it writes (2026-12-03, `DECISIONS.md` §1063).
 
 **Verification:** integration `seo/machine-readability.test.ts`; e2e `robots.spec.ts`
 
@@ -3673,6 +3676,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 236. Given «Toate numele în clasament», then only an Administrator may set it — asserted in the service, the Organizer, Tehnic, the Redactor, a volunteer and a member refused `FORBIDDEN` with nothing written — on a race only, asked first both ways, with one `event_results.all_names_changed` audit row per change that names no runner (2026-11-21, `DECISIONS.md` §1029). Verification: integration `results/public-section.test.ts`; unit `shared/confirmed-actions.test.ts`.
 237. Given «Comentariu public», then only an Administrator may write it — asserted in the service, every other role refused `FORBIDDEN` — on a number that has a result, at most 200 characters, with one `event_results.public_note_changed` audit row that names the number and never the text (2026-11-21, `DECISIONS.md` §1031). Verification: integration `results/public-section.test.ts`.
 238. Given «Distanța parcursă», then only an Administrator may set it — asserted in the service, every other role refused `FORBIDDEN` — on a number that has a result, between 1 m and 100 km, with one `event_results.distance_changed` audit row (2026-11-21, `DECISIONS.md` §1034). Verification: integration `results/public-section.test.ts`.
+239. Only a role that edits the club's content may save «Despre noi»'s texts, against the version the form was loaded with, and only an Administrator may put the page on the site or take it off; each is asserted on the server and audited without the words (2026-12-03, `DECISIONS.md` §1063).
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 

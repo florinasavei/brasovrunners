@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { LEGAL_PAGE_ROUTE, legalDocumentsInForce } from "@/modules/legal-documents/public-page";
-import { cachedFaqPage, cachedHomePage, cachedMembersPage, cachedSitemapAlbums, cachedSitemapEvents, cachedSitemapPages, cachedTeamPage, cachedToolsPage } from "@/modules/public-cache/reads";
+import { cachedAboutPage, cachedFaqPage, cachedHomePage, cachedMembersPage, cachedSitemapAlbums, cachedSitemapEvents, cachedSitemapPages, cachedTeamPage, cachedToolsPage } from "@/modules/public-cache/reads";
+import { aboutPageOnSite } from "@/modules/content/about/page-settings";
 import { readWithLastGood } from "@/modules/resilience/last-good";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
 import { faqPageOnSite } from "@/modules/content/faq/repository";
@@ -167,6 +168,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: staticRouteUrl(env.APP_BASE_URL, "/tools", locale),
         alternates: { languages: hreflangLanguages(staticRouteUrls(env.APP_BASE_URL, "/tools")) },
         changeFrequency: "monthly",
+        priority: 0.4,
+      });
+    }
+  }
+
+  // «Despre noi» (§1063), once per locale, while it is published — the standing pages' rule above: read once, yearly, below an event.
+  if ((await readWithLastGood("sitemap:about", async () => aboutPageOnSite(await cachedAboutPage()), now)).value) {
+    for (const locale of routing.locales) {
+      entries.push({
+        url: staticRouteUrl(env.APP_BASE_URL, "/about", locale),
+        alternates: { languages: hreflangLanguages(staticRouteUrls(env.APP_BASE_URL, "/about")) },
+        changeFrequency: "yearly",
         priority: 0.4,
       });
     }

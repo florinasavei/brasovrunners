@@ -38,6 +38,7 @@ import {
 } from "@/modules/content/pages/repository";
 import { readPublicFaqPage } from "@/modules/content/faq/repository";
 import { readToolsPageSettings } from "@/modules/tools/page-settings";
+import { readAboutPageSettings } from "@/modules/content/about/page-settings";
 import { memberDefinitionFor, parseMemberDefinition, readMemberDefinition } from "@/modules/content/members/member-definition";
 import { readPublicMembersPage } from "@/modules/content/members/page-settings";
 import { readPublicTeamPage } from "@/modules/content/team/repository";
@@ -1063,6 +1064,15 @@ export async function cachedFaqPage(locale: Locale) {
  */
 export async function cachedToolsPage() {
   return publicRead(["tools.page"], ["pages"], () => readToolsPageSettings(getDb()));
+}
+
+/**
+ * `readAboutPageSettings`: «Despre noi» (§1063) — whether the page is on the site, its two texts and the old custom page's
+ * addresses that redirect to it, for the page, the navigation's entry, the sitemap and that redirect. One for both languages;
+ * filed under `pages`, as «Unelte» is: every write of the row expires that kind (`content/about/page-settings.ts`).
+ */
+export async function cachedAboutPage() {
+  return publicRead(["about.page"], ["pages"], () => readAboutPageSettings(getDb()));
 }
 
 /**

@@ -588,6 +588,22 @@ export function canPublishToolsPage(subject: StaffSubject): boolean {
 }
 
 /**
+ * **«Despre noi» — the about page's two texts (§1063).** The club's words about itself and its «Rădăcini»: the Redactor's
+ * and the Administrator's, as a standing page's text is. The facts «Rădăcini» opens with are the association's records,
+ * never typed here.
+ */
+export function canEditAboutPage(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return canEditTexts(role);
+}
+
+/** «Despre noi» on the site or off it: crossing public view, the Administrator's — «Întrebări frecvente»'s threshold (§201). */
+export function canPublishAboutPage(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return atLeast(role, "ADMIN");
+}
+
+/**
  * Deleting is the one editorial action that destroys rather than moves, so it starts at ADMIN.
  * Archiving is what an event that happened gets; deletion is for a row that should never have
  * existed. An event with any registration against it is refused outright by the service,

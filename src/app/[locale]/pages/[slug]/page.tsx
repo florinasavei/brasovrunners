@@ -5,10 +5,12 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { permanentRedirect } from "@/i18n/navigation";
+import { isMovedAboutAddress } from "@/modules/content/about/page-settings";
 import { readWithLastGood } from "@/modules/resilience/last-good";
 import LastGoodNotice from "@/modules/resilience/ui/LastGoodNotice";
 import { routing } from "@/i18n/routing";
-import { cachedPublishedPageBySlug, cachedPublishedPageTranslations } from "@/modules/public-cache/reads";
+import { cachedAboutPage, cachedPublishedPageBySlug, cachedPublishedPageTranslations } from "@/modules/public-cache/reads";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { sportsOrganizationJsonLd } from "@/modules/events/structured-data";
 import { pageAlternates, slugRouteUrls, staticRouteUrl } from "@/modules/seo/alternates";
@@ -81,7 +83,13 @@ export default async function StandingPage({ params }: Props) {
   // The last copy behind it (§281); `notFound()` on the result, never inside the loader.
   const read = await readWithLastGood(`page:${locale}:${slug}`, () => cachedPublishedPageBySlug(locale, slug));
   const page = read.value;
-  if (!page) notFound();
+  if (!page) {
+    // The club's own «Despre Noi» became the standard page (§1063, migration 0233): its old address leads there, for good, so a
+    // link shared before still lands. Only an address no published page answers — a page the club writes there later wins.
+    const about = await readOrWhileAway(() => cachedAboutPage(), null);
+    if (about && isMovedAboutAddress(about, locale, slug)) permanentRedirect({ locale, href: "/about" });
+    notFound();
+  }
 
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>

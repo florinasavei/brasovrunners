@@ -158,6 +158,20 @@ export type ClubLegalClauses = {
    * `{cif}` are filled from the environment, so the file never carries them.
    */
   readonly about?: ClauseWords;
+  /**
+   * The club's own words after its club on Strava in «Despre noi» → «Rădăcini» (§1063; the owner, 2026-12-03: «scrie că grupul
+   * de Strava este administrat de Amalia și Marius»): who runs it, in both languages or neither (`clubStravaNote`).
+   */
+  readonly strava?: ClauseWords;
+  /**
+   * How the club began (§1063; the owner, 2026-12-03: «trebuie să apară la secțiunea "rădăcini" cu link-uri»): each step a
+   * day (`YYYY-MM-DD`), the public page that shows it (`https://`; none for a step no public page shows, such as a private
+   * group's founding) and what it was, in both languages; and, where the club
+   * wants the page's own words under it, `quote`, in both languages or neither (the owner, the same day: «trebuie să scriem
+   * … cum zicea Amalia despre Brașov Runners pe blogul ei»). «Despre noi» → «Rădăcini» and `/llms.txt` list them, oldest
+   * first (`clubOrigins`).
+   */
+  readonly origins?: ReadonlyArray<ClauseWords & { readonly on?: string; readonly url?: string; readonly quote?: ClauseWords }>;
 };
 
 const CLUB_LEGAL: ClubLegalClauses = clubLegal;
@@ -191,6 +205,73 @@ export function clubAboutParagraph(locale: ClauseLocale, facts: { legalName: str
 }
 
 type ClauseLocale = "ro" | "en";
+
+/** A step of how the club began (§1063): its day, the public page that shows it, what it was and the page's words it quotes, if any. */
+export type ClubOrigin = {
+  readonly on: string;
+  readonly day: Date;
+  readonly url: string | null;
+  readonly words: Readonly<Record<ClauseLocale, string>>;
+  readonly quote: Readonly<Record<ClauseLocale, string>> | null;
+};
+
+/**
+ * The steps `origins` writes, oldest first — each only whole: a day that exists (`2023-02-30` is none), an `https:` address
+ * with no credentials in it where it gives one (a step without one is the club's own word, shown without a link), its words
+ * in both languages, and its quote, where it has one, in both languages too (a quote
+ * in one language is a hole, never the other language's words, §352). A step with a hole is left out, never shown
+ * half; the club's own file is held to every step it writes by `tests/unit/content/about-page.test.ts`. The day is noon UTC,
+ * as the founding day's, so no time zone moves it.
+ */
+export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.origins): ClubOrigin[] {
+  const whole: ClubOrigin[] = [];
+  for (const step of steps ?? []) {
+    const on = step.on?.trim() ?? "";
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(on) ? new Date(`${on}T12:00:00Z`) : null;
+    if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== on) continue;
+    const url = step.url === undefined ? null : httpsAddress(step.url);
+    if (step.url !== undefined && !url) continue;
+    const ro = clauseValue(step, "ro");
+    const en = clauseValue(step, "en");
+    if (!ro || !en) continue;
+    let quote: ClubOrigin["quote"] = null;
+    if (step.quote?.ro !== undefined || step.quote?.en !== undefined) {
+      const quotedRo = clauseValue(step.quote, "ro");
+      const quotedEn = clauseValue(step.quote, "en");
+      if (!quotedRo || !quotedEn) continue;
+      quote = { ro: quotedRo, en: quotedEn };
+    }
+    whole.push({ on, day, url, words: { ro, en }, quote });
+  }
+  return whole.sort((a, b) => a.on.localeCompare(b.on));
+}
+
+/** An `https:` address on a named host, without a user or a password in it; anything else, null. */
+function httpsAddress(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" && url.hostname.includes(".") && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** How the club began, as `club/legal.json` writes it (§1063); empty for a club whose file says nothing. */
+export const CLUB_ORIGINS: readonly ClubOrigin[] = clubOrigins();
+
+/**
+ * The club's words after its club on Strava (§1063), in each language — only when written in both: a hole is never filled with
+ * the other language's words (§352), so a note in one language is no note.
+ */
+export function clubStravaNote(words: ClauseWords | undefined = CLUB_LEGAL.strava): Readonly<Record<ClauseLocale, string>> | null {
+  const ro = clauseValue(words, "ro");
+  const en = clauseValue(words, "en");
+  return ro && en ? { ro, en } : null;
+}
+
+/** Who runs the club on Strava, as `club/legal.json` says (§1063); null for a club whose file says nothing. */
+export const CLUB_STRAVA_NOTE: Readonly<Record<ClauseLocale, string>> | null = clubStravaNote();
 
 /** Every choice's placeholder in each language, and where its words are. */
 export const CLUB_CLAUSES: ReadonlyArray<{
