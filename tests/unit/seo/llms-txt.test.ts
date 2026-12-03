@@ -42,7 +42,11 @@ vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal)
       return state.facts ? "Persoană Exemplu" : null;
     },
     get CLUB_ORIGINS() {
-      return state.facts ? actual.clubOrigins([{ on: "2023-05-22", url: "https://example.org/primul-pas", ro: "Primul pas", en: "The first step" }]) : [];
+      return state.facts
+        ? actual.clubOrigins([
+            { on: "2023-05-22", url: "https://example.org/primul-pas", ro: "Primul pas", en: "The first step", quote: { ro: "Am pornit.", en: "We set off." } },
+          ])
+        : [];
     },
     clubAboutParagraph: (locale: "ro" | "en", known: { legalName: string | null; cif: string | null }) =>
       state.facts && known.legalName ? `${locale === "ro" ? "Paragraful clubului" : "The club's paragraph"}: ${known.legalName}, ${known.cif}` : null,
@@ -83,6 +87,7 @@ describe("§1062 /llms.txt", () => {
       "- President of the association: Persoană Exemplu",
       "### How it began",
       "- 22 May 2023: The first step — https://example.org/primul-pas",
+      "  > We set off.",
       "- Website: https://club.example.test/en/events",
       "- Facebook: https://www.facebook.com/exemplu",
       "## Română",
@@ -93,6 +98,7 @@ describe("§1062 /llms.txt", () => {
       "- Președinte asociație: Persoană Exemplu",
       "### Cum a început",
       "- 22 mai 2023: Primul pas — https://example.org/primul-pas",
+      "  > Am pornit.",
       "- Site: https://club.example.test/ro/evenimente",
     ]) {
       expect(body.split("\n"), line).toContain(line);

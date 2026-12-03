@@ -160,10 +160,12 @@ export type ClubLegalClauses = {
   readonly about?: ClauseWords;
   /**
    * How the club began (§NNN; the owner, 2026-12-03: «trebuie să apară la secțiunea "rădăcini" cu link-uri»): each step a
-   * day (`YYYY-MM-DD`), the public page that shows it (`https://`) and what it was, in both languages. «Despre noi» →
-   * «Rădăcini» and `/llms.txt` list them, oldest first (`clubOrigins`).
+   * day (`YYYY-MM-DD`), the public page that shows it (`https://`) and what it was, in both languages; and, where the club
+   * wants the page's own words under it, `quote`, in both languages or neither (the owner, the same day: «trebuie să scriem
+   * … cum zicea Amalia despre Brașov Runners pe blogul ei»). «Despre noi» → «Rădăcini» and `/llms.txt` list them, oldest
+   * first (`clubOrigins`).
    */
-  readonly origins?: ReadonlyArray<ClauseWords & { readonly on?: string; readonly url?: string }>;
+  readonly origins?: ReadonlyArray<ClauseWords & { readonly on?: string; readonly url?: string; readonly quote?: ClauseWords }>;
 };
 
 const CLUB_LEGAL: ClubLegalClauses = clubLegal;
@@ -198,12 +200,19 @@ export function clubAboutParagraph(locale: ClauseLocale, facts: { legalName: str
 
 type ClauseLocale = "ro" | "en";
 
-/** A step of how the club began (§NNN): its day, the public page that shows it, and what it was in each language. */
-export type ClubOrigin = { readonly on: string; readonly day: Date; readonly url: string; readonly words: Readonly<Record<ClauseLocale, string>> };
+/** A step of how the club began (§NNN): its day, the public page that shows it, what it was and the page's words it quotes, if any. */
+export type ClubOrigin = {
+  readonly on: string;
+  readonly day: Date;
+  readonly url: string;
+  readonly words: Readonly<Record<ClauseLocale, string>>;
+  readonly quote: Readonly<Record<ClauseLocale, string>> | null;
+};
 
 /**
  * The steps `origins` writes, oldest first — each only whole: a day that exists (`2023-02-30` is none), an `https:` address
- * with no credentials in it, and its words in both languages (both or neither). A step with a hole is left out, never shown
+ * with no credentials in it, its words in both languages, and its quote, where it has one, in both languages too (a quote
+ * in one language is a hole, never the other language's words, §352). A step with a hole is left out, never shown
  * half; the club's own file is held to every step it writes by `tests/unit/content/about-page.test.ts`. The day is noon UTC,
  * as the founding day's, so no time zone moves it.
  */
@@ -217,7 +226,14 @@ export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.orig
     const ro = clauseValue(step, "ro");
     const en = clauseValue(step, "en");
     if (!url || !ro || !en) continue;
-    whole.push({ on, day, url, words: { ro, en } });
+    let quote: ClubOrigin["quote"] = null;
+    if (step.quote?.ro !== undefined || step.quote?.en !== undefined) {
+      const quotedRo = clauseValue(step.quote, "ro");
+      const quotedEn = clauseValue(step.quote, "en");
+      if (!quotedRo || !quotedEn) continue;
+      quote = { ro: quotedRo, en: quotedEn };
+    }
+    whole.push({ on, day, url, words: { ro, en }, quote });
   }
   return whole.sort((a, b) => a.on.localeCompare(b.on));
 }

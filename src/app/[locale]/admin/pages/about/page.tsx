@@ -187,6 +187,11 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
                       {step.text}
                     </MuiLink>{" "}
                     ({step.source})
+                    {step.quote && (
+                      <Typography component="blockquote" cite={step.url} variant="body2" color="text.secondary" sx={{ m: 0, fontStyle: "italic" }}>
+                        {step.quote}
+                      </Typography>
+                    )}
                   </Typography>
                 ))}
               </Box>

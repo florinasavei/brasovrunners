@@ -70,7 +70,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * platform's, its two texts the club's (`/admin/pages/about`). The club's text first, then «Rădăcini»: the association's facts
  * as the site knows them (`aboutRoots`: whose the club is, the legal name, the CIF, the founding day, the founder, the president),
  * the same everywhere they are stated; how the club began, step by step, each with the public page that shows it — off the site,
- * so in a new tab, as the club's texts open theirs; and the club's own words under them. Unpublished, it is a 404. A locale never shows the
+ * so in a new tab, as the club's texts open theirs — and that page's own words where the club quotes them; and the club's own
+ * words under them. Unpublished, it is a 404. A locale never shows the
  * other language's text (§352): a text written in neither is simply not there.
  *
  * The club as an organization, and this page as its «about» page, in the structured data (§1062): the same block, the same
@@ -157,6 +158,18 @@ export default async function AboutPage({ params }: Props) {
                         ({step.source})
                       </Typography>
                     </Typography>
+                    {step.quote && (
+                      <Typography
+                        component="blockquote"
+                        cite={step.url}
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ m: 0, mt: 0.75, pl: 1.5, borderLeft: 2, borderColor: "divider", fontStyle: "italic" }}
+                        data-testid="about-origin-quote"
+                      >
+                        {step.quote}
+                      </Typography>
+                    )}
                   </Box>
                 ))}
               </Box>

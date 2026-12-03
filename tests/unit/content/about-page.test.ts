@@ -25,7 +25,7 @@ vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal)
     CLUB_PRESIDENT_NAME: "Ion Exemplu",
     // Written out of order: the page lists them oldest first.
     CLUB_ORIGINS: actual.clubOrigins([
-      { on: "2021-02-14", url: "https://www.example.test/grupul", ro: "Pagina grupului", en: "The group's page" },
+      { on: "2021-02-14", url: "https://www.example.test/grupul", ro: "Pagina grupului", en: "The group's page", quote: { ro: "Ne-am întâlnit.", en: "We met." } },
       { on: "2019-05-22", url: "https://example.org/prima-alergare", ro: "Prima alergare", en: "The first run" },
     ]),
   };
@@ -121,15 +121,22 @@ describe("§NNN «Rădăcini»: how the club began, each step with the public pa
     shown = { ...DEFAULT_CLUB_IDENTITY_SHOWN };
   });
 
-  it("lists the steps oldest first, each day in the page's language, its address and the site it is on", async () => {
+  it("lists the steps oldest first, each day in the page's language, its address, the site it is on and its quote", async () => {
     expect((await aboutRoots("ro")).origins).toEqual([
-      { on: "2019-05-22", day: "22 mai 2019", url: "https://example.org/prima-alergare", source: "example.org", text: "Prima alergare" },
-      { on: "2021-02-14", day: "14 februarie 2021", url: "https://www.example.test/grupul", source: "example.test", text: "Pagina grupului" },
+      { on: "2019-05-22", day: "22 mai 2019", url: "https://example.org/prima-alergare", source: "example.org", text: "Prima alergare", quote: null },
+      {
+        on: "2021-02-14",
+        day: "14 februarie 2021",
+        url: "https://www.example.test/grupul",
+        source: "example.test",
+        text: "Pagina grupului",
+        quote: "Ne-am întâlnit.",
+      },
     ]);
     const english = (await aboutRoots("en")).origins;
-    expect(english.map((step) => [step.day, step.text])).toEqual([
-      ["22 May 2019", "The first run"],
-      ["14 February 2021", "The group's page"],
+    expect(english.map((step) => [step.day, step.text, step.quote])).toEqual([
+      ["22 May 2019", "The first run", null],
+      ["14 February 2021", "The group's page", "We met."],
     ]);
     // Not under a tick: the name unticked for the club's pages takes the association's records away, never the steps.
     shown = { ...shown, name: ["home"] };
@@ -139,8 +146,12 @@ describe("§NNN «Rădăcini»: how the club began, each step with the public pa
   it("keeps a step only whole: a day that exists, an https address with no credentials, its words in both languages", () => {
     const whole = { on: "2023-05-22", url: "https://example.org/a", ro: "Primul", en: "The first" };
     expect(clubOrigins([whole])).toEqual([
-      { on: "2023-05-22", day: new Date("2023-05-22T12:00:00Z"), url: "https://example.org/a", words: { ro: "Primul", en: "The first" } },
+      { on: "2023-05-22", day: new Date("2023-05-22T12:00:00Z"), url: "https://example.org/a", words: { ro: "Primul", en: "The first" }, quote: null },
     ]);
+    // A quote is the step's own, in both languages or neither: one language only is a hole, and the step is left out.
+    expect(clubOrigins([{ ...whole, quote: { ro: "Am pornit.", en: "We set off." } }])[0].quote).toEqual({ ro: "Am pornit.", en: "We set off." });
+    expect(clubOrigins([{ ...whole, quote: {} }])[0].quote).toBeNull();
+    for (const quote of [{ ro: "Am pornit." }, { en: "We set off." }, { ro: "Am pornit.", en: " " }]) expect(clubOrigins([{ ...whole, quote }])).toEqual([]);
     for (const on of ["2023-02-30", "2023-5-22", "22.05.2023", "", undefined]) expect(clubOrigins([{ ...whole, on }]), String(on)).toEqual([]);
     const refused = ["http://example.org/a", "javascript:alert(1)", "https://user:secret@example.org/a", "https://localhost/a", "example.org/a", "", undefined];
     for (const url of refused) expect(clubOrigins([{ ...whole, url }]), String(url)).toEqual([]);

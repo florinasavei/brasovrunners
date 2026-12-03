@@ -103,8 +103,9 @@ Beside the clauses, read by the site and not by a legal text: `foundedOn` (`YYYY
 «înființată», §1061), `founder` (the structured data's `founder`, `robots.txt`'s comments and `/llms.txt`) and
 `about` — the club's own paragraph about itself, opening `/llms.txt`, its `{legalName}` and `{cif}` filled from the
 environment so this file never carries them (§1062) — and `origins`, how the club began: each step a day (`on`,
-`YYYY-MM-DD`), the public page that shows it (`url`, `https://` only) and what it was (`ro` and `en`), listed oldest
-first under «Despre noi» → «Rădăcini» → «Cum a început» and in `/llms.txt` (§NNN). A step with a hole is left out, and a
+`YYYY-MM-DD`), the public page that shows it (`url`, `https://` only), what it was (`ro` and `en`) and, if the club
+wants, that page's own words under it (`quote`, `ro` and `en`), listed oldest first under «Despre noi» → «Rădăcini» →
+«Cum a început» and in `/llms.txt` (§NNN). A step with a hole — a quote in one language included — is left out, and a
 test fails on it.
 
 The safety form's name in the notice (`<NUMELE FORMULARULUI DE SIGURANȚĂ>` / `<THE SAFETY FORM'S NAME>`)

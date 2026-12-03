@@ -64,7 +64,11 @@ export async function GET(): Promise<Response> {
     if (CLUB_PRESIDENT_NAME) lines.push(`- ${t("president", { name: CLUB_PRESIDENT_NAME })}`);
     if (CLUB_ORIGINS.length > 0) {
       lines.push("", `### ${t("originsHeading")}`, "");
-      for (const step of CLUB_ORIGINS) lines.push(`- ${dayOf(step.day)}: ${step.words[locale]} — ${step.url}`);
+      for (const step of CLUB_ORIGINS) {
+        lines.push(`- ${dayOf(step.day)}: ${step.words[locale]} — ${step.url}`);
+        // The page's own words, where the club quotes them: a quotation inside the step.
+        if (step.quote) lines.push(`  > ${step.quote[locale]}`);
+      }
     }
     lines.push("", `### ${t("channelsHeading")}`, "");
     lines.push(`- ${t("site", { url: staticRouteUrl(env.APP_BASE_URL, "/events", locale) })}`);
