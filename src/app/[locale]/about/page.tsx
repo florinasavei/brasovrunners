@@ -134,7 +134,13 @@ export default async function AboutPage({ params }: Props) {
                   {t(`facts.${fact.key}`)}
                 </Typography>
                 <Typography component="dd" variant="body1" sx={{ m: 0, overflowWrap: "anywhere" }} data-testid={`about-fact-${fact.key}`}>
-                  {fact.value}
+                  {fact.href ? (
+                    <MuiLink href={fact.href} target="_blank" rel="noopener noreferrer">
+                      {fact.value}
+                    </MuiLink>
+                  ) : (
+                    fact.value
+                  )}
                 </Typography>
               </Fragment>
             ))}

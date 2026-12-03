@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import clubLegal from "@club/legal.json";
 import type { ClubIdentityShown } from "@/modules/contact/domain/club-identity";
 import type { ClubLegalClauses } from "@/modules/legal-documents/templates/club-facts";
+import { CLUB_NAME } from "@/theme/brand";
 
 /**
  * §NNN «Despre noi»: the stored row read leniently (an unreadable value is a draft with nothing written, an address that is not
@@ -14,7 +15,7 @@ import type { ClubLegalClauses } from "@/modules/legal-documents/templates/club-
  */
 vi.mock("@/shared/config/env", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/shared/config/env")>();
-  return { ...actual, env: { ...actual.env, CLUB_LEGAL_NAME: "Asociația Exemplu", CLUB_REGISTRATION_NUMBER: "CIF 00000000" } };
+  return { ...actual, env: { ...actual.env, CLUB_LEGAL_NAME: "Asociația Exemplu", CLUB_REGISTRATION_NUMBER: "CIF 00000000", CLUB_STRAVA_URL: undefined } };
 });
 vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/modules/legal-documents/templates/club-facts")>();
@@ -115,6 +116,17 @@ describe("§NNN «Rădăcini»: what the page states by itself", () => {
     expect(await keys()).not.toContain("seat");
     shown = { ...shown, seat: ["contact", "pages"] };
     expect(await valueOf("seat")).toBe("Strada Exemplu 1");
+  });
+
+  it("ends with the club on Strava, linked to the footer's own address, only while that is set (§565: the one list)", async () => {
+    const { env } = await import("@/shared/config/env");
+    expect(await keys()).not.toContain("strava");
+    env.CLUB_STRAVA_URL = "https://www.strava.com/clubs/exemplu";
+    try {
+      expect((await aboutRoots("en")).facts.at(-1)).toEqual({ key: "strava", value: CLUB_NAME, href: "https://www.strava.com/clubs/exemplu" });
+    } finally {
+      env.CLUB_STRAVA_URL = undefined;
+    }
   });
 });
 
