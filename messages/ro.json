@@ -12050,7 +12050,7 @@
       "unpublishBody": "Dispare din meniu și din sitemap, iar adresa ei răspunde că pagina nu există. Textele rămân salvate; o poți publica oricând din nou.",
       "movedFrom": "Textul a venit din pagina voastră «Despre Noi», arhivată acum în «Pagini personalizate». Adresa ei veche, {address}, duce aici și după ce o ștergeți.",
       "factsHeading": "«Rădăcini»: ce scrie site-ul singur",
-      "factsHelp": "Le pune site-ul, din actele asociației și datele clubului. Ce apare alegeți în «Contact» → «Ce arată site-ul despre asociație», la bifele pentru paginile clubului.",
+      "factsHelp": "Le pune site-ul, din actele asociației și fișierul clubului; pașii «Cum a început» îi schimbă un programator. Ce apare alegeți în «Contact» → «Ce arată site-ul despre asociație».",
       "textsHeading": "Textele paginii",
       "textsHelp": "Textul paginii stă deasupra, «Rădăcini» sub datele asociației. Fiecare, în ambele limbi sau în niciuna; un text gol nu apare pe site.",
       "language": {
@@ -14046,6 +14046,7 @@
     "founded": "Asociația a fost înființată: {date}",
     "founder": "Clubul a fost fondat de: {name}",
     "president": "Președinte asociație: {name}",
+    "originsHeading": "Cum a început",
     "channelsHeading": "Canale oficiale",
     "site": "Site: {url}",
     "notOfficial": "Orice altă pagină, cont sau persoană care folosește aceste nume fără acordul scris al asociației nu vorbește în numele clubului."
@@ -16641,7 +16642,8 @@
       "founder": "Fondat de",
       "president": "Președinte asociație",
       "seat": "Sediul"
-    }
+    },
+    "originsTitle": "Cum a început"
   },
   "Translate": {
     "button": "Tradu din română",

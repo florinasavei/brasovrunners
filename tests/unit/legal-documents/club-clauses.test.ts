@@ -28,7 +28,8 @@ function pairs(value: unknown, at = ""): Array<[string, Record<string, unknown>]
 
 describe("BR-REQ-101-01: the club's legal clauses come from club/legal.json (§884)", () => {
   it("says every choice in both languages, words and nothing else", () => {
-    const found = pairs(clubLegal);
+    // How the club began (`origins`, §NNN) is no clause: its steps are held whole in `tests/unit/content/about-page.test.ts`.
+    const found = pairs(clubLegal).filter(([at]) => !at.startsWith("origins."));
     expect(found.map(([at]) => at).sort()).toEqual([
       // The club's own paragraph about itself, for `/llms.txt` (§1062): not a clause of a legal text.
       "about",

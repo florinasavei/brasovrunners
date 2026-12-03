@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
+import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
@@ -68,7 +69,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * avea o secțiune "rădăcini" unde să putem pune aceste informații»): a standard page — its address and its title are the
  * platform's, its two texts the club's (`/admin/pages/about`). The club's text first, then «Rădăcini»: the association's facts
  * as the site knows them (`aboutRoots`: whose the club is, the legal name, the CIF, the founding day, the founder, the president),
- * the same everywhere they are stated, and the club's own words under them. Unpublished, it is a 404. A locale never shows the
+ * the same everywhere they are stated; how the club began, step by step, each with the public page that shows it — off the site,
+ * so in a new tab, as the club's texts open theirs; and the club's own words under them. Unpublished, it is a 404. A locale never shows the
  * other language's text (§352): a text written in neither is simply not there.
  *
  * The club as an organization, and this page as its «about» page, in the structured data (§1062): the same block, the same
@@ -136,6 +138,30 @@ export default async function AboutPage({ params }: Props) {
               </Fragment>
             ))}
           </Box>
+          {roots.origins.length > 0 && (
+            <Box sx={{ mt: { xs: DENSITY.sectionGap, sm: 3 } }} data-testid="about-origins">
+              <Typography variant="h3" id="about-origins" sx={{ fontSize: { xs: "1.125rem", sm: "1.25rem" }, fontWeight: 700, mb: 1 }}>
+                {t("originsTitle")}
+              </Typography>
+              <Box component="ol" aria-labelledby="about-origins" sx={{ m: 0, p: 0, listStyle: "none", display: "grid", rowGap: 1.5 }}>
+                {roots.origins.map((step) => (
+                  <Box component="li" key={`${step.on} ${step.url}`} sx={{ pl: 1.5, borderLeft: 3, borderColor: "primary.main" }} data-testid="about-origin">
+                    <Typography component="time" dateTime={step.on} variant="body2" color="text.secondary" sx={{ display: "block", fontWeight: 600 }}>
+                      {step.day}
+                    </Typography>
+                    <Typography variant="body1" sx={{ overflowWrap: "anywhere" }}>
+                      <MuiLink href={step.url} target="_blank" rel="noopener noreferrer">
+                        {step.text}
+                      </MuiLink>{" "}
+                      <Typography component="span" variant="body2" color="text.secondary">
+                        ({step.source})
+                      </Typography>
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+            </Box>
+          )}
           {rootsText && (
             <Box sx={{ mt: { xs: DENSITY.sectionGap, sm: 3 } }} data-testid="about-roots-text">
               <RichText body={rootsText} pictures="prose" />

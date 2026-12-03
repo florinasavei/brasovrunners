@@ -5,6 +5,7 @@ import {
   bareRegistrationNumber,
   CLUB_FOUNDED_ON,
   CLUB_FOUNDER_NAME,
+  CLUB_ORIGINS,
   CLUB_PRESIDENT_NAME,
   clubAboutParagraph,
   clubFactsFromEnv,
@@ -28,13 +29,20 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
  *
  * That card's ticks for the club's pages hold here as on the identity line: the name's tick carries the statement, the
  * association's name and the CIF; the president's tick the president.
+ *
+ * Then how the club began (the owner, 2026-12-03: «trebuie să apară la secțiunea "rădăcini" cu link-uri»): `club/legal.json`'s
+ * `origins`, oldest first, each step its day in the page's language, the public page that shows it and the site that page is
+ * on. Not under a tick: a step is the club's own words about a public page, as the founder is.
  */
 
 export const ROOTS_FACTS = ["club", "association", "cif", "founded", "founder", "president", "seat"] as const;
 export type RootsFactKey = (typeof ROOTS_FACTS)[number];
 export type RootsFact = { key: RootsFactKey; value: string };
 
-export type AboutRoots = { statement: string | null; facts: RootsFact[] };
+/** A step of how the club began, as «Rădăcini» lists it: `on` the `YYYY-MM-DD` a `<time>` carries, `source` the site's name. */
+export type RootsOrigin = { on: string; day: string; url: string; source: string; text: string };
+
+export type AboutRoots = { statement: string | null; facts: RootsFact[]; origins: RootsOrigin[] };
 
 /** The founding day as the identity line writes it (§1061): «23 iulie 2025», "23 July 2025". */
 export function foundedDay(locale: Locale, day: Date): string {
@@ -58,5 +66,13 @@ export async function aboutRoots(locale: Locale): Promise<AboutRoots> {
   if (president) list.push({ key: "president", value: president });
   if (seat) list.push({ key: "seat", value: seat });
 
-  return { statement: named ? clubAboutParagraph(locale, { legalName: facts.legalName ?? null, cif }) : null, facts: list };
+  const origins = CLUB_ORIGINS.map((step) => ({
+    on: step.on,
+    day: foundedDay(locale, step.day),
+    url: step.url,
+    source: new URL(step.url).hostname.replace(/^www\./, ""),
+    text: step.words[locale],
+  }));
+
+  return { statement: named ? clubAboutParagraph(locale, { legalName: facts.legalName ?? null, cif }) : null, facts: list, origins };
 }

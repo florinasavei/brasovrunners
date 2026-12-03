@@ -12050,7 +12050,7 @@
       "unpublishBody": "It leaves the menu and the sitemap, and its address answers that the page does not exist. The texts stay saved; you can publish it again at any time.",
       "movedFrom": "The text came from your own «Despre Noi» page, now archived under «Custom pages». Its old address, {address}, leads here, even after you delete it.",
       "factsHeading": "«Roots»: what the site states by itself",
-      "factsHelp": "The site states these, from the association's records and the club's data. What appears is chosen under «Contact» → «What the site shows about the association», its ticks for the club's pages.",
+      "factsHelp": "The site states these from the association's records and the club's file; a developer changes «How it began». What appears is chosen under «Contact» → «What the site shows about the association».",
       "textsHeading": "The page's texts",
       "textsHelp": "The page's text sits on top, «Roots» under the association's records. Each in both languages or in neither; an empty text does not appear on the site.",
       "language": {
@@ -14046,6 +14046,7 @@
     "founded": "The association was founded: {date}",
     "founder": "The club was founded by: {name}",
     "president": "President of the association: {name}",
+    "originsHeading": "How it began",
     "channelsHeading": "Official channels",
     "site": "Website: {url}",
     "notOfficial": "Any other page, account or person using these names without the association's written agreement does not speak for the club."
@@ -16641,7 +16642,8 @@
       "founder": "Founded by",
       "president": "President of the association",
       "seat": "Registered seat"
-    }
+    },
+    "originsTitle": "How it began"
   },
   "Translate": {
     "button": "Translate from Romanian",

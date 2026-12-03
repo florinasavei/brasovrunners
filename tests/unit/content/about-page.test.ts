@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import clubLegal from "@club/legal.json";
 import type { ClubIdentityShown } from "@/modules/contact/domain/club-identity";
+import type { ClubLegalClauses } from "@/modules/legal-documents/templates/club-facts";
 
 /**
  * §NNN «Despre noi»: the stored row read leniently (an unreadable value is a draft with nothing written, an address that is not
@@ -7,7 +9,8 @@ import type { ClubIdentityShown } from "@/modules/contact/domain/club-identity";
  * records, each only while it is set, under the ticks of «Ce arată site-ul despre asociație» for the club's pages.
  *
  * The club's own facts are made up here, as the identity's own tests make them up: the environment's legal name and CIF, the
- * founding day, the founder and the president.
+ * founding day, the founder, the president and how the club began — except where the club's own file is held to every step it
+ * writes.
  */
 vi.mock("@/shared/config/env", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/shared/config/env")>();
@@ -15,7 +18,17 @@ vi.mock("@/shared/config/env", async (importOriginal) => {
 });
 vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/modules/legal-documents/templates/club-facts")>();
-  return { ...actual, CLUB_FOUNDED_ON: new Date("2020-01-02T00:00:00Z"), CLUB_FOUNDER_NAME: "Ana Exemplu", CLUB_PRESIDENT_NAME: "Ion Exemplu" };
+  return {
+    ...actual,
+    CLUB_FOUNDED_ON: new Date("2020-01-02T00:00:00Z"),
+    CLUB_FOUNDER_NAME: "Ana Exemplu",
+    CLUB_PRESIDENT_NAME: "Ion Exemplu",
+    // Written out of order: the page lists them oldest first.
+    CLUB_ORIGINS: actual.clubOrigins([
+      { on: "2021-02-14", url: "https://www.example.test/grupul", ro: "Pagina grupului", en: "The group's page" },
+      { on: "2019-05-22", url: "https://example.org/prima-alergare", ro: "Prima alergare", en: "The first run" },
+    ]),
+  };
 });
 let shown: ClubIdentityShown;
 vi.mock("@/modules/public-cache/reads", () => ({ cachedClubIdentityShown: async () => shown }));
@@ -23,6 +36,7 @@ vi.mock("@/modules/public-cache/reads", () => ({ cachedClubIdentityShown: async 
 const { DEFAULT_CLUB_IDENTITY_SHOWN } = await import("@/modules/contact/domain/club-identity");
 const { DEFAULT_ABOUT_PAGE, aboutTextFor, isMovedAboutAddress, parseAboutPageSettings } = await import("@/modules/content/about/page-settings");
 const { aboutRoots, foundedDay } = await import("@/modules/content/about/roots");
+const { clubOrigins } = await import("@/modules/legal-documents/templates/club-facts");
 const { EMPTY_DOC } = await import("@/modules/content/rich-text/domain/schema");
 
 const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
@@ -99,5 +113,44 @@ describe("§NNN «Rădăcini»: what the page states by itself", () => {
     expect(await keys()).not.toContain("seat");
     shown = { ...shown, seat: ["contact", "pages"] };
     expect(await valueOf("seat")).toBe("Strada Exemplu 1");
+  });
+});
+
+describe("§NNN «Rădăcini»: how the club began, each step with the public page that shows it", () => {
+  beforeEach(() => {
+    shown = { ...DEFAULT_CLUB_IDENTITY_SHOWN };
+  });
+
+  it("lists the steps oldest first, each day in the page's language, its address and the site it is on", async () => {
+    expect((await aboutRoots("ro")).origins).toEqual([
+      { on: "2019-05-22", day: "22 mai 2019", url: "https://example.org/prima-alergare", source: "example.org", text: "Prima alergare" },
+      { on: "2021-02-14", day: "14 februarie 2021", url: "https://www.example.test/grupul", source: "example.test", text: "Pagina grupului" },
+    ]);
+    const english = (await aboutRoots("en")).origins;
+    expect(english.map((step) => [step.day, step.text])).toEqual([
+      ["22 May 2019", "The first run"],
+      ["14 February 2021", "The group's page"],
+    ]);
+    // Not under a tick: the name unticked for the club's pages takes the association's records away, never the steps.
+    shown = { ...shown, name: ["home"] };
+    expect((await aboutRoots("ro")).origins).toHaveLength(2);
+  });
+
+  it("keeps a step only whole: a day that exists, an https address with no credentials, its words in both languages", () => {
+    const whole = { on: "2023-05-22", url: "https://example.org/a", ro: "Primul", en: "The first" };
+    expect(clubOrigins([whole])).toEqual([
+      { on: "2023-05-22", day: new Date("2023-05-22T12:00:00Z"), url: "https://example.org/a", words: { ro: "Primul", en: "The first" } },
+    ]);
+    for (const on of ["2023-02-30", "2023-5-22", "22.05.2023", "", undefined]) expect(clubOrigins([{ ...whole, on }]), String(on)).toEqual([]);
+    const refused = ["http://example.org/a", "javascript:alert(1)", "https://user:secret@example.org/a", "https://localhost/a", "example.org/a", "", undefined];
+    for (const url of refused) expect(clubOrigins([{ ...whole, url }]), String(url)).toEqual([]);
+    for (const words of [{ en: undefined }, { ro: "  " }, { ro: undefined, en: undefined }]) expect(clubOrigins([{ ...whole, ...words }])).toEqual([]);
+    expect(clubOrigins([{}])).toEqual([]);
+    expect(clubOrigins([])).toEqual([]);
+  });
+
+  it("holds the club's own file to every step it writes — a typo never hides a step in silence", () => {
+    const written = (clubLegal as ClubLegalClauses).origins ?? [];
+    expect(clubOrigins()).toHaveLength(written.length);
   });
 });

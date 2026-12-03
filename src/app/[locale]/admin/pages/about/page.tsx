@@ -173,6 +173,25 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
               </Fragment>
             ))}
           </Box>
+          {/* How the club began, as the page lists it under the facts: the club's file, each step with the page that shows it. */}
+          {roots.origins.length > 0 && (
+            <Box data-testid="about-origins-card">
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                {tAbout("originsTitle")}
+              </Typography>
+              <Box component="ol" sx={{ m: 0, pl: 2.5 }}>
+                {roots.origins.map((step) => (
+                  <Typography component="li" variant="body2" key={`${step.on} ${step.url}`} sx={{ overflowWrap: "anywhere" }}>
+                    <time dateTime={step.on}>{step.day}</time>:{" "}
+                    <MuiLink href={step.url} target="_blank" rel="noopener noreferrer">
+                      {step.text}
+                    </MuiLink>{" "}
+                    ({step.source})
+                  </Typography>
+                ))}
+              </Box>
+            </Box>
+          )}
         </Stack>
       </Paper>
 

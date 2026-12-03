@@ -158,6 +158,12 @@ export type ClubLegalClauses = {
    * `{cif}` are filled from the environment, so the file never carries them.
    */
   readonly about?: ClauseWords;
+  /**
+   * How the club began (§NNN; the owner, 2026-12-03: «trebuie să apară la secțiunea "rădăcini" cu link-uri»): each step a
+   * day (`YYYY-MM-DD`), the public page that shows it (`https://`) and what it was, in both languages. «Despre noi» →
+   * «Rădăcini» and `/llms.txt` list them, oldest first (`clubOrigins`).
+   */
+  readonly origins?: ReadonlyArray<ClauseWords & { readonly on?: string; readonly url?: string }>;
 };
 
 const CLUB_LEGAL: ClubLegalClauses = clubLegal;
@@ -191,6 +197,44 @@ export function clubAboutParagraph(locale: ClauseLocale, facts: { legalName: str
 }
 
 type ClauseLocale = "ro" | "en";
+
+/** A step of how the club began (§NNN): its day, the public page that shows it, and what it was in each language. */
+export type ClubOrigin = { readonly on: string; readonly day: Date; readonly url: string; readonly words: Readonly<Record<ClauseLocale, string>> };
+
+/**
+ * The steps `origins` writes, oldest first — each only whole: a day that exists (`2023-02-30` is none), an `https:` address
+ * with no credentials in it, and its words in both languages (both or neither). A step with a hole is left out, never shown
+ * half; the club's own file is held to every step it writes by `tests/unit/content/about-page.test.ts`. The day is noon UTC,
+ * as the founding day's, so no time zone moves it.
+ */
+export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.origins): ClubOrigin[] {
+  const whole: ClubOrigin[] = [];
+  for (const step of steps ?? []) {
+    const on = step.on?.trim() ?? "";
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(on) ? new Date(`${on}T12:00:00Z`) : null;
+    if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== on) continue;
+    const url = httpsAddress(step.url);
+    const ro = clauseValue(step, "ro");
+    const en = clauseValue(step, "en");
+    if (!url || !ro || !en) continue;
+    whole.push({ on, day, url, words: { ro, en } });
+  }
+  return whole.sort((a, b) => a.on.localeCompare(b.on));
+}
+
+/** An `https:` address on a named host, without a user or a password in it; anything else, null. */
+function httpsAddress(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" && url.hostname.includes(".") && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** How the club began, as `club/legal.json` writes it (§NNN); empty for a club whose file says nothing. */
+export const CLUB_ORIGINS: readonly ClubOrigin[] = clubOrigins();
 
 /** Every choice's placeholder in each language, and where its words are. */
 export const CLUB_CLAUSES: ReadonlyArray<{
