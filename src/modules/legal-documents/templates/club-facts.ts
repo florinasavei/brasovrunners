@@ -159,6 +159,11 @@ export type ClubLegalClauses = {
    */
   readonly about?: ClauseWords;
   /**
+   * The club's own words after its club on Strava in «Despre noi» → «Rădăcini» (§NNN; the owner, 2026-12-03: «scrie că grupul
+   * de Strava este administrat de Amalia și Marius»): who runs it, in both languages or neither (`clubStravaNote`).
+   */
+  readonly strava?: ClauseWords;
+  /**
    * How the club began (§NNN; the owner, 2026-12-03: «trebuie să apară la secțiunea "rădăcini" cu link-uri»): each step a
    * day (`YYYY-MM-DD`), the public page that shows it (`https://`; none for a step no public page shows, such as a private
    * group's founding) and what it was, in both languages; and, where the club
@@ -254,6 +259,19 @@ function httpsAddress(value: string | undefined): string | null {
 
 /** How the club began, as `club/legal.json` writes it (§NNN); empty for a club whose file says nothing. */
 export const CLUB_ORIGINS: readonly ClubOrigin[] = clubOrigins();
+
+/**
+ * The club's words after its club on Strava (§NNN), in each language — only when written in both: a hole is never filled with
+ * the other language's words (§352), so a note in one language is no note.
+ */
+export function clubStravaNote(words: ClauseWords | undefined = CLUB_LEGAL.strava): Readonly<Record<ClauseLocale, string>> | null {
+  const ro = clauseValue(words, "ro");
+  const en = clauseValue(words, "en");
+  return ro && en ? { ro, en } : null;
+}
+
+/** Who runs the club on Strava, as `club/legal.json` says (§NNN); null for a club whose file says nothing. */
+export const CLUB_STRAVA_NOTE: Readonly<Record<ClauseLocale, string>> | null = clubStravaNote();
 
 /** Every choice's placeholder in each language, and where its words are. */
 export const CLUB_CLAUSES: ReadonlyArray<{

@@ -7,6 +7,7 @@ import {
   CLUB_FOUNDER_NAME,
   CLUB_ORIGINS,
   CLUB_PRESIDENT_NAME,
+  CLUB_STRAVA_NOTE,
   clubAboutParagraph,
   clubFactsFromEnv,
 } from "@/modules/legal-documents/templates/club-facts";
@@ -27,7 +28,8 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
  *   «Ce arată site-ul despre asociație» comes first, as on the identity line, §1056);
  * - the seat the club typed in that card, only where it ticked «Sediul» for the club's pages: a seat is often a person's home;
  * - the club on Strava (the owner, 2026-12-03: «pune și link către clubul de Strava»), a link to the address the footer's mark
- *   opens (`CLUB_STRAVA_URL`, §565 — the one list, never a second), named by the club's name.
+ *   opens (`CLUB_STRAVA_URL`, §565 — the one list, never a second), named by the club's name; after it, who runs it, in the
+ *   club's own words (`club/legal.json` → `strava`; the owner: «scrie că grupul de Strava este administrat de Amalia și Marius»).
  *
  * That card's ticks for the club's pages hold here as on the identity line: the name's tick carries the statement, the
  * association's name and the CIF; the president's tick the president.
@@ -40,8 +42,11 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 
 export const ROOTS_FACTS = ["club", "association", "cif", "founded", "founder", "president", "seat", "strava"] as const;
 export type RootsFactKey = (typeof ROOTS_FACTS)[number];
-/** A fact as «Rădăcini» states it; `href` where the fact is a page elsewhere (the club on Strava), opened in a new tab. */
-export type RootsFact = { key: RootsFactKey; value: string; href?: string };
+/**
+ * A fact as «Rădăcini» states it; `href` where the fact is a page elsewhere (the club on Strava), opened in a new tab, and
+ * `note` the club's own words after it.
+ */
+export type RootsFact = { key: RootsFactKey; value: string; href?: string; note?: string };
 
 /**
  * A step of how the club began, as «Rădăcini» lists it: `on` the `YYYY-MM-DD` a `<time>` carries, `url` and `source` (the
@@ -73,7 +78,9 @@ export async function aboutRoots(locale: Locale): Promise<AboutRoots> {
   if (CLUB_FOUNDER_NAME) list.push({ key: "founder", value: CLUB_FOUNDER_NAME });
   if (president) list.push({ key: "president", value: president });
   if (seat) list.push({ key: "seat", value: seat });
-  if (env.CLUB_STRAVA_URL) list.push({ key: "strava", value: CLUB_NAME, href: env.CLUB_STRAVA_URL });
+  if (env.CLUB_STRAVA_URL) {
+    list.push({ key: "strava", value: CLUB_NAME, href: env.CLUB_STRAVA_URL, ...(CLUB_STRAVA_NOTE ? { note: CLUB_STRAVA_NOTE[locale] } : {}) });
+  }
 
   const origins = CLUB_ORIGINS.map((step) => ({
     on: step.on,

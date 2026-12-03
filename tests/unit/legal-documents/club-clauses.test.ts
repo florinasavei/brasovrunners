@@ -44,6 +44,8 @@ describe("BR-REQ-101-01: the club's legal clauses come from club/legal.json (§8
       "photoChannels",
       "president",
       "prizeMoney",
+      // Who runs the club on Strava, after its link in «Rădăcini» (§NNN): not a clause of a legal text.
+      "strava",
     ]);
     for (const [at, words] of found) {
       expect(Object.keys(words).sort(), at).toEqual(["en", "ro"]);

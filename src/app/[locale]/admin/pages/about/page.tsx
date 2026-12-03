@@ -169,9 +169,12 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
                 </Typography>
                 <Typography component="dd" variant="body2" sx={{ m: 0, overflowWrap: "anywhere" }}>
                   {fact.href ? (
-                    <MuiLink href={fact.href} target="_blank" rel="noopener noreferrer">
-                      {fact.value}
-                    </MuiLink>
+                    <>
+                      <MuiLink href={fact.href} target="_blank" rel="noopener noreferrer">
+                        {fact.value}
+                      </MuiLink>
+                      {fact.note && `, ${fact.note}`}
+                    </>
                   ) : (
                     fact.value
                   )}

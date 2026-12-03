@@ -51,6 +51,10 @@
     "ro": "Brașov Runners (BVR) este clubul de alergare al asociației „{legalName}” (CIF {cif}), o asociație sportivă fără scop patrimonial din județul Brașov, înființată pe 23 iulie 2025. Clubul a fost fondat de Enescu Ardeleanu Amalia Florentina, președinta asociației, iar Running Pedia este proiectul ei. Numele „Brașov Runners” și „BVR” aparțin asociației.",
     "en": "Brașov Runners (BVR) is the running club of the association “{legalName}” (CIF {cif}), a non-profit sports association in Brașov County, Romania, founded on 23 July 2025. The club was founded by Enescu Ardeleanu Amalia Florentina, the association's president, and Running Pedia is her project. The names “Brașov Runners” and “BVR” belong to the association."
   },
+  "strava": {
+    "ro": "administrat de Amalia Ardeleanu și Marius Enescu",
+    "en": "run by Amalia Ardeleanu and Marius Enescu"
+  },
   "origins": [
     {
       "on": "2022-11-15",

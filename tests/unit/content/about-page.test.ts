@@ -24,6 +24,7 @@ vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal)
     CLUB_FOUNDED_ON: new Date("2020-01-02T00:00:00Z"),
     CLUB_FOUNDER_NAME: "Ana Exemplu",
     CLUB_PRESIDENT_NAME: "Ion Exemplu",
+    CLUB_STRAVA_NOTE: { ro: "administrat de Ana Exemplu", en: "run by Ana Exemplu" },
     // Written out of order: the page lists them oldest first.
     CLUB_ORIGINS: actual.clubOrigins([
       { on: "2021-02-14", url: "https://www.example.test/grupul", ro: "Pagina grupului", en: "The group's page", quote: { ro: "Ne-am întâlnit.", en: "We met." } },
@@ -39,7 +40,7 @@ vi.mock("@/modules/public-cache/reads", () => ({ cachedClubIdentityShown: async 
 const { DEFAULT_CLUB_IDENTITY_SHOWN } = await import("@/modules/contact/domain/club-identity");
 const { DEFAULT_ABOUT_PAGE, aboutTextFor, isMovedAboutAddress, parseAboutPageSettings } = await import("@/modules/content/about/page-settings");
 const { aboutRoots, foundedDay } = await import("@/modules/content/about/roots");
-const { clubOrigins } = await import("@/modules/legal-documents/templates/club-facts");
+const { clubOrigins, clubStravaNote } = await import("@/modules/legal-documents/templates/club-facts");
 const { EMPTY_DOC } = await import("@/modules/content/rich-text/domain/schema");
 
 const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
@@ -123,10 +124,16 @@ describe("§NNN «Rădăcini»: what the page states by itself", () => {
     expect(await keys()).not.toContain("strava");
     env.CLUB_STRAVA_URL = "https://www.strava.com/clubs/exemplu";
     try {
-      expect((await aboutRoots("en")).facts.at(-1)).toEqual({ key: "strava", value: CLUB_NAME, href: "https://www.strava.com/clubs/exemplu" });
+      expect((await aboutRoots("en")).facts.at(-1)).toEqual({ key: "strava", value: CLUB_NAME, href: "https://www.strava.com/clubs/exemplu", note: "run by Ana Exemplu" });
+      expect((await aboutRoots("ro")).facts.at(-1)?.note).toBe("administrat de Ana Exemplu");
     } finally {
       env.CLUB_STRAVA_URL = undefined;
     }
+  });
+
+  it("says who runs the club on Strava only in both languages — never one language's words for the other (§352)", () => {
+    expect(clubStravaNote({ ro: " administrat de Ana ", en: " run by Ana " })).toEqual({ ro: "administrat de Ana", en: "run by Ana" });
+    for (const words of [{ ro: "administrat de Ana" }, { en: "run by Ana" }, { ro: "administrat de Ana", en: "  " }, {}]) expect(clubStravaNote(words)).toBeNull();
   });
 });
 
