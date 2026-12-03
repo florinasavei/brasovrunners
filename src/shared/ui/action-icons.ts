@@ -41,6 +41,7 @@ import HourglassTopIcon from "@mui/icons-material/HourglassTop";
 import SpeedIcon from "@mui/icons-material/Speed";
 import HowToRegIcon from "@mui/icons-material/HowToReg";
 import ImageIcon from "@mui/icons-material/Image";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import LeaderboardIcon from "@mui/icons-material/Leaderboard";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import LockIcon from "@mui/icons-material/Lock";
@@ -289,6 +290,8 @@ export type ActionIconName =
   | "volunteers"
   // «Unelte» (§926): the speed dial its public page wears, on its «Pagini» row and its «Ordinea meniului» entry.
   | "tools"
+  // «Despre noi» (§NNN): the «i» of the page that says who the club is, on its «Pagini» tab and card and its «Ordinea meniului» entry.
+  | "about"
   // «Cronometrare» (§986): «Start» — the flag an organizer drops at the gun — and «⏱ Finish», the stopwatch that keeps one
   // moment for the next number pressed when runners arrive in a bunch.
   | "raceStart"
@@ -410,6 +413,7 @@ export const ACTION_ICONS: Record<ActionIconName, ComponentType<SvgIconProps>> =
   // «Voluntari» (§839): the heart in the hand the event card's «Voluntari» box wears, so the tab and the box read as one subject.
   volunteers: VolunteerActivismIcon,
   tools: SpeedIcon,
+  about: InfoOutlinedIcon,
   raceStart: FlagIcon,
   keepTime: TimerIcon,
   pickTime: ScheduleIcon,

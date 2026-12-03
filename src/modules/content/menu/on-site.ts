@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/routing";
 import { contactFormReaches } from "@/modules/contact/delivery";
+import { aboutOnSite } from "@/modules/content/about/on-site";
 import { faqOnSite } from "@/modules/content/faq/on-site";
 import { offersMembersEntry } from "@/modules/content/members/page-settings";
 import { teamPageOnSite } from "@/modules/content/team/repository";
@@ -79,7 +80,7 @@ async function offersContact(): Promise<boolean> {
 
 /** Whether each of the platform's sections is in the menu now. «Alergări» and «Calendar» always are. */
 export async function menuSectionsOnSite(locale: Locale): Promise<Record<MenuSectionKey, boolean>> {
-  const [gallery, team, faq, contact, tools] = await Promise.all([
+  const [gallery, team, faq, contact, tools, about] = await Promise.all([
     hasPublishedAlbum(locale),
     hasVisibleTeam(locale),
     // «Întrebări frecvente» (§525): the page published with a question on it — «Echipa»'s rule.
@@ -87,8 +88,10 @@ export async function menuSectionsOnSite(locale: Locale): Promise<Record<MenuSec
     offersContact(),
     // «Unelte» (§926): the page published with a tool on it — the FAQ's rule; on until the club takes it off.
     toolsOnSite(),
+    // «Despre noi» (§NNN): the page published.
+    aboutOnSite(),
   ]);
-  return { events: true, calendar: true, contact, gallery, team, faq, tools };
+  return { events: true, calendar: true, contact, gallery, team, faq, tools, about };
 }
 
 /**

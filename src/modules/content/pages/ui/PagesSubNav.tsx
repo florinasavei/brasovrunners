@@ -13,13 +13,15 @@ import { PAGES_ROW_ROUTE, type PagesRowEntry } from "../pages-row";
 
 /**
  * The Pagini tab's row (§459, §524, §525), in two groups: «Pagini standard» (Contact, Echipa,
- * Întrebări frecvente, Membri — the members' two texts as one page, §524) and «Pagini
+ * Întrebări frecvente, Membri — the members' two texts as one page, §524 —, Unelte and Despre noi, §NNN) and «Pagini
  * personalizate». Every entry is under `/admin/pages` (`PAGES_ROW_ROUTE`) and gated by
  * `canReadContent`, like its page; `active` comes from `pagesRowEntryOf` (unit-tested). Hrefs are
  * resolved on the server because `SubNav` (§360) takes strings.
  */
 /** «Unelte»'s glyph, asked of `action-icons.ts` by name (§318): the speed dial its public page wears. */
 const ToolsGlyph = ACTION_ICONS.tools;
+/** «Despre noi»'s (§NNN), the same way. */
+const AboutGlyph = ACTION_ICONS.about;
 
 export default async function PagesSubNav({ locale, active }: { locale: Locale; active: PagesRowEntry }) {
   const t = await getTranslations("Admin");
@@ -42,6 +44,7 @@ export default async function PagesSubNav({ locale, active }: { locale: Locale; 
         entry("faq", t("pages.tabFaq"), standard, <HelpOutlineIcon />),
         entry("members", t("pages.tabMembers"), standard, <CardMembershipIcon />),
         entry("tools", t("pages.tabTools"), standard, <ToolsGlyph />),
+        entry("about", t("pages.tabAbout"), standard, <AboutGlyph />),
         entry("pages", t("pages.tabPages"), custom, <ArticleIcon />),
       ]}
     />

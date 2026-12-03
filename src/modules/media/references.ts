@@ -12,6 +12,7 @@ import { shopProductPictures, shopProducts } from "@/db/schema/shop";
 import type { Database } from "@/db/types";
 import type { Locale } from "@/i18n/routing";
 import { HOME_PAGE_SETTING_KEY } from "@/modules/appearance/domain/home-page";
+import { ABOUT_PAGE_SETTING_KEY } from "@/modules/content/about/page-settings";
 import { FAQ_PAGE_SETTING_KEY } from "@/modules/content/faq/page-settings";
 import { MEMBERS_PAGE_SETTING_KEY } from "@/modules/content/members/page-settings";
 import { TEAM_PAGE_SETTING_KEY } from "@/modules/content/team/page-settings";
@@ -128,6 +129,13 @@ const inMembersPage = sql`(${platformSettings.key} = ${MEMBERS_PAGE_SETTING_KEY}
  */
 const inHomePage = sql`(${platformSettings.key} = ${HOME_PAGE_SETTING_KEY} AND ${names(sql`${platformSettings.value}::text`)})`;
 
+/**
+ * Whether «Despre noi» carries the asset (§NNN): its text and its «Rădăcini», both languages, in its one `platform_settings`
+ * row — read as its text, like the team's introduction, the page on the site or off it. The text it took over from the club's
+ * custom page «Despre Noi» (migration 0233) keeps that page's pictures, so they stay referenced after the old page is deleted.
+ */
+const inAboutPage = sql`(${platformSettings.key} = ${ABOUT_PAGE_SETTING_KEY} AND ${names(sql`${platformSettings.value}::text`)})`;
+
 /** Whether a shop product's description carries the asset in its text, either language (§697), hidden and archived products included. */
 const inShopDescription = sql`(${names(sql`${shopProducts.descriptionRoJson}::text`)} OR ${names(sql`${shopProducts.descriptionEnJson}::text`)})`;
 
@@ -168,6 +176,8 @@ const referencedSomewhere = sql`(
   OR EXISTS (SELECT 1 FROM ${platformSettings} WHERE ${inMembersPage})
   -- The home page's hero and photo strip (§714), kept in its platform setting.
   OR EXISTS (SELECT 1 FROM ${platformSettings} WHERE ${inHomePage})
+  -- A picture in «Despre noi»'s two texts (§NNN), kept in its platform setting.
+  OR EXISTS (SELECT 1 FROM ${platformSettings} WHERE ${inAboutPage})
   -- A product's photo in the members' shop (§683), by id, hidden and archived products included:
   -- an archived product's row stays for its orders, and a hidden one is being prepared.
   OR EXISTS (SELECT 1 FROM ${shopProducts} WHERE ${shopProducts.photoMediaAssetId} = ${mediaAssets.id})
@@ -275,7 +285,7 @@ export async function countMediaAssets<T extends Record<string, unknown>>(
  * sends the reader to the plan, and no «Din galerie» counts it among an event's pictures.
  */
 export type MediaReference = {
-  kind: "album" | "page" | "event" | "team" | "teamIntro" | "teamBox" | "faq" | "membersPage" | "homePage" | "newsletter" | "volunteerPlan";
+  kind: "album" | "page" | "event" | "team" | "teamIntro" | "teamBox" | "faq" | "membersPage" | "homePage" | "aboutPage" | "newsletter" | "volunteerPlan";
   id: string;
   title: string | null;
 };
@@ -429,6 +439,11 @@ export async function listMediaAssetsForAdmin<T extends Record<string, unknown>>
     .select({ assetId: mediaAssets.id })
     .from(mediaAssets)
     .innerJoin(platformSettings, inHomePage);
+  // «Despre noi» (§NNN): its text or its «Rădăcini» — one reference, the page's screen.
+  const inAboutPages = await db
+    .select({ assetId: mediaAssets.id })
+    .from(mediaAssets)
+    .innerJoin(platformSettings, inAboutPage);
   // A product's photo in the members' shop (§683): the members' page holds the shop, so it reads as that page.
   const inShop = await db
     .select({ assetId: shopProducts.photoMediaAssetId })
@@ -488,6 +503,7 @@ export async function listMediaAssetsForAdmin<T extends Record<string, unknown>>
   for (const row of inShopGuides) if (row.assetId) add(row.assetId, { kind: "membersPage", id: MEMBERS_PAGE_SETTING_KEY, title: null });
   for (const row of inShopDescriptions) add(row.assetId, { kind: "membersPage", id: MEMBERS_PAGE_SETTING_KEY, title: null });
   for (const row of inHomePages) add(row.assetId, { kind: "homePage", id: HOME_PAGE_SETTING_KEY, title: null });
+  for (const row of inAboutPages) add(row.assetId, { kind: "aboutPage", id: ABOUT_PAGE_SETTING_KEY, title: null });
   for (const row of inNewsletters) add(row.assetId, { kind: "newsletter", id: "newsletter", title: null });
 
   return assets.map((asset) => ({

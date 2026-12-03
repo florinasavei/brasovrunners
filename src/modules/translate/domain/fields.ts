@@ -108,6 +108,8 @@ const ENGLISH_FIELD_PATTERNS: readonly RegExp[] = [
   /^newsletterBodyEn$/,
   // «Membri» (§524, §572): the public page's benefits and the members' zone, one rich text each.
   /^(benefits|zone)EnBody$/,
+  // «Despre noi» (§NNN): the page's «Rădăcini», a rich text; its own text is `bodyEnBody` above.
+  /^rootsEnBody$/,
   // «Cine e membru al grupului» (§789), on «Membri»: one plain sentence.
   /^memberDefinitionEn$/,
   // A volunteer category's name (§774), one small form per category.
@@ -126,10 +128,10 @@ const NEWSLETTER_RICH_TEXT = /^newsletterBodyEn$/;
 
 /**
  * The rich texts that spell their pair `…RoBody` / `…EnBody`: «Echipa»'s bio and introduction
- * (§474), a shop product's description (§697), a question's answer on «Întrebări frecvente» (§525), «Membri»'s two texts (§524, §572) and a
- * volunteer role's description (§765, §791).
+ * (§474), a shop product's description (§697), a question's answer on «Întrebări frecvente» (§525), «Membri»'s two texts (§524, §572), a
+ * volunteer role's description (§765, §791) and «Despre noi»'s «Rădăcini» (§NNN).
  */
-const TEAM_RICH_TEXT = /^(?:bio|intro|description|body|benefits|zone|faq\[\d{1,3}\]\.answer|roles\[[\w-]{1,80}\]\.description)EnBody$/;
+const TEAM_RICH_TEXT = /^(?:bio|intro|description|body|benefits|zone|roots|faq\[\d{1,3}\]\.answer|roles\[[\w-]{1,80}\]\.description)EnBody$/;
 
 /** Whether `name` is an English box the club types words into — the whole of what may be translated. */
 export function isTranslatableEnglishField(name: string): boolean {

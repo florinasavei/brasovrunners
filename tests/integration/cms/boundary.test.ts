@@ -177,6 +177,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
     // this list still has to be edited by a person for a new one to exist.
     expect(Object.keys(routing.pathnames).sort()).toEqual([
       "/",
+      // «Despre noi» (§NNN): a platform page with the club's two texts, never one the CMS makes.
+      "/about",
       "/admin",
       // The team's undertaking, where a colleague below the Administrator accepts it (§1006), by hand.
       "/admin/acord",
@@ -235,6 +237,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/admin/newsletter",
       "/admin/pages",
       "/admin/pages/[id]",
+      // «Despre noi» (§NNN): the page's switch and its two texts, one screen by hand.
+      "/admin/pages/about",
       // «Contact» (§442): who reads «Scrie-ne» and the shown address, a standard page since 2026-09-28.
       "/admin/pages/contact",
       // «Întrebări frecvente»'s questions (§525): one screen, written here by hand, like «Echipa»'s.

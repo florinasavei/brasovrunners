@@ -43,6 +43,8 @@ const SECTIONS = [
   // «Unelte» (the pace calculator first): a page this application ships, offered while it is published with a tool on
   // it (`showTools`, §926) — the club switches it off like «Întrebări frecvente».
   { segment: "tools", href: "/tools" },
+  // «Despre noi» (§NNN): who the club is, a page this application ships — offered while it is published (`showAbout`).
+  { segment: "about", href: "/about" },
 ] as const;
 
 /** A custom page in the menu: its id is its key in the club's order (`page:<id>`), its slug its address. */
@@ -114,6 +116,7 @@ export default function SiteNav({
   showFaq = false,
   showContact = false,
   showTools = false,
+  showAbout = false,
   order = [],
   children,
 }: {
@@ -124,6 +127,8 @@ export default function SiteNav({
   showContact?: boolean;
   /** «Unelte» on the site (§926): published with a tool on it (`toolsOnSite`), as the page itself asks. */
   showTools?: boolean;
+  /** «Despre noi» on the site (§NNN): published (`aboutOnSite`), as the page itself asks. */
+  showAbout?: boolean;
   /** The club's stored order, keys first to last (§571); an entry it does not name keeps its default place after them. */
   order?: readonly string[];
   /**
@@ -144,7 +149,8 @@ export default function SiteNav({
         (section.segment !== "team" || showTeam) &&
         (section.segment !== "faq" || showFaq) &&
         (section.segment !== "contact" || showContact) &&
-        (section.segment !== "tools" || showTools),
+        (section.segment !== "tools" || showTools) &&
+        (section.segment !== "about" || showAbout),
     ).map((section) => ({
       key: section.segment,
       href: section.href as Href,
