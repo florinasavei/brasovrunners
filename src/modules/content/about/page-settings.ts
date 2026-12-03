@@ -12,7 +12,7 @@ import { DomainError } from "@/shared/errors/domain-error";
 import { missingLanguage, type TextLanguage } from "@/shared/forms/both-languages";
 
 /**
- * «Despre noi» as a standard page (§NNN; the owner, 2026-12-03: «pagina "despre noi" trebuie să fie o pagină standard … și să
+ * «Despre noi» as a standard page (§1063; the owner, 2026-12-03: «pagina "despre noi" trebuie să fie o pagină standard … și să
  * putem avea o secțiune "rădăcini" unde să putem pune aceste informații»): its address and its title are the platform's
  * (`/ro/despre-noi`, `/en/about`), and the club keeps two texts on it — its words about itself, and «Rădăcini», which follows the
  * facts the site states by itself from the association's records (`club/legal.json`, `CLUB_LEGAL_NAME`,

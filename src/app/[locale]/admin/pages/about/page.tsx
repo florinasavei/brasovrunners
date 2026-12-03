@@ -45,7 +45,7 @@ const LABEL = {
 } as const;
 
 /**
- * «Despre noi» in the backoffice (§NNN; the owner, 2026-12-03: «pagina "despre noi" trebuie să fie o pagină standard … și să
+ * «Despre noi» in the backoffice (§1063; the owner, 2026-12-03: «pagina "despre noi" trebuie să fie o pagină standard … și să
  * putem avea o secțiune "rădăcini"»): a standard page like «Unelte» (§926) — its address and its title are the platform's — so
  * the screen is the page's switch, published or a draft, asked first (§384); what «Rădăcini» states by itself, read here as
  * the page prints it; and the club's two texts, a language a tab (`LocaleTabPanels`, «Tradu cardul» and «Copiază și tradu tot»

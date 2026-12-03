@@ -52,7 +52,7 @@ const STATIC_PAGES = [
   "src/app/[locale]/faq/page.tsx",
   "src/app/[locale]/team/page.tsx",
   "src/app/[locale]/tools/page.tsx",
-  // «Despre noi» (§NNN): a standard page, its row from the public cache.
+  // «Despre noi» (§1063): a standard page, its row from the public cache.
   "src/app/[locale]/about/page.tsx",
   "src/app/[locale]/gallery/page.tsx",
   "src/app/[locale]/gallery/[slug]/page.tsx",

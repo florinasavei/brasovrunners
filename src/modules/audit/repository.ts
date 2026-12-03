@@ -1012,7 +1012,7 @@ export type AuditAction =
   | "tools_page.unpublished"
   | "tools_page.tools_changed"
   /**
-   * «Despre noi» (§NNN): the page on the site or off it, and its two texts saved — which changed and whether each is
+   * «Despre noi» (§1063): the page on the site or off it, and its two texts saved — which changed and whether each is
    * written, never the words (§12.12). `about_page.moved` is migration 0233's own row, with no actor: the club's custom
    * page «Despre Noi» became this page, its addresses kept for the redirect.
    */

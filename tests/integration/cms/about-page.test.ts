@@ -29,7 +29,7 @@ const ALL = {
   rootsEnBody: box("We started in 2025."),
 };
 
-describe("§NNN «Despre noi»: the standard page, its switch the Administrator's and its two texts in both languages or neither", () => {
+describe("§1063 «Despre noi»: the standard page, its switch the Administrator's and its two texts in both languages or neither", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   const staff: Partial<Record<StaffRole, StaffUser>> = {};

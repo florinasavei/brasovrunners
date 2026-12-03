@@ -191,7 +191,7 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/tools/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2 },
   { file: "src/app/[locale]/tools/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/tools/page.tsx", prop: "p", step: "sectionGap", sm: 3, xsBefore: 3 },
-  // «Despre noi» (§NNN), born on the scale: «Unelte»'s container, «Rădăcini» after the club's text as the FAQ's closing
+  // «Despre noi» (§1063), born on the scale: «Unelte»'s container, «Rădăcini» after the club's text as the FAQ's closing
   // break, the facts' card as the members' sign-in card, and under it «Cum a început» and the club's own words. New, so
   // xsBefore is sm.
   { file: "src/app/[locale]/about/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 3 },

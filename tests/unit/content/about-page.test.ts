@@ -5,7 +5,7 @@ import type { ClubLegalClauses } from "@/modules/legal-documents/templates/club-
 import { CLUB_NAME } from "@/theme/brand";
 
 /**
- * §NNN «Despre noi»: the stored row read leniently (an unreadable value is a draft with nothing written, an address that is not
+ * §1063 «Despre noi»: the stored row read leniently (an unreadable value is a draft with nothing written, an address that is not
  * a custom page's is no redirect), a text never the other language's words (§352), and «Rădăcini»'s facts — the association's
  * records, each only while it is set, under the ticks of «Ce arată site-ul despre asociație» for the club's pages.
  *
@@ -45,7 +45,7 @@ const { EMPTY_DOC } = await import("@/modules/content/rich-text/domain/schema");
 
 const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
 
-describe("§NNN the stored row, read leniently", () => {
+describe("§1063 the stored row, read leniently", () => {
   it("reads nothing, or anything that is not an object, as a draft with nothing written", () => {
     for (const value of [undefined, null, "PUBLISHED", 7, [], {}]) expect(parseAboutPageSettings(value)).toEqual(DEFAULT_ABOUT_PAGE);
   });
@@ -78,7 +78,7 @@ describe("§NNN the stored row, read leniently", () => {
   });
 });
 
-describe("§NNN «Rădăcini»: what the page states by itself", () => {
+describe("§1063 «Rădăcini»: what the page states by itself", () => {
   beforeEach(() => {
     shown = { ...DEFAULT_CLUB_IDENTITY_SHOWN };
   });
@@ -137,7 +137,7 @@ describe("§NNN «Rădăcini»: what the page states by itself", () => {
   });
 });
 
-describe("§NNN «Rădăcini»: how the club began, each step with the public page that shows it", () => {
+describe("§1063 «Rădăcini»: how the club began, each step with the public page that shows it", () => {
   beforeEach(() => {
     shown = { ...DEFAULT_CLUB_IDENTITY_SHOWN };
   });

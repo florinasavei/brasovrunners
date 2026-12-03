@@ -1,4 +1,4 @@
--- «Despre noi» becomes a standard page (§NNN; the owner, 2026-12-03: «pagina "despre noi" trebuie să fie o pagină standard … și
+-- «Despre noi» becomes a standard page (§1063; the owner, 2026-12-03: «pagina "despre noi" trebuie să fie o pagină standard … și
 -- să putem avea o secțiune "rădăcini"»; asked what of the club's own page: «Mut textul și redirecționez»). Expand only, data
 -- alone: no table, no column. The club's custom page whose Romanian address is `despre-noi` moves into the standard page's one
 -- `platform_settings` row, `aboutPage` (`src/modules/content/about/page-settings.ts`), in this migration's one transaction:

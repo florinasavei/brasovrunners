@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * «Despre noi» / "About us" (§NNN; the owner, 2026-12-03: «pagina "despre noi" trebuie să fie o pagină standard … și să putem
+ * «Despre noi» / "About us" (§1063; the owner, 2026-12-03: «pagina "despre noi" trebuie să fie o pagină standard … și să putem
  * avea o secțiune "rădăcini" unde să putem pune aceste informații»): a standard page — its address and its title are the
  * platform's, its two texts the club's (`/admin/pages/about`). The club's text first, then «Rădăcini»: the association's facts
  * as the site knows them (`aboutRoots`: whose the club is, the legal name, the CIF, the founding day, the founder, the president),

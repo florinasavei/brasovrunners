@@ -191,7 +191,7 @@ describe("§369 the club's name leaves the platform only through the constant", 
           "Event.safetyRules.introMountain",
           // `/llms.txt`'s «Clubul: <club> (<short>)» (§1062), filled with the constant by its route.
           "Llms.club",
-          // «Despre noi» (§NNN): the page's description, filled with the constant by its route.
+          // «Despre noi» (§1063): the page's description, filled with the constant by its route.
           "About.description",
           // The club's legal identity (§565): «<legal name> (<site name>) · CIF …», filled with the
           // environment's facts and the constant — `club-identity-render.test.ts` reads it filled.

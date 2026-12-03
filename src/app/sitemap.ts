@@ -173,7 +173,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // «Despre noi» (§NNN), once per locale, while it is published — the standing pages' rule above: read once, yearly, below an event.
+  // «Despre noi» (§1063), once per locale, while it is published — the standing pages' rule above: read once, yearly, below an event.
   if ((await readWithLastGood("sitemap:about", async () => aboutPageOnSite(await cachedAboutPage()), now)).value) {
     for (const locale of routing.locales) {
       entries.push({

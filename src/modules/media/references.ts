@@ -130,7 +130,7 @@ const inMembersPage = sql`(${platformSettings.key} = ${MEMBERS_PAGE_SETTING_KEY}
 const inHomePage = sql`(${platformSettings.key} = ${HOME_PAGE_SETTING_KEY} AND ${names(sql`${platformSettings.value}::text`)})`;
 
 /**
- * Whether «Despre noi» carries the asset (§NNN): its text and its «Rădăcini», both languages, in its one `platform_settings`
+ * Whether «Despre noi» carries the asset (§1063): its text and its «Rădăcini», both languages, in its one `platform_settings`
  * row — read as its text, like the team's introduction, the page on the site or off it. The text it took over from the club's
  * custom page «Despre Noi» (migration 0233) keeps that page's pictures, so they stay referenced after the old page is deleted.
  */
@@ -176,7 +176,7 @@ const referencedSomewhere = sql`(
   OR EXISTS (SELECT 1 FROM ${platformSettings} WHERE ${inMembersPage})
   -- The home page's hero and photo strip (§714), kept in its platform setting.
   OR EXISTS (SELECT 1 FROM ${platformSettings} WHERE ${inHomePage})
-  -- A picture in «Despre noi»'s two texts (§NNN), kept in its platform setting.
+  -- A picture in «Despre noi»'s two texts (§1063), kept in its platform setting.
   OR EXISTS (SELECT 1 FROM ${platformSettings} WHERE ${inAboutPage})
   -- A product's photo in the members' shop (§683), by id, hidden and archived products included:
   -- an archived product's row stays for its orders, and a hidden one is being prepared.
@@ -439,7 +439,7 @@ export async function listMediaAssetsForAdmin<T extends Record<string, unknown>>
     .select({ assetId: mediaAssets.id })
     .from(mediaAssets)
     .innerJoin(platformSettings, inHomePage);
-  // «Despre noi» (§NNN): its text or its «Rădăcini» — one reference, the page's screen.
+  // «Despre noi» (§1063): its text or its «Rădăcini» — one reference, the page's screen.
   const inAboutPages = await db
     .select({ assetId: mediaAssets.id })
     .from(mediaAssets)

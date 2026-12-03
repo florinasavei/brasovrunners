@@ -53,7 +53,7 @@ const GLYPHS: Record<MenuSectionKey, ComponentType<SvgIconProps>> = {
   faq: HelpOutlineIcon,
   // «Unelte»: the hourglass — time, which its pace calculator works out — asked from the action table by name (§694).
   tools: ACTION_ICONS.tools,
-  // «Despre noi» (§NNN): the «i» its card wears on «Pagini standard».
+  // «Despre noi» (§1063): the «i» its card wears on «Pagini standard».
   about: ACTION_ICONS.about,
 };
 

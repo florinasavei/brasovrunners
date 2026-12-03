@@ -11,7 +11,7 @@ import { flashOutcome } from "@/shared/feedback/flash";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
 
 /**
- * «Despre noi» in the backoffice (§NNN): the page on the site or off it, and its two texts. Each verb asserts the role again in
+ * «Despre noi» in the backoffice (§1063): the page on the site or off it, and its two texts. Each verb asserts the role again in
  * the service (BR-REQ-060-01); the screen only offers it.
  */
 

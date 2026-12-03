@@ -290,7 +290,7 @@ export type ActionIconName =
   | "volunteers"
   // «Unelte» (§926): the speed dial its public page wears, on its «Pagini» row and its «Ordinea meniului» entry.
   | "tools"
-  // «Despre noi» (§NNN): the «i» of the page that says who the club is, on its «Pagini» tab and card and its «Ordinea meniului» entry.
+  // «Despre noi» (§1063): the «i» of the page that says who the club is, on its «Pagini» tab and card and its «Ordinea meniului» entry.
   | "about"
   // «Cronometrare» (§986): «Start» — the flag an organizer drops at the gun — and «⏱ Finish», the stopwatch that keeps one
   // moment for the next number pressed when runners arrive in a bunch.

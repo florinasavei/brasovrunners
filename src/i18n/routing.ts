@@ -185,7 +185,7 @@ export const routing = defineRouting({
     /** «Unelte» / "Tools": small helpers for a runner — the pace calculator first. A platform page, static, nothing from the database. */
     "/tools": { ro: "/unelte", en: "/tools" },
     /**
-     * «Despre noi» / "About us" (§NNN): who the club is — its text, and «Rădăcini», the association's facts with the club's
+     * «Despre noi» / "About us" (§1063): who the club is — its text, and «Rădăcini», the association's facts with the club's
      * words under them. A platform page like «Echipa», so the address is the platform's; the club's own page that had it under
      * `/pagini/` (migration 0233) answers a permanent redirect here.
      */
@@ -383,7 +383,7 @@ export const routing = defineRouting({
     /** The questions of «Întrebări frecvente» (§525): a standard page, beside «Echipa». */
     "/admin/pages/faq": "/admin/pages/faq",
     "/admin/pages/tools": "/admin/pages/tools",
-    /** «Despre noi» (§NNN): a standard page, beside «Unelte». */
+    /** «Despre noi» (§1063): a standard page, beside «Unelte». */
     "/admin/pages/about": "/admin/pages/about",
     /** The members' pages (§524): the public benefits and the member-only words, beside «Echipa». */
     "/admin/pages/members": "/admin/pages/members",

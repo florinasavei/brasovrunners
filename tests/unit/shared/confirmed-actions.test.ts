@@ -236,7 +236,7 @@ export const CONFIRMED_ACTIONS: Readonly<Record<string, readonly string[]>> = {
   saveShownToolsAction: [],
   // «Beneficiile membrilor» on the site or off it (§524).
   setMembersPagePublishedAction: [],
-  // «Despre noi» (§NNN): the page's own switch, and the save of its texts — which asks only while the page is on the site.
+  // «Despre noi» (§1063): the page's own switch, and the save of its texts — which asks only while the page is on the site.
   setAboutPagePublishedAction: [],
   saveAboutPageTextsAction: [],
   // The team.

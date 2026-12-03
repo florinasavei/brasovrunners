@@ -88,7 +88,7 @@ export async function menuSectionsOnSite(locale: Locale): Promise<Record<MenuSec
     offersContact(),
     // «Unelte» (§926): the page published with a tool on it — the FAQ's rule; on until the club takes it off.
     toolsOnSite(),
-    // «Despre noi» (§NNN): the page published.
+    // «Despre noi» (§1063): the page published.
     aboutOnSite(),
   ]);
   return { events: true, calendar: true, contact, gallery, team, faq, tools, about };

@@ -106,7 +106,7 @@ export default async function AdminPicturesPage({ params, searchParams }: Props)
         // The home page's hero or photo strip (§714): «Setări» → «Aspect», at its card.
         return <Link href={{ pathname: "/admin/settings/appearance", hash: "home-page" }}>{t("pictures.usedInHomePage")}</Link>;
       case "aboutPage":
-        // «Despre noi» (§NNN): its text or its «Rădăcini» — the page's one screen.
+        // «Despre noi» (§1063): its text or its «Rădăcini» — the page's one screen.
         return <Link href="/admin/pages/about">{t("pictures.usedInAboutPage")}</Link>;
       case "newsletter":
         // A newsletter sent (§550): its letter keeps the picture for the inboxes that hold it.

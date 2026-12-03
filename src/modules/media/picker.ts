@@ -63,7 +63,7 @@ export function pictureUseOf(kind: PictureReferenceKind): PictureUse | null {
   if (kind === "newsletter" || kind === "volunteerPlan") return null;
   // The page's introduction and a box under its chart (§691) are both «Echipa».
   if (kind === "teamIntro" || kind === "teamBox") return "team";
-  // The home page's hero (§714) is a page the club sets up too, and so is «Despre noi» (§NNN).
+  // The home page's hero (§714) is a page the club sets up too, and so is «Despre noi» (§1063).
   if (kind === "faq" || kind === "membersPage" || kind === "homePage" || kind === "aboutPage") return "page";
   return kind;
 }

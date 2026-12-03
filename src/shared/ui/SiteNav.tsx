@@ -43,7 +43,7 @@ const SECTIONS = [
   // «Unelte» (the pace calculator first): a page this application ships, offered while it is published with a tool on
   // it (`showTools`, §926) — the club switches it off like «Întrebări frecvente».
   { segment: "tools", href: "/tools" },
-  // «Despre noi» (§NNN): who the club is, a page this application ships — offered while it is published (`showAbout`).
+  // «Despre noi» (§1063): who the club is, a page this application ships — offered while it is published (`showAbout`).
   { segment: "about", href: "/about" },
 ] as const;
 
@@ -127,7 +127,7 @@ export default function SiteNav({
   showContact?: boolean;
   /** «Unelte» on the site (§926): published with a tool on it (`toolsOnSite`), as the page itself asks. */
   showTools?: boolean;
-  /** «Despre noi» on the site (§NNN): published (`aboutOnSite`), as the page itself asks. */
+  /** «Despre noi» on the site (§1063): published (`aboutOnSite`), as the page itself asks. */
   showAbout?: boolean;
   /** The club's stored order, keys first to last (§571); an entry it does not name keeps its default place after them. */
   order?: readonly string[];

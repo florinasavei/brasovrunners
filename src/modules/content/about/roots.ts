@@ -16,7 +16,7 @@ import { env } from "@/shared/config/env";
 import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 
 /**
- * What «Rădăcini» says by itself (§NNN): the association's records, never a box the club types into — the same facts the
+ * What «Rădăcini» says by itself (§1063): the association's records, never a box the club types into — the same facts the
  * identity line (`ClubIdentity`, §565), the organization's structured data and `/llms.txt` (§1062) state, so a reader, a search
  * engine and an assistant are told one thing everywhere. Each fact only while it is set: a fork, CI or a fresh checkout states
  * nothing it does not know.

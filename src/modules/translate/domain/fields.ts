@@ -108,7 +108,7 @@ const ENGLISH_FIELD_PATTERNS: readonly RegExp[] = [
   /^newsletterBodyEn$/,
   // «Membri» (§524, §572): the public page's benefits and the members' zone, one rich text each.
   /^(benefits|zone)EnBody$/,
-  // «Despre noi» (§NNN): the page's «Rădăcini», a rich text; its own text is `bodyEnBody` above.
+  // «Despre noi» (§1063): the page's «Rădăcini», a rich text; its own text is `bodyEnBody` above.
   /^rootsEnBody$/,
   // «Cine e membru al grupului» (§789), on «Membri»: one plain sentence.
   /^memberDefinitionEn$/,
@@ -129,7 +129,7 @@ const NEWSLETTER_RICH_TEXT = /^newsletterBodyEn$/;
 /**
  * The rich texts that spell their pair `…RoBody` / `…EnBody`: «Echipa»'s bio and introduction
  * (§474), a shop product's description (§697), a question's answer on «Întrebări frecvente» (§525), «Membri»'s two texts (§524, §572), a
- * volunteer role's description (§765, §791) and «Despre noi»'s «Rădăcini» (§NNN).
+ * volunteer role's description (§765, §791) and «Despre noi»'s «Rădăcini» (§1063).
  */
 const TEAM_RICH_TEXT = /^(?:bio|intro|description|body|benefits|zone|roots|faq\[\d{1,3}\]\.answer|roles\[[\w-]{1,80}\]\.description)EnBody$/;
 

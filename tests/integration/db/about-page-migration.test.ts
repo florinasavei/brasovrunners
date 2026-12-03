@@ -10,7 +10,7 @@ import { ABOUT_PAGE_SETTING_ENTITY_ID, isMovedAboutAddress, parseAboutPageSettin
 import { parseStoredMenuOrder } from "@/modules/content/menu/order";
 
 /**
- * Migration `0233_about_page` (§NNN), proven on real PostgreSQL (PGlite): the club's custom page «Despre Noi» — Romanian
+ * Migration `0233_about_page` (§1063), proven on real PostgreSQL (PGlite): the club's custom page «Despre Noi» — Romanian
  * address `despre-noi` — becomes the standard page's row, its text in both languages as stored (the English one in the custom
  * pages' older shape of sections, which the code reads), its state kept, its addresses kept for the redirect; the custom page is
  * archived and no other page is touched; its place in «Ordinea meniului» goes to `about`; one audit row with no actor says so.

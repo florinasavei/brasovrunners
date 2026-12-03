@@ -105,7 +105,7 @@ export default async function AdminPagesPage({ params, searchParams }: Props) {
     choose and whose contents it keeps on their own screens — «Contact» (§442, §461), «Echipa»
     (§459), «Întrebări frecvente» and «Membri» (§524). Each wears its glyph and says whether it is on the site and
     what of it is, so the list answers "what is live" for every page the club has, standard and
-    custom alike — «Unelte» (§926) and «Despre noi» (§NNN) since. «Contact» is always on the site; its row says what the page offers, and opens
+    custom alike — «Unelte» (§926) and «Despre noi» (§1063) since. «Contact» is always on the site; its row says what the page offers, and opens
     its own page, `/admin/pages/contact`, like the others — never a «Setări» tab, which switched the
     main bar away from «Pagini» (the owner, 2026-09-28).
   */
@@ -167,7 +167,7 @@ export default async function AdminPagesPage({ params, searchParams }: Props) {
       line: t("pages.standardShown", { shown: String(shownTools(toolsSettings).length), total: String(TOOLS.length) }),
     },
     {
-      // «Despre noi» (§NNN): whether the club's two texts are written; «Rădăcini»'s facts are on it either way.
+      // «Despre noi» (§1063): whether the club's two texts are written; «Rădăcini»'s facts are on it either way.
       key: "about",
       icon: <AboutGlyph aria-hidden fontSize="small" color="action" />,
       href: PAGES_ROW_ROUTE.about,

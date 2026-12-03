@@ -19,7 +19,7 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
  * then «… să puncteze că Brașov Runners este al asociației», founded and led by its president): who the club is, in
  * the Markdown an assistant reads first — the club's own paragraph (`club/legal.json` → `about`), the official facts
  * (the legal name and the CIF from the environment, §565; the founding day, the founder and the president from
- * `club/legal.json`), how the club began with the public page that shows each step (`origins`, §NNN), the official
+ * `club/legal.json`), how the club began with the public page that shows each step (`origins`, §1063), the official
  * channels, and that nobody else speaks for the club. English first, then Romanian.
  *
  * Made at build from the environment and the club's files alone, the same until the next deploy; every address from

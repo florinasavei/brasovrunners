@@ -112,7 +112,7 @@ const WRITES: Record<string, Expected> = {
   "src/modules/content/faq/page-settings.ts#setFaqPagePublished": ["pages"],
   "src/modules/content/members/page-settings.ts#saveMembersText": ["pages"],
   "src/modules/content/members/page-settings.ts#setMembersPagePublished": ["pages"],
-  // «Despre noi» (§NNN): read by its page, the menu, the sitemap and the old address's redirect, all under `pages`.
+  // «Despre noi» (§1063): read by its page, the menu, the sitemap and the old address's redirect, all under `pages`.
   "src/modules/content/about/page-settings.ts#setAboutPagePublished": ["pages"],
   "src/modules/content/about/page-settings.ts#saveAboutPageTexts": ["pages"],
   // The members' discount codes (§552): read only in the members' zone, behind the account and per request

@@ -5,7 +5,7 @@ import ro from "../../../messages/ro.json";
 
 /**
  * §1062 — `/llms.txt` says who the club is: the club's own paragraph, the official facts, how the club began with the
- * page that shows each step (§NNN), the official channels and that nobody else speaks for the club, English first, then
+ * page that shows each step (§1063), the official channels and that nobody else speaks for the club, English first, then
  * Romanian. Every value here is made up.
  */
 const state = vi.hoisted(() => ({

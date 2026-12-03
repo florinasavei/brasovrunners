@@ -84,7 +84,7 @@ export default async function StandingPage({ params }: Props) {
   const read = await readWithLastGood(`page:${locale}:${slug}`, () => cachedPublishedPageBySlug(locale, slug));
   const page = read.value;
   if (!page) {
-    // The club's own «Despre Noi» became the standard page (§NNN, migration 0233): its old address leads there, for good, so a
+    // The club's own «Despre Noi» became the standard page (§1063, migration 0233): its old address leads there, for good, so a
     // link shared before still lands. Only an address no published page answers — a page the club writes there later wins.
     const about = await readOrWhileAway(() => cachedAboutPage(), null);
     if (about && isMovedAboutAddress(about, locale, slug)) permanentRedirect({ locale, href: "/about" });
