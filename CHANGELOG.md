@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.30-2026-12-03
+
+- **«Despre noi» is a standard page, with «Rădăcini»** — at `/ro/despre-noi` and `/en/about`: the club's text, then the association's facts the site states by itself (the name, the CIF, the founding day, the founder, the president), «Cum a început» — how the club began, each step linked to the public page that shows it, from the first group run in May 2023, RunningPedia's «Brașov Runners» quoted — a link to the club on Strava and who runs it, and a text of the club's own, both in both languages or neither; the same steps in `/llms.txt`; the custom page «Despre Noi» moved into it by migration 0233 and archived, its old address a permanent redirect, its place in the menu kept. §1063.
 ## BR-V5.29-2026-12-02
 
 - **Who the club is, for search engines and assistants: the structured data names the association, its CIF, founding day, founder and president, «BVR», on «Despre noi» too; `/llms.txt` says it in English and Romanian with the official channels; `robots.txt` says it in comments.** §1062.

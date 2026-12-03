@@ -28,6 +28,8 @@ export type StaticPublicRoute =
   | "/team"
   | "/faq"
   | "/tools"
+  // «Despre noi» (§1063).
+  | "/about"
   | "/members"
   | "/contact"
   | "/legal/privacy"

@@ -14,6 +14,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { aboutPageOnSite, aboutTextFor, readAboutPageSettings } from "@/modules/content/about/page-settings";
 import { readFaqPageSettings } from "@/modules/content/faq/page-settings";
 import { readToolsPageSettings, shownTools, TOOLS } from "@/modules/tools/page-settings";
 import { ACTION_ICONS } from "@/shared/ui/action-icons";
@@ -80,7 +81,7 @@ export default async function AdminPagesPage({ params, searchParams }: Props) {
   const current = await searchParams;
   const { saved, error } = current;
   const db = getDb();
-  const [pageRows, menuState, teamSettings, teamMembers, faqSettings, faqItems, membersSettings, members, contactFormReaches, contactAddresses, toolsSettings] = await Promise.all([
+  const [pageRows, menuState, teamSettings, teamMembers, faqSettings, faqItems, membersSettings, members, contactFormReaches, contactAddresses, toolsSettings, aboutSettings] = await Promise.all([
     listPagesForAdmin(db, locale),
     readMenuOrder(db),
     readTeamPageSettings(db),
@@ -92,6 +93,7 @@ export default async function AdminPagesPage({ params, searchParams }: Props) {
     cachedContactFormReaches(),
     cachedShownContactAddresses(),
     readToolsPageSettings(db),
+    readAboutPageSettings(db),
   ]);
   // The menu's one order (§571): every entry, the custom pages among them; the table follows it.
   const menuOrder = resolveMenuOrder(menuState.stored, pageRows.map((row) => row.id));
@@ -103,7 +105,7 @@ export default async function AdminPagesPage({ params, searchParams }: Props) {
     choose and whose contents it keeps on their own screens — «Contact» (§442, §461), «Echipa»
     (§459), «Întrebări frecvente» and «Membri» (§524). Each wears its glyph and says whether it is on the site and
     what of it is, so the list answers "what is live" for every page the club has, standard and
-    custom alike. «Contact» is always on the site; its row says what the page offers, and opens
+    custom alike — «Unelte» (§926) and «Despre noi» (§1063) since. «Contact» is always on the site; its row says what the page offers, and opens
     its own page, `/admin/pages/contact`, like the others — never a «Setări» tab, which switched the
     main bar away from «Pagini» (the owner, 2026-09-28).
   */
@@ -115,6 +117,7 @@ export default async function AdminPagesPage({ params, searchParams }: Props) {
     .join(" · ");
   // «Unelte»'s glyph, asked of `action-icons.ts` by name (§318).
   const ToolsGlyph = ACTION_ICONS.tools;
+  const AboutGlyph = ACTION_ICONS.about;
   const standard = [
     {
       key: "contact",
@@ -162,6 +165,18 @@ export default async function AdminPagesPage({ params, searchParams }: Props) {
       title: t("pages.tabTools"),
       published: toolsSettings.status === "PUBLISHED",
       line: t("pages.standardShown", { shown: String(shownTools(toolsSettings).length), total: String(TOOLS.length) }),
+    },
+    {
+      // «Despre noi» (§1063): whether the club's two texts are written; «Rădăcini»'s facts are on it either way.
+      key: "about",
+      icon: <AboutGlyph aria-hidden fontSize="small" color="action" />,
+      href: PAGES_ROW_ROUTE.about,
+      title: t("pages.tabAbout"),
+      published: aboutPageOnSite(aboutSettings),
+      line: [
+        aboutTextFor(aboutSettings, "body", "ro") ? t("pages.aboutBody") : t("pages.aboutNoBody"),
+        aboutTextFor(aboutSettings, "roots", "ro") ? t("pages.aboutRoots") : t("pages.aboutRootsFacts"),
+      ].join(" · "),
     },
   ];
   const words = await confirmWords();

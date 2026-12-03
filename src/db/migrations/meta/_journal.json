@@ -1562,6 +1562,13 @@
       "when": 1795362129689,
       "tag": "0232_gallery_external_url",
       "breakpoints": true
+    },
+    {
+      "idx": 223,
+      "version": "7",
+      "when": 1796301778634,
+      "tag": "0233_about_page",
+      "breakpoints": true
     }
   ]
 }

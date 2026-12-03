@@ -52,7 +52,7 @@ export function usedHere(references: readonly { kind: string; id: string }[], sc
 }
 
 /** The kinds of place the pictures page names (`MediaReference.kind`, `references.ts`), spelled here so this file stays free of the database. */
-type PictureReferenceKind = "album" | "page" | "event" | "team" | "teamIntro" | "teamBox" | "faq" | "membersPage" | "homePage" | "newsletter" | "volunteerPlan";
+type PictureReferenceKind = "album" | "page" | "event" | "team" | "teamIntro" | "teamBox" | "faq" | "membersPage" | "homePage" | "aboutPage" | "newsletter" | "volunteerPlan";
 
 /** A reference kind from the pictures page (`MediaReference`) as the picker's chip: the team page's introduction is «Echipa». */
 // «Întrebări frecvente» (§525) and the members' pages (§524) are pages the club writes: «Pagini».
@@ -63,8 +63,8 @@ export function pictureUseOf(kind: PictureReferenceKind): PictureUse | null {
   if (kind === "newsletter" || kind === "volunteerPlan") return null;
   // The page's introduction and a box under its chart (§691) are both «Echipa».
   if (kind === "teamIntro" || kind === "teamBox") return "team";
-  // The home page's hero (§714) is a page the club sets up too.
-  if (kind === "faq" || kind === "membersPage" || kind === "homePage") return "page";
+  // The home page's hero (§714) is a page the club sets up too, and so is «Despre noi» (§1063).
+  if (kind === "faq" || kind === "membersPage" || kind === "homePage" || kind === "aboutPage") return "page";
   return kind;
 }
 

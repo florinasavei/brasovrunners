@@ -656,6 +656,9 @@ describe("BR-REQ-060-01 every capability × every role", () => {
     canEditFaqPage: /*        */ [false, false, true, false, false, true, true],
     canShowFaqItem: /*        */ [false, false, false, false, false, true, true],
     canPublishToolsPage: /*   */ [false, false, false, false, false, true, true],
+    // «Despre noi» (§1063): «Întrebări frecvente»'s thresholds — the texts the copywriter's, the switch the Administrator's.
+    canEditAboutPage: /*      */ [false, false, true, false, false, true, true],
+    canPublishAboutPage: /*   */ [false, false, false, false, false, true, true],
     canDeleteEvent: /*        */ [false, false, false, false, false, true, true],
     canHardDeleteEvent: /*    */ [false, false, false, false, false, true, true],
     // An event as a JSON file (§751): taking one out and bringing one in is the Administrator's.

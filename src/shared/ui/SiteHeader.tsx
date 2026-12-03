@@ -243,6 +243,7 @@ export default async function SiteHeader() {
             showFaq={sections.faq}
             showContact={sections.contact}
             showTools={sections.tools}
+            showAbout={sections.about}
             order={order}
           />
         </Box>
