@@ -160,7 +160,8 @@ export type ClubLegalClauses = {
   readonly about?: ClauseWords;
   /**
    * How the club began (§NNN; the owner, 2026-12-03: «trebuie să apară la secțiunea "rădăcini" cu link-uri»): each step a
-   * day (`YYYY-MM-DD`), the public page that shows it (`https://`) and what it was, in both languages; and, where the club
+   * day (`YYYY-MM-DD`), the public page that shows it (`https://`; none for a step no public page shows, such as a private
+   * group's founding) and what it was, in both languages; and, where the club
    * wants the page's own words under it, `quote`, in both languages or neither (the owner, the same day: «trebuie să scriem
    * … cum zicea Amalia despre Brașov Runners pe blogul ei»). «Despre noi» → «Rădăcini» and `/llms.txt` list them, oldest
    * first (`clubOrigins`).
@@ -204,14 +205,15 @@ type ClauseLocale = "ro" | "en";
 export type ClubOrigin = {
   readonly on: string;
   readonly day: Date;
-  readonly url: string;
+  readonly url: string | null;
   readonly words: Readonly<Record<ClauseLocale, string>>;
   readonly quote: Readonly<Record<ClauseLocale, string>> | null;
 };
 
 /**
  * The steps `origins` writes, oldest first — each only whole: a day that exists (`2023-02-30` is none), an `https:` address
- * with no credentials in it, its words in both languages, and its quote, where it has one, in both languages too (a quote
+ * with no credentials in it where it gives one (a step without one is the club's own word, shown without a link), its words
+ * in both languages, and its quote, where it has one, in both languages too (a quote
  * in one language is a hole, never the other language's words, §352). A step with a hole is left out, never shown
  * half; the club's own file is held to every step it writes by `tests/unit/content/about-page.test.ts`. The day is noon UTC,
  * as the founding day's, so no time zone moves it.
@@ -222,10 +224,11 @@ export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.orig
     const on = step.on?.trim() ?? "";
     const day = /^\d{4}-\d{2}-\d{2}$/.test(on) ? new Date(`${on}T12:00:00Z`) : null;
     if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== on) continue;
-    const url = httpsAddress(step.url);
+    const url = step.url === undefined ? null : httpsAddress(step.url);
+    if (step.url !== undefined && !url) continue;
     const ro = clauseValue(step, "ro");
     const en = clauseValue(step, "en");
-    if (!url || !ro || !en) continue;
+    if (!ro || !en) continue;
     let quote: ClubOrigin["quote"] = null;
     if (step.quote?.ro !== undefined || step.quote?.en !== undefined) {
       const quotedRo = clauseValue(step.quote, "ro");

@@ -65,7 +65,7 @@ export async function GET(): Promise<Response> {
     if (CLUB_ORIGINS.length > 0) {
       lines.push("", `### ${t("originsHeading")}`, "");
       for (const step of CLUB_ORIGINS) {
-        lines.push(`- ${dayOf(step.day)}: ${step.words[locale]} — ${step.url}`);
+        lines.push(`- ${dayOf(step.day)}: ${step.words[locale]}${step.url ? ` — ${step.url}` : ""}`);
         // The page's own words, where the club quotes them: a quotation inside the step.
         if (step.quote) lines.push(`  > ${step.quote[locale]}`);
       }

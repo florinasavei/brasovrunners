@@ -27,6 +27,8 @@ vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal)
     CLUB_ORIGINS: actual.clubOrigins([
       { on: "2021-02-14", url: "https://www.example.test/grupul", ro: "Pagina grupului", en: "The group's page", quote: { ro: "Ne-am întâlnit.", en: "We met." } },
       { on: "2019-05-22", url: "https://example.org/prima-alergare", ro: "Prima alergare", en: "The first run" },
+      // No public page shows it: the club's own word, without a link.
+      { on: "2018-11-15", ro: "Grupul", en: "The group" },
     ]),
   };
 });
@@ -123,6 +125,7 @@ describe("§NNN «Rădăcini»: how the club began, each step with the public pa
 
   it("lists the steps oldest first, each day in the page's language, its address, the site it is on and its quote", async () => {
     expect((await aboutRoots("ro")).origins).toEqual([
+      { on: "2018-11-15", day: "15 noiembrie 2018", url: null, source: null, text: "Grupul", quote: null },
       { on: "2019-05-22", day: "22 mai 2019", url: "https://example.org/prima-alergare", source: "example.org", text: "Prima alergare", quote: null },
       {
         on: "2021-02-14",
@@ -135,15 +138,16 @@ describe("§NNN «Rădăcini»: how the club began, each step with the public pa
     ]);
     const english = (await aboutRoots("en")).origins;
     expect(english.map((step) => [step.day, step.text, step.quote])).toEqual([
+      ["15 November 2018", "The group", null],
       ["22 May 2019", "The first run", null],
       ["14 February 2021", "The group's page", "We met."],
     ]);
     // Not under a tick: the name unticked for the club's pages takes the association's records away, never the steps.
     shown = { ...shown, name: ["home"] };
-    expect((await aboutRoots("ro")).origins).toHaveLength(2);
+    expect((await aboutRoots("ro")).origins).toHaveLength(3);
   });
 
-  it("keeps a step only whole: a day that exists, an https address with no credentials, its words in both languages", () => {
+  it("keeps a step only whole: a day that exists, an https address with no credentials or none, its words in both languages", () => {
     const whole = { on: "2023-05-22", url: "https://example.org/a", ro: "Primul", en: "The first" };
     expect(clubOrigins([whole])).toEqual([
       { on: "2023-05-22", day: new Date("2023-05-22T12:00:00Z"), url: "https://example.org/a", words: { ro: "Primul", en: "The first" }, quote: null },
@@ -153,7 +157,9 @@ describe("§NNN «Rădăcini»: how the club began, each step with the public pa
     expect(clubOrigins([{ ...whole, quote: {} }])[0].quote).toBeNull();
     for (const quote of [{ ro: "Am pornit." }, { en: "We set off." }, { ro: "Am pornit.", en: " " }]) expect(clubOrigins([{ ...whole, quote }])).toEqual([]);
     for (const on of ["2023-02-30", "2023-5-22", "22.05.2023", "", undefined]) expect(clubOrigins([{ ...whole, on }]), String(on)).toEqual([]);
-    const refused = ["http://example.org/a", "javascript:alert(1)", "https://user:secret@example.org/a", "https://localhost/a", "example.org/a", "", undefined];
+    // No address is a step of the club's own word; an address that is not a safe https one is a hole.
+    expect(clubOrigins([{ ...whole, url: undefined }])[0].url).toBeNull();
+    const refused = ["http://example.org/a", "javascript:alert(1)", "https://user:secret@example.org/a", "https://localhost/a", "example.org/a", ""];
     for (const url of refused) expect(clubOrigins([{ ...whole, url }]), String(url)).toEqual([]);
     for (const words of [{ en: undefined }, { ro: "  " }, { ro: undefined, en: undefined }]) expect(clubOrigins([{ ...whole, ...words }])).toEqual([]);
     expect(clubOrigins([{}])).toEqual([]);

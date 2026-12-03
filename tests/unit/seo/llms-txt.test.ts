@@ -45,6 +45,7 @@ vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal)
       return state.facts
         ? actual.clubOrigins([
             { on: "2023-05-22", url: "https://example.org/primul-pas", ro: "Primul pas", en: "The first step", quote: { ro: "Am pornit.", en: "We set off." } },
+            { on: "2022-11-15", ro: "Grupul", en: "The group" },
           ])
         : [];
     },
@@ -86,6 +87,7 @@ describe("§1062 /llms.txt", () => {
       "- The club was founded by: Persoană Exemplu",
       "- President of the association: Persoană Exemplu",
       "### How it began",
+      "- 15 November 2022: The group",
       "- 22 May 2023: The first step — https://example.org/primul-pas",
       "  > We set off.",
       "- Website: https://club.example.test/en/events",
@@ -97,6 +99,7 @@ describe("§1062 /llms.txt", () => {
       "- Clubul a fost fondat de: Persoană Exemplu",
       "- Președinte asociație: Persoană Exemplu",
       "### Cum a început",
+      "- 15 noiembrie 2022: Grupul",
       "- 22 mai 2023: Primul pas — https://example.org/primul-pas",
       "  > Am pornit.",
       "- Site: https://club.example.test/ro/evenimente",

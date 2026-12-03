@@ -146,22 +146,28 @@ export default async function AboutPage({ params }: Props) {
               </Typography>
               <Box component="ol" aria-labelledby="about-origins" sx={{ m: 0, p: 0, listStyle: "none", display: "grid", rowGap: 1.5 }}>
                 {roots.origins.map((step) => (
-                  <Box component="li" key={`${step.on} ${step.url}`} sx={{ pl: 1.5, borderLeft: 3, borderColor: "primary.main" }} data-testid="about-origin">
+                  <Box component="li" key={`${step.on} ${step.url ?? step.text}`} sx={{ pl: 1.5, borderLeft: 3, borderColor: "primary.main" }} data-testid="about-origin">
                     <Typography component="time" dateTime={step.on} variant="body2" color="text.secondary" sx={{ display: "block", fontWeight: 600 }}>
                       {step.day}
                     </Typography>
                     <Typography variant="body1" sx={{ overflowWrap: "anywhere" }}>
-                      <MuiLink href={step.url} target="_blank" rel="noopener noreferrer">
-                        {step.text}
-                      </MuiLink>{" "}
-                      <Typography component="span" variant="body2" color="text.secondary">
-                        ({step.source})
-                      </Typography>
+                      {step.url ? (
+                        <>
+                          <MuiLink href={step.url} target="_blank" rel="noopener noreferrer">
+                            {step.text}
+                          </MuiLink>{" "}
+                          <Typography component="span" variant="body2" color="text.secondary">
+                            ({step.source})
+                          </Typography>
+                        </>
+                      ) : (
+                        step.text
+                      )}
                     </Typography>
                     {step.quote && (
                       <Typography
                         component="blockquote"
-                        cite={step.url}
+                        cite={step.url ?? undefined}
                         variant="body2"
                         color="text.secondary"
                         sx={{ m: 0, mt: 0.75, pl: 1.5, borderLeft: 2, borderColor: "divider", fontStyle: "italic" }}

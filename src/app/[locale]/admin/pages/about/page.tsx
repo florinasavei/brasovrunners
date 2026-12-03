@@ -181,14 +181,20 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
               </Typography>
               <Box component="ol" sx={{ m: 0, pl: 2.5 }}>
                 {roots.origins.map((step) => (
-                  <Typography component="li" variant="body2" key={`${step.on} ${step.url}`} sx={{ overflowWrap: "anywhere" }}>
+                  <Typography component="li" variant="body2" key={`${step.on} ${step.url ?? step.text}`} sx={{ overflowWrap: "anywhere" }}>
                     <time dateTime={step.on}>{step.day}</time>:{" "}
-                    <MuiLink href={step.url} target="_blank" rel="noopener noreferrer">
-                      {step.text}
-                    </MuiLink>{" "}
-                    ({step.source})
+                    {step.url ? (
+                      <>
+                        <MuiLink href={step.url} target="_blank" rel="noopener noreferrer">
+                          {step.text}
+                        </MuiLink>{" "}
+                        ({step.source})
+                      </>
+                    ) : (
+                      step.text
+                    )}
                     {step.quote && (
-                      <Typography component="blockquote" cite={step.url} variant="body2" color="text.secondary" sx={{ m: 0, fontStyle: "italic" }}>
+                      <Typography component="blockquote" cite={step.url ?? undefined} variant="body2" color="text.secondary" sx={{ m: 0, fontStyle: "italic" }}>
                         {step.quote}
                       </Typography>
                     )}
