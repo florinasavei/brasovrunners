@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.34-2026-12-04
+
+- **«Cum a început» as a clear timeline** — every step its day and what happened, oldest first: the Facebook page «Alergător cu jumătate de normă» opened, the first group run, the RunningPedia site's page, the first post of the group's Instagram account and the blog post, the page renamed «RunningPedia», the association founded, the club's «Brasov Runners» page and its first event. §1067.
 ## BR-V5.33-2026-12-04
 
 - **«Cum a început» with the Facebook page's own history** — the page «Alergător cu jumătate de normă», created on 1 March 2023 and renamed RunningPedia on 23 May 2024, as Facebook's «Page transparency» records them; the first group run on the page under the name it had then, and the association's paragraph spelling the name as the page did. §1066.

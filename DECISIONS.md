@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.33-2026-12-04 -->
+<!-- PROJECT_BASELINE: BR-V5.34-2026-12-04 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.33-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.34-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32345,3 +32345,13 @@ Baseline `BR-V5.32-2026-12-04`.
 **Where it shows.** The paragraph everywhere at once. The steps seed «Cum a început» only on a page never saved with sections (§1066): once the club has saved the page, the section is its own words, and the club adds the two lines there.
 
 Baseline `BR-V5.33-2026-12-04`.
+
+## 1067. «Cum a început» as a clear timeline: every step its day and what happened, the club's pages and accounts as they began
+
+**The owner, 2026-12-04,** after finding the Facebook pages' own records: «timeline-ul trebe să fie foarte clar». He had found the «Brasov Runners» Facebook page created on 21 May 2026 (its «About this profile»: «Created: May 21, 2026»); asking «pagina de instagram când și cum?», the group's Instagram account, «brasovrunners», joined in February 2024 (Instagram shows the month alone), and its first post, on 14 February 2024.
+
+**Decision.** `club/legal.json`'s `origins` is rewritten so every step opens with what happened, on its day, oldest first: the page «Alergător cu jumătate de normă» opened by Amalia Ardeleanu (1 March 2023); the first group run, an event of that page (22 May 2023); the page «Alergător cu jumătate de normă» on the RunningPedia site (9 October 2023); the first post of the group's Instagram account and the RunningPedia blog's post on the group, the same day (14 February 2024) — the account by its first post, which has a day and a page to link, where its joining has only a month; the Facebook page renamed «RunningPedia» (23 May 2024); the association founded (23 July 2025, the day the identity line already gives); the club's Facebook page «Brasov Runners» (21 May 2026); and its first event, the group's events moving over to it (27 May 2026). A step without a public page to link is the club's own word, shown without one, as the owner asked for the club's page («ca și facebook page doar»).
+
+**Where it shows.** The steps seed «Cum a început» only on a page never saved with sections (§1065): once the club has saved the page, the section is its own words, and it rewrites them in `/admin/pages/about`.
+
+Baseline `BR-V5.34-2026-12-04`.
