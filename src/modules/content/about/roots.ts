@@ -1,3 +1,4 @@
+import { catalogueOf } from "@/i18n/catalogue";
 import type { Locale } from "@/i18n/routing";
 import { showsAt } from "@/modules/contact/domain/club-identity";
 import {
@@ -9,6 +10,7 @@ import {
   clubAboutParagraph,
   clubFactsFromEnv,
 } from "@/modules/legal-documents/templates/club-facts";
+import type { RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 import { cachedClubIdentityShown } from "@/modules/public-cache/reads";
 import { env } from "@/shared/config/env";
 import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
@@ -35,7 +37,8 @@ import { foundedDay } from "./origins";
  * association's name and the CIF; the president's tick the president.
  *
  * How the club began is no longer here: since §1065 it is a section the club writes («Cronologie»), seeded from
- * `club/legal.json`'s `origins` (`origins.ts`).
+ * `club/legal.json`'s `origins` (`origins.ts`). And the club may turn the facts themselves into a text of its own (`factsDoc`,
+ * §1071), the card then off its page.
  */
 
 export const ROOTS_FACTS = ["club", "association", "cif", "founded", "founder", "president", "seat", "strava"] as const;
@@ -69,4 +72,34 @@ export async function aboutRoots(locale: Locale): Promise<AboutRoots> {
   }
 
   return { statement: named ? clubAboutParagraph(locale, { legalName: facts.legalName ?? null, cif }) : null, facts: list };
+}
+
+/**
+ * The facts' card as a text of the site's editor (§1071; the owner, 2026-12-04: «fă totul editabil», choosing «Transformă-l în
+ * text»): what it says now in `locale` — the statement, then each fact its name in bold and its value, the club on Strava linked
+ * and the club's words after it — for the club to write on. Written once, at the save that asks for it: from then on the words
+ * are the club's, and they no longer follow the records.
+ */
+export function factsDoc(locale: Locale, roots: AboutRoots): RichTextDoc {
+  const names = catalogueOf(locale).About.facts;
+  const line = (fact: RootsFact) => [
+    { type: "text" as const, text: names[fact.key], marks: [{ type: "bold" as const }] },
+    ...(fact.href
+      ? [
+          { type: "text" as const, text: ": " },
+          { type: "text" as const, text: fact.value, marks: [{ type: "link" as const, attrs: { href: fact.href } }] },
+          ...(fact.note ? [{ type: "text" as const, text: `, ${fact.note}` }] : []),
+        ]
+      : [{ type: "text" as const, text: `: ${fact.value}` }]),
+  ];
+  return {
+    type: "doc",
+    content: [
+      ...(roots.statement ? [{ type: "paragraph" as const, content: [{ type: "text" as const, text: roots.statement }] }] : []),
+      {
+        type: "bulletList" as const,
+        content: roots.facts.map((fact) => ({ type: "listItem" as const, content: [{ type: "paragraph" as const, content: line(fact) }] })),
+      },
+    ],
+  };
 }

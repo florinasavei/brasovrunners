@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.38-2026-12-04
+
+- **«Despre noi»: everything editable** — a title of the club's own for the page and its browser tab (the menu keeps «Despre noi»); «Transformă în text la salvare» turns the facts' card into a text section the club writes; «În presă» names each publication — Biz Brașov, Știri din Brașov, NewsBV — with two articles on the anniversary run. §1071.
 ## BR-V5.37-2026-12-04
 
 - **«Despre noi»: «Cronologie», «Evenimente importante» by category, «În presă»** — the group's events in a section of their own, a heading per category; the link on the page's own title, not the whole line; the steps further apart; a quote under its step on its own line. §1070.

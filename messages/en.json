@@ -12030,7 +12030,7 @@
     },
     "aboutPage": {
       "title": "About us",
-      "intro": "The page that says who the club is, in sections: each an optional title and a text, in Romanian and English. The page's address and title come ready-made; the site writes the association's records.",
+      "intro": "The page that says who the club is, in sections: each an optional title and a text, in Romanian and English. The page's address is fixed; you can change its title below.",
       "viewPublic": "See the page on the site",
       "readOnly": "You can read the sections; the Copywriter and the Administrator write them, and only an Administrator publishes the page.",
       "showIsAdmin": "You write and prepare the sections; a new one stays hidden until an Administrator puts it on the site, who also publishes the page.",
@@ -12051,7 +12051,7 @@
       "listLabel": "The sections, in the page's order",
       "untitled": "Untitled",
       "factsChip": "From the association's records",
-      "factsHelp": "The site writes this section from the association's records and the club's file; choose what appears under «Contact» → «What the site shows about the association». Here you name, move or hide it.",
+      "factsHelp": "Written by the site from the association's records and the club's file, as «Contact» → «What the site shows about the association» chooses. Here you name, move, hide or turn it into a text.",
       "language": {
         "ro": "Romanian",
         "en": "English"
@@ -12090,7 +12090,16 @@
       "hideConfirm": "Save and take off the site",
       "deleteTitle": "Delete the section “{section}”?",
       "deleteBody": "The page is saved, and the section is gone for good, in both languages.",
-      "deleteConfirm": "Save and delete"
+      "deleteConfirm": "Save and delete",
+      "pageTitleHeading": "The page's title",
+      "pageTitleRo": "The page's title (Romanian)",
+      "pageTitleEn": "The page's title (English)",
+      "pageTitleHelp": "Optional, in both languages or in neither; empty, the page is called “{ro}” / “{en}”. It shows at the top of the page and in the browser's tab; the menu stays as it is.",
+      "toText": "Turn into text on save",
+      "toTextHelp": "The card becomes a text section, filled with what it says now, that you edit freely; the automatic card is hidden. The text no longer follows the settings by itself.",
+      "toTextTitle": "Turn “{section}” into text?",
+      "toTextBody": "The page is saved: the card's records become a text section in its place, which you edit freely. The automatic card stays here, hidden; you can put it back at any time.",
+      "toTextConfirm": "Save and turn into text"
     },
     "settingsTabs": {
       "emails": "Emails",
