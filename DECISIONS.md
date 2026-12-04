@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.31-2026-12-04 -->
+<!-- PROJECT_BASELINE: BR-V5.32-2026-12-04 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.31-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.32-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32319,3 +32319,19 @@ Baseline `BR-V5.30-2026-12-03`.
 **Not in this change.** The day the «Brasov Runners» page was created: Facebook shows it only in the page's transparency panel, so the step that dates the page is its first event.
 
 Baseline `BR-V5.31-2026-12-04`.
+
+## 1065. «Despre noi» in sections the club writes: «Cum a început» one of them, the association's facts a section of their own
+
+**The owner, 2026-12-04:** «vreau ca la această pagină "despre noi" să fie gen secțiuni, poate editabile cu rich text ca să putem modifica orice oricând». Asked what becomes of «Cum a început», the owner chose a section the club edits, starting from today's steps; asked about the association's facts, that they stay automatic and can be moved. Then, sending the backoffice's «Rădăcini» card with its WhatsApp step marked: «trebe să pot edita și partea asta … nu ar trebui să afișez neapărat grupul de WhatsApp, să pot edita eu ce am făcut aici».
+
+**Decision.** «Despre noi» (§1063) is made of sections, as «Întrebări frecvente» is made of questions (§525): the page's one form at `/admin/pages/about`, every section a row in the page's order — a title, optional, in both languages or neither, over a text in the site's rich-text editor, required in both (§352) — with the arrows, «Pe site», «Șterge la salvare» and «Adaugă o secțiune», «Tradu cardul» on each card and «Copiază și tradu tot» at the top, one save against the page's version. The page shows the sections on the site in that order, each title a heading, each text as the editor wrote it — pictures, films, tables, links; a section that says nothing in a language is not there in it. One section is the site's own: the association's facts (§1060–§1063), still written by the site from its records under «Ce arată site-ul despre asociație»'s ticks; the club names it (left empty, «Rădăcini»), moves it or hides it, never deletes it, and no box writes its words. The words are the Redactor's and the Administrator's; «Pe site» and deleting a section that is on the site cross public view, so they are the Administrator's (§201): another role's new section starts hidden and its tick is ignored. Each save is audited by section id — added, deleted, shown, hidden, rewritten, moved — never the words; a save that changes nothing writes nothing. The pages list counts the sections on the site, as it counts the FAQ's questions.
+
+**No migration.** The row is read leniently (AGENTS.md §7.6): a row saved before sections reads as the page it showed — the club's text, the facts, «Cum a început» and «Rădăcini»'s text, each a section with a fixed id, each only where it says something — so a form loaded from it saves against it, and the first save writes `sections`. «Cum a început» starts as `club/legal.json`'s `origins` written once as a document of the editor, in each language: a list, oldest first, each day bold, the step's words linked to its page with that site's name after, the page's own words in italics. From the first save the words are the club's: the WhatsApp step, or any other, is the club's to rewrite or delete, and the club's file only seeds a page never saved with sections (a fork, a fresh environment). The public cache's saved copy (§447) is read again after the cache, so a copy kept before the release still draws.
+
+**`/llms.txt`** no longer lists the steps: a file made at build from the environment and the club's files cannot read what the club writes on the page, and its steps would disagree with the page's once the club edits them. It keeps the club, the association, its facts and the channels.
+
+**The club's file, the same day.** The owner, with Amalia Ardeleanu's corrections: «spune și despre numele [asociației] pentru că Amalia își spunea "Alergător cu Jumătate de Normă"; trebuie să punctăm și caracterul gratuit al comunității și statutul ONG-ului și domeniul de activitate — asta și ca să putem păstra statutul de ONG și domeniul de activitate». Amalia: «Eu nu aș insista pe data creării grupului de WhatsApp» (the group was created earlier, under another name), and «pagina de RunningPedia purta denumirea de Alergător cu Jumătate de Normă când s-a creat primul eveniment. Ulterior am schimbat numele.» So `club/legal.json`'s `about` — the paragraph that opens the facts' section and `/llms.txt` (§1062) — now says that the association is a non-governmental organisation, a non-profit sports association whose field of activity is sport, running; that the community is free, taking part in the group runs costing nothing; and that the association's name comes from «Alergător cu Jumătate de Normă», as Amalia called herself and as her Facebook page was named at the first group run. The legal name itself is still composed from the environment (§565). `origins` loses the WhatsApp group's step, and the first group run is a public event of Amalia's Facebook page, then named «Alergător cu Jumătate de Normă», today RunningPedia. The day the page was renamed is the club's to add in «Cum a început» once it has it: it is in no public source this change could read.
+
+**Not in this change.** A section's own address or anchor in the menu; a kind of section other than a text and the facts; the facts typed by the club.
+
+Baseline `BR-V5.32-2026-12-04`.

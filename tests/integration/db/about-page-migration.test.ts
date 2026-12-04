@@ -101,11 +101,13 @@ describe("migration 0233_about_page — the club's «Despre Noi» becomes the st
     });
   });
 
-  it("reads as the page the code draws: the older shape of sections a document, the old addresses the redirect's", async () => {
+  it("reads as the page the code draws: the text its first section (§1065), the older shape a document, the old addresses the redirect's", async () => {
     const settings = parseAboutPageSettings(await aboutRow());
     expect(settings.status).toBe("PUBLISHED");
-    expect(settings.body.ro).toEqual(BODY_RO);
-    expect(settings.body.en).toEqual({
+    const [text] = settings.sections;
+    expect(text).toMatchObject({ kind: "text", id: "body", visible: true });
+    expect(text?.kind === "text" && text.body.ro).toEqual(BODY_RO);
+    expect(text?.kind === "text" && text.body.en).toEqual({
       type: "doc",
       content: [
         { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Who we are" }] },
@@ -164,7 +166,7 @@ describe("migration 0233_about_page — the club's «Despre Noi» becomes the st
     await runAgain();
     const settings = parseAboutPageSettings(await aboutRow());
     expect(settings.status).toBe("DRAFT");
-    expect(settings.body).toEqual({ ro: BODY_RO, en: { type: "doc", content: [] } });
+    expect(settings.sections[0]).toMatchObject({ id: "body", body: { ro: BODY_RO, en: { type: "doc", content: [] } } });
     expect(settings.movedFrom).toEqual({ ro: "despre-noi", en: null });
     expect(await pageState(DRAFT)).toEqual({ editorial_status: "ARCHIVED", version: 2 });
     expect(await movedAudits()).toHaveLength(1);

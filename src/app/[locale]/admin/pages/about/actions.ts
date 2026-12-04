@@ -4,15 +4,16 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { ABOUT_PAGE_FIELDS, ABOUT_TEXTS, saveAboutPageTexts, setAboutPagePublished } from "@/modules/content/about/page-settings";
+import { aboutRowsOf, parseAboutMove } from "@/modules/content/about/fields";
+import { saveAboutPage, setAboutPagePublished } from "@/modules/content/about/page-settings";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { flashOutcome } from "@/shared/feedback/flash";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
 
 /**
- * «Despre noi» in the backoffice (§1063): the page on the site or off it, and its two texts. Each verb asserts the role again in
- * the service (BR-REQ-060-01); the screen only offers it.
+ * «Despre noi» in the backoffice (§1063): the page on the site or off it, and its sections saved as one (§1065), an arrow on a card
+ * being the same save with a move. Each verb asserts the role again in the service (BR-REQ-060-01); the screen only offers it.
  */
 
 function toLocale(value: FormDataEntryValue | null): Locale {
@@ -45,19 +46,17 @@ export async function setAboutPagePublishedAction(_previous: FormOutcome | null,
 }
 
 /**
- * «Salvează textele»: the page's text and «Rădăcini», both languages, the editor's JSON as posted, against the version the form
- * was loaded with. A refusal comes back to the form as typed (§315), naming the box.
+ * «Salvează pagina»: every section card as posted, in its order, against the version the form was loaded with; an arrow pressed on
+ * a card (`move` = `"<n>:up"`) moves that card too. A refusal comes back to the form as typed (§315), naming the box.
  */
-export async function saveAboutPageTextsAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
-  const posted: Record<string, unknown> = {};
-  for (const text of ABOUT_TEXTS) {
-    for (const name of Object.values(ABOUT_PAGE_FIELDS[text])) posted[name] = form.get(name);
-  }
+export async function saveAboutPageAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
+  const moved = form.get("move");
+  const move = parseAboutMove(typeof moved === "string" ? moved : null);
   try {
     const actor = await requireStaff();
-    await saveAboutPageTexts(getDb(), { actor, expectedVersion: Number(form.get("expectedVersion")), posted });
+    await saveAboutPage(getDb(), { actor, expectedVersion: Number(form.get("expectedVersion")), rows: aboutRowsOf(form), move });
   } catch (error) {
     return refused(error, form);
   }
-  return backTo(screen(form), { saved: "aboutPageTexts" }, "about-texts");
+  return backTo(screen(form), { saved: "aboutPageSaved" }, move ? "about-sections" : "admin-alert");
 }

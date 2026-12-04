@@ -1,70 +1,71 @@
+import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { platformSettings } from "@/db/schema/platform-settings";
 import type { StaffUser } from "@/db/schema/staff-users";
 import type { Database } from "@/db/types";
+import { catalogueOf } from "@/i18n/catalogue";
 import type { Locale } from "@/i18n/routing";
 import { recordAuditEvent } from "@/modules/audit/repository";
 import { EMPTY_DOC, hasRichTextContent, readRichText, type RichTextDoc } from "@/modules/content/rich-text/domain/schema";
-import { richTextBox } from "@/modules/content/team/fields";
 import { revalidatePublicContent } from "@/modules/public-cache/cache";
 import { canEditAboutPage, canPublishAboutPage } from "@/modules/staff-identity/domain/roles";
 import { DomainError } from "@/shared/errors/domain-error";
-import { missingLanguage, type TextLanguage } from "@/shared/forms/both-languages";
+import type { TextLanguage } from "@/shared/forms/both-languages";
+import {
+  ABOUT_FACTS_ID,
+  ABOUT_MAX_SECTIONS,
+  ABOUT_SECTION_ID,
+  ABOUT_TITLE_MAX,
+  type AboutRow,
+  type AboutTitle,
+  aboutFieldName,
+  aboutPageFieldsSchema,
+  NO_TITLE,
+  normalizeAboutTitle,
+} from "./fields";
+import { originsDoc } from "./origins";
 
 /**
- * «Despre noi» as a standard page (§1063; the owner, 2026-12-03: «pagina "despre noi" trebuie să fie o pagină standard … și să
- * putem avea o secțiune "rădăcini" unde să putem pune aceste informații»): its address and its title are the platform's
- * (`/ro/despre-noi`, `/en/about`), and the club keeps two texts on it — its words about itself, and «Rădăcini», which follows the
- * facts the site states by itself from the association's records (`club/legal.json`, `CLUB_LEGAL_NAME`,
- * `CLUB_REGISTRATION_NUMBER`): the name, the CIF, the founding day, the founder and the president. Those are never typed here.
+ * «Despre noi» as a standard page (§1063): its address and its title are the platform's (`/ro/despre-noi`, `/en/about`), and
+ * since §1065 (the owner, 2026-12-04: «vreau ca la această pagină "despre noi" să fie gen secțiuni, poate editabile cu rich text ca
+ * să putem modifica orice oricând») its words are sections the club writes, adds, deletes, moves and hides, as «Întrebări
+ * frecvente»'s questions (§525): each an optional title over a text of the site's rich-text editor, in both languages or neither
+ * (§352). One section is the site's own, the association's facts (`roots.ts`: whose the club is, the legal name, the CIF, the
+ * founding day, the founder, the president, the club on Strava) — never typed here, so the club only names it, moves it or hides
+ * it.
  *
- * One `platform_settings` row, like «Întrebări frecvente» (§525) — no table, no migration for the shape: the page's
- * DRAFT/PUBLISHED state (§28), its `version` (every save bumps it, and a stale one is a CONFLICT, AGENTS.md §11.5; publishing
- * does not), the two texts, each a document of the site's rich-text editor in both languages or neither (§352), and the
- * addresses of the custom page the text came from (`movedFrom`): migration 0233 moved the club's own page «Despre Noi» here,
- * and its old addresses answer a permanent redirect to this page, so a link shared before still lands.
+ * One `platform_settings` row — no table, no migration for the shape: the page's DRAFT/PUBLISHED state (§28), its `version`
+ * (every save bumps it, and a stale one is a CONFLICT, AGENTS.md §11.5; publishing does not), the sections in the page's order,
+ * and the addresses of the custom page the first text came from (`movedFrom`): migration 0233 moved the club's own page «Despre
+ * Noi» here, and its old addresses answer a permanent redirect to this page, so a link shared before still lands.
  *
- * No row, or one this code cannot read, is a DRAFT with nothing written: putting the page on the site is the Administrator's
- * act, as every page's is.
+ * Read leniently, so no migration is needed (AGENTS.md §7.6, the expand half): a row saved before the page had sections — its
+ * text (`body`) and «Rădăcini»'s (`roots`) — reads as the page it showed: the text, the facts, «Cum a început» from the club's
+ * file (`origins.ts`) and «Rădăcini»'s text, each a section. The first save writes `sections`, and from then on every word is
+ * the club's. No row, or one this code cannot read, is a DRAFT with nothing written: putting the page on the site is the
+ * Administrator's act, as every page's is.
  */
 
 export const ABOUT_PAGE_SETTING_KEY = "aboutPage";
 /** `audit_logs.entity_id` for this setting, fixed and never reused (§164); beside «Unelte»'s …e0fb. */
 export const ABOUT_PAGE_SETTING_ENTITY_ID = "00000000-0000-4000-8000-00000000e0fc";
 
-/** The page's two texts, in the order the page shows them. */
-export const ABOUT_TEXTS = ["body", "roots"] as const;
-export type AboutText = (typeof ABOUT_TEXTS)[number];
-
-/**
- * The form's boxes, named as the service refuses them: rich texts «Tradu cardul» and «Copiază și tradu tot» already know
- * (`translate/domain/fields.ts`: `bodyEnBody`, `rootsEnBody`).
- */
-export const ABOUT_PAGE_FIELDS = {
-  body: { ro: "bodyRoBody", en: "bodyEnBody" },
-  roots: { ro: "rootsRoBody", en: "rootsEnBody" },
-} as const satisfies Record<AboutText, Record<TextLanguage, string>>;
-
-const LANGUAGES = ["ro", "en"] as const satisfies readonly TextLanguage[];
-
 export type AboutPageStatus = "DRAFT" | "PUBLISHED";
 type Pair = Record<TextLanguage, RichTextDoc>;
+
+/** A section the club writes: its title (both languages or neither) over its text (both). */
+export type AboutTextSection = { kind: "text"; id: string; visible: boolean; title: AboutTitle; body: Pair };
+/** The association's facts, which the site writes: the club gives it a title (none is «Rădăcini»), moves it or hides it. */
+export type AboutFactsSection = { kind: "facts"; id: typeof ABOUT_FACTS_ID; visible: boolean; title: AboutTitle };
+export type AboutSection = AboutTextSection | AboutFactsSection;
 
 export type AboutPageSettings = {
   status: AboutPageStatus;
   version: number;
-  body: Pair;
-  roots: Pair;
+  /** In the page's order; always one facts section, at most `ABOUT_MAX_SECTIONS` text sections. */
+  sections: AboutSection[];
   /** The custom page's address in each language that redirects here (migration 0233), or null. */
   movedFrom: Record<TextLanguage, string | null>;
-};
-
-export const DEFAULT_ABOUT_PAGE: AboutPageSettings = {
-  status: "DRAFT",
-  version: 1,
-  body: { ro: EMPTY_DOC, en: EMPTY_DOC },
-  roots: { ro: EMPTY_DOC, en: EMPTY_DOC },
-  movedFrom: { ro: null, en: null },
 };
 
 type Actor = Pick<StaffUser, "id" | "role">;
@@ -89,34 +90,106 @@ function pairOf(value: unknown): Pair {
   return { ro: readRichText(pair.ro ?? EMPTY_DOC), en: readRichText(pair.en ?? EMPTY_DOC) };
 }
 
-/** The stored value as this code reads it; an unreadable row reads as the default. */
+/** A stored title: both languages, each one line within the limit, or none — never one language's alone (§352). */
+function titleOf(value: unknown): AboutTitle {
+  const pair = recordOf(value);
+  const side = (words: unknown) => (typeof words === "string" ? normalizeAboutTitle(words) : "");
+  const title = { ro: side(pair.ro), en: side(pair.en) };
+  return title.ro !== "" && title.en !== "" && title.ro.length <= ABOUT_TITLE_MAX && title.en.length <= ABOUT_TITLE_MAX ? title : NO_TITLE;
+}
+
+const factsSection = (visible: boolean, title: AboutTitle = NO_TITLE): AboutFactsSection => ({ kind: "facts", id: ABOUT_FACTS_ID, visible, title });
+const written = (pair: Pair) => hasRichTextContent(pair.ro) || hasRichTextContent(pair.en);
+
+/**
+ * The page a row saved before sections showed (§1063), as sections: its text on top, the facts, «Cum a început» from the club's
+ * file — titled in the platform's words, its steps one list — and «Rădăcini»'s text under them; each only where it says
+ * something. The ids are words, the same at every read, so a form loaded from this answer saves against it.
+ */
+function sectionsBefore(stored: Record<string, unknown>): AboutSection[] {
+  const sections: AboutSection[] = [];
+  const body = pairOf(stored.body);
+  if (written(body)) sections.push({ kind: "text", id: "body", visible: true, title: NO_TITLE, body });
+  sections.push(factsSection(true));
+  const origins: Pair = { ro: originsDoc("ro"), en: originsDoc("en") };
+  if (written(origins)) {
+    const title = { ro: catalogueOf("ro").About.originsTitle, en: catalogueOf("en").About.originsTitle };
+    sections.push({ kind: "text", id: "origins", visible: true, title, body: origins });
+  }
+  const roots = pairOf(stored.roots);
+  if (written(roots)) sections.push({ kind: "text", id: "roots", visible: true, title: NO_TITLE, body: roots });
+  return sections;
+}
+
+/** Stored sections as this code reads them: an entry it cannot read is left out, the facts always there, once. */
+function sectionsOf(list: readonly unknown[]): AboutSection[] {
+  const sections: AboutSection[] = [];
+  const seen = new Set<string>();
+  let texts = 0;
+  for (const entry of list) {
+    const section = recordOf(entry);
+    const id = typeof section.id === "string" && ABOUT_SECTION_ID.test(section.id) ? section.id : null;
+    if (id === null || seen.has(id)) continue;
+    if (section.kind === "facts" && id === ABOUT_FACTS_ID) {
+      sections.push(factsSection(section.visible === true, titleOf(section.title)));
+    } else if (section.kind === "text" && id !== ABOUT_FACTS_ID && texts < ABOUT_MAX_SECTIONS) {
+      sections.push({ kind: "text", id, visible: section.visible === true, title: titleOf(section.title), body: pairOf(section.body) });
+      texts += 1;
+    } else {
+      continue;
+    }
+    seen.add(id);
+  }
+  if (!seen.has(ABOUT_FACTS_ID)) sections.push(factsSection(true));
+  return sections;
+}
+
+/** The stored value as this code reads it; an unreadable row reads as the default. Reading what it returns gives it again. */
 export function parseAboutPageSettings(value: unknown): AboutPageSettings {
   const stored = recordOf(value);
-  if (Object.keys(stored).length === 0) return DEFAULT_ABOUT_PAGE;
   const moved = recordOf(stored.movedFrom);
   return {
     status: stored.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
     version: typeof stored.version === "number" && Number.isInteger(stored.version) && stored.version >= 1 ? stored.version : 1,
-    body: pairOf(stored.body),
-    roots: pairOf(stored.roots),
+    sections: Array.isArray(stored.sections) ? sectionsOf(stored.sections) : sectionsBefore(stored),
     movedFrom: { ro: slugOf(moved.ro), en: slugOf(moved.en) },
   };
 }
+
+/** No row: a draft, the facts and «Cum a început» from the club's file, nothing the club wrote. */
+export const DEFAULT_ABOUT_PAGE: AboutPageSettings = parseAboutPageSettings({});
 
 export async function readAboutPageSettings<T extends Record<string, unknown>>(db: Database<T>): Promise<AboutPageSettings> {
   const [row] = await db.select().from(platformSettings).where(eq(platformSettings.key, ABOUT_PAGE_SETTING_KEY)).limit(1);
   return row ? parseAboutPageSettings(row.value) : DEFAULT_ABOUT_PAGE;
 }
 
-/** Whether «Despre noi» is on the site: published. «Rădăcini»'s facts are on it whatever the club wrote. */
+/** Whether «Despre noi» is on the site: published. The facts are on it whatever the club wrote, unless it hid them. */
 export function aboutPageOnSite(settings: AboutPageSettings): boolean {
   return settings.status === "PUBLISHED";
 }
 
-/** A text in this language, or null where it says nothing — never the other language's words (§352). */
-export function aboutTextFor(settings: AboutPageSettings, text: AboutText, locale: Locale): RichTextDoc | null {
-  const doc = settings[text][locale];
-  return doc && hasRichTextContent(doc) ? doc : null;
+/** A section's title in this language, or null where it has none — the facts' then reads «Rădăcini» on the page. */
+export function aboutSectionTitle(section: AboutSection, locale: Locale): string | null {
+  return section.title[locale] === "" ? null : section.title[locale];
+}
+
+/** A section as the page draws it in one language. */
+export type ShownAboutSection = { kind: "facts"; id: string; title: string | null } | { kind: "text"; id: string; title: string | null; body: RichTextDoc };
+
+/**
+ * What the page shows in `locale`, in its order: every section on the site that says something in that language — a text never
+ * the other language's words (§352). With no row to read (`null`: the database did not answer), the facts alone.
+ */
+export function aboutSectionsShown(settings: AboutPageSettings | null, locale: Locale): ShownAboutSection[] {
+  if (!settings) return [{ kind: "facts", id: ABOUT_FACTS_ID, title: null }];
+  return settings.sections.flatMap((section): ShownAboutSection[] => {
+    if (!section.visible) return [];
+    const title = aboutSectionTitle(section, locale);
+    if (section.kind === "facts") return [{ kind: "facts", id: section.id, title }];
+    const body = section.body[locale];
+    return hasRichTextContent(body) ? [{ kind: "text", id: section.id, title, body }] : [];
+  });
 }
 
 /** Whether `slug` is the address, in `locale`, of the custom page this page took over (migration 0233). */
@@ -161,39 +234,53 @@ export async function setAboutPagePublished<T extends Record<string, unknown>>(
   return next;
 }
 
+/** The kept cards in the posted order, with the pressed arrow's swap applied (`parseAboutMove`). */
+function ordered(rows: readonly AboutRow[], move: { index: number; direction: "up" | "down" } | null): Array<Exclude<AboutRow, { remove: true }>> {
+  const kept = rows.filter((row): row is Exclude<AboutRow, { remove: true }> => !row.remove);
+  if (!move) return kept;
+  const at = kept.findIndex((row) => row.index === move.index);
+  const to = move.direction === "up" ? at - 1 : at + 1;
+  if (at === -1 || to < 0 || to >= kept.length) return kept;
+  [kept[at], kept[to]] = [kept[to]!, kept[at]!];
+  return kept;
+}
+
 /**
- * The page's two texts saved as one (§28), against the version the form was loaded with: each box the editor's JSON as posted
- * (`richTextBox`: the allowlist and the JSON's length; nothing typed is the empty document), each text in both languages or in
- * neither (§352), the refusal naming the box. Pictures, films and tables are what a custom page may hold, so they are what this
- * one may hold: the text it took over may carry them. A save that changes nothing writes nothing.
+ * The page's sections saved as one (§28), against the version the form was loaded with: the cards in their posted order, an
+ * arrow's swap applied, a ticked «Șterge la salvare» gone, a new card added with an id of its own. Asserted here
+ * (BR-REQ-060-01): the words are `canEditAboutPage`'s, the Redactor's and the Administrator's; «Pe site» and deleting a section
+ * that is on the site cross public view, the Administrator's (§201) — for anybody else the tick is ignored and a new section
+ * starts hidden. Pictures, films and tables are what a custom page may hold, so they are what a section may hold. A section the
+ * form did not carry (a crafted post) keeps its place after the posted ones. A save that changes nothing writes nothing; one
+ * audit row names sections by id, never words (§12.12); expires the `pages` cache (§333).
  */
-export async function saveAboutPageTexts<T extends Record<string, unknown>>(
+export async function saveAboutPage<T extends Record<string, unknown>>(
   db: Database<T>,
-  input: { actor: Actor; expectedVersion: number; posted: Readonly<Record<string, unknown>>; now?: Date },
+  input: {
+    actor: Actor;
+    expectedVersion: number;
+    /** The posted cards (`aboutRowsOf`). */
+    rows: unknown;
+    /** An arrow pressed on a card (`parseAboutMove`). */
+    move?: { index: number; direction: "up" | "down" } | null;
+    now?: Date;
+  },
 ): Promise<AboutPageSettings> {
   if (!canEditAboutPage(input.actor.role)) {
     throw new DomainError("FORBIDDEN", `role ${input.actor.role} may not write the about page`);
   }
-  const texts: Record<AboutText, Pair> = { body: { ro: EMPTY_DOC, en: EMPTY_DOC }, roots: { ro: EMPTY_DOC, en: EMPTY_DOC } };
-  const unreadable: string[] = [];
-  for (const text of ABOUT_TEXTS) {
-    for (const language of LANGUAGES) {
-      const name = ABOUT_PAGE_FIELDS[text][language];
-      const raw = input.posted[name];
-      const parsed = richTextBox.safeParse(typeof raw === "string" ? raw : undefined);
-      if (parsed.success) texts[text][language] = parsed.data ?? EMPTY_DOC;
-      else unreadable.push(name);
-    }
+  const parsed = aboutPageFieldsSchema.safeParse({ rows: input.rows });
+  if (!parsed.success) {
+    throw new DomainError(
+      "VALIDATION_ERROR",
+      parsed.error.issues.map((issue) => `${aboutFieldName(issue.path)}: ${issue.message}`).join("; "),
+      [...new Set(parsed.error.issues.map((issue) => aboutFieldName(issue.path)))],
+    );
   }
-  if (unreadable.length > 0) throw new DomainError("VALIDATION_ERROR", "text: not a document the editor writes", unreadable);
-  for (const text of ABOUT_TEXTS) {
-    const missing = missingLanguage(texts[text], hasRichTextContent);
-    if (missing) {
-      throw new DomainError("VALIDATION_ERROR", `${text}: written in one language only, ${missing} is empty`, [ABOUT_PAGE_FIELDS[text][missing]]);
-    }
-  }
-
+  const rows = parsed.data;
+  const mayShow = canPublishAboutPage(input.actor.role);
   const now = input.now ?? new Date();
+
   let wrote = false;
   const next = await db.transaction(async (tx) => {
     const [row] = await tx.select().from(platformSettings).where(eq(platformSettings.key, ABOUT_PAGE_SETTING_KEY)).limit(1).for("update");
@@ -201,9 +288,49 @@ export async function saveAboutPageTexts<T extends Record<string, unknown>>(
     if (before.version !== input.expectedVersion) {
       throw new DomainError("CONFLICT", `the about page is at version ${before.version}, the form was loaded at ${input.expectedVersion}`);
     }
-    const changed = ABOUT_TEXTS.filter((text) => JSON.stringify(before[text]) !== JSON.stringify(texts[text]));
-    if (changed.length === 0) return before;
-    const value: AboutPageSettings = { ...before, version: before.version + 1, body: texts.body, roots: texts.roots };
+    const byId = new Map(before.sections.map((section) => [section.id, section]));
+    for (const posted of rows) {
+      if (posted.id && !byId.has(posted.id)) throw new DomainError("NOT_FOUND", "a section on this screen is no longer on the page");
+    }
+    const removed = rows.filter((posted): posted is Extract<AboutRow, { remove: true }> => posted.remove);
+    if (!mayShow && removed.some((posted) => byId.get(posted.id)?.visible)) {
+      throw new DomainError("FORBIDDEN", `role ${input.actor.role} may not delete a section that is on the site`);
+    }
+
+    const created: string[] = [];
+    const shown: string[] = [];
+    const hidden: string[] = [];
+    const changed: string[] = [];
+    const sections = ordered(rows, input.move ?? null).map((posted): AboutSection => {
+      const was = posted.id ? byId.get(posted.id) : undefined;
+      if (!was) {
+        // A card with no id is a text the club adds (`fields.ts`: only the facts' card carries the facts' id).
+        const id = randomUUID();
+        const visible = mayShow && posted.visible;
+        created.push(id);
+        if (visible) shown.push(id);
+        return { kind: "text", id, visible, title: posted.title, body: posted.kind === "text" ? posted.body : { ro: EMPTY_DOC, en: EMPTY_DOC } };
+      }
+      const visible = mayShow ? posted.visible : was.visible;
+      if (visible !== was.visible) (visible ? shown : hidden).push(was.id);
+      const section: AboutSection =
+        was.kind === "facts" || posted.kind === "facts"
+          ? factsSection(visible, posted.title)
+          : { kind: "text", id: was.id, visible, title: posted.title, body: posted.body };
+      const words = (one: AboutSection) => JSON.stringify([one.title, one.kind === "text" ? one.body : null]);
+      if (words(section) !== words(was)) changed.push(was.id);
+      return section;
+    });
+    // A section the form did not carry keeps its words and its tick, after the posted ones; the facts are always on the page.
+    const posted = new Set(rows.flatMap((one) => (one.id ? [one.id] : [])));
+    sections.push(...before.sections.filter((section) => !posted.has(section.id)));
+    if (sections.filter((section) => section.kind === "text").length > ABOUT_MAX_SECTIONS) {
+      throw new DomainError("VALIDATION_ERROR", `at most ${ABOUT_MAX_SECTIONS} sections`, ["about"]);
+    }
+    if (JSON.stringify(sections) === JSON.stringify(before.sections)) return before;
+
+    const order = (list: readonly AboutSection[]) => list.map((section) => section.id).filter((id) => byId.has(id) && !removed.some((one) => one.id === id));
+    const value: AboutPageSettings = { status: before.status, version: before.version + 1, sections, movedFrom: before.movedFrom };
     await tx
       .insert(platformSettings)
       .values({ key: ABOUT_PAGE_SETTING_KEY, value, updatedAt: now, updatedByStaffUserId: input.actor.id })
@@ -213,11 +340,16 @@ export async function saveAboutPageTexts<T extends Record<string, unknown>>(
       action: "about_page.saved",
       entityType: "platform_setting",
       entityId: ABOUT_PAGE_SETTING_ENTITY_ID,
-      // Which text changed and whether each is written now — never the words (§12.12).
+      // Which sections were added, deleted, shown, hidden or rewritten, by id, and whether the order moved — never the words (§12.12).
       metadata: {
         version: value.version,
+        sections: sections.length,
+        created,
+        deleted: removed.map((one) => one.id),
+        shown,
+        hidden,
         changed,
-        written: { body: hasRichTextContent(value.body.ro), roots: hasRichTextContent(value.roots.ro) },
+        moved: JSON.stringify(order(before.sections)) !== JSON.stringify(order(sections)),
       },
       now,
     });

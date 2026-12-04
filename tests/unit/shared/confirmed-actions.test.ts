@@ -236,9 +236,10 @@ export const CONFIRMED_ACTIONS: Readonly<Record<string, readonly string[]>> = {
   saveShownToolsAction: [],
   // «Beneficiile membrilor» on the site or off it (§524).
   setMembersPagePublishedAction: [],
-  // «Despre noi» (§1063): the page's own switch, and the save of its texts — which asks only while the page is on the site.
+  // «Despre noi» (§1063): the page's own switch, and the save of its sections (§1065) — which asks on a deletion, a section put on
+  // the site or taken off it, a new one shown, and on any save while the page is on the site.
   setAboutPagePublishedAction: [],
-  saveAboutPageTextsAction: [],
+  saveAboutPageAction: [],
   // The team.
   inviteStaffAction: [],
   // «Adaugă mai mulți membri» (§524): several accounts and invitations in one press.

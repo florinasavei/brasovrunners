@@ -14,7 +14,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { aboutPageOnSite, aboutTextFor, readAboutPageSettings } from "@/modules/content/about/page-settings";
+import { aboutPageOnSite, readAboutPageSettings } from "@/modules/content/about/page-settings";
 import { readFaqPageSettings } from "@/modules/content/faq/page-settings";
 import { readToolsPageSettings, shownTools, TOOLS } from "@/modules/tools/page-settings";
 import { ACTION_ICONS } from "@/shared/ui/action-icons";
@@ -167,16 +167,16 @@ export default async function AdminPagesPage({ params, searchParams }: Props) {
       line: t("pages.standardShown", { shown: String(shownTools(toolsSettings).length), total: String(TOOLS.length) }),
     },
     {
-      // «Despre noi» (§1063): whether the club's two texts are written; «Rădăcini»'s facts are on it either way.
+      // «Despre noi» (§1063): its line counts the sections on the site (§1065), as the FAQ's counts its questions.
       key: "about",
       icon: <AboutGlyph aria-hidden fontSize="small" color="action" />,
       href: PAGES_ROW_ROUTE.about,
       title: t("pages.tabAbout"),
       published: aboutPageOnSite(aboutSettings),
-      line: [
-        aboutTextFor(aboutSettings, "body", "ro") ? t("pages.aboutBody") : t("pages.aboutNoBody"),
-        aboutTextFor(aboutSettings, "roots", "ro") ? t("pages.aboutRoots") : t("pages.aboutRootsFacts"),
-      ].join(" · "),
+      line: t("pages.standardShown", {
+        shown: String(aboutSettings.sections.filter((section) => section.visible).length),
+        total: String(aboutSettings.sections.length),
+      }),
     },
   ];
   const words = await confirmWords();
