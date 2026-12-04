@@ -109,7 +109,7 @@ describe("§749 the card «De făcut pentru pagina evenimentului»", () => {
   });
 
   it("draws a typed row as a tick box, the words, and the small facts on its line — no «Bifează» button, no panel", async () => {
-    const html = await render({ computed: [], items: [item("a", "Banda cu sponsori", { priority: "HIGH", assigneeStaffUserId: ME, assigneeName: "Dani", dueOn: "2026-10-30" })] });
+    const html = await render({ computed: [], items: [item("a", "Banda cu sponsori", { priority: "HIGH", assigneeStaffUserId: ME, assigneeName: "Ana", dueOn: "2026-10-30" })] });
     expect(html).toContain("Sarcini");
     // A real tick box: a submit that carries the state it wants, in a form of its own.
     expect(html).toMatch(/<button[^>]*role="checkbox"[^>]*aria-checked="false"/);
@@ -118,7 +118,7 @@ describe("§749 the card «De făcut pentru pagina evenimentului»", () => {
     expect(html).not.toContain(">Bifează<");
     // The facts: the priority's word, who, the day.
     expect(html).toContain(">Mare<");
-    expect(html).toContain("Pentru Dani");
+    expect(html).toContain("Pentru Ana");
     expect(html).toMatch(/Termen: [^<]*30 oct/);
     // The pencil: the line is the summary of the row's edit form, named for a screen reader.
     expect(html).toContain('data-testid="event-todo-edit-toggle"');

@@ -15,6 +15,16 @@
 
 A bilingual public website, mini CMS, and free event-registration platform for **Brașov Runners**, a small local running club in Brașov that organizes weekly meetups, larger community events, and local running races or contests.
 
+## Cui aparține · Who owns it
+
+Această platformă și acest repository aparțin asociației · This platform and this repository belong to:
+
+- **Asociația Sportivă Alergători cu Jumătate de Normă (Brașov Runners)** · CIF 52207751
+- Sediul: Str. Drumul cu Plopi nr. 116, Sânpetru, jud. Brașov
+- Președinte: Enescu Ardeleanu Amalia Florentina
+
+Toate drepturile rezervate · All rights reserved — see [`LICENSE`](./LICENSE).
+
 The project is intentionally one maintainable Next.js modular monolith. It should be simple enough for a freelancer to build, operate, and hand over without introducing unnecessary infrastructure.
 
 ## Current status
