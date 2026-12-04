@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.36-2026-12-04
+
+- **«Cronologie»: the association's founding as a landmark, and the group's events** — the founding bold from its day to its end; the two Wings for Life World Runs, the Hoka and Dynafit shoe tests and both anniversary runs on their days, each linked to its Facebook event; and «În presă», the group's press a section of its own, after it, opening with its 2023 article. §1069.
 ## BR-V5.35-2026-12-04
 
 - **«Cronologie»** — «Despre noi»'s section «Cum a început» is titled «Cronologie» («Timeline»), and its founding step names the association and its CIF, from the environment, never the public files. §1068.
