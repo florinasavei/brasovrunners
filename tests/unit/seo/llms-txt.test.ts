@@ -4,9 +4,9 @@ import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 
 /**
- * §1062 — `/llms.txt` says who the club is: the club's own paragraph, the official facts, how the club began with the
- * page that shows each step (§1063), the official channels and that nobody else speaks for the club, English first, then
- * Romanian. Every value here is made up.
+ * §1062 — `/llms.txt` says who the club is: the club's own paragraph, the official facts, the official channels and that nobody
+ * else speaks for the club, English first, then Romanian. How the club began is no longer listed (§1065): it is a section of
+ * «Despre noi» the club writes, which a file made at build cannot read. Every value here is made up.
  */
 const state = vi.hoisted(() => ({
   env: {} as Record<string, string | undefined>,
@@ -74,7 +74,7 @@ async function text(): Promise<string> {
 }
 
 describe("§1062 /llms.txt", () => {
-  it("names the club, the association that owns it, its CIF, founding day, founder and president, how it began, and the channels", async () => {
+  it("names the club, the association that owns it, its CIF, founding day, founder and president, and the channels — not the club file's steps", async () => {
     state.env = { ...SET };
     state.facts = true;
     const body = await text();
@@ -86,10 +86,6 @@ describe("§1062 /llms.txt", () => {
       "- The association was founded: 23 July 2025",
       "- The club was founded by: Persoană Exemplu",
       "- President of the association: Persoană Exemplu",
-      "### How it began",
-      "- 15 November 2022: The group",
-      "- 22 May 2023: The first step — https://example.org/primul-pas",
-      "  > We set off.",
       "- Website: https://club.example.test/en/events",
       "- Facebook: https://www.facebook.com/exemplu",
       "## Română",
@@ -98,14 +94,12 @@ describe("§1062 /llms.txt", () => {
       "- Asociația a fost înființată: 23 iulie 2025",
       "- Clubul a fost fondat de: Persoană Exemplu",
       "- Președinte asociație: Persoană Exemplu",
-      "### Cum a început",
-      "- 15 noiembrie 2022: Grupul",
-      "- 22 mai 2023: Primul pas — https://example.org/primul-pas",
-      "  > Am pornit.",
       "- Site: https://club.example.test/ro/evenimente",
     ]) {
       expect(body.split("\n"), line).toContain(line);
     }
+    // The steps are the page's now, as the club writes them there (§1065).
+    expect(body).not.toMatch(/How it began|Cum a început|The first step|Primul pas|example\.org/);
     // English before Romanian; an unset channel is no line.
     expect(body.indexOf("## English")).toBeLessThan(body.indexOf("## Română"));
     expect(body).not.toContain("Instagram:");

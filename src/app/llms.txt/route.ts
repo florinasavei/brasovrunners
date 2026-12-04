@@ -5,7 +5,6 @@ import {
   bareRegistrationNumber,
   CLUB_FOUNDED_ON,
   CLUB_FOUNDER_NAME,
-  CLUB_ORIGINS,
   CLUB_PRESIDENT_NAME,
   clubAboutParagraph,
   clubFactsFromEnv,
@@ -19,8 +18,9 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
  * then «… să puncteze că Brașov Runners este al asociației», founded and led by its president): who the club is, in
  * the Markdown an assistant reads first — the club's own paragraph (`club/legal.json` → `about`), the official facts
  * (the legal name and the CIF from the environment, §565; the founding day, the founder and the president from
- * `club/legal.json`), how the club began with the public page that shows each step (`origins`, §1063), the official
- * channels, and that nobody else speaks for the club. English first, then Romanian.
+ * `club/legal.json`), the official channels, and that nobody else speaks for the club. English first, then Romanian. How the
+ * club began is no longer listed here (§1065): it is a section of «Despre noi» the club writes, and this file is made at build
+ * from the environment and the club's files alone.
  *
  * Made at build from the environment and the club's files alone, the same until the next deploy; every address from
  * `APP_BASE_URL` (BR-REQ-101-02). A fact that is unset is a line left out, never a hole.
@@ -62,14 +62,6 @@ export async function GET(): Promise<Response> {
     if (day) lines.push(`- ${t("founded", { date: day })}`);
     if (CLUB_FOUNDER_NAME) lines.push(`- ${t("founder", { name: CLUB_FOUNDER_NAME })}`);
     if (CLUB_PRESIDENT_NAME) lines.push(`- ${t("president", { name: CLUB_PRESIDENT_NAME })}`);
-    if (CLUB_ORIGINS.length > 0) {
-      lines.push("", `### ${t("originsHeading")}`, "");
-      for (const step of CLUB_ORIGINS) {
-        lines.push(`- ${dayOf(step.day)}: ${step.words[locale]}${step.url ? ` — ${step.url}` : ""}`);
-        // The page's own words, where the club quotes them: a quotation inside the step.
-        if (step.quote) lines.push(`  > ${step.quote[locale]}`);
-      }
-    }
     lines.push("", `### ${t("channelsHeading")}`, "");
     lines.push(`- ${t("site", { url: staticRouteUrl(env.APP_BASE_URL, "/events", locale) })}`);
     for (const [name, url] of channels) lines.push(`- ${name}: ${url}`);

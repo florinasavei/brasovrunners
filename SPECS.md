@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.31-2026-12-04 -->
+<!-- PROJECT_BASELINE: BR-V5.32-2026-12-04 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.31-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.32-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -134,6 +134,7 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 18. Given a locale with no published translation of an event, page or album, then its static route answers 404, as the per-request route did, and never the other language's text. The 404 is kept like any page, and when that locale is then published, the publish's own tags expire the cached 404, so the next anonymous request is the page (2026-09-28, `DECISIONS.md` §549).
 19. Given a published event for the members alone, when its page, its metadata, its `.ics`, its registration form or its group-run declaration page is requested without a members' session, then the answer is the same 404 an unpublished page gives. The static page and its static `.ics` answer 404 whoever asks, a member included: they never read the session. The live twin opens the page for a member or a colleague with `noindex`, no canonical, no hreflang, no Open Graph card of the event, no structured data, no share buttons and no public participant list, answered `private, no-store`. Its `.ics` link is the twin's file, `private, no-store, max-age=0`, which serves no public event (2026-09-29, `DECISIONS.md` §552).
 20. «Despre noi» (`/ro/despre-noi`, `/en/about`) answers 404 while it is a draft; each of its two texts is saved in both languages or neither and a language never shows the other's words; «Rădăcini» states the association's facts by itself — the legal name and the CIF from the environment, the founding day, the founder and the president from `club/legal.json` — each only while it is set and under the ticks of «Ce arată site-ul despre asociație» for the club's pages, the seat only where the club typed it and ticked it (2026-12-03, `DECISIONS.md` §1063).
+21. «Despre noi» is made of sections in the club's order: a section's title is saved in both languages or neither and its text in both, a language never shows the other's words and a section that says nothing in a language is not drawn there; the association's facts are one section, always there once, which the club may title, move or hide but never delete; a row saved before sections reads as the page it showed (2026-12-04, `DECISIONS.md` §1065).
 
 **Verification:** integration `events/publication.test.ts`, `events/locale-switch.test.ts`; e2e `cms-publish.spec.ts`, `event-pages.spec.ts`
 
@@ -2982,6 +2983,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 9. Production's `robots.txt` names no AI user-agent: training crawlers, assistant search fetchers and search engines read the site under the one rule for every user-agent (2026-12-01, `DECISIONS.md` §1060).
 10. `/llms.txt` states, in English then Romanian, the club, the association it belongs to, its CIF, founding day, founder and president, and the official channels, each line only while its fact is set; production's `robots.txt` names the same in `#` comments and points to `/llms.txt` (2026-12-02, `DECISIONS.md` §1062).
 11. «Despre noi» → «Rădăcini» and `/llms.txt` list how the club began from `club/legal.json`'s `origins`, oldest first, each step with the public page that shows it and the page's words the club quotes, if any; a step is listed only whole — a day that exists, an `https:` address with no credentials, its words in both languages, its quote in both or none — and the club's own file is held to every step it writes (2026-12-03, `DECISIONS.md` §1063).
+12. «Cum a început» is a section of «Despre noi» the club writes, seeded from `club/legal.json`'s `origins` — oldest first, each step with the page that shows it and its quote, if any — only on a page never saved with sections, and `/llms.txt` no longer lists the steps; this replaces criterion 11's list on the page and in `/llms.txt` (2026-12-04, `DECISIONS.md` §1065).
 
 **Verification:** integration `seo/machine-readability.test.ts`; e2e `robots.spec.ts`
 
@@ -3677,6 +3679,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 237. Given «Comentariu public», then only an Administrator may write it — asserted in the service, every other role refused `FORBIDDEN` — on a number that has a result, at most 200 characters, with one `event_results.public_note_changed` audit row that names the number and never the text (2026-11-21, `DECISIONS.md` §1031). Verification: integration `results/public-section.test.ts`.
 238. Given «Distanța parcursă», then only an Administrator may set it — asserted in the service, every other role refused `FORBIDDEN` — on a number that has a result, between 1 m and 100 km, with one `event_results.distance_changed` audit row (2026-11-21, `DECISIONS.md` §1034). Verification: integration `results/public-section.test.ts`.
 239. Only a role that edits the club's content may save «Despre noi»'s texts, against the version the form was loaded with, and only an Administrator may put the page on the site or take it off; each is asserted on the server and audited without the words (2026-12-03, `DECISIONS.md` §1063).
+240. Only a role that edits the club's content may save «Despre noi»'s sections, against the version the form was loaded with; «Pe site» and deleting a section that is on the site are the Administrator's — another role's new section starts hidden and its tick is ignored — each asserted on the server and audited by section id without the words (2026-12-04, `DECISIONS.md` §1065).
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 
