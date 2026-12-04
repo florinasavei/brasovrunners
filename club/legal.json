@@ -59,32 +59,37 @@
     {
       "on": "2023-03-01",
       "url": "https://www.facebook.com/profile.php?id=100090847025897&sk=about_profile_transparency",
-      "ro": "Amalia Ardeleanu deschide pagina de Facebook „Alergător cu jumătate de normă”",
-      "en": "Amalia Ardeleanu opens the Facebook page “Alergător cu jumătate de normă” (A part-time runner)"
+      "title": "Alergător cu jumătate de normă",
+      "ro": "Amalia Ardeleanu deschide pagina ei de Facebook",
+      "en": "Amalia Ardeleanu opens her Facebook page, its name meaning “a part-time runner”"
     },
     {
       "on": "2023-05-22",
       "url": "https://www.facebook.com/events/s/alergare-de-grup-brasov-runner/634856322036425",
-      "ro": "Prima alergare de grup, pe Aleea de sub Tâmpa: „Alergare de grup Brasov Runners - #1”, eveniment public al paginii „Alergător cu jumătate de normă”",
-      "en": "The first group run, on Aleea de sub Tâmpa: “Alergare de grup Brasov Runners - #1” (group run #1), a public event of the “Alergător cu jumătate de normă” page"
+      "title": "Alergare de grup Brasov Runners - #1",
+      "ro": "Prima alergare de grup, pe Aleea de sub Tâmpa, eveniment public al paginii „Alergător cu jumătate de normă”",
+      "en": "The first group run, on Aleea de sub Tâmpa, a public event of the “Alergător cu jumătate de normă” page"
     },
     {
       "on": "2023-10-09",
       "url": "https://running-pedia.com/about/alergator-cu-jumatate-de-norma/",
-      "ro": "Pe site-ul RunningPedia, pagina „Alergător cu jumătate de normă”: Amalia Ardeleanu își prezintă proiectele, RunningPedia și #Știridinalergare",
-      "en": "On the RunningPedia site, the page “Alergător cu jumătate de normă” (A part-time runner): Amalia Ardeleanu introduces her projects, RunningPedia and #Știridinalergare"
+      "title": "Alergător cu jumătate de normă",
+      "ro": "Pe site-ul RunningPedia, Amalia Ardeleanu își prezintă proiectele, RunningPedia și #Știridinalergare",
+      "en": "On the RunningPedia site, Amalia Ardeleanu introduces her projects, RunningPedia and #Știridinalergare"
     },
     {
       "on": "2024-02-14",
       "url": "https://www.instagram.com/brasovrunners/p/C3VwdKQNIJe/",
-      "ro": "Prima postare a contului de Instagram al grupului, „brasovrunners”",
-      "en": "The first post of the group's Instagram account, “brasovrunners”"
+      "title": "brasovrunners",
+      "ro": "Prima postare a contului de Instagram al grupului",
+      "en": "The first post of the group's Instagram account"
     },
     {
       "on": "2024-02-14",
       "url": "https://running-pedia.com/2024/02/14/brasov-runners/",
-      "ro": "Pe blogul RunningPedia, „Brașov Runners”: Amalia Ardeleanu scrie despre grup, despre alergarea lui de miercuri seara și despre trasee, pe Tâmpa și prin oraș",
-      "en": "On the RunningPedia blog, “Brașov Runners”: Amalia Ardeleanu writes, in Romanian, about the group, its Wednesday evening run and its routes, on Tâmpa and in town",
+      "title": "Brașov Runners",
+      "ro": "Pe blogul RunningPedia, Amalia Ardeleanu scrie despre grup, despre alergarea lui de miercuri seara și despre trasee, pe Tâmpa și prin oraș",
+      "en": "On the RunningPedia blog, Amalia Ardeleanu writes, in Romanian, about the group, its Wednesday evening run and its routes, on Tâmpa and in town",
       "quote": {
         "ro": "Grupul s-a născut din dorința de a ne întâlni și împărtăși săptămânal o alergare, fie că este ea pe potecile din jurul Tâmpei (în majoritatea zilelor anului), fie pe străzile din Brașov (pe timpul iernii). Pentru noi nu a contat niciodată că suntem unul sau o gașcă mare de oameni, am fost și două persoane la alergat și 30.",
         "en": "The group was born of the wish to meet and share a run every week, whether on the trails around Tâmpa (most days of the year) or on the streets of Brașov (in winter). It never mattered to us whether we were one or a big gang of people: we have been two at a run, and we have been 30."
@@ -93,50 +98,15 @@
     {
       "on": "2024-05-23",
       "url": "https://www.facebook.com/profile.php?id=100090847025897&sk=about_profile_transparency",
-      "ro": "Pagina de Facebook „Alergător cu jumătate de normă” își schimbă numele în „RunningPedia”",
-      "en": "The Facebook page “Alergător cu jumătate de normă” is renamed “RunningPedia”"
-    },
-    {
-      "on": "2025-05-04",
-      "url": "https://www.facebook.com/events/1373872820616137",
-      "ro": "Prima ediție Wings for Life World Run a grupului, la Parcul Tractorul, neoficial, înainte de asociație: „Wings for Life World Run with Brașov Runners – Alergăm pentru cei care nu pot!”, eveniment al paginii RunningPedia",
-      "en": "The group's first Wings for Life World Run, at Parcul Tractorul, unofficial, before the association: “Wings for Life World Run with Brașov Runners – Alergăm pentru cei care nu pot!” (we run for those who can't), an event of the RunningPedia page"
-    },
-    {
-      "on": "2025-05-26",
-      "url": "https://www.facebook.com/events/706897478391205",
-      "ro": "Testare de pantofi Hoka la alergarea de luni a grupului, cu Hoka Runners România și InfinityRun: „Happy Monday with Brașov Runners & Testare Hoka Clifton 10”, eveniment al paginii RunningPedia",
-      "en": "Hoka shoe testing at the group's Monday run, with Hoka Runners România and InfinityRun: “Happy Monday with Brașov Runners & Testare Hoka Clifton 10” (Hoka Clifton 10 testing), an event of the RunningPedia page"
+      "title": "RunningPedia",
+      "ro": "Pagina de Facebook „Alergător cu jumătate de normă” primește numele de azi",
+      "en": "The Facebook page “Alergător cu jumătate de normă” takes today's name"
     },
     {
       "on": "2025-07-23",
       "landmark": true,
       "ro": "Se înființează asociația sportivă a clubului, fără scop patrimonial: „{legalName}”, CIF {cif}",
       "en": "The club's non-profit sports association is founded: “{legalName}”, CIF {cif}"
-    },
-    {
-      "on": "2025-09-27",
-      "url": "https://www.facebook.com/events/821048600446786",
-      "ro": "Testare Hoka Mafate 5, pantoful Hoka pentru alergarea montană, cu start de la magazinul InfinityRun: „Testare Hoka Mafate 5 la Brașov”, eveniment al paginii RunningPedia",
-      "en": "Testing the Hoka Mafate 5, Hoka's mountain running shoe, starting from the InfinityRun shop: “Testare Hoka Mafate 5 la Brașov” (Hoka Mafate 5 testing in Brașov), an event of the RunningPedia page"
-    },
-    {
-      "on": "2025-10-11",
-      "url": "https://www.facebook.com/events/810269318052021",
-      "ro": "Prima ediție a crosului aniversar al grupului, la doi ani de la înființarea lui, pe Aleea de sub Tâmpa: „Crosul Aniversar 10K – Brașov Runners”, eveniment al paginii RunningPedia",
-      "en": "The first edition of the group's anniversary run, two years after the group began, on Aleea de sub Tâmpa: “Crosul Aniversar 10K – Brașov Runners” (the 10K anniversary run), an event of the RunningPedia page"
-    },
-    {
-      "on": "2026-03-31",
-      "url": "https://www.facebook.com/events/4197852457211585",
-      "ro": "Testare de pantofi Hoka de șosea, în Parcul Sportiv Tractorul: „HOKA Shoe Testing în Brașov”, eveniment al paginilor RunningPedia și Hoka Runners Romania",
-      "en": "Hoka road shoe testing, in Parcul Sportiv Tractorul: “HOKA Shoe Testing în Brașov”, an event of the RunningPedia and Hoka Runners Romania pages"
-    },
-    {
-      "on": "2026-05-10",
-      "url": "https://www.facebook.com/events/1566304984434329",
-      "ro": "A doua ediție Wings for Life World Run a grupului, oficial, prin asociație, la Parcul Tractorul: „Wings for Life World Run Brașov 2026”, eveniment al paginii RunningPedia",
-      "en": "The group's second Wings for Life World Run, official this time, through the association, at Parcul Tractorul: “Wings for Life World Run Brașov 2026”, an event of the RunningPedia page"
     },
     {
       "on": "2026-05-21",
@@ -146,28 +116,94 @@
     {
       "on": "2026-05-27",
       "url": "https://www.facebook.com/events/885822964531556/885822967864889/",
-      "ro": "Primul eveniment al paginii „Brasov Runners”: „Running Up that Hilly Tâmpa with Brașov Runners”; evenimentele grupului trec de pe pagina RunningPedia pe pagina clubului",
-      "en": "The first event of the “Brasov Runners” page: “Running Up that Hilly Tâmpa with Brașov Runners”; the group's events move over from the RunningPedia page to the club's"
+      "title": "Running Up that Hilly Tâmpa with Brașov Runners",
+      "ro": "Evenimentele grupului trec de pe pagina RunningPedia pe pagina clubului; primul eveniment al paginii „Brasov Runners”",
+      "en": "The group's events move over from the RunningPedia page to the club's; the first event of the “Brasov Runners” page"
+    }
+  ],
+  "events": [
+    {
+      "ro": "Wings for Life World Run",
+      "en": "Wings for Life World Run",
+      "steps": [
+        {
+          "on": "2025-05-04",
+          "url": "https://www.facebook.com/events/1373872820616137",
+          "title": "Wings for Life World Run with Brașov Runners – Alergăm pentru cei care nu pot!",
+          "ro": "Prima ediție a grupului, la Parcul Tractorul, neoficial, înainte de asociație, eveniment al paginii RunningPedia",
+          "en": "The group's first edition, at Parcul Tractorul, unofficial, before the association, an event of the RunningPedia page"
+        },
+        {
+          "on": "2026-05-10",
+          "url": "https://www.facebook.com/events/1566304984434329",
+          "title": "Wings for Life World Run Brașov 2026",
+          "ro": "A doua ediție a grupului, oficial, prin asociație, la Parcul Tractorul, eveniment al paginii RunningPedia",
+          "en": "The group's second edition, official this time, through the association, at Parcul Tractorul, an event of the RunningPedia page"
+        }
+      ]
     },
     {
-      "on": "2026-06-07",
-      "url": "https://www.facebook.com/events/1429525345650604",
-      "ro": "Testare de pantofi Dynafit, alergare socială și cafea, cu SportGuru și Velocità, cu start de la Velocità, pe Strada Republicii: „DYNAFIT SHOE TESTING x COFFEE SOCIAL EVENT powered by SportGuru x Velocità”, eveniment al paginii „Brasov Runners”",
-      "en": "Dynafit shoe testing, a social run and coffee, with SportGuru and Velocità, starting from Velocità on Strada Republicii: “DYNAFIT SHOE TESTING x COFFEE SOCIAL EVENT powered by SportGuru x Velocità”, an event of the “Brasov Runners” page"
+      "ro": "Testări de pantofi",
+      "en": "Shoe testing",
+      "steps": [
+        {
+          "on": "2025-05-26",
+          "url": "https://www.facebook.com/events/706897478391205",
+          "title": "Happy Monday with Brașov Runners & Testare Hoka Clifton 10",
+          "ro": "Hoka Clifton 10, la alergarea de luni a grupului, cu Hoka Runners România și InfinityRun, eveniment al paginii RunningPedia",
+          "en": "Hoka Clifton 10, at the group's Monday run, with Hoka Runners România and InfinityRun, an event of the RunningPedia page"
+        },
+        {
+          "on": "2025-09-27",
+          "url": "https://www.facebook.com/events/821048600446786",
+          "title": "Testare Hoka Mafate 5 la Brașov",
+          "ro": "Hoka Mafate 5, pantoful Hoka pentru alergarea montană, cu start de la magazinul InfinityRun, eveniment al paginii RunningPedia",
+          "en": "Hoka Mafate 5, Hoka's mountain running shoe, starting from the InfinityRun shop, an event of the RunningPedia page"
+        },
+        {
+          "on": "2026-03-31",
+          "url": "https://www.facebook.com/events/4197852457211585",
+          "title": "HOKA Shoe Testing în Brașov",
+          "ro": "Pantofi Hoka de șosea, în Parcul Sportiv Tractorul, eveniment al paginilor RunningPedia și Hoka Runners Romania",
+          "en": "Hoka road shoes, in Parcul Sportiv Tractorul, an event of the RunningPedia and Hoka Runners Romania pages"
+        },
+        {
+          "on": "2026-06-07",
+          "url": "https://www.facebook.com/events/1429525345650604",
+          "title": "DYNAFIT SHOE TESTING x COFFEE SOCIAL EVENT powered by SportGuru x Velocità",
+          "ro": "Pantofi Dynafit, cu alergare socială și cafea, cu SportGuru și Velocità, cu start de la Velocità, pe Strada Republicii, eveniment al paginii „Brasov Runners”",
+          "en": "Dynafit shoes, with a social run and coffee, with SportGuru and Velocità, starting from Velocità on Strada Republicii, an event of the “Brasov Runners” page"
+        }
+      ]
     },
     {
-      "on": "2026-11-21",
-      "url": "https://www.facebook.com/events/931549972994505",
-      "ro": "A doua ediție a crosului aniversar, la trei ani de la începuturile grupului, la Lacul Noua: „CROSUL ANIVERSAR BRAȘOV RUNNERS – EDIȚIA A II-A”, eveniment al paginii „Brasov Runners” și al site-ului clubului",
-      "en": "The second edition of the anniversary run, three years after the group began, at Lacul Noua: “CROSUL ANIVERSAR BRAȘOV RUNNERS – EDIȚIA A II-A” (the Brașov Runners anniversary run, second edition), an event of the “Brasov Runners” page and of the club's site"
+      "ro": "Crosul aniversar",
+      "en": "The anniversary run",
+      "steps": [
+        {
+          "on": "2025-10-11",
+          "url": "https://www.facebook.com/events/810269318052021",
+          "title": "Crosul Aniversar 10K – Brașov Runners",
+          "ro": "Prima ediție, la doi ani de la înființarea grupului, pe Aleea de sub Tâmpa, eveniment al paginii RunningPedia",
+          "en": "The first edition, two years after the group began, on Aleea de sub Tâmpa, an event of the RunningPedia page"
+        },
+        {
+          "on": "2026-11-21",
+          "url": "https://www.facebook.com/events/931549972994505",
+          "title": "CROSUL ANIVERSAR BRAȘOV RUNNERS – EDIȚIA A II-A",
+          "ro": "A doua ediție, la trei ani de la începuturile grupului, la Lacul Noua, eveniment al paginii „Brasov Runners” și al site-ului clubului",
+          "en": "The second edition, three years after the group began, at Lacul Noua, an event of the “Brasov Runners” page and of the club's site"
+        }
+      ]
     }
   ],
   "press": [
     {
       "on": "2023-08-01",
       "url": "https://bizbrasov.ro/2023/08/01/in-fiecare-luni-la-brasov-se-alearga-in-grup/",
-      "ro": "„În fiecare luni, la Brașov se aleargă în grup”, în ziar și pe site-ul lui, despre alergarea grupului de luni seara",
-      "en": "“În fiecare luni, la Brașov se aleargă în grup” (every Monday in Brașov, people run as a group), in the paper and on its site, on the group's Monday evening run",
+      "title": "În fiecare luni, la Brașov se aleargă în grup",
+      "ro": "În ziar și pe site-ul lui, despre alergarea grupului de luni seara",
+      "en": "In the paper and on its site, on the group's Monday evening run",
       "quote": {
         "ro": "În fiecare luni, la Brașov, se aleargă în grup, «convocarea» fiind făcută de iubitori ai sportului, care și-au făcut propria comunitate pe Facebook: «Alergarea de grup Brașov Runners».",
         "en": "Every Monday, in Brașov, people run as a group, the ‘call’ being made by sports lovers who have built their own community on Facebook: ‘Alergarea de grup Brașov Runners’."

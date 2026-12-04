@@ -35,6 +35,9 @@ vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal)
       { on: "2018-11-15", ro: "Grupul", en: "The group" },
     ]),
     CLUB_PRESS: actual.clubOrigins([{ on: "2019-08-01", url: "https://news.example.test/grupul", ro: "„Grupul aleargă”", en: "“The group runs”" }]),
+    CLUB_EVENTS: actual.clubEventGroups([
+      { ro: "Alergări", en: "Runs", steps: [{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "Prima", en: "The first" }] },
+    ]),
   };
 });
 let shown: ClubIdentityShown;
@@ -43,9 +46,9 @@ vi.mock("@/modules/public-cache/reads", () => ({ cachedClubIdentityShown: async 
 const { DEFAULT_CLUB_IDENTITY_SHOWN } = await import("@/modules/contact/domain/club-identity");
 const { DEFAULT_ABOUT_PAGE, aboutSectionsShown, isMovedAboutAddress, parseAboutPageSettings } = await import("@/modules/content/about/page-settings");
 const { ABOUT_MAX_SECTIONS, aboutRowsOf, parseAboutMove } = await import("@/modules/content/about/fields");
-const { foundedDay, originsDoc } = await import("@/modules/content/about/origins");
+const { eventsDoc, foundedDay, originsDoc } = await import("@/modules/content/about/origins");
 const { aboutRoots } = await import("@/modules/content/about/roots");
-const { CLUB_PRESS, clubOrigins, clubStravaNote } = await import("@/modules/legal-documents/templates/club-facts");
+const { CLUB_EVENTS, CLUB_PRESS, clubEventGroups, clubOrigins, clubStravaNote } = await import("@/modules/legal-documents/templates/club-facts");
 const { EMPTY_DOC, richTextSchema } = await import("@/modules/content/rich-text/domain/schema");
 
 const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
@@ -84,15 +87,17 @@ describe("§1063 the stored row, read leniently", () => {
     const settings = parseAboutPageSettings({ body: { ro: doc("Suntem clubul."), en: "not a document" }, roots: { ro: 3 } });
     expect(settings.sections[0]).toEqual({ kind: "text", id: "body", visible: true, title: NO_TITLE, body: { ro: doc("Suntem clubul."), en: EMPTY_DOC } });
     // «Rădăcini»'s text says nothing in either language: no section for it.
-    expect(settings.sections.map((section) => section.id)).toEqual(["body", "facts", "origins", "press"]);
-    expect(aboutSectionsShown(settings, "ro").map((section) => section.id)).toEqual(["body", "facts", "origins", "press"]);
-    expect(aboutSectionsShown(settings, "en").map((section) => section.id)).toEqual(["facts", "origins", "press"]);
+    expect(settings.sections.map((section) => section.id)).toEqual(["body", "facts", "origins", "events", "press"]);
+    expect(aboutSectionsShown(settings, "ro").map((section) => section.id)).toEqual(["body", "facts", "origins", "events", "press"]);
+    expect(aboutSectionsShown(settings, "en").map((section) => section.id)).toEqual(["facts", "origins", "events", "press"]);
   });
 });
 
 describe("§1065 «Despre noi» in sections: the row read leniently", () => {
   const origins = { kind: "text", id: "origins", visible: true, title: { ro: "Cronologie", en: "Timeline" } };
   const press = { kind: "text", id: "press", visible: true, title: { ro: "În presă", en: "In the press" } };
+  const events = { kind: "text", id: "events", visible: true, title: { ro: "Evenimente importante", en: "Notable events" } };
+  const eventsBody = () => ({ ro: eventsDoc("ro"), en: eventsDoc("en") });
 
   it("reads a row saved before sections as the page it showed: the text, the facts, «Cronologie» from the club's file, «Rădăcini»'s text", () => {
     const settings = parseAboutPageSettings({ status: "PUBLISHED", version: 3, body: pair("Suntem clubul.", "We are the club."), roots: pair("Am pornit.", "We set off.") });
@@ -101,6 +106,7 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
       { kind: "text", id: "body", visible: true, title: NO_TITLE, body: pair("Suntem clubul.", "We are the club.") },
       FACTS,
       { ...origins, body: { ro: originsDoc("ro"), en: originsDoc("en") } },
+      { ...events, body: eventsBody() },
       { ...press, body: { ro: originsDoc("ro", CLUB_PRESS), en: originsDoc("en", CLUB_PRESS) } },
       { kind: "text", id: "roots", visible: true, title: NO_TITLE, body: pair("Am pornit.", "We set off.") },
     ]);
@@ -110,7 +116,12 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
     expect(DEFAULT_ABOUT_PAGE).toEqual({
       status: "DRAFT",
       version: 1,
-      sections: [FACTS, { ...origins, body: { ro: originsDoc("ro"), en: originsDoc("en") } }, { ...press, body: { ro: originsDoc("ro", CLUB_PRESS), en: originsDoc("en", CLUB_PRESS) } }],
+      sections: [
+        FACTS,
+        { ...origins, body: { ro: originsDoc("ro"), en: originsDoc("en") } },
+        { ...events, body: eventsBody() },
+        { ...press, body: { ro: originsDoc("ro", CLUB_PRESS), en: originsDoc("en", CLUB_PRESS) } },
+      ],
       movedFrom: { ro: null, en: null },
     });
   });
@@ -308,11 +319,14 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
   it("keeps a step only whole: a day that exists, an https address with no credentials or none, its words in both languages", () => {
     const whole = { on: "2023-05-22", url: "https://example.org/a", ro: "Primul", en: "The first" };
     expect(clubOrigins([whole])).toEqual([
-      { on: "2023-05-22", day: new Date("2023-05-22T12:00:00Z"), landmark: false, url: "https://example.org/a", words: { ro: "Primul", en: "The first" }, quote: null },
+      { on: "2023-05-22", day: new Date("2023-05-22T12:00:00Z"), landmark: false, url: "https://example.org/a", title: null, words: { ro: "Primul", en: "The first" }, quote: null },
     ]);
     // A quote is the step's own, in both languages or neither: one language only is a hole, and the step is left out.
     expect(clubOrigins([{ ...whole, quote: { ro: "Am pornit.", en: "We set off." } }])[0].quote).toEqual({ ro: "Am pornit.", en: "We set off." });
     expect(clubOrigins([{ ...whole, quote: {} }])[0].quote).toBeNull();
+    // A title is the linked page's own: kept trimmed; blank, or with no page to link, a hole (§1070).
+    expect(clubOrigins([{ ...whole, title: " Pagina " }])[0].title).toBe("Pagina");
+    for (const step of [{ ...whole, title: "  " }, { ...whole, url: undefined, title: "Pagina" }]) expect(clubOrigins([step])).toEqual([]);
     // A landmark is `true` or `false`, or not said; anything else is a hole.
     expect(clubOrigins([{ ...whole, landmark: true }])[0].landmark).toBe(true);
     expect(clubOrigins([{ ...whole, landmark: false }])[0].landmark).toBe(false);
@@ -380,12 +394,59 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(richTextSchema.safeParse(originsDoc("en", steps)).success).toBe(true);
   });
 
+  it("links a page's own title alone, quoted, after the step's words, where the step gives one (§1070)", () => {
+    const steps = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "Prima", en: "The first" }]);
+    expect(originsDoc("ro", steps).content?.[0]).toEqual({
+      type: "bulletList",
+      content: [
+        {
+          type: "listItem",
+          content: [
+            {
+              type: "paragraph",
+              content: [
+                { type: "text", text: "1 mai 2020", marks: [{ type: "bold" }] },
+                { type: "text", text: ": Prima: " },
+                { type: "text", text: "„Cursa”", marks: [{ type: "link", attrs: { href: "https://www.example.test/cursa" } }] },
+                { type: "text", text: " (example.test)" },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(lines(originsDoc("en", steps))).toEqual(["1 May 2020: The first: “Cursa” (example.test)"]);
+  });
+
+  it("writes the events a heading per category over its steps, in the file's order, a category with nothing told left out (§1070)", () => {
+    const groups = clubEventGroups([
+      { ro: "Crosul", en: "The run", steps: [{ on: "2021-10-11", url: "https://www.example.test/cros", title: "Crosul", ro: "Prima ediție", en: "The first edition" }] },
+      { ro: "Asociația", en: "The association", steps: [{ on: "2020-01-02", ro: "CIF {cif}", en: "CIF {cif}" }] },
+    ]);
+    const built = eventsDoc("ro", groups);
+    expect(built.content?.[0]).toEqual({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: "Crosul" }] });
+    expect(lines({ content: [built.content?.[1]] })).toEqual(["11 octombrie 2021: Prima ediție: „Crosul” (example.test)"]);
+    expect(lines({ content: [built.content?.[3]] })).toEqual(["2 ianuarie 2020: CIF 00000000"]);
+    expect(richTextSchema.safeParse(built).success).toBe(true);
+    // A category whose every step names a fact that is unset: no heading over nothing.
+    expect(eventsDoc("en", groups, { legalName: null, cif: null }).content).toHaveLength(2);
+    expect(eventsDoc("ro", [])).toEqual(EMPTY_DOC);
+    // A category is whole: its title in both languages and a whole step at least; a step with a hole goes alone.
+    const step = { on: "2021-10-11", ro: "Prima", en: "The first" };
+    expect(clubEventGroups([{ ro: "Crosul", steps: [step] }, { ro: "Crosul", en: "The run", steps: [] }, { ro: "Crosul", en: "The run" }])).toEqual([]);
+    expect(clubEventGroups([{ ro: "Crosul", en: "The run", steps: [step, { ...step, on: "2021-02-30" }] }])[0].steps).toHaveLength(1);
+    expect(CLUB_EVENTS).toHaveLength(1);
+  });
+
   it("holds the club's own file to every step it writes — a typo never hides a step in silence", () => {
     const written = (clubLegal as ClubLegalClauses).origins ?? [];
     expect(clubOrigins()).toHaveLength(written.length);
-    // Its articles too (§1069), each whole.
+    // Its articles too (§1069), each whole; and its events (§1070), every category whole and every step in it.
     const articles = (clubLegal as ClubLegalClauses).press ?? [];
     expect(clubOrigins(articles)).toHaveLength(articles.length);
+    const categories = (clubLegal as ClubLegalClauses).events ?? [];
+    expect(clubEventGroups(categories)).toHaveLength(categories.length);
+    for (const category of categories) expect(clubOrigins(category.steps ?? []), category.ro).toHaveLength(category.steps?.length ?? 0);
     // With the association's facts set, every step is told and nothing is left to fill: only `{legalName}` and `{cif}` are.
     const told = { ro: originsDoc("ro", clubOrigins()), en: originsDoc("en", clubOrigins()) };
     expect(lines(told.ro)).toHaveLength(written.length);

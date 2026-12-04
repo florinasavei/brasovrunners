@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.37` | «Despre noi»'s history in three sections, «Evenimente importante» by category, the link on the title (§1070) |
 | `BR-V5.36` | «Cronologie»: the association's founding a landmark; the group's Wings for Life runs, shoe tests and anniversary runs; «În presă» a section of its own (§1069) |
 | `BR-V5.35` | «Cronologie»: the section retitled, its founding step naming the association and its CIF (§1068) |
 | `BR-V5.34` | «Cum a început» as a clear timeline, the club's pages and accounts as they began (§1067) |
