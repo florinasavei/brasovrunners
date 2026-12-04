@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.40-2026-12-04
+
+- **«Evenimente importante»: «Testări și colaborări»** — the category once «Testări de pantofi», renamed in both languages. §1073.
 ## BR-V5.39-2026-12-04
 
 - **«În presă»: G4Media's «Start Now!» podcast with the club's founder** — the article of 16 April 2026, its own title as the link and the sentence that names the club quoted under it. §1072.
