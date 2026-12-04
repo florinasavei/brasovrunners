@@ -7,12 +7,15 @@ import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
 import {
   ABOUT_PAGE_SETTING_ENTITY_ID,
   ABOUT_PAGE_SETTING_KEY,
+  type AboutPageSettings,
+  type AboutSection,
   aboutPageOnSite,
-  aboutTextFor,
+  aboutSectionsShown,
   readAboutPageSettings,
-  saveAboutPageTexts,
+  saveAboutPage,
   setAboutPagePublished,
 } from "@/modules/content/about/page-settings";
+import { CLUB_ORIGINS } from "@/modules/legal-documents/templates/club-facts";
 import { EMPTY_DOC } from "@/modules/content/rich-text/domain/schema";
 import { deleteMediaAsset, listMediaAssetsForAdmin, ORPHAN_ASSET_DAYS, sweepOrphanAssets } from "@/modules/media/references";
 import { uploadBodyImage } from "@/modules/media/service";
@@ -21,15 +24,27 @@ import { isDomainError } from "@/shared/errors/domain-error";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
-const box = (text: string) => JSON.stringify(doc(text));
-const ALL = {
-  bodyRoBody: box("Suntem clubul."),
-  bodyEnBody: box("We are the club."),
-  rootsRoBody: box("Am pornit în 2025."),
-  rootsEnBody: box("We started in 2025."),
-};
+const pair = (ro: string, en: string) => ({ ro: doc(ro), en: doc(en) });
+/** The page's sections a row saved before them reads as, but for the club file's steps, which are the club's own. */
+const seeded = (ids: string[]) => [...ids.slice(0, ids.indexOf("facts") + 1), ...(CLUB_ORIGINS.length > 0 ? ["origins"] : []), ...ids.slice(ids.indexOf("facts") + 1)];
 
-describe("§1063 «Despre noi»: the standard page, its switch the Administrator's and its two texts in both languages or neither", () => {
+type Card = Record<string, string>;
+
+/** The cards the screen posts for what it loaded, each a section's boxes as the editor holds them. */
+function cardsOf(settings: AboutPageSettings): Card[] {
+  return settings.sections.map((section: AboutSection) => ({
+    id: section.id,
+    titleRo: section.title.ro,
+    titleEn: section.title.en,
+    ...(section.kind === "text" ? { bodyRoBody: JSON.stringify(section.body.ro), bodyEnBody: JSON.stringify(section.body.en) } : {}),
+    ...(section.visible ? { visible: "on" } : {}),
+  }));
+}
+
+/** A new card, as «Adaugă o secțiune» posts it. */
+const newCard = (ro: string, en: string, extra: Card = {}): Card => ({ titleRo: "", titleEn: "", bodyRoBody: JSON.stringify(doc(ro)), bodyEnBody: JSON.stringify(doc(en)), ...extra });
+
+describe("§1063 «Despre noi»: the standard page, its switch the Administrator's and, since §NNN, its sections in both languages or neither", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   const staff: Partial<Record<StaffRole, StaffUser>> = {};
@@ -53,14 +68,11 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     db.select().from(auditLogs).where(and(eq(auditLogs.entityId, ABOUT_PAGE_SETTING_ENTITY_ID), eq(auditLogs.action, action)));
   const refusal = (promise: Promise<unknown>) => promise.then(() => null, (error: unknown) => error);
 
-  it("is a draft with nothing written while there is no row: off the site, every text empty", async () => {
+  it("is a draft with nothing written while there is no row: off the site, the facts and the club file's steps alone", async () => {
     const settings = await readAboutPageSettings(db);
     expect(settings).toMatchObject({ status: "DRAFT", version: 1, movedFrom: { ro: null, en: null } });
     expect(aboutPageOnSite(settings)).toBe(false);
-    for (const text of ["body", "roots"] as const) {
-      expect(aboutTextFor(settings, text, "ro")).toBeNull();
-      expect(aboutTextFor(settings, text, "en")).toBeNull();
-    }
+    expect(settings.sections.map((section) => section.id)).toEqual(seeded(["facts"]));
   });
 
   it("put on the site and taken off by an Administrator, each audited from → to; publishing leaves the version as it was", async () => {
@@ -80,72 +92,137 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     expect(unpublished).toMatchObject({ metadataJson: { from: "PUBLISHED", to: "DRAFT" } });
   });
 
-  it("saves both texts in both languages, bumps the version, keeps the state, and audits which text changed — never the words", async () => {
-    await setAboutPagePublished(db, { actor: actor("ADMIN"), published: true });
-    const saved = await saveAboutPageTexts(db, { actor: actor("COPYWRITER"), expectedVersion: 1, posted: ALL });
-    expect(saved).toMatchObject({ status: "PUBLISHED", version: 2 });
-    const settings = await readAboutPageSettings(db);
-    expect(aboutTextFor(settings, "body", "ro")).toEqual(doc("Suntem clubul."));
-    expect(aboutTextFor(settings, "body", "en")).toEqual(doc("We are the club."));
-    expect(aboutTextFor(settings, "roots", "ro")).toEqual(doc("Am pornit în 2025."));
-    expect(aboutTextFor(settings, "roots", "en")).toEqual(doc("We started in 2025."));
-    const [audit] = await audits("about_page.saved");
-    expect(audit).toMatchObject({
-      actorStaffUserId: actor("COPYWRITER").id,
-      metadataJson: { version: 2, changed: ["body", "roots"], written: { body: true, roots: true } },
+  /** A row saved before the page had sections (§1063): the club's text on top, nothing for «Rădăcini». */
+  const legacyRow = () =>
+    db.insert(platformSettings).values({
+      key: ABOUT_PAGE_SETTING_KEY,
+      value: { status: "PUBLISHED", version: 1, body: pair("Suntem clubul.", "We are the club."), roots: { ro: EMPTY_DOC, en: EMPTY_DOC }, movedFrom: { ro: "despre-noi", en: null } },
     });
-    expect(JSON.stringify(audit.metadataJson)).not.toMatch(/club|2025/);
+  const save = (role: StaffRole, expectedVersion: number, rows: Card[], move: { index: number; direction: "up" | "down" } | null = null) =>
+    saveAboutPage(db, { actor: actor(role), expectedVersion, rows, move });
 
-    // The same words again write nothing; «Rădăcini» emptied in both languages is a text of its own that changed.
-    await saveAboutPageTexts(db, { actor: actor("ADMIN"), expectedVersion: 2, posted: ALL });
-    expect(await audits("about_page.saved")).toHaveLength(1);
-    await saveAboutPageTexts(db, { actor: actor("ADMIN"), expectedVersion: 2, posted: { ...ALL, rootsRoBody: "", rootsEnBody: "" } });
-    const after = await readAboutPageSettings(db);
-    expect(after.version).toBe(3);
-    expect(after.roots).toEqual({ ro: EMPTY_DOC, en: EMPTY_DOC });
-    expect(aboutTextFor(after, "roots", "ro")).toBeNull();
-    const [, emptied] = await audits("about_page.saved");
-    expect(emptied).toMatchObject({ metadataJson: { version: 3, changed: ["roots"], written: { body: true, roots: false } } });
+  it("saves a row from before sections as the sections it read, adds, rewrites, moves, hides and deletes — auditing by id, never the words", async () => {
+    await legacyRow();
+    const loaded = await readAboutPageSettings(db);
+    expect(loaded.sections.map((section) => section.id)).toEqual(seeded(["body", "facts"]));
+
+    // A new section, on the site, under the rest: the first save writes the sections, the old texts gone from the row.
+    const first = await save("ADMIN", 1, [...cardsOf(loaded), newCard("Echipa noastră.", "Our team.", { titleRo: "Echipa", titleEn: "The team", visible: "on" })]);
+    expect(first).toMatchObject({ status: "PUBLISHED", version: 2, movedFrom: { ro: "despre-noi", en: null } });
+    const added = first.sections.at(-1)!;
+    expect(added).toMatchObject({ kind: "text", visible: true, title: { ro: "Echipa", en: "The team" }, body: pair("Echipa noastră.", "Our team.") });
+    expect(added.id).toMatch(/^[0-9a-f-]{36}$/);
+    const [row] = await db.select().from(platformSettings).where(eq(platformSettings.key, ABOUT_PAGE_SETTING_KEY));
+    expect(Object.keys(row!.value as object).sort()).toEqual(["movedFrom", "sections", "status", "version"]);
+    const [created] = await audits("about_page.saved");
+    expect(created).toMatchObject({
+      actorStaffUserId: actor("ADMIN").id,
+      metadataJson: { version: 2, sections: first.sections.length, created: [added.id], deleted: [], shown: [added.id], hidden: [], changed: [], moved: false },
+    });
+    expect(JSON.stringify(created!.metadataJson)).not.toMatch(/club|team|Echipa/i);
+
+    // The arrow on the new card moves it above the one before it, and the words typed with it are kept.
+    const cards = cardsOf(first);
+    cards[0] = { ...cards[0], bodyRoBody: JSON.stringify(doc("Suntem un club.")), bodyEnBody: JSON.stringify(doc("We are a club.")) };
+    const moved = await save("ADMIN", 2, cards, { index: cards.length - 1, direction: "up" });
+    expect(moved.sections.map((section) => section.id)).toEqual([...first.sections.slice(0, -2), added, first.sections.at(-2)!].map((section) => section.id));
+    expect(moved.sections[0]).toMatchObject({ id: "body", body: pair("Suntem un club.", "We are a club.") });
+    const [, rewritten] = await audits("about_page.saved");
+    expect(rewritten).toMatchObject({ metadataJson: { version: 3, created: [], changed: ["body"], moved: true } });
+
+    // The facts taken off the site, named by the club, then the new section deleted.
+    const hiding = cardsOf(moved).map((card) => (card.id === "facts" ? { id: "facts", titleRo: "Rădăcinile noastre", titleEn: "Our roots" } : card));
+    const hidden = await save("ADMIN", 3, hiding);
+    expect(hidden.sections.find((section) => section.id === "facts")).toEqual({ kind: "facts", id: "facts", visible: false, title: { ro: "Rădăcinile noastre", en: "Our roots" } });
+    expect(aboutSectionsShown(hidden, "ro").some((section) => section.kind === "facts")).toBe(false);
+    const [, , third] = await audits("about_page.saved");
+    expect(third).toMatchObject({ metadataJson: { version: 4, hidden: ["facts"], changed: ["facts"] } });
+
+    const deleting = cardsOf(hidden).map((card) => (card.id === added.id ? { ...card, remove: "on" } : card));
+    const deleted = await save("ADMIN", 4, deleting);
+    expect(deleted.sections.map((section) => section.id)).not.toContain(added.id);
+    const [, , , fourth] = await audits("about_page.saved");
+    expect(fourth).toMatchObject({ metadataJson: { version: 5, deleted: [added.id] } });
+
+    // The same cards again write nothing.
+    expect(await save("ADMIN", 5, cardsOf(deleted))).toMatchObject({ version: 5 });
+    expect(await audits("about_page.saved")).toHaveLength(4);
   });
 
-  it("refuses a text written in one language only, naming the empty box, and writes nothing (§352)", async () => {
-    const refused = await refusal(saveAboutPageTexts(db, { actor: actor("ADMIN"), expectedVersion: 1, posted: { ...ALL, rootsEnBody: "" } }));
-    expect(isDomainError(refused) && refused.code).toBe("VALIDATION_ERROR");
-    expect(isDomainError(refused) && refused.fields).toEqual(["rootsEnBody"]);
-    const missingRo = await refusal(saveAboutPageTexts(db, { actor: actor("ADMIN"), expectedVersion: 1, posted: { ...ALL, bodyRoBody: "" } }));
-    expect(isDomainError(missingRo) && missingRo.fields).toEqual(["bodyRoBody"]);
+  it("refuses a text or a title in one language only, naming the box, and writes nothing; an empty card is nothing (§352)", async () => {
+    const loaded = await readAboutPageSettings(db);
+    const at = loaded.sections.length;
+    const oneLanguage = await refusal(save("ADMIN", 1, [...cardsOf(loaded), newCard("Doar română.", "", { bodyEnBody: "" })]));
+    expect(isDomainError(oneLanguage) && oneLanguage.code).toBe("VALIDATION_ERROR");
+    expect(isDomainError(oneLanguage) && oneLanguage.fields).toEqual([`about[${at}].bodyEnBody`]);
+    const titled = await refusal(save("ADMIN", 1, [...cardsOf(loaded), newCard("Ro.", "En.", { titleRo: "Doar română" })]));
+    expect(isDomainError(titled) && titled.fields).toEqual([`about[${at}].titleEn`]);
+    const notADocument = await refusal(save("ADMIN", 1, [...cardsOf(loaded), newCard("Ro.", "En.", { bodyEnBody: "{not json" })]));
+    expect(isDomainError(notADocument) && notADocument.fields).toEqual([`about[${at}].bodyEnBody`]);
     expect(await db.select().from(platformSettings).where(eq(platformSettings.key, ABOUT_PAGE_SETTING_KEY))).toEqual([]);
-  });
 
-  it("refuses a box that is not a document the editor writes, naming it", async () => {
-    const refused = await refusal(
-      saveAboutPageTexts(db, { actor: actor("ADMIN"), expectedVersion: 1, posted: { ...ALL, bodyEnBody: "{not json", rootsRoBody: JSON.stringify({ type: "script" }) } }),
-    );
-    expect(isDomainError(refused) && refused.code).toBe("VALIDATION_ERROR");
-    expect(isDomainError(refused) && refused.fields).toEqual(["bodyEnBody", "rootsRoBody"]);
+    // The spare card left as the screen drew it — the editor's empty document, «Pe site» ticked even — adds nothing.
+    const spare = { titleRo: "", titleEn: "", bodyRoBody: JSON.stringify(EMPTY_DOC), bodyEnBody: JSON.stringify(EMPTY_DOC), visible: "on" };
+    expect(await save("ADMIN", 1, [...cardsOf(loaded), spare])).toMatchObject({ version: 1 });
     expect(await audits("about_page.saved")).toHaveLength(0);
   });
 
-  it("refuses a save against a version another press has moved past (CONFLICT), the newer words kept", async () => {
-    await saveAboutPageTexts(db, { actor: actor("COPYWRITER"), expectedVersion: 1, posted: ALL });
-    const stale = await refusal(
-      saveAboutPageTexts(db, { actor: actor("ADMIN"), expectedVersion: 1, posted: { ...ALL, bodyRoBody: box("Altceva."), bodyEnBody: box("Else.") } }),
-    );
-    expect(isDomainError(stale) && stale.code).toBe("CONFLICT");
-    expect(aboutTextFor(await readAboutPageSettings(db), "body", "ro")).toEqual(doc("Suntem clubul."));
+  it("never deletes the facts, keeps a section the form did not carry, and refuses one no longer on the page", async () => {
+    await legacyRow();
+    const loaded = await readAboutPageSettings(db);
+    const factsAt = loaded.sections.findIndex((section) => section.id === "facts");
+    const deleting = cardsOf(loaded).map((card) => (card.id === "facts" ? { ...card, remove: "on" } : card));
+    const refused = await refusal(save("ADMIN", 1, deleting));
+    expect(isDomainError(refused) && refused.fields).toEqual([`about[${factsAt}].remove`]);
+
+    // Only the facts' card posted, retitled: the club's text keeps its words and its place, after it.
+    const saved = await save("ADMIN", 1, [{ id: "facts", titleRo: "Rădăcini", titleEn: "Roots", visible: "on" }]);
+    expect(saved.sections.map((section) => section.id)).toEqual(["facts", "body", ...(CLUB_ORIGINS.length > 0 ? ["origins"] : [])]);
+    expect(saved.sections[1]).toMatchObject({ body: pair("Suntem clubul.", "We are the club.") });
+
+    const gone = await refusal(save("ADMIN", 2, [...cardsOf(saved), { ...newCard("Ro.", "En."), id: "0b6f3c1e-1111-4000-8000-000000000000" }]));
+    expect(isDomainError(gone) && gone.code).toBe("NOT_FOUND");
   });
 
-  it("keeps a picture in either text from the sweep, names where it is used, and lets it go once no text holds it", async () => {
+  it("refuses a save against a version another press has moved past (CONFLICT), the newer words kept", async () => {
+    const loaded = await readAboutPageSettings(db);
+    await save("COPYWRITER", 1, [...cardsOf(loaded), newCard("Suntem clubul.", "We are the club.")]);
+    const stale = await refusal(save("ADMIN", 1, [...cardsOf(loaded), newCard("Altceva.", "Else.")]));
+    expect(isDomainError(stale) && stale.code).toBe("CONFLICT");
+    const kept = await readAboutPageSettings(db);
+    expect(kept.sections.filter((section) => section.kind === "text" && section.id !== "origins")).toMatchObject([{ body: pair("Suntem clubul.", "We are the club.") }]);
+  });
+
+  it("lets the Redactor write the words but not cross public view: a new section hidden, «Pe site» ignored, a shown one never deleted (§201)", async () => {
+    await legacyRow();
+    const loaded = await readAboutPageSettings(db);
+    // «Pe site» posted for the new card and taken off the facts: neither is the Redactor's.
+    const cards = cardsOf(loaded).map((card) => (card.id === "facts" ? { id: "facts", titleRo: "", titleEn: "" } : card));
+    const saved = await save("COPYWRITER", 1, [...cards, newCard("Nou.", "New.", { visible: "on" })]);
+    expect(saved.sections.find((section) => section.id === "facts")?.visible).toBe(true);
+    expect(saved.sections.at(-1)).toMatchObject({ visible: false, body: pair("Nou.", "New.") });
+    const [audit] = await audits("about_page.saved");
+    expect(audit).toMatchObject({ metadataJson: { shown: [], hidden: [] } });
+
+    // A hidden section is the Redactor's to delete; one on the site is not.
+    const hiddenId = saved.sections.at(-1)!.id;
+    const shownDelete = await refusal(save("COPYWRITER", 2, cardsOf(saved).map((card) => (card.id === "body" ? { ...card, remove: "on" } : card))));
+    expect(isDomainError(shownDelete) && shownDelete.code).toBe("FORBIDDEN");
+    const after = await save("COPYWRITER", 2, cardsOf(saved).map((card) => (card.id === hiddenId ? { ...card, remove: "on" } : card)));
+    expect(after.sections.map((section) => section.id)).not.toContain(hiddenId);
+  });
+
+  it("keeps a picture in a section from the sweep, names where it is used, and lets it go once no section holds it", async () => {
     const T0 = new Date("2026-12-03T10:00:00Z");
     const daysLater = (days: number) => new Date(T0.getTime() + days * 24 * 60 * 60_000);
     const image = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#3355aa" } }).jpeg().toBuffer();
     const picture = await uploadBodyImage(db, { actorId: actor("ADMIN").id, file: image, originalFilename: "radacini.jpg", now: T0 });
-    const withPicture = (alt: string) =>
-      JSON.stringify({ type: "doc", content: [{ type: "image", attrs: { src: picture.src, alt, width: 800, height: 600 } }] });
-    await saveAboutPageTexts(db, {
+    const withPicture = (alt: string) => JSON.stringify({ type: "doc", content: [{ type: "image", attrs: { src: picture.src, alt, width: 800, height: 600 } }] });
+    const loaded = await readAboutPageSettings(db);
+    const saved = await saveAboutPage(db, {
       actor: actor("ADMIN"),
       expectedVersion: 1,
-      posted: { ...ALL, rootsRoBody: withPicture("Primul start"), rootsEnBody: withPicture("The first start") },
+      rows: [...cardsOf(loaded), { titleRo: "", titleEn: "", bodyRoBody: withPicture("Primul start"), bodyEnBody: withPicture("The first start") }],
       now: T0,
     });
 
@@ -154,18 +231,19 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     expect(listed.find((row) => row.id === picture.assetId)?.references).toEqual([{ kind: "aboutPage", id: ABOUT_PAGE_SETTING_KEY, title: null }]);
     expect(await refusal(deleteMediaAsset(db, { actor: actor("ADMIN"), assetId: picture.assetId }))).toMatchObject({ code: "VALIDATION_ERROR" });
 
-    await saveAboutPageTexts(db, { actor: actor("ADMIN"), expectedVersion: 2, posted: ALL });
+    const without = cardsOf(saved).map((card) => (card.id === saved.sections.at(-1)!.id ? { ...card, remove: "on" } : card));
+    await saveAboutPage(db, { actor: actor("ADMIN"), expectedVersion: 2, rows: without });
     await sweepOrphanAssets(db, daysLater(ORPHAN_ASSET_DAYS * 3));
     expect(await sweepOrphanAssets(db, daysLater(ORPHAN_ASSET_DAYS * 5))).toBe(1);
   });
 
-  it("the switch refused to every role below the Administrator, the texts to every role but the copywriter's and the Administrator's (BR-REQ-060-01)", async () => {
+  it("the switch refused to every role below the Administrator, the sections to every role but the copywriter's and the Administrator's (BR-REQ-060-01)", async () => {
     for (const role of ["CONTRIBUTOR", "COPYWRITER", "MODERATOR", "DEV"] as const) {
       const off = await refusal(setAboutPagePublished(db, { actor: actor(role), published: true }));
       expect(isDomainError(off) && off.code, role).toBe("FORBIDDEN");
     }
     for (const role of ["CONTRIBUTOR", "MODERATOR", "DEV"] as const) {
-      const words = await refusal(saveAboutPageTexts(db, { actor: actor(role), expectedVersion: 1, posted: ALL }));
+      const words = await refusal(save(role, 1, [newCard("Ro.", "En.")]));
       expect(isDomainError(words) && words.code, role).toBe("FORBIDDEN");
     }
     expect(await readAboutPageSettings(db)).toMatchObject({ status: "DRAFT", version: 1 });

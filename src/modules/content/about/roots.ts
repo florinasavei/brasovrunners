@@ -1,11 +1,9 @@
 import type { Locale } from "@/i18n/routing";
-import { intlLocale } from "@/i18n/dates";
 import { showsAt } from "@/modules/contact/domain/club-identity";
 import {
   bareRegistrationNumber,
   CLUB_FOUNDED_ON,
   CLUB_FOUNDER_NAME,
-  CLUB_ORIGINS,
   CLUB_PRESIDENT_NAME,
   CLUB_STRAVA_NOTE,
   clubAboutParagraph,
@@ -14,9 +12,11 @@ import {
 import { cachedClubIdentityShown } from "@/modules/public-cache/reads";
 import { env } from "@/shared/config/env";
 import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
+import { foundedDay } from "./origins";
 
 /**
- * What «Rădăcini» says by itself (§1063): the association's records, never a box the club types into — the same facts the
+ * What the facts' section says by itself (§1063; a section of its own since §NNN, «Rădăcini» unless the club names it): the
+ * association's records, never a box the club types into — the same facts the
  * identity line (`ClubIdentity`, §565), the organization's structured data and `/llms.txt` (§1062) state, so a reader, a search
  * engine and an assistant are told one thing everywhere. Each fact only while it is set: a fork, CI or a fresh checkout states
  * nothing it does not know.
@@ -34,10 +34,8 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
  * That card's ticks for the club's pages hold here as on the identity line: the name's tick carries the statement, the
  * association's name and the CIF; the president's tick the president.
  *
- * Then how the club began (the owner, 2026-12-03: «trebuie să apară la secțiunea "rădăcini" cu link-uri»): `club/legal.json`'s
- * `origins`, oldest first, each step its day in the page's language, the public page that shows it and the site that page is
- * on — none for a step no public page shows — and, where the club wrote one, the words it quotes from that page. Not under a tick: a step is the club's own words
- * about a public page, as the founder is.
+ * How the club began is no longer here: since §NNN it is a section the club writes («Cum a început»), seeded from
+ * `club/legal.json`'s `origins` (`origins.ts`).
  */
 
 export const ROOTS_FACTS = ["club", "association", "cif", "founded", "founder", "president", "seat", "strava"] as const;
@@ -48,19 +46,7 @@ export type RootsFactKey = (typeof ROOTS_FACTS)[number];
  */
 export type RootsFact = { key: RootsFactKey; value: string; href?: string; note?: string };
 
-/**
- * A step of how the club began, as «Rădăcini» lists it: `on` the `YYYY-MM-DD` a `<time>` carries, `url` and `source` (the
- * site's name) null for a step no public page shows, `quote` the page's own words the club quotes, in the page's language, or
- * null.
- */
-export type RootsOrigin = { on: string; day: string; url: string | null; source: string | null; text: string; quote: string | null };
-
-export type AboutRoots = { statement: string | null; facts: RootsFact[]; origins: RootsOrigin[] };
-
-/** The founding day as the identity line writes it (§1061): «23 iulie 2025», "23 July 2025". */
-export function foundedDay(locale: Locale, day: Date): string {
-  return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(day);
-}
+export type AboutRoots = { statement: string | null; facts: RootsFact[] };
 
 export async function aboutRoots(locale: Locale): Promise<AboutRoots> {
   const facts = clubFactsFromEnv(env);
@@ -82,14 +68,5 @@ export async function aboutRoots(locale: Locale): Promise<AboutRoots> {
     list.push({ key: "strava", value: CLUB_NAME, href: env.CLUB_STRAVA_URL, ...(CLUB_STRAVA_NOTE ? { note: CLUB_STRAVA_NOTE[locale] } : {}) });
   }
 
-  const origins = CLUB_ORIGINS.map((step) => ({
-    on: step.on,
-    day: foundedDay(locale, step.day),
-    url: step.url,
-    source: step.url ? new URL(step.url).hostname.replace(/^www\./, "") : null,
-    text: step.words[locale],
-    quote: step.quote ? step.quote[locale] : null,
-  }));
-
-  return { statement: named ? clubAboutParagraph(locale, { legalName: facts.legalName ?? null, cif }) : null, facts: list, origins };
+  return { statement: named ? clubAboutParagraph(locale, { legalName: facts.legalName ?? null, cif }) : null, facts: list };
 }

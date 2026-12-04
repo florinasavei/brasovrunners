@@ -5,9 +5,11 @@ import type { ClubLegalClauses } from "@/modules/legal-documents/templates/club-
 import { CLUB_NAME } from "@/theme/brand";
 
 /**
- * §1063 «Despre noi»: the stored row read leniently (an unreadable value is a draft with nothing written, an address that is not
- * a custom page's is no redirect), a text never the other language's words (§352), and «Rădăcini»'s facts — the association's
- * records, each only while it is set, under the ticks of «Ce arată site-ul despre asociație» for the club's pages.
+ * §1063 «Despre noi», in sections since §NNN: the stored row read leniently (an unreadable value is a draft with nothing written,
+ * an address that is not a custom page's is no redirect, a row saved before sections the page it showed, an unreadable section
+ * left out and the facts always there), a section never the other language's words (§352), the form's cards as posted, and the
+ * facts' section — the association's records, each only while it is set, under the ticks of «Ce arată site-ul despre asociație»
+ * for the club's pages — and «Cum a început» as the club's file seeds it.
  *
  * The club's own facts are made up here, as the identity's own tests make them up: the environment's legal name and CIF, the
  * founding day, the founder, the president and how the club began — except where the club's own file is held to every step it
@@ -38,12 +40,18 @@ let shown: ClubIdentityShown;
 vi.mock("@/modules/public-cache/reads", () => ({ cachedClubIdentityShown: async () => shown }));
 
 const { DEFAULT_CLUB_IDENTITY_SHOWN } = await import("@/modules/contact/domain/club-identity");
-const { DEFAULT_ABOUT_PAGE, aboutTextFor, isMovedAboutAddress, parseAboutPageSettings } = await import("@/modules/content/about/page-settings");
-const { aboutRoots, foundedDay } = await import("@/modules/content/about/roots");
+const { DEFAULT_ABOUT_PAGE, aboutSectionsShown, isMovedAboutAddress, parseAboutPageSettings } = await import("@/modules/content/about/page-settings");
+const { ABOUT_MAX_SECTIONS, aboutRowsOf, parseAboutMove } = await import("@/modules/content/about/fields");
+const { foundedDay, originsDoc } = await import("@/modules/content/about/origins");
+const { aboutRoots } = await import("@/modules/content/about/roots");
 const { clubOrigins, clubStravaNote } = await import("@/modules/legal-documents/templates/club-facts");
-const { EMPTY_DOC } = await import("@/modules/content/rich-text/domain/schema");
+const { EMPTY_DOC, richTextSchema } = await import("@/modules/content/rich-text/domain/schema");
 
 const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
+const pair = (ro: string, en: string) => ({ ro: doc(ro), en: doc(en) });
+const NO_TITLE = { ro: "", en: "" };
+/** The facts' section as a row saved before sections reads it, and as one appended where a stored list lost it. */
+const FACTS = { kind: "facts", id: "facts", visible: true, title: NO_TITLE };
 
 describe("§1063 the stored row, read leniently", () => {
   it("reads nothing, or anything that is not an object, as a draft with nothing written", () => {
@@ -70,15 +78,108 @@ describe("§1063 the stored row, read leniently", () => {
 
   it("reads a text that is not a document as empty, and never answers one language with the other's words (§352)", () => {
     const settings = parseAboutPageSettings({ body: { ro: doc("Suntem clubul."), en: "not a document" }, roots: { ro: 3 } });
-    expect(settings.body.en).toEqual(EMPTY_DOC);
-    expect(settings.roots).toEqual({ ro: EMPTY_DOC, en: EMPTY_DOC });
-    expect(aboutTextFor(settings, "body", "ro")).toEqual(doc("Suntem clubul."));
-    expect(aboutTextFor(settings, "body", "en")).toBeNull();
-    expect(aboutTextFor(settings, "roots", "ro")).toBeNull();
+    expect(settings.sections[0]).toEqual({ kind: "text", id: "body", visible: true, title: NO_TITLE, body: { ro: doc("Suntem clubul."), en: EMPTY_DOC } });
+    // «Rădăcini»'s text says nothing in either language: no section for it.
+    expect(settings.sections.map((section) => section.id)).toEqual(["body", "facts", "origins"]);
+    expect(aboutSectionsShown(settings, "ro").map((section) => section.id)).toEqual(["body", "facts", "origins"]);
+    expect(aboutSectionsShown(settings, "en").map((section) => section.id)).toEqual(["facts", "origins"]);
   });
 });
 
-describe("§1063 «Rădăcini»: what the page states by itself", () => {
+describe("§NNN «Despre noi» in sections: the row read leniently", () => {
+  const origins = { kind: "text", id: "origins", visible: true, title: { ro: "Cum a început", en: "How it began" } };
+
+  it("reads a row saved before sections as the page it showed: the text, the facts, «Cum a început» from the club's file, «Rădăcini»'s text", () => {
+    const settings = parseAboutPageSettings({ status: "PUBLISHED", version: 3, body: pair("Suntem clubul.", "We are the club."), roots: pair("Am pornit.", "We set off.") });
+    expect(settings).toMatchObject({ status: "PUBLISHED", version: 3 });
+    expect(settings.sections).toEqual([
+      { kind: "text", id: "body", visible: true, title: NO_TITLE, body: pair("Suntem clubul.", "We are the club.") },
+      FACTS,
+      { ...origins, body: { ro: originsDoc("ro"), en: originsDoc("en") } },
+      { kind: "text", id: "roots", visible: true, title: NO_TITLE, body: pair("Am pornit.", "We set off.") },
+    ]);
+    // No row at all: a draft with the facts and the club file's steps, nothing the club wrote.
+    expect(DEFAULT_ABOUT_PAGE).toEqual({ status: "DRAFT", version: 1, sections: [FACTS, { ...origins, body: { ro: originsDoc("ro"), en: originsDoc("en") } }], movedFrom: { ro: null, en: null } });
+  });
+
+  it("reads stored sections in their order, leaving out what it cannot read, and keeps the facts there, once", () => {
+    const text = (id: unknown, extra: Record<string, unknown> = {}) => ({ kind: "text", id, visible: true, title: { ro: "Titlu", en: "Title" }, body: pair("Ro", "En"), ...extra });
+    const settings = parseAboutPageSettings({
+      sections: [
+        text("b"),
+        { kind: "facts", id: "facts", visible: false, title: { ro: "  Rădăcinile   noastre ", en: "Our roots" } },
+        text("a", { visible: "yes", title: { ro: "Doar română" } }),
+        // An id that is not one, a second «a», a text that calls itself the facts, a second facts, a kind nobody wrote: left out.
+        text("Not An Id"),
+        text("a"),
+        text("facts"),
+        { kind: "facts", id: "facts", visible: true },
+        { kind: "video", id: "c" },
+        "a section",
+        text("t", { title: { ro: "x".repeat(121), en: "Title" } }),
+      ],
+    });
+    expect(settings.sections).toEqual([
+      text("b"),
+      { kind: "facts", id: "facts", visible: false, title: { ro: "Rădăcinile noastre", en: "Our roots" } },
+      // Shown only when it says so; a title in one language is no title (§352).
+      text("a", { visible: false, title: NO_TITLE }),
+      text("t", { title: NO_TITLE }),
+    ]);
+    // A list that lost the facts gets them back, at the end, on the site.
+    expect(parseAboutPageSettings({ sections: [text("a")] }).sections).toEqual([text("a"), FACTS]);
+    expect(parseAboutPageSettings({ sections: [] }).sections).toEqual([FACTS]);
+    // At most the limit of texts; the facts are not one of them.
+    const many = parseAboutPageSettings({ sections: Array.from({ length: ABOUT_MAX_SECTIONS + 5 }, (_, n) => text(`s${n}`)) });
+    expect(many.sections.filter((section) => section.kind === "text")).toHaveLength(ABOUT_MAX_SECTIONS);
+  });
+
+  it("reads its own answer as itself — the cache's copy is read again (§447)", () => {
+    for (const value of [{}, { status: "PUBLISHED", version: 2, body: pair("A", "B") }, { sections: [{ kind: "facts", id: "facts", visible: true, title: NO_TITLE }] }]) {
+      const once = parseAboutPageSettings(value);
+      expect(parseAboutPageSettings(JSON.parse(JSON.stringify(once)))).toEqual(once);
+    }
+  });
+
+  it("shows in a language what is on the site and says something there; the facts named by the club or by the page", () => {
+    const settings = parseAboutPageSettings({
+      sections: [
+        { kind: "text", id: "a", visible: true, title: { ro: "Cine suntem", en: "Who we are" }, body: pair("Ro", "En") },
+        { kind: "text", id: "hidden", visible: false, title: NO_TITLE, body: pair("Ro", "En") },
+        { kind: "text", id: "ro-only", visible: true, title: NO_TITLE, body: { ro: doc("Doar română"), en: EMPTY_DOC } },
+        { kind: "facts", id: "facts", visible: true, title: NO_TITLE },
+      ],
+    });
+    expect(aboutSectionsShown(settings, "en")).toEqual([
+      { kind: "text", id: "a", title: "Who we are", body: doc("En") },
+      { kind: "facts", id: "facts", title: null },
+    ]);
+    expect(aboutSectionsShown(settings, "ro").map((section) => section.id)).toEqual(["a", "ro-only", "facts"]);
+    // The database did not answer: the facts alone.
+    expect(aboutSectionsShown(null, "ro")).toEqual([{ kind: "facts", id: "facts", title: null }]);
+  });
+});
+
+describe("§NNN the form's cards", () => {
+  it("reads the cards by their index, a hole an empty card, past the limit never read", () => {
+    const form = new FormData();
+    form.set("about[2].titleRo", "Titlu");
+    form.set("about[0].id", "facts");
+    form.set("about[0].visible", "on");
+    form.set(`about[${ABOUT_MAX_SECTIONS + 2}].titleRo`, "Prea departe");
+    form.set("about[x].titleRo", "Nu");
+    form.set("faq[1].questionRo", "Alta");
+    expect(aboutRowsOf(form)).toEqual([{ id: "facts", visible: "on" }, {}, { titleRo: "Titlu" }]);
+  });
+
+  it("reads an arrow as a card's index and a direction, anything else as no move", () => {
+    expect(parseAboutMove("3:up")).toEqual({ index: 3, direction: "up" });
+    expect(parseAboutMove("12:down")).toEqual({ index: 12, direction: "down" });
+    for (const value of ["", "3", "up", "-1:up", "3:left", "123:up", null, undefined]) expect(parseAboutMove(value)).toBeNull();
+  });
+});
+
+describe("§1063 the facts' section: what the page states by itself", () => {
   beforeEach(() => {
     shown = { ...DEFAULT_CLUB_IDENTITY_SHOWN };
   });
@@ -137,33 +238,58 @@ describe("§1063 «Rădăcini»: what the page states by itself", () => {
   });
 });
 
-describe("§1063 «Rădăcini»: how the club began, each step with the public page that shows it", () => {
-  beforeEach(() => {
-    shown = { ...DEFAULT_CLUB_IDENTITY_SHOWN };
-  });
-
-  it("lists the steps oldest first, each day in the page's language, its address, the site it is on and its quote", async () => {
-    expect((await aboutRoots("ro")).origins).toEqual([
-      { on: "2018-11-15", day: "15 noiembrie 2018", url: null, source: null, text: "Grupul", quote: null },
-      { on: "2019-05-22", day: "22 mai 2019", url: "https://example.org/prima-alergare", source: "example.org", text: "Prima alergare", quote: null },
-      {
-        on: "2021-02-14",
-        day: "14 februarie 2021",
-        url: "https://www.example.test/grupul",
-        source: "example.test",
-        text: "Pagina grupului",
-        quote: "Ne-am întâlnit.",
-      },
-    ]);
-    const english = (await aboutRoots("en")).origins;
-    expect(english.map((step) => [step.day, step.text, step.quote])).toEqual([
-      ["15 November 2018", "The group", null],
-      ["22 May 2019", "The first run", null],
-      ["14 February 2021", "The group's page", "We met."],
-    ]);
-    // Not under a tick: the name unticked for the club's pages takes the association's records away, never the steps.
-    shown = { ...shown, name: ["home"] };
-    expect((await aboutRoots("ro")).origins).toHaveLength(3);
+describe("§NNN «Cum a început»: the club's file, written once as the section's first text", () => {
+  it("lists the steps oldest first, each day bold in the page's language, its words linked to the page that shows it, the site's name after, its quote", () => {
+    expect(originsDoc("ro")).toEqual({
+      type: "doc",
+      content: [
+        {
+          type: "bulletList",
+          content: [
+            {
+              type: "listItem",
+              content: [{ type: "paragraph", content: [{ type: "text", text: "15 noiembrie 2018", marks: [{ type: "bold" }] }, { type: "text", text: ": Grupul" }] }],
+            },
+            {
+              type: "listItem",
+              content: [
+                {
+                  type: "paragraph",
+                  content: [
+                    { type: "text", text: "22 mai 2019", marks: [{ type: "bold" }] },
+                    { type: "text", text: ": " },
+                    { type: "text", text: "Prima alergare", marks: [{ type: "link", attrs: { href: "https://example.org/prima-alergare" } }] },
+                    { type: "text", text: " (example.org)" },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "listItem",
+              content: [
+                {
+                  type: "paragraph",
+                  content: [
+                    { type: "text", text: "14 februarie 2021", marks: [{ type: "bold" }] },
+                    { type: "text", text: ": " },
+                    { type: "text", text: "Pagina grupului", marks: [{ type: "link", attrs: { href: "https://www.example.test/grupul" } }] },
+                    { type: "text", text: " (example.test)" },
+                  ],
+                },
+                { type: "paragraph", content: [{ type: "text", text: "„Ne-am întâlnit.”", marks: [{ type: "italic" }] }] },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    // A document the editor itself would write, so the club edits it as any other text.
+    expect(richTextSchema.safeParse(originsDoc("ro")).success).toBe(true);
+    expect(richTextSchema.safeParse(originsDoc("en")).success).toBe(true);
+    expect(JSON.stringify(originsDoc("en"))).toContain("“We met.”");
+    expect(JSON.stringify(originsDoc("en"))).toContain("15 November 2018");
+    // A club whose file tells none: nothing to seed.
+    expect(originsDoc("ro", [])).toEqual(EMPTY_DOC);
   });
 
   it("keeps a step only whole: a day that exists, an https address with no credentials or none, its words in both languages", () => {

@@ -102,13 +102,14 @@ read, so "start from the platform's text", the one press, the seed and the templ
 Beside the clauses, read by the site and not by a legal text: `foundedOn` (`YYYY-MM-DD`, the identity line's
 «înființată», §1061), `founder` (the structured data's `founder`, `robots.txt`'s comments and `/llms.txt`) and
 `about` — the club's own paragraph about itself, opening `/llms.txt`, its `{legalName}` and `{cif}` filled from the
-environment so this file never carries them (§1062) — `strava`, the club's words after its club on Strava under «Despre noi» →
-«Rădăcini» (who runs it; `ro` and `en`, or neither, §1063) — and `origins`, how the club began: each step a day (`on`,
+environment so this file never carries them (§1062) — `strava`, the club's words after its club on Strava in «Despre noi»'s
+facts (who runs it; `ro` and `en`, or neither, §1063) — and `origins`, how the club began: each step a day (`on`,
 `YYYY-MM-DD`), the public page that shows it (`url`, `https://` only; left out for a step no public page shows, which is
 then shown without a link), what it was (`ro` and `en`) and, if the club
-wants, that page's own words under it (`quote`, `ro` and `en`), listed oldest first under «Despre noi» → «Rădăcini» →
-«Cum a început» and in `/llms.txt` (§1063). A step with a hole — a quote in one language included — is left out, and a
-test fails on it.
+wants, that page's own words under it (`quote`, `ro` and `en`). They are only the first text of «Despre noi»'s section «Cum a
+început», oldest first, on a page never saved with sections (§1063, §NNN): from the page's first save the steps are the club's
+words, kept on the page and changed in `/admin/pages/about`, and this file is no longer read for them; `/llms.txt` does not
+list them. A step with a hole — a quote in one language included — is left out, and a test fails on it.
 
 The safety form's name in the notice (`<NUMELE FORMULARULUI DE SIGURANȚĂ>` / `<THE SAFETY FORM'S NAME>`)
 is `club.json`'s `safetyProgramme`. A key left out — or written in one language — keeps its placeholder:
