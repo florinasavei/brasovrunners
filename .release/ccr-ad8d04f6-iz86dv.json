@@ -1,0 +1,7 @@
+{
+  "branch": "ccr-ad8d04f6-iz86dv",
+  "decisionsTitle": "«Evenimente importante»: «Testări și colaborări» instead of «Testări de pantofi»",
+  "decisionsSection": "**The owner, 2026-12-04:** «În loc de \"testari pantofi\" scrie \"testări și colaborări\"».\n\n**Decision.** The second category of «Evenimente importante» (§1070), in `club/legal.json`'s `events`, is named «Testări și colaborări» («Testing and collaborations» in English), its steps unchanged. Like every seeded section (§1065), it shows on a page never saved with sections; on a page already saved, the heading is changed by hand in `/admin/pages/about`.",
+  "changelogLine": "- **«Evenimente importante»: «Testări și colaborări»** — the category once «Testări de pantofi», renamed in both languages. §NNN.",
+  "batchLine": "«Testări și colaborări» instead of «Testări de pantofi»"
+}
