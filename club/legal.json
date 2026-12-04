@@ -48,8 +48,8 @@
   "foundedOn": "2025-07-23",
   "founder": "Enescu Ardeleanu Amalia Florentina",
   "about": {
-    "ro": "Brașov Runners (BVR) este clubul de alergare al asociației „{legalName}” (CIF {cif}), înființată pe 23 iulie 2025 în județul Brașov. Asociația este o organizație neguvernamentală (ONG), o asociație sportivă fără scop patrimonial, iar domeniul ei de activitate este sportul: alergarea. Comunitatea e gratuită: participarea la alergările de grup nu costă nimic. Clubul a fost fondat de Enescu Ardeleanu Amalia Florentina, președinta asociației, iar Running Pedia este proiectul ei. Numele asociației vine de la „Alergător cu Jumătate de Normă”, cum își spunea ea și cum se numea pagina ei de Facebook la prima alergare de grup. Numele „Brașov Runners” și „BVR” aparțin asociației.",
-    "en": "Brașov Runners (BVR) is the running club of the association “{legalName}” (CIF {cif}), founded on 23 July 2025 in Brașov County, Romania. The association is a non-governmental organisation (NGO), a non-profit sports association, and its field of activity is sport: running. The community is free: taking part in the group runs costs nothing. The club was founded by Enescu Ardeleanu Amalia Florentina, the association's president, and Running Pedia is her project. The association's name comes from “Alergător cu Jumătate de Normă” (A part-time runner), as she called herself and as her Facebook page was named at the first group run. The names “Brașov Runners” and “BVR” belong to the association."
+    "ro": "Brașov Runners (BVR) este clubul de alergare al asociației „{legalName}” (CIF {cif}), înființată pe 23 iulie 2025 în județul Brașov. Asociația este o organizație neguvernamentală (ONG), o asociație sportivă fără scop patrimonial, iar domeniul ei de activitate este sportul: alergarea. Comunitatea e gratuită: participarea la alergările de grup nu costă nimic. Clubul a fost fondat de Enescu Ardeleanu Amalia Florentina, președinta asociației, iar Running Pedia este proiectul ei. Numele asociației vine de la „Alergător cu jumătate de normă”, cum își spunea ea și cum s-a numit la început pagina ei de Facebook, azi RunningPedia. Numele „Brașov Runners” și „BVR” aparțin asociației.",
+    "en": "Brașov Runners (BVR) is the running club of the association “{legalName}” (CIF {cif}), founded on 23 July 2025 in Brașov County, Romania. The association is a non-governmental organisation (NGO), a non-profit sports association, and its field of activity is sport: running. The community is free: taking part in the group runs costs nothing. The club was founded by Enescu Ardeleanu Amalia Florentina, the association's president, and Running Pedia is her project. The association's name comes from “Alergător cu jumătate de normă” (A part-time runner), as she called herself and as her Facebook page, today RunningPedia, was first named. The names “Brașov Runners” and “BVR” belong to the association."
   },
   "strava": {
     "ro": "administrat de Amalia Ardeleanu și Marius Enescu",
@@ -57,10 +57,16 @@
   },
   "origins": [
     {
+      "on": "2023-03-01",
+      "url": "https://www.facebook.com/profile.php?id=100090847025897&sk=about_profile_transparency",
+      "ro": "Se naște pagina de Facebook a Amaliei Ardeleanu, „Alergător cu jumătate de normă”",
+      "en": "Amalia Ardeleanu's Facebook page is created, named “Alergător cu jumătate de normă” (A part-time runner)"
+    },
+    {
       "on": "2023-05-22",
       "url": "https://www.facebook.com/events/s/alergare-de-grup-brasov-runner/634856322036425",
-      "ro": "„Alergare de grup Brasov Runners - #1”, pe Aleea de sub Tâmpa: prima alergare de grup, un eveniment public al paginii de Facebook a Amaliei Ardeleanu, care pe atunci se numea „Alergător cu Jumătate de Normă” și azi se numește RunningPedia",
-      "en": "“Alergare de grup Brasov Runners - #1” (group run #1), on Aleea de sub Tâmpa: the first group run, a public event of Amalia Ardeleanu's Facebook page, then named “Alergător cu Jumătate de Normă” (A part-time runner) and today RunningPedia"
+      "ro": "„Alergare de grup Brasov Runners - #1”, pe Aleea de sub Tâmpa: prima alergare de grup, un eveniment public al paginii de Facebook „Alergător cu jumătate de normă”, administrată de Amalia Ardeleanu",
+      "en": "“Alergare de grup Brasov Runners - #1” (group run #1), on Aleea de sub Tâmpa: the first group run, a public event of the “Alergător cu jumătate de normă” (A part-time runner) Facebook page, run by Amalia Ardeleanu"
     },
     {
       "on": "2023-10-09",
@@ -77,6 +83,12 @@
         "ro": "Grupul s-a născut din dorința de a ne întâlni și împărtăși săptămânal o alergare, fie că este ea pe potecile din jurul Tâmpei (în majoritatea zilelor anului), fie pe străzile din Brașov (pe timpul iernii). Pentru noi nu a contat niciodată că suntem unul sau o gașcă mare de oameni, am fost și două persoane la alergat și 30.",
         "en": "The group was born of the wish to meet and share a run every week, whether on the trails around Tâmpa (most days of the year) or on the streets of Brașov (in winter). It never mattered to us whether we were one or a big gang of people: we have been two at a run, and we have been 30."
       }
+    },
+    {
+      "on": "2024-05-23",
+      "url": "https://www.facebook.com/profile.php?id=100090847025897&sk=about_profile_transparency",
+      "ro": "Pagina de Facebook „Alergător cu jumătate de normă” își schimbă numele în RunningPedia",
+      "en": "The “Alergător cu jumătate de normă” Facebook page is renamed RunningPedia"
     },
     {
       "on": "2026-05-27",
