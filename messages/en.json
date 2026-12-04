@@ -16668,7 +16668,8 @@
       "strava": "On Strava"
     },
     "originsTitle": "Timeline",
-    "pressTitle": "In the press"
+    "pressTitle": "In the press",
+    "eventsTitle": "Notable events"
   },
   "Translate": {
     "button": "Translate from Romanian",
