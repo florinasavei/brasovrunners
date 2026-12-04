@@ -202,11 +202,33 @@
       "on": "2023-08-01",
       "url": "https://bizbrasov.ro/2023/08/01/in-fiecare-luni-la-brasov-se-alearga-in-grup/",
       "title": "În fiecare luni, la Brașov se aleargă în grup",
-      "ro": "În ziar și pe site-ul lui, despre alergarea grupului de luni seara",
-      "en": "In the paper and on its site, on the group's Monday evening run",
+      "ro": "Biz Brașov, în ziar și pe site, despre alergarea grupului de luni seara",
+      "en": "Biz Brașov, in print and online, on the group's Monday evening run",
       "quote": {
         "ro": "În fiecare luni, la Brașov, se aleargă în grup, «convocarea» fiind făcută de iubitori ai sportului, care și-au făcut propria comunitate pe Facebook: «Alergarea de grup Brașov Runners».",
         "en": "Every Monday, in Brașov, people run as a group, the ‘call’ being made by sports lovers who have built their own community on Facebook: ‘Alergarea de grup Brașov Runners’."
+      }
+    },
+    {
+      "on": "2026-11-20",
+      "url": "https://brasovstiri.ro/crosul-aniversar-brasov-runners-revine-sambata-la-lacul-noua-participantii-vor-alerga-aproape-9-kilometri/",
+      "title": "Crosul Aniversar Brașov Runners revine sâmbătă la Lacul Noua. Participanții vor alerga aproape 9 kilometri",
+      "ro": "Știri din Brașov, cu o zi înainte de a doua ediție a crosului aniversar, la Lacul Noua",
+      "en": "Știri din Brașov, the day before the anniversary run's second edition, at Lacul Noua",
+      "quote": {
+        "ro": "Prin această competiție, Brașov Runners marchează trei ani de la formarea comunității, perioadă în care a organizat alergări de grup, antrenamente și activități dedicate promovării unui stil de viață activ.",
+        "en": "With this race, Brașov Runners marks three years since the community formed, years in which it has organised group runs, training sessions and activities promoting an active way of life."
+      }
+    },
+    {
+      "on": "2026-11-21",
+      "url": "https://newsbv.ro/crosul-aniversar-brasov-runners-2026-la-lacul-noua/",
+      "title": "Crosul Aniversar Brașov Runners 2026, astăzi la Lacul Noua",
+      "ro": "NewsBV, în ziua celei de-a doua ediții a crosului aniversar, la Lacul Noua",
+      "en": "NewsBV, on the day of the anniversary run's second edition, at Lacul Noua",
+      "quote": {
+        "ro": "Crosul Aniversar Brașov Runners ajunge la ediția a II-a și marchează trei ani de existență ai clubului Brașov Runners.",
+        "en": "The Brașov Runners Anniversary Run reaches its second edition and marks three years of the Brașov Runners club."
       }
     }
   ]

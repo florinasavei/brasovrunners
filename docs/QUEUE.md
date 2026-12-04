@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.38` | «Despre noi» editable all through: the page's title, the facts' card as a text, the press naming its publications (§1071) |
 | `BR-V5.37` | «Despre noi»'s history in three sections, «Evenimente importante» by category, the link on the title (§1070) |
 | `BR-V5.36` | «Cronologie»: the association's founding a landmark; the group's Wings for Life runs, shoe tests and anniversary runs; «În presă» a section of its own (§1069) |
 | `BR-V5.35` | «Cronologie»: the section retitled, its founding step naming the association and its CIF (§1068) |

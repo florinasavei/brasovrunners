@@ -8,8 +8,9 @@ import { refuseOneLanguage, type TextLanguage } from "@/shared/forms/both-langua
  * editabile cu rich text ca să putem modifica orice oricând»), the whole page in one save (§28), as «Întrebări frecvente» is
  * (§525): section cards posted as `about[<n>].<box>`, in the page's order. A text section is a title, optional and in both
  * languages or neither (§352), over a text of the site's editor, required in both; the association's facts are one section of
- * their own (`ABOUT_FACTS_ID`) whose words the site writes — the club gives it a title, moves it or hides it, never deletes it. The
- * blank spare card is not a section; a refusal names the box by its posted index (§315).
+ * their own (`ABOUT_FACTS_ID`) whose words the site writes — the club gives it a title, moves it or hides it, never deletes it,
+ * or turns it into a text of its own (§1071). The page's own title is posted beside the cards (`aboutPageTitleOf`). The blank
+ * spare card is not a section; a refusal names the box by its posted index (§315).
  */
 
 /** A section's title: one line, as a heading reads. */
@@ -23,7 +24,7 @@ export const ABOUT_SECTION_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** Rows past this index are never read (§483): every text section, the facts and the spare card. */
 const ABOUT_MAX_ROWS = ABOUT_MAX_SECTIONS + 2;
 
-const ROW_BOXES = ["id", "titleRo", "titleEn", "bodyRoBody", "bodyEnBody", "visible", "remove"] as const;
+const ROW_BOXES = ["id", "titleRo", "titleEn", "bodyRoBody", "bodyEnBody", "visible", "remove", "toText"] as const;
 export type AboutBox = (typeof ROW_BOXES)[number];
 
 /** The posted name of one card's box — the editor writes it, the refusal summary links to it. */
@@ -74,6 +75,8 @@ const rowSchema = z.object({
   bodyEnBody: richTextBox,
   visible: z.string().optional(),
   remove: z.string().optional(),
+  /** «Transformă în text la salvare», read on the facts' card alone (§1071). */
+  toText: z.string().optional(),
 });
 
 type RowInput = z.output<typeof rowSchema>;
@@ -84,7 +87,7 @@ export const NO_TITLE: AboutTitle = { ro: "", en: "" };
 /** One card: a section to write, or an id to delete; `index` is its posted place. */
 export type AboutRow =
   | { index: number; kind: "text"; id: string | null; remove: false; visible: boolean; title: AboutTitle; body: Record<TextLanguage, RichTextDoc> }
-  | { index: number; kind: "facts"; id: typeof ABOUT_FACTS_ID; remove: false; visible: boolean; title: AboutTitle }
+  | { index: number; kind: "facts"; id: typeof ABOUT_FACTS_ID; remove: false; visible: boolean; title: AboutTitle; toText: boolean }
   | { index: number; id: string; remove: true };
 
 const isOn = (value: string | undefined) => value === "on" || value === "true";
@@ -110,7 +113,7 @@ function readRow(row: RowInput, index: number, ctx: z.RefinementCtx): AboutRow |
 
   refuseOneLanguage(ctx, { ro: row.titleRo, en: row.titleEn }, { ro: ["rows", index, "titleRo"], en: ["rows", index, "titleEn"] }, `section ${index + 1}: the title`);
   const title: AboutTitle = row.titleRo !== "" && row.titleEn !== "" ? { ro: row.titleRo, en: row.titleEn } : NO_TITLE;
-  if (facts) return { index, kind: "facts", id: ABOUT_FACTS_ID, remove: false, visible: isOn(row.visible), title };
+  if (facts) return { index, kind: "facts", id: ABOUT_FACTS_ID, remove: false, visible: isOn(row.visible), title, toText: isOn(row.toText) };
 
   const body = { ro: row.bodyRoBody ?? EMPTY_DOC, en: row.bodyEnBody ?? EMPTY_DOC };
   for (const language of ["ro", "en"] as const satisfies readonly TextLanguage[]) {
@@ -134,3 +137,26 @@ export const aboutPageFieldsSchema = z
     }
     return rows;
   });
+
+/** The page's own title's boxes (§1071), posted beside the cards: the refusal names them as they are posted. */
+export const ABOUT_PAGE_TITLE_BOXES = { ro: "pageTitleRo", en: "pageTitleEn" } as const satisfies Record<TextLanguage, string>;
+
+/** The page's own title as posted, or null where the form carried neither box (a crafted post): the stored one then stays. */
+export function aboutPageTitleOf(form: FormData): { pageTitleRo: string; pageTitleEn: string } | null {
+  const ro = form.get(ABOUT_PAGE_TITLE_BOXES.ro);
+  const en = form.get(ABOUT_PAGE_TITLE_BOXES.en);
+  if (typeof ro !== "string" && typeof en !== "string") return null;
+  return { pageTitleRo: typeof ro === "string" ? ro : "", pageTitleEn: typeof en === "string" ? en : "" };
+}
+
+/**
+ * The page's own title (§1071; the owner, 2026-12-04: «fă totul editabil», choosing «Da, doar pe pagină»): one line, in both
+ * languages or neither (§352) — none is the platform's «Despre noi» / "About us". The page and the browser's tab read it; the
+ * menu keeps the platform's word.
+ */
+export const aboutPageTitleSchema = z
+  .object({ pageTitleRo: oneLine, pageTitleEn: oneLine })
+  .superRefine((title, ctx) =>
+    refuseOneLanguage(ctx, { ro: title.pageTitleRo, en: title.pageTitleEn }, { ro: [ABOUT_PAGE_TITLE_BOXES.ro], en: [ABOUT_PAGE_TITLE_BOXES.en] }, "the page's title"),
+  )
+  .transform((title): AboutTitle => (title.pageTitleRo !== "" && title.pageTitleEn !== "" ? { ro: title.pageTitleRo, en: title.pageTitleEn } : NO_TITLE));
