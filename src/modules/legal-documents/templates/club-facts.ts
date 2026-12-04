@@ -171,7 +171,12 @@ export type ClubLegalClauses = {
    * … cum zicea Amalia despre Brașov Runners pe blogul ei»). «Despre noi» → «Rădăcini» and `/llms.txt` list them, oldest
    * first (`clubOrigins`).
    */
-  readonly origins?: ReadonlyArray<ClauseWords & { readonly on?: string; readonly url?: string; readonly quote?: ClauseWords }>;
+  readonly origins?: ReadonlyArray<ClauseWords & { readonly on?: string; readonly landmark?: boolean; readonly url?: string; readonly quote?: ClauseWords }>;
+  /**
+   * The group in the press (§1069; the owner, 2026-12-04: «trebuie secțiune separată I guess, că or să tot fie»): each article
+   * as a step of `origins` is written — its day, its address, its words and, where the club wants, its own words under it.
+   */
+  readonly press?: ClubLegalClauses["origins"];
 };
 
 const CLUB_LEGAL: ClubLegalClauses = clubLegal;
@@ -220,6 +225,8 @@ type ClauseLocale = "ro" | "en";
 export type ClubOrigin = {
   readonly on: string;
   readonly day: Date;
+  /** A milestone among the steps — the association's founding — written bold from its day to its end (§1069). */
+  readonly landmark: boolean;
   readonly url: string | null;
   readonly words: Readonly<Record<ClauseLocale, string>>;
   readonly quote: Readonly<Record<ClauseLocale, string>> | null;
@@ -229,7 +236,8 @@ export type ClubOrigin = {
  * The steps `origins` writes, oldest first — each only whole: a day that exists (`2023-02-30` is none), an `https:` address
  * with no credentials in it where it gives one (a step without one is the club's own word, shown without a link), its words
  * in both languages, and its quote, where it has one, in both languages too (a quote
- * in one language is a hole, never the other language's words, §352). A step with a hole is left out, never shown
+ * in one language is a hole, never the other language's words, §352); `landmark`, where it says one, `true` or `false`. A step
+ * with a hole is left out, never shown
  * half; the club's own file is held to every step it writes by `tests/unit/content/about-page.test.ts`. The day is noon UTC,
  * as the founding day's, so no time zone moves it.
  */
@@ -239,6 +247,7 @@ export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.orig
     const on = step.on?.trim() ?? "";
     const day = /^\d{4}-\d{2}-\d{2}$/.test(on) ? new Date(`${on}T12:00:00Z`) : null;
     if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== on) continue;
+    if (step.landmark !== undefined && typeof step.landmark !== "boolean") continue;
     const url = step.url === undefined ? null : httpsAddress(step.url);
     if (step.url !== undefined && !url) continue;
     const ro = clauseValue(step, "ro");
@@ -251,7 +260,7 @@ export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.orig
       if (!quotedRo || !quotedEn) continue;
       quote = { ro: quotedRo, en: quotedEn };
     }
-    whole.push({ on, day, url, words: { ro, en }, quote });
+    whole.push({ on, day, landmark: step.landmark === true, url, words: { ro, en }, quote });
   }
   return whole.sort((a, b) => a.on.localeCompare(b.on));
 }
@@ -269,6 +278,9 @@ function httpsAddress(value: string | undefined): string | null {
 
 /** How the club began, as `club/legal.json` writes it (§1063); empty for a club whose file says nothing. */
 export const CLUB_ORIGINS: readonly ClubOrigin[] = clubOrigins();
+
+/** The group in the press, as `club/legal.json` writes it (§1069); empty for a club whose file says nothing — never the steps. */
+export const CLUB_PRESS: readonly ClubOrigin[] = clubOrigins(CLUB_LEGAL.press ?? []);
 
 /**
  * The club's words after its club on Strava (§1063), in each language — only when written in both: a hole is never filled with
