@@ -112,7 +112,15 @@ export default async function AboutPage({ params }: Props) {
                   {title}
                 </Typography>
               )}
-              {section.kind === "facts" ? roots && <RootsFacts roots={roots} label={t("factsLabel")} words={t} /> : <RichText body={section.body} pictures="prose" />}
+              {section.kind === "facts" ? (
+                roots && <RootsFacts roots={roots} label={t("factsLabel")} words={t} />
+              ) : (
+                // A list's items further apart, each step, event or article read alone, and a heading that opens the text — an
+                // event category's — straight under the section's title (§NNN; the owner: «mai separate», «și fonturi și categorii»).
+                <Box sx={{ "& li + li": { mt: 1.5 }, "& > h3:first-child": { mt: 0 } }}>
+                  <RichText body={section.body} pictures="prose" />
+                </Box>
+              )}
             </Box>
           );
         })}

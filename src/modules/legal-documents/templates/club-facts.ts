@@ -171,7 +171,14 @@ export type ClubLegalClauses = {
    * … cum zicea Amalia despre Brașov Runners pe blogul ei»). «Despre noi» → «Rădăcini» and `/llms.txt` list them, oldest
    * first (`clubOrigins`).
    */
-  readonly origins?: ReadonlyArray<ClauseWords & { readonly on?: string; readonly landmark?: boolean; readonly url?: string; readonly quote?: ClauseWords }>;
+  readonly origins?: ReadonlyArray<
+    ClauseWords & { readonly on?: string; readonly landmark?: boolean; readonly url?: string; readonly title?: string; readonly quote?: ClauseWords }
+  >;
+  /**
+   * The group's notable events (§NNN; the owner, 2026-12-04, choosing «Trei secțiuni»: «Cronologie», «Evenimente importante»
+   * pe categorii, «În presă»): each category its title, in both languages, over its steps, written as `origins`' are.
+   */
+  readonly events?: ReadonlyArray<ClauseWords & { readonly steps?: ClubLegalClauses["origins"] }>;
   /**
    * The group in the press (§1069; the owner, 2026-12-04: «trebuie secțiune separată I guess, că or să tot fie»): each article
    * as a step of `origins` is written — its day, its address, its words and, where the club wants, its own words under it.
@@ -227,6 +234,8 @@ export type ClubOrigin = {
   readonly day: Date;
   /** A milestone among the steps — the association's founding — written bold from its day to its end (§1069). */
   readonly landmark: boolean;
+  /** The linked page's own title, verbatim: the link is on it alone, after the step's words (§NNN); null, the words are the link. */
+  readonly title: string | null;
   readonly url: string | null;
   readonly words: Readonly<Record<ClauseLocale, string>>;
   readonly quote: Readonly<Record<ClauseLocale, string>> | null;
@@ -248,6 +257,9 @@ export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.orig
     const day = /^\d{4}-\d{2}-\d{2}$/.test(on) ? new Date(`${on}T12:00:00Z`) : null;
     if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== on) continue;
     if (step.landmark !== undefined && typeof step.landmark !== "boolean") continue;
+    // A title is the linked page's own: a blank one, or one with no page to link, is a hole.
+    const title = typeof step.title === "string" ? step.title.trim() : null;
+    if (step.title !== undefined && (!title || step.url === undefined)) continue;
     const url = step.url === undefined ? null : httpsAddress(step.url);
     if (step.url !== undefined && !url) continue;
     const ro = clauseValue(step, "ro");
@@ -260,7 +272,7 @@ export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.orig
       if (!quotedRo || !quotedEn) continue;
       quote = { ro: quotedRo, en: quotedEn };
     }
-    whole.push({ on, day, landmark: step.landmark === true, url, words: { ro, en }, quote });
+    whole.push({ on, day, landmark: step.landmark === true, url, title, words: { ro, en }, quote });
   }
   return whole.sort((a, b) => a.on.localeCompare(b.on));
 }
@@ -278,6 +290,27 @@ function httpsAddress(value: string | undefined): string | null {
 
 /** How the club began, as `club/legal.json` writes it (§1063); empty for a club whose file says nothing. */
 export const CLUB_ORIGINS: readonly ClubOrigin[] = clubOrigins();
+
+/** A category of the group's notable events (§NNN): its title in both languages, over its whole steps, oldest first. */
+export type ClubEventGroup = { readonly title: Readonly<Record<ClauseLocale, string>>; readonly steps: readonly ClubOrigin[] };
+
+/**
+ * The categories `events` writes, in the file's order — each only with its title in both languages (one language is a hole,
+ * §352) and at least one whole step; a step with a hole is left out of its category, as of `origins`.
+ */
+export function clubEventGroups(groups: ClubLegalClauses["events"] = CLUB_LEGAL.events): ClubEventGroup[] {
+  const whole: ClubEventGroup[] = [];
+  for (const group of groups ?? []) {
+    const ro = clauseValue(group, "ro");
+    const en = clauseValue(group, "en");
+    const steps = clubOrigins(group.steps ?? []);
+    if (ro && en && steps.length > 0) whole.push({ title: { ro, en }, steps });
+  }
+  return whole;
+}
+
+/** The group's notable events by category, as `club/legal.json` writes them (§NNN); empty for a club whose file has none. */
+export const CLUB_EVENTS: readonly ClubEventGroup[] = clubEventGroups();
 
 /** The group in the press, as `club/legal.json` writes it (§1069); empty for a club whose file says nothing — never the steps. */
 export const CLUB_PRESS: readonly ClubOrigin[] = clubOrigins(CLUB_LEGAL.press ?? []);

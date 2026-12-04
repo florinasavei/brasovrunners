@@ -3,7 +3,9 @@ import type { Locale } from "@/i18n/routing";
 import type { RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 import {
   bareRegistrationNumber,
+  CLUB_EVENTS,
   CLUB_ORIGINS,
+  type ClubEventGroup,
   type ClubNamedFacts,
   type ClubOrigin,
   clubFactsFromEnv,
@@ -34,19 +36,19 @@ type Mark = { type: "bold" } | { type: "link"; attrs: { href: string } };
 type Text = { type: "text"; text: string; marks?: Mark[] };
 
 /**
- * A step's line: its day in bold, then its words, linked to the public page that shows it with that site's name after it. A
- * landmark is bold from its day to its end, so it stands out among the steps (§1069; the owner, 2026-12-04, of the association's
- * founding: «trebuie marcat diferit, ca și landmark»).
+ * A step's line: its day in bold, then its words and the public page that shows it, that site's name after the link — the link
+ * on the page's own title, quoted, where the step gives one (§NNN; the owner, choosing «linkul doar pe titlul evenimentului»),
+ * else on its words. A landmark is bold from its day to its end, so it stands out among the steps (§1069; the owner, 2026-12-04,
+ * of the association's founding: «trebuie marcat diferit, ca și landmark»).
  */
 function stepLine(locale: Locale, step: ClubOrigin): Text[] {
   const day: Text = { type: "text", text: foundedDay(locale, step.day), marks: [{ type: "bold" }] };
-  const words: Text[] = step.url
-    ? [
-        { type: "text", text: ": " },
-        { type: "text", text: step.words[locale], marks: [{ type: "link", attrs: { href: step.url } }] },
-        { type: "text", text: ` (${siteOf(step.url)})` },
-      ]
-    : [{ type: "text", text: `: ${step.words[locale]}` }];
+  const link = (text: string, href: string): Text => ({ type: "text", text, marks: [{ type: "link", attrs: { href } }] });
+  const words: Text[] = !step.url
+    ? [{ type: "text", text: `: ${step.words[locale]}` }]
+    : step.title
+      ? [{ type: "text", text: `: ${step.words[locale]}: ` }, link(quoted(locale, step.title), step.url), { type: "text", text: ` (${siteOf(step.url)})` }]
+      : [{ type: "text", text: ": " }, link(step.words[locale], step.url), { type: "text", text: ` (${siteOf(step.url)})` }];
   return [day, ...(step.landmark ? words.map((node): Text => ({ ...node, marks: [{ type: "bold" }, ...(node.marks ?? [])] })) : words)];
 }
 
@@ -66,31 +68,50 @@ function namedFacts(): ClubNamedFacts {
 }
 
 /**
- * The steps as one document in `locale`; the empty document for a club whose file tells none. A step whose words name a fact
- * that is unset — in either language, so both lists stay alike — is left out, never a sentence with a hole.
+ * The steps whose words say all they name, the facts filled: a step whose words name a fact that is unset — in either language,
+ * so both lists stay alike — is left out, never a sentence with a hole.
  */
-export function originsDoc(locale: Locale, steps: readonly ClubOrigin[] = CLUB_ORIGINS, facts: ClubNamedFacts = namedFacts()): RichTextDoc {
-  const told = steps.flatMap((step): ClubOrigin[] => {
+function told(steps: readonly ClubOrigin[], facts: ClubNamedFacts): ClubOrigin[] {
+  return steps.flatMap((step): ClubOrigin[] => {
     const ro = withClubFacts(step.words.ro, facts);
     const en = withClubFacts(step.words.en, facts);
     return ro === null || en === null ? [] : [{ ...step, words: { ro, en } }];
   });
-  if (told.length === 0) return { type: "doc", content: [] };
+}
+
+/** The steps as a list in `locale`, each its line and, under it, the page's words it quotes. */
+function stepList(locale: Locale, steps: readonly ClubOrigin[]) {
+  return {
+    type: "bulletList" as const,
+    content: steps.map((step) => ({
+      type: "listItem" as const,
+      content: [
+        { type: "paragraph" as const, content: stepLine(locale, step) },
+        ...(step.quote
+          ? [{ type: "paragraph" as const, content: [{ type: "text" as const, text: quoted(locale, step.quote[locale]), marks: [{ type: "italic" as const }] }] }]
+          : []),
+      ],
+    })),
+  };
+}
+
+/** The steps as one document in `locale`; the empty document for a club whose file tells none. */
+export function originsDoc(locale: Locale, steps: readonly ClubOrigin[] = CLUB_ORIGINS, facts: ClubNamedFacts = namedFacts()): RichTextDoc {
+  const list = told(steps, facts);
+  return list.length === 0 ? { type: "doc", content: [] } : { type: "doc", content: [stepList(locale, list)] };
+}
+
+/**
+ * The group's notable events as one document in `locale` (§NNN): each category a heading over its steps' list, in the file's
+ * order; a category none of whose steps is told left out, heading and all; the empty document for a club whose file has none.
+ */
+export function eventsDoc(locale: Locale, groups: readonly ClubEventGroup[] = CLUB_EVENTS, facts: ClubNamedFacts = namedFacts()): RichTextDoc {
   return {
     type: "doc",
-    content: [
-      {
-        type: "bulletList",
-        content: told.map((step) => ({
-          type: "listItem" as const,
-          content: [
-            { type: "paragraph" as const, content: stepLine(locale, step) },
-            ...(step.quote
-              ? [{ type: "paragraph" as const, content: [{ type: "text" as const, text: quoted(locale, step.quote[locale]), marks: [{ type: "italic" as const }] }] }]
-              : []),
-          ],
-        })),
-      },
-    ],
+    content: groups.flatMap((group) => {
+      const list = told(group.steps, facts);
+      if (list.length === 0) return [];
+      return [{ type: "heading" as const, attrs: { level: 3 as const }, content: [{ type: "text" as const, text: group.title[locale] }] }, stepList(locale, list)];
+    }),
   };
 }

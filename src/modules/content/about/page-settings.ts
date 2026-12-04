@@ -24,7 +24,7 @@ import {
   normalizeAboutTitle,
 } from "./fields";
 import { CLUB_PRESS } from "@/modules/legal-documents/templates/club-facts";
-import { originsDoc } from "./origins";
+import { eventsDoc, originsDoc } from "./origins";
 
 /**
  * «Despre noi» as a standard page (§1063): its address and its title are the platform's (`/ro/despre-noi`, `/en/about`), and
@@ -103,9 +103,9 @@ const factsSection = (visible: boolean, title: AboutTitle = NO_TITLE): AboutFact
 const written = (pair: Pair) => hasRichTextContent(pair.ro) || hasRichTextContent(pair.en);
 
 /**
- * The page a row saved before sections showed (§1063), as sections: its text on top, the facts, «Cronologie» and, since §1069,
- * «În presă» from the club's
- * file — titled in the platform's words, its steps one list — and «Rădăcini»'s text under them; each only where it says
+ * The page a row saved before sections showed (§1063), as sections: its text on top, the facts, «Cronologie», «Evenimente
+ * importante» (§NNN) and «În presă» (§1069) from the club's file — titled in the platform's words, the steps of each one list,
+ * the events' under a heading per category — and «Rădăcini»'s text under them; each only where it says
  * something. The ids are words, the same at every read, so a form loaded from this answer saves against it.
  */
 function sectionsBefore(stored: Record<string, unknown>): AboutSection[] {
@@ -117,6 +117,12 @@ function sectionsBefore(stored: Record<string, unknown>): AboutSection[] {
   if (written(origins)) {
     const title = { ro: catalogueOf("ro").About.originsTitle, en: catalogueOf("en").About.originsTitle };
     sections.push({ kind: "text", id: "origins", visible: true, title, body: origins });
+  }
+  // The group's notable events by category (§NNN): their own section, between the timeline and the press.
+  const events: Pair = { ro: eventsDoc("ro"), en: eventsDoc("en") };
+  if (written(events)) {
+    const title = { ro: catalogueOf("ro").About.eventsTitle, en: catalogueOf("en").About.eventsTitle };
+    sections.push({ kind: "text", id: "events", visible: true, title, body: events });
   }
   // The group in the press (§1069), written as the steps are: its own section, the articles being more with every year.
   const press: Pair = { ro: originsDoc("ro", CLUB_PRESS), en: originsDoc("en", CLUB_PRESS) };

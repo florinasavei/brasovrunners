@@ -204,8 +204,9 @@ function renderBlock(
         >
           {block.content.map((item, index) => (
             <li key={index}>
+              {/* Each paragraph its own line, as the editor shows it: a second one (a quote under a step, §NNN) never runs on. */}
               {item.content.map((paragraph, paragraphIndex) => (
-                <Typography key={paragraphIndex} variant="body1" component="span">
+                <Typography key={paragraphIndex} variant="body1" component="span" sx={{ display: "block", mt: paragraphIndex > 0 ? 0.5 : 0 }}>
                   {renderInline(paragraph.content, links)}
                 </Typography>
               ))}
