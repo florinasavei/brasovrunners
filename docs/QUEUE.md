@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.33` | «Cum a început»: the Facebook page's creation and new name, from its transparency (§1066) |
 | `BR-V5.32` | «Despre noi» in sections the club writes; «Cum a început» one of them, the association's facts movable; the association an NGO, the community free, its name explained (§1065) |
 | `BR-V5.31` | «Cum a început» names both Facebook pages and the club page's first event (§1064) |
 | `BR-V5.30` | «Despre noi» a standard page with «Rădăcini» and «Cum a început»; the custom page moved into it and its address redirected (§1063) |

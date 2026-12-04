@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.32-2026-12-04 -->
+<!-- PROJECT_BASELINE: BR-V5.33-2026-12-04 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.32-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.33-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32335,3 +32335,13 @@ Baseline `BR-V5.31-2026-12-04`.
 **Not in this change.** A section's own address or anchor in the menu; a kind of section other than a text and the facts; the facts typed by the club.
 
 Baseline `BR-V5.32-2026-12-04`.
+
+## 1066. «Cum a început»: the Facebook page's creation and its new name, as its «Page transparency» records them
+
+**The owner, 2026-12-04,** after §1066's release, asked how to prove the day Amalia Ardeleanu's Facebook page was renamed: «dar cum verific sau cum dovedesc?». The page's own activity showed «RunningPedia changed their Screen Name» on 22 September 2023, which this session first took for the rename. The page's «Page transparency», which the owner then opened («yes I have this!»), records otherwise: «Created – Alergător cu jumătate de normă», 1 March 2023, and «Changed name to RunningPedia», 23 May 2024. The 22 September 2023 entry was not the name.
+
+**Decision.** `club/legal.json`'s `origins` gains the two steps, each linked to the page's transparency, where Facebook shows them to a signed-in reader: the page created as «Alergător cu jumătate de normă» (1 March 2023), and renamed RunningPedia (23 May 2024). The first group run (22 May 2023) is a public event of the page under the name it had then, run by Amalia Ardeleanu. The club's paragraph (`about`, the facts' section and `/llms.txt`) spells the name as the page did, «Alergător cu jumătate de normă», and says the page is RunningPedia today.
+
+**Where it shows.** The paragraph everywhere at once. The steps seed «Cum a început» only on a page never saved with sections (§1066): once the club has saved the page, the section is its own words, and the club adds the two lines there.
+
+Baseline `BR-V5.33-2026-12-04`.
