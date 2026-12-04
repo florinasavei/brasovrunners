@@ -289,8 +289,15 @@ export type RegistrationListFilters = {
  * - «present»: checked in at the desk, or a result line that is not DNS (somebody who ran came, checked in or not);
  * - «finished»: a FINISHED result line;
  * - «dns»: confirmed, never checked in and no result line but DNS — registered, never came, never cancelled.
+ *
+ * And the kit (§NNN — the owner, 2026-11-28: «I need to see exactly how many people were present and picked up
+ * their kit… everything that finished the race should be marked as picked up»):
+ * - «kit»: checked in at the desk (where the number and the kit are handed over), or a FINISHED result line — a
+ *   finisher ran with a number, so they had the kit whether or not anybody pressed check-in;
+ * - «kitNoFinish»: checked in and no FINISHED line — took the kit and did not finish (DNF, DNS, DSQ or no result).
+ * Read, never written: no check-in is set on anybody's row by a result.
  */
-export const RACE_DAY_FILTERS = ["present", "finished", "dns"] as const;
+export const RACE_DAY_FILTERS = ["present", "finished", "dns", "kit", "kitNoFinish"] as const;
 export type RaceDayFilter = (typeof RACE_DAY_FILTERS)[number];
 
 export function isRaceDayFilter(value: unknown): value is RaceDayFilter {
@@ -299,8 +306,12 @@ export function isRaceDayFilter(value: unknown): value is RaceDayFilter {
 
 const ranOrStarted = sql`exists (select 1 from ${eventResults} er where er."registration_id" = ${registrations}."id" and er."status" <> 'DNS')`;
 
+const finishedLine = sql`exists (select 1 from ${eventResults} er where er."registration_id" = ${registrations}."id" and er."status" = 'FINISHED')`;
+
 export function raceDayCondition(filter: RaceDayFilter): SQL {
-  if (filter === "finished") return sql`exists (select 1 from ${eventResults} er where er."registration_id" = ${registrations}."id" and er."status" = 'FINISHED')`;
+  if (filter === "finished") return finishedLine;
+  if (filter === "kit") return sql`(${registrations.checkedInAt} is not null or ${finishedLine})`;
+  if (filter === "kitNoFinish") return sql`(${registrations.checkedInAt} is not null and not ${finishedLine})`;
   if (filter === "present") return sql`(${registrations.checkedInAt} is not null or ${ranOrStarted})`;
   return sql`(${registrations.status} = 'CONFIRMED' and ${registrations.checkedInAt} is null and not ${ranOrStarted})`;
 }

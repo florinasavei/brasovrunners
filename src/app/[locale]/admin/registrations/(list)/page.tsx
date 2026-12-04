@@ -2086,6 +2086,9 @@ export default async function AdminRegistrationsPage({ params, searchParams }: P
             <MenuItem value="present">{t("raceDayList.filterPresent")}</MenuItem>
             <MenuItem value="finished">{t("raceDayList.filterFinished")}</MenuItem>
             <MenuItem value="dns">{t("raceDayList.filterDns")}</MenuItem>
+            {/* The kit (§NNN): a check-in or a finish; and who took it without finishing. */}
+            <MenuItem value="kit">{t("raceDayList.filterKit")}</MenuItem>
+            <MenuItem value="kitNoFinish">{t("raceDayList.filterKitNoFinish")}</MenuItem>
           </TextField>
           <TextField
             select

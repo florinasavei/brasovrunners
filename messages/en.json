@@ -13565,7 +13565,9 @@
       "filterPresent": "Present",
       "filterFinished": "Finished",
       "filterDns": "DNS: did not come",
-      "filterHelp": "Present: checked in or a result. DNS: confirmed, no check-in and no result, not cancelled.",
+      "filterKit": "Picked up their kit",
+      "filterKitNoFinish": "Kit picked up, did not finish",
+      "filterHelp": "Present: checked in or a result. Kit: checked in or finished the race. DNS: confirmed, no check-in and no result, not cancelled.",
       "present": "Present",
       "status": "{status}"
     },

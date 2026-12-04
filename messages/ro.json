@@ -13565,7 +13565,9 @@
       "filterPresent": "Prezenți",
       "filterFinished": "Au terminat",
       "filterDns": "DNS: n-au venit",
-      "filterHelp": "Prezent: check-in sau rezultat. DNS: confirmat, fără check-in și fără rezultat, neanulat.",
+      "filterKit": "Au ridicat kitul",
+      "filterKitNoFinish": "Kit ridicat, n-au terminat",
+      "filterHelp": "Prezent: check-in sau rezultat. Kit: check-in sau au terminat cursa. DNS: confirmat, fără check-in și fără rezultat, neanulat.",
       "present": "Prezent",
       "status": "{status}"
     },
