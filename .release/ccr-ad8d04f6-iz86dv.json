@@ -1,7 +1,0 @@
-{
-  "branch": "ccr-ad8d04f6-iz86dv",
-  "decisionsTitle": "«În presă»: G4Media's podcast with the club's founder",
-  "decisionsSection": "**The owner, 2026-12-04**, with a screenshot of the article: «adaugă și articolul ăsta interesant: https://www.g4media.ro/a-slabit-30-de-kilograme-cu-ajutorul-alergarii-povestea-amaliei-ardeleanu-fondatoare-brasov-runners-astazi-pe-g4media.html — e un articol din 16 apr. 2026».\n\n**Decision.** «În presă» gains the article, between Biz Brașov's and Știri din Brașov's (`club/legal.json`'s `press`). It is G4Media's, of 16 April 2026, and announces the fourth episode of its podcast «Start Now!», with Amalia Ardeleanu, the club's founder, as its guest. Its words name the publication and the podcast, as every article's do since §1071. The title is the article's own, verbatim; the day is its publication time, read from its page; the quote is the article's sentence that names the club.\n\n**Where it shows.** Like every seeded section (§1065), on a page never saved with sections; on a page already saved, the article is added by hand in «În presă».",
-  "changelogLine": "- **«În presă»: G4Media's «Start Now!» podcast with the club's founder** — the article of 16 April 2026, its own title as the link and the sentence that names the club quoted under it. §NNN.",
-  "batchLine": "«În presă»: G4Media's podcast with the club's founder"
-}
