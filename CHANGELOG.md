@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.31-2026-12-04
+
+- **«Cum a început» names both Facebook pages** — the first group run as an event of the RunningPedia page, which the founder runs, and a new step, 27 May 2026: the first event of the club's own «Brasov Runners» page, linked. §1064.
 ## BR-V5.30-2026-12-03
 
 - **«Despre noi» is a standard page, with «Rădăcini»** — at `/ro/despre-noi` and `/en/about`: the club's text, then the association's facts the site states by itself (the name, the CIF, the founding day, the founder, the president), «Cum a început» — how the club began, each step linked to the public page that shows it, from the first group run in May 2023, RunningPedia's «Brașov Runners» quoted — a link to the club on Strava and who runs it, and a text of the club's own, both in both languages or neither; the same steps in `/llms.txt`; the custom page «Despre Noi» moved into it by migration 0233 and archived, its old address a permanent redirect, its place in the menu kept. §1063.
