@@ -175,7 +175,7 @@ export type ClubLegalClauses = {
     ClauseWords & { readonly on?: string; readonly landmark?: boolean; readonly url?: string; readonly title?: string; readonly quote?: ClauseWords }
   >;
   /**
-   * The group's notable events (§NNN; the owner, 2026-12-04, choosing «Trei secțiuni»: «Cronologie», «Evenimente importante»
+   * The group's notable events (§1070; the owner, 2026-12-04, choosing «Trei secțiuni»: «Cronologie», «Evenimente importante»
    * pe categorii, «În presă»): each category its title, in both languages, over its steps, written as `origins`' are.
    */
   readonly events?: ReadonlyArray<ClauseWords & { readonly steps?: ClubLegalClauses["origins"] }>;
@@ -234,7 +234,7 @@ export type ClubOrigin = {
   readonly day: Date;
   /** A milestone among the steps — the association's founding — written bold from its day to its end (§1069). */
   readonly landmark: boolean;
-  /** The linked page's own title, verbatim: the link is on it alone, after the step's words (§NNN); null, the words are the link. */
+  /** The linked page's own title, verbatim: the link is on it alone, after the step's words (§1070); null, the words are the link. */
   readonly title: string | null;
   readonly url: string | null;
   readonly words: Readonly<Record<ClauseLocale, string>>;
@@ -291,7 +291,7 @@ function httpsAddress(value: string | undefined): string | null {
 /** How the club began, as `club/legal.json` writes it (§1063); empty for a club whose file says nothing. */
 export const CLUB_ORIGINS: readonly ClubOrigin[] = clubOrigins();
 
-/** A category of the group's notable events (§NNN): its title in both languages, over its whole steps, oldest first. */
+/** A category of the group's notable events (§1070): its title in both languages, over its whole steps, oldest first. */
 export type ClubEventGroup = { readonly title: Readonly<Record<ClauseLocale, string>>; readonly steps: readonly ClubOrigin[] };
 
 /**
@@ -309,7 +309,7 @@ export function clubEventGroups(groups: ClubLegalClauses["events"] = CLUB_LEGAL.
   return whole;
 }
 
-/** The group's notable events by category, as `club/legal.json` writes them (§NNN); empty for a club whose file has none. */
+/** The group's notable events by category, as `club/legal.json` writes them (§1070); empty for a club whose file has none. */
 export const CLUB_EVENTS: readonly ClubEventGroup[] = clubEventGroups();
 
 /** The group in the press, as `club/legal.json` writes it (§1069); empty for a club whose file says nothing — never the steps. */

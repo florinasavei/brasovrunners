@@ -324,7 +324,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     // A quote is the step's own, in both languages or neither: one language only is a hole, and the step is left out.
     expect(clubOrigins([{ ...whole, quote: { ro: "Am pornit.", en: "We set off." } }])[0].quote).toEqual({ ro: "Am pornit.", en: "We set off." });
     expect(clubOrigins([{ ...whole, quote: {} }])[0].quote).toBeNull();
-    // A title is the linked page's own: kept trimmed; blank, or with no page to link, a hole (§NNN).
+    // A title is the linked page's own: kept trimmed; blank, or with no page to link, a hole (§1070).
     expect(clubOrigins([{ ...whole, title: " Pagina " }])[0].title).toBe("Pagina");
     for (const step of [{ ...whole, title: "  " }, { ...whole, url: undefined, title: "Pagina" }]) expect(clubOrigins([step])).toEqual([]);
     // A landmark is `true` or `false`, or not said; anything else is a hole.
@@ -394,7 +394,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(richTextSchema.safeParse(originsDoc("en", steps)).success).toBe(true);
   });
 
-  it("links a page's own title alone, quoted, after the step's words, where the step gives one (§NNN)", () => {
+  it("links a page's own title alone, quoted, after the step's words, where the step gives one (§1070)", () => {
     const steps = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "Prima", en: "The first" }]);
     expect(originsDoc("ro", steps).content?.[0]).toEqual({
       type: "bulletList",
@@ -418,7 +418,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(lines(originsDoc("en", steps))).toEqual(["1 May 2020: The first: “Cursa” (example.test)"]);
   });
 
-  it("writes the events a heading per category over its steps, in the file's order, a category with nothing told left out (§NNN)", () => {
+  it("writes the events a heading per category over its steps, in the file's order, a category with nothing told left out (§1070)", () => {
     const groups = clubEventGroups([
       { ro: "Crosul", en: "The run", steps: [{ on: "2021-10-11", url: "https://www.example.test/cros", title: "Crosul", ro: "Prima ediție", en: "The first edition" }] },
       { ro: "Asociația", en: "The association", steps: [{ on: "2020-01-02", ro: "CIF {cif}", en: "CIF {cif}" }] },
@@ -441,7 +441,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
   it("holds the club's own file to every step it writes — a typo never hides a step in silence", () => {
     const written = (clubLegal as ClubLegalClauses).origins ?? [];
     expect(clubOrigins()).toHaveLength(written.length);
-    // Its articles too (§1069), each whole; and its events (§NNN), every category whole and every step in it.
+    // Its articles too (§1069), each whole; and its events (§1070), every category whole and every step in it.
     const articles = (clubLegal as ClubLegalClauses).press ?? [];
     expect(clubOrigins(articles)).toHaveLength(articles.length);
     const categories = (clubLegal as ClubLegalClauses).events ?? [];

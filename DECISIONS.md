@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.36-2026-12-04 -->
+<!-- PROJECT_BASELINE: BR-V5.37-2026-12-04 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.36-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.37-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32388,3 +32388,19 @@ Until the club's page opened (21 May 2026), the events are the RunningPedia page
 **Where it shows.** Like every step, these are the seed of a page never saved with sections (§1065). Once the club has saved the page, the steps are its own words, and it adds them in `/admin/pages/about`.
 
 Baseline `BR-V5.36-2026-12-04`.
+
+## 1070. «Despre noi»'s history in three sections: «Cronologie», «Evenimente importante» by category, «În presă»; the link on a page's own title
+
+**The owner, 2026-12-04,** looking at the timeline and the press on the live page: «trebuie să pun totuși astea să fie mai separate nuj, și fonturi și categorii». Asked how, the owner chose «Trei secțiuni»: «Cronologie» (the pages, the accounts, the association), «Evenimente importante» by category, and «În presă». The link goes on the event's title alone, with space between the lines.
+
+**Decision.**
+
+- **«Cronologie»** keeps the group's history: Amalia's page and its new name, the first group run, the RunningPedia site's page and blog post, the Instagram account, the association's founding (the landmark, §1069), the club's page and its first event.
+- **«Evenimente importante»**, a new section between «Cronologie» and «În presă» (id `events`; «Notable events» in English), is seeded from `club/legal.json`'s new `events`. That is a list of categories, each a title in both languages over its steps, written as `origins`' are. The seed writes each category as a level-3 heading over its list, in the file's order. A category with a hole in its title, or with no whole step, is left out, heading and all. The file's categories are Wings for Life World Run, Testări de pantofi («Shoe testing») and Crosul aniversar («The anniversary run»).
+- **The link on the title.** A step that links a page may give that page's own `title`, verbatim. The line is then the day in bold, the step's words, and the title quoted as the link, with the site after it. Before, the whole sentence was blue. A blank title, or one without a page to link, is a hole.
+- **Space.** On «Despre noi», a list's items are further apart, and a heading that opens a section's text, an event category's, sits straight under the section's title.
+- **A list item's second paragraph** — a step's quote — is drawn on its own line on every page. It had run on after the link, the paragraphs of a list item being drawn inline.
+
+**Where it shows.** Like every seeded section, these show on a page never saved with sections (§1065). Every word stays editable in `/admin/pages/about`.
+
+Baseline `BR-V5.37-2026-12-04`.

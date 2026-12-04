@@ -37,7 +37,7 @@ type Text = { type: "text"; text: string; marks?: Mark[] };
 
 /**
  * A step's line: its day in bold, then its words and the public page that shows it, that site's name after the link — the link
- * on the page's own title, quoted, where the step gives one (§NNN; the owner, choosing «linkul doar pe titlul evenimentului»),
+ * on the page's own title, quoted, where the step gives one (§1070; the owner, choosing «linkul doar pe titlul evenimentului»),
  * else on its words. A landmark is bold from its day to its end, so it stands out among the steps (§1069; the owner, 2026-12-04,
  * of the association's founding: «trebuie marcat diferit, ca și landmark»).
  */
@@ -102,7 +102,7 @@ export function originsDoc(locale: Locale, steps: readonly ClubOrigin[] = CLUB_O
 }
 
 /**
- * The group's notable events as one document in `locale` (§NNN): each category a heading over its steps' list, in the file's
+ * The group's notable events as one document in `locale` (§1070): each category a heading over its steps' list, in the file's
  * order; a category none of whose steps is told left out, heading and all; the empty document for a club whose file has none.
  */
 export function eventsDoc(locale: Locale, groups: readonly ClubEventGroup[] = CLUB_EVENTS, facts: ClubNamedFacts = namedFacts()): RichTextDoc {

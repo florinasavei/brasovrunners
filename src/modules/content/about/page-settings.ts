@@ -104,7 +104,7 @@ const written = (pair: Pair) => hasRichTextContent(pair.ro) || hasRichTextConten
 
 /**
  * The page a row saved before sections showed (§1063), as sections: its text on top, the facts, «Cronologie», «Evenimente
- * importante» (§NNN) and «În presă» (§1069) from the club's file — titled in the platform's words, the steps of each one list,
+ * importante» (§1070) and «În presă» (§1069) from the club's file — titled in the platform's words, the steps of each one list,
  * the events' under a heading per category — and «Rădăcini»'s text under them; each only where it says
  * something. The ids are words, the same at every read, so a form loaded from this answer saves against it.
  */
@@ -118,7 +118,7 @@ function sectionsBefore(stored: Record<string, unknown>): AboutSection[] {
     const title = { ro: catalogueOf("ro").About.originsTitle, en: catalogueOf("en").About.originsTitle };
     sections.push({ kind: "text", id: "origins", visible: true, title, body: origins });
   }
-  // The group's notable events by category (§NNN): their own section, between the timeline and the press.
+  // The group's notable events by category (§1070): their own section, between the timeline and the press.
   const events: Pair = { ro: eventsDoc("ro"), en: eventsDoc("en") };
   if (written(events)) {
     const title = { ro: catalogueOf("ro").About.eventsTitle, en: catalogueOf("en").About.eventsTitle };

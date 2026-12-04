@@ -114,9 +114,9 @@ words, kept on the page and changed in `/admin/pages/about`, and this file is no
 list them. A step with a hole — a quote in one language included — is left out, and a test fails on it. `press`, the group
 in the press, is written the same way, an article a step, and seeds the section «În presă» after «Cronologie» (§1069).
 A step that links a page may give that page's own `title`, verbatim: the link is then on the title alone, quoted, after the
-step's words (§NNN). `events`, the group's notable events, is a list of categories — each a title (`ro` and `en`) over its
+step's words (§1070). `events`, the group's notable events, is a list of categories — each a title (`ro` and `en`) over its
 `steps`, written as `origins`' are — and seeds «Evenimente importante», between «Cronologie» and «În presă»: a heading per
-category, its steps under it (§NNN).
+category, its steps under it (§1070).
 
 The safety form's name in the notice (`<NUMELE FORMULARULUI DE SIGURANȚĂ>` / `<THE SAFETY FORM'S NAME>`)
 is `club.json`'s `safetyProgramme`. A key left out — or written in one language — keeps its placeholder:
