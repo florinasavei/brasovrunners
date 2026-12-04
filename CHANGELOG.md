@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.35-2026-12-04
+
+- **«Cronologie»** — «Despre noi»'s section «Cum a început» is titled «Cronologie» («Timeline»), and its founding step names the association and its CIF, from the environment, never the public files. §1068.
 ## BR-V5.34-2026-12-04
 
 - **«Cum a început» as a clear timeline** — every step its day and what happened, oldest first: the Facebook page «Alergător cu jumătate de normă» opened, the first group run, the RunningPedia site's page, the first post of the group's Instagram account and the blog post, the page renamed «RunningPedia», the association founded, the club's «Brasov Runners» page and its first event. §1067.

@@ -98,8 +98,8 @@
     },
     {
       "on": "2025-07-23",
-      "ro": "Se înființează asociația sportivă a clubului, fără scop patrimonial",
-      "en": "The club's non-profit sports association is founded"
+      "ro": "Se înființează asociația sportivă a clubului, fără scop patrimonial: „{legalName}”, CIF {cif}",
+      "en": "The club's non-profit sports association is founded: “{legalName}”, CIF {cif}"
     },
     {
       "on": "2026-05-21",
