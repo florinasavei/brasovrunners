@@ -9,9 +9,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { getDb } from "@/db/client";
+import { catalogueOf } from "@/i18n/catalogue";
 import { getPathname } from "@/i18n/navigation";
 import { type Locale, routing } from "@/i18n/routing";
-import { ABOUT_TITLE_MAX, type AboutBox, aboutBoxName } from "@/modules/content/about/fields";
+import { ABOUT_PAGE_TITLE_BOXES, ABOUT_TITLE_MAX, type AboutBox, aboutBoxName } from "@/modules/content/about/fields";
 import { type AboutSection, aboutPageOnSite, aboutSectionTitle, readAboutPageSettings } from "@/modules/content/about/page-settings";
 import { type AboutRoots, aboutRoots } from "@/modules/content/about/roots";
 import PagesSubNav from "@/modules/content/pages/ui/PagesSubNav";
@@ -87,16 +88,18 @@ function sectionName(section: AboutSection, locale: Locale, fallback: { roots: s
 /**
  * «Despre noi» in the backoffice (§1063), in sections since §1065 (the owner, 2026-12-04: «vreau ca la această pagină "despre noi"
  * să fie gen secțiuni, poate editabile cu rich text ca să putem modifica orice oricând»): a standard page like «Unelte» (§926) —
- * its address and its title are the platform's — so the screen is the page's switch, published or a draft, asked first (§384),
- * then the page's **one form** (§28), «Întrebări frecvente»'s (§525): «Copiază și tradu tot: RO → EN» at the top (§482), every
- * section as a row in the page's order, «Adaugă o secțiune» for a new one, and one save.
+ * its address is the platform's — so the screen is the page's switch, published or a draft, asked first (§384), then the page's
+ * **one form** (§28), «Întrebări frecvente»'s (§525): «Copiază și tradu tot: RO → EN» at the top (§482), the page's own title
+ * (§NNN), every section as a row in the page's order, «Adaugă o secțiune» for a new one, and one save.
  *
  * Each section is the house's row fold (§842, `shared/ui/row-fold.ts`): its line is its number and its name — the title, else its
  * first words —, «Ascunsă» while it is off the site, «Fără engleză» should a language be missing, the pencil; a press opens a
  * Română | English strip with «Tradu cardul» (§514): the title, optional, and the text in the site's editor — words, links,
  * pictures, films, tables. The facts' row has no text box: the site writes it, so the row shows what it says and takes a title
  * alone. Under the strip the arrows (the save's own buttons, so a move keeps every word typed), «Pe site» for the Administrator,
- * and «Șterge la salvare» last, which the facts' row has not. A save that puts a section on the site, takes one off or deletes
+ * and «Șterge la salvare» last, which the facts' row has not: it has, for the Administrator, «Transformă în text la salvare»
+ * (§NNN), its words made a text of the club's under it, the card off the site. A save that puts a section on the site, takes one
+ * off or deletes
  * one asks first, naming it (§384); while the page is published, any other save asks too, as its words reach the site at once.
  *
  * Read by whoever reads the club's content (§208); the words are the Redactor's and the Administrator's (`canEditAboutPage`),
@@ -140,11 +143,28 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
     labels[aboutBoxName(index, "bodyEnBody")] = `${t("aboutPage.bodyEn")}${n}`;
     labels[aboutBoxName(index, "remove")] = `${t("aboutPage.remove")}${n}`;
   }
+  labels[ABOUT_PAGE_TITLE_BOXES.ro] = t("aboutPage.pageTitleRo");
+  labels[ABOUT_PAGE_TITLE_BOXES.en] = t("aboutPage.pageTitleEn");
   const messages = await refusalMessages(labels);
+  // The platform's title, which an empty pair of boxes leaves the page (§NNN).
+  const platformTitle = { ro: catalogueOf("ro").About.title, en: catalogueOf("en").About.title };
 
   // Ask first for what reaches the site (§384): a deletion, a section taken off, one put on — and, while the page is published,
   // any save, whose words appear at once. The first question that holds is the one asked.
   const confirm: ConfirmSpec[] = [];
+  // «Transformă în text la salvare» (§NNN) first: the card's words become a text in its place, the card off the site.
+  if (mayShow) {
+    sections.forEach((section, index) => {
+      if (section.kind !== "facts") return;
+      confirm.push({
+        title: t("aboutPage.toTextTitle", { section: nameOf(section) }),
+        body: t("aboutPage.toTextBody"),
+        confirmLabel: t("aboutPage.toTextConfirm"),
+        cancelLabel: words.cancel,
+        when: [{ field: aboutBoxName(index, "toText"), equals: "on" }],
+      });
+    });
+  }
   sections.forEach((section, index) => {
     if (section.kind === "text" && (!section.visible || mayShow)) {
       confirm.push({
@@ -280,6 +300,28 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
           <Stack spacing={2}>
             {/* «Copiază și tradu tot: RO → EN» (§464, §482): once, at the top — every English box of the page. */}
             <TranslateAllButton />
+
+            {/* The page's own title (§NNN): one line in each language, or none — the platform's, which the menu keeps. */}
+            <Stack spacing={1} id="about-page-title" sx={{ scrollMarginTop: 16 }}>
+              <Typography variant="h3" sx={HEADING_SX[2]}>
+                {t("aboutPage.pageTitleHeading")}
+              </Typography>
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                {LANGUAGES.map((language) => (
+                  <RecallField
+                    key={language.locale}
+                    name={ABOUT_PAGE_TITLE_BOXES[language.locale]}
+                    label={t(`aboutPage.pageTitle${language.suffix}`)}
+                    fullWidth
+                    defaultValue={settings.title[language.locale]}
+                    slotProps={{ htmlInput: { maxLength: ABOUT_TITLE_MAX, lang: language.locale } }}
+                  />
+                ))}
+              </Stack>
+              <Typography variant="caption" color="text.secondary">
+                {t("aboutPage.pageTitleHelp", platformTitle)}
+              </Typography>
+            </Stack>
 
             <Stack spacing={1} id="about-sections" sx={{ scrollMarginTop: 16 }}>
               {/* How the rows work stays behind the «?» (§511): the heading is the only line the list needs above it. */}
@@ -521,6 +563,12 @@ function SectionBoxes({ section, index, count, name, words: t, tAbout, rich, may
         {mayShow && (
           <CheckboxField name={box("visible")} defaultChecked={section?.visible ?? false}>
             {t("aboutPage.onSite")}
+          </CheckboxField>
+        )}
+        {/* The facts' row alone (§NNN): its words made a text the club writes, at the save, which asks first. */}
+        {facts && mayShow && (
+          <CheckboxField name={box("toText")} help={t("aboutPage.toTextHelp")}>
+            {t("aboutPage.toText")}
           </CheckboxField>
         )}
         {/* «Șterge la salvare» last, in the error colour: the row's one destructive choice, asked first by the save (§384). */}

@@ -48,14 +48,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "About" });
   const settings = await aboutOrNull();
   const description = t("description", { club: CLUB_NAME });
+  // The club's own title for the page (§NNN), else the platform's.
+  const title = settings?.title[locale] || t("title");
   return {
-    title: t("title"),
+    title,
     description,
     // Off the site: the address answers 404, and says so to a crawler that still has it.
     ...(settings && !aboutPageOnSite(settings) ? { robots: { index: false, follow: true } } : {}),
     alternates: pageAlternates(locale, staticRouteUrls(env.APP_BASE_URL, "/about")),
     openGraph: {
-      title: t("title"),
+      title,
       description,
       url: staticRouteUrl(env.APP_BASE_URL, "/about", locale),
       locale: locale === "en" ? "en_GB" : "ro_RO",
@@ -65,8 +67,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * «Despre noi» / "About us" (§1063): a standard page — its address and its title are the platform's, its words the club's
- * (`/admin/pages/about`), in sections since §1065 (the owner, 2026-12-04: «vreau ca la această pagină "despre noi" să fie gen
+ * «Despre noi» / "About us" (§1063): a standard page — its address is the platform's, its title too unless the club names the
+ * page (§NNN), its words the club's (`/admin/pages/about`), in sections since §1065 (the owner, 2026-12-04: «vreau ca la
+ * această pagină "despre noi" să fie gen
  * secțiuni, poate editabile cu rich text ca să putem modifica orice oricând»): each section on the site in the club's order, its
  * title a heading where it has one, its text as the site's editor wrote it — pictures, films, tables, links to other sites in a
  * new tab. One section is the site's own: the association's facts as the site knows them (`aboutRoots`: whose the club is, the
@@ -84,6 +87,7 @@ export default async function AboutPage({ params }: Props) {
   const settings = await aboutOrNull();
   if (settings && !aboutPageOnSite(settings)) notFound();
   const t = await getTranslations("About");
+  const pageTitle = settings?.title[locale] || t("title");
   const sections = aboutSectionsShown(settings, locale);
   const roots = sections.some((section) => section.kind === "facts") ? await aboutRoots(locale) : null;
   const url = staticRouteUrl(env.APP_BASE_URL, "/about", locale);
@@ -93,7 +97,7 @@ export default async function AboutPage({ params }: Props) {
       {/* As wide as the header, so the title sits on the logo's column; the prose stops at a readable measure (AGENTS.md §18.2). */}
       <Box sx={{ maxWidth: PROSE_MEASURE }}>
         <Typography variant="h1" gutterBottom>
-          {t("title")}
+          {pageTitle}
         </Typography>
         {sections.map((section, index) => {
           const headingId = `about-${section.id}`;
@@ -131,7 +135,7 @@ export default async function AboutPage({ params }: Props) {
           "@context": "https://schema.org",
           "@type": "AboutPage",
           url,
-          name: t("title"),
+          name: pageTitle,
           inLanguage: locale,
           about: { "@id": clubId() },
           mainEntity: { "@id": clubId() },

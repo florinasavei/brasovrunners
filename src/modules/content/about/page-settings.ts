@@ -20,6 +20,7 @@ import {
   type AboutTitle,
   aboutFieldName,
   aboutPageFieldsSchema,
+  aboutPageTitleSchema,
   NO_TITLE,
   normalizeAboutTitle,
 } from "./fields";
@@ -27,16 +28,18 @@ import { CLUB_PRESS } from "@/modules/legal-documents/templates/club-facts";
 import { eventsDoc, originsDoc } from "./origins";
 
 /**
- * «Despre noi» as a standard page (§1063): its address and its title are the platform's (`/ro/despre-noi`, `/en/about`), and
+ * «Despre noi» as a standard page (§1063): its address is the platform's (`/ro/despre-noi`, `/en/about`), its title too unless
+ * the club names the page (§NNN), and
  * since §1065 (the owner, 2026-12-04: «vreau ca la această pagină "despre noi" să fie gen secțiuni, poate editabile cu rich text ca
  * să putem modifica orice oricând») its words are sections the club writes, adds, deletes, moves and hides, as «Întrebări
  * frecvente»'s questions (§525): each an optional title over a text of the site's rich-text editor, in both languages or neither
  * (§352). One section is the site's own, the association's facts (`roots.ts`: whose the club is, the legal name, the CIF, the
- * founding day, the founder, the president, the club on Strava) — never typed here, so the club only names it, moves it or hides
- * it.
+ * founding day, the founder, the president, the club on Strava) — never typed here, so the club names it, moves it, hides it or
+ * turns it into a text of its own (§NNN), its words from then on the club's.
  *
  * One `platform_settings` row — no table, no migration for the shape: the page's DRAFT/PUBLISHED state (§28), its `version`
- * (every save bumps it, and a stale one is a CONFLICT, AGENTS.md §11.5; publishing does not), the sections in the page's order,
+ * (every save bumps it, and a stale one is a CONFLICT, AGENTS.md §11.5; publishing does not), its title (§NNN), the sections in
+ * the page's order,
  * and the addresses of the custom page the first text came from (`movedFrom`): migration 0233 moved the club's own page «Despre
  * Noi» here, and its old addresses answer a permanent redirect to this page, so a link shared before still lands.
  *
@@ -63,6 +66,8 @@ export type AboutSection = AboutTextSection | AboutFactsSection;
 export type AboutPageSettings = {
   status: AboutPageStatus;
   version: number;
+  /** The page's own title (§NNN), in both languages or neither: none is the platform's «Despre noi» / "About us". */
+  title: AboutTitle;
   /** In the page's order; always one facts section, at most `ABOUT_MAX_SECTIONS` text sections. */
   sections: AboutSection[];
   /** The custom page's address in each language that redirects here (migration 0233), or null. */
@@ -165,6 +170,7 @@ export function parseAboutPageSettings(value: unknown): AboutPageSettings {
   return {
     status: stored.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
     version: typeof stored.version === "number" && Number.isInteger(stored.version) && stored.version >= 1 ? stored.version : 1,
+    title: titleOf(stored.title),
     sections: Array.isArray(stored.sections) ? sectionsOf(stored.sections) : sectionsBefore(stored),
     movedFrom: { ro: slugOf(moved.ro), en: slugOf(moved.en) },
   };
@@ -261,7 +267,10 @@ function ordered(rows: readonly AboutRow[], move: { index: number; direction: "u
 
 /**
  * The page's sections saved as one (§28), against the version the form was loaded with: the cards in their posted order, an
- * arrow's swap applied, a ticked «Șterge la salvare» gone, a new card added with an id of its own. Asserted here
+ * arrow's swap applied, a ticked «Șterge la salvare» gone, a new card added with an id of its own, and the page's own title as
+ * posted (§NNN). The facts' «Transformă în text la salvare» (§NNN) adds, under the card, a text of what it says now
+ * (`factsText`), under the card's title or «Rădăcini»; for the Administrator the text takes the card's tick and the card goes
+ * off the site, kept on the screen to put back. Asserted here
  * (BR-REQ-060-01): the words are `canEditAboutPage`'s, the Redactor's and the Administrator's; «Pe site» and deleting a section
  * that is on the site cross public view, the Administrator's (§201) — for anybody else the tick is ignored and a new section
  * starts hidden. Pictures, films and tables are what a custom page may hold, so they are what a section may hold. A section the
@@ -277,6 +286,10 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
     rows: unknown;
     /** An arrow pressed on a card (`parseAboutMove`). */
     move?: { index: number; direction: "up" | "down" } | null;
+    /** The page's own title as posted (`aboutPageTitleOf`); absent, the stored one stays. */
+    title?: unknown;
+    /** What the facts' card says now, in both languages (`factsDoc`): asked only when its «Transformă în text la salvare» is ticked. */
+    factsText?: () => Promise<Pair>;
     now?: Date;
   },
 ): Promise<AboutPageSettings> {
@@ -284,16 +297,23 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
     throw new DomainError("FORBIDDEN", `role ${input.actor.role} may not write the about page`);
   }
   const parsed = aboutPageFieldsSchema.safeParse({ rows: input.rows });
-  if (!parsed.success) {
+  const titled = input.title === undefined ? null : aboutPageTitleSchema.safeParse(input.title);
+  const issues = [...(parsed.success ? [] : parsed.error.issues), ...(titled && !titled.success ? titled.error.issues : [])];
+  if (!parsed.success || issues.length > 0) {
     throw new DomainError(
       "VALIDATION_ERROR",
-      parsed.error.issues.map((issue) => `${aboutFieldName(issue.path)}: ${issue.message}`).join("; "),
-      [...new Set(parsed.error.issues.map((issue) => aboutFieldName(issue.path)))],
+      issues.map((issue) => `${aboutFieldName(issue.path)}: ${issue.message}`).join("; "),
+      [...new Set(issues.map((issue) => aboutFieldName(issue.path)))],
     );
   }
   const rows = parsed.data;
+  const pageTitle = titled?.success ? titled.data : null;
   const mayShow = canPublishAboutPage(input.actor.role);
   const now = input.now ?? new Date();
+  // The facts turned into a text (§NNN): what the card says now, read before the row is locked.
+  const converting = rows.some((row) => !row.remove && row.kind === "facts" && row.toText);
+  const factsText = converting ? await input.factsText?.() : undefined;
+  if (converting && !factsText) throw new DomainError("VALIDATION_ERROR", "the facts' words could not be read to turn them into a text", ["about"]);
 
   let wrote = false;
   const next = await db.transaction(async (tx) => {
@@ -315,7 +335,7 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
     const shown: string[] = [];
     const hidden: string[] = [];
     const changed: string[] = [];
-    const sections = ordered(rows, input.move ?? null).map((posted): AboutSection => {
+    const sections = ordered(rows, input.move ?? null).flatMap((posted): AboutSection[] => {
       const was = posted.id ? byId.get(posted.id) : undefined;
       if (!was) {
         // A card with no id is a text the club adds (`fields.ts`: only the facts' card carries the facts' id).
@@ -323,9 +343,11 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
         const visible = mayShow && posted.visible;
         created.push(id);
         if (visible) shown.push(id);
-        return { kind: "text", id, visible, title: posted.title, body: posted.kind === "text" ? posted.body : { ro: EMPTY_DOC, en: EMPTY_DOC } };
+        return [{ kind: "text", id, visible, title: posted.title, body: posted.kind === "text" ? posted.body : { ro: EMPTY_DOC, en: EMPTY_DOC } }];
       }
-      const visible = mayShow ? posted.visible : was.visible;
+      // The facts turned into a text (§NNN): for the Administrator, the card goes off the site and the text takes its tick.
+      const toText = posted.kind === "facts" && posted.toText ? factsText : undefined;
+      const visible = toText && mayShow ? false : mayShow ? posted.visible : was.visible;
       if (visible !== was.visible) (visible ? shown : hidden).push(was.id);
       const section: AboutSection =
         was.kind === "facts" || posted.kind === "facts"
@@ -333,7 +355,14 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
           : { kind: "text", id: was.id, visible, title: posted.title, body: posted.body };
       const words = (one: AboutSection) => JSON.stringify([one.title, one.kind === "text" ? one.body : null]);
       if (words(section) !== words(was)) changed.push(was.id);
-      return section;
+      if (!toText) return [section];
+      // The text in the card's place, under the card's own title or «Rădăcini», as the page named it; a new section's id.
+      const id = randomUUID();
+      const textVisible = mayShow && posted.visible;
+      created.push(id);
+      if (textVisible) shown.push(id);
+      const title = posted.title.ro !== "" ? posted.title : { ro: catalogueOf("ro").About.rootsTitle, en: catalogueOf("en").About.rootsTitle };
+      return [section, { kind: "text", id, visible: textVisible, title, body: toText }];
     });
     // A section the form did not carry keeps its words and its tick, after the posted ones; the facts are always on the page.
     const posted = new Set(rows.flatMap((one) => (one.id ? [one.id] : [])));
@@ -341,10 +370,12 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
     if (sections.filter((section) => section.kind === "text").length > ABOUT_MAX_SECTIONS) {
       throw new DomainError("VALIDATION_ERROR", `at most ${ABOUT_MAX_SECTIONS} sections`, ["about"]);
     }
-    if (JSON.stringify(sections) === JSON.stringify(before.sections)) return before;
+    const title = pageTitle ?? before.title;
+    const retitled = JSON.stringify(title) !== JSON.stringify(before.title);
+    if (!retitled && JSON.stringify(sections) === JSON.stringify(before.sections)) return before;
 
     const order = (list: readonly AboutSection[]) => list.map((section) => section.id).filter((id) => byId.has(id) && !removed.some((one) => one.id === id));
-    const value: AboutPageSettings = { status: before.status, version: before.version + 1, sections, movedFrom: before.movedFrom };
+    const value: AboutPageSettings = { status: before.status, version: before.version + 1, title, sections, movedFrom: before.movedFrom };
     await tx
       .insert(platformSettings)
       .values({ key: ABOUT_PAGE_SETTING_KEY, value, updatedAt: now, updatedByStaffUserId: input.actor.id })
@@ -354,8 +385,11 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
       action: "about_page.saved",
       entityType: "platform_setting",
       entityId: ABOUT_PAGE_SETTING_ENTITY_ID,
-      // Which sections were added, deleted, shown, hidden or rewritten, by id, and whether the order moved — never the words (§12.12).
+      // Which sections were added, deleted, shown, hidden or rewritten, by id, whether the order moved, whether the page was
+      // retitled and the facts turned into a text (§NNN) — never the words (§12.12).
       metadata: {
+        titled: retitled,
+        factsToText: converting,
         version: value.version,
         sections: sections.length,
         created,

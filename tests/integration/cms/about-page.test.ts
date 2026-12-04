@@ -23,7 +23,7 @@ import type { StaffRole } from "@/modules/staff-identity/domain/roles";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
-const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
+const doc = (text: string) => ({ type: "doc" as const, content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text }] }] });
 const pair = (ro: string, en: string) => ({ ro: doc(ro), en: doc(en) });
 /** The club file's own sections, «Cronologie», «Evenimente importante» and «În presă», where it writes any. */
 const fromFile = [...(CLUB_ORIGINS.length > 0 ? ["origins"] : []), ...(CLUB_EVENTS.length > 0 ? ["events"] : []), ...(CLUB_PRESS.length > 0 ? ["press"] : [])];
@@ -115,7 +115,7 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     expect(added).toMatchObject({ kind: "text", visible: true, title: { ro: "Echipa", en: "The team" }, body: pair("Echipa noastră.", "Our team.") });
     expect(added.id).toMatch(/^[0-9a-f-]{36}$/);
     const [row] = await db.select().from(platformSettings).where(eq(platformSettings.key, ABOUT_PAGE_SETTING_KEY));
-    expect(Object.keys(row!.value as object).sort()).toEqual(["movedFrom", "sections", "status", "version"]);
+    expect(Object.keys(row!.value as object).sort()).toEqual(["movedFrom", "sections", "status", "title", "version"]);
     const [created] = await audits("about_page.saved");
     expect(created).toMatchObject({
       actorStaffUserId: actor("ADMIN").id,
@@ -184,6 +184,67 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
 
     const gone = await refusal(save("ADMIN", 2, [...cardsOf(saved), { ...newCard("Ro.", "En."), id: "0b6f3c1e-1111-4000-8000-000000000000" }]));
     expect(isDomainError(gone) && gone.code).toBe("NOT_FOUND");
+  });
+
+  it("names the page in both languages or neither, the platform's title again when both are emptied (§NNN)", async () => {
+    const loaded = await readAboutPageSettings(db);
+    expect(loaded.title).toEqual({ ro: "", en: "" });
+    // The Copywriter writes words: the title among them.
+    const named = await saveAboutPage(db, { actor: actor("COPYWRITER"), expectedVersion: 1, rows: cardsOf(loaded), title: { pageTitleRo: "Povestea noastră", pageTitleEn: "Our story" } });
+    expect(named).toMatchObject({ version: 2, title: { ro: "Povestea noastră", en: "Our story" } });
+    const [audit] = await audits("about_page.saved");
+    expect(audit).toMatchObject({ metadataJson: { titled: true, factsToText: false, changed: [] } });
+    expect(JSON.stringify(audit!.metadataJson)).not.toMatch(/Povestea|story/);
+    // A post without the boxes keeps it, and writes nothing; one language alone is refused, naming the empty box.
+    expect(await saveAboutPage(db, { actor: actor("ADMIN"), expectedVersion: 2, rows: cardsOf(named) })).toMatchObject({ version: 2, title: named.title });
+    const oneLanguage = await refusal(saveAboutPage(db, { actor: actor("ADMIN"), expectedVersion: 2, rows: cardsOf(named), title: { pageTitleRo: "Povestea noastră", pageTitleEn: "" } }));
+    expect(isDomainError(oneLanguage) && oneLanguage.code).toBe("VALIDATION_ERROR");
+    expect(isDomainError(oneLanguage) && oneLanguage.fields).toEqual(["pageTitleEn"]);
+    // Both emptied: the platform's «Despre noi» again.
+    const cleared = await saveAboutPage(db, { actor: actor("ADMIN"), expectedVersion: 2, rows: cardsOf(named), title: { pageTitleRo: "", pageTitleEn: "" } });
+    expect(cleared).toMatchObject({ version: 3, title: { ro: "", en: "" } });
+  });
+
+  it("turns the facts into a text in their place: the Administrator's, the card off the site; the Copywriter's, a hidden copy (§NNN)", async () => {
+    const words = pair("Clubul: Exemplu", "The club: Example");
+    const asked: string[] = [];
+    const factsText = async () => {
+      asked.push("asked");
+      return words;
+    };
+    const converting = (cards: Card[]) => cards.map((card) => (card.id === "facts" ? { ...card, toText: "on" } : card));
+    // A save that turns nothing into a text never asks for the card's words.
+    const loaded = await readAboutPageSettings(db);
+    await saveAboutPage(db, { actor: actor("ADMIN"), expectedVersion: 1, rows: cardsOf(loaded), title: { pageTitleRo: "Despre club", pageTitleEn: "About the club" }, factsText });
+    expect(asked).toEqual([]);
+
+    // The Copywriter's tick: a copy to write on, hidden, under the card; the card as it was.
+    const copied = await saveAboutPage(db, { actor: actor("COPYWRITER"), expectedVersion: 2, rows: converting(cardsOf(await readAboutPageSettings(db))), factsText });
+    const at = copied.sections.findIndex((section) => section.id === "facts");
+    expect(copied.sections[at]).toEqual({ kind: "facts", id: "facts", visible: true, title: { ro: "", en: "" } });
+    const copy = copied.sections[at + 1]!;
+    expect(copy).toMatchObject({ kind: "text", visible: false, title: { ro: "Rădăcini", en: "Roots" }, body: words });
+    expect(copy.id).toMatch(/^[0-9a-f-]{36}$/);
+
+    // The Administrator's, the card named by the club: the text takes its name and its place on the site, the card off it.
+    const cards = converting(cardsOf(copied)).map((card) => (card.id === "facts" ? { ...card, titleRo: "Cine suntem", titleEn: "Who we are" } : card));
+    const turned = await saveAboutPage(db, { actor: actor("ADMIN"), expectedVersion: 3, rows: cards, factsText });
+    const factsAt = turned.sections.findIndex((section) => section.id === "facts");
+    expect(turned.sections[factsAt]).toEqual({ kind: "facts", id: "facts", visible: false, title: { ro: "Cine suntem", en: "Who we are" } });
+    const text = turned.sections[factsAt + 1]!;
+    expect(text).toMatchObject({ kind: "text", visible: true, title: { ro: "Cine suntem", en: "Who we are" }, body: words });
+    expect(turned.sections[factsAt + 2]!.id).toBe(copy.id);
+    expect(aboutSectionsShown(turned, "ro").some((section) => section.kind === "facts")).toBe(false);
+    expect(aboutSectionsShown(turned, "ro").find((section) => section.id === text.id)).toMatchObject({ kind: "text", title: "Cine suntem" });
+    expect(asked).toEqual(["asked", "asked"]);
+    const [, , third] = await audits("about_page.saved");
+    expect(third).toMatchObject({ metadataJson: { factsToText: true, created: [text.id], shown: [text.id], hidden: ["facts"] } });
+    expect(JSON.stringify(third!.metadataJson)).not.toMatch(/Exemplu|Example/);
+
+    // With no words to write, nothing is turned: the save is refused.
+    const unread = await refusal(saveAboutPage(db, { actor: actor("ADMIN"), expectedVersion: 4, rows: converting(cardsOf(turned)) }));
+    expect(isDomainError(unread) && unread.code).toBe("VALIDATION_ERROR");
+    expect((await readAboutPageSettings(db)).version).toBe(4);
   });
 
   it("refuses a save against a version another press has moved past (CONFLICT), the newer words kept", async () => {

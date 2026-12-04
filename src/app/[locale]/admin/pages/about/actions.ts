@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { aboutRowsOf, parseAboutMove } from "@/modules/content/about/fields";
+import { aboutPageTitleOf, aboutRowsOf, parseAboutMove } from "@/modules/content/about/fields";
 import { saveAboutPage, setAboutPagePublished } from "@/modules/content/about/page-settings";
+import { aboutRoots, factsDoc } from "@/modules/content/about/roots";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { flashOutcome } from "@/shared/feedback/flash";
@@ -47,14 +48,22 @@ export async function setAboutPagePublishedAction(_previous: FormOutcome | null,
 
 /**
  * «Salvează pagina»: every section card as posted, in its order, against the version the form was loaded with; an arrow pressed on
- * a card (`move` = `"<n>:up"`) moves that card too. A refusal comes back to the form as typed (§315), naming the box.
+ * a card (`move` = `"<n>:up"`) moves that card too; the page's own title (§NNN). The facts' «Transformă în text la salvare»
+ * (§NNN) is handed what the card says now, as the page states it. A refusal comes back to the form as typed (§315), naming the box.
  */
 export async function saveAboutPageAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
   const moved = form.get("move");
   const move = parseAboutMove(typeof moved === "string" ? moved : null);
   try {
     const actor = await requireStaff();
-    await saveAboutPage(getDb(), { actor, expectedVersion: Number(form.get("expectedVersion")), rows: aboutRowsOf(form), move });
+    await saveAboutPage(getDb(), {
+      actor,
+      expectedVersion: Number(form.get("expectedVersion")),
+      rows: aboutRowsOf(form),
+      move,
+      title: aboutPageTitleOf(form) ?? undefined,
+      factsText: async () => ({ ro: factsDoc("ro", await aboutRoots("ro")), en: factsDoc("en", await aboutRoots("en")) }),
+    });
   } catch (error) {
     return refused(error, form);
   }

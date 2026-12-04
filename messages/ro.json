@@ -12030,7 +12030,7 @@
     },
     "aboutPage": {
       "title": "Despre noi",
-      "intro": "Pagina care spune cine e clubul, în secțiuni: fiecare cu un titlu opțional și un text, în română și engleză. Adresa și titlul paginii vin gata făcute; datele asociației le scrie site-ul.",
+      "intro": "Pagina care spune cine e clubul, în secțiuni: fiecare cu un titlu opțional și un text, în română și engleză. Adresa paginii e fixă; titlul ei îl puteți schimba mai jos.",
       "viewPublic": "Vezi pagina pe site",
       "readOnly": "Poți citi secțiunile; le scriu Redactorul și Administratorul, iar pagina o publică doar un Administrator.",
       "showIsAdmin": "Scrii și pregătești secțiunile; una nouă e ascunsă până o pune pe site un Administrator, care și publică pagina.",
@@ -12051,7 +12051,7 @@
       "listLabel": "Secțiunile, în ordinea de pe pagină",
       "untitled": "Fără titlu",
       "factsChip": "Din actele asociației",
-      "factsHelp": "Textul ei îl scrie site-ul, din actele asociației și fișierul clubului; ce apare alegeți în «Contact» → «Ce arată site-ul despre asociație». Aici o numiți, o mutați sau o ascundeți.",
+      "factsHelp": "Textul ei îl scrie site-ul, din actele asociației și fișierul clubului; ce apare alegeți în «Contact» → «Ce arată site-ul despre asociație». Aici o numiți, o mutați, o ascundeți sau o faceți text.",
       "language": {
         "ro": "Română",
         "en": "Engleză"
@@ -12090,7 +12090,16 @@
       "hideConfirm": "Salvează și scoate de pe site",
       "deleteTitle": "Ștergi secțiunea „{section}”?",
       "deleteBody": "Pagina se salvează, iar secțiunea dispare de tot, în ambele limbi.",
-      "deleteConfirm": "Salvează și șterge"
+      "deleteConfirm": "Salvează și șterge",
+      "pageTitleHeading": "Titlul paginii",
+      "pageTitleRo": "Titlul paginii (română)",
+      "pageTitleEn": "Titlul paginii (engleză)",
+      "pageTitleHelp": "Opțional, în ambele limbi sau în niciuna; gol, pagina se numește „{ro}” / „{en}”. Apare sus pe pagină și în tab-ul browserului; meniul rămâne la fel.",
+      "toText": "Transformă în text la salvare",
+      "toTextHelp": "Cardul devine o secțiune de text, completată cu ce scrie acum, pe care o editați liber; cardul automat se ascunde. Textul nu se mai schimbă singur odată cu setările.",
+      "toTextTitle": "Transformi „{section}” în text?",
+      "toTextBody": "Pagina se salvează: datele de pe card devin o secțiune de text, în locul lui, pe care o editați liber. Cardul automat rămâne aici, ascuns; îl puteți pune la loc oricând.",
+      "toTextConfirm": "Salvează și transformă în text"
     },
     "settingsTabs": {
       "emails": "Emailuri",

@@ -45,9 +45,9 @@ vi.mock("@/modules/public-cache/reads", () => ({ cachedClubIdentityShown: async 
 
 const { DEFAULT_CLUB_IDENTITY_SHOWN } = await import("@/modules/contact/domain/club-identity");
 const { DEFAULT_ABOUT_PAGE, aboutSectionsShown, isMovedAboutAddress, parseAboutPageSettings } = await import("@/modules/content/about/page-settings");
-const { ABOUT_MAX_SECTIONS, aboutRowsOf, parseAboutMove } = await import("@/modules/content/about/fields");
+const { ABOUT_MAX_SECTIONS, aboutPageFieldsSchema, aboutPageTitleOf, aboutPageTitleSchema, aboutRowsOf, parseAboutMove } = await import("@/modules/content/about/fields");
 const { eventsDoc, foundedDay, originsDoc } = await import("@/modules/content/about/origins");
-const { aboutRoots } = await import("@/modules/content/about/roots");
+const { aboutRoots, factsDoc } = await import("@/modules/content/about/roots");
 const { CLUB_EVENTS, CLUB_PRESS, clubEventGroups, clubOrigins, clubStravaNote } = await import("@/modules/legal-documents/templates/club-facts");
 const { EMPTY_DOC, richTextSchema } = await import("@/modules/content/rich-text/domain/schema");
 
@@ -83,6 +83,24 @@ describe("§1063 the stored row, read leniently", () => {
     expect(isMovedAboutAddress(DEFAULT_ABOUT_PAGE, "ro", "despre-noi")).toBe(false);
   });
 
+  it("reads the page's own title in both languages or neither — none is the platform's «Despre noi» (§NNN)", () => {
+    expect(DEFAULT_ABOUT_PAGE.title).toEqual(NO_TITLE);
+    expect(parseAboutPageSettings({ title: { ro: "  Povestea   noastră ", en: "Our story" } }).title).toEqual({ ro: "Povestea noastră", en: "Our story" });
+    for (const title of [{ ro: "Povestea noastră" }, { ro: "Povestea noastră", en: " " }, "Povestea noastră", { ro: "P".repeat(121), en: "Our story" }]) {
+      expect(parseAboutPageSettings({ title }).title).toEqual(NO_TITLE);
+    }
+    // As posted: one line in each box, both or neither; one alone refused at the empty box, by its posted name.
+    expect(aboutPageTitleSchema.parse({ pageTitleRo: " Povestea\n noastră ", pageTitleEn: "Our story" })).toEqual({ ro: "Povestea noastră", en: "Our story" });
+    expect(aboutPageTitleSchema.parse({ pageTitleRo: "", pageTitleEn: "  " })).toEqual(NO_TITLE);
+    expect(aboutPageTitleSchema.safeParse({ pageTitleRo: "Povestea noastră", pageTitleEn: "" }).error?.issues.map((issue) => issue.path)).toEqual([["pageTitleEn"]]);
+    expect(aboutPageTitleSchema.safeParse({ pageTitleRo: "P".repeat(121), pageTitleEn: "Our story" }).error?.issues.map((issue) => issue.path)).toEqual([["pageTitleRo"]]);
+    // The form's two boxes, or none at all: then the stored title stays.
+    const form = new FormData();
+    form.set("pageTitleRo", "Povestea noastră");
+    expect(aboutPageTitleOf(form)).toEqual({ pageTitleRo: "Povestea noastră", pageTitleEn: "" });
+    expect(aboutPageTitleOf(new FormData())).toBeNull();
+  });
+
   it("reads a text that is not a document as empty, and never answers one language with the other's words (§352)", () => {
     const settings = parseAboutPageSettings({ body: { ro: doc("Suntem clubul."), en: "not a document" }, roots: { ro: 3 } });
     expect(settings.sections[0]).toEqual({ kind: "text", id: "body", visible: true, title: NO_TITLE, body: { ro: doc("Suntem clubul."), en: EMPTY_DOC } });
@@ -116,6 +134,7 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
     expect(DEFAULT_ABOUT_PAGE).toEqual({
       status: "DRAFT",
       version: 1,
+      title: NO_TITLE,
       sections: [
         FACTS,
         { ...origins, body: { ro: originsDoc("ro"), en: originsDoc("en") } },
@@ -185,6 +204,19 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
 });
 
 describe("§1065 the form's cards", () => {
+  it("reads «Transformă în text la salvare» on the facts' card alone (§NNN)", () => {
+    const form = new FormData();
+    form.set("about[0].id", "facts");
+    form.set("about[0].toText", "on");
+    form.set("about[1].id", "b");
+    form.set("about[1].bodyRoBody", JSON.stringify(doc("Ro")));
+    form.set("about[1].bodyEnBody", JSON.stringify(doc("En")));
+    form.set("about[1].toText", "on");
+    const [facts, text] = aboutPageFieldsSchema.parse({ rows: aboutRowsOf(form) });
+    expect(facts).toEqual({ index: 0, kind: "facts", id: "facts", remove: false, visible: false, title: NO_TITLE, toText: true });
+    expect(text).toEqual({ index: 1, kind: "text", id: "b", remove: false, visible: false, title: NO_TITLE, body: pair("Ro", "En") });
+  });
+
   it("reads the cards by their index, a hole an empty card, past the limit never read", () => {
     const form = new FormData();
     form.set("about[2].titleRo", "Titlu");
@@ -242,6 +274,31 @@ describe("§1063 the facts' section: what the page states by itself", () => {
     expect(await keys()).not.toContain("seat");
     shown = { ...shown, seat: ["contact", "pages"] };
     expect(await valueOf("seat")).toBe("Strada Exemplu 1");
+  });
+
+  it("writes the card as a text of the site's editor — the statement, each fact named in bold, Strava linked (§NNN)", () => {
+    const roots = {
+      statement: "Clubul e al asociației.",
+      facts: [
+        { key: "club" as const, value: "Clubul Exemplu (CE)" },
+        { key: "strava" as const, value: "Clubul Exemplu", href: "https://www.strava.com/clubs/exemplu", note: "administrat de Ana Exemplu" },
+      ],
+    };
+    const built = factsDoc("ro", roots);
+    expect(built.content?.[0]).toEqual({ type: "paragraph", content: [{ type: "text", text: "Clubul e al asociației." }] });
+    expect(lines({ content: [built.content?.[1]] })).toEqual(["Clubul: Clubul Exemplu (CE)", "Pe Strava: Clubul Exemplu, administrat de Ana Exemplu"]);
+    expect(JSON.stringify(built)).toContain('{"type":"text","text":"Clubul Exemplu","marks":[{"type":"link","attrs":{"href":"https://www.strava.com/clubs/exemplu"}}]}');
+    expect(richTextSchema.safeParse(built).success).toBe(true);
+    // No statement: the list alone, each name in the page's language, bold.
+    expect(factsDoc("en", { statement: null, facts: [{ key: "founded", value: "2 January 2020" }] })).toEqual({
+      type: "doc",
+      content: [
+        {
+          type: "bulletList",
+          content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "Founded on", marks: [{ type: "bold" }] }, { type: "text", text: ": 2 January 2020" }] }] }],
+        },
+      ],
+    });
   });
 
   it("ends with the club on Strava, linked to the footer's own address, only while that is set (§565: the one list)", async () => {
