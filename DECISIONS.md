@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.38-2026-12-04 -->
+<!-- PROJECT_BASELINE: BR-V5.39-2026-12-04 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.38-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.39-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32420,3 +32420,13 @@ Baseline `BR-V5.37-2026-12-04`.
 **Where it shows.** The press, like every seeded section, shows on a page never saved with sections (§1065); on a page already saved, the two articles are added by hand in «În presă».
 
 Baseline `BR-V5.38-2026-12-04`.
+
+## 1072. «În presă»: G4Media's podcast with the club's founder
+
+**The owner, 2026-12-04**, with a screenshot of the article: «adaugă și articolul ăsta interesant: https://www.g4media.ro/a-slabit-30-de-kilograme-cu-ajutorul-alergarii-povestea-amaliei-ardeleanu-fondatoare-brasov-runners-astazi-pe-g4media.html — e un articol din 16 apr. 2026».
+
+**Decision.** «În presă» gains the article, between Biz Brașov's and Știri din Brașov's (`club/legal.json`'s `press`). It is G4Media's, of 16 April 2026, and announces the fourth episode of its podcast «Start Now!», with Amalia Ardeleanu, the club's founder, as its guest. Its words name the publication and the podcast, as every article's do since §1071. The title is the article's own, verbatim; the day is its publication time, read from its page; the quote is the article's sentence that names the club.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections; on a page already saved, the article is added by hand in «În presă».
+
+Baseline `BR-V5.39-2026-12-04`.
