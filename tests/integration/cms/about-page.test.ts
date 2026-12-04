@@ -44,7 +44,7 @@ function cardsOf(settings: AboutPageSettings): Card[] {
 /** A new card, as «Adaugă o secțiune» posts it. */
 const newCard = (ro: string, en: string, extra: Card = {}): Card => ({ titleRo: "", titleEn: "", bodyRoBody: JSON.stringify(doc(ro)), bodyEnBody: JSON.stringify(doc(en)), ...extra });
 
-describe("§1063 «Despre noi»: the standard page, its switch the Administrator's and, since §NNN, its sections in both languages or neither", () => {
+describe("§1063 «Despre noi»: the standard page, its switch the Administrator's and, since §1065, its sections in both languages or neither", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   const staff: Partial<Record<StaffRole, StaffUser>> = {};

@@ -5,7 +5,7 @@ import ro from "../../../messages/ro.json";
 
 /**
  * §1062 — `/llms.txt` says who the club is: the club's own paragraph, the official facts, the official channels and that nobody
- * else speaks for the club, English first, then Romanian. How the club began is no longer listed (§NNN): it is a section of
+ * else speaks for the club, English first, then Romanian. How the club began is no longer listed (§1065): it is a section of
  * «Despre noi» the club writes, which a file made at build cannot read. Every value here is made up.
  */
 const state = vi.hoisted(() => ({
@@ -98,7 +98,7 @@ describe("§1062 /llms.txt", () => {
     ]) {
       expect(body.split("\n"), line).toContain(line);
     }
-    // The steps are the page's now, as the club writes them there (§NNN).
+    // The steps are the page's now, as the club writes them there (§1065).
     expect(body).not.toMatch(/How it began|Cum a început|The first step|Primul pas|example\.org/);
     // English before Romanian; an unset channel is no line.
     expect(body.indexOf("## English")).toBeLessThan(body.indexOf("## Română"));

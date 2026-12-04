@@ -19,7 +19,7 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
  * the Markdown an assistant reads first — the club's own paragraph (`club/legal.json` → `about`), the official facts
  * (the legal name and the CIF from the environment, §565; the founding day, the founder and the president from
  * `club/legal.json`), the official channels, and that nobody else speaks for the club. English first, then Romanian. How the
- * club began is no longer listed here (§NNN): it is a section of «Despre noi» the club writes, and this file is made at build
+ * club began is no longer listed here (§1065): it is a section of «Despre noi» the club writes, and this file is made at build
  * from the environment and the club's files alone.
  *
  * Made at build from the environment and the club's files alone, the same until the next deploy; every address from

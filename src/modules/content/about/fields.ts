@@ -4,7 +4,7 @@ import { richTextBox } from "@/modules/content/team/fields";
 import { refuseOneLanguage, type TextLanguage } from "@/shared/forms/both-languages";
 
 /**
- * «Despre noi» in sections (§NNN; the owner, 2026-12-04: «vreau ca la această pagină "despre noi" să fie gen secțiuni, poate
+ * «Despre noi» in sections (§1065; the owner, 2026-12-04: «vreau ca la această pagină "despre noi" să fie gen secțiuni, poate
  * editabile cu rich text ca să putem modifica orice oricând»), the whole page in one save (§28), as «Întrebări frecvente» is
  * (§525): section cards posted as `about[<n>].<box>`, in the page's order. A text section is a title, optional and in both
  * languages or neither (§352), over a text of the site's editor, required in both; the association's facts are one section of

@@ -192,7 +192,7 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/tools/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/tools/page.tsx", prop: "p", step: "sectionGap", sm: 3, xsBefore: 3 },
   // «Despre noi» (§1063), born on the scale: «Unelte»'s container, each section after the first as the FAQ's closing break
-  // (§NNN: the club's sections, «Rădăcini» one of them), and the facts' card as the members' sign-in card. New, so xsBefore is sm.
+  // (§1065: the club's sections, «Rădăcini» one of them), and the facts' card as the members' sign-in card. New, so xsBefore is sm.
   { file: "src/app/[locale]/about/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/about/page.tsx", prop: "mt", step: "sectionGapLg", sm: 4, xsBefore: 4 },
   { file: "src/app/[locale]/about/page.tsx", prop: "p", step: "cardPadTop", sm: 2, xsBefore: 2 },

@@ -27,7 +27,7 @@ import { originsDoc } from "./origins";
 
 /**
  * «Despre noi» as a standard page (§1063): its address and its title are the platform's (`/ro/despre-noi`, `/en/about`), and
- * since §NNN (the owner, 2026-12-04: «vreau ca la această pagină "despre noi" să fie gen secțiuni, poate editabile cu rich text ca
+ * since §1065 (the owner, 2026-12-04: «vreau ca la această pagină "despre noi" să fie gen secțiuni, poate editabile cu rich text ca
  * să putem modifica orice oricând») its words are sections the club writes, adds, deletes, moves and hides, as «Întrebări
  * frecvente»'s questions (§525): each an optional title over a text of the site's rich-text editor, in both languages or neither
  * (§352). One section is the site's own, the association's facts (`roots.ts`: whose the club is, the legal name, the CIF, the

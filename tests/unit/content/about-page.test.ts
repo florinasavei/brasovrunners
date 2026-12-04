@@ -5,7 +5,7 @@ import type { ClubLegalClauses } from "@/modules/legal-documents/templates/club-
 import { CLUB_NAME } from "@/theme/brand";
 
 /**
- * §1063 «Despre noi», in sections since §NNN: the stored row read leniently (an unreadable value is a draft with nothing written,
+ * §1063 «Despre noi», in sections since §1065: the stored row read leniently (an unreadable value is a draft with nothing written,
  * an address that is not a custom page's is no redirect, a row saved before sections the page it showed, an unreadable section
  * left out and the facts always there), a section never the other language's words (§352), the form's cards as posted, and the
  * facts' section — the association's records, each only while it is set, under the ticks of «Ce arată site-ul despre asociație»
@@ -86,7 +86,7 @@ describe("§1063 the stored row, read leniently", () => {
   });
 });
 
-describe("§NNN «Despre noi» in sections: the row read leniently", () => {
+describe("§1065 «Despre noi» in sections: the row read leniently", () => {
   const origins = { kind: "text", id: "origins", visible: true, title: { ro: "Cum a început", en: "How it began" } };
 
   it("reads a row saved before sections as the page it showed: the text, the facts, «Cum a început» from the club's file, «Rădăcini»'s text", () => {
@@ -160,7 +160,7 @@ describe("§NNN «Despre noi» in sections: the row read leniently", () => {
   });
 });
 
-describe("§NNN the form's cards", () => {
+describe("§1065 the form's cards", () => {
   it("reads the cards by their index, a hole an empty card, past the limit never read", () => {
     const form = new FormData();
     form.set("about[2].titleRo", "Titlu");
@@ -238,7 +238,7 @@ describe("§1063 the facts' section: what the page states by itself", () => {
   });
 });
 
-describe("§NNN «Cum a început»: the club's file, written once as the section's first text", () => {
+describe("§1065 «Cum a început»: the club's file, written once as the section's first text", () => {
   it("lists the steps oldest first, each day bold in the page's language, its words linked to the page that shows it, the site's name after, its quote", () => {
     expect(originsDoc("ro")).toEqual({
       type: "doc",

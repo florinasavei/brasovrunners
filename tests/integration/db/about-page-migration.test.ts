@@ -101,7 +101,7 @@ describe("migration 0233_about_page — the club's «Despre Noi» becomes the st
     });
   });
 
-  it("reads as the page the code draws: the text its first section (§NNN), the older shape a document, the old addresses the redirect's", async () => {
+  it("reads as the page the code draws: the text its first section (§1065), the older shape a document, the old addresses the redirect's", async () => {
     const settings = parseAboutPageSettings(await aboutRow());
     expect(settings.status).toBe("PUBLISHED");
     const [text] = settings.sections;

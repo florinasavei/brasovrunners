@@ -107,7 +107,7 @@ facts (who runs it; `ro` and `en`, or neither, §1063) — and `origins`, how th
 `YYYY-MM-DD`), the public page that shows it (`url`, `https://` only; left out for a step no public page shows, which is
 then shown without a link), what it was (`ro` and `en`) and, if the club
 wants, that page's own words under it (`quote`, `ro` and `en`). They are only the first text of «Despre noi»'s section «Cum a
-început», oldest first, on a page never saved with sections (§1063, §NNN): from the page's first save the steps are the club's
+început», oldest first, on a page never saved with sections (§1063, §1065): from the page's first save the steps are the club's
 words, kept on the page and changed in `/admin/pages/about`, and this file is no longer read for them; `/llms.txt` does not
 list them. A step with a hole — a quote in one language included — is left out, and a test fails on it.
 

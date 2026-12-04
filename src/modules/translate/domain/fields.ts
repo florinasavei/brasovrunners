@@ -28,7 +28,7 @@
  *   (`stripTitleEn`) — never the founding day or the runners' count, which are figures;
  * - «Întrebări frecvente» (§525): each card's question, «Categorie» and answer (`faq[<n>].…`), and
  *   the page's introduction — the whole page one form;
- * - «Despre noi» (§NNN): each section card's title and text (`about[<n>].titleEn`, `about[<n>].bodyEnBody`) — the whole page
+ * - «Despre noi» (§1065): each section card's title and text (`about[<n>].titleEn`, `about[<n>].bodyEnBody`) — the whole page
  *   one form, as the FAQ's;
  * - «Membri» (§524, §572): «Beneficiile membrilor» and the members' zone, each its own form posting
  *   `benefitsRoBody` / `benefitsEnBody` and `zoneRoBody` / `zoneEnBody`. They were missing here
@@ -110,7 +110,7 @@ const ENGLISH_FIELD_PATTERNS: readonly RegExp[] = [
   /^newsletterBodyEn$/,
   // «Membri» (§524, §572): the public page's benefits and the members' zone, one rich text each.
   /^(benefits|zone)EnBody$/,
-  // «Despre noi» (§NNN): a section card's title and its text, a rich text.
+  // «Despre noi» (§1065): a section card's title and its text, a rich text.
   /^about\[\d{1,2}\]\.(titleEn|bodyEnBody)$/,
   // «Cine e membru al grupului» (§789), on «Membri»: one plain sentence.
   /^memberDefinitionEn$/,
@@ -131,7 +131,7 @@ const NEWSLETTER_RICH_TEXT = /^newsletterBodyEn$/;
 /**
  * The rich texts that spell their pair `…RoBody` / `…EnBody`: «Echipa»'s bio and introduction
  * (§474), a shop product's description (§697), a question's answer on «Întrebări frecvente» (§525), «Membri»'s two texts (§524, §572), a
- * volunteer role's description (§765, §791) and a section's text on «Despre noi» (§NNN).
+ * volunteer role's description (§765, §791) and a section's text on «Despre noi» (§1065).
  */
 const TEAM_RICH_TEXT = /^(?:bio|intro|description|body|benefits|zone|faq\[\d{1,3}\]\.answer|about\[\d{1,2}\]\.body|roles\[[\w-]{1,80}\]\.description)EnBody$/;
 

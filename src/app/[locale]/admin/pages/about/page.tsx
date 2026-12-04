@@ -85,7 +85,7 @@ function sectionName(section: AboutSection, locale: Locale, fallback: { roots: s
 }
 
 /**
- * «Despre noi» in the backoffice (§1063), in sections since §NNN (the owner, 2026-12-04: «vreau ca la această pagină "despre noi"
+ * «Despre noi» in the backoffice (§1063), in sections since §1065 (the owner, 2026-12-04: «vreau ca la această pagină "despre noi"
  * să fie gen secțiuni, poate editabile cu rich text ca să putem modifica orice oricând»): a standard page like «Unelte» (§926) —
  * its address and its title are the platform's — so the screen is the page's switch, published or a draft, asked first (§384),
  * then the page's **one form** (§28), «Întrebări frecvente»'s (§525): «Copiază și tradu tot: RO → EN» at the top (§482), every

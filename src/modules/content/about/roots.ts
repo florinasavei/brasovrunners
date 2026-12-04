@@ -15,7 +15,7 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 import { foundedDay } from "./origins";
 
 /**
- * What the facts' section says by itself (§1063; a section of its own since §NNN, «Rădăcini» unless the club names it): the
+ * What the facts' section says by itself (§1063; a section of its own since §1065, «Rădăcini» unless the club names it): the
  * association's records, never a box the club types into — the same facts the
  * identity line (`ClubIdentity`, §565), the organization's structured data and `/llms.txt` (§1062) state, so a reader, a search
  * engine and an assistant are told one thing everywhere. Each fact only while it is set: a fork, CI or a fresh checkout states
@@ -34,7 +34,7 @@ import { foundedDay } from "./origins";
  * That card's ticks for the club's pages hold here as on the identity line: the name's tick carries the statement, the
  * association's name and the CIF; the president's tick the president.
  *
- * How the club began is no longer here: since §NNN it is a section the club writes («Cum a început»), seeded from
+ * How the club began is no longer here: since §1065 it is a section the club writes («Cum a început»), seeded from
  * `club/legal.json`'s `origins` (`origins.ts`).
  */
 

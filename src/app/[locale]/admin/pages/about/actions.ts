@@ -12,7 +12,7 @@ import { flashOutcome } from "@/shared/feedback/flash";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
 
 /**
- * «Despre noi» in the backoffice (§1063): the page on the site or off it, and its sections saved as one (§NNN), an arrow on a card
+ * «Despre noi» in the backoffice (§1063): the page on the site or off it, and its sections saved as one (§1065), an arrow on a card
  * being the same save with a move. Each verb asserts the role again in the service (BR-REQ-060-01); the screen only offers it.
  */
 

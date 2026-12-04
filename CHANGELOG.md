@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.32-2026-12-04
+
+- **«Despre noi» in sections** — the page is now sections the club writes, adds, deletes, moves and hides in `/admin/pages/about`, each an optional title over a rich text, in both languages; «Cum a început» becomes one of them, starting from today's steps, so any step can be rewritten or deleted, and the association's facts are a section of their own that the site writes and the club can name, move or hide; `/llms.txt` no longer lists the steps. The association's paragraph now says it is an NGO, a non-profit sports association working in sport, running, that the community is free, and where its name comes from; «Cum a început» starts without the WhatsApp group's step, the first group run on Amalia's Facebook page under the name it had then. §1065.
 ## BR-V5.31-2026-12-04
 
 - **«Cum a început» names both Facebook pages** — the first group run as an event of the RunningPedia page, which the founder runs, and a new step, 27 May 2026: the first event of the club's own «Brasov Runners» page, linked. §1064.

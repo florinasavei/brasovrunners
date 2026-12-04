@@ -167,7 +167,7 @@ export default async function AdminPagesPage({ params, searchParams }: Props) {
       line: t("pages.standardShown", { shown: String(shownTools(toolsSettings).length), total: String(TOOLS.length) }),
     },
     {
-      // «Despre noi» (§1063): its line counts the sections on the site (§NNN), as the FAQ's counts its questions.
+      // «Despre noi» (§1063): its line counts the sections on the site (§1065), as the FAQ's counts its questions.
       key: "about",
       icon: <AboutGlyph aria-hidden fontSize="small" color="action" />,
       href: PAGES_ROW_ROUTE.about,

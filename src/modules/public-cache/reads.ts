@@ -1067,7 +1067,7 @@ export async function cachedToolsPage() {
 }
 
 /**
- * `readAboutPageSettings`: «Despre noi» (§1063) — whether the page is on the site, its sections (§NNN) and the old custom page's
+ * `readAboutPageSettings`: «Despre noi» (§1063) — whether the page is on the site, its sections (§1065) and the old custom page's
  * addresses that redirect to it, for the page, the navigation's entry, the sitemap and that redirect. One for both languages;
  * filed under `pages`, as «Unelte» is: every write of the row expires that kind (`content/about/page-settings.ts`). Read again
  * after the cache: the saved copy a red month answers from (§447) outlives a release, and one kept before the page had sections

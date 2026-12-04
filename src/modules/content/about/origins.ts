@@ -4,7 +4,7 @@ import type { RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 import { CLUB_ORIGINS, type ClubOrigin } from "@/modules/legal-documents/templates/club-facts";
 
 /**
- * How the club began, as the first text of the section «Cum a început» (§1063, made a section the club writes by §NNN; the
+ * How the club began, as the first text of the section «Cum a început» (§1063, made a section the club writes by §1065; the
  * owner, 2026-12-04: «nu ar trebui să afișez neapărat grupul de WhatsApp, să pot edita eu ce am făcut aici»): `club/legal.json`'s
  * `origins`, written once as a document of the site's rich-text editor, in each language — a list, oldest first, each step its
  * day, then its words, linked to the public page that shows it with that site's name after it, and the page's own words where the
