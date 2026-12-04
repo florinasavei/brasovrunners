@@ -173,7 +173,7 @@ export type ClubLegalClauses = {
    */
   readonly origins?: ReadonlyArray<ClauseWords & { readonly on?: string; readonly landmark?: boolean; readonly url?: string; readonly quote?: ClauseWords }>;
   /**
-   * The group in the press (§NNN; the owner, 2026-12-04: «trebuie secțiune separată I guess, că or să tot fie»): each article
+   * The group in the press (§1069; the owner, 2026-12-04: «trebuie secțiune separată I guess, că or să tot fie»): each article
    * as a step of `origins` is written — its day, its address, its words and, where the club wants, its own words under it.
    */
   readonly press?: ClubLegalClauses["origins"];
@@ -225,7 +225,7 @@ type ClauseLocale = "ro" | "en";
 export type ClubOrigin = {
   readonly on: string;
   readonly day: Date;
-  /** A milestone among the steps — the association's founding — written bold from its day to its end (§NNN). */
+  /** A milestone among the steps — the association's founding — written bold from its day to its end (§1069). */
   readonly landmark: boolean;
   readonly url: string | null;
   readonly words: Readonly<Record<ClauseLocale, string>>;
@@ -279,7 +279,7 @@ function httpsAddress(value: string | undefined): string | null {
 /** How the club began, as `club/legal.json` writes it (§1063); empty for a club whose file says nothing. */
 export const CLUB_ORIGINS: readonly ClubOrigin[] = clubOrigins();
 
-/** The group in the press, as `club/legal.json` writes it (§NNN); empty for a club whose file says nothing — never the steps. */
+/** The group in the press, as `club/legal.json` writes it (§1069); empty for a club whose file says nothing — never the steps. */
 export const CLUB_PRESS: readonly ClubOrigin[] = clubOrigins(CLUB_LEGAL.press ?? []);
 
 /**

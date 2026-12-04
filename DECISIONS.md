@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.35-2026-12-04 -->
+<!-- PROJECT_BASELINE: BR-V5.36-2026-12-04 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.35-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.36-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32365,3 +32365,26 @@ Baseline `BR-V5.34-2026-12-04`.
 **Where it shows.** Both are the seed of a page never saved with sections (§1065). Once the club has saved the page, the title and the steps are its own words, and it changes them in `/admin/pages/about`.
 
 Baseline `BR-V5.35-2026-12-04`.
+
+## 1069. «Cronologie»'s landmark and the group's events: the association's founding marked; the Wings for Life runs, the shoe tests, the anniversary runs; and «În presă», the group's press a section of its own
+
+**The owner, 2026-12-04,** of the step «23 iulie 2025: Se înființează asociația sportivă a clubului, fără scop patrimonial»: «trebuie marcat diferit, ca și landmark». And: «în această secțiune de cronologie și evenimente importante trebuie să pun gen „Testare Hoka Mafate 5 la Brașov”». The owner sent the group's Facebook events, Amalia's list of «evenimente aparte față de cele obișnuite», each with its link. Of the first Wings for Life World Run: «prima ediție Wings For Life (înainte de asociație, cumva neoficial, tot prin RunningPedia)». Of the second: «Wings For Life oficial prin asociație, dar tot prin RunningPedia ca și social media». Of this year's anniversary run: «a fost pe pagina de Facebook și pe site-ul nou creat». One link of the list the owner chose to leave aside for now. And, with a photograph of the printed page: «am apărut și în Brașov, în bzb.ro, avem inclusiv pe site», the article's address given, «avem și apariții în ziar»; then «dar trebuie secțiune separată I guess, că or să tot fie», and why: «practic vrem să solidificăm și să marcăm brandul BrasovRunners». A second article, on a conference Amalia held, the owner adds in the editor.
+
+**Decision.** A step of `club/legal.json`'s `origins` may say `"landmark": true`, and the association's founding does. The seed writes a landmark bold from its day to its end, its link kept, where every other step has only its day in bold. The editor's own bold is used, so the club keeps or changes the mark in `/admin/pages/about` like any other words. A `landmark` other than `true` or `false` is a hole: the step is left out, and the test on the club's own file fails. The group's events join the timeline on their days, each linked to its Facebook event:
+
+- the first Wings for Life World Run (4 May 2025, unofficial, before the association);
+- Hoka Clifton 10 testing at the Monday run (26 May 2025);
+- Hoka Mafate 5 testing (27 September 2025);
+- the anniversary run's first edition (11 October 2025);
+- Hoka road shoe testing (31 March 2026);
+- the second Wings for Life World Run (10 May 2026, official, through the association);
+- Dynafit shoe testing with SportGuru and Velocità (7 June 2026);
+- the anniversary run's second edition (21 November 2026), on the club's page and its site.
+
+Until the club's page opened (21 May 2026), the events are the RunningPedia page's.
+
+**«În presă».** The group in the press is a section of its own, after «Cronologie», since the articles keep coming. `club/legal.json`'s `press` lists them as `origins` lists the steps: a day, the article's address, its words and, where the club wants, its own words under it. The seed writes them the same way. The section's id is `press`, and its title is «În presă» («In the press»). A club whose file has no `press` gets no section, never the steps in its place. The first article is «În fiecare luni, la Brașov se aleargă în grup» (1 August 2023), in the paper and on its site. It is quoted where it names the group «Alergarea de grup Brașov Runners», the name in print in 2023. Its day is the one in the article's address, since the site could not be opened from the session that wrote this. With the timeline, these are the brand's dated record: the name in use, linked to where it was used.
+
+**Where it shows.** Like every step, these are the seed of a page never saved with sections (§1065). Once the club has saved the page, the steps are its own words, and it adds them in `/admin/pages/about`.
+
+Baseline `BR-V5.36-2026-12-04`.

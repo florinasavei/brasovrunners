@@ -104,7 +104,7 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
       { ...press, body: { ro: originsDoc("ro", CLUB_PRESS), en: originsDoc("en", CLUB_PRESS) } },
       { kind: "text", id: "roots", visible: true, title: NO_TITLE, body: pair("Am pornit.", "We set off.") },
     ]);
-    // «În presă» (§NNN), written as the steps are: the article's day, its words linked to it, the site after.
+    // «În presă» (§1069), written as the steps are: the article's day, its words linked to it, the site after.
     expect(JSON.stringify(originsDoc("ro", CLUB_PRESS))).toContain('"text":"„Grupul aleargă”","marks":[{"type":"link","attrs":{"href":"https://news.example.test/grupul"}}]');
     // No row at all: a draft with the facts and the club file's steps and articles, nothing the club wrote.
     expect(DEFAULT_ABOUT_PAGE).toEqual({
@@ -346,7 +346,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(originsDoc("en", lopsided, { legalName: "Asociația Exemplu", cif: null })).toEqual(EMPTY_DOC);
   });
 
-  it("writes a landmark bold from its day to its end, its link kept, among the steps written as ever (§NNN)", () => {
+  it("writes a landmark bold from its day to its end, its link kept, among the steps written as ever (§1069)", () => {
     const steps = clubOrigins([
       { on: "2018-11-15", ro: "Grupul", en: "The group" },
       { on: "2020-01-02", landmark: true, ro: "Asociația", en: "The association" },
@@ -383,7 +383,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
   it("holds the club's own file to every step it writes — a typo never hides a step in silence", () => {
     const written = (clubLegal as ClubLegalClauses).origins ?? [];
     expect(clubOrigins()).toHaveLength(written.length);
-    // Its articles too (§NNN), each whole.
+    // Its articles too (§1069), each whole.
     const articles = (clubLegal as ClubLegalClauses).press ?? [];
     expect(clubOrigins(articles)).toHaveLength(articles.length);
     // With the association's facts set, every step is told and nothing is left to fill: only `{legalName}` and `{cif}` are.

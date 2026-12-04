@@ -16,7 +16,7 @@ import { env } from "@/shared/config/env";
  * writes by §1065; the owner, 2026-12-04: «nu ar trebui să afișez neapărat grupul de WhatsApp, să pot edita eu ce am făcut
  * aici»): `club/legal.json`'s `origins`, written once as a document of the site's rich-text editor, in each language — a list,
  * oldest first, each step its day, then its words, linked to the public page that shows it with that site's name after it, and
- * the page's own words where the club quotes them; a landmark, the association's founding, bold from its day to its end (§NNN). Only the seed of a page saved before it had sections (`page-settings.ts`):
+ * the page's own words where the club quotes them; a landmark, the association's founding, bold from its day to its end (§1069). Only the seed of a page saved before it had sections (`page-settings.ts`):
  * from the first save on, the words are the club's, kept in the page's row, and this file is no longer read for them.
  */
 
@@ -35,7 +35,7 @@ type Text = { type: "text"; text: string; marks?: Mark[] };
 
 /**
  * A step's line: its day in bold, then its words, linked to the public page that shows it with that site's name after it. A
- * landmark is bold from its day to its end, so it stands out among the steps (§NNN; the owner, 2026-12-04, of the association's
+ * landmark is bold from its day to its end, so it stands out among the steps (§1069; the owner, 2026-12-04, of the association's
  * founding: «trebuie marcat diferit, ca și landmark»).
  */
 function stepLine(locale: Locale, step: ClubOrigin): Text[] {
