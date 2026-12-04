@@ -47,14 +47,14 @@ export const ZITADEL_LOGIN_LABELS = { register: "Register new user", resendCode:
  * person makes the account at the sign-in page. A row queued before §1000 carries neither and reads as `zitadel`, which
  * is what every environment with the key had asked of Zitadel.
  */
-export type SignInSteps = "zitadel" | "self" | "ready";
+export type SignInSteps = "zitadel" | "self" | "ready" | "code";
 
 /**
  * The payload's word read back: `self` — the person's own steps; `ready` — the account already signs in with its password,
  * so no email of Zitadel's is coming and the steps are the button alone; anything else Zitadel's.
  */
 export function signInStepsOf(value: unknown): SignInSteps {
-  return value === "self" || value === "ready" ? value : "zitadel";
+  return value === "self" || value === "ready" || value === "code" ? value : "zitadel";
 }
 
 /**

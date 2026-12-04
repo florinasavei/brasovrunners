@@ -87,6 +87,14 @@ export const envSchema = z
      * and the page says to create the account in the console.
      */
     ZITADEL_MANAGEMENT_PAT: z.string().min(1).optional(),
+    /**
+     * The club members' own sign-in (§NNN): a Microsoft Entra External ID tenant, apart from the team's Zitadel. Read by
+     * Auth.js's `microsoft-entra-id` provider under exactly these names; all three or none. Set, and once the privacy notice
+     * in force names `{{membersSignIn}}`, a `MEMBER` signs in here and no longer at Zitadel (`membersSignInByEntra`).
+     */
+    AUTH_MICROSOFT_ENTRA_ID_ID: z.string().min(1).optional(),
+    AUTH_MICROSOFT_ENTRA_ID_SECRET: z.string().min(1).optional(),
+    AUTH_MICROSOFT_ENTRA_ID_ISSUER: z.url().optional(),
 
     // Verifies job-endpoint callers (AGENTS.md §16.2) — a scheduler, not a staff session.
     JOB_SECRET: z.string().min(1).optional(),
@@ -396,6 +404,16 @@ export const envSchema = z
         path: ["STAFF_AUTH_MODE"],
         message:
           "STAFF_AUTH_MODE=provider requires AUTH_SECRET, AUTH_ZITADEL_ID, AUTH_ZITADEL_SECRET and AUTH_ZITADEL_ISSUER. AGENTS.md §13.1.",
+      });
+    }
+
+    // The members' Entra sign-in (§NNN): all three or none — two of them would be a sign-in button that fails.
+    const entra = [value.AUTH_MICROSOFT_ENTRA_ID_ID, value.AUTH_MICROSOFT_ENTRA_ID_SECRET, value.AUTH_MICROSOFT_ENTRA_ID_ISSUER];
+    if (entra.some(Boolean) && !entra.every(Boolean)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["AUTH_MICROSOFT_ENTRA_ID_ID"],
+        message: "AUTH_MICROSOFT_ENTRA_ID_ID, AUTH_MICROSOFT_ENTRA_ID_SECRET and AUTH_MICROSOFT_ENTRA_ID_ISSUER go together. DECISIONS.md §NNN.",
       });
     }
 

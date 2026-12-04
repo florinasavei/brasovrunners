@@ -27,10 +27,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // «sportivii de top», as every text a participant reads names them (§917).
   // And on purpose again (§1017): one sentence in section 4's public-list paragraph — the wish to appear by name may also be told to
   // the organizers at the race-number desk, who record it (who and when kept), the person emailed at once the link to withdraw it.
+  // And on purpose (§NNN): who holds the members' sign-in accounts is {{membersSignIn}} — Zitadel, or Microsoft Entra External ID
+  // where the site signs its members in there — in section 12 and the processors' line; Zitadel keeps the team's.
   PRIVACY_NOTICE: {
-    ro: "b5c61a66689d72c6ab217b3c49fc36857f43113ed8ebc77bf4af45304f4b0f06",
-    en: "9283b9a3be8c6e1d416a5c9b5fe6c180171892cf091a9f8448dbb01790a40813",
-    both: "9fdef0318510a7786f2464f01c285e27d9faed1ef32b867c8504cf22aa12b15f",
+    ro: "054d94162a4079a651795f4a85d6a07c2f9f296363711d8a4d9b440f00360f88",
+    en: "9b691ab73acb4fd1fe9329ef01d8e1319cc65983be5974128baf124b31bcbb7c",
+    both: "ae6c76522ce39dcbaa4c1ad89618f8d66a69d81d3f6161f3d5feaa988bb12380",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

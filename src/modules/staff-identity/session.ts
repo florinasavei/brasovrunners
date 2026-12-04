@@ -54,7 +54,7 @@ export { DEV_STAFF_COOKIE };
  * The session behind a request: the account it names and the moment it was signed in (§1026) — null for a session signed in
  * before §1026, which carries no moment.
  */
-type SessionFacts = { staffUserId: string; signedInAt: Date | null };
+type SessionFacts = { staffUserId: string; signedInAt: Date | null; door?: "zitadel" | "entra" };
 
 /**
  * The session behind this request, read once per render (React's `cache`, as `outstandingThisRequest` below; outside a render it
@@ -73,7 +73,7 @@ const sessionThisRequest = cache(async (): Promise<SessionFacts | null> => {
   if (env.STAFF_AUTH_MODE === "provider") {
     const session = await auth();
     if (!session?.staffUserId) return null;
-    return { staffUserId: session.staffUserId, signedInAt: signInMomentOf(session.signedInAt) };
+    return { staffUserId: session.staffUserId, signedInAt: signInMomentOf(session.signedInAt), door: session.door };
   }
 
   return null;
@@ -104,7 +104,10 @@ export async function currentSignInMoment(): Promise<Date | null> {
 /** The staff member signing this request, or null — and null for a member, who is no staff (§524). */
 export async function getCurrentStaffUser(): Promise<StaffAccount | null> {
   const account = await getCurrentAccount();
-  return account && isBackofficeRole(account.role) ? account : null;
+  if (!account || !isBackofficeRole(account.role)) return null;
+  // §NNN: the backoffice opens to a Zitadel session alone. A member signed in at Entra and since made a colleague on «Echipa»
+  // keeps the members' zone until they sign in again — at Zitadel, the team's door.
+  return (await sessionThisRequest())?.door === "entra" ? null : account;
 }
 
 /**
