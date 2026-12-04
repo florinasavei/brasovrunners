@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.30-2026-12-03 -->
+<!-- PROJECT_BASELINE: BR-V5.31-2026-12-04 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.30-2026-12-03`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.31-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32309,3 +32309,13 @@ Migration 0233, data only (an expand), moved the club's custom page whose Romani
 **Not in this change.** A step typed in the backoffice (the steps are the club's file, changed as the founding day is); deleting the archived custom page (the club's, in «Pagini»); a title or an address the club chooses (the platform's, as every standing page's); a third text or sections of their own.
 
 Baseline `BR-V5.30-2026-12-03`.
+
+## 1064. «Cum a început» names both Facebook pages: RunningPedia's, then the club's own
+
+**The owner, 2026-12-04**, asked who founded the club: «doar Amalia, dar vezi că sunt 2 pagini de Facebook, inițial era RunningPedia (pagina gestionată de Amalia), după care a apărut pagina Brasov Runners». Earlier, sending its short link: «și asta e primul eveniment pe pagina Brasov Runners nouă de Facebook, după ce s-a schimbat de pe RunningPedia».
+
+**Decision.** «Cum a început» (§1063) says which Facebook page each event was on. The first group run, 22 May 2023, is a public event of the RunningPedia page, which the founder runs. A new step, 27 May 2026, is the first event of the club's own page, «Brasov Runners» — «Running Up that Hilly Tâmpa with Brașov Runners» — after the group's events moved over from RunningPedia. Its link is the event's own address on Facebook, never the short `fb.me` one, whose destination a reader cannot see; its day and title are what the event's public page says. The founder stays the founder alone, as the site's records already say (`club/legal.json` → `founder`, §1062). The club's own text, moved from its old page by migration 0233, still names a second founder: the club corrects that sentence itself in `/admin/pages/about`, its own words.
+
+**Not in this change.** The day the «Brasov Runners» page was created: Facebook shows it only in the page's transparency panel, so the step that dates the page is its first event.
+
+Baseline `BR-V5.31-2026-12-04`.
