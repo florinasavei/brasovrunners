@@ -99,7 +99,7 @@ describe("§1062 /llms.txt", () => {
       expect(body.split("\n"), line).toContain(line);
     }
     // The steps are the page's now, as the club writes them there (§1065).
-    expect(body).not.toMatch(/How it began|Cum a început|The first step|Primul pas|example\.org/);
+    expect(body).not.toMatch(/Timeline|Cronologie|The first step|Primul pas|example\.org/);
     // English before Romanian; an unset channel is no line.
     expect(body.indexOf("## English")).toBeLessThan(body.indexOf("## Română"));
     expect(body).not.toContain("Instagram:");
@@ -109,7 +109,7 @@ describe("§1062 /llms.txt", () => {
     state.env = { ...SET, CLUB_LEGAL_NAME: undefined, CLUB_REGISTRATION_NUMBER: undefined };
     state.facts = false;
     const body = await text();
-    expect(body).not.toMatch(/belongs to the association|tax ID|was founded|President of|How it began|Cum a început|^> /m);
+    expect(body).not.toMatch(/belongs to the association|tax ID|was founded|President of|Timeline|Cronologie|^> /m);
     expect(body).toContain(`- The club: ${CLUB_NAME} (${CLUB_SHORT_NAME})`);
     expect(body).not.toMatch(/undefined|null|\{\w+\}/);
   });

@@ -193,15 +193,25 @@ export const CLUB_FOUNDED_ON: Date | null = /^\d{4}-\d{2}-\d{2}$/.test(CLUB_LEGA
 /** Who founded the club, as `club/legal.json` names them (§1062); null for a club whose file names nobody. */
 export const CLUB_FOUNDER_NAME: string | null = CLUB_LEGAL.founder?.trim() || null;
 
+/** The association's legal name and its CIF written bare, as the environment sets them; null where it does not (§1062). */
+export type ClubNamedFacts = { legalName: string | null; cif: string | null };
+
+/**
+ * The club's words with the association's `{legalName}` and `{cif}` filled, so the club's file never carries them (§1062): the
+ * `about` paragraph's, and a step's of `origins` (§1068). Null when a fact they name is unset — never a sentence with a hole.
+ */
+export function withClubFacts(words: string, facts: ClubNamedFacts): string | null {
+  if ((words.includes("{legalName}") && !facts.legalName) || (words.includes("{cif}") && !facts.cif)) return null;
+  return words.split("{legalName}").join(facts.legalName ?? "").split("{cif}").join(facts.cif ?? "");
+}
+
 /**
  * The club's own paragraph about itself in one language (§1062), its `{legalName}` and `{cif}` filled; null when the file
  * has none in both languages, or when a fact it names is unset — never a sentence with a hole.
  */
-export function clubAboutParagraph(locale: ClauseLocale, facts: { legalName: string | null; cif: string | null }): string | null {
+export function clubAboutParagraph(locale: ClauseLocale, facts: ClubNamedFacts): string | null {
   const words = clauseValue(CLUB_LEGAL.about, locale);
-  if (!words) return null;
-  if ((words.includes("{legalName}") && !facts.legalName) || (words.includes("{cif}") && !facts.cif)) return null;
-  return words.split("{legalName}").join(facts.legalName ?? "").split("{cif}").join(facts.cif ?? "");
+  return words ? withClubFacts(words, facts) : null;
 }
 
 type ClauseLocale = "ro" | "en";

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.34-2026-12-04 -->
+<!-- PROJECT_BASELINE: BR-V5.35-2026-12-04 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.34-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.35-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32355,3 +32355,13 @@ Baseline `BR-V5.33-2026-12-04`.
 **Where it shows.** The steps seed «Cum a început» only on a page never saved with sections (§1065): once the club has saved the page, the section is its own words, and it rewrites them in `/admin/pages/about`.
 
 Baseline `BR-V5.34-2026-12-04`.
+
+## 1068. «Cronologie»: the section «Cum a început» retitled, and its founding step naming the association and its CIF
+
+**The owner, 2026-12-04,** reading the timeline of §1067: «aici la „23 iulie 2025: Se înființează asociația sportivă a clubului, fără scop patrimonial” zi și CIF-ul», and then «în loc de „Cum a început” scrie „Cronologie”».
+
+**Decision.** «Despre noi»'s section «Cum a început» is titled «Cronologie» («Timeline» in English), the word for a list of steps each on its day. The founding step names the association and its CIF: «Se înființează asociația sportivă a clubului, fără scop patrimonial: „{legalName}”, CIF {cif}». The two values are not written in `club/legal.json`: a step's words may name `{legalName}` and `{cif}`, as the `about` paragraph does (§1062), and the seed fills them from `CLUB_LEGAL_NAME` and `CLUB_REGISTRATION_NUMBER`, the CIF written bare, as the facts' section writes it. This keeps the public repository free of both values. A step naming a value that is unset is left out in both languages, never a sentence with a hole, so a fork, CI or a fresh checkout tells the rest of its steps. Like `/llms.txt` (§1062), the seed is made from the environment and the club's files alone, so the ticks of «Ce arată site-ul despre asociație» govern the facts' section, not this text, which becomes the club's own at the first save.
+
+**Where it shows.** Both are the seed of a page never saved with sections (§1065). Once the club has saved the page, the title and the steps are its own words, and it changes them in `/admin/pages/about`.
+
+Baseline `BR-V5.35-2026-12-04`.

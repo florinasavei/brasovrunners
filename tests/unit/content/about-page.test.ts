@@ -9,7 +9,7 @@ import { CLUB_NAME } from "@/theme/brand";
  * an address that is not a custom page's is no redirect, a row saved before sections the page it showed, an unreadable section
  * left out and the facts always there), a section never the other language's words (§352), the form's cards as posted, and the
  * facts' section — the association's records, each only while it is set, under the ticks of «Ce arată site-ul despre asociație»
- * for the club's pages — and «Cum a început» as the club's file seeds it.
+ * for the club's pages — and «Cronologie» as the club's file seeds it.
  *
  * The club's own facts are made up here, as the identity's own tests make them up: the environment's legal name and CIF, the
  * founding day, the founder, the president and how the club began — except where the club's own file is held to every step it
@@ -52,6 +52,9 @@ const pair = (ro: string, en: string) => ({ ro: doc(ro), en: doc(en) });
 const NO_TITLE = { ro: "", en: "" };
 /** The facts' section as a row saved before sections reads it, and as one appended where a stored list lost it. */
 const FACTS = { kind: "facts", id: "facts", visible: true, title: NO_TITLE };
+/** A seeded document's steps, each a line of its words: the day, then what it says. */
+type Tree = { text?: string; content?: Tree[] };
+const lines = (built: unknown) => ((built as Tree).content?.[0]?.content ?? []).map((item) => (item.content?.[0]?.content ?? []).map((node) => node.text ?? "").join(""));
 
 describe("§1063 the stored row, read leniently", () => {
   it("reads nothing, or anything that is not an object, as a draft with nothing written", () => {
@@ -87,9 +90,9 @@ describe("§1063 the stored row, read leniently", () => {
 });
 
 describe("§1065 «Despre noi» in sections: the row read leniently", () => {
-  const origins = { kind: "text", id: "origins", visible: true, title: { ro: "Cum a început", en: "How it began" } };
+  const origins = { kind: "text", id: "origins", visible: true, title: { ro: "Cronologie", en: "Timeline" } };
 
-  it("reads a row saved before sections as the page it showed: the text, the facts, «Cum a început» from the club's file, «Rădăcini»'s text", () => {
+  it("reads a row saved before sections as the page it showed: the text, the facts, «Cronologie» from the club's file, «Rădăcini»'s text", () => {
     const settings = parseAboutPageSettings({ status: "PUBLISHED", version: 3, body: pair("Suntem clubul.", "We are the club."), roots: pair("Am pornit.", "We set off.") });
     expect(settings).toMatchObject({ status: "PUBLISHED", version: 3 });
     expect(settings.sections).toEqual([
@@ -238,7 +241,7 @@ describe("§1063 the facts' section: what the page states by itself", () => {
   });
 });
 
-describe("§1065 «Cum a început»: the club's file, written once as the section's first text", () => {
+describe("§1065 «Cronologie»: the club's file, written once as the section's first text", () => {
   it("lists the steps oldest first, each day bold in the page's language, its words linked to the page that shows it, the site's name after, its quote", () => {
     expect(originsDoc("ro")).toEqual({
       type: "doc",
@@ -311,8 +314,31 @@ describe("§1065 «Cum a început»: the club's file, written once as the sectio
     expect(clubOrigins([])).toEqual([]);
   });
 
+  it("names the association and its CIF from the environment, never the file (§1068), and leaves out a step naming one unset", () => {
+    const founded = clubOrigins([
+      { on: "2020-01-02", ro: "Se înființează asociația: „{legalName}”, CIF {cif}", en: "The association is founded: “{legalName}”, CIF {cif}" },
+      { on: "2018-11-15", ro: "Grupul", en: "The group" },
+    ]);
+    // The environment's, as this file sets it: «CIF 00000000» written bare, as the facts' section writes it.
+    expect(lines(originsDoc("ro", founded))).toEqual(["15 noiembrie 2018: Grupul", "2 ianuarie 2020: Se înființează asociația: „Asociația Exemplu”, CIF 00000000"]);
+    expect(lines(originsDoc("en", founded))).toEqual(["15 November 2018: The group", "2 January 2020: The association is founded: “Asociația Exemplu”, CIF 00000000"]);
+    // A fact unset: the step naming it is left out, in both languages alike, and the others stay.
+    for (const facts of [{ legalName: null, cif: "00000000" }, { legalName: "Asociația Exemplu", cif: null }]) {
+      expect(lines(originsDoc("ro", founded, facts))).toEqual(["15 noiembrie 2018: Grupul"]);
+      expect(lines(originsDoc("en", founded, facts))).toEqual(["15 November 2018: The group"]);
+    }
+    // One language naming a fact the other does not: the step goes from both, so neither page tells a step the other does not.
+    const lopsided = clubOrigins([{ on: "2020-01-02", ro: "Asociația, CIF {cif}", en: "The association" }]);
+    expect(originsDoc("en", lopsided, { legalName: "Asociația Exemplu", cif: null })).toEqual(EMPTY_DOC);
+  });
+
   it("holds the club's own file to every step it writes — a typo never hides a step in silence", () => {
     const written = (clubLegal as ClubLegalClauses).origins ?? [];
     expect(clubOrigins()).toHaveLength(written.length);
+    // With the association's facts set, every step is told and nothing is left to fill: only `{legalName}` and `{cif}` are.
+    const told = { ro: originsDoc("ro", clubOrigins()), en: originsDoc("en", clubOrigins()) };
+    expect(lines(told.ro)).toHaveLength(written.length);
+    expect(lines(told.en)).toHaveLength(written.length);
+    expect(JSON.stringify(told)).not.toMatch(/\{\w+\}/);
   });
 });

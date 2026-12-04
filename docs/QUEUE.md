@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.35` | «Cronologie»: the section retitled, its founding step naming the association and its CIF (§1068) |
 | `BR-V5.34` | «Cum a început» as a clear timeline, the club's pages and accounts as they began (§1067) |
 | `BR-V5.33` | «Cum a început»: the Facebook page's creation and new name, from its transparency (§1066) |
 | `BR-V5.32` | «Despre noi» in sections the club writes; «Cum a început» one of them, the association's facts movable; the association an NGO, the community free, its name explained (§1065) |
