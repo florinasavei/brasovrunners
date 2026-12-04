@@ -314,7 +314,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(clubOrigins([])).toEqual([]);
   });
 
-  it("names the association and its CIF from the environment, never the file (§NNN), and leaves out a step naming one unset", () => {
+  it("names the association and its CIF from the environment, never the file (§1068), and leaves out a step naming one unset", () => {
     const founded = clubOrigins([
       { on: "2020-01-02", ro: "Se înființează asociația: „{legalName}”, CIF {cif}", en: "The association is founded: “{legalName}”, CIF {cif}" },
       { on: "2018-11-15", ro: "Grupul", en: "The group" },

@@ -198,7 +198,7 @@ export type ClubNamedFacts = { legalName: string | null; cif: string | null };
 
 /**
  * The club's words with the association's `{legalName}` and `{cif}` filled, so the club's file never carries them (§1062): the
- * `about` paragraph's, and a step's of `origins` (§NNN). Null when a fact they name is unset — never a sentence with a hole.
+ * `about` paragraph's, and a step's of `origins` (§1068). Null when a fact they name is unset — never a sentence with a hole.
  */
 export function withClubFacts(words: string, facts: ClubNamedFacts): string | null {
   if ((words.includes("{legalName}") && !facts.legalName) || (words.includes("{cif}") && !facts.cif)) return null;
