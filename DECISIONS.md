@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.39-2026-12-04 -->
+<!-- PROJECT_BASELINE: BR-V5.40-2026-12-04 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.39-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.40-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32430,3 +32430,11 @@ Baseline `BR-V5.38-2026-12-04`.
 **Where it shows.** Like every seeded section (§1065), on a page never saved with sections; on a page already saved, the article is added by hand in «În presă».
 
 Baseline `BR-V5.39-2026-12-04`.
+
+## 1073. «Evenimente importante»: «Testări și colaborări» instead of «Testări de pantofi»
+
+**The owner, 2026-12-04:** «În loc de "testari pantofi" scrie "testări și colaborări"».
+
+**Decision.** The second category of «Evenimente importante» (§1070), in `club/legal.json`'s `events`, is named «Testări și colaborări» («Testing and collaborations» in English), its steps unchanged. Like every seeded section (§1065), it shows on a page never saved with sections; on a page already saved, the heading is changed by hand in `/admin/pages/about`.
+
+Baseline `BR-V5.40-2026-12-04`.
