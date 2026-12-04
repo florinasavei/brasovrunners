@@ -380,7 +380,7 @@ type SectionProps = {
   section: AboutSection | null;
   index: number;
   count: number;
-  /** «3. Cum a început»: what the arrows name the section by, in the reader's language. */
+  /** «3. Cronologie»: what the arrows name the section by, in the reader's language. */
   name: string;
   words: Words;
   tAbout: AboutWords;

@@ -34,7 +34,7 @@ import { foundedDay } from "./origins";
  * That card's ticks for the club's pages hold here as on the identity line: the name's tick carries the statement, the
  * association's name and the CIF; the president's tick the president.
  *
- * How the club began is no longer here: since §1065 it is a section the club writes («Cum a început»), seeded from
+ * How the club began is no longer here: since §1065 it is a section the club writes («Cronologie»), seeded from
  * `club/legal.json`'s `origins` (`origins.ts`).
  */
 

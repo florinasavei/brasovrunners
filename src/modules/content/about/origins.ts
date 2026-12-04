@@ -1,15 +1,23 @@
 import { intlLocale } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
 import type { RichTextDoc } from "@/modules/content/rich-text/domain/schema";
-import { CLUB_ORIGINS, type ClubOrigin } from "@/modules/legal-documents/templates/club-facts";
+import {
+  bareRegistrationNumber,
+  CLUB_ORIGINS,
+  type ClubNamedFacts,
+  type ClubOrigin,
+  clubFactsFromEnv,
+  withClubFacts,
+} from "@/modules/legal-documents/templates/club-facts";
+import { env } from "@/shared/config/env";
 
 /**
- * How the club began, as the first text of the section «Cum a început» (§1063, made a section the club writes by §1065; the
- * owner, 2026-12-04: «nu ar trebui să afișez neapărat grupul de WhatsApp, să pot edita eu ce am făcut aici»): `club/legal.json`'s
- * `origins`, written once as a document of the site's rich-text editor, in each language — a list, oldest first, each step its
- * day, then its words, linked to the public page that shows it with that site's name after it, and the page's own words where the
- * club quotes them. Only the seed of a page saved before it had sections (`page-settings.ts`): from the first save on, the words
- * are the club's, kept in the page's row, and this file is no longer read for them.
+ * How the club began, as the first text of the section «Cronologie» («Cum a început» until §NNN; §1063, made a section the club
+ * writes by §1065; the owner, 2026-12-04: «nu ar trebui să afișez neapărat grupul de WhatsApp, să pot edita eu ce am făcut
+ * aici»): `club/legal.json`'s `origins`, written once as a document of the site's rich-text editor, in each language — a list,
+ * oldest first, each step its day, then its words, linked to the public page that shows it with that site's name after it, and
+ * the page's own words where the club quotes them. Only the seed of a page saved before it had sections (`page-settings.ts`):
+ * from the first save on, the words are the club's, kept in the page's row, and this file is no longer read for them.
  */
 
 /** A day as the identity line writes it (§1061): «23 iulie 2025», "23 July 2025". */
@@ -27,15 +35,33 @@ function quoted(locale: Locale, words: string): string {
   return locale === "ro" ? `„${words}”` : `“${words}”`;
 }
 
-/** The steps as one document in `locale`; the empty document for a club whose file tells none. */
-export function originsDoc(locale: Locale, steps: readonly ClubOrigin[] = CLUB_ORIGINS): RichTextDoc {
-  if (steps.length === 0) return { type: "doc", content: [] };
+/**
+ * The association's name and CIF as the environment sets them (§1062): what a step's words may name, as `{legalName}` and
+ * `{cif}` (§NNN; the owner, 2026-12-04: «aici la „23 iulie 2025: Se înființează asociația sportivă a clubului, fără scop
+ * patrimonial” zi și CIF-ul»).
+ */
+function namedFacts(): ClubNamedFacts {
+  const facts = clubFactsFromEnv(env);
+  return { legalName: facts.legalName ?? null, cif: facts.registrationNumber ? bareRegistrationNumber(facts.registrationNumber) : null };
+}
+
+/**
+ * The steps as one document in `locale`; the empty document for a club whose file tells none. A step whose words name a fact
+ * that is unset — in either language, so both lists stay alike — is left out, never a sentence with a hole.
+ */
+export function originsDoc(locale: Locale, steps: readonly ClubOrigin[] = CLUB_ORIGINS, facts: ClubNamedFacts = namedFacts()): RichTextDoc {
+  const told = steps.flatMap((step): ClubOrigin[] => {
+    const ro = withClubFacts(step.words.ro, facts);
+    const en = withClubFacts(step.words.en, facts);
+    return ro === null || en === null ? [] : [{ ...step, words: { ro, en } }];
+  });
+  if (told.length === 0) return { type: "doc", content: [] };
   return {
     type: "doc",
     content: [
       {
         type: "bulletList",
-        content: steps.map((step) => ({
+        content: told.map((step) => ({
           type: "listItem" as const,
           content: [
             {

@@ -40,7 +40,7 @@ import { originsDoc } from "./origins";
  * Noi» here, and its old addresses answer a permanent redirect to this page, so a link shared before still lands.
  *
  * Read leniently, so no migration is needed (AGENTS.md §7.6, the expand half): a row saved before the page had sections — its
- * text (`body`) and «Rădăcini»'s (`roots`) — reads as the page it showed: the text, the facts, «Cum a început» from the club's
+ * text (`body`) and «Rădăcini»'s (`roots`) — reads as the page it showed: the text, the facts, «Cronologie» from the club's
  * file (`origins.ts`) and «Rădăcini»'s text, each a section. The first save writes `sections`, and from then on every word is
  * the club's. No row, or one this code cannot read, is a DRAFT with nothing written: putting the page on the site is the
  * Administrator's act, as every page's is.
@@ -102,7 +102,7 @@ const factsSection = (visible: boolean, title: AboutTitle = NO_TITLE): AboutFact
 const written = (pair: Pair) => hasRichTextContent(pair.ro) || hasRichTextContent(pair.en);
 
 /**
- * The page a row saved before sections showed (§1063), as sections: its text on top, the facts, «Cum a început» from the club's
+ * The page a row saved before sections showed (§1063), as sections: its text on top, the facts, «Cronologie» from the club's
  * file — titled in the platform's words, its steps one list — and «Rădăcini»'s text under them; each only where it says
  * something. The ids are words, the same at every read, so a form loaded from this answer saves against it.
  */
@@ -156,7 +156,7 @@ export function parseAboutPageSettings(value: unknown): AboutPageSettings {
   };
 }
 
-/** No row: a draft, the facts and «Cum a început» from the club's file, nothing the club wrote. */
+/** No row: a draft, the facts and «Cronologie» from the club's file, nothing the club wrote. */
 export const DEFAULT_ABOUT_PAGE: AboutPageSettings = parseAboutPageSettings({});
 
 export async function readAboutPageSettings<T extends Record<string, unknown>>(db: Database<T>): Promise<AboutPageSettings> {
