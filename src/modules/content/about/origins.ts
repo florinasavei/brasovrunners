@@ -16,7 +16,7 @@ import { env } from "@/shared/config/env";
  * writes by §1065; the owner, 2026-12-04: «nu ar trebui să afișez neapărat grupul de WhatsApp, să pot edita eu ce am făcut
  * aici»): `club/legal.json`'s `origins`, written once as a document of the site's rich-text editor, in each language — a list,
  * oldest first, each step its day, then its words, linked to the public page that shows it with that site's name after it, and
- * the page's own words where the club quotes them. Only the seed of a page saved before it had sections (`page-settings.ts`):
+ * the page's own words where the club quotes them; a landmark, the association's founding, bold from its day to its end (§NNN). Only the seed of a page saved before it had sections (`page-settings.ts`):
  * from the first save on, the words are the club's, kept in the page's row, and this file is no longer read for them.
  */
 
@@ -28,6 +28,26 @@ export function foundedDay(locale: Locale, day: Date): string {
 /** The site a step's page is on, as a reader recognises it: `www.facebook.com` → «facebook.com». */
 function siteOf(url: string): string {
   return new URL(url).hostname.replace(/^www\./, "");
+}
+
+type Mark = { type: "bold" } | { type: "link"; attrs: { href: string } };
+type Text = { type: "text"; text: string; marks?: Mark[] };
+
+/**
+ * A step's line: its day in bold, then its words, linked to the public page that shows it with that site's name after it. A
+ * landmark is bold from its day to its end, so it stands out among the steps (§NNN; the owner, 2026-12-04, of the association's
+ * founding: «trebuie marcat diferit, ca și landmark»).
+ */
+function stepLine(locale: Locale, step: ClubOrigin): Text[] {
+  const day: Text = { type: "text", text: foundedDay(locale, step.day), marks: [{ type: "bold" }] };
+  const words: Text[] = step.url
+    ? [
+        { type: "text", text: ": " },
+        { type: "text", text: step.words[locale], marks: [{ type: "link", attrs: { href: step.url } }] },
+        { type: "text", text: ` (${siteOf(step.url)})` },
+      ]
+    : [{ type: "text", text: `: ${step.words[locale]}` }];
+  return [day, ...(step.landmark ? words.map((node): Text => ({ ...node, marks: [{ type: "bold" }, ...(node.marks ?? [])] })) : words)];
 }
 
 /** The page's words quoted in the language's own marks: „…” in Romanian, “…” in English. */
@@ -64,19 +84,7 @@ export function originsDoc(locale: Locale, steps: readonly ClubOrigin[] = CLUB_O
         content: told.map((step) => ({
           type: "listItem" as const,
           content: [
-            {
-              type: "paragraph" as const,
-              content: [
-                { type: "text" as const, text: foundedDay(locale, step.day), marks: [{ type: "bold" as const }] },
-                ...(step.url
-                  ? [
-                      { type: "text" as const, text: ": " },
-                      { type: "text" as const, text: step.words[locale], marks: [{ type: "link" as const, attrs: { href: step.url } }] },
-                      { type: "text" as const, text: ` (${siteOf(step.url)})` },
-                    ]
-                  : [{ type: "text" as const, text: `: ${step.words[locale]}` }]),
-              ],
-            },
+            { type: "paragraph" as const, content: stepLine(locale, step) },
             ...(step.quote
               ? [{ type: "paragraph" as const, content: [{ type: "text" as const, text: quoted(locale, step.quote[locale]), marks: [{ type: "italic" as const }] }] }]
               : []),

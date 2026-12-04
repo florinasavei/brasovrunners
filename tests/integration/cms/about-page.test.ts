@@ -15,7 +15,7 @@ import {
   saveAboutPage,
   setAboutPagePublished,
 } from "@/modules/content/about/page-settings";
-import { CLUB_ORIGINS } from "@/modules/legal-documents/templates/club-facts";
+import { CLUB_ORIGINS, CLUB_PRESS } from "@/modules/legal-documents/templates/club-facts";
 import { EMPTY_DOC } from "@/modules/content/rich-text/domain/schema";
 import { deleteMediaAsset, listMediaAssetsForAdmin, ORPHAN_ASSET_DAYS, sweepOrphanAssets } from "@/modules/media/references";
 import { uploadBodyImage } from "@/modules/media/service";
@@ -25,8 +25,10 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 
 const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
 const pair = (ro: string, en: string) => ({ ro: doc(ro), en: doc(en) });
-/** The page's sections a row saved before them reads as, but for the club file's steps, which are the club's own. */
-const seeded = (ids: string[]) => [...ids.slice(0, ids.indexOf("facts") + 1), ...(CLUB_ORIGINS.length > 0 ? ["origins"] : []), ...ids.slice(ids.indexOf("facts") + 1)];
+/** The club file's own sections, «Cronologie» and «În presă», where it writes any. */
+const fromFile = [...(CLUB_ORIGINS.length > 0 ? ["origins"] : []), ...(CLUB_PRESS.length > 0 ? ["press"] : [])];
+/** The page's sections a row saved before them reads as, but for the club file's steps and articles, which are the club's own. */
+const seeded = (ids: string[]) => [...ids.slice(0, ids.indexOf("facts") + 1), ...fromFile, ...ids.slice(ids.indexOf("facts") + 1)];
 
 type Card = Record<string, string>;
 
@@ -177,7 +179,7 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
 
     // Only the facts' card posted, retitled: the club's text keeps its words and its place, after it.
     const saved = await save("ADMIN", 1, [{ id: "facts", titleRo: "Rădăcini", titleEn: "Roots", visible: "on" }]);
-    expect(saved.sections.map((section) => section.id)).toEqual(["facts", "body", ...(CLUB_ORIGINS.length > 0 ? ["origins"] : [])]);
+    expect(saved.sections.map((section) => section.id)).toEqual(["facts", "body", ...fromFile]);
     expect(saved.sections[1]).toMatchObject({ body: pair("Suntem clubul.", "We are the club.") });
 
     const gone = await refusal(save("ADMIN", 2, [...cardsOf(saved), { ...newCard("Ro.", "En."), id: "0b6f3c1e-1111-4000-8000-000000000000" }]));
@@ -190,7 +192,7 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     const stale = await refusal(save("ADMIN", 1, [...cardsOf(loaded), newCard("Altceva.", "Else.")]));
     expect(isDomainError(stale) && stale.code).toBe("CONFLICT");
     const kept = await readAboutPageSettings(db);
-    expect(kept.sections.filter((section) => section.kind === "text" && section.id !== "origins")).toMatchObject([{ body: pair("Suntem clubul.", "We are the club.") }]);
+    expect(kept.sections.filter((section) => section.kind === "text" && !fromFile.includes(section.id))).toMatchObject([{ body: pair("Suntem clubul.", "We are the club.") }]);
   });
 
   it("lets the Redactor write the words but not cross public view: a new section hidden, «Pe site» ignored, a shown one never deleted (§201)", async () => {
