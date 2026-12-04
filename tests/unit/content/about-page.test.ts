@@ -83,7 +83,7 @@ describe("§1063 the stored row, read leniently", () => {
     expect(isMovedAboutAddress(DEFAULT_ABOUT_PAGE, "ro", "despre-noi")).toBe(false);
   });
 
-  it("reads the page's own title in both languages or neither — none is the platform's «Despre noi» (§NNN)", () => {
+  it("reads the page's own title in both languages or neither — none is the platform's «Despre noi» (§1071)", () => {
     expect(DEFAULT_ABOUT_PAGE.title).toEqual(NO_TITLE);
     expect(parseAboutPageSettings({ title: { ro: "  Povestea   noastră ", en: "Our story" } }).title).toEqual({ ro: "Povestea noastră", en: "Our story" });
     for (const title of [{ ro: "Povestea noastră" }, { ro: "Povestea noastră", en: " " }, "Povestea noastră", { ro: "P".repeat(121), en: "Our story" }]) {
@@ -204,7 +204,7 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
 });
 
 describe("§1065 the form's cards", () => {
-  it("reads «Transformă în text la salvare» on the facts' card alone (§NNN)", () => {
+  it("reads «Transformă în text la salvare» on the facts' card alone (§1071)", () => {
     const form = new FormData();
     form.set("about[0].id", "facts");
     form.set("about[0].toText", "on");
@@ -276,7 +276,7 @@ describe("§1063 the facts' section: what the page states by itself", () => {
     expect(await valueOf("seat")).toBe("Strada Exemplu 1");
   });
 
-  it("writes the card as a text of the site's editor — the statement, each fact named in bold, Strava linked (§NNN)", () => {
+  it("writes the card as a text of the site's editor — the statement, each fact named in bold, Strava linked (§1071)", () => {
     const roots = {
       statement: "Clubul e al asociației.",
       facts: [

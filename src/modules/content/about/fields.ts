@@ -9,7 +9,7 @@ import { refuseOneLanguage, type TextLanguage } from "@/shared/forms/both-langua
  * (§525): section cards posted as `about[<n>].<box>`, in the page's order. A text section is a title, optional and in both
  * languages or neither (§352), over a text of the site's editor, required in both; the association's facts are one section of
  * their own (`ABOUT_FACTS_ID`) whose words the site writes — the club gives it a title, moves it or hides it, never deletes it,
- * or turns it into a text of its own (§NNN). The page's own title is posted beside the cards (`aboutPageTitleOf`). The blank
+ * or turns it into a text of its own (§1071). The page's own title is posted beside the cards (`aboutPageTitleOf`). The blank
  * spare card is not a section; a refusal names the box by its posted index (§315).
  */
 
@@ -75,7 +75,7 @@ const rowSchema = z.object({
   bodyEnBody: richTextBox,
   visible: z.string().optional(),
   remove: z.string().optional(),
-  /** «Transformă în text la salvare», read on the facts' card alone (§NNN). */
+  /** «Transformă în text la salvare», read on the facts' card alone (§1071). */
   toText: z.string().optional(),
 });
 
@@ -138,7 +138,7 @@ export const aboutPageFieldsSchema = z
     return rows;
   });
 
-/** The page's own title's boxes (§NNN), posted beside the cards: the refusal names them as they are posted. */
+/** The page's own title's boxes (§1071), posted beside the cards: the refusal names them as they are posted. */
 export const ABOUT_PAGE_TITLE_BOXES = { ro: "pageTitleRo", en: "pageTitleEn" } as const satisfies Record<TextLanguage, string>;
 
 /** The page's own title as posted, or null where the form carried neither box (a crafted post): the stored one then stays. */
@@ -150,7 +150,7 @@ export function aboutPageTitleOf(form: FormData): { pageTitleRo: string; pageTit
 }
 
 /**
- * The page's own title (§NNN; the owner, 2026-12-04: «fă totul editabil», choosing «Da, doar pe pagină»): one line, in both
+ * The page's own title (§1071; the owner, 2026-12-04: «fă totul editabil», choosing «Da, doar pe pagină»): one line, in both
  * languages or neither (§352) — none is the platform's «Despre noi» / "About us". The page and the browser's tab read it; the
  * menu keeps the platform's word.
  */

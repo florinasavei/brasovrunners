@@ -38,7 +38,7 @@ import { foundedDay } from "./origins";
  *
  * How the club began is no longer here: since §1065 it is a section the club writes («Cronologie»), seeded from
  * `club/legal.json`'s `origins` (`origins.ts`). And the club may turn the facts themselves into a text of its own (`factsDoc`,
- * §NNN), the card then off its page.
+ * §1071), the card then off its page.
  */
 
 export const ROOTS_FACTS = ["club", "association", "cif", "founded", "founder", "president", "seat", "strava"] as const;
@@ -75,7 +75,7 @@ export async function aboutRoots(locale: Locale): Promise<AboutRoots> {
 }
 
 /**
- * The facts' card as a text of the site's editor (§NNN; the owner, 2026-12-04: «fă totul editabil», choosing «Transformă-l în
+ * The facts' card as a text of the site's editor (§1071; the owner, 2026-12-04: «fă totul editabil», choosing «Transformă-l în
  * text»): what it says now in `locale` — the statement, then each fact its name in bold and its value, the club on Strava linked
  * and the club's words after it — for the club to write on. Written once, at the save that asks for it: from then on the words
  * are the club's, and they no longer follow the records.

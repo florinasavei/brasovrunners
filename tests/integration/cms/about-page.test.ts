@@ -186,7 +186,7 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     expect(isDomainError(gone) && gone.code).toBe("NOT_FOUND");
   });
 
-  it("names the page in both languages or neither, the platform's title again when both are emptied (§NNN)", async () => {
+  it("names the page in both languages or neither, the platform's title again when both are emptied (§1071)", async () => {
     const loaded = await readAboutPageSettings(db);
     expect(loaded.title).toEqual({ ro: "", en: "" });
     // The Copywriter writes words: the title among them.
@@ -205,7 +205,7 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     expect(cleared).toMatchObject({ version: 3, title: { ro: "", en: "" } });
   });
 
-  it("turns the facts into a text in their place: the Administrator's, the card off the site; the Copywriter's, a hidden copy (§NNN)", async () => {
+  it("turns the facts into a text in their place: the Administrator's, the card off the site; the Copywriter's, a hidden copy (§1071)", async () => {
     const words = pair("Clubul: Exemplu", "The club: Example");
     const asked: string[] = [];
     const factsText = async () => {

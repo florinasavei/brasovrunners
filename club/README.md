@@ -112,7 +112,7 @@ true`, and the timeline writes it bold from its day to its end (§1069). They ar
 «Cronologie» («Cum a început» until §1068), oldest first, on a page never saved with sections (§1063, §1065): from the page's first save the steps are the club's
 words, kept on the page and changed in `/admin/pages/about`, and this file is no longer read for them; `/llms.txt` does not
 list them. A step with a hole — a quote in one language included — is left out, and a test fails on it. `press`, the group
-in the press, is written the same way, an article a step whose words name the publication (§NNN), and seeds the section «În presă» after «Cronologie» (§1069).
+in the press, is written the same way, an article a step whose words name the publication (§1071), and seeds the section «În presă» after «Cronologie» (§1069).
 A step that links a page may give that page's own `title`, verbatim: the link is then on the title alone, quoted, after the
 step's words (§1070). `events`, the group's notable events, is a list of categories — each a title (`ro` and `en`) over its
 `steps`, written as `origins`' are — and seeds «Evenimente importante», between «Cronologie» and «În presă»: a heading per

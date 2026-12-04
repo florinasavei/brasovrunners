@@ -48,8 +48,8 @@ export async function setAboutPagePublishedAction(_previous: FormOutcome | null,
 
 /**
  * «Salvează pagina»: every section card as posted, in its order, against the version the form was loaded with; an arrow pressed on
- * a card (`move` = `"<n>:up"`) moves that card too; the page's own title (§NNN). The facts' «Transformă în text la salvare»
- * (§NNN) is handed what the card says now, as the page states it. A refusal comes back to the form as typed (§315), naming the box.
+ * a card (`move` = `"<n>:up"`) moves that card too; the page's own title (§1071). The facts' «Transformă în text la salvare»
+ * (§1071) is handed what the card says now, as the page states it. A refusal comes back to the form as typed (§315), naming the box.
  */
 export async function saveAboutPageAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
   const moved = form.get("move");

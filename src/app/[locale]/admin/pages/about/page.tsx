@@ -90,7 +90,7 @@ function sectionName(section: AboutSection, locale: Locale, fallback: { roots: s
  * să fie gen secțiuni, poate editabile cu rich text ca să putem modifica orice oricând»): a standard page like «Unelte» (§926) —
  * its address is the platform's — so the screen is the page's switch, published or a draft, asked first (§384), then the page's
  * **one form** (§28), «Întrebări frecvente»'s (§525): «Copiază și tradu tot: RO → EN» at the top (§482), the page's own title
- * (§NNN), every section as a row in the page's order, «Adaugă o secțiune» for a new one, and one save.
+ * (§1071), every section as a row in the page's order, «Adaugă o secțiune» for a new one, and one save.
  *
  * Each section is the house's row fold (§842, `shared/ui/row-fold.ts`): its line is its number and its name — the title, else its
  * first words —, «Ascunsă» while it is off the site, «Fără engleză» should a language be missing, the pencil; a press opens a
@@ -98,7 +98,7 @@ function sectionName(section: AboutSection, locale: Locale, fallback: { roots: s
  * pictures, films, tables. The facts' row has no text box: the site writes it, so the row shows what it says and takes a title
  * alone. Under the strip the arrows (the save's own buttons, so a move keeps every word typed), «Pe site» for the Administrator,
  * and «Șterge la salvare» last, which the facts' row has not: it has, for the Administrator, «Transformă în text la salvare»
- * (§NNN), its words made a text of the club's under it, the card off the site. A save that puts a section on the site, takes one
+ * (§1071), its words made a text of the club's under it, the card off the site. A save that puts a section on the site, takes one
  * off or deletes
  * one asks first, naming it (§384); while the page is published, any other save asks too, as its words reach the site at once.
  *
@@ -146,13 +146,13 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
   labels[ABOUT_PAGE_TITLE_BOXES.ro] = t("aboutPage.pageTitleRo");
   labels[ABOUT_PAGE_TITLE_BOXES.en] = t("aboutPage.pageTitleEn");
   const messages = await refusalMessages(labels);
-  // The platform's title, which an empty pair of boxes leaves the page (§NNN).
+  // The platform's title, which an empty pair of boxes leaves the page (§1071).
   const platformTitle = { ro: catalogueOf("ro").About.title, en: catalogueOf("en").About.title };
 
   // Ask first for what reaches the site (§384): a deletion, a section taken off, one put on — and, while the page is published,
   // any save, whose words appear at once. The first question that holds is the one asked.
   const confirm: ConfirmSpec[] = [];
-  // «Transformă în text la salvare» (§NNN) first: the card's words become a text in its place, the card off the site.
+  // «Transformă în text la salvare» (§1071) first: the card's words become a text in its place, the card off the site.
   if (mayShow) {
     sections.forEach((section, index) => {
       if (section.kind !== "facts") return;
@@ -301,7 +301,7 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
             {/* «Copiază și tradu tot: RO → EN» (§464, §482): once, at the top — every English box of the page. */}
             <TranslateAllButton />
 
-            {/* The page's own title (§NNN): one line in each language, or none — the platform's, which the menu keeps. */}
+            {/* The page's own title (§1071): one line in each language, or none — the platform's, which the menu keeps. */}
             <Stack spacing={1} id="about-page-title" sx={{ scrollMarginTop: 16 }}>
               <Typography variant="h3" sx={HEADING_SX[2]}>
                 {t("aboutPage.pageTitleHeading")}
@@ -565,7 +565,7 @@ function SectionBoxes({ section, index, count, name, words: t, tAbout, rich, may
             {t("aboutPage.onSite")}
           </CheckboxField>
         )}
-        {/* The facts' row alone (§NNN): its words made a text the club writes, at the save, which asks first. */}
+        {/* The facts' row alone (§1071): its words made a text the club writes, at the save, which asks first. */}
         {facts && mayShow && (
           <CheckboxField name={box("toText")} help={t("aboutPage.toTextHelp")}>
             {t("aboutPage.toText")}

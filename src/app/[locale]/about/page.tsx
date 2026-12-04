@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "About" });
   const settings = await aboutOrNull();
   const description = t("description", { club: CLUB_NAME });
-  // The club's own title for the page (§NNN), else the platform's.
+  // The club's own title for the page (§1071), else the platform's.
   const title = settings?.title[locale] || t("title");
   return {
     title,
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * «Despre noi» / "About us" (§1063): a standard page — its address is the platform's, its title too unless the club names the
- * page (§NNN), its words the club's (`/admin/pages/about`), in sections since §1065 (the owner, 2026-12-04: «vreau ca la
+ * page (§1071), its words the club's (`/admin/pages/about`), in sections since §1065 (the owner, 2026-12-04: «vreau ca la
  * această pagină "despre noi" să fie gen
  * secțiuni, poate editabile cu rich text ca să putem modifica orice oricând»): each section on the site in the club's order, its
  * title a heading where it has one, its text as the site's editor wrote it — pictures, films, tables, links to other sites in a
