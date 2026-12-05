@@ -181,7 +181,7 @@ export type ClubLegalClauses = {
   readonly events?: ReadonlyArray<ClauseWords & { readonly steps?: ClubLegalClauses["origins"] }>;
   /**
    * The group in the press (§1069; the owner, 2026-12-04: «trebuie secțiune separată I guess, că or să tot fie»), by event since
-   * §NNN (the owner, 2026-12-05: «as vrea sa trec mai degraba "eveniment" + surse pentru ca un eveniment poate avea mai multe
+   * §1075 (the owner, 2026-12-05: «as vrea sa trec mai degraba "eveniment" + surse pentru ca un eveniment poate avea mai multe
    * media coverages»): each event its title, in both languages, over its sources, each written as a step of `origins` is — its
    * day, its address, its words and, where the club wants, its own words under it.
    */
@@ -315,7 +315,7 @@ export function clubEventGroups(groups: ClubLegalClauses["events"] = CLUB_LEGAL.
 export const CLUB_EVENTS: readonly ClubEventGroup[] = clubEventGroups();
 
 /**
- * The group in the press by event, as `club/legal.json` writes it (§1069, §NNN): each event a heading over its sources, read as
+ * The group in the press by event, as `club/legal.json` writes it (§1069, §1075): each event a heading over its sources, read as
  * the events' categories are; empty for a club whose file says nothing — never the steps.
  */
 export const CLUB_PRESS: readonly ClubEventGroup[] = clubEventGroups(CLUB_LEGAL.press ?? []);

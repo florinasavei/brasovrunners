@@ -130,7 +130,7 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
       { ...press, body: { ro: eventsDoc("ro", CLUB_PRESS), en: eventsDoc("en", CLUB_PRESS) } },
       { kind: "text", id: "roots", visible: true, title: NO_TITLE, body: pair("Am pornit.", "We set off.") },
     ]);
-    // «În presă» (§1069) by event (§NNN): the event a heading, over its sources written as the steps are — the article's day, its
+    // «În presă» (§1069) by event (§1075): the event a heading, over its sources written as the steps are — the article's day, its
     // words linked to it, the site after.
     const pressRo = eventsDoc("ro", CLUB_PRESS);
     expect(pressRo.content?.[0]).toEqual({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: "Alergarea de luni" }] });
@@ -504,7 +504,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
   it("holds the club's own file to every step it writes — a typo never hides a step in silence", () => {
     const written = (clubLegal as ClubLegalClauses).origins ?? [];
     expect(clubOrigins()).toHaveLength(written.length);
-    // Its events (§1070) and its articles by event (§1069, §NNN): every category whole and every step in it.
+    // Its events (§1070) and its articles by event (§1069, §1075): every category whole and every step in it.
     for (const categories of [(clubLegal as ClubLegalClauses).events ?? [], (clubLegal as ClubLegalClauses).press ?? []]) {
       expect(clubEventGroups(categories)).toHaveLength(categories.length);
       for (const category of categories) expect(clubOrigins(category.steps ?? []), category.ro).toHaveLength(category.steps?.length ?? 0);
