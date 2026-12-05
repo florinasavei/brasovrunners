@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.42-2026-12-05
+
+- **«În presă» by event** — each event a heading with its articles under it: the Monday group run, the group's two Wings for Life runs, G4Media's podcast with the club's founder and the anniversary run's second edition. §1075.
 ## BR-V5.41-2026-12-05
 
 - **«În presă»: four more** — iuhuu Brașov on the group's first Wings for Life run (May 2025) and on the anniversary run's second edition (November 2026), Playtech's Wings for Life 2026 piece with the App Run in Parcul Tractorul, and G4Media's story of the club's founder after its podcast. §1074.

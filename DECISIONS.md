@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.41-2026-12-05 -->
+<!-- PROJECT_BASELINE: BR-V5.42-2026-12-05 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.41-2026-12-05`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.42-2026-12-05`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32457,3 +32457,21 @@ Each title is the page's own, verbatim; each day is the page's publication time,
 **Where it shows.** Like every seeded section (§1065), on a page never saved with sections; on a page already saved, the entries are added by hand in «În presă».
 
 Baseline `BR-V5.41-2026-12-05`.
+
+## 1075. «În presă» by event: each event a heading, its articles under it
+
+**The owner, 2026-12-05:** «as vrea sa trec mai degraba "eveniment" + surse pentru ca un eveniment poate avea mai multe media coverages».
+
+**Decision.** `club/legal.json`'s `press` is written as `events` is (§1070): a list of events, each its title in both languages over its `steps`, an article a step as before — its day, its address, the page's own title, its words naming the publication (§1071) and its quote. The seed draws «În presă» as it draws «Evenimente importante»: a level-3 heading per event over its articles' list, in the file's order, an event none of whose articles is whole left out, heading and all. The eight articles (§1069, §1072, §1074) stand under five events:
+
+- «Alergarea de grup de luni seara»: Biz Brașov, 1 August 2023.
+- «Wings for Life World Run 2025, prima ediție a grupului»: iuhuu Brașov #73.
+- «Podcastul „Start Now!” de pe G4Media, cu Amalia Ardeleanu»: G4Media's announcement of the episode and its story after it, both of 16 April 2026.
+- «Wings for Life World Run 2026, a doua ediție a grupului»: Playtech, 17 April 2026.
+- «Crosul aniversar 2026, ediția a II-a»: iuhuu Brașov #152, Știri din Brașov the day before, NewsBV on the day.
+
+The heading now names the event, so an article's words say only the publication and, where two of one event differ, what or when: «G4Media, anunțul episodului» and «G4Media, după episod»; «Știri din Brașov, cu o zi înainte» and «NewsBV, în ziua cursei». The titles, the days and the quotes are unchanged. A new article about an event already there goes into its `steps`; a new event is a new entry, oldest first.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections; on a page already saved, the headings and the articles are arranged by hand in «În presă».
+
+Baseline `BR-V5.42-2026-12-05`.
