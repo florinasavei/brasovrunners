@@ -34,7 +34,9 @@ vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal)
       // No public page shows it: the club's own word, without a link.
       { on: "2018-11-15", ro: "Grupul", en: "The group" },
     ]),
-    CLUB_PRESS: actual.clubOrigins([{ on: "2019-08-01", url: "https://news.example.test/grupul", ro: "„Grupul aleargă”", en: "“The group runs”" }]),
+    CLUB_PRESS: actual.clubEventGroups([
+      { ro: "Alergarea de luni", en: "The Monday run", steps: [{ on: "2019-08-01", url: "https://news.example.test/grupul", ro: "„Grupul aleargă”", en: "“The group runs”" }] },
+    ]),
     CLUB_EVENTS: actual.clubEventGroups([
       { ro: "Alergări", en: "Runs", steps: [{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "Prima", en: "The first" }] },
     ]),
@@ -125,11 +127,15 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
       FACTS,
       { ...origins, body: { ro: originsDoc("ro"), en: originsDoc("en") } },
       { ...events, body: eventsBody() },
-      { ...press, body: { ro: originsDoc("ro", CLUB_PRESS), en: originsDoc("en", CLUB_PRESS) } },
+      { ...press, body: { ro: eventsDoc("ro", CLUB_PRESS), en: eventsDoc("en", CLUB_PRESS) } },
       { kind: "text", id: "roots", visible: true, title: NO_TITLE, body: pair("Am pornit.", "We set off.") },
     ]);
-    // «În presă» (§1069), written as the steps are: the article's day, its words linked to it, the site after.
-    expect(JSON.stringify(originsDoc("ro", CLUB_PRESS))).toContain('"text":"„Grupul aleargă”","marks":[{"type":"link","attrs":{"href":"https://news.example.test/grupul"}}]');
+    // «În presă» (§1069) by event (§NNN): the event a heading, over its sources written as the steps are — the article's day, its
+    // words linked to it, the site after.
+    const pressRo = eventsDoc("ro", CLUB_PRESS);
+    expect(pressRo.content?.[0]).toEqual({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: "Alergarea de luni" }] });
+    expect(JSON.stringify(pressRo.content?.[1])).toContain('"text":"„Grupul aleargă”","marks":[{"type":"link","attrs":{"href":"https://news.example.test/grupul"}}]');
+    expect(eventsDoc("en", CLUB_PRESS).content?.[0]).toMatchObject({ type: "heading", content: [{ text: "The Monday run" }] });
     // No row at all: a draft with the facts and the club file's steps and articles, nothing the club wrote.
     expect(DEFAULT_ABOUT_PAGE).toEqual({
       status: "DRAFT",
@@ -139,7 +145,7 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
         FACTS,
         { ...origins, body: { ro: originsDoc("ro"), en: originsDoc("en") } },
         { ...events, body: eventsBody() },
-        { ...press, body: { ro: originsDoc("ro", CLUB_PRESS), en: originsDoc("en", CLUB_PRESS) } },
+        { ...press, body: { ro: eventsDoc("ro", CLUB_PRESS), en: eventsDoc("en", CLUB_PRESS) } },
       ],
       movedFrom: { ro: null, en: null },
     });
@@ -498,12 +504,11 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
   it("holds the club's own file to every step it writes — a typo never hides a step in silence", () => {
     const written = (clubLegal as ClubLegalClauses).origins ?? [];
     expect(clubOrigins()).toHaveLength(written.length);
-    // Its articles too (§1069), each whole; and its events (§1070), every category whole and every step in it.
-    const articles = (clubLegal as ClubLegalClauses).press ?? [];
-    expect(clubOrigins(articles)).toHaveLength(articles.length);
-    const categories = (clubLegal as ClubLegalClauses).events ?? [];
-    expect(clubEventGroups(categories)).toHaveLength(categories.length);
-    for (const category of categories) expect(clubOrigins(category.steps ?? []), category.ro).toHaveLength(category.steps?.length ?? 0);
+    // Its events (§1070) and its articles by event (§1069, §NNN): every category whole and every step in it.
+    for (const categories of [(clubLegal as ClubLegalClauses).events ?? [], (clubLegal as ClubLegalClauses).press ?? []]) {
+      expect(clubEventGroups(categories)).toHaveLength(categories.length);
+      for (const category of categories) expect(clubOrigins(category.steps ?? []), category.ro).toHaveLength(category.steps?.length ?? 0);
+    }
     // With the association's facts set, every step is told and nothing is left to fill: only `{legalName}` and `{cif}` are.
     const told = { ro: originsDoc("ro", clubOrigins()), en: originsDoc("en", clubOrigins()) };
     expect(lines(told.ro)).toHaveLength(written.length);

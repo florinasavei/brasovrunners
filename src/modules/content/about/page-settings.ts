@@ -129,8 +129,9 @@ function sectionsBefore(stored: Record<string, unknown>): AboutSection[] {
     const title = { ro: catalogueOf("ro").About.eventsTitle, en: catalogueOf("en").About.eventsTitle };
     sections.push({ kind: "text", id: "events", visible: true, title, body: events });
   }
-  // The group in the press (§1069), written as the steps are: its own section, the articles being more with every year.
-  const press: Pair = { ro: originsDoc("ro", CLUB_PRESS), en: originsDoc("en", CLUB_PRESS) };
+  // The group in the press (§1069), its own section, the articles being more with every year; by event since §NNN, written as
+  // the events are: a heading per event over its sources.
+  const press: Pair = { ro: eventsDoc("ro", CLUB_PRESS), en: eventsDoc("en", CLUB_PRESS) };
   if (written(press)) {
     const title = { ro: catalogueOf("ro").About.pressTitle, en: catalogueOf("en").About.pressTitle };
     sections.push({ kind: "text", id: "press", visible: true, title, body: press });
