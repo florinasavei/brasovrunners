@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.41` | «În presă»: iuhuu Brașov twice, Playtech on Wings for Life 2026, G4Media's story of the founder (§1074) |
 | `BR-V5.40` | «Testări și colaborări» instead of «Testări de pantofi» (§1073) |
 | `BR-V5.39` | «În presă»: G4Media's podcast with the club's founder (§1072) |
 | `BR-V5.38` | «Despre noi» editable all through: the page's title, the facts' card as a text, the press naming its publications (§1071) |
