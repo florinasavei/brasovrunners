@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.43-2026-12-05
+
+- **«În presă»: G4Media once** — the podcast with the club's founder keeps its episode page; the article retelling the same episode is gone. §1076.
 ## BR-V5.42-2026-12-05
 
 - **«În presă» by event** — each event a heading with its articles under it: the Monday group run, the group's two Wings for Life runs, G4Media's podcast with the club's founder and the anniversary run's second edition. §1075.

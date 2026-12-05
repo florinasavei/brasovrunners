@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.42-2026-12-05 -->
+<!-- PROJECT_BASELINE: BR-V5.43-2026-12-05 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.42-2026-12-05`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.43-2026-12-05`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32475,3 +32475,15 @@ The heading now names the event, so an article's words say only the publication 
 **Where it shows.** Like every seeded section (§1065), on a page never saved with sections; on a page already saved, the headings and the articles are arranged by hand in «În presă».
 
 Baseline `BR-V5.42-2026-12-05`.
+
+## 1076. «În presă»: G4Media once for its podcast
+
+**The owner, 2026-12-05:** «Vreau sa ma asigur că sursele sunt mari și nu se repetă», then, of the list: «La g4media oare că se repetă».
+
+**What was checked.** Under «Podcastul „Start Now!” de pe G4Media, cu Amalia Ardeleanu» (§1075), G4Media stood twice. One was the episode's page of 16 April 2026, the article the owner sent (§1072). The other was the story written after the episode the same day (§1074), which retells it. G4Media's piece of 31 July 2023 on the Monday evening group run had been offered as a second source for that event. It is the same story as Biz Brașov's of 1 August 2023, relayed by G4Media from Rador.
+
+**Decision.** The podcast keeps the episode's page and loses the story written after it. G4Media's 2023 piece is not added. An event lists a story once: a second article from the same publication that retells the same thing is not a second source.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the story is deleted by hand in «În presă».
+
+Baseline `BR-V5.43-2026-12-05`.
