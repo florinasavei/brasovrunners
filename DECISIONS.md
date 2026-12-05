@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.40-2026-12-04 -->
+<!-- PROJECT_BASELINE: BR-V5.41-2026-12-05 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.40-2026-12-04`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.41-2026-12-05`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32438,3 +32438,22 @@ Baseline `BR-V5.39-2026-12-04`.
 **Decision.** The second category of «Evenimente importante» (§1070), in `club/legal.json`'s `events`, is named «Testări și colaborări» («Testing and collaborations» in English), its steps unchanged. Like every seeded section (§1065), it shows on a page never saved with sections; on a page already saved, the heading is changed by hand in `/admin/pages/about`.
 
 Baseline `BR-V5.40-2026-12-04`.
+
+## 1074. «În presă»: the group's Wings for Life runs and its anniversary run, as the press and the city's newsletter told them
+
+**The owner, 2026-12-05:** «Vezi un pic la presă, trebuie să fie ceva și despre crosul de anul trecut și WFL de anul ăsta».
+
+**What was found.** No article naming the club was found for the anniversary run of 11 October 2025 or for the Wings for Life World Run of 10 May 2026. The search covered Brașov's news sites, G4Media, the local newsletter «iuhuu Brașov» (every issue of both weeks) and the official Wings for Life page for Brașov, which names only Wings for Life as its organizer. Asked which of the nearby finds to add, the owner chose all four.
+
+**Decision.** `club/legal.json`'s `press` gains, in date order:
+
+- **iuhuu Brașov #73**, 1 May 2025: the city's weekly events newsletter announces «Wings for Life World Run with Brașov Runners», the group's first edition.
+- **G4Media**, 16 April 2026: the piece written after the «Start Now!» podcast, «De la lupta cu kilogramele la ultramaratoane: povestea impresionantă a Amaliei Ardeleanu, fondatoarea Brașov Runners», beside the announcement of the same day (§1072).
+- **Playtech**, 17 April 2026: the Wings for Life World Run 2026 piece that lists Romania's App Runs, Brașov's in Parcul Tractorul — the group's, the club's own events say (§1070) — among them. It does not name the club, and its words say only what it lists.
+- **iuhuu Brașov #152**, 19 November 2026: the newsletter announces the anniversary run's second edition, at Lacul Noua.
+
+Each title is the page's own, verbatim; each day is the page's publication time, read from its metadata; each entry's words name the publication (§1071). Each quote is the page's own sentence. Playtech's is cut with «[…]» to the line naming Brașov. A quote inside a quote is written «…» in Romanian and ‘…’ in English, as Biz Brașov's is.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections; on a page already saved, the entries are added by hand in «În presă».
+
+Baseline `BR-V5.41-2026-12-05`.
