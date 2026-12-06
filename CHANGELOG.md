@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.44-2026-12-06
+
+- **«Cronologie»: GitHub and the domain** — the day the site's code started in public on GitHub (22 August 2026) and the day the site's domain was bought, the site going live the next day (16 September 2026). §1077.
 ## BR-V5.43-2026-12-05
 
 - **«În presă»: G4Media once** — the podcast with the club's founder keeps its episode page; the article retelling the same episode is gone. §1076.

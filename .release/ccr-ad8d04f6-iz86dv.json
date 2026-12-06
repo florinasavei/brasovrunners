@@ -1,7 +1,0 @@
-{
-  "branch": "ccr-ad8d04f6-iz86dv",
-  "decisionsTitle": "«Cronologie»: the site's code public on GitHub, and the site's domain bought",
-  "decisionsSection": "**The owner, 2026-12-06:** «Scrie în cronologie și când a fost cumpărat site-ul și domeniul și când a început repo-ulnpublic de pe GitHub».\n\n**Decision.** `club/legal.json`'s `origins` gains two steps, after the club's first Facebook event:\n\n- **22 August 2026**: «Pornește pe GitHub, public, codul site-ului clubului», linked to the repository. The day is the repository's creation, as GitHub reports it. The repository has been public since it was created (§98).\n- **16 September 2026**: «Se cumpără domeniul site-ului clubului; a doua zi, site-ul e online pe el», without a link. The day is when the `.com` was bought and bound to the production project (§55). Production's first deployment followed the next day.\n\nNeither language names the domain: it appears in no file but `SETUP.md` §26, and a reader of the page is already on it.\n\n**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the two steps are added by hand in «Cronologie».",
-  "changelogLine": "- **«Cronologie»: GitHub and the domain** — the day the site's code started in public on GitHub (22 August 2026) and the day the site's domain was bought, the site going live the next day (16 September 2026). §NNN.",
-  "batchLine": "«Cronologie»: the site's code on GitHub and its domain"
-}

@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.44` | «Cronologie»: the site's code on GitHub and its domain (§1077) |
 | `BR-V5.43` | «În presă»: G4Media once for its podcast (§1076) |
 | `BR-V5.42` | «În presă» by event, its articles under each (§1075) |
 | `BR-V5.41` | «În presă»: iuhuu Brașov twice, Playtech on Wings for Life 2026, G4Media's story of the founder (§1074) |
