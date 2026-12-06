@@ -16678,7 +16678,11 @@
     },
     "originsTitle": "Timeline",
     "pressTitle": "In the press",
-    "eventsTitle": "Notable events"
+    "eventsTitle": "Notable events",
+    "runsTitle": "When and where we run",
+    "runsAll": "See the whole calendar",
+    "contactTitle": "Contact and socials",
+    "contactForm": "Write to us"
   },
   "Translate": {
     "button": "Translate from Romanian",

@@ -24,8 +24,7 @@ import {
   NO_TITLE,
   normalizeAboutTitle,
 } from "./fields";
-import { CLUB_PRESS } from "@/modules/legal-documents/templates/club-facts";
-import { eventsDoc, originsDoc } from "./origins";
+import { eventsDoc, originsDoc, pressDoc } from "./origins";
 
 /**
  * «Despre noi» as a standard page (§1063): its address is the platform's (`/ro/despre-noi`, `/en/about`), its title too unless
@@ -109,8 +108,8 @@ const written = (pair: Pair) => hasRichTextContent(pair.ro) || hasRichTextConten
 
 /**
  * The page a row saved before sections showed (§1063), as sections: its text on top, the facts, «Cronologie», «Evenimente
- * importante» (§1070) and «În presă» (§1069) from the club's file — titled in the platform's words, the steps of each one list,
- * the events' under a heading per category — and «Rădăcini»'s text under them; each only where it says
+ * importante» (§1070) and «În presă» (§1069) from the club's file — titled in the platform's words, the timeline's steps under a
+ * heading per year, the events' per category, the press one list (§NNN) — and «Rădăcini»'s text under them; each only where it says
  * something. The ids are words, the same at every read, so a form loaded from this answer saves against it.
  */
 function sectionsBefore(stored: Record<string, unknown>): AboutSection[] {
@@ -129,9 +128,9 @@ function sectionsBefore(stored: Record<string, unknown>): AboutSection[] {
     const title = { ro: catalogueOf("ro").About.eventsTitle, en: catalogueOf("en").About.eventsTitle };
     sections.push({ kind: "text", id: "events", visible: true, title, body: events });
   }
-  // The group in the press (§1069), its own section, the articles being more with every year; by event since §1075, written as
-  // the events are: a heading per event over its sources.
-  const press: Pair = { ro: eventsDoc("ro", CLUB_PRESS), en: eventsDoc("en", CLUB_PRESS) };
+  // The group in the press (§1069), its own section, the articles being more with every year; by event since §1075, one list
+  // since §NNN: each event in bold over one line of its sources.
+  const press: Pair = { ro: pressDoc("ro"), en: pressDoc("en") };
   if (written(press)) {
     const title = { ro: catalogueOf("ro").About.pressTitle, en: catalogueOf("en").About.pressTitle };
     sections.push({ kind: "text", id: "press", visible: true, title, body: press });

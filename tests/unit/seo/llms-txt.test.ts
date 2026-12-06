@@ -44,7 +44,7 @@ vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal)
     get CLUB_ORIGINS() {
       return state.facts
         ? actual.clubOrigins([
-            { on: "2023-05-22", url: "https://example.org/primul-pas", ro: "Primul pas", en: "The first step", quote: { ro: "Am pornit.", en: "We set off." } },
+            { on: "2023-05-22", url: "https://example.org/primul-pas", ro: "Primul pas", en: "The first step" },
             { on: "2022-11-15", ro: "Grupul", en: "The group" },
           ])
         : [];

@@ -29,13 +29,13 @@ vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal)
     CLUB_STRAVA_NOTE: { ro: "administrat de Ana Exemplu", en: "run by Ana Exemplu" },
     // Written out of order: the page lists them oldest first.
     CLUB_ORIGINS: actual.clubOrigins([
-      { on: "2021-02-14", url: "https://www.example.test/grupul", ro: "Pagina grupului", en: "The group's page", quote: { ro: "Ne-am întâlnit.", en: "We met." } },
+      { on: "2021-02-14", url: "https://www.example.test/grupul", ro: "Pagina grupului", en: "The group's page" },
       { on: "2019-05-22", url: "https://example.org/prima-alergare", ro: "Prima alergare", en: "The first run" },
       // No public page shows it: the club's own word, without a link.
       { on: "2018-11-15", ro: "Grupul", en: "The group" },
     ]),
     CLUB_PRESS: actual.clubEventGroups([
-      { ro: "Alergarea de luni", en: "The Monday run", steps: [{ on: "2019-08-01", url: "https://news.example.test/grupul", ro: "„Grupul aleargă”", en: "“The group runs”" }] },
+      { ro: "Alergarea de luni", en: "The Monday run", steps: [{ on: "2019-08-01", url: "https://news.example.test/grupul", ro: "Gazeta Exemplu", en: "Gazeta Exemplu" }] },
     ]),
     CLUB_EVENTS: actual.clubEventGroups([
       { ro: "Alergări", en: "Runs", steps: [{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "Prima", en: "The first" }] },
@@ -48,9 +48,9 @@ vi.mock("@/modules/public-cache/reads", () => ({ cachedClubIdentityShown: async 
 const { DEFAULT_CLUB_IDENTITY_SHOWN } = await import("@/modules/contact/domain/club-identity");
 const { DEFAULT_ABOUT_PAGE, aboutSectionsShown, isMovedAboutAddress, parseAboutPageSettings } = await import("@/modules/content/about/page-settings");
 const { ABOUT_MAX_SECTIONS, aboutPageFieldsSchema, aboutPageTitleOf, aboutPageTitleSchema, aboutRowsOf, parseAboutMove } = await import("@/modules/content/about/fields");
-const { eventsDoc, foundedDay, originsDoc } = await import("@/modules/content/about/origins");
+const { eventsDoc, foundedDay, originsDoc, pressDoc } = await import("@/modules/content/about/origins");
 const { aboutRoots, factsDoc } = await import("@/modules/content/about/roots");
-const { CLUB_EVENTS, CLUB_PRESS, clubEventGroups, clubOrigins, clubStravaNote } = await import("@/modules/legal-documents/templates/club-facts");
+const { CLUB_EVENTS, clubEventGroups, clubOrigins, clubStravaNote } = await import("@/modules/legal-documents/templates/club-facts");
 const { EMPTY_DOC, richTextSchema } = await import("@/modules/content/rich-text/domain/schema");
 
 const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
@@ -59,8 +59,12 @@ const NO_TITLE = { ro: "", en: "" };
 /** The facts' section as a row saved before sections reads it, and as one appended where a stored list lost it. */
 const FACTS = { kind: "facts", id: "facts", visible: true, title: NO_TITLE };
 /** A seeded document's steps, each a line of its words: the day, then what it says. */
-type Tree = { text?: string; content?: Tree[] };
-const lines = (built: unknown) => ((built as Tree).content?.[0]?.content ?? []).map((item) => (item.content?.[0]?.content ?? []).map((node) => node.text ?? "").join(""));
+type Tree = { type?: string; text?: string; content?: Tree[] };
+/** Every list's items as the reader reads them, each its first paragraph's words, the headings between the lists left out. */
+const lines = (built: unknown) =>
+  ((built as Tree).content ?? [])
+    .filter((block) => block?.type === "bulletList")
+    .flatMap((list) => (list.content ?? []).map((item) => (item.content?.[0]?.content ?? []).map((node) => node.text ?? "").join("")));
 
 describe("§1063 the stored row, read leniently", () => {
   it("reads nothing, or anything that is not an object, as a draft with nothing written", () => {
@@ -127,15 +131,35 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
       FACTS,
       { ...origins, body: { ro: originsDoc("ro"), en: originsDoc("en") } },
       { ...events, body: eventsBody() },
-      { ...press, body: { ro: eventsDoc("ro", CLUB_PRESS), en: eventsDoc("en", CLUB_PRESS) } },
+      { ...press, body: { ro: pressDoc("ro"), en: pressDoc("en") } },
       { kind: "text", id: "roots", visible: true, title: NO_TITLE, body: pair("Am pornit.", "We set off.") },
     ]);
-    // «În presă» (§1069) by event (§1075): the event a heading, over its sources written as the steps are — the article's day, its
-    // words linked to it, the site after.
-    const pressRo = eventsDoc("ro", CLUB_PRESS);
-    expect(pressRo.content?.[0]).toEqual({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: "Alergarea de luni" }] });
-    expect(JSON.stringify(pressRo.content?.[1])).toContain('"text":"„Grupul aleargă”","marks":[{"type":"link","attrs":{"href":"https://news.example.test/grupul"}}]');
-    expect(eventsDoc("en", CLUB_PRESS).content?.[0]).toMatchObject({ type: "heading", content: [{ text: "The Monday run" }] });
+    // «În presă» (§1069) by event (§1075), one list since §NNN: each event in bold over one line of its sources — the publication
+    // linked to the article, its day.
+    expect(pressDoc("ro")).toEqual({
+      type: "doc",
+      content: [
+        {
+          type: "bulletList",
+          content: [
+            {
+              type: "listItem",
+              content: [
+                { type: "paragraph", content: [{ type: "text", text: "Alergarea de luni", marks: [{ type: "bold" }] }] },
+                {
+                  type: "paragraph",
+                  content: [
+                    { type: "text", text: "Gazeta Exemplu", marks: [{ type: "link", attrs: { href: "https://news.example.test/grupul" } }] },
+                    { type: "text", text: ", 1 august 2019" },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(lines(pressDoc("en"))).toEqual(["The Monday run"]);
     // No row at all: a draft with the facts and the club file's steps and articles, nothing the club wrote.
     expect(DEFAULT_ABOUT_PAGE).toEqual({
       status: "DRAFT",
@@ -145,7 +169,7 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
         FACTS,
         { ...origins, body: { ro: originsDoc("ro"), en: originsDoc("en") } },
         { ...events, body: eventsBody() },
-        { ...press, body: { ro: eventsDoc("ro", CLUB_PRESS), en: eventsDoc("en", CLUB_PRESS) } },
+        { ...press, body: { ro: pressDoc("ro"), en: pressDoc("en") } },
       ],
       movedFrom: { ro: null, en: null },
     });
@@ -326,46 +350,27 @@ describe("§1063 the facts' section: what the page states by itself", () => {
 });
 
 describe("§1065 «Cronologie»: the club's file, written once as the section's first text", () => {
-  it("lists the steps oldest first, each day bold in the page's language, its words linked to the page that shows it, the site's name after, its quote", () => {
+  it("lists the steps oldest first under each year's heading, each day bold without its year, its words linked to the page that shows it (§NNN)", () => {
+    const day = (text: string) => ({ type: "text", text, marks: [{ type: "bold" }] });
+    const item = (...content: unknown[]) => ({ type: "listItem", content: [{ type: "paragraph", content }] });
+    const year = (text: string) => ({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text }] });
     expect(originsDoc("ro")).toEqual({
       type: "doc",
       content: [
+        year("2018"),
+        { type: "bulletList", content: [item(day("15 noiembrie"), { type: "text", text: ": Grupul" })] },
+        year("2019"),
         {
           type: "bulletList",
           content: [
-            {
-              type: "listItem",
-              content: [{ type: "paragraph", content: [{ type: "text", text: "15 noiembrie 2018", marks: [{ type: "bold" }] }, { type: "text", text: ": Grupul" }] }],
-            },
-            {
-              type: "listItem",
-              content: [
-                {
-                  type: "paragraph",
-                  content: [
-                    { type: "text", text: "22 mai 2019", marks: [{ type: "bold" }] },
-                    { type: "text", text: ": " },
-                    { type: "text", text: "Prima alergare", marks: [{ type: "link", attrs: { href: "https://example.org/prima-alergare" } }] },
-                    { type: "text", text: " (example.org)" },
-                  ],
-                },
-              ],
-            },
-            {
-              type: "listItem",
-              content: [
-                {
-                  type: "paragraph",
-                  content: [
-                    { type: "text", text: "14 februarie 2021", marks: [{ type: "bold" }] },
-                    { type: "text", text: ": " },
-                    { type: "text", text: "Pagina grupului", marks: [{ type: "link", attrs: { href: "https://www.example.test/grupul" } }] },
-                    { type: "text", text: " (example.test)" },
-                  ],
-                },
-                { type: "paragraph", content: [{ type: "text", text: "„Ne-am întâlnit.”", marks: [{ type: "italic" }] }] },
-              ],
-            },
+            item(day("22 mai"), { type: "text", text: ": " }, { type: "text", text: "Prima alergare", marks: [{ type: "link", attrs: { href: "https://example.org/prima-alergare" } }] }),
+          ],
+        },
+        year("2021"),
+        {
+          type: "bulletList",
+          content: [
+            item(day("14 februarie"), { type: "text", text: ": " }, { type: "text", text: "Pagina grupului", marks: [{ type: "link", attrs: { href: "https://www.example.test/grupul" } }] }),
           ],
         },
       ],
@@ -373,8 +378,9 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     // A document the editor itself would write, so the club edits it as any other text.
     expect(richTextSchema.safeParse(originsDoc("ro")).success).toBe(true);
     expect(richTextSchema.safeParse(originsDoc("en")).success).toBe(true);
-    expect(JSON.stringify(originsDoc("en"))).toContain("“We met.”");
-    expect(JSON.stringify(originsDoc("en"))).toContain("15 November 2018");
+    expect(lines(originsDoc("en"))).toEqual(["15 November: The group", "22 May: The first run", "14 February: The group's page"]);
+    // No site's name after a link, no quote under a step (§NNN).
+    expect(JSON.stringify(originsDoc("ro"))).not.toMatch(/\(example\.|"italic"/);
     // A club whose file tells none: nothing to seed.
     expect(originsDoc("ro", [])).toEqual(EMPTY_DOC);
   });
@@ -382,11 +388,11 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
   it("keeps a step only whole: a day that exists, an https address with no credentials or none, its words in both languages", () => {
     const whole = { on: "2023-05-22", url: "https://example.org/a", ro: "Primul", en: "The first" };
     expect(clubOrigins([whole])).toEqual([
-      { on: "2023-05-22", day: new Date("2023-05-22T12:00:00Z"), landmark: false, url: "https://example.org/a", title: null, words: { ro: "Primul", en: "The first" }, quote: null },
+      { on: "2023-05-22", day: new Date("2023-05-22T12:00:00Z"), landmark: false, url: "https://example.org/a", title: null, words: { ro: "Primul", en: "The first" } },
     ]);
-    // A quote is the step's own, in both languages or neither: one language only is a hole, and the step is left out.
-    expect(clubOrigins([{ ...whole, quote: { ro: "Am pornit.", en: "We set off." } }])[0].quote).toEqual({ ro: "Am pornit.", en: "We set off." });
-    expect(clubOrigins([{ ...whole, quote: {} }])[0].quote).toBeNull();
+    // A quote a file still writes is read as nothing (§NNN): never a hole, never shown.
+    const quoted = [{ ...whole, quote: { ro: "Am pornit." } }] as unknown as ClubLegalClauses["origins"];
+    expect(clubOrigins(quoted)).toEqual(clubOrigins([whole]));
     // A title is the linked page's own: kept trimmed; blank, or with no page to link, a hole (§1070).
     expect(clubOrigins([{ ...whole, title: " Pagina " }])[0].title).toBe("Pagina");
     for (const step of [{ ...whole, title: "  " }, { ...whole, url: undefined, title: "Pagina" }]) expect(clubOrigins([step])).toEqual([]);
@@ -394,7 +400,6 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(clubOrigins([{ ...whole, landmark: true }])[0].landmark).toBe(true);
     expect(clubOrigins([{ ...whole, landmark: false }])[0].landmark).toBe(false);
     for (const landmark of ["true", 1, null]) expect(clubOrigins([{ ...whole, landmark }] as unknown as ClubLegalClauses["origins"]), String(landmark)).toEqual([]);
-    for (const quote of [{ ro: "Am pornit." }, { en: "We set off." }, { ro: "Am pornit.", en: " " }]) expect(clubOrigins([{ ...whole, quote }])).toEqual([]);
     for (const on of ["2023-02-30", "2023-5-22", "22.05.2023", "", undefined]) expect(clubOrigins([{ ...whole, on }]), String(on)).toEqual([]);
     // No address is a step of the club's own word; an address that is not a safe https one is a hole.
     expect(clubOrigins([{ ...whole, url: undefined }])[0].url).toBeNull();
@@ -411,12 +416,13 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
       { on: "2018-11-15", ro: "Grupul", en: "The group" },
     ]);
     // The environment's, as this file sets it: «CIF 00000000» written bare, as the facts' section writes it.
-    expect(lines(originsDoc("ro", founded))).toEqual(["15 noiembrie 2018: Grupul", "2 ianuarie 2020: Se înființează asociația: „Asociația Exemplu”, CIF 00000000"]);
-    expect(lines(originsDoc("en", founded))).toEqual(["15 November 2018: The group", "2 January 2020: The association is founded: “Asociația Exemplu”, CIF 00000000"]);
-    // A fact unset: the step naming it is left out, in both languages alike, and the others stay.
+    expect(lines(originsDoc("ro", founded))).toEqual(["15 noiembrie: Grupul", "2 ianuarie: Se înființează asociația: „Asociația Exemplu”, CIF 00000000"]);
+    expect(lines(originsDoc("en", founded))).toEqual(["15 November: The group", "2 January: The association is founded: “Asociația Exemplu”, CIF 00000000"]);
+    // A fact unset: the step naming it is left out, in both languages alike, and the others stay — its year's heading with it.
     for (const facts of [{ legalName: null, cif: "00000000" }, { legalName: "Asociația Exemplu", cif: null }]) {
-      expect(lines(originsDoc("ro", founded, facts))).toEqual(["15 noiembrie 2018: Grupul"]);
-      expect(lines(originsDoc("en", founded, facts))).toEqual(["15 November 2018: The group"]);
+      expect(lines(originsDoc("ro", founded, facts))).toEqual(["15 noiembrie: Grupul"]);
+      expect(lines(originsDoc("en", founded, facts))).toEqual(["15 November: The group"]);
+      expect(originsDoc("ro", founded, facts).content).toHaveLength(2);
     }
     // One language naming a fact the other does not: the step goes from both, so neither page tells a step the other does not.
     const lopsided = clubOrigins([{ on: "2020-01-02", ro: "Asociația, CIF {cif}", en: "The association" }]);
@@ -430,36 +436,23 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
       { on: "2021-02-14", landmark: true, url: "https://www.example.test/grupul", ro: "Pagina grupului", en: "The group's page" },
     ]);
     const bold = { type: "bold" };
-    expect(originsDoc("ro", steps).content?.[0]).toEqual({
-      type: "bulletList",
-      content: [
-        { type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "15 noiembrie 2018", marks: [bold] }, { type: "text", text: ": Grupul" }] }] },
-        {
-          type: "listItem",
-          content: [{ type: "paragraph", content: [{ type: "text", text: "2 ianuarie 2020", marks: [bold] }, { type: "text", text: ": Asociația", marks: [bold] }] }],
-        },
-        {
-          type: "listItem",
-          content: [
-            {
-              type: "paragraph",
-              content: [
-                { type: "text", text: "14 februarie 2021", marks: [bold] },
-                { type: "text", text: ": ", marks: [bold] },
-                { type: "text", text: "Pagina grupului", marks: [bold, { type: "link", attrs: { href: "https://www.example.test/grupul" } }] },
-                { type: "text", text: " (example.test)", marks: [bold] },
-              ],
-            },
-          ],
-        },
-      ],
-    });
+    const list = (...content: unknown[]) => ({ type: "bulletList", content: [{ type: "listItem", content: [{ type: "paragraph", content }] }] });
+    const built = originsDoc("ro", steps).content;
+    expect(built?.[1]).toEqual(list({ type: "text", text: "15 noiembrie", marks: [bold] }, { type: "text", text: ": Grupul" }));
+    expect(built?.[3]).toEqual(list({ type: "text", text: "2 ianuarie: Asociația", marks: [bold] }));
+    expect(built?.[5]).toEqual(
+      list(
+        { type: "text", text: "14 februarie: ", marks: [bold] },
+        { type: "text", text: "Pagina grupului", marks: [bold, { type: "link", attrs: { href: "https://www.example.test/grupul" } }] },
+      ),
+    );
     expect(richTextSchema.safeParse(originsDoc("en", steps)).success).toBe(true);
   });
 
-  it("links a page's own title alone, quoted, after the step's words, where the step gives one (§1070)", () => {
-    const steps = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "Prima", en: "The first" }]);
-    expect(originsDoc("ro", steps).content?.[0]).toEqual({
+  it("links a page's own title alone, quoted — in place where the words name it so, else after them (§1070, §NNN)", () => {
+    const link = { type: "link", attrs: { href: "https://www.example.test/cursa" } };
+    const after = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "Prima", en: "The first" }]);
+    expect(originsDoc("ro", after).content?.[1]).toEqual({
       type: "bulletList",
       content: [
         {
@@ -468,17 +461,25 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
             {
               type: "paragraph",
               content: [
-                { type: "text", text: "1 mai 2020", marks: [{ type: "bold" }] },
+                { type: "text", text: "1 mai", marks: [{ type: "bold" }] },
                 { type: "text", text: ": Prima: " },
-                { type: "text", text: "„Cursa”", marks: [{ type: "link", attrs: { href: "https://www.example.test/cursa" } }] },
-                { type: "text", text: " (example.test)" },
+                { type: "text", text: "„Cursa”", marks: [link] },
               ],
             },
           ],
         },
       ],
     });
-    expect(lines(originsDoc("en", steps))).toEqual(["1 May 2020: The first: “Cursa” (example.test)"]);
+    expect(lines(originsDoc("en", after))).toEqual(["1 May: The first: “Cursa”"]);
+    // The words name the title in the language's own marks: the link is there, the words around it stay.
+    const inPlace = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "Prima „Cursa”, pe Tâmpa", en: "The first “Cursa”, on Tâmpa" }]);
+    expect(originsDoc("ro", inPlace).content?.[1]).toMatchObject({
+      content: [{ content: [{ content: [{ text: "1 mai" }, { text: ": Prima " }, { text: "„Cursa”", marks: [link] }, { text: ", pe Tâmpa" }] }] }],
+    });
+    expect(lines(originsDoc("en", inPlace))).toEqual(["1 May: The first “Cursa”, on Tâmpa"]);
+    // The other language's marks are not the title's: „Cursa” in the English words is not linked in place.
+    const otherMarks = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "„Cursa”", en: "„Cursa”" }]);
+    expect(lines(originsDoc("en", otherMarks))).toEqual(["1 May: „Cursa”: “Cursa”"]);
   });
 
   it("writes the events a heading per category over its steps, in the file's order, a category with nothing told left out (§1070)", () => {
@@ -488,7 +489,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     ]);
     const built = eventsDoc("ro", groups);
     expect(built.content?.[0]).toEqual({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text: "Crosul" }] });
-    expect(lines({ content: [built.content?.[1]] })).toEqual(["11 octombrie 2021: Prima ediție: „Crosul” (example.test)"]);
+    expect(lines({ content: [built.content?.[1]] })).toEqual(["11 octombrie 2021: Prima ediție: „Crosul”"]);
     expect(lines({ content: [built.content?.[3]] })).toEqual(["2 ianuarie 2020: CIF 00000000"]);
     expect(richTextSchema.safeParse(built).success).toBe(true);
     // A category whose every step names a fact that is unset: no heading over nothing.
@@ -499,6 +500,50 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(clubEventGroups([{ ro: "Crosul", steps: [step] }, { ro: "Crosul", en: "The run", steps: [] }, { ro: "Crosul", en: "The run" }])).toEqual([]);
     expect(clubEventGroups([{ ro: "Crosul", en: "The run", steps: [step, { ...step, on: "2021-02-30" }] }])[0].steps).toHaveLength(1);
     expect(CLUB_EVENTS).toHaveLength(1);
+  });
+
+  it("writes the press as one list, each event in bold over its sources' line, « · » between them, one told left out (§NNN)", () => {
+    const groups = clubEventGroups([
+      {
+        ro: "Crosul aniversar",
+        en: "The anniversary run",
+        steps: [
+          { on: "2026-11-21", url: "https://news.example.test/b", ro: "Ziarul B", en: "Ziarul B" },
+          { on: "2026-11-20", url: "https://news.example.test/a", ro: "Ziarul A", en: "Ziarul A" },
+          { on: "2026-11-22", ro: "Radio {legalName}", en: "Radio {legalName}" },
+        ],
+      },
+      { ro: "Asociația", en: "The association", steps: [{ on: "2020-01-02", ro: "CIF {cif}", en: "CIF {cif}" }] },
+    ]);
+    const built = pressDoc("ro", groups, { legalName: null, cif: null });
+    // Oldest first, as the file's sources are read; a source naming an unset fact gone alone, an event with none left out.
+    expect(built.content).toHaveLength(1);
+    expect(built.content?.[0]).toEqual({
+      type: "bulletList",
+      content: [
+        {
+          type: "listItem",
+          content: [
+            { type: "paragraph", content: [{ type: "text", text: "Crosul aniversar", marks: [{ type: "bold" }] }] },
+            {
+              type: "paragraph",
+              content: [
+                { type: "text", text: "Ziarul A", marks: [{ type: "link", attrs: { href: "https://news.example.test/a" } }] },
+                { type: "text", text: ", 20 noiembrie 2026 · " },
+                { type: "text", text: "Ziarul B", marks: [{ type: "link", attrs: { href: "https://news.example.test/b" } }] },
+                { type: "text", text: ", 21 noiembrie 2026" },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(richTextSchema.safeParse(built).success).toBe(true);
+    // A source with no page is its name, unlinked; the facts set, every event is there.
+    const told = pressDoc("en", groups, { legalName: "Asociația Exemplu", cif: "00000000" });
+    expect(lines(told)).toEqual(["The anniversary run", "The association"]);
+    expect(JSON.stringify(told)).toContain('"text":", 21 November 2026 · Radio Asociația Exemplu, 22 November 2026"');
+    expect(pressDoc("ro", [])).toEqual(EMPTY_DOC);
   });
 
   it("holds the club's own file to every step it writes — a typo never hides a step in silence", () => {
@@ -514,5 +559,9 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(lines(told.ro)).toHaveLength(written.length);
     expect(lines(told.en)).toHaveLength(written.length);
     expect(JSON.stringify(told)).not.toMatch(/\{\w+\}/);
+    // Its press (§NNN): every event there, and each source's words its publication's name alone — no title, no quote.
+    const press = (clubLegal as ClubLegalClauses).press ?? [];
+    expect(lines(pressDoc("ro", clubEventGroups(press)))).toHaveLength(press.length);
+    for (const source of press.flatMap((event) => event.steps ?? [])) expect(Object.keys(source).sort(), source.ro).toEqual(["en", "on", "ro", "url"]);
   });
 });

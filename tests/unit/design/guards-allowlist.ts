@@ -303,13 +303,16 @@ const BACKOFFICE_PREFIXES = [
 ];
 /**
  * Public files under a backoffice prefix: the members' zone's codes and the rich text a visitor reads,
- * with the lightbox that enlarges its pictures. A single-file icon import there is the rule.
+ * with the lightbox that enlarges its pictures, and «Despre noi»'s blocks over its sections. A single-file icon import there is
+ * the rule.
  */
 const PUBLIC_PREFIXES = [
   "src/modules/content/member-codes/",
   "src/modules/content/rich-text/ui/PictureLightbox",
   "src/modules/content/rich-text/ui/RichText.tsx",
   "src/modules/content/rich-text/ui/RichTextVideo.tsx",
+  // «Despre noi»'s runs and contacts over the club's sections (§NNN): the visitor's, drawn by the public page alone.
+  "src/modules/content/about/ui/AboutUseful.tsx",
 ];
 const BACKOFFICE_FILES: ReadonlySet<string> = new Set([
   // «Spune-ne ceva»'s settings on «Pagini» → «Contact» (§676, rows since §842): the staff's; the public wizard beside it stays public.
