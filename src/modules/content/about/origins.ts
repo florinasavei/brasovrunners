@@ -18,7 +18,7 @@ import { env } from "@/shared/config/env";
  * How the club began, as the first text of the section «Cronologie» («Cum a început» until §1068; §1063, made a section the club
  * writes by §1065; the owner, 2026-12-04: «nu ar trebui să afișez neapărat grupul de WhatsApp, să pot edita eu ce am făcut
  * aici»): `club/legal.json`'s `origins`, written once as a document of the site's rich-text editor, in each language. Short lines
- * under each year's heading since §NNN (the owner, 2026-12-06: «trebuie un format mai drăguț și mai clean», choosing «Pe ani,
+ * under each year's heading since §1078 (the owner, 2026-12-06: «trebuie un format mai drăguț și mai clean», choosing «Pe ani,
  * rânduri scurte»): each step its day, then its words, the link on the page's own title; no site's name after it and no quote
  * under it. A landmark, the association's founding, bold from its day to its end (§1069). Only the seed of a page saved before it
  * had sections (`page-settings.ts`): from the first save on, the words are the club's, kept in the page's row, and this file is
@@ -30,7 +30,7 @@ export function foundedDay(locale: Locale, day: Date): string {
   return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(day);
 }
 
-/** A day under its year's heading (§NNN): «1 martie», "1 March". */
+/** A day under its year's heading (§1078): «1 martie», "1 March". */
 function dayInYear(locale: Locale, day: Date): string {
   return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "long", timeZone: "UTC" }).format(day);
 }
@@ -60,7 +60,7 @@ function quoted(locale: Locale, words: string): string {
 }
 
 /**
- * A step's words and its link (§1070, §NNN): the link on the page's own title, quoted — where the words already name it so, in
+ * A step's words and its link (§1070, §1078): the link on the page's own title, quoted — where the words already name it so, in
  * place; else after them — and on the words themselves for a step that gives no title; no link for a step with no page.
  */
 function stepWords(locale: Locale, step: ClubOrigin): Text[] {
@@ -115,7 +115,7 @@ function stepList(locale: Locale, steps: readonly ClubOrigin[], dayOf: (step: Cl
 }
 
 /**
- * The steps as one document in `locale` (§NNN): each year a heading over its steps' list, oldest first, the day written without
+ * The steps as one document in `locale` (§1078): each year a heading over its steps' list, oldest first, the day written without
  * the year its heading says; the empty document for a club whose file tells none.
  */
 export function originsDoc(locale: Locale, steps: readonly ClubOrigin[] = CLUB_ORIGINS, facts: ClubNamedFacts = namedFacts()): RichTextDoc {
@@ -136,7 +136,7 @@ export function originsDoc(locale: Locale, steps: readonly ClubOrigin[] = CLUB_O
 
 /**
  * The group's notable events as one document in `locale` (§1070): each category a heading over its steps' list, in the file's
- * order, each step written as the timeline's are (§NNN) with its whole day; a category none of whose steps is told left out,
+ * order, each step written as the timeline's are (§1078) with its whole day; a category none of whose steps is told left out,
  * heading and all; the empty document for a club whose file has none.
  */
 export function eventsDoc(locale: Locale, groups: readonly ClubEventGroup[] = CLUB_EVENTS, facts: ClubNamedFacts = namedFacts()): RichTextDoc {
@@ -151,7 +151,7 @@ export function eventsDoc(locale: Locale, groups: readonly ClubEventGroup[] = CL
 }
 
 /**
- * The group in the press as one document in `locale` (§1069, by event since §1075), compact since §NNN (the owner, 2026-12-06,
+ * The group in the press as one document in `locale` (§1069, by event since §1075), compact since §1078 (the owner, 2026-12-06,
  * choosing «Pe ani, rânduri scurte»): one list, each event its title in bold over one line of its sources — each the
  * publication's name, linked to the article where it has one, and its day — « · » between them; an event none of whose sources
  * is told left out; the empty document for a club whose file has none.

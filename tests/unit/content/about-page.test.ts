@@ -134,7 +134,7 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
       { ...press, body: { ro: pressDoc("ro"), en: pressDoc("en") } },
       { kind: "text", id: "roots", visible: true, title: NO_TITLE, body: pair("Am pornit.", "We set off.") },
     ]);
-    // «În presă» (§1069) by event (§1075), one list since §NNN: each event in bold over one line of its sources — the publication
+    // «În presă» (§1069) by event (§1075), one list since §1078: each event in bold over one line of its sources — the publication
     // linked to the article, its day.
     expect(pressDoc("ro")).toEqual({
       type: "doc",
@@ -350,7 +350,7 @@ describe("§1063 the facts' section: what the page states by itself", () => {
 });
 
 describe("§1065 «Cronologie»: the club's file, written once as the section's first text", () => {
-  it("lists the steps oldest first under each year's heading, each day bold without its year, its words linked to the page that shows it (§NNN)", () => {
+  it("lists the steps oldest first under each year's heading, each day bold without its year, its words linked to the page that shows it (§1078)", () => {
     const day = (text: string) => ({ type: "text", text, marks: [{ type: "bold" }] });
     const item = (...content: unknown[]) => ({ type: "listItem", content: [{ type: "paragraph", content }] });
     const year = (text: string) => ({ type: "heading", attrs: { level: 3 }, content: [{ type: "text", text }] });
@@ -379,7 +379,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(richTextSchema.safeParse(originsDoc("ro")).success).toBe(true);
     expect(richTextSchema.safeParse(originsDoc("en")).success).toBe(true);
     expect(lines(originsDoc("en"))).toEqual(["15 November: The group", "22 May: The first run", "14 February: The group's page"]);
-    // No site's name after a link, no quote under a step (§NNN).
+    // No site's name after a link, no quote under a step (§1078).
     expect(JSON.stringify(originsDoc("ro"))).not.toMatch(/\(example\.|"italic"/);
     // A club whose file tells none: nothing to seed.
     expect(originsDoc("ro", [])).toEqual(EMPTY_DOC);
@@ -390,7 +390,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(clubOrigins([whole])).toEqual([
       { on: "2023-05-22", day: new Date("2023-05-22T12:00:00Z"), landmark: false, url: "https://example.org/a", title: null, words: { ro: "Primul", en: "The first" } },
     ]);
-    // A quote a file still writes is read as nothing (§NNN): never a hole, never shown.
+    // A quote a file still writes is read as nothing (§1078): never a hole, never shown.
     const quoted = [{ ...whole, quote: { ro: "Am pornit." } }] as unknown as ClubLegalClauses["origins"];
     expect(clubOrigins(quoted)).toEqual(clubOrigins([whole]));
     // A title is the linked page's own: kept trimmed; blank, or with no page to link, a hole (§1070).
@@ -449,7 +449,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(richTextSchema.safeParse(originsDoc("en", steps)).success).toBe(true);
   });
 
-  it("links a page's own title alone, quoted — in place where the words name it so, else after them (§1070, §NNN)", () => {
+  it("links a page's own title alone, quoted — in place where the words name it so, else after them (§1070, §1078)", () => {
     const link = { type: "link", attrs: { href: "https://www.example.test/cursa" } };
     const after = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "Prima", en: "The first" }]);
     expect(originsDoc("ro", after).content?.[1]).toEqual({
@@ -502,7 +502,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(CLUB_EVENTS).toHaveLength(1);
   });
 
-  it("writes the press as one list, each event in bold over its sources' line, « · » between them, one told left out (§NNN)", () => {
+  it("writes the press as one list, each event in bold over its sources' line, « · » between them, one told left out (§1078)", () => {
     const groups = clubEventGroups([
       {
         ro: "Crosul aniversar",
@@ -559,7 +559,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(lines(told.ro)).toHaveLength(written.length);
     expect(lines(told.en)).toHaveLength(written.length);
     expect(JSON.stringify(told)).not.toMatch(/\{\w+\}/);
-    // Its press (§NNN): every event there, and each source's words its publication's name alone — no title, no quote.
+    // Its press (§1078): every event there, and each source's words its publication's name alone — no title, no quote.
     const press = (clubLegal as ClubLegalClauses).press ?? [];
     expect(lines(pressDoc("ro", clubEventGroups(press)))).toHaveLength(press.length);
     for (const source of press.flatMap((event) => event.steps ?? [])) expect(Object.keys(source).sort(), source.ro).toEqual(["en", "on", "ro", "url"]);

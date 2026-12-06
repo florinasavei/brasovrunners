@@ -78,7 +78,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * new tab. One section is the site's own: the association's facts as the site knows them (`aboutRoots`: whose the club is, the
  * legal name, the CIF, the founding day, the founder, the president, the club on Strava), the same everywhere they are stated,
  * under the club's title for it or «Rădăcini». Unpublished, it is a 404. A locale never shows the other language's text (§352): a
- * section written in neither is simply not there. Over them, what a visitor can use at once (§NNN, `AboutUseful`): when and where
+ * section written in neither is simply not there. Over them, what a visitor can use at once (§1078, `AboutUseful`): when and where
  * the club runs, from the calendar, and its profiles with the contact form.
  *
  * The club as an organization, and this page as its «about» page, in the structured data (§1062): the same block, the same
@@ -95,7 +95,7 @@ export default async function AboutPage({ params }: Props) {
   const sections = aboutSectionsShown(settings, locale);
   const roots = sections.some((section) => section.kind === "facts") ? await aboutRoots(locale) : null;
   const url = staticRouteUrl(env.APP_BASE_URL, "/about", locale);
-  // The calendar's own read (§NNN): the listing's cached upcoming dates, held to their clock window; none while the database is away.
+  // The calendar's own read (§1078): the listing's cached upcoming dates, held to their clock window; none while the database is away.
   const now = new Date();
   const upcoming = await readOrWhileAway(() => cachedUpcomingEvents(locale, now), []);
   const socials = await clubSocialLinks();

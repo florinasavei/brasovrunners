@@ -166,7 +166,7 @@ export type ClubLegalClauses = {
   /**
    * How the club began (§1063; the owner, 2026-12-03: «trebuie să apară la secțiunea "rădăcini" cu link-uri»): each step a
    * day (`YYYY-MM-DD`), the public page that shows it (`https://`; none for a step no public page shows, such as a private
-   * group's founding) and what it was, in both languages. No quote under a step since §NNN (the owner, 2026-12-06, choosing
+   * group's founding) and what it was, in both languages. No quote under a step since §1078 (the owner, 2026-12-06, choosing
    * «fără citate»). «Despre noi» → «Cronologie» lists them, oldest first (`clubOrigins`).
    */
   readonly origins?: ReadonlyArray<ClauseWords & { readonly on?: string; readonly landmark?: boolean; readonly url?: string; readonly title?: string }>;
@@ -179,7 +179,7 @@ export type ClubLegalClauses = {
    * The group in the press (§1069; the owner, 2026-12-04: «trebuie secțiune separată I guess, că or să tot fie»), by event since
    * §1075 (the owner, 2026-12-05: «as vrea sa trec mai degraba "eveniment" + surse pentru ca un eveniment poate avea mai multe
    * media coverages»): each event its title, in both languages, over its sources, each written as a step of `origins` is — its
-   * day, its address and its words, the publication's name (§NNN).
+   * day, its address and its words, the publication's name (§1078).
    */
   readonly press?: ClubLegalClauses["events"];
 };
@@ -233,7 +233,7 @@ export type ClubOrigin = {
   /** A milestone among the steps — the association's founding — written bold from its day to its end (§1069). */
   readonly landmark: boolean;
   /**
-   * The linked page's own title, verbatim: the link is on it alone — where the step's words name it, quoted, there (§NNN), else
+   * The linked page's own title, verbatim: the link is on it alone — where the step's words name it, quoted, there (§1078), else
    * after them (§1070); null, the words are the link.
    */
   readonly title: string | null;

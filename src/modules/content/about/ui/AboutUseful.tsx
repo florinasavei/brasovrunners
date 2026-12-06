@@ -41,7 +41,7 @@ const PILL_SX = {
 } as const;
 
 /**
- * What a visitor of «Despre noi» can use at once, over the club's story (§NNN; the owner, 2026-12-06: «vrem să arate și
+ * What a visitor of «Despre noi» can use at once, over the club's story (§1078; the owner, 2026-12-06: «vrem să arate și
  * informații utile», choosing «Când și unde alergăm» and «Contact și rețele», at the top, before the history). Read from the
  * site, never written twice: the standing group runs from the calendar's own upcoming dates (`standingRuns`) — each its title,
  * linked to its next date, how it recurs as the listing's card says it («În fiecare miercuri, la 19:00», `recurrenceSentence`)

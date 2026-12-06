@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.45-2026-12-06
+
+- **«Despre noi», cleaner** — «Cronologie» by year in short lines, each link on the page's own title, no quotes and no site names; «În presă» one list, each event over its sources (the publication and its day), iuhuu Brașov out and Red Bull România's recap in Playtech's place; and on top, «Când și unde alergăm» from the calendar and «Contact și rețele». §1078.
 ## BR-V5.44-2026-12-06
 
 - **«Cronologie»: GitHub and the domain** — the day the site's code started in public on GitHub (22 August 2026) and the day the site's domain was bought, the site going live the next day (16 September 2026). §1077.

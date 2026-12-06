@@ -3,7 +3,7 @@ import { groupSeries, recurrenceOf, type SeriesMember, usualOf } from "./series"
 import { toWallTimeInput } from "./zoned-time";
 
 /**
- * When and where the club runs, for «Despre noi»'s «Când și unde alergăm» (§NNN; the owner, 2026-12-06, choosing it: «vrem să
+ * When and where the club runs, for «Despre noi»'s «Când și unde alergăm» (§1078; the owner, 2026-12-06, choosing it: «vrem să
  * arate și informații utile»): every series of group runs among the upcoming dates that recurs every week or every two weeks
  * (`recurrenceOf`, §113), recognised as the listing recognises it (`groupSeries`), so the page and the calendar never disagree.
  * Each with the date to link — the soonest still going ahead — and the date that names its usual place (`usualOf`, §122): the

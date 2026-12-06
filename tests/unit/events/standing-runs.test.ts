@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type StandingRunCandidate, standingRuns } from "@/modules/events/domain/standing-runs";
 
 /**
- * §NNN — «Când și unde alergăm» on «Despre noi»: the series of group runs that recur every week or every two weeks, recognised as
+ * §1078 — «Când și unde alergăm» on «Despre noi»: the series of group runs that recur every week or every two weeks, recognised as
  * the listing recognises a series (the same type and title), each with its soonest date still going ahead and a date at its
  * usual place; Monday's first. Never a one-off, a race, a weekly coffee, a monthly run or a series whose every date is cancelled.
  */
@@ -22,7 +22,7 @@ const row = (title: string, startsAt: string, extra: Partial<StandingRunCandidat
 const weekly = (title: string, first: string, count: number, extra: Partial<StandingRunCandidate> = {}) =>
   Array.from({ length: count }, (_, index) => row(title, new Date(new Date(first).getTime() + index * 7 * 86_400_000).toISOString(), extra));
 
-describe("§NNN when and where the club runs", () => {
+describe("§1078 when and where the club runs", () => {
   it("lists every weekly or fortnightly group run, Monday's first, whatever order the rows came in", () => {
     const wednesday = weekly("Alergarea de miercuri", "2026-10-14T16:00:00.000Z", 3);
     const monday = weekly("Alergarea de luni", "2026-10-12T16:00:00.000Z", 3);

@@ -311,7 +311,7 @@ const PUBLIC_PREFIXES = [
   "src/modules/content/rich-text/ui/PictureLightbox",
   "src/modules/content/rich-text/ui/RichText.tsx",
   "src/modules/content/rich-text/ui/RichTextVideo.tsx",
-  // «Despre noi»'s runs and contacts over the club's sections (§NNN): the visitor's, drawn by the public page alone.
+  // «Despre noi»'s runs and contacts over the club's sections (§1078): the visitor's, drawn by the public page alone.
   "src/modules/content/about/ui/AboutUseful.tsx",
 ];
 const BACKOFFICE_FILES: ReadonlySet<string> = new Set([

@@ -194,7 +194,7 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   // «Despre noi» (§1063), born on the scale: «Unelte»'s container, each section after the first as the FAQ's closing break
   // (§1065: the club's sections, «Rădăcini» one of them), and the facts' card as the members' sign-in card. New, so xsBefore is sm.
   { file: "src/app/[locale]/about/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 3 },
-  { file: "src/modules/content/about/ui/AboutUseful.tsx", prop: "mt", step: "sectionGapLg", sm: 4, xsBefore: 4 }, // every section's gap but the first (§NNN)
+  { file: "src/modules/content/about/ui/AboutUseful.tsx", prop: "mt", step: "sectionGapLg", sm: 4, xsBefore: 4 }, // every section's gap but the first (§1078)
   { file: "src/app/[locale]/about/page.tsx", prop: "p", step: "cardPadTop", sm: 2, xsBefore: 2 },
   // The members' pages (§524), born on the scale — «Echipa»'s spacing: the page, the lead or the
   // club's words, the sign-in card; the zone's greeting, its words or the sentence in their place.
