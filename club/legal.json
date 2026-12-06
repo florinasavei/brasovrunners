@@ -119,6 +119,17 @@
       "title": "Running Up that Hilly Tâmpa with Brașov Runners",
       "ro": "Evenimentele grupului trec de pe pagina RunningPedia pe pagina clubului; primul eveniment al paginii „Brasov Runners”",
       "en": "The group's events move over from the RunningPedia page to the club's; the first event of the “Brasov Runners” page"
+    },
+    {
+      "on": "2026-08-22",
+      "url": "https://github.com/florinasavei/brasovrunners",
+      "ro": "Pornește pe GitHub, public, codul site-ului clubului",
+      "en": "The code of the club's site starts on GitHub, in public"
+    },
+    {
+      "on": "2026-09-16",
+      "ro": "Se cumpără domeniul site-ului clubului; a doua zi, site-ul e online pe el",
+      "en": "The domain of the club's site is bought; the next day, the site goes live on it"
     }
   ],
   "events": [

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.43-2026-12-05 -->
+<!-- PROJECT_BASELINE: BR-V5.44-2026-12-06 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.43-2026-12-05`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.44-2026-12-06`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32487,3 +32487,18 @@ Baseline `BR-V5.42-2026-12-05`.
 **Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the story is deleted by hand in «În presă».
 
 Baseline `BR-V5.43-2026-12-05`.
+
+## 1077. «Cronologie»: the site's code public on GitHub, and the site's domain bought
+
+**The owner, 2026-12-06:** «Scrie în cronologie și când a fost cumpărat site-ul și domeniul și când a început repo-ulnpublic de pe GitHub».
+
+**Decision.** `club/legal.json`'s `origins` gains two steps, after the club's first Facebook event:
+
+- **22 August 2026**: «Pornește pe GitHub, public, codul site-ului clubului», linked to the repository. The day is the repository's creation, as GitHub reports it. The repository has been public since it was created (§98).
+- **16 September 2026**: «Se cumpără domeniul site-ului clubului; a doua zi, site-ul e online pe el», without a link. The day is when the `.com` was bought and bound to the production project (§55). Production's first deployment followed the next day.
+
+Neither language names the domain: it appears in no file but `SETUP.md` §26, and a reader of the page is already on it.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the two steps are added by hand in «Cronologie».
+
+Baseline `BR-V5.44-2026-12-06`.
