@@ -106,17 +106,17 @@ environment so this file never carries them (§1062) — `strava`, the club's wo
 facts (who runs it; `ro` and `en`, or neither, §1063) — and `origins`, how the club began: each step a day (`on`,
 `YYYY-MM-DD`), the public page that shows it (`url`, `https://` only; left out for a step no public page shows, which is
 then shown without a link), what it was (`ro` and `en`; the words may name the association's `{legalName}` and `{cif}`, filled
-from the environment as `about`'s are, and a step naming one that is unset is left out, in both languages, §1068) and, if the club
-wants, that page's own words under it (`quote`, `ro` and `en`); a milestone — the association's founding — says `"landmark":
-true`, and the timeline writes it bold from its day to its end (§1069). They are only the first text of «Despre noi»'s section
+from the environment as `about`'s are, and a step naming one that is unset is left out, in both languages, §1068); a milestone —
+the association's founding — says `"landmark": true`, and the timeline writes it bold from its day to its end (§1069). No quote
+under a step since §1078: the timeline is short lines under each year's heading, the day and the words, no site's name after. They are only the first text of «Despre noi»'s section
 «Cronologie» («Cum a început» until §1068), oldest first, on a page never saved with sections (§1063, §1065): from the page's first save the steps are the club's
 words, kept on the page and changed in `/admin/pages/about`, and this file is no longer read for them; `/llms.txt` does not
-list them. A step with a hole — a quote in one language included — is left out, and a test fails on it. `press`, the group
-in the press, is a list of events written as `events`' categories are (§1075): each event a title (`ro` and `en`) over its
-`steps`, an article a step whose words name the publication (§1071); it seeds the section «În presă» after «Evenimente
-importante» (§1069), a heading per event, its articles under it.
-A step that links a page may give that page's own `title`, verbatim: the link is then on the title alone, quoted, after the
-step's words (§1070). `events`, the group's notable events, is a list of categories — each a title (`ro` and `en`) over its
+list them. A step with a hole is left out, and a test fails on it. `press`, the group in the press, is a list of events
+written as `events`' categories are (§1075): each event a title (`ro` and `en`) over its `steps`, an article a step whose words
+are the publication's name alone (§1071, §1078); it seeds the section «În presă» after «Evenimente importante» (§1069), one list,
+each event its title in bold over one line of its sources — the publication linked, its day, « · » between them (§1078).
+A step that links a page may give that page's own `title`, verbatim: the link is then on the title alone, quoted — in place
+where the step's words name it, quoted the same way (`„…”` in `ro`, `“…”` in `en`), else after them (§1070, §1078). `events`, the group's notable events, is a list of categories — each a title (`ro` and `en`) over its
 `steps`, written as `origins`' are — and seeds «Evenimente importante», between «Cronologie» and «În presă»: a heading per
 category, its steps under it (§1070).
 

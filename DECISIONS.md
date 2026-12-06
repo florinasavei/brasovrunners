@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.44-2026-12-06 -->
+<!-- PROJECT_BASELINE: BR-V5.45-2026-12-06 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.44-2026-12-06`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.45-2026-12-06`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32502,3 +32502,21 @@ Neither language names the domain: it appears in no file but `SETUP.md` §26, an
 **Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the two steps are added by hand in «Cronologie».
 
 Baseline `BR-V5.44-2026-12-06`.
+
+## 1078. «Despre noi», cleaner: the history by year in short lines, when and where we run and the contacts on top
+
+**The owner, 2026-12-06:** «Și sunt un pic cam multe detalii sincer, trebuie un format mai drăguț și mai clean… Dar vrem să arate și informații utile». Asked how, the owner chose «Pe ani, rânduri scurte» for the history; «Când și unde alergăm» and «Contact și rețele» at the top of the page, before it; and, for the press, iuhuu Brașov out — a newsletter, not the press — and Red Bull România's official recap of the 2026 Wings for Life World Run in place of the Playtech article. Of the production page's first line: «Aici scrie după că pagina alergătorii cu jumătate de normă a fost redenumită în runningpedia».
+
+**Decision.** The page tells, in short, who started the club, when it became an association and what it did, and says first what a visitor can use.
+
+- **«Cronologie»**: a heading per year (`h3`), each step one short line under it: its day in bold without the year, then its words. The link is on the linked page's own title, quoted: in place where the words name it in the language's own marks (`„…”`, `“…”`), else after them (§1070). A step with no title links its words. No site's name after a link and no quote under a step: `quote` leaves the club's file, its type and its reader, since nothing draws it. The 2024 rename joins the first line: «Amalia Ardeleanu deschide pagina de Facebook „Alergător cu jumătate de normă”, redenumită „RunningPedia” în mai 2024». Its own step goes.
+- **«Evenimente importante»**: the same short lines, with the whole day, under each category.
+- **«În presă»**: one list. Each event's title in bold over one line of its sources, each the publication's name linked to the article and its day, « · » between them. A source's words are the publication's name alone. iuhuu Brașov's two issues go, and with them the 2025 Wings for Life event, which stays in «Evenimente importante». Red Bull România's recap of 11 May 2026, which names Brașov among the seven App Runs in Romania, replaces Playtech's. The podcast's event names Amalia Ardeleanu as the founder of Brașov Runners, as G4Media's own title does.
+- **«Când și unde alergăm»**, under the page's title: every series of group runs among the upcoming dates that recurs every week or every two weeks, as the listing recognises a series (`groupSeries`, `recurrenceOf`, §113). Each run shows its title linked to its next date, its rhythm as the listing's card says it («În fiecare miercuri, la 19:00») and the place most of its dates share (`usualOf`, §122). Monday's first. A one-off, a race, a coffee, a monthly run and a series whose every date is cancelled are never on it. It is read from the listing's cached upcoming dates, so the page and the calendar never disagree; while the database is away there is no list, never an error. «Vezi tot calendarul» under it.
+- **«Contact și rețele»** after it: the club's profiles from the environment, the footer's list (`clubSocialLinks`), each a button that opens in a new tab, and «Scrie-ne» to the contact form.
+
+**Refused.** The two blocks as sections the club edits and orders: they are read from the calendar and the environment, never written, so a section kind of their own would be a form for nothing. Keeping the quotes in the file undrawn: a field nothing reads. The article's title on the press line: the owner's chosen sketch shows the publication and the day.
+
+**Where it shows.** As every seeded section (§1065): on a page never saved with sections, which production's is. A page already saved keeps its own text, and the two blocks at the top show on it too.
+
+Baseline `BR-V5.45-2026-12-06`.

@@ -10,11 +10,14 @@ import { Fragment } from "react";
 import { routing } from "@/i18n/routing";
 import { type AboutPageSettings, aboutPageOnSite, aboutSectionsShown } from "@/modules/content/about/page-settings";
 import { type AboutRoots, aboutRoots } from "@/modules/content/about/roots";
+import AboutUseful, { ABOUT_HEADING_SX, ABOUT_SECTION_GAP_SX } from "@/modules/content/about/ui/AboutUseful";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { clubId, sportsOrganizationJsonLd } from "@/modules/events/structured-data";
-import { cachedAboutPage } from "@/modules/public-cache/reads";
+import { cachedAboutPage, cachedUpcomingEvents } from "@/modules/public-cache/reads";
+import { readOrWhileAway } from "@/modules/resilience/optional-read";
 import { pageAlternates, staticRouteUrl, staticRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
+import { clubSocialLinks } from "@/shared/ui/club-socials";
 import JsonLd from "@/shared/ui/JsonLd";
 import { CLUB_NAME, PAGE_WIDTH, PROSE_MEASURE } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
@@ -75,7 +78,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * new tab. One section is the site's own: the association's facts as the site knows them (`aboutRoots`: whose the club is, the
  * legal name, the CIF, the founding day, the founder, the president, the club on Strava), the same everywhere they are stated,
  * under the club's title for it or «Rădăcini». Unpublished, it is a 404. A locale never shows the other language's text (§352): a
- * section written in neither is simply not there.
+ * section written in neither is simply not there. Over them, what a visitor can use at once (§1078, `AboutUseful`): when and where
+ * the club runs, from the calendar, and its profiles with the contact form.
  *
  * The club as an organization, and this page as its «about» page, in the structured data (§1062): the same block, the same
  * `@id`, as the listing's, so a search engine or an assistant reads one club. A Server Component, no island.
@@ -91,6 +95,10 @@ export default async function AboutPage({ params }: Props) {
   const sections = aboutSectionsShown(settings, locale);
   const roots = sections.some((section) => section.kind === "facts") ? await aboutRoots(locale) : null;
   const url = staticRouteUrl(env.APP_BASE_URL, "/about", locale);
+  // The calendar's own read (§1078): the listing's cached upcoming dates, held to their clock window; none while the database is away.
+  const now = new Date();
+  const upcoming = await readOrWhileAway(() => cachedUpcomingEvents(locale, now), []);
+  const socials = await clubSocialLinks();
 
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
@@ -99,7 +107,8 @@ export default async function AboutPage({ params }: Props) {
         <Typography variant="h1" gutterBottom>
           {pageTitle}
         </Typography>
-        {sections.map((section, index) => {
+        <AboutUseful locale={locale} upcoming={upcoming} socials={socials} />
+        {sections.map((section) => {
           const headingId = `about-${section.id}`;
           const title = section.kind === "facts" ? (section.title ?? t("rootsTitle")) : section.title;
           return (
@@ -109,10 +118,10 @@ export default async function AboutPage({ params }: Props) {
               aria-labelledby={title ? headingId : undefined}
               data-testid="about-section"
               data-section={section.kind}
-              sx={index === 0 ? undefined : { mt: { xs: DENSITY.sectionGapLg, sm: 4 } }}
+              sx={ABOUT_SECTION_GAP_SX}
             >
               {title && (
-                <Typography variant="h2" id={headingId} sx={{ fontSize: { xs: "1.375rem", sm: "1.625rem" }, fontWeight: 700, mb: 1.5 }}>
+                <Typography variant="h2" id={headingId} sx={ABOUT_HEADING_SX}>
                   {title}
                 </Typography>
               )}

@@ -16678,7 +16678,11 @@
     },
     "originsTitle": "Cronologie",
     "pressTitle": "În presă",
-    "eventsTitle": "Evenimente importante"
+    "eventsTitle": "Evenimente importante",
+    "runsTitle": "Când și unde alergăm",
+    "runsAll": "Vezi tot calendarul",
+    "contactTitle": "Contact și rețele",
+    "contactForm": "Scrie-ne"
   },
   "Translate": {
     "button": "Tradu din română",
