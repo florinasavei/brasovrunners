@@ -338,6 +338,10 @@ test.describe("BR-REQ-041-01 the filters work with no script at all", () => {
       await expect(page.locator(`[aria-label*="${RACE}"]`).first()).toBeVisible();
       const intervalsUnfiltered = await page.locator(`[aria-label*="${INTERVALS}"]`).count();
 
+      // From early December the race, three weeks out, falls in the next year alone until the runs follow it there: a year of
+      // one kind of event has nothing to narrow, and its panel is held, unseen (§575). The address that ticks «Concurs» always
+      // offers the fold (§413): the same fold, from there.
+      if (!(await panel(page).locator("summary").isVisible())) await page.goto(`/ro/calendar/${year}?type=RACE`);
       const fold = panel(page);
       await fold.locator("summary").click();
       await fold.getByRole("checkbox", { name: "Concurs", exact: true }).check();
