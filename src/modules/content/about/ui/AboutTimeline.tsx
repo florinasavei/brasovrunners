@@ -3,6 +3,7 @@ import Typography from "@mui/material/Typography";
 import { CLUB_TIME_ZONE, calendarDayIn, calendarDayWords, formatCalendarDay } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
 import RichText from "@/modules/content/rich-text/ui/RichText";
+import { TIMELINE_LINE } from "@/theme/brand";
 import { type Timeline, type TimelineStep, todayIndex, yearsAgoWords } from "../timeline";
 import { TimelineToday, TimelineYearsAgo } from "./TimelineNow";
 
@@ -13,15 +14,12 @@ import { TimelineToday, TimelineYearsAgo } from "./TimelineNow";
  * the first point to the last, never past them. The words are the club's, drawn by the site's renderer as the editor wrote them;
  * what depends on the day is the browser's (`TimelineNow`). A Server Component: the line is CSS on lists, no picture.
  *
- * The colours are the theme's variables, so the line follows the club's accent and the dark scheme (§711).
+ * The colours are the theme's (`TIMELINE_LINE`), so the line follows the club's accent and the dark scheme (§711).
  */
 
 /** Where the words start, and where the rail runs, from each row's left edge. */
 const GUTTER = 36;
 const RAIL = 11;
-const LINE = "rgba(var(--mui-palette-primary-mainChannel) / 0.35)";
-const TINT = "rgba(var(--mui-palette-primary-mainChannel) / 0.08)";
-const HALO = "rgba(var(--mui-palette-primary-mainChannel) / 0.2)";
 
 /** A point: its size, the height of its centre from the row's top (the middle of the row's first line), and how it is drawn. */
 type Dot = { size: number; center: number; look: "ring" | "filled" | "today" };
@@ -56,7 +54,7 @@ function rowSx(dot: Dot, place: { first: boolean; last: boolean }, gap: number) 
       borderRadius: "50%",
       border: "2px solid var(--mui-palette-primary-main)",
       bgcolor: dot.look === "ring" ? "background.paper" : "primary.main",
-      ...(dot.look === "today" ? { boxShadow: `0 0 0 5px ${HALO}` } : {}),
+      ...(dot.look === "today" ? { boxShadow: `0 0 0 5px ${TIMELINE_LINE.halo}` } : {}),
     },
     ...(place.first && place.last
       ? {}
@@ -68,7 +66,7 @@ function rowSx(dot: Dot, place: { first: boolean; last: boolean }, gap: number) 
             width: 2,
             top: place.first ? dot.center : 0,
             bottom: place.last ? `calc(100% - ${dot.center}px)` : 0,
-            bgcolor: LINE,
+            bgcolor: TIMELINE_LINE.rail,
           },
         }),
   } as const;
@@ -77,9 +75,9 @@ function rowSx(dot: Dot, place: { first: boolean; last: boolean }, gap: number) 
 const DAY_SX = { m: 0, fontSize: "0.875rem", fontWeight: 700, lineHeight: "22px", color: "text.secondary" } as const;
 /** The step's words as the renderer draws them, without the space a paragraph leaves under itself. */
 const WORDS_SX = { "& > :last-child": { mb: 0 }, "& p": { mb: 0 }, "& p + p": { mt: 0.5 } } as const;
-const LANDMARK_SX = { bgcolor: TINT, borderRadius: 2, px: 1.5, py: 1, ml: -1.5 } as const;
+const LANDMARK_SX = { bgcolor: TIMELINE_LINE.tint, borderRadius: 2, px: 1.5, py: 1, ml: -1.5 } as const;
 const YEAR_SX = { m: 0, fontSize: "1.25rem", fontWeight: 800, lineHeight: "28px", color: "primary.main" } as const;
-const AGO_SX = { fontSize: "0.8125rem", fontWeight: 600, lineHeight: "22px", px: 1, borderRadius: 999, bgcolor: TINT, color: "text.secondary" } as const;
+const AGO_SX = { fontSize: "0.8125rem", fontWeight: 600, lineHeight: "22px", px: 1, borderRadius: 999, bgcolor: TIMELINE_LINE.tint, color: "text.secondary" } as const;
 
 function stepDot(step: TimelineStep): Dot {
   if (step.landmark) return LANDMARK_DOT;
