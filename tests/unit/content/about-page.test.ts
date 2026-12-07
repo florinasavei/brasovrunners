@@ -429,7 +429,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(originsDoc("en", lopsided, { legalName: "Asociația Exemplu", cif: null })).toEqual(EMPTY_DOC);
   });
 
-  it("names the site's domain from the environment, in a step's words and its address, and leaves the step out without one (§NNN)", () => {
+  it("names the site's domain from the environment, in a step's words and its address, and leaves the step out without one (§1079)", () => {
     const lookup = "https://lookup.example.test/whois?name={domain}";
     const bought = clubOrigins([
       { on: "2020-01-02", url: lookup, title: "WHOIS", ro: "Se cumpără domeniul {domain} (WHOIS) pentru „{legalName}”", en: "The domain {domain} (WHOIS) is bought for “{legalName}”" },
@@ -500,13 +500,13 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     });
     expect(lines(originsDoc("en", inPlace))).toEqual(["1 May: The first “Cursa”, on Tâmpa"]);
     // The other language's marks are not the title's: in the English words „Cursa” is the title named bare, linked there with
-    // the marks left around it, never written twice (§NNN).
+    // the marks left around it, never written twice (§1079).
     const otherMarks = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "„Cursa”", en: "„Cursa”" }]);
     expect(lines(originsDoc("en", otherMarks))).toEqual(["1 May: „Cursa”"]);
     expect(originsDoc("en", otherMarks).content?.[1]).toMatchObject({
       content: [{ content: [{ content: [{ text: "1 May" }, { text: ": „" }, { text: "Cursa", marks: [link] }, { text: "”" }] }] }],
     });
-    // A title the words name bare, as a lookup's name, is linked there (§NNN); where they name it both ways, the quoted one.
+    // A title the words name bare, as a lookup's name, is linked there (§1079); where they name it both ways, the quoted one.
     const bare = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "WHOIS", ro: "Domeniul (WHOIS)", en: "The domain (WHOIS)" }]);
     expect(originsDoc("ro", bare).content?.[1]).toMatchObject({
       content: [{ content: [{ content: [{ text: "1 mai" }, { text: ": Domeniul (" }, { text: "WHOIS", marks: [link] }, { text: ")" }] }] }],
@@ -590,7 +590,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
       for (const category of categories) expect(clubOrigins(category.steps ?? []), category.ro).toHaveLength(category.steps?.length ?? 0);
     }
     // With the association's facts and the site's domain set, every step is told and nothing is left to fill: only `{legalName}`,
-    // `{cif}` and `{domain}` are (§NNN).
+    // `{cif}` and `{domain}` are (§1079).
     const told = { ro: originsDoc("ro", clubOrigins()), en: originsDoc("en", clubOrigins()) };
     expect(lines(told.ro)).toHaveLength(written.length);
     expect(lines(told.en)).toHaveLength(written.length);

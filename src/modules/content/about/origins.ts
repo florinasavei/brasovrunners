@@ -60,7 +60,7 @@ function quoted(locale: Locale, words: string): string {
 }
 
 /**
- * A step's words and its link (§1070, §1078, §NNN): the link on the page's own title — in place where the words name it, quoted
+ * A step's words and its link (§1070, §1078, §1079): the link on the page's own title — in place where the words name it, quoted
  * in the language's own marks or else bare, as «(WHOIS)»; else after them, quoted — and on the words themselves for a step that
  * gives no title; no link for a step with no page.
  */
@@ -85,7 +85,7 @@ function stepLine(locale: Locale, step: ClubOrigin, day: string): Text[] {
 }
 
 /**
- * The club's site's domain (§NNN): the host of its real site — `PRODUCTION_SITE_URL` where that is set (QA's), else
+ * The club's site's domain (§1079): the host of its real site — `PRODUCTION_SITE_URL` where that is set (QA's), else
  * `APP_BASE_URL` (production's) — without its `www.`; none where that is no domain, as a developer's `localhost`.
  */
 export function siteDomain(address: string | undefined): string | null {
@@ -101,7 +101,7 @@ export function siteDomain(address: string | undefined): string | null {
 /**
  * The association's name and CIF as the environment sets them (§1062): what a step's words may name, as `{legalName}` and
  * `{cif}` (§1068; the owner, 2026-12-04: «aici la „23 iulie 2025: Se înființează asociația sportivă a clubului, fără scop
- * patrimonial” zi și CIF-ul»); and the site's `{domain}`, in its words and its address (§NNN; the owner, 2026-12-06, of the
+ * patrimonial” zi și CIF-ul»); and the site's `{domain}`, in its words and its address (§1079; the owner, 2026-12-06, of the
  * domain's step: «scrie și asociația și whois»).
  */
 function namedFacts(): ClubNamedFacts {
@@ -115,7 +115,7 @@ function namedFacts(): ClubNamedFacts {
 
 /**
  * The steps whose words and address say all they name, the facts filled: a step naming a fact that is unset — in either language
- * or in its address (§NNN), so both lists stay alike — is left out, never a sentence with a hole or a link to nowhere.
+ * or in its address (§1079), so both lists stay alike — is left out, never a sentence with a hole or a link to nowhere.
  */
 function told(steps: readonly ClubOrigin[], facts: ClubNamedFacts): ClubOrigin[] {
   return steps.flatMap((step): ClubOrigin[] => {

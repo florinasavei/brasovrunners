@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.46-2026-12-07
+
+- **«Cronologie» ties the names together.** The page «Alergător cu jumătate de normă», now RunningPedia, announces the first «Brasov Runners» group run. The RunningPedia site and blog name Amalia Ardeleanu, her projects and the group. The association is named after the page and the group. The domain is bought for the association, with a link to its WHOIS. §1079.
 ## BR-V5.45-2026-12-06
 
 - **«Despre noi», cleaner** — «Cronologie» by year in short lines, each link on the page's own title, no quotes and no site names; «În presă» one list, each event over its sources (the publication and its day), iuhuu Brașov out and Red Bull România's recap in Playtech's place; and on top, «Când și unde alergăm» from the calendar and «Contact și rețele». §1078.

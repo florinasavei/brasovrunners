@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.46` | «Cronologie» ties RunningPedia, «Alergător cu jumătate de normă», Brașov Runners and the association, with the domain and its WHOIS (§1079) |
 | `BR-V5.45` | «Despre noi» cleaner, with when and where the club runs and its contacts on top (§1078) |
 | `BR-V5.44` | «Cronologie»: the site's code on GitHub and its domain (§1077) |
 | `BR-V5.43` | «În presă»: G4Media once for its podcast (§1076) |

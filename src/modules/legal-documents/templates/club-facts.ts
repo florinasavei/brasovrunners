@@ -205,13 +205,13 @@ export const CLUB_FOUNDER_NAME: string | null = CLUB_LEGAL.founder?.trim() || nu
 
 /**
  * The association's legal name and its CIF written bare, as the environment sets them; null where it does not (§1062). And the
- * club's site's domain, for a step of `origins` that names it (§NNN); unsaid, none.
+ * club's site's domain, for a step of `origins` that names it (§1079); unsaid, none.
  */
 export type ClubNamedFacts = { legalName: string | null; cif: string | null; domain?: string | null };
 
 /**
  * The club's words with the association's `{legalName}` and `{cif}` filled, so the club's file never carries them (§1062): the
- * `about` paragraph's, and a step's of `origins` (§1068) — its address too, and the site's `{domain}` (§NNN), which no file
+ * `about` paragraph's, and a step's of `origins` (§1068) — its address too, and the site's `{domain}` (§1079), which no file
  * but `SETUP.md` §26 writes (`AGENTS.md` §8). Null when a fact they name is unset — never a sentence with a hole.
  */
 export function withClubFacts(words: string, facts: ClubNamedFacts): string | null {
@@ -243,7 +243,7 @@ export type ClubOrigin = {
   readonly landmark: boolean;
   /**
    * The linked page's own title, verbatim: the link is on it alone — where the step's words name it, there, quoted (§1078) or
-   * else bare, as «(WHOIS)» (§NNN); else after them, quoted (§1070); null, the words are the link.
+   * else bare, as «(WHOIS)» (§1079); else after them, quoted (§1070); null, the words are the link.
    */
   readonly title: string | null;
   readonly url: string | null;

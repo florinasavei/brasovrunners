@@ -107,7 +107,7 @@ facts (who runs it; `ro` and `en`, or neither, §1063) — and `origins`, how th
 `YYYY-MM-DD`), the public page that shows it (`url`, `https://` only; left out for a step no public page shows, which is
 then shown without a link), what it was (`ro` and `en`; the words may name the association's `{legalName}` and `{cif}`, filled
 from the environment as `about`'s are, and the site's `{domain}` — in the words and in the `url`: the host of
-`PRODUCTION_SITE_URL`, else of `APP_BASE_URL`, without its `www.`, so no file but `SETUP.md` §26 writes it (§NNN) — and a step
+`PRODUCTION_SITE_URL`, else of `APP_BASE_URL`, without its `www.`, so no file but `SETUP.md` §26 writes it (§1079) — and a step
 naming one that is unset is left out, in both languages, §1068); a milestone —
 the association's founding — says `"landmark": true`, and the timeline writes it bold from its day to its end (§1069). No quote
 under a step since §1078: the timeline is short lines under each year's heading, the day and the words, no site's name after. They are only the first text of «Despre noi»'s section
@@ -118,7 +118,7 @@ written as `events`' categories are (§1075): each event a title (`ro` and `en`)
 are the publication's name alone (§1071, §1078); it seeds the section «În presă» after «Evenimente importante» (§1069), one list,
 each event its title in bold over one line of its sources — the publication linked, its day, « · » between them (§1078).
 A step that links a page may give that page's own `title`, verbatim: the link is then on the title alone — in place
-where the step's words name it, quoted the same way (`„…”` in `ro`, `“…”` in `en`) or else bare, as «(WHOIS)» (§NNN), else
+where the step's words name it, quoted the same way (`„…”` in `ro`, `“…”` in `en`) or else bare, as «(WHOIS)» (§1079), else
 after them, quoted (§1070, §1078). `events`, the group's notable events, is a list of categories — each a title (`ro` and `en`) over its
 `steps`, written as `origins`' are — and seeds «Evenimente importante», between «Cronologie» and «În presă»: a heading per
 category, its steps under it (§1070).
