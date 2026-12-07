@@ -8,7 +8,7 @@ import AboutTimeline from "@/modules/content/about/ui/AboutTimeline";
 import { EMPTY_DOC, parseRichText, readRichText, type RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 
 /**
- * §NNN — «Cronologie» drawn as a timeline: a text whose every heading is a year reads as one — its years, its steps, each step's
+ * §1081 — «Cronologie» drawn as a timeline: a text whose every heading is a year reads as one — its years, its steps, each step's
  * bold day off its words, the landmark (§1069) — whatever the club writes in the editor, and any other text is no timeline; the
  * page draws it as a line with «Azi» and today's date at its end, each year with how long ago it was.
  *
@@ -35,7 +35,7 @@ const doc = (...content: unknown[]): RichTextDoc => parseRichText({ type: "doc",
 const wordsOf = (body: RichTextDoc) =>
   (body.content ?? []).map((block) => (block.type === "paragraph" ? (block.content ?? []).map((node) => node.text).join("") : `[${block.type}]`)).join(" / ");
 
-describe("§NNN «Cronologie» read as a timeline", () => {
+describe("§1081 «Cronologie» read as a timeline", () => {
   it("reads the club's file as the page seeds it: every year, every step with its day, the landmark alone marked", () => {
     for (const locale of ["ro", "en"] as const) {
       const timeline = timelineOf(originsDoc(locale, CLUB_ORIGINS, FACTS));
@@ -140,7 +140,7 @@ const render = (body: RichTextDoc, locale: "ro" | "en", now: Date) =>
     "",
   );
 
-describe("§NNN «Cronologie» drawn as a line", () => {
+describe("§1081 «Cronologie» drawn as a line", () => {
   const BODY = doc(
     year("2024"),
     list([paragraph(text("14 februarie", bold), text(": Prima postare"))]),

@@ -140,7 +140,7 @@ export const STATUS_GLYPHS = {
   reconfirmed: EventAvailableIcon,
   // «Contract semnat» on a volunteer (§998): the signed copy of the agreement is attached — the sheet with a tick, information, never a state.
   signedContract: AssignmentTurnedInIcon,
-  // «Linie a timpului» on a «Despre noi» section whose years are its headings (§NNN): the page draws its text as a line with points, information, never a state.
+  // «Linie a timpului» on a «Despre noi» section whose years are its headings (§1081): the page draws its text as a line with points, information, never a state.
   timeline: TimelineIcon,
 } satisfies Record<string, ComponentType<SvgIconProps>>;
 

@@ -461,7 +461,7 @@ function SectionRow(props: SectionProps & { section: AboutSection; version: numb
           </Box>
           <Box sx={FACTS_SX}>
             {section.kind === "facts" && <StatusChip glyph="club" variant="outlined" label={t("aboutPage.factsChip")} testId="about-card-facts" />}
-            {/* The page draws this text as a line (§NNN): the years its headings, a list under each. */}
+            {/* The page draws this text as a line (§1081): the years its headings, a list under each. */}
             {section.kind === "text" && (timelineOf(section.body.ro) || timelineOf(section.body.en)) && (
               <StatusChip glyph="timeline" variant="outlined" label={t("aboutPage.timelineChip")} testId="about-card-timeline" />
             )}

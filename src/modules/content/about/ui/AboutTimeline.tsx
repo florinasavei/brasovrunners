@@ -7,7 +7,7 @@ import { type Timeline, type TimelineStep, todayIndex, yearsAgoWords } from "../
 import { TimelineToday, TimelineYearsAgo } from "./TimelineNow";
 
 /**
- * «Cronologie» as a line (§NNN, `timeline.ts`): one rail down the left, a point on it for each year, each step and today. A year
+ * «Cronologie» as a line (§1081, `timeline.ts`): one rail down the left, a point on it for each year, each step and today. A year
  * is a filled point with its number and how long ago it was («acum 3 ani»); a step a ring with its day over its words; the
  * landmark (§1069) a filled point over a pale band; «Azi» the last point, filled and haloed, with today's date. The rail runs from
  * the first point to the last, never past them. The words are the club's, drawn by the site's renderer as the editor wrote them;

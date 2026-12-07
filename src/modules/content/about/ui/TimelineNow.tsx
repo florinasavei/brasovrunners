@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { type CalendarDayWords, CLUB_TIME_ZONE, calendarDayIn, capitalizeFirst, composeCalendarDay } from "@/i18n/dates";
 
 /**
- * The words of «Cronologie» that depend on the day (§NNN): «Azi»'s date and each year's «acum N ani». The page is static, kept by
+ * The words of «Cronologie» that depend on the day (§1081): «Azi»'s date and each year's «acum N ani». The page is static, kept by
  * the CDN up to a day (§549), so the server's day may be yesterday's by the time somebody reads it: here the browser says which
  * day it is in the club's zone. While the page hydrates, the server's day and words, so nothing jumps; after it, the browser's.
  * The words come from the server: the island formats no date itself (`composeCalendarDay`), and of the years it only picks.

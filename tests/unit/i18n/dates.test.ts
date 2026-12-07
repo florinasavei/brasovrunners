@@ -219,7 +219,7 @@ describe("no date is formatted outside the helper", () => {
     expect(composeCalendarDay("30.09.2026", calendarDayWords("ro"))).toBe("");
   });
 
-  it("hands «Cronologie»'s «Azi» whole weekday names that join, capitalised, into exactly the helper's long day (§NNN)", () => {
+  it("hands «Cronologie»'s «Azi» whole weekday names that join, capitalised, into exactly the helper's long day (§1081)", () => {
     for (const locale of ["ro", "en"]) {
       const words = calendarDayWords(locale, "long");
       for (let month = 1; month <= 12; month++) {

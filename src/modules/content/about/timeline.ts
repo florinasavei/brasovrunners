@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { hasRichTextContent, type RichTextBlock, type RichTextDoc, type RichTextText } from "@/modules/content/rich-text/domain/schema";
 
 /**
- * «Cronologie» drawn as a timeline (§NNN; the owner, 2026-12-07: «fa cronologia asta sa fie mai placut vizual, gen chair sa fie ca
+ * «Cronologie» drawn as a timeline (§1081; the owner, 2026-12-07: «fa cronologia asta sa fie mai placut vizual, gen chair sa fie ca
  * un timeline si sa pui si today gen ca si punct si data de azi (dinamic) / si zis si acum cati ani, acest timelien trebe sa fie
  * editabil»). The club writes it as it writes any section (§1065), in the site's editor: each year a heading, the year's steps a
  * list under it, each step its day in bold, then its words, as the club's file seeds it (§1078). A text whose every heading is a

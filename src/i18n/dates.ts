@@ -261,7 +261,7 @@ export type CalendarDayWords = { weekdays: readonly string[]; months: readonly s
 
 /**
  * `weekday: "long"` gives the whole weekday's name instead, «luni» / "Monday": the long style of a day that starts a line, once
- * the island capitalises it — «Cronologie»'s «Azi», a page the CDN keeps for a day, its date the browser's (§NNN).
+ * the island capitalises it — «Cronologie»'s «Azi», a page the CDN keeps for a day, its date the browser's (§1081).
  */
 export function calendarDayWords(locale: string, weekday: "short" | "long" = "short"): CalendarDayWords {
   const intl = intlLocale(locale);

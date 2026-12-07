@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.47-2026-12-07 -->
+<!-- PROJECT_BASELINE: BR-V5.48-2026-12-07 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.47-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.48-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -135,6 +135,7 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 19. Given a published event for the members alone, when its page, its metadata, its `.ics`, its registration form or its group-run declaration page is requested without a members' session, then the answer is the same 404 an unpublished page gives. The static page and its static `.ics` answer 404 whoever asks, a member included: they never read the session. The live twin opens the page for a member or a colleague with `noindex`, no canonical, no hreflang, no Open Graph card of the event, no structured data, no share buttons and no public participant list, answered `private, no-store`. Its `.ics` link is the twin's file, `private, no-store, max-age=0`, which serves no public event (2026-09-29, `DECISIONS.md` §552).
 20. «Despre noi» (`/ro/despre-noi`, `/en/about`) answers 404 while it is a draft; each of its two texts is saved in both languages or neither and a language never shows the other's words; «Rădăcini» states the association's facts by itself — the legal name and the CIF from the environment, the founding day, the founder and the president from `club/legal.json` — each only while it is set and under the ticks of «Ce arată site-ul despre asociație» for the club's pages, the seat only where the club typed it and ticked it (2026-12-03, `DECISIONS.md` §1063).
 21. «Despre noi» is made of sections in the club's order: a section's title is saved in both languages or neither and its text in both, a language never shows the other's words and a section that says nothing in a language is not drawn there; the association's facts are one section, always there once, which the club may title, move or hide but never delete; a row saved before sections reads as the page it showed (2026-12-04, `DECISIONS.md` §1065).
+22. A text section of «Despre noi» whose every heading is a year, with at least one, is drawn as a timeline: a point for each year with how long ago it was, each step with its bold day over its words, the landmark marked, and «Azi» with today's date in the club's zone — the browser's day once the page has hydrated, never one before the server's; any other text is drawn as it was written, and a language never shows the other's words (2026-12-07, `DECISIONS.md` §1081).
 
 **Verification:** integration `events/publication.test.ts`, `events/locale-switch.test.ts`; e2e `cms-publish.spec.ts`, `event-pages.spec.ts`
 
