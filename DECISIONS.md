@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.47-2026-12-07 -->
+<!-- PROJECT_BASELINE: BR-V5.48-2026-12-07 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.47-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.48-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32566,3 +32566,37 @@ Baseline `BR-V5.46-2026-12-07`.
 - `tests/unit/appearance/site-notice-render.test.ts`: the script follows the fold, and a notice with only a title has none.
 
 Baseline `BR-V5.47-2026-12-07`.
+
+## 1081. «Cronologie» drawn as a timeline: a point for each year and step, how long ago each year was, and «Azi» with today's date
+
+**The owner, 2026-12-07:** «fa cronologia asta sa fie mai placut vizual, gen chair sa fie ca un timeline si sa pui si today gen ca si punct si data de azi (dinamic) / si zis si acum cati ani, acest timelien trebe sa fie editabil».
+
+**Decision.** «Cronologie» on «Despre noi» is drawn as a line: one rail down the left, with a point on it for each year, each step and today.
+
+- **What makes a timeline.** A text section whose every heading is a year (four digits), with at least one, is read as a timeline (`timeline.ts`). Its year headings are its years. Each list item or paragraph under a year is a step, and anything else under a year (a picture, a film, a table, a quote) is a step of its own. What comes before the first year is drawn over the line. Any other text is drawn as it was written, as before. The seeded «Cronologie» (§1078) is already written this way.
+- **A step.** Its day is its bold start, drawn over its words: up to its colon, or before a colon or dash that follows it («**1 martie**: …», «**1 martie:** …», «**1 martie** – …»). A step with no such start has no day. A step bold from start to end is the landmark (§1069): a filled point over a pale band.
+- **A year.** A filled point, the year, and how long ago it was in the language's own words (`Intl.RelativeTimeFormat`): «acum 3 ani», «anul trecut», «anul acesta»; "3 years ago", "last year", "this year".
+- **«Azi».** The last point, filled and haloed: «Azi · Luni, 7 dec. 2026», in the site's long style (§349), the day in the club's zone. It stands after the years gone by and before a year still to come; in a line written newest first, at its top.
+- **The day is the browser's.** The page is static and kept by the CDN for up to a day (§549), so the server's day can be yesterday's.
+  - A small island (`TimelineNow`) reads the club's day in the browser once the page has hydrated. While it hydrates it shows the server's words, so nothing jumps.
+  - It formats no date itself. The server hands it the whole weekday names (`calendarDayWords(locale, "long")`) and each year's words for this year and the next.
+  - A browser clock set in the past changes nothing. With scripts off, the page shows the server's day.
+- **Editable where every section is.** Nothing is stored beside the text. The club edits «Cronologie» in `/admin/pages/about` like any section, and adds a year by adding a heading with a list under it. The card of a section drawn as a timeline carries «Linie a timpului», and the text's help says how: «Cu anii ca titluri (2023, 2024…) și o listă sub fiecare, pe site textul devine o linie a timpului.»
+- **Colours and structure.** The rail and points are CSS on lists, in the theme's colour variables, so they follow the club's accent and the dark scheme (§711). The years stay `h3` headings and the steps list items, for a screen reader.
+
+**Refused.**
+- A form of its own for the timeline, with a date box and a text per step. The section's text already holds it, links and bold included, and a second editor would be one more thing to learn.
+- A switch on the section: the text's shape says it, and a text that stops being written by years is simply a text again.
+- «Azi» from the server alone: a static page would show yesterday's date for up to a day.
+- «acum N ani» on each step: the year's point says it once, and the steps keep their short lines (§1078).
+
+**Tested.** `tests/unit/content/about-timeline.test.ts` covers:
+- the club's file read as a timeline in both languages: every year; every step with its day, and its words from their first letter; the landmark alone marked; each body as the renderer's allowlist reads it;
+- no timeline for a heading that is not a year, for no heading, or for nothing written;
+- what the club may write: the day's colon inside or outside the bold, a dash, a step with no day, a bold line alone (the landmark), a picture under a year, an opening before the first year, an empty line, a year with nothing under it;
+- where «Azi» stands, and the years' words in both languages;
+- the line drawn: each year with its words, each step with its day, the landmark marked, and «Azi» between the past and what is to come, on the club's day rather than UTC's.
+
+`tests/unit/i18n/dates.test.ts` covers the island's whole weekday names, which join, capitalised, into exactly the server's long day in both languages.
+
+Baseline `BR-V5.48-2026-12-07`.

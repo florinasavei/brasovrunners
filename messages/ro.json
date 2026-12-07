@@ -12051,6 +12051,7 @@
       "listLabel": "Secțiunile, în ordinea de pe pagină",
       "untitled": "Fără titlu",
       "factsChip": "Din actele asociației",
+      "timelineChip": "Linie a timpului",
       "factsHelp": "Textul ei îl scrie site-ul, din actele asociației și fișierul clubului; ce apare alegeți în «Contact» → «Ce arată site-ul despre asociație». Aici o numiți, o mutați, o ascundeți sau o faceți text.",
       "language": {
         "ro": "Română",
@@ -12062,7 +12063,7 @@
       "factsTitleHelp": "Opțional, în ambele limbi sau în niciuna; gol, secțiunea se numește „{title}”.",
       "bodyRo": "Textul (română)",
       "bodyEn": "Textul (engleză)",
-      "bodyHelp": "Obligatoriu în ambele limbi: paragrafe, titluri, liste, linkuri, poze, filme și tabele.",
+      "bodyHelp": "Obligatoriu în ambele limbi: paragrafe, titluri, liste, linkuri, poze, filme și tabele. Cu anii ca titluri (2023, 2024…) și o listă sub fiecare, pe site textul devine o linie a timpului.",
       "textEmpty": "(gol)",
       "hidden": "Ascunsă",
       "englishMissing": "Fără engleză",
@@ -16677,6 +16678,7 @@
       "strava": "Pe Strava"
     },
     "originsTitle": "Cronologie",
+    "timelineToday": "Azi",
     "pressTitle": "În presă",
     "eventsTitle": "Evenimente importante",
     "runsTitle": "Când și unde alergăm",

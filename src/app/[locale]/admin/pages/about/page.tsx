@@ -15,6 +15,7 @@ import { type Locale, routing } from "@/i18n/routing";
 import { ABOUT_PAGE_TITLE_BOXES, ABOUT_TITLE_MAX, type AboutBox, aboutBoxName } from "@/modules/content/about/fields";
 import { type AboutSection, aboutPageOnSite, aboutSectionTitle, readAboutPageSettings } from "@/modules/content/about/page-settings";
 import { type AboutRoots, aboutRoots } from "@/modules/content/about/roots";
+import { timelineOf } from "@/modules/content/about/timeline";
 import PagesSubNav from "@/modules/content/pages/ui/PagesSubNav";
 import { hasRichTextContent, richTextToPlainText } from "@/modules/content/rich-text/domain/schema";
 import LazyRichTextEditor from "@/modules/content/rich-text/ui/LazyRichTextEditor";
@@ -460,6 +461,10 @@ function SectionRow(props: SectionProps & { section: AboutSection; version: numb
           </Box>
           <Box sx={FACTS_SX}>
             {section.kind === "facts" && <StatusChip glyph="club" variant="outlined" label={t("aboutPage.factsChip")} testId="about-card-facts" />}
+            {/* The page draws this text as a line (§1081): the years its headings, a list under each. */}
+            {section.kind === "text" && (timelineOf(section.body.ro) || timelineOf(section.body.en)) && (
+              <StatusChip glyph="timeline" variant="outlined" label={t("aboutPage.timelineChip")} testId="about-card-timeline" />
+            )}
             {!section.visible && <StatusChip glyph="hidden" label={t("aboutPage.hidden")} testId="about-card-hidden" />}
             {englishMissing && <StatusChip glyph="language" variant="outlined" color="warning" label={t("aboutPage.englishMissing")} testId="about-card-no-english" />}
           </Box>

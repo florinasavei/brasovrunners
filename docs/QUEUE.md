@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.48` | «Cronologie» drawn as a timeline, with «acum N ani» and «Azi» (§1081) |
 | `BR-V5.47` | «Anunț fixat» folded by a visitor stays folded in their browser (§1080) |
 | `BR-V5.46` | «Cronologie» ties RunningPedia, «Alergător cu jumătate de normă», Brașov Runners and the association, with the domain and its WHOIS (§1079) |
 | `BR-V5.45` | «Despre noi» cleaner, with when and where the club runs and its contacts on top (§1078) |

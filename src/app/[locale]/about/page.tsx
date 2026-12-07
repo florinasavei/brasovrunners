@@ -10,6 +10,8 @@ import { Fragment } from "react";
 import { routing } from "@/i18n/routing";
 import { type AboutPageSettings, aboutPageOnSite, aboutSectionsShown } from "@/modules/content/about/page-settings";
 import { type AboutRoots, aboutRoots } from "@/modules/content/about/roots";
+import { timelineOf } from "@/modules/content/about/timeline";
+import AboutTimeline from "@/modules/content/about/ui/AboutTimeline";
 import AboutUseful, { ABOUT_HEADING_SX, ABOUT_SECTION_GAP_SX } from "@/modules/content/about/ui/AboutUseful";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { clubId, sportsOrganizationJsonLd } from "@/modules/events/structured-data";
@@ -77,7 +79,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * title a heading where it has one, its text as the site's editor wrote it — pictures, films, tables, links to other sites in a
  * new tab. One section is the site's own: the association's facts as the site knows them (`aboutRoots`: whose the club is, the
  * legal name, the CIF, the founding day, the founder, the president, the club on Strava), the same everywhere they are stated,
- * under the club's title for it or «Rădăcini». Unpublished, it is a 404. A locale never shows the other language's text (§352): a
+ * under the club's title for it or «Rădăcini». A text whose every heading is a year — «Cronologie» — is drawn as a line, a point
+ * for each year and step and «Azi» at its end with today's date (§1081, `AboutTimeline`). Unpublished, it is a 404. A locale never shows the other language's text (§352): a
  * section written in neither is simply not there. Over them, what a visitor can use at once (§1078, `AboutUseful`): when and where
  * the club runs, from the calendar, and its profiles with the contact form.
  *
@@ -111,6 +114,7 @@ export default async function AboutPage({ params }: Props) {
         {sections.map((section) => {
           const headingId = `about-${section.id}`;
           const title = section.kind === "facts" ? (section.title ?? t("rootsTitle")) : section.title;
+          const timeline = section.kind === "text" ? timelineOf(section.body) : null;
           return (
             <Box
               key={section.id}
@@ -127,6 +131,8 @@ export default async function AboutPage({ params }: Props) {
               )}
               {section.kind === "facts" ? (
                 roots && <RootsFacts roots={roots} label={t("factsLabel")} words={t} />
+              ) : timeline ? (
+                <AboutTimeline timeline={timeline} locale={locale} now={now} todayWord={t("timelineToday")} />
               ) : (
                 // A list's items further apart, each step, event or article read alone, and a heading that opens the text — an
                 // event category's — straight under the section's title (§1070; the owner: «mai separate», «și fonturi și categorii»).
