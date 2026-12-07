@@ -259,13 +259,17 @@ export function formatTimeWithSeconds(date: Date, options: { locale: string; tim
  */
 export type CalendarDayWords = { weekdays: readonly string[]; months: readonly string[] };
 
-export function calendarDayWords(locale: string): CalendarDayWords {
+/**
+ * `weekday: "long"` gives the whole weekday's name instead, «luni» / "Monday": the long style of a day that starts a line, once
+ * the island capitalises it — «Cronologie»'s «Azi», a page the CDN keeps for a day, its date the browser's (§NNN).
+ */
+export function calendarDayWords(locale: string, weekday: "short" | "long" = "short"): CalendarDayWords {
   const intl = intlLocale(locale);
-  const weekday = formatter(intl, { weekday: "short", timeZone: "UTC" });
+  const weekdayName = formatter(intl, { weekday, timeZone: "UTC" });
   const dayMonthYear = formatter(intl, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   return {
     // 2024-01-01 is a Monday.
-    weekdays: [0, 1, 2, 3, 4, 5, 6].map((offset) => weekday.format(new Date(Date.UTC(2024, 0, 1 + offset, 12)))),
+    weekdays: [0, 1, 2, 3, 4, 5, 6].map((offset) => weekdayName.format(new Date(Date.UTC(2024, 0, 1 + offset, 12)))),
     months: Array.from({ length: 12 }, (_, month) =>
       dayMonthYear
         .formatToParts(new Date(Date.UTC(2024, month, 15, 12)))

@@ -219,6 +219,21 @@ describe("no date is formatted outside the helper", () => {
     expect(composeCalendarDay("30.09.2026", calendarDayWords("ro"))).toBe("");
   });
 
+  it("hands «Cronologie»'s «Azi» whole weekday names that join, capitalised, into exactly the helper's long day (§NNN)", () => {
+    for (const locale of ["ro", "en"]) {
+      const words = calendarDayWords(locale, "long");
+      for (let month = 1; month <= 12; month++) {
+        for (const day of [1, 7, 30]) {
+          const ymd = `2026-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          if (composeCalendarDay(ymd, words) === "") continue;
+          expect(capitalizeFirst(composeCalendarDay(ymd, words), locale)).toBe(formatCalendarDay(ymd, { locale, style: "long" }));
+        }
+      }
+    }
+    expect(capitalizeFirst(composeCalendarDay("2026-12-07", calendarDayWords("ro", "long")), "ro")).toBe("Luni, 7 dec. 2026");
+    expect(capitalizeFirst(composeCalendarDay("2026-12-08", calendarDayWords("en", "long")), "en")).toBe("Tuesday, 8 Dec 2026");
+  });
+
   it("leaves no client island to format a date itself", () => {
     const islands = files.filter((file) => /^\s*["']use client["']/.test(readFileSync(file, "utf8")));
     expect(islands.length).toBeGreaterThan(0);
