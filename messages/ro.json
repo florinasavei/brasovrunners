@@ -7624,7 +7624,7 @@
       "on": "Arată anunțul pe pagina «Alergări»",
       "onHelp": "Debifat, anunțul dispare de pe pagină; textul rămâne aici pentru data viitoare.",
       "open": "Arată textul întreg, deschis",
-      "openHelp": "Nebifat, pe pagină se vede doar titlul, iar textul se deschide la o apăsare.",
+      "openHelp": "Nebifat, pe pagină se vede doar titlul, iar textul se deschide la o apăsare. Cine îl strânge îl găsește strâns și data viitoare, până schimbi anunțul.",
       "language": {
         "ro": "Română",
         "en": "English"

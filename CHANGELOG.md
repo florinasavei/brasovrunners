@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.47-2026-12-07
+
+- **A folded «Anunț fixat» stays folded.** A visitor who folds the pinned notice on «Alergări» finds it folded next time too, in the same browser, until the club changes the notice. Its title stays in sight. §1080.
 ## BR-V5.46-2026-12-07
 
 - **«Cronologie» ties the names together.** The page «Alergător cu jumătate de normă», now RunningPedia, announces the first «Brasov Runners» group run. The RunningPedia site and blog name Amalia Ardeleanu, her projects and the group. The association is named after the page and the group. The domain is bought for the association, with a link to its WHOIS. §1079.

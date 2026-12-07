@@ -7624,7 +7624,7 @@
       "on": "Show the notice on the «Events» page",
       "onHelp": "Unticked, the notice leaves the page; the text stays here for next time.",
       "open": "Show the whole text, open",
-      "openHelp": "Unticked, the page shows only the title, and the text opens with a press.",
+      "openHelp": "Unticked, the page shows only the title, and the text opens with a press. A visitor who folds it finds it folded next time too, until you change the notice.",
       "language": {
         "ro": "Română",
         "en": "English"
