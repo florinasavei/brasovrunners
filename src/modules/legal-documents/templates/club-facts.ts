@@ -293,7 +293,7 @@ export const CLUB_ORIGINS: readonly ClubOrigin[] = clubOrigins();
 
 /**
  * A category of the group's notable events (§1070): its title in both languages, over its whole steps, oldest first; `editions`
- * where each step is an edition of one event, numbered on «Cronologie» in that order (§NNN).
+ * where each step is an edition of one event, numbered on «Cronologie» in that order (§1085).
  */
 export type ClubEventGroup = { readonly title: Readonly<Record<ClauseLocale, string>>; readonly editions?: boolean; readonly steps: readonly ClubOrigin[] };
 

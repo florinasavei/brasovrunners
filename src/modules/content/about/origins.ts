@@ -134,10 +134,10 @@ const heading = (text: string) => ({ type: "heading" as const, attrs: { level: 3
 /** A step on the line, and the event it is of — null for one of the club's own. */
 type LineStep = { step: ClubOrigin; event: string | null };
 
-/** An edition's word after its event's name (§NNN): «Crosul aniversar (ediția 2)», "The anniversary run (edition 2)". */
+/** An edition's word after its event's name (§1085): «Crosul aniversar (ediția 2)», "The anniversary run (edition 2)". */
 const EDITION: Record<Locale, string> = { ro: "ediția", en: "edition" };
 
-/** An event's steps on the line, each named by its event, an edition numbered in the order of its group's steps (§NNN). */
+/** An event's steps on the line, each named by its event, an edition numbered in the order of its group's steps (§1085). */
 function eventSteps(locale: Locale, group: ClubEventGroup, facts: ClubNamedFacts): LineStep[] {
   return group.steps.flatMap((step, index) =>
     told([step], facts).map((filled) => ({

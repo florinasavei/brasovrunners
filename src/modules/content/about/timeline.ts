@@ -24,7 +24,7 @@ export type TimelineStep = {
    * aniversar»); null for a step of the club's own.
    */
   category: string | null;
-  /** The event as the italic start writes it, an edition after its name included («Crosul aniversar (ediția 1)», §NNN). */
+  /** The event as the italic start writes it, an edition after its name included («Crosul aniversar (ediția 1)», §1085). */
   event: string | null;
   /** The step's words after its day: drawn by the site's renderer, as the editor wrote them. */
   body: RichTextDoc;
@@ -54,7 +54,7 @@ const CATEGORY_MAX = 48;
 /** What may part an event's italic name from the words: «*Crosul aniversar* – …», «*Crosul aniversar*: …», or inside it. */
 const AFTER_CATEGORY = /^\s*[:–—·-]\s*/;
 const ENDS_IN_PART = /^(.*?)\s*[:–—·-]\s*$/;
-/** A parenthesis after an event's name, «*Crosul aniversar (ediția 2)* – …»: the same event, under the same filter (§NNN). */
+/** A parenthesis after an event's name, «*Crosul aniversar (ediția 2)* – …»: the same event, under the same filter (§1085). */
 const EDITION_PART = /\s*\([^()]*\)$/;
 
 const textOf = (content: readonly RichTextText[] | undefined) => (content ?? []).map((node) => node.text).join("");

@@ -52,7 +52,7 @@ describe("§1081 «Cronologie» read as a timeline", () => {
       expect(new Set(timeline!.categories)).toEqual(new Set(CLUB_EVENTS.map((group) => group.title[locale])));
       for (const group of CLUB_EVENTS) expect(steps.filter((step) => step.category === group.title[locale])).toHaveLength(group.steps.length);
       expect(steps.filter((step) => step.category === null)).toHaveLength(CLUB_ORIGINS.length);
-      // An event of editions writes each step's edition after its name, in order, under the one filter; any other its name alone (§NNN).
+      // An event of editions writes each step's edition after its name, in order, under the one filter; any other its name alone (§1085).
       for (const group of CLUB_EVENTS) {
         const edition = (index: number) => `${group.title[locale]} (${locale === "ro" ? "ediția" : "edition"} ${index + 1})`;
         const named = steps.filter((step) => step.category === group.title[locale]).map((step) => step.event);
@@ -94,7 +94,7 @@ describe("§1081 «Cronologie» read as a timeline", () => {
           // An event's name in italic after the day, before a dash or with its colon; italic words with nothing parting them are words.
           [paragraph(text("4 mai", bold), text(": "), text("Wings for Life", italic), text(" – Prima ediție, "), text("la parc", link("https://example.org/parc")))],
           [paragraph(text("11 octombrie", bold), text(": "), text("Crosul aniversar:", italic), text(" A doua ediție"))],
-          // An edition in parentheses after the name: the same event, under its filter (§NNN).
+          // An edition in parentheses after the name: the same event, under its filter (§1085).
           [paragraph(text("12 octombrie", bold), text(": "), text("Crosul aniversar (ediția 3)", italic), text(" – Pe Tâmpa"))],
           [paragraph(text("Un nume în italic", italic), text(" urmat de cuvinte"))],
         ),

@@ -528,7 +528,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     // An event's step naming a fact that is unset goes alone; no events, the club's own steps alone.
     expect(lines(originsDoc("en", steps, { legalName: null, cif: null }, groups))).toEqual(["11 October: The group", "11 October: The run – The first edition: “Crosul”"]);
     expect(originsDoc("ro", steps, { legalName: null, cif: null })).toEqual(originsDoc("ro", steps, { legalName: null, cif: null }, []));
-    // An event of editions numbers its steps in their order, an edition left out keeping its number (§NNN).
+    // An event of editions numbers its steps in their order, an edition left out keeping its number (§1085).
     const runs = clubEventGroups([
       {
         ro: "Crosul",
