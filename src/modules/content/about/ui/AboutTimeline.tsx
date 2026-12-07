@@ -96,7 +96,7 @@ function Step({ step }: { step: TimelineStep }) {
           {step.day && step.category && " · "}
           {step.category && (
             <Box component="span" sx={{ color: "primary.main" }} data-testid="timeline-category">
-              {step.category}
+              {step.event}
             </Box>
           )}
         </Typography>

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.51-2026-12-07 -->
+<!-- PROJECT_BASELINE: BR-V5.52-2026-12-07 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.51-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.52-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32645,3 +32645,20 @@ Baseline `BR-V5.50-2026-12-07`.
 **Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the source and the step are added by hand.
 
 Baseline `BR-V5.51-2026-12-07`.
+
+## 1085. «Cronologie»: the anniversary run by its editions
+
+**The owner, 2026-12-07:** «și zi la crosul aniversar (ediția 1) (ediția 2) și așa mai departe».
+
+**Decision.**
+
+- An event's step may write an edition in parentheses after the event's italic name: «**11 octombrie**: *Crosul aniversar (ediția 1)* – …». The page writes it by the day: «11 octombrie · Crosul aniversar (ediția 1)». The timeline (§1081, §1083) reads the name without its parenthesis as the event, so the step stays under the event's one filter, «Crosul aniversar». The club numbers the next edition where it writes it, «(ediția 3)», and nothing else changes.
+- The club file marks an event whose steps are editions with `"editions": true`. The seed numbers its steps in their order, oldest first: «(ediția 1)», «(ediția 2)», and «(edition 1)» in English. A step left out keeps its number.
+- The anniversary run is such an event. Its words no longer say «Prima ediție» or «A doua ediție», since the number now says it: «Informală, la doi ani de la începuturile grupului…».
+- Wings for Life and the tests keep their names alone.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the club writes the edition after the name by hand.
+
+**Tested.** The timeline reads an edition after the name as the same event. The seed numbers an event of editions in order, and a step left out keeps its number. The page writes the edition by the day, under the event's one filter.
+
+Baseline `BR-V5.52-2026-12-07`.
