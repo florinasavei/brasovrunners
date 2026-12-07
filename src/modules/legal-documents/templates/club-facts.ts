@@ -203,16 +203,25 @@ export const CLUB_FOUNDED_ON: Date | null = /^\d{4}-\d{2}-\d{2}$/.test(CLUB_LEGA
 /** Who founded the club, as `club/legal.json` names them (§1062); null for a club whose file names nobody. */
 export const CLUB_FOUNDER_NAME: string | null = CLUB_LEGAL.founder?.trim() || null;
 
-/** The association's legal name and its CIF written bare, as the environment sets them; null where it does not (§1062). */
-export type ClubNamedFacts = { legalName: string | null; cif: string | null };
+/**
+ * The association's legal name and its CIF written bare, as the environment sets them; null where it does not (§1062). And the
+ * club's site's domain, for a step of `origins` that names it (§NNN); unsaid, none.
+ */
+export type ClubNamedFacts = { legalName: string | null; cif: string | null; domain?: string | null };
 
 /**
  * The club's words with the association's `{legalName}` and `{cif}` filled, so the club's file never carries them (§1062): the
- * `about` paragraph's, and a step's of `origins` (§1068). Null when a fact they name is unset — never a sentence with a hole.
+ * `about` paragraph's, and a step's of `origins` (§1068) — its address too, and the site's `{domain}` (§NNN), which no file
+ * but `SETUP.md` §26 writes (`AGENTS.md` §8). Null when a fact they name is unset — never a sentence with a hole.
  */
 export function withClubFacts(words: string, facts: ClubNamedFacts): string | null {
-  if ((words.includes("{legalName}") && !facts.legalName) || (words.includes("{cif}") && !facts.cif)) return null;
-  return words.split("{legalName}").join(facts.legalName ?? "").split("{cif}").join(facts.cif ?? "");
+  let filled = words;
+  for (const [name, value] of Object.entries({ legalName: facts.legalName, cif: facts.cif, domain: facts.domain ?? null })) {
+    if (!filled.includes(`{${name}}`)) continue;
+    if (!value) return null;
+    filled = filled.split(`{${name}}`).join(value);
+  }
+  return filled;
 }
 
 /**
@@ -233,8 +242,8 @@ export type ClubOrigin = {
   /** A milestone among the steps — the association's founding — written bold from its day to its end (§1069). */
   readonly landmark: boolean;
   /**
-   * The linked page's own title, verbatim: the link is on it alone — where the step's words name it, quoted, there (§1078), else
-   * after them (§1070); null, the words are the link.
+   * The linked page's own title, verbatim: the link is on it alone — where the step's words name it, there, quoted (§1078) or
+   * else bare, as «(WHOIS)» (§NNN); else after them, quoted (§1070); null, the words are the link.
    */
   readonly title: string | null;
   readonly url: string | null;

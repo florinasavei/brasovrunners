@@ -60,16 +60,18 @@ function quoted(locale: Locale, words: string): string {
 }
 
 /**
- * A step's words and its link (§1070, §1078): the link on the page's own title, quoted — where the words already name it so, in
- * place; else after them — and on the words themselves for a step that gives no title; no link for a step with no page.
+ * A step's words and its link (§1070, §1078, §NNN): the link on the page's own title — in place where the words name it, quoted
+ * in the language's own marks or else bare, as «(WHOIS)»; else after them, quoted — and on the words themselves for a step that
+ * gives no title; no link for a step with no page.
  */
 function stepWords(locale: Locale, step: ClubOrigin): Text[] {
   const words = step.words[locale];
   if (!step.url) return [plain(words)];
   if (!step.title) return [link(words, step.url)];
-  const title = quoted(locale, step.title);
+  const quotedTitle = quoted(locale, step.title);
+  const title = words.includes(quotedTitle) ? quotedTitle : step.title;
   const at = words.indexOf(title);
-  if (at === -1) return [plain(`${words}: `), link(title, step.url)];
+  if (at === -1) return [plain(`${words}: `), link(quotedTitle, step.url)];
   return [plain(words.slice(0, at)), link(title, step.url), plain(words.slice(at + title.length))];
 }
 
@@ -83,24 +85,44 @@ function stepLine(locale: Locale, step: ClubOrigin, day: string): Text[] {
 }
 
 /**
- * The association's name and CIF as the environment sets them (§1062): what a step's words may name, as `{legalName}` and
- * `{cif}` (§1068; the owner, 2026-12-04: «aici la „23 iulie 2025: Se înființează asociația sportivă a clubului, fără scop
- * patrimonial” zi și CIF-ul»).
+ * The club's site's domain (§NNN): the host of its real site — `PRODUCTION_SITE_URL` where that is set (QA's), else
+ * `APP_BASE_URL` (production's) — without its `www.`; none where that is no domain, as a developer's `localhost`.
  */
-function namedFacts(): ClubNamedFacts {
-  const facts = clubFactsFromEnv(env);
-  return { legalName: facts.legalName ?? null, cif: facts.registrationNumber ? bareRegistrationNumber(facts.registrationNumber) : null };
+export function siteDomain(address: string | undefined): string | null {
+  let host: string;
+  try {
+    host = new URL(address ?? "").hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+  return host.includes(".") && !/^[\d.]+$/.test(host) ? host : null;
 }
 
 /**
- * The steps whose words say all they name, the facts filled: a step whose words name a fact that is unset — in either language,
- * so both lists stay alike — is left out, never a sentence with a hole.
+ * The association's name and CIF as the environment sets them (§1062): what a step's words may name, as `{legalName}` and
+ * `{cif}` (§1068; the owner, 2026-12-04: «aici la „23 iulie 2025: Se înființează asociația sportivă a clubului, fără scop
+ * patrimonial” zi și CIF-ul»); and the site's `{domain}`, in its words and its address (§NNN; the owner, 2026-12-06, of the
+ * domain's step: «scrie și asociația și whois»).
+ */
+function namedFacts(): ClubNamedFacts {
+  const facts = clubFactsFromEnv(env);
+  return {
+    legalName: facts.legalName ?? null,
+    cif: facts.registrationNumber ? bareRegistrationNumber(facts.registrationNumber) : null,
+    domain: siteDomain(env.PRODUCTION_SITE_URL ?? env.APP_BASE_URL),
+  };
+}
+
+/**
+ * The steps whose words and address say all they name, the facts filled: a step naming a fact that is unset — in either language
+ * or in its address (§NNN), so both lists stay alike — is left out, never a sentence with a hole or a link to nowhere.
  */
 function told(steps: readonly ClubOrigin[], facts: ClubNamedFacts): ClubOrigin[] {
   return steps.flatMap((step): ClubOrigin[] => {
     const ro = withClubFacts(step.words.ro, facts);
     const en = withClubFacts(step.words.en, facts);
-    return ro === null || en === null ? [] : [{ ...step, words: { ro, en } }];
+    const url = step.url === null ? null : withClubFacts(step.url, facts);
+    return ro === null || en === null || (step.url !== null && url === null) ? [] : [{ ...step, url, words: { ro, en } }];
   });
 }
 

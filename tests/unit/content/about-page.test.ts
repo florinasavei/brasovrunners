@@ -11,13 +11,13 @@ import { CLUB_NAME } from "@/theme/brand";
  * facts' section — the association's records, each only while it is set, under the ticks of «Ce arată site-ul despre asociație»
  * for the club's pages — and «Cronologie» as the club's file seeds it.
  *
- * The club's own facts are made up here, as the identity's own tests make them up: the environment's legal name and CIF, the
- * founding day, the founder, the president and how the club began — except where the club's own file is held to every step it
+ * The club's own facts are made up here, as the identity's own tests make them up: the environment's legal name, CIF and real
+ * site, the founding day, the founder, the president and how the club began — except where the club's own file is held to every step it
  * writes.
  */
 vi.mock("@/shared/config/env", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/shared/config/env")>();
-  return { ...actual, env: { ...actual.env, CLUB_LEGAL_NAME: "Asociația Exemplu", CLUB_REGISTRATION_NUMBER: "CIF 00000000", CLUB_STRAVA_URL: undefined } };
+  return { ...actual, env: { ...actual.env, CLUB_LEGAL_NAME: "Asociația Exemplu", CLUB_REGISTRATION_NUMBER: "CIF 00000000", CLUB_STRAVA_URL: undefined, PRODUCTION_SITE_URL: "https://www.exemplu.test" } };
 });
 vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/modules/legal-documents/templates/club-facts")>();
@@ -48,7 +48,7 @@ vi.mock("@/modules/public-cache/reads", () => ({ cachedClubIdentityShown: async 
 const { DEFAULT_CLUB_IDENTITY_SHOWN } = await import("@/modules/contact/domain/club-identity");
 const { DEFAULT_ABOUT_PAGE, aboutSectionsShown, isMovedAboutAddress, parseAboutPageSettings } = await import("@/modules/content/about/page-settings");
 const { ABOUT_MAX_SECTIONS, aboutPageFieldsSchema, aboutPageTitleOf, aboutPageTitleSchema, aboutRowsOf, parseAboutMove } = await import("@/modules/content/about/fields");
-const { eventsDoc, foundedDay, originsDoc, pressDoc } = await import("@/modules/content/about/origins");
+const { eventsDoc, foundedDay, originsDoc, pressDoc, siteDomain } = await import("@/modules/content/about/origins");
 const { aboutRoots, factsDoc } = await import("@/modules/content/about/roots");
 const { CLUB_EVENTS, clubEventGroups, clubOrigins, clubStravaNote } = await import("@/modules/legal-documents/templates/club-facts");
 const { EMPTY_DOC, richTextSchema } = await import("@/modules/content/rich-text/domain/schema");
@@ -429,6 +429,28 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(originsDoc("en", lopsided, { legalName: "Asociația Exemplu", cif: null })).toEqual(EMPTY_DOC);
   });
 
+  it("names the site's domain from the environment, in a step's words and its address, and leaves the step out without one (§NNN)", () => {
+    const lookup = "https://lookup.example.test/whois?name={domain}";
+    const bought = clubOrigins([
+      { on: "2020-01-02", url: lookup, title: "WHOIS", ro: "Se cumpără domeniul {domain} (WHOIS) pentru „{legalName}”", en: "The domain {domain} (WHOIS) is bought for “{legalName}”" },
+      { on: "2018-11-15", ro: "Grupul", en: "The group" },
+    ]);
+    // The real site's, as this file sets it, without its `www.`: the words and the lookup's address both name it.
+    expect(lines(originsDoc("ro", bought))).toEqual(["15 noiembrie: Grupul", "2 ianuarie: Se cumpără domeniul exemplu.test (WHOIS) pentru „Asociația Exemplu”"]);
+    expect(JSON.stringify(originsDoc("en", bought))).toContain('"text":"WHOIS","marks":[{"type":"link","attrs":{"href":"https://lookup.example.test/whois?name=exemplu.test"}}]');
+    // No domain: the step goes from both languages, the others stay.
+    for (const domain of [null, undefined]) expect(lines(originsDoc("en", bought, { legalName: "Asociația Exemplu", cif: "00000000", domain }))).toEqual(["15 November: The group"]);
+    // An address naming it alone leaves the step out as well: never a link to nowhere.
+    const onlyAddress = clubOrigins([{ on: "2020-01-02", url: lookup, ro: "Domeniul", en: "The domain" }]);
+    expect(originsDoc("ro", onlyAddress, { legalName: null, cif: null })).toEqual(EMPTY_DOC);
+    // The real site's host, never a developer's machine: production's own address, or QA's `PRODUCTION_SITE_URL`.
+    expect(siteDomain("https://www.exemplu.test")).toBe("exemplu.test");
+    expect(siteDomain("https://qa.exemplu.test/")).toBe("qa.exemplu.test");
+    for (const address of ["http://localhost:47821", "http://127.0.0.1:3000", "http://[::1]:3000", "", undefined, "nu e o adresă"]) {
+      expect(siteDomain(address), String(address)).toBeNull();
+    }
+  });
+
   it("writes a landmark bold from its day to its end, its link kept, among the steps written as ever (§1069)", () => {
     const steps = clubOrigins([
       { on: "2018-11-15", ro: "Grupul", en: "The group" },
@@ -477,9 +499,22 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
       content: [{ content: [{ content: [{ text: "1 mai" }, { text: ": Prima " }, { text: "„Cursa”", marks: [link] }, { text: ", pe Tâmpa" }] }] }],
     });
     expect(lines(originsDoc("en", inPlace))).toEqual(["1 May: The first “Cursa”, on Tâmpa"]);
-    // The other language's marks are not the title's: „Cursa” in the English words is not linked in place.
+    // The other language's marks are not the title's: in the English words „Cursa” is the title named bare, linked there with
+    // the marks left around it, never written twice (§NNN).
     const otherMarks = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "„Cursa”", en: "„Cursa”" }]);
-    expect(lines(originsDoc("en", otherMarks))).toEqual(["1 May: „Cursa”: “Cursa”"]);
+    expect(lines(originsDoc("en", otherMarks))).toEqual(["1 May: „Cursa”"]);
+    expect(originsDoc("en", otherMarks).content?.[1]).toMatchObject({
+      content: [{ content: [{ content: [{ text: "1 May" }, { text: ": „" }, { text: "Cursa", marks: [link] }, { text: "”" }] }] }],
+    });
+    // A title the words name bare, as a lookup's name, is linked there (§NNN); where they name it both ways, the quoted one.
+    const bare = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "WHOIS", ro: "Domeniul (WHOIS)", en: "The domain (WHOIS)" }]);
+    expect(originsDoc("ro", bare).content?.[1]).toMatchObject({
+      content: [{ content: [{ content: [{ text: "1 mai" }, { text: ": Domeniul (" }, { text: "WHOIS", marks: [link] }, { text: ")" }] }] }],
+    });
+    const both = clubOrigins([{ on: "2020-05-01", url: "https://www.example.test/cursa", title: "Cursa", ro: "Cursa, adică „Cursa”", en: "Cursa, that is “Cursa”" }]);
+    expect(originsDoc("en", both).content?.[1]).toMatchObject({
+      content: [{ content: [{ content: [{ text: "1 May" }, { text: ": Cursa, that is " }, { text: "“Cursa”", marks: [link] }] }] }],
+    });
   });
 
   it("writes the events a heading per category over its steps, in the file's order, a category with nothing told left out (§1070)", () => {
@@ -554,7 +589,8 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
       expect(clubEventGroups(categories)).toHaveLength(categories.length);
       for (const category of categories) expect(clubOrigins(category.steps ?? []), category.ro).toHaveLength(category.steps?.length ?? 0);
     }
-    // With the association's facts set, every step is told and nothing is left to fill: only `{legalName}` and `{cif}` are.
+    // With the association's facts and the site's domain set, every step is told and nothing is left to fill: only `{legalName}`,
+    // `{cif}` and `{domain}` are (§NNN).
     const told = { ro: originsDoc("ro", clubOrigins()), en: originsDoc("en", clubOrigins()) };
     expect(lines(told.ro)).toHaveLength(written.length);
     expect(lines(told.en)).toHaveLength(written.length);
