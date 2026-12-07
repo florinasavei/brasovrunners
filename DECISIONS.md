@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.48-2026-12-07 -->
+<!-- PROJECT_BASELINE: BR-V5.49-2026-12-07 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.48-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.49-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32600,3 +32600,13 @@ Baseline `BR-V5.47-2026-12-07`.
 `tests/unit/i18n/dates.test.ts` covers the island's whole weekday names, which join, capitalised, into exactly the server's long day in both languages.
 
 Baseline `BR-V5.48-2026-12-07`.
+
+## 1082. «În presă»: The Woman on «Her Trail, Her Horizons»
+
+**The owner, 2026-12-07,** sent The Woman's article of 2 March 2026, «Her Trail, Her Horizons: eveniment dedicat femeilor în trail running, organizat la Brașov». It names, among the event's guests, Amalia Florentina Ardeleanu, «fondatoarea clubului de alergare Brașov runners».
+
+**Decision.** «În presă» gains the event, «„Her Trail, Her Horizons” la Brașov, cu Amalia Ardeleanu, fondatoarea Brașov Runners», between the Monday group run of 2023 and the podcast of April 2026, in date order. Its one source is The Woman, 2 March 2026, named by the publication alone, as every source is (§1078).
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the event is added by hand in «În presă».
+
+Baseline `BR-V5.49-2026-12-07`.
