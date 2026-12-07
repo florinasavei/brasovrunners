@@ -25,8 +25,8 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 
 const doc = (text: string) => ({ type: "doc" as const, content: [{ type: "paragraph" as const, content: [{ type: "text" as const, text }] }] });
 const pair = (ro: string, en: string) => ({ ro: doc(ro), en: doc(en) });
-/** The club file's own sections, «Cronologie», «Evenimente importante» and «În presă», where it writes any. */
-const fromFile = [...(CLUB_ORIGINS.length > 0 ? ["origins"] : []), ...(CLUB_EVENTS.length > 0 ? ["events"] : []), ...(CLUB_PRESS.length > 0 ? ["press"] : [])];
+/** The club file's own sections, «Cronologie» — its steps and its events' (§1083) — and «În presă», where it writes any. */
+const fromFile = [...(CLUB_ORIGINS.length > 0 || CLUB_EVENTS.length > 0 ? ["origins"] : []), ...(CLUB_PRESS.length > 0 ? ["press"] : [])];
 /** The page's sections a row saved before them reads as, but for the club file's steps and articles, which are the club's own. */
 const seeded = (ids: string[]) => [...ids.slice(0, ids.indexOf("facts") + 1), ...fromFile, ...ids.slice(ids.indexOf("facts") + 1)];
 

@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.50` | «Cronologie» holds the group's events, filtered by event (§1083) |
 | `BR-V5.49` | «În presă»: The Woman on «Her Trail, Her Horizons» (§1082) |
 | `BR-V5.48` | «Cronologie» drawn as a timeline, with «acum N ani» and «Azi» (§1081) |
 | `BR-V5.47` | «Anunț fixat» folded by a visitor stays folded in their browser (§1080) |

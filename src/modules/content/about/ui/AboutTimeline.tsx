@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { TIMELINE_LINE } from "@/theme/brand";
 import { type Timeline, type TimelineStep, todayIndex, yearsAgoWords } from "../timeline";
+import { TimelineFilter, type TimelineFilterOption } from "./TimelineFilter";
 import { TimelineToday, TimelineYearsAgo } from "./TimelineNow";
 
 /**
@@ -12,7 +13,9 @@ import { TimelineToday, TimelineYearsAgo } from "./TimelineNow";
  * is a filled point with its number and how long ago it was («acum 3 ani»); a step a ring with its day over its words; the
  * landmark (§1069) a filled point over a pale band; «Azi» the last point, filled and haloed, with today's date. The rail runs from
  * the first point to the last, never past them. The words are the club's, drawn by the site's renderer as the editor wrote them;
- * what depends on the day is the browser's (`TimelineNow`). A Server Component: the line is CSS on lists, no picture.
+ * what depends on the day is the browser's (`TimelineNow`). A Server Component: the line is CSS on lists, no picture. A step of an
+ * event (§1083) says the event by its day, and over a line that names any, the filters (`TimelineFilter`): the club's own steps,
+ * then each event, its rows marked with its id.
  *
  * The colours are the theme's (`TIMELINE_LINE`), so the line follows the club's accent and the dark scheme (§711).
  */
@@ -81,15 +84,21 @@ const AGO_SX = { fontSize: "0.8125rem", fontWeight: 600, lineHeight: "22px", px:
 
 function stepDot(step: TimelineStep): Dot {
   if (step.landmark) return LANDMARK_DOT;
-  return step.day ? DAY_DOT : WORDS_DOT;
+  return step.day || step.category ? DAY_DOT : WORDS_DOT;
 }
 
 function Step({ step }: { step: TimelineStep }) {
   const content = (
     <>
-      {step.day && (
+      {(step.day || step.category) && (
         <Typography component="p" sx={step.landmark ? { ...DAY_SX, color: "primary.main" } : DAY_SX}>
           {step.day}
+          {step.day && step.category && " · "}
+          {step.category && (
+            <Box component="span" sx={{ color: "primary.main" }} data-testid="timeline-category">
+              {step.category}
+            </Box>
+          )}
         </Typography>
       )}
       <Box sx={WORDS_SX}>
@@ -102,7 +111,13 @@ function Step({ step }: { step: TimelineStep }) {
 
 type Entry = { kind: "year"; year: number; steps: TimelineStep[] } | { kind: "today" };
 
-export default function AboutTimeline({ timeline, locale, now, todayWord }: { timeline: Timeline; locale: Locale; now: Date; todayWord: string }) {
+/** The id the club's own steps carry; an event's is `e` and its place among the line's events. */
+const CLUB_STEPS = "club";
+
+/** The page's words for the line: «Azi», and the filters' — «Toate», the club's own steps, the group's name. */
+export type TimelineWords = { today: string; all: string; club: string; filter: string };
+
+export default function AboutTimeline({ timeline, locale, now, words }: { timeline: Timeline; locale: Locale; now: Date; words: TimelineWords }) {
   // The server's day, the words the browser starts from (`TimelineNow`).
   const serverDay = calendarDayIn(now, CLUB_TIME_ZONE);
   const serverYear = Number(serverDay.slice(0, 4));
@@ -117,14 +132,18 @@ export default function AboutTimeline({ timeline, locale, now, todayWord }: { ti
   const starts = entries.map((_, index) => entries.slice(0, index).reduce((count, before) => count + size(before), 0));
   const rows = entries.reduce((count, entry) => count + size(entry), 0);
   const place = (row: number) => ({ first: row === 0, last: row === rows - 1 });
+  const idOf = (step: TimelineStep) => (step.category === null ? CLUB_STEPS : `e${timeline.categories.indexOf(step.category)}`);
+  const clubSteps = timeline.years.some((year) => year.steps.some((step) => step.category === null));
+  // Filters only over a line that names an event; the club's own steps one of them where there are any.
+  const options: TimelineFilterOption[] =
+    timeline.categories.length === 0
+      ? []
+      : [
+          ...(clubSteps ? [{ id: CLUB_STEPS, label: words.club, kind: "club" as const }] : []),
+          ...timeline.categories.map((category, index) => ({ id: `e${index}`, label: category, kind: "event" as const })),
+        ];
 
-  return (
-    <Box data-testid="about-timeline">
-      {timeline.intro && (
-        <Box sx={{ mb: 2, "& > p:last-of-type": { mb: 0 } }}>
-          <RichText body={timeline.intro} pictures="prose" />
-        </Box>
-      )}
+  const line = (
       <Box component="ol" sx={LIST_SX}>
         {entries.map((entry, index) => {
           if (entry.kind === "today") {
@@ -132,7 +151,7 @@ export default function AboutTimeline({ timeline, locale, now, todayWord }: { ti
               <Box key="today" component="li" data-testid="timeline-today" sx={rowSx(TODAY_DOT, place(starts[index]!), 3)}>
                 <Typography component="p" sx={{ m: 0, lineHeight: "24px" }}>
                   <Box component="strong" sx={{ color: "primary.main" }}>
-                    {todayWord}
+                    {words.today}
                   </Box>
                   <Box component="span" sx={{ color: "text.secondary" }}>
                     {" · "}
@@ -149,8 +168,16 @@ export default function AboutTimeline({ timeline, locale, now, todayWord }: { ti
           }
           const ago = [yearsAgoWords(locale, entry.year, serverYear), yearsAgoWords(locale, entry.year, serverYear + 1)] as const;
           return (
-            <Box key={`${entry.year}-${index}`} component="li" data-testid="timeline-year">
-              <Box sx={{ ...rowSx(YEAR_DOT, place(starts[index]!), entry.steps.length > 0 ? 1.5 : 3), display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: 1 }}>
+            <Box
+              key={`${entry.year}-${index}`}
+              component="li"
+              data-testid="timeline-year"
+              data-year-categories={[...new Set(entry.steps.map(idOf))].join(" ")}
+            >
+              <Box
+                data-year-row
+                sx={{ ...rowSx(YEAR_DOT, place(starts[index]!), entry.steps.length > 0 ? 1.5 : 3), display: "flex", alignItems: "center", flexWrap: "wrap", columnGap: 1 }}
+              >
                 <Typography component="h3" sx={YEAR_SX}>
                   {entry.year}
                 </Typography>
@@ -166,6 +193,7 @@ export default function AboutTimeline({ timeline, locale, now, todayWord }: { ti
                       component="li"
                       data-testid="timeline-step"
                       data-landmark={step.landmark || undefined}
+                      data-step-category={idOf(step)}
                       sx={rowSx(stepDot(step), place(starts[index]! + 1 + stepIndex), stepIndex === entry.steps.length - 1 ? 3 : 2)}
                     >
                       <Step step={step} />
@@ -177,6 +205,22 @@ export default function AboutTimeline({ timeline, locale, now, todayWord }: { ti
           );
         })}
       </Box>
+  );
+
+  return (
+    <Box data-testid="about-timeline">
+      {timeline.intro && (
+        <Box sx={{ mb: 2, "& > p:last-of-type": { mb: 0 } }}>
+          <RichText body={timeline.intro} pictures="prose" />
+        </Box>
+      )}
+      {options.length > 0 ? (
+        <TimelineFilter options={options} all={words.all} label={words.filter} railStart={YEAR_DOT.center}>
+          {line}
+        </TimelineFilter>
+      ) : (
+        line
+      )}
     </Box>
   );
 }

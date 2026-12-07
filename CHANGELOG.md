@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.50-2026-12-07
+
+- **«Cronologie» with the events, filtered** — Wings for Life, the shoe tests and the anniversary runs (informal) stand at their days among the club's own steps, each named by its event, with the filters «Toate», «Clubul» and one per event; «Evenimente importante» is no longer a section of its own. §1083.
 ## BR-V5.49-2026-12-07
 
 - **«În presă»: «Her Trail, Her Horizons»** — The Woman's article of 2 March 2026, which names the club's founder among the event's guests. §1082.

@@ -24,7 +24,7 @@ import {
   NO_TITLE,
   normalizeAboutTitle,
 } from "./fields";
-import { eventsDoc, originsDoc, pressDoc } from "./origins";
+import { pressDoc, seededTimeline } from "./origins";
 
 /**
  * «Despre noi» as a standard page (§1063): its address is the platform's (`/ro/despre-noi`, `/en/about`), its title too unless
@@ -107,26 +107,20 @@ const factsSection = (visible: boolean, title: AboutTitle = NO_TITLE): AboutFact
 const written = (pair: Pair) => hasRichTextContent(pair.ro) || hasRichTextContent(pair.en);
 
 /**
- * The page a row saved before sections showed (§1063), as sections: its text on top, the facts, «Cronologie», «Evenimente
- * importante» (§1070) and «În presă» (§1069) from the club's file — titled in the platform's words, the timeline's steps under a
- * heading per year, the events' per category, the press one list (§1078) — and «Rădăcini»'s text under them; each only where it says
- * something. The ids are words, the same at every read, so a form loaded from this answer saves against it.
+ * The page a row saved before sections showed (§1063), as sections: its text on top, the facts, «Cronologie» and «În presă»
+ * (§1069) from the club's file — titled in the platform's words, the timeline's steps under a heading per year with the events'
+ * among them (§1070, on the line since §1083), the press one list (§1078) — and «Rădăcini»'s text under them; each only where it
+ * says something. The ids are words, the same at every read, so a form loaded from this answer saves against it.
  */
 function sectionsBefore(stored: Record<string, unknown>): AboutSection[] {
   const sections: AboutSection[] = [];
   const body = pairOf(stored.body);
   if (written(body)) sections.push({ kind: "text", id: "body", visible: true, title: NO_TITLE, body });
   sections.push(factsSection(true));
-  const origins: Pair = { ro: originsDoc("ro"), en: originsDoc("en") };
+  const origins: Pair = { ro: seededTimeline("ro"), en: seededTimeline("en") };
   if (written(origins)) {
     const title = { ro: catalogueOf("ro").About.originsTitle, en: catalogueOf("en").About.originsTitle };
     sections.push({ kind: "text", id: "origins", visible: true, title, body: origins });
-  }
-  // The group's notable events by category (§1070): their own section, between the timeline and the press.
-  const events: Pair = { ro: eventsDoc("ro"), en: eventsDoc("en") };
-  if (written(events)) {
-    const title = { ro: catalogueOf("ro").About.eventsTitle, en: catalogueOf("en").About.eventsTitle };
-    sections.push({ kind: "text", id: "events", visible: true, title, body: events });
   }
   // The group in the press (§1069), its own section, the articles being more with every year; by event since §1075, one list
   // since §1078: each event in bold over one line of its sources.

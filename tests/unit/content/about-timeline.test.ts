@@ -1,8 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { CLUB_ORIGINS } from "@/modules/legal-documents/templates/club-facts";
-import { eventsDoc, originsDoc, pressDoc } from "@/modules/content/about/origins";
+import { CLUB_EVENTS, CLUB_ORIGINS } from "@/modules/legal-documents/templates/club-facts";
+import { originsDoc, pressDoc } from "@/modules/content/about/origins";
 import { timelineOf, todayIndex, yearsAgoWords, type TimelineYear } from "@/modules/content/about/timeline";
 import AboutTimeline from "@/modules/content/about/ui/AboutTimeline";
 import { EMPTY_DOC, parseRichText, readRichText, type RichTextDoc } from "@/modules/content/rich-text/domain/schema";
@@ -10,7 +10,8 @@ import { EMPTY_DOC, parseRichText, readRichText, type RichTextDoc } from "@/modu
 /**
  * §1081 — «Cronologie» drawn as a timeline: a text whose every heading is a year reads as one — its years, its steps, each step's
  * bold day off its words, the landmark (§1069) — whatever the club writes in the editor, and any other text is no timeline; the
- * page draws it as a line with «Azi» and today's date at its end, each year with how long ago it was.
+ * page draws it as a line with «Azi» and today's date at its end, each year with how long ago it was. Since §1083 the group's events
+ * are steps of it, each named by its event in italic, and the page filters the line by them.
  *
  * The association's name, CIF and site are made up, as the about page's own tests make them up; the steps are the club's file's.
  */
@@ -21,9 +22,10 @@ vi.mock("@/shared/config/env", async (importOriginal) => {
 
 const FACTS = { legalName: "Asociația Exemplu", cif: "00000000", domain: "exemplu.test" };
 
-type Mark = { type: "bold" } | { type: "link"; attrs: { href: string } };
+type Mark = { type: "bold" } | { type: "italic" } | { type: "link"; attrs: { href: string } };
 const text = (words: string, ...marks: Mark[]) => (marks.length > 0 ? { type: "text" as const, text: words, marks } : { type: "text" as const, text: words });
 const bold: Mark = { type: "bold" };
+const italic: Mark = { type: "italic" };
 const link = (href: string): Mark => ({ type: "link", attrs: { href } });
 const year = (words: string) => ({ type: "heading" as const, attrs: { level: 3 as const }, content: [text(words)] });
 const paragraph = (...content: ReturnType<typeof text>[]) => ({ type: "paragraph" as const, content });
@@ -36,15 +38,20 @@ const wordsOf = (body: RichTextDoc) =>
   (body.content ?? []).map((block) => (block.type === "paragraph" ? (block.content ?? []).map((node) => node.text).join("") : `[${block.type}]`)).join(" / ");
 
 describe("§1081 «Cronologie» read as a timeline", () => {
-  it("reads the club's file as the page seeds it: every year, every step with its day, the landmark alone marked", () => {
+  it("reads the club's file as the page seeds it: every year, every step with its day, each event's named, the landmark alone marked", () => {
+    const eventSteps = CLUB_EVENTS.flatMap((group) => group.steps);
     for (const locale of ["ro", "en"] as const) {
-      const timeline = timelineOf(originsDoc(locale, CLUB_ORIGINS, FACTS));
+      const timeline = timelineOf(originsDoc(locale, CLUB_ORIGINS, FACTS, CLUB_EVENTS));
       expect(timeline).not.toBeNull();
-      const years = [...new Set(CLUB_ORIGINS.map((step) => Number(step.on.slice(0, 4))))].sort();
+      const years = [...new Set([...CLUB_ORIGINS, ...eventSteps].map((step) => Number(step.on.slice(0, 4))))].sort();
       expect(timeline!.intro).toBeNull();
       expect(timeline!.years.map((one) => one.year)).toEqual(years);
       const steps = timeline!.years.flatMap((one) => one.steps);
-      expect(steps).toHaveLength(CLUB_ORIGINS.length);
+      expect(steps).toHaveLength(CLUB_ORIGINS.length + eventSteps.length);
+      // Each event's steps are its, by its name; the club's own are nobody's; every event is a filter.
+      expect(new Set(timeline!.categories)).toEqual(new Set(CLUB_EVENTS.map((group) => group.title[locale])));
+      for (const group of CLUB_EVENTS) expect(steps.filter((step) => step.category === group.title[locale])).toHaveLength(group.steps.length);
+      expect(steps.filter((step) => step.category === null)).toHaveLength(CLUB_ORIGINS.length);
       for (const step of steps) {
         expect(step.day, wordsOf(step.body)).toMatch(/^\d{1,2} \p{L}+$/u);
         // The words start at their first letter: no colon, no space left from the day.
@@ -58,7 +65,6 @@ describe("§1081 «Cronologie» read as a timeline", () => {
   });
 
   it("is no timeline with a heading that is not a year, with no heading at all, or with nothing written", () => {
-    expect(timelineOf(eventsDoc("ro"))).toBeNull();
     expect(timelineOf(pressDoc("ro"))).toBeNull();
     expect(timelineOf(EMPTY_DOC)).toBeNull();
     expect(timelineOf(doc(year("2023"), list([paragraph(text("1 martie", bold), text(": Prima"))]), year("Planuri"), paragraph(text("Mai multe"))))).toBeNull();
@@ -78,6 +84,10 @@ describe("§1081 «Cronologie» read as a timeline", () => {
           [paragraph(text("Doar cuvinte îngroșate", bold))],
           [paragraph(text("Important", bold), text(" fără niciun semn după"))],
           [paragraph(text("9 octombrie", bold), text(": Primul rând")), paragraph(text("Al doilea rând"))],
+          // An event's name in italic after the day, before a dash or with its colon; italic words with nothing parting them are words.
+          [paragraph(text("4 mai", bold), text(": "), text("Wings for Life", italic), text(" – Prima ediție, "), text("la parc", link("https://example.org/parc")))],
+          [paragraph(text("11 octombrie", bold), text(": "), text("Crosul aniversar:", italic), text(" A doua ediție"))],
+          [paragraph(text("Un nume în italic", italic), text(" urmat de cuvinte"))],
         ),
         paragraph(),
         year("2024"),
@@ -97,7 +107,12 @@ describe("§1081 «Cronologie» read as a timeline", () => {
       [null, "Doar cuvinte îngroșate", true],
       [null, "Important fără niciun semn după", false],
       ["9 octombrie", "Primul rând / Al doilea rând", false],
+      ["4 mai", "Prima ediție, la parc", false],
+      ["11 octombrie", "A doua ediție", false],
+      [null, "Un nume în italic urmat de cuvinte", false],
     ]);
+    expect(first!.steps.map((step) => step.category)).toEqual([null, null, null, null, null, null, "Wings for Life", "Crosul aniversar", null]);
+    expect(timeline!.categories).toEqual(["Wings for Life", "Crosul aniversar"]);
     // The link stays on its words.
     expect(JSON.stringify(first!.steps[1]!.body)).toContain('"href":"https://example.org/tampa"');
     // The empty paragraph is no step; a picture is one, with no day; a paragraph under a year is one.
@@ -133,12 +148,14 @@ describe("§1081 «Cronologie» read as a timeline", () => {
   });
 });
 
+const WORDS = {
+  ro: { today: "Azi", all: "Toate", club: "Clubul", filter: "Filtrează cronologia" },
+  en: { today: "Today", all: "All", club: "The club", filter: "Filter the timeline" },
+};
+
 /** Rendered as the server sends it, Emotion's `<style>` elements out. */
 const render = (body: RichTextDoc, locale: "ro" | "en", now: Date) =>
-  renderToStaticMarkup(createElement(AboutTimeline, { timeline: timelineOf(body)!, locale, now, todayWord: locale === "ro" ? "Azi" : "Today" })).replace(
-    /<style[^>]*>[\s\S]*?<\/style>/g,
-    "",
-  );
+  renderToStaticMarkup(createElement(AboutTimeline, { timeline: timelineOf(body)!, locale, now, words: WORDS[locale] })).replace(/<style[^>]*>[\s\S]*?<\/style>/g, "");
 
 describe("§1081 «Cronologie» drawn as a line", () => {
   const BODY = doc(
@@ -172,5 +189,31 @@ describe("§1081 «Cronologie» drawn as a line", () => {
     const html = render(BODY, "en", NOW);
     expect([...html.matchAll(/data-testid="timeline-ago"[^>]*>([^<]*)</g)].map((match) => match[1])).toEqual(["2 years ago", "last year", "next year"]);
     expect(html).toContain('<time dateTime="2026-12-08">Tuesday, 8 Dec 2026</time>');
+    // A line that names no event has no filters.
+    expect(html).not.toContain("timeline-filters");
+  });
+
+  it("names each event's step by its event and offers a filter for the club's own steps and each event, its rows marked", () => {
+    const html = render(
+      doc(
+        year("2024"),
+        list(
+          [paragraph(text("14 februarie", bold), text(": Prima postare"))],
+          [paragraph(text("1 mai", bold), text(": "), text("Crosul aniversar", italic), text(" – Prima ediție"))],
+        ),
+        year("2025"),
+        list([paragraph(text("4 mai", bold), text(": "), text("Wings for Life", italic), text(" – Prima ediție"))]),
+      ),
+      "ro",
+      NOW,
+    );
+    expect(html).toContain('role="group" aria-label="Filtrează cronologia" data-testid="timeline-filters"');
+    expect([...html.matchAll(/<span class="MuiChip-label[^"]*">([^<]*)<\/span>/g)].map((match) => match[1])).toEqual(["Toate", "Clubul", "Crosul aniversar", "Wings for Life"]);
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect([...html.matchAll(/data-step-category="([^"]*)"/g)].map((match) => match[1])).toEqual(["club", "e0", "e1"]);
+    expect([...html.matchAll(/data-year-categories="([^"]*)"/g)].map((match) => match[1])).toEqual(["club e0", "e1"]);
+    // The event's name by its day, the words without it.
+    expect(html).toMatch(/>1 mai · <span[^>]*data-testid="timeline-category"[^>]*>Crosul aniversar<\/span><\/p>.*Prima ediție/);
+    expect(html).not.toContain("– Prima ediție");
   });
 });
