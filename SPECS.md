@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.45-2026-12-06 -->
+<!-- PROJECT_BASELINE: BR-V5.46-2026-12-07 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.45-2026-12-06`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.46-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
