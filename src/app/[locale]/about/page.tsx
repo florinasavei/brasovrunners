@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * new tab. One section is the site's own: the association's facts as the site knows them (`aboutRoots`: whose the club is, the
  * legal name, the CIF, the founding day, the founder, the president, the club on Strava), the same everywhere they are stated,
  * under the club's title for it or «Rădăcini». A text whose every heading is a year — «Cronologie» — is drawn as a line, a point
- * for each year and step and «Azi» at its end with today's date (§1081, `AboutTimeline`), filtered by the events it names (§NNN).
+ * for each year and step and «Azi» at its end with today's date (§1081, `AboutTimeline`), filtered by the events it names (§1083).
  * Unpublished, it is a 404. A locale never shows the other language's text (§352): a
  * section written in neither is simply not there. Over them, what a visitor can use at once (§1078, `AboutUseful`): when and where
  * the club runs, from the calendar, and its profiles with the contact form.

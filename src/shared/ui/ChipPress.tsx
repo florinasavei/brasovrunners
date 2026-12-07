@@ -7,7 +7,7 @@ import type { ComponentType } from "react";
 
 /**
  * A small chip that is a button, inside a 44-pixel target: `ChipLink`'s look for a choice made in the page itself, which hides
- * what the server drew rather than asks for another page — «Cronologie»'s filters (§NNN). Pressed, it is filled in the brand
+ * what the server drew rather than asks for another page — «Cronologie»'s filters (§1083). Pressed, it is filled in the brand
  * colour, as the filter in force, and says so with `aria-pressed`. Its glyph before the words (§521), handed in as the icon
  * component itself, one file per glyph (§90), as `PressButton`'s. The chip is a `<span>`, as a button's content must be.
  */

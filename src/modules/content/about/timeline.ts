@@ -10,7 +10,7 @@ import { hasRichTextContent, type RichTextBlock, type RichTextDoc, type RichText
  * year is read here as a timeline, and the page draws it as one; any other text is drawn as it was written. Nothing is kept
  * apart from the text, so the timeline is edited where every section is, and a text that stops reading as one is simply a text.
  *
- * Its events in it, filtered by event (§NNN; the owner, 2026-12-07: «astea sa fie combinate si editabile si filtrabile»): a step
+ * Its events in it, filtered by event (§1083; the owner, 2026-12-07: «astea sa fie combinate si editabile si filtrabile»): a step
  * whose words start with an event's name in italic, «**11 octombrie**: *Crosul aniversar* – Prima ediție…», is that event's, and
  * the page offers a filter for each event the line names; a step with none is the club's own.
  */

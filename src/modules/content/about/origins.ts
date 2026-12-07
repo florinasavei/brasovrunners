@@ -21,7 +21,7 @@ import { env } from "@/shared/config/env";
  * under each year's heading since §1078 (the owner, 2026-12-06: «trebuie un format mai drăguț și mai clean», choosing «Pe ani,
  * rânduri scurte»): each step its day, then its words, the link on the page's own title; no site's name after it and no quote
  * under it. A landmark, the association's founding, bold from its day to its end (§1069). The group's notable events (§1070) on the
- * same line since §NNN, each step at its day, named by its event in italic, so the page can filter by it. Only the seed of a page
+ * same line since §1083, each step at its day, named by its event in italic, so the page can filter by it. Only the seed of a page
  * saved before it had sections (`page-settings.ts`): from the first save on, the words are the club's, kept in the page's row, and
  * this file is no longer read for them.
  */
@@ -78,7 +78,7 @@ function stepWords(locale: Locale, step: ClubOrigin): Text[] {
 }
 
 /**
- * A step's line: its day in bold, then an event's step its event's name in italic and « – » (§NNN), then its words (`stepWords`). A
+ * A step's line: its day in bold, then an event's step its event's name in italic and « – » (§1083), then its words (`stepWords`). A
  * landmark is bold from its day to its end, so it stands out among the steps (§1069; the owner, 2026-12-04, of the association's
  * founding: «trebuie marcat diferit, ca și landmark»).
  */
@@ -136,7 +136,7 @@ type LineStep = { step: ClubOrigin; event: string | null };
 
 /**
  * The steps as one document in `locale` (§1078): each year a heading over its steps' list, oldest first, the day written without
- * the year its heading says; the events' steps (§1070) among them since §NNN, each at its day, named by its event, a step of the
+ * the year its heading says; the events' steps (§1070) among them since §1083, each at its day, named by its event, a step of the
  * club's own first on a day both have; the empty document for a club whose file tells none.
  */
 export function originsDoc(
@@ -167,7 +167,7 @@ export function originsDoc(
   };
 }
 
-/** «Cronologie» as the page seeds it (§NNN): the club's own steps and its events' on one line. */
+/** «Cronologie» as the page seeds it (§1083): the club's own steps and its events' on one line. */
 export const seededTimeline = (locale: Locale): RichTextDoc => originsDoc(locale, CLUB_ORIGINS, namedFacts(), CLUB_EVENTS);
 
 /**

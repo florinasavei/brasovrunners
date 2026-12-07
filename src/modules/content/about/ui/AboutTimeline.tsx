@@ -14,7 +14,7 @@ import { TimelineToday, TimelineYearsAgo } from "./TimelineNow";
  * landmark (§1069) a filled point over a pale band; «Azi» the last point, filled and haloed, with today's date. The rail runs from
  * the first point to the last, never past them. The words are the club's, drawn by the site's renderer as the editor wrote them;
  * what depends on the day is the browser's (`TimelineNow`). A Server Component: the line is CSS on lists, no picture. A step of an
- * event (§NNN) says the event by its day, and over a line that names any, the filters (`TimelineFilter`): the club's own steps,
+ * event (§1083) says the event by its day, and over a line that names any, the filters (`TimelineFilter`): the club's own steps,
  * then each event, its rows marked with its id.
  *
  * The colours are the theme's (`TIMELINE_LINE`), so the line follows the club's accent and the dark scheme (§711).

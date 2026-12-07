@@ -10,7 +10,7 @@ import { EMPTY_DOC, parseRichText, readRichText, type RichTextDoc } from "@/modu
 /**
  * §1081 — «Cronologie» drawn as a timeline: a text whose every heading is a year reads as one — its years, its steps, each step's
  * bold day off its words, the landmark (§1069) — whatever the club writes in the editor, and any other text is no timeline; the
- * page draws it as a line with «Azi» and today's date at its end, each year with how long ago it was. Since §NNN the group's events
+ * page draws it as a line with «Azi» and today's date at its end, each year with how long ago it was. Since §1083 the group's events
  * are steps of it, each named by its event in italic, and the page filters the line by them.
  *
  * The association's name, CIF and site are made up, as the about page's own tests make them up; the steps are the club's file's.

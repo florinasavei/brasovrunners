@@ -313,7 +313,7 @@ const PUBLIC_PREFIXES = [
   "src/modules/content/rich-text/ui/RichTextVideo.tsx",
   // «Despre noi»'s runs and contacts over the club's sections (§1078): the visitor's, drawn by the public page alone.
   "src/modules/content/about/ui/AboutUseful.tsx",
-  // «Cronologie»'s filters over the same page's timeline (§NNN): the visitor's, each with its one glyph file.
+  // «Cronologie»'s filters over the same page's timeline (§1083): the visitor's, each with its one glyph file.
   "src/modules/content/about/ui/TimelineFilter.tsx",
 ];
 const BACKOFFICE_FILES: ReadonlySet<string> = new Set([

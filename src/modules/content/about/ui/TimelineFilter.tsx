@@ -14,7 +14,7 @@ export type TimelineFilterOption = { id: string; label: string; kind: "club" | "
 const GLYPH = { club: GroupsIcon, event: EventIcon } as const;
 
 /**
- * «Cronologie»'s filters (§NNN): «Toate», then the club's own steps and each event the line names, one at a time. The line is the
+ * «Cronologie»'s filters (§1083): «Toate», then the club's own steps and each event the line names, one at a time. The line is the
  * server's, drawn whole; choosing a filter only hides, by the ids on its rows, the steps of the others and the years left with
  * none, and starts the rail at the first year still shown. With scripts off, the whole line stays.
  */

@@ -109,7 +109,7 @@ const written = (pair: Pair) => hasRichTextContent(pair.ro) || hasRichTextConten
 /**
  * The page a row saved before sections showed (§1063), as sections: its text on top, the facts, «Cronologie» and «În presă»
  * (§1069) from the club's file — titled in the platform's words, the timeline's steps under a heading per year with the events'
- * among them (§1070, on the line since §NNN), the press one list (§1078) — and «Rădăcini»'s text under them; each only where it
+ * among them (§1070, on the line since §1083), the press one list (§1078) — and «Rădăcini»'s text under them; each only where it
  * says something. The ids are words, the same at every read, so a form loaded from this answer saves against it.
  */
 function sectionsBefore(stored: Record<string, unknown>): AboutSection[] {

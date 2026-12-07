@@ -127,7 +127,7 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
     expect(settings.sections).toEqual([
       { kind: "text", id: "body", visible: true, title: NO_TITLE, body: pair("Suntem clubul.", "We are the club.") },
       FACTS,
-      // The club file's steps and its events' on one line (§NNN): no section of the events' own.
+      // The club file's steps and its events' on one line (§1083): no section of the events' own.
       { ...origins, body: { ro: seededTimeline("ro"), en: seededTimeline("en") } },
       { ...press, body: { ro: pressDoc("ro"), en: pressDoc("en") } },
       { kind: "text", id: "roots", visible: true, title: NO_TITLE, body: pair("Am pornit.", "We set off.") },
@@ -514,7 +514,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     });
   });
 
-  it("writes the events on the line at their days, each named by its event in italic, one told left out (§1070, §NNN)", () => {
+  it("writes the events on the line at their days, each named by its event in italic, one told left out (§1070, §1083)", () => {
     const groups = clubEventGroups([
       { ro: "Crosul", en: "The run", steps: [{ on: "2021-10-11", url: "https://www.example.test/cros", title: "Crosul", ro: "Prima ediție", en: "The first edition" }] },
       { ro: "Asociația", en: "The association", steps: [{ on: "2020-01-02", ro: "CIF {cif}", en: "CIF {cif}" }] },
@@ -595,7 +595,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     expect(lines(told.ro)).toHaveLength(written.length);
     expect(lines(told.en)).toHaveLength(written.length);
     expect(JSON.stringify(told)).not.toMatch(/\{\w+\}/);
-    // With its events on the same line (§NNN): every step of theirs told too.
+    // With its events on the same line (§1083): every step of theirs told too.
     const events = clubEventGroups((clubLegal as ClubLegalClauses).events ?? []);
     expect(lines(originsDoc("ro", clubOrigins(), undefined, events))).toHaveLength(written.length + events.flatMap((group) => group.steps).length);
     // Its press (§1078): every event there, and each source's words its publication's name alone — no title, no quote.
