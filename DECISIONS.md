@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.50-2026-12-07 -->
+<!-- PROJECT_BASELINE: BR-V5.51-2026-12-07 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.50-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.51-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32631,3 +32631,17 @@ Baseline `BR-V5.49-2026-12-07`.
 **Tested.** The timeline reads each step's event, and the club file's steps and events as one line. The page offers the filters and marks each row with its event. In a browser, on a phone and on a desktop, each filter shows its own steps alone, with the rail starting at the first year shown.
 
 Baseline `BR-V5.50-2026-12-07`.
+
+## 1084. «Despre noi»: the «Start Now!» podcast's video, and «Her Trail, Her Horizons» on «Cronologie»
+
+**The owner, 2026-12-07,** sent the video of G4Media's podcast «Start Now!» on YouTube: «La aia cu G4Media pune și YouTube video… adică bine la același articol».
+
+**Decision.** The podcast «Start Now!» (§1072, §1075) gains its video as a second source, after G4Media: «YouTube», 16 April 2026. It is named by the platform alone, as every source is named by its publication (§1078). The day is the article's, which announced the episode «astăzi pe G4Media»; this session could not read the video's page, and the owner corrects the day if the video's differs. The link is the video's own address, without the second it was copied at.
+
+**The owner, the same day,** of The Woman's article of 2 March 2026 (§1082): «pune mai repede asta cu Her Trail her Horizon». Asked what that meant, they chose to have it in «Cronologie» as well.
+
+**Decision.** «Cronologie» gains a step of the club's own on 2 March 2026, the article's day: «The Woman scrie despre „Her Trail, Her Horizons”, eveniment dedicat femeilor în trail running, la Brașov, cu Amalia Ardeleanu, fondatoarea Brașov Runners, printre invitați». The link is on the event's name, as on every step whose words quote the page's title (§1078). The step tells what the article says on its day, not the event's own day, which the article's page in this session could not confirm. «În presă» keeps the article as it is.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the source and the step are added by hand.
+
+Baseline `BR-V5.51-2026-12-07`.
