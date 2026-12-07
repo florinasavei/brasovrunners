@@ -52,6 +52,13 @@ describe("§1081 «Cronologie» read as a timeline", () => {
       expect(new Set(timeline!.categories)).toEqual(new Set(CLUB_EVENTS.map((group) => group.title[locale])));
       for (const group of CLUB_EVENTS) expect(steps.filter((step) => step.category === group.title[locale])).toHaveLength(group.steps.length);
       expect(steps.filter((step) => step.category === null)).toHaveLength(CLUB_ORIGINS.length);
+      // An event of editions writes each step's edition after its name, in order, under the one filter; any other its name alone (§NNN).
+      for (const group of CLUB_EVENTS) {
+        const edition = (index: number) => `${group.title[locale]} (${locale === "ro" ? "ediția" : "edition"} ${index + 1})`;
+        const named = steps.filter((step) => step.category === group.title[locale]).map((step) => step.event);
+        expect(named).toEqual(group.steps.map((_, index) => (group.editions ? edition(index) : group.title[locale])));
+      }
+      expect(steps.filter((step) => step.category === null).map((step) => step.event)).toEqual(CLUB_ORIGINS.map(() => null));
       for (const step of steps) {
         expect(step.day, wordsOf(step.body)).toMatch(/^\d{1,2} \p{L}+$/u);
         // The words start at their first letter: no colon, no space left from the day.
@@ -87,6 +94,8 @@ describe("§1081 «Cronologie» read as a timeline", () => {
           // An event's name in italic after the day, before a dash or with its colon; italic words with nothing parting them are words.
           [paragraph(text("4 mai", bold), text(": "), text("Wings for Life", italic), text(" – Prima ediție, "), text("la parc", link("https://example.org/parc")))],
           [paragraph(text("11 octombrie", bold), text(": "), text("Crosul aniversar:", italic), text(" A doua ediție"))],
+          // An edition in parentheses after the name: the same event, under its filter (§NNN).
+          [paragraph(text("12 octombrie", bold), text(": "), text("Crosul aniversar (ediția 3)", italic), text(" – Pe Tâmpa"))],
           [paragraph(text("Un nume în italic", italic), text(" urmat de cuvinte"))],
         ),
         paragraph(),
@@ -109,9 +118,11 @@ describe("§1081 «Cronologie» read as a timeline", () => {
       ["9 octombrie", "Primul rând / Al doilea rând", false],
       ["4 mai", "Prima ediție, la parc", false],
       ["11 octombrie", "A doua ediție", false],
+      ["12 octombrie", "Pe Tâmpa", false],
       [null, "Un nume în italic urmat de cuvinte", false],
     ]);
-    expect(first!.steps.map((step) => step.category)).toEqual([null, null, null, null, null, null, "Wings for Life", "Crosul aniversar", null]);
+    expect(first!.steps.map((step) => step.category)).toEqual([null, null, null, null, null, null, "Wings for Life", "Crosul aniversar", "Crosul aniversar", null]);
+    expect(first!.steps.map((step) => step.event)).toEqual([null, null, null, null, null, null, "Wings for Life", "Crosul aniversar", "Crosul aniversar (ediția 3)", null]);
     expect(timeline!.categories).toEqual(["Wings for Life", "Crosul aniversar"]);
     // The link stays on its words.
     expect(JSON.stringify(first!.steps[1]!.body)).toContain('"href":"https://example.org/tampa"');
@@ -199,7 +210,7 @@ describe("§1081 «Cronologie» drawn as a line", () => {
         year("2024"),
         list(
           [paragraph(text("14 februarie", bold), text(": Prima postare"))],
-          [paragraph(text("1 mai", bold), text(": "), text("Crosul aniversar", italic), text(" – Prima ediție"))],
+          [paragraph(text("1 mai", bold), text(": "), text("Crosul aniversar (ediția 1)", italic), text(" – Prima ediție"))],
         ),
         year("2025"),
         list([paragraph(text("4 mai", bold), text(": "), text("Wings for Life", italic), text(" – Prima ediție"))]),
@@ -212,8 +223,8 @@ describe("§1081 «Cronologie» drawn as a line", () => {
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect([...html.matchAll(/data-step-category="([^"]*)"/g)].map((match) => match[1])).toEqual(["club", "e0", "e1"]);
     expect([...html.matchAll(/data-year-categories="([^"]*)"/g)].map((match) => match[1])).toEqual(["club e0", "e1"]);
-    // The event's name by its day, the words without it.
-    expect(html).toMatch(/>1 mai · <span[^>]*data-testid="timeline-category"[^>]*>Crosul aniversar<\/span><\/p>.*Prima ediție/);
+    // The event's name by its day, its edition with it, the words without it; the filter is the event's alone.
+    expect(html).toMatch(/>1 mai · <span[^>]*data-testid="timeline-category"[^>]*>Crosul aniversar \(ediția 1\)<\/span><\/p>.*Prima ediție/);
     expect(html).not.toContain("– Prima ediție");
   });
 });

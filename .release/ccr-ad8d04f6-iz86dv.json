@@ -1,0 +1,13 @@
+{
+  "branch": "ccr-ad8d04f6-iz86dv",
+  "decisionsTitle": "«Cronologie»: the anniversary run by its editions",
+  "decisionsSection": "**The owner, 2026-12-07:** «și zi la crosul aniversar (ediția 1) (ediția 2) și așa mai departe».\n\n**Decision.**\n\n- An event's step may write an edition in parentheses after the event's italic name: «**11 octombrie**: *Crosul aniversar (ediția 1)* – …». The page writes it by the day: «11 octombrie · Crosul aniversar (ediția 1)». The timeline (§1081, §1083) reads the name without its parenthesis as the event, so the step stays under the event's one filter, «Crosul aniversar». The club numbers the next edition where it writes it, «(ediția 3)», and nothing else changes.\n- The club file marks an event whose steps are editions with `\"editions\": true`. The seed numbers its steps in their order, oldest first: «(ediția 1)», «(ediția 2)», and «(edition 1)» in English. A step left out keeps its number.\n- The anniversary run is such an event. Its words no longer say «Prima ediție» or «A doua ediție», since the number now says it: «Informală, la doi ani de la începuturile grupului…».\n- Wings for Life and the tests keep their names alone.\n\n**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the club writes the edition after the name by hand.\n\n**Tested.** The timeline reads an edition after the name as the same event. The seed numbers an event of editions in order, and a step left out keeps its number. The page writes the edition by the day, under the event's one filter.",
+  "changelogLine": "- **«Cronologie»: the anniversary run by its editions** — «Crosul aniversar (ediția 1)» and «(ediția 2)» by each run's day, under the one filter; an edition written in parentheses after an event's name keeps its step under that event's filter. §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-040-02",
+      "text": "On a timeline of «Despre noi», an edition in parentheses after an event's italic name, «*Crosul aniversar (ediția 2)*», is written by the step's day and keeps the step under the event's one filter (2026-12-07, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "batchLine": "«Cronologie»: the anniversary run by its editions"
+}

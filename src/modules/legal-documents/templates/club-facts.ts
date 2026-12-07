@@ -174,7 +174,7 @@ export type ClubLegalClauses = {
    * The group's notable events (§1070; the owner, 2026-12-04, choosing «Trei secțiuni»: «Cronologie», «Evenimente importante»
    * pe categorii, «În presă»): each category its title, in both languages, over its steps, written as `origins`' are.
    */
-  readonly events?: ReadonlyArray<ClauseWords & { readonly steps?: ClubLegalClauses["origins"] }>;
+  readonly events?: ReadonlyArray<ClauseWords & { readonly editions?: boolean; readonly steps?: ClubLegalClauses["origins"] }>;
   /**
    * The group in the press (§1069; the owner, 2026-12-04: «trebuie secțiune separată I guess, că or să tot fie»), by event since
    * §1075 (the owner, 2026-12-05: «as vrea sa trec mai degraba "eveniment" + surse pentru ca un eveniment poate avea mai multe
@@ -291,8 +291,11 @@ function httpsAddress(value: string | undefined): string | null {
 /** How the club began, as `club/legal.json` writes it (§1063); empty for a club whose file says nothing. */
 export const CLUB_ORIGINS: readonly ClubOrigin[] = clubOrigins();
 
-/** A category of the group's notable events (§1070): its title in both languages, over its whole steps, oldest first. */
-export type ClubEventGroup = { readonly title: Readonly<Record<ClauseLocale, string>>; readonly steps: readonly ClubOrigin[] };
+/**
+ * A category of the group's notable events (§1070): its title in both languages, over its whole steps, oldest first; `editions`
+ * where each step is an edition of one event, numbered on «Cronologie» in that order (§NNN).
+ */
+export type ClubEventGroup = { readonly title: Readonly<Record<ClauseLocale, string>>; readonly editions?: boolean; readonly steps: readonly ClubOrigin[] };
 
 /**
  * The categories `events` writes, in the file's order — each only with its title in both languages (one language is a hole,
@@ -304,7 +307,7 @@ export function clubEventGroups(groups: ClubLegalClauses["events"] = CLUB_LEGAL.
     const ro = clauseValue(group, "ro");
     const en = clauseValue(group, "en");
     const steps = clubOrigins(group.steps ?? []);
-    if (ro && en && steps.length > 0) whole.push({ title: { ro, en }, steps });
+    if (ro && en && steps.length > 0) whole.push({ title: { ro, en }, ...(group.editions === true ? { editions: true } : {}), steps });
   }
   return whole;
 }
