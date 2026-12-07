@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.45-2026-12-06 -->
+<!-- PROJECT_BASELINE: BR-V5.46-2026-12-07 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.45-2026-12-06`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.46-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32520,3 +32520,29 @@ Baseline `BR-V5.44-2026-12-06`.
 **Where it shows.** As every seeded section (§1065): on a page never saved with sections, which production's is. A page already saved keeps its own text, and the two blocks at the top show on it too.
 
 Baseline `BR-V5.45-2026-12-06`.
+
+## 1079. «Cronologie» ties RunningPedia, «Alergător cu jumătate de normă», Brașov Runners and the association; the domain with its WHOIS
+
+**The owner, 2026-12-06:** «Și vezi ai pe blog, trebuie să leg mai bine runningpedia de Alergător cu Jumătate de Normă și Brașov Runners»; and, of the domain's step: «scrie și asociația și whois și leagă mai bine BrașovRunners de asociație».
+
+**Decision.** «Cronologie» says in its own lines that the names are one story: Amalia Ardeleanu's Facebook page «Alergător cu jumătate de normă», renamed RunningPedia in May 2024; the group, Brașov Runners; and the association, whose name holds both.
+
+- **22 May 2023**: «Pagina „Alergător cu jumătate de normă”, azi RunningPedia, anunță prima alergare de grup, „Alergare de grup Brasov Runners - #1”, pe Aleea de sub Tâmpa». Facebook names the event's host as RunningPedia, the page's name today.
+- **9 October 2023**: the RunningPedia site's page «Alergător cu jumătate de normă» (its title and its address) presents Amalia Ardeleanu and her two projects, RunningPedia, linked there to the same Facebook page, and #Știridinalergare. The link is on the page's title, in place.
+- **14 February 2024**: the RunningPedia blog's post «Brașov Runners» describes the group and sends its readers to the group's events on her Facebook page, RunningPedia.
+- **23 July 2025**: the association, «cu numele paginii și al grupului». Its name and CIF still come from the environment (§1068).
+- **16 September 2026**: «Se cumpără domeniul {domain} (WHOIS) pentru „{legalName}”; a doua zi, site-ul clubului e online pe el». The WHOIS link is ICANN Lookup's for the domain: the public record of the day it was registered.
+- **`{domain}`, a new named fact** (`ClubNamedFacts.domain`): the host of `PRODUCTION_SITE_URL`, else of `APP_BASE_URL`, without its `www.`. On production that is its own address; on QA, its link to production's. A developer's machine has none, so the step is left out there, as a step naming an unset fact always is (§1068). A step's `url` may name the facts too, so the domain is written in no file but `SETUP.md` §26 (`AGENTS.md` §8).
+- **A title named bare**: the link goes on a page's title where the words name it in the language's own quotes; else where they name it bare, as «(WHOIS)»; else after them, quoted (§1070, §1078). No other step of the club's file changes by it.
+
+**Refused.**
+- The domain written in `club/legal.json`: the docs check refuses it outside `SETUP.md` §26.
+- The WHOIS link on the domain's name: a visitor who taps a domain expects the site.
+
+**Tested.** `tests/unit/content/about-page.test.ts` covers:
+- the domain in a step's words and in its address, and the step left out without one;
+- `siteDomain`: production's address, QA's, and a developer's machine refused;
+- a title named bare, linked in place, with the quoted one first where the words name both;
+- the club's file told whole with the domain set.
+
+Baseline `BR-V5.46-2026-12-07`.
