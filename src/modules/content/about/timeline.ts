@@ -9,12 +9,18 @@ import { hasRichTextContent, type RichTextBlock, type RichTextDoc, type RichText
  * list under it, each step its day in bold, then its words, as the club's file seeds it (§1078). A text whose every heading is a
  * year is read here as a timeline, and the page draws it as one; any other text is drawn as it was written. Nothing is kept
  * apart from the text, so the timeline is edited where every section is, and a text that stops reading as one is simply a text.
+ *
+ * Its events in it, filtered by event (§1083; the owner, 2026-12-07: «astea sa fie combinate si editabile si filtrabile»): a step
+ * whose words start with an event's name in italic, «**11 octombrie**: *Crosul aniversar* – Prima ediție…», is that event's, and
+ * the page offers a filter for each event the line names; a step with none is the club's own.
  */
 
 /** One point of the line: a list's item, or a paragraph, picture, film, table or quote written under a year. */
 export type TimelineStep = {
   /** The step's day as its bold start writes it («1 martie», "1 March"), or null for a step that names none. */
   day: string | null;
+  /** The event the step is of, as its italic start names it («Crosul aniversar»), or null for a step of the club's own. */
+  category: string | null;
   /** The step's words after its day: drawn by the site's renderer, as the editor wrote them. */
   body: RichTextDoc;
   /** Words bold from their start to their end: the club's landmark, the association's founding (§1069). */
@@ -28,6 +34,8 @@ export type Timeline = {
   intro: RichTextDoc | null;
   /** In the text's order. */
   years: TimelineYear[];
+  /** The events its steps name, in the order they first come: the page's filters. */
+  categories: string[];
 };
 
 /** A year's heading: four digits and nothing else. */
@@ -36,10 +44,16 @@ const YEAR = /^\d{4}$/;
 const DAY_MAX = 32;
 /** What may part a bold day from its words: «**1 martie**: …», «**1 martie** – …». */
 const AFTER_DAY = /^\s*[:–—-]\s*/;
+/** An event's name is a few words, «Wings for Life World Run»; a longer italic start is an italic sentence. */
+const CATEGORY_MAX = 48;
+/** What may part an event's italic name from the words: «*Crosul aniversar* – …», «*Crosul aniversar*: …», or inside it. */
+const AFTER_CATEGORY = /^\s*[:–—·-]\s*/;
+const ENDS_IN_PART = /^(.*?)\s*[:–—·-]\s*$/;
 
 const textOf = (content: readonly RichTextText[] | undefined) => (content ?? []).map((node) => node.text).join("");
 const isBold = (node: RichTextText) => (node.marks ?? []).some((mark) => mark.type === "bold");
 const isLink = (node: RichTextText) => (node.marks ?? []).some((mark) => mark.type === "link");
+const isItalic = (node: RichTextText) => (node.marks ?? []).some((mark) => mark.type === "italic");
 /** A text node with other words, or none: the schema keeps no empty one. */
 const withText = (node: RichTextText, text: string): RichTextText[] => (text === "" ? [] : [{ ...node, text }]);
 
@@ -70,22 +84,48 @@ function dayOf(content: readonly RichTextText[]): { day: string | null; words: R
   return { day, words: [...withText(start!, start!.text.trimStart()), ...after] };
 }
 
-/** A list item's or a paragraph's step: its day off its first line; none for a line with nothing in it. */
+/**
+ * The event a step's words are of and the words after its name: their italic start, up to a colon, dash or « · » that ends it or
+ * follows it, where words follow; else no event and the words as they are — an italic sentence is words, never an event.
+ */
+function categoryOf(words: RichTextText[]): { category: string | null; words: RichTextText[] } {
+  const none = { category: null, words };
+  const [first, ...others] = words;
+  if (!first || !isItalic(first) || isLink(first)) return none;
+  const inside = ENDS_IN_PART.exec(first.text);
+  let category: string;
+  let rest: RichTextText[];
+  if (inside && inside[1]!.trim() !== "") {
+    category = inside[1]!.trim();
+    rest = others;
+  } else {
+    const [next, ...after] = others;
+    if (!next || !AFTER_CATEGORY.test(next.text)) return none;
+    category = first.text.trim();
+    rest = [...withText(next, next.text.replace(AFTER_CATEGORY, "")), ...after];
+  }
+  if (category === "" || category.length > CATEGORY_MAX || !rest.some((node) => node.text.trim() !== "")) return none;
+  const [start, ...tail] = rest;
+  return { category, words: [...withText(start!, start!.text.trimStart()), ...tail] };
+}
+
+/** A list item's or a paragraph's step: its day and its event off its first line; none for a line with nothing in it. */
 function stepOf(paragraphs: ReadonlyArray<Extract<RichTextBlock, { type: "paragraph" }>>): TimelineStep[] {
   const [first, ...others] = paragraphs;
   if (!first) return [];
-  const { day, words } = dayOf(first.content ?? []);
+  const { day, words: afterDay } = dayOf(first.content ?? []);
+  const { category, words } = categoryOf(afterDay);
   const body: RichTextDoc = { type: "doc", content: [...(words.length > 0 ? [{ ...first, content: words }] : []), ...others] };
   if (!hasRichTextContent(body)) return [];
   const said = words.filter((node) => node.text.trim() !== "");
-  return [{ day, body, landmark: said.length > 0 && said.every(isBold) }];
+  return [{ day, category, body, landmark: said.length > 0 && said.every(isBold) }];
 }
 
 /** The steps a block under a year makes: one per list item; a paragraph one; anything else a step of its own, with no day. */
 function stepsOf(block: RichTextBlock): TimelineStep[] {
   if (block.type === "bulletList" || block.type === "orderedList") return block.content.flatMap((item) => stepOf(item.content));
   if (block.type === "paragraph") return stepOf([block]);
-  return [{ day: null, body: { type: "doc", content: [block] }, landmark: false }];
+  return [{ day: null, category: null, body: { type: "doc", content: [block] }, landmark: false }];
 }
 
 /** The text as a timeline: null unless it has a heading and every heading is a year. */
@@ -105,7 +145,8 @@ export function timelineOf(doc: RichTextDoc): Timeline | null {
     else intro.push(block);
   }
   const before: RichTextDoc = { type: "doc", content: intro };
-  return { intro: hasRichTextContent(before) ? before : null, years };
+  const categories = [...new Set(years.flatMap((year) => year.steps.flatMap((step) => (step.category ? [step.category] : []))))];
+  return { intro: hasRichTextContent(before) ? before : null, years, categories };
 }
 
 /**

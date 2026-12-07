@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.49-2026-12-07 -->
+<!-- PROJECT_BASELINE: BR-V5.50-2026-12-07 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.49-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.50-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32610,3 +32610,24 @@ Baseline `BR-V5.48-2026-12-07`.
 **Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the event is added by hand in «În presă».
 
 Baseline `BR-V5.49-2026-12-07`.
+
+## 1083. «Cronologie» holds the group's events, filtered by event
+
+**The owner, 2026-12-07:** «cumva vreau sa combin cronologia cu evenimentele importante», then, of the page: «astea sa fie combinate si editabile si filtrabile»; and of the anniversary run: «zi ca crosul aniversar a fost informal».
+
+**Decision.**
+
+- The group's notable events (§1070) are steps of «Cronologie», each at its day under its year, among the club's own steps; on a day both have, the club's own step comes first. «Evenimente importante» is no longer a section of its own: the page seeds none (§1065). The club file keeps its `events`, by event.
+- An event's step names its event in italic after its day: «**4 mai**: *Wings for Life World Run* – Prima ediție a grupului…». That is how the timeline (§1081) reads a step's event, so the club edits it where it edits every step. An event is an italic name at a line's start, before a dash, a colon or « · », or with its colon inside the italic. An italic sentence with nothing parting it is words.
+- The page writes the event by the step's day («4 mai · Wings for Life World Run»), and the words without it.
+- Over a line that names an event come the filters: «Toate», «Clubul» (the club's own steps, where there are any) and each event, in the order they first come. A filter hides the other steps and the years left with none, and starts the rail at the first year still shown. «Azi» stays. With scripts off, the whole line stays.
+- A filter is a chip that is a button, `ChipPress` (`src/shared/ui/`): `ChipLink`'s look in a 44-pixel target, pressed as the filter in force, with its glyph (§521) — the line for «Toate», the group for «Clubul», a calendar for an event. A bare MUI chip is refused (§694).
+- Both anniversary runs are «informală».
+
+**Refused.** A list of events kept beside the text: the timeline stays one text, edited in one place.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the club writes the events into «Cronologie» by hand, each name in italic, and hides or deletes «Evenimente importante».
+
+**Tested.** The timeline reads each step's event, and the club file's steps and events as one line. The page offers the filters and marks each row with its event. In a browser, on a phone and on a desktop, each filter shows its own steps alone, with the rail starting at the first year shown.
+
+Baseline `BR-V5.50-2026-12-07`.
