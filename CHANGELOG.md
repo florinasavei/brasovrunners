@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.49-2026-12-07
+
+- **«În presă»: «Her Trail, Her Horizons»** — The Woman's article of 2 March 2026, which names the club's founder among the event's guests. §1082.
 ## BR-V5.48-2026-12-07
 
 - **«Cronologie» is a timeline.** On «Despre noi», each year and each step is a point on a line. Each year says how long ago it was, and the line ends at «Azi» with today's date. It stays a text the club edits like any section. §1081.
