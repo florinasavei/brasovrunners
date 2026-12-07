@@ -40,6 +40,7 @@ import ScienceIcon from "@mui/icons-material/Science";
 import StarIcon from "@mui/icons-material/Star";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
+import TimelineIcon from "@mui/icons-material/Timeline";
 import TimerOffIcon from "@mui/icons-material/TimerOff";
 import TranslateIcon from "@mui/icons-material/Translate";
 import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
@@ -139,6 +140,8 @@ export const STATUS_GLYPHS = {
   reconfirmed: EventAvailableIcon,
   // «Contract semnat» on a volunteer (§998): the signed copy of the agreement is attached — the sheet with a tick, information, never a state.
   signedContract: AssignmentTurnedInIcon,
+  // «Linie a timpului» on a «Despre noi» section whose years are its headings (§1081): the page draws its text as a line with points, information, never a state.
+  timeline: TimelineIcon,
 } satisfies Record<string, ComponentType<SvgIconProps>>;
 
 export type StatusGlyphName = keyof typeof STATUS_GLYPHS;

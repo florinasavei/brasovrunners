@@ -521,6 +521,17 @@ export const SURFACE_GRADIENT = {
 } as const;
 
 /**
+ * «Cronologie»'s line (§1081): the club's accent at three strengths, through MUI's channel variable, so the line follows the
+ * accent and the dark scheme as `primary.main` does. The rail is at 35 %, the year's pill and the landmark's band at 8 %, and
+ * «Azi»'s halo at 20 %. Nothing reads on the rail or the halo, and the words on the band keep the page's own colours.
+ */
+export const TIMELINE_LINE = {
+  rail: "rgba(var(--mui-palette-primary-mainChannel) / 0.35)",
+  tint: "rgba(var(--mui-palette-primary-mainChannel) / 0.08)",
+  halo: "rgba(var(--mui-palette-primary-mainChannel) / 0.2)",
+} as const;
+
+/**
  * Two font roles, not one family.
  *
  * A club typeface almost always arrives as a display face — good in a wordmark and a heading,

@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.48-2026-12-07
+
+- **«Cronologie» is a timeline.** On «Despre noi», each year and each step is a point on a line. Each year says how long ago it was, and the line ends at «Azi» with today's date. It stays a text the club edits like any section. §1081.
 ## BR-V5.47-2026-12-07
 
 - **A folded «Anunț fixat» stays folded.** A visitor who folds the pinned notice on «Alergări» finds it folded next time too, in the same browser, until the club changes the notice. Its title stays in sight. §1080.
