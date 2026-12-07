@@ -134,6 +134,19 @@ const heading = (text: string) => ({ type: "heading" as const, attrs: { level: 3
 /** A step on the line, and the event it is of — null for one of the club's own. */
 type LineStep = { step: ClubOrigin; event: string | null };
 
+/** An edition's word after its event's name (§1085): «Crosul aniversar (ediția 2)», "The anniversary run (edition 2)". */
+const EDITION: Record<Locale, string> = { ro: "ediția", en: "edition" };
+
+/** An event's steps on the line, each named by its event, an edition numbered in the order of its group's steps (§1085). */
+function eventSteps(locale: Locale, group: ClubEventGroup, facts: ClubNamedFacts): LineStep[] {
+  return group.steps.flatMap((step, index) =>
+    told([step], facts).map((filled) => ({
+      step: filled,
+      event: group.editions ? `${group.title[locale]} (${EDITION[locale]} ${index + 1})` : group.title[locale],
+    })),
+  );
+}
+
 /**
  * The steps as one document in `locale` (§1078): each year a heading over its steps' list, oldest first, the day written without
  * the year its heading says; the events' steps (§1070) among them since §1083, each at its day, named by its event, a step of the
@@ -147,7 +160,7 @@ export function originsDoc(
 ): RichTextDoc {
   const list: LineStep[] = [
     ...told(steps, facts).map((step) => ({ step, event: null })),
-    ...events.flatMap((group) => told(group.steps, facts).map((step) => ({ step, event: group.title[locale] }))),
+    ...events.flatMap((group) => eventSteps(locale, group, facts)),
   ].sort((a, b) => a.step.on.localeCompare(b.step.on));
   const years = [...new Set(list.map(({ step }) => step.on.slice(0, 4)))];
   return {

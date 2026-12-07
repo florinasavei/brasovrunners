@@ -528,6 +528,22 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     // An event's step naming a fact that is unset goes alone; no events, the club's own steps alone.
     expect(lines(originsDoc("en", steps, { legalName: null, cif: null }, groups))).toEqual(["11 October: The group", "11 October: The run – The first edition: “Crosul”"]);
     expect(originsDoc("ro", steps, { legalName: null, cif: null })).toEqual(originsDoc("ro", steps, { legalName: null, cif: null }, []));
+    // An event of editions numbers its steps in their order, an edition left out keeping its number (§1085).
+    const runs = clubEventGroups([
+      {
+        ro: "Crosul",
+        en: "The run",
+        editions: true,
+        steps: [
+          { on: "2021-10-11", ro: "Pe Tâmpa", en: "On Tâmpa" },
+          { on: "2020-10-10", ro: "CIF {cif}", en: "CIF {cif}" },
+          { on: "2022-10-12", ro: "La lac", en: "At the lake" },
+        ],
+      },
+    ]);
+    expect(lines(originsDoc("ro", [], { legalName: null, cif: null }, runs))).toEqual(["11 octombrie: Crosul (ediția 2) – Pe Tâmpa", "12 octombrie: Crosul (ediția 3) – La lac"]);
+    expect(lines(originsDoc("en", [], { legalName: null, cif: "1" }, runs))).toEqual(["10 October: The run (edition 1) – CIF 1", "11 October: The run (edition 2) – On Tâmpa", "12 October: The run (edition 3) – At the lake"]);
+    expect(groups.some((group) => "editions" in group)).toBe(false);
     // The page seeds the club file's steps and events on one line.
     expect(lines(seededTimeline("en"))).toEqual(["15 November: The group", "22 May: The first run", "1 May: Runs – The first: “Cursa”", "14 February: The group's page"]);
     // A category is whole: its title in both languages and a whole step at least; a step with a hole goes alone.

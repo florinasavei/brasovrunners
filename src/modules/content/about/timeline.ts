@@ -19,8 +19,13 @@ import { hasRichTextContent, type RichTextBlock, type RichTextDoc, type RichText
 export type TimelineStep = {
   /** The step's day as its bold start writes it («1 martie», "1 March"), or null for a step that names none. */
   day: string | null;
-  /** The event the step is of, as its italic start names it («Crosul aniversar»), or null for a step of the club's own. */
+  /**
+   * The event the step is of, its filter: its italic start's name, without the parenthesis that may follow it («Crosul
+   * aniversar»); null for a step of the club's own.
+   */
   category: string | null;
+  /** The event as the italic start writes it, an edition after its name included («Crosul aniversar (ediția 1)», §1085). */
+  event: string | null;
   /** The step's words after its day: drawn by the site's renderer, as the editor wrote them. */
   body: RichTextDoc;
   /** Words bold from their start to their end: the club's landmark, the association's founding (§1069). */
@@ -49,6 +54,8 @@ const CATEGORY_MAX = 48;
 /** What may part an event's italic name from the words: «*Crosul aniversar* – …», «*Crosul aniversar*: …», or inside it. */
 const AFTER_CATEGORY = /^\s*[:–—·-]\s*/;
 const ENDS_IN_PART = /^(.*?)\s*[:–—·-]\s*$/;
+/** A parenthesis after an event's name, «*Crosul aniversar (ediția 2)* – …»: the same event, under the same filter (§1085). */
+const EDITION_PART = /\s*\([^()]*\)$/;
 
 const textOf = (content: readonly RichTextText[] | undefined) => (content ?? []).map((node) => node.text).join("");
 const isBold = (node: RichTextText) => (node.marks ?? []).some((mark) => mark.type === "bold");
@@ -88,25 +95,25 @@ function dayOf(content: readonly RichTextText[]): { day: string | null; words: R
  * The event a step's words are of and the words after its name: their italic start, up to a colon, dash or « · » that ends it or
  * follows it, where words follow; else no event and the words as they are — an italic sentence is words, never an event.
  */
-function categoryOf(words: RichTextText[]): { category: string | null; words: RichTextText[] } {
-  const none = { category: null, words };
+function categoryOf(words: RichTextText[]): { category: string | null; event: string | null; words: RichTextText[] } {
+  const none = { category: null, event: null, words };
   const [first, ...others] = words;
   if (!first || !isItalic(first) || isLink(first)) return none;
   const inside = ENDS_IN_PART.exec(first.text);
-  let category: string;
+  let event: string;
   let rest: RichTextText[];
   if (inside && inside[1]!.trim() !== "") {
-    category = inside[1]!.trim();
+    event = inside[1]!.trim();
     rest = others;
   } else {
     const [next, ...after] = others;
     if (!next || !AFTER_CATEGORY.test(next.text)) return none;
-    category = first.text.trim();
+    event = first.text.trim();
     rest = [...withText(next, next.text.replace(AFTER_CATEGORY, "")), ...after];
   }
-  if (category === "" || category.length > CATEGORY_MAX || !rest.some((node) => node.text.trim() !== "")) return none;
+  if (event === "" || event.length > CATEGORY_MAX || !rest.some((node) => node.text.trim() !== "")) return none;
   const [start, ...tail] = rest;
-  return { category, words: [...withText(start!, start!.text.trimStart()), ...tail] };
+  return { category: event.replace(EDITION_PART, "").trim() || event, event, words: [...withText(start!, start!.text.trimStart()), ...tail] };
 }
 
 /** A list item's or a paragraph's step: its day and its event off its first line; none for a line with nothing in it. */
@@ -114,18 +121,18 @@ function stepOf(paragraphs: ReadonlyArray<Extract<RichTextBlock, { type: "paragr
   const [first, ...others] = paragraphs;
   if (!first) return [];
   const { day, words: afterDay } = dayOf(first.content ?? []);
-  const { category, words } = categoryOf(afterDay);
+  const { category, event, words } = categoryOf(afterDay);
   const body: RichTextDoc = { type: "doc", content: [...(words.length > 0 ? [{ ...first, content: words }] : []), ...others] };
   if (!hasRichTextContent(body)) return [];
   const said = words.filter((node) => node.text.trim() !== "");
-  return [{ day, category, body, landmark: said.length > 0 && said.every(isBold) }];
+  return [{ day, category, event, body, landmark: said.length > 0 && said.every(isBold) }];
 }
 
 /** The steps a block under a year makes: one per list item; a paragraph one; anything else a step of its own, with no day. */
 function stepsOf(block: RichTextBlock): TimelineStep[] {
   if (block.type === "bulletList" || block.type === "orderedList") return block.content.flatMap((item) => stepOf(item.content));
   if (block.type === "paragraph") return stepOf([block]);
-  return [{ day: null, category: null, body: { type: "doc", content: [block] }, landmark: false }];
+  return [{ day: null, category: null, event: null, body: { type: "doc", content: [block] }, landmark: false }];
 }
 
 /** The text as a timeline: null unless it has a heading and every heading is a year. */
