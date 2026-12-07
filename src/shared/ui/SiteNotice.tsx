@@ -4,6 +4,8 @@ import Typography from "@mui/material/Typography";
 import { hasRichTextContent, type RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { FOLD_GLYPH_INLINE_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
+import SiteNoticeMemory from "@/shared/ui/SiteNoticeMemory";
+import { noticeMark } from "@/shared/ui/site-notice-memory";
 
 /** The club's colour down the card's left edge: what tells the notice apart from the cards of the runs under it. */
 const EDGE_SX = { bgcolor: "background.paper", borderLeft: 4, borderLeftColor: "primary.main" } as const;
@@ -70,7 +72,9 @@ export function NoticeFold({ title, body, open, titleId }: { title: string; body
     );
   }
   return (
-    <Box component="details" open={open} sx={FOLD_SX} data-testid="site-notice-fold">
+    // `open` is the club's on arrival; on «Alergări» a visitor's own fold may close it before React hydrates (§NNN), which
+    // React leaves as it finds it.
+    <Box component="details" open={open} sx={FOLD_SX} data-testid="site-notice-fold" suppressHydrationWarning>
       <Box component="summary">
         <Typography component="span" id={titleId} variant="body1" sx={SUMMARY_TITLE_SX}>
           <PushPinOutlinedIcon aria-hidden sx={PIN_SX} />
@@ -91,7 +95,9 @@ export function NoticeFold({ title, body, open, titleId }: { title: string; body
  * page passes the notice in force in its language, or draws nothing. Here, beside the other public
  * pieces, because `modules/appearance/ui` is the backoffice's alone (§848). The width of the page's
  * column, as the runs under it (§1059; the owner, 2026-12-01: «vreau ca acest card să fie cât e
- * domeniul»), replacing §1058's 960 pixels; the room inside the card stays.
+ * domeniul»), replacing §1058's 960 pixels; the room inside the card stays. A text a visitor folded
+ * stays folded in that browser until the club changes the notice (§NNN, `site-notice-memory.ts`): the
+ * island right after the fold closes it before the first paint, and on a page reached by a link.
  */
 export default function SiteNotice({ title, body, open }: { title: string; body: RichTextDoc; open: boolean }) {
   return (
@@ -102,6 +108,7 @@ export default function SiteNotice({ title, body, open }: { title: string; body:
       sx={{ mt: 1, mb: 4, overflowWrap: "break-word" }}
     >
       <NoticeFold title={title} body={body} open={open} titleId="site-notice-title" />
+      {hasRichTextContent(body) && <SiteNoticeMemory titleId="site-notice-title" mark={noticeMark(title, body)} />}
     </Box>
   );
 }
