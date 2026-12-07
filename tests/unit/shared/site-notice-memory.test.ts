@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { earlyFoldScript, NOTICE_FOLDED_KEY, noticeMark } from "@/shared/ui/site-notice-memory";
 
 /**
- * §NNN — «Anunț fixat» stays folded in the browser that folded it: the notice's mark, which a changed notice does not share,
+ * §1080 — «Anunț fixat» stays folded in the browser that folded it: the notice's mark, which a changed notice does not share,
  * and the script that folds it where the parser meets it, before the first paint, only for the very notice this browser folded.
  */
 const BODY = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Textul anunțului." }] }] };
@@ -22,7 +22,7 @@ function foldOpenAfter(script: string, stored: string | null | Error): boolean {
   return fold.open;
 }
 
-describe("§NNN «Anunț fixat» folded stays folded", () => {
+describe("§1080 «Anunț fixat» folded stays folded", () => {
   it("marks a notice by its title and its text: the same notice the same mark, a changed one another", () => {
     const mark = noticeMark("Titlu", BODY);
     expect(noticeMark("Titlu", structuredClone(BODY))).toBe(mark);

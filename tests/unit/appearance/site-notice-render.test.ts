@@ -10,7 +10,7 @@ import { earlyFoldScript, noticeMark } from "@/shared/ui/site-notice-memory";
  * sight with a pin and the text in a native fold (open on arrival only when the club ticked it), the text
  * drawn by the site's own rich-text renderer — links that open beside the page, whatever was typed as
  * text, never markup — and a notice with no text its title alone. A text a visitor folded stays folded in that browser
- * (§NNN): the script right after the fold, with the notice's mark.
+ * (§1080): the script right after the fold, with the notice's mark.
  */
 const text = (words: string, marks?: unknown[]) => (marks ? { type: "text", text: words, marks } : { type: "text", text: words });
 const link = (href: string) => ({ type: "link", attrs: { href } });
@@ -52,7 +52,7 @@ describe("the pinned notice on a public page", () => {
     expect(render("COMUNICARE OFICIALĂ", BODY, true)).toMatch(/<details[^>]*\bopen=""/);
   });
 
-  it("is folded before the first paint where this browser folded this very notice (§NNN): the script right after the fold", () => {
+  it("is folded before the first paint where this browser folded this very notice (§1080): the script right after the fold", () => {
     const html = render("COMUNICARE OFICIALĂ", BODY, true);
     const script = html.match(/<script[^>]*data-site-notice-script[^>]*>([\s\S]*?)<\/script>/)?.[1];
     expect(script).toBe(earlyFoldScript("site-notice-title", noticeMark("COMUNICARE OFICIALĂ", BODY)));

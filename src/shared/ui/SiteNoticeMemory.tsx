@@ -13,7 +13,7 @@ function folded(): string | null {
 }
 
 /**
- * The island of «Anunț fixat»'s memory (§NNN, `site-notice-memory.ts`), right after the notice's fold.
+ * The island of «Anunț fixat»'s memory (§1080, `site-notice-memory.ts`), right after the notice's fold.
  *
  * In the server's HTML, and in the hydration that adopts it, it is the pre-paint script (`earlyFoldScript`). In nothing the
  * browser renders itself, as a resized table's script (`ColumnWidthsScript`, §652): on a page reached by a link inside the

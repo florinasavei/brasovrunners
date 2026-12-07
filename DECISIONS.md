@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.46-2026-12-07 -->
+<!-- PROJECT_BASELINE: BR-V5.47-2026-12-07 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.46-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.47-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32546,3 +32546,23 @@ Baseline `BR-V5.45-2026-12-06`.
 - the club's file told whole with the domain set.
 
 Baseline `BR-V5.46-2026-12-07`.
+
+## 1080. «Anunț fixat» folded by a visitor stays folded in their browser
+
+**The owner, 2026-12-07:** «vreau ca acel "announcepent" odata facut colapsed e browserul utilizatioului, sa tinem minte, sa nu-l tot afisam».
+
+**Decision.** A visitor who folds «Anunț fixat» on «Alergări» (§1057) finds it folded on every later visit, in that browser. Opening it again forgets the fold. The title and its pin stay in sight: the notice still cannot be dismissed (§1057), only its text folded.
+
+- **Remembered in `localStorage`**, one value under `br.siteNotice.folded`: the notice's mark, a hash of its title and its text (`noticeMark`). A notice the club changes has another mark and arrives open again, so a new text is read before it is folded. Nothing about the visitor is kept, and nothing leaves the browser.
+- **Before the first paint.** An inline script in the server's HTML, right after the notice (`earlyFoldScript`), folds it where the parser meets it, so it never shows open and then closes. The fold carries `suppressHydrationWarning`, so React adopts it as it finds it.
+- **On a page reached by a link inside the site**, where no script in the page runs, the island that writes the script (`SiteNoticeMemory`) folds it in a layout effect and remembers each fold and each opening. It writes the script only into the server's HTML and the hydration that adopts it, as a resized table's widths do (§652), so React never creates a script on the client.
+- With scripts off, or storage refused, the notice arrives as the club set it, as before. A notice with a title and no text has no fold, and nothing to remember.
+- «Arată textul întreg, deschis»'s help says so: «Cine îl strânge îl găsește strâns și data viitoare, până schimbi anunțul.»
+
+**Refused.** Hiding the notice once folded: the club pins it to be the first thing seen, and nobody can make it go (§1057). A folded notice keeps its title and pin, a tap from its text.
+
+**Tested.**
+- `tests/unit/shared/site-notice-memory.test.ts`: the same notice has the same mark, and a changed title or text another; the script folds the notice only where this browser folded this very notice, and a storage that throws changes nothing; the page gets nothing but the title's id and the mark.
+- `tests/unit/appearance/site-notice-render.test.ts`: the script follows the fold, and a notice with only a title has none.
+
+Baseline `BR-V5.47-2026-12-07`.

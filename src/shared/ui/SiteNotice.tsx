@@ -72,7 +72,7 @@ export function NoticeFold({ title, body, open, titleId }: { title: string; body
     );
   }
   return (
-    // `open` is the club's on arrival; on «Alergări» a visitor's own fold may close it before React hydrates (§NNN), which
+    // `open` is the club's on arrival; on «Alergări» a visitor's own fold may close it before React hydrates (§1080), which
     // React leaves as it finds it.
     <Box component="details" open={open} sx={FOLD_SX} data-testid="site-notice-fold" suppressHydrationWarning>
       <Box component="summary">
@@ -96,7 +96,7 @@ export function NoticeFold({ title, body, open, titleId }: { title: string; body
  * pieces, because `modules/appearance/ui` is the backoffice's alone (§848). The width of the page's
  * column, as the runs under it (§1059; the owner, 2026-12-01: «vreau ca acest card să fie cât e
  * domeniul»), replacing §1058's 960 pixels; the room inside the card stays. A text a visitor folded
- * stays folded in that browser until the club changes the notice (§NNN, `site-notice-memory.ts`): the
+ * stays folded in that browser until the club changes the notice (§1080, `site-notice-memory.ts`): the
  * island right after the fold closes it before the first paint, and on a page reached by a link.
  */
 export default function SiteNotice({ title, body, open }: { title: string; body: RichTextDoc; open: boolean }) {

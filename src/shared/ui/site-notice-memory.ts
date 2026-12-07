@@ -1,5 +1,5 @@
 /**
- * «Anunț fixat» stays folded in the browser that folded it (§NNN; the owner, 2026-12-07: «vreau ca acel "announcepent"
+ * «Anunț fixat» stays folded in the browser that folded it (§1080; the owner, 2026-12-07: «vreau ca acel "announcepent"
  * odata facut colapsed e browserul utilizatioului, sa tinem minte, sa nu-l tot afisam»). The notice is a native fold, open on
  * arrival while the club ticks «Arată textul întreg, deschis» (§1057). A visitor who folds it finds it folded on every later
  * visit to «Alergări». The title and its pin stay in sight: nobody can make the notice go (§1057), only fold its text. Opening
@@ -18,7 +18,7 @@
 /** The one value kept: the mark of the notice this browser folded. */
 export const NOTICE_FOLDED_KEY = "br.siteNotice.folded";
 
-/** The notice's mark (§NNN): its title and its text in one language, hashed (FNV-1a, 32 bits). A changed notice has another. */
+/** The notice's mark (§1080): its title and its text in one language, hashed (FNV-1a, 32 bits). A changed notice has another. */
 export function noticeMark(title: string, body: unknown): string {
   const text = `${title}\u0000${JSON.stringify(body)}`;
   let hash = 0x811c9dc5;
@@ -30,7 +30,7 @@ export function noticeMark(title: string, body: unknown): string {
 }
 
 /**
- * The few lines written right after the notice (§NNN): they find its fold by its title's id and close it when this browser
+ * The few lines written right after the notice (§1080): they find its fold by its title's id and close it when this browser
  * folded this very notice. Static text but for the id and the mark, both written as JSON strings. Any failure, a refused
  * storage among them, leaves the notice as the club set it.
  */
