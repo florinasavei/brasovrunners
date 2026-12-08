@@ -16546,7 +16546,7 @@
     "contactLink": "Go to the contact page",
     "confirm": {
       "title": "Confirm your subscription",
-      "intro": "Press the button to start receiving the club's news at {email}.",
+      "intro": "We are confirming your subscription to the club's news at {email}. If nothing happens in a few seconds, press the button.",
       "topics": "Topics chosen: {topics}.",
       "button": "Confirm my subscription",
       "pending": "Confirming…",
