@@ -1,4 +1,3 @@
-import MarkEmailReadIcon from "@mui/icons-material/MarkEmailRead";
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Container from "@mui/material/Container";
@@ -12,7 +11,7 @@ import { getDb } from "@/db/client";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { readNewsletterConfirmation } from "@/modules/newsletter/service";
-import SubmitButton from "@/shared/ui/SubmitButton";
+import ConfirmOnArrival from "@/modules/registrations/ui/ConfirmOnArrival";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import { confirmNewsletterAction } from "./actions";
@@ -30,9 +29,11 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  * The newsletter's double opt-in (§445): the page the confirmation link opens.
  *
  * The GET changes nothing (AGENTS.md §12.8: a link scanner's prefetch must not subscribe anybody);
- * it names the address and the topics and shows one button. The POST spends the link and turns the
- * subscription on, and lands here again saying so. A used, expired or superseded link gets one
- * sentence and the way to ask for a new one — the pop-up again.
+ * it names the address and the topics and shows one button, which the page presses itself once it
+ * has hydrated, as the registration's link does (§238; the owner: "this should auto-confirm once I
+ * open the link from the email", §1090). The POST spends the link and turns the subscription on,
+ * and lands here again saying so. A used, expired or superseded link gets one sentence and the way
+ * to ask for a new one — the pop-up again.
  */
 export default async function NewsletterConfirmPage({ params, searchParams }: Props) {
   const { locale, token } = await params;
@@ -76,9 +77,7 @@ export default async function NewsletterConfirmPage({ params, searchParams }: Pr
           <form action={confirmNewsletterAction}>
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="token" value={token} />
-            <SubmitButton label={t("confirm.button")} pendingLabel={t("confirm.pending")} size="large">
-              <MarkEmailReadIcon />
-            </SubmitButton>
+            <ConfirmOnArrival label={t("confirm.button")} pendingLabel={t("confirm.pending")} />
           </form>
         </Stack>
       )}

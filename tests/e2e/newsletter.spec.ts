@@ -254,7 +254,7 @@ test.describe("§445 the newsletter pop-up on the contact page", () => {
     expect(await newsletterSubscription(email)).toEqual({ topics: ["BIG_EVENTS", "GEAR_TESTING"], confirmed: false });
   });
 
-  test("subscribes with two topics, confirms from the link, then changes the topics and unsubscribes from the subscriber's own page", async ({ page }) => {
+  test("subscribes with two topics, confirms from the link, then changes the topics and unsubscribes from the subscriber's own page", async ({ page, browser }) => {
     const email = address();
     await page.goto("/en/contact", { waitUntil: "networkidle" });
     await page.getByTestId("newsletter-open").click();
@@ -268,12 +268,18 @@ test.describe("§445 the newsletter pop-up on the contact page", () => {
     await expect(page).toHaveURL(/newsletter=sent/, { timeout: 30_000 });
     expect(await newsletterSubscription(email)).toEqual({ topics: ["GEAR_TESTING", "WEEKLY_RUNS"], confirmed: false });
 
-    // The confirmation page: the GET changes nothing, the button does.
+    // The confirmation page: the GET changes nothing — a mail scanner, which runs no JavaScript, sees
+    // the button and leaves the link unspent…
     const confirm = await mintNewsletterLink(email, "CONFIRM");
-    await page.goto(`/en/newsletter/confirm/${confirm}`);
-    await expect(page.getByText(`at ${email}`)).toBeVisible();
+    const scanner = await browser.newContext({ javaScriptEnabled: false, baseURL: test.info().project.use.baseURL });
+    const scan = await scanner.newPage();
+    await scan.goto(`/en/newsletter/confirm/${confirm}`);
+    await expect(scan.getByText(`at ${email}`)).toBeVisible();
+    await expect(scan.getByRole("button", { name: "Confirm my subscription" })).toBeVisible();
+    await scanner.close();
     expect((await newsletterSubscription(email))?.confirmed).toBe(false);
-    await page.getByRole("button", { name: "Confirm my subscription" }).click();
+    // …and a person's browser presses the button itself (§238, §1090).
+    await page.goto(`/en/newsletter/confirm/${confirm}`);
     await expect(page.getByTestId("newsletter-confirmed")).toBeVisible();
     expect((await newsletterSubscription(email))?.confirmed).toBe(true);
     // Spent: the same link again is the notice, not a second confirmation.

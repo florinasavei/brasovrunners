@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.57-2026-12-08
+
+- **The newsletter's confirmation link confirms by itself** — opening it from the email confirms the subscription, as the registration's link does; the button stays for when nothing happens. §1090.
 ## BR-V5.56-2026-12-08
 
 - **A command for the owner's computer is one PowerShell line** — an agent hands the owner PowerShell, never bash: `grep` and `xargs` are not in their Windows terminal. §1089.
