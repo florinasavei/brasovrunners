@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.53` | «Cronologie»: Wings for Life by its editions (§1086) |
 | `BR-V5.52` | «Cronologie»: the anniversary run by its editions (§1085) |
 | `BR-V5.51` | «Despre noi»: the podcast's video, and «Her Trail, Her Horizons» on «Cronologie» (§1084) |
 | `BR-V5.50` | «Cronologie» holds the group's events, filtered by event (§1083) |
