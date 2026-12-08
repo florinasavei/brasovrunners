@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.55-2026-12-08
+
+- **Sort the registrations by «Timp»; one calendar entry per event; «Au ridicat kitul» and «Kit ridicat, n-au terminat»; a page not opened yet rests while the database is away** — finishers fastest first (or slowest), then DNF/DNS/DSQ, then checked in, then the rest; the programme in the event's one calendar entry; «Pagina se reîncarcă» instead of an error. §1088.
 ## BR-V5.54-2026-12-08
 
 - **«Despre noi»: «Ia textul din fișierul clubului la salvare»** — on «Cronologie» and «În presă» in the admin: the section's text, in both languages, the club file's again, with what was added there since; the title stays, and the save asks first. §1087.

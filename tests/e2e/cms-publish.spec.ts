@@ -878,12 +878,13 @@ test.describe("BR-REQ-050-02 the programme card: one grid per row, the help in t
 /*
   Re-review finding 2 on §405's card: the two specs above build and read back the rows in the
   editor alone. Neither publishes, so nothing proved a saved row actually reaches a reader — the
-  public page's programme list (`#schedule`, `EventProgramme.tsx`) or a VEVENT of its own in the
-  `.ics` feed (`ical.ts`). This one row: add it, fill it in both languages, publish, then read it
-  back from both public surfaces.
+  public page's programme list (`#schedule`, `EventProgramme.tsx`) or the `.ics` feed (`ical.ts`),
+  where since §1088 it is a line of the event's one VEVENT's description, no longer a VEVENT of its
+  own. This one row: add it, fill it in both languages, publish, then read it back from both public
+  surfaces.
 */
 test.describe("BR-REQ-050-02 a saved programme row reaches the public page and the .ics (§117, §405)", () => {
-  test("the row's label and time are on the event page's programme list and in a VEVENT of its own", async ({ page }) => {
+  test("the row's label and time are on the event page's programme list and in the event's one VEVENT (§1088)", async ({ page }) => {
     const suffix = `${test.info().project.name}-${Date.now().toString(36)}`;
     const slug = `ziua-cursei-${suffix}`;
     const englishSlug = `race-day-${suffix}`;
@@ -937,11 +938,14 @@ test.describe("BR-REQ-050-02 a saved programme row reaches the public page and t
     await expect(scheduleRo).toContainText("Predarea kitului de concurs");
     await expect(scheduleRo).toContainText("Cortul de start");
 
-    // The Romanian .ics: a VEVENT of its own, its SUMMARY carrying the event's title and the
-    // row's own label (`ical.ts`) — unfolded first, RFC 5545 folds a long line at 75 octets.
+    // The Romanian .ics: the event's one VEVENT, the row a line of its description with its time,
+    // its label and its place (`ical.ts`, §1088) — unfolded first, RFC 5545 folds a long line at 75
+    // octets.
     const icsRoResponse = await page.request.get(`/ro/events/${slug}/calendar.ics`);
     const icsRo = (await icsRoResponse.text()).replace(/\r\n /g, "");
-    expect(icsRo).toContain(`SUMMARY:Ziua cursei ${suffix} — Predarea kitului de concurs`);
+    expect(icsRo.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+    expect(icsRo).toContain(`SUMMARY:Ziua cursei ${suffix}\r\n`);
+    expect(icsRo).toContain("08:30 — Predarea kitului de concurs (Cortul de start)");
 
     // The English page and its own .ics read the same row in English.
     await page.goto(`/en/events/${englishSlug}`);
@@ -952,7 +956,9 @@ test.describe("BR-REQ-050-02 a saved programme row reaches the public page and t
 
     const icsEnResponse = await page.request.get(`/en/events/${englishSlug}/calendar.ics`);
     const icsEn = (await icsEnResponse.text()).replace(/\r\n /g, "");
-    expect(icsEn).toContain(`SUMMARY:Race day ${suffix} — Race kit pickup`);
+    expect(icsEn.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+    expect(icsEn).toContain(`SUMMARY:Race day ${suffix}\r\n`);
+    expect(icsEn).toContain("08:30 — Race kit pickup (Cortul de start)");
 
     // Off the site again, so this run leaves no card behind for another spec to count.
     await page.goto(editorUrl);

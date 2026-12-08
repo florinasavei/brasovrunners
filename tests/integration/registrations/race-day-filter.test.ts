@@ -150,4 +150,48 @@ describe("§1053 the registrations list's «Ziua cursei»", () => {
     expect([fin.resultStatus, fin.resultTimeMs]).toEqual(["FINISHED", 3_000_000]);
     expect(all.find((row) => row.firstName === "dns")!.resultTimeMs).toBeNull();
   });
+
+  it("sorts by «Timp»: finishers by time either way, then another result, then a check-in, then the rest", async () => {
+    const event = await createInternalEvent(db);
+    for (const who of ["slow", "fast", "dnf", "desk", "none"]) await submitRegistration(db, event, submissionInput({ email: `${who}@example.ro`, firstName: who }), NOW);
+    const rows = await db.select().from(registrations).where(eq(registrations.eventId, event.id));
+    const id = (who: string) => rows.find((row) => row.firstName === who)!.id;
+    await db.update(registrations).set({ checkedInAt: NOW }).where(eq(registrations.id, id("desk")));
+    await db.insert(eventResults).values([
+      { eventId: event.id, registrationId: id("slow"), bibNumber: 1, status: "FINISHED", gunTimeMs: 4_000_000 },
+      { eventId: event.id, registrationId: id("fast"), bibNumber: 2, status: "FINISHED", gunTimeMs: 4_100_000, chipTimeMs: 3_000_000 },
+      { eventId: event.id, registrationId: id("dnf"), bibNumber: 3, status: "DNF" },
+    ]);
+
+    const order = async (dir: "asc" | "desc") =>
+      (await listRegistrationsForAdmin(db, { eventId: event.id }, { limit: 25, offset: 0, sort: "raceTime", dir })).map((row) => row.firstName);
+    // «fast» by its chip time, which the cell shows before the gun's.
+    expect(await order("asc")).toEqual(["fast", "slow", "dnf", "desk", "none"]);
+    expect(await order("desc")).toEqual(["slow", "fast", "dnf", "desk", "none"]);
+  });
+
+  it("counts a finisher as having picked up the kit, and names who took it without finishing (§1088)", async () => {
+    const event = await createInternalEvent(db);
+    const people = ["finDesk", "finOnly", "dnfDesk", "deskOnly", "dns"];
+    for (const who of people) await submitRegistration(db, event, submissionInput({ email: `${who.toLowerCase()}@example.ro`, firstName: who }), NOW);
+    const rows = await db.select().from(registrations).where(eq(registrations.eventId, event.id));
+    const id = (who: string) => rows.find((row) => row.firstName === who)!.id;
+    for (const row of rows) await confirmEmail(db, event, row.id, NOW);
+    await db.update(registrations).set({ status: "CONFIRMED" }).where(eq(registrations.status, "PENDING_DECLARATION"));
+    for (const who of ["finDesk", "dnfDesk", "deskOnly"]) await db.update(registrations).set({ checkedInAt: NOW }).where(eq(registrations.id, id(who)));
+    await db.insert(eventResults).values([
+      { eventId: event.id, registrationId: id("finDesk"), bibNumber: 1, status: "FINISHED", gunTimeMs: 3_000_000 },
+      { eventId: event.id, registrationId: id("finOnly"), bibNumber: 2, status: "FINISHED", gunTimeMs: 3_100_000 },
+      { eventId: event.id, registrationId: id("dnfDesk"), bibNumber: 3, status: "DNF" },
+    ]);
+
+    const names = async (raceDay: "kit" | "kitNoFinish") =>
+      (await listRegistrationsForAdmin(db, { eventId: event.id, raceDay })).map((row) => row.firstName).sort();
+
+    // A finisher never checked in at the desk still had the kit: they ran with a number.
+    expect(await names("kit")).toEqual(["deskOnly", "dnfDesk", "finDesk", "finOnly"]);
+    expect(await names("kitNoFinish")).toEqual(["deskOnly", "dnfDesk"]);
+    // Read, never written: the finisher's row keeps no check-in it was not given.
+    expect((await db.select().from(registrations).where(eq(registrations.id, id("finOnly"))))[0]!.checkedInAt).toBeNull();
+  });
 });
