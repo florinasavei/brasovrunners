@@ -241,7 +241,28 @@ describe("§1065 the form's cards", () => {
     form.set("about[1].toText", "on");
     const [facts, text] = aboutPageFieldsSchema.parse({ rows: aboutRowsOf(form) });
     expect(facts).toEqual({ index: 0, kind: "facts", id: "facts", remove: false, visible: false, title: NO_TITLE, toText: true });
-    expect(text).toEqual({ index: 1, kind: "text", id: "b", remove: false, visible: false, title: NO_TITLE, body: pair("Ro", "En") });
+    expect(text).toEqual({ index: 1, kind: "text", id: "b", remove: false, visible: false, title: NO_TITLE, body: pair("Ro", "En"), fromFile: false });
+  });
+
+  it("reads «Ia textul din fișierul clubului la salvare» on a saved text card alone, its emptied text then not refused (§NNN)", () => {
+    const form = new FormData();
+    form.set("about[0].id", "origins");
+    form.set("about[0].fromFile", "on");
+    form.set("about[1].titleRo", "Nou");
+    form.set("about[1].titleEn", "New");
+    form.set("about[1].fromFile", "on");
+    const parsed = aboutPageFieldsSchema.safeParse({ rows: aboutRowsOf(form) });
+    // A new card has nothing in the file to take: its text is required in both languages, as ever.
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues.map((issue) => issue.path)).toEqual([
+      ["rows", 1, "bodyRoBody"],
+      ["rows", 1, "bodyEnBody"],
+    ]);
+    form.delete("about[1].titleRo");
+    form.delete("about[1].titleEn");
+    expect(aboutPageFieldsSchema.parse({ rows: aboutRowsOf(form) })).toEqual([
+      { index: 0, kind: "text", id: "origins", remove: false, visible: false, title: NO_TITLE, body: { ro: EMPTY_DOC, en: EMPTY_DOC }, fromFile: true },
+    ]);
   });
 
   it("reads the cards by their index, a hole an empty card, past the limit never read", () => {

@@ -13,7 +13,7 @@ import { catalogueOf } from "@/i18n/catalogue";
 import { getPathname } from "@/i18n/navigation";
 import { type Locale, routing } from "@/i18n/routing";
 import { ABOUT_PAGE_TITLE_BOXES, ABOUT_TITLE_MAX, type AboutBox, aboutBoxName } from "@/modules/content/about/fields";
-import { type AboutSection, aboutPageOnSite, aboutSectionTitle, readAboutPageSettings } from "@/modules/content/about/page-settings";
+import { type AboutSection, aboutFileText, aboutPageOnSite, aboutSectionTitle, readAboutPageSettings } from "@/modules/content/about/page-settings";
 import { type AboutRoots, aboutRoots } from "@/modules/content/about/roots";
 import { timelineOf } from "@/modules/content/about/timeline";
 import PagesSubNav from "@/modules/content/pages/ui/PagesSubNav";
@@ -124,6 +124,9 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
   const mayShow = canPublishAboutPage(actor.role);
   const published = aboutPageOnSite(settings);
   const sections = settings.sections;
+  // The saved sections whose text the club's file writes (§NNN): «Cronologie» and «În presă», which «Ia textul din fișierul
+  // clubului la salvare» takes again from it.
+  const fromFileIds = new Set(sections.flatMap((section) => (section.kind === "text" && aboutFileText(section.id) ? [section.id] : [])));
   const ro = getPathname({ locale: "ro", href: "/about" });
   const en = getPathname({ locale: "en", href: "/about" });
   // The old custom page's address this page took over (migration 0233), in this screen's language when it had one there.
@@ -166,6 +169,21 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
       });
     });
   }
+  // «Ia textul din fișierul clubului la salvare» (§NNN): what was written in the section goes, so it asks — a deletion's own.
+  sections.forEach((section, index) => {
+    if (!fromFileIds.has(section.id)) return;
+    confirm.push({
+      title: t("aboutPage.fromFileTitle", { section: nameOf(section) }),
+      body: t("aboutPage.fromFileBody"),
+      confirmLabel: t("aboutPage.fromFileConfirm"),
+      cancelLabel: words.cancel,
+      destructive: true,
+      when: [
+        { field: aboutBoxName(index, "fromFile"), equals: "on" },
+        { field: aboutBoxName(index, "remove"), notEquals: "on" },
+      ],
+    });
+  });
   sections.forEach((section, index) => {
     if (section.kind === "text" && (!section.visible || mayShow)) {
       confirm.push({
@@ -332,7 +350,15 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
               </Typography>
               <Box component="ol" sx={{ listStyle: "none", m: 0, p: 0 }} aria-label={t("aboutPage.listLabel")}>
                 {sections.map((section, index) => (
-                  <SectionRow key={section.id} section={section} index={index} name={nameOf(section)} version={settings.version} {...rowProps} />
+                  <SectionRow
+                    key={section.id}
+                    section={section}
+                    index={index}
+                    name={nameOf(section)}
+                    version={settings.version}
+                    fromFile={fromFileIds.has(section.id)}
+                    {...rowProps}
+                  />
                 ))}
               </Box>
             </Stack>
@@ -431,6 +457,8 @@ type SectionProps = {
   mayShow: boolean;
   roots: AboutRoots;
   rootsTitle: string;
+  /** A saved section the club's file writes a text for (§NNN): its card offers «Ia textul din fișierul clubului la salvare». */
+  fromFile?: boolean;
 };
 
 /**
@@ -484,7 +512,7 @@ function SectionRow(props: SectionProps & { section: AboutSection; version: numb
  * «Pe site» and «Șterge la salvare» last. No box is `required`: a saved row's boxes sit in a closed fold, where the browser could
  * neither show nor focus a refused one — the server says what is missing and opens its fold.
  */
-function SectionBoxes({ section, index, count, name, words: t, tAbout, rich, mayShow, roots, rootsTitle }: SectionProps) {
+function SectionBoxes({ section, index, count, name, words: t, tAbout, rich, mayShow, roots, rootsTitle, fromFile = false }: SectionProps) {
   const box = (one: AboutBox) => aboutBoxName(index, one);
   const facts = section?.kind === "facts";
   const mayRemove = section !== null && section.kind === "text" && (!section.visible || mayShow);
@@ -574,6 +602,12 @@ function SectionBoxes({ section, index, count, name, words: t, tAbout, rich, may
         {facts && mayShow && (
           <CheckboxField name={box("toText")} help={t("aboutPage.toTextHelp")}>
             {t("aboutPage.toText")}
+          </CheckboxField>
+        )}
+        {/* «Cronologie»'s and «În presă»'s (§NNN): the text, in both languages, the club's file's again at the save, which asks first. */}
+        {fromFile && (
+          <CheckboxField name={box("fromFile")} help={t("aboutPage.fromFileHelp")}>
+            {t("aboutPage.fromFile")}
           </CheckboxField>
         )}
         {/* «Șterge la salvare» last, in the error colour: the row's one destructive choice, asked first by the save (§384). */}

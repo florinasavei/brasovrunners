@@ -12100,7 +12100,12 @@
       "toTextHelp": "Cardul devine o secțiune de text, completată cu ce scrie acum, pe care o editați liber; cardul automat se ascunde. Textul nu se mai schimbă singur odată cu setările.",
       "toTextTitle": "Transformi „{section}” în text?",
       "toTextBody": "Pagina se salvează: datele de pe card devin o secțiune de text, în locul lui, pe care o editați liber. Cardul automat rămâne aici, ascuns; îl puteți pune la loc oricând.",
-      "toTextConfirm": "Salvează și transformă în text"
+      "toTextConfirm": "Salvează și transformă în text",
+      "fromFile": "Ia textul din fișierul clubului la salvare",
+      "fromFileHelp": "Textul secțiunii, în ambele limbi, devine cel din fișierul clubului, cu tot ce s-a adăugat acolo între timp; titlul rămâne. Ce ați scris aici în ea se pierde.",
+      "fromFileTitle": "Iei textul secțiunii „{section}” din fișierul clubului?",
+      "fromFileBody": "Pagina se salvează, iar textul secțiunii, în ambele limbi, e înlocuit cu cel din fișierul clubului. Ce ați scris aici în ea se pierde; titlul rămâne.",
+      "fromFileConfirm": "Salvează și ia din fișier"
     },
     "settingsTabs": {
       "emails": "Emailuri",

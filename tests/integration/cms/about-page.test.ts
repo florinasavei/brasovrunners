@@ -247,6 +247,38 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     expect((await readAboutPageSettings(db)).version).toBe(4);
   });
 
+  it("takes a section's text again from the club's file at the save, the title as posted; refused where the file has none (§NNN)", async () => {
+    // The club's own file is what is read: a club whose file tells no steps and no articles has no section to take it into.
+    const id = fromFile[0];
+    if (!id) return;
+    const loaded = await readAboutPageSettings(db);
+    const seed = loaded.sections.find((section) => section.id === id)!;
+    // The page saved with that section written by hand, as on a site whose club wrote it in the admin, and one of the club's own.
+    const byHand = (card: Card): Card =>
+      card.id === id ? { ...card, titleRo: "Istoria", titleEn: "History", bodyRoBody: JSON.stringify(doc("Scris de mână.")), bodyEnBody: JSON.stringify(doc("Written by hand.")) } : card;
+    const written = await save("COPYWRITER", 1, [...cardsOf(loaded).map(byHand), newCard("Al nostru.", "Ours.")]);
+    expect(written.sections.find((section) => section.id === id)).toMatchObject({ body: pair("Scris de mână.", "Written by hand.") });
+    const own = written.sections.at(-1)!;
+
+    // Ticked, the file's text in both languages, the title as posted; the card's own boxes are not read, emptied or not.
+    const ticked = (cards: Card[], one: string) => cards.map((card) => (card.id === one ? { ...card, fromFile: "on" } : card));
+    const emptied = cardsOf(written).map((card) => (card.id === id ? { ...card, bodyRoBody: JSON.stringify(EMPTY_DOC), bodyEnBody: JSON.stringify(EMPTY_DOC) } : card));
+    const taken = await save("COPYWRITER", 2, ticked(emptied, id));
+    expect(taken.sections.find((section) => section.id === id)).toEqual({ ...seed, title: { ro: "Istoria", en: "History" } });
+    expect(taken.sections.find((section) => section.id === own.id)).toMatchObject({ body: pair("Al nostru.", "Ours.") });
+    const [, audit] = await audits("about_page.saved");
+    expect(audit).toMatchObject({ actorStaffUserId: actor("COPYWRITER").id, metadataJson: { version: 3, fromFile: [id], changed: [id] } });
+    expect(JSON.stringify(audit!.metadataJson)).not.toMatch(/Istoria|History|Scris|Written/);
+
+    // Ticked again with nothing new in the file: nothing is written.
+    expect(await save("COPYWRITER", 3, ticked(cardsOf(taken), id))).toMatchObject({ version: 3 });
+
+    // A section the club wrote itself has no text in the file: refused, nothing written.
+    const refused = await refusal(save("COPYWRITER", 3, ticked(cardsOf(taken), own.id)));
+    expect(isDomainError(refused) && refused.code).toBe("VALIDATION_ERROR");
+    expect((await readAboutPageSettings(db)).version).toBe(3);
+  });
+
   it("refuses a save against a version another press has moved past (CONFLICT), the newer words kept", async () => {
     const loaded = await readAboutPageSettings(db);
     await save("COPYWRITER", 1, [...cardsOf(loaded), newCard("Suntem clubul.", "We are the club.")]);

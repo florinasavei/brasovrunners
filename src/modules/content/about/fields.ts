@@ -24,7 +24,7 @@ export const ABOUT_SECTION_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** Rows past this index are never read (§483): every text section, the facts and the spare card. */
 const ABOUT_MAX_ROWS = ABOUT_MAX_SECTIONS + 2;
 
-const ROW_BOXES = ["id", "titleRo", "titleEn", "bodyRoBody", "bodyEnBody", "visible", "remove", "toText"] as const;
+const ROW_BOXES = ["id", "titleRo", "titleEn", "bodyRoBody", "bodyEnBody", "visible", "remove", "toText", "fromFile"] as const;
 export type AboutBox = (typeof ROW_BOXES)[number];
 
 /** The posted name of one card's box — the editor writes it, the refusal summary links to it. */
@@ -77,6 +77,8 @@ const rowSchema = z.object({
   remove: z.string().optional(),
   /** «Transformă în text la salvare», read on the facts' card alone (§1071). */
   toText: z.string().optional(),
+  /** «Ia textul din fișierul clubului la salvare», read on a saved text card (§NNN). */
+  fromFile: z.string().optional(),
 });
 
 type RowInput = z.output<typeof rowSchema>;
@@ -86,7 +88,17 @@ export const NO_TITLE: AboutTitle = { ro: "", en: "" };
 
 /** One card: a section to write, or an id to delete; `index` is its posted place. */
 export type AboutRow =
-  | { index: number; kind: "text"; id: string | null; remove: false; visible: boolean; title: AboutTitle; body: Record<TextLanguage, RichTextDoc> }
+  | {
+      index: number;
+      kind: "text";
+      id: string | null;
+      remove: false;
+      visible: boolean;
+      title: AboutTitle;
+      body: Record<TextLanguage, RichTextDoc>;
+      /** Its text taken again from the club's file at the save (§NNN), the posted one aside: a saved card's alone. */
+      fromFile: boolean;
+    }
   | { index: number; kind: "facts"; id: typeof ABOUT_FACTS_ID; remove: false; visible: boolean; title: AboutTitle; toText: boolean }
   | { index: number; id: string; remove: true };
 
@@ -116,12 +128,14 @@ function readRow(row: RowInput, index: number, ctx: z.RefinementCtx): AboutRow |
   if (facts) return { index, kind: "facts", id: ABOUT_FACTS_ID, remove: false, visible: isOn(row.visible), title, toText: isOn(row.toText) };
 
   const body = { ro: row.bodyRoBody ?? EMPTY_DOC, en: row.bodyEnBody ?? EMPTY_DOC };
+  // The club's file's text takes a saved card's place at the save (§NNN): its boxes may then be empty.
+  const fromFile = row.id !== "" && isOn(row.fromFile);
   for (const language of ["ro", "en"] as const satisfies readonly TextLanguage[]) {
-    if (!hasRichTextContent(body[language])) {
+    if (!fromFile && !hasRichTextContent(body[language])) {
       ctx.addIssue({ code: "custom", path: ["rows", index, language === "ro" ? "bodyRoBody" : "bodyEnBody"], message: "the text is required in both languages" });
     }
   }
-  return { index, kind: "text", id: row.id === "" ? null : row.id, remove: false, visible: isOn(row.visible), title, body };
+  return { index, kind: "text", id: row.id === "" ? null : row.id, remove: false, visible: isOn(row.visible), title, body, fromFile };
 }
 
 export const aboutPageFieldsSchema = z
