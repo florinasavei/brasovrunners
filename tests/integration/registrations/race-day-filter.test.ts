@@ -150,4 +150,29 @@ describe("§1053 the registrations list's «Ziua cursei»", () => {
     expect([fin.resultStatus, fin.resultTimeMs]).toEqual(["FINISHED", 3_000_000]);
     expect(all.find((row) => row.firstName === "dns")!.resultTimeMs).toBeNull();
   });
+
+  it("counts a finisher as having picked up the kit, and names who took it without finishing (§NNN)", async () => {
+    const event = await createInternalEvent(db);
+    const people = ["finDesk", "finOnly", "dnfDesk", "deskOnly", "dns"];
+    for (const who of people) await submitRegistration(db, event, submissionInput({ email: `${who.toLowerCase()}@example.ro`, firstName: who }), NOW);
+    const rows = await db.select().from(registrations).where(eq(registrations.eventId, event.id));
+    const id = (who: string) => rows.find((row) => row.firstName === who)!.id;
+    for (const row of rows) await confirmEmail(db, event, row.id, NOW);
+    await db.update(registrations).set({ status: "CONFIRMED" }).where(eq(registrations.status, "PENDING_DECLARATION"));
+    for (const who of ["finDesk", "dnfDesk", "deskOnly"]) await db.update(registrations).set({ checkedInAt: NOW }).where(eq(registrations.id, id(who)));
+    await db.insert(eventResults).values([
+      { eventId: event.id, registrationId: id("finDesk"), bibNumber: 1, status: "FINISHED", gunTimeMs: 3_000_000 },
+      { eventId: event.id, registrationId: id("finOnly"), bibNumber: 2, status: "FINISHED", gunTimeMs: 3_100_000 },
+      { eventId: event.id, registrationId: id("dnfDesk"), bibNumber: 3, status: "DNF" },
+    ]);
+
+    const names = async (raceDay: "kit" | "kitNoFinish") =>
+      (await listRegistrationsForAdmin(db, { eventId: event.id, raceDay })).map((row) => row.firstName).sort();
+
+    // A finisher never checked in at the desk still had the kit: they ran with a number.
+    expect(await names("kit")).toEqual(["deskOnly", "dnfDesk", "finDesk", "finOnly"]);
+    expect(await names("kitNoFinish")).toEqual(["deskOnly", "dnfDesk"]);
+    // Read, never written: the finisher's row keeps no check-in it was not given.
+    expect((await db.select().from(registrations).where(eq(registrations.id, id("finOnly"))))[0]!.checkedInAt).toBeNull();
+  });
 });
