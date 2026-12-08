@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.56-2026-12-08
+
+- **A command for the owner's computer is one PowerShell line** — an agent hands the owner PowerShell, never bash: `grep` and `xargs` are not in their Windows terminal. §1089.
 ## BR-V5.55-2026-12-08
 
 - **Sort the registrations by «Timp»; one calendar entry per event; «Au ridicat kitul» and «Kit ridicat, n-au terminat»; a page not opened yet rests while the database is away** — finishers fastest first (or slowest), then DNF/DNS/DSQ, then checked in, then the rest; the programme in the event's one calendar entry; «Pagina se reîncarcă» instead of an error. §1088.
