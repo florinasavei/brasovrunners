@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.53-2026-12-08
+
+- **«Cronologie»: Wings for Life by its editions** — «Wings for Life World Run (ediția 1)» and «(ediția 2)» by each run's day, as the anniversary run. §1086.
 ## BR-V5.52-2026-12-07
 
 - **«Cronologie»: the anniversary run by its editions** — «Crosul aniversar (ediția 1)» and «(ediția 2)» by each run's day, under the one filter; an edition written in parentheses after an event's name keeps its step under that event's filter. §1085.

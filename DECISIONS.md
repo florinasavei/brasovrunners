@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.52-2026-12-07 -->
+<!-- PROJECT_BASELINE: BR-V5.53-2026-12-08 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.52-2026-12-07`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.53-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32662,3 +32662,13 @@ Baseline `BR-V5.51-2026-12-07`.
 **Tested.** The timeline reads an edition after the name as the same event. The seed numbers an event of editions in order, and a step left out keeps its number. The page writes the edition by the day, under the event's one filter.
 
 Baseline `BR-V5.52-2026-12-07`.
+
+## 1086. «Cronologie»: Wings for Life by its editions
+
+**The owner, 2026-12-08,** asked whether Wings for Life should be numbered as the anniversary run is (§1085): «Da».
+
+**Decision.** The club file marks Wings for Life World Run as an event of editions, as it marks the anniversary run. «Cronologie» writes «4 mai · Wings for Life World Run (ediția 1)» and «10 mai · Wings for Life World Run (ediția 2)», under the event's one filter. Its words no longer say «Prima ediție a grupului» or «A doua ediție a grupului», since the number now says it: «Neoficială, la Parcul Tractorul», «Oficială, prin asociație, la Parcul Tractorul». The tests keep their name alone.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the club writes the edition after the name by hand.
+
+Baseline `BR-V5.53-2026-12-08`.
