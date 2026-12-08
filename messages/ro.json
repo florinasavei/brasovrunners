@@ -16546,7 +16546,7 @@
     "contactLink": "Mergi la pagina de contact",
     "confirm": {
       "title": "Confirmă abonarea",
-      "intro": "Apasă butonul ca să începi să primești noutățile clubului la {email}.",
+      "intro": "Îți confirmăm abonarea la noutățile clubului, pe adresa {email}. Dacă nu se întâmplă nimic în câteva secunde, apasă butonul.",
       "topics": "Temele alese: {topics}.",
       "button": "Confirmă abonarea",
       "pending": "Se confirmă…",

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.56-2026-12-08 -->
+<!-- PROJECT_BASELINE: BR-V5.57-2026-12-08 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.56-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.57-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32728,3 +32728,15 @@ The owner, 2026-12-08, after a line written for bash stopped at `grep` in their 
 So a command an agent gives the owner to run on their own computer is written for PowerShell, on one line: `Where-Object` to filter, `ForEach-Object` to repeat, `@(…)` to pass a list. One that passes many arguments is measured first: Windows starts a program with at most 32 767 characters. Refused: bash because CI and the cloud sessions run Linux (those are the agents' machines, not the owner's), and «open Git Bash», a second terminal for one command. The repository's own scripts are unchanged: they run under Node or in CI. `CLAUDE.md` § Working conventions.
 
 Baseline `BR-V5.56-2026-12-08`.
+
+## 1090. The newsletter's confirmation link confirms by itself
+
+The owner, 2026-12-08, with the page the newsletter's confirmation link opens («Confirmă abonarea», one button under «Apasă butonul ca să începi să primești noutățile clubului…»): «This should auto-confirm once I open the link from the email». The registration's confirmation link has done so since §238; the newsletter's double opt-in (§445) came after it and kept the plain button.
+
+So the page presses its own button once it has hydrated, with the island the registration's page uses (`ConfirmOnArrival`). The GET still changes nothing (`AGENTS.md` §12.8, BR-REQ-036-02): a mail scanner such as Microsoft 365 Safe Links fetches the link and runs no JavaScript, so it never reaches the POST, and the person's own browser spends the link. With JavaScript off the button is all there is, as before. The intro says the subscription is being confirmed and to press the button if nothing happens in a few seconds («Îți confirmăm abonarea la noutățile clubului, pe adresa {email}…»), as the registration's does.
+
+Refused: confirming on the GET, which the rule forbids and a scanner would spend. The other links that open a page — the declaration, the list consent, the invitation, the volunteer's and the guardian's agreements, the newsletter's own topics — ask for a choice or a signature, so none of them presses itself.
+
+`tests/e2e/newsletter.spec.ts` opens the link once without JavaScript (the button, nothing confirmed), once in a browser (confirmed by itself) and once more (spent).
+
+Baseline `BR-V5.57-2026-12-08`.
