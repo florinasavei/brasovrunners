@@ -2,6 +2,7 @@ import { CLUB_TIME_ZONE, formatDay } from "@/i18n/dates";
 import { DEFAULT_DEADLINES } from "@/modules/deadlines/domain/deadlines";
 import { ADDRESS_CAP_RULE } from "@/modules/registrations/domain/address-cap";
 import { teamPageClause } from "@/modules/content/team/notice-words";
+import { membersSignInClause } from "@/modules/staff-identity/members-sign-in";
 import { listStatesClause } from "@/modules/registrations/list-state-words";
 import { listSocialsClause } from "@/modules/registrations/list-socials-words";
 import { listNumbersClause } from "@/modules/registrations/list-number-words";
@@ -43,6 +44,7 @@ import {
   PROMOTIONAL_MATERIALS_MERGE_FIELD,
   PROMOTIONAL_MATERIALS_SHARED_MERGE_FIELD,
   TEAM_PAGE_MERGE_FIELD,
+  MEMBERS_SIGN_IN_MERGE_FIELD,
 } from "../domain/merge-fields";
 import { seriesRhythmPhrase } from "@/modules/group-run-declarations/series";
 import { newsletterMergeValues } from "@/modules/newsletter/topic-words";
@@ -261,6 +263,12 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${TEAM_PAGE_MERGE_FIELD}}}`,
     messageKey: TEAM_PAGE_MERGE_FIELD,
     example: inBoth((locale) => teamPageClause(locale)),
+  },
+  // The privacy notice's marker for the members' sign-in (§NNN): the provider's name, and the gate for Entra.
+  {
+    token: `{{${MEMBERS_SIGN_IN_MERGE_FIELD}}}`,
+    messageKey: MEMBERS_SIGN_IN_MERGE_FIELD,
+    example: inBoth((locale) => membersSignInClause(locale, true)),
   },
   // The privacy notice's marker for the offers and benefits (§562): the form's own box, and the
   // switch that lets the form offer it and a person's page switch it on (`describesPromotionalMaterials`).

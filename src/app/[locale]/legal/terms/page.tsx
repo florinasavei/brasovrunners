@@ -12,6 +12,7 @@ import { legalPageMetadata, readLegalDocumentsInForce } from "@/modules/legal-do
 import LegalDocumentBody from "@/modules/legal-documents/ui/LegalDocumentBody";
 import { addressCapMergeValues, deadlineMergeValues } from "@/modules/legal-documents/domain/merge-fields";
 import { teamPageMergeValues } from "@/modules/content/team/notice-words";
+import { membersSignInMergeValues } from "@/modules/staff-identity/members-sign-in";
 import { listStatesMergeValues } from "@/modules/registrations/list-state-words";
 import { listSocialsMergeValues } from "@/modules/registrations/list-socials-words";
 import { listNumbersMergeValues } from "@/modules/registrations/list-number-words";
@@ -89,7 +90,7 @@ export default async function TermsPage({ params }: Props) {
             })}
           </Typography>
           {/* The club's deadlines in the text's merge fields (§377), from the data cache like the text itself. */}
-          <LegalDocumentBody body={document.body} values={{ ...deadlineMergeValues(locale, await cachedDeadlines()), ...addressCapMergeValues(locale, (await cachedAddressCap()).registrationsPerAddress), ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale), ...newsletterMergeValues(locale), ...teamPageMergeValues(locale) }} emphasizeFilled={false} />
+          <LegalDocumentBody body={document.body} values={{ ...deadlineMergeValues(locale, await cachedDeadlines()), ...addressCapMergeValues(locale, (await cachedAddressCap()).registrationsPerAddress), ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale), ...newsletterMergeValues(locale), ...teamPageMergeValues(locale), ...membersSignInMergeValues(locale) }} emphasizeFilled={false} />
         </>
       ) : (
         <>
