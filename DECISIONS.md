@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.53-2026-12-08 -->
+<!-- PROJECT_BASELINE: BR-V5.54-2026-12-08 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.53-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.54-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32672,3 +32672,13 @@ Baseline `BR-V5.52-2026-12-07`.
 **Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the club writes the edition after the name by hand.
 
 Baseline `BR-V5.53-2026-12-08`.
+
+## 1087. «Despre noi»: «Ia textul din fișierul clubului la salvare»
+
+**The owner, 2026-12-08,** answered «yes» to a tick in the admin that takes a section's text again from the club's file. The production «Despre noi» was saved in the admin, and a seed is read only by a page never saved with sections (§1065), so what the file gained since does not reach it: the events on «Cronologie» (§1083), «Her Trail, Her Horizons», the podcast's video, the editions (§1085, §1086).
+
+**Decision.** A saved text section the club's file writes, «Cronologie» (`origins`) and «În presă» (`press`), offers on its card «Ia textul din fișierul clubului la salvare». Ticked, the save writes the section's text, in both languages, as the file writes it now; its title, its «Pe site» and its place are as posted. What was written in the section is lost, so the save asks first, in a deletion's colours. Whoever may write the page's words may tick it, the Redactor and the Administrator. A section the file writes nothing for is refused and nothing is written; a new card's tick is not read. Ticked with nothing new in the file, the save writes nothing. The audit names the sections by id (`fromFile`), never the words (§12.12).
+
+**What it is not.** No section follows the file by itself: the text is copied once, at that save, and is the club's to edit afterwards, as the facts' «Transformă în text la salvare» (§1071) leaves its text.
+
+Baseline `BR-V5.54-2026-12-08`.

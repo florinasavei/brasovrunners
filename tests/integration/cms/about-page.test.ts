@@ -247,7 +247,7 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     expect((await readAboutPageSettings(db)).version).toBe(4);
   });
 
-  it("takes a section's text again from the club's file at the save, the title as posted; refused where the file has none (§NNN)", async () => {
+  it("takes a section's text again from the club's file at the save, the title as posted; refused where the file has none (§1087)", async () => {
     // The club's own file is what is read: a club whose file tells no steps and no articles has no section to take it into.
     const id = fromFile[0];
     if (!id) return;

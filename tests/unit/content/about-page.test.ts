@@ -244,7 +244,7 @@ describe("§1065 the form's cards", () => {
     expect(text).toEqual({ index: 1, kind: "text", id: "b", remove: false, visible: false, title: NO_TITLE, body: pair("Ro", "En"), fromFile: false });
   });
 
-  it("reads «Ia textul din fișierul clubului la salvare» on a saved text card alone, its emptied text then not refused (§NNN)", () => {
+  it("reads «Ia textul din fișierul clubului la salvare» on a saved text card alone, its emptied text then not refused (§1087)", () => {
     const form = new FormData();
     form.set("about[0].id", "origins");
     form.set("about[0].fromFile", "on");

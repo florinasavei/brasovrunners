@@ -77,7 +77,7 @@ const rowSchema = z.object({
   remove: z.string().optional(),
   /** «Transformă în text la salvare», read on the facts' card alone (§1071). */
   toText: z.string().optional(),
-  /** «Ia textul din fișierul clubului la salvare», read on a saved text card (§NNN). */
+  /** «Ia textul din fișierul clubului la salvare», read on a saved text card (§1087). */
   fromFile: z.string().optional(),
 });
 
@@ -96,7 +96,7 @@ export type AboutRow =
       visible: boolean;
       title: AboutTitle;
       body: Record<TextLanguage, RichTextDoc>;
-      /** Its text taken again from the club's file at the save (§NNN), the posted one aside: a saved card's alone. */
+      /** Its text taken again from the club's file at the save (§1087), the posted one aside: a saved card's alone. */
       fromFile: boolean;
     }
   | { index: number; kind: "facts"; id: typeof ABOUT_FACTS_ID; remove: false; visible: boolean; title: AboutTitle; toText: boolean }
@@ -128,7 +128,7 @@ function readRow(row: RowInput, index: number, ctx: z.RefinementCtx): AboutRow |
   if (facts) return { index, kind: "facts", id: ABOUT_FACTS_ID, remove: false, visible: isOn(row.visible), title, toText: isOn(row.toText) };
 
   const body = { ro: row.bodyRoBody ?? EMPTY_DOC, en: row.bodyEnBody ?? EMPTY_DOC };
-  // The club's file's text takes a saved card's place at the save (§NNN): its boxes may then be empty.
+  // The club's file's text takes a saved card's place at the save (§1087): its boxes may then be empty.
   const fromFile = row.id !== "" && isOn(row.fromFile);
   for (const language of ["ro", "en"] as const satisfies readonly TextLanguage[]) {
     if (!fromFile && !hasRichTextContent(body[language])) {

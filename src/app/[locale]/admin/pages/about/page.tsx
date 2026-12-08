@@ -124,7 +124,7 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
   const mayShow = canPublishAboutPage(actor.role);
   const published = aboutPageOnSite(settings);
   const sections = settings.sections;
-  // The saved sections whose text the club's file writes (§NNN): «Cronologie» and «În presă», which «Ia textul din fișierul
+  // The saved sections whose text the club's file writes (§1087): «Cronologie» and «În presă», which «Ia textul din fișierul
   // clubului la salvare» takes again from it.
   const fromFileIds = new Set(sections.flatMap((section) => (section.kind === "text" && aboutFileText(section.id) ? [section.id] : [])));
   const ro = getPathname({ locale: "ro", href: "/about" });
@@ -169,7 +169,7 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
       });
     });
   }
-  // «Ia textul din fișierul clubului la salvare» (§NNN): what was written in the section goes, so it asks — a deletion's own.
+  // «Ia textul din fișierul clubului la salvare» (§1087): what was written in the section goes, so it asks — a deletion's own.
   sections.forEach((section, index) => {
     if (!fromFileIds.has(section.id)) return;
     confirm.push({
@@ -457,7 +457,7 @@ type SectionProps = {
   mayShow: boolean;
   roots: AboutRoots;
   rootsTitle: string;
-  /** A saved section the club's file writes a text for (§NNN): its card offers «Ia textul din fișierul clubului la salvare». */
+  /** A saved section the club's file writes a text for (§1087): its card offers «Ia textul din fișierul clubului la salvare». */
   fromFile?: boolean;
 };
 
@@ -604,7 +604,7 @@ function SectionBoxes({ section, index, count, name, words: t, tAbout, rich, may
             {t("aboutPage.toText")}
           </CheckboxField>
         )}
-        {/* «Cronologie»'s and «În presă»'s (§NNN): the text, in both languages, the club's file's again at the save, which asks first. */}
+        {/* «Cronologie»'s and «În presă»'s (§1087): the text, in both languages, the club's file's again at the save, which asks first. */}
         {fromFile && (
           <CheckboxField name={box("fromFile")} help={t("aboutPage.fromFileHelp")}>
             {t("aboutPage.fromFile")}
