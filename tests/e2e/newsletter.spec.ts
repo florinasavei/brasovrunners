@@ -278,7 +278,7 @@ test.describe("§445 the newsletter pop-up on the contact page", () => {
     await expect(scan.getByRole("button", { name: "Confirm my subscription" })).toBeVisible();
     await scanner.close();
     expect((await newsletterSubscription(email))?.confirmed).toBe(false);
-    // …and a person's browser presses the button itself (§238, §NNN).
+    // …and a person's browser presses the button itself (§238, §1090).
     await page.goto(`/en/newsletter/confirm/${confirm}`);
     await expect(page.getByTestId("newsletter-confirmed")).toBeVisible();
     expect((await newsletterSubscription(email))?.confirmed).toBe(true);

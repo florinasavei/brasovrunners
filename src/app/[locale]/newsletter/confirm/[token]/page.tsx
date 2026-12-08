@@ -31,7 +31,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  * The GET changes nothing (AGENTS.md §12.8: a link scanner's prefetch must not subscribe anybody);
  * it names the address and the topics and shows one button, which the page presses itself once it
  * has hydrated, as the registration's link does (§238; the owner: "this should auto-confirm once I
- * open the link from the email", §NNN). The POST spends the link and turns the subscription on,
+ * open the link from the email", §1090). The POST spends the link and turns the subscription on,
  * and lands here again saying so. A used, expired or superseded link gets one sentence and the way
  * to ask for a new one — the pop-up again.
  */
