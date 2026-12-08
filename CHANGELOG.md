@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.54-2026-12-08
+
+- **«Despre noi»: «Ia textul din fișierul clubului la salvare»** — on «Cronologie» and «În presă» in the admin: the section's text, in both languages, the club file's again, with what was added there since; the title stays, and the save asks first. §1087.
 ## BR-V5.53-2026-12-08
 
 - **«Cronologie»: Wings for Life by its editions** — «Wings for Life World Run (ediția 1)» and «(ediția 2)» by each run's day, as the anniversary run. §1086.
