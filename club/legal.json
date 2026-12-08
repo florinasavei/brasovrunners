@@ -134,20 +134,21 @@
     {
       "ro": "Wings for Life World Run",
       "en": "Wings for Life World Run",
+      "editions": true,
       "steps": [
         {
           "on": "2025-05-04",
           "url": "https://www.facebook.com/events/1373872820616137",
           "title": "Wings for Life World Run with Brașov Runners – Alergăm pentru cei care nu pot!",
-          "ro": "Prima ediție a grupului, neoficială, la Parcul Tractorul",
-          "en": "The group's first edition, unofficial, at Parcul Tractorul"
+          "ro": "Neoficială, la Parcul Tractorul",
+          "en": "Unofficial, at Parcul Tractorul"
         },
         {
           "on": "2026-05-10",
           "url": "https://www.facebook.com/events/1566304984434329",
           "title": "Wings for Life World Run Brașov 2026",
-          "ro": "A doua ediție a grupului, oficială, prin asociație, la Parcul Tractorul",
-          "en": "The group's second edition, official, through the association, at Parcul Tractorul"
+          "ro": "Oficială, prin asociație, la Parcul Tractorul",
+          "en": "Official, through the association, at Parcul Tractorul"
         }
       ]
     },
