@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.54-2026-12-08 -->
+<!-- PROJECT_BASELINE: BR-V5.55-2026-12-08 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.54-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.55-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32682,3 +32682,41 @@ Baseline `BR-V5.53-2026-12-08`.
 **What it is not.** No section follows the file by itself: the text is copied once, at that save, and is the club's to edit afterwards, as the facts' «Transformă în text la salvare» (§1071) leaves its text.
 
 Baseline `BR-V5.54-2026-12-08`.
+
+## 1088. The registrations sort by «Timp»; one calendar entry per event; «Au ridicat kitul»; a page with no saved copy rests instead of failing
+
+**The owner, 2026-12-08,** asked to clean up the open pull requests («fa cumva cleanup prin toate PR-urile») and chose to ship, from this branch, what two of them had finished and never shipped: the sort by «Timp» (#878) and the three parts of #873 that are not the Azure move. That move's part of #873, and #876, stay open until the owner decides on it (`docs/AZURE.md`). #872 and #877 were closed: the association is named in `README.md` and `LICENSE` since 2026-12-01, and its seat stays out of the public repository.
+
+### The registrations list sorts by «Timp»
+
+**The owner, 2026-11-30**, of the registrations list's «Timp» column (§1055): «si vreau sa pot ordona dupa timp», then «I also wanna be able to sort by the time man...».
+
+**Decision.** «Timp» is a sortable column, fastest first on the first press. The order is the cell's own reading: the finishers by the time it shows (chip, else gun), fastest first or slowest first; then a result that is not a finish (DNF, DNS, DSQ); then a check-in with no result; then everybody else. Those groups keep that order whichever way the time runs, so flipping the arrow never puts the people with no time on top. Ties keep the list's own tie-breakers. Read only: nothing is stored, no column, no migration.
+
+**Not in this change.** Editing the time from the row, the kit summary's finishers and the eight-step «Unde a ajuns» — asked the same evening, each its own change.
+
+### One calendar entry per event
+
+**The owner, 2026-11-28, from a phone, with a screenshot of the race day in Google Calendar:** «There were way too many invites on the calendar». The race showed as about ten entries: the event and one per programme row (§117), each with the race's title.
+
+**Decision, the calendar.** The published file, the feed and the email's `.ics` carry one VEVENT per event, as the invitation already did (§672). The programme stays in that entry's description under «Programul evenimentului», each row with its time and place. Entries already imported from an earlier file stay in a person's calendar until they delete them; a subscribed feed drops them at its next refresh. *Refused:* a setting to keep the per-row entries (nobody asked for them back), and a `CANCEL` for the old row UIDs (a cancellation to everybody who ever downloaded a file is a mass email for a cosmetic fix).
+
+### «Au ridicat kitul» and «Kit ridicat, n-au terminat»
+
+**The owner, 2026-11-28, after the race:** «I need to see exactly how many people were present and picked up their kit», then «by default everything that finished the race should be marked as picked up… is there anyone who picked up the kit but did not finish the race?»
+
+**Decision, the kit.** «Ziua cursei» gains «Au ridicat kitul» — checked in at the desk, or a FINISHED result line (a finisher ran with a number, so had the kit whether or not anybody pressed check-in) — and «Kit ridicat, n-au terminat» — checked in and no FINISHED line. The export follows the filter, as for the others. The rule is read, never written: no result sets a check-in on a row, so the desk's own record stays what the desk did. *Refused:* writing `checked_in_at` on every finisher (it would make the desk's record say something the desk did not do, and «Prezent» already counts finishers).
+
+**Tests.** `tests/integration/registrations/race-day-filter.test.ts`.
+
+### A page with no saved copy rests instead of failing
+
+**The owner, 2026-11-30:** «I wanna make sure site stays up all the time! even if DB down!»
+
+**Measured** on a production build (`yarn build && yarn start`, the seeded database), PostgreSQL stopped after one visit to each page. Every page visited before (the listing in both languages, three event pages, «Unelte», «Contact», the gallery, the terms, the privacy notice, the sitemap, `/api/health`) answered 200 in a few milliseconds from the cache. A page nobody had opened since the build answered a bare «Internal Server Error» (500): `readWithLastGood` threw to the error page when it had no copy, and a static page's failed first render is not given the error boundary.
+
+**Decision (amending §281 and §447).** The database away and no copy fit to show (none, or older than the twelve hours, or than the period while Neon rests) now sends the reader to the short resting page («Pagina se reîncarcă în câteva minute», 200, held a minute), exactly as a red month's cold miss already did. It shows no event, so it is as honest as the error page. Any other failure still throws to the error page. Measured after: the never-opened pages answered 307 to `/api/resting` and then 200; with PostgreSQL started again they were whole by themselves about 75 seconds later (the breaker and the one-minute hold). *Refused:* lengthening the twelve hours (a copy days old could advertise a race since cancelled, §281's reason stands) and prerendering every event page at build (§549 keeps the build free of the database).
+
+**Tests.** `tests/unit/resilience/last-good.test.ts` (a failure that is not the database still throws), `last-good-resting.test.ts`, `tests/integration/resilience/pages-resting-copy.test.ts`, `register-page-resting.test.ts`.
+
+Baseline `BR-V5.55-2026-12-08`.

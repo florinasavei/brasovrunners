@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.54-2026-12-08 -->
+<!-- PROJECT_BASELINE: BR-V5.55-2026-12-08 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.54-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.55-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -1908,6 +1908,7 @@ registration — and it lists registrations and never changes an address.
 38. Amends criterion 37, and BR-REQ-037-03 criterion 31, in what a transform carries. Given a real registration that was checked in — at the desk, or by «Am ajuns» from the person's own link —, when an Administrator presses «Transformă în voluntar», then the volunteer entered arrives «Prezent» / "Present" by the volunteers' own tick (`changeVolunteer`, kind `setPresent`), in the press's transaction, with its `volunteer.edited` row, so «Lista pentru tombolă — doar prezenții» keeps the person; a registration not checked in gives a volunteer not «Prezent», nothing more written; and «Transformă în alergător» writes no check-in, whatever the volunteer's «Prezent»: the registration the entry wrote is checked in by the desk or by the person alone (2026-11-19, `DECISIONS.md` §983).
 39. Amends criterion 37 in what a transform carries. Given a person who signed up for the event's raffle, when an Administrator presses «Transformă în voluntar» or «Transformă în alergător», then the sign-up — the same row, its door and its acceptance — moves to the row the person becomes, in the transform's transaction, named by its id in `registration.became_volunteer` / `volunteer.became_runner`; a registration the entry restarted that holds a sign-up already keeps its own; and a press refused at any step moves nothing (2026-11-19, `DECISIONS.md` §984).
 40. Amends criterion 36 in who changes the mark. Given «Participă la tombolă» on a registration, then the race-day desk changes it too, through a writer of its own (`raffle-mark.ts#setRegistrationInRaffleAtDesk`): one statement, only for a real registration of an event that holds a raffle — `RAFFLE_NOT_HELD`, `RAFFLE_NOT_ELIGIBLE` or `NOT_FOUND` otherwise, nothing written —, a press that changes nothing writing nothing, otherwise one audit row `registration.raffle_excluded` / `registration.raffle_included` with the staff member and `{ inRaffle, door: "desk" }`; no state, place, race number, count, kit or email moves, the person is not told, the raffle's file drops the number and takes it back, and a line of the elite list or a volunteer is not changed there (2026-11-20, `DECISIONS.md` §1020).
+41. The registrations list sorts by «Timp»: the finishers by their shown time either way, then another result, then a check-in with no result, then the rest (2026-12-08, `DECISIONS.md` §1088).
 
 **Verification:** integration `registrations/staff-crud.test.ts`
 

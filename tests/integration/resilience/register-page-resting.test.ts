@@ -309,10 +309,10 @@ describe("§447 the registration page while the database is away", () => {
     expect(plain).not.toMatch(/name="city"[^>]*value="Brașov"|value="Brașov"[^>]*name="city"/);
   });
 
-  it("still fails honestly when there is no copy to serve", async () => {
+  it("sends the reader to the resting page when there is no copy to serve, never a bare error (§1088)", async () => {
     state.refusal = QUOTA;
     // A slug never served, so neither this instance's memory nor the store holds a copy of it.
-    await expect(render({}, "alt-eveniment")).rejects.toThrow("Failed query");
+    await expect(render({}, "alt-eveniment")).rejects.toThrow("NEXT_REDIRECT");
   });
 });
 

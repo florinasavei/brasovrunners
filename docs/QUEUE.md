@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.55` | the registrations sort by «Timp»; one calendar entry per event; the kit filters; resting instead of failing (§1088) |
 | `BR-V5.54` | «Despre noi»: a section's text taken again from the club's file (§1087) |
 | `BR-V5.53` | «Cronologie»: Wings for Life by its editions (§1086) |
 | `BR-V5.52` | «Cronologie»: the anniversary run by its editions (§1085) |
