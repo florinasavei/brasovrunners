@@ -1,7 +1,0 @@
-{
-  "branch": "ccr-ad8d04f6-iz86dv",
-  "decisionsTitle": "A command for the owner's own computer is one PowerShell line",
-  "decisionsSection": "The owner, 2026-12-08, after a line written for bash stopped at `grep` in their terminal: «remember I use windows locally». The terminal they work in on Windows is PowerShell, where `grep`, `xargs` and `sed` do not exist; of that line only its last `git push` ran.\n\nSo a command an agent gives the owner to run on their own computer is written for PowerShell, on one line: `Where-Object` to filter, `ForEach-Object` to repeat, `@(…)` to pass a list. One that passes many arguments is measured first: Windows starts a program with at most 32 767 characters. Refused: bash because CI and the cloud sessions run Linux (those are the agents' machines, not the owner's), and «open Git Bash», a second terminal for one command. The repository's own scripts are unchanged: they run under Node or in CI. `CLAUDE.md` § Working conventions.",
-  "changelogLine": "- **A command for the owner's computer is one PowerShell line** — an agent hands the owner PowerShell, never bash: `grep` and `xargs` are not in their Windows terminal. §NNN.",
-  "batchLine": "commands for the owner's computer are PowerShell"
-}

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.55-2026-12-08 -->
+<!-- PROJECT_BASELINE: BR-V5.56-2026-12-08 -->
 
 # CLAUDE.md — start here if you are an AI coding agent
 
-**Baseline `BR-V5.55-2026-12-08`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
+**Baseline `BR-V5.56-2026-12-08`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
 
 Brașov Runners: a bilingual website and free event-registration platform for a small running
 club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material UI.
@@ -208,7 +208,7 @@ than any training data can be trusted on. Pin exact versions in `package.json`.
 - Branch from `qa` with `--no-track`, PR into `qa`. `main` is production. **A branch is named for
   all it carries** (the owner, 2026-11-19, §988), never a generated `claude/quirky-ramanujan-…`.
   `SETUP.md` § Contributing.
-- Windows PC, Linux CI: paths and line endings, test both. Owner's commands: PowerShell (§NNN).
+- Windows PC, Linux CI: paths and line endings, test both. Owner's commands: PowerShell (§1089).
 - The owner also works from a phone through Claude Code on the web. A cloud session prepares
   itself (`scripts/cloud-setup.sh`, run by the `SessionStart` hook in `.claude/settings.json`:
   dependencies, the image's PostgreSQL 16 migrated one transaction per migration and seeded,

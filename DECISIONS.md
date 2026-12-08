@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.55-2026-12-08 -->
+<!-- PROJECT_BASELINE: BR-V5.56-2026-12-08 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.55-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.56-2026-12-08`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32720,3 +32720,11 @@ Baseline `BR-V5.54-2026-12-08`.
 **Tests.** `tests/unit/resilience/last-good.test.ts` (a failure that is not the database still throws), `last-good-resting.test.ts`, `tests/integration/resilience/pages-resting-copy.test.ts`, `register-page-resting.test.ts`.
 
 Baseline `BR-V5.55-2026-12-08`.
+
+## 1089. A command for the owner's own computer is one PowerShell line
+
+The owner, 2026-12-08, after a line written for bash stopped at `grep` in their terminal: «remember I use windows locally». The terminal they work in on Windows is PowerShell, where `grep`, `xargs` and `sed` do not exist; of that line only its last `git push` ran.
+
+So a command an agent gives the owner to run on their own computer is written for PowerShell, on one line: `Where-Object` to filter, `ForEach-Object` to repeat, `@(…)` to pass a list. One that passes many arguments is measured first: Windows starts a program with at most 32 767 characters. Refused: bash because CI and the cloud sessions run Linux (those are the agents' machines, not the owner's), and «open Git Bash», a second terminal for one command. The repository's own scripts are unchanged: they run under Node or in CI. `CLAUDE.md` § Working conventions.
+
+Baseline `BR-V5.56-2026-12-08`.
