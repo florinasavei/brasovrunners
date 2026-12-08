@@ -290,7 +290,7 @@ export type RegistrationListFilters = {
  * - «finished»: a FINISHED result line;
  * - «dns»: confirmed, never checked in and no result line but DNS — registered, never came, never cancelled.
  *
- * And the kit (§NNN — the owner, 2026-11-28: «I need to see exactly how many people were present and picked up
+ * And the kit (§1088 — the owner, 2026-11-28: «I need to see exactly how many people were present and picked up
  * their kit… everything that finished the race should be marked as picked up»):
  * - «kit»: checked in at the desk (where the number and the kit are handed over), or a FINISHED result line — a
  *   finisher ran with a number, so they had the kit whether or not anybody pressed check-in;
@@ -632,7 +632,7 @@ function registrationOrderBy(sort: RegistrationSortKey, dir: "asc" | "desc", now
     case "partner":
       return dir === "asc" ? sql`lower(${registrations.partnerName}) asc nulls last` : sql`lower(${registrations.partnerName}) desc nulls last`;
     /*
-      «Timp» (§NNN — the owner, 2026-11-30: «I also wanna be able to sort by the time»): the finishers by the time the cell shows,
+      «Timp» (§1088 — the owner, 2026-11-30: «I also wanna be able to sort by the time»): the finishers by the time the cell shows,
       fastest first (slowest first the other way), then a result that is not a finish (DNF, DNS, DSQ), then a check-in with no
       result, then everybody else — those groups in that order whichever way the time runs; ties keep the list's tie-breakers.
     */

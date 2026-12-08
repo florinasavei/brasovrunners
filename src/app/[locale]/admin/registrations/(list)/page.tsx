@@ -828,7 +828,7 @@ export default async function AdminRegistrationsPage({ params, searchParams }: P
       */
       key: "raceTime",
       label: t("raceDayList.column"),
-      // Fastest first on the first press (§NNN); the order is `admin-repository.ts#registrationOrderBy`'s «raceTime».
+      // Fastest first on the first press (§1088); the order is `admin-repository.ts#registrationOrderBy`'s «raceTime».
       sortable: true,
       initialDir: "asc",
       render: (row) =>
@@ -2089,7 +2089,7 @@ export default async function AdminRegistrationsPage({ params, searchParams }: P
             <MenuItem value="present">{t("raceDayList.filterPresent")}</MenuItem>
             <MenuItem value="finished">{t("raceDayList.filterFinished")}</MenuItem>
             <MenuItem value="dns">{t("raceDayList.filterDns")}</MenuItem>
-            {/* The kit (§NNN): a check-in or a finish; and who took it without finishing. */}
+            {/* The kit (§1088): a check-in or a finish; and who took it without finishing. */}
             <MenuItem value="kit">{t("raceDayList.filterKit")}</MenuItem>
             <MenuItem value="kitNoFinish">{t("raceDayList.filterKitNoFinish")}</MenuItem>
           </TextField>

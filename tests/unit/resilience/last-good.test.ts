@@ -52,7 +52,7 @@ describe("DECISIONS.md §281 the last good copy of a public read", () => {
     expect(outage.takenAt).toEqual(NOW);
   });
 
-  it("sends the reader to the resting page when there is no copy at all, instead of a bare error (§NNN)", async () => {
+  it("sends the reader to the resting page when there is no copy at all, instead of a bare error (§1088)", async () => {
     // Its own key: a page this instance has never served successfully, and that nothing has
     // written to the store either — which is what a first request after a deployment meets.
     await expect(
@@ -62,7 +62,7 @@ describe("DECISIONS.md §281 the last good copy of a public read", () => {
     ).rejects.toThrow("NEXT_REDIRECT");
   });
 
-  it("refuses a copy older than the honesty window, rather than advertising a cancelled race — the resting page instead (§NNN)", async () => {
+  it("refuses a copy older than the honesty window, rather than advertising a cancelled race — the resting page instead (§1088)", async () => {
     await readWithLastGood("events:ro", async () => ["something"], NOW);
     const tooLate = new Date(NOW.getTime() + (SNAPSHOT_MAX_AGE_HOURS + 1) * 3_600_000);
 

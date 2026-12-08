@@ -170,7 +170,7 @@ describe("§1053 the registrations list's «Ziua cursei»", () => {
     expect(await order("desc")).toEqual(["slow", "fast", "dnf", "desk", "none"]);
   });
 
-  it("counts a finisher as having picked up the kit, and names who took it without finishing (§NNN)", async () => {
+  it("counts a finisher as having picked up the kit, and names who took it without finishing (§1088)", async () => {
     const event = await createInternalEvent(db);
     const people = ["finDesk", "finOnly", "dnfDesk", "deskOnly", "dns"];
     for (const who of people) await submitRegistration(db, event, submissionInput({ email: `${who.toLowerCase()}@example.ro`, firstName: who }), NOW);

@@ -698,7 +698,7 @@ export function buildVEvent(event: CalendarEvent, baseUrl: string, labels: Calen
   lines.push("END:VEVENT");
   /*
     One entry per event, file and invitation alike. Until 2026-11-28 the file and the feed added one
-    more entry per programme row (§117, amended by §NNN); a race with eight rows filled the runner's day with nine
+    more entry per programme row (§117, amended by §1088); a race with eight rows filled the runner's day with nine
     copies of its title (the owner, from a phone: «There were way too many invites on the calendar»).
     The programme is in the description, under «Programul evenimentului», with each row's time and place.
   */

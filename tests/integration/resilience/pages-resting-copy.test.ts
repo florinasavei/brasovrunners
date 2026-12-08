@@ -71,7 +71,7 @@ describe("§447 the listing and an event page while Neon refuses the month's que
     const html = renderToStaticMarkup(await LastGoodNotice({ read }));
     expect(html).toContain("înscrierile și formularele sunt în pauză");
 
-    // No copy: the resting page (§NNN), never invented content and never a bare error.
+    // No copy: the resting page (§1088), never invented content and never a bare error.
     await expect(readWithLastGood("event:ro:alt-eveniment", refused, LATER)).rejects.toThrow("NEXT_REDIRECT");
   });
 
