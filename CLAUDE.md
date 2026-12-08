@@ -208,7 +208,7 @@ than any training data can be trusted on. Pin exact versions in `package.json`.
 - Branch from `qa` with `--no-track`, PR into `qa`. `main` is production. **A branch is named for
   all it carries** (the owner, 2026-11-19, §988), never a generated `claude/quirky-ramanujan-…`.
   `SETUP.md` § Contributing.
-- Windows development machine, Linux CI. Anything with paths or line endings: test both.
+- Windows PC, Linux CI: paths and line endings, test both. Owner's commands: PowerShell (§NNN).
 - The owner also works from a phone through Claude Code on the web. A cloud session prepares
   itself (`scripts/cloud-setup.sh`, run by the `SessionStart` hook in `.claude/settings.json`:
   dependencies, the image's PostgreSQL 16 migrated one transaction per migration and seeded,
