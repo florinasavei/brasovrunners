@@ -29,6 +29,9 @@ export function previewPageOf(event: EditableEvent, translation: EditableTransla
     type: event.type,
     surface: event.surface,
     eventStatus: event.eventStatus,
+    // «Înlocuit de» (§NNN): the preview names no stand-in — the public read decides whether one is published in this language.
+    replacedByTitle: null,
+    replacedBySlug: null,
     startsAt: dateLater ? null : event.startsAt,
     endsAt: dateLater ? null : event.endsAt,
     raceStartsAt: dateLater ? null : event.raceStartsAt,

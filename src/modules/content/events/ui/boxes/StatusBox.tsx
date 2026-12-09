@@ -1,19 +1,21 @@
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatDay } from "@/i18n/dates";
 import { EVENT_NOTICE_TEXT_MAX } from "@/modules/events/domain/event-changes";
 import { EVENT_STATUS_LABEL } from "@/modules/staff-identity/domain/staff-labels";
 import RecallField from "@/shared/forms/recall";
 import Panel from "@/shared/ui/Panel";
 import { eventInputConstraints } from "../../constraints";
-import type { EditableEvent } from "../../repository";
+import type { EditableEvent, ReplacementChoice } from "../../repository";
 import { EventCancelFields, type EventNoticeLabels } from "../EventNoticeFields";
+import OnlyForType from "../OnlyForType";
 import { BoxNote, type RiskMark, RiskLine } from "./box-kit";
 
 const EVENT_STATUSES = ["SCHEDULED", "CANCELLED", "COMPLETED"] as const;
 
-/** The cancellation's words and counts (§331). */
-export type StatusNotice = { labels: EventNoticeLabels; offerNotice: boolean; maxLength: number };
+/** The cancellation's words and counts (§331), and «Înlocuit de»'s choices (§NNN) — the editor's, the create page has none. */
+export type StatusNotice = { labels: EventNoticeLabels; offerNotice: boolean; maxLength: number; replacements?: readonly ReplacementChoice[] };
 
 /**
  * The create page hands no event and no notice; the editor hands both, always — the type says so,
@@ -109,6 +111,7 @@ export default async function StatusCard({ event, risk, notice }: StatusCardProp
     );
   }
 
+  const locale = await getLocale();
   return (
     <Panel collapsible {...card}>
       {risk && <RiskLine>{t("editor.risk.status")}</RiskLine>}
@@ -122,6 +125,27 @@ export default async function StatusCard({ event, risk, notice }: StatusCardProp
           maxLength={notice.maxLength}
           labels={notice.labels}
         />
+        {/* «Înlocuit de» (§NNN): while «Anulat» is chosen, the event held in its place — the site names it, with its link,
+            on this date (the owner, 2026-12-09: «ca așa știm că această serie este de fapt înlocuită de alta»). */}
+        {notice.replacements && (
+          <OnlyForType type="CANCELLED" selectName="event.eventStatus" initialType={event.eventStatus}>
+            <RecallField
+              select
+              name="event.replacedByEventId"
+              label={t("editor.replacedBy")}
+              defaultValue={event.replacedByEventId ?? ""}
+              helperText={t("editor.replacedByHelp")}
+              sx={{ maxWidth: 480 }}
+            >
+              <MenuItem value="">{t("editor.replacedByNone")}</MenuItem>
+              {notice.replacements.map((choice) => (
+                <MenuItem key={choice.id} value={choice.id}>
+                  {`${choice.title} · ${formatDay(choice.startsAt, { locale, timeZone: choice.timezone })}`}
+                </MenuItem>
+              ))}
+            </RecallField>
+          </OnlyForType>
+        )}
       </Stack>
     </Panel>
   );

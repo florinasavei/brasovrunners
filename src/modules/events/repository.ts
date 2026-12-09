@@ -132,6 +132,21 @@ const SERIES_CADENCE = sql<string | null>`(SELECT series_source.repeat_rule ->> 
   WHERE series_source.id = COALESCE(${events.repeatOf}, ${events.id}))`;
 
 /**
+ * «Înlocuit de» (§NNN): the title or the address of the event a cancelled one names, in the row's own language — while the
+ * row is cancelled and the event it names is published in that language for everybody. Null otherwise, and the date says
+ * «Anulat» as before: the mark never names a draft, an event for the members alone or the other language's title.
+ */
+const replacedBy = (column: "title" | "slug") =>
+  sql<string | null>`(SELECT replaced_t.${sql.identifier(column)}
+    FROM ${eventTranslations} AS replaced_t
+    JOIN ${events} AS replaced_e ON replaced_e.id = replaced_t.event_id
+    WHERE replaced_e.id = ${events.replacedByEventId}
+      AND ${events.eventStatus} = 'CANCELLED'
+      AND replaced_t.locale = ${eventTranslations.locale}
+      AND replaced_e.editorial_status = 'PUBLISHED'
+      AND replaced_e.members_only = false)`;
+
+/**
  * Exactly the columns a public page may show.
  *
  * Written out rather than `select()`-ing the whole row on purpose. When registrations and
@@ -144,6 +159,9 @@ const PUBLIC_COLUMNS = {
   // What it is run on; null on a meetup (`DECISIONS.md` §61).
   surface: events.surface,
   eventStatus: events.eventStatus,
+  // «Înlocuit de» (§NNN): on a cancelled date, the event held in its place — its title and its address, in this language.
+  replacedByTitle: replacedBy("title"),
+  replacedBySlug: replacedBy("slug"),
   // Every read over these columns is of a dated event (`publishedIn` keeps the undated out); an
   // undated one is read through `UNDATED_PUBLIC_COLUMNS`, where all three are null (§533).
   startsAt: events.startsAt,

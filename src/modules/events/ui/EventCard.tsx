@@ -84,6 +84,8 @@ export default async function EventCard({
   resultsChip = false,
   comingCount = 0,
   albumSlug = null,
+  offersGoing = false,
+  offersDeclaration = false,
 }: {
   /** Undated only in the listing's «Data se anunță» section (§533): no countdown, «Când» says so. */
   event: PublicEventPage;
@@ -125,6 +127,13 @@ export default async function EventCard({
    * no door.
    */
   albumSlug?: string | null;
+  /**
+   * «Vin!» (§NNN): the page offers the answer (`readPublicComing` has the event, 0 included), so the card's first button leads to its
+   * `#vin` box. Worked out once for the whole page; absent on every card whose page does not offer it.
+   */
+  offersGoing?: boolean;
+  /** «Semnează declarația» (§NNN): the page draws the signing button now (`readDeclarationDoors`), so the card leads to the signing page. */
+  offersDeclaration?: boolean;
 }) {
   const tEvent = await getTranslations("Event");
   const locale = (await getLocale()) as Locale;
@@ -180,7 +189,8 @@ export default async function EventCard({
             />
           )}
           {/* BR-REQ-020-01 criterion 2: a cancelled event stays listed and says so. */}
-          {event.eventStatus === "CANCELLED" && <Chip size="small" color="error" label={tEvent("cancelled")} />}
+          {/* «Înlocuit» (§NNN) when the club named the event held in its place; the page names it, with its link. */}
+          {event.eventStatus === "CANCELLED" && <Chip size="small" color="error" label={tEvent(event.replacedByTitle ? "replaced" : "cancelled")} />}
           {event.eventStatus === "COMPLETED" && <Chip size="small" label={tEvent("completed")} />}
         </Box>
 
@@ -246,9 +256,19 @@ export default async function EventCard({
         <Box sx={CARD_DOOR_SX}>
           <CardDoor href={page} label={tEvent("series.fullDescription")} />
         </Box>
-        {/* «Vezi clasamentul» and «Album foto» as buttons, on a row of their own under the door (§1043). */}
-        {(resultsChip || albumSlug) && (
+        {/* «Vezi clasamentul» and «Album foto» as buttons, on a row of their own under the door (§1043) — after «Vin!» and «Semnează
+            declarația» (§NNN; the owner, 2026-12-09: «I want to make it more obvious to "Join" and sign the declaration»), first. */}
+        {(offersGoing || offersDeclaration || resultsChip || albumSlug) && (
           <Box data-testid="card-buttons" sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
+            {offersGoing && <CardDoor href={`${page}#${RSVP_BOX_ID}`} label={tEvent("rsvp.submit")} glyph="going" button />}
+            {offersDeclaration && (
+              <CardDoor
+                href={getPathname({ locale, href: { pathname: "/events/[slug]/declaration", params: { slug: event.slug } } })}
+                label={tEvent("groupRunDeclaration.button")}
+                glyph="declaration"
+                button
+              />
+            )}
             {resultsChip && <CardDoor href={`${page}#clasament`} label={tEvent("series.seeResults")} glyph="results" button />}
             {albumSlug && (
               <CardDoor

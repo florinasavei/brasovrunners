@@ -32,6 +32,7 @@ import { readOrWhileAway } from "@/modules/resilience/optional-read";
 import { resultsLeadEndsAt } from "@/modules/results/domain/results-open";
 import { eventsWithResultsChip } from "@/modules/results/public-page";
 import { readPublicComing } from "@/modules/rsvp/public-page";
+import { readDeclarationDoors } from "@/modules/group-run-declarations/doors";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import { nextWallMidnight } from "@/modules/events/domain/page-clock";
 import { holdPageUntil } from "@/modules/public-cache/page-lifetime";
@@ -210,6 +211,8 @@ export default async function EventsPage({ params, query: asked }: Props) {
     Nothing while the database is away: a chip is not worth a page.
   */
   const coming = await readOrWhileAway(() => readPublicComing(events, now), new Map<string, number>());
+  // «Semnează declarația» on the cards (§NNN): the runs whose page draws the signing button, once for the page; none while away.
+  const declarationDoors = await readOrWhileAway(() => readDeclarationDoors(events, locale, now), new Set<string>());
   // The undated section under the cards, narrowed by the same filters: when it shows something, a
   // filter that empties the dated cards is not "nothing to show".
   const undatedShown = undatedRows.filter((event) => matchesListingFilter(event, filter, facts));
@@ -263,7 +266,7 @@ export default async function EventsPage({ params, query: asked }: Props) {
 
       {/* «Clasament» first (§1031): a past race whose results are on show leads the page — in the cards' own grid, the first card of its
           row (§1045 — the owner: «să rămână primul … dar pe același rând ca și celelalte»), never a grid of its own pressed against it. */}
-      <ListingBody leading={resultsFirst} events={events} hasUpcoming={hasUpcoming} filter={filter} facts={facts} now={now} undatedBelow={undatedShown.length > 0} withResults={withResults} coming={coming} albums={albums} />
+      <ListingBody leading={resultsFirst} events={events} hasUpcoming={hasUpcoming} filter={filter} facts={facts} now={now} undatedBelow={undatedShown.length > 0} withResults={withResults} coming={coming} declarationDoors={declarationDoors} albums={albums} />
 
       {/* The events whose date is to be announced (§533): under the dated ones, never in a month. */}
       <UndatedEvents rows={undatedShown} now={now} />
@@ -448,6 +451,7 @@ async function ListingBody({
   undatedBelow = false,
   withResults,
   coming,
+  declarationDoors,
   albums,
 }: Listing & {
   /** Past races whose results are on show (§1031): the first cards of the grid, each wearing «Vezi clasamentul». */
@@ -462,6 +466,8 @@ async function ListingBody({
   withResults: ReadonlySet<string>;
   /** «N vin» (§815): the events ahead whose page offers «Confirmă prezența (opțional)», with how many confirmed they come. */
   coming: ReadonlyMap<string, number>;
+  /** «Semnează declarația» (§NNN): the runs ahead whose page draws the signing button now (`readDeclarationDoors`). */
+  declarationDoors: ReadonlySet<string>;
   /** «Album foto» (§1039): each event's published album slug (`albumSlugsByEvent`). */
   albums: ReadonlyMap<string, string>;
 }) {
@@ -520,6 +526,8 @@ async function ListingBody({
           seriesDates={seriesOf(featured)}
           comingCount={coming.get(featured.id) ?? 0}
           albumSlug={albums.get(featured.id)}
+          offersGoing={coming.has(featured.id)}
+          offersDeclaration={declarationDoors.has(featured.id)}
         />
       )}
       {/* A series is the series card, a single date the event's (§113, §366): one component, the one the home page draws (§726). */}
@@ -534,6 +542,9 @@ async function ListingBody({
           resultsChip={series.members.length === 1 && withResults.has(series.members[0].id)}
           comingCount={series.members.length === 1 ? (coming.get(series.members[0].id) ?? 0) : 0}
           albumSlug={series.members.length === 1 ? albums.get(series.members[0].id) : undefined}
+          // «Vin!» and «Semnează declarația» (§NNN): for the date the card shows — a series card's first, the one ahead.
+          offersGoing={coming.has(series.members[0].id)}
+          offersDeclaration={declarationDoors.has(series.members[0].id)}
         />
       ))}
     </Box>
