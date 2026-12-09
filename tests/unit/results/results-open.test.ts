@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resultsClockInstants, resultsOnShow } from "@/modules/results/domain/results-open";
+import { RESULTS_LEAD_DAYS, resultsClockInstants, resultsLeadEndsAt, resultsOnShow } from "@/modules/results/domain/results-open";
 
 /**
  * §809, race results part 2 (BR-REQ-039-01) — the cheap half of the rule that puts a race's results on its page and its card: a race,
@@ -62,5 +62,20 @@ describe("resultsClockInstants", () => {
 
   it("names none for an undated event", () => {
     expect(resultsClockInstants({ startsAt: null, endsAt: null }, deadlines)).toEqual([]);
+  });
+});
+
+describe("resultsLeadEndsAt (§1031, §NNN)", () => {
+  it("is a week after the race's end: the race leads the listing and the home page until then, and is a past race after", () => {
+    expect(RESULTS_LEAD_DAYS).toBe(7);
+    expect(resultsLeadEndsAt(race)).toEqual(new Date(ENDS.getTime() + 7 * DAY));
+    // The anniversary run of 21 November: no longer first on 9 December, its results still on show.
+    const ninthOfDecember = new Date("2026-12-09T10:00:00.000Z");
+    expect(ninthOfDecember.getTime() < resultsLeadEndsAt(race).getTime()).toBe(false);
+    expect(resultsOnShow(race, ninthOfDecember, deadlines, gates)).toBe(true);
+  });
+
+  it("counts from the start when the race has no end", () => {
+    expect(resultsLeadEndsAt({ startsAt: STARTS, endsAt: null })).toEqual(new Date(STARTS.getTime() + 7 * DAY));
   });
 });

@@ -29,6 +29,7 @@ import { readRegistrationDoors } from "@/modules/events/ui/registration-door";
 import ListingFilterPanel from "@/modules/events/ui/ListingFilterPanel";
 import { readWithLastGood } from "@/modules/resilience/last-good";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
+import { resultsLeadEndsAt } from "@/modules/results/domain/results-open";
 import { eventsWithResultsChip } from "@/modules/results/public-page";
 import { readPublicComing } from "@/modules/rsvp/public-page";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
@@ -194,7 +195,10 @@ export default async function EventsPage({ params, query: asked }: Props) {
   // «Clasament» (§809, race results part 2): which of these races have results on show, worked out once for the page from the cached
   // gates and the rows' own columns — no query per card — and nothing at all while the database is away.
   const withResults = await readOrWhileAway(() => eventsWithResultsChip([...events, ...pastRows], now), new Set<string>());
-  const resultsFirst = pastRows.filter((event) => withResults.has(event.id) && !events.some((shown) => shown.id === event.id));
+  // It leads for a week after the race (§NNN), then it is in «Alergări trecute» with its chip: the page is made again when the week ends.
+  const leading = pastRows.filter((event) => withResults.has(event.id) && !events.some((shown) => shown.id === event.id));
+  await holdPageUntil(leading.map(resultsLeadEndsAt), now);
+  const resultsFirst = leading.filter((event) => now.getTime() < resultsLeadEndsAt(event).getTime());
   // «Album foto» (§1039): each event's published album, from the gallery's one cached read — the navigation's «Galerie» reads it on every
   // page already — and nothing while the database is away.
   const albums = await readOrWhileAway(async () => albumSlugsByEvent(await cachedPublishedAlbums(locale)), new Map<string, string>());
