@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.60-2026-12-09
+
+- **Node 26 LTS and current dependencies** — Next 16.5, React 19.3, MUI 9.6, TypeScript 6.0, Vitest 5, Yarn 4.19 and the GitHub actions' current majors; CI installs Corepack, which Node 26 no longer bundles. §1093.
 ## BR-V5.59-2026-12-09
 
 - **An ended race leads the site for a week** — the listing's first card and the home page's «Vezi clasamentul» for seven days after the race, then it is in «Alergări trecute» with its «Clasament»; the results stay public. §1092.

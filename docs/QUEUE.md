@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.60` | Node 26 LTS and every dependency on its current release; the Azure plan keeps today's providers as the backup (§1093) |
 | `BR-V5.59` | an ended race leads the site for a week (§1092) |
 | `BR-V5.58` | security update: Next 16.4.6, sharp 0.35.5, zod 4.6.6 (§1091) |
 | `BR-V5.57` | the newsletter's confirmation link confirms by itself (§1090) |
