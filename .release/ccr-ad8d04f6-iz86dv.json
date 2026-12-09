@@ -1,7 +1,0 @@
-{
-  "branch": "ccr-ad8d04f6-iz86dv",
-  "decisionsTitle": "«Arată sigla clubului»: the calendar picture with or without the club's logo",
-  "decisionsSection": "**The owner, 2026-12-09,** of «Calendarul lunii ca imagine»: \"aici trebe sa pot ascunde logo: mai ales ca urmeaza sa schimbam\".\n\n**Decision.** One more tick in the picture's dialog, «Arată sigla clubului» (“Show the club's logo”), ticked to begin with, for the month and the week alike. Unticked, the band (§855) draws no logo — neither the image nor, while it loads, the mountains and the club's name in its place — and «EVENIMENTE» and the period stand centred in the band, with its whole width for room. The rest of the picture is drawn as before; the club's name is still in its tag in the foot. Like every choice in the dialog it is not remembered: the picture begins with the logo each time.\n\n**Not changed.** The logo itself, which comes from the club's file (`CLUB.logo`): a new one is drawn here once it replaces the old.\n\n**Tests.** `tests/unit/events/calendar-image.test.ts`: unticked, no image, no mountains and no name in the band, and the two lines centred; ticked, the logo, or the mountains until it loads.",
-  "changelogLine": "- **«Arată sigla clubului» in the calendar picture** — untick it and the picture's band has no logo, its month centred. §NNN.",
-  "batchLine": "the calendar picture can hide the club's logo"
-}

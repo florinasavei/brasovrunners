@@ -55,7 +55,7 @@ export type CalendarImageOptions = {
    */
   details: { place: boolean; distance: boolean; elevation: boolean };
   /**
-   * «Arată sigla clubului» (§NNN; the owner, 2026-12-09: «aici trebe sa pot ascunde logo: mai ales ca urmeaza sa
+   * «Arată sigla clubului» (§1096; the owner, 2026-12-09: «aici trebe sa pot ascunde logo: mai ales ca urmeaza sa
    * schimbam»): false draws no logo in the band — neither the image nor the mountains and the name in its
    * place — and centres the band's words. Drawn unless false.
    */

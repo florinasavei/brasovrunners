@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.62-2026-12-09 -->
+<!-- PROJECT_BASELINE: BR-V5.63-2026-12-09 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.62-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.63-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32826,3 +32826,15 @@ Baseline `BR-V5.61-2026-12-09`.
 **Tests.** The label's assertions in the RSVP, calendar and card tests and in `tests/e2e/rsvp.spec.ts`, the negative ones looking for the new words; the box's note in `tests/unit/rsvp/render.test.ts`; the picture's rows in `tests/unit/events/calendar-image.test.ts`.
 
 Baseline `BR-V5.62-2026-12-09`.
+
+## 1096. «Arată sigla clubului»: the calendar picture with or without the club's logo
+
+**The owner, 2026-12-09,** of «Calendarul lunii ca imagine»: "aici trebe sa pot ascunde logo: mai ales ca urmeaza sa schimbam".
+
+**Decision.** One more tick in the picture's dialog, «Arată sigla clubului» (“Show the club's logo”), ticked to begin with, for the month and the week alike. Unticked, the band (§855) draws no logo — neither the image nor, while it loads, the mountains and the club's name in its place — and «EVENIMENTE» and the period stand centred in the band, with its whole width for room. The rest of the picture is drawn as before; the club's name is still in its tag in the foot. Like every choice in the dialog it is not remembered: the picture begins with the logo each time.
+
+**Not changed.** The logo itself, which comes from the club's file (`CLUB.logo`): a new one is drawn here once it replaces the old.
+
+**Tests.** `tests/unit/events/calendar-image.test.ts`: unticked, no image, no mountains and no name in the band, and the two lines centred; ticked, the logo, or the mountains until it loads.
+
+Baseline `BR-V5.63-2026-12-09`.
