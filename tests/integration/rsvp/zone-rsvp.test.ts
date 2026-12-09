@@ -374,7 +374,7 @@ describe("§822 «Alergări» draws the row only under a run that takes answers"
     expect(row).not.toBeNull();
     expect(row).toContain('data-going="false"');
     expect(row).toContain("1 vine");
-    expect(row).toContain("Vin!");
+    expect(row).toContain("Vin și eu!");
     expect(row).toContain('name="showName"');
     expect(row).not.toMatch(/name="showName"[^>]*checked/);
     expect(row).toContain("Dacă bifezi, apari ca „Ana Membru” pe pagina alergării și la „Cine vine”.");
@@ -452,7 +452,7 @@ describe("§822 «Alergări» draws the row only under a run that takes answers"
     state.cookie = member.id;
     expect(await runs({ vin: "went" })).toContain("Am notat că vii.");
     expect(await runs({ vin: "left" })).toContain("Am șters răspunsul: nu mai vii.");
-    expect(await runs({ vin: "closed" })).toContain("Alergarea nu mai primește răspunsuri „Vin!”.");
+    expect(await runs({ vin: "closed" })).toContain("Alergarea nu mai primește răspunsuri „Vin și eu!”.");
     expect(await runs({ vin: "went" }, "en")).toContain("Noted: you&#x27;re coming.");
     const unknown = await runs({ vin: "<b>x</b>" });
     expect(unknown).not.toContain("zone-rsvp-outcome");
@@ -577,7 +577,7 @@ describe("§827 the zone's name tick", () => {
     state.cookie = member.id;
     expect(await runs({ vin: "shown" })).toContain("Gata: numele tău apare la „Cine vine”.");
     expect(await runs({ vin: "hidden" })).toContain("Gata: numele tău nu mai apare; ești doar numărat.");
-    expect(await runs({ vin: "none" })).toContain("Nu găsim un răspuns „Vin!” de-al tău aici.");
+    expect(await runs({ vin: "none" })).toContain("Nu găsim un răspuns „Vin și eu!” de-al tău aici.");
     expect(await runs({ vin: "shown" }, "en")).toContain("Done: your name shows under “Who&#x27;s coming”.");
     expect(await runs({ vin: "name" }, "en")).toContain("Type the name you want to appear with.");
   });

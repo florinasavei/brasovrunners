@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.61-2026-12-09 -->
+<!-- PROJECT_BASELINE: BR-V5.62-2026-12-09 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.61-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.62-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32811,3 +32811,18 @@ The owner, 2026-12-09, with «Alergări» open on «Running Up That Hilly» and 
 **Tests.** `tests/unit/events/series.test.ts`, `tests/integration/events/replaced-by.test.ts`, `tests/integration/events/join-buttons.test.ts`, `tests/unit/group-run-declarations/doors.test.ts`.
 
 Baseline `BR-V5.61-2026-12-09`.
+
+## 1095. «Vin și eu!» on the answer's button, the address said private under it, and no cancelled date in the calendar picture
+
+**The owner, 2026-12-09:** "In loc de "Vin!" scrie "Vin si eu!" pe buton"; of the «Confirmă prezența» box: "Si oamenii trebuie sa stie ca adresa lor de mail nus e afiseaza si ramane privata"; of «Calendarul lunii ca imagine», with the 16 December date marked «Anulat»: "deci vreau sa nu apara evenimentele anulate in poza asta pt social media".
+
+**Decision.**
+- **«Vin și eu!».** The answer's button (§811) says «Vin și eu!» in Romanian. It is one message, `Event.rsvp.submit`, so the «Vii?» box, the members' zone, the run's card and page (§1094) and the privacy notice's `{{rsvp}}` all name it alike; the calendar's line (§815) says it too. Every Romanian text that quotes the button by name says „Vin și eu!”: the pages' notes, the three emails that say why they came, the backoffice and «Sarcini». The English stays “I'm coming!”.
+- **The address, said private.** Under «Adresa ta de email» in the box: «Nu se afișează pe site și rămâne privată.» (“It is not shown on the site and stays private.”). True as written: no public page shows an address; a name shows only when its own tick asks.
+- **No cancelled date in the picture** (§855). `calendarImageRows` leaves a cancelled date out: no «Anulat» in its cell, and a cancelled one-off not among the specials. The series are still told from every date, so a weekly run that lost one date stays a series; one whose every date in the month is cancelled is not drawn. The calendar page itself still says «Anulat».
+
+**Not changed.** The privacy notice's template still writes „Vin!” in four paragraphs beside `{{rsvp}}`. It is a legal text: it changes only when the club approves a new version in `/admin/legal`. The notice in force names the button through `{{rsvp}}`, which already reads the new words. «Semnează declarația» on an asphalt run needs no code: it shows once the club has an approved asphalt declaration and the run's «Declarație opțională pe propria răspundere» is ticked.
+
+**Tests.** The label's assertions in the RSVP, calendar and card tests and in `tests/e2e/rsvp.spec.ts`, the negative ones looking for the new words; the box's note in `tests/unit/rsvp/render.test.ts`; the picture's rows in `tests/unit/events/calendar-image.test.ts`.
+
+Baseline `BR-V5.62-2026-12-09`.

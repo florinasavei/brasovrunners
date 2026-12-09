@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.62-2026-12-09
+
+- **«Vin și eu!», the address said private, and no cancelled date in the calendar picture** — the answer's button says «Vin și eu!» wherever Romanian names it; under the address, «Nu se afișează pe site și rămâne privată.»; the picture made to post leaves cancelled dates out. §1095.
 ## BR-V5.61-2026-12-09
 
 - **«Înlocuit de» on a cancelled date, and «Vin!» and «Semnează declarația» first on a run** — under «Anulat» the editor chooses the event held in a date's place, and the site writes «Înlocuită de …» with its link; a run's card and page lead with «Vin!» and «Semnează declarația». §1094.

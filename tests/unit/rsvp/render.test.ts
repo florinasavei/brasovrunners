@@ -103,9 +103,11 @@ describe("§811 the box «Confirmă prezența (opțional)» — the typed form",
     expect(markup).not.toContain("vezi cine mai vine");
     expect(markup).toMatch(/<input[^>]*name="email"[^>]*type="email"|<input[^>]*type="email"[^>]*name="email"/);
     expect(markup).toContain("Adresa ta de email");
+    // §1095: under the address, that it is never shown and stays private.
+    expect(markup).toContain("Nu se afișează pe site și rămâne privată.");
     expect(markup).toContain("Numele tău (opțional)");
     expect(markup).toContain("Vreau să apar cu numele");
-    expect(markup).toContain("Vin!");
+    expect(markup).toContain("Vin și eu!");
     expect(markup).toContain("Îți trimitem un email cu un buton de confirmare");
     expect(markup).toContain("Detalii în nota de confidențialitate.");
   });
@@ -389,10 +391,10 @@ describe("§811 the editor's tick «Acceptă răspunsuri „Vin!” din pagină,
     expect(tick).toContain('type="checkbox"');
     expect(tick).not.toMatch(/\schecked/);
     expect(markup).toMatch(/<input[^>]*type="hidden"[^>]*name="event\.rsvpEnabled\.present"[^>]*value="1"/);
-    expect(markup).toContain("Acceptă răspunsuri „Vin!” din pagină, calendar și email");
+    expect(markup).toContain("Acceptă răspunsuri „Vin și eu!” din pagină, calendar și email");
     // §823: the email before the date is named here only as a thing to tick below.
     expect(markup).toContain("Oricine își lasă adresa și spune că vine; vezi câți vin aici și pe pagină, și, dacă bifezi mai jos, un email înainte.");
-    expect(markup).toContain("Nota de confidențialitate trebuie să descrie „Vin!” — vezi Sarcini.");
+    expect(markup).toContain("Nota de confidențialitate trebuie să descrie „Vin și eu!” — vezi Sarcini.");
     expect(markup).not.toMatch(/role="switch"/);
   });
 
@@ -451,7 +453,7 @@ describe("§811 the fold «Răspunsuri „Vin!” (N)» — read-only, addresses
   it("lists email, name, «cu numele», state and when — for the roles that read the registrations — with no verb, no form and no file", async () => {
     const markup = await fold();
     expect(markup).toContain('data-testid="rsvp-answers-card"');
-    expect(markup).toContain("Răspunsuri „Vin!” (2)");
+    expect(markup).toContain("Răspunsuri „Vin și eu!” (2)");
     expect(markup).toContain("1 confirmate, 1 neconfirmate");
     expect(markup).toContain("ana@example.test");
     expect(markup).toContain("ion@example.test");
