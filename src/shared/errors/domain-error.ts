@@ -75,6 +75,14 @@ export type DomainErrorCode =
   | "VOLUNTEER_CONTRACT_UPLOAD_GONE"
   // «Încarcă contractele semnate» pressed with no file chosen, scripts off (§998): said as such, never as «0 attached».
   | "VOLUNTEER_CONTRACTS_NONE_CHOSEN"
+  // «PR Kit»'s private logo (§1097): «Încarcă arhiva» with no file, an archive past `PR_KIT_ARCHIVE_MAX_BYTES` (or a file in it past
+  // `PR_KIT_FILE_MAX_BYTES`), bytes that are not a zip, an archive without the sixteen files of one version, or a file in it that is
+  // not a clean SVG or PNG the PDFs can draw. Each keeps nothing.
+  | "PR_KIT_ARCHIVE_EMPTY"
+  | "PR_KIT_ARCHIVE_TOO_LARGE"
+  | "PR_KIT_ARCHIVE_NOT_ZIP"
+  | "PR_KIT_ARCHIVE_INCOMPLETE"
+  | "PR_KIT_ARCHIVE_UNSAFE"
   // «Trimite fiecăruia punctul lui» with nobody to write to (§956): no volunteer with an address stands at a point of the route…
   | "VOLUNTEER_POINTS_NOBODY"
   // …or every one who does was already told the point they stand at, and the press did not ask to write to everybody again.

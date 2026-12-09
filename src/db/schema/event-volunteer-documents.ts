@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { check, customType, integer, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { check, integer, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bytea } from "./bytea";
 import { eventVolunteers } from "./event-volunteers";
 import { staffUsers } from "./staff-users";
 
@@ -12,21 +13,6 @@ export const SIGNED_CONTRACT_MAX_BYTES = 10 * 1024 * 1024;
 
 /** The longest file name kept, in characters: a name past it is cut, its extension kept (`domain/signed-contract.ts#cleanFileName`). */
 export const SIGNED_CONTRACT_NAME_MAX = 200;
-
-/**
- * A file's bytes, kept in the row: PostgreSQL's `bytea`, which Drizzle 0.45 has no column for. node-postgres reads it as a
- * `Buffer` and PGlite as a `Uint8Array`; every reader here gets a `Buffer` either way.
- */
-const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array | string }>({
-  dataType() {
-    return "bytea";
-  },
-  fromDriver(value) {
-    if (Buffer.isBuffer(value)) return value;
-    if (typeof value === "string") return Buffer.from(value.startsWith("\\x") ? value.slice(2) : value, "hex");
-    return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
-  },
-});
 
 /**
  * What a signed agreement is, read from its own first bytes and never from its name or the browser's word

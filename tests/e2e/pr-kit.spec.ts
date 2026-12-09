@@ -2,11 +2,12 @@ import { expect, type Page, test } from "@playwright/test";
 import { signIn } from "./support/featured-event";
 
 /**
- * BR-REQ-060-01, BR-REQ-041-01 criteria 1 and 6, §1015 — «PR Kit» for the volunteers too (the owner, 2026-11-20: «also put them
- * in the backoffice website and call it "PR Kit" so we can download it at any time, even the volunteers can do that»), on a
- * production build, at 320 pixels and on a desktop:
+ * BR-REQ-060-01, BR-REQ-041-01 criteria 1 and 6, §1015 — «PR Kit» (the owner, 2026-11-20: «also put them in the backoffice
+ * website and call it "PR Kit" so we can download it at any time»), the Organizer's and the Administrators' since §1097 (the
+ * owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and organizers»), on a production build,
+ * at 320 pixels and on a desktop:
  *
- * - a «Voluntar» opens «PR Kit» from the backoffice's top bar;
+ * - the Organizer opens «PR Kit» from the backoffice's top bar; a «Voluntar» has no such tab and no page;
  * - the page holds the logo in two shapes and three inks, the sticker sheets, the poster and the colour, and nothing on it
  *   scrolls sideways;
  * - every download is a 44-pixel target, and a press on a sticker sheet saves a PDF named from the club's slug.
@@ -16,9 +17,9 @@ async function fitsTheScreen(page: Page): Promise<void> {
   expect(overflow, "horizontal overflow").toBeLessThanOrEqual(0);
 }
 
-test.describe("§1015 «PR Kit» for a volunteer", () => {
-  test("a «Voluntar» opens «PR Kit» from the top bar and saves a sticker sheet as a PDF", async ({ page }) => {
-    await signIn(page, "Dev Contributor");
+test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§1097)", () => {
+  test("the Organizer opens «PR Kit» from the top bar and saves a sticker sheet as a PDF", async ({ page }) => {
+    await signIn(page, "Dev Moderator");
     await page.getByRole("tab", { name: "PR Kit" }).click();
     await expect(page).toHaveURL(/\/ro\/admin\/pr-kit$/);
     await expect(page.getByRole("heading", { name: "PR Kit", exact: true })).toBeVisible();
@@ -55,8 +56,15 @@ test.describe("§1015 «PR Kit» for a volunteer", () => {
     await fitsTheScreen(page);
   });
 
-  test("a logo's PDF and the poster download for a volunteer as well", async ({ page }) => {
+  test("a «Voluntar» has no «PR Kit»: no tab, and the page is not found", async ({ page }) => {
     await signIn(page, "Dev Contributor");
+    await expect(page.getByRole("tab", { name: "PR Kit" })).toHaveCount(0);
+    const response = await page.goto("/ro/admin/pr-kit");
+    expect(response?.status()).toBe(404);
+  });
+
+  test("a logo's PDF and the poster download for the Organizer as well", async ({ page }) => {
+    await signIn(page, "Dev Moderator");
     await page.goto("/ro/admin/pr-kit");
     const pdf = page.getByTestId("pr-kit-logo-pdf").first();
     const [logo] = await Promise.all([page.waitForEvent("download"), pdf.click()]);

@@ -145,16 +145,19 @@ describe("BR-REQ-060-01 the team page, read by an Administrator (§450)", () => 
     expect(inviteSelects).toEqual([["MEMBER", "CONTRIBUTOR", "COPYWRITER", "MODERATOR", "DEV", "ADMIN"]]);
   });
 
-  it("says under the invitation's role what the volunteer's bar holds: the race day and «PR Kit» (§1015)", () => {
-    // The bar offers a Voluntar «Ziua cursei», «PR Kit», «Ghid»; the picker said «doar ziua cursei» and ended the line «Atât.».
-    expect(visibleAdminSections("CONTRIBUTOR")).toContain("prKit");
+  it("says under the invitation's role what the volunteer's bar holds: the race day, and «PR Kit» no longer (§1015, §1097)", () => {
+    // The bar offers a Voluntar «Ziua cursei», «Ghid»; «PR Kit» left it in §1097 — the owner, 2026-12-09: «Volunteers should not
+    // be able to see the PR kit, just the admins and organizers» — and the words under the picker say so.
+    expect(visibleAdminSections("CONTRIBUTOR")).not.toContain("prKit");
+    expect(visibleAdminSections("MODERATOR")).toContain("prKit");
     const select = page.invite.find((element) => element.props.name === "role" && element.props.select === true)!;
-    expect(String(select.props.helperText)).toContain("«PR Kit»");
+    expect(String(select.props.helperText)).not.toContain("«PR Kit»");
     const volunteer = elements(select.props.children).find((option) => option.props.value === "CONTRIBUTOR")!;
-    expect([volunteer.props.children].flat().join("")).toContain("«PR Kit»");
+    expect([volunteer.props.children].flat().join("")).not.toContain("«PR Kit»");
     for (const catalogue of [ro, en]) {
-      expect(catalogue.Admin.staff.roleHelp).toContain("«PR Kit»");
-      expect(catalogue.Admin.staff.roles.CONTRIBUTOR).toContain("«PR Kit»");
+      expect(catalogue.Admin.staff.roleHelp).not.toContain("«PR Kit»");
+      expect(catalogue.Admin.staff.roles.CONTRIBUTOR).not.toContain("«PR Kit»");
+      expect(catalogue.Admin.staff.roles.MODERATOR).toContain("«PR Kit»");
     }
   });
 
