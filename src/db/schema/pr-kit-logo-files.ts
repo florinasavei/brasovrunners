@@ -13,7 +13,7 @@ export const PR_KIT_FILE_MAX_BYTES = 3 * 1024 * 1024;
 export const PR_KIT_FILE_NAME_MAX = 200;
 
 /**
- * «PR Kit»'s private logo (§NNN; the owner, 2026-12-09: «we must keep this private and protected for now… the OSIM file is still
+ * «PR Kit»'s private logo (§1096; the owner, 2026-12-09: «we must keep this private and protected for now… the OSIM file is still
  * under review… we can't show it on the website yet but we can have it under the private PR KIT»): the club's new logo, kept
  * **here, in the database, and never in the repository or the bucket** — the repository is public, and so are the bucket's
  * reads, so a file in either is published. An Administrator uploads the designer's archive once (`modules/pr-kit/uploaded-logo.ts`);

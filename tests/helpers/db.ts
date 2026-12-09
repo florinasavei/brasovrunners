@@ -134,7 +134,7 @@ export async function resetTables(db: TestDatabase): Promise<void> {
   await db.delete(teamPageBoxes);
   // «Întrebări frecvente»'s questions (§525) reference only staff rows.
   await db.delete(faqQuestions);
-  // «PR Kit»'s private logo (§NNN) references only staff rows.
+  // «PR Kit»'s private logo (§1096) references only staff rows.
   await db.delete(prKitLogoFiles);
   // The members' discount codes (§552) reference only staff rows.
   await db.delete(memberDiscountCodes);

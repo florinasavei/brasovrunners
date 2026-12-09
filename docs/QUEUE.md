@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.63` | «PR Kit» for the Organizer and the Administrators, with the new logo uploaded privately (§1096) |
 | `BR-V5.62` | «Vin și eu!»; the address said private; no cancelled date in the calendar picture (§1095) |
 | `BR-V5.61` | a cancelled date names its replacement; «Vin!» and «Semnează declarația» first on a run (§1094) |
 | `BR-V5.60` | Node 26 LTS and every dependency on its current release; the Azure plan keeps today's providers as the backup (§1093) |

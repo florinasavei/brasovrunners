@@ -21,7 +21,7 @@ const SPACING = { kicker: -0.3, brand: -0.6 } as const;
  */
 export async function renderYoutubePoster(input: { url: string; words: PosterWords; hashtags: readonly string[]; generatedAt: Date; logo?: KitLogoForPrint }): Promise<Buffer> {
   const { words } = input;
-  // The logo the route chose (`kitLogoForPrint`, §NNN: the uploaded one when kept), in its own blue; the kit's lockup otherwise.
+  // The logo the route chose (`kitLogoForPrint`, §1096: the uploaded one when kept), in its own blue; the kit's lockup otherwise.
   const vector = input.logo?.onPaper ?? (await readLogoVector("lockup", "primary"));
   const logoInk = input.logo?.ink ?? PALETTE.primary;
   const { doc, finished } = await kitDocument({ title: `${CLUB_NAME} — YouTube`, generatedAt: input.generatedAt });

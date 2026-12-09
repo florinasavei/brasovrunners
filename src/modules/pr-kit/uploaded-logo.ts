@@ -12,7 +12,7 @@ import { type LogoVector, parseUploadedSvg, readLogoVector } from "./logo-vector
 import { readZip, ZipError } from "./zip";
 
 /**
- * «PR Kit»'s private logo (§NNN; the owner, 2026-12-09: «we must keep this private and protected for now… we can't show it on the
+ * «PR Kit»'s private logo (§1096; the owner, 2026-12-09: «we must keep this private and protected for now… we can't show it on the
  * website yet but we can have it under the private PR KIT»): the designer's archive, uploaded by an Administrator and kept in the
  * database (`pr_kit_logo_files`) — never in the public repository or the bucket — and read back only by the signed-in «PR Kit»,
  * which only the Organizer and the Administrators open (`canOpenPrKit`, asserted by the page and every route).
@@ -34,7 +34,7 @@ export type UploadedLogoSet = { version: string; uploadedAt: Date; files: Upload
 const ARCHIVE_MAX_ENTRIES = 200;
 
 /**
- * «Încarcă arhiva» (§NNN): the archive read, checked whole and kept — or refused with nothing written. Asserted first
+ * «Încarcă arhiva» (§1096): the archive read, checked whole and kept — or refused with nothing written. Asserted first
  * (`canUploadPrKitLogo`: the Administrators), then: `PR_KIT_ARCHIVE_EMPTY` (no bytes), `…_TOO_LARGE` (past
  * `PR_KIT_ARCHIVE_MAX_BYTES`, or a file in it past `PR_KIT_FILE_MAX_BYTES`), `…_NOT_ZIP`, `…_INCOMPLETE` (a file of the sixteen
  * missing, one twice, two versions), `…_UNSAFE` (a file that is not a clean SVG or PNG, or an SVG the PDFs cannot draw). The
@@ -169,7 +169,7 @@ export async function uploadedLogoVector<T extends Record<string, unknown>>(
 }
 
 /**
- * The logo the printed things draw (§NNN): the whole logo on paper, the same on the blue ground, and the two colours that go
+ * The logo the printed things draw (§1096): the whole logo on paper, the same on the blue ground, and the two colours that go
  * with it — the ink a page's own lines take beside it and the ground a sheet on colour is filled with. The newest uploaded
  * version when one is kept (its blue file, and its white-on-blue file whose own black trail stays black), else the club's
  * public kit as before (§1015).

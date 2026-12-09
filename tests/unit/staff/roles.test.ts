@@ -469,7 +469,7 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
   it("gives each role the sections it may open and nothing it may not", () => {
     // The desk is every role's (BR-REQ-037-08, `DECISIONS.md` §67), and since §103 it is the
     // volunteer's whole backoffice: a person handing out numbers is not offered the events. «PR Kit»
-    // (§1015) was every role's until §NNN — the owner, 2026-12-09: «Volunteers should not be able to see
+    // (§1015) was every role's until §1096 — the owner, 2026-12-09: «Volunteers should not be able to see
     // the PR kit, just the admins and organizers».
     expect(visibleAdminSections("CONTRIBUTOR")).toEqual(["checkin", "guide"]);
     // A club member (§524) has no backoffice at all: not one section, not even the guide — the
@@ -537,7 +537,7 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     expect(sections).not.toContain("staff");
     // Nor writes to anybody: the newsletter is the club speaking, never the platform's helper (§445).
     expect(sections).not.toContain("newsletter");
-    // Nor the club's private logo (§NNN): «PR Kit» is the Organizer's and the Administrators'.
+    // Nor the club's private logo (§1096): «PR Kit» is the Organizer's and the Administrators'.
     expect(sections).not.toContain("prKit");
   });
 
@@ -592,7 +592,7 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     `canSendNewsletter` is `canMessageParticipants`), and the platform's helper writes to nobody.
     «Magazin» (§687) is the third: the Organizer reads the shop as they read the list
     (`canReadShop` reads `canReadRegistrations`), since an order names a member and what they paid.
-    «PR Kit» (§NNN) is the fourth: the club's private logo is the Organizer's and the Administrators'
+    «PR Kit» (§1096) is the fourth: the club's private logo is the Organizer's and the Administrators'
     (`canOpenPrKit`), never the platform's helper.
 
     Written as an exception the property test skips, and then asserted on its own below, so that
@@ -700,7 +700,7 @@ describe("BR-REQ-060-01 every capability × every role", () => {
     canTranslateTexts: /*     */ [false, false, true, true, false, true, true],
     canManageRegistrations: /**/ [false, false, false, false, false, true, true],
     canWorkTheDesk: /*        */ [false, true, true, true, true, true, true],
-    // §NNN: «PR Kit» — the Organizer and the Administrators (the owner, 2026-12-09); the private logo uploaded by the Administrators alone.
+    // §1096: «PR Kit» — the Organizer and the Administrators (the owner, 2026-12-09); the private logo uploaded by the Administrators alone.
     canOpenPrKit: /*          */ [false, false, false, true, false, true, true],
     canUploadPrKitLogo: /*    */ [false, false, false, false, false, true, true],
     // §1025: «Adaugă pe cineva» at the desk and the staff entry — the readers of the list; the desk's Volunteer, the Redactor and Tehnic call one of them.

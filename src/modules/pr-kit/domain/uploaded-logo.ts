@@ -1,7 +1,7 @@
 import type { LogoGround, LogoInk } from "./kit";
 
 /**
- * «PR Kit»'s private logo (§NNN; the owner, 2026-12-09: «we can't show it on the website yet but we can have it under the
+ * «PR Kit»'s private logo (§1096; the owner, 2026-12-09: «we can't show it on the website yet but we can have it under the
  * private PR KIT»): which files the designer's archive must hold, how each is recognised by its name, and what makes a file
  * safe to keep — pure, so the upload, the page and the tests read one list.
  *

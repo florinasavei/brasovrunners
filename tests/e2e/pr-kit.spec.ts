@@ -3,7 +3,7 @@ import { signIn } from "./support/featured-event";
 
 /**
  * BR-REQ-060-01, BR-REQ-041-01 criteria 1 and 6, §1015 — «PR Kit» (the owner, 2026-11-20: «also put them in the backoffice
- * website and call it "PR Kit" so we can download it at any time»), the Organizer's and the Administrators' since §NNN (the
+ * website and call it "PR Kit" so we can download it at any time»), the Organizer's and the Administrators' since §1096 (the
  * owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and organizers»), on a production build,
  * at 320 pixels and on a desktop:
  *
@@ -17,7 +17,7 @@ async function fitsTheScreen(page: Page): Promise<void> {
   expect(overflow, "horizontal overflow").toBeLessThanOrEqual(0);
 }
 
-test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§NNN)", () => {
+test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§1096)", () => {
   test("the Organizer opens «PR Kit» from the top bar and saves a sticker sheet as a PDF", async ({ page }) => {
     await signIn(page, "Dev Moderator");
     await page.getByRole("tab", { name: "PR Kit" }).click();

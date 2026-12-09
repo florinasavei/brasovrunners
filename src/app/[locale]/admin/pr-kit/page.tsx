@@ -69,11 +69,11 @@ const UPLOADED_SHAPE_WORDS = { lockup: "lockup", emblem: "emblem" } as const sat
 /**
  * «PR Kit» (§1015; the owner, 2026-11-20: «also put them in the backoffice website and call it "PR Kit" so we can download it
  * at any time»): the club's logo files, the sticker sheets and the YouTube poster, and the club's colour for a print shop — for
- * the Organizer and the Administrators since §NNN (the owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just
+ * the Organizer and the Administrators since §1096 (the owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just
  * the admins and organizers»; `canOpenPrKit`), asserted here and again by every route a link below leads to
  * (`modules/pr-kit/http.ts`, BR-REQ-060-01).
  *
- * **The private logo** (§NNN): once an Administrator uploaded the designer's archive (`LogoArchiveUpload`, the Administrators
+ * **The private logo** (§1096): once an Administrator uploaded the designer's archive (`LogoArchiveUpload`, the Administrators
  * alone), its tiles lead the page as «Logo V2» — previews and downloads through the signed-in logo route, never a public address —
  * and the club's public logo folds below as «Logo V1 — învechit». Until then the page is as it was, the upload under the logo. The team's undertaking (§1006) stands
  * in front of it as in front of every page: `requireStaff` sends a colleague who owes it there.

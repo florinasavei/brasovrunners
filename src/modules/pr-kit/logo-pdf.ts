@@ -23,7 +23,7 @@ export async function renderLogoPdf(input: { shape: LogoShape; ink: LogoInk; gro
 }
 
 /**
- * A kept file of «PR Kit»'s private logo (§NNN) as a vector PDF, the same page: the SVG's paths in their own colours and lines,
+ * A kept file of «PR Kit»'s private logo (§1096) as a vector PDF, the same page: the SVG's paths in their own colours and lines,
  * and the page filled first with its ground when the file has one (the white-on-blue file's full-frame rectangle).
  */
 export async function renderUploadedLogoPdf(input: { vector: LogoVector; title: string; generatedAt: Date }): Promise<Buffer> {
