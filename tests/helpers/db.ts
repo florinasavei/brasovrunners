@@ -11,6 +11,7 @@ import { personSessions } from "@/db/schema/person-sessions";
 import { eventTodos } from "@/db/schema/event-todos";
 import { eventRaceDayItems } from "@/db/schema/race-day-items";
 import { eventVolunteerDocuments, eventVolunteerDocumentUploads } from "@/db/schema/event-volunteer-documents";
+import { prKitLogoFiles } from "@/db/schema/pr-kit-logo-files";
 import { eventVolunteerNotes } from "@/db/schema/event-volunteer-notes";
 import { eventVolunteerCategories, eventVolunteerRoles, eventVolunteers } from "@/db/schema/event-volunteers";
 import { eventTranslations, events } from "@/db/schema/events";
@@ -133,6 +134,8 @@ export async function resetTables(db: TestDatabase): Promise<void> {
   await db.delete(teamPageBoxes);
   // «Întrebări frecvente»'s questions (§525) reference only staff rows.
   await db.delete(faqQuestions);
+  // «PR Kit»'s private logo (§1097) references only staff rows.
+  await db.delete(prKitLogoFiles);
   // The members' discount codes (§552) reference only staff rows.
   await db.delete(memberDiscountCodes);
   // The member tiers (§811): staff rows point at them with SET NULL, so they go with the codes, before the staff.

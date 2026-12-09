@@ -4,6 +4,7 @@ import { POSTER, POSTER_COLUMN, POSTER_FRAME, posterLayout } from "./domain/post
 import { A4_MM, mm } from "./domain/sheets";
 import { codeMatrix, drawCode, drawLogo, fittedSize, kitDocument, textLine, textWidth } from "./draw";
 import { readLogoVector } from "./logo-vector";
+import type { KitLogoForPrint } from "./uploaded-logo";
 
 /** The poster's words, in its language, from the catalogue (`Admin.prKit.poster.*`). */
 export type PosterWords = { kicker: string; brand: string; lead: string; tab: string; scan: string };
@@ -18,9 +19,11 @@ const SPACING = { kicker: -0.3, brand: -0.6 } as const;
  * a rounded frame in the primary 7 mm in from the edge. Error correction Q, as the approved poster's: a poster on a wall gets
  * scuffed. The positions are `poster.ts`'s; the words are measured here with the font they are drawn in.
  */
-export async function renderYoutubePoster(input: { url: string; words: PosterWords; hashtags: readonly string[]; generatedAt: Date }): Promise<Buffer> {
+export async function renderYoutubePoster(input: { url: string; words: PosterWords; hashtags: readonly string[]; generatedAt: Date; logo?: KitLogoForPrint }): Promise<Buffer> {
   const { words } = input;
-  const vector = await readLogoVector("lockup", "primary");
+  // The logo the route chose (`kitLogoForPrint`, §1097: the uploaded one when kept), in its own blue; the kit's lockup otherwise.
+  const vector = input.logo?.onPaper ?? (await readLogoVector("lockup", "primary"));
+  const logoInk = input.logo?.ink ?? PALETTE.primary;
   const { doc, finished } = await kitDocument({ title: `${CLUB_NAME} — YouTube`, generatedAt: input.generatedAt });
   const matrix = codeMatrix(input.url, "Q");
   const centre = A4_MM.width / 2;
@@ -43,7 +46,7 @@ export async function renderYoutubePoster(input: { url: string; words: PosterWor
     .lineWidth(mm(POSTER_FRAME.stroke))
     .stroke(PALETTE.primary);
 
-  drawLogo(doc, vector, layout.logo, PALETTE.primary);
+  drawLogo(doc, vector, layout.logo, logoInk);
   textLine(doc, words.kicker, { font: "bold", size: layout.kicker.size, baseline: layout.kicker.baseline, colour: PALETTE.kit.deep, centre, characterSpacing: SPACING.kicker });
 
   // YouTube's play button, in YouTube's own colours.

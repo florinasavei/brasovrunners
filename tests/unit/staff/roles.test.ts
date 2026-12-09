@@ -469,8 +469,9 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
   it("gives each role the sections it may open and nothing it may not", () => {
     // The desk is every role's (BR-REQ-037-08, `DECISIONS.md` §67), and since §103 it is the
     // volunteer's whole backoffice: a person handing out numbers is not offered the events. «PR Kit»
-    // (§1015) is every role's too — the owner: «even the volunteers can do that».
-    expect(visibleAdminSections("CONTRIBUTOR")).toEqual(["checkin", "prKit", "guide"]);
+    // (§1015) was every role's until §1097 — the owner, 2026-12-09: «Volunteers should not be able to see
+    // the PR kit, just the admins and organizers».
+    expect(visibleAdminSections("CONTRIBUTOR")).toEqual(["checkin", "guide"]);
     // A club member (§524) has no backoffice at all: not one section, not even the guide — the
     // session answers "no staff" for them before any section is asked (`session.ts`).
     expect(visibleAdminSections("MEMBER")).toEqual([]);
@@ -494,7 +495,6 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
       "settings",
       "tasks",
       "legal",
-      "prKit",
       "guide",
     ]);
     // The Organizer gained the registrations in §289 — the owner: "ca si organizator ar trebui
@@ -537,6 +537,8 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     expect(sections).not.toContain("staff");
     // Nor writes to anybody: the newsletter is the club speaking, never the platform's helper (§445).
     expect(sections).not.toContain("newsletter");
+    // Nor the club's private logo (§1097): «PR Kit» is the Organizer's and the Administrators'.
+    expect(sections).not.toContain("prKit");
   });
 
   it("gives ADMIN every section, the team included (§450)", () => {
@@ -590,14 +592,16 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     `canSendNewsletter` is `canMessageParticipants`), and the platform's helper writes to nobody.
     «Magazin» (§687) is the third: the Organizer reads the shop as they read the list
     (`canReadShop` reads `canReadRegistrations`), since an order names a member and what they paid.
+    «PR Kit» (§1097) is the fourth: the club's private logo is the Organizer's and the Administrators'
+    (`canOpenPrKit`), never the platform's helper.
 
     Written as an exception the property test skips, and then asserted on its own below, so that
     it stays exactly these cells. A weakened invariant with nothing guarding the weakening is how
     the defect this whole block exists for got in.
   */
-  const NOT_INHERITED_BY_DEV = new Set<AdminSection>(["registrations", "volunteers", "newsletter", "shop"]);
+  const NOT_INHERITED_BY_DEV = new Set<AdminSection>(["registrations", "volunteers", "newsletter", "shop", "prKit"]);
 
-  it("never offers a higher role less than a lower one, apart from DEV, the participant list, the newsletter and the shop", () => {
+  it("never offers a higher role less than a lower one, apart from DEV, the participant list, the newsletter, the shop and the PR Kit", () => {
     // The property, across every pair in the hierarchy. An equality test against a role name
     // fails this immediately, which is the whole point of asserting it rather than the lists.
     for (let lower = 0; lower < STAFF_ROLES.length; lower += 1) {
@@ -696,6 +700,9 @@ describe("BR-REQ-060-01 every capability × every role", () => {
     canTranslateTexts: /*     */ [false, false, true, true, false, true, true],
     canManageRegistrations: /**/ [false, false, false, false, false, true, true],
     canWorkTheDesk: /*        */ [false, true, true, true, true, true, true],
+    // §1097: «PR Kit» — the Organizer and the Administrators (the owner, 2026-12-09); the private logo uploaded by the Administrators alone.
+    canOpenPrKit: /*          */ [false, false, false, true, false, true, true],
+    canUploadPrKitLogo: /*    */ [false, false, false, false, false, true, true],
     // §1025: «Adaugă pe cineva» at the desk and the staff entry — the readers of the list; the desk's Volunteer, the Redactor and Tehnic call one of them.
     canEnterAtDesk: /*        */ [false, false, false, true, false, true, true],
     canManageTestRegistrations: [false, false, false, false, false, true, true],
@@ -912,8 +919,8 @@ describe("BR-REQ-060-01 «Gestionează magazinul» — a grant on top of the rol
   });
 
   it("a volunteer holding it is offered «Magazin» and nothing else new, in the bar's order", () => {
-    expect(visibleAdminSections(holder("CONTRIBUTOR"))).toEqual(["checkin", "shop", "prKit", "guide"]);
-    expect(visibleAdminSections(without("CONTRIBUTOR"))).toEqual(["checkin", "prKit", "guide"]);
+    expect(visibleAdminSections(holder("CONTRIBUTOR"))).toEqual(["checkin", "shop", "guide"]);
+    expect(visibleAdminSections(without("CONTRIBUTOR"))).toEqual(["checkin", "guide"]);
     for (const role of ORDER) {
       const added = visibleAdminSections(holder(role)).filter((section) => !visibleAdminSections(role).includes(section));
       expect(added, role).toEqual(roles.canHoldPermission(role, "shop.manage") && !roles.canReadShop(role) ? ["shop"] : []);

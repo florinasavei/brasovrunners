@@ -3,6 +3,7 @@ import { type StickerSheetKey, shownAddress } from "./domain/kit";
 import { type Box, CUT_LINE_MM, STICKER_SHEETS, codeStickerLayout, logoStickerLayout, mm, sheetCells, sheetGrid, stickerCount } from "./domain/sheets";
 import { codeMatrix, drawCode, drawLogo, fittedSize, kitDocument, textLine } from "./draw";
 import { readLogoVector } from "./logo-vector";
+import type { KitLogoForPrint } from "./uploaded-logo";
 
 /**
  * «Autocolante» (§1015): one A4 sheet of stickers as a PDF, drawn on request — the owner's approved sheets of 2026-11-20,
@@ -13,25 +14,29 @@ import { readLogoVector } from "./logo-vector";
  *
  * Pure over its inputs but for reading the kit's file and the fonts: the caller passes the site's address and the moment.
  */
-export async function renderStickerSheet(input: { sheet: StickerSheetKey; siteUrl: string; generatedAt: Date }): Promise<Buffer> {
+export async function renderStickerSheet(input: { sheet: StickerSheetKey; siteUrl: string; generatedAt: Date; logo?: KitLogoForPrint }): Promise<Buffer> {
   const sheet = STICKER_SHEETS[input.sheet];
   const onPrimary = sheet.ground === "primary";
-  const vector = await readLogoVector("lockup", onPrimary ? "white" : "primary");
+  // The logo the route chose (`kitLogoForPrint`, §1097: the uploaded one when kept — its white-on-blue file keeps its black trail),
+  // with its own blue for the ink and the ground; the kit's lockup in the club's primary otherwise.
+  const vector = input.logo ? (onPrimary ? input.logo.onGround : input.logo.onPaper) : await readLogoVector("lockup", onPrimary ? "white" : "primary");
+  const logoInk = input.logo?.ink ?? PR_KIT_COLOURS.ink.primary;
+  const groundFill = input.logo?.ground ?? PR_KIT_COLOURS.ink.primary;
   const { doc, finished } = await kitDocument({ title: `${CLUB_NAME} — stickers, ${stickerCount(sheet)} per sheet`, generatedAt: input.generatedAt });
   const cells = sheetCells(sheet);
   const grid = sheetGrid();
 
-  if (onPrimary) doc.rect(mm(grid.x), mm(grid.y), mm(grid.width), mm(grid.height)).fill(PR_KIT_COLOURS.ink.primary);
+  if (onPrimary) doc.rect(mm(grid.x), mm(grid.y), mm(grid.width), mm(grid.height)).fill(groundFill);
 
   if (sheet.layout === "logo") {
-    const ink = onPrimary ? PR_KIT_COLOURS.ink.white : PR_KIT_COLOURS.ink.primary;
+    const ink = onPrimary ? PR_KIT_COLOURS.ink.white : logoInk;
     for (const cell of cells) drawLogo(doc, vector, logoStickerLayout(sheet, cell, vector.aspect), ink);
   } else {
     const matrix = codeMatrix(input.siteUrl, "M");
     const address = shownAddress(input.siteUrl);
     for (const cell of cells) {
       const layout = codeStickerLayout(sheet, cell, vector.aspect);
-      drawLogo(doc, vector, layout.logo, PR_KIT_COLOURS.ink.primary);
+      drawLogo(doc, vector, layout.logo, logoInk);
       drawCode(doc, matrix, layout.code, PR_KIT_COLOURS.code);
       // As large as the sticker was drawn for, smaller only for an address longer than its line.
       const size = fittedSize(doc, address, "bold", layout.address.size, layout.address.width);
