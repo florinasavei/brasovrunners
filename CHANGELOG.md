@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.58-2026-12-09
+
+- **Security update** — Next 16.4.6 closes three critical remote code execution advisories (`next/og`, image optimization, `use cache`); sharp 0.35.5, zod 4.6.6 and the test and lint tools on their fixed releases. §1091.
 ## BR-V5.57-2026-12-08
 
 - **The newsletter's confirmation link confirms by itself** — opening it from the email confirms the subscription, as the registration's link does; the button stays for when nothing happens. §1090.

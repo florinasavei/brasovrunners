@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.58` | security update: Next 16.4.6, sharp 0.35.5, zod 4.6.6 (§1091) |
 | `BR-V5.57` | the newsletter's confirmation link confirms by itself (§1090) |
 | `BR-V5.56` | commands for the owner's computer are PowerShell (§1089) |
 | `BR-V5.55` | the registrations sort by «Timp»; one calendar entry per event; the kit filters; resting instead of failing (§1088) |
