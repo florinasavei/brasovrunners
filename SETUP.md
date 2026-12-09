@@ -548,11 +548,12 @@ copy in memory and never rewrites the file, and the REST API answers 403 to the 
 ```bash
 TEAM=$(node -p "require('./.vercel/project.json').orgId")
 npx vercel api "/v9/projects/brasov-runners-qa?teamId=$TEAM" --raw      # read serverlessFunctionRegion, nodeVersion
-echo '{"serverlessFunctionRegion":"fra1","nodeVersion":"22.x"}' | npx vercel api "/v9/projects/brasov-runners-qa?teamId=$TEAM" -X PATCH --input -
+echo '{"serverlessFunctionRegion":"fra1","nodeVersion":"26.x"}' | npx vercel api "/v9/projects/brasov-runners-qa?teamId=$TEAM" -X PATCH --input -
 ```
 
 It takes effect on the next deployment. The production project was created with `fra1` and Node
-`22.x` from the start, and with an *ignored build step* — `if [ "$VERCEL_ENV" = "production" ];
+`22.x` from the start (`engines.node` in `package.json` overrides the project's Node setting, and says `26.x`
+since 2026-12-09), and with an *ignored build step* — `if [ "$VERCEL_ENV" = "production" ];
 then exit 1; else exit 0; fi` — so it builds `main` and nothing else: a pull-request branch never
 produces a preview deployment on the production project, where it would run with no environment
 variables and therefore `APP_ENV`'s local defaults. On Git Bash, prefix any `vercel api` call with
@@ -595,10 +596,10 @@ Runtime checklist:
 - [ ] Application honors `process.env.PORT`.
 - [ ] Repository pins a Node.js version the host currently supports, verified on the day.
       `.nvmrc` pins the exact patch for developers and CI; `engines.node` states the major
-      only (`22.x`), because a host selects a major and refuses to install when asked for a
+      only (`26.x`), because a host selects a major and refuses to install when asked for a
       patch it does not ship.
 - [ ] `ENABLE_EXPERIMENTAL_COREPACK=1` set in each Vercel project, so `packageManager` is
-      honored and the build uses Yarn 4.18.0 rather than the image's bundled Yarn 1, which
+      honored and the build uses Yarn 4.19.0 rather than the image's bundled Yarn 1, which
       cannot read this repository's lockfile.
 - [ ] No production dependency on Docker.
 - [ ] No durable uploads written to the app filesystem.

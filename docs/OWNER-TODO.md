@@ -194,6 +194,11 @@ it is the authority, this is the summary):
     (legitimate interest, with the right to object?) and the sentence in the notice, then approve it again
     (`SETUP.md` §47). A runner who objects cannot be hidden one by one yet: untick «Toate numele» and every runner is back
     to their own tick.
+30. **The Azure move (2026-12-09), the owner's part** (`docs/AZURE.md` § The owner's decisions). Sign in to the club's
+    Azure again — `az login --tenant` with the club's own profile, as `AZURE_ADMIN_USER_2` (§ Access); the sign-in had
+    expired. Say yes or no to each DNS record before it is added (the email domain's verification, SPF and DKIM; Mailgun's
+    stay). Check that Mailgun is on Free (item 24): after the move it stays as the fallback road, not closed. Before
+    production: the club approves a privacy notice naming Microsoft as email provider, database host and members' sign-in.
 
 **The values behind items 10 and 11 are in `.env.local` and on both Vercel projects**, never in
 this repository — it is public, and `yarn secrets:check` blocks a commit that carries one. The
