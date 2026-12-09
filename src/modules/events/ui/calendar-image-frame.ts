@@ -15,7 +15,8 @@ import type { CalendarImageData } from "../domain/calendar-image";
  * - The band: the club's real logo at the left (or, until it loads, the mountains over the spaced club name),
  *   and at the right «EVENIMENTE» in spaced capitals over the period in italic Black — the month, «IUNIE 2026»,
  *   or the week's range, «1–7 IUNIE 2026» — its year lighter. Its height follows the month word's size, and
- *   the logo stands as tall as the band allows, so the band is never mostly empty.
+ *   the logo stands as tall as the band allows, so the band is never mostly empty. With «Arată sigla
+ *   clubului» unticked there is no logo, and the two lines stand centred.
  * - The foot: «URMĂREȘTE-NE!», each network's mark once, then the club's tags. The club's name is in the logo
  *   and in its tag; the foot does not say it four times more.
  * - The zone a network covers: on a 9:16 story Instagram's bars take the top 250 and the bottom 340 pixels.
@@ -129,9 +130,11 @@ export function drawFrame(
   const logoH = bandH - 2 * logoInset;
   const logoW = logoH * LOGO_RATIO;
   const logoX = pad + bandInset;
-  if (assets.logo) {
+  // «Arată sigla clubului» unticked: no logo, and the words centred in the band.
+  const showLogo = options.logo !== false;
+  if (showLogo && assets.logo) {
     ctx.drawImage(assets.logo, logoX, bandTop + logoInset, logoW, logoH);
-  } else {
+  } else if (showLogo) {
     // Until the logo loads: the mountains over the club's name, spaced, in the logo's place.
     const nameSize = logoH * 0.16;
     const markH = logoH - nameSize * 1.7;
@@ -142,9 +145,10 @@ export function drawFrame(
     ctx.font = face(nameSize, 500);
     fillSpaced(ctx, upper(data.clubName), logoX + logoW / 2, bandTop + logoInset + logoH - nameSize * 0.1, nameSize * 0.35, logoW);
   }
-  // «EVENIMENTE» spaced over the period and its year, both ending at the band's right inset.
+  // «EVENIMENTE» spaced over the period and its year, both ending at the band's right inset — or, with no
+  // logo, each centred in the band, with the band's whole width for room.
   const bandRight = W - pad - bandInset;
-  const bandRoom = bandRight - (logoX + logoW + bandInset * 1.5);
+  const bandRoom = bandRight - (showLogo ? logoX + logoW + bandInset * 1.5 : logoX);
   const wordText = upper(period.word);
   const yearText = ` ${data.month.year}`;
   const pairAt = (size: number) => {
@@ -155,17 +159,18 @@ export function drawFrame(
   if (pair.width > bandRoom) pair = pairAt((pair.size * bandRoom) / pair.width);
   const blockTop = bandTop + bandInset;
   const wordY = blockTop + capK + between + capW;
+  const pairLeft = showLogo ? bandRight - pair.width : (W - pair.width) / 2;
   ctx.font = face(pair.size, 900, true);
-  ctx.fillText(wordText, bandRight - pair.width, wordY);
+  ctx.fillText(wordText, pairLeft, wordY);
   ctx.font = face(pair.size * 0.56, 500, true);
   ctx.globalAlpha = 0.8;
-  ctx.fillText(yearText, bandRight - pair.width + pair.wordW, wordY);
+  ctx.fillText(yearText, pairLeft + pair.wordW, wordY);
   ctx.globalAlpha = 1;
   ctx.font = face(kickerSize, 500);
   const kicker = upper(data.words.heading);
   const tracking = kickerSize * 0.42;
   const kickerW = [...kicker].reduce((sum, letter) => sum + ctx.measureText(letter).width, 0) + tracking * ([...kicker].length - 1);
-  fillSpaced(ctx, kicker, bandRight - Math.min(kickerW, bandRoom) / 2, blockTop + capK, tracking, bandRoom);
+  fillSpaced(ctx, kicker, showLogo ? bandRight - Math.min(kickerW, bandRoom) / 2 : W / 2, blockTop + capK, tracking, bandRoom);
 
   // ── The foot: «URMĂREȘTE-NE!», each network's mark once, then the tags — on one line, the words as large
   // as the line holds from 24 down to 16, the tags cut last.
