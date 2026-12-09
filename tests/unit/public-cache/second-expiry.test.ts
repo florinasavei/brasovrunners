@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 /**
  * §583 — the second expiry a write schedules in its own `after()` reaches the cache, against the
- * installed Next (16.4.6), not a stand-in.
+ * installed Next (16.5.1), not a stand-in.
  *
  * Next keeps a request's revalidated tags in one list (`workStore.pendingRevalidatedTags`) and,
  * once the `after()` callbacks are done, executes only the entries that are new to that list,

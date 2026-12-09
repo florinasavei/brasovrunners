@@ -102,7 +102,7 @@ describe("§504 docs-check: one tree, tested once", () => {
     expect(record).toContain("needs.docs-check.result == 'success'");
     expect(record).toContain("needs.e2e-shard.result == 'success'");
     expect(record).toContain("name: tested-tree-${{ needs.tested-tree.outputs.tree }}");
-    expect(record).toMatch(/uses: actions\/upload-artifact@v4\n\s+continue-on-error: true\n/);
+    expect(record).toMatch(/uses: actions\/upload-artifact@v7\n\s+continue-on-error: true\n/);
     // The record expires after a day, the shortest GitHub keeps one; never the old fortnight.
     expect(record).toMatch(/^\s+retention-days: 1$/m);
     expect(workflow.match(/retention-days: (\d+)/g)).toEqual(["retention-days: 7", "retention-days: 1"]);

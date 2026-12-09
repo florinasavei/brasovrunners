@@ -63,7 +63,7 @@ jobs:
       tree: ${{ steps.tree.outputs.tree }}
       tested: ${{ steps.tree.outputs.tested }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Has this tree already passed?
         id: tree
         env:
@@ -110,15 +110,17 @@ jobs:
     # saw it (§531).
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Corepack must be enabled before setup-node, or the yarn cache probe has no yarn.
-      - run: corepack enable
+      - run: npm install --global corepack@0.37.0 && corepack enable
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: yarn
+      # Node 25 and later ship without Corepack: install the pinned one into the Node selected above.
+      - run: npm install --global corepack@0.37.0 && corepack enable
 
       # --immutable fails if yarn.lock would change, so CI can never silently resolve
       # a different dependency tree than the one committed.
@@ -139,7 +141,7 @@ jobs:
       # a runner that could not reach Google failed with "cannot resolve
       # @vercel/turbopack-next/internal/font/google/font". Every face is a file in
       # `src/theme/fonts/` since §460, so the build makes no request to Google at all.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .next/cache
           key: next-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-${{ github.sha }}
@@ -188,12 +190,14 @@ jobs:
     env:
       SHARD_TOTAL: 4
     steps:
-      - uses: actions/checkout@v4
-      - run: corepack enable
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - run: npm install --global corepack@0.37.0 && corepack enable
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: yarn
+      # Node 25 and later ship without Corepack: install the pinned one into the Node selected above.
+      - run: npm install --global corepack@0.37.0 && corepack enable
       - run: yarn install --immutable
       - name: Unit and database tests, shard ${{ matrix.shard }} of 4
         run: yarn test --shard=${{ matrix.shard }}/$SHARD_TOTAL
@@ -260,12 +264,14 @@ jobs:
       DATABASE_URL: postgres://brasov_runners:local_only_not_a_secret@localhost:5432/brasov_runners
       SHARD_TOTAL: 12
     steps:
-      - uses: actions/checkout@v4
-      - run: corepack enable
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - run: npm install --global corepack@0.37.0 && corepack enable
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: yarn
+      # Node 25 and later ship without Corepack: install the pinned one into the Node selected above.
+      - run: npm install --global corepack@0.37.0 && corepack enable
       - run: yarn install --immutable
 
       # Chromium is about 170 MB and the same bytes every run (§276): cached on the resolved
@@ -274,7 +280,7 @@ jobs:
       - name: Playwright's version, for the cache key
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: pw-cache
         with:
           path: ~/.cache/ms-playwright
@@ -302,7 +308,7 @@ jobs:
 
       # The same build cache as above: the suite's `webServer` runs `yarn build` before the
       # first spec, and it is the slowest minute of this job.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .next/cache
           key: next-e2e-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-${{ github.sha }}
@@ -322,7 +328,7 @@ jobs:
         run: yarn test:e2e --shard=${{ matrix.shard }}/$SHARD_TOTAL
 
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           # One artifact per shard: the names must differ, or the second upload is refused.
           name: playwright-report-${{ matrix.shard }}
@@ -356,7 +362,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "tree ${{ needs.tested-tree.outputs.tree }} passed in run ${{ github.run_id }} (${{ github.event_name }} ${{ github.sha }})" > tested-tree.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
           name: tested-tree-${{ needs.tested-tree.outputs.tree }}

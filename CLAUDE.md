@@ -74,7 +74,7 @@ yarn handoff      where everything stands, for a session taking over from one th
 Full list with explanations: [`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md). Do not write a
 command into a document until it is in `package.json`.
 
-**Toolchain:** Node 22 (`.nvmrc` says the major, `22`; §125), Yarn 4.18.0 via Corepack, TypeScript 5.9.3 — not 7,
+**Toolchain:** Node 26 LTS (`.nvmrc`; §125), Yarn 4.19.0 via Corepack (CI installs it), TypeScript 6.0.3 — not 7,
 which `typescript-eslint` refuses. Tests need no database: PGlite runs real PostgreSQL in
 process. Concurrency tests must not use it; see `docs/DEVELOPMENT.md`.
 
@@ -172,7 +172,7 @@ Open pull requests are listed on GitHub; the convention below says who merges th
 
 | Layer | Decision | Status |
 | --- | --- | --- |
-| App | Next.js 16 App Router, TypeScript 5.9 strict, `src/`, Yarn 4, Node 22 | done |
+| App | Next.js 16 App Router, TypeScript 6.0 strict, `src/`, Yarn 4, Node 26 | done |
 | UI | Material UI 9 + Emotion, `@mui/material-nextjs/v16-appRouter` | done |
 | i18n | `next-intl` 4; `ro` default, `en`; `localePrefix` always; no cross-locale fallback | done; both locales published |
 | Data | PostgreSQL on Neon, Frankfurt; Drizzle over `node-postgres`, pooled URL. Local: `docker compose up -d db` | both projects live; the gated `migrate.yml` run on a push to `main` is the only way production migrates. Launch since 2026-09-22; **the pages read the plan from Neon's own answer**, and `platform_settings.neonPlan` is only the fallback without a key (`DECISIONS.md` §280, §306, §326). **Capped since 2026-09-23**: production 0.25–1 CU and 100 CU-hours a month, QA 0.25 CU and 30 — a project that reaches its limit is suspended until the next period (`SETUP.md` §40) |

@@ -73,13 +73,12 @@ if (dropped.error || dropped.status !== 0) {
 }
 
 for (const [label, args] of [
-  ["migrate", ["drizzle-kit", "migrate"]],
+  // drizzle-kit's own entry, not `npx drizzle-kit`: Node 26's npx on Windows runs the `.bin` shim from the
+  // wrong folder («Cannot find module …\drizzle-kit\bin.cjs», one level above the repository).
+  ["migrate", ["node", "node_modules/drizzle-kit/bin.cjs", "migrate"]],
   ["seed", ["node", "--import", "tsx", "--env-file-if-exists=.env.local", "src/db/seeds/pilot.ts"]],
 ]) {
-  const step = spawnSync(args[0] === "node" ? "node" : "npx", args[0] === "node" ? args.slice(1) : args, {
-    stdio: "inherit",
-    shell: true,
-  });
+  const step = spawnSync(process.execPath, args.slice(1), { stdio: "inherit" });
   if (step.status !== 0) {
     console.error(`db:reset:local — ${label} failed`);
     process.exit(1);
