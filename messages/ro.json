@@ -2890,6 +2890,11 @@
       "VOLUNTEER_CONTRACT_TYPE": "Fișierul nu e PDF, Word, JPEG, PNG sau HEIC. Nu s-a atașat nimic.",
       "VOLUNTEER_CONTRACT_UPLOAD_GONE": "Încărcarea s-a întrerupt. Trimite fișierul din nou.",
       "VOLUNTEER_CONTRACTS_NONE_CHOSEN": "Alege întâi fișierele contractelor semnate, apoi încarcă-le.",
+      "PR_KIT_ARCHIVE_EMPTY": "Alege întâi arhiva .zip, apoi încarc-o.",
+      "PR_KIT_ARCHIVE_TOO_LARGE": "Arhiva e prea mare: cel mult 4 MB, fiecare fișier din ea cel mult 3 MB.",
+      "PR_KIT_ARCHIVE_NOT_ZIP": "Fișierul nu e o arhivă .zip pe care s-o putem citi.",
+      "PR_KIT_ARCHIVE_INCOMPLETE": "Arhivei îi lipsesc fișiere: trebuie toate cele 16, logo-ul complet și alergătorii, în albastru, alb, pe albastru și negru, SVG și PNG.",
+      "PR_KIT_ARCHIVE_UNSAFE": "Un fișier din arhivă nu e un SVG sau PNG pe care să-l putem folosi. Cere-i designerului fișierele exportate din nou.",
       "VOLUNTEER_POINTS_NOBODY": "Nu am trimis nimic: niciun voluntar cu adresă de email nu stă încă la un punct. Pune oamenii la puncte, apoi trimite.",
       "VOLUNTEER_POINTS_ALL_TOLD": "Nu am trimis nimic: toți cei de la puncte își știu deja punctul. Ca să le scrii din nou, alege „Trimite din nou tuturor”.",
       "PLAN_POINT_PLACE_UNKNOWN": "Alege unde e punctul: pe traseu sau la start–finish.",
@@ -4277,11 +4282,11 @@
       "deactivateAccountBody": "Contul lui {name} se oprește la furnizor: nu se mai poate autentica nicăieri. Rândul din Echipa rămâne.",
       "revokeTitle": "Retragi accesul?",
       "revokeBody": "{name} nu mai intră în backoffice. Contul de la furnizor rămâne — dezactivează-l separat dacă pleacă din club.",
-      "roleHelp": "Fiecare rol poate ce poate cel de sub el, plus ce scrie aici. Voluntarii văd ziua cursei (masa de ridicare și «Cronometrare») și «PR Kit».",
+      "roleHelp": "Fiecare rol poate ce poate cel de sub el, plus ce scrie aici. Voluntarii văd ziua cursei (masa de ridicare și «Cronometrare»).",
       "roles": {
-        "CONTRIBUTOR": "masa de ridicare: scanează, marchează prezența, confirmă pe hârtie, dă un loc liber, scrie numărul, înscrie la tombolă; «Cronometrare»: trece sosirile, își anulează apăsarea; descarcă «PR Kit». Atât.",
+        "CONTRIBUTOR": "masa de ridicare: scanează, marchează prezența, confirmă pe hârtie, dă un loc liber, scrie numărul, înscrie la tombolă; «Cronometrare»: trece sosirile, își anulează apăsarea. Atât.",
         "COPYWRITER": "textele: descrierea, regulamentul, programul și paginile site-ului, în ambele limbi. Fără setări, fără publicare.",
-        "MODERATOR": "înscrierile și ziua cursei: citește evenimentele, înscrierile, exportul și numerele, scrie participanților, lucrează la masă, ține galeria. Nu creează, nu setează, nu publică un eveniment.",
+        "MODERATOR": "înscrierile și ziua cursei: citește evenimentele, înscrierile, exportul și numerele, scrie participanților, lucrează la masă, ține galeria și «PR Kit». Nu creează, nu setează, nu publică un eveniment.",
         "DEV": "pagina tehnică /devs, ca să depaneze. Nu creează și nu setează evenimente; nu vede datele participanților.",
         "ADMIN": "conduce clubul: creează, setează, publică și anulează evenimentele; plus înscrierile, exportul, textele legale, emailurile, sarcinile, planurile și echipa.",
         "SUPERADMIN": "plus setările tehnice care pot opri serviciul — cât de des verifică site-ul, limitele bazei de date, verificarea anti-robot — și numirea altui Superadministrator.",
@@ -9740,14 +9745,14 @@
                 "«Setări» → «Aspect» → «Sistemul de design»: culorile, literele, butoanele și pastilele site-ului, așa cum sunt în cod, și planul redesign-ului — pentru oricine citește conținutul clubului.",
                 "«Sarcini» → «Club»: ce mai are clubul de făcut, citit din sistem, cu pașii sub fiecare rând. «Sarcini» → «De făcut»: lista clubului, scrisă și bifată de mână — adaugi un rând, îl dai cuiva, îi pui un termen, îl bifezi când e gata.",
                 "«Documente legale»: termenii, nota de confidențialitate (GDPR) și declarațiile.",
-                "«PR Kit»: logo-ul clubului, autocolantele și afișul de YouTube, de descărcat oricând — pentru toată echipa.",
+                "«PR Kit»: logo-ul clubului, autocolantele și afișul de YouTube, de descărcat oricând — pentru Organizator și Administratori.",
                 "«Echipa» și «Ghid» (pagina aceasta)."
               ]
             },
             {
               "title": "PR Kit: logo, autocolante și afiș",
               "steps": [
-                "Deschide «PR Kit» din bara de sus — îl are toată echipa, voluntarii inclusiv.",
+                "Deschide «PR Kit» din bara de sus — îl au Organizatorul și Administratorii.",
                 "«Logo»: logo-ul complet și doar munții, fiecare în culoarea clubului, alb și negru. Tipografiei îi dai SVG-ul sau PDF-ul: se măresc oricât fără să se strice.",
                 "PNG-ul e pentru Word, Canva, PowerPoint sau rețele. Albul e pentru fundaluri închise sau fotografii (pe alb nu se vede, e normal), negrul pentru tipar într-o singură culoare.",
                 "«Autocolante»: foi A4 gata de tăiat — cu cod QR spre site sau doar cu logo-ul. Tipărește PDF-ul la 100% („Dimensiune reală”), nu „Potrivește în pagină”, ca tăieturile să cadă la locul lor.",
@@ -10977,7 +10982,8 @@
         "introMore": "Albul e pentru fundaluri închise sau fotografii, negrul pentru tipar într-o culoare. PNG-ul are 4000 px și fundal transparent; albul vine și pe culoarea clubului, cu bifa de sub el.",
         "shape": {
           "lockup": "Logo complet",
-          "mountains": "Doar munții"
+          "mountains": "Doar munții",
+          "emblem": "Alergătorii și muntele"
         },
         "ink": {
           "primary": "în culoarea clubului",
@@ -10992,7 +10998,22 @@
           "png": "PNG",
           "pdf": "PDF"
         },
-        "download": "Descarcă {name} ({format})"
+        "download": "Descarcă {name} ({format})",
+        "titleVersion": "Logo {version}",
+        "privateIntro": "Logo-ul nou e privat: îl găsești doar aici, în PR Kit. Nu-l pune pe site sau pe rețele până nu se anunță.",
+        "privateMore": "Fișierele sunt exact cele aprobate. Autocolantele și afișul de mai jos îl folosesc deja. PDF-ul e desenat din SVG.",
+        "uploadedOn": "Încărcat: {date}",
+        "v1Title": "Logo V1 — învechit",
+        "v1Intro": "Logo-ul vechi, cel care e încă pe site. Pentru materiale noi folosește logo-ul de mai sus.",
+        "upload": {
+          "title": "Încarcă logo-ul nou",
+          "replaceTitle": "Înlocuiește arhiva logo-ului",
+          "intro": "Arhiva .zip de la designer, cu cele 16 fișiere SVG și PNG. Rămâne în baza de date, nu pe site. Doar administratorii o încarcă.",
+          "choose": "Alege arhiva .zip",
+          "chooseAgain": "Alege altă arhivă",
+          "none": "Nicio arhivă aleasă.",
+          "submit": "Încarcă arhiva"
+        }
       },
       "stickers": {
         "title": "Autocolante",
@@ -11038,7 +11059,8 @@
         "primary": "Culoarea clubului",
         "hex": "HEX {hex}",
         "rgb": "RGB {r}, {g}, {b}",
-        "paper": "Pe hârtie iese puțin mai închisă decât pe ecran: cere-i tipografiei s-o potrivească după logo."
+        "paper": "Pe hârtie iese puțin mai închisă decât pe ecran: cere-i tipografiei s-o potrivească după logo.",
+        "uploaded": "Albastrul logo-ului {version}"
       }
     },
     "eventJson": {
@@ -16192,6 +16214,8 @@
       "volunteerAgreementRecorded": "Contract înregistrat ca semnat pe hârtie.",
       "volunteerContractUploaded": "Contractul semnat e atașat.",
       "volunteerContractReplaced": "Contractul semnat a fost înlocuit.",
+      "prKitLogoUploaded": "Logo-ul nou e în PR Kit.",
+      "prKitLogoReplaced": "Arhiva logo-ului e înlocuită.",
       "volunteerContractDeleted": "Contractul semnat a fost șters.",
       "volunteerContractNone": "Nu mai era atașat niciun contract semnat.",
       "volunteerContractsAttached": {

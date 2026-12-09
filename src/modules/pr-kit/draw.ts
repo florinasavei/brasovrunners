@@ -41,15 +41,27 @@ export async function kitDocument(info: { title: string; generatedAt: Date }, si
 }
 
 /**
- * The logo's drawing — not its frame — laid into `box` (millimetres) in one colour: the file's own paths under its own
- * translation, scaled so the drawing fills the box's width. Each path keeps its fill rule (the runners are even-odd).
+ * The logo's drawing — not its frame — laid into `box` (millimetres): the file's own paths under its own translation, scaled so
+ * the drawing fills the box's width. Each path keeps its fill rule (the runners are even-odd). A kit file's paths take `hex`; an
+ * uploaded file's (§NNN) bring their own colours, and their lines — the mountain, the dotted trail — are stroked as the file
+ * says, in the file's order, so the PDF is the SVG beside it.
  */
 export function drawLogo(doc: PDFKit.PDFDocument, vector: LogoVector, box: Box, hex: string): void {
   const scale = mm(box.width) / vector.drawing.width;
   doc.save();
   doc.transform(scale, 0, 0, scale, mm(box.x) - vector.drawing.x * scale, mm(box.y) - vector.drawing.y * scale);
   doc.translate(vector.translate[0], vector.translate[1]);
-  for (const { d, evenOdd } of vector.paths) doc.path(d).fill(hex, evenOdd ? "evenodd" : "nonzero");
+  for (const { d, evenOdd, fill, stroke } of vector.paths) {
+    const colour = fill === undefined ? hex : fill;
+    if (colour !== null) doc.path(d).fill(colour, evenOdd ? "evenodd" : "nonzero");
+    if (stroke) {
+      doc.save();
+      doc.lineWidth(stroke.width).lineCap(stroke.cap).lineJoin(stroke.join);
+      if (stroke.dash) doc.dash(stroke.dash, { phase: stroke.dashOffset });
+      doc.path(d).stroke(stroke.colour);
+      doc.restore();
+    }
+  }
   doc.restore();
 }
 

@@ -1013,6 +1013,28 @@ export function canWorkTheDesk(subject: StaffSubject): boolean {
 }
 
 /**
+ * **«PR Kit» (§1015, narrowed by §NNN)** — the club's logo files, the sticker sheets and the YouTube poster: the Organizer and the
+ * Administrators. The owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and organizers» — said
+ * as the kit came to hold the club's new logo, which stays private while its trademark is examined. So not the desk Volunteer, the
+ * Redactor or the Tehnic, who had it since §1015 («even the volunteers can do that»): a set, not a threshold, since the Tehnic sits
+ * between the Organizer and the Administrator on the ladder. The page, the tab and every route of the kit ask it
+ * (`admin/pr-kit/page.tsx`, `modules/pr-kit/http.ts`), never a hidden link alone (BR-REQ-060-01).
+ */
+export function canOpenPrKit(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return role === "MODERATOR" || atLeast(role, "ADMIN");
+}
+
+/**
+ * **Uploading «PR Kit»'s private logo (§NNN)** — the designer's archive, kept in the database: the Administrators, who run the club
+ * (§450). The Organizer downloads what is kept.
+ */
+export function canUploadPrKitLogo(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return atLeast(role, "ADMIN");
+}
+
+/**
  * **Recording a runner's spoken wish to appear by name, at the desk (§1017, amending §143, §910, §1004)** — the desk row's eye
  * pressed: «Anonim» → «Cu nume» when the person standing at the table says they want their name on the public list and in the
  * results, and «Cu nume» → «Anonim» when they ask to be taken off. The owner, 2026-11-20: «dacă cineva are semnul ăsta de
@@ -1219,8 +1241,9 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  *                                             §450; a Superadministrator's row is not (canManageMember)
  *     legal          canReadContent           `admin/legal/page.tsx` — writing asks
  *                                             `canWriteLegalTexts` (§450)
- *     prKit          canWorkTheDesk           `admin/pr-kit/page.tsx` — «PR Kit» (§1015): the logo files, the
- *                                             sticker sheets and the YouTube poster, every role; its routes ask again
+ *     prKit          canOpenPrKit             `admin/pr-kit/page.tsx` — «PR Kit» (§1015): the logo files, the
+ *                                             sticker sheets and the YouTube poster; the Organizer and the
+ *                                             Administrators since §NNN; its routes ask again
  *     guide          every staff session      `admin/guide/page.tsx`
  *
  * **`/devs` («Configurație») is not a section of this bar (§520).** It is the last tab of «Setări»'s
@@ -1233,7 +1256,7 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  * events, who signed up, the race-day desk, the pictures, the pages, the newsletter, the shop
  * (§687), then the settings, what is owed, the team, the legal texts, the «PR Kit» (§1015) and the
  * guide. A role is offered the same order with its own gaps — the volunteer's bar is «Ziua cursei»,
- * «PR Kit», «Ghid», and «Ziua cursei», «Magazin», «PR Kit», «Ghid» for a volunteer who runs the shop.
+ * «Ghid», and «Ziua cursei», «Magazin», «Ghid» for a volunteer who runs the shop.
  *
  * The hierarchy makes one property testable and worth stating: a higher role is offered every
  * section a lower one is. `tests/unit/staff/roles.test.ts` asserts it across every pair, which
@@ -1369,12 +1392,12 @@ export function visibleAdminSections(subject: StaffSubject): AdminSection[] {
     // the Administrator writes one (§46, §181, §203).
     legal: canReadContent(role),
     /*
-      «PR Kit» (§1015; the owner, 2026-11-20: «so we can download it at any time, even the volunteers can do that»): the
-      club's logo files, the sticker sheets and the YouTube poster, for every backoffice role — the volunteer's bar is
-      «Ziua cursei», «PR Kit», «Ghid». The page and its routes ask the same gate again (`admin/pr-kit/page.tsx`,
-      `modules/pr-kit/http.ts`).
+      «PR Kit» (§1015): the club's logo files, the sticker sheets and the YouTube poster — since §NNN for the Organizer and the
+      Administrators alone (the owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and
+      organizers»), so the volunteer's bar is «Ziua cursei», «Ghid». The page and its routes ask the same gate again
+      (`admin/pr-kit/page.tsx`, `modules/pr-kit/http.ts`).
     */
-    prKit: canWorkTheDesk(role),
+    prKit: canOpenPrKit(role),
     guide: canWorkTheDesk(role),
   };
   return ADMIN_SECTIONS.filter((section) => offered[section]);

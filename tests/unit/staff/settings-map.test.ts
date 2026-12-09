@@ -118,7 +118,7 @@ describe("§516 the main bar, in the order the club opens things", () => {
       const offered = visibleAdminSections(role);
       expect(offered, role).toEqual(ADMIN_SECTIONS.filter((section) => offered.includes(section)));
     }
-    expect(visibleAdminSections("CONTRIBUTOR")).toEqual(["checkin", "prKit", "guide"]);
+    expect(visibleAdminSections("CONTRIBUTOR")).toEqual(["checkin", "guide"]);
   });
 
   it("names every section in both languages, «Setări» / «Settings» included", () => {

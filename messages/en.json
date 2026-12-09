@@ -2890,6 +2890,11 @@
       "VOLUNTEER_CONTRACT_TYPE": "The file is not a PDF, Word, JPEG, PNG or HEIC file. Nothing was attached.",
       "VOLUNTEER_CONTRACT_UPLOAD_GONE": "The upload was interrupted. Send the file again.",
       "VOLUNTEER_CONTRACTS_NONE_CHOSEN": "Choose the signed agreements' files first, then upload them.",
+      "PR_KIT_ARCHIVE_EMPTY": "Choose the .zip archive first, then upload it.",
+      "PR_KIT_ARCHIVE_TOO_LARGE": "The archive is too large: at most 4 MB, each file in it at most 3 MB.",
+      "PR_KIT_ARCHIVE_NOT_ZIP": "The file is not a .zip archive we can read.",
+      "PR_KIT_ARCHIVE_INCOMPLETE": "The archive is missing files: it needs all 16, the full logo and the runners, in blue, white, on blue and black, SVG and PNG.",
+      "PR_KIT_ARCHIVE_UNSAFE": "A file in the archive is not an SVG or PNG we can use. Ask the designer to export the files again.",
       "VOLUNTEER_POINTS_NOBODY": "Nothing was sent: no volunteer with an email address stands at a point yet. Place people at points, then send.",
       "VOLUNTEER_POINTS_ALL_TOLD": "Nothing was sent: everybody at a point already knows it. To write to them again, choose \"Send to everybody again\".",
       "PLAN_POINT_PLACE_UNKNOWN": "Choose where the point is: on the route or at the start–finish.",
@@ -4277,11 +4282,11 @@
       "deactivateAccountBody": "{name}'s account is switched off at the provider: they cannot sign in anywhere. The row in Echipa stays.",
       "revokeTitle": "Take the access away?",
       "revokeBody": "{name} can no longer open the backoffice. The provider account stays — deactivate it separately if they are leaving the club.",
-      "roleHelp": "Each role can do what the one below it can, plus what it says here. Volunteers see race day (the desk and «Timing») and «PR Kit».",
+      "roleHelp": "Each role can do what the one below it can, plus what it says here. Volunteers see race day (the desk and «Timing»).",
       "roles": {
-        "CONTRIBUTOR": "the desk: scans, checks people in, confirms on paper, gives a free place, types a number, signs up for the raffle; «Timing»: records finishes, undoes their own press; downloads «PR Kit». That is all.",
+        "CONTRIBUTOR": "the desk: scans, checks people in, confirms on paper, gives a free place, types a number, signs up for the raffle; «Timing»: records finishes, undoes their own press. That is all.",
         "COPYWRITER": "the words: descriptions, rules, programmes and the site's pages, in both languages. No settings, no publishing.",
-        "MODERATOR": "registrations and race day: reads the events, the registrations, the export and the numbers, messages the participants, works the desk, keeps the gallery. Creates, sets up and publishes no event.",
+        "MODERATOR": "registrations and race day: reads events, registrations, the export and the numbers, messages participants, works the desk, keeps the gallery and «PR Kit». Creates, sets up and publishes no event.",
         "DEV": "the technical page /devs, to diagnose. Creates and sets up no event; sees no participant data.",
         "ADMIN": "runs the club: creates, sets up, publishes and cancels the events; plus registrations, the export, the legal texts, the emails, the tasks, the plans and the team.",
         "SUPERADMIN": "plus the technical settings that can stop the service — how often the site checks, the database's limits, the anti-bot check — and naming another Superadministrator.",
@@ -9740,14 +9745,14 @@
                 "«Settings» → «Appearance» → «Design system»: the site's colours, type, buttons and pills as they are in the code, and the redesign plan — for whoever reads the club's content.",
                 "«Tasks» → «Club»: what the club still has to do, read from the system, with the steps under each row. «Tasks» → «To do»: the club's list, typed and ticked by hand — add a line, give it to somebody, set a due day, tick it when it is done.",
                 "«Legal documents»: the terms, the privacy notice (GDPR) and the declarations.",
-                "«PR Kit»: the club's logo, the stickers and the YouTube poster, to download at any time — for the whole team.",
+                "«PR Kit»: the club's logo, the stickers and the YouTube poster, to download at any time — for the Organizer and the Administrators.",
                 "«Staff» and «Guide» (this page)."
               ]
             },
             {
               "title": "PR Kit: logo, stickers and poster",
               "steps": [
-                "Open «PR Kit» from the top bar — the whole team has it, volunteers included.",
+                "Open «PR Kit» from the top bar — the Organizer and the Administrators have it.",
                 "«Logo»: the full logo and the mountains alone, each in the club's colour, white and black. Give a print shop the SVG or the PDF: they scale to any size without blurring.",
                 "The PNG is for Word, Canva, PowerPoint or social media. White is for dark backgrounds or photos (on white it does not show, which is normal), black for one-colour printing.",
                 "«Stickers»: A4 sheets ready to cut — with a QR code to the site or with the logo alone. Print the PDF at 100% (“Actual size”), not “Fit to page”, so the cuts land where they should.",
@@ -10977,7 +10982,8 @@
         "introMore": "White is for dark backgrounds or photos, black for one-colour printing. The PNG is 4000 px wide and transparent; the white one also comes on the club's colour, with the tick under it.",
         "shape": {
           "lockup": "Full logo",
-          "mountains": "Mountains only"
+          "mountains": "Mountains only",
+          "emblem": "Runners and mountain"
         },
         "ink": {
           "primary": "in the club's colour",
@@ -10992,7 +10998,22 @@
           "png": "PNG",
           "pdf": "PDF"
         },
-        "download": "Download {name} ({format})"
+        "download": "Download {name} ({format})",
+        "titleVersion": "Logo {version}",
+        "privateIntro": "The new logo is private: you find it only here, in the PR Kit. Do not put it on the site or on social media until it is announced.",
+        "privateMore": "The files are exactly the approved ones. The stickers and the poster below already use it. The PDF is drawn from the SVG.",
+        "uploadedOn": "Uploaded: {date}",
+        "v1Title": "Logo V1 — deprecated",
+        "v1Intro": "The old logo, the one still on the site. For new material use the logo above.",
+        "upload": {
+          "title": "Upload the new logo",
+          "replaceTitle": "Replace the logo's archive",
+          "intro": "The designer's .zip archive, with the 16 SVG and PNG files. It stays in the database, not on the site. Only administrators upload it.",
+          "choose": "Choose the .zip archive",
+          "chooseAgain": "Choose another archive",
+          "none": "No archive chosen.",
+          "submit": "Upload the archive"
+        }
       },
       "stickers": {
         "title": "Stickers",
@@ -11038,7 +11059,8 @@
         "primary": "The club's colour",
         "hex": "HEX {hex}",
         "rgb": "RGB {r}, {g}, {b}",
-        "paper": "On paper it comes out a little darker than on screen: ask the print shop to match it to the logo."
+        "paper": "On paper it comes out a little darker than on screen: ask the print shop to match it to the logo.",
+        "uploaded": "The {version} logo's blue"
       }
     },
     "eventJson": {
@@ -16192,6 +16214,8 @@
       "volunteerAgreementRecorded": "Agreement recorded as signed on paper.",
       "volunteerContractUploaded": "The signed agreement is attached.",
       "volunteerContractReplaced": "The signed agreement was replaced.",
+      "prKitLogoUploaded": "The new logo is in the PR Kit.",
+      "prKitLogoReplaced": "The logo's archive was replaced.",
       "volunteerContractDeleted": "The signed agreement was deleted.",
       "volunteerContractNone": "No signed agreement was attached any more.",
       "volunteerContractsAttached": {

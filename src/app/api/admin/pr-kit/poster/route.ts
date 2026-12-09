@@ -1,10 +1,12 @@
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { NextResponse } from "next/server";
+import { getDb } from "@/db/client";
 import { routing } from "@/i18n/routing";
 import { posterFileName } from "@/modules/pr-kit/domain/kit";
 import { kitDownload, refusePrKit } from "@/modules/pr-kit/http";
 import { renderYoutubePoster } from "@/modules/pr-kit/poster-pdf";
+import { kitLogoForPrint } from "@/modules/pr-kit/uploaded-logo";
 import { env } from "@/shared/config/env";
 import { CLUB_HASHTAGS } from "@/theme/brand";
 
@@ -13,7 +15,8 @@ import { CLUB_HASHTAGS } from "@/theme/brand";
  * code to the club's channel, `CLUB_YOUTUBE_URL`, its words in `locale`'s language, the club's hashtags at its foot. While the
  * variable is not set there is no poster: not found here, and one line on the page saying where it is set.
  *
- * Every backoffice role, the volunteers included (`refusePrKit`); a GET that writes nothing.
+ * The logo on it is the one `kitLogoForPrint` chooses: the private one an Administrator uploaded (§NNN), else the club's
+ * public one. The Organizer and the Administrators (`refusePrKit`); a GET that writes nothing.
  */
 export async function GET(request: Request): Promise<Response> {
   const refused = await refusePrKit();
@@ -28,6 +31,7 @@ export async function GET(request: Request): Promise<Response> {
     words: { kicker: t("prKit.poster.kicker"), brand: t("prKit.poster.brand"), lead: t("prKit.poster.lead"), tab: t("prKit.poster.tab"), scan: t("prKit.poster.scan") },
     hashtags: CLUB_HASHTAGS,
     generatedAt: new Date(),
+    logo: await kitLogoForPrint(getDb()),
   });
   return kitDownload(pdf, "application/pdf", posterFileName(locale));
 }
