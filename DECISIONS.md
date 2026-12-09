@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.60-2026-12-09 -->
+<!-- PROJECT_BASELINE: BR-V5.61-2026-12-09 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.60-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.61-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32795,3 +32795,19 @@ Baseline `BR-V5.59-2026-12-09`.
 *Refused:* pdfkit 0.21 in this change, before somebody has compared the two PDFs; TypeScript 7 and ESLint 10 until `typescript-eslint` and `eslint-config-next` take them; PGlite 0.6 until production runs PostgreSQL 19; a Yarn binary checked into the repository instead of Corepack.
 
 Baseline `BR-V5.60-2026-12-09`.
+
+## 1094. «Înlocuit de» on a cancelled date; «Vin!» and «Semnează declarația» first on a run's card and page
+
+The owner, 2026-12-09, with «Alergări» open on «Running Up That Hilly» and its Wednesday of 16 December struck through as «Anulat» — the club runs City Lights that evening instead: «…un status de înlocuit, pt că așa știm că această serie este de fapt înlocuită de alta», then «bagă faza aia cu eveniment înlocuit cum am zis»: in the editor a field «Înlocuit de» where the other event is chosen, and on the site the date reading «Înlocuită de City Lights…» with its link, not only struck through.
+
+**Decision.** «Starea evenimentului» shows «Înlocuit de» while «Anulat» is chosen (`StatusBox.tsx`, under `OnlyForType`): a select of the events within a week of the date (`listReplacementChoices`, `REPLACEMENT_WINDOW_DAYS`), titled in the editor's language — never the date itself, a date of its own series, a cancelled event or one for the members alone, and always the one already chosen. The choice is the event row's `replaced_by_event_id` (migration `0234`, expand only, `ON DELETE SET NULL`). The save keeps it only while the event stays cancelled — any other status clears it — and refuses the event itself or one that does not exist by the select's name (`assertReplacement`); it is no series column, since it names one date's stand-in. The public read names it (`replacedByTitle`, `replacedBySlug` in `PUBLIC_COLUMNS`) only while the date is cancelled and the event named is published, in that language, for everybody. A series' date then wears «Înlocuită de City Lights…» with two arrows, struck through like a cancelled one, and its chip opens the event held in its place; the cards' chip says «Înlocuit»; the date's page adds «În locul lui: City Lights…», with its link, after «Acest eveniment a fost anulat.». Without one, all of it says «Anulat», as before.
+
+**Refused.** A fourth status beside «Anulat»: the registrations, the emails and the allocator read «Anulat», and a replaced date is a cancelled one. Carrying the choice to the following dates of the series.
+
+**The run's first buttons.** The owner, the same day: «Also on the event card I need to make it more obvious to register and sign the declaration, and mark you as "going" in general I want to make it more obvious to "Join" and sign the declaration». A race's card and page already lead with «Înscrie-te» (`CardRegistration`, `RegistrationCta`), the declaration inside its form; a run with no registration had «Vin!» only as its page's last fold (§836) and «Semnează declarația» only inside the closed «Condiții de participare» (§498), and its card said neither (§393). Now a card whose page offers the answer wears «Vin!» as its first button, to the page's `#vin`, and one whose page draws the signing button wears «Semnează declarația», to the signing page — a series card for the date it shows (`EventCard`, `SeriesCard`, `CardDoor`'s `going` and `declaration` glyphs). The listing and the home page decide once for the page: `readPublicComing` for «Vin!», and for the declaration `readDeclarationDoors` (`group-run-declarations/doors.ts`) — the offer's own rule through the cached reads it uses. On the run's page the same two stand where a race's «Înscrie-te» does (`JoinButtons`), the declaration's left out for a visit from the signer's own link (§523), which the offer below answers. The box and the offer stay where they are: the buttons lead to them.
+
+**Refused.** Moving «Vii?» and the offer up the page, which §836 and §498 placed on the owner's word.
+
+**Tests.** `tests/unit/events/series.test.ts`, `tests/integration/events/replaced-by.test.ts`, `tests/integration/events/join-buttons.test.ts`, `tests/unit/group-run-declarations/doors.test.ts`.
+
+Baseline `BR-V5.61-2026-12-09`.

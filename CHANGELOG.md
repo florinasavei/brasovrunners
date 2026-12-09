@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.61-2026-12-09
+
+- **«Înlocuit de» on a cancelled date, and «Vin!» and «Semnează declarația» first on a run** — under «Anulat» the editor chooses the event held in a date's place, and the site writes «Înlocuită de …» with its link; a run's card and page lead with «Vin!» and «Semnează declarația». §1094.
 ## BR-V5.60-2026-12-09
 
 - **Node 26 LTS and current dependencies** — Next 16.5, React 19.3, MUI 9.6, TypeScript 6.0, Vitest 5, Yarn 4.19 and the GitHub actions' current majors; CI installs Corepack, which Node 26 no longer bundles. §1093.

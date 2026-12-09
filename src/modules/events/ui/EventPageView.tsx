@@ -61,6 +61,7 @@ import GlyphChip from "./GlyphChip";
 import { SURFACE_GLYPH, TYPE_GLYPH } from "./glyphs";
 import PartnerOverline from "./PartnerOverline";
 import RegistrationCta from "./RegistrationCta";
+import JoinButtons from "./JoinButtons";
 import type { PreviewDoor } from "./registration-door";
 import ShareLinks from "./ShareLinks";
 import EventFeedbackButton from "@/modules/feedback/ui/EventFeedbackButton";
@@ -68,6 +69,7 @@ import ResultsSection from "@/modules/results/ui/ResultsSection";
 import { readEventResultsForPage } from "@/modules/results/public-page";
 import { cachedPublishedAlbums } from "@/modules/public-cache/reads";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
+import { readDeclarationDoors } from "@/modules/group-run-declarations/doors";
 import AlbumGrid from "@/app/[locale]/gallery/AlbumGrid";
 import EventTabs, { type EventTabLinks, EventTabPanel } from "./EventTabs";
 import StartList from "./StartList";
@@ -174,6 +176,7 @@ export default async function EventPageView({
 }) {
   const previewDoor = preview?.door;
   const t = await getTranslations("Event");
+  const replacedBySlug = event.replacedBySlug;
   // Each kind of link's own word in this language (§332), for the route section and "Linkuri și fișiere" alike.
   const linkKindLabels = Object.fromEntries(EVENT_LINK_KINDS.map((kind) => [kind, t(`links.kinds.${kind}`)])) as Record<EventLinkKind, string>;
   const dated = datedOrNull(event);
@@ -186,6 +189,14 @@ export default async function EventPageView({
     links, which read the same entry, say the same thing.
   */
   const rsvpsRead = visit?.rsvpBox && !membersOnly ? await readRsvpsOf(event.id) : undefined;
+  // «Vin!» and «Semnează declarația» at the top (§1094): the box's own condition, and the declaration offer's (none while away). Not
+  // for a visit from the signer's own link (§523): the offer below says what that link's declaration is, and whether to sign again.
+  const joinGoing = Boolean(visit?.rsvpBox && !membersOnly);
+  const joinDeclaration =
+    dated !== null &&
+    visit !== undefined &&
+    !visit.declaratie &&
+    (await readOrWhileAway(() => readDeclarationDoors([dated], locale, now), new Set<string>())).has(dated.id);
   const coming = rsvpsRead ? new Map([[event.id, rsvpsRead.count]]) : undefined;
   const calendarEntry = dated ? toCalendarEvent(dated, locale, now, coming ? { coming } : {}) : null;
   /*
@@ -240,6 +251,16 @@ export default async function EventPageView({
       {event.eventStatus === "CANCELLED" && (
         <Alert severity="error" sx={{ mb: { xs: DENSITY.gapSm, sm: 3 } }}>
           {t("cancelledNotice")}
+          {/* «Înlocuit de» (§1094): the event held in its place, one press away — published in this language, or not said. */}
+          {replacedBySlug && event.replacedByTitle && (
+            <>
+              {" "}
+              {t.rich("replacedNotice", {
+                title: event.replacedByTitle,
+                link: (chunks) => <Link href={{ pathname: "/events/[slug]", params: { slug: replacedBySlug } }}>{chunks}</Link>,
+              })}
+            </>
+          )}
         </Alert>
       )}
       {/* The race is over (§82): said in words, and registration hides itself below. */}
@@ -313,6 +334,8 @@ export default async function EventPageView({
           {/* The way in to the registration lifecycle, or the sentence saying why there is none. */}
           {/* In the preview before saving (§579) the draft's door, its button disabled. */}
           <RegistrationCta event={event} now={now} previewDoor={previewDoor} />
+          {/* «Vin!» and «Semnează declarația» where a race's «Înscrie-te» stands (§1094): a run with no registration offers them here. */}
+          <JoinButtons slug={slug} locale={locale} going={joinGoing} declaration={joinDeclaration} />
 
           {/* «Cine vine (N)» of a race (§32, §250; moved up by §825 — the owner, 2026-10-19: «am citit în „zig-zag" și am sărit peste secțiune»): the public
               list, right under the registration card — it was under «Condiții de participare», near the bottom. (A turn-up event's two bars are the last thing on the page, since 2026-10-20.)

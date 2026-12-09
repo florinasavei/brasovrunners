@@ -22,6 +22,7 @@ import EventKindChips from "./EventKindChips";
 import GlyphChip from "./GlyphChip";
 import PartnerChip from "./PartnerChip";
 import SeriesDates from "./SeriesDates";
+import { RSVP_BOX_ID } from "@/modules/rsvp/rsvp-box";
 import { editionNote, recurrenceSentence, repeatTooltip, rhythmLabel } from "./series-sentence";
 
 /** How many dates the card lists before pointing at the month view for the rest. */
@@ -39,6 +40,8 @@ export default async function SeriesCard({
   weather = null,
   titleAs = "h2",
   past = false,
+  offersGoing = false,
+  offersDeclaration = false,
 }: {
   /** Soonest first; at least two. */
   members: readonly PublicEvent[];
@@ -54,6 +57,10 @@ export default async function SeriesCard({
    * first recon of the series as the next one, two weeks after it (the owner, 2026-10-27).
    */
   past?: boolean;
+  /** «Vin!» (§1094): the date the card shows offers the answer, so the card leads to that date's `#vin` box (`EventCard`'s own). */
+  offersGoing?: boolean;
+  /** «Semnează declarația» (§1094): the date the card shows draws the signing button now, so the card leads to its signing page. */
+  offersDeclaration?: boolean;
 }) {
   const t = await getTranslations("Event");
   const locale = (await getLocale()) as Locale;
@@ -70,13 +77,17 @@ export default async function SeriesCard({
   // A date unlike the others — cancelled, elsewhere, at another hour — wears its mark (§122).
   const usual = usualOf(members);
   const dates = await Promise.all(
-    members.map(async (member) => ({
-      id: member.id,
-      href: pageOf(member.slug),
-      // A chip: the short form, formatted here and handed to the island as text (§349, §324).
-      label: formatDay(member.startsAt, { locale, timeZone: member.timezone, style: "short" }),
-      note: await editionNote(editionDifference(member, usual)),
-    })),
+    members.map(async (member) => {
+      const difference = editionDifference(member, usual);
+      return {
+        id: member.id,
+        // A date «Înlocuită de …» (§1094) opens the event held in its place: that is where the runner goes instead.
+        href: pageOf(difference?.kind === "replaced" ? difference.slug : member.slug),
+        // A chip: the short form, formatted here and handed to the island as text (§349, §324).
+        label: formatDay(member.startsAt, { locale, timeZone: member.timezone, style: "short" }),
+        note: await editionNote(difference),
+      };
+    }),
   );
 
   /*
@@ -100,7 +111,7 @@ export default async function SeriesCard({
           {special && <GlyphChip glyph="special" color="secondary" label={t("special")} />}
           {/* The next date's partners (§367) — the date whose facts the card shows below. */}
           <PartnerChip event={next} />
-          {next.eventStatus === "CANCELLED" && <Chip size="small" color="error" label={t("cancelled")} />}
+          {next.eventStatus === "CANCELLED" && <Chip size="small" color="error" label={t(next.replacedByTitle ? "replaced" : "cancelled")} />}
         </Box>
 
         {/* The title in the one style every card's title has (`CARD_TITLE_SX`): the club's blue,
@@ -154,6 +165,20 @@ export default async function SeriesCard({
         <Box sx={CARD_DOOR_SX}>
           <CardDoor href={pageOf(next.slug)} label={t("series.fullDescription")} />
         </Box>
+        {/* «Vin!» and «Semnează declarația» for the date the card shows (§1094), as the single-date card wears them. */}
+        {(offersGoing || offersDeclaration) && (
+          <Box data-testid="card-buttons" sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
+            {offersGoing && <CardDoor href={`${pageOf(next.slug)}#${RSVP_BOX_ID}`} label={t("rsvp.submit")} glyph="going" button />}
+            {offersDeclaration && (
+              <CardDoor
+                href={getPathname({ locale, href: { pathname: "/events/[slug]/declaration", params: { slug: next.slug } } })}
+                label={t("groupRunDeclaration.button")}
+                glyph="declaration"
+                button
+              />
+            )}
+          </Box>
+        )}
       </Box>
     </Card>
   );
