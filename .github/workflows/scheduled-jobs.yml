@@ -57,7 +57,7 @@ jobs:
             base_url_secret: PRODUCTION_APP_BASE_URL
             job_secret: PRODUCTION_JOB_SECRET
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Health before the pokes
         # Read first, judged last. No --fail: a degraded answer is a 503 with a body, and the body is the point.

@@ -69,15 +69,17 @@ jobs:
       APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Corepack must be enabled before setup-node, or the yarn cache probe has no yarn.
-      - run: corepack enable
+      - run: npm install --global corepack@0.37.0 && corepack enable
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: yarn
+      # Node 25 and later ship without Corepack: install the pinned one into the Node selected above.
+      - run: npm install --global corepack@0.37.0 && corepack enable
 
       # --mode=skip-build: this job holds the database URLs, and a compromised package's install script would read them (§878).
       - run: yarn install --immutable --mode=skip-build
