@@ -132,7 +132,7 @@ const SERIES_CADENCE = sql<string | null>`(SELECT series_source.repeat_rule ->> 
   WHERE series_source.id = COALESCE(${events.repeatOf}, ${events.id}))`;
 
 /**
- * «Înlocuit de» (§NNN): the title or the address of the event a cancelled one names, in the row's own language — while the
+ * «Înlocuit de» (§1094): the title or the address of the event a cancelled one names, in the row's own language — while the
  * row is cancelled and the event it names is published in that language for everybody. Null otherwise, and the date says
  * «Anulat» as before: the mark never names a draft, an event for the members alone or the other language's title.
  */
@@ -159,7 +159,7 @@ const PUBLIC_COLUMNS = {
   // What it is run on; null on a meetup (`DECISIONS.md` §61).
   surface: events.surface,
   eventStatus: events.eventStatus,
-  // «Înlocuit de» (§NNN): on a cancelled date, the event held in its place — its title and its address, in this language.
+  // «Înlocuit de» (§1094): on a cancelled date, the event held in its place — its title and its address, in this language.
   replacedByTitle: replacedBy("title"),
   replacedBySlug: replacedBy("slug"),
   // Every read over these columns is of a dated event (`publishedIn` keeps the undated out); an

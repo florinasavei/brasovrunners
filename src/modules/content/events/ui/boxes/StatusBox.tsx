@@ -14,7 +14,7 @@ import { BoxNote, type RiskMark, RiskLine } from "./box-kit";
 
 const EVENT_STATUSES = ["SCHEDULED", "CANCELLED", "COMPLETED"] as const;
 
-/** The cancellation's words and counts (§331), and «Înlocuit de»'s choices (§NNN) — the editor's, the create page has none. */
+/** The cancellation's words and counts (§331), and «Înlocuit de»'s choices (§1094) — the editor's, the create page has none. */
 export type StatusNotice = { labels: EventNoticeLabels; offerNotice: boolean; maxLength: number; replacements?: readonly ReplacementChoice[] };
 
 /**
@@ -125,7 +125,7 @@ export default async function StatusCard({ event, risk, notice }: StatusCardProp
           maxLength={notice.maxLength}
           labels={notice.labels}
         />
-        {/* «Înlocuit de» (§NNN): while «Anulat» is chosen, the event held in its place — the site names it, with its link,
+        {/* «Înlocuit de» (§1094): while «Anulat» is chosen, the event held in its place — the site names it, with its link,
             on this date (the owner, 2026-12-09: «ca așa știm că această serie este de fapt înlocuită de alta»). */}
         {notice.replacements && (
           <OnlyForType type="CANCELLED" selectName="event.eventStatus" initialType={event.eventStatus}>

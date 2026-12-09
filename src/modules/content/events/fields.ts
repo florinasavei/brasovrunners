@@ -692,7 +692,7 @@ export const eventFieldsSchema = z
     surface: optionalEnum(EVENT_SURFACES),
     eventStatus: z.enum(["SCHEDULED", "CANCELLED", "COMPLETED"]),
     /**
-     * «Înlocuit de» (§NNN): on a cancelled event, the event held in its place, chosen from the editor's list; "" for none.
+     * «Înlocuit de» (§1094): on a cancelled event, the event held in its place, chosen from the editor's list; "" for none.
      * Absent means this caller is not editing it (the kit's discipline, §554). Kept only while the event is cancelled
      * (`service.ts#eventColumnsFrom`).
      */

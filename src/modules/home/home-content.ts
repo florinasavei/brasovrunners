@@ -110,7 +110,7 @@ export async function readHomeContent(locale: Locale, now: Date, setting: HomePa
     while the database is away (a chip is not worth a page). The page is kept until the first offered event starts, when its chip goes.
   */
   const coming = await readOrWhileAway(() => readPublicComing(upcoming, now), new Map<string, number>());
-  // «Semnează declarația» on the cards (§NNN), once for the page, as the listing reads it.
+  // «Semnează declarația» on the cards (§1094), once for the page, as the listing reads it.
   const declarationDoors = await readOrWhileAway(() => readDeclarationDoors(upcoming, locale, now), new Set<string>());
   const cardOf = (key: string, members: readonly PublicEvent[]): RunSectionCard => ({
     key,
@@ -118,7 +118,7 @@ export async function readHomeContent(locale: Locale, now: Date, setting: HomePa
     weather: forecasts.get(members[0].id)?.start ?? null,
     // A series card never wears the chip: its dates do (§815). A date alone on its card wears its own count.
     comingCount: members.length === 1 ? (coming.get(members[0].id) ?? 0) : 0,
-    // «Vin!» and «Semnează declarația» (§NNN): for the date the card shows, a series card's included.
+    // «Vin!» and «Semnează declarația» (§1094): for the date the card shows, a series card's included.
     offersGoing: coming.has(members[0].id),
     offersDeclaration: declarationDoors.has(members[0].id),
     // A date alone on its card still wears its series' chip (§486); a series card has its own dates.

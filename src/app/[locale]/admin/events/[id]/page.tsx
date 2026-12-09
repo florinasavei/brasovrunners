@@ -717,7 +717,7 @@ export default async function EditEventPage({ params, searchParams }: Props) {
     languageEn: tSite("languageName.en"),
     identical: t("editor.identical.warning"),
   };
-  // «Înlocuit de»'s choices (§NNN), titled in the editor's language: read for every event, the select shows under «Anulat».
+  // «Înlocuit de»'s choices (§1094), titled in the editor's language: read for every event, the select shows under «Anulat».
   const replacements = await listReplacementChoices(db, event, locale);
   const notice = { labels: noticeLabels, offerNotice: internal, maxLength: EVENT_NOTICE_TEXT_MAX, replacements };
   /*

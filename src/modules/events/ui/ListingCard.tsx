@@ -24,9 +24,9 @@ export type ListingCardProps = {
   comingCount?: number;
   /** «Album foto» (§1039): a single date's published album slug (`EventCard`'s `albumSlug`). A series card never wears it. */
   albumSlug?: string | null;
-  /** «Vin!» (§NNN): the card's date — a single date's, or the date a series card shows — offers the answer (`EventCard`'s `offersGoing`). */
+  /** «Vin!» (§1094): the card's date — a single date's, or the date a series card shows — offers the answer (`EventCard`'s `offersGoing`). */
   offersGoing?: boolean;
-  /** «Semnează declarația» (§NNN): that date draws the signing button now (`EventCard`'s `offersDeclaration`). */
+  /** «Semnează declarația» (§1094): that date draws the signing button now (`EventCard`'s `offersDeclaration`). */
   offersDeclaration?: boolean;
 };
 

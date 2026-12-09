@@ -7,7 +7,7 @@ import { DENSITY } from "@/theme/density";
 import CardDoor from "./CardDoor";
 
 /**
- * «Vin!» and «Semnează declarația» on a run's page (§NNN — the owner, 2026-12-09: «in general I want to make it more obvious to "Join"
+ * «Vin!» and «Semnează declarația» on a run's page (§1094 — the owner, 2026-12-09: «in general I want to make it more obvious to "Join"
  * and sign the declaration»): two buttons where a race's «Înscrie-te» stands, under the facts. «Vin!» leads to the page's own «Vii?»
  * box (`#vin`, the last thing on the page, §836), which opens from the address (`OpenFoldFromHash`); «Semnează declarația» opens the
  * signing page, as the declaration offer's own button in «Condiții de participare» does. Each only while the page offers it, and

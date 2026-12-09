@@ -453,7 +453,7 @@ async function assertNobodyRegisteredForUndated<T extends Record<string, unknown
 }
 
 /**
- * «Înlocuit de» (§NNN): the event a cancelled one names must be another one that exists — refused by the select's name
+ * «Înlocuit de» (§1094): the event a cancelled one names must be another one that exists — refused by the select's name
  * rather than by the foreign key's error. Asked only of a save that names one and keeps the event cancelled.
  */
 async function assertReplacement<T extends Record<string, unknown>>(tx: Database<T>, fields: EventFieldsInput, eventId: string): Promise<void> {
@@ -560,7 +560,7 @@ function eventColumnsFrom(fields: EventFieldsInput, times: ResolvedTimes, option
     // the retired `difficulty` column gets a best-effort word, for the release before this one.
     ...storedDifficulty(fields.difficulty ? difficultyLevel(fields.difficulty, fields.difficultyStep) : null),
     eventStatus: fields.eventStatus,
-    // «Înlocuit de» (§NNN): only a cancelled event names one; any other status clears it, and a caller that did not post
+    // «Înlocuit de» (§1094): only a cancelled event names one; any other status clears it, and a caller that did not post
     // the select keeps the stored one while the event stays cancelled. Never a series column: it names one date's stand-in.
     ...(fields.eventStatus !== "CANCELLED"
       ? { replacedByEventId: null }

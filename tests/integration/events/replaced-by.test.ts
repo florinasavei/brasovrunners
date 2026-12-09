@@ -9,12 +9,12 @@ import { isDomainError } from "@/shared/errors/domain-error";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * «Înlocuit de» (§NNN) — the owner, 2026-12-09, on a cancelled Wednesday of «Running Up That Hilly»: «ca așa știm că această
+ * «Înlocuit de» (§1094) — the owner, 2026-12-09, on a cancelled Wednesday of «Running Up That Hilly»: «ca așa știm că această
  * serie este de fapt înlocuită de alta». The editor names the event held in the date's place; the site says «Înlocuită de City
  * Lights», with its link, instead of only «Anulat». Kept only while the date is cancelled, and named on the site only while the
  * event it names is published in that language for everybody.
  */
-describe("§NNN a cancelled date names the event held in its place", () => {
+describe("§1094 a cancelled date names the event held in its place", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let admin: StaffUser;

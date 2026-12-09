@@ -325,7 +325,7 @@ function eventFieldsFrom(form: FormData) {
     // Optional, like difficulty below: "" from the unselected dropdown means "none".
     surface: value("surface") || null,
     eventStatus: value("eventStatus"),
-    // «Înlocuit de» (§NNN): posted by the status card's select, "" for none; absent from a caller that does not draw it.
+    // «Înlocuit de» (§1094): posted by the status card's select, "" for none; absent from a caller that does not draw it.
     replacedByEventId: form.has("event.replacedByEventId") ? value("replacedByEventId") : undefined,
     timezone: value("timezone"),
     startsAtWallTime: startWallTime(),

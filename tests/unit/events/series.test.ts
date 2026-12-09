@@ -104,7 +104,7 @@ describe("a date that is not like the series' others", () => {
     expect(editionDifference(member({ startsAt: at("2026-09-23T09:00") }), usual)).toEqual({ kind: "retimed", time: "09:00" });
   });
 
-  it("names the event held in a cancelled date's place (§NNN) — the owner's 16 December, «Înlocuită de City Lights»", () => {
+  it("names the event held in a cancelled date's place (§1094) — the owner's 16 December, «Înlocuită de City Lights»", () => {
     const replaced = { eventStatus: "CANCELLED", replacedByTitle: "City Lights", replacedBySlug: "city-lights" };
     expect(editionDifference(member(replaced), usual)).toEqual({ kind: "replaced", title: "City Lights", slug: "city-lights" });
     // Still the top mark: a special edition that was called off and replaced is told as replaced.

@@ -211,7 +211,7 @@ export default async function EventsPage({ params, query: asked }: Props) {
     Nothing while the database is away: a chip is not worth a page.
   */
   const coming = await readOrWhileAway(() => readPublicComing(events, now), new Map<string, number>());
-  // «Semnează declarația» on the cards (§NNN): the runs whose page draws the signing button, once for the page; none while away.
+  // «Semnează declarația» on the cards (§1094): the runs whose page draws the signing button, once for the page; none while away.
   const declarationDoors = await readOrWhileAway(() => readDeclarationDoors(events, locale, now), new Set<string>());
   // The undated section under the cards, narrowed by the same filters: when it shows something, a
   // filter that empties the dated cards is not "nothing to show".
@@ -466,7 +466,7 @@ async function ListingBody({
   withResults: ReadonlySet<string>;
   /** «N vin» (§815): the events ahead whose page offers «Confirmă prezența (opțional)», with how many confirmed they come. */
   coming: ReadonlyMap<string, number>;
-  /** «Semnează declarația» (§NNN): the runs ahead whose page draws the signing button now (`readDeclarationDoors`). */
+  /** «Semnează declarația» (§1094): the runs ahead whose page draws the signing button now (`readDeclarationDoors`). */
   declarationDoors: ReadonlySet<string>;
   /** «Album foto» (§1039): each event's published album slug (`albumSlugsByEvent`). */
   albums: ReadonlyMap<string, string>;
@@ -542,7 +542,7 @@ async function ListingBody({
           resultsChip={series.members.length === 1 && withResults.has(series.members[0].id)}
           comingCount={series.members.length === 1 ? (coming.get(series.members[0].id) ?? 0) : 0}
           albumSlug={series.members.length === 1 ? albums.get(series.members[0].id) : undefined}
-          // «Vin!» and «Semnează declarația» (§NNN): for the date the card shows — a series card's first, the one ahead.
+          // «Vin!» and «Semnează declarația» (§1094): for the date the card shows — a series card's first, the one ahead.
           offersGoing={coming.has(series.members[0].id)}
           offersDeclaration={declarationDoors.has(series.members[0].id)}
         />

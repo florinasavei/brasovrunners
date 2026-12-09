@@ -57,9 +57,9 @@ export default async function SeriesCard({
    * first recon of the series as the next one, two weeks after it (the owner, 2026-10-27).
    */
   past?: boolean;
-  /** «Vin!» (§NNN): the date the card shows offers the answer, so the card leads to that date's `#vin` box (`EventCard`'s own). */
+  /** «Vin!» (§1094): the date the card shows offers the answer, so the card leads to that date's `#vin` box (`EventCard`'s own). */
   offersGoing?: boolean;
-  /** «Semnează declarația» (§NNN): the date the card shows draws the signing button now, so the card leads to its signing page. */
+  /** «Semnează declarația» (§1094): the date the card shows draws the signing button now, so the card leads to its signing page. */
   offersDeclaration?: boolean;
 }) {
   const t = await getTranslations("Event");
@@ -81,7 +81,7 @@ export default async function SeriesCard({
       const difference = editionDifference(member, usual);
       return {
         id: member.id,
-        // A date «Înlocuită de …» (§NNN) opens the event held in its place: that is where the runner goes instead.
+        // A date «Înlocuită de …» (§1094) opens the event held in its place: that is where the runner goes instead.
         href: pageOf(difference?.kind === "replaced" ? difference.slug : member.slug),
         // A chip: the short form, formatted here and handed to the island as text (§349, §324).
         label: formatDay(member.startsAt, { locale, timeZone: member.timezone, style: "short" }),
@@ -165,7 +165,7 @@ export default async function SeriesCard({
         <Box sx={CARD_DOOR_SX}>
           <CardDoor href={pageOf(next.slug)} label={t("series.fullDescription")} />
         </Box>
-        {/* «Vin!» and «Semnează declarația» for the date the card shows (§NNN), as the single-date card wears them. */}
+        {/* «Vin!» and «Semnează declarația» for the date the card shows (§1094), as the single-date card wears them. */}
         {(offersGoing || offersDeclaration) && (
           <Box data-testid="card-buttons" sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
             {offersGoing && <CardDoor href={`${pageOf(next.slug)}#${RSVP_BOX_ID}`} label={t("rsvp.submit")} glyph="going" button />}

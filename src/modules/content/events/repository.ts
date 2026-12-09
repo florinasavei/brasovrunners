@@ -293,14 +293,14 @@ export async function findEventTitle<T extends Record<string, unknown>>(
   return rows.find((row) => row.locale === locale)?.title ?? rows[0]?.title ?? null;
 }
 
-/** One choice of «Înlocuit de» (§NNN): an event, its title in the editor's language and its start. */
+/** One choice of «Înlocuit de» (§1094): an event, its title in the editor's language and its start. */
 export type ReplacementChoice = { id: string; title: string; startsAt: Date; timezone: string };
 
-/** How far from a cancelled date «Înlocuit de» looks for the event held in its place (§NNN): a week either side. */
+/** How far from a cancelled date «Înlocuit de» looks for the event held in its place (§1094): a week either side. */
 export const REPLACEMENT_WINDOW_DAYS = 7;
 
 /**
- * «Înlocuit de»'s choices (§NNN): the events within a week of a cancelled date, in any editorial status, each titled in
+ * «Înlocuit de»'s choices (§1094): the events within a week of a cancelled date, in any editorial status, each titled in
  * `locale` (the other language's title when that one is missing), soonest first. Never the event itself or a date of its
  * own series, nor a cancelled event or one for the members alone — the public mark names only a public event. The event
  * already chosen is always among them, wherever and whatever it is now, so the select never loses what it holds.

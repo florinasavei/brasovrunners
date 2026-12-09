@@ -10,7 +10,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * §NNN — the owner, 2026-12-09: «Also on the event card I need to make it more obvious to register and sign the declaration, and mark
+ * §1094 — the owner, 2026-12-09: «Also on the event card I need to make it more obvious to register and sign the declaration, and mark
  * you as "going" in general I want to make it more obvious to "Join" and sign the declaration». A card whose page offers «Vin!» (`readPublicComing`)
  * or the signing button (`readDeclarationDoors`) wears them as its first buttons: «Vin!» to the page's `#vin`, «Semnează declarația» to the
  * signing page. A series card wears them for the date it shows. The listing decides once for the page; a card never asks the database.
@@ -85,7 +85,7 @@ const withoutStyles = (html: string) => html.replace(/<style[^>]*>[\s\S]*?<\/sty
 /** The card's row of buttons, from its opening tag to the card's end. */
 const buttonsOf = (html: string) => html.slice(html.indexOf('data-testid="card-buttons"'));
 
-describe("§NNN «Vin!» and «Semnează declarația» on a card", () => {
+describe("§1094 «Vin!» and «Semnează declarația» on a card", () => {
   it("are the card's first buttons, to the page's #vin and to the signing page", async () => {
     const event = await seed("alergarea-de-joi");
     const html = withoutStyles(await markup(createElement(EventCard, { event, index: 0, now: NOW, offersGoing: true, offersDeclaration: true })));
@@ -121,7 +121,7 @@ describe("§NNN «Vin!» and «Semnează declarația» on a card", () => {
   });
 });
 
-describe("§NNN the same two on the run's page, where a race's «Înscrie-te» stands", () => {
+describe("§1094 the same two on the run's page, where a race's «Înscrie-te» stands", () => {
   it("are «Vin!» to the page's own #vin and «Semnează declarația» to the signing page", async () => {
     const html = withoutStyles(await markup(createElement(JoinButtons, { slug: "alergarea-de-joi", locale: "ro", going: true, declaration: true })));
     expect(html).toContain('data-testid="join-buttons"');

@@ -156,7 +156,7 @@ export function usualOf(
 
 export type EditionDifference =
   | { kind: "cancelled" }
-  // «Înlocuit de» (§NNN): cancelled, with the event held in its place — its title and address in the page's language.
+  // «Înlocuit de» (§1094): cancelled, with the event held in its place — its title and address in the page's language.
   | { kind: "replaced"; title: string; slug: string }
   | { kind: "special" }
   | { kind: "moved"; place: string }
@@ -179,7 +179,7 @@ export function editionDifference(
     mapUrl?: string | null;
     eventStatus: string;
     isSpecial: boolean;
-    /** «Înlocuit de» (§NNN): the public read's, null unless the event it names is published in this language. */
+    /** «Înlocuit de» (§1094): the public read's, null unless the event it names is published in this language. */
     replacedByTitle?: string | null;
     replacedBySlug?: string | null;
   },

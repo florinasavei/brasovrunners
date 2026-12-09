@@ -3,7 +3,7 @@ import { offeredGroupRunDeclarationKey } from "@/modules/legal-documents/domain/
 import { cachedCurrentApprovedDocument } from "@/modules/public-cache/reads";
 import { signingOpen } from "./domain";
 
-/** What a card needs to know of an event to say «Semnează declarația» (§NNN): the public read's own columns. */
+/** What a card needs to know of an event to say «Semnează declarația» (§1094): the public read's own columns. */
 export type DeclarationDoorEvent = {
   id: string;
   type: string;
@@ -14,7 +14,7 @@ export type DeclarationDoorEvent = {
 };
 
 /**
- * «Semnează declarația» outside the event's page (§NNN — the owner, 2026-12-09: «in general I want to make it more obvious to "Join"
+ * «Semnează declarația» outside the event's page (§1094 — the owner, 2026-12-09: «in general I want to make it more obvious to "Join"
  * and sign the declaration»): the events whose page draws the signing button now, by `DeclarationOffer`'s rule (§393) — the organizer
  * offered it, the run can still be signed for, and its kind of text and the privacy notice are both approved and in force in this
  * language. Read once for a page, never per card: the texts through the cached reads the page itself uses, one per kind, and nothing

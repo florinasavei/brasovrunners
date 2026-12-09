@@ -128,11 +128,11 @@ export default async function EventCard({
    */
   albumSlug?: string | null;
   /**
-   * «Vin!» (§NNN): the page offers the answer (`readPublicComing` has the event, 0 included), so the card's first button leads to its
+   * «Vin!» (§1094): the page offers the answer (`readPublicComing` has the event, 0 included), so the card's first button leads to its
    * `#vin` box. Worked out once for the whole page; absent on every card whose page does not offer it.
    */
   offersGoing?: boolean;
-  /** «Semnează declarația» (§NNN): the page draws the signing button now (`readDeclarationDoors`), so the card leads to the signing page. */
+  /** «Semnează declarația» (§1094): the page draws the signing button now (`readDeclarationDoors`), so the card leads to the signing page. */
   offersDeclaration?: boolean;
 }) {
   const tEvent = await getTranslations("Event");
@@ -189,7 +189,7 @@ export default async function EventCard({
             />
           )}
           {/* BR-REQ-020-01 criterion 2: a cancelled event stays listed and says so. */}
-          {/* «Înlocuit» (§NNN) when the club named the event held in its place; the page names it, with its link. */}
+          {/* «Înlocuit» (§1094) when the club named the event held in its place; the page names it, with its link. */}
           {event.eventStatus === "CANCELLED" && <Chip size="small" color="error" label={tEvent(event.replacedByTitle ? "replaced" : "cancelled")} />}
           {event.eventStatus === "COMPLETED" && <Chip size="small" label={tEvent("completed")} />}
         </Box>
@@ -257,7 +257,7 @@ export default async function EventCard({
           <CardDoor href={page} label={tEvent("series.fullDescription")} />
         </Box>
         {/* «Vezi clasamentul» and «Album foto» as buttons, on a row of their own under the door (§1043) — after «Vin!» and «Semnează
-            declarația» (§NNN; the owner, 2026-12-09: «I want to make it more obvious to "Join" and sign the declaration»), first. */}
+            declarația» (§1094; the owner, 2026-12-09: «I want to make it more obvious to "Join" and sign the declaration»), first. */}
         {(offersGoing || offersDeclaration || resultsChip || albumSlug) && (
           <Box data-testid="card-buttons" sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
             {offersGoing && <CardDoor href={`${page}#${RSVP_BOX_ID}`} label={tEvent("rsvp.submit")} glyph="going" button />}

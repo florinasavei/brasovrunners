@@ -19,7 +19,7 @@ export type EditionNote = { kind: "cancelled" | "replaced" | "special" | "moved"
  */
 const MARK = {
   cancelled: { Icon: EventBusyIcon, color: "error.main" },
-  // «Înlocuită de …» (§NNN): not lost, swapped — the two arrows, in the colour that informs.
+  // «Înlocuită de …» (§1094): not lost, swapped — the two arrows, in the colour that informs.
   replaced: { Icon: SwapHorizIcon, color: "info.main" },
   special: { Icon: AutoAwesomeIcon, color: "secondary.main" },
   moved: { Icon: WarningAmberIcon, color: "warning.main" },

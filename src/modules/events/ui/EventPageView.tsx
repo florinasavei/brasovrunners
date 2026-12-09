@@ -189,7 +189,7 @@ export default async function EventPageView({
     links, which read the same entry, say the same thing.
   */
   const rsvpsRead = visit?.rsvpBox && !membersOnly ? await readRsvpsOf(event.id) : undefined;
-  // «Vin!» and «Semnează declarația» at the top (§NNN): the box's own condition, and the declaration offer's (none while away). Not
+  // «Vin!» and «Semnează declarația» at the top (§1094): the box's own condition, and the declaration offer's (none while away). Not
   // for a visit from the signer's own link (§523): the offer below says what that link's declaration is, and whether to sign again.
   const joinGoing = Boolean(visit?.rsvpBox && !membersOnly);
   const joinDeclaration =
@@ -251,7 +251,7 @@ export default async function EventPageView({
       {event.eventStatus === "CANCELLED" && (
         <Alert severity="error" sx={{ mb: { xs: DENSITY.gapSm, sm: 3 } }}>
           {t("cancelledNotice")}
-          {/* «Înlocuit de» (§NNN): the event held in its place, one press away — published in this language, or not said. */}
+          {/* «Înlocuit de» (§1094): the event held in its place, one press away — published in this language, or not said. */}
           {replacedBySlug && event.replacedByTitle && (
             <>
               {" "}
@@ -334,7 +334,7 @@ export default async function EventPageView({
           {/* The way in to the registration lifecycle, or the sentence saying why there is none. */}
           {/* In the preview before saving (§579) the draft's door, its button disabled. */}
           <RegistrationCta event={event} now={now} previewDoor={previewDoor} />
-          {/* «Vin!» and «Semnează declarația» where a race's «Înscrie-te» stands (§NNN): a run with no registration offers them here. */}
+          {/* «Vin!» and «Semnează declarația» where a race's «Înscrie-te» stands (§1094): a run with no registration offers them here. */}
           <JoinButtons slug={slug} locale={locale} going={joinGoing} declaration={joinDeclaration} />
 
           {/* «Cine vine (N)» of a race (§32, §250; moved up by §825 — the owner, 2026-10-19: «am citit în „zig-zag" și am sărit peste secțiune»): the public

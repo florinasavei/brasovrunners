@@ -8,7 +8,7 @@ import { TAP_TARGET } from "@/shared/ui/tap-target";
 
 /**
  * The door's glyph (§1039): the page, its «Clasament» (the results chip's leaderboard), the event's album (the gallery's) — and «Vin!»
- * (the «Vii?» box's own calendar tick) and «Semnează declarația» (the declaration offer's pen), §NNN.
+ * (the «Vii?» box's own calendar tick) and «Semnează declarația» (the declaration offer's pen), §1094.
  */
 const GLYPHS = { page: ReadMoreIcon, results: LeaderboardIcon, album: PhotoLibraryIcon, going: EventAvailableIcon, declaration: DrawIcon } as const;
 

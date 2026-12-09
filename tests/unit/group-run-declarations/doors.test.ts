@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LegalDocumentKey } from "@/db/schema/legal-documents";
 
 /**
- * §NNN — «Semnează declarația» on the cards follows the page's own rule (`DeclarationOffer`, §393): offered by the organizer, still
+ * §1094 — «Semnează declarația» on the cards follows the page's own rule (`DeclarationOffer`, §393): offered by the organizer, still
  * signable, and both its kind of text and the privacy notice approved and in force in the page's language. The texts are the public
  * cache's reads, stood in for here by the set of keys that are in force.
  */
@@ -32,7 +32,7 @@ beforeEach(() => {
   asked.length = 0;
 });
 
-describe("§NNN the cards' «Semnează declarația»", () => {
+describe("§1094 the cards' «Semnează declarația»", () => {
   it("names a run that offers it only while its text and the privacy notice are in force", async () => {
     const runs = [run("asphalt"), run("trail", { surface: "TRAIL" })];
     expect(await readDeclarationDoors(runs, "ro", NOW)).toEqual(new Set());
