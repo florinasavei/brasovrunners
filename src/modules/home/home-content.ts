@@ -6,7 +6,9 @@ import { groupSeries, seriesLookup } from "@/modules/events/domain/series";
 import type { PublicEvent } from "@/modules/events/repository";
 import { pictureSizes, pictureSrcSet } from "@/modules/media/ladder";
 import { getStorage, isStorageConfigured, objectKey } from "@/modules/media/storage";
+import { holdPageUntil } from "@/modules/public-cache/page-lifetime";
 import { cachedPastEvents, cachedPublishedPages, cachedUpcomingEvents } from "@/modules/public-cache/reads";
+import { resultsLeadEndsAt } from "@/modules/results/domain/results-open";
 import { eventsWithResultsChip } from "@/modules/results/public-page";
 import { readWithLastGood, type Resilient } from "@/modules/resilience/last-good";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
@@ -138,7 +140,10 @@ export async function readHomeContent(locale: Locale, now: Date, setting: HomePa
   const recentPast = await readOrWhileAway(() => cachedPastEvents(locale, now, 5), [] as PublicEvent[]);
   const candidates = [...upcoming, ...recentPast];
   const withResults = await readOrWhileAway(() => eventsWithResultsChip(candidates, now), new Set<string>() as ReadonlySet<string>);
-  const resultsEvent = candidates.filter((event) => withResults.has(event.id)).sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime())[0];
+  // For a week after the race, as the listing's first card (§1092); the page is made again when that week ends.
+  const leading = candidates.filter((event) => withResults.has(event.id));
+  await holdPageUntil(leading.map(resultsLeadEndsAt), now);
+  const resultsEvent = leading.filter((event) => now.getTime() < resultsLeadEndsAt(event).getTime()).sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime())[0];
 
   const props: HomePageProps = {
     results: resultsEvent ? { label: t("results", { title: resultsEvent.title }), slug: resultsEvent.slug } : null,

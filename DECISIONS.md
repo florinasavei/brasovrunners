@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.58-2026-12-09 -->
+<!-- PROJECT_BASELINE: BR-V5.60-2026-12-09 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.58-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.60-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32756,3 +32756,42 @@ Baseline `BR-V5.57-2026-12-08`.
 *Refused:* a `resolutions` entry for tar (it breaks node-gyp); Next 16.5 in this change (not needed for any alert; it ships with the Node 26 upgrade); the medium alerts in a change the owner scoped to critical and high.
 
 Baseline `BR-V5.58-2026-12-09`.
+
+## 1092. An ended race leads the site for a week, then it is a past race (amending §1031)
+
+The owner, 2026-12-09, with «Alergări» open and the anniversary run of 21 November still its first card 18 days after it: «trebuie să pot pune crosul aniversar mai jos, ca deja îl avem de 2 săptămâni pe site, deja trebe să fie la alergări trecute», then «modifică să nu mai fie asta primul». §1031 (race day: «să fie primul pe site!») put an ended race whose results are on show first — the listing's first card and the home page's «Vezi clasamentul» — for as long as its results are public, which is the public list's period, 30 days by default.
+
+**Decision.** It leads for a week from its end (`RESULTS_LEAD_DAYS`, `resultsLeadEndsAt` in `results/domain/results-open.ts`): the listing's first card (`events/page.tsx`) and the home page's button (`home-content.ts`) read the same instant, and both pages are made again when it passes (`holdPageUntil`). After it the race is in «Alergări trecute» with its «Clasament» chip and its buttons, and its results stay public for the whole period, unchanged.
+
+**Refused.** A shorter period in «Termene», which would hide the results and every public list with them. A tick per event, for now: the owner's wider ask — any event kept up after it ends, or not — is its own change.
+
+**Tests.** `tests/unit/results/results-open.test.ts`.
+
+Baseline `BR-V5.59-2026-12-09`.
+
+## 1093. Node 26 LTS and every dependency on its current release; the Azure plan keeps today's providers as the backup
+
+**The owner, 2026-12-09,** before the Azure move: «before this i need to upgrade all packages and libraries to be on LTS, including Node version», then «all this migration must work like a charm!».
+
+**Decision (amending §125).** Node is **26**, the active LTS since October 2026 and Vercel's default; 24 and 22 are maintenance lines. `.nvmrc` says `26`, `engines.node` says `26.x`, and `engines.node` overrides each Vercel project's own setting, so both projects build and run on 26 from their next deployment. Every dependency is on its current release, exact pins as before, with four held on purpose:
+
+- **TypeScript 6.0.3, not 7.** `typescript-eslint`, which `eslint-config-next` brings, accepts `<6.1`. TypeScript 6 lists global types only when asked, so `tsconfig.json` names `"types": ["node"]`.
+- **ESLint 9.39.5, not 10.** It is ESLint's maintenance line; the React, import and accessibility plugins `eslint-config-next` uses do not declare ESLint 10.
+- **PGlite 0.5.17, not 0.6.** 0.5.17 runs PostgreSQL 18.7, production's major; 0.6 runs PostgreSQL 19, which no environment of ours runs, and a test database newer than production hides what production refuses.
+- **pdfkit 0.20.2, not 0.21.** 0.21 changes how text wraps (kerning across words, trailing spaces left off a wrapped line) and moves to fontkit 3, so the signed declaration and the volunteer agreement would draw differently: their golden tests (§991, §966) fail. On 0.20.2 both are byte for byte what they were, on Node 26. It moves in a change of its own, once a person has compared the two files.
+
+**What moved with it.** Yarn 4.19.0. Node 25 and later no longer bundle Corepack, so every workflow installs a pinned one (`corepack@0.37.0`) before and after `actions/setup-node`, and `scripts/cloud-setup.sh` installs the same one when the image's Node has none; on Vercel, `ENABLE_EXPERIMENTAL_COREPACK=1` stays the route (SETUP). Vitest 5 asks for Vite as a peer instead of bringing it, so `vite` is a direct development dependency. The GitHub actions are on their current majors (`checkout` 7, `setup-node` 7, `cache` 6, `upload-artifact` 7). `write-excel-file` 4.1.9 types a feature by the library's own `FileContent`, which the two workbooks now use.
+
+**Two things the upgrade broke, fixed with it.** Playwright 1.65 brings Chrome 159, which chooses a picture's `sizes` in `vw` against the emulated *screen*: the phone project kept the Pixel 5's 393-pixel screen behind its 320-pixel viewport, so the gallery's tile took the 640w rung where 480w fills it (`gallery.spec.ts`). The phone project's screen is now 320 pixels too, as a real phone's is as wide as its viewport; the site is unchanged. And Node 26's `npx` on Windows ran drizzle-kit's `.bin` shim from the wrong folder, so `yarn db:reset:local` stopped at its migration; the script runs drizzle-kit's own entry with `node`, without a shell.
+
+**The second-expiry trap (§583)** closed in Next 16.4 (§1091); `second-expiry.test.ts` now names the installed 16.5.1, and `SECOND_EXPIRY`'s distinct profile stays.
+
+**The audit.** Rebased onto the security update (§1091), whose pins this change raises (Next 16.5.1, sharp 0.35.6, zod 4.6.7, Vitest 5). node-gyp 13.2.0 takes `tar ^8.0.2`, so the node-tar advisories §1091 had to leave open close here without a `resolutions` entry: `yarn npm audit --all --recursive` reports no critical and no high.
+
+**Checked, nothing to change.** On Node 26, `fetch` negotiates HTTP/2, whose responses have an empty `statusText`; no code reads it.
+
+**The Azure plan, amended in the same change.** The owner, the same day, before this upgrade: «prepare the azure migration», code and QA resources for email (Azure Communication Services), the database (Azure Database for PostgreSQL) and member sign-in (Microsoft Entra External ID, PR #876); then «I wanna keep using the current resources in parallel as a backup» and «I need to know the cost of it all». `docs/AZURE.md` § The owner's decisions (2026-12-09) records it: Neon stays as a standby on its Free plan with a nightly copy from Azure, instead of being deleted after 14 days (logical replication refused: it keeps Neon awake past Free's hours); Mailgun stays as a fallback road on its Free plan, its DNS records kept; Vercel and Zitadel unchanged; the cost table, read from Microsoft's Retail Prices API (about €35 a month from the grant for two B1ms servers, email under €1, Entra External ID €0 under 50,000 monthly users; about $20 a month by card instead of about $64); and a Part 5 for member sign-in. `docs/OWNER-TODO.md` item 30 lists the owner's part: sign in to Azure again, each DNS record, Mailgun on Free, the privacy notice before production.
+
+*Refused:* pdfkit 0.21 in this change, before somebody has compared the two PDFs; TypeScript 7 and ESLint 10 until `typescript-eslint` and `eslint-config-next` take them; PGlite 0.6 until production runs PostgreSQL 19; a Yarn binary checked into the repository instead of Corepack.
+
+Baseline `BR-V5.60-2026-12-09`.

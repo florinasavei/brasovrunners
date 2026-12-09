@@ -35,6 +35,19 @@ export function resultsOnShow(event: ResultsOpenEvent, now: Date, deadlines: Pic
  * would hold no section) and when the public list's period ends (the section goes, §421). The page and the listing hold
  * themselves until the first of these still ahead (`holdPageUntil`), so a static copy is made again then.
  */
+/**
+ * How long an ended race leads the site with its results (§1031: the listing's first card, the home page's «Vezi clasamentul»):
+ * a week from its end, then it is a past race like any other, in «Alergări trecute» with its «Clasament» chip, and its results
+ * stay public for the whole period (§1092 — the owner, 2026-12-09, the anniversary run still first 18 days after it: «modifică
+ * să nu mai fie asta primul»).
+ */
+export const RESULTS_LEAD_DAYS = 7;
+
+/** The instant an ended race stops leading the site: `RESULTS_LEAD_DAYS` after its end, or its start when it has none. */
+export function resultsLeadEndsAt(event: { startsAt: Date; endsAt: Date | null }): Date {
+  return new Date((event.endsAt ?? event.startsAt).getTime() + RESULTS_LEAD_DAYS * 24 * 60 * 60_000);
+}
+
 export function resultsClockInstants(event: Pick<ResultsOpenEvent, "startsAt" | "endsAt">, deadlines: Pick<Deadlines, "publicListDays">): Date[] {
   if (event.startsAt === null) return [];
   return [event.startsAt, publicListClosesAt({ startsAt: event.startsAt, endsAt: event.endsAt }, deadlines)];
