@@ -61,6 +61,8 @@ export type CalendarImageDialogWords = {
   periods: { month: string; week: string };
   week: string;
   legend: string;
+  /** «Arată sigla clubului»: unticked, the picture's band has no logo. */
+  logo: string;
   download: string;
   share: string;
   close: string;
@@ -105,7 +107,7 @@ export default function CalendarImageDialog({
   data: CalendarImageData;
   words: CalendarImageDialogWords;
 }) {
-  const [options, setOptions] = useState<CalendarImageOptions>({ theme: "poster", ratio: "portrait", layout: "heads", week: null, legend: true, details: { place: true, distance: true, elevation: true } });
+  const [options, setOptions] = useState<CalendarImageOptions>({ theme: "poster", ratio: "portrait", layout: "heads", week: null, legend: true, details: { place: true, distance: true, elevation: true }, logo: true });
   // Whether the browser can hand a PNG to an app (a phone, mostly). The dialog mounts only after the press, in the browser.
   const [canShare] = useState(() => {
     const probe = new File([new Blob()], "probe.png", { type: "image/png" });
@@ -343,6 +345,11 @@ export default function CalendarImageDialog({
                 label={words.legend}
               />
             )}
+            {/* «Arată sigla clubului» (the owner, 2026-12-09, the logo about to change): for the month and the week. */}
+            <FormControlLabel
+              control={<Checkbox checked={options.logo !== false} onChange={(event) => setOptions((current) => ({ ...current, logo: event.target.checked }))} data-testid="calendar-image-logo" />}
+              label={words.logo}
+            />
             {/* «Detalii» (the owner, 2026-10-27): which of a date's details the layouts write after its hour — the
                 short place («Locul, pe scurt», migration `0181`) or the place's name (§873), the distance, the climb.
                 All on to begin with. */}
