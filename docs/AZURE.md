@@ -1,10 +1,11 @@
 # Moving to Azure: the plan (2026-11-08)
 
-**Status: a plan. Nothing is provisioned, no code is changed, and nothing moves before the 21 November
-race.** Written for the owner, who decides, and for the session that later carries it out. The facts below
-were read from the providers' own pages on 2026-11-08 (§ Sources); a price or a limit is re-read before
-anyone relies on it. Where this plan and `docs/PLATFORM.md` disagree, PLATFORM records what runs and this
-records what is proposed.
+**Status (2026-12-09): decided, not yet provisioned.** The owner chose code and QA resources for three
+pieces: email, the database and member sign-in. Today's providers stay as the backup (§ The owner's decisions,
+2026-12-09). Nothing that costs money exists yet. Written for the owner, who decides, and for the session that
+carries it out. The facts below were read from the providers' own pages on 2026-11-08 and the prices again on
+2026-12-09 (§ Sources); a price or a limit is re-read before anyone relies on it. Where this plan and
+`docs/PLATFORM.md` disagree, PLATFORM records what runs and this records what is proposed.
 
 The goal is the owner's: **pay less**. Today the platform costs about $66 a month: Mailgun Foundation at $35,
 one Vercel Pro seat at $20 and Neon Launch at about $11 for both databases (PLATFORM § Cost). The
@@ -64,14 +65,67 @@ parts below need are registered: `Microsoft.App`, `Microsoft.OperationalInsights
 `bvr-monthly` is 150 a month in the billing currency, emailing the working account at 50%, 80% and 100%
 spent and at 100% forecast. Nothing that costs money is created yet.
 
+## The owner's decisions (2026-12-09)
+
+The owner asked to «prepare the azure migration» and chose **code and QA resources** for three pieces: email to
+Azure Communication Services (Part 1), the database to Azure Database for PostgreSQL (Part 2) and member sign-in
+to Microsoft Entra External ID (Part 5). Then, in the same conversation:
+
+1. **First, every package and Node on its LTS.** «Before this i need to upgrade all packages and libraries to be
+   on LTS, including Node version.» Done before any Azure work: Node 26 and current dependencies
+   (`chore/node-26-lts-and-dependencies`), after the security update (`DECISIONS.md` §1091).
+2. **«All this migration must work like a charm!»** Every piece ships switched off behind its own variables, runs
+   on QA first for a week of real use, and rolls back by unsetting its variables and redeploying.
+3. **«Keep using the current resources in parallel as a backup.»** Nothing is closed after the move:
+   - **Neon** stays as a standby on its Free plan. A nightly job copies Azure into it (`pg_dump` and
+     `pg_restore`, minutes a night, well inside Free's 100 CU-hours), so switching back is one variable. This
+     replaces Part 2 step 7's «delete after 14 days». Logical replication was refused: it keeps Neon awake
+     around the clock, past Free's hours.
+   - **Mailgun** stays as a delivery road on its Free plan (100 a day), its DNS records kept beside Azure's. This
+     replaces Part 1's «close Mailgun after a clean month». Gmail stays the spill road (§443).
+   - **Vercel** stays the host and **Zitadel** the staff sign-in, unchanged.
+4. **«I need to know the cost of it all».** Every plan carries the table below.
+
+**What it costs, per month** (Azure prices from Microsoft's Retail Prices API, EUR, Germany West Central, read
+2026-12-09; email from the 2026-11-08 pricing page):
+
+| Item | Today | After the move, backups kept |
+| --- | --- | --- |
+| Vercel Pro | $20 | $20, unchanged |
+| Neon | Launch, about $9.40 (November's pace) | $0: Free, the nightly standby |
+| Mailgun | Foundation $35; Free planned from December (check the console) | $0: Free, the fallback road |
+| Azure PostgreSQL, production: B1ms €0.0181 an hour plus 32 GB at €0.1249 a GB-month | — | about €17.20, from the grant |
+| Azure PostgreSQL, QA: the same | — | about €17.20, from the grant; €0 if QA stays on Neon |
+| Azure email: $0.00025 a message plus $0.00012 a MB | — | under €1, from the grant |
+| Event Grid (delivery reports) | — | €0 within the first 100,000 operations a month |
+| Entra External ID (members) | — | €0 under 50,000 active users a month |
+| Zitadel (staff) | $0 | $0 |
+| **Paid by card** | **about $64** | **about $20** |
+| **Paid from the grant** | — | **about €35 a month, about €420 a year** |
+
+Backups up to the provisioned storage cost nothing (€0.0939 a GB-month beyond it). A registration day on B2s
+costs €1.74 for the day (€0.0726 an hour), €1.31 more than B1ms. If the grant lapses, the €35 goes to the card,
+still under today's bill. The grant's balance was €1,744 on 2026-11-23.
+
+**Where the code is.** The email road and the pool setting are on PR #873's branch (`ccr-c7029241-ihldht`,
+commits `d00e8f86a` and `7e9135a29`), not on `qa`; the rest of #873 shipped on 2026-12-08 (§1088). Member sign-in
+is PR #876 (`feat/members-sign-in-entra`).
+
+**Next, in order.** (1) The owner signs in again: `az login --tenant` with the club's profile (§ Access); the
+refresh token had expired on 2026-12-09. (2) The code onto `qa`, off. (3) QA's resources: a B1ms server, the
+email service and its domain (the DNS records are asked about before anyone adds them) and the Entra
+application. (4) Event Grid and QA's variables, once the code is on QA. (5) A week of use. (6) Production, after
+the club approves a privacy notice naming Microsoft (§ Gates).
+
 ## In one screen
 
 | Piece | Today | Proposed | Why | When |
 | --- | --- | --- | --- | --- |
-| **Application email** | Mailgun Foundation, $35 a month; Free from December: 100 a day | **Azure Communication Services Email**, over SMTP | About $0.25 per 1,000 messages, so roughly a dollar a month **even with no grant**. It sends 100 an hour by default, which can be raised, against Mailgun Free's 100 a day. It replaces every paid Mailgun month | December, after the race |
-| **Database** | Neon Launch, about $11 a month | **Azure Database for PostgreSQL, Burstable B1ms, if the grant is approved**; Neon Free if not | Azure gives 7 to 35 days of point-in-time restore, is never suspended for hours used, and costs $0 cash inside the grant. Neon Free needs no migration but caps at 100 CU-hours per project and 6 hours of restore | Decided in December; moved in January |
+| **Application email** | Mailgun Foundation, $35 a month; Free from December: 100 a day | **Azure Communication Services Email**, over SMTP; Mailgun Free stays as the fallback road | About $0.25 per 1,000 messages, so roughly a dollar a month **even with no grant**. It sends 100 an hour by default, which can be raised, against Mailgun Free's 100 a day. It replaces every paid Mailgun month | QA first (2026-12-09 decision) |
+| **Database** | Neon Launch, about $11 a month | **Azure Database for PostgreSQL, Burstable B1ms**; the grant is live (2026-11-22). Neon Free stays as the nightly standby | Azure gives 7 to 35 days of point-in-time restore, is never suspended for hours used, and costs $0 cash inside the grant. Neon Free needs no migration but caps at 100 CU-hours per project and 6 hours of restore | QA first (2026-12-09 decision) |
 | **Hosting** | Vercel Pro, $20 a month | **Stays on Vercel** | PLATFORM § (c) already has the rule for returning to Hobby. Moving hosting is the biggest change on this list and saves nothing that rule does not | Only if Hobby does not fit (Part 3) |
 | **Staff sign-in** | Zitadel Free, $0 | **Stays on Zitadel** | Microsoft Entra ID would also cost $0, but every staff member would have to be invited again and `DECISIONS.md` §26 would change, for no saving | Not planned (Part 4) |
+| **Member sign-in** | Zitadel, an account per member beside the team's (§524) | **Microsoft Entra External ID**, a one-time code by email | $0 under 50,000 active users a month, and members leave Zitadel's free-tier limits to the team | QA first (Part 5) |
 
 ## The bill before the move, measured
 
@@ -191,7 +245,8 @@ rename them.** The screens keep working, and a wording sweep can come after Mail
    invitation with its calendar part, and check that the delivery events land on the rows.
 2. Production with Azure first and Mailgun still configured, for the two-to-four-week ramp. Mailgun can be
    on Free by then.
-3. After a clean month, close Mailgun and remove its DNS records.
+3. ~~After a clean month, close Mailgun and remove its DNS records.~~ Since 2026-12-09 Mailgun stays, on its
+   Free plan, as the fallback road, and its records stay in the DNS (§ The owner's decisions).
 
 **Rollback** at any point: unset the Azure variables and redeploy. The sender falls back to Mailgun, whose
 records never left the DNS.
@@ -287,11 +342,12 @@ for checking.
    the GitHub environment. Remove the two Neon variables, redeploy, then run `yarn smoke`.
 6. **Unfreeze:** tick the events again and resume the monitors. Then walk through one registration, one
    email and the desk.
-7. **Keep Neon for 14 days**, untouched and moved to the Free plan so it costs nothing, then delete the
-   projects.
+7. **Keep Neon as the standby** (2026-12-09, replacing «delete after 14 days»): move it to the Free plan, and
+   from the next night a job copies Azure into it with the same dump and restore, direction reversed.
 
 **Rollback:** inside the window, put Neon's URL back and redeploy, because Neon was not written to. After
-the window, Azure holds newer rows, so rolling back means the same dump and restore in the other direction.
+the window, Neon holds last night's copy: put its URL back for an outage, or dump and restore the newest rows
+from Azure first when Azure still answers.
 
 ## Part 3: hosting, only if Vercel Hobby does not fit
 
@@ -325,6 +381,16 @@ custom domain (PLATFORM's table). Microsoft Entra ID's free tier could replace i
 
 Reconsider only if Zitadel's single administrator or its missing custom domain becomes a real problem.
 
+## Part 5: member sign-in to Microsoft Entra External ID (2026-12-09)
+
+Members (role `MEMBER`) sign in at an Entra External ID tenant with a one-time code by email; the team stays
+on Zitadel (Part 4). A member is matched by address alone, so nothing migrates. The code is PR #876
+(`feat/members-sign-in-entra`). It is off until the Entra values are set **and** the approved privacy notice
+names `{{membersSignIn}}`, so a deployment changes nothing by itself. The external tenant exists; QA needs its
+application registration (redirect address on QA's domain) and the values on QA's Vercel project. Cost: €0
+under 50,000 monthly active users (Retail Prices API, 2026-12-09). Rollback: unset the values; members sign in
+at Zitadel as before.
+
 ## Sources (read 2026-11-08)
 
 - Microsoft for Nonprofits, «Renew your Azure grant»:
@@ -342,3 +408,5 @@ Reconsider only if Zitadel's single administrator or its missing custom domain b
 - B1ms price (third-party, indicative): https://www.bytebase.com/dbcost/azure-flexible/instance/B1ms/
 - Neon plans (Free: 100 CU-hours and 1 GB per project, 6 hours of restore; page dated 2026-11-04):
   https://neon.com/docs/introduction/plans
+- Azure Retail Prices API (read 2026-12-09, EUR, `germanywestcentral`: PostgreSQL Flexible Server B1MS,
+  B2S, storage and backup; Entra External ID): https://prices.azure.com/api/retail/prices
