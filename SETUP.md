@@ -552,7 +552,8 @@ echo '{"serverlessFunctionRegion":"fra1","nodeVersion":"26.x"}' | npx vercel api
 ```
 
 It takes effect on the next deployment. The production project was created with `fra1` and Node
-`22.x` from the start, and with an *ignored build step* — `if [ "$VERCEL_ENV" = "production" ];
+`22.x` from the start (`engines.node` in `package.json` overrides the project's Node setting, and says `26.x`
+since 2026-12-09), and with an *ignored build step* — `if [ "$VERCEL_ENV" = "production" ];
 then exit 1; else exit 0; fi` — so it builds `main` and nothing else: a pull-request branch never
 produces a preview deployment on the production project, where it would run with no environment
 variables and therefore `APP_ENV`'s local defaults. On Git Bash, prefix any `vercel api` call with
