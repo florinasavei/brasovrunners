@@ -4,17 +4,20 @@ import { describe, expect, it, vi } from "vitest";
 
 /**
  * §583 — the second expiry a write schedules in its own `after()` reaches the cache, against the
- * installed Next (16.3.4), not a stand-in.
+ * installed Next (16.4.6), not a stand-in.
  *
  * Next keeps a request's revalidated tags in one list (`workStore.pendingRevalidatedTags`) and,
  * once the `after()` callbacks are done, executes only the entries that are new to that list,
  * compared by tag and profile (`revalidation-utils.js`, `withExecuteRevalidates` →
- * `diffRevalidationState`). A second `revalidateTag` of a tag already expired in the request, with
- * the same profile, updates the entry already there, and the diff drops it. So the second expiry
- * is written under another profile with the same effect (`{ stale: 0, expire: 0 }`; Next hands the
- * handler only `expire`). This file pins both halves: the trap, and that the profile the code uses
- * gets through it with `expire: 0`. If an upgrade changes the trap's half, the distinct profile is
- * still correct; read `cache.ts#SECOND_EXPIRY` before deleting anything.
+ * `diffRevalidationState`). Up to 16.3.4 a second `revalidateTag` of a tag already expired in the
+ * request, with the same profile, updated the entry already there and the diff dropped it — the
+ * trap. So the second expiry is written under another profile with the same effect
+ * (`{ stale: 0, expire: 0 }`; Next hands the handler only `expire`). Since 16.4 each entry carries
+ * a high-resolution `revalidatedAt` that a repeat moves forward, and the diff executes an entry
+ * whose stamp moved: the trap is closed. This file pins both halves: what Next does with the
+ * write's own profile today, and that the profile the code uses gets through with `expire: 0`.
+ * The distinct profile stays correct either way; read `cache.ts#SECOND_EXPIRY` before deleting
+ * anything.
  *
  * Next's own modules, loaded as Next loads them (CommonJS from `node_modules`), so the work store
  * `revalidateTag` reads is the one this test enters. Next's server puts `AsyncLocalStorage` on the
@@ -51,7 +54,7 @@ function requestStore() {
 }
 
 describe("§583 the second expiry, through Next's own after-phase execution", () => {
-  it("drops a second expiry written with the write's own profile — the trap", async () => {
+  it("executes a second expiry written with the write's own profile — the trap 16.4 closed", async () => {
     const { store, handed } = requestStore();
     await workAsyncStorage.run(store, async () => {
       // The write, in the Server Action: queued in the request's list.
@@ -61,7 +64,7 @@ describe("§583 the second expiry, through Next's own after-phase execution", ()
         revalidateTag("public:events", { expire: 0 });
       });
     });
-    expect(handed).toEqual([]);
+    expect(handed).toEqual([{ tags: ["public:events"], durations: { expire: 0 } }]);
   });
 
   it("executes the second expiry written with SECOND_EXPIRY, at once (`expire: 0`)", async () => {

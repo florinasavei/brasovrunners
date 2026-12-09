@@ -73,7 +73,7 @@
     "drizzle-orm": "0.45.2",
     "jsqr": "1.4.0",
     "marked": "16.4.1",
-    "next": "16.3.4",
+    "next": "16.4.6",
     "next-auth": "5.0.0-beta.32",
     "next-intl": "4.14.2",
     "nodemailer": "10.0.10",
@@ -82,9 +82,9 @@
     "qrcode": "1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "sharp": "0.35.4",
+    "sharp": "0.35.5",
     "write-excel-file": "4.1.1",
-    "zod": "4.5.4"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",
@@ -98,11 +98,11 @@
     "dotenv": "17.4.2",
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.3.4",
+    "eslint-config-next": "16.4.6",
     "flag-icons": "7.5.0",
     "tsx": "4.23.13",
     "typescript": "5.9.3",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   },
   "packageManager": "yarn@4.18.0",
   "engines": {
