@@ -15,6 +15,7 @@ import { CALENDAR_IMAGE_THEMES } from "@/theme/brand";
 import { weekHeights } from "@/modules/events/ui/calendar-image-poster-cells";
 import { posterPlan, weekdayColumn, wrapWhole } from "@/modules/events/ui/calendar-image-poster-heads";
 import { COVERED, drawFrame } from "@/modules/events/ui/calendar-image-frame";
+import { MOUNTAINS } from "@/club/decor";
 import { initialWeek, weekLabel, weekOf, weeksOf, weekSlug } from "@/modules/events/ui/calendar-image-week";
 import { monthGrid } from "@/modules/events/domain/calendar";
 import { stubCanvas } from "./calendar-image-stub-canvas";
@@ -931,6 +932,28 @@ describe("the frame every picture shares (the owner's audit: D01, D20, D24, D25,
       expect(texts.map((text) => text.text)).toContain("IUNIE");
       expect(texts.map((text) => text.text)).toContain("URMĂREȘTE-NE!");
     }
+  });
+
+  it("draws no logo with «Arată sigla clubului» unticked — neither the image nor the mountains and the name in its place — and centres «EVENIMENTE» and the month in the band", () => {
+    const W = CALENDAR_IMAGE_RATIOS.portrait.width;
+    const mountains = (shapes: { d: string }[]) => shapes.filter((shape) => MOUNTAINS.layers.some((layer) => layer.d === shape.d)).length;
+    for (const assets of [logo, { logo: null }]) {
+      const { ctx, records } = stubCanvas();
+      drawFrame(ctx, june, { ...options("portrait"), logo: false }, fonts, assets, palette);
+      expect(records.boxes.some((box) => box.how === "image")).toBe(false);
+      expect(mountains(records.shapes)).toBe(0);
+      expect(records.texts.some((text) => /RUNNERS/.test(text.text))).toBe(false);
+      const kicker = records.texts.find((text) => text.text === "EVENIMENTE");
+      const month = records.texts.find((text) => text.text === "IUNIE");
+      const year = records.texts.find((text) => text.text.trim() === "2026");
+      expect(((kicker?.left ?? 0) + (kicker?.right ?? 0)) / 2).toBeCloseTo(W / 2, 0);
+      expect(((month?.left ?? 0) + (year?.right ?? 0)) / 2).toBeCloseTo(W / 2, 0);
+    }
+    // Ticked, as the dialog begins: the logo, or the mountains until it loads.
+    expect(frame(june, "portrait").boxes.some((box) => box.how === "image")).toBe(true);
+    const { ctx, records } = stubCanvas();
+    drawFrame(ctx, june, { ...options("portrait"), logo: true }, fonts, { logo: null }, palette);
+    expect(mountains(records.shapes)).toBeGreaterThan(0);
   });
 
   it("is the same frame for every layout and the week: the band's words stand where they stand, whatever draws the body", () => {

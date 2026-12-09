@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.63-2026-12-09
+
+- **«Arată sigla clubului» in the calendar picture** — untick it and the picture's band has no logo, its month centred. §1096.
 ## BR-V5.62-2026-12-09
 
 - **«Vin și eu!», the address said private, and no cancelled date in the calendar picture** — the answer's button says «Vin și eu!» wherever Romanian names it; under the address, «Nu se afișează pe site și rămâne privată.»; the picture made to post leaves cancelled dates out. §1095.
