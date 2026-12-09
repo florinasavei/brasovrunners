@@ -156,8 +156,8 @@ describe("§815 the feed and the event's file say «Vin!»", () => {
     const url = `${env.APP_BASE_URL}/ro/evenimente/${event.slug}`;
 
     const inFeed = await feedText();
-    expect(inFeed).toContain(`Vin! → ${url}#vin\n1 vine până acum`);
-    expect(await fileText(event.slug)).toContain(`Vin! → ${url}#vin\n1 vine până acum`);
+    expect(inFeed).toContain(`Vin și eu! → ${url}#vin\n1 vine până acum`);
+    expect(await fileText(event.slug)).toContain(`Vin și eu! → ${url}#vin\n1 vine până acum`);
   });
 
   it("says it in English, with the English page and the English words", async () => {
@@ -188,7 +188,7 @@ describe("§815 the feed and the event's file say «Vin!»", () => {
   ])("has no «Vin!» line when %s", async (_why, over) => {
     const event = await seedEvent(over);
     const inFeed = await feedText();
-    expect(inFeed).not.toContain("Vin! →");
+    expect(inFeed).not.toContain("Vin și eu! →");
     expect(inFeed).not.toContain("#vin");
     const inFile = await fileText(event.slug);
     expect(inFile ?? "").not.toContain("#vin");
@@ -201,7 +201,7 @@ describe("§815 the feed and the event's file say «Vin!»", () => {
     await answerRsvp(db, event.id, answered("ana@example.test"), NOW).catch(() => undefined);
     const inFeed = await feedText();
     expect(inFeed).toContain("SUMMARY:Alergarea de joi");
-    expect(inFeed).not.toContain("Vin!");
+    expect(inFeed).not.toContain("Vin și eu!");
     expect(inFeed).not.toContain("#vin");
     expect(await fileText(event.slug)).not.toContain("#vin");
   });
@@ -307,7 +307,7 @@ describe("§815 the emails' calendar attachment says «Vin!» too", () => {
     const attachment = part.attachments?.[0];
     expect(attachment?.filename).toBe(`${event.slug}.ics`);
     const text = unfold(attachment!.data.toString("utf8"));
-    expect(text).toContain(`Vin! → ${env.APP_BASE_URL}/ro/evenimente/${event.slug}#vin\n1 vine până acum`);
+    expect(text).toContain(`Vin și eu! → ${env.APP_BASE_URL}/ro/evenimente/${event.slug}#vin\n1 vine până acum`);
   });
 
   it("carries them in an invitation too, and none for an event the page does not offer", async () => {

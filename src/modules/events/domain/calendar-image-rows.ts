@@ -30,7 +30,10 @@ export function calendarImageRows(
   const inMonth = [...events]
     .filter((event) => dayKey(event.startsAt, event.timezone).startsWith(prefix))
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
-  const entries = inMonth.map((event) => ({
+  // A cancelled date is not in the picture made to post (§NNN): no «Anulat» in its cell, and a cancelled one-off not among the
+  // specials. The series are still told from every date, so a weekly run that lost one stays a series.
+  const held = (event: PublicEvent) => event.eventStatus !== "CANCELLED";
+  const entries = inMonth.filter(held).map((event) => ({
     day: Number(dayKey(event.startsAt, event.timezone).slice(8, 10)),
     time: event.timeToBeAnnounced ? null : format.time(event),
     title: event.title ?? "",
@@ -44,8 +47,8 @@ export function calendarImageRows(
   const groups = groupSeries(inMonth).map((series) => series.members);
   return {
     entries,
-    series: groups.filter((members) => members.length > 1),
-    singles: groups.filter((members) => members.length === 1).map((members) => members[0]),
+    series: groups.filter((members) => members.length > 1 && members.some(held)),
+    singles: groups.filter((members) => members.length === 1 && held(members[0])).map((members) => members[0]),
   };
 }
 

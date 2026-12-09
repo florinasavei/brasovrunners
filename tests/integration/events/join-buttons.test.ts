@@ -90,7 +90,7 @@ describe("§1094 «Vin!» and «Semnează declarația» on a card", () => {
     const event = await seed("alergarea-de-joi");
     const html = withoutStyles(await markup(createElement(EventCard, { event, index: 0, now: NOW, offersGoing: true, offersDeclaration: true })));
     const row = buttonsOf(html);
-    expect(row).toMatch(/href="\/ro\/evenimente\/alergarea-de-joi#vin"[^>]*>[\s\S]*?Vin!</);
+    expect(row).toMatch(/href="\/ro\/evenimente\/alergarea-de-joi#vin"[^>]*>[\s\S]*?Vin și eu!</);
     expect(row).toMatch(/href="\/ro\/evenimente\/alergarea-de-joi\/declaratie"[^>]*>[\s\S]*?Semnează declarația</);
     expect(row.indexOf("#vin")).toBeLessThan(row.indexOf("/declaratie"));
   });
@@ -125,7 +125,7 @@ describe("§1094 the same two on the run's page, where a race's «Înscrie-te» 
   it("are «Vin!» to the page's own #vin and «Semnează declarația» to the signing page", async () => {
     const html = withoutStyles(await markup(createElement(JoinButtons, { slug: "alergarea-de-joi", locale: "ro", going: true, declaration: true })));
     expect(html).toContain('data-testid="join-buttons"');
-    expect(html).toMatch(/href="#vin"[^>]*>[\s\S]*?Vin!</);
+    expect(html).toMatch(/href="#vin"[^>]*>[\s\S]*?Vin și eu!</);
     expect(html).toMatch(/href="\/ro\/evenimente\/alergarea-de-joi\/declaratie"[^>]*>[\s\S]*?Semnează declarația</);
   });
 

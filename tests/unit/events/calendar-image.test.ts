@@ -78,9 +78,33 @@ describe("the month's rows", () => {
     expect(rows.singles.map((member) => member.title)).toEqual(["Girls only shake out run"]);
   });
 
-  it("says no hour for a date whose hour is to be announced, and marks a cancelled one", () => {
-    const [entry] = calendarImageRows({ year: 2026, month: 6 }, [event("2026-06-03T09:00:00Z", "Tură", { timeToBeAnnounced: true, eventStatus: "CANCELLED" })], hourOnly).entries;
-    expect(entry).toMatchObject({ time: null, cancelled: true });
+  it("says no hour for a date whose hour is to be announced", () => {
+    const [entry] = calendarImageRows({ year: 2026, month: 6 }, [event("2026-06-03T09:00:00Z", "Tură", { timeToBeAnnounced: true })], hourOnly).entries;
+    expect(entry).toMatchObject({ time: null, cancelled: false });
+  });
+
+  it("leaves a cancelled date out of the picture (§NNN; the owner: «vreau sa nu apara evenimentele anulate in poza asta pt social media»), and keeps a series that lost one a series", () => {
+    const month = calendarImageRows(
+      { year: 2026, month: 12 },
+      [
+        event("2026-12-02T17:00:00Z", "Tâmpa"),
+        event("2026-12-09T17:00:00Z", "Tâmpa"),
+        event("2026-12-16T17:00:00Z", "Tâmpa", { eventStatus: "CANCELLED" }),
+        event("2026-12-16T17:00:00Z", "City Lights", { isSpecial: true }),
+        event("2026-12-20T09:00:00Z", "Cros", { isSpecial: true, eventStatus: "CANCELLED" }),
+      ],
+      hourOnly,
+    );
+    expect(month.entries.map((entry) => [entry.day, entry.title])).toEqual([
+      [2, "Tâmpa"],
+      [9, "Tâmpa"],
+      [16, "City Lights"],
+    ]);
+    expect(month.series.map((members) => members[0].title)).toEqual(["Tâmpa"]);
+    expect(month.singles.map((member) => member.title)).toEqual(["City Lights"]);
+    // A series whose every date in the month is cancelled is not in the picture either.
+    const gone = calendarImageRows({ year: 2026, month: 12 }, [event("2026-12-02T17:00:00Z", "Tâmpa", { eventStatus: "CANCELLED" }), event("2026-12-09T17:00:00Z", "Tâmpa", { eventStatus: "CANCELLED" })], hourOnly);
+    expect([gone.entries, gone.series, gone.singles]).toEqual([[], [], []]);
   });
 });
 

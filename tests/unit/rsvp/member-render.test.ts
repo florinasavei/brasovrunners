@@ -254,7 +254,7 @@ describe("§831 the editor's fold — the registrations' chips, and the count of
     const markup = await fold();
     expect(markup).toContain(">Membru</th>");
     expect(markup).toContain("2 confirmate, 1 neconfirmate · 2 membri confirmați");
-    expect(markup).toContain("Răspunsuri „Vin!” (3)");
+    expect(markup).toContain("Răspunsuri „Vin și eu!” (3)");
   });
 
   it("gives the roles that see no addresses the count and the members, and still no address", async () => {
