@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.64` | «PR Kit» for the Organizer and the Administrators, with the new logo uploaded privately (§1097) |
 | `BR-V5.63` | the calendar picture can hide the club's logo (§1096) |
 | `BR-V5.62` | «Vin și eu!»; the address said private; no cancelled date in the calendar picture (§1095) |
 | `BR-V5.61` | a cancelled date names its replacement; «Vin!» and «Semnează declarația» first on a run (§1094) |

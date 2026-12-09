@@ -13,10 +13,10 @@ const PDF_NAME = /^(.+)\.pdf$/;
 /**
  * «PR Kit» → «Logo» (§1015): one logo file, by its own name. Two sets answer:
  *
- * - the club's public logo, «Logo V1 — învechit» since §NNN — `GET /api/admin/pr-kit/logo/<slug>-logo-primary.svg`, `…-4000px.png`
+ * - the club's public logo, «Logo V1 — învechit» since §1097 — `GET /api/admin/pr-kit/logo/<slug>-logo-primary.svg`, `…-4000px.png`
  *   or `….pdf`, the lockup or the mountains, in the primary, white or black, the white also `-on-primary` (§1046). The SVG and
  *   the PNG are the files `yarn brand:assets` wrote (`public/brand/kit/`), public files all the same; the PDF is drawn here.
- * - the private logo an Administrator uploaded (§NNN): a kept file by its own name, its bytes from the database exactly as
+ * - the private logo an Administrator uploaded (§1097): a kept file by its own name, its bytes from the database exactly as
  *   approved, and the PDF of a kept SVG drawn here from it. These exist nowhere else: this route, behind its door, is the only
  *   way out — never cached, always an attachment.
  *

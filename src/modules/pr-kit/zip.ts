@@ -1,7 +1,7 @@
 import { inflateRawSync } from "node:zlib";
 
 /**
- * The files of a `.zip`, read with the platform's own `zlib` and no library (§NNN): «PR Kit»'s private logo arrives as the
+ * The files of a `.zip`, read with the platform's own `zlib` and no library (§1097): «PR Kit»'s private logo arrives as the
  * designer's archive, and this is the whole of what reading one needs — the central directory at the end, then each entry's
  * bytes, stored or deflated, the two methods every archiver writes. Anything else is refused by name rather than read wrong: an
  * encrypted entry, another method, a ZIP64 archive (none of ours comes near 4 GB), an entry larger than `maxEntryBytes`, or more

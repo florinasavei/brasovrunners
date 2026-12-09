@@ -19,7 +19,7 @@ import { SYNTHETIC_BLUE, SYNTHETIC_PNG, syntheticLogoFiles, syntheticSvg, zipOf 
 
 /**
  * BR-REQ-060-01, §1015 — «PR Kit» (the owner, 2026-11-20: «also put them in the backoffice website and call it "PR Kit" so we
- * can download it at any time»), through the real page, the real shell and the real routes — since §NNN the Organizer's and
+ * can download it at any time»), through the real page, the real shell and the real routes — since §1097 the Organizer's and
  * the Administrators' alone (the owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and
  * organizers»), with the private logo an Administrator uploads:
  *
@@ -101,7 +101,7 @@ const { default: BackofficeShell } = await import("@/modules/staff-identity/ui/B
 const { default: AdminTabs } = await import("@/modules/staff-identity/ui/AdminTabs");
 
 const ROOT = path.resolve(__dirname, "../../..");
-/** The roles that open «PR Kit» (§NNN), and the backoffice roles that do not. */
+/** The roles that open «PR Kit» (§1097), and the backoffice roles that do not. */
 const KIT_ROLES: StaffRole[] = ["MODERATOR", "ADMIN", "SUPERADMIN"];
 const NOT_KIT_ROLES: StaffRole[] = ["CONTRIBUTOR", "COPYWRITER", "DEV"];
 const CHANNEL = "https://www.youtube.com/@example-club";
@@ -194,7 +194,7 @@ async function pageHtml(locale: "ro" | "en" = "ro", search: { prKitError?: strin
   return renderToStaticMarkup(tree).replace(/<style\b[\s\S]*?<\/style>/g, "");
 }
 
-describe("BR-REQ-060-01 §1015 «PR Kit» in the top bar, for the Organizer and the Administrators (§NNN)", () => {
+describe("BR-REQ-060-01 §1015 «PR Kit» in the top bar, for the Organizer and the Administrators (§1097)", () => {
   for (const role of KIT_ROLES) {
     it(`${role}: «PR Kit» just before «Ghid», to /admin/pr-kit`, async () => {
       const tabs = await tabsFor(role);
@@ -324,7 +324,7 @@ describe("BR-REQ-060-01 §1015 the routes refuse on the server", () => {
   });
 
   for (const role of NOT_KIT_ROLES) {
-    it(`refuses a ${role} every file: FORBIDDEN, 403 (§NNN)`, async () => {
+    it(`refuses a ${role} every file: FORBIDDEN, 403 (§1097)`, async () => {
       state.actor = actor(role);
       state.youtube = CHANNEL;
       for (const response of await Promise.all(every())) {
@@ -441,7 +441,7 @@ describe("§1015 the files", () => {
   });
 });
 
-describe("BR-REQ-060-01 §NNN the private logo: uploaded by an Administrator, kept in the database, handed out behind the door", () => {
+describe("BR-REQ-060-01 §1097 the private logo: uploaded by an Administrator, kept in the database, handed out behind the door", () => {
   /** The Administrator, as a row the kept files and the trail name. */
   async function signInAdmin(role: StaffRole = "ADMIN") {
     const [row] = await db.insert(staffUsers).values({ email: `${role.toLowerCase()}@example.test`, displayName: "Ana", role }).returning();

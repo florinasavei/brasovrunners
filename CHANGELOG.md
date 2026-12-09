@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.64-2026-12-09
+
+- **«PR Kit» is private: the Organizer and the Administrators only, with the new logo** — volunteers, the Redactor and Tehnic no longer see it; an Administrator uploads the designer's archive, kept in the database and downloaded only from the signed-in kit as «Logo V2», the old logo folded as «Logo V1 — învechit», and the stickers and the poster drawn from it. §1097.
 ## BR-V5.63-2026-12-09
 
 - **«Arată sigla clubului» in the calendar picture** — untick it and the picture's band has no logo, its month centred. §1096.

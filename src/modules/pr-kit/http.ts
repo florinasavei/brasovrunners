@@ -6,7 +6,7 @@ import { contentDisposition } from "@/shared/http/content-disposition";
 
 /**
  * The «PR Kit»'s door (§1015), asked by every one of its routes on the server whatever the page drew (BR-REQ-060-01): the
- * Organizer or an Administrator (`canOpenPrKit`, since §NNN; the volunteers had it before), never a club member. No session is
+ * Organizer or an Administrator (`canOpenPrKit`, since §1097; the volunteers had it before), never a club member. No session is
  * `UNAUTHENTICATED` (401); a role that may not, or a colleague who still owes the team's undertaking (§1006), is `FORBIDDEN`
  * (403). `null` lets the request through.
  */
