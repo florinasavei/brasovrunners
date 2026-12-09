@@ -30,7 +30,7 @@ export function calendarImageRows(
   const inMonth = [...events]
     .filter((event) => dayKey(event.startsAt, event.timezone).startsWith(prefix))
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
-  // A cancelled date is not in the picture made to post (§NNN): no «Anulat» in its cell, and a cancelled one-off not among the
+  // A cancelled date is not in the picture made to post (§1095): no «Anulat» in its cell, and a cancelled one-off not among the
   // specials. The series are still told from every date, so a weekly run that lost one stays a series.
   const held = (event: PublicEvent) => event.eventStatus !== "CANCELLED";
   const entries = inMonth.filter(held).map((event) => ({

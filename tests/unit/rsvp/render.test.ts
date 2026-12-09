@@ -103,7 +103,7 @@ describe("§811 the box «Confirmă prezența (opțional)» — the typed form",
     expect(markup).not.toContain("vezi cine mai vine");
     expect(markup).toMatch(/<input[^>]*name="email"[^>]*type="email"|<input[^>]*type="email"[^>]*name="email"/);
     expect(markup).toContain("Adresa ta de email");
-    // §NNN: under the address, that it is never shown and stays private.
+    // §1095: under the address, that it is never shown and stays private.
     expect(markup).toContain("Nu se afișează pe site și rămâne privată.");
     expect(markup).toContain("Numele tău (opțional)");
     expect(markup).toContain("Vreau să apar cu numele");

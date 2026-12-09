@@ -83,7 +83,7 @@ describe("the month's rows", () => {
     expect(entry).toMatchObject({ time: null, cancelled: false });
   });
 
-  it("leaves a cancelled date out of the picture (§NNN; the owner: «vreau sa nu apara evenimentele anulate in poza asta pt social media»), and keeps a series that lost one a series", () => {
+  it("leaves a cancelled date out of the picture (§1095; the owner: «vreau sa nu apara evenimentele anulate in poza asta pt social media»), and keeps a series that lost one a series", () => {
     const month = calendarImageRows(
       { year: 2026, month: 12 },
       [
