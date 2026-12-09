@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.58-2026-12-09 -->
+<!-- PROJECT_BASELINE: BR-V5.59-2026-12-09 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.58-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.59-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32756,3 +32756,15 @@ Baseline `BR-V5.57-2026-12-08`.
 *Refused:* a `resolutions` entry for tar (it breaks node-gyp); Next 16.5 in this change (not needed for any alert; it ships with the Node 26 upgrade); the medium alerts in a change the owner scoped to critical and high.
 
 Baseline `BR-V5.58-2026-12-09`.
+
+## 1092. An ended race leads the site for a week, then it is a past race (amending §1031)
+
+The owner, 2026-12-09, with «Alergări» open and the anniversary run of 21 November still its first card 18 days after it: «trebuie să pot pune crosul aniversar mai jos, ca deja îl avem de 2 săptămâni pe site, deja trebe să fie la alergări trecute», then «modifică să nu mai fie asta primul». §1031 (race day: «să fie primul pe site!») put an ended race whose results are on show first — the listing's first card and the home page's «Vezi clasamentul» — for as long as its results are public, which is the public list's period, 30 days by default.
+
+**Decision.** It leads for a week from its end (`RESULTS_LEAD_DAYS`, `resultsLeadEndsAt` in `results/domain/results-open.ts`): the listing's first card (`events/page.tsx`) and the home page's button (`home-content.ts`) read the same instant, and both pages are made again when it passes (`holdPageUntil`). After it the race is in «Alergări trecute» with its «Clasament» chip and its buttons, and its results stay public for the whole period, unchanged.
+
+**Refused.** A shorter period in «Termene», which would hide the results and every public list with them. A tick per event, for now: the owner's wider ask — any event kept up after it ends, or not — is its own change.
+
+**Tests.** `tests/unit/results/results-open.test.ts`.
+
+Baseline `BR-V5.59-2026-12-09`.

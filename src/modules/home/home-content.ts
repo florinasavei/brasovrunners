@@ -140,7 +140,7 @@ export async function readHomeContent(locale: Locale, now: Date, setting: HomePa
   const recentPast = await readOrWhileAway(() => cachedPastEvents(locale, now, 5), [] as PublicEvent[]);
   const candidates = [...upcoming, ...recentPast];
   const withResults = await readOrWhileAway(() => eventsWithResultsChip(candidates, now), new Set<string>() as ReadonlySet<string>);
-  // For a week after the race, as the listing's first card (§NNN); the page is made again when that week ends.
+  // For a week after the race, as the listing's first card (§1092); the page is made again when that week ends.
   const leading = candidates.filter((event) => withResults.has(event.id));
   await holdPageUntil(leading.map(resultsLeadEndsAt), now);
   const resultsEvent = leading.filter((event) => now.getTime() < resultsLeadEndsAt(event).getTime()).sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime())[0];

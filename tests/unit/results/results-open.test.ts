@@ -65,7 +65,7 @@ describe("resultsClockInstants", () => {
   });
 });
 
-describe("resultsLeadEndsAt (§1031, §NNN)", () => {
+describe("resultsLeadEndsAt (§1031, §1092)", () => {
   it("is a week after the race's end: the race leads the listing and the home page until then, and is a past race after", () => {
     expect(RESULTS_LEAD_DAYS).toBe(7);
     expect(resultsLeadEndsAt(race)).toEqual(new Date(ENDS.getTime() + 7 * DAY));

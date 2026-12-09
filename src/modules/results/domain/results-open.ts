@@ -38,7 +38,7 @@ export function resultsOnShow(event: ResultsOpenEvent, now: Date, deadlines: Pic
 /**
  * How long an ended race leads the site with its results (§1031: the listing's first card, the home page's «Vezi clasamentul»):
  * a week from its end, then it is a past race like any other, in «Alergări trecute» with its «Clasament» chip, and its results
- * stay public for the whole period (§NNN — the owner, 2026-12-09, the anniversary run still first 18 days after it: «modifică
+ * stay public for the whole period (§1092 — the owner, 2026-12-09, the anniversary run still first 18 days after it: «modifică
  * să nu mai fie asta primul»).
  */
 export const RESULTS_LEAD_DAYS = 7;

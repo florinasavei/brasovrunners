@@ -195,7 +195,7 @@ export default async function EventsPage({ params, query: asked }: Props) {
   // «Clasament» (§809, race results part 2): which of these races have results on show, worked out once for the page from the cached
   // gates and the rows' own columns — no query per card — and nothing at all while the database is away.
   const withResults = await readOrWhileAway(() => eventsWithResultsChip([...events, ...pastRows], now), new Set<string>());
-  // It leads for a week after the race (§NNN), then it is in «Alergări trecute» with its chip: the page is made again when the week ends.
+  // It leads for a week after the race (§1092), then it is in «Alergări trecute» with its chip: the page is made again when the week ends.
   const leading = pastRows.filter((event) => withResults.has(event.id) && !events.some((shown) => shown.id === event.id));
   await holdPageUntil(leading.map(resultsLeadEndsAt), now);
   const resultsFirst = leading.filter((event) => now.getTime() < resultsLeadEndsAt(event).getTime());

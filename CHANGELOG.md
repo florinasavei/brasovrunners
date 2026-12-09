@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.59-2026-12-09
+
+- **An ended race leads the site for a week** — the listing's first card and the home page's «Vezi clasamentul» for seven days after the race, then it is in «Alergări trecute» with its «Clasament»; the results stay public. §1092.
 ## BR-V5.58-2026-12-09
 
 - **Security update** — Next 16.4.6 closes three critical remote code execution advisories (`next/og`, image optimization, `use cache`); sharp 0.35.5, zod 4.6.6 and the test and lint tools on their fixed releases. §1091.
