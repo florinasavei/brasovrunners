@@ -1,7 +1,7 @@
 import { crc32, deflateRawSync } from "node:zlib";
 
 /**
- * «PR Kit»'s private logo (§1096) in the tests: a made-up archive in the designer's shape — sixteen files named as the real
+ * «PR Kit»'s private logo (§NNN) in the tests: a made-up archive in the designer's shape — sixteen files named as the real
  * ones are, drawn as two rectangles and a dashed line — never the club's own logo, which stays out of this public repository.
  */
 

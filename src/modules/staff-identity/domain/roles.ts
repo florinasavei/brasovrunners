@@ -1013,7 +1013,7 @@ export function canWorkTheDesk(subject: StaffSubject): boolean {
 }
 
 /**
- * **«PR Kit» (§1015, narrowed by §1096)** — the club's logo files, the sticker sheets and the YouTube poster: the Organizer and the
+ * **«PR Kit» (§1015, narrowed by §NNN)** — the club's logo files, the sticker sheets and the YouTube poster: the Organizer and the
  * Administrators. The owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and organizers» — said
  * as the kit came to hold the club's new logo, which stays private while its trademark is examined. So not the desk Volunteer, the
  * Redactor or the Tehnic, who had it since §1015 («even the volunteers can do that»): a set, not a threshold, since the Tehnic sits
@@ -1026,7 +1026,7 @@ export function canOpenPrKit(subject: StaffSubject): boolean {
 }
 
 /**
- * **Uploading «PR Kit»'s private logo (§1096)** — the designer's archive, kept in the database: the Administrators, who run the club
+ * **Uploading «PR Kit»'s private logo (§NNN)** — the designer's archive, kept in the database: the Administrators, who run the club
  * (§450). The Organizer downloads what is kept.
  */
 export function canUploadPrKitLogo(subject: StaffSubject): boolean {
@@ -1243,7 +1243,7 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  *                                             `canWriteLegalTexts` (§450)
  *     prKit          canOpenPrKit             `admin/pr-kit/page.tsx` — «PR Kit» (§1015): the logo files, the
  *                                             sticker sheets and the YouTube poster; the Organizer and the
- *                                             Administrators since §1096; its routes ask again
+ *                                             Administrators since §NNN; its routes ask again
  *     guide          every staff session      `admin/guide/page.tsx`
  *
  * **`/devs` («Configurație») is not a section of this bar (§520).** It is the last tab of «Setări»'s
@@ -1392,7 +1392,7 @@ export function visibleAdminSections(subject: StaffSubject): AdminSection[] {
     // the Administrator writes one (§46, §181, §203).
     legal: canReadContent(role),
     /*
-      «PR Kit» (§1015): the club's logo files, the sticker sheets and the YouTube poster — since §1096 for the Organizer and the
+      «PR Kit» (§1015): the club's logo files, the sticker sheets and the YouTube poster — since §NNN for the Organizer and the
       Administrators alone (the owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and
       organizers»), so the volunteer's bar is «Ziua cursei», «Ghid». The page and its routes ask the same gate again
       (`admin/pr-kit/page.tsx`, `modules/pr-kit/http.ts`).

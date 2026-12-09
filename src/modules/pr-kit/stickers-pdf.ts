@@ -17,7 +17,7 @@ import type { KitLogoForPrint } from "./uploaded-logo";
 export async function renderStickerSheet(input: { sheet: StickerSheetKey; siteUrl: string; generatedAt: Date; logo?: KitLogoForPrint }): Promise<Buffer> {
   const sheet = STICKER_SHEETS[input.sheet];
   const onPrimary = sheet.ground === "primary";
-  // The logo the route chose (`kitLogoForPrint`, §1096: the uploaded one when kept — its white-on-blue file keeps its black trail),
+  // The logo the route chose (`kitLogoForPrint`, §NNN: the uploaded one when kept — its white-on-blue file keeps its black trail),
   // with its own blue for the ink and the ground; the kit's lockup in the club's primary otherwise.
   const vector = input.logo ? (onPrimary ? input.logo.onGround : input.logo.onPaper) : await readLogoVector("lockup", onPrimary ? "white" : "primary");
   const logoInk = input.logo?.ink ?? PR_KIT_COLOURS.ink.primary;

@@ -1111,7 +1111,7 @@ export type AuditAction =
   | "content.translated"
   | "translationBudget.changed"
   /**
-   * «PR Kit»'s private logo (§1096), entity `pr_kit_logo` with no row id: an Administrator uploaded the designer's archive
+   * «PR Kit»'s private logo (§NNN), entity `pr_kit_logo` with no row id: an Administrator uploaded the designer's archive
    * (`uploaded`), or uploaded the same version again in place of the files kept (`replaced`). The metadata is the version, how
    * many files and their bytes in all — never a byte of them.
    */
@@ -1151,7 +1151,7 @@ export type RecordAuditInput = {
     // `shop_product` and `shop_order` for the members' shop (§683).
     | "shop_product"
     | "shop_order"
-    // `pr_kit_logo` for «PR Kit»'s private logo (§1096): a whole set of files, so no single row id.
+    // `pr_kit_logo` for «PR Kit»'s private logo (§NNN): a whole set of files, so no single row id.
     | "pr_kit_logo";
   /** Null only for an act about no single row — an export of every event's registrations (§322). */
   entityId: string | null;

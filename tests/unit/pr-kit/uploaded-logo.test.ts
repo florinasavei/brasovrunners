@@ -7,13 +7,13 @@ import { readZip, ZipError } from "@/modules/pr-kit/zip";
 import { SYNTHETIC_BLUE, SYNTHETIC_PNG, syntheticLogoFiles, syntheticSvg, zipOf } from "../../helpers/pr-kit-archive";
 
 /**
- * §1096 — «PR Kit»'s private logo, the pure half: the archive read (`readZip`), its sixteen files named and checked
+ * §NNN — «PR Kit»'s private logo, the pure half: the archive read (`readZip`), its sixteen files named and checked
  * (`slotOfArchiveName`, `checkArchive`, `isSafeLogoFile`), and an uploaded SVG read for the PDFs with its own colours and lines
  * (`parseUploadedSvg`, `drawLogo`). A made-up archive throughout (`tests/helpers/pr-kit-archive.ts`), never the club's logo.
  */
 const LIMITS = { maxEntries: 200, maxEntryBytes: 3 * 1024 * 1024, maxTotalBytes: 50 * 1024 * 1024 };
 
-describe("§1096 readZip", () => {
+describe("§NNN readZip", () => {
   for (const method of [0, 8] as const) {
     it(`reads every file of a ${method === 0 ? "stored" : "deflated"} archive, byte for byte`, () => {
       const files = syntheticLogoFiles();
@@ -38,7 +38,7 @@ describe("§1096 readZip", () => {
   });
 });
 
-describe("§1096 the archive's sixteen files", () => {
+describe("§NNN the archive's sixteen files", () => {
   it("names each file by its shape, its colour and its version, whatever folder it sits in", () => {
     expect(slotOfArchiveName("folder/example-club-v2-logo-full-albastru-2026-12-03-1706.svg")).toMatchObject({ version: "v2", shape: "lockup", ink: "primary", ground: "none", format: "svg" });
     expect(slotOfArchiveName("example-club-v2-alergatori-munte-fundal-albastru.png")).toMatchObject({ shape: "emblem", ink: "white", ground: "primary", format: "png" });
@@ -85,7 +85,7 @@ describe("§1096 the archive's sixteen files", () => {
   });
 });
 
-describe("§1096 an uploaded SVG, read for the PDFs", () => {
+describe("§NNN an uploaded SVG, read for the PDFs", () => {
   it("keeps each path's own colour, the group's fill inherited, and the dashed line with a phase of 0 or more", () => {
     const vector = parseUploadedSvg(syntheticSvg("albastru"));
     // The hidden group and the title are left out: two filled shapes and the line.

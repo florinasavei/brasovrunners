@@ -10,7 +10,7 @@ import { DomainError, isDomainError } from "@/shared/errors/domain-error";
 import { flashOutcome } from "@/shared/feedback/flash";
 
 /**
- * «PR Kit» → «Încarcă arhiva logo-ului» (§1096): `POST` the designer's archive, a zip of the sixteen files, kept in the database
+ * «PR Kit» → «Încarcă arhiva logo-ului» (§NNN): `POST` the designer's archive, a zip of the sixteen files, kept in the database
  * by `storeLogoArchive` — never the public repository or the media bucket, whose reads are public. The owner, 2026-12-09: «we
  * must keep this private and protected for now».
  *

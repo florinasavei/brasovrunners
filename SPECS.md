@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.63-2026-12-09 -->
+<!-- PROJECT_BASELINE: BR-V5.62-2026-12-09 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.63-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.62-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -474,7 +474,6 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 260. Amends criterion 259 in where a refused note is said. Given `/admin/events/[id]/plan-voluntari` on a 320-pixel screen and on a desktop, when the Organizer adds a point with «Notă pentru voluntari», has a «Modifică punctul» refused, reads «Pe puncte» and changes a point's note after a send, then the add's note boxes are at least 44 pixels tall and inside the screen, the refusal is said at the form with everything typed — the note included — still in the boxes, the pencil open and the address unchanged, each point's people are numbered with their names in bold capitals and a one-pixel line between two on the screen and on paper, the line under the changed note says how many get the new one, the next press writes to that point's people alone, and nothing is wider than the screen. Verification: e2e `volunteer-plan-mail.spec.ts` under both Playwright viewport projects (2026-11-20, `DECISIONS.md` §1011).
 261. Given a desk Voluntar on a 320-pixel phone or a desktop, when they open «PR Kit» from the top bar, then nothing scrolls sideways, every download is a link of at least 44 × 44 pixels, and a sticker sheet, a logo's PDF and the poster each save as a PDF named from the club's slug without leaving the page (2026-11-20, `DECISIONS.md` §1015). Verification: e2e `pr-kit.spec.ts`.
 262. Given an event's card on the listing, then beside «Descrierea completă a evenimentului» it shows «Vezi clasamentul» to the page's `#clasament` exactly when its «Clasament» chip shows, and «Album foto» to the event's newest album published in that language exactly when there is one (2026-11-22, `DECISIONS.md` §1039). Verification: unit `events/featured-card.test.ts`.
-263. Given the Organizer on a 320-pixel phone or a desktop, when they open «PR Kit» from the top bar, then nothing scrolls sideways, every download is a link of at least 44 × 44 pixels, and a sticker sheet, a logo's PDF and the poster each save as a PDF; a desk Voluntar has no «PR Kit». This replaces criterion 261's desk Voluntar (2026-12-09, `DECISIONS.md` §1096). Verification: e2e `pr-kit.spec.ts`.
 
 **Verification:** e2e `registration-form.spec.ts` and `registration-entry.spec.ts` under both Playwright viewport projects, `event-pages.spec.ts` (criterion 12); unit `registrations/form-errors.test.ts`, `events/listing.test.ts`, `theme/brand.test.ts`; release check on a real device
 
@@ -3685,8 +3684,6 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 238. Given «Distanța parcursă», then only an Administrator may set it — asserted in the service, every other role refused `FORBIDDEN` — on a number that has a result, between 1 m and 100 km, with one `event_results.distance_changed` audit row (2026-11-21, `DECISIONS.md` §1034). Verification: integration `results/public-section.test.ts`.
 239. Only a role that edits the club's content may save «Despre noi»'s texts, against the version the form was loaded with, and only an Administrator may put the page on the site or take it off; each is asserted on the server and audited without the words (2026-12-03, `DECISIONS.md` §1063).
 240. Only a role that edits the club's content may save «Despre noi»'s sections, against the version the form was loaded with; «Pe site» and deleting a section that is on the site are the Administrator's — another role's new section starts hidden and its tick is ignored — each asserted on the server and audited by section id without the words (2026-12-04, `DECISIONS.md` §1065).
-241. Given the Organizer, an Administrator or a Superadministrator, when the backoffice draws its top bar, then «PR Kit» stands just before «Ghid» and leads to `/admin/pr-kit`; given the desk's Voluntar, the Redactor or the Tehnic, then there is no such tab, the page is not found and every «PR Kit» route answers 403. This replaces criterion 225's «any backoffice role» (2026-12-09, `DECISIONS.md` §1096). Verification: unit `staff/roles.test.ts`, `staff/settings-map.test.ts`, `staff/staff-page-roles.test.ts`; integration `pr-kit/pr-kit.test.ts`; e2e `pr-kit.spec.ts`.
-242. Given the designer's zip of the new logo, when an Administrator uploads it on «PR Kit», then its sixteen files are kept unchanged in the database and one audit row names the version; when the Organizer or any other role posts it, then the answer is 403 and nothing is kept; when the archive is not a zip, is too large, lacks a file or carries a script, an event handler or an external link, then the page says why and nothing is kept; once kept, the files are downloaded only through the signed-in logo route, never from a public address, and the sticker sheets and the poster draw them (2026-12-09, `DECISIONS.md` §1096). Verification: unit `pr-kit/uploaded-logo.test.ts`; integration `pr-kit/pr-kit.test.ts`.
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 

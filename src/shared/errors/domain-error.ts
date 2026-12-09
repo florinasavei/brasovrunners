@@ -75,7 +75,7 @@ export type DomainErrorCode =
   | "VOLUNTEER_CONTRACT_UPLOAD_GONE"
   // «Încarcă contractele semnate» pressed with no file chosen, scripts off (§998): said as such, never as «0 attached».
   | "VOLUNTEER_CONTRACTS_NONE_CHOSEN"
-  // «PR Kit»'s private logo (§1096): «Încarcă arhiva» with no file, an archive past `PR_KIT_ARCHIVE_MAX_BYTES` (or a file in it past
+  // «PR Kit»'s private logo (§NNN): «Încarcă arhiva» with no file, an archive past `PR_KIT_ARCHIVE_MAX_BYTES` (or a file in it past
   // `PR_KIT_FILE_MAX_BYTES`), bytes that are not a zip, an archive without the sixteen files of one version, or a file in it that is
   // not a clean SVG or PNG the PDFs can draw. Each keeps nothing.
   | "PR_KIT_ARCHIVE_EMPTY"

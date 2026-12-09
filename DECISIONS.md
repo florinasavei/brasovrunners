@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.63-2026-12-09 -->
+<!-- PROJECT_BASELINE: BR-V5.62-2026-12-09 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.63-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.62-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32826,17 +32826,3 @@ Baseline `BR-V5.61-2026-12-09`.
 **Tests.** The label's assertions in the RSVP, calendar and card tests and in `tests/e2e/rsvp.spec.ts`, the negative ones looking for the new words; the box's note in `tests/unit/rsvp/render.test.ts`; the picture's rows in `tests/unit/events/calendar-image.test.ts`.
 
 Baseline `BR-V5.62-2026-12-09`.
-
-## 1096. «PR Kit» for the Organizer and the Administrators, and the new logo kept private in it
-
-**The owner, 2026-12-09:** «So we are allowed to use the new logo, first of all let's put it on the website under PR KIT … We need to mark the old one as V1 (deprecated) and start using V2», then: «Volunteers should not be able to see the PR kit, just the admins and organizers», «we must keep this private and protected for now», «we can't show it on the website yet but we can have it under the private PR KIT». Chosen on the same day: the whole kit moves at once — the tiles, the six sticker sheets, the YouTube poster and the PDFs; the files exactly as the designer exported them, the blue and the black trail on the blue ground included; the files kept in the database.
-
-**Decision — who opens the kit.** «PR Kit» (§1015) is the Organizer's and the Administrators' (`canOpenPrKit`: MODERATOR, ADMIN, SUPERADMIN), asserted by the page (404 otherwise) and by every route (403); the desk's Voluntar, the Redactor and Tehnic lose the tab, the page and every file. Tehnic is a fourth cell of the ladder's one deliberate hole (§289, §445, §687): the platform's helper gets none of the club's private material. The Organizer downloads; only an Administrator uploads (`canUploadPrKitLogo`). This amends §1015's «for every role, the volunteers included».
-
-**Decision — where the new logo lives.** The repository is public and the bucket's reads are public, so the new logo is in neither: an Administrator uploads the designer's zip once on «PR Kit» and its sixteen files (the full logo and the runners-and-mountain mark; blue, white, white on blue, black; SVG and PNG) are kept as they are in `pr_kit_logo_files`, bytea, as the signed contracts are (§998), one migration that only adds a table. The archive is read on the server with Node's own inflater — no dependency — and refused whole, with nothing written, when it is not a zip, is larger than 4 MB (a file larger than 3 MB), lacks one of the sixteen or has two versions (`PR_KIT_ARCHIVE_INCOMPLETE`), or carries anything that runs or reaches out — a script, an event handler, an external link, a DOCTYPE — or an SVG the PDFs cannot draw faithfully (a transform, an opacity, a clip, a shape other than paths and rectangles, a colour other than hex: `PR_KIT_ARCHIVE_UNSAFE`). The same version uploaded again replaces its files in one transaction; one audit row says which (`pr_kit.logo_uploaded` / `pr_kit.logo_replaced`, the version, the count, the bytes — never a file).
-
-**Decision — what the page and the prints show.** Once uploaded, «Logo V2» leads the page: six tiles (the two shapes in blue, white — with its white-on-blue tick — and black), each previewed and downloaded through the signed-in logo route by its kept name (`private, no-store`, `nosniff`, an attachment), its PDF drawn from the kept SVG with each path in its own colour and line, dashed trails included; a line says it is private and not for the site or social media yet; the club's public logo folds below as «Logo V1 — învechit»; «Culori» adds the new logo's blue for the print shop. The sticker sheets and the poster draw the uploaded logo (`kitLogoForPrint`) — its blue for the ink and the coloured sheet's ground, its own white-on-blue file whose trail stays black — and the public one while nothing is uploaded, so a new environment and the tests are as before. The public site, the emails and the brand assets are unchanged: the new logo appears nowhere a visitor can reach.
-
-**Refused.** Committing the files under `public/brand/` (public), the media bucket (public reads), a private bucket or a second storage provider (a new account for sixteen files), redrawing or recolouring the approved artwork, and a real logo in the tests: they use a made-up archive (`tests/helpers/pr-kit-archive.ts`).
-
-Baseline `BR-V5.63-2026-12-09`.

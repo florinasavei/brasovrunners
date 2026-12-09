@@ -15,12 +15,12 @@ import { PR_KIT_COLOURS } from "@/theme/brand";
  * name.
  */
 
-/** A line drawn along a path (§1096): the uploaded logo's mountain and its dotted trail. */
+/** A line drawn along a path (§NNN): the uploaded logo's mountain and its dotted trail. */
 export type LogoStroke = { colour: string; width: number; cap: "butt" | "round" | "square"; join: "miter" | "round" | "bevel"; dash: number[] | null; dashOffset: number };
 
 /**
  * One path of the drawing. The kit's own files say no colour on a path — it takes the ink the caller draws in, `fill` and `stroke`
- * absent; an uploaded file (§1096) carries its own on every path: `fill` a colour or `null` for none, and its line if it has one.
+ * absent; an uploaded file (§NNN) carries its own on every path: `fill` a colour or `null` for none, and its line if it has one.
  */
 export type LogoPath = { d: string; evenOdd: boolean; fill?: string | null; stroke?: LogoStroke };
 
@@ -36,7 +36,7 @@ export type LogoVector = {
   paths: LogoPath[];
   /** The drawing's height over its width: how a box fits it. */
   aspect: number;
-  /** The colour the file fills its whole frame with first — an uploaded file's ground (§1096) — or absent. */
+  /** The colour the file fills its whole frame with first — an uploaded file's ground (§NNN) — or absent. */
   ground?: string;
 };
 
@@ -135,7 +135,7 @@ function colourOf(value: string | undefined): string | null {
 }
 
 /**
- * An uploaded logo file (§1096) as paths and measures, for the PDFs: the archive's SVG exactly as the club approved it — groups
+ * An uploaded logo file (§NNN) as paths and measures, for the PDFs: the archive's SVG exactly as the club approved it — groups
  * nested to any depth, each path's colour and line inherited as SVG inherits them, a hidden group (`display="none"`, the owner's
  * marks) and the file's words (`<title>`, `<metadata>`) left out, and a rectangle filling the whole frame read as the ground.
  * The drawing is the whole frame: the designer's margin is the file's. A path, a group or a rectangle may carry no transform,

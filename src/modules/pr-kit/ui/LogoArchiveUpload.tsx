@@ -9,7 +9,7 @@ import GlyphButton from "@/shared/ui/GlyphButton";
 const ARCHIVE_FILE_ID = "pr-kit-logo-archive";
 
 /**
- * «Încarcă arhiva logo-ului» (§1096): the house's picker (`ImportFilePicker`) — `GlyphButton` as a label for a hidden file input —
+ * «Încarcă arhiva logo-ului» (§NNN): the house's picker (`ImportFilePicker`) — `GlyphButton` as a label for a hidden file input —
  * and the form's one submit, posting the zip to `/api/admin/pr-kit/logo-archive`. The form posts with scripts off too; the chosen
  * file's name under the button is the only thing that needs a script. The page draws it for the Administrators alone, and the
  * route asserts it again.

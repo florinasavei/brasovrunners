@@ -1,4 +1,4 @@
--- «PR Kit»'s private logo (§1096): the club's new logo, kept in the database and never in the public repository or the
+-- «PR Kit»'s private logo (§NNN): the club's new logo, kept in the database and never in the public repository or the
 -- bucket, whose reads are public. Expand only: one new table, empty until an Administrator uploads the archive.
 CREATE TABLE "pr_kit_logo_files" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,

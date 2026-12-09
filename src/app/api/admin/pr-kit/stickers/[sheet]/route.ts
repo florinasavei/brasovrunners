@@ -11,7 +11,7 @@ import { env } from "@/shared/config/env";
  * (and `qr-24`, `logo-12`, `logo-24`, `logo-40`, `logo-12-primary`). The two with a code point it at this site, from
  * `APP_BASE_URL` (AGENTS.md §8) — production's stickers at production, QA's at QA. Any other sheet is not found.
  *
- * The logo on them is the one `kitLogoForPrint` chooses: the private one an Administrator uploaded (§1096), else the club's
+ * The logo on them is the one `kitLogoForPrint` chooses: the private one an Administrator uploaded (§NNN), else the club's
  * public one. The Organizer and the Administrators (`refusePrKit`); a GET that writes nothing.
  */
 export async function GET(_request: Request, context: { params: Promise<{ sheet: string }> }): Promise<Response> {
