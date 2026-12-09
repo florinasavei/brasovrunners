@@ -4604,7 +4604,7 @@
         "rsvp": "Doar în nota de confidențialitate: numele butonului „Vin și eu!”, între ghilimele. Cu el în nota în vigoare, paginile evenimentelor bifate primesc răspunsuri „Vin și eu!” și arată câți vin",
         "rsvpAsk": "Doar în nota de confidențialitate: numele temei „Întrebarea «Vii?» înaintea alergărilor”, între ghilimele. Cu ea în nota în vigoare, abonații temei primesc întrebarea „Vii?” înainte de eveniment",
         "rsvpAskAnswerers": "Doar în nota de confidențialitate: numele butonului „Nu mă mai întreba la seria aceasta”, între ghilimele. Cu el în nota în vigoare, se întreabă „Vii?” și cei care au mai răspuns „Vin și eu!”",
-        "rsvpMember": "Doar în nota de confidențialitate: semnul „{short}”, între ghilimele. Cu el în nota în vigoare, „Vin și eu!” are bifa „Sunt membru al grupului …”, iar „Cine vine” arată semnul lângă numele afișate ale membrilor",
+        "rsvpMember": "Doar în nota de confidențialitate: semnul „{short}”, între ghilimele. Cu el în nota în vigoare, „Vin și eu!” are bifa „Sunt membru al grupului …”, iar „Cine vine” arată semnul lângă numele membrilor",
         "raffleGroups": "Doar în Regulamentul tombolei: cine poate participa, după bifele evenimentului de la „Cine poate participa la tombolă”",
         "raffle": "Doar în nota de confidențialitate: numele formularului tombolei, între ghilimele. Cu el în nota în vigoare, înscrierea la tombolă se poate deschide"
       },
@@ -5766,7 +5766,7 @@
         },
         "rsvpMemberNotice": {
           "title": "Nota de confidențialitate: semnul de membru la „Cine vine”",
-          "todo": "Un eveniment primește răspunsuri „Vin și eu!”, dar nota în vigoare nu descrie încă semnul de membru: formularul nu are bifa „Sunt membru al grupului …”, iar „Cine vine” nu arată semn și nu numără membrii.",
+          "todo": "Un eveniment primește răspunsuri „Vin și eu!”, dar nota în vigoare nu descrie semnul de membru: formularul nu are bifa „Sunt membru al grupului …”, iar „Cine vine” nu arată semn și nu numără membrii.",
           "done": "Nota în vigoare descrie semnul de membru: cine bifează „Sunt membru al grupului …” (sau răspunde din contul de membru) sub ea apare cu „{short}” lângă numele afișat, iar membrii sunt numărați.",
           "how": [
             "Înainte de aprobare, un avocat citește din șablon, în secțiunea 4, propoziția despre semnul „{short}” lângă nume și despre numărul membrilor.",
@@ -5778,7 +5778,7 @@
           "title": "Nota de confidențialitate: întrebarea „Vii?” și pentru cei care au mai răspuns „Vin și eu!”",
           "todo": "Ai ales să întrebi și pe cei care au răspuns „Vin și eu!” înainte, dar nota în vigoare nu descrie asta, așa că nu e întrebat niciunul dintre ei. Abonații sunt întrebați ca până acum.",
           "todoOnly": "Ai ales să întrebi doar pe cei care au răspuns „Vin și eu!” înainte, dar nota în vigoare nu descrie asta, așa că nu primește nimeni întrebarea „Vii?”.",
-          "done": "Nota în vigoare descrie și această categorie: cine a răspuns „Vin și eu!” sub ea (sau sub una mai nouă) la o dată anterioară a seriei primește întrebarea, cu butonul „Nu mă mai întreba la seria aceasta”.",
+          "done": "Nota în vigoare descrie și această categorie: cine a răspuns „Vin și eu!” sub ea (sau una mai nouă) la o dată anterioară a seriei primește întrebarea, cu butonul „Nu mă mai întreba la seria aceasta”.",
           "how": [
             "Citește cu un avocat propozițiile noi din șablon, secțiunea 5, paragraful „Vin și eu!”: cine e întrebat, cât timp, ce păstrăm după refuz și temeiul.",
             "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Pleacă întrebarea doar spre cei al căror răspuns a fost dat sub nota nouă ori sub una mai nouă.",
@@ -8383,7 +8383,7 @@
         "VOLUNTEER_INVITATION": "Când un organizator sau un administrator trimite invitații din cardul «Voluntari» al unui eveniment cu voluntari doar pe invitație, și la „Retrimite”. Un link personal spre pagina voluntarilor.",
         "PLACES_ALERT": "Când locurile libere scad la pragul din «Anunță-mă când rămân N locuri», și încă o dată când nu mai rămâne niciunul: fiecărui Administrator. Butonul deschide înscrierile.",
         "UNSIGNED_RELEASED": "La termenul declarației, pe un eveniment cu «Eliberează singur locurile nesemnate la termen» bifat: fiecărui Administrator, o dată pe termen — câte locuri s-au eliberat și cine le dă de acum.",
-        "RSVP_CONFIRM": "Când cineva scrie o adresă la „Vin și eu!” pe pagina unui eveniment: butonul „Da, vin”, care îl numără, și dedesubt „Nu vin”. La „Nu mai vin” de pe pagină pleacă același mesaj, doar cu linkul de retragere.",
+        "RSVP_CONFIRM": "Când cineva scrie o adresă la „Vin și eu!” pe pagina unui eveniment: butonul „Da, vin”, care numără, și sub el „Nu vin”. La „Nu mai vin” de pe pagină pleacă același mesaj, doar cu linkul de retragere.",
         "RSVP_ASK": "Cu {askDays} înainte de start, de la {askHour}: {askWho}. „Vin”, apoi „Da, vin”, îi numără; „Nu vin” nu. Cine a răspuns nu primește."
       },
       "whenShort": {
