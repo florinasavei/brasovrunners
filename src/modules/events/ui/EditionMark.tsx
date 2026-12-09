@@ -2,10 +2,11 @@
 
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import EventBusyIcon from "@mui/icons-material/EventBusy";
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import Tooltip from "@mui/material/Tooltip";
 
-export type EditionNote = { kind: "cancelled" | "special" | "moved" | "retimed"; text: string };
+export type EditionNote = { kind: "cancelled" | "replaced" | "special" | "moved" | "retimed"; text: string };
 
 /**
  * The mark on a date of a series that is not like the others (`DECISIONS.md` §122; the
@@ -18,6 +19,8 @@ export type EditionNote = { kind: "cancelled" | "special" | "moved" | "retimed";
  */
 const MARK = {
   cancelled: { Icon: EventBusyIcon, color: "error.main" },
+  // «Înlocuită de …» (§1094): not lost, swapped — the two arrows, in the colour that informs.
+  replaced: { Icon: SwapHorizIcon, color: "info.main" },
   special: { Icon: AutoAwesomeIcon, color: "secondary.main" },
   moved: { Icon: WarningAmberIcon, color: "warning.main" },
   retimed: { Icon: WarningAmberIcon, color: "warning.main" },

@@ -452,6 +452,20 @@ async function assertNobodyRegisteredForUndated<T extends Record<string, unknown
   }
 }
 
+/**
+ * «Înlocuit de» (§1094): the event a cancelled one names must be another one that exists — refused by the select's name
+ * rather than by the foreign key's error. Asked only of a save that names one and keeps the event cancelled.
+ */
+async function assertReplacement<T extends Record<string, unknown>>(tx: Database<T>, fields: EventFieldsInput, eventId: string): Promise<void> {
+  const replacement = fields.replacedByEventId;
+  if (fields.eventStatus !== "CANCELLED" || !replacement) return;
+  if (replacement === eventId) {
+    throw new DomainError("VALIDATION_ERROR", "replacedByEventId: an event cannot stand in for itself", ["replacedByEventId"]);
+  }
+  const [row] = await tx.select({ id: events.id }).from(events).where(eq(events.id, replacement)).limit(1);
+  if (!row) throw new DomainError("VALIDATION_ERROR", "replacedByEventId: choose the event from the list", ["replacedByEventId"]);
+}
+
 async function assertCoherentRegistrationBlock<T extends Record<string, unknown>>(
   db: Database<T>,
   fields: EventFieldsInput,
@@ -546,6 +560,13 @@ function eventColumnsFrom(fields: EventFieldsInput, times: ResolvedTimes, option
     // the retired `difficulty` column gets a best-effort word, for the release before this one.
     ...storedDifficulty(fields.difficulty ? difficultyLevel(fields.difficulty, fields.difficultyStep) : null),
     eventStatus: fields.eventStatus,
+    // «Înlocuit de» (§1094): only a cancelled event names one; any other status clears it, and a caller that did not post
+    // the select keeps the stored one while the event stays cancelled. Never a series column: it names one date's stand-in.
+    ...(fields.eventStatus !== "CANCELLED"
+      ? { replacedByEventId: null }
+      : fields.replacedByEventId === undefined
+        ? {}
+        : { replacedByEventId: fields.replacedByEventId }),
     timezone: fields.timezone,
     startsAt: times.startsAt,
     endsAt: times.endsAt,
@@ -1859,6 +1880,7 @@ export async function saveEventFields<T extends Record<string, unknown>>(
     // Under the event lock, on an uncapped event too, so the spares it reads are the ones in force (§647).
     if (hiddenListNumbers) assertHiddenListNumbers(hiddenListNumbers, await lockEventForCapacity(tx, input.eventId));
     await assertNobodyRegisteredForUndated(tx, fields, current);
+    await assertReplacement(tx, fields, input.eventId);
     // Refused with the allocator's own counts (§914), and counted whenever the places move, for the history.
     let occupied = 0;
     if (fields.capacity !== null || placesMoved(current, places)) {
@@ -2995,6 +3017,7 @@ export async function saveEventAndTranslations<T extends Record<string, unknown>
       const hiddenListNumbers = hiddenListNumbersToJudge(parsedEventFields, current);
       if (hiddenListNumbers) assertHiddenListNumbers(hiddenListNumbers, await lockEventForCapacity(tx, input.eventId));
       await assertNobodyRegisteredForUndated(tx, parsedEventFields, current);
+      await assertReplacement(tx, parsedEventFields, input.eventId);
       /**
        * Lowering capacity below the places already taken is refused (AGENTS.md §10.6,
        * BR-REQ-034-02 criterion 3). The event row is locked first — the serialization point
@@ -3265,6 +3288,7 @@ function blankEventRow(now: Date): EditableEvent {
     awardCategories: true,
     repeatRule: null,
     repeatOf: null,
+    replacedByEventId: null,
     scheduleItems: null,
     distanceMeters: null,
     distanceEstimated: false,

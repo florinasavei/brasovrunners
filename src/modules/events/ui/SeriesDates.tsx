@@ -77,7 +77,7 @@ export default function SeriesDates({
             icon={date.note ? <EditionMark note={date.note} size={16} /> : undefined}
             label={date.label}
             size="small"
-            sx={date.note?.kind === "cancelled" ? { textDecoration: "line-through", color: "text.secondary" } : undefined}
+            sx={date.note?.kind === "cancelled" || date.note?.kind === "replaced" ? { textDecoration: "line-through", color: "text.secondary" } : undefined}
           />
         </Box>
       ))}

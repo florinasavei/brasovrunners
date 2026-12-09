@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
 import { eventTranslations, events } from "@/db/schema/events";
 import { mediaAssets } from "@/db/schema/gallery";
 import { registrations } from "@/db/schema/registrations";
@@ -291,6 +291,52 @@ export async function findEventTitle<T extends Record<string, unknown>>(
     .from(eventTranslations)
     .where(eq(eventTranslations.eventId, eventId));
   return rows.find((row) => row.locale === locale)?.title ?? rows[0]?.title ?? null;
+}
+
+/** One choice of «Înlocuit de» (§1094): an event, its title in the editor's language and its start. */
+export type ReplacementChoice = { id: string; title: string; startsAt: Date; timezone: string };
+
+/** How far from a cancelled date «Înlocuit de» looks for the event held in its place (§1094): a week either side. */
+export const REPLACEMENT_WINDOW_DAYS = 7;
+
+/**
+ * «Înlocuit de»'s choices (§1094): the events within a week of a cancelled date, in any editorial status, each titled in
+ * `locale` (the other language's title when that one is missing), soonest first. Never the event itself or a date of its
+ * own series, nor a cancelled event or one for the members alone — the public mark names only a public event. The event
+ * already chosen is always among them, wherever and whatever it is now, so the select never loses what it holds.
+ */
+export async function listReplacementChoices<T extends Record<string, unknown>>(
+  db: Database<T>,
+  event: Pick<EditableEvent, "id" | "repeatOf" | "startsAt" | "replacedByEventId">,
+  locale: Locale,
+): Promise<ReplacementChoice[]> {
+  const window = REPLACEMENT_WINDOW_DAYS * 24 * 60 * 60_000;
+  const seriesId = event.repeatOf ?? event.id;
+  const near = and(
+    gte(events.startsAt, new Date(event.startsAt.getTime() - window)),
+    lte(events.startsAt, new Date(event.startsAt.getTime() + window)),
+    ne(events.eventStatus, "CANCELLED"),
+    eq(events.membersOnly, false),
+  );
+  const rows = await db
+    .select({ id: events.id, startsAt: events.startsAt, timezone: events.timezone, locale: eventTranslations.locale, title: eventTranslations.title })
+    .from(events)
+    .innerJoin(eventTranslations, eq(eventTranslations.eventId, events.id))
+    .where(
+      and(
+        ne(events.id, event.id),
+        ne(events.id, seriesId),
+        sql`${events.repeatOf} IS DISTINCT FROM ${seriesId}`,
+        event.replacedByEventId ? or(near, eq(events.id, event.replacedByEventId)) : near,
+      ),
+    )
+    .orderBy(asc(events.startsAt), asc(events.id));
+  const byId = new Map<string, ReplacementChoice>();
+  for (const row of rows) {
+    const known = byId.get(row.id);
+    if (!known || row.locale === locale) byId.set(row.id, { id: row.id, title: row.title, startsAt: row.startsAt, timezone: row.timezone });
+  }
+  return [...byId.values()];
 }
 
 /**

@@ -1,11 +1,16 @@
+import DrawIcon from "@mui/icons-material/Draw";
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import LeaderboardIcon from "@mui/icons-material/Leaderboard";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
 import ReadMoreIcon from "@mui/icons-material/ReadMore";
 import Box from "@mui/material/Box";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 
-/** The door's glyph (§1039): the page, its «Clasament» (the results chip's leaderboard), the event's album (the gallery's). */
-const GLYPHS = { page: ReadMoreIcon, results: LeaderboardIcon, album: PhotoLibraryIcon } as const;
+/**
+ * The door's glyph (§1039): the page, its «Clasament» (the results chip's leaderboard), the event's album (the gallery's) — and «Vin!»
+ * (the «Vii?» box's own calendar tick) and «Semnează declarația» (the declaration offer's pen), §1094.
+ */
+const GLYPHS = { page: ReadMoreIcon, results: LeaderboardIcon, album: PhotoLibraryIcon, going: EventAvailableIcon, declaration: DrawIcon } as const;
 
 /**
  * "Descrierea completă a evenimentului" on a listing card (`DECISIONS.md` §305), shared by the

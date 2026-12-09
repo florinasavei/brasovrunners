@@ -12,7 +12,7 @@ import { getDb } from "@/db/client";
 import { getPathname, Link } from "@/i18n/navigation";
 import { type Locale, routing } from "@/i18n/routing";
 import { env } from "@/shared/config/env";
-import { findEventForEditing, findEventTitle, listSeriesDates } from "@/modules/content/events/repository";
+import { findEventForEditing, findEventTitle, listReplacementChoices, listSeriesDates } from "@/modules/content/events/repository";
 import { eventPageTodos } from "@/modules/content/events/domain/page-todos";
 import { resultsRowFor } from "@/modules/results/public-page";
 import { eventCheckpointContext, listCheckpoints } from "@/modules/event-checkpoints/checkpoints";
@@ -717,7 +717,9 @@ export default async function EditEventPage({ params, searchParams }: Props) {
     languageEn: tSite("languageName.en"),
     identical: t("editor.identical.warning"),
   };
-  const notice = { labels: noticeLabels, offerNotice: internal, maxLength: EVENT_NOTICE_TEXT_MAX };
+  // «Înlocuit de»'s choices (§1094), titled in the editor's language: read for every event, the select shows under «Anulat».
+  const replacements = await listReplacementChoices(db, event, locale);
+  const notice = { labels: noticeLabels, offerNotice: internal, maxLength: EVENT_NOTICE_TEXT_MAX, replacements };
   /*
     The run's signed self-declarations (§393), read only for a role that may read who registered
     (§289) and only on a group run that offers one or already has some: null draws nothing.

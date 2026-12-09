@@ -440,6 +440,14 @@ export const events = pgTable(
     repeatOf: uuid("repeat_of").references((): AnyPgColumn => events.id, { onDelete: "set null" }),
 
     /**
+     * «Înlocuit de» (§1094): on a cancelled event — a date of a series above all — the event held in its place, City Lights
+     * on the weekly run's Wednesday, so the site says «Înlocuită de …» with a link and not only «Anulat». Null everywhere else: the
+     * service keeps it only while the status is cancelled, the public read names it only then, and a deleted replacement leaves
+     * the date plainly cancelled. Never carried to the series' other dates.
+     */
+    replacedByEventId: uuid("replaced_by_event_id").references((): AnyPgColumn => events.id, { onDelete: "set null" }),
+
+    /**
      * The programme as data (`DECISIONS.md` §117): the timed rows — when, what, where — that
      * the page shows as a list, the reminder repeats and the calendar carries as one entry
      * each. `[{ startsAt, endsAt, label: { ro, en }, place }]`, instants as ISO strings, read

@@ -103,6 +103,17 @@ describe("a date that is not like the series' others", () => {
     expect(editionDifference(member({ locationName: "Poiana Brașov" }), usual)).toEqual({ kind: "moved", place: "Poiana Brașov" });
     expect(editionDifference(member({ startsAt: at("2026-09-23T09:00") }), usual)).toEqual({ kind: "retimed", time: "09:00" });
   });
+
+  it("names the event held in a cancelled date's place (§1094) — the owner's 16 December, «Înlocuită de City Lights»", () => {
+    const replaced = { eventStatus: "CANCELLED", replacedByTitle: "City Lights", replacedBySlug: "city-lights" };
+    expect(editionDifference(member(replaced), usual)).toEqual({ kind: "replaced", title: "City Lights", slug: "city-lights" });
+    // Still the top mark: a special edition that was called off and replaced is told as replaced.
+    expect(editionDifference(member({ ...replaced, isSpecial: true }), usual)).toEqual({ kind: "replaced", title: "City Lights", slug: "city-lights" });
+    // The public read gives both or neither; with neither (a draft, a members' event, no title in this language) it is «Anulată».
+    expect(editionDifference(member({ ...replaced, replacedByTitle: null, replacedBySlug: null }), usual)).toEqual({ kind: "cancelled" });
+    // Only a cancelled date is replaced: a stand-in left on a date that runs after all says nothing.
+    expect(editionDifference(member({ ...replaced, eventStatus: "SCHEDULED" }), usual)).toBeNull();
+  });
 });
 
 /**
