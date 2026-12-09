@@ -51,7 +51,7 @@ describe("§822 the zone's row under a run that takes answers", () => {
     expect(markup).toContain('data-testid="zone-rsvp"');
     expect(markup).toContain('data-going="false"');
     expect(markup).toContain("3 vin");
-    expect(markup).toMatch(/<button[^>]*type="submit"[^>]*>(?:<span[^>]*>)?(?:<svg[\s\S]*?<\/svg>)?[\s\S]*?Vin!/);
+    expect(markup).toMatch(/<button[^>]*type="submit"[^>]*>(?:<span[^>]*>)?(?:<svg[\s\S]*?<\/svg>)?[\s\S]*?Vin și eu!/);
     // The tick is a real checkbox, off by default, with the name it would publish said under it.
     expect(markup).toMatch(/<input[^>]*type="checkbox"[^>]*name="showName"|<input[^>]*name="showName"[^>]*type="checkbox"/);
     expect(markup).not.toMatch(/<input[^>]*name="showName"[^>]*checked/);
@@ -87,7 +87,7 @@ describe("§822 the zone's row under a run that takes answers", () => {
     expect(markup).toContain("Nu mai vin");
     expect(markup).toContain("4 vin");
     // «Vin!» is not drawn at all: the one press left is the one that takes the answer back.
-    expect(markup).not.toMatch(/>Vin!</);
+    expect(markup).not.toMatch(/>Vin și eu!</);
     expect(await row({ going: true, count: 4 }, "en")).toMatch(/data-testid="zone-rsvp-going"[^>]*>You&#x27;re coming ✓</);
   });
 
@@ -129,7 +129,7 @@ describe("§822 the zone's row under a run that takes answers", () => {
   it("draws no tick for an account with no name to show: nothing to publish, nothing to ask", async () => {
     const markup = await row({ publicName: null });
     expect(markup).not.toContain('name="showName"');
-    expect(markup).toContain("Vin!");
+    expect(markup).toContain("Vin și eu!");
   });
 });
 

@@ -190,6 +190,8 @@ export default async function RsvpBox({
                     name="email"
                     type="email"
                     label={t("rsvp.email")}
+                    // Under the field, that the address is never shown and stays private (§1095).
+                    helperText={t("rsvp.emailPrivate")}
                     required
                     fullWidth
                     autoComplete="email"

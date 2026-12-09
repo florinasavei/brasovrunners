@@ -94,17 +94,17 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
 
     // The club's tick, in the registration card, for a type one simply turns up to: a real tick box, unticked, with its one help line.
     await openEditorBox(page, "Participare, înscrieri și regulament");
-    const tick = page.getByRole("checkbox", { name: "Acceptă răspunsuri „Vin!” din pagină, calendar și email" });
+    const tick = page.getByRole("checkbox", { name: "Acceptă răspunsuri „Vin și eu!” din pagină, calendar și email" });
     await expect(tick).toBeVisible();
     await expect(tick).not.toBeChecked();
-    await expect(page.getByText("Nota de confidențialitate trebuie să descrie „Vin!” — vezi Sarcini.")).toBeVisible();
+    await expect(page.getByText("Nota de confidențialitate trebuie să descrie „Vin și eu!” — vezi Sarcini.")).toBeVisible();
     expect((await tick.locator("xpath=..").boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     await tick.check();
     await page.getByRole("button", { name: "Salvează", exact: true }).click();
     await page.waitForURL(/saved=event/);
     await hydrated(page);
     await openEditorBox(page, "Participare, înscrieri și regulament");
-    await expect(page.getByRole("checkbox", { name: "Acceptă răspunsuri „Vin!” din pagină, calendar și email" })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Acceptă răspunsuri „Vin și eu!” din pagină, calendar și email" })).toBeChecked();
 
     await page.getByRole("button", { name: "Trimite spre verificare" }).click();
     await page.waitForURL(/saved=IN_REVIEW/);
@@ -174,7 +174,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await noSidewaysScroll(page);
 
     const email = box.locator('input[name="email"]');
-    const button = box.getByRole("button", { name: "Vin!", exact: true });
+    const button = box.getByRole("button", { name: "Vin și eu!", exact: true });
     expect((await button.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     await email.fill(guest);
     await box.locator('input[name="name"]').fill(NAME);
@@ -271,7 +271,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await expect(page.getByTestId("rsvp-name")).toHaveText(NAME);
     // §815: the event's calendar file now carries the door and the count — the confirmation expired the file that was made without them.
     const ics = await page.request.get(`/ro/events/${slug}/calendar.ics`);
-    expect((await ics.text()).replace(/\r\n /g, "").replace(/\\n/g, "\n")).toMatch(new RegExp(`Vin! → \\S+/ro/evenimente/${slug}#vin\\n1 vine până acum`));
+    expect((await ics.text()).replace(/\r\n /g, "").replace(/\\n/g, "\n")).toMatch(new RegExp(`Vin și eu! → \\S+/ro/evenimente/${slug}#vin\\n1 vine până acum`));
     // …and the address is nowhere on the page.
     expect(await page.content()).not.toContain(guest);
     await noSidewaysScroll(page);
@@ -321,7 +321,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await expect(remembered).toContainText("an…@example.test");
     await expect(remembered.locator('input[name="email"]')).toHaveCount(0);
     await expect(remembered).toContainText("Browserul tău rămâne recunoscut un an după „Da, vin” sau „Nu mai vin”; „Nu sunt eu” îl uită.");
-    const go = remembered.getByRole("button", { name: "Vin!", exact: true });
+    const go = remembered.getByRole("button", { name: "Vin și eu!", exact: true });
     expect((await go.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     await noSidewaysScroll(page);
 
@@ -341,7 +341,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
 
     // One tap back.
     await page.getByRole("button", { name: "Nu mai vin", exact: true }).click();
-    await expect(remembered.getByRole("button", { name: "Vin!", exact: true })).toBeVisible();
+    await expect(remembered.getByRole("button", { name: "Vin și eu!", exact: true })).toBeVisible();
     await expect(page.getByTestId("rsvp-box").getByTestId("rsvp-summary-line")).not.toContainText("Tu vii");
     // …and the second event's answer is gone, the first one's is not.
     expect(await rsvpCount(guest)).toBe(1);
@@ -516,7 +516,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await memberTick.check();
     await noSidewaysScroll(page);
     await page.waitForTimeout(1_500);
-    await box.getByRole("button", { name: "Vin!", exact: true }).click();
+    await box.getByRole("button", { name: "Vin și eu!", exact: true }).click();
     await page.waitForURL(/vin=1/);
 
     // Stored as the person's own claim, on the answer that waits for its link — never «verified».
@@ -610,7 +610,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
       await expect(row).toHaveCount(1, { timeout: 1_000 });
     }).toPass({ timeout: 20_000, intervals: [1_000] });
     await expect(row).toHaveAttribute("data-going", "false");
-    const press = row.getByRole("button", { name: "Vin!", exact: true });
+    const press = row.getByRole("button", { name: "Vin și eu!", exact: true });
     expect((await press.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     // The name tick is beside the button, off by default.
     await expect(row.getByRole("checkbox", { name: "Vreau să apar cu numele" })).not.toBeChecked();
@@ -698,7 +698,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await member.waitForURL(/vin=left/);
     await expect(member.getByTestId("zone-rsvp-outcome")).toHaveText("Am șters răspunsul: nu mai vii.");
     await expect(member.locator(`#vin-${eventId}`)).toHaveAttribute("data-going", "false");
-    await expect(member.locator(`#vin-${eventId}`).getByRole("button", { name: "Vin!", exact: true })).toBeVisible();
+    await expect(member.locator(`#vin-${eventId}`).getByRole("button", { name: "Vin și eu!", exact: true })).toBeVisible();
     await memberContext.close();
     await withDatabase(async (client) => {
       const { rows } = await client.query<{ n: string }>("SELECT count(*) AS n FROM event_rsvps WHERE event_id = $1", [eventId]);
@@ -711,7 +711,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await page.goto(`/ro/admin/events/${eventId}`);
     await hydrated(page);
     await openEditorBox(page, "Participare, înscrieri și regulament");
-    await page.getByRole("checkbox", { name: "Acceptă răspunsuri „Vin!” din pagină, calendar și email" }).uncheck();
+    await page.getByRole("checkbox", { name: "Acceptă răspunsuri „Vin și eu!” din pagină, calendar și email" }).uncheck();
     // A published event is saved only once its editor says they understand it is live (§384).
     await page.getByRole("checkbox", { name: /Am înțeles că modific conținut publicat/ }).check();
     await page.getByRole("button", { name: "Salvează", exact: true }).click();

@@ -2238,7 +2238,7 @@ const T = {
           ? [
               `Ești deja numărat printre cei care vin la ${d.eventTitle ?? "eveniment"}. Dacă nu mai poți veni, apasă butonul de mai jos și răspunsul tău se șterge.`,
               RSVP_NAME_COUNTED.ro,
-              "Primești acest mesaj pentru că cineva a scris adresa ta la „Vin!” pe pagina evenimentului.",
+              "Primești acest mesaj pentru că cineva a scris adresa ta la „Vin și eu!” pe pagina evenimentului.",
             ]
           : d.rsvpStage === "withdraw"
             ? [
@@ -2935,7 +2935,7 @@ const T = {
       link: (lifetime: string) => `Linkul este valabil ${lifetime} și se poate folosi o singură dată. Dacă nu tu ai cerut, ignoră acest mesaj.`,
       manage: "Alege ce primești sau dezabonează-te",
       // §823: the question to someone who answered «Vin!» before: why it came, and the way out for the whole series.
-      answerer: "Îți scriem pentru că ai răspuns „Vin!” la un eveniment anterior din aceeași serie. Dacă nu vrei să mai fii întrebat, apasă linkul de mai jos: nu te mai întrebăm niciodată pentru această serie.",
+      answerer: "Îți scriem pentru că ai răspuns „Vin și eu!” la un eveniment anterior din aceeași serie. Dacă nu vrei să mai fii întrebat, apasă linkul de mai jos: nu te mai întrebăm niciodată pentru această serie.",
       refuse: "Nu mă mai întreba la seria aceasta",
     },
     /** What the update and the cancellation add around the club's words (§331): the facts named as new, the labels of the organizer's text. */
@@ -3266,7 +3266,7 @@ const T = {
       `Primești acest mesaj de la ${club} pentru că ai cerut să fii anunțat. Cum folosim datele tale:`,
     /** «Vin!» (§811): the person typed their address under the answer on an event's page; the club sends this once. */
     privacyFooterRsvp: (club: string) =>
-      `Primești acest mesaj de la ${club} pentru că cineva a scris această adresă la „Vin!” pe pagina unui eveniment. Cum folosim datele tale:`,
+      `Primești acest mesaj de la ${club} pentru că cineva a scris această adresă la „Vin și eu!” pe pagina unui eveniment. Cum folosim datele tale:`,
     /** An invitation (§647): the club typed the name and the address to send it; nobody asked yet. */
     privacyFooterInvitation: (club: string) =>
       `Primești acest mesaj pentru că ${club} ți-a trecut numele și adresa ca să te invite la acest eveniment. Cum folosim datele tale:`,

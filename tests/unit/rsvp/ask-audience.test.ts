@@ -198,7 +198,7 @@ describe("§823 the question's email: the refusal link is an earlier answerer's 
     const message = build("ro", { rsvpAskAnswerer: true, rsvpRefuseUrl: "https://example.test/ro/vin/refuse-token" });
     expect(message.text).toContain("Nu mă mai întreba la seria aceasta");
     expect(message.text).toContain("https://example.test/ro/vin/refuse-token");
-    expect(message.text).toContain("ai răspuns „Vin!” la un eveniment anterior din aceeași serie");
+    expect(message.text).toContain("ai răspuns „Vin și eu!” la un eveniment anterior din aceeași serie");
     expect(message.html).toContain("https://example.test/ro/vin/refuse-token");
     expect(message.subject).toContain("Vii peste 3 zile la Alergarea de duminică?");
     const english = build("en", { rsvpAskAnswerer: true, rsvpRefuseUrl: "https://example.test/en/vin/refuse-token", rsvpAskDay: "in 3 days" });
@@ -210,7 +210,7 @@ describe("§823 the question's email: the refusal link is an earlier answerer's 
     for (const message of [build("ro"), build("ro", { rsvpAskAnswerer: true }), build("ro", { rsvpRefuseUrl: "https://example.test/ro/vin/refuse-token" })]) {
       expect(message.text).not.toContain("Nu mă mai întreba la seria aceasta");
       expect(message.text).not.toContain("refuse-token");
-      expect(message.text).not.toContain("ai răspuns „Vin!” la un eveniment anterior");
+      expect(message.text).not.toContain("ai răspuns „Vin și eu!” la un eveniment anterior");
     }
     // The subscriber's way out is the topics page, as before.
     expect(build("ro").text).toContain("https://example.test/ro/newsletter/manage");
