@@ -133,6 +133,11 @@
       "title": "WHOIS",
       "ro": "Se cumpără domeniul {domain} (WHOIS) pentru „{legalName}”; a doua zi, site-ul clubului e online pe el",
       "en": "The domain {domain} (WHOIS) is bought for “{legalName}”; the next day, the club's site goes live on it"
+    },
+    {
+      "on": "2026-12-10",
+      "ro": "Brașov Runners are un nou logo oficial",
+      "en": "Brașov Runners has a new official logo"
     }
   ],
   "events": [
