@@ -8,8 +8,8 @@ import { signIn } from "./support/featured-event";
  * at 320 pixels and on a desktop:
  *
  * - the Organizer opens «PR Kit» from the backoffice's top bar; a «Voluntar» has no such tab and no page;
- * - the page holds the logo in two shapes and three inks, the sticker sheets, the poster and the colour, and nothing on it
- *   scrolls sideways;
+ * - the page holds the logo in two shapes and three inks, the logo before it folded below as «Logo V1 — învechit» (§NNN), the
+ *   sticker sheets, the poster and the colour, and nothing on it scrolls sideways;
  * - every download is a 44-pixel target, and a press on a sticker sheet saves a PDF named from the club's slug.
  */
 async function fitsTheScreen(page: Page): Promise<void> {
@@ -25,7 +25,14 @@ test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§1097)",
     await expect(page.getByRole("heading", { name: "PR Kit", exact: true })).toBeVisible();
     await expect(page.getByRole("tab", { name: "PR Kit" })).toHaveAttribute("aria-selected", "true");
 
-    await expect(page.getByTestId("pr-kit-logo-tile")).toHaveCount(6);
+    await expect(page.getByTestId("pr-kit-logo").getByTestId("pr-kit-logo-tile")).toHaveCount(6);
+    // The first logo, folded below: its six faces saved straight from the frozen files, never through the kit's route (§NNN).
+    const v1 = page.getByTestId("pr-kit-logo-v1");
+    await expect(v1.getByTestId("pr-kit-logo-tile")).toHaveCount(6);
+    for (const href of await v1.locator("a[href]").evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""))) {
+      expect(href).toMatch(/^\/brand\/kit-v1\/[a-z0-9-]+\.(svg|png)$/);
+    }
+    await expect(v1.locator("a[href]:not([download])")).toHaveCount(0);
     await expect(page.getByTestId("pr-kit-sheet")).toHaveCount(6);
     await expect(page.getByTestId("pr-kit-poster")).toBeVisible();
     await expect(page.getByTestId("pr-kit-colour-hex")).toContainText("#");
