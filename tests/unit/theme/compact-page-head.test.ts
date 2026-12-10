@@ -16,7 +16,7 @@ import { theme } from "@/theme/theme";
  *
  * Rendered to HTML the way the server sends it, with the styles Emotion writes beside each
  * element, because the rule is a pair of media queries rather than anything the markup says:
- *   - (the kit-face wordmark above the title, hidden below `sm` here, is drawn nowhere since §NNN:
+ *   - (the kit-face wordmark above the title, hidden below `sm` here, is drawn nowhere since §1099:
  *     `wordmark.test.ts`);
  *   - the theme's H1 is 1.5rem (24px) below `sm` and 1.75rem (28px) from `sm`, where it was 2rem
  *     at every width — and it is still an `<h1>` with its words;

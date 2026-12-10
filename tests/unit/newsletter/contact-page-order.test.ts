@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /**
- * BR-REQ-070-04, `DECISIONS.md` §NNN (reversing §679) — the owner, 2026-12-10: «pune acest newsletter sus pe pagina
+ * BR-REQ-070-04, `DECISIONS.md` §1099 (reversing §679) — the owner, 2026-12-10: «pune acest newsletter sus pe pagina
  * de contact». On `/contact` the newsletter's box is the page's first section, right under the intro; «Spune-ne ceva»
  * (when offered), the form and «Contact direct» follow, and the club's identity line (§565) stays the last line.
  * Source-level, like `density-pass-360.test.ts`: the order in the page's JSX is the order on the page, the sections
@@ -13,7 +13,7 @@ const box = readFileSync("src/modules/newsletter/ui/NewsletterSignup.tsx", "utf8
 const body = page.slice(page.indexOf("export default async function ContactPage"));
 const jsx = body.slice(body.indexOf("return ("));
 
-describe("BR-REQ-070-04 the contact page's sections, in order (§NNN)", () => {
+describe("BR-REQ-070-04 the contact page's sections, in order (§1099)", () => {
   it("draws the newsletter, then «Spune-ne ceva» (when offered), then the form, then «Contact direct», then the identity line", () => {
     // «Spune-ne ceva» before the form when offered (§746, amending §721), «Contact direct» under the form (§721, amending §698).
     expect(page).toContain("id={FEEDBACK_SECTION_ID}");

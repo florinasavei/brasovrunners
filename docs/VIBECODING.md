@@ -1,8 +1,8 @@
 # Vibecoding this repo — the one page to read before asking an AI to change anything
 
-<!-- PROJECT_BASELINE: BR-V5.65-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.66-2026-12-10 -->
 
-**Baseline `BR-V5.65-2026-12-10`**
+**Baseline `BR-V5.66-2026-12-10`**
 
 The owner's word for how this platform is built: an AI agent writes, the owner reads and
 merges. This page is the short version of everything an agent trips over. `CLAUDE.md` is the

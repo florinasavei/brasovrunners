@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * `DECISIONS.md` §NNN (2026-12-10, reversing §292) — the owner: «Si scrisul ala Facon nu mai are rost... practic avem
+ * `DECISIONS.md` §1099 (2026-12-10, reversing §292) — the owner: «Si scrisul ala Facon nu mai are rost... practic avem
  * acel scris custom noi». The logo «V2» carries the club's own lettering, so the kit-face wordmark that headed the
  * listing, the calendar and the contact page since 2026-09-22 is drawn nowhere.
  *
@@ -31,7 +31,7 @@ function read(relative: string): string {
   return readFileSync(path.join(SRC, relative), "utf8");
 }
 
-describe("§NNN no page draws the kit-face wordmark (2026-12-10)", () => {
+describe("§1099 no page draws the kit-face wordmark (2026-12-10)", () => {
   it("has no component, and nothing under src/ draws it", () => {
     expect(existsSync(path.join(SRC, "shared/ui/Wordmark.tsx"))).toBe(false);
     const drawing = sourceFiles().filter((file) => /<Wordmark\b|data-testid="wordmark"|\bWORDMARK\b/.test(read(file)));

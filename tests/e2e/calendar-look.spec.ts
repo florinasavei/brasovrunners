@@ -156,7 +156,7 @@ test.describe("phase 4: the calendar under «Tema v2»", () => {
     }
   });
 
-  test("on: no visible «Calendar» above the chips, no wordmark (§NNN), one h1 (§745)", async ({ page, browser }) => {
+  test("on: no visible «Calendar» above the chips, no wordmark (§1099), one h1 (§745)", async ({ page, browser }) => {
     test.slow();
     await setLook(browser, "on");
     try {
@@ -170,7 +170,7 @@ test.describe("phase 4: the calendar under «Tema v2»", () => {
       }
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto("/ro/calendar");
-      // No wordmark since §NNN: the logo «V2» in the header carries the club's lettering.
+      // No wordmark since §1099: the logo «V2» in the header carries the club's lettering.
       await expect(page.getByTestId("wordmark")).toHaveCount(0);
       // Tema v1: today's title and sentence are back, drawn.
       await setLook(browser, "off");
