@@ -557,7 +557,7 @@ export const FONT = {
   /**
    * Facón, the face the club's kit is printed in. Loaded by the locale layout from
    * `src/theme/fonts/`. It headed the listing, the calendar and the contact page as the wordmark
-   * from 2026-09-22 until §NNN (the logo «V2» carries the club's own lettering); today the
+   * from 2026-09-22 until §1099 (the logo «V2» carries the club's own lettering); today the
    * calendar picture's display face (`calendar-image-fonts.ts`) and «Design»'s type table use it.
    *
    * It is confined to that one string for a hard reason, not a stylistic one. The font
@@ -582,7 +582,7 @@ export const FONT = {
 } as const;
 
 /**
- * The wordmark, as a logotype rather than as the club's name. No page draws it since §NNN (the
+ * The wordmark, as a logotype rather than as the club's name. No page draws it since §1099 (the
  * owner, 2026-12-10: «Si scrisul ala Facon nu mai are rost... practic avem acel scris custom noi»):
  * the logo «V2» carries the club's lettering. The guards still read it as one of the club's words.
  *
@@ -708,7 +708,7 @@ export const LOGO_HEIGHT_SHARE = LOGO.lockup.height / LOGO.lockup.width;
  * which still leaves room for the navigation at 320px (BR-REQ-041-01 criterion 1). 40px since
  * §158 (the owner: "the header and the footer must be smaller, on mobile smaller still"):
  * ten pixels of lettering, ~97px wide. The logo of §1098 is 3.39:1 with its name on two lines: at 40px ~135px wide, at the
- * 30px floor ~102px. Up to 60px since §NNN (the owner, 2026-12-10, on a desktop: «e prea mic logo-ul aici. voiam sa se
+ * 30px floor ~102px. Up to 60px since §1099 (the owner, 2026-12-10, on a desktop: «e prea mic logo-ul aici. voiam sa se
  * vada mai mare»): ~203px wide from a 667px window, the header ~68px tall, inside `HEADER_CLEARANCE_PX`; a 320px phone
  * keeps the 30px floor, so the navigation keeps its room there.
  */

@@ -97,7 +97,7 @@ test.describe("BR-REQ-070-04 the contact form", () => {
             const above = [
               ...[...document.querySelectorAll("main form")].filter((form) => !form.closest("dialog, [data-testid='newsletter-section']")),
               ...document.querySelectorAll('main [data-testid="newsletter-section"]'),
-              // «Spune-ne ceva» (§676), when a branch is on: its door is under the newsletter (§NNN), the line under both.
+              // «Spune-ne ceva» (§676), when a branch is on: its door is under the newsletter (§1099), the line under both.
               ...document.querySelectorAll('main [data-testid="feedback-section"]'),
             ];
             return lineTop - Math.max(-Infinity, ...above.map((element) => element.getBoundingClientRect().bottom));

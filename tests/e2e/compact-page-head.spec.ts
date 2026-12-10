@@ -44,7 +44,7 @@ test.describe("§569 the compact page head", () => {
       await expect(title).toBeVisible();
       await expect(page.locator("#main h1")).toHaveCount(1);
       expect(await fontSizeOf(page, "#main h1"), "the H1 at the phone's size").toBe(24);
-      // No wordmark at any width since §NNN: the logo «V2» carries the club's lettering.
+      // No wordmark at any width since §1099: the logo «V2» carries the club's lettering.
       await expect(page.getByTestId("wordmark")).toHaveCount(0);
 
       const card = page.getByTestId("listing-cards").locator(":scope > li").first();
@@ -71,7 +71,7 @@ test.describe("§569 the compact page head", () => {
     });
   }
 
-  test("on a desktop the title is 28 pixels, with no wordmark above it (§NNN)", async ({ page }) => {
+  test("on a desktop the title is 28 pixels, with no wordmark above it (§1099)", async ({ page }) => {
     test.skip(isPhone(), "the desktop's head");
     for (const [path, name] of [
       ["/ro/evenimente", "Alergări"],

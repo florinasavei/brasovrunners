@@ -227,7 +227,7 @@ export default async function ContactPage({ params, searchParams }: Props) {
   /*
     «Spune-ne ceva» (§676): one section and one button to the anonymous wizard. When it is offered it comes before
     the form, which follows with the rule (§746, amending §721 and §698; the owner, 2026-10-13: «on the contact page
-    the feedback form (if active) should come first»). Since §NNN the newsletter's box is above it when offered, and it
+    the feedback form (if active) should come first»). Since §1099 the newsletter's box is above it when offered, and it
     opens with the rule then; without the newsletter it is the page's head, right under the intro, with none.
   */
   const feedbackSection = feedbackOpen && (
@@ -291,7 +291,7 @@ export default async function ContactPage({ params, searchParams }: Props) {
       </Typography>
 
       {/*
-        The newsletter's box, the page's first section (§NNN, reversing §679; the owner, 2026-12-10: «pune acest newsletter
+        The newsletter's box, the page's first section (§1099, reversing §679; the owner, 2026-12-10: «pune acest newsletter
         sus pe pagina de contact»): right under the intro, with no rule above it, as the page's head. Its anchors
         (`#abonare`, the pop-up's and the unsubscribe fold's) are ids, so every redirect and scroll target lands wherever it sits.
       */}
@@ -325,7 +325,7 @@ export default async function ContactPage({ params, searchParams }: Props) {
 
       {/*
         «Trimite-ne un mesaj» (§721): the form's own section, right under the intro when neither the newsletter's box
-        (§NNN) nor «Spune-ne ceva» is offered: a heading with its glyph and no rule, as the page's head; under either it
+        (§1099) nor «Spune-ne ceva» is offered: a heading with its glyph and no rule, as the page's head; under either it
         opens with the rule every later section has (§746). The heading only while the form is drawn: after a send the
         section holds the confirmation, and with no form, the sentence that says so.
       */}

@@ -254,7 +254,7 @@ describe("the calendar page under the look", () => {
     expect(page).toMatch(/const next = look\.on \? await readNextEvent\(/);
   });
 
-  it("keeps one h1, no wordmark (§NNN), and today's intro drawn only off the look (§745)", () => {
+  it("keeps one h1, no wordmark (§1099), and today's intro drawn only off the look (§745)", () => {
     expect(page.match(/variant="h1"/g)).toHaveLength(1);
     expect(page).not.toContain("<Wordmark");
     // Under the look the title is hidden and the sentence not drawn, by the page's own reading of the setting.

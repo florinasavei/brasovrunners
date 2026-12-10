@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.65-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.66-2026-12-10 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.65-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.66-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32870,3 +32870,17 @@ Baseline `BR-V5.64-2026-12-09`.
 **Refused.** Publishing the logo's history or its owner metadata; recolouring the approved artwork; dropping the table in the same release as the code that stops reading it; hiding the logo behind scripts (`contextmenu` blocking) — the background is enough for what was asked.
 
 Baseline `BR-V5.65-2026-12-10`.
+
+## 1099. The header's logo bigger, no Facón wordmark, and the newsletter first on «Contact»
+
+**The owner, 2026-12-10, after §1098 went live:** «e prea mic logo-ul aici. voiam sa se vada mai mare...» (on a desktop), «Si scrisul ala Facon nu mai are rost... practic avem acel scris custom noi», and «si daca tot modifici pagina and stuff, pune acest newsletter sus pe pagina de contact».
+
+**Decision — the header's logo.** `HEADER_MARK_HEIGHT` is `clamp(30px, 9vw, 60px)` (was `clamp(30px, 8vw, 40px)`): 60px tall and ~203px wide from a 667px window, the header ~68px, still inside `HEADER_CLEARANCE_PX` (72 / 76), so no other number moves. A 320px phone keeps the 30px floor and the navigation the room §1098 measured; between the two the logo grows with the window, and the navigation folds into «☰» what no longer fits, as it always has.
+
+**Decision — the wordmark.** The kit-face «BRASOV RUNNERS» above the title of the listing, the calendar and «Contact» (§292, §569) is drawn nowhere: the logo «V2» carries the club's own lettering, and two club names one above the other said it twice. `shared/ui/Wordmark` and `WORDMARK_SIZE` are gone; `WORDMARK` stays as one of the club's words the guards read, and the Facón face stays loaded — the calendar picture draws with it (`calendar-image-fonts.ts`). Each page keeps its one `<h1>` and its spacing.
+
+**Decision — the newsletter.** On `/contact` the newsletter's box is the first section, right under the title and its intro, with no rule above it; «Spune-ne ceva» (when offered), the form and «Contact direct» follow, each opening with the rule, and the club's identity line stays the page's last line. This reverses §679 («the newsletter must be all the way to the bottom») and makes §746's «first» the first after the newsletter; without the newsletter (a notice that does not describe it) the page is as before.
+
+**Refused.** A smaller logo on a phone to make room (it keeps its floor); dropping the Facón face (the calendar picture uses it); the newsletter above the page's title (the title stays the page's head).
+
+Baseline `BR-V5.66-2026-12-10`.

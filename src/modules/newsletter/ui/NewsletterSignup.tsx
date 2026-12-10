@@ -109,7 +109,7 @@ export default async function NewsletterSignup({ locale, askOffered = false, out
       id={NEWSLETTER_SECTION_ID}
       aria-labelledby="newsletter-heading"
       data-testid="newsletter-section"
-      // The contact page's first section since §NNN, right under its intro: no rule above it, as the page's head.
+      // The contact page's first section since §1099, right under its intro: no rule above it, as the page's head.
       sx={{ scrollMarginTop: 16 }}
     >
       {/* The contact page's sections each wear a glyph before their heading (§696): the megaphone here. */}
