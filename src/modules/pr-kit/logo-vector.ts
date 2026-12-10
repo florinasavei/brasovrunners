@@ -6,7 +6,7 @@ import { PR_KIT_COLOURS } from "@/theme/brand";
 
 /**
  * The kit's logo as vector paths (§1015): one of the SVGs `yarn brand:assets` wrote into `public/brand/kit/` — the club's own
- * artwork, its colours and its lines as the club approved them (§NNN) — read into what pdfkit's `doc.path()` draws the PDFs
+ * artwork, its colours and its lines as the club approved them (§1098) — read into what pdfkit's `doc.path()` draws the PDFs
  * from, so the logo on a sticker, on the poster and in the logo's own PDF is the very artwork of the SVG beside it, never a
  * raster.
  */

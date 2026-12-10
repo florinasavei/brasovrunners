@@ -6,7 +6,7 @@ import { readLogoVector } from "./logo-vector";
 
 /**
  * The logo as a vector PDF (§1015): one page exactly the size of the kit's SVG — 200 mm wide, as tall as its frame — and on it
- * the SVG's own paths in their own colours and lines (§NNN), drawn by pdfkit's `doc.path()`, the designer's margin around the
+ * the SVG's own paths in their own colours and lines (§1098), drawn by pdfkit's `doc.path()`, the designer's margin around the
  * drawing kept. Nothing else on the page and no background: a print shop places it as it would the SVG. The white one is white
  * on a white page — it is meant for a dark ground — unless it is asked on the club's colour (§1046, `ground: "primary"`): then
  * the whole page is filled first with that file's own ground, as its rectangle fills its frame.

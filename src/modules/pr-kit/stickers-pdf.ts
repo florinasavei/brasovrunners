@@ -16,7 +16,7 @@ import { kitLogoForPrint } from "./logo-vector";
 export async function renderStickerSheet(input: { sheet: StickerSheetKey; siteUrl: string; generatedAt: Date }): Promise<Buffer> {
   const sheet = STICKER_SHEETS[input.sheet];
   const onPrimary = sheet.ground === "primary";
-  // The kit's whole logo (`kitLogoForPrint`): on the primary its white-on-primary file, whose own accents keep their colour (§NNN).
+  // The kit's whole logo (`kitLogoForPrint`): on the primary its white-on-primary file, whose own accents keep their colour (§1098).
   const logo = await kitLogoForPrint();
   const vector = onPrimary ? logo.onGround : logo.onPaper;
   const logoInk = logo.ink;

@@ -5,7 +5,7 @@ import { CLUB_SLUG, PR_KIT_COLOURS } from "@/theme/brand";
  * at any time, even the volunteers can do that»): what the kit holds and what each file is called — pure, so the page, the
  * routes and the tests read one list.
  *
- * - **The logo**: two shapes — the whole logo, and its emblem alone (§NNN) — each in three inks, each as an SVG and a PNG
+ * - **The logo**: two shapes — the whole logo, and its emblem alone (§1098) — each in three inks, each as an SVG and a PNG
  *   (`yarn brand:assets` writes them into `public/brand/kit/`, `scripts/brand-kit.mjs`) and a PDF drawn on request from the
  *   same SVG; transparent, and the white one on the club's colour as well (`LOGO_GROUNDS`). The logo before it, «V1», stays
  *   downloadable as it was, folded under it as «învechit» (`V1_LOGO_FILES`).
@@ -44,7 +44,7 @@ export const V1_LOGO_FILES = (["logo", "mountains"] as const).flatMap((word) =>
     (ink === "white" ? (["none", "primary"] as const) : (["none"] as const)).map((ground) => {
       const tail = `${word}-${ink}${ground === "primary" ? "-on-primary" : ""}`;
       const [lies, saved] = [`${CLUB_SLUG}-${tail}`, `${CLUB_SLUG}-v1-${tail}`];
-      // Saved as «<slug>-v1-…» (§NNN): half its names are today's logo's, and a print shop must tell the two apart.
+      // Saved as «<slug>-v1-…» (§1098): half its names are today's logo's, and a print shop must tell the two apart.
       return { word, ink, ground, svg: `${lies}.svg`, png: `${lies}-${KIT_PNG_WIDTH}px.png`, saveAs: { svg: `${saved}.svg`, png: `${saved}-${KIT_PNG_WIDTH}px.png` } };
     }),
   ),

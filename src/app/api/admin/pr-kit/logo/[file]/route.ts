@@ -7,7 +7,7 @@ import { kitFilePath } from "@/modules/pr-kit/logo-vector";
 
 /**
  * «PR Kit» → «Logo» (§1015): one logo file, by its own name — `GET /api/admin/pr-kit/logo/<slug>-logo-primary.svg`, `…-4000px.png`
- * or `….pdf`, the whole logo or its emblem (§NNN), in the primary, white or black, the white also `-on-primary` (§1046). The SVG
+ * or `….pdf`, the whole logo or its emblem (§1098), in the primary, white or black, the white also `-on-primary` (§1046). The SVG
  * and the PNG are the files `yarn brand:assets` wrote (`public/brand/kit/`), public files all the same, handed out here as an
  * attachment under their slug name; the PDF is drawn here from the SVG.
  *

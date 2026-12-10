@@ -44,7 +44,7 @@ export async function kitDocument(info: { title: string; generatedAt: Date }, si
  * The logo's drawing — not its frame — laid into `box` (millimetres): the file's own paths under its own translation, scaled so
  * the drawing fills the box's width. Each path keeps its fill rule (the runners are even-odd) and brings its own colour — `hex`
  * colours only a path that names none — and the lines, the mountain and the dotted trail, are stroked as the file says, in the
- * file's order, so the PDF is the SVG beside it (§NNN).
+ * file's order, so the PDF is the SVG beside it (§1098).
  */
 export function drawLogo(doc: PDFKit.PDFDocument, vector: LogoVector, box: Box, hex: string): void {
   const scale = mm(box.width) / vector.drawing.width;

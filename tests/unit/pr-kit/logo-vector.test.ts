@@ -5,10 +5,10 @@ import { parseLogoSvg } from "@/modules/pr-kit/logo-vector";
 import { SYNTHETIC_BLUE, syntheticSvg } from "../../helpers/pr-kit-svg";
 
 /**
- * §1097, §NNN — a logo file read for the «PR Kit»'s PDFs with its own colours and lines (`parseLogoSvg`, `drawLogo`). A made-up
+ * §1097, §1098 — a logo file read for the «PR Kit»'s PDFs with its own colours and lines (`parseLogoSvg`, `drawLogo`). A made-up
  * file throughout (`tests/helpers/pr-kit-svg.ts`); the club's own files are read back by `brand-kit.test.ts`.
  */
-describe("§NNN a logo SVG, read for the PDFs", () => {
+describe("§1098 a logo SVG, read for the PDFs", () => {
   it("keeps each path's own colour, the group's fill inherited, and the dashed line with a phase of 0 or more", () => {
     const vector = parseLogoSvg(syntheticSvg("albastru"));
     // The hidden group and the title are left out: two filled shapes and the line.

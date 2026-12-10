@@ -19,7 +19,7 @@ import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, inPixels, kitColours, kitFileName, 
  *
  * It also writes the «PR Kit»'s logo files (§1015, `brand-kit.mjs`): the whole logo and its emblem in the primary, white
  * and black, as the club's own SVGs with a printed size and 4000-pixel PNGs, in `public/brand/kit/`, locked by their sha256;
- * and the browser tab's icons (§NNN): `src/app/icon.svg`, the emblem as it is, and `src/app/favicon.ico`, its 16, 32 and 48
+ * and the browser tab's icons (§1098): `src/app/icon.svg`, the emblem as it is, and `src/app/favicon.ico`, its 16, 32 and 48
  * pixel PNGs in one ICO.
  */
 
@@ -42,7 +42,7 @@ const OUTPUTS = [
     // For a message that still wants a blue band; the card's header is white since §189. No template links it
     // any more, but delivered emails do, so it stays in public/; its band is the club's `tints.emailBand`.
     background: colours.emailBand,
-    // Those emails size it 180 × 74: the first logo's frame, kept, the lockup fitted inside it, never squashed (§NNN).
+    // Those emails size it 180 × 74: the first logo's frame, kept, the lockup fitted inside it, never squashed (§1098).
     canvas: { height: 297, inner: { width: 720, height: 297 } },
   },
   {
@@ -51,7 +51,7 @@ const OUTPUTS = [
     width: 720,
     // The lockup on white, the email card's header (§189); no alpha, which dark themes composite badly.
     background: "#ffffff",
-    // Delivered emails size it 180 × 74, as the one above (§NNN).
+    // Delivered emails size it 180 × 74, as the one above (§1098).
     canvas: { height: 297, inner: { width: 720, height: 297 } },
   },
   {
@@ -131,7 +131,7 @@ for (const { source, target, width, background, canvas, fill } of lockOnly ? [] 
   logos and make them square so I can add them to youtube and so on, as a watermark»): the source inside a padded
   square, clipped to its crop, as an SVG and as PNGs — 150 × 150 with alpha (a video watermark), 800 × 800 with alpha,
   and 800 × 800 on the club's band (`tints.emailBand`, an avatar). Twice: the whole logo, and its emblem alone (the
-  mark's own white file, `logo.mark.onDark`, §NNN), which still reads at 150 pixels where the words do not.
+  mark's own white file, `logo.mark.onDark`, §1098), which still reads at 150 pixels where the words do not.
 */
 const SQUARES = [
   { name: "logo-white-square", source: "public/brand/logo-white.svg", pad: 0.1 },
@@ -196,7 +196,7 @@ if (!lockOnly) {
 }
 
 /*
-  The browser tab's icons (§NNN): `src/app/icon.svg` — a Next file convention nothing imports — is the emblem's file as it
+  The browser tab's icons (§1098): `src/app/icon.svg` — a Next file convention nothing imports — is the emblem's file as it
   is, and `src/app/favicon.ico` holds it at 16, 32 and 48 pixels, each a PNG in the ICO (Windows Vista's format, read by every
   browser since), for the clients that ask for `/favicon.ico` before they read the page.
 */

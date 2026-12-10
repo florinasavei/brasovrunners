@@ -24,7 +24,7 @@ type Props = Omit<ButtonProps, "startIcon" | "endIcon" | "component" | "href" | 
    */
   target?: "_blank";
   rel?: string;
-  /** With `href` only: the name a static file is saved under instead of opened — the «PR Kit»'s «V1» files (§NNN). */
+  /** With `href` only: the name a static file is saved under instead of opened — the «PR Kit»'s «V1» files (§1098). */
   download?: string;
 };
 

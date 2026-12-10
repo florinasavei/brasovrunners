@@ -22,7 +22,7 @@ export type HomeCountry = "RO";
 export type ClubLogoFile = {
   readonly src: string;
   readonly onDark: string;
-  /** The white drawing on the primary, as the club approved it (its own accents kept): the «PR Kit»'s file on colour (§NNN). Without it the kit lays `onDark` on the primary. */
+  /** The white drawing on the primary, as the club approved it (its own accents kept): the «PR Kit»'s file on colour (§1098). Without it the kit lays `onDark` on the primary. */
   readonly onPrimary?: string;
   readonly viewBox: string;
   readonly width: number;
@@ -118,7 +118,7 @@ export type ClubConfig = {
   readonly logo: {
     readonly lockup: ClubLogoFile;
     readonly mark: ClubLogoFile;
-    /** Where the «PR Kit» files of the club's logo before this one lie, frozen, under `public/` — folded on «PR Kit» as «V1» (§NNN). */
+    /** Where the «PR Kit» files of the club's logo before this one lie, frozen, under `public/` — folded on «PR Kit» as «V1» (§1098). */
     readonly previousKit?: string;
   };
 };

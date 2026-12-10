@@ -426,7 +426,7 @@ describe("§969 the logo's one box", () => {
     const nameFoot = plain.name.top + badgeLineHeight(plain.content.height * BADGE_LAYOUT.nameShare);
     const foot = plain.writing.top + plain.writing.height - plain.pad * BADGE_LAYOUT.footerLogoFootShare;
     // 67, the default: §965's box, as large as the room under «Nume:» allows — 30.3 × 8.9 mm, a third of the strip's width (the
-    // lockup «V2», 3.39 times as wide as tall, §NNN).
+    // lockup «V2», 3.39 times as wide as tall, §1098).
     expect(logo(67).width / MM).toBeCloseTo(30.31, 2);
     expect(logo(67).height / MM).toBeCloseTo(8.95, 2);
     expect(logo(67).top).toBeCloseTo(nameFoot, 9);

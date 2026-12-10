@@ -16,7 +16,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
  * BR-REQ-060-01, §1015 — «PR Kit» (the owner, 2026-11-20: «also put them in the backoffice website and call it "PR Kit" so we
  * can download it at any time»), through the real page, the real shell and the real routes — since §1097 the Organizer's and
  * the Administrators' alone (the owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and
- * organizers»), and since §NNN the club's new logo in the open, the one before it folded as «V1»:
+ * organizers»), and since §1098 the club's new logo in the open, the one before it folded as «V1»:
  *
  * - «PR Kit» stands in the top bar of the Organizer and the Administrators just before «Ghid», wearing its glyph; the
  *   «Voluntar», the «Redactor» and «Tehnic» have no such tab, no page and no file;
@@ -217,7 +217,7 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       state.actor = actor(role);
       state.youtube = CHANNEL;
       const html = await pageHtml();
-      // Six of today's logo, and six of the one before it in the fold (§NNN).
+      // Six of today's logo, and six of the one before it in the fold (§1098).
       expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(12);
       for (const { shape, ink } of logoVariants()) {
         expect(html).toContain(`src="/brand/kit/${logoFileName(shape, ink, "svg")}"`);
@@ -260,7 +260,7 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
     expect(html).toContain('href="/api/admin/pr-kit/poster?locale=en"');
   });
 
-  it("§NNN folds the logo before it as «Logo V1 — învechit»: its SVG and PNG saved as «…-v1-…», no PDF, no upload", async () => {
+  it("§1098 folds the logo before it as «Logo V1 — învechit»: its SVG and PNG saved as «…-v1-…», no PDF, no upload", async () => {
     state.actor = actor("ADMIN");
     const html = await pageHtml();
     expect(html).toContain('data-testid="pr-kit-logo-v1"');
@@ -335,7 +335,7 @@ describe("BR-REQ-060-01 §1015 the routes refuse on the server", () => {
   });
 
   it("finds nothing under any other name", async () => {
-    // The «V1» files are public files, never this route's (§NNN).
+    // The «V1» files are public files, never this route's (§1098).
     for (const name of ["logo.svg", "..%2F..%2Fclub%2Fclub.json", `${CLUB_SLUG}-logo-red.svg`, `${CLUB_SLUG}-mountains-primary.svg`, `${CLUB_SLUG}-v1-logo-primary.svg`]) {
       expect((await logo(name)).status).toBe(404);
     }
@@ -432,7 +432,7 @@ describe("§1015 the files", () => {
   });
 });
 
-describe("§NNN the stickers and the poster draw today's logo, its own lines", () => {
+describe("§1098 the stickers and the poster draw today's logo, its own lines", () => {
   it("fills the sheet on colour with the club's primary and keeps the white logo's own black accents; the paper sheets and the poster in its blue", async () => {
     state.youtube = CHANNEL;
     const fills = vi.spyOn(PDFDocument.prototype, "fill");

@@ -163,7 +163,7 @@ export const PALETTE = {
  * The palette.
  *
  * `blue` is the club's `primary`, taken from the club's own logo file, where it is the drawing's one
- * colour — `#0039ca` since the logo of §NNN (the owner, 2026-12-10: «use the new club color»), the pure
+ * colour — `#0039ca` since the logo of §1098 (the owner, 2026-12-10: «use the new club color»), the pure
  * sRGB `#0000ff` of the first logo before it (`brand.test.ts` holds the logo and the palette equal). It
  * is not sampled from the t-shirt, whose blue is a navy-to-cyan gradient: the supplied vector file
  * wins, because it is the only place the colour is stated as a value rather than photographed under a lamp.
@@ -654,10 +654,10 @@ export const SAFETY_PROGRAMME: { readonly ro: string; readonly en: string } = CL
  * `APP_BASE_URL` at the point of use, never by pasting a host in here.
  */
 export const LOGO = {
-  /** The full lockup: the emblem beside the club's name in its own lettering (since §NNN; the mountains over it before). */
+  /** The full lockup: the emblem beside the club's name in its own lettering (since §1098; the mountains over it before). */
   lockup: { ...CLUB.logo.lockup },
   /**
-   * The emblem alone, without the name: the runners over the mountain (since §NNN; the mountains alone before). The tab's icon
+   * The emblem alone, without the name: the runners over the mountain (since §1098; the mountains alone before). The tab's icon
    * and the square avatars; the header shows the lockup, because the club's name belongs in the club's own lettering
    * (`SiteHeader.tsx` records both attempts).
    */
@@ -667,12 +667,12 @@ export const LOGO = {
 /** The club's `logo` as the schema types it, its optional keys optional: a `club.json` without `previousKit` (a fork's) still compiles. */
 const LOGO_CONFIG: ClubConfig["logo"] = CLUB.logo;
 
-/** Where the «PR Kit» files of the logo before this one lie under `public/`, folded on «PR Kit» as «V1» (§NNN); null for a club without one. */
+/** Where the «PR Kit» files of the logo before this one lie under `public/`, folded on «PR Kit» as «V1» (§1098); null for a club without one. */
 export const PREVIOUS_LOGO_KIT: string | null = LOGO_CONFIG.previousKit ?? null;
 
 /**
  * The lockup's width over its height, to three decimals (§885): what a race number, a volunteer badge and the bib
- * designer's swatch size the logo by — 3.387 for Brașov's 1669.9 × 493 (§NNN; 2.424 for the first logo's 2880 × 1188). A
+ * designer's swatch size the logo by — 3.387 for Brașov's 1669.9 × 493 (§1098; 2.424 for the first logo's 2880 × 1188). A
  * club's own lockup brings its own (`club/club.json`'s `logo`), and the bib's band caps how tall it may stand
  * (`registrations/bib-geometry.ts`).
  */
@@ -680,7 +680,7 @@ export const LOGO_RATIO = Math.round((LOGO.lockup.width / LOGO.lockup.height) * 
 
 /**
  * Its height over its width, exactly (§885): how far below the lockup the PDFs start their title — 493 / 1669.9 since
- * §NNN (`src/theme/pdf/logo.png` is the lockup at 1200 wide).
+ * §1098 (`src/theme/pdf/logo.png` is the lockup at 1200 wide).
  */
 export const LOGO_HEIGHT_SHARE = LOGO.lockup.height / LOGO.lockup.width;
 
@@ -705,7 +705,7 @@ export const LOGO_HEIGHT_SHARE = LOGO.lockup.height / LOGO.lockup.width;
  * At 44px the lettering is about eleven pixels and reads; at 2.42:1 the logo is then ~107px wide,
  * which still leaves room for the navigation at 320px (BR-REQ-041-01 criterion 1). 40px since
  * §158 (the owner: "the header and the footer must be smaller, on mobile smaller still"):
- * ten pixels of lettering, ~97px wide. The logo of §NNN is 3.39:1 with its name on two lines: at 40px ~135px wide, at the
+ * ten pixels of lettering, ~97px wide. The logo of §1098 is 3.39:1 with its name on two lines: at 40px ~135px wide, at the
  * 30px floor ~102px.
  */
 export const HEADER_MARK_HEIGHT = "clamp(30px, 8vw, 40px)";

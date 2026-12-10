@@ -79,7 +79,7 @@ describe("§1015 the PR kit's files and names", () => {
     expect(KIT_PNG_WIDTH).toBe(SCRIPT_PNG_WIDTH);
   });
 
-  it("§NNN keeps the logo before it, «V1», by the names its files had: the old lockup and mountains, three inks, the white also on colour", () => {
+  it("§1098 keeps the logo before it, «V1», by the names its files had: the old lockup and mountains, three inks, the white also on colour", () => {
     expect(V1_LOGO_FILES).toHaveLength(8);
     expect(V1_LOGO_FILES[0]).toEqual({
       word: "logo",
@@ -90,7 +90,7 @@ describe("§1015 the PR kit's files and names", () => {
       saveAs: { svg: `${CLUB_SLUG}-v1-logo-primary.svg`, png: `${CLUB_SLUG}-v1-logo-primary-4000px.png` },
     });
     expect(V1_LOGO_FILES.filter(({ ground }) => ground === "primary").map(({ svg }) => svg)).toEqual([`${CLUB_SLUG}-logo-white-on-primary.svg`, `${CLUB_SLUG}-mountains-white-on-primary.svg`]);
-    // Saved as «<slug>-v1-…», never under a name today's logo downloads under — half the names they lie by are today's (§NNN) —
+    // Saved as «<slug>-v1-…», never under a name today's logo downloads under — half the names they lie by are today's (§1098) —
     // and the route serves none of the names they are saved as.
     for (const { svg, png, saveAs } of V1_LOGO_FILES) {
       if (svg.includes("-mountains-")) expect(parseLogoFile(svg), svg).toBeNull();

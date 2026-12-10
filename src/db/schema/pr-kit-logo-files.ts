@@ -15,7 +15,7 @@ export const PR_KIT_FILE_NAME_MAX = 200;
  * **here, in the database, and never in the repository or the bucket** — the repository is public, and so are the bucket's
  * reads, so a file in either is published.
  *
- * **Read and written by nothing since §NNN** (the owner, 2026-12-10: «we can use it now, just put the V2 everywhere, repo,
+ * **Read and written by nothing since §1098** (the owner, 2026-12-10: «we can use it now, just put the V2 everywhere, repo,
  * everywhere!»): the logo is the club's public files now (`public/brand/`, `club.json`'s `logo`), and the upload is gone. The table
  * stays only until a contraction drops it (AGENTS.md §7.6: a migration expands or contracts, never both, and the code that read
  * it ships first).

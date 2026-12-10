@@ -17,7 +17,7 @@ describe("BR-REQ-070-02 criterion: the header's logo under the new look", () => 
     expect(source).not.toContain("UNDER_LOOK");
   });
 
-  it("draws it as its box's background, never a picture a right click could open in a new tab (§NNN)", () => {
+  it("draws it as its box's background, never a picture a right click could open in a new tab (§1098)", () => {
     expect(source).toContain("backgroundImage: `url(${variant.src})`");
     expect(source).not.toMatch(/<img\s|component="img"|from "next\/image"/);
     expect(source).toContain("<LogoLink label={CLUB_NAME}");

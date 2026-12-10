@@ -66,7 +66,7 @@ const V1_SHAPE_WORDS = { logo: "lockup", mountains: "mountains" } as const;
  * the admins and organizers»; `canOpenPrKit`), asserted here and again by every route a link below leads to
  * (`modules/pr-kit/http.ts`, BR-REQ-060-01).
  *
- * **The logo** (§NNN): the club's logo as `yarn brand:assets` writes it from the club's own files — the whole logo and its emblem —
+ * **The logo** (§1098): the club's logo as `yarn brand:assets` writes it from the club's own files — the whole logo and its emblem —
  * and below it, folded, the logo before it as «Logo V1 — învechit», its files as they were (`club.json`'s `logo.previousKit`; a
  * club without one has no fold). The team's undertaking (§1006) stands
  * in front of it as in front of every page: `requireStaff` sends a colleague who owes it there.
@@ -106,7 +106,7 @@ export default async function PrKitPage({ params }: Props) {
     };
   };
   /**
-   * A «V1» tile on one ground: its picture and its two files as they lie in `PREVIOUS_LOGO_KIT`, saved as «…-v1-…» (§NNN). Its
+   * A «V1» tile on one ground: its picture and its two files as they lie in `PREVIOUS_LOGO_KIT`, saved as «…-v1-…» (§1098). Its
    * blue is the old one, not the club's: said so, and its file on colour shown on its own ground, never framed in today's blue.
    */
   const v1Face = (kit: string, file: (typeof V1_LOGO_FILES)[number]): LogoTileFace => {

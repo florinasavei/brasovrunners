@@ -7,7 +7,7 @@ import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, KIT_WIDTH_MM, frameOf, inPixels, ki
 import { parseLogoSvg } from "@/modules/pr-kit/logo-vector";
 
 /**
- * BR-REQ-101-01 (§885, §1015, §NNN) — the «PR Kit»'s logo files are the club's own artwork, as `yarn brand:assets` wrote it.
+ * BR-REQ-101-01 (§885, §1015, §1098) — the «PR Kit»'s logo files are the club's own artwork, as `yarn brand:assets` wrote it.
  *
  * - **Never re-drawn**: the primary is the club's `src`, the white its `onDark`, the white on colour its `onPrimary` (the accents the
  *   club approved kept), the black `src` with every colour it names made black; the designer's frame is kept, only a printed size
@@ -24,7 +24,7 @@ const corners = (width: number, height: number, length: number) => [0, (width - 
 /** A pixel's colour as the file's within one step a channel: the renderer rounds `#0039ca` to `#0039c9` here and there. */
 const near = (pixel: Buffer, hex: string) => [1, 3, 5].every((start, index) => Math.abs(pixel[index] - Number.parseInt(hex.slice(start, start + 2), 16)) <= 1);
 
-describe("BR-REQ-101-01 §NNN the kit's committed files", () => {
+describe("BR-REQ-101-01 §1098 the kit's committed files", () => {
   for (const { key: shape, drawing } of KIT_SHAPES as Array<{ key: "lockup" | "emblem"; drawing: "lockup" | "mark" }>) {
     const files = club.logo[drawing];
     const sources = { src: read(files.src), onDark: read(files.onDark), onPrimary: read(files.onPrimary) };
@@ -77,7 +77,7 @@ describe("BR-REQ-101-01 §NNN the kit's committed files", () => {
   }
 });
 
-describe("BR-REQ-101-01 §NNN the kit's pieces", () => {
+describe("BR-REQ-101-01 §1098 the kit's pieces", () => {
   it("makes every colour a file names one ink — attributes and styles, fills and strokes — and leaves none alone", () => {
     const svg = '<svg viewBox="0 0 10 10"><g fill="#0039CA"><path d="M0 0H5" stroke="#abc" style="fill:#123456;stroke: #ffffff"/><path d="M1 1" fill="none"/></g></svg>';
     expect(recolour(svg, "#000000")).toBe('<svg viewBox="0 0 10 10"><g fill="#000000"><path d="M0 0H5" stroke="#000000" style="fill:#000000;stroke:#000000"/><path d="M1 1" fill="none"/></g></svg>');

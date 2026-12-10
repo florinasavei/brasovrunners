@@ -4,7 +4,7 @@
  * writes them into `public/brand/kit/`; `brand-assets-lock.mjs` locks their sha256 beside the sources'; the backoffice's
  * «PR Kit» hands them out and draws the same SVGs into its PDFs with pdfkit.
  *
- * **The artwork as the club approved it** (§NNN): each file is one of the club's own sources (`club.json`'s `logo.lockup`
+ * **The artwork as the club approved it** (§1098): each file is one of the club's own sources (`club.json`'s `logo.lockup`
  * and `logo.mark`) — the primary is `src`, the white `onDark`, the white on the primary `onPrimary` (or, for a club without
  * one, the white with the primary filling its frame) — and the black is `src` with every colour it names made black, the one
  * colour a stamp has. Nothing is re-drawn, re-framed or re-measured: the frame is the designer's, margin included, and only

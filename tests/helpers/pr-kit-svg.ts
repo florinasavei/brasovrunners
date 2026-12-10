@@ -1,5 +1,5 @@
 /**
- * The «PR Kit»'s logo reader in the tests (§1097, §NNN): a made-up logo file in the shape the club's own take — groups carrying the
+ * The «PR Kit»'s logo reader in the tests (§1097, §1098): a made-up logo file in the shape the club's own take — groups carrying the
  * fill, a dashed stroked path, a hidden group, a ground for the file on colour — drawn as two rectangles and a line.
  */
 

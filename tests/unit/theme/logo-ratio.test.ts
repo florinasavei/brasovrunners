@@ -11,7 +11,7 @@ import { LOGO, LOGO_HEIGHT_SHARE, LOGO_RATIO } from "@/theme/brand";
  * BR-REQ-101-01 (§885): the logo's proportions are read from `club/club.json` wherever the code sized the lockup by
  * hand — the race number, the volunteer badge, the bib designer's swatch and the two PDFs — and not a point moved.
  *
- * Each ratio is `LOGO` rounded to three decimals — 2.424 for the first logo's 2880 × 1188, 3.387 for the logo of §NNN,
+ * Each ratio is `LOGO` rounded to three decimals — 2.424 for the first logo's 2880 × 1188, 3.387 for the logo of §1098,
  * 1669.9 × 493; the PDFs read the lockup's exact share. The literals below are today's geometry.
  */
 describe("BR-REQ-101-01: the logo's proportions come from the club's file, and every geometry number is today's (§885)", () => {

@@ -75,7 +75,7 @@ async function navigationPages(locale: Locale) {
  * (`CLUB_NAME`, §369), so assistive technology announces it spelled properly, and never the
  * artwork.
  *
- * The SVG is a CSS background, neither `next/image` nor an `<img>` (§NNN): an SVG leaves the
+ * The SVG is a CSS background, neither `next/image` nor an `<img>` (§1098): an SVG leaves the
  * image optimizer nothing to do, and serving one through `next/image` requires
  * `dangerouslyAllowSVG`, which turns on SVG rendering for *every* remote image the app might ever
  * load — a large door to open for one logo; and a background offers no «open image in new tab».
@@ -186,7 +186,7 @@ export default async function SiteHeader() {
             Two files, one shown: the blue lockup by day and the white one after dark, chosen
             by the `data-dark` attribute the theme puts on <html> (§93) — CSS, so the swap
             happens with the scheme and never after it. Each is the box's background, not an
-            <img> (§NNN; the owner, 2026-12-10: «on the website it would be best to not be able
+            <img> (§1098; the owner, 2026-12-10: «on the website it would be best to not be able
             to "open image in new tab"»): a right click offers the link, never the picture. A
             deterrent, not a lock — the file is public. The box keeps the artwork's own
             proportions, so the header does not reflow while the SVG loads, and a differently
@@ -210,7 +210,7 @@ export default async function SiteHeader() {
                 backgroundSize: "contain",
                 backgroundRepeat: "no-repeat",
                 backgroundPosition: "left center",
-                // On paper too: browsers leave a background off a printout unless the element asks (§NNN).
+                // On paper too: browsers leave a background off a printout unless the element asks (§1098).
                 printColorAdjust: "exact",
                 WebkitPrintColorAdjust: "exact",
                 [variant.hideOn]: { display: "none" },
@@ -274,7 +274,7 @@ export default async function SiteHeader() {
           The scheme switch left this row for the footer's bottom-left corner (§115), and on a
           phone the language switcher has now followed it to the bottom-right (§262).
 
-          On a phone the header row is 328 pixels of which the lockup took 63 (about 102 since «V2», §NNN): the switcher's
+          On a phone the header row is 328 pixels of which the lockup took 63 (about 102 since «V2», §1098): the switcher's
           46 were the difference between "Contact" being on the row and being in the ☰ menu, and
           the owner asked for all three sections — "ar fi fain sa le avem pe toate, eventual
           mutăm selectorul de limbi in dreapta jos". From `sm` up there is room for both, and a

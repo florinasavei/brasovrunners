@@ -507,7 +507,7 @@ describe("the brand assets the theme points at exist", () => {
     });
   }
 
-  it("keeps the browser-tab icon identical to the emblem (§NNN)", () => {
+  it("keeps the browser-tab icon identical to the emblem (§1098)", () => {
     // `src/app/icon.svg` is a Next file convention: nothing imports it, so a new logo in
     // public/brand/ leaves the old one in the tab and no compiler notices. This is the only
     // thing that does. The emblem, not the whole logo: a tab is square, the lockup 3.4:1.

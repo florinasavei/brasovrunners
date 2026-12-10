@@ -128,7 +128,7 @@ describe("BR-REQ-101-01: club/club.json is a club the platform can run (§882)",
       SAFETY_PROGRAMME: CLUB.safetyProgramme,
     });
     expect(CLUB_SHORT_FORMS).toEqual({ city: "bv", nicknames: ["bvr"] });
-    // The two drawings; the folder of the logo before them (§NNN) is its own constant, null for a club that never had one.
+    // The two drawings; the folder of the logo before them (§1098) is its own constant, null for a club that never had one.
     expect(LOGO).toEqual({ lockup: CLUB.logo.lockup, mark: CLUB.logo.mark });
     expect(PREVIOUS_LOGO_KIT).toBe(CLUB.logo.previousKit ?? null);
     expect({ CLUB_LOCALITY, CLUB_COUNTY, CLUB_COUNTY_CODE, HOME_COUNTRY, HOME_COUNTRY_NAME, ID_DOCUMENT_EXAMPLE }).toEqual({

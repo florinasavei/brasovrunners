@@ -191,7 +191,7 @@ export const BADGE_LAYOUT = {
   logoShare: 0.68,
   logoRatio: LOGO_RATIO,
   /**
-   * The logo's widest, of the band between the pads (§NNN): a tall badge's header is tall, and the lockup «V2» is 3.4 times as
+   * The logo's widest, of the band between the pads (§1098): a tall badge's header is tall, and the lockup «V2» is 3.4 times as
    * wide as tall — past this the logo is as wide as this and shorter, and the race's title keeps the other half. The two strips'
    * logos are under it, and draw as they drew.
    */
