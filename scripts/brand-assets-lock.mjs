@@ -16,7 +16,16 @@ import { KIT_DIR, kitFiles } from "./brand-kit.mjs";
  */
 
 /** The SVG sources the rasters are drawn from, repository-relative. */
-export const BRAND_SOURCES = ["public/brand/logo.svg", "public/brand/logo-white.svg", "public/brand/email-cannot-come.svg", "public/brand/email-reconfirm.svg"];
+export const BRAND_SOURCES = [
+  "public/brand/logo.svg",
+  "public/brand/logo-white.svg",
+  "public/brand/logo-on-primary.svg",
+  "public/brand/logo-mark.svg",
+  "public/brand/logo-mark-white.svg",
+  "public/brand/logo-mark-on-primary.svg",
+  "public/brand/email-cannot-come.svg",
+  "public/brand/email-reconfirm.svg",
+];
 
 /** The club's own file, as the script and the lock read it. */
 export function clubConfig(root) {

@@ -340,8 +340,8 @@ describe("§965 «Logo-ul clubului jos, ca filigran» in the designer", () => {
   it("keeps the chosen level selected, says it in its fold's closed line — never in the writing area's — and draws the preview with it", async () => {
     const page = await draw({ ...DEFAULT_BADGE_DESIGN, footerLogo: "medium" });
     expect(options(page).filter((option) => option.selected).map((option) => option.value)).toEqual(["medium"]);
-    // The share of the badge's width it is drawn at (§969): on the default strip §965's box is a quarter of it.
-    expect(logoFold(page)).toContain("Mediu · 24% (cât încape)");
+    // The share of the badge's width it is drawn at (§969): on the default strip §965's box is a third of it.
+    expect(logoFold(page)).toContain("Mediu · 34% (cât încape)");
     expect(page).toMatch(/badges\/preview\?[^"]*footerLogo=medium/);
     // «Locul pentru nume» says its own look alone.
     expect(page).toContain("O linie subțire pentru nume");
@@ -367,7 +367,7 @@ describe("§965 «Logo-ul clubului jos, ca filigran» in the designer", () => {
     ]);
     expect(page).toContain("The club&#x27;s logo at the bottom, as a watermark");
     expect(page).toContain("The club&#x27;s logo, large and pale, at the bottom of the badge. The name written in marker reads over it.");
-    expect(logoFold(page)).toContain("Strong · 24% (as much as fits)");
+    expect(logoFold(page)).toContain("Strong · 34% (as much as fits)");
     expect(page).not.toContain("A thin line for the name · ");
   });
 });
@@ -450,14 +450,14 @@ describe("§969 «Logo-ul clubului (filigran)», a fold of its own, with the log
   it("says the level in its closed line and, while the logo is drawn, the share of the badge's width it is drawn at — never a size it is not", async () => {
     expect(heading(await draw())).toContain("Fără");
     expect(heading(await draw())).not.toContain("%");
-    // The default 90 mm strip at 67: §965's box under «Nume:», a quarter of the width — the room keeps it under the size asked.
-    expect(heading(await draw({ ...DEFAULT_BADGE_DESIGN, footerLogo: "medium" }))).toContain("Mediu · 24% (cât încape)");
+    // The default 90 mm strip at 67: §965's box under «Nume:», a third of the width — the room keeps it under the size asked.
+    expect(heading(await draw({ ...DEFAULT_BADGE_DESIGN, footerLogo: "medium" }))).toContain("Mediu · 34% (cât încape)");
     // A size typed is drawn as typed while the white holds it, and past the writing area's height as much as it holds.
     expect(heading(await draw({ ...DEFAULT_BADGE_DESIGN, footerLogo: "faint", footerLogoSizePct: 10 }))).toContain("Puțin vizibil · 10%");
     const typed = heading(await draw({ ...DEFAULT_BADGE_DESIGN, footerLogo: "medium", footerLogoSizePct: 30 }));
     expect(typed).toContain("Mediu · 30%");
     expect(typed).not.toContain("cât încape");
-    expect(heading(await draw({ ...DEFAULT_BADGE_DESIGN, footerLogo: "strong", footerLogoSizePct: 90 }))).toContain("Bine vizibil · 36% (cât încape)");
+    expect(heading(await draw({ ...DEFAULT_BADGE_DESIGN, footerLogo: "strong", footerLogoSizePct: 90 }))).toContain("Bine vizibil · 50% (cât încape)");
     // A tall badge holds §965's two thirds at 67.
     expect(heading(await draw({ ...DEFAULT_BADGE_DESIGN, size: "custom", customWidthMm: 90, customHeightMm: 287, footerLogo: "medium" }))).toContain("Mediu · 67%");
     // A space that leaves less than a readable logo draws none, and the line says so.
@@ -483,10 +483,10 @@ describe("§969 «Logo-ul clubului (filigran)», a fold of its own, with the log
   });
 
   it("speaks English", async () => {
-    const page = await draw({ ...DEFAULT_BADGE_DESIGN, footerLogo: "medium", footerLogoSizePct: 50 }, "en");
+    const page = await draw({ ...DEFAULT_BADGE_DESIGN, footerLogo: "medium", footerLogoSizePct: 60 }, "en");
     expect(heading(page)).toContain("The club&#x27;s logo (watermark)");
-    // 50 % of the default strip is more than its writing area's height holds: 36 %, as much as fits.
-    expect(heading(page)).toContain("Medium · 36% (as much as fits)");
+    // 60 % of the default strip is more than its writing area's height holds: 50 %, as much as fits.
+    expect(heading(page)).toContain("Medium · 50% (as much as fits)");
     expect(heading(await draw({ ...DEFAULT_BADGE_DESIGN, footerLogo: "medium", footerLogoPaddingMm: 5 }, "en"))).toContain("Medium · does not fit");
     const fold = logoFold(page);
     for (const words of [

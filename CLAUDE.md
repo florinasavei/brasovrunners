@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.64-2026-12-09 -->
+<!-- PROJECT_BASELINE: BR-V5.65-2026-12-10 -->
 
 # CLAUDE.md — start here if you are an AI coding agent
 
-**Baseline `BR-V5.64-2026-12-09`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
+**Baseline `BR-V5.65-2026-12-10`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
 
 Brașov Runners: a bilingual website and free event-registration platform for a small running
 club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material UI.
