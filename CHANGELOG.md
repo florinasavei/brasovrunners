@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.70-2026-12-10
+
+- **A bigger logo in the same header** — the header shows the logo's drawing without its file's margin, and the gap under it is gone: 67 pixels of drawing where 53 were, centred in the bar, which stays 76; a phone's logo keeps its width. §1103.
 ## BR-V5.69-2026-12-10
 
 - **«Cronologie» follows the club's file by itself** — «Textul vine din fișierul clubului», a tick that stays, replaces the one-off «Ia textul din fișierul clubului la salvare»; migration 0236 switches it on for the live page, so the 22 May 2023 landmark and the new logo show without anybody saving. And «gratuite» / "free" no longer says «întotdeauna» / "always" on «Alergări» and the home page. §1102.

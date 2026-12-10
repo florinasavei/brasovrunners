@@ -711,8 +711,39 @@ export const LOGO_HEIGHT_SHARE = LOGO.lockup.height / LOGO.lockup.width;
  * 30px floor ~102px. Up to 60px since §1099 (the owner, 2026-12-10, on a desktop: «e prea mic logo-ul aici. voiam sa se
  * vada mai mare»): ~203px wide from a 667px window, the header ~68px tall, inside `HEADER_CLEARANCE_PX`; a 320px phone
  * keeps the 30px floor, so the navigation keeps its room there.
+ *
+ * The drawing's own height since §1103 (the owner, 2026-12-10: «I need less padding on the logo, especially on the Y axis,
+ * cuz I can't see the details there»): the header shows the ink without the file's clear space (`HEADER_LOGO_FRAME`), so
+ * 67px of drawing where 60px of file held 53. 67 is the header's 76 (`HEADER_CLEARANCE_PX.sm`, unchanged) less its 4px
+ * padding twice and its 1px rule; 8.2vw keeps a phone's logo exactly as wide as 9vw of the whole file was (119px at 390),
+ * and the 27px floor ~100px wide at 320, where the navigation keeps «Alergări» on the row.
  */
-export const HEADER_MARK_HEIGHT = "clamp(30px, 9vw, 60px)";
+export const HEADER_MARK_HEIGHT = "clamp(27px, 8.2vw, 67px)";
+
+/** A `viewBox` string as its four numbers: x, y, width, height. */
+const boxOf = (box: string) => box.trim().split(/[\s,]+/).map(Number);
+
+/**
+ * How a box shows a logo file as its background, cut to the drawing's ink (§1103): the box's proportions are the ink's,
+ * and the file is drawn larger than the box and shifted, so its clear space falls outside. `ink` left out, the whole file.
+ * Percentages, so the one frame holds at every height the clamp gives.
+ */
+export function logoFrame(file: { readonly viewBox: string; readonly ink?: string }) {
+  const [vx, vy, vw, vh] = boxOf(file.viewBox);
+  const [ix, iy, iw, ih] = boxOf(file.ink ?? file.viewBox);
+  const percent = (value: number) => `${Math.round(value * 10000) / 100}%`;
+  // A background larger than its box sits at p% when its own p% point meets the box's: the clear space before the ink
+  // over all the clear space on that axis. None on an axis, nothing to shift.
+  const at = (before: number, slack: number) => percent(slack > 0 ? before / slack : 0);
+  return {
+    aspectRatio: `${iw} / ${ih}`,
+    backgroundSize: `${percent(vw / iw)} ${percent(vh / ih)}`,
+    backgroundPosition: `${at(ix - vx, vw - iw)} ${at(iy - vy, vh - ih)}`,
+  } as const;
+}
+
+/** The site header's lockup: the drawing without the file's clear space, when `club.json` says where its ink lies (§1103). */
+export const HEADER_LOGO_FRAME = logoFrame(LOGO.lockup);
 /**
  * What clears the sticky site header, in pixels, below `sm` and from `sm` up: the theme's
  * `scroll-padding-top` (`theme.ts`) and the toasts' top offset (`ToastRegion`) read this one
