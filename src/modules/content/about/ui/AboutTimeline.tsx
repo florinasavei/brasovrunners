@@ -1,8 +1,10 @@
+import FlagIcon from "@mui/icons-material/Flag";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { CLUB_TIME_ZONE, calendarDayIn, calendarDayWords, formatCalendarDay } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
 import RichText from "@/modules/content/rich-text/ui/RichText";
+import { FOLD_GLYPH_INLINE_SX } from "@/shared/ui/disclosure";
 import { TIMELINE_LINE } from "@/theme/brand";
 import { type Timeline, type TimelineStep, todayIndex, yearsAgoWords } from "../timeline";
 import { TimelineFilter, type TimelineFilterOption } from "./TimelineFilter";
@@ -11,7 +13,8 @@ import { TimelineToday, TimelineYearsAgo } from "./TimelineNow";
 /**
  * «Cronologie» as a line (§1081, `timeline.ts`): one rail down the left, a point on it for each year, each step and today. A year
  * is a filled point with its number and how long ago it was («acum 3 ani»); a step a ring with its day over its words; the
- * landmark (§1069) a filled point over a pale band; «Azi» the last point, filled and haloed, with today's date. The rail runs from
+ * landmark (§1069) a filled point over a pale band, its day after a flag (§NNN; the owner, 2026-12-10, of the club's first run:
+ * «eventual și ceva icon aici»); «Azi» the last point, filled and haloed, with today's date. The rail runs from
  * the first point to the last, never past them. The words are the club's, drawn by the site's renderer as the editor wrote them;
  * what depends on the day is the browser's (`TimelineNow`). A Server Component: the line is CSS on lists, no picture. A step of an
  * event (§1083) says the event by its day, and over a line that names any, the filters (`TimelineFilter`): the club's own steps,
@@ -92,6 +95,7 @@ function Step({ step }: { step: TimelineStep }) {
     <>
       {(step.day || step.category) && (
         <Typography component="p" sx={step.landmark ? { ...DAY_SX, color: "primary.main" } : DAY_SX}>
+          {step.landmark && <FlagIcon aria-hidden data-testid="timeline-landmark-flag" sx={FOLD_GLYPH_INLINE_SX} />}
           {step.day}
           {step.day && step.category && " · "}
           {step.category && (
