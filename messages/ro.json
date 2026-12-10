@@ -12115,8 +12115,8 @@
       "toTextTitle": "Transformi „{section}” în text?",
       "toTextBody": "Pagina se salvează: datele de pe card devin o secțiune de text, în locul lui, pe care o editați liber. Cardul automat rămâne aici, ascuns; îl puteți pune la loc oricând.",
       "toTextConfirm": "Salvează și transformă în text",
-      "fromFile": "Ia textul din fișierul clubului la salvare",
-      "fromFileHelp": "Textul secțiunii, în ambele limbi, devine cel din fișierul clubului, cu tot ce s-a adăugat acolo între timp; titlul rămâne. Ce ați scris aici în ea se pierde.",
+      "fromFile": "Textul vine din fișierul clubului",
+      "fromFileHelp": "Bifată, secțiunea arată, în ambele limbi, textul din fișierul clubului și se actualizează singură la fiecare versiune a site-ului; ce scrieți aici în ea nu se păstrează. Titlul rămâne.",
       "fromFileTitle": "Iei textul secțiunii „{section}” din fișierul clubului?",
       "fromFileBody": "Pagina se salvează, iar textul secțiunii, în ambele limbi, e înlocuit cu cel din fișierul clubului. Ce ați scris aici în ea se pierde; titlul rămâne.",
       "fromFileConfirm": "Salvează și ia din fișier"

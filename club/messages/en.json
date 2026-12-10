@@ -3,11 +3,11 @@
   "Home": {
     "meta": {
       "title": "{club} — group runs in Brașov",
-      "description": "The club's group runs, mountain outings and special events, with the next run and the weather at the start. Always free."
+      "description": "The club's group runs, mountain outings and special events, with the next run and the weather at the start. Free."
     },
     "hero": {
       "headline": "We run together in Brașov",
-      "subline": "Group runs, mountain outings and special events organised by the club — always free. Come to your first run; we'll be waiting."
+      "subline": "Group runs, mountain outings and special events organised by the club — free. Come to your first run; we'll be waiting."
     },
     "special": {
       "intro": "Races, mountain outings and everything that does not repeat every week."
@@ -24,7 +24,7 @@
     }
   },
   "Events": {
-    "intro": "Runs, trail outings and training sessions organised by the club — always free.",
+    "intro": "Runs, trail outings and training sessions organised by the club — free.",
     "calendar": {
       "look": {
         "mottoRest": "together in Brașov."

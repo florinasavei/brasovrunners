@@ -9,6 +9,7 @@ import {
   ABOUT_PAGE_SETTING_KEY,
   type AboutPageSettings,
   type AboutSection,
+  aboutFileText,
   aboutPageOnSite,
   aboutSectionsShown,
   readAboutPageSettings,
@@ -40,8 +41,13 @@ function cardsOf(settings: AboutPageSettings): Card[] {
     titleEn: section.title.en,
     ...(section.kind === "text" ? { bodyRoBody: JSON.stringify(section.body.ro), bodyEnBody: JSON.stringify(section.body.en) } : {}),
     ...(section.visible ? { visible: "on" } : {}),
+    // «Textul vine din fișierul clubului», ticked on a section that follows the club's file (§1102).
+    ...(section.kind === "text" && section.followsFile ? { fromFile: "on" } : {}),
   }));
 }
+
+/** A card with «Textul vine din fișierul clubului» unticked, as the club unticks it to write the text itself (§1102). */
+const untick = (card: Card): Card => Object.fromEntries(Object.entries(card).filter(([key]) => key !== "fromFile"));
 
 /** A new card, as «Adaugă o secțiune» posts it. */
 const newCard = (ro: string, en: string, extra: Card = {}): Card => ({ titleRo: "", titleEn: "", bodyRoBody: JSON.stringify(doc(ro)), bodyEnBody: JSON.stringify(doc(en)), ...extra });
@@ -255,7 +261,7 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     const seed = loaded.sections.find((section) => section.id === id)!;
     // The page saved with that section written by hand, as on a site whose club wrote it in the admin, and one of the club's own.
     const byHand = (card: Card): Card =>
-      card.id === id ? { ...card, titleRo: "Istoria", titleEn: "History", bodyRoBody: JSON.stringify(doc("Scris de mână.")), bodyEnBody: JSON.stringify(doc("Written by hand.")) } : card;
+      card.id === id ? { ...untick(card), titleRo: "Istoria", titleEn: "History", bodyRoBody: JSON.stringify(doc("Scris de mână.")), bodyEnBody: JSON.stringify(doc("Written by hand.")) } : card;
     const written = await save("COPYWRITER", 1, [...cardsOf(loaded).map(byHand), newCard("Al nostru.", "Ours.")]);
     expect(written.sections.find((section) => section.id === id)).toMatchObject({ body: pair("Scris de mână.", "Written by hand.") });
     const own = written.sections.at(-1)!;
@@ -277,6 +283,30 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     const refused = await refusal(save("COPYWRITER", 3, ticked(cardsOf(taken), own.id)));
     expect(isDomainError(refused) && refused.code).toBe("VALIDATION_ERROR");
     expect((await readAboutPageSettings(db)).version).toBe(3);
+  });
+
+  it("follows the club's file at every read while «Textul vine din fișierul clubului» stays ticked; unticked, the posted words stay (§1102)", async () => {
+    const id = fromFile[0];
+    if (!id) return;
+    // A page saved with «Cronologie» at an older text and ticked to follow, as the release's migration 0236 leaves one.
+    const stale = { kind: "text", id, visible: true, title: { ro: "Istoria", en: "History" }, body: pair("Vechi.", "Old."), followsFile: true };
+    await db.insert(platformSettings).values({ key: ABOUT_PAGE_SETTING_KEY, value: { status: "PUBLISHED", version: 4, sections: [{ kind: "facts", id: "facts", visible: true }, stale] } });
+    const loaded = await readAboutPageSettings(db);
+    expect(loaded.sections.find((section) => section.id === id)).toEqual({ ...stale, body: aboutFileText(id) });
+    expect(aboutSectionsShown(loaded, "ro").find((section) => section.id === id)).toMatchObject({ body: aboutFileText(id)?.ro });
+
+    // Saved as the screen posts it, the tick on: nothing new, nothing written.
+    expect(await save("ADMIN", 4, cardsOf(loaded))).toMatchObject({ version: 4 });
+    expect(await audits("about_page.saved")).toHaveLength(0);
+
+    // Unticked and written: the club's words from then on, at every read; the tick's end audited by id, never the words.
+    const own = cardsOf(loaded).map((card) => (card.id === id ? { ...untick(card), bodyRoBody: JSON.stringify(doc("Al nostru.")), bodyEnBody: JSON.stringify(doc("Ours.")) } : card));
+    expect(await save("ADMIN", 4, own)).toMatchObject({ version: 5 });
+    const read = (await readAboutPageSettings(db)).sections.find((section) => section.id === id);
+    expect(read).toEqual({ kind: "text", id, visible: true, title: { ro: "Istoria", en: "History" }, body: pair("Al nostru.", "Ours.") });
+    expect(read).not.toHaveProperty("followsFile");
+    const [audit] = await audits("about_page.saved");
+    expect(audit).toMatchObject({ metadataJson: { version: 5, fromFile: [], leftFile: [id], changed: [id] } });
   });
 
   it("refuses a save against a version another press has moved past (CONFLICT), the newer words kept", async () => {

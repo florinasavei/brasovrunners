@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.68-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.69-2026-12-10 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V5.68-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.69-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -156,6 +156,11 @@ Binding consequences:
 - Barrel files, runtime dispatch tables in place of literals, metaprogramming, and inheritance beyond one level are rejected in review.
 
 Practice guidance: [`docs/PRACTICES.md` § Code priorities](./docs/PRACTICES.md#code-priorities).
+
+**A second standing instruction, of 2026-12-10** (the owner, of a backoffice step a release had left them: «fa tu asta pt
+mine… tine minte!», `DECISIONS.md` §1102): **nothing is handed to the owner that a release can do itself.** A text the club's file
+writes reaches the page by itself; a step a migration can take, it takes; the message to the owner names only what is truly the
+club's — an approval, an account, a decision.
 
 ### 1.6 Versioning
 
