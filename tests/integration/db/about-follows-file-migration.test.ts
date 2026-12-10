@@ -9,7 +9,7 @@ import { auditMigration } from "../../../scripts/migration-check.mjs";
 import { ABOUT_PAGE_SETTING_ENTITY_ID, aboutFileText, parseAboutPageSettings } from "@/modules/content/about/page-settings";
 
 /**
- * Migration `0236_about_follows_file` (§NNN), proven on real PostgreSQL (PGlite): a saved «Despre noi» whose «Cronologie»
+ * Migration `0236_about_follows_file` (§1102), proven on real PostgreSQL (PGlite): a saved «Despre noi» whose «Cronologie»
  * (`origins`) kept the text of an earlier save is marked to follow the club's file — the page then reads the file's text in its
  * place — and its version moves by one, every other section and word as it was; one audit row with no actor names the section
  * by id. Run again it changes nothing; a row with no saved sections, or none called `origins`, is left alone; the file only

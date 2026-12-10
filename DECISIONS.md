@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.68-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.69-2026-12-10 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.68-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.69-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32911,3 +32911,30 @@ Baseline `BR-V5.67-2026-12-10`.
 **Tests.** `tests/unit/content/about-page.test.ts`: the fact, its link and its note, in both languages and in the editor's text; `tests/unit/content/about-timeline.test.ts`: the landmark's flag.
 
 Baseline `BR-V5.68-2026-12-10`.
+
+## 1102. «Cronologie» follows the club's file by itself: «Textul vine din fișierul clubului», a tick that stays; «gratuite» without «întotdeauna»
+
+**The owner, 2026-12-10**, of the step the release of §1101 left them — tick «Ia textul din fișierul clubului la salvare» (§1087) on «Cronologie» and save, so the live page took the club's file's new steps: "fa tu asta pt mine… tine minte!" Do it for them, and keep doing it: a text the club's file writes should reach the page without anybody saving.
+
+**Decision.**
+
+- **The tick stays.** On «Cronologie» and «În presă» — the sections whose text the club's file writes — «Ia textul din fișierul clubului la salvare» becomes «Textul vine din fișierul clubului», a tick kept on the section (`followsFile` in the `aboutPage` row). While it is on, every read takes the section's text from the club's file as the running release carries it, so a release that changes the file changes the page; the title stays the club's. Unticked at a save, the posted words are the club's from then on, as before.
+- **A page nobody saved since sections (§1065) follows the file from the start:** its «Cronologie» and «În presă» arrive ticked.
+- **Ticking it on a text the club wrote still asks first** (§1087's question), since what was written goes; a section that follows already is not asked about at every save.
+- **Migration 0236 does the owner's step on the live page.** The saved «Cronologie» is marked to follow, its stored text left in the row; the page's version moves by one, so a form loaded before the release saves into a CONFLICT rather than over the change; one audit row, `about_page.follows_file`, with no actor, names the section by id.
+- **«În presă» is not marked by the migration.** Whether the club wrote in it by hand is not known here, and marking it would put the file's text over theirs; its tick, once, makes it follow.
+- **The save's audit row** names a section in `fromFile` once, when it starts to follow, and in `leftFile` when it stops — never the words (§12.12).
+- **Remembered** in `AGENTS.md` §1.5, beside the owner's first standing instruction: nothing is handed to the owner that a release can do itself.
+
+**Refused.**
+
+- A migration writing «Cronologie»'s new text into the row: the text is the club's words, which a SQL migration never carries, and it would be stale again at the file's next change.
+- Guessing from the posted text whether the club edited the section: the editor's document can differ from the file's in form while saying the same, so saving another section could silently end the following. The tick says it plainly.
+
+**Where it shows.** Pagini → Despre noi: «Cronologie»'s card has «Textul vine din fișierul clubului» ticked. From this release on, the public «Cronologie» shows the club's file's steps — 22 May 2023 with its flag, no «Informală», the new logo of 10 December 2026 — and every later change to them.
+
+**Tests.** `tests/unit/content/about-page.test.ts`: a ticked section reads the file's text whatever the row kept; only `true` is the tick; a section the file tells nothing for keeps its words; the cache's copy reads as itself. `tests/integration/cms/about-page.test.ts`: saved as the screen posts it, nothing is written; unticked and written, the words stay and the audit names `leftFile`; §1087's test writes by hand on an unticked card. `tests/integration/db/about-follows-file-migration.test.ts`: 0236 on PGlite marks the section and moves the version by one, every other word as it was, with one audit row; a second run changes nothing; a row without sections or without «Cronologie» is left alone; the file only expands.
+
+**And, the same day,** of the line under «Alergări»'s title, «Alergări, ture pe munte și antrenamente organizate de club — întotdeauna gratuite.»: "Aici nu mai zi „intodeauna grauite” ci doar „gratuite”". **Decision:** the club's catalogue (`club/messages/*.json`) says «gratuite» / "free" without «întotdeauna» / "always" in all three places it said it — that line, the line under the home page's headline and the home page's description for search engines — so no page promises what the owner no longer says.
+
+Baseline `BR-V5.69-2026-12-10`.

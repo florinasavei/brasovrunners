@@ -41,12 +41,12 @@ function cardsOf(settings: AboutPageSettings): Card[] {
     titleEn: section.title.en,
     ...(section.kind === "text" ? { bodyRoBody: JSON.stringify(section.body.ro), bodyEnBody: JSON.stringify(section.body.en) } : {}),
     ...(section.visible ? { visible: "on" } : {}),
-    // «Textul vine din fișierul clubului», ticked on a section that follows the club's file (§NNN).
+    // «Textul vine din fișierul clubului», ticked on a section that follows the club's file (§1102).
     ...(section.kind === "text" && section.followsFile ? { fromFile: "on" } : {}),
   }));
 }
 
-/** A card with «Textul vine din fișierul clubului» unticked, as the club unticks it to write the text itself (§NNN). */
+/** A card with «Textul vine din fișierul clubului» unticked, as the club unticks it to write the text itself (§1102). */
 const untick = (card: Card): Card => Object.fromEntries(Object.entries(card).filter(([key]) => key !== "fromFile"));
 
 /** A new card, as «Adaugă o secțiune» posts it. */
@@ -285,7 +285,7 @@ describe("§1063 «Despre noi»: the standard page, its switch the Administrator
     expect((await readAboutPageSettings(db)).version).toBe(3);
   });
 
-  it("follows the club's file at every read while «Textul vine din fișierul clubului» stays ticked; unticked, the posted words stay (§NNN)", async () => {
+  it("follows the club's file at every read while «Textul vine din fișierul clubului» stays ticked; unticked, the posted words stay (§1102)", async () => {
     const id = fromFile[0];
     if (!id) return;
     // A page saved with «Cronologie» at an older text and ticked to follow, as the release's migration 0236 leaves one.

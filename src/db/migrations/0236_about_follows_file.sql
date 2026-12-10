@@ -1,4 +1,4 @@
--- «Cronologie» follows the club's file (§NNN; the owner, 2026-12-10, of the tick «Ia textul din fișierul clubului la salvare» on
+-- «Cronologie» follows the club's file (§1102; the owner, 2026-12-10, of the tick «Ia textul din fișierul clubului la salvare» on
 -- «Cronologie»: «fa tu asta pt mine… tine minte!»). Expand only, data alone: no table, no column. In «Despre noi»'s one
 -- `platform_settings` row, `aboutPage` (`src/modules/content/about/page-settings.ts`), the text section whose id is `origins` —
 -- «Cronologie», whose text the club's file writes (`aboutFileText`) — is marked `followsFile`, as its tick, which stays since

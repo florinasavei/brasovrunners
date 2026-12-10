@@ -119,7 +119,7 @@ describe("§1063 the stored row, read leniently", () => {
 });
 
 describe("§1065 «Despre noi» in sections: the row read leniently", () => {
-  // The club file's own sections follow it from the first read (§NNN): a page nobody saved shows the file's text anew.
+  // The club file's own sections follow it from the first read (§1102): a page nobody saved shows the file's text anew.
   const origins = { kind: "text", id: "origins", visible: true, title: { ro: "Cronologie", en: "Timeline" }, followsFile: true };
   const press = { kind: "text", id: "press", visible: true, title: { ro: "În presă", en: "In the press" }, followsFile: true };
 
@@ -206,7 +206,7 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
     expect(many.sections.filter((section) => section.kind === "text")).toHaveLength(ABOUT_MAX_SECTIONS);
   });
 
-  it("reads a section ticked to follow the club's file as the file's text now, whatever the row kept, and as itself again (§NNN)", () => {
+  it("reads a section ticked to follow the club's file as the file's text now, whatever the row kept, and as itself again (§1102)", () => {
     const kept = (id: string, followsFile: unknown) => ({ kind: "text", id, visible: true, title: { ro: "Istoria", en: "History" }, body: pair("Vechi.", "Old."), followsFile });
     const settings = parseAboutPageSettings({ sections: [kept("origins", true), kept("press", "yes"), kept("own", true)] });
     expect(settings.sections).toEqual([

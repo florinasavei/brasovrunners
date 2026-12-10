@@ -1015,7 +1015,7 @@ export type AuditAction =
    * «Despre noi» (§1063): the page on the site or off it, and its two texts saved — which changed and whether each is
    * written, never the words (§12.12). `about_page.moved` is migration 0233's own row, with no actor: the club's custom
    * page «Despre Noi» became this page, its addresses kept for the redirect. `about_page.follows_file` is migration 0236's, with
-   * no actor too: «Cronologie» set to follow the club's file (§NNN), the section by id.
+   * no actor too: «Cronologie» set to follow the club's file (§1102), the section by id.
    */
   | "about_page.published"
   | "about_page.unpublished"

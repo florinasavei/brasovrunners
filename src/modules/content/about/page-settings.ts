@@ -45,7 +45,7 @@ import { pressDoc, seededTimeline } from "./origins";
  * Read leniently, so no migration is needed (AGENTS.md §7.6, the expand half): a row saved before the page had sections — its
  * text (`body`) and «Rădăcini»'s (`roots`) — reads as the page it showed: the text, the facts, «Cronologie» from the club's
  * file (`origins.ts`) and «Rădăcini»'s text, each a section. The first save writes `sections`, and from then on every word is
- * the club's — but «Cronologie»'s and «În presă»'s while they follow the club's file (`followsFile`, §NNN), read anew at every
+ * the club's — but «Cronologie»'s and «În presă»'s while they follow the club's file (`followsFile`, §1102), read anew at every
  * read. No row, or one this code cannot read, is a DRAFT with nothing written: putting the page on the site is the
  * Administrator's act, as every page's is.
  */
@@ -59,7 +59,7 @@ type Pair = Record<TextLanguage, RichTextDoc>;
 
 /**
  * A section the club writes: its title (both languages or neither) over its text (both). `followsFile`: «Cronologie» or «În presă»
- * while its «Textul vine din fișierul clubului» is ticked (§NNN; the owner, 2026-12-10, of that tick: «fa tu asta pt mine… tine
+ * while its «Textul vine din fișierul clubului» is ticked (§1102; the owner, 2026-12-10, of that tick: «fa tu asta pt mine… tine
  * minte!») — its text the club's file's at every read, so a release that changes the file changes the page, nobody saving.
  */
 export type AboutTextSection = { kind: "text"; id: string; visible: boolean; title: AboutTitle; body: Pair; followsFile?: true };
@@ -114,7 +114,7 @@ const written = (pair: Pair) => hasRichTextContent(pair.ro) || hasRichTextConten
 /**
  * A section's text as the club's file writes it now, in both languages: «Cronologie»'s (`origins`: the steps and the events', §1083)
  * and «În presă»'s (`press`); null for any other section, or where the file tells none. The seed of a page saved before
- * sections, since §1087 what «Ia textul din fișierul clubului la salvare» wrote on a saved one, and since §NNN what a section that
+ * sections, since §1087 what «Ia textul din fișierul clubului la salvare» wrote on a saved one, and since §1102 what a section that
  * follows the file reads at every read.
  */
 export function aboutFileText(id: string): Pair | null {
@@ -163,7 +163,7 @@ function sectionsOf(list: readonly unknown[]): AboutSection[] {
     if (section.kind === "facts" && id === ABOUT_FACTS_ID) {
       sections.push(factsSection(section.visible === true, titleOf(section.title)));
     } else if (section.kind === "text" && id !== ABOUT_FACTS_ID && texts < ABOUT_MAX_SECTIONS) {
-      // Ticked to follow the club's file (§NNN): the file's text now, whatever the row kept; one the file tells nothing for keeps its own.
+      // Ticked to follow the club's file (§1102): the file's text now, whatever the row kept; one the file tells nothing for keeps its own.
       const fileText = section.followsFile === true ? aboutFileText(id) : null;
       const body = fileText ?? pairOf(section.body);
       sections.push({ kind: "text", id, visible: section.visible === true, title: titleOf(section.title), body, ...(fileText ? { followsFile: true as const } : {}) });
@@ -285,7 +285,7 @@ function ordered(rows: readonly AboutRow[], move: { index: number; direction: "u
  * posted (§1071). The facts' «Transformă în text la salvare» (§1071) adds, under the card, a text of what it says now
  * (`factsText`), under the card's title or «Rădăcini»; for the Administrator the text takes the card's tick and the card goes
  * off the site, kept on the screen to put back. «Ia textul din fișierul clubului la salvare» (§1087) writes a saved section's text
- * as the club's file does now (`aboutFileText`), its title as posted; refused on one the file has no text for. Since §NNN the tick
+ * as the club's file does now (`aboutFileText`), its title as posted; refused on one the file has no text for. Since §1102 the tick
  * stays, «Textul vine din fișierul clubului»: the section follows the file from then on, at every read, until a save posts it
  * unticked — the posted words then the club's. Asserted here
  * (BR-REQ-060-01): the words are `canEditAboutPage`'s, the Redactor's and the Administrator's; «Pe site» and deleting a section
@@ -373,7 +373,7 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
       const followed = was.kind === "text" && was.followsFile === true;
       if (posted.kind === "text" && posted.fromFile) {
         if (!fileText) throw new DomainError("VALIDATION_ERROR", "the club's file has no text for this section", ["about"]);
-        // Named once, as it starts to follow the file (§NNN): one that follows already takes nothing new at a save.
+        // Named once, as it starts to follow the file (§1102): one that follows already takes nothing new at a save.
         if (!followed) fromFile.push(was.id);
       } else if (followed) {
         leftFile.push(was.id);
@@ -416,7 +416,7 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
       entityId: ABOUT_PAGE_SETTING_ENTITY_ID,
       // Which sections were added, deleted, shown, hidden or rewritten, by id, whether the order moved, whether the page was
       // retitled, the facts turned into a text (§1071), which took their text from the club's file (§1087) — to follow it, since
-      // §NNN — and which stopped following it — never the words (§12.12).
+      // §1102 — and which stopped following it — never the words (§12.12).
       metadata: {
         titled: retitled,
         factsToText: converting,

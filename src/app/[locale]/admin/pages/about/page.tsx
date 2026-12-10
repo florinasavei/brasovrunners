@@ -125,7 +125,7 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
   const published = aboutPageOnSite(settings);
   const sections = settings.sections;
   // The saved sections whose text the club's file writes (§1087): «Cronologie» and «În presă», whose «Textul vine din fișierul
-  // clubului» follows it, a tick that stays (§NNN).
+  // clubului» follows it, a tick that stays (§1102).
   const fromFileIds = new Set(sections.flatMap((section) => (section.kind === "text" && aboutFileText(section.id) ? [section.id] : [])));
   const ro = getPathname({ locale: "ro", href: "/about" });
   const en = getPathname({ locale: "en", href: "/about" });
@@ -170,7 +170,7 @@ export default async function AdminAboutPage({ params, searchParams }: Props) {
     });
   }
   // «Textul vine din fișierul clubului» ticked on a section the club wrote (§1087): what was written in it goes, so it asks — a
-  // deletion's own; not on one that follows the file already (§NNN), whose tick stays on at every save and loses nothing.
+  // deletion's own; not on one that follows the file already (§1102), whose tick stays on at every save and loses nothing.
   sections.forEach((section, index) => {
     if (!fromFileIds.has(section.id) || (section.kind === "text" && section.followsFile)) return;
     confirm.push({
@@ -458,7 +458,7 @@ type SectionProps = {
   mayShow: boolean;
   roots: AboutRoots;
   rootsTitle: string;
-  /** A saved section the club's file writes a text for (§1087): its card offers «Textul vine din fișierul clubului» (§NNN). */
+  /** A saved section the club's file writes a text for (§1087): its card offers «Textul vine din fișierul clubului» (§1102). */
   fromFile?: boolean;
 };
 
@@ -606,7 +606,7 @@ function SectionBoxes({ section, index, count, name, words: t, tAbout, rich, may
           </CheckboxField>
         )}
         {/* «Cronologie»'s and «În presă»'s (§1087): the text, in both languages, the club's file's at every read while ticked — a tick
-            that stays (§NNN); ticking it on a text the club wrote asks first. */}
+            that stays (§1102); ticking it on a text the club wrote asks first. */}
         {fromFile && (
           <CheckboxField name={box("fromFile")} defaultChecked={section?.kind === "text" && section.followsFile === true} help={t("aboutPage.fromFileHelp")}>
             {t("aboutPage.fromFile")}
