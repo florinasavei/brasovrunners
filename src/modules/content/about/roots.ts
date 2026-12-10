@@ -26,7 +26,7 @@ import { foundedDay } from "./origins";
  *
  * - the statement from `club/legal.json` (`about`): whose the club is, who founded it, who leads the association;
  * - the club's name and short mark (`CLUB_NAME`, `CLUB_SHORT_NAME`);
- * - its first group run, the day the club was born (`club/legal.json` → `firstRun`, §NNN): the day linked to the run's page, and
+ * - its first group run, the day the club was born (`club/legal.json` → `firstRun`, §1101): the day linked to the run's page, and
  *   «ziua în care a luat naștere clubul» after it;
  * - the association's legal name and CIF (`CLUB_LEGAL_NAME`, `CLUB_REGISTRATION_NUMBER`);
  * - the day it was founded, who founded the club and the president (`club/legal.json`; the president the club typed in

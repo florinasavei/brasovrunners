@@ -13,7 +13,7 @@ import { TimelineToday, TimelineYearsAgo } from "./TimelineNow";
 /**
  * «Cronologie» as a line (§1081, `timeline.ts`): one rail down the left, a point on it for each year, each step and today. A year
  * is a filled point with its number and how long ago it was («acum 3 ani»); a step a ring with its day over its words; the
- * landmark (§1069) a filled point over a pale band, its day after a flag (§NNN; the owner, 2026-12-10, of the club's first run:
+ * landmark (§1069) a filled point over a pale band, its day after a flag (§1101; the owner, 2026-12-10, of the club's first run:
  * «eventual și ceva icon aici»); «Azi» the last point, filled and haloed, with today's date. The rail runs from
  * the first point to the last, never past them. The words are the club's, drawn by the site's renderer as the editor wrote them;
  * what depends on the day is the browser's (`TimelineNow`). A Server Component: the line is CSS on lists, no picture. A step of an

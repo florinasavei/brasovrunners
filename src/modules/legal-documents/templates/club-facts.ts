@@ -152,7 +152,7 @@ export type ClubLegalClauses = {
   /** The day the association was founded, `YYYY-MM-DD` (§1061). */
   readonly foundedOn?: string;
   /**
-   * The club's first group run, the day the club was born (§NNN; the owner, 2026-12-10: «vreau să fie mai vizibil că BVR e
+   * The club's first group run, the day the club was born (§1101; the owner, 2026-12-10: «vreau să fie mai vizibil că BVR e
    * înființat pe 22 mai 2023 când a avut loc prima alergare»): its day, `YYYY-MM-DD`, and the public page that shows it.
    */
   readonly firstRun?: { readonly on?: string; readonly url?: string };
@@ -206,7 +206,7 @@ export const CLUB_PRESIDENT_NAME: string | null = CLUB_LEGAL.president?.ro?.trim
 export const CLUB_FOUNDED_ON: Date | null = /^\d{4}-\d{2}-\d{2}$/.test(CLUB_LEGAL.foundedOn ?? "") ? new Date(`${CLUB_LEGAL.foundedOn}T12:00:00Z`) : null;
 
 /**
- * The club's first group run as `club/legal.json` writes it (§NNN): its day at noon UTC, as `CLUB_FOUNDED_ON`'s, and its page where
+ * The club's first group run as `club/legal.json` writes it (§1101): its day at noon UTC, as `CLUB_FOUNDED_ON`'s, and its page where
  * that is an `https://` address. Null when the file names no `YYYY-MM-DD` day: «Rădăcini» then says nothing of it.
  */
 export const CLUB_FIRST_RUN: { day: Date; url: string | null } | null = /^\d{4}-\d{2}-\d{2}$/.test(CLUB_LEGAL.firstRun?.on ?? "")

@@ -303,7 +303,7 @@ describe("§1063 the facts' section: what the page states by itself", () => {
     expect(foundedDay("ro", new Date("2025-07-23T00:00:00Z"))).toBe("23 iulie 2025");
   });
 
-  it("states the club's first run after the club: its day linked to the run's page, and that the club was born on it (§NNN)", async () => {
+  it("states the club's first run after the club: its day linked to the run's page, and that the club was born on it (§1101)", async () => {
     expect((await aboutRoots("ro")).facts[1]).toEqual({ key: "firstRun", value: "22 mai 2019", href: "https://example.org/prima-alergare", note: "ziua în care a luat naștere clubul" });
     expect((await aboutRoots("en")).facts[1]).toEqual({ key: "firstRun", value: "22 May 2019", href: "https://example.org/prima-alergare", note: "the day the club was born" });
     // As a text of the editor, the note after the day, with or without its link.

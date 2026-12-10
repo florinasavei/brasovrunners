@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.68` | 22 May 2023 marked as the club's birth; «Informală» gone from «Cronologie» (§1101) |
 | `BR-V5.67` | «PR Kit»'s white tiles arrive ticked, on the club's colour (§1100) |
 | `BR-V5.66` | a bigger header logo, no Facón wordmark, the newsletter first on «Contact» (§1099) |
 | `BR-V5.65` | the new logo «V2» everywhere, in the club's new blue (§1098) |
