@@ -425,8 +425,9 @@ export function badgeLayoutWords(design: Pick<BadgeDesign, "showPhone" | "phone"
  * 3 since the club's logo may stand large and pale at every badge's foot, as a watermark (§965).
  * 4 since the club sets that logo's size, the space round it and where it stands (§969).
  * 5 since the space for the name may take more of the badge's height, the bands sharing what it leaves (§972).
+ * 6 since the club's lockup is «V2», the header's never wider than half its band (§NNN).
  */
-export const BADGE_DRAWING_VERSION = 5;
+export const BADGE_DRAWING_VERSION = 6;
 
 /**
  * A short, stable stamp of what a badge's picture is drawn from (the bib's §748): the design, the role's

@@ -94,13 +94,14 @@ Two blues exist and they are not the same colour.
 
 | Source | Value | How it was obtained |
 | --- | --- | --- |
-| The logo file | `#0000ff` | Every path in the supplied SVG computes to this |
+| The first logo's file («V1») | `#0000ff` | Every path in the supplied SVG computes to this |
+| The logo «V2» | `#0039ca` | The approved drawing's one blue; the club's primary since §NNN |
 | The kit | `#0d1c3d` – `#1b2843` | Sampled from `tricou-bvr.jpg` |
 
 Lighting does not explain the gap: pure blue has no red or green channel at all, and the
 garment samples have plenty of both. `src/theme/brand.ts` uses the logo's value, on the
-grounds that it is the only one *stated* rather than photographed. **The club should decide
-which is the brand blue**, and the printer's file is where the answer is.
+grounds that it is the only one *stated* rather than photographed — `#0039ca`, the logo
+«V2»'s, since §NNN.
 
 The kit's gradient, sampled down the shirt front, runs:
 

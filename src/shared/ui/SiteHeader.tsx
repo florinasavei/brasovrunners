@@ -210,6 +210,9 @@ export default async function SiteHeader() {
                 backgroundSize: "contain",
                 backgroundRepeat: "no-repeat",
                 backgroundPosition: "left center",
+                // On paper too: browsers leave a background off a printout unless the element asks (§NNN).
+                printColorAdjust: "exact",
+                WebkitPrintColorAdjust: "exact",
                 [variant.hideOn]: { display: "none" },
                 // The logo is the club's blue under both looks (§711, amending §708): no filter, no ink.
               }}
@@ -271,7 +274,7 @@ export default async function SiteHeader() {
           The scheme switch left this row for the footer's bottom-left corner (§115), and on a
           phone the language switcher has now followed it to the bottom-right (§262).
 
-          On a phone the header row is 328 pixels of which the lockup takes 63: the switcher's
+          On a phone the header row is 328 pixels of which the lockup took 63 (about 102 since «V2», §NNN): the switcher's
           46 were the difference between "Contact" being on the row and being in the ☰ menu, and
           the owner asked for all three sections — "ar fi fain sa le avem pe toate, eventual
           mutăm selectorul de limbi in dreapta jos". From `sm` up there is room for both, and a

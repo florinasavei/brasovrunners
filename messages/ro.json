@@ -9749,7 +9749,7 @@
               "title": "PR Kit: logo, autocolante și afiș",
               "steps": [
                 "Deschide «PR Kit» din bara de sus — îl au Organizatorul și Administratorii.",
-                "«Logo»: logo-ul complet și doar munții, fiecare în culoarea clubului, alb și negru. Tipografiei îi dai SVG-ul sau PDF-ul: se măresc oricât fără să se strice.",
+                "«Logo»: logo-ul complet și emblema (alergătorii și muntele), fiecare în culoarea clubului, alb și negru. Tipografiei îi dai SVG-ul sau PDF-ul: se măresc oricât fără să se strice.",
                 "PNG-ul e pentru Word, Canva, PowerPoint sau rețele. Albul e pentru fundaluri închise sau fotografii (pe alb nu se vede, e normal), negrul pentru tipar într-o singură culoare.",
                 "«Autocolante»: foi A4 gata de tăiat — cu cod QR spre site sau doar cu logo-ul. Tipărește PDF-ul la 100% („Dimensiune reală”), nu „Potrivește în pagină”, ca tăieturile să cadă la locul lor.",
                 "«Afiș YouTube»: un afiș A4 cu codul spre canalul clubului. Dacă scrie că adresa canalului nu e setată, spune-i unui Administrator.",
@@ -10988,6 +10988,9 @@
         },
         "tile": "{shape} · {ink}",
         "tileOnPrimary": "{shape} · {ink} pe culoarea clubului",
+        "v1Ink": "în albastrul vechi",
+        "v1TileOnPrimary": "{shape} · {ink} pe albastrul vechi",
+        "v1OnPrimary": "Cu fundal în albastrul vechi",
         "onPrimary": "Cu fundal în culoarea clubului",
         "format": {
           "svg": "SVG",

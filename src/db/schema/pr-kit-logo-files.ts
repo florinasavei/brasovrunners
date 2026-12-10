@@ -3,10 +3,7 @@ import { check, integer, pgTable, text, timestamp, unique, uuid } from "drizzle-
 import { bytea } from "./bytea";
 import { staffUsers } from "./staff-users";
 
-/** The largest archive an Administrator may upload, in bytes: one request to a function on the host carries at most 4.5 MB. */
-export const PR_KIT_ARCHIVE_MAX_BYTES = 4 * 1024 * 1024;
-
-/** The largest file kept from it, in bytes: a 3000-pixel PNG of the logo is a few hundred kilobytes, an SVG about 120. */
+/** The largest file the table kept, in bytes: a 3000-pixel PNG of the logo is a few hundred kilobytes, an SVG about 120. */
 export const PR_KIT_FILE_MAX_BYTES = 3 * 1024 * 1024;
 
 /** The longest file name kept, in characters. */

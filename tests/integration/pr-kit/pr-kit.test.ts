@@ -260,15 +260,16 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
     expect(html).toContain('href="/api/admin/pr-kit/poster?locale=en"');
   });
 
-  it("§NNN folds the logo before it as «Logo V1 — învechit»: its SVG and PNG saved by their names as they lie, no PDF, no upload", async () => {
+  it("§NNN folds the logo before it as «Logo V1 — învechit»: its SVG and PNG saved as «…-v1-…», no PDF, no upload", async () => {
     state.actor = actor("ADMIN");
     const html = await pageHtml();
     expect(html).toContain('data-testid="pr-kit-logo-v1"');
     expect(html).toContain(ro.Admin.prKit.logo.v1Title);
     for (const file of V1_LOGO_FILES.filter(({ ground }) => ground === "none")) {
       expect(html).toContain(`src="/brand/kit-v1/${file.svg}"`);
-      for (const name of [file.svg, file.png]) {
-        expect(html).toMatch(new RegExp(`href="/brand/kit-v1/${name}"[^>]*download="${name}"|download="${name}"[^>]*href="/brand/kit-v1/${name}"`));
+      for (const format of ["svg", "png"] as const) {
+        const [name, saved] = [file[format], file.saveAs[format]];
+        expect(html).toMatch(new RegExp(`href="/brand/kit-v1/${name}"[^>]*download="${saved}"|download="${saved}"[^>]*href="/brand/kit-v1/${name}"`));
         expect(readFileSync(path.join(ROOT, "public/brand/kit-v1", name)).length, name).toBeGreaterThan(0);
       }
     }
@@ -335,7 +336,9 @@ describe("BR-REQ-060-01 §1015 the routes refuse on the server", () => {
 
   it("finds nothing under any other name", async () => {
     // The «V1» files are public files, never this route's (§NNN).
-    for (const name of ["logo.svg", "..%2F..%2Fclub%2Fclub.json", `${CLUB_SLUG}-logo-red.svg`, `${CLUB_SLUG}-mountains-primary.svg`]) expect((await logo(name)).status).toBe(404);
+    for (const name of ["logo.svg", "..%2F..%2Fclub%2Fclub.json", `${CLUB_SLUG}-logo-red.svg`, `${CLUB_SLUG}-mountains-primary.svg`, `${CLUB_SLUG}-v1-logo-primary.svg`]) {
+      expect((await logo(name)).status).toBe(404);
+    }
     for (const sheet of ["qr-99", "", "__proto__"]) expect((await stickers(sheet)).status).toBe(404);
   });
 });

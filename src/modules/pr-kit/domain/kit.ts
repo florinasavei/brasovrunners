@@ -42,8 +42,10 @@ export const KIT_PUBLIC_PATH = "/brand/kit";
 export const V1_LOGO_FILES = (["logo", "mountains"] as const).flatMap((word) =>
   LOGO_INKS.flatMap((ink) =>
     (ink === "white" ? (["none", "primary"] as const) : (["none"] as const)).map((ground) => {
-      const stem = `${CLUB_SLUG}-${word}-${ink}${ground === "primary" ? "-on-primary" : ""}`;
-      return { word, ink, ground, svg: `${stem}.svg`, png: `${stem}-${KIT_PNG_WIDTH}px.png` };
+      const tail = `${word}-${ink}${ground === "primary" ? "-on-primary" : ""}`;
+      const [lies, saved] = [`${CLUB_SLUG}-${tail}`, `${CLUB_SLUG}-v1-${tail}`];
+      // Saved as «<slug>-v1-…» (§NNN): half its names are today's logo's, and a print shop must tell the two apart.
+      return { word, ink, ground, svg: `${lies}.svg`, png: `${lies}-${KIT_PNG_WIDTH}px.png`, saveAs: { svg: `${saved}.svg`, png: `${saved}-${KIT_PNG_WIDTH}px.png` } };
     }),
   ),
 );

@@ -9749,7 +9749,7 @@
               "title": "PR Kit: logo, stickers and poster",
               "steps": [
                 "Open «PR Kit» from the top bar — the Organizer and the Administrators have it.",
-                "«Logo»: the full logo and the mountains alone, each in the club's colour, white and black. Give a print shop the SVG or the PDF: they scale to any size without blurring.",
+                "«Logo»: the full logo and its emblem (the runners and the mountain), each in the club's colour, white and black. Give a print shop the SVG or the PDF: they scale to any size without blurring.",
                 "The PNG is for Word, Canva, PowerPoint or social media. White is for dark backgrounds or photos (on white it does not show, which is normal), black for one-colour printing.",
                 "«Stickers»: A4 sheets ready to cut — with a QR code to the site or with the logo alone. Print the PDF at 100% (“Actual size”), not “Fit to page”, so the cuts land where they should.",
                 "«YouTube poster»: an A4 poster with the code to the club's channel. If it says the channel's address is not set, tell an Administrator.",
@@ -10988,6 +10988,9 @@
         },
         "tile": "{shape} · {ink}",
         "tileOnPrimary": "{shape} · {ink} on the club's colour",
+        "v1Ink": "in the old blue",
+        "v1TileOnPrimary": "{shape} · {ink} on the old blue",
+        "v1OnPrimary": "On the old blue",
         "onPrimary": "On the club's colour",
         "format": {
           "svg": "SVG",

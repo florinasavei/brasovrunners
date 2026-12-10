@@ -105,18 +105,22 @@ export default async function PrKitPage({ params }: Props) {
       })),
     };
   };
-  /** A «V1» tile on one ground: its picture and its two files as they lie in `PREVIOUS_LOGO_KIT`, saved under their own names. */
+  /**
+   * A «V1» tile on one ground: its picture and its two files as they lie in `PREVIOUS_LOGO_KIT`, saved as «…-v1-…» (§NNN). Its
+   * blue is the old one, not the club's: said so, and its file on colour shown on its own ground, never framed in today's blue.
+   */
   const v1Face = (kit: string, file: (typeof V1_LOGO_FILES)[number]): LogoTileFace => {
-    const words = { shape: t(`prKit.logo.shape.${V1_SHAPE_WORDS[file.word]}`), ink: t(`prKit.logo.ink.${file.ink}`) };
-    const name = file.ground === "primary" ? t("prKit.logo.tileOnPrimary", words) : t("prKit.logo.tile", words);
+    const ink = file.ink === "primary" ? t("prKit.logo.v1Ink") : t(`prKit.logo.ink.${file.ink}`);
+    const words = { shape: t(`prKit.logo.shape.${V1_SHAPE_WORDS[file.word]}`), ink };
+    const name = file.ground === "primary" ? t("prKit.logo.v1TileOnPrimary", words) : t("prKit.logo.tile", words);
     return {
       name,
       preview: `${kit}/${file.svg}`,
-      ground: file.ground === "primary" ? LOGO_INK_GROUND.white : file.ink === "white" ? null : LOGO_INK_GROUND[file.ink],
+      ground: file.ground === "primary" || file.ink === "white" ? null : LOGO_INK_GROUND[file.ink],
       downloads: (["svg", "png"] as const).map((format) => ({
         format,
         href: `${kit}/${file[format]}`,
-        download: file[format],
+        download: file.saveAs[format],
         text: t(`prKit.logo.format.${format}`),
         label: t("prKit.logo.download", { name, format: t(`prKit.logo.format.${format}`) }),
       })),
@@ -161,7 +165,7 @@ export default async function PrKitPage({ params }: Props) {
                   shape={file.word}
                   ink={file.ink}
                   face={v1Face(previousKit, file)}
-                  onPrimary={onPrimary ? { face: v1Face(previousKit, onPrimary), tick: t("prKit.logo.onPrimary") } : undefined}
+                  onPrimary={onPrimary ? { face: v1Face(previousKit, onPrimary), tick: t("prKit.logo.v1OnPrimary") } : undefined}
                 />
               );
             })}

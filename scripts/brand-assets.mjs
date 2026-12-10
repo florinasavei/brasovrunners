@@ -42,6 +42,8 @@ const OUTPUTS = [
     // For a message that still wants a blue band; the card's header is white since §189. No template links it
     // any more, but delivered emails do, so it stays in public/; its band is the club's `tints.emailBand`.
     background: colours.emailBand,
+    // Those emails size it 180 × 74: the first logo's frame, kept, the lockup fitted inside it, never squashed (§NNN).
+    canvas: { height: 297, inner: { width: 720, height: 297 } },
   },
   {
     source: "public/brand/logo.svg",
@@ -49,6 +51,8 @@ const OUTPUTS = [
     width: 720,
     // The lockup on white, the email card's header (§189); no alpha, which dark themes composite badly.
     background: "#ffffff",
+    // Delivered emails size it 180 × 74, as the one above (§NNN).
+    canvas: { height: 297, inner: { width: 720, height: 297 } },
   },
   {
     source: "public/brand/logo.svg",

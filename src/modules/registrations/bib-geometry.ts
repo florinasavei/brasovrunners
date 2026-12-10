@@ -62,8 +62,8 @@ export const BIB_LAYOUT = {
   inset: 18,
   /**
    * The white lockup at the left of the band, at its own proportion (`LOGO_RATIO`, §885): 122 points wide, or less
-   * when the club's lockup is squarer than 122 by `BIB_LOGO_MAX_HEIGHT` — Brașov's 2.424 : 1 meets the width first,
-   * so it stays 122 by 50.3; a square logo stands 52 points tall inside the 62-point band.
+   * when the club's lockup is squarer than 122 by `BIB_LOGO_MAX_HEIGHT` — Brașov's 3.387 : 1 («V2», §NNN) meets the width
+   * first, so it stays 122 by 36; a square logo stands 52 points tall inside the 62-point band.
    */
   logoWidth: Math.min(122, BIB_LOGO_MAX_HEIGHT * LOGO_RATIO),
   logoRatio: LOGO_RATIO,

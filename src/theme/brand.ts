@@ -26,7 +26,7 @@
  * is still the only file that turns a colour into another.
  */
 import { CLUB } from "@/club/config";
-import type { ClubPalette, ClubShades } from "@/club/schema";
+import type { ClubConfig, ClubPalette, ClubShades } from "@/club/schema";
 
 /*
   The colour arithmetic (§885), here because this is the one file that computes colours: the WCAG contrast
@@ -664,8 +664,11 @@ export const LOGO = {
   mark: { ...CLUB.logo.mark },
 } as const;
 
+/** The club's `logo` as the schema types it, its optional keys optional: a `club.json` without `previousKit` (a fork's) still compiles. */
+const LOGO_CONFIG: ClubConfig["logo"] = CLUB.logo;
+
 /** Where the «PR Kit» files of the logo before this one lie under `public/`, folded on «PR Kit» as «V1» (§NNN); null for a club without one. */
-export const PREVIOUS_LOGO_KIT: string | null = CLUB.logo.previousKit ?? null;
+export const PREVIOUS_LOGO_KIT: string | null = LOGO_CONFIG.previousKit ?? null;
 
 /**
  * The lockup's width over its height, to three decimals (§885): what a race number, a volunteer badge and the bib
