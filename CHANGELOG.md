@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.69-2026-12-10
+
+- **«Cronologie» follows the club's file by itself** — «Textul vine din fișierul clubului», a tick that stays, replaces the one-off «Ia textul din fișierul clubului la salvare»; migration 0236 switches it on for the live page, so the 22 May 2023 landmark and the new logo show without anybody saving. And «gratuite» / "free" no longer says «întotdeauna» / "always" on «Alergări» and the home page. §1102.
 ## BR-V5.68-2026-12-10
 
 - **22 May 2023 marked as the day Brașov Runners was born** — a landmark with a flag in «Cronologie», «Prima alergare» in «Rădăcini» and a sentence in the club's statement; «Informală» gone from the anniversary run; the new official logo noted on 10 December 2026. §1101.

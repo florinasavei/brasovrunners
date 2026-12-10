@@ -77,7 +77,7 @@ const rowSchema = z.object({
   remove: z.string().optional(),
   /** «Transformă în text la salvare», read on the facts' card alone (§1071). */
   toText: z.string().optional(),
-  /** «Ia textul din fișierul clubului la salvare», read on a saved text card (§1087). */
+  /** «Textul vine din fișierul clubului», read on a saved text card (§1087; a tick that stays since §1102). */
   fromFile: z.string().optional(),
 });
 
@@ -96,7 +96,7 @@ export type AboutRow =
       visible: boolean;
       title: AboutTitle;
       body: Record<TextLanguage, RichTextDoc>;
-      /** Its text taken again from the club's file at the save (§1087), the posted one aside: a saved card's alone. */
+      /** Its text the club's file's from this save on (§1087, §1102), the posted one aside: a saved card's alone. */
       fromFile: boolean;
     }
   | { index: number; kind: "facts"; id: typeof ABOUT_FACTS_ID; remove: false; visible: boolean; title: AboutTitle; toText: boolean }

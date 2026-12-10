@@ -3,11 +3,11 @@
   "Home": {
     "meta": {
       "title": "{club} — alergări de grup în Brașov",
-      "description": "Alergările de grup ale clubului, turele pe munte și evenimentele speciale, cu următoarea alergare și vremea la start. Întotdeauna gratuite."
+      "description": "Alergările de grup ale clubului, turele pe munte și evenimentele speciale, cu următoarea alergare și vremea la start. Gratuite."
     },
     "hero": {
       "headline": "Alergăm împreună prin Brașov",
-      "subline": "Alergări de grup, ture pe munte și evenimente speciale organizate de club — întotdeauna gratuite. Vino la prima alergare, te așteptăm."
+      "subline": "Alergări de grup, ture pe munte și evenimente speciale organizate de club — gratuite. Vino la prima alergare, te așteptăm."
     },
     "special": {
       "intro": "Curse, ture pe munte și tot ce nu se repetă în fiecare săptămână."
@@ -24,7 +24,7 @@
     }
   },
   "Events": {
-    "intro": "Alergări, ture pe munte și antrenamente organizate de club — întotdeauna gratuite.",
+    "intro": "Alergări, ture pe munte și antrenamente organizate de club — gratuite.",
     "calendar": {
       "look": {
         "mottoRest": "împreună în Brașov."

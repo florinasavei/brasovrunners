@@ -12115,8 +12115,8 @@
       "toTextTitle": "Turn “{section}” into text?",
       "toTextBody": "The page is saved: the card's records become a text section in its place, which you edit freely. The automatic card stays here, hidden; you can put it back at any time.",
       "toTextConfirm": "Save and turn into text",
-      "fromFile": "Take the text from the club's file on save",
-      "fromFileHelp": "The section's text, in both languages, becomes the club's file's, with everything added there since; the title stays. What you wrote here in it is lost.",
+      "fromFile": "The text comes from the club's file",
+      "fromFileHelp": "Ticked, the section shows the club's file's text, in both languages, and updates itself with every version of the site; what you write here in it is not kept. The title stays.",
       "fromFileTitle": "Take the text of “{section}” from the club's file?",
       "fromFileBody": "The page is saved, and the section's text, in both languages, is replaced by the club's file's. What you wrote here in it is lost; the title stays.",
       "fromFileConfirm": "Save and take from the file"
