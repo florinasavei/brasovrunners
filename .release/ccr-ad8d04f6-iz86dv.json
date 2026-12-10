@@ -1,0 +1,7 @@
+{
+  "branch": "ccr-ad8d04f6-iz86dv",
+  "decisionsTitle": "«Cronologie»: the anniversary run's editions without «Informală»",
+  "decisionsSection": "**The owner, 2026-12-10,** of the two «Crosul aniversar» lines in «Cronologie» on «Despre noi»: \"nu vreau sa scrie \"Informala\" aici\".\n\n**Decision.** The club's file (`club/legal.json` → `events`) no longer calls either edition informal: «La doi ani de la începuturile grupului, pe Aleea de sub Tâmpa» and «La trei ani de la începuturile grupului, la Lacul Noua», and the same in English. Nothing else in the lines changes.\n\n**Where it shows.** The file seeds the section (§1083); a page saved since keeps its own words. The page in force changes when the club edits the two lines in «Cronologie» or saves the section with «Ia textul din fișierul clubului la salvare».",
+  "changelogLine": "- **«Cronologie» drops «Informală»** — the anniversary run's two editions are told without it, in both languages. §NNN.",
+  "batchLine": "«Cronologie» drops «Informală» from the anniversary run"
+}
