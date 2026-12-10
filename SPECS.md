@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.69-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.70-2026-12-10 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.69-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.70-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -476,6 +476,7 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 262. Given an event's card on the listing, then beside «Descrierea completă a evenimentului» it shows «Vezi clasamentul» to the page's `#clasament` exactly when its «Clasament» chip shows, and «Album foto» to the event's newest album published in that language exactly when there is one (2026-11-22, `DECISIONS.md` §1039). Verification: unit `events/featured-card.test.ts`.
 263. Given the Organizer on a 320-pixel phone or a desktop, when they open «PR Kit» from the top bar, then nothing scrolls sideways, every download is a link of at least 44 × 44 pixels, and a sticker sheet, a logo's PDF and the poster each save as a PDF; a desk Voluntar has no «PR Kit». This replaces criterion 261's desk Voluntar (2026-12-09, `DECISIONS.md` §1097). Verification: e2e `pr-kit.spec.ts`.
 264. Amends criteria 167 and 228: the listing, the calendar and the contact page draw no kit-face wordmark at any width, under either look; each keeps its one `<h1>`. The header's logo is at most 60 pixels tall, 30 at 320 pixels, and the header stays one row (2026-12-10, `DECISIONS.md` §1099).
+265. Amends criterion 264: given any public page, when the header renders, then its logo is the lockup's drawing without the file's clear space (`club.json`'s `logo.lockup.ink`, checked against the file's pixels), at most 67 pixels tall and 27 at 320 pixels, never wider on a phone than before, centred in the bar with nothing under it but the bar's padding; the bar stays one row and 76 pixels at most (2026-12-10, `DECISIONS.md` §1103).
 
 **Verification:** e2e `registration-form.spec.ts` and `registration-entry.spec.ts` under both Playwright viewport projects, `event-pages.spec.ts` (criterion 12); unit `registrations/form-errors.test.ts`, `events/listing.test.ts`, `theme/brand.test.ts`; release check on a real device
 

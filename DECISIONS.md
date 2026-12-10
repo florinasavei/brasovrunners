@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.69-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.70-2026-12-10 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.69-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.70-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32938,3 +32938,15 @@ Baseline `BR-V5.68-2026-12-10`.
 **And, the same day,** of the line under «Alergări»'s title, «Alergări, ture pe munte și antrenamente organizate de club — întotdeauna gratuite.»: "Aici nu mai zi „intodeauna grauite” ci doar „gratuite”". **Decision:** the club's catalogue (`club/messages/*.json`) says «gratuite» / "free" without «întotdeauna» / "always" in all three places it said it — that line, the line under the home page's headline and the home page's description for search engines — so no page promises what the owner no longer says.
 
 Baseline `BR-V5.69-2026-12-10`.
+
+## 1103. The header's logo fills its bar: the drawing without its file's margin, and no gap under it
+
+**The owner, 2026-12-10, on a desktop, after §1099 went live:** «I need less padding on the logo, especially on the Y axis, cuz I can't see the details there».
+
+**What stood around the drawing.** Measured on production at 1280 pixels: the bar 76 pixels, the logo's box 60, its drawing 53. Three gaps: the file's own clear space, 30 units on every side of `logo.svg` (3.7 pixels at 60); under the logo only, the letters' descent of the line the link sat on — `LogoLink` is inline-flex inside a plain box, so a line box held it on its baseline, about 7 pixels below (hence «especially on the Y axis»: 8 pixels above the drawing, 15 under it); and the bar's 4-pixel padding.
+
+**Decision.** The box that holds the link is a flex box, so no line and no descent. The header shows the drawing's ink alone: `club.json`'s `logo.lockup` gains an optional `ink`, written like a `viewBox` (`37 82 1609.9 433` here), and `brand.ts#logoFrame` turns it into the box's proportions and the file's size and place as its background — percentages, so the frame holds at every height; left out (a fork's club), the header shows the whole file as before. `HEADER_MARK_HEIGHT` is the drawing's height now, `clamp(27px, 8.2vw, 67px)`: 67 is the bar's 76 (`HEADER_CLEARANCE_PX.sm`, unchanged) less its 4-pixel padding twice and its 1-pixel rule, so the bar does not grow and the logo is centred in it, 4 pixels above and below; the drawing is 67 pixels where it was 53, ~249 wide where the box was 203. On a phone the logo is exactly as wide as before (8.2vw of the drawing is 9vw of the whole file, 119 pixels at 390) and the 27-pixel floor is 100 wide at 320 (101.6 before), so «Alergări» keeps its place on the row. A test renders both files and checks `ink` against their pixels, so a redrawn file cannot leave a stale box.
+
+**Refused.** Cutting the clear space out of the files themselves: the «PR Kit», the emails, the PDFs, the race numbers and the badges size by the file and keep its margin. A taller bar: the toasts and the scrolled-to anchors clear 76 pixels. No padding at all: the drawing would touch the bar's rule.
+
+Baseline `BR-V5.70-2026-12-10`.

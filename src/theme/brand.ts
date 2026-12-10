@@ -712,7 +712,7 @@ export const LOGO_HEIGHT_SHARE = LOGO.lockup.height / LOGO.lockup.width;
  * vada mai mare»): ~203px wide from a 667px window, the header ~68px tall, inside `HEADER_CLEARANCE_PX`; a 320px phone
  * keeps the 30px floor, so the navigation keeps its room there.
  *
- * The drawing's own height since §NNN (the owner, 2026-12-10: «I need less padding on the logo, especially on the Y axis,
+ * The drawing's own height since §1103 (the owner, 2026-12-10: «I need less padding on the logo, especially on the Y axis,
  * cuz I can't see the details there»): the header shows the ink without the file's clear space (`HEADER_LOGO_FRAME`), so
  * 67px of drawing where 60px of file held 53. 67 is the header's 76 (`HEADER_CLEARANCE_PX.sm`, unchanged) less its 4px
  * padding twice and its 1px rule; 8.2vw keeps a phone's logo exactly as wide as 9vw of the whole file was (119px at 390),
@@ -724,7 +724,7 @@ export const HEADER_MARK_HEIGHT = "clamp(27px, 8.2vw, 67px)";
 const boxOf = (box: string) => box.trim().split(/[\s,]+/).map(Number);
 
 /**
- * How a box shows a logo file as its background, cut to the drawing's ink (§NNN): the box's proportions are the ink's,
+ * How a box shows a logo file as its background, cut to the drawing's ink (§1103): the box's proportions are the ink's,
  * and the file is drawn larger than the box and shifted, so its clear space falls outside. `ink` left out, the whole file.
  * Percentages, so the one frame holds at every height the clamp gives.
  */
@@ -742,7 +742,7 @@ export function logoFrame(file: { readonly viewBox: string; readonly ink?: strin
   } as const;
 }
 
-/** The site header's lockup: the drawing without the file's clear space, when `club.json` says where its ink lies (§NNN). */
+/** The site header's lockup: the drawing without the file's clear space, when `club.json` says where its ink lies (§1103). */
 export const HEADER_LOGO_FRAME = logoFrame(LOGO.lockup);
 /**
  * What clears the sticky site header, in pixels, below `sm` and from `sm` up: the theme's

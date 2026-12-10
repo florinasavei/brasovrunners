@@ -182,7 +182,7 @@ export default async function SiteHeader() {
         }}
       >
         {/*
-          A flex box, never a line of text (§NNN): the link is inline-flex, and on a line it sat on the
+          A flex box, never a line of text (§1103): the link is inline-flex, and on a line it sat on the
           text's baseline with the letters' descent, ~7px, under it — padding under the logo only, so the
           logo stood high in the bar («especially on the Y axis», the owner, 2026-12-10).
         */}
@@ -197,7 +197,7 @@ export default async function SiteHeader() {
             deterrent, not a lock — the file is public. The box keeps the drawing's own
             proportions, so the header does not reflow while the SVG loads, and a differently
             shaped lockup needs no change here; the link carries the club's name. The box is the
-            ink alone, the file's clear space cut off (`HEADER_LOGO_FRAME`, §NNN): every pixel of
+            ink alone, the file's clear space cut off (`HEADER_LOGO_FRAME`, §1103): every pixel of
             the header's height goes to the drawing.
           */}
           {[

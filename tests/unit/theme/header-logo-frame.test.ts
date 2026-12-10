@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { HEADER_CLEARANCE_PX, HEADER_LOGO_FRAME, HEADER_MARK_HEIGHT, LOGO, logoFrame } from "@/theme/brand";
 
 /**
- * BR-REQ-041-01 (`DECISIONS.md` §NNN) — the owner, 2026-12-10, on a desktop: «I need less padding on the logo, especially
+ * BR-REQ-041-01 (`DECISIONS.md` §1103) — the owner, 2026-12-10, on a desktop: «I need less padding on the logo, especially
  * on the Y axis, cuz I can't see the details there». Two gaps stood around the drawing: the file's clear space (30 units on
  * every side) and, under it only, the letters' descent of the line the link sat on. The header now shows the ink alone
  * (`club.json`'s `logo.lockup.ink`), in a flex box, 67 pixels tall at most; the bar keeps its 76.
@@ -13,7 +13,7 @@ import { HEADER_CLEARANCE_PX, HEADER_LOGO_FRAME, HEADER_MARK_HEIGHT, LOGO, logoF
 const source = readFileSync("src/shared/ui/SiteHeader.tsx", "utf8");
 const numbers = (box: string) => box.split(" ").map(Number);
 
-describe("BR-REQ-041-01 the header's logo is its drawing, not its file's margin (§NNN)", () => {
+describe("BR-REQ-041-01 the header's logo is its drawing, not its file's margin (§1103)", () => {
   it("frames a file without an ink box whole", () => {
     expect(logoFrame({ viewBox: "0 0 300 100" })).toEqual({ aspectRatio: "300 / 100", backgroundSize: "100% 100%", backgroundPosition: "0% 0%" });
   });

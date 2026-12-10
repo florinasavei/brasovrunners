@@ -29,7 +29,7 @@ export type ClubLogoFile = {
   readonly height: number;
   /**
    * Where the drawing's ink lies inside `viewBox`, as a `viewBox` writes it: the file without the clear space it keeps
-   * around the drawing. The site header shows this much (`brand.ts#HEADER_LOGO_FRAME`, §NNN); every file and every other
+   * around the drawing. The site header shows this much (`brand.ts#HEADER_LOGO_FRAME`, §1103); every file and every other
    * place keeps the clear space. Left out, the header shows the whole file.
    */
   readonly ink?: string;
