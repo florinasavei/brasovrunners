@@ -11,16 +11,18 @@
     "lockup": {
       "src": "/brand/logo.svg",
       "onDark": "/brand/logo-white.svg",
-      "viewBox": "60 906 2880 1188",
-      "width": 2880,
-      "height": 1188
+      "onPrimary": "/brand/logo-on-primary.svg",
+      "viewBox": "7 52 1669.9 493",
+      "width": 1669.9,
+      "height": 493
     },
     "mark": {
       "src": "/brand/logo-mark.svg",
       "onDark": "/brand/logo-mark-white.svg",
-      "viewBox": "60 906 2840 889",
-      "width": 2840,
-      "height": 889
+      "onPrimary": "/brand/logo-mark-on-primary.svg",
+      "viewBox": "7 52 599 493",
+      "width": 599,
+      "height": 493
     }
   },
   "CLUB_LOCALITY": "Brașov",

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  KIT_MARGIN as SCRIPT_MARGIN,
   KIT_PNG_WIDTH as SCRIPT_PNG_WIDTH,
   KIT_SHAPES,
   kitColours,
@@ -9,7 +8,6 @@ import {
   kitGrounds,
 } from "../../../scripts/brand-kit.mjs";
 import {
-  KIT_MARGIN,
   KIT_PNG_WIDTH,
   LOGO_FORMATS,
   LOGO_INK_GROUND,
@@ -27,6 +25,7 @@ import {
   STICKER_SHEET_KEYS,
   isStickerSheetKey,
   stickerFileName,
+  V1_LOGO_FILES,
 } from "@/modules/pr-kit/domain/kit";
 import { CLUB_SLUG, PALETTE } from "@/theme/brand";
 
@@ -44,7 +43,7 @@ describe("§1015 the PR kit's files and names", () => {
       for (const format of LOGO_FORMATS) expect(logoFileName(shape, ink, format).startsWith(`${CLUB_SLUG}-`), `${shape} ${ink} ${format}`).toBe(true);
     }
     expect(logoFileName("lockup", "primary", "svg")).toBe(`${CLUB_SLUG}-logo-primary.svg`);
-    expect(logoFileName("mountains", "white", "png")).toBe(`${CLUB_SLUG}-mountains-white-4000px.png`);
+    expect(logoFileName("emblem", "white", "png")).toBe(`${CLUB_SLUG}-emblem-white-4000px.png`);
     expect(logoFileName("lockup", "black", "pdf")).toBe(`${CLUB_SLUG}-logo-black.pdf`);
     expect(STICKER_SHEET_KEYS.map((sheet) => stickerFileName(sheet))).toEqual([
       `${CLUB_SLUG}-stickers-qr-12-per-sheet.pdf`,
@@ -59,11 +58,11 @@ describe("§1015 the PR kit's files and names", () => {
     expect(logoFileName("lockup", "primary", "svg", "someclub")).toBe("someclub-logo-primary.svg");
     // §1046: the white on the club's colour, with the stickers' «on-primary» word.
     expect(logoFileName("lockup", "white", "png", undefined, "primary")).toBe(`${CLUB_SLUG}-logo-white-on-primary-4000px.png`);
-    expect(logoFileName("mountains", "white", "pdf", "someclub", "primary")).toBe("someclub-mountains-white-on-primary.pdf");
+    expect(logoFileName("emblem", "white", "pdf", "someclub", "primary")).toBe("someclub-emblem-white-on-primary.pdf");
     expect(stickerFileName("logo-12-primary", "someclub")).toBe("someclub-stickers-logo-12-per-sheet-on-primary.pdf");
   });
 
-  it("names the SVGs and PNGs exactly as the script writes them, and shares its margin and its PNG width", () => {
+  it("names the SVGs and PNGs exactly as the script writes them, and shares its PNG width", () => {
     const written = kitFiles(CLUB_SLUG).map(({ name }) => name).sort();
     const named = logoFiles()
       .flatMap(({ shape, ink, ground }) => (["svg", "png"] as const).map((format) => logoFileName(shape, ink, format, undefined, ground)))
@@ -73,12 +72,32 @@ describe("§1015 the PR kit's files and names", () => {
     for (const ink of LOGO_INKS) expect([...logoGrounds(ink)], ink).toEqual(kitGrounds(ink));
     expect(logoFiles().filter(({ ground }) => ground === "primary")).toEqual([
       { shape: "lockup", ink: "white", ground: "primary" },
-      { shape: "mountains", ink: "white", ground: "primary" },
+      { shape: "emblem", ink: "white", ground: "primary" },
     ]);
     expect(KIT_SHAPES.map(({ key }) => key)).toEqual([...LOGO_SHAPES]);
-    expect(kitFileName(CLUB_SLUG, "mountains", "black", "svg")).toBe(logoFileName("mountains", "black", "svg"));
-    expect(KIT_MARGIN).toBe(SCRIPT_MARGIN);
+    expect(kitFileName(CLUB_SLUG, "emblem", "black", "svg")).toBe(logoFileName("emblem", "black", "svg"));
     expect(KIT_PNG_WIDTH).toBe(SCRIPT_PNG_WIDTH);
+  });
+
+  it("§1098 keeps the logo before it, «V1», by the names its files had: the old lockup and mountains, three inks, the white also on colour", () => {
+    expect(V1_LOGO_FILES).toHaveLength(8);
+    expect(V1_LOGO_FILES[0]).toEqual({
+      word: "logo",
+      ink: "primary",
+      ground: "none",
+      svg: `${CLUB_SLUG}-logo-primary.svg`,
+      png: `${CLUB_SLUG}-logo-primary-4000px.png`,
+      saveAs: { svg: `${CLUB_SLUG}-v1-logo-primary.svg`, png: `${CLUB_SLUG}-v1-logo-primary-4000px.png` },
+    });
+    expect(V1_LOGO_FILES.filter(({ ground }) => ground === "primary").map(({ svg }) => svg)).toEqual([`${CLUB_SLUG}-logo-white-on-primary.svg`, `${CLUB_SLUG}-mountains-white-on-primary.svg`]);
+    // Saved as «<slug>-v1-…», never under a name today's logo downloads under — half the names they lie by are today's (§1098) —
+    // and the route serves none of the names they are saved as.
+    for (const { svg, png, saveAs } of V1_LOGO_FILES) {
+      if (svg.includes("-mountains-")) expect(parseLogoFile(svg), svg).toBeNull();
+      expect(png.endsWith("-4000px.png")).toBe(true);
+      expect(saveAs.svg.startsWith(`${CLUB_SLUG}-v1-`), saveAs.svg).toBe(true);
+      for (const name of [saveAs.svg, saveAs.png]) expect(parseLogoFile(name), name).toBeNull();
+    }
   });
 
   it("paints the three inks as the script does: the palette's primary, white and black — each on its own ground", () => {
@@ -111,7 +130,7 @@ describe("§1015 the PR kit's files and names", () => {
   });
 
   it("gives the club's colour as RGB beside its hex", () => {
-    expect(rgbOf("#0000ff")).toEqual([0, 0, 255]);
+    expect(rgbOf("#0039ca")).toEqual([0, 57, 202]);
     expect(rgbOf("#D6176F")).toEqual([214, 23, 111]);
     expect(() => rgbOf("blue")).toThrow();
     expect(rgbOf(PALETTE.primary)).toHaveLength(3);
