@@ -68,9 +68,10 @@ async function navigationPages(locale: Locale) {
  * The logo is the club's **lockup** — the supplied artwork entire, mountains over the runner
  * and the small `BRASOV RUNNERS` in the lettering the logo was drawn with. For most of
  * 2026-09-17 the kit-face wordmark sat beside it, large, so the name would read at header
- * height; the owner then moved it out of the header and onto the homepage (`shared/ui/Wordmark`),
- * where it has the room a display face wants — and on 2026-09-22 onto the calendar and the
- * contact page as well, as a page heading, never back into this row. The header is the artwork
+ * height; the owner then moved it out of the header and onto the homepage, where it has the room a
+ * display face wants — and on 2026-09-22 onto the calendar and the contact page as well, as a page
+ * heading, never back into this row; since §1099 it is drawn nowhere, the logo «V2» carrying the
+ * club's own lettering. The header is the artwork
  * alone again, and the link's accessible name is the club's name from its one constant
  * (`CLUB_NAME`, §369), so assistive technology announces it spelled properly, and never the
  * artwork.
