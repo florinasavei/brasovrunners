@@ -54,7 +54,8 @@
       "onPrimary": "/brand/logo-on-primary.svg",
       "viewBox": "7 52 1669.9 493",
       "width": 1669.9,
-      "height": 493
+      "height": 493,
+      "ink": "37 82 1609.9 433"
     },
     "mark": {
       "src": "/brand/logo-mark.svg",
