@@ -6,8 +6,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
  * BR-REQ-070-04, `DECISIONS.md` §746 (amending §721, §698) — the owner, 2026-10-13: «on the contact page
  * the feedback form (if active) should come first». Rendered on the server with the real catalogues:
  * with the feedback forms offered the order is «Spune-ne ceva», «Trimite-ne un mesaj», «Contact direct»;
- * without, the form is first and no «Spune-ne ceva» is drawn; one `h1`. The rules are pinned at source
- * level in `tests/unit/newsletter/contact-page-order.test.ts`.
+ * without, the form is first and no «Spune-ne ceva» is drawn; one `h1`. The newsletter's box, not offered here,
+ * is above all three when it is (§NNN). The rules are pinned at source level in
+ * `tests/unit/newsletter/contact-page-order.test.ts`.
  */
 let locale: "ro" | "en" = "ro";
 let offered = true;
@@ -56,7 +57,6 @@ vi.mock("@/modules/contact/delivery", () => ({ contactSmtpRoadExists: () => true
 vi.mock("@/modules/content/faq/on-site", () => ({ faqOnSite: async () => false }));
 vi.mock("@/modules/registrations/form-draft", () => ({ readFormDraft: async () => null }));
 vi.mock("@/app/[locale]/contact/actions", () => ({ submitContactAction: async () => undefined }));
-vi.mock("@/shared/ui/Wordmark", () => ({ default: () => null }));
 vi.mock("@/shared/feedback/PublicFlash", () => ({ default: () => null }));
 
 const { NextIntlClientProvider } = await import("next-intl");

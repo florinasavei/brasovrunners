@@ -1,0 +1,17 @@
+{
+  "branch": "feat/logo-v2-everywhere",
+  "decisionsTitle": "The header's logo bigger, no Facón wordmark, and the newsletter first on «Contact»",
+  "decisionsSection": "**The owner, 2026-12-10, after §1098 went live:** «e prea mic logo-ul aici. voiam sa se vada mai mare...» (on a desktop), «Si scrisul ala Facon nu mai are rost... practic avem acel scris custom noi», and «si daca tot modifici pagina and stuff, pune acest newsletter sus pe pagina de contact».\n\n**Decision — the header's logo.** `HEADER_MARK_HEIGHT` is `clamp(30px, 9vw, 60px)` (was `clamp(30px, 8vw, 40px)`): 60px tall and ~203px wide from a 667px window, the header ~68px, still inside `HEADER_CLEARANCE_PX` (72 / 76), so no other number moves. A 320px phone keeps the 30px floor and the navigation the room §1098 measured; between the two the logo grows with the window, and the navigation folds into «☰» what no longer fits, as it always has.\n\n**Decision — the wordmark.** The kit-face «BRASOV RUNNERS» above the title of the listing, the calendar and «Contact» (§292, §569) is drawn nowhere: the logo «V2» carries the club's own lettering, and two club names one above the other said it twice. `shared/ui/Wordmark` and `WORDMARK_SIZE` are gone; `WORDMARK` stays as one of the club's words the guards read, and the Facón face stays loaded — the calendar picture draws with it (`calendar-image-fonts.ts`). Each page keeps its one `<h1>` and its spacing.\n\n**Decision — the newsletter.** On `/contact` the newsletter's box is the first section, right under the title and its intro, with no rule above it; «Spune-ne ceva» (when offered), the form and «Contact direct» follow, each opening with the rule, and the club's identity line stays the page's last line. This reverses §679 («the newsletter must be all the way to the bottom») and makes §746's «first» the first after the newsletter; without the newsletter (a notice that does not describe it) the page is as before.\n\n**Refused.** A smaller logo on a phone to make room (it keeps its floor); dropping the Facón face (the calendar picture uses it); the newsletter above the page's title (the title stays the page's head).",
+  "changelogLine": "- **A bigger logo, no Facón wordmark, the newsletter first on «Contact»** — the header's logo up to 60px on a desktop (was 40); the «BRASOV RUNNERS» lettering above the listing's, the calendar's and the contact page's title gone, the logo «V2» carrying it; the newsletter's box the contact page's first section. §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-070-04",
+      "text": "Amends criteria 46, 52 and 60: given `/contact` while the newsletter is offered, its box is the first section, right under the title and its intro, with no rule above it; «Spune-ne ceva» (when offered), the form and «Contact direct» follow in that order, each opening with a rule, and the club's identity line is the last line. Without the newsletter the order is criterion 60's (2026-12-10, `DECISIONS.md` §NNN)."
+    },
+    {
+      "requirement": "BR-REQ-041-01",
+      "text": "Amends criteria 167 and 228: the listing, the calendar and the contact page draw no kit-face wordmark at any width, under either look; each keeps its one `<h1>`. The header's logo is at most 60 pixels tall, 30 at 320 pixels, and the header stays one row (2026-12-10, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "batchLine": "a bigger header logo, no Facón wordmark, the newsletter first on «Contact»"
+}

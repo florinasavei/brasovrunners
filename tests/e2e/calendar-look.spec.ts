@@ -156,7 +156,7 @@ test.describe("phase 4: the calendar under «Tema v2»", () => {
     }
   });
 
-  test("on: no visible «Calendar» above the chips, the wordmark without its band, one h1 (§745)", async ({ page, browser }) => {
+  test("on: no visible «Calendar» above the chips, no wordmark (§NNN), one h1 (§745)", async ({ page, browser }) => {
     test.slow();
     await setLook(browser, "on");
     try {
@@ -170,10 +170,8 @@ test.describe("phase 4: the calendar under «Tema v2»", () => {
       }
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto("/ro/calendar");
-      // The wordmark stays, and says only the club's name: no band under it.
-      const wordmark = page.getByTestId("wordmark");
-      await expect(wordmark).toBeVisible();
-      await expect(wordmark).toHaveText("BRASOV RUNNERS");
+      // No wordmark since §NNN: the logo «V2» in the header carries the club's lettering.
+      await expect(page.getByTestId("wordmark")).toHaveCount(0);
       // Tema v1: today's title and sentence are back, drawn.
       await setLook(browser, "off");
       await page.goto("/ro/calendar");

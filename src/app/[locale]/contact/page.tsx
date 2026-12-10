@@ -59,7 +59,6 @@ import { env } from "@/shared/config/env";
 import PublicFlash from "@/shared/feedback/PublicFlash";
 import ClubIdentity from "@/shared/ui/ClubIdentity";
 import SubmitButton from "@/shared/ui/SubmitButton";
-import Wordmark from "@/shared/ui/Wordmark";
 import { INLINE_TAP_TARGET, TAP_TARGET } from "@/shared/ui/tap-target";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { submitContactAction } from "./actions";
@@ -226,9 +225,10 @@ export default async function ContactPage({ params, searchParams }: Props) {
   });
 
   /*
-    «Spune-ne ceva» (§676): one section and one button to the anonymous wizard. When it is offered it comes first,
-    right under the intro and with no rule above it, and the form follows with the rule (§746, amending §721 and
-    §698; the owner, 2026-10-13: «on the contact page the feedback form (if active) should come first»).
+    «Spune-ne ceva» (§676): one section and one button to the anonymous wizard. When it is offered it comes before
+    the form, which follows with the rule (§746, amending §721 and §698; the owner, 2026-10-13: «on the contact page
+    the feedback form (if active) should come first»). Since §NNN the newsletter's box is above it when offered, and it
+    opens with the rule then; without the newsletter it is the page's head, right under the intro, with none.
   */
   const feedbackSection = feedbackOpen && (
     <Box
@@ -236,6 +236,7 @@ export default async function ContactPage({ params, searchParams }: Props) {
       id={FEEDBACK_SECTION_ID}
       aria-labelledby="feedback-heading"
       data-testid="feedback-section"
+      sx={newsletterOffered ? SECTION_SX : undefined}
     >
       <Typography id="feedback-heading" variant="h2" sx={SECTION_HEADING_SX}>
         <RateReviewOutlinedIcon aria-hidden="true" sx={SECTION_GLYPH_SX} />
@@ -261,13 +262,6 @@ export default async function ContactPage({ params, searchParams }: Props) {
 
   return (
     <Container id="main" component="main" maxWidth="sm" sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
-      {/* The kit-face wordmark heads this page as it heads the listing and the calendar — the
-          owner, 2026-09-22: "trebuie sa vad acest scris frumos cu Brasov Runners si pe pagina de
-          contact si pe cea de calendar" (`DECISIONS.md` §292). A paragraph that is an image to assistive technology, so "Scrie-ne"
-          below stays the page's one `<h1>`; a Server Component, so the page still has one
-          client island — the button. */}
-      <Wordmark />
-
       <Typography variant="h1" gutterBottom sx={{ mt: { xs: DENSITY.headGap, sm: 1 } }}>
         <ForumOutlinedIcon aria-hidden="true" sx={{ ...SECTION_GLYPH_SX, fontSize: "0.9em", verticalAlign: "-0.12em", mr: 1 }} />
         {t("title")}
@@ -296,20 +290,50 @@ export default async function ContactPage({ params, searchParams }: Props) {
         )}
       </Typography>
 
-      {/* «Spune-ne ceva», first when it is offered (§746). */}
+      {/*
+        The newsletter's box, the page's first section (§NNN, reversing §679; the owner, 2026-12-10: «pune acest newsletter
+        sus pe pagina de contact»): right under the intro, with no rule above it, as the page's head. Its anchors
+        (`#abonare`, the pop-up's and the unsubscribe fold's) are ids, so every redirect and scroll target lands wherever it sits.
+      */}
+      {newsletterOffered && (
+        <NewsletterSignup
+          locale={locale}
+          askOffered={rsvpAskOffered}
+          outcome={newsletterOutcome}
+          refused={newsletterOutcome === "invalid" ? parseNewsletterFields(nfields) : []}
+          typed={
+            newsletterRefused
+              ? {
+                  email: draft?.newsletterEmail,
+                  topics: (draft?.newsletterTopics ?? "").split(",").filter(Boolean),
+                  consent: draft?.newsletterConsent === "on",
+                }
+              : {}
+          }
+          siteKey={siteKey}
+          renderedAt={(newsletterRefused || leaveRefused ? parseInterestSince(since, now) : null)?.toISOString() ?? now.toISOString()}
+          // This render's own time, never `since`: a refusal redraws with the same `since`, and a
+          // Turnstile reset keyed on it would never run, posting the spent token again (§185).
+          attempt={now.toISOString()}
+          leaveOutcome={leaveOutcome}
+          leaveTyped={leaveRefused ? draft?.newsletterLeaveEmail : undefined}
+        />
+      )}
+
+      {/* «Spune-ne ceva», first after the newsletter when it is offered (§746), with the rule under the newsletter's box. */}
       {feedbackSection}
 
       {/*
-        «Trimite-ne un mesaj» (§721): the form's own section, right under the intro when «Spune-ne ceva» is not
-        offered: a heading with its glyph and no rule, as the page's head; under «Spune-ne ceva» it opens with the
-        rule every later section has (§746). The heading only while the form is drawn: after a send the section
-        holds the confirmation, and with no form, the sentence that says so.
+        «Trimite-ne un mesaj» (§721): the form's own section, right under the intro when neither the newsletter's box
+        (§NNN) nor «Spune-ne ceva» is offered: a heading with its glyph and no rule, as the page's head; under either it
+        opens with the rule every later section has (§746). The heading only while the form is drawn: after a send the
+        section holds the confirmation, and with no form, the sentence that says so.
       */}
       <Box
         component="section"
         aria-labelledby={formDrawn ? "contact-form-heading" : undefined}
         data-testid="contact-form-section"
-        sx={feedbackOpen ? SECTION_SX : undefined}
+        sx={newsletterOffered || feedbackOpen ? SECTION_SX : undefined}
       >
       {formDrawn && (
         <Typography id="contact-form-heading" variant="h2" sx={SECTION_HEADING_SX}>
@@ -485,40 +509,8 @@ export default async function ContactPage({ params, searchParams }: Props) {
         </Box>
       )}
 
-      {/*
-        The newsletter's box, the last section of the page (§679; the owner, 2026-10-09: «And the
-        newsletter must be all the way to the bottom now»): under the form, «Spune-ne ceva» and «Contact direct»,
-        only the club's identity line below it. Its anchors (`#abonare`, the pop-up's and the
-        unsubscribe fold's) are ids, so every redirect and scroll target lands wherever it sits.
-      */}
-      {newsletterOffered && (
-        <NewsletterSignup
-          locale={locale}
-          askOffered={rsvpAskOffered}
-          outcome={newsletterOutcome}
-          refused={newsletterOutcome === "invalid" ? parseNewsletterFields(nfields) : []}
-          typed={
-            newsletterRefused
-              ? {
-                  email: draft?.newsletterEmail,
-                  topics: (draft?.newsletterTopics ?? "").split(",").filter(Boolean),
-                  consent: draft?.newsletterConsent === "on",
-                }
-              : {}
-          }
-          siteKey={siteKey}
-          renderedAt={(newsletterRefused || leaveRefused ? parseInterestSince(since, now) : null)?.toISOString() ?? now.toISOString()}
-          // This render's own time, never `since`: a refusal redraws with the same `since`, and a
-          // Turnstile reset keyed on it would never run, posting the spent token again (§185).
-          attempt={now.toISOString()}
-          leaveOutcome={leaveOutcome}
-          leaveTyped={leaveRefused ? draft?.newsletterLeaveEmail : undefined}
-        />
-      )}
-
-      {/* Who is written to, by its legal name and CIF (§565): the page's last line, under the form,
-          «Spune-ne ceva», «Contact direct» and the newsletter's box; nothing while the facts are
-          unset. */}
+      {/* Who is written to, by its legal name and CIF (§565): the page's last line, under the newsletter's box,
+          «Spune-ne ceva», the form and «Contact direct»; nothing while the facts are unset. */}
       <ClubIdentity place="contact" />
     </Container>
   );

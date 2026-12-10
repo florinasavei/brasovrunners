@@ -8,7 +8,7 @@ import { openFold } from "./support/fold";
 
 /**
  * BR-REQ-070-04, `DECISIONS.md` §676 — «Spune-ne ceva», the anonymous wizard, through the browser at
- * 320px and on a desktop, against the production build: the door above the newsletter on `/contact` (the newsletter last, §679);
+ * 320px and on a desktop, against the production build: the door under the newsletter on `/contact` (the newsletter first, §NNN);
  * step 1's choice, a `GET` that puts the branch in `?tip=`; the safety form's reader line naming the
  * first name the club set; «Cum a fost» preselecting the event a link names (and «Altceva» for one it
  * does not publish); an empty post coming back on `#feedback-errors` with what was typed kept from
@@ -428,8 +428,8 @@ test.describe("BR-REQ-070-04 «Spune-ne ceva», the anonymous wizard (§676)", (
       await setBranches(page, { howItWent: true, safety: true });
       await checkRoadRadios(page);
 
-      // The door, above the newsletter (§679; the owner: «the newsletter must be all the way to the bottom
-      // now»), a thumb's height, leading to the wizard.
+      // The door, under the newsletter's box (§NNN, reversing §679; the owner, 2026-12-10: «pune acest newsletter
+      // sus pe pagina de contact»), a thumb's height, leading to the wizard.
       await page.goto("/ro/contact", { waitUntil: "networkidle" });
       const door = page.getByTestId("feedback-door");
       await expect(page.getByTestId("feedback-section")).toBeVisible();
@@ -441,7 +441,7 @@ test.describe("BR-REQ-070-04 «Spune-ne ceva», the anonymous wizard (§676)", (
       if ((await newsletterSection.count()) > 0) {
         const doorBox = await page.getByTestId("feedback-section").boundingBox();
         const newsletterBox = await newsletterSection.boundingBox();
-        expect(newsletterBox!.y).toBeGreaterThanOrEqual(doorBox!.y + doorBox!.height);
+        expect(doorBox!.y).toBeGreaterThanOrEqual(newsletterBox!.y + newsletterBox!.height);
       }
       expect((await door.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
       await noSidewaysScroll(page);

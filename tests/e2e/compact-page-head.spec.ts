@@ -44,9 +44,8 @@ test.describe("§569 the compact page head", () => {
       await expect(title).toBeVisible();
       await expect(page.locator("#main h1")).toHaveCount(1);
       expect(await fontSizeOf(page, "#main h1"), "the H1 at the phone's size").toBe(24);
-      // In the HTML — one page for every width, served from the CDN (§549) — and not drawn.
-      await expect(page.getByTestId("wordmark")).toHaveCount(1);
-      await expect(page.getByTestId("wordmark")).toBeHidden();
+      // No wordmark at any width since §NNN: the logo «V2» carries the club's lettering.
+      await expect(page.getByTestId("wordmark")).toHaveCount(0);
 
       const card = page.getByTestId("listing-cards").locator(":scope > li").first();
       await expect(card).toBeVisible();
@@ -62,7 +61,7 @@ test.describe("§569 the compact page head", () => {
       await expect(page.getByRole("heading", { level: 1, name: "Calendar" })).toBeVisible();
       await expect(page.locator("#main h1")).toHaveCount(1);
       expect(await fontSizeOf(page, "#main h1"), "the H1 at the phone's size").toBe(24);
-      await expect(page.getByTestId("wordmark")).toBeHidden();
+      await expect(page.getByTestId("wordmark")).toHaveCount(0);
 
       const grid = page.locator("#main").getByRole("table");
       await expect(grid).toBeVisible();
@@ -72,7 +71,7 @@ test.describe("§569 the compact page head", () => {
     });
   }
 
-  test("on a desktop the wordmark stands above the title at 16 pixels, and the title is 28", async ({ page }) => {
+  test("on a desktop the title is 28 pixels, with no wordmark above it (§NNN)", async ({ page }) => {
     test.skip(isPhone(), "the desktop's head");
     for (const [path, name] of [
       ["/ro/evenimente", "Alergări"],
@@ -82,12 +81,8 @@ test.describe("§569 the compact page head", () => {
       await page.goto(path);
       const title = page.getByRole("heading", { level: 1, name });
       await expect(title, path).toBeVisible();
-      const wordmark = page.getByTestId("wordmark");
-      await expect(wordmark, path).toBeVisible();
-      expect(await fontSizeOf(page, "[data-testid='wordmark']"), `${path}: the wordmark`).toBe(16);
+      await expect(page.getByTestId("wordmark"), path).toHaveCount(0);
       expect(await fontSizeOf(page, "#main h1"), `${path}: the H1`).toBe(28);
-      const [markBox, titleBox] = [await wordmark.boundingBox(), await title.boundingBox()];
-      expect((markBox?.y ?? Number.NaN) < (titleBox?.y ?? Number.NaN), `${path}: the wordmark above the title`).toBe(true);
     }
   });
 });

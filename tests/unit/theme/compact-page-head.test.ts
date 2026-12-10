@@ -5,7 +5,6 @@ import { renderToReadableStream } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Typography from "@mui/material/Typography";
 import { ThemeProvider } from "@mui/material/styles";
-import Wordmark from "@/shared/ui/Wordmark";
 import { DENSITY } from "@/theme/density";
 import { headingRule } from "@/theme/surfaces";
 import { theme } from "@/theme/theme";
@@ -17,8 +16,8 @@ import { theme } from "@/theme/theme";
  *
  * Rendered to HTML the way the server sends it, with the styles Emotion writes beside each
  * element, because the rule is a pair of media queries rather than anything the markup says:
- *   - below `sm` the kit-face wordmark is not drawn (`display: none`), and from `sm` it is drawn
- *     at 1rem, half its old 2rem cap;
+ *   - (the kit-face wordmark above the title, hidden below `sm` here, is drawn nowhere since §NNN:
+ *     `wordmark.test.ts`);
  *   - the theme's H1 is 1.5rem (24px) below `sm` and 1.75rem (28px) from `sm`, where it was 2rem
  *     at every width — and it is still an `<h1>` with its words;
  *   - the room above the title and under its words (the gradient rule) is halved on a phone.
@@ -44,19 +43,6 @@ const withTheme = (child: ReturnType<typeof createElement>) =>
   createElement(ThemeProvider, { theme } as unknown as ComponentProps<typeof ThemeProvider>, child);
 
 describe("§569 the page head is compact on a phone", () => {
-  it("does not draw the wordmark below sm, and draws it at 1rem from sm", async () => {
-    const html = await render(withTheme(createElement(Wordmark)));
-    const css = cssOnly(html);
-    // Mobile-first: the base rule is the phone's, the `sm` query brings it back.
-    expect(css).toMatch(/(^|[;{])display:none;/);
-    expect(css).toMatch(/@media \(min-width:600px\)\{[^{]*\{[^}]*display:block;/);
-    expect(css).toMatch(/font-size:1rem;/);
-    // Still an image to assistive technology where it is drawn, and never a heading.
-    const markup = markupOnly(html);
-    expect(markup).toMatch(/^<p[^>]*role="img"/);
-    expect(markup).not.toContain("<h1");
-  });
-
   it("keeps the H1 an <h1> with its words, 24px below sm and 28px from sm", async () => {
     const html = await render(withTheme(createElement(Typography, { variant: "h1" }, "Calendar")));
     const markup = markupOnly(html);

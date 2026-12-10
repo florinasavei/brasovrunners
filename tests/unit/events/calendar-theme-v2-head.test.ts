@@ -146,8 +146,8 @@ describe("the head under each theme", () => {
     // No eyebrow drawn from the title any more (the «CALENDAR» band under the wordmark), and no rule left for it.
     expect(page).not.toContain("TITLE_UNDER_LOOK");
     expect(page).not.toMatch(/letterSpacing: \{ sm: "0\.2em" \}/);
-    // The wordmark stays, in the accent's hot shade under the look; the section carries the «?» then.
-    expect(page).toContain("<Wordmark />");
+    // No wordmark since §NNN (the logo «V2» carries the club's lettering); the section carries the «?» under the look.
+    expect(page).not.toContain("<Wordmark");
     expect(page).toContain("lookOn={look.on}");
   });
 
