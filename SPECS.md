@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.66-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.67-2026-12-10 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.66-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.67-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3690,6 +3690,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 241. Given the Organizer, an Administrator or a Superadministrator, when the backoffice draws its top bar, then «PR Kit» stands just before «Ghid» and leads to `/admin/pr-kit`; given the desk's Voluntar, the Redactor or the Tehnic, then there is no such tab, the page is not found and every «PR Kit» route answers 403. This replaces criterion 225's «any backoffice role» (2026-12-09, `DECISIONS.md` §1097). Verification: unit `staff/roles.test.ts`, `staff/settings-map.test.ts`, `staff/staff-page-roles.test.ts`; integration `pr-kit/pr-kit.test.ts`; e2e `pr-kit.spec.ts`.
 242. Given the designer's zip of the new logo, when an Administrator uploads it on «PR Kit», then its sixteen files are kept unchanged in the database and one audit row names the version; when the Organizer or any other role posts it, then the answer is 403 and nothing is kept; when the archive is not a zip, is too large, lacks a file or carries a script, an event handler or an external link, then the page says why and nothing is kept; once kept, the files are downloaded only through the signed-in logo route, never from a public address, and the sticker sheets and the poster draw them (2026-12-09, `DECISIONS.md` §1097). Verification: unit `pr-kit/uploaded-logo.test.ts`; integration `pr-kit/pr-kit.test.ts`.
 243. Given the Organizer or an Administrator on «PR Kit», then the logo's six tiles are today's logo from `public/brand/kit/` and the first logo folds below as «Logo V1 — învechit», its SVG and PNG served from `public/brand/kit-v1/` and saved as «<slug>-v1-…», never under a name today's logo downloads under, its blue named the old one; there is no upload, and the logo route serves none of those names. This replaces criterion 242 (2026-12-10, `DECISIONS.md` §1098). Verification: `tests/integration/pr-kit/pr-kit.test.ts`.
+244. Given the Organizer or an Administrator on «PR Kit», then the white tiles — today's logo and emblem, and V1's in its fold — arrive with their background tick ticked: the picture and its files on the colour; unticking it gives the transparent files on the checkerboard (2026-12-10, `DECISIONS.md` §1100). Verification: `tests/integration/pr-kit/pr-kit.test.ts`.
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 

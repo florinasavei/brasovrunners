@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.67-2026-12-10
+
+- **«PR Kit»: the white logo arrives on the club's colour** — «Cu fundal în culoarea clubului» starts ticked, in today's logo and in V1's fold; untick it for the transparent files. §1100.
 ## BR-V5.66-2026-12-10
 
 - **A bigger logo, no Facón wordmark, the newsletter first on «Contact»** — the header's logo up to 60px on a desktop (was 40); the «BRASOV RUNNERS» lettering above the listing's, the calendar's and the contact page's title gone, the logo «V2» carrying it; the newsletter's box the contact page's first section. §1099.

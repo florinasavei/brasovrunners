@@ -220,12 +220,12 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       // Six of today's logo, and six of the one before it in the fold (§1098).
       expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(12);
       for (const { shape, ink } of logoVariants()) {
-        // Each tile as it arrives: a tile with the tick on the club's colour (§NNN), its `-on-primary` picture and files.
+        // Each tile as it arrives: a tile with the tick on the club's colour (§1100), its `-on-primary` picture and files.
         const ground = logoGrounds(ink).includes("primary") ? "primary" : "none";
         expect(html).toContain(`src="/brand/kit/${logoFileName(shape, ink, "svg", undefined, ground)}"`);
         for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format, undefined, ground)}"`);
       }
-      // §1046: the two white tiles carry the tick — ticked on arrival since §NNN (the owner, 2026-12-10: «vreau sa fie bifat cu
+      // §1046: the two white tiles carry the tick — ticked on arrival since §1100 (the owner, 2026-12-10: «vreau sa fie bifat cu
       // fundal»), today's logo and V1's alike: the picture and the files on the colour; unticked, the transparent ones.
       expect(html.match(/data-testid="pr-kit-logo-ground"/g)).toHaveLength(4);
       expect(html.match(/data-ink="white" data-ground="primary"/g)).toHaveLength(4);
@@ -272,7 +272,7 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
     for (const file of V1_LOGO_FILES) {
       for (const format of ["svg", "png"] as const) expect(readFileSync(path.join(ROOT, "public/brand/kit-v1", file[format])).length, file[format]).toBeGreaterThan(0);
     }
-    // Each tile as it arrives: a white one ticked, on its own colour (§NNN).
+    // Each tile as it arrives: a white one ticked, on its own colour (§1100).
     const arriving = V1_LOGO_FILES.filter(({ ground }) => ground === "none").map(
       (file) => V1_LOGO_FILES.find((other) => other.word === file.word && other.ink === file.ink && other.ground === "primary") ?? file,
     );

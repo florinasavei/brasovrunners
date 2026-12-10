@@ -149,7 +149,7 @@ export default async function PrKitPage({ params }: Props) {
               ink={ink}
               face={face(shape, ink, "none")}
               onPrimary={logoGrounds(ink).includes("primary") ? { face: face(shape, ink, "primary"), tick: t("prKit.logo.onPrimary") } : undefined}
-              // Ticked on arrival (§NNN; the owner, 2026-12-10: «vreau sa fie bifat cu fundal»): the white logo on the club's colour.
+              // Ticked on arrival (§1100; the owner, 2026-12-10: «vreau sa fie bifat cu fundal»): the white logo on the club's colour.
               startOnPrimary
             />
           ))}
