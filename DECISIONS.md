@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.67-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.68-2026-12-10 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.67-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.68-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32894,3 +32894,20 @@ Baseline `BR-V5.66-2026-12-10`.
 **Refused.** Remembering the tick between visits (a stored preference for one box); dropping the transparent files (unticking still gives them).
 
 Baseline `BR-V5.67-2026-12-10`.
+
+## 1101. 22 May 2023, the club's first run, marked as the day Brașov Runners was born; «Informală» gone from «Cronologie»
+
+**The owner, 2026-12-10:** of «Data înființării clubului» on «Pagina principală»: "vreau sa fie mai fizivil ca BVR e infintatt pe 22 Mai 2023 cand a avut loc prima alergare"; of the step of 22 May 2023 in «Cronologie»: "trebuie sa fie mai clar ca asta e data in care a luat oficial nastere Brasov Runners, eventual si ceva icon aici"; "si la radacini si la despre noi trebuie sa marcam aceasta prima alergare"; of the two «Crosul aniversar» lines: "nu vreau sa scrie "Informala" aici".
+
+**Decision.**
+- **«Cronologie».** The step of 22 May 2023 says the club is born that day, with its first group run, and is a landmark (§1069) — bold, on the pale band — as the association's founding is. A landmark's day now stands after a flag, the one glyph the line draws, so both foundings read at a glance.
+- **«Rădăcini».** A fact after the club, «Prima alergare»: the day, linked to the run's public page, then «ziua în care a luat naștere clubul». The day and the page are the club's file's (`club/legal.json` → `firstRun`); a file without them states nothing. The association's day is now named «Înființarea asociației» (“Association founded on”), so the two dates are not read as one.
+- **The club's statement** (`about`, read by «Rădăcini» and `/llms.txt`) says it in a sentence after the association's: «Clubul a luat naștere oficial pe 22 mai 2023, cu prima alergare de grup, pe Aleea de sub Tâmpa.»
+- **«Crosul aniversar».** Its two editions are told without «Informală», in both languages.
+- **The new logo** (the owner, 2026-12-10: "si mai noteaza cu data de azi 10-Dec-2026 ca Brasov Runners are un nou logo oficial"): a step of its own on that day, «Brașov Runners are un nou logo oficial», with no link: the site's header itself wears the logo.
+
+**Where it shows.** «Rădăcini» and the statement are read live, unless the club turned the facts into a text (§1071). «Cronologie» is the club's saved text: the file only seeds it (§1083), so the page changes when the club saves the section with «Ia textul din fișierul clubului la salvare», or writes the line bold by hand — any line bold from its day to its end is a landmark, flag included. The page's own text at the top is the club's, as ever.
+
+**Tests.** `tests/unit/content/about-page.test.ts`: the fact, its link and its note, in both languages and in the editor's text; `tests/unit/content/about-timeline.test.ts`: the landmark's flag.
+
+Baseline `BR-V5.68-2026-12-10`.

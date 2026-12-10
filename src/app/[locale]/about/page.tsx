@@ -206,7 +206,10 @@ function RootsFacts({ roots, label, words: t }: { roots: AboutRoots; label: stri
                   {fact.note && `, ${fact.note}`}
                 </>
               ) : (
-                fact.value
+                <>
+                  {fact.value}
+                  {fact.note && `, ${fact.note}`}
+                </>
               )}
             </Typography>
           </Fragment>

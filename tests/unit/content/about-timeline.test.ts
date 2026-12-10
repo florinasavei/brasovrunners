@@ -185,6 +185,8 @@ describe("§1081 «Cronologie» drawn as a line", () => {
     expect(html.match(/data-testid="timeline-year"/g)).toHaveLength(3);
     expect(html.match(/data-testid="timeline-step"/g)).toHaveLength(3);
     expect(html.match(/data-landmark="true"/g)).toHaveLength(1);
+    // The landmark's day after its flag (§1101), and no other day.
+    expect(html.match(/data-testid="timeline-landmark-flag"/g)).toHaveLength(1);
     expect([...html.matchAll(/<h3[^>]*>(\d{4})<\/h3>/g)].map((match) => match[1])).toEqual(["2024", "2025", "2027"]);
     expect([...html.matchAll(/data-testid="timeline-ago"[^>]*>([^<]*)</g)].map((match) => match[1])).toEqual(["acum 2 ani", "anul trecut", "anul viitor"]);
     expect(html).toMatch(/data-testid="timeline-today"[^>]*>.*Azi.* · .*<time dateTime="2026-12-08">Marți, 8 dec\. 2026<\/time>/);
