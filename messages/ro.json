@@ -2891,11 +2891,6 @@
       "VOLUNTEER_CONTRACT_TYPE": "Fișierul nu e PDF, Word, JPEG, PNG sau HEIC. Nu s-a atașat nimic.",
       "VOLUNTEER_CONTRACT_UPLOAD_GONE": "Încărcarea s-a întrerupt. Trimite fișierul din nou.",
       "VOLUNTEER_CONTRACTS_NONE_CHOSEN": "Alege întâi fișierele contractelor semnate, apoi încarcă-le.",
-      "PR_KIT_ARCHIVE_EMPTY": "Alege întâi arhiva .zip, apoi încarc-o.",
-      "PR_KIT_ARCHIVE_TOO_LARGE": "Arhiva e prea mare: cel mult 4 MB, fiecare fișier din ea cel mult 3 MB.",
-      "PR_KIT_ARCHIVE_NOT_ZIP": "Fișierul nu e o arhivă .zip pe care s-o putem citi.",
-      "PR_KIT_ARCHIVE_INCOMPLETE": "Arhivei îi lipsesc fișiere: trebuie toate cele 16, logo-ul complet și alergătorii, în albastru, alb, pe albastru și negru, SVG și PNG.",
-      "PR_KIT_ARCHIVE_UNSAFE": "Un fișier din arhivă nu e un SVG sau PNG pe care să-l putem folosi. Cere-i designerului fișierele exportate din nou.",
       "VOLUNTEER_POINTS_NOBODY": "Nu am trimis nimic: niciun voluntar cu adresă de email nu stă încă la un punct. Pune oamenii la puncte, apoi trimite.",
       "VOLUNTEER_POINTS_ALL_TOLD": "Nu am trimis nimic: toți cei de la puncte își știu deja punctul. Ca să le scrii din nou, alege „Trimite din nou tuturor”.",
       "PLAN_POINT_PLACE_UNKNOWN": "Alege unde e punctul: pe traseu sau la start–finish.",
@@ -11000,21 +10995,8 @@
           "pdf": "PDF"
         },
         "download": "Descarcă {name} ({format})",
-        "titleVersion": "Logo {version}",
-        "privateIntro": "Logo-ul nou e privat: îl găsești doar aici, în PR Kit. Nu-l pune pe site sau pe rețele până nu se anunță.",
-        "privateMore": "Fișierele sunt exact cele aprobate. Autocolantele și afișul de mai jos îl folosesc deja. PDF-ul e desenat din SVG.",
-        "uploadedOn": "Încărcat: {date}",
         "v1Title": "Logo V1 — învechit",
-        "v1Intro": "Logo-ul vechi, cel care e încă pe site. Pentru materiale noi folosește logo-ul de mai sus.",
-        "upload": {
-          "title": "Încarcă logo-ul nou",
-          "replaceTitle": "Înlocuiește arhiva logo-ului",
-          "intro": "Arhiva .zip de la designer, cu cele 16 fișiere SVG și PNG. Rămâne în baza de date, nu pe site. Doar administratorii o încarcă.",
-          "choose": "Alege arhiva .zip",
-          "chooseAgain": "Alege altă arhivă",
-          "none": "Nicio arhivă aleasă.",
-          "submit": "Încarcă arhiva"
-        }
+        "v1Intro": "Logo-ul vechi, cu munții albaștri. Pentru materiale noi folosește logo-ul de mai sus."
       },
       "stickers": {
         "title": "Autocolante",
@@ -11060,8 +11042,7 @@
         "primary": "Culoarea clubului",
         "hex": "HEX {hex}",
         "rgb": "RGB {r}, {g}, {b}",
-        "paper": "Pe hârtie iese puțin mai închisă decât pe ecran: cere-i tipografiei s-o potrivească după logo.",
-        "uploaded": "Albastrul logo-ului {version}"
+        "paper": "Pe hârtie iese puțin mai închisă decât pe ecran: cere-i tipografiei s-o potrivească după logo."
       }
     },
     "eventJson": {
@@ -16215,8 +16196,6 @@
       "volunteerAgreementRecorded": "Contract înregistrat ca semnat pe hârtie.",
       "volunteerContractUploaded": "Contractul semnat e atașat.",
       "volunteerContractReplaced": "Contractul semnat a fost înlocuit.",
-      "prKitLogoUploaded": "Logo-ul nou e în PR Kit.",
-      "prKitLogoReplaced": "Arhiva logo-ului e înlocuită.",
       "volunteerContractDeleted": "Contractul semnat a fost șters.",
       "volunteerContractNone": "Nu mai era atașat niciun contract semnat.",
       "volunteerContractsAttached": {

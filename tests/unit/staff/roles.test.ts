@@ -700,9 +700,8 @@ describe("BR-REQ-060-01 every capability × every role", () => {
     canTranslateTexts: /*     */ [false, false, true, true, false, true, true],
     canManageRegistrations: /**/ [false, false, false, false, false, true, true],
     canWorkTheDesk: /*        */ [false, true, true, true, true, true, true],
-    // §1097: «PR Kit» — the Organizer and the Administrators (the owner, 2026-12-09); the private logo uploaded by the Administrators alone.
+    // §1097: «PR Kit» — the Organizer and the Administrators (the owner, 2026-12-09).
     canOpenPrKit: /*          */ [false, false, false, true, false, true, true],
-    canUploadPrKitLogo: /*    */ [false, false, false, false, false, true, true],
     // §1025: «Adaugă pe cineva» at the desk and the staff entry — the readers of the list; the desk's Volunteer, the Redactor and Tehnic call one of them.
     canEnterAtDesk: /*        */ [false, false, false, true, false, true, true],
     canManageTestRegistrations: [false, false, false, false, false, true, true],

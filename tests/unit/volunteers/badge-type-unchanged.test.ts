@@ -290,11 +290,12 @@ const SHEET_CASES = ["the one badge, the platform's design", "per role, every ro
 
 /**
  * The fingerprints of the grid as the base drew it, before the space for the name existed (baseline `BR-V4.56-2026-11-17` with taller
- * badges): written by this very test on that code, which ignores the key, so it reads the same there whichever design it is handed.
+ * badges): written by this very test on that code, which ignores the key, so it reads the same there whichever design it is handed —
+ * and written again with the lockup «V2» (§NNN), the one change since.
  */
 const GRID_BEFORE = {
-  drawings: "452ba1ccf9205640fd2f6c0ec88ae4795e69e0a5db05a8a08a562c56ea05fc99",
-  sheets: "b104bc06be74f999db3fff7b6fade177166ef6a0dfc4d4d906babad9c57ec5b9",
+  drawings: "422a9ea1cd04417cace90c656b23eb59718c83e631ef45621346b584fab8a030",
+  sheets: "a288421f71721534de75f4bc8f71ee88befc3eb617f63b7f9d67ae63ec5ef0c8",
 };
 
 /** The grid's layouts and pictures, and its sheets, each as one SHA-256, every badge drawn from the design `designOf` hands. */

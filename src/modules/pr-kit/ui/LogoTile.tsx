@@ -10,8 +10,8 @@ import { useState } from "react";
 import GlyphButton from "@/shared/ui/GlyphButton";
 import { CHECKBOX_TAP_TARGET } from "@/shared/ui/tap-target";
 
-/** One download under a tile: its address, its button's word, and the whole name a screen reader hears. */
-export type LogoDownload = { format: "svg" | "png" | "pdf"; href: string; text: string; label: string };
+/** One download under a tile: its address, its button's word, the whole name a screen reader hears, and the name a static file is saved under. */
+export type LogoDownload = { format: "svg" | "png" | "pdf"; href: string; text: string; label: string; download?: string };
 
 /** What a tile shows on one ground: its name, the picture, the colour behind the picture (null: the checkerboard), the files. */
 export type LogoTileFace = { name: string; preview: string; ground: string | null; downloads: LogoDownload[] };
@@ -100,6 +100,7 @@ export default function LogoTile({
             key={download.format}
             icon={FORMAT_ICON[download.format]}
             href={download.href}
+            download={download.download}
             variant="outlined"
             size="small"
             sx={TARGET_SX}

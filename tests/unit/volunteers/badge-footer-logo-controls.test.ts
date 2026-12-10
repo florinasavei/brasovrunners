@@ -425,39 +425,40 @@ describe("§969 the logo's one box", () => {
     const plain = strip(67);
     const nameFoot = plain.name.top + badgeLineHeight(plain.content.height * BADGE_LAYOUT.nameShare);
     const foot = plain.writing.top + plain.writing.height - plain.pad * BADGE_LAYOUT.footerLogoFootShare;
-    // 67, the default: §965's box, as large as the room under «Nume:» allows — 21.7 × 8.9 mm, a quarter of the strip's width.
-    expect(logo(67).width / MM).toBeCloseTo(21.69, 2);
+    // 67, the default: §965's box, as large as the room under «Nume:» allows — 30.3 × 8.9 mm, a third of the strip's width (the
+    // lockup «V2», 3.39 times as wide as tall, §NNN).
+    expect(logo(67).width / MM).toBeCloseTo(30.31, 2);
     expect(logo(67).height / MM).toBeCloseTo(8.95, 2);
     expect(logo(67).top).toBeCloseTo(nameFoot, 9);
-    // Any other number is that share of the width, standing on the same foot: 10 % is 9 mm and 20 % 18 mm, under «Nume:»; 25, 30 and
-    // 35 % are larger than the default's box and rise over «Nume:», which is written over them.
-    for (const pct of [10, 20, 24, 25, 30, 35]) expect(logo(pct).width, `${pct} %`).toBeCloseTo((90 * MM * pct) / 100, 9);
-    for (const pct of [10, 20, 24]) expect(logo(pct).top + logo(pct).height, `${pct} %`).toBeCloseTo(foot, 9);
-    for (const pct of [25, 30]) {
+    // Any other number is that share of the width, standing on the same foot: 10 % is 9 mm and 20 % 18 mm, under «Nume:»; 34, 40 and
+    // 45 % are larger than the default's box and rise over «Nume:», which is written over them.
+    for (const pct of [10, 20, 33, 34, 40, 45]) expect(logo(pct).width, `${pct} %`).toBeCloseTo((90 * MM * pct) / 100, 9);
+    for (const pct of [10, 20, 33]) expect(logo(pct).top + logo(pct).height, `${pct} %`).toBeCloseTo(foot, 9);
+    for (const pct of [34, 40, 45]) {
       expect(logo(pct).top + logo(pct).height, `${pct} %`).toBeCloseTo(foot, 9);
       expect(logo(pct).top, `${pct} %`).toBeLessThan(nameFoot);
     }
-    // From 36 % the writing area's height stops it — 13.3 mm, the white between the role's band and the badge's foot — so it is 32.3 mm
+    // From 51 % the writing area's height stops it — 13.3 mm, the white between the role's band and the badge's foot — so it is 45.1 mm
     // wide, its top at the band's foot and never over it.
-    for (const pct of [36, 40, 50, 66, 68, 80, 100]) {
+    for (const pct of [51, 60, 66, 68, 80, 100]) {
       const box = logo(pct);
-      expect(box.width / MM, `${pct} %`).toBeCloseTo(32.31, 2);
+      expect(box.width / MM, `${pct} %`).toBeCloseTo(45.15, 2);
       expect(box.height, `${pct} %`).toBeCloseTo(plain.writing.height, 9);
       expect(box.top, `${pct} %`).toBeCloseTo(plain.role.top + plain.role.height, 9);
     }
     // So the box is never inert: every whole percent up to the writing area's height draws a larger logo than the one before — but 67,
     // which keeps §965's room.
-    for (let pct = 11; pct <= 35; pct++) expect(logo(pct).width, `${pct} %`).toBeGreaterThan(logo(pct - 1).width);
-    for (let pct = 37; pct <= 100; pct++) if (pct !== 67 && pct !== 68) expect(logo(pct).width, `${pct} %`).toBeGreaterThanOrEqual(logo(pct - 1).width);
+    for (let pct = 11; pct <= 51; pct++) expect(logo(pct).width, `${pct} %`).toBeGreaterThan(logo(pct - 1).width);
+    for (let pct = 52; pct <= 100; pct++) if (pct !== 67 && pct !== 68) expect(logo(pct).width, `${pct} %`).toBeGreaterThanOrEqual(logo(pct - 1).width);
     // A move never changes the size: the default's box moved up is §965's box, at the writing area's top.
     const raised = layoutOf(designOf(sizes[0], ticks[0], "medium", { footerLogoOffsetYMm: -100 })).footerLogo!;
     expect([raised.width, raised.height]).toEqual([logo(67).width, logo(67).height]);
     expect(raised.top).toBeCloseTo(plain.writing.top, 9);
-    // 100 × 40: §965's 25.2 mm at 67, and up to the writing area's 15.5 mm of height at a size typed, 37.5 mm wide.
+    // 100 × 40: §965's 35.2 mm at 67, and up to the writing area's 15.5 mm of height at a size typed, 52.4 mm wide.
     const strip100 = (pct: number) => layoutOf(designOf(sizes[1], ticks[0], "medium", { footerLogoSizePct: pct })).footerLogo!;
-    expect(strip100(67).width / MM).toBeCloseTo(25.19, 2);
+    expect(strip100(67).width / MM).toBeCloseTo(35.2, 2);
     expect(strip100(30).width).toBeCloseTo(30 * MM, 9);
-    expect(strip100(100).width / MM).toBeCloseTo(37.52, 2);
+    expect(strip100(100).width / MM).toBeCloseTo(52.43, 2);
   });
 
   it("makes it smaller with each millimetre of space where the room holds it, and keeps that space from the room's every edge", () => {
@@ -468,14 +469,14 @@ describe("§969 the logo's one box", () => {
       if (!box) break;
       widths.push(box.width);
     }
-    // 21.7 × 8.9 mm with no space; each millimetre takes two from the room's height, until what is left is less than a readable logo.
+    // 30.3 × 8.9 mm with no space; each millimetre takes two from the room's height, until what is left is less than a readable logo.
     expect(widths.length).toBeGreaterThan(2);
     expect(widths.length).toBeLessThan(21);
     for (let index = 1; index < widths.length; index++) expect(widths[index]).toBeLessThan(widths[index - 1]);
     expect(strip(20)).toBeUndefined();
     // At a size typed the room is the whole writing area less the space: 100 % keeps a logo up to 5 mm of space on the default strip.
     const typed = (padding: number) => layoutOf(designOf(sizes[0], ticks[0], "medium", { footerLogoSizePct: 100, footerLogoPaddingMm: padding })).footerLogo;
-    expect(typed(5)!.width / MM).toBeCloseTo(8.07, 2);
+    expect(typed(5)!.width / MM).toBeCloseTo(11.28, 2);
     expect(typed(6)).toBeUndefined();
     // On a tall badge the logo's share decides, and the space keeps it from the sides only once it reaches them.
     const tall = (padding: number) => layoutOf(designOf(custom(90, 287), ticks[0], "medium", { footerLogoPaddingMm: padding })).footerLogo!;
@@ -486,18 +487,18 @@ describe("§969 the logo's one box", () => {
 
   it("draws no logo narrower than 5 mm — a speck — and never meets a box §965 draws, nor the least size typed", () => {
     expect(BADGE_FOOTER_LOGO_MIN_WIDTH).toBe(5 * MM);
-    // 100 × 40 at the default size: 4 mm of space leave a 5.8 mm logo; 5 mm left a speck of 0.9 × 0.4 mm, which is now none.
+    // 100 × 40 at the default size: 4 mm of space leave an 8.1 mm logo; 5 mm would leave a speck of 1.3 × 0.4 mm, which is none.
     const strip100 = (padding: number) => layoutOf(designOf(sizes[1], ticks[0], "medium", { footerLogoPaddingMm: padding })).footerLogo;
-    expect(strip100(4)!.width / MM).toBeCloseTo(5.8, 1);
+    expect(strip100(4)!.width / MM).toBeCloseTo(8.1, 1);
     expect(strip100(5)).toBeUndefined();
-    // The default strip: 3 mm leave 7.1 mm, 4 mm would leave 2.3 mm — none.
+    // The default strip: 3 mm leave 10 mm, 4 mm would leave 3.2 mm — none.
     const strip = (padding: number) => layoutOf(designOf(sizes[0], ticks[0], "medium", { footerLogoPaddingMm: padding })).footerLogo;
-    expect(strip(3)!.width / MM).toBeCloseTo(7.15, 1);
+    expect(strip(3)!.width / MM).toBeCloseTo(9.99, 1);
     expect(strip(4)).toBeUndefined();
     // «Mărimea logo-ului»'s least, 10 %, on the narrowest badge the designer accepts, 60 mm wide: 6 mm, drawn.
     expect(layoutOf(designOf(custom(60, 30), ticks[0], "medium", { footerLogoSizePct: 10 })).footerLogo!.width).toBeCloseTo(6 * MM, 9);
     // §965's box at the defaults, on every whole size the bounds allow and with each set of rows that takes height: never under it —
-    // the narrowest is 9.45 mm, on 60 × 48 mm with the free-text line and the telephone — so the defaults draw as they drew.
+    // the narrowest is 13.2 mm, on 60 × 48 mm with the free-text line and the telephone — so the defaults draw as they drew.
     let least = Number.POSITIVE_INFINITY;
     for (let width = BADGE_CUSTOM_BOUNDS.width.min; width <= BADGE_CUSTOM_BOUNDS.width.max; width++) {
       for (let height = BADGE_CUSTOM_BOUNDS.height.min; height <= BADGE_CUSTOM_BOUNDS.height.max; height++) {
@@ -507,12 +508,12 @@ describe("§969 the logo's one box", () => {
         }
       }
     }
-    expect(least / MM).toBeCloseTo(9.45, 2);
+    expect(least / MM).toBeCloseTo(13.21, 2);
     expect(least).toBeGreaterThan(BADGE_FOOTER_LOGO_MIN_WIDTH);
   });
 
   it("moves it right and down by the millimetres typed, left and up by negative ones, and stops it at the writing area's edges", () => {
-    const tallDesign = (placement: BadgeFooterLogoPlacement, tick = ticks[0]) => designOf(custom(90, 287), tick, "medium", placement);
+    const tallDesign = (placement: BadgeFooterLogoPlacement, tick = ticks[0], height = 287) => designOf(custom(90, height), tick, "medium", placement);
     const still = layoutOf(tallDesign({})).footerLogo!;
     // It stands on its room's foot, half a pad above the writing area's: from 30 mm up, a move down has room to show.
     const raised = layoutOf(tallDesign({ footerLogoOffsetYMm: -30 })).footerLogo!;
@@ -527,12 +528,14 @@ describe("§969 the logo's one box", () => {
     // Down from §965's place it goes as far as the writing area's foot, half a pad, and no further.
     const down = layoutOf(tallDesign({ footerLogoOffsetYMm: 20 }));
     expect(down.footerLogo!.top + down.footerLogo!.height).toBeCloseTo(down.writing.top + down.writing.height, 9);
-    // Pushed past an edge it stops there — the sides, the writing area's top over «Nume:» and its foot — never on a band.
+    // Pushed past an edge it stops there — the sides, the writing area's top over «Nume:» and its foot — never on a band. On 90 × 280,
+    // where the 100 mm a move allows reach the writing area's top from the logo's foot.
     for (const padding of [0, 7]) {
       const space = padding * MM;
       for (const tick of [ticks[0], ticks[3]]) {
-        const layout = layoutOf(tallDesign({ footerLogoPaddingMm: padding }, tick));
-        const corner = (x: number, y: number) => layoutOf(tallDesign({ footerLogoPaddingMm: padding, footerLogoOffsetXMm: x, footerLogoOffsetYMm: y }, tick)).footerLogo!;
+        const layout = layoutOf(tallDesign({ footerLogoPaddingMm: padding }, tick, 280));
+        const corner = (x: number, y: number) =>
+          layoutOf(tallDesign({ footerLogoPaddingMm: padding, footerLogoOffsetXMm: x, footerLogoOffsetYMm: y }, tick, 280)).footerLogo!;
         const right = layout.content.left + layout.content.width - space;
         expect(corner(100, 100).left + corner(100, 100).width).toBeCloseTo(right, 9);
         expect(corner(-100, 0).left).toBeCloseTo(layout.content.left + space, 9);

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { brandAssetsLock, brandColours, clubConfig } from "./brand-assets-lock.mjs";
-import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, inPixels, kitColours, kitFileName, kitGrounds, kitSvg, measureLogo, parseLogoSvg } from "./brand-kit.mjs";
+import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, inPixels, kitColours, kitFileName, kitGrounds, kitSvg } from "./brand-kit.mjs";
 
 /**
  * `yarn brand:assets` — the club's lockup as the rasters the PDFs and the emails need (`DECISIONS.md` §174): pdfkit
@@ -17,8 +17,10 @@ import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, inPixels, kitColours, kitFileName, 
  * sources to, so a changed source without a rebuild fails the tests. `--lock-only` writes the lock alone,
  * for a change that moved nothing the rasters are drawn from.
  *
- * It also writes the «PR Kit»'s logo files (§1015, `brand-kit.mjs`): the lockup and its mountains in the primary, white
- * and black, as padded SVGs with an explicit size and 4000-pixel PNGs, in `public/brand/kit/`, locked by their sha256.
+ * It also writes the «PR Kit»'s logo files (§1015, `brand-kit.mjs`): the whole logo and its emblem in the primary, white
+ * and black, as the club's own SVGs with a printed size and 4000-pixel PNGs, in `public/brand/kit/`, locked by their sha256;
+ * and the browser tab's icons (§NNN): `src/app/icon.svg`, the emblem as it is, and `src/app/favicon.ico`, its 16, 32 and 48
+ * pixel PNGs in one ICO.
  */
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -121,21 +123,24 @@ for (const { source, target, width, background, canvas, fill } of lockOnly ? [] 
 }
 
 /*
-  Square copies of the white lockup, in `public/brand/square/` (the owner, 2026-11-03: «I need to add padding to the
+  Square copies of the white logo, in `public/brand/square/` (the owner, 2026-11-03: «I need to add padding to the
   logos and make them square so I can add them to youtube and so on, as a watermark»): the source inside a padded
   square, clipped to its crop, as an SVG and as PNGs — 150 × 150 with alpha (a video watermark), 800 × 800 with alpha,
-  and 800 × 800 on the club's band (`tints.emailBand`, an avatar). Twice: the whole lockup, and its drawing alone —
-  the mountains above the wordmark, `crop` in the source's own units — which still reads at 150 pixels where the
-  words do not.
+  and 800 × 800 on the club's band (`tints.emailBand`, an avatar). Twice: the whole logo, and its emblem alone (the
+  mark's own white file, `logo.mark.onDark`, §NNN), which still reads at 150 pixels where the words do not.
 */
 const SQUARES = [
-  { name: "logo-white-square", crop: null, pad: 0.1 },
-  { name: "logo-white-mountains-square", crop: "60 906 2880 850", pad: 0.06 },
+  { name: "logo-white-square", source: "public/brand/logo-white.svg", pad: 0.1 },
+  { name: "logo-white-emblem-square", source: `public${clubConfig(root).logo.mark.onDark}`, pad: 0.06 },
 ];
-for (const { name, crop, pad } of lockOnly ? [] : SQUARES) {
-  const text = (await readFile(path.join(root, "public/brand/logo-white.svg"), "utf8")).replace(/<\?xml[^>]*>/, "");
-  const box = crop ?? text.match(/viewBox="([^"]+)"/)[1];
-  const [, , w, h] = box.split(/\s+/).map(Number);
+if (!lockOnly) {
+  await rm(path.join(root, "public/brand/square"), { recursive: true, force: true });
+  await mkdir(path.join(root, "public/brand/square"), { recursive: true });
+}
+for (const { name, source, pad } of lockOnly ? [] : SQUARES) {
+  const text = (await readFile(path.join(root, source), "utf8")).replace(/<\?xml[^>]*>/, "");
+  const box = text.match(/viewBox="([^"]+)"/)[1];
+  const [, , w, h] = box.trim().split(/[\s,]+/).map(Number);
   const side = 1000;
   const scale = (side * (1 - 2 * pad)) / Math.max(w, h);
   const inner = text
@@ -154,25 +159,24 @@ for (const { name, crop, pad } of lockOnly ? [] : SQUARES) {
 
 /*
   The «PR Kit»'s logo files (§1015; the owner, 2026-11-20: «also put them in the backoffice website and call it "PR Kit" so we
-  can download it at any time, even the volunteers can do that»), in `public/brand/kit/`: the lockup and its mountains alone,
-  each in the palette's primary, in white and in black — an SVG whose frame is 4 % outside the drawing as measured from its own
-  path data, 200 mm wide with its height written out, and a transparent PNG 4000 pixels wide drawn from that SVG; the white one
-  also on the primary, the frame filled (§1046, `kitGrounds`). Named from
-  the club's slug. The folder is emptied first, so a slug or a shape that changed leaves no file behind. `brand-kit.mjs` says
-  how the drawing is measured and which paths are the mountains.
+  can download it at any time»), in `public/brand/kit/`: the whole logo and its emblem, each in the palette's primary, in white
+  and in black — the club's own SVG, 200 mm wide with its height written out, and a transparent PNG 4000 pixels wide drawn from
+  it; the white one also on the primary (§1046, `kitGrounds`). Named from the club's slug. The folder is emptied first, so a
+  slug or a shape that changed leaves no file behind. `brand-kit.mjs` says which source each file is.
 */
 if (!lockOnly) {
   const club = clubConfig(root);
-  const source = parseLogoSvg(await readFile(path.join(root, "public/brand/logo.svg"), "utf8"));
-  const measured = measureLogo(source, club.logo.mark.viewBox);
   await rm(path.join(root, KIT_DIR), { recursive: true, force: true });
   await mkdir(path.join(root, KIT_DIR), { recursive: true });
   const primaryHex = kitColours(club.palette).find(({ key }) => key === "primary").hex;
-  for (const { key: shape } of KIT_SHAPES) {
-    for (const { key: colour, hex } of kitColours(club.palette)) {
+  const read = (file) => (file ? readFile(path.join(root, "public", file), "utf8") : Promise.resolve(null));
+  for (const { key: shape, drawing } of KIT_SHAPES) {
+    const files = club.logo[drawing];
+    const [src, onDark, onPrimary] = await Promise.all([read(files.src), read(files.onDark), read(files.onPrimary)]);
+    for (const { key: colour } of kitColours(club.palette)) {
       for (const ground of kitGrounds(colour)) {
         const groundHex = ground === "primary" ? primaryHex : null;
-        const svg = kitSvg(source, measured, shape, hex, groundHex);
+        const svg = kitSvg({ src, onDark, onPrimary }, colour, ground, primaryHex);
         await writeFile(path.join(root, KIT_DIR, kitFileName(club.slug, shape, colour, "svg", ground)), svg);
         // Drawn from the same SVG sized in pixels (`inPixels`): KIT_PNG_WIDTH wide whatever the renderer makes of a millimetre.
         // On a ground, flattened onto it too, so a rounded last row of pixels is never left half transparent.
@@ -185,6 +189,43 @@ if (!lockOnly) {
       }
     }
   }
+}
+
+/*
+  The browser tab's icons (§NNN): `src/app/icon.svg` — a Next file convention nothing imports — is the emblem's file as it
+  is, and `src/app/favicon.ico` holds it at 16, 32 and 48 pixels, each a PNG in the ICO (Windows Vista's format, read by every
+  browser since), for the clients that ask for `/favicon.ico` before they read the page.
+*/
+if (!lockOnly) {
+  const club = clubConfig(root);
+  const emblem = await readFile(path.join(root, "public", club.logo.mark.src), "utf8");
+  await writeFile(path.join(root, "src/app/icon.svg"), emblem);
+  const sizes = [16, 32, 48];
+  const pngs = await Promise.all(
+    sizes.map((size) =>
+      sharp(Buffer.from(emblem), { density: 300 })
+        .resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .png({ compressionLevel: 9 })
+        .toBuffer(),
+    ),
+  );
+  const header = Buffer.alloc(6 + 16 * sizes.length);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(sizes.length, 4);
+  let offset = header.length;
+  sizes.forEach((size, index) => {
+    const at = 6 + 16 * index;
+    header.writeUInt8(size, at);
+    header.writeUInt8(size, at + 1);
+    header.writeUInt16LE(1, at + 4);
+    header.writeUInt16LE(32, at + 6);
+    header.writeUInt32LE(pngs[index].length, at + 8);
+    header.writeUInt32LE(offset, at + 12);
+    offset += pngs[index].length;
+  });
+  await writeFile(path.join(root, "src/app/favicon.ico"), Buffer.concat([header, ...pngs]));
+  console.log(`icon.svg and favicon.ico: the emblem, ${sizes.join(", ")} px`);
 }
 
 await writeFile(path.join(root, "club/assets.lock.json"), `${JSON.stringify(brandAssetsLock(root), null, 2)}\n`);

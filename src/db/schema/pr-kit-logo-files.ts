@@ -16,9 +16,12 @@ export const PR_KIT_FILE_NAME_MAX = 200;
  * «PR Kit»'s private logo (§1097; the owner, 2026-12-09: «we must keep this private and protected for now… the OSIM file is still
  * under review… we can't show it on the website yet but we can have it under the private PR KIT»): the club's new logo, kept
  * **here, in the database, and never in the repository or the bucket** — the repository is public, and so are the bucket's
- * reads, so a file in either is published. An Administrator uploads the designer's archive once (`modules/pr-kit/uploaded-logo.ts`);
- * the files leave the site only through the signed-in «PR Kit» (`/api/admin/pr-kit/logo/<name>`, attachment, `private, no-store`),
- * which only the Organizer and the Administrators open (`canOpenPrKit`).
+ * reads, so a file in either is published.
+ *
+ * **Read and written by nothing since §NNN** (the owner, 2026-12-10: «we can use it now, just put the V2 everywhere, repo,
+ * everywhere!»): the logo is the club's public files now (`public/brand/`, `club.json`'s `logo`), and the upload is gone. The table
+ * stays only until a contraction drops it (AGENTS.md §7.6: a migration expands or contracts, never both, and the code that read
+ * it ships first).
  *
  * One row per file, exactly as approved — nothing here re-colours or re-draws them: each `shape` (the whole `lockup`, the `emblem`
  * without the words) in each `ink` on each `ground`, as an `svg` and a `png`. A version's set is replaced whole by the next upload

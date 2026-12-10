@@ -1,6 +1,6 @@
 {
   "COLOR": {
-    "blue": "#0000ff",
+    "blue": "#0039ca",
     "blueInk": "#0b2fb8",
     "orange": "#d98a2b",
     "ink": "#1c1b19",
@@ -45,12 +45,12 @@
   },
   "SITE_TINT": {
     "paper": "#fafaf7",
-    "faintBlue": "#f5f5ff",
-    "lightBlue": "#ebebff",
+    "faintBlue": "#f5f7fd",
+    "lightBlue": "#ebeffb",
     "blueGrey": "#eef1f5"
   },
   "EMAIL_EMPHASIS": {
-    "band": "#ebebff",
+    "band": "#ebeffb",
     "edge": "#0b2fb8",
     "ink": "#1c1b19",
     "quiet": "#5b574f"
@@ -60,7 +60,7 @@
     "mid": "#12508f",
     "light": "#3aa0d8",
     "vertical": "linear-gradient(180deg, #0b1f4d 0%, #12508f 55%, #3aa0d8 100%)",
-    "heroTint": "#e9eeff",
+    "heroTint": "#e6ebfa",
     "heroTintDark": "#232a3c"
   },
   "SHEET_TINT": {
@@ -68,7 +68,7 @@
     "warning": "#fff0c2",
     "info": "#d7edf8",
     "neutral": "#e4e4e4",
-    "member": "#c5d1ff",
+    "member": "#c4d1f3",
     "clubRunner": "#e2d4f4",
     "guest": "#ffd9c0"
   },
@@ -94,10 +94,10 @@
     },
     "blue": {
       "light": {
-        "accent": "#0000ff",
+        "accent": "#0039ca",
         "accentInk": "#0b2fb8",
         "accentDeep": "#092591",
-        "accentTint": "#e9eeff"
+        "accentTint": "#e6ebfa"
       },
       "dark": {
         "accent": "#7b9cff",
@@ -124,35 +124,35 @@
   "TEAM_CANVAS": {
     "canvas": "#0b2fb8",
     "card": "#ffffff",
-    "box": "#e9eeff",
+    "box": "#e6ebfa",
     "ink": "#1c1b19",
     "inkMuted": "#5b574f",
-    "title": "#0000ff",
+    "title": "#0039ca",
     "line": "#e2e0d8"
   },
   "SURFACE_GRADIENT": {
-    "hero": "linear-gradient(160deg, #ffffff 0%, #e9eeff 100%)",
+    "hero": "linear-gradient(160deg, #ffffff 0%, #e6ebfa 100%)",
     "heroDark": "linear-gradient(160deg, #1a1d24 0%, #232a3c 100%)",
-    "accent": "linear-gradient(90deg, #0000ff 0%, #0b2fb8 100%)",
+    "accent": "linear-gradient(90deg, #0039ca 0%, #0b2fb8 100%)",
     "accentDark": "linear-gradient(90deg, #7b9cff 0%, #a3b8ff 100%)",
-    "rule": "linear-gradient(90deg, #0000ff 0%, #d98a2b 100%)",
+    "rule": "linear-gradient(90deg, #0039ca 0%, #d98a2b 100%)",
     "ruleDark": "linear-gradient(90deg, #7b9cff 0%, #d98a2b 100%)"
   },
   "CALENDAR_IMAGE_THEMES": {
     "club": {
       "background": [
-        "#0000ff",
+        "#0039ca",
         "#0b2fb8"
       ],
       "bandInk": "#ffffff",
       "cell": "#ffffff",
       "cellInk": "#1c1b19",
-      "cellMuted": "#e9eeff",
-      "line": "#c7d2ff",
+      "cellMuted": "#e6ebfa",
+      "line": "#c7d3f3",
       "title": "#0b1f4d",
       "weekly": [
         "#ffffff",
-        "#0000ff"
+        "#0039ca"
       ],
       "special": [
         "#dcefe0",
@@ -164,7 +164,7 @@
       ],
       "series": [
         [
-          "#0000ff",
+          "#0039ca",
           "#ffffff"
         ],
         [
@@ -190,12 +190,12 @@
       "bandInk": "#ffffff",
       "cell": "#ffffff",
       "cellInk": "#1c1b19",
-      "cellMuted": "#e9eeff",
-      "line": "#c7d2ff",
+      "cellMuted": "#e6ebfa",
+      "line": "#c7d3f3",
       "title": "#0b2fb8",
       "weekly": [
         "#ffffff",
-        "#0000ff"
+        "#0039ca"
       ],
       "special": [
         "#dcefe0",
@@ -207,7 +207,7 @@
       ],
       "series": [
         [
-          "#0000ff",
+          "#0039ca",
           "#ffffff"
         ],
         [
@@ -223,7 +223,7 @@
           "#ffffff"
         ]
       ],
-      "band": "#0000ff"
+      "band": "#0039ca"
     },
     "dark": {
       "background": [
@@ -273,16 +273,16 @@
         "#ffffff",
         "#ffffff"
       ],
-      "band": "#0000ff",
+      "band": "#0039ca",
       "bandInk": "#ffffff",
       "cell": "#ffffff",
       "cellInk": "#0b2fb8",
-      "cellMuted": "#e9eeff",
-      "line": "#c7d2ff",
-      "title": "#0000ff",
+      "cellMuted": "#e6ebfa",
+      "line": "#c7d3f3",
+      "title": "#0039ca",
       "weekly": [
         "#ffffff",
-        "#0000ff"
+        "#0039ca"
       ],
       "special": [
         "#fde8f1",
@@ -294,7 +294,7 @@
       ],
       "series": [
         [
-          "#0000ff",
+          "#0039ca",
           "#ffffff"
         ],
         [
@@ -324,7 +324,7 @@
       "title": "#1e3f73",
       "weekly": [
         "#ffffff",
-        "#0000ff"
+        "#0039ca"
       ],
       "special": [
         "#dcefe0",
@@ -336,7 +336,7 @@
       ],
       "series": [
         [
-          "#0000ff",
+          "#0039ca",
           "#ffffff"
         ],
         [
@@ -367,7 +367,7 @@
       "title": "#22552d",
       "weekly": [
         "#ffffff",
-        "#0000ff"
+        "#0039ca"
       ],
       "special": [
         "#dcefe0",
@@ -379,7 +379,7 @@
       ],
       "series": [
         [
-          "#0000ff",
+          "#0039ca",
           "#ffffff"
         ],
         [
@@ -410,7 +410,7 @@
       "title": "#075e6f",
       "weekly": [
         "#ffffff",
-        "#0000ff"
+        "#0039ca"
       ],
       "special": [
         "#dcefe0",
@@ -422,7 +422,7 @@
       ],
       "series": [
         [
-          "#0000ff",
+          "#0039ca",
           "#ffffff"
         ],
         [
@@ -453,7 +453,7 @@
       "title": "#6e2f10",
       "weekly": [
         "#ffffff",
-        "#0000ff"
+        "#0039ca"
       ],
       "special": [
         "#dcefe0",
@@ -465,7 +465,7 @@
       ],
       "series": [
         [
-          "#0000ff",
+          "#0039ca",
           "#ffffff"
         ],
         [
@@ -640,7 +640,7 @@
     {
       "foreground": {
         "name": "COLOR.blue",
-        "hex": "#0000ff"
+        "hex": "#0039ca"
       },
       "background": {
         "name": "COLOR.paper",
@@ -650,7 +650,7 @@
     {
       "foreground": {
         "name": "COLOR.blue",
-        "hex": "#0000ff"
+        "hex": "#0039ca"
       },
       "background": {
         "name": "COLOR.surface",
@@ -684,7 +684,7 @@
       },
       "background": {
         "name": "COLOR.blue",
-        "hex": "#0000ff"
+        "hex": "#0039ca"
       }
     },
     {
@@ -794,7 +794,7 @@
       },
       "background": {
         "name": "GRADIENT.heroTint",
-        "hex": "#e9eeff"
+        "hex": "#e6ebfa"
       }
     },
     {
@@ -814,17 +814,17 @@
       },
       "background": {
         "name": "GRADIENT.heroTint",
-        "hex": "#e9eeff"
+        "hex": "#e6ebfa"
       }
     },
     {
       "foreground": {
         "name": "COLOR.blue",
-        "hex": "#0000ff"
+        "hex": "#0039ca"
       },
       "background": {
         "name": "GRADIENT.heroTint",
-        "hex": "#e9eeff"
+        "hex": "#e6ebfa"
       }
     },
     {
@@ -864,7 +864,7 @@
       },
       "background": {
         "name": "COLOR.blue",
-        "hex": "#0000ff"
+        "hex": "#0039ca"
       }
     },
     {
@@ -1264,7 +1264,7 @@
       },
       "background": {
         "name": "LOOK_ACCENT.blue.light.accentTint",
-        "hex": "#e9eeff"
+        "hex": "#e6ebfa"
       }
     },
     {
@@ -1290,7 +1290,7 @@
     {
       "foreground": {
         "name": "LOOK_ACCENT.blue.light.accent",
-        "hex": "#0000ff"
+        "hex": "#0039ca"
       },
       "background": {
         "name": "COLOR.paper",
@@ -1300,7 +1300,7 @@
     {
       "foreground": {
         "name": "LOOK_ACCENT.blue.light.accent",
-        "hex": "#0000ff"
+        "hex": "#0039ca"
       },
       "background": {
         "name": "COLOR.surface",
@@ -1314,7 +1314,7 @@
       },
       "background": {
         "name": "LOOK_ACCENT.blue.light.accent",
-        "hex": "#0000ff"
+        "hex": "#0039ca"
       }
     },
     {
@@ -1324,7 +1324,7 @@
       },
       "background": {
         "name": "LOOK_ACCENT.blue.light.accentTint",
-        "hex": "#e9eeff"
+        "hex": "#e6ebfa"
       }
     },
     {
@@ -1334,7 +1334,7 @@
       },
       "background": {
         "name": "LOOK_ACCENT.blue.light.accentTint",
-        "hex": "#e9eeff"
+        "hex": "#e6ebfa"
       }
     },
     {

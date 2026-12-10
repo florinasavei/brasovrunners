@@ -6,7 +6,7 @@ import { menuOrderOnSite, menuSectionsOnSite } from "@/modules/content/menu/on-s
 import { cachedHomePage, cachedPublishedPages, cachedSiteLook } from "@/modules/public-cache/reads";
 import { readWithLastGood } from "@/modules/resilience/last-good";
 import { buildInfo } from "@/shared/config/build-info";
-import { CLUB_NAME, HEADER_MARK_HEIGHT, HEADER_MARK_HEIGHT_PX, LOGO, PAGE_WIDTH } from "@/theme/brand";
+import { CLUB_NAME, HEADER_MARK_HEIGHT, LOGO, PAGE_WIDTH } from "@/theme/brand";
 import { notUnderLook, onlyUnderLook } from "@/theme/look";
 import { KEYFRAMES, MOTION_OK } from "@/theme/motion";
 import { clubSocialLinks } from "./club-socials";
@@ -75,13 +75,13 @@ async function navigationPages(locale: Locale) {
  * (`CLUB_NAME`, §369), so assistive technology announces it spelled properly, and never the
  * artwork.
  *
- * A plain `<img>` rather than `next/image`. It is an SVG, so there is nothing for the image
- * optimizer to do, and serving one through `next/image` requires `dangerouslyAllowSVG`, which
- * turns on SVG rendering for *every* remote image the app might ever load. That is a large door
- * to open for one logo.
+ * The SVG is a CSS background, neither `next/image` nor an `<img>` (§NNN): an SVG leaves the
+ * image optimizer nothing to do, and serving one through `next/image` requires
+ * `dangerouslyAllowSVG`, which turns on SVG rendering for *every* remote image the app might ever
+ * load — a large door to open for one logo; and a background offers no «open image in new tab».
  *
- * `alt=""` because the link itself carries the name; announcing both would read the club name
- * twice to a screen reader.
+ * The box is `aria-hidden` because the link itself carries the name; announcing both would read
+ * the club name twice to a screen reader.
  */
 export default async function SiteHeader() {
   /**
@@ -185,7 +185,12 @@ export default async function SiteHeader() {
           {/*
             Two files, one shown: the blue lockup by day and the white one after dark, chosen
             by the `data-dark` attribute the theme puts on <html> (§93) — CSS, so the swap
-            happens with the scheme and never after it.
+            happens with the scheme and never after it. Each is the box's background, not an
+            <img> (§NNN; the owner, 2026-12-10: «on the website it would be best to not be able
+            to "open image in new tab"»): a right click offers the link, never the picture. A
+            deterrent, not a lock — the file is public. The box keeps the artwork's own
+            proportions, so the header does not reflow while the SVG loads, and a differently
+            shaped lockup needs no change here; the link carries the club's name.
           */}
           {[
             { src: LOGO.lockup.src, hideOn: "[data-dark] &" },
@@ -193,19 +198,18 @@ export default async function SiteHeader() {
           ].map((variant) => (
             <Box
               key={variant.src}
-              component="img"
-              src={variant.src}
-              // The attributes reserve the box at its largest, from the artwork's own
-              // proportions, so the header does not reflow while the SVG loads; the CSS below
-              // draws it at the fluid size. A differently shaped lockup needs no change here.
-              height={HEADER_MARK_HEIGHT_PX}
-              width={Math.round((HEADER_MARK_HEIGHT_PX * LOGO.lockup.width) / LOGO.lockup.height)}
-              alt=""
+              component="span"
+              aria-hidden
+              data-testid="site-logo"
               sx={{
                 display: "block",
                 flexShrink: 0,
                 height: HEADER_MARK_HEIGHT,
-                width: "auto",
+                aspectRatio: `${LOGO.lockup.width} / ${LOGO.lockup.height}`,
+                backgroundImage: `url(${variant.src})`,
+                backgroundSize: "contain",
+                backgroundRepeat: "no-repeat",
+                backgroundPosition: "left center",
                 [variant.hideOn]: { display: "none" },
                 // The logo is the club's blue under both looks (§711, amending §708): no filter, no ink.
               }}

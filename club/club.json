@@ -21,23 +21,22 @@
   "hashtags": ["#NoOneLeftBehind", "#brasovrunners"],
   "safetyProgramme": { "ro": "Girl Zone", "en": "Girl Zone" },
   "palette": {
-    "primary": "#0000ff",
+    "primary": "#0039ca",
     "primaryInk": "#0b2fb8",
     "secondary": "#d98a2b",
     "accent": "#d6176f",
     "dark": { "primary": "#7b9cff", "primaryInk": "#a3b8ff" },
     "kit": { "deep": "#0b1f4d", "mid": "#12508f", "light": "#3aa0d8" },
     "tints": {
-      "faint": "#f5f5ff",
-      "light": "#ebebff",
+      "faint": "#f5f7fd",
+      "light": "#ebeffb",
       "grey": "#eef1f5",
-      "hero": "#e9eeff",
+      "hero": "#e6ebfa",
       "heroDark": "#232a3c",
-      "rule": "#c7d2ff",
-      "sheet": "#c5d1ff",
+      "rule": "#c7d3f3",
+      "sheet": "#c4d1f3",
       "deep": "#092591",
-      "deepDark": "#becdff",
-      "emailBand": "#1a1aff"
+      "deepDark": "#becdff"
     },
     "look": {
       "light": { "accent": "#d6176f", "accentInk": "#a01650", "accentDeep": "#7e0e3c", "accentTint": "#fde8f1" },
@@ -52,16 +51,19 @@
     "lockup": {
       "src": "/brand/logo.svg",
       "onDark": "/brand/logo-white.svg",
-      "viewBox": "60 906 2880 1188",
-      "width": 2880,
-      "height": 1188
+      "onPrimary": "/brand/logo-on-primary.svg",
+      "viewBox": "7 52 1669.9 493",
+      "width": 1669.9,
+      "height": 493
     },
     "mark": {
       "src": "/brand/logo-mark.svg",
       "onDark": "/brand/logo-mark-white.svg",
-      "viewBox": "60 906 2840 889",
-      "width": 2840,
-      "height": 889
-    }
+      "onPrimary": "/brand/logo-mark-on-primary.svg",
+      "viewBox": "7 52 599 493",
+      "width": 599,
+      "height": 493
+    },
+    "previousKit": "/brand/kit-v1"
   }
 }

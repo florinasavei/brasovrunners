@@ -2,8 +2,7 @@ import { CLUB_NAME, PALETTE, PR_KIT_COLOURS } from "@/theme/brand";
 import { type StickerSheetKey, shownAddress } from "./domain/kit";
 import { type Box, CUT_LINE_MM, STICKER_SHEETS, codeStickerLayout, logoStickerLayout, mm, sheetCells, sheetGrid, stickerCount } from "./domain/sheets";
 import { codeMatrix, drawCode, drawLogo, fittedSize, kitDocument, textLine } from "./draw";
-import { readLogoVector } from "./logo-vector";
-import type { KitLogoForPrint } from "./uploaded-logo";
+import { kitLogoForPrint } from "./logo-vector";
 
 /**
  * «Autocolante» (§1015): one A4 sheet of stickers as a PDF, drawn on request — the owner's approved sheets of 2026-11-20,
@@ -14,14 +13,14 @@ import type { KitLogoForPrint } from "./uploaded-logo";
  *
  * Pure over its inputs but for reading the kit's file and the fonts: the caller passes the site's address and the moment.
  */
-export async function renderStickerSheet(input: { sheet: StickerSheetKey; siteUrl: string; generatedAt: Date; logo?: KitLogoForPrint }): Promise<Buffer> {
+export async function renderStickerSheet(input: { sheet: StickerSheetKey; siteUrl: string; generatedAt: Date }): Promise<Buffer> {
   const sheet = STICKER_SHEETS[input.sheet];
   const onPrimary = sheet.ground === "primary";
-  // The logo the route chose (`kitLogoForPrint`, §1097: the uploaded one when kept — its white-on-blue file keeps its black trail),
-  // with its own blue for the ink and the ground; the kit's lockup in the club's primary otherwise.
-  const vector = input.logo ? (onPrimary ? input.logo.onGround : input.logo.onPaper) : await readLogoVector("lockup", onPrimary ? "white" : "primary");
-  const logoInk = input.logo?.ink ?? PR_KIT_COLOURS.ink.primary;
-  const groundFill = input.logo?.ground ?? PR_KIT_COLOURS.ink.primary;
+  // The kit's whole logo (`kitLogoForPrint`): on the primary its white-on-primary file, whose own accents keep their colour (§NNN).
+  const logo = await kitLogoForPrint();
+  const vector = onPrimary ? logo.onGround : logo.onPaper;
+  const logoInk = logo.ink;
+  const groundFill = logo.ground;
   const { doc, finished } = await kitDocument({ title: `${CLUB_NAME} — stickers, ${stickerCount(sheet)} per sheet`, generatedAt: input.generatedAt });
   const cells = sheetCells(sheet);
   const grid = sheetGrid();

@@ -22,6 +22,8 @@ export type HomeCountry = "RO";
 export type ClubLogoFile = {
   readonly src: string;
   readonly onDark: string;
+  /** The white drawing on the primary, as the club approved it (its own accents kept): the «PR Kit»'s file on colour (§NNN). Without it the kit lays `onDark` on the primary. */
+  readonly onPrimary?: string;
   readonly viewBox: string;
   readonly width: number;
   readonly height: number;
@@ -113,7 +115,12 @@ export type ClubConfig = {
   /** The club's confidential safety form's name in both languages. */
   readonly safetyProgramme: ClubWords;
   readonly palette: ClubPalette;
-  readonly logo: { readonly lockup: ClubLogoFile; readonly mark: ClubLogoFile };
+  readonly logo: {
+    readonly lockup: ClubLogoFile;
+    readonly mark: ClubLogoFile;
+    /** Where the «PR Kit» files of the club's logo before this one lie, frozen, under `public/` — folded on «PR Kit» as «V1» (§NNN). */
+    readonly previousKit?: string;
+  };
 };
 
 /**

@@ -3,8 +3,7 @@ import { shownAddress } from "./domain/kit";
 import { POSTER, POSTER_COLUMN, POSTER_FRAME, posterLayout } from "./domain/poster";
 import { A4_MM, mm } from "./domain/sheets";
 import { codeMatrix, drawCode, drawLogo, fittedSize, kitDocument, textLine, textWidth } from "./draw";
-import { readLogoVector } from "./logo-vector";
-import type { KitLogoForPrint } from "./uploaded-logo";
+import { kitLogoForPrint } from "./logo-vector";
 
 /** The poster's words, in its language, from the catalogue (`Admin.prKit.poster.*`). */
 export type PosterWords = { kicker: string; brand: string; lead: string; tab: string; scan: string };
@@ -19,11 +18,12 @@ const SPACING = { kicker: -0.3, brand: -0.6 } as const;
  * a rounded frame in the primary 7 mm in from the edge. Error correction Q, as the approved poster's: a poster on a wall gets
  * scuffed. The positions are `poster.ts`'s; the words are measured here with the font they are drawn in.
  */
-export async function renderYoutubePoster(input: { url: string; words: PosterWords; hashtags: readonly string[]; generatedAt: Date; logo?: KitLogoForPrint }): Promise<Buffer> {
+export async function renderYoutubePoster(input: { url: string; words: PosterWords; hashtags: readonly string[]; generatedAt: Date }): Promise<Buffer> {
   const { words } = input;
-  // The logo the route chose (`kitLogoForPrint`, §1097: the uploaded one when kept), in its own blue; the kit's lockup otherwise.
-  const vector = input.logo?.onPaper ?? (await readLogoVector("lockup", "primary"));
-  const logoInk = input.logo?.ink ?? PALETTE.primary;
+  // The kit's whole logo on paper (`kitLogoForPrint`), and the club's primary for the lines beside it.
+  const logo = await kitLogoForPrint();
+  const vector = logo.onPaper;
+  const logoInk = logo.ink;
   const { doc, finished } = await kitDocument({ title: `${CLUB_NAME} — YouTube`, generatedAt: input.generatedAt });
   const matrix = codeMatrix(input.url, "Q");
   const centre = A4_MM.width / 2;
