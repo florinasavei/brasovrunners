@@ -119,8 +119,9 @@ describe("§1063 the stored row, read leniently", () => {
 });
 
 describe("§1065 «Despre noi» in sections: the row read leniently", () => {
-  const origins = { kind: "text", id: "origins", visible: true, title: { ro: "Cronologie", en: "Timeline" } };
-  const press = { kind: "text", id: "press", visible: true, title: { ro: "În presă", en: "In the press" } };
+  // The club file's own sections follow it from the first read (§NNN): a page nobody saved shows the file's text anew.
+  const origins = { kind: "text", id: "origins", visible: true, title: { ro: "Cronologie", en: "Timeline" }, followsFile: true };
+  const press = { kind: "text", id: "press", visible: true, title: { ro: "În presă", en: "In the press" }, followsFile: true };
 
   it("reads a row saved before sections as the page it showed: the text, the facts, «Cronologie» from the club's file, «Rădăcini»'s text", () => {
     const settings = parseAboutPageSettings({ status: "PUBLISHED", version: 3, body: pair("Suntem clubul.", "We are the club."), roots: pair("Am pornit.", "We set off.") });
@@ -203,6 +204,21 @@ describe("§1065 «Despre noi» in sections: the row read leniently", () => {
     // At most the limit of texts; the facts are not one of them.
     const many = parseAboutPageSettings({ sections: Array.from({ length: ABOUT_MAX_SECTIONS + 5 }, (_, n) => text(`s${n}`)) });
     expect(many.sections.filter((section) => section.kind === "text")).toHaveLength(ABOUT_MAX_SECTIONS);
+  });
+
+  it("reads a section ticked to follow the club's file as the file's text now, whatever the row kept, and as itself again (§NNN)", () => {
+    const kept = (id: string, followsFile: unknown) => ({ kind: "text", id, visible: true, title: { ro: "Istoria", en: "History" }, body: pair("Vechi.", "Old."), followsFile });
+    const settings = parseAboutPageSettings({ sections: [kept("origins", true), kept("press", "yes"), kept("own", true)] });
+    expect(settings.sections).toEqual([
+      { ...kept("origins", true), body: { ro: seededTimeline("ro"), en: seededTimeline("en") } },
+      // Only `true` is the tick; a section the file tells nothing for keeps its own words and follows nothing.
+      kept("press", undefined),
+      kept("own", undefined),
+      FACTS,
+    ]);
+    expect(settings.sections[1]).not.toHaveProperty("followsFile");
+    expect(settings.sections[2]).not.toHaveProperty("followsFile");
+    expect(parseAboutPageSettings(JSON.parse(JSON.stringify(settings)))).toEqual(settings);
   });
 
   it("reads its own answer as itself — the cache's copy is read again (§447)", () => {

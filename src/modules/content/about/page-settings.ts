@@ -45,7 +45,8 @@ import { pressDoc, seededTimeline } from "./origins";
  * Read leniently, so no migration is needed (AGENTS.md §7.6, the expand half): a row saved before the page had sections — its
  * text (`body`) and «Rădăcini»'s (`roots`) — reads as the page it showed: the text, the facts, «Cronologie» from the club's
  * file (`origins.ts`) and «Rădăcini»'s text, each a section. The first save writes `sections`, and from then on every word is
- * the club's. No row, or one this code cannot read, is a DRAFT with nothing written: putting the page on the site is the
+ * the club's — but «Cronologie»'s and «În presă»'s while they follow the club's file (`followsFile`, §NNN), read anew at every
+ * read. No row, or one this code cannot read, is a DRAFT with nothing written: putting the page on the site is the
  * Administrator's act, as every page's is.
  */
 
@@ -56,8 +57,12 @@ export const ABOUT_PAGE_SETTING_ENTITY_ID = "00000000-0000-4000-8000-00000000e0f
 export type AboutPageStatus = "DRAFT" | "PUBLISHED";
 type Pair = Record<TextLanguage, RichTextDoc>;
 
-/** A section the club writes: its title (both languages or neither) over its text (both). */
-export type AboutTextSection = { kind: "text"; id: string; visible: boolean; title: AboutTitle; body: Pair };
+/**
+ * A section the club writes: its title (both languages or neither) over its text (both). `followsFile`: «Cronologie» or «În presă»
+ * while its «Textul vine din fișierul clubului» is ticked (§NNN; the owner, 2026-12-10, of that tick: «fa tu asta pt mine… tine
+ * minte!») — its text the club's file's at every read, so a release that changes the file changes the page, nobody saving.
+ */
+export type AboutTextSection = { kind: "text"; id: string; visible: boolean; title: AboutTitle; body: Pair; followsFile?: true };
 /** The association's facts, which the site writes: the club gives it a title (none is «Rădăcini»), moves it or hides it. */
 export type AboutFactsSection = { kind: "facts"; id: typeof ABOUT_FACTS_ID; visible: boolean; title: AboutTitle };
 export type AboutSection = AboutTextSection | AboutFactsSection;
@@ -109,7 +114,8 @@ const written = (pair: Pair) => hasRichTextContent(pair.ro) || hasRichTextConten
 /**
  * A section's text as the club's file writes it now, in both languages: «Cronologie»'s (`origins`: the steps and the events', §1083)
  * and «În presă»'s (`press`); null for any other section, or where the file tells none. The seed of a page saved before
- * sections, and since §1087 what «Ia textul din fișierul clubului la salvare» writes on a saved one.
+ * sections, since §1087 what «Ia textul din fișierul clubului la salvare» wrote on a saved one, and since §NNN what a section that
+ * follows the file reads at every read.
  */
 export function aboutFileText(id: string): Pair | null {
   const pair: Pair | null =
@@ -131,14 +137,14 @@ function sectionsBefore(stored: Record<string, unknown>): AboutSection[] {
   const origins = aboutFileText("origins");
   if (origins) {
     const title = { ro: catalogueOf("ro").About.originsTitle, en: catalogueOf("en").About.originsTitle };
-    sections.push({ kind: "text", id: "origins", visible: true, title, body: origins });
+    sections.push({ kind: "text", id: "origins", visible: true, title, body: origins, followsFile: true });
   }
   // The group in the press (§1069), its own section, the articles being more with every year; by event since §1075, one list
   // since §1078: each event in bold over one line of its sources.
   const press = aboutFileText("press");
   if (press) {
     const title = { ro: catalogueOf("ro").About.pressTitle, en: catalogueOf("en").About.pressTitle };
-    sections.push({ kind: "text", id: "press", visible: true, title, body: press });
+    sections.push({ kind: "text", id: "press", visible: true, title, body: press, followsFile: true });
   }
   const roots = pairOf(stored.roots);
   if (written(roots)) sections.push({ kind: "text", id: "roots", visible: true, title: NO_TITLE, body: roots });
@@ -157,7 +163,10 @@ function sectionsOf(list: readonly unknown[]): AboutSection[] {
     if (section.kind === "facts" && id === ABOUT_FACTS_ID) {
       sections.push(factsSection(section.visible === true, titleOf(section.title)));
     } else if (section.kind === "text" && id !== ABOUT_FACTS_ID && texts < ABOUT_MAX_SECTIONS) {
-      sections.push({ kind: "text", id, visible: section.visible === true, title: titleOf(section.title), body: pairOf(section.body) });
+      // Ticked to follow the club's file (§NNN): the file's text now, whatever the row kept; one the file tells nothing for keeps its own.
+      const fileText = section.followsFile === true ? aboutFileText(id) : null;
+      const body = fileText ?? pairOf(section.body);
+      sections.push({ kind: "text", id, visible: section.visible === true, title: titleOf(section.title), body, ...(fileText ? { followsFile: true as const } : {}) });
       texts += 1;
     } else {
       continue;
@@ -276,7 +285,9 @@ function ordered(rows: readonly AboutRow[], move: { index: number; direction: "u
  * posted (§1071). The facts' «Transformă în text la salvare» (§1071) adds, under the card, a text of what it says now
  * (`factsText`), under the card's title or «Rădăcini»; for the Administrator the text takes the card's tick and the card goes
  * off the site, kept on the screen to put back. «Ia textul din fișierul clubului la salvare» (§1087) writes a saved section's text
- * as the club's file does now (`aboutFileText`), its title as posted; refused on one the file has no text for. Asserted here
+ * as the club's file does now (`aboutFileText`), its title as posted; refused on one the file has no text for. Since §NNN the tick
+ * stays, «Textul vine din fișierul clubului»: the section follows the file from then on, at every read, until a save posts it
+ * unticked — the posted words then the club's. Asserted here
  * (BR-REQ-060-01): the words are `canEditAboutPage`'s, the Redactor's and the Administrator's; «Pe site» and deleting a section
  * that is on the site cross public view, the Administrator's (§201) — for anybody else the tick is ignored and a new section
  * starts hidden. Pictures, films and tables are what a custom page may hold, so they are what a section may hold. A section the
@@ -342,6 +353,7 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
     const hidden: string[] = [];
     const changed: string[] = [];
     const fromFile: string[] = [];
+    const leftFile: string[] = [];
     const sections = ordered(rows, input.move ?? null).flatMap((posted): AboutSection[] => {
       const was = posted.id ? byId.get(posted.id) : undefined;
       if (!was) {
@@ -358,14 +370,18 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
       if (visible !== was.visible) (visible ? shown : hidden).push(was.id);
       // The club's file's text in the posted one's place (§1087).
       const fileText = posted.kind === "text" && posted.fromFile ? aboutFileText(was.id) : null;
+      const followed = was.kind === "text" && was.followsFile === true;
       if (posted.kind === "text" && posted.fromFile) {
         if (!fileText) throw new DomainError("VALIDATION_ERROR", "the club's file has no text for this section", ["about"]);
-        fromFile.push(was.id);
+        // Named once, as it starts to follow the file (§NNN): one that follows already takes nothing new at a save.
+        if (!followed) fromFile.push(was.id);
+      } else if (followed) {
+        leftFile.push(was.id);
       }
       const section: AboutSection =
         was.kind === "facts" || posted.kind === "facts"
           ? factsSection(visible, posted.title)
-          : { kind: "text", id: was.id, visible, title: posted.title, body: fileText ?? posted.body };
+          : { kind: "text", id: was.id, visible, title: posted.title, body: fileText ?? posted.body, ...(fileText ? { followsFile: true as const } : {}) };
       const words = (one: AboutSection) => JSON.stringify([one.title, one.kind === "text" ? one.body : null]);
       if (words(section) !== words(was)) changed.push(was.id);
       if (!toText) return [section];
@@ -399,12 +415,13 @@ export async function saveAboutPage<T extends Record<string, unknown>>(
       entityType: "platform_setting",
       entityId: ABOUT_PAGE_SETTING_ENTITY_ID,
       // Which sections were added, deleted, shown, hidden or rewritten, by id, whether the order moved, whether the page was
-      // retitled, the facts turned into a text (§1071) and which took their text from the club's file (§1087) — never the words
-      // (§12.12).
+      // retitled, the facts turned into a text (§1071), which took their text from the club's file (§1087) — to follow it, since
+      // §NNN — and which stopped following it — never the words (§12.12).
       metadata: {
         titled: retitled,
         factsToText: converting,
         fromFile,
+        leftFile,
         version: value.version,
         sections: sections.length,
         created,

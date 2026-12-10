@@ -157,6 +157,11 @@ Binding consequences:
 
 Practice guidance: [`docs/PRACTICES.md` § Code priorities](./docs/PRACTICES.md#code-priorities).
 
+**A second standing instruction, of 2026-12-10** (the owner, of a backoffice step a release had left them: «fa tu asta pt
+mine… tine minte!», `DECISIONS.md` §NNN): **nothing is handed to the owner that a release can do itself.** A text the club's file
+writes reaches the page by itself; a step a migration can take, it takes; the message to the owner names only what is truly the
+club's — an approval, an account, a decision.
+
 ### 1.6 Versioning
 
 The baseline `BR-V<major>.<minor>-<date>` versions the documentation. Bump the minor for any
