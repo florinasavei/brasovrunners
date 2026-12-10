@@ -149,6 +149,8 @@ export default async function PrKitPage({ params }: Props) {
               ink={ink}
               face={face(shape, ink, "none")}
               onPrimary={logoGrounds(ink).includes("primary") ? { face: face(shape, ink, "primary"), tick: t("prKit.logo.onPrimary") } : undefined}
+              // Ticked on arrival (§NNN; the owner, 2026-12-10: «vreau sa fie bifat cu fundal»): the white logo on the club's colour.
+              startOnPrimary
             />
           ))}
         </Box>
@@ -166,6 +168,7 @@ export default async function PrKitPage({ params }: Props) {
                   ink={file.ink}
                   face={v1Face(previousKit, file)}
                   onPrimary={onPrimary ? { face: v1Face(previousKit, onPrimary), tick: t("prKit.logo.v1OnPrimary") } : undefined}
+                  startOnPrimary
                 />
               );
             })}

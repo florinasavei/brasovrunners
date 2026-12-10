@@ -4,7 +4,7 @@ import PDFDocument from "pdfkit";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { LOGO_FORMATS, logoFileName, logoFiles, logoVariants, posterFileName, STICKER_SHEET_KEYS, stickerFileName, V1_LOGO_FILES } from "@/modules/pr-kit/domain/kit";
+import { LOGO_FORMATS, logoFileName, logoFiles, logoGrounds, logoVariants, posterFileName, STICKER_SHEET_KEYS, stickerFileName, V1_LOGO_FILES } from "@/modules/pr-kit/domain/kit";
 import type { StaffRole } from "@/modules/staff-identity/domain/roles";
 import type { AdminTab } from "@/modules/staff-identity/ui/AdminTabs";
 import { CLUB_HASHTAGS, CLUB_SLUG, PALETTE } from "@/theme/brand";
@@ -220,15 +220,19 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       // Six of today's logo, and six of the one before it in the fold (§1098).
       expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(12);
       for (const { shape, ink } of logoVariants()) {
-        expect(html).toContain(`src="/brand/kit/${logoFileName(shape, ink, "svg")}"`);
-        for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format)}"`);
+        // Each tile as it arrives: a tile with the tick on the club's colour (§NNN), its `-on-primary` picture and files.
+        const ground = logoGrounds(ink).includes("primary") ? "primary" : "none";
+        expect(html).toContain(`src="/brand/kit/${logoFileName(shape, ink, "svg", undefined, ground)}"`);
+        for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format, undefined, ground)}"`);
       }
-      // §1046: the two white tiles carry the tick, unticked on arrival — transparent files, the picture on the checkerboard.
+      // §1046: the two white tiles carry the tick — ticked on arrival since §NNN (the owner, 2026-12-10: «vreau sa fie bifat cu
+      // fundal»), today's logo and V1's alike: the picture and the files on the colour; unticked, the transparent ones.
       expect(html.match(/data-testid="pr-kit-logo-ground"/g)).toHaveLength(4);
-      expect(html.match(/data-ink="white" data-ground="none"/g)).toHaveLength(4);
+      expect(html.match(/data-ink="white" data-ground="primary"/g)).toHaveLength(4);
+      expect(html).not.toContain('data-ink="white" data-ground="none"');
+      expect(html.match(/<input(?=[^>]*data-testid="pr-kit-logo-ground")(?=[^>]*\schecked="")[^>]*>/g)).toHaveLength(4);
       expect(html.match(/<label\b/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
       expect(html).toContain(ro.Admin.prKit.logo.onPrimary);
-      expect(html).not.toContain("-on-primary");
       expect(html.match(/data-testid="pr-kit-sheet"/g)).toHaveLength(6);
       for (const sheet of STICKER_SHEET_KEYS) expect(html).toContain(`href="/api/admin/pr-kit/stickers/${sheet}"`);
       for (const words of Object.values(ro.Admin.prKit.stickers.sheet)) expect(html).toContain(words);
@@ -265,12 +269,19 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
     const html = await pageHtml();
     expect(html).toContain('data-testid="pr-kit-logo-v1"');
     expect(html).toContain(ro.Admin.prKit.logo.v1Title);
-    for (const file of V1_LOGO_FILES.filter(({ ground }) => ground === "none")) {
+    for (const file of V1_LOGO_FILES) {
+      for (const format of ["svg", "png"] as const) expect(readFileSync(path.join(ROOT, "public/brand/kit-v1", file[format])).length, file[format]).toBeGreaterThan(0);
+    }
+    // Each tile as it arrives: a white one ticked, on its own colour (§NNN).
+    const arriving = V1_LOGO_FILES.filter(({ ground }) => ground === "none").map(
+      (file) => V1_LOGO_FILES.find((other) => other.word === file.word && other.ink === file.ink && other.ground === "primary") ?? file,
+    );
+    expect(arriving.filter(({ ground }) => ground === "primary")).toHaveLength(2);
+    for (const file of arriving) {
       expect(html).toContain(`src="/brand/kit-v1/${file.svg}"`);
       for (const format of ["svg", "png"] as const) {
         const [name, saved] = [file[format], file.saveAs[format]];
         expect(html).toMatch(new RegExp(`href="/brand/kit-v1/${name}"[^>]*download="${saved}"|download="${saved}"[^>]*href="/brand/kit-v1/${name}"`));
-        expect(readFileSync(path.join(ROOT, "public/brand/kit-v1", name)).length, name).toBeGreaterThan(0);
       }
     }
     expect(html).not.toContain("logo-archive");

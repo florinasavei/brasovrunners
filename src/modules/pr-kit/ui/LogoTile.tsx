@@ -53,7 +53,7 @@ export default function LogoTile({
   face: LogoTileFace;
   /** The same tile on the club's colour, and the tick's words: the white ink only. */
   onPrimary?: { face: LogoTileFace; tick: string };
-  /** The tick's state on arrival: unticked on the page; a test draws the ticked tile with it. */
+  /** The tick's state on arrival: unticked unless asked; «PR Kit» asks, ticked on arrival (§NNN). */
   startOnPrimary?: boolean;
 }) {
   const [ticked, setTicked] = useState(startOnPrimary && onPrimary !== undefined);
