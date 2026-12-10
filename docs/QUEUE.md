@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.70` | the header's logo fills its bar (§1103) |
 | `BR-V5.69` | «Cronologie» follows the club's file by itself; «gratuite» without «întotdeauna» (§1102) |
 | `BR-V5.68` | 22 May 2023 marked as the club's birth; «Informală» gone from «Cronologie» (§1101) |
 | `BR-V5.67` | «PR Kit»'s white tiles arrive ticked, on the club's colour (§1100) |

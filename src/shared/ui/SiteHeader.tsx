@@ -6,7 +6,7 @@ import { menuOrderOnSite, menuSectionsOnSite } from "@/modules/content/menu/on-s
 import { cachedHomePage, cachedPublishedPages, cachedSiteLook } from "@/modules/public-cache/reads";
 import { readWithLastGood } from "@/modules/resilience/last-good";
 import { buildInfo } from "@/shared/config/build-info";
-import { CLUB_NAME, HEADER_MARK_HEIGHT, LOGO, PAGE_WIDTH } from "@/theme/brand";
+import { CLUB_NAME, HEADER_LOGO_FRAME, HEADER_MARK_HEIGHT, LOGO, PAGE_WIDTH } from "@/theme/brand";
 import { notUnderLook, onlyUnderLook } from "@/theme/look";
 import { KEYFRAMES, MOTION_OK } from "@/theme/motion";
 import { clubSocialLinks } from "./club-socials";
@@ -181,7 +181,12 @@ export default async function SiteHeader() {
           py: { xs: 0.25, sm: 0.5 },
         }}
       >
-        <Box sx={{ order: 1, flexShrink: 0 }}>
+        {/*
+          A flex box, never a line of text (§1103): the link is inline-flex, and on a line it sat on the
+          text's baseline with the letters' descent, ~7px, under it — padding under the logo only, so the
+          logo stood high in the bar («especially on the Y axis», the owner, 2026-12-10).
+        */}
+        <Box sx={{ order: 1, flexShrink: 0, display: "flex" }}>
         <LogoLink label={CLUB_NAME} href={home.on ? "/" : "/events"}>
           {/*
             Two files, one shown: the blue lockup by day and the white one after dark, chosen
@@ -189,9 +194,11 @@ export default async function SiteHeader() {
             happens with the scheme and never after it. Each is the box's background, not an
             <img> (§1098; the owner, 2026-12-10: «on the website it would be best to not be able
             to "open image in new tab"»): a right click offers the link, never the picture. A
-            deterrent, not a lock — the file is public. The box keeps the artwork's own
+            deterrent, not a lock — the file is public. The box keeps the drawing's own
             proportions, so the header does not reflow while the SVG loads, and a differently
-            shaped lockup needs no change here; the link carries the club's name.
+            shaped lockup needs no change here; the link carries the club's name. The box is the
+            ink alone, the file's clear space cut off (`HEADER_LOGO_FRAME`, §1103): every pixel of
+            the header's height goes to the drawing.
           */}
           {[
             { src: LOGO.lockup.src, hideOn: "[data-dark] &" },
@@ -206,11 +213,11 @@ export default async function SiteHeader() {
                 display: "block",
                 flexShrink: 0,
                 height: HEADER_MARK_HEIGHT,
-                aspectRatio: `${LOGO.lockup.width} / ${LOGO.lockup.height}`,
+                aspectRatio: HEADER_LOGO_FRAME.aspectRatio,
                 backgroundImage: `url(${variant.src})`,
-                backgroundSize: "contain",
+                backgroundSize: HEADER_LOGO_FRAME.backgroundSize,
                 backgroundRepeat: "no-repeat",
-                backgroundPosition: "left center",
+                backgroundPosition: HEADER_LOGO_FRAME.backgroundPosition,
                 // On paper too: browsers leave a background off a printout unless the element asks (§1098).
                 printColorAdjust: "exact",
                 WebkitPrintColorAdjust: "exact",

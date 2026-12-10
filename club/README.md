@@ -67,7 +67,9 @@ How it reaches the code:
   (`tests/unit/club/import-surface.test.ts`). `"layers": []` draws nothing.
 - **The logo**: `logo` in `club.json` gives the lockup's proportions, and every place that sized it by hand —
   the race number, the badge, the bib designer, the two PDFs — reads them (`brand.ts#LOGO_RATIO`, rounded to
-  three decimals, and `LOGO_HEIGHT_SHARE`). A squarer lockup stands inside the race number's band. The files are
+  three decimals, and `LOGO_HEIGHT_SHARE`). A squarer lockup stands inside the race number's band. The lockup's
+  optional `ink` is where its drawing lies inside `viewBox`, the clear space around it left out: the site header
+  shows that much, so its height goes to the drawing (§1103), and a test checks it against the file's pixels. The files are
   `public/brand/logo.svg` and its siblings; after changing one, or the palette, run `yarn brand:assets`, which
   redraws the rasters the PDFs and the emails use and writes `assets.lock.json` — each source's sha256 and the
   colours. A test fails with «run yarn brand:assets» while the lock and the sources disagree.
