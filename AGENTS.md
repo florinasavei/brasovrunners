@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.66-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.67-2026-12-10 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V5.66-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.67-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.

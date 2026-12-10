@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.66-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.67-2026-12-10 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.66-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.67-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32884,3 +32884,13 @@ Baseline `BR-V5.65-2026-12-10`.
 **Refused.** A smaller logo on a phone to make room (it keeps its floor); dropping the Facón face (the calendar picture uses it); the newsletter above the page's title (the title stays the page's head).
 
 Baseline `BR-V5.66-2026-12-10`.
+
+## 1100. «PR Kit»: the white tiles arrive ticked, on the club's colour
+
+**The owner, 2026-12-10, on «PR Kit»'s «Logo» panel:** «Aici in PR kit vreau sa fie bifat cu fundal».
+
+**Decision.** The tick under the white tiles (§1046) arrives ticked: «Cu fundal în culoarea clubului» draws today's logo and its emblem white on the club's colour and hands out their `-on-primary` SVG, PNG and PDF; unticked, the transparent files on the checkerboard, as before. The «Logo V1 — învechit» fold does the same with its «Cu fundal în albastrul vechi», so the page behaves one way. Only the state on arrival changes — the server draws the ticked tile, so nothing flips once the page has loaded; the files, their names and §1046's rule (what a tile shows is what it hands out) stay.
+
+**Refused.** Remembering the tick between visits (a stored preference for one box); dropping the transparent files (unticking still gives them).
+
+Baseline `BR-V5.67-2026-12-10`.
