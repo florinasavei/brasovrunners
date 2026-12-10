@@ -162,7 +162,8 @@ test.describe("§480 the public pages at 360 px", () => {
     await page.goto("/ro/contact");
     await expect(page.getByRole("heading", { level: 1, name: "Scrie-ne" })).toBeVisible();
 
-    const privacy = page.locator("#main a[href$='/confidentialitate']").first();
+    // The form's own line: the newsletter's box above it (§1099) keeps its privacy link in its closed pop-up.
+    const privacy = page.getByTestId("contact-form-section").locator("a[href$='/confidentialitate']").first();
     const privacyLine = privacy.locator("xpath=ancestor::p[1]");
     await expectInlineTarget(page, privacyLine, privacy, "the privacy notice under the form");
 

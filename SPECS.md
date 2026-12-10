@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.65-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.66-2026-12-10 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.65-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.66-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -475,6 +475,7 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 261. Given a desk Voluntar on a 320-pixel phone or a desktop, when they open «PR Kit» from the top bar, then nothing scrolls sideways, every download is a link of at least 44 × 44 pixels, and a sticker sheet, a logo's PDF and the poster each save as a PDF named from the club's slug without leaving the page (2026-11-20, `DECISIONS.md` §1015). Verification: e2e `pr-kit.spec.ts`.
 262. Given an event's card on the listing, then beside «Descrierea completă a evenimentului» it shows «Vezi clasamentul» to the page's `#clasament` exactly when its «Clasament» chip shows, and «Album foto» to the event's newest album published in that language exactly when there is one (2026-11-22, `DECISIONS.md` §1039). Verification: unit `events/featured-card.test.ts`.
 263. Given the Organizer on a 320-pixel phone or a desktop, when they open «PR Kit» from the top bar, then nothing scrolls sideways, every download is a link of at least 44 × 44 pixels, and a sticker sheet, a logo's PDF and the poster each save as a PDF; a desk Voluntar has no «PR Kit». This replaces criterion 261's desk Voluntar (2026-12-09, `DECISIONS.md` §1097). Verification: e2e `pr-kit.spec.ts`.
+264. Amends criteria 167 and 228: the listing, the calendar and the contact page draw no kit-face wordmark at any width, under either look; each keeps its one `<h1>`. The header's logo is at most 60 pixels tall, 30 at 320 pixels, and the header stays one row (2026-12-10, `DECISIONS.md` §1099).
 
 **Verification:** e2e `registration-form.spec.ts` and `registration-entry.spec.ts` under both Playwright viewport projects, `event-pages.spec.ts` (criterion 12); unit `registrations/form-errors.test.ts`, `events/listing.test.ts`, `theme/brand.test.ts`; release check on a real device
 
@@ -3847,6 +3848,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 71. Amends criteria 62 and 64. Given a form of «Spune-ne ceva», or «Scrie-ne», with no saved road, when the setting is read, then its road is Mailgun where Mailgun transmits and the club's Gmail where it does not, Girl Zone's Mailgun either way, and a road the club saved is read as saved and never replaced by this default; «Scrie-ne» keeps its road in the optional key `via` of the `contactRecipients` row (no migration), keeps it when a save does not post one, refuses to newly choose a road the deployment lacks, audits it as a word, and queues its message on the chosen road with the other as the failover (2026-10-15, `DECISIONS.md` §782).
 72. Amends criteria 3, 29, 34 and 41: Given a message through «Scrie-ne», when it is composed, then its subject is `[contact] Mesaj de pe site: <name>`; given a message through one of the four «Spune-ne ceva» forms, then it is `[feedback][cum-a-fost] Cum a fost: <event>`, `[feedback][sugestie] …`, `[feedback][reclamatie] …` or `[feedback][girl-zone] Mesaj confidențial de pe site`, a message that goes to Girl Zone's person from any form carrying `[feedback][girl-zone]` and the neutral words; and the mark «[posibil spam]» of a suspect message follows the tags, never precedes them (2026-10-16, `DECISIONS.md` §786). Verification: unit `notifications/subject-tags.test.ts`, `feedback/branches.test.ts`, `contact/message.test.ts`; integration `feedback/submit.test.ts`, `contact/service.test.ts`.
 73. Amends criterion 55: the contact page's section heading and the wizard's title read «Spune-ne ceva» / "Tell us something", without «(anonim)» / «(anonymous)»; the first step's intro says one may write anonymously or with a name only where the notice in force lets a name be given, and otherwise that the message is anonymous, the form then saying so in one line; the identity radios (unchanged) carry the reassurance where they are drawn (2026-10-16, `DECISIONS.md` §801).
+74. Amends criteria 46, 52 and 60: given `/contact` while the newsletter is offered, its box is the first section, right under the title and its intro, with no rule above it; «Spune-ne ceva» (when offered), the form and «Contact direct» follow in that order, each opening with a rule, and the club's identity line is the last line. Without the newsletter the order is criterion 60's (2026-12-10, `DECISIONS.md` §1099).
 
 **Verification:** unit `contact/fields.test.ts`, `contact/message.test.ts`, `contact/recipients.test.ts`, `config/env.test.ts`, `diagnostics/configuration.test.ts`, `diagnostics/owner-tasks.test.ts`; integration `contact/service.test.ts`, `contact/recipients.test.ts`; e2e `contact.spec.ts`, `email-plan.spec.ts`; unit `contact/suspicion.test.ts` (11); unit `contact/message.test.ts` and integration `contact/service.test.ts` also cover 11
 

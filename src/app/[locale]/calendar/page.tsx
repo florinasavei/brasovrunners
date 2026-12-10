@@ -46,7 +46,6 @@ import type { CalendarLayout, CalendarView } from "@/modules/events/ui/EventCale
 import { pageAlternates, staticRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
 import MountainMark from "@/shared/ui/MountainMark";
-import Wordmark from "@/shared/ui/Wordmark";
 import { PAGE_WIDTH } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
 import { headingRule } from "@/theme/surfaces";
@@ -211,15 +210,6 @@ export default async function CalendarPage({ params, query: asked, period: segme
 
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
-      {/* The kit-face wordmark heads this page as it heads the listing — the owner, 2026-09-22:
-          "trebuie sa vad acest scris frumos cu Brasov Runners si pe pagina de contact si pe cea
-          de calendar" (`DECISIONS.md` §292). A
-          paragraph that is an image to assistive technology, so the heading below stays the
-          page's one `<h1>`; the font is the layout's, already loaded for every page. */}
-      <Box sx={{ [UNDER_LOOK]: { "& [data-testid='wordmark']": { color: "primary.light" } } }}>
-        <Wordmark />
-      </Box>
-
       {/* On a phone the head is the H1 and a «?» (§487): the intro sentence moves into the «?»'s
           fold, with the two calendar links it promises, so the month starts a paragraph higher.
           The fold's panel is anchored to this row (`position: relative`). From `sm` the sentence
