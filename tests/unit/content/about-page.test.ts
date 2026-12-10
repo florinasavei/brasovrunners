@@ -24,6 +24,7 @@ vi.mock("@/modules/legal-documents/templates/club-facts", async (importOriginal)
   return {
     ...actual,
     CLUB_FOUNDED_ON: new Date("2020-01-02T00:00:00Z"),
+    CLUB_FIRST_RUN: { day: new Date("2019-05-22T12:00:00Z"), url: "https://example.org/prima-alergare" },
     CLUB_FOUNDER_NAME: "Ana Exemplu",
     CLUB_PRESIDENT_NAME: "Ion Exemplu",
     CLUB_STRAVA_NOTE: { ro: "administrat de Ana Exemplu", en: "run by Ana Exemplu" },
@@ -292,7 +293,7 @@ describe("§1063 the facts' section: what the page states by itself", () => {
   const valueOf = async (key: string, locale: "ro" | "en" = "ro") => (await aboutRoots(locale)).facts.find((fact) => fact.key === key)?.value;
 
   it("states every fact it knows, in order, the CIF bare and the day in the page's language; the seat untyped nowhere", async () => {
-    expect(await keys()).toEqual(["club", "association", "cif", "founded", "founder", "president"]);
+    expect(await keys()).toEqual(["club", "firstRun", "association", "cif", "founded", "founder", "president"]);
     expect(await valueOf("association")).toBe("Asociația Exemplu");
     expect(await valueOf("cif")).toBe("00000000");
     expect(await valueOf("founded", "ro")).toBe("2 ianuarie 2020");
@@ -300,6 +301,15 @@ describe("§1063 the facts' section: what the page states by itself", () => {
     expect(await valueOf("founder")).toBe("Ana Exemplu");
     expect(await valueOf("president")).toBe("Ion Exemplu");
     expect(foundedDay("ro", new Date("2025-07-23T00:00:00Z"))).toBe("23 iulie 2025");
+  });
+
+  it("states the club's first run after the club: its day linked to the run's page, and that the club was born on it (§1101)", async () => {
+    expect((await aboutRoots("ro")).facts[1]).toEqual({ key: "firstRun", value: "22 mai 2019", href: "https://example.org/prima-alergare", note: "ziua în care a luat naștere clubul" });
+    expect((await aboutRoots("en")).facts[1]).toEqual({ key: "firstRun", value: "22 May 2019", href: "https://example.org/prima-alergare", note: "the day the club was born" });
+    // As a text of the editor, the note after the day, with or without its link.
+    const line = (fact: { key: "firstRun"; value: string; href?: string; note: string }) => lines({ content: [factsDoc("ro", { statement: null, facts: [fact] }).content?.[0]] });
+    expect(line({ key: "firstRun", value: "22 mai 2019", href: "https://example.org/prima-alergare", note: "ziua în care a luat naștere clubul" })).toEqual(["Prima alergare: 22 mai 2019, ziua în care a luat naștere clubul"]);
+    expect(line({ key: "firstRun", value: "22 mai 2019", note: "ziua în care a luat naștere clubul" })).toEqual(["Prima alergare: 22 mai 2019, ziua în care a luat naștere clubul"]);
   });
 
   it("names the president the club typed before the file's, and none where the club unticked it for its pages", async () => {
@@ -314,7 +324,7 @@ describe("§1063 the facts' section: what the page states by itself", () => {
     shown = { ...shown, name: ["home", "footer"] };
     const unticked = await aboutRoots("ro");
     expect(unticked.statement).toBeNull();
-    expect(unticked.facts.map((fact) => fact.key)).toEqual(["club", "founded", "founder", "president"]);
+    expect(unticked.facts.map((fact) => fact.key)).toEqual(["club", "firstRun", "founded", "founder", "president"]);
   });
 
   it("states the seat the club typed only where it ticked «Sediul» for the club's pages — a seat is often a person's home", async () => {
@@ -343,7 +353,7 @@ describe("§1063 the facts' section: what the page states by itself", () => {
       content: [
         {
           type: "bulletList",
-          content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "Founded on", marks: [{ type: "bold" }] }, { type: "text", text: ": 2 January 2020" }] }] }],
+          content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "Association founded on", marks: [{ type: "bold" }] }, { type: "text", text: ": 2 January 2020" }] }] }],
         },
       ],
     });

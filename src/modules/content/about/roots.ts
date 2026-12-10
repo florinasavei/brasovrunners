@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { showsAt } from "@/modules/contact/domain/club-identity";
 import {
   bareRegistrationNumber,
+  CLUB_FIRST_RUN,
   CLUB_FOUNDED_ON,
   CLUB_FOUNDER_NAME,
   CLUB_PRESIDENT_NAME,
@@ -25,6 +26,8 @@ import { foundedDay } from "./origins";
  *
  * - the statement from `club/legal.json` (`about`): whose the club is, who founded it, who leads the association;
  * - the club's name and short mark (`CLUB_NAME`, `CLUB_SHORT_NAME`);
+ * - its first group run, the day the club was born (`club/legal.json` → `firstRun`, §1101): the day linked to the run's page, and
+ *   «ziua în care a luat naștere clubul» after it;
  * - the association's legal name and CIF (`CLUB_LEGAL_NAME`, `CLUB_REGISTRATION_NUMBER`);
  * - the day it was founded, who founded the club and the president (`club/legal.json`; the president the club typed in
  *   «Ce arată site-ul despre asociație» comes first, as on the identity line, §1056);
@@ -41,11 +44,11 @@ import { foundedDay } from "./origins";
  * §1071), the card then off its page.
  */
 
-export const ROOTS_FACTS = ["club", "association", "cif", "founded", "founder", "president", "seat", "strava"] as const;
+export const ROOTS_FACTS = ["club", "firstRun", "association", "cif", "founded", "founder", "president", "seat", "strava"] as const;
 export type RootsFactKey = (typeof ROOTS_FACTS)[number];
 /**
- * A fact as «Rădăcini» states it; `href` where the fact is a page elsewhere (the club on Strava), opened in a new tab, and
- * `note` the club's own words after it.
+ * A fact as «Rădăcini» states it; `href` where the fact is a page elsewhere (the club on Strava, the first run), opened in a new
+ * tab, and `note` the words after it — the club's own, or what the day is.
  */
 export type RootsFact = { key: RootsFactKey; value: string; href?: string; note?: string };
 
@@ -61,6 +64,10 @@ export async function aboutRoots(locale: Locale): Promise<AboutRoots> {
   const seat = shown.seatAddress && showsAt(shown, "seat", "pages") ? shown.seatAddress : null;
 
   const list: RootsFact[] = [{ key: "club", value: `${CLUB_NAME} (${CLUB_SHORT_NAME})` }];
+  if (CLUB_FIRST_RUN) {
+    const day = foundedDay(locale, CLUB_FIRST_RUN.day);
+    list.push({ key: "firstRun", value: day, ...(CLUB_FIRST_RUN.url ? { href: CLUB_FIRST_RUN.url } : {}), note: catalogueOf(locale).About.firstRunNote });
+  }
   if (named && facts.legalName) list.push({ key: "association", value: facts.legalName });
   if (named && cif) list.push({ key: "cif", value: cif });
   if (CLUB_FOUNDED_ON) list.push({ key: "founded", value: foundedDay(locale, CLUB_FOUNDED_ON) });
@@ -90,7 +97,7 @@ export function factsDoc(locale: Locale, roots: AboutRoots): RichTextDoc {
           { type: "text" as const, text: fact.value, marks: [{ type: "link" as const, attrs: { href: fact.href } }] },
           ...(fact.note ? [{ type: "text" as const, text: `, ${fact.note}` }] : []),
         ]
-      : [{ type: "text" as const, text: `: ${fact.value}` }]),
+      : [{ type: "text" as const, text: `: ${fact.value}${fact.note ? `, ${fact.note}` : ""}` }]),
   ];
   return {
     type: "doc",
