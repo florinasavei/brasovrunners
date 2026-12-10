@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.64-2026-12-09 -->
+<!-- PROJECT_BASELINE: BR-V5.67-2026-12-10 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.64-2026-12-09`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.67-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32852,3 +32852,45 @@ Baseline `BR-V5.63-2026-12-09`.
 **Refused.** Committing the files under `public/brand/` (public), the media bucket (public reads), a private bucket or a second storage provider (a new account for sixteen files), redrawing or recolouring the approved artwork, and a real logo in the tests: they use a made-up archive (`tests/helpers/pr-kit-archive.ts`).
 
 Baseline `BR-V5.64-2026-12-09`.
+
+## 1098. The new logo «V2» everywhere, and its blue the club's colour
+
+**The owner, 2026-12-10:** «we can use it now, just put the V2 everywhere, repo, everywhere!», then «i do not wanna share the entire history of the logo...just the logo itself, and use the new club color», and «on the website it would be best to not be able to "open image in new tab"». This reverses §1097's «where the new logo lives»: the logo is no longer kept private.
+
+**Decision — the files.** The repository carries the drawing alone: six SVGs in `public/brand/` — `logo.svg`, `logo-white.svg`, `logo-on-primary.svg` (the whole logo) and `logo-mark.svg`, `logo-mark-white.svg`, `logo-mark-on-primary.svg` (the runners and the mountain) — the approved drawing with everything but the drawing left out, pixel for pixel the same. None of the work behind it (drafts, references, notes) enters the repository. `club/club.json`'s `logo` points at them, with their frames (1669.9 × 493 and 599 × 493) and a new optional `onPrimary`: the white drawing on the blue as the club approved it, its trail and stops black.
+
+**Decision — the colour.** The club's primary is the logo's blue, `#0039ca` (was `#0000ff`, the first logo's): buttons, links, bands, the PR Kit's colour, the emails. Its tints that were mixed from the old blue (`faint`, `light`, `hero`, `rule`, `sheet`) are the same mixes of the new one, written out; the ink, the dark-scheme blues and the hand-picked rest stay. Its contrast is the old one's (8.61 : 1 on white).
+
+**Decision — everywhere.** `yarn brand:assets` rebuilds from the new sources: the PDFs' and the emails' rasters, the square avatars (the whole logo, and the emblem where the mountains alone were), the «PR Kit»'s files, and now the browser tab's icon — `src/app/icon.svg` and `favicon.ico` are the emblem, since a tab is square and the whole logo 3.4 : 1. The kit no longer measures and re-frames a one-colour drawing: each file is the club's own (the black is `src` with every colour made black), the designer's frame kept, 200 mm wide; its shapes are the whole logo and the emblem. Every size computed from the logo's proportion — the header, the bib's band, the badge, the two PDFs, the bib designer's swatch — follows the wider logo by itself. On the default 90 × 35 badge the watermark is 30.3 mm wide at the same height (a third of the width, a quarter before); the race declaration's and the volunteer agreement's PDFs and the badges' drawings, which their tests hold byte for byte, were written again with the new logo and nothing else changed in them. Where the wider logo would have crowded something it is held: a badge's header logo is never wider than half its band, so a tall badge keeps the race's title whole (the two strips' logos are under that and draw as they drew); the two email rasters that delivered emails still size 180 × 74 keep that frame, 720 × 297, the logo fitted inside it; and the bibs' and the badges' drawing versions are raised (11 and 6), so no stamped picture of the old logo is served from a cache.
+
+**Decision — «PR Kit».** Today's logo leads the page as «Logo»; the first logo folds below as «Logo V1 — învechit», its sixteen files frozen in `public/brand/kit-v1/` (`club.json`'s new `logo.previousKit`, so a fork has no fold) and saved straight from there as «<slug>-v1-…» — half the names they lie by are today's logo's — their blue called the old one, never the club's (no PDF any more). The stickers and the poster draw the kit's own files, the sheet on colour from the white-on-blue file with its black accents. The upload of §1097 is gone — route, form, archive reader, the role `canUploadPrKitLogo` and its messages; `pr_kit_logo_files` is read by nothing and waits for a contraction (AGENTS.md §7.6).
+
+**Decision — the header.** The site's logo is the background of its box, not an `<img>`: a right click offers the link, never «open image in new tab». A deterrent, not a lock — the file is public. It prints with the page all the same (`print-color-adjust: exact`): a browser leaves backgrounds off paper unless the element asks.
+
+**Refused.** Publishing the logo's history or its owner metadata; recolouring the approved artwork; dropping the table in the same release as the code that stops reading it; hiding the logo behind scripts (`contextmenu` blocking) — the background is enough for what was asked.
+
+Baseline `BR-V5.65-2026-12-10`.
+
+## 1099. The header's logo bigger, no Facón wordmark, and the newsletter first on «Contact»
+
+**The owner, 2026-12-10, after §1098 went live:** «e prea mic logo-ul aici. voiam sa se vada mai mare...» (on a desktop), «Si scrisul ala Facon nu mai are rost... practic avem acel scris custom noi», and «si daca tot modifici pagina and stuff, pune acest newsletter sus pe pagina de contact».
+
+**Decision — the header's logo.** `HEADER_MARK_HEIGHT` is `clamp(30px, 9vw, 60px)` (was `clamp(30px, 8vw, 40px)`): 60px tall and ~203px wide from a 667px window, the header ~68px, still inside `HEADER_CLEARANCE_PX` (72 / 76), so no other number moves. A 320px phone keeps the 30px floor and the navigation the room §1098 measured; between the two the logo grows with the window, and the navigation folds into «☰» what no longer fits, as it always has.
+
+**Decision — the wordmark.** The kit-face «BRASOV RUNNERS» above the title of the listing, the calendar and «Contact» (§292, §569) is drawn nowhere: the logo «V2» carries the club's own lettering, and two club names one above the other said it twice. `shared/ui/Wordmark` and `WORDMARK_SIZE` are gone; `WORDMARK` stays as one of the club's words the guards read, and the Facón face stays loaded — the calendar picture draws with it (`calendar-image-fonts.ts`). Each page keeps its one `<h1>` and its spacing.
+
+**Decision — the newsletter.** On `/contact` the newsletter's box is the first section, right under the title and its intro, with no rule above it; «Spune-ne ceva» (when offered), the form and «Contact direct» follow, each opening with the rule, and the club's identity line stays the page's last line. This reverses §679 («the newsletter must be all the way to the bottom») and makes §746's «first» the first after the newsletter; without the newsletter (a notice that does not describe it) the page is as before.
+
+**Refused.** A smaller logo on a phone to make room (it keeps its floor); dropping the Facón face (the calendar picture uses it); the newsletter above the page's title (the title stays the page's head).
+
+Baseline `BR-V5.66-2026-12-10`.
+
+## 1100. «PR Kit»: the white tiles arrive ticked, on the club's colour
+
+**The owner, 2026-12-10, on «PR Kit»'s «Logo» panel:** «Aici in PR kit vreau sa fie bifat cu fundal».
+
+**Decision.** The tick under the white tiles (§1046) arrives ticked: «Cu fundal în culoarea clubului» draws today's logo and its emblem white on the club's colour and hands out their `-on-primary` SVG, PNG and PDF; unticked, the transparent files on the checkerboard, as before. The «Logo V1 — învechit» fold does the same with its «Cu fundal în albastrul vechi», so the page behaves one way. Only the state on arrival changes — the server draws the ticked tile, so nothing flips once the page has loaded; the files, their names and §1046's rule (what a tile shows is what it hands out) stay.
+
+**Refused.** Remembering the tick between visits (a stored preference for one box); dropping the transparent files (unticking still gives them).
+
+Baseline `BR-V5.67-2026-12-10`.

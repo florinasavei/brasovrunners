@@ -5,9 +5,10 @@ import { CLUB_SLUG, PR_KIT_COLOURS } from "@/theme/brand";
  * at any time, even the volunteers can do that»): what the kit holds and what each file is called — pure, so the page, the
  * routes and the tests read one list.
  *
- * - **The logo**: two shapes — the whole lockup, and its mountains alone — each in three inks, each as an SVG and a PNG
+ * - **The logo**: two shapes — the whole logo, and its emblem alone (§1098) — each in three inks, each as an SVG and a PNG
  *   (`yarn brand:assets` writes them into `public/brand/kit/`, `scripts/brand-kit.mjs`) and a PDF drawn on request from the
- *   same paths; transparent, and the white one on the club's colour as well (`LOGO_GROUNDS`).
+ *   same SVG; transparent, and the white one on the club's colour as well (`LOGO_GROUNDS`). The logo before it, «V1», stays
+ *   downloadable as it was, folded under it as «învechit» (`V1_LOGO_FILES`).
  * - **The sticker sheets**: six A4 PDFs drawn on request — two with a code to the site, four with the logo alone
  *   (`sheets.ts` holds their geometry).
  * - **The YouTube poster**: one A4 PDF drawn on request, its code to the club's channel, only while `CLUB_YOUTUBE_URL` is set.
@@ -15,7 +16,7 @@ import { CLUB_SLUG, PR_KIT_COLOURS } from "@/theme/brand";
  * Every file is named from the club's slug, so a download says whose it is — and a fork's says the fork's.
  */
 
-export const LOGO_SHAPES = ["lockup", "mountains"] as const;
+export const LOGO_SHAPES = ["lockup", "emblem"] as const;
 export type LogoShape = (typeof LOGO_SHAPES)[number];
 
 /** The logo's inks: the club's primary on a light ground, white on a dark one or a photograph, black for one ink. */
@@ -26,19 +27,28 @@ export const LOGO_FORMATS = ["svg", "png", "pdf"] as const;
 export type LogoFormat = (typeof LOGO_FORMATS)[number];
 
 /** The word a shape's files carry: `scripts/brand-kit.mjs`'s `KIT_SHAPES`, which `brand-kit.test.ts` holds equal. */
-const SHAPE_WORD: Record<LogoShape, string> = { lockup: "logo", mountains: "mountains" };
+const SHAPE_WORD: Record<LogoShape, string> = { lockup: "logo", emblem: "emblem" };
 
 /** The PNG's width in pixels, written in its name: `scripts/brand-kit.mjs`'s `KIT_PNG_WIDTH`. */
 export const KIT_PNG_WIDTH = 4000;
 
-/**
- * The margin the kit's frame leaves around the measured drawing, as a share of the drawing's width on every side:
- * `scripts/brand-kit.mjs`'s `KIT_MARGIN`, so the PDFs can place the drawing itself, not its frame.
- */
-export const KIT_MARGIN = 0.04;
-
 /** Where the kit's files are served from: `public/brand/kit/`, as the site's address path. */
 export const KIT_PUBLIC_PATH = "/brand/kit";
+
+/**
+ * The «V1» files, in the page's order, under `club.json`'s `logo.previousKit` (`PREVIOUS_LOGO_KIT`, frozen, nothing writes it): the old lockup and its mountains, each in the three inks, the white also on the old blue —
+ * an SVG and a 4000-pixel PNG each, by the names they had. Downloaded as they lie; no PDF is drawn of them any more.
+ */
+export const V1_LOGO_FILES = (["logo", "mountains"] as const).flatMap((word) =>
+  LOGO_INKS.flatMap((ink) =>
+    (ink === "white" ? (["none", "primary"] as const) : (["none"] as const)).map((ground) => {
+      const tail = `${word}-${ink}${ground === "primary" ? "-on-primary" : ""}`;
+      const [lies, saved] = [`${CLUB_SLUG}-${tail}`, `${CLUB_SLUG}-v1-${tail}`];
+      // Saved as «<slug>-v1-…» (§1098): half its names are today's logo's, and a print shop must tell the two apart.
+      return { word, ink, ground, svg: `${lies}.svg`, png: `${lies}-${KIT_PNG_WIDTH}px.png`, saveAs: { svg: `${saved}.svg`, png: `${saved}-${KIT_PNG_WIDTH}px.png` } };
+    }),
+  ),
+);
 
 /** Each ink's colour, the one the kit's files are written in (`PR_KIT_COLOURS`, from the club's palette). */
 export const LOGO_INK_HEX: Record<LogoInk, string> = PR_KIT_COLOURS.ink;
@@ -60,7 +70,7 @@ export function logoGrounds(ink: LogoInk): readonly LogoGround[] {
 }
 
 /**
- * One logo file: `<slug>-logo-primary.svg`, `<slug>-mountains-white-4000px.png`, `<slug>-logo-black.pdf`, and on the club's
+ * One logo file: `<slug>-logo-primary.svg`, `<slug>-emblem-white-4000px.png`, `<slug>-logo-black.pdf`, and on the club's
  * colour `<slug>-logo-white-on-primary.svg` — the stickers' `-on-primary` word.
  */
 export function logoFileName(shape: LogoShape, ink: LogoInk, format: LogoFormat, slug: string = CLUB_SLUG, ground: LogoGround = "none"): string {

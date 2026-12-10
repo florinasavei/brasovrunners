@@ -85,7 +85,7 @@ function asDataUrl(key: string, read: () => Promise<Buffer>, mime: string): Prom
 /*
   The lockup: the bibs' white raster on a dark card (`src/theme/pdf/logo-white.png`); on paper the
   blue vector, because the blue raster beside it is drawn on an opaque white that shows as a box
-  on the paper's off-white. Both 2.42:1, with the club's name in the artwork — so it is not
+  on the paper's off-white. Both 3.39:1, with the club's name in the artwork — so it is not
   written again beside it.
 */
 function lockup(colour: "white" | "blue"): Promise<string | null> {

@@ -21,7 +21,6 @@ import { spamHintWords } from "@/modules/registrations/ui/link-wait-words";
 import { emailDelayNotice } from "@/modules/registrations/ui/email-delay-notice";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
-import { DENSITY } from "@/theme/density";
 import { NEWSLETTER_TOPICS } from "../domain/topics";
 import NewsletterDialogButton from "./NewsletterDialogButton";
 import {
@@ -110,7 +109,8 @@ export default async function NewsletterSignup({ locale, askOffered = false, out
       id={NEWSLETTER_SECTION_ID}
       aria-labelledby="newsletter-heading"
       data-testid="newsletter-section"
-      sx={{ mt: { xs: DENSITY.sectionGapLg, sm: 4 }, pt: { xs: DENSITY.sectionGap, sm: 3 }, borderTop: 1, borderColor: "divider", scrollMarginTop: 16 }}
+      // The contact page's first section since §1099, right under its intro: no rule above it, as the page's head.
+      sx={{ scrollMarginTop: 16 }}
     >
       {/* The contact page's sections each wear a glyph before their heading (§696): the megaphone here. */}
       <Typography id="newsletter-heading" variant="h2" sx={{ fontSize: "1.35rem", mb: 1, display: "flex", alignItems: "center", gap: 1 }}>

@@ -1,6 +1,6 @@
 Brașov Runners repository handoff
 Repository: https://github.com/florinasavei/brasovrunners
-Baseline: BR-V5.64-2026-12-09
+Baseline: BR-V5.67-2026-12-10
 
 Authoritative/current root documentation:
 - README.md      Entry point

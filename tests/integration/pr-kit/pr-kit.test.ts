@@ -4,24 +4,19 @@ import PDFDocument from "pdfkit";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { eq } from "drizzle-orm";
-import { auditLogs } from "@/db/schema/audit-logs";
-import { prKitLogoFiles } from "@/db/schema/pr-kit-logo-files";
-import { staffUsers } from "@/db/schema/staff-users";
-import { LOGO_FORMATS, logoFileName, logoFiles, logoVariants, posterFileName, STICKER_SHEET_KEYS, stickerFileName } from "@/modules/pr-kit/domain/kit";
+import { LOGO_FORMATS, logoFileName, logoFiles, logoGrounds, logoVariants, posterFileName, STICKER_SHEET_KEYS, stickerFileName, V1_LOGO_FILES } from "@/modules/pr-kit/domain/kit";
 import type { StaffRole } from "@/modules/staff-identity/domain/roles";
 import type { AdminTab } from "@/modules/staff-identity/ui/AdminTabs";
-import { CLUB_HASHTAGS, CLUB_SLUG } from "@/theme/brand";
+import { CLUB_HASHTAGS, CLUB_SLUG, PALETTE } from "@/theme/brand";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
-import { SYNTHETIC_BLUE, SYNTHETIC_PNG, syntheticLogoFiles, syntheticSvg, zipOf } from "../../helpers/pr-kit-archive";
 
 /**
  * BR-REQ-060-01, §1015 — «PR Kit» (the owner, 2026-11-20: «also put them in the backoffice website and call it "PR Kit" so we
  * can download it at any time»), through the real page, the real shell and the real routes — since §1097 the Organizer's and
  * the Administrators' alone (the owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and
- * organizers»), with the private logo an Administrator uploads:
+ * organizers»), and since §1098 the club's new logo in the open, the one before it folded as «V1»:
  *
  * - «PR Kit» stands in the top bar of the Organizer and the Administrators just before «Ghid», wearing its glyph; the
  *   «Voluntar», the «Redactor» and «Tehnic» have no such tab, no page and no file;
@@ -34,9 +29,8 @@ import { SYNTHETIC_BLUE, SYNTHETIC_PNG, syntheticLogoFiles, syntheticSvg, zipOf 
  *   SVGs and PNGs are the kit's committed files byte for byte; the code stickers print the site's address from
  *   `APP_BASE_URL` without its scheme; the poster's words are the catalogue's in the asked language, and there is no poster
  *   while the club's YouTube address is not set;
- * - an Administrator uploads the designer's archive (never the Organizer): kept whole in the database, its tiles lead the page as
- *   «Logo V2» through the signed-in route, the public logo folds below as «Logo V1 — învechit», and the stickers and the poster
- *   draw it. A made-up archive (`tests/helpers/pr-kit-archive.ts`), never the club's own logo.
+ * - the logo before it folds below as «Logo V1 — învechit», its files saved as they lie; the stickers and the poster draw today's
+ *   logo with its own lines, the white one on the club's colour keeping the accents the club approved.
  */
 const state = vi.hoisted(() => ({
   db: undefined as unknown,
@@ -95,7 +89,6 @@ vi.mock("@/shared/config/env", async (importOriginal) => {
 const logoRoute = await import("@/app/api/admin/pr-kit/logo/[file]/route");
 const stickersRoute = await import("@/app/api/admin/pr-kit/stickers/[sheet]/route");
 const posterRoute = await import("@/app/api/admin/pr-kit/poster/route");
-const uploadRoute = await import("@/app/api/admin/pr-kit/logo-archive/route");
 const { default: PrKitPage } = await import("@/app/[locale]/admin/pr-kit/page");
 const { default: BackofficeShell } = await import("@/modules/staff-identity/ui/BackofficeShell");
 const { default: AdminTabs } = await import("@/modules/staff-identity/ui/AdminTabs");
@@ -129,12 +122,6 @@ function actor(role: StaffRole) {
 const logo = (file: string) => logoRoute.GET(new Request(`http://localhost/api/admin/pr-kit/logo/${file}`), { params: Promise.resolve({ file }) });
 const stickers = (sheet: string) => stickersRoute.GET(new Request(`http://localhost/api/admin/pr-kit/stickers/${sheet}`), { params: Promise.resolve({ sheet }) });
 const poster = (locale = "ro") => posterRoute.GET(new Request(`http://localhost/api/admin/pr-kit/poster?locale=${locale}`));
-const upload = (archive: Buffer | null) => {
-  const form = new FormData();
-  form.set("locale", "ro");
-  if (archive) form.set("archive", new File([new Uint8Array(archive)], "logo.zip", { type: "application/zip" }));
-  return uploadRoute.POST(new Request("http://localhost/api/admin/pr-kit/logo-archive", { method: "POST", body: form }));
-};
 
 /** A pdfkit file, read as far as a test needs: it starts as a PDF, and its pages are counted by their dictionaries. */
 async function pdfOf(response: Response): Promise<{ pages: number; mediaBox: number[]; text: string }> {
@@ -189,8 +176,8 @@ async function tabsFor(role: StaffRole): Promise<AdminTab[]> {
   return bar ? (bar.props.items as AdminTab[]) : [];
 }
 
-async function pageHtml(locale: "ro" | "en" = "ro", search: { prKitError?: string } = {}): Promise<string> {
-  const tree = await PrKitPage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve(search) });
+async function pageHtml(locale: "ro" | "en" = "ro"): Promise<string> {
+  const tree = await PrKitPage({ params: Promise.resolve({ locale }) });
   return renderToStaticMarkup(tree).replace(/<style\b[\s\S]*?<\/style>/g, "");
 }
 
@@ -230,17 +217,22 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       state.actor = actor(role);
       state.youtube = CHANNEL;
       const html = await pageHtml();
-      expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(6);
+      // Six of today's logo, and six of the one before it in the fold (§1098).
+      expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(12);
       for (const { shape, ink } of logoVariants()) {
-        expect(html).toContain(`src="/brand/kit/${logoFileName(shape, ink, "svg")}"`);
-        for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format)}"`);
+        // Each tile as it arrives: a tile with the tick on the club's colour (§1100), its `-on-primary` picture and files.
+        const ground = logoGrounds(ink).includes("primary") ? "primary" : "none";
+        expect(html).toContain(`src="/brand/kit/${logoFileName(shape, ink, "svg", undefined, ground)}"`);
+        for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format, undefined, ground)}"`);
       }
-      // §1046: the two white tiles carry the tick, unticked on arrival — transparent files, the picture on the checkerboard.
-      expect(html.match(/data-testid="pr-kit-logo-ground"/g)).toHaveLength(2);
-      expect(html.match(/data-ink="white" data-ground="none"/g)).toHaveLength(2);
+      // §1046: the two white tiles carry the tick — ticked on arrival since §1100 (the owner, 2026-12-10: «vreau sa fie bifat cu
+      // fundal»), today's logo and V1's alike: the picture and the files on the colour; unticked, the transparent ones.
+      expect(html.match(/data-testid="pr-kit-logo-ground"/g)).toHaveLength(4);
+      expect(html.match(/data-ink="white" data-ground="primary"/g)).toHaveLength(4);
+      expect(html).not.toContain('data-ink="white" data-ground="none"');
+      expect(html.match(/<input(?=[^>]*data-testid="pr-kit-logo-ground")(?=[^>]*\schecked="")[^>]*>/g)).toHaveLength(4);
       expect(html.match(/<label\b/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
       expect(html).toContain(ro.Admin.prKit.logo.onPrimary);
-      expect(html).not.toContain("-on-primary");
       expect(html.match(/data-testid="pr-kit-sheet"/g)).toHaveLength(6);
       for (const sheet of STICKER_SHEET_KEYS) expect(html).toContain(`href="/api/admin/pr-kit/stickers/${sheet}"`);
       for (const words of Object.values(ro.Admin.prKit.stickers.sheet)) expect(html).toContain(words);
@@ -248,8 +240,8 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       expect(html).toContain('href="/api/admin/pr-kit/poster?locale=ro"');
       expect(html).toContain(ro.Admin.prKit.poster.codeTo.replace("{address}", "youtube.com/@example-club"));
       expect(html).not.toContain('data-testid="pr-kit-poster-unset"');
-      expect(html).toContain("HEX #0000FF");
-      expect(html).toContain("RGB 0, 0, 255");
+      expect(html).toContain("HEX #0039CA");
+      expect(html).toContain("RGB 0, 57, 202");
       expect(html).toContain(ro.Admin.prKit.colours.paper);
       // Every download is a link a thumb can hit.
       const links = html.match(/<a\b[^>]*href="\/api\/admin\/pr-kit\/[^"]+"[^>]*>/g) ?? [];
@@ -267,26 +259,33 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
   it("speaks English on the English page", async () => {
     state.youtube = CHANNEL;
     const html = await pageHtml("en");
-    expect(html).toContain(en.Admin.prKit.logo.shape.mountains);
+    expect(html).toContain(en.Admin.prKit.logo.shape.emblem);
+    expect(html).toContain(en.Admin.prKit.logo.v1Title);
     expect(html).toContain('href="/api/admin/pr-kit/poster?locale=en"');
   });
 
-  it("offers the upload to the Administrators alone, and no V1 fold while nothing is uploaded", async () => {
-    const organizer = await pageHtml();
-    expect(organizer).not.toContain('data-testid="pr-kit-logo-upload"');
-    expect(organizer).not.toContain("/api/admin/pr-kit/logo-archive");
+  it("§1098 folds the logo before it as «Logo V1 — învechit»: its SVG and PNG saved as «…-v1-…», no PDF, no upload", async () => {
     state.actor = actor("ADMIN");
-    const admin = await pageHtml();
-    expect(admin).toContain('data-testid="pr-kit-logo-upload"');
-    expect(admin).toContain('action="/api/admin/pr-kit/logo-archive"');
-    expect(admin).toContain(ro.Admin.prKit.logo.upload.title);
-    expect(admin).not.toContain('data-testid="pr-kit-logo-v1"');
-  });
-
-  it("says why an upload was refused, by the catalogue's words for its code — and nothing for a code it does not know", async () => {
-    state.actor = actor("ADMIN");
-    expect(await pageHtml("ro", { prKitError: "PR_KIT_ARCHIVE_INCOMPLETE" })).toContain(ro.Admin.errors.PR_KIT_ARCHIVE_INCOMPLETE);
-    expect(await pageHtml("ro", { prKitError: "<script>" })).not.toContain("MuiAlert");
+    const html = await pageHtml();
+    expect(html).toContain('data-testid="pr-kit-logo-v1"');
+    expect(html).toContain(ro.Admin.prKit.logo.v1Title);
+    for (const file of V1_LOGO_FILES) {
+      for (const format of ["svg", "png"] as const) expect(readFileSync(path.join(ROOT, "public/brand/kit-v1", file[format])).length, file[format]).toBeGreaterThan(0);
+    }
+    // Each tile as it arrives: a white one ticked, on its own colour (§1100).
+    const arriving = V1_LOGO_FILES.filter(({ ground }) => ground === "none").map(
+      (file) => V1_LOGO_FILES.find((other) => other.word === file.word && other.ink === file.ink && other.ground === "primary") ?? file,
+    );
+    expect(arriving.filter(({ ground }) => ground === "primary")).toHaveLength(2);
+    for (const file of arriving) {
+      expect(html).toContain(`src="/brand/kit-v1/${file.svg}"`);
+      for (const format of ["svg", "png"] as const) {
+        const [name, saved] = [file[format], file.saveAs[format]];
+        expect(html).toMatch(new RegExp(`href="/brand/kit-v1/${name}"[^>]*download="${saved}"|download="${saved}"[^>]*href="/brand/kit-v1/${name}"`));
+      }
+    }
+    expect(html).not.toContain("logo-archive");
+    expect(html).not.toContain('type="file"');
   });
 
   it("is not found for a club member, the «Voluntar», the «Redactor» and «Tehnic», and asks for a staff session before anything", async () => {
@@ -300,7 +299,7 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
 });
 
 describe("BR-REQ-060-01 §1015 the routes refuse on the server", () => {
-  const every = () => [logo(logoFileName("lockup", "primary", "svg")), logo(logoFileName("mountains", "white", "pdf")), stickers("qr-12"), poster()];
+  const every = () => [logo(logoFileName("lockup", "primary", "svg")), logo(logoFileName("emblem", "white", "pdf")), stickers("qr-12"), poster()];
 
   it("without a staff session: UNAUTHENTICATED, 401", async () => {
     state.actor = undefined;
@@ -347,7 +346,10 @@ describe("BR-REQ-060-01 §1015 the routes refuse on the server", () => {
   });
 
   it("finds nothing under any other name", async () => {
-    for (const name of ["logo.svg", "..%2F..%2Fclub%2Fclub.json", `${CLUB_SLUG}-logo-red.svg`]) expect((await logo(name)).status).toBe(404);
+    // The «V1» files are public files, never this route's (§1098).
+    for (const name of ["logo.svg", "..%2F..%2Fclub%2Fclub.json", `${CLUB_SLUG}-logo-red.svg`, `${CLUB_SLUG}-mountains-primary.svg`, `${CLUB_SLUG}-v1-logo-primary.svg`]) {
+      expect((await logo(name)).status).toBe(404);
+    }
     for (const sheet of ["qr-99", "", "__proto__"]) expect((await stickers(sheet)).status).toBe(404);
   });
 });
@@ -441,144 +443,22 @@ describe("§1015 the files", () => {
   });
 });
 
-describe("BR-REQ-060-01 §1097 the private logo: uploaded by an Administrator, kept in the database, handed out behind the door", () => {
-  /** The Administrator, as a row the kept files and the trail name. */
-  async function signInAdmin(role: StaffRole = "ADMIN") {
-    const [row] = await db.insert(staffUsers).values({ email: `${role.toLowerCase()}@example.test`, displayName: "Ana", role }).returning();
-    state.actor = { ...actor(role), id: row.id };
-    return row;
-  }
-
-  const kept = () => db.select({ fileName: prKitLogoFiles.fileName, version: prKitLogoFiles.version }).from(prKitLogoFiles);
-  const keptName = (shape: string, colour: string, format: string) => `example-club-v2-${shape}-${colour}-2026-12-03-1706.${format}`;
-
-  it("keeps the sixteen files, comes back to the kit, and writes one trail row — a second upload replaces them", async () => {
-    const admin = await signInAdmin();
-    const first = await upload(zipOf(syntheticLogoFiles()));
-    expect(first.status).toBe(303);
-    expect(first.headers.get("Location")).toBe("/ro/admin/pr-kit#logo");
-    expect(await kept()).toHaveLength(16);
-    const second = await upload(zipOf(syntheticLogoFiles(), 0));
-    expect(second.status).toBe(303);
-    expect(await kept()).toHaveLength(16);
-    const trail = await db.select().from(auditLogs).where(eq(auditLogs.actorStaffUserId, admin.id));
-    expect(trail.map((row) => row.action)).toEqual(["pr_kit.logo_uploaded", "pr_kit.logo_replaced"]);
-    expect(trail[0].metadataJson).toMatchObject({ version: "v2", files: 16 });
-  });
-
-  it("refuses the Organizer and every other role on the server, and writes nothing", async () => {
-    for (const role of ["MODERATOR", ...NOT_KIT_ROLES] as const) {
-      state.actor = actor(role);
-      const response = await upload(zipOf(syntheticLogoFiles()));
-      expect(response.status, role).toBe(403);
-    }
-    state.actor = undefined;
-    expect((await upload(zipOf(syntheticLogoFiles()))).status).toBe(401);
-    expect(await kept()).toHaveLength(0);
-  });
-
-  it("comes back with the refusal's code when the archive is not one, is incomplete or carries a script, and keeps nothing", async () => {
-    await signInAdmin();
-    const files = syntheticLogoFiles();
-    const scripted = files.map((file, index) => (index === 0 ? { ...file, bytes: Buffer.from('<svg viewBox="0 0 1 1"><script>alert(1)</script></svg>') } : file));
-    for (const [archive, code] of [
-      [null, "PR_KIT_ARCHIVE_EMPTY"],
-      [Buffer.from("not a zip"), "PR_KIT_ARCHIVE_NOT_ZIP"],
-      [zipOf(files.slice(2)), "PR_KIT_ARCHIVE_INCOMPLETE"],
-      [zipOf(scripted), "PR_KIT_ARCHIVE_UNSAFE"],
-    ] as const) {
-      const response = await upload(archive);
-      expect(response.status, code).toBe(303);
-      expect(response.headers.get("Location")).toBe(`/ro/admin/pr-kit?prKitError=${code}#logo`);
-      expect(ro.Admin.errors[code]).toBeTruthy();
-      expect(en.Admin.errors[code]).toBeTruthy();
-    }
-    expect(await kept()).toHaveLength(0);
-  });
-
-  it("leads the page with «Logo V2» through the signed-in route, folds the public logo as «Logo V1 — învechit», and shows its blue", async () => {
-    await signInAdmin();
-    await upload(zipOf(syntheticLogoFiles()));
-    state.actor = actor("MODERATOR");
-    const html = await pageHtml();
-    expect(html).toContain(ro.Admin.prKit.logo.titleVersion.replace("{version}", "V2"));
-    expect(html).toContain(ro.Admin.prKit.logo.privateIntro);
-    expect(html).toContain('data-testid="pr-kit-logo-v1"');
-    expect(html).toContain(ro.Admin.prKit.logo.v1Title);
-    // Six tiles of each: the uploaded ones lead, by their kept names through the route — never a public address.
-    expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(12);
-    for (const shape of ["logo-full", "alergatori-munte"]) {
-      for (const colour of ["albastru", "alb", "negru"]) {
-        expect(html).toContain(`src="/api/admin/pr-kit/logo/${keptName(shape, colour, "svg")}"`);
-        for (const format of ["svg", "png", "pdf"]) expect(html).toContain(`href="/api/admin/pr-kit/logo/${keptName(shape, colour, format)}"`);
-      }
-    }
-    expect(html).not.toMatch(/\/brand\/kit\/[^"]*v2/);
-    expect(html).toContain(ro.Admin.prKit.colours.uploaded.replace("{version}", "V2"));
-    expect(html).toContain(`HEX ${SYNTHETIC_BLUE.toUpperCase()}`);
-    // The Organizer downloads; the Administrator alone replaces.
-    expect(html).not.toContain('data-testid="pr-kit-logo-upload"');
-  });
-
-  it("hands out a kept file exactly as uploaded, and a PDF drawn from its SVG — the white-on-blue one on its own ground", async () => {
-    await signInAdmin();
-    await upload(zipOf(syntheticLogoFiles()));
-    state.actor = actor("MODERATOR");
-    const svgName = keptName("logo-full", "albastru", "svg");
-    const svg = await logo(svgName);
-    expect(svg.status).toBe(200);
-    expect(svg.headers.get("Content-Type")).toBe("image/svg+xml");
-    expect(svg.headers.get("Content-Disposition")).toContain("attachment");
-    expect(svg.headers.get("Cache-Control")).toBe("private, no-store");
-    expect(svg.headers.get("X-Content-Type-Options")).toBe("nosniff");
-    expect(await svg.text()).toBe(syntheticSvg("albastru"));
-    const png = await logo(keptName("alergatori-munte", "negru", "png"));
-    expect(Buffer.from(await png.arrayBuffer()).equals(SYNTHETIC_PNG)).toBe(true);
-    const rects = vi.spyOn(PDFDocument.prototype, "rect");
-    const fills = vi.spyOn(PDFDocument.prototype, "fill");
-    const onBlue = await logo(keptName("logo-full", "fundal-albastru", "pdf"));
-    const grounds = rects.mock.calls.map((call) => call.map(Number).slice(0, 2));
-    const colours = fills.mock.calls.map((call) => call[0]);
-    rects.mockRestore();
-    fills.mockRestore();
-    expect(onBlue.status).toBe(200);
-    expect(onBlue.headers.get("Content-Type")).toBe("application/pdf");
-    expect(grounds).toEqual([[0, 0]]);
-    expect(colours[0]).toBe(SYNTHETIC_BLUE);
-    expect(colours).toContain("#ffffff");
-    const pdf = await pdfOf(onBlue);
-    expect(pdf.pages).toBe(1);
-    expect(pdf.text).not.toContain("/Subtype /Image");
-    for (const name of [keptName("logo-full", "rosu", "pdf"), keptName("logo-full", "albastru", "png").replace(".png", ".gif"), "..%2F.env"]) expect((await logo(name)).status).toBe(404);
-  });
-
-  it("refuses the kept files to every role that does not open the kit", async () => {
-    await signInAdmin();
-    await upload(zipOf(syntheticLogoFiles()));
-    for (const role of ["MEMBER", ...NOT_KIT_ROLES] as const) {
-      state.actor = actor(role);
-      expect((await logo(keptName("logo-full", "albastru", "svg"))).status, role).toBe(403);
-    }
-  });
-
-  it("draws the stickers and the poster from it: its blue, its ground, its own lines", async () => {
-    await signInAdmin();
-    await upload(zipOf(syntheticLogoFiles()));
+describe("§1098 the stickers and the poster draw today's logo, its own lines", () => {
+  it("fills the sheet on colour with the club's primary and keeps the white logo's own black accents; the paper sheets and the poster in its blue", async () => {
     state.youtube = CHANNEL;
     const fills = vi.spyOn(PDFDocument.prototype, "fill");
     const strokes = vi.spyOn(PDFDocument.prototype, "stroke");
     try {
       await (await stickers("logo-12-primary")).arrayBuffer();
-      const onGround = fills.mock.calls.map((call) => call[0]);
-      // The sheet's ground is the uploaded blue, and the white logo's own black line stays black.
-      expect(onGround[0]).toBe(SYNTHETIC_BLUE);
+      expect(fills.mock.calls[0]?.[0]).toBe(PALETTE.primary);
+      expect(fills.mock.calls.map((call) => call[0])).toContain("#ffffff");
       expect(strokes.mock.calls.map((call) => call[0])).toContain("#000000");
       fills.mockClear();
       await (await stickers("qr-12")).arrayBuffer();
-      expect(fills.mock.calls.map((call) => call[0])).toContain(SYNTHETIC_BLUE);
+      expect(fills.mock.calls.map((call) => call[0])).toContain(PALETTE.primary);
       fills.mockClear();
       await (await poster()).arrayBuffer();
-      expect(fills.mock.calls.map((call) => call[0])).toContain(SYNTHETIC_BLUE);
+      expect(fills.mock.calls.map((call) => call[0])).toContain(PALETTE.primary);
     } finally {
       fills.mockRestore();
       strokes.mockRestore();

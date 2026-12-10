@@ -26,7 +26,7 @@
  * is still the only file that turns a colour into another.
  */
 import { CLUB } from "@/club/config";
-import type { ClubPalette, ClubShades } from "@/club/schema";
+import type { ClubConfig, ClubPalette, ClubShades } from "@/club/schema";
 
 /*
   The colour arithmetic (§885), here because this is the one file that computes colours: the WCAG contrast
@@ -162,14 +162,14 @@ export const PALETTE = {
 /**
  * The palette.
  *
- * `blue` is the club's `primary`, taken from the club's own logo file, where every path is filled
- * `#0000ff` — pure sRGB blue (`brand.test.ts` holds the two equal). It is not sampled from the
- * t-shirt, whose blue is a navy-to-cyan gradient and visibly not this colour. Which of the two is the
- * brand blue is an open question for the club; until it is answered, the supplied vector file wins,
- * because it is the only place the colour is stated as a value rather than photographed under a lamp.
+ * `blue` is the club's `primary`, taken from the club's own logo file, where it is the drawing's one
+ * colour — `#0039ca` since the logo of §1098 (the owner, 2026-12-10: «use the new club color»), the pure
+ * sRGB `#0000ff` of the first logo before it (`brand.test.ts` holds the logo and the palette equal). It
+ * is not sampled from the t-shirt, whose blue is a navy-to-cyan gradient: the supplied vector file
+ * wins, because it is the only place the colour is stated as a value rather than photographed under a lamp.
  *
- * `blueInk` exists because pure blue is a poor UI colour even when it passes contrast: it is
- * the default unvisited-link colour of every browser, so buttons and headings set in it read
+ * `blueInk` exists because a bright blue is a poor UI colour even when it passes contrast: it reads
+ * like the default unvisited-link colour of every browser, so buttons and headings set in it read
  * as unstyled. It is used for large flat areas; the logo keeps its exact blue.
  *
  * `ink` is not pure black and `paper` is not pure white: full-contrast black on white is
@@ -177,7 +177,7 @@ export const PALETTE = {
  * contrast ratio asserted in `tests/unit/theme/brand.test.ts`.
  */
 export const COLOR = {
-  /** Primary, exactly as the supplied logo states it (`PALETTE.primary`). 8.22:1 on paper, 8.59:1 on a card. */
+  /** Primary, exactly as the supplied logo states it (`PALETTE.primary`). 8.24:1 on paper, 8.61:1 on a card. */
   blue: PALETTE.primary,
   /** Hover and pressed states, and any large fill where pure blue would vibrate (`PALETTE.primaryInk`). */
   blueInk: PALETTE.primaryInk,
@@ -556,8 +556,9 @@ export const FONT = {
   body: "var(--font-roboto)",
   /**
    * Facón, the face the club's kit is printed in. Loaded by the locale layout from
-   * `src/theme/fonts/`, and used in exactly one component: `shared/ui/Wordmark`, which heads
-   * the listing, the calendar and the contact page (2026-09-22) and nothing else.
+   * `src/theme/fonts/`. It headed the listing, the calendar and the contact page as the wordmark
+   * from 2026-09-22 until §1099 (the logo «V2» carries the club's own lettering); today the
+   * calendar picture's display face (`calendar-image-fonts.ts`) and «Design»'s type table use it.
    *
    * It is confined to that one string for a hard reason, not a stylistic one. The font
    * contains 129 characters and NONE of them are Romanian — not ș or ț in either encoding,
@@ -581,8 +582,9 @@ export const FONT = {
 } as const;
 
 /**
- * The wordmark, as a logotype rather than as the club's name. At the head of the listing, the
- * calendar and the contact page, in the kit face (`shared/ui/Wordmark`).
+ * The wordmark, as a logotype rather than as the club's name. No page draws it since §1099 (the
+ * owner, 2026-12-10: «Si scrisul ala Facon nu mai are rost... practic avem acel scris custom noi»):
+ * the logo «V2» carries the club's lettering. The guards still read it as one of the club's words.
  *
  * Deliberately unaccented and deliberately not from the message catalogues. It matches the
  * kit, which is printed BRASOV RUNNERS, and it is the same in both locales because a logotype
@@ -654,37 +656,33 @@ export const SAFETY_PROGRAMME: { readonly ro: string; readonly en: string } = CL
  * `APP_BASE_URL` at the point of use, never by pasting a host in here.
  */
 export const LOGO = {
-  /**
-   * The full lockup: the mountain range over BRASOV RUNNERS.
-   *
-   * Too wide and too detailed for a header — at a height that fits one, the wordmark inside it
-   * is about four pixels tall. Use it where the logo is the subject: the brand sheet, an Open
-   * Graph image, print.
-   */
+  /** The full lockup: the emblem beside the club's name in its own lettering (since §1098; the mountains over it before). */
   lockup: { ...CLUB.logo.lockup },
   /**
-   * The mountains alone, cropped from the same artwork.
-   *
-   * The mountains alone, with the wordmark cropped out. The header used this for a day; it
-   * shows the lockup now, because the club's name belongs in the club's own lettering
-   * (`SiteHeader.tsx` records both attempts). Kept for the places a wider, shorter shape fits
-   * better than a 2.42:1 lockup.
+   * The emblem alone, without the name: the runners over the mountain (since §1098; the mountains alone before). The tab's icon
+   * and the square avatars; the header shows the lockup, because the club's name belongs in the club's own lettering
+   * (`SiteHeader.tsx` records both attempts).
    */
   mark: { ...CLUB.logo.mark },
 } as const;
 
+/** The club's `logo` as the schema types it, its optional keys optional: a `club.json` without `previousKit` (a fork's) still compiles. */
+const LOGO_CONFIG: ClubConfig["logo"] = CLUB.logo;
+
+/** Where the «PR Kit» files of the logo before this one lie under `public/`, folded on «PR Kit» as «V1» (§1098); null for a club without one. */
+export const PREVIOUS_LOGO_KIT: string | null = LOGO_CONFIG.previousKit ?? null;
+
 /**
  * The lockup's width over its height, to three decimals (§885): what a race number, a volunteer badge and the bib
- * designer's swatch size the logo by — 2.424 for Brașov's 2880 × 1188, the number they wrote by hand before. A
+ * designer's swatch size the logo by — 3.387 for Brașov's 1669.9 × 493 (§1098; 2.424 for the first logo's 2880 × 1188). A
  * club's own lockup brings its own (`club/club.json`'s `logo`), and the bib's band caps how tall it may stand
  * (`registrations/bib-geometry.ts`).
  */
 export const LOGO_RATIO = Math.round((LOGO.lockup.width / LOGO.lockup.height) * 1000) / 1000;
 
 /**
- * Its height over its width, exactly (§885): how far below the lockup the PDFs start their title — 1188 / 2880,
- * the same number as the raster's 495 / 1200 they wrote by hand before (`src/theme/pdf/logo.png` is the lockup at
- * 1200 wide), so not a point moves.
+ * Its height over its width, exactly (§885): how far below the lockup the PDFs start their title — 493 / 1669.9 since
+ * §1098 (`src/theme/pdf/logo.png` is the lockup at 1200 wide).
  */
 export const LOGO_HEIGHT_SHARE = LOGO.lockup.height / LOGO.lockup.width;
 
@@ -700,9 +698,6 @@ export const LOGO_HEIGHT_SHARE = LOGO.lockup.height / LOGO.lockup.width;
  * `clamp` rather than a breakpoint: the failure is continuous — every width below roughly
  * 360px overflows by a different amount — so the fix should be continuous too. A breakpoint at
  * 360 would leave 361px overflowing.
- *
- * MARK_HEIGHT_PX is the upper bound, used for the `width`/`height` attributes that reserve the
- * box before the SVG loads; the CSS below overrides the drawn size.
  */
 /**
  * The header logo's height. Taller than the 28px the mountains alone used, because the header
@@ -712,10 +707,12 @@ export const LOGO_HEIGHT_SHARE = LOGO.lockup.height / LOGO.lockup.width;
  * At 44px the lettering is about eleven pixels and reads; at 2.42:1 the logo is then ~107px wide,
  * which still leaves room for the navigation at 320px (BR-REQ-041-01 criterion 1). 40px since
  * §158 (the owner: "the header and the footer must be smaller, on mobile smaller still"):
- * ten pixels of lettering, ~97px wide.
+ * ten pixels of lettering, ~97px wide. The logo of §1098 is 3.39:1 with its name on two lines: at 40px ~135px wide, at the
+ * 30px floor ~102px. Up to 60px since §1099 (the owner, 2026-12-10, on a desktop: «e prea mic logo-ul aici. voiam sa se
+ * vada mai mare»): ~203px wide from a 667px window, the header ~68px tall, inside `HEADER_CLEARANCE_PX`; a 320px phone
+ * keeps the 30px floor, so the navigation keeps its room there.
  */
-export const HEADER_MARK_HEIGHT_PX = 40;
-export const HEADER_MARK_HEIGHT = "clamp(30px, 8vw, 40px)";
+export const HEADER_MARK_HEIGHT = "clamp(30px, 9vw, 60px)";
 /**
  * What clears the sticky site header, in pixels, below `sm` and from `sm` up: the theme's
  * `scroll-padding-top` (`theme.ts`) and the toasts' top offset (`ToastRegion`) read this one
@@ -746,21 +743,6 @@ export const BACKOFFICE_WIDTH = false as const;
  * not mean wider paragraphs. Applied to prose pages, never to the header or lists.
  */
 export const PROSE_MEASURE = "60rem";
-
-/**
- * The wordmark's size from `sm` (`shared/ui/Wordmark`: the listing, the calendar and the contact page). A
- * display face, but a signature rather than a banner — 4rem was "way too big" (the owner,
- * 2026-09-17), 2.5rem still a bit; it caps at 2rem. Measured: the face renders
- * about 10.5× its font size wide, so the 1.25rem floor (210px) fits well inside the 288px a 320px
- * viewport leaves inside the gutters (BR-REQ-041-01 criterion 1).
- *
- * Half of that since §569 (the owner, 2026-09-29: «Textul ăsta de „Evenimente” e mult prea mare,
- * pe mobil ia prea mult spațiu, la fel și la „Calendar”»): the wordmark is not drawn at all below
- * `sm` — the header's lockup already carries the club's name, one brand per screen — and from
- * `sm` it is a flat 1rem, 16px, where it was 30.7px at 768 and 32px at 1280. About 168px wide,
- * so it fits every width it is drawn at; no clamp is needed once a phone never draws it.
- */
-export const WORDMARK_SIZE = "1rem";
 
 /**
  * «Salvează ca imagine» (§855): the palettes the calendar picture is drawn in, in the browser, on a

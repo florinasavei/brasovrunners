@@ -153,6 +153,9 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.67` | «PR Kit»'s white tiles arrive ticked, on the club's colour (§1100) |
+| `BR-V5.66` | a bigger header logo, no Facón wordmark, the newsletter first on «Contact» (§1099) |
+| `BR-V5.65` | the new logo «V2» everywhere, in the club's new blue (§1098) |
 | `BR-V5.64` | «PR Kit» for the Organizer and the Administrators, with the new logo uploaded privately (§1097) |
 | `BR-V5.63` | the calendar picture can hide the club's logo (§1096) |
 | `BR-V5.62` | «Vin și eu!»; the address said private; no cancelled date in the calendar picture (§1095) |

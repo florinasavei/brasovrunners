@@ -41,7 +41,6 @@ import { sportsOrganizationJsonLd } from "@/modules/events/structured-data";
 import { pageAlternates, staticRouteUrl, staticRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
 import JsonLd from "@/shared/ui/JsonLd";
-import Wordmark from "@/shared/ui/Wordmark";
 import type { listUpcomingEvents, PublicEvent, PublicEventPage } from "@/modules/events/repository";
 import { cachedDeadlines, cachedLatestPastEvent, cachedPastEvents, cachedPublishedAlbums, cachedSiteNotice, cachedUndatedEvents, cachedUpcomingEvents } from "@/modules/public-cache/reads";
 import { noticeIn } from "@/modules/appearance/domain/site-notice";
@@ -228,10 +227,6 @@ export default async function EventsPage({ params, query: asked }: Props) {
         logo and sameAs are absent until the club supplies them. See structured-data.ts.
       */}
       <JsonLd data={sportsOrganizationJsonLd(CLUB_NAME,staticRouteUrl(env.APP_BASE_URL, "/events", locale))} />
-
-      {/* The kit-face wordmark — moved here out of the header (`BR-V1.32`), and since 2026-09-22
-          also at the head of the calendar and the contact page (`DECISIONS.md` §292). `shared/ui/Wordmark` says where it may appear. */}
-      <Wordmark />
 
       {/* «Anunț fixat» (§1057): the club's notice first, under its name and before the runs (the owner: «Vreau să fie pe pagina de alergări»). */}
       {notice && <SiteNotice title={notice.title} body={notice.body} open={noticeSetting.open} />}

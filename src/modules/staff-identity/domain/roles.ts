@@ -1026,15 +1026,6 @@ export function canOpenPrKit(subject: StaffSubject): boolean {
 }
 
 /**
- * **Uploading «PR Kit»'s private logo (§1097)** — the designer's archive, kept in the database: the Administrators, who run the club
- * (§450). The Organizer downloads what is kept.
- */
-export function canUploadPrKitLogo(subject: StaffSubject): boolean {
-  const role = roleOf(subject);
-  return atLeast(role, "ADMIN");
-}
-
-/**
  * **Recording a runner's spoken wish to appear by name, at the desk (§1017, amending §143, §910, §1004)** — the desk row's eye
  * pressed: «Anonim» → «Cu nume» when the person standing at the table says they want their name on the public list and in the
  * results, and «Cu nume» → «Anonim» when they ask to be taken off. The owner, 2026-11-20: «dacă cineva are semnul ăsta de

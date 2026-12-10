@@ -479,7 +479,7 @@ describe("§755 the pictures' addresses change with the drawing", () => {
     // 9: an elite bib prints one word and never a number (§963).
     // 10: the profile's highest and lowest altitude in the bib's band colour, or the ink faded — 60%, more on a member's card whose
     // ground needs it (§968).
-    expect(BIB_DRAWING_VERSION).toBe(10);
+    expect(BIB_DRAWING_VERSION).toBe(11);
     expect(bibPictureStamp(parts)).toBe(fnv1a(JSON.stringify([BIB_DRAWING_VERSION, parts])));
     // The same design under the drawing before this one: another address.
     expect(bibPictureStamp(parts)).not.toBe(fnv1a(JSON.stringify([BIB_DRAWING_VERSION - 1, parts])));
