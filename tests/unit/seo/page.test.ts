@@ -79,6 +79,13 @@ describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () =
     expect(page).toContain(">ROU<");
   });
 
+  it("says which days every figure is from (the owner, 2026-12-11: «nu e clar la ce perioadă ne referim»)", async () => {
+    const page = await html({});
+    expect(page).toMatch(/Perioada aleasă, 28 de zile: [^<]+ – [^<]+\. Comparată cu perioada dinainte, la fel de lungă: [^<]+ – [^<]+\./);
+    // The totals' two columns and the clicks before carry their own dates under their names.
+    expect(page.match(/<span class="[^"]*MuiTypography-caption[^"]*"[^>]*>[^<]+ – [^<]+<\/span>/g)).toHaveLength(3);
+  });
+
   it("checks the address the link asks for and shows Google's verdict in words", async () => {
     state.inspected = [];
     const page = await html({ by: "page", inspect: "https://club.example.org/ro/evenimente" });

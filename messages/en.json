@@ -10973,7 +10973,7 @@
     "seo": {
       "title": "SEO",
       "intro": "What Google knows about the site: the searches it appeared in, the clicks, the pages, the countries. Pick the period, filter, sort by any column and press a row to go into it.",
-      "window": "{from} – {to}, against {previousFrom} – {previousTo}",
+      "window": "Chosen period, {days, plural, one {# day} other {# days}}: {now}. Compared with the period just before it, as long: {before}.",
       "source": "From Google Search Console, property {property}; each question is read at most once every 6 hours.",
       "unconfigured": "The club's Google account is not linked to this environment: GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET and GSC_OAUTH_REFRESH_TOKEN are missing.",
       "noProperty": "The linked Google account does not see the site in Search Console.",
@@ -11086,9 +11086,9 @@
           "PASS": "In Google",
           "PARTIAL": "In Google, with problems",
           "FAIL": "Not in Google",
-          "NEUTRAL": "Excluded",
-          "VERDICT_UNSPECIFIED": "Unknown"
+          "NEUTRAL": "Excluded"
         },
+        "verdictUnknown": "Unknown",
         "robotsStates": {
           "ALLOWED": "allowed",
           "DISALLOWED": "blocked"

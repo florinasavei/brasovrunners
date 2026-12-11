@@ -131,6 +131,22 @@ export default async function SeoPage({ params, searchParams }: Props) {
   const rate = (value: number) => format.number(value, { style: "percent", maximumFractionDigits: 1 });
   const place = (value: number) => (value > 0 ? format.number(value, { maximumFractionDigits: 1 }) : "–");
   const day = (iso: string) => formatCalendarDay(iso, { locale, style: "short", position: "inline" });
+  /**
+   * A period as its two days (the owner, 2026-12-11, on «Ultimele 28 de zile» over a column: «nu e clar la ce perioadă ne
+   * referim»): every figure's column says its own dates, and the line under the filters says both periods and their length.
+   */
+  const span = (from: string, to: string, position: "start" | "inline") =>
+    `${formatCalendarDay(from, { locale, style: "short", position })} – ${formatCalendarDay(to, { locale, style: "short", position: "continues" })}`;
+  const days = Math.round((Date.parse(`${query.to}T12:00:00Z`) - Date.parse(`${query.from}T12:00:00Z`)) / 86_400_000) + 1;
+  /** A column's name with its period's dates under it. */
+  const dated = (name: string, from: string, to: string) => (
+    <>
+      {name}
+      <Typography component="span" variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 400, whiteSpace: "nowrap" }}>
+        {span(from, to, "start")}
+      </Typography>
+    </>
+  );
   const moment = (iso: string) => (iso ? formatDay(new Date(iso), { locale, timeZone: CLUB_TIME_ZONE, style: "short", withTime: true, position: "inline" }) : t("seo.index.none"));
   const reasonWords = (reason: string, fallback: (reason: string) => string) =>
     reason === "unconfigured" ? t("seo.unconfigured") : reason === "no-property" ? t("seo.noProperty") : fallback(reason);
@@ -248,7 +264,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
           </Stack>
         </Box>
         <Typography variant="body2" color="text.secondary" data-testid="seo-window">
-          {t("seo.window", { from: day(query.from), to: day(query.to), previousFrom: day(query.previousFrom), previousTo: day(query.previousTo) })}
+          {t("seo.window", { now: span(query.from, query.to, "inline"), before: span(query.previousFrom, query.previousTo, "inline"), days })}
         </Typography>
       </Stack>
     </Panel>
@@ -290,7 +306,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
               <TableBody>
                 {(
                   [
-                    ["verdict", t.has(`seo.index.verdicts.${inspection.value.verdict}`) ? t(`seo.index.verdicts.${inspection.value.verdict}`) : inspection.value.verdict],
+                    ["verdict", t.has(`seo.index.verdicts.${inspection.value.verdict}`) ? t(`seo.index.verdicts.${inspection.value.verdict}`) : t("seo.index.verdictUnknown")],
                     ["coverage", inspection.value.coverageState],
                     ["lastCrawl", moment(inspection.value.lastCrawlTime)],
                     ["crawledAs", t.has(`seo.index.crawledAsValues.${inspection.value.crawledAs}`) ? t(`seo.index.crawledAsValues.${inspection.value.crawledAs}`) : inspection.value.crawledAs],
@@ -374,8 +390,8 @@ export default async function SeoPage({ params, searchParams }: Props) {
           <TableHead>
             <TableRow>
               <TableCell>{t("seo.totals.measure")}</TableCell>
-              <TableCell sx={FIGURE_SX}>{t("seo.totals.now")}</TableCell>
-              <TableCell sx={FIGURE_SX}>{t("seo.totals.before")}</TableCell>
+              <TableCell sx={FIGURE_SX}>{dated(t("seo.totals.now"), query.from, query.to)}</TableCell>
+              <TableCell sx={FIGURE_SX}>{dated(t("seo.totals.before"), query.previousFrom, query.previousTo)}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -417,7 +433,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
                   {sortHead("impressions", t("seo.columns.impressions"))}
                   {sortHead("ctr", t("seo.columns.ctr"))}
                   {sortHead("position", t("seo.columns.position"))}
-                  {compared && <TableCell sx={FIGURE_SX}>{t("seo.columns.previousClicks")}</TableCell>}
+                  {compared && <TableCell sx={FIGURE_SX}>{dated(t("seo.columns.previousClicks"), query.previousFrom, query.previousTo)}</TableCell>}
                   {compared && sortHead("change", t("seo.columns.change"))}
                 </TableRow>
               </TableHead>

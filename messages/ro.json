@@ -10973,7 +10973,7 @@
     "seo": {
       "title": "SEO",
       "intro": "Ce știe Google despre site: căutările în care a apărut, clicurile, paginile, țările. Alege perioada, filtrează, sortează după orice coloană și apasă un rând ca să intri în el.",
-      "window": "{from} – {to}, față de {previousFrom} – {previousTo}",
+      "window": "Perioada aleasă, {days, plural, one {# zi} few {# zile} other {# de zile}}: {now}. Comparată cu perioada dinainte, la fel de lungă: {before}.",
       "source": "Din Google Search Console, proprietatea {property}; fiecare întrebare e citită cel mult o dată la 6 ore.",
       "unconfigured": "Contul Google al clubului nu e legat de acest mediu: lipsesc GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET și GSC_OAUTH_REFRESH_TOKEN.",
       "noProperty": "Contul Google legat nu vede site-ul în Search Console.",
@@ -11086,9 +11086,9 @@
           "PASS": "În Google",
           "PARTIAL": "În Google, cu probleme",
           "FAIL": "Nu e în Google",
-          "NEUTRAL": "Exclusă",
-          "VERDICT_UNSPECIFIED": "Necunoscut"
+          "NEUTRAL": "Exclusă"
         },
+        "verdictUnknown": "Necunoscut",
         "robotsStates": {
           "ALLOWED": "permisă",
           "DISALLOWED": "blocată"
