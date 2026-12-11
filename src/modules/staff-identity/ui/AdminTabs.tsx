@@ -107,6 +107,8 @@ const ICONS: Record<AdminSection, ComponentType<SvgIconProps>> = {
   staff: GroupIcon,
   // «PR Kit» (§1015): the swatches and the brush of a brand's kit, asked of the registry by name (§318).
   prKit: ACTION_ICONS.prKit,
+  // «SEO»: a chart under a magnifier, asked of the registry by name (§318).
+  seo: ACTION_ICONS.seo,
 };
 
 /**

@@ -302,6 +302,9 @@ const PROVIDER_HOSTS = [
   // DeepL's free and paid API hosts, chosen by the key's `:fx` suffix (§464).
   "api-free.deepl.com",
   "api.deepl.com",
+  // Google Search Console's API and Google's OAuth token endpoint, read by «SEO» as the club's Google account: Google's own, fixed.
+  "www.googleapis.com",
+  "oauth2.googleapis.com",
 ];
 
 async function checkHostnameLiterals() {

@@ -515,6 +515,7 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
       "settings",
       "tasks",
       "legal",
+      "seo",
       "prKit",
       "guide",
     ]);
@@ -539,6 +540,8 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     expect(sections).not.toContain("newsletter");
     // Nor the club's private logo (§1097): «PR Kit» is the Organizer's and the Administrators'.
     expect(sections).not.toContain("prKit");
+    // Nor «SEO»: what the public searches is the club's to read, as «PR Kit».
+    expect(sections).not.toContain("seo");
   });
 
   it("gives ADMIN every section, the team included (§450)", () => {
@@ -557,6 +560,7 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
       "tasks",
       "staff",
       "legal",
+      "seo",
       "prKit",
       "guide",
     ]);
@@ -576,6 +580,7 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
       "tasks",
       "staff",
       "legal",
+      "seo",
       "prKit",
       "guide",
     ]);
@@ -593,15 +598,15 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     «Magazin» (§687) is the third: the Organizer reads the shop as they read the list
     (`canReadShop` reads `canReadRegistrations`), since an order names a member and what they paid.
     «PR Kit» (§1097) is the fourth: the club's private logo is the Organizer's and the Administrators'
-    (`canOpenPrKit`), never the platform's helper.
+    (`canOpenPrKit`), never the platform's helper. «SEO» is the fifth, for the same people (`canReadSeo`).
 
     Written as an exception the property test skips, and then asserted on its own below, so that
     it stays exactly these cells. A weakened invariant with nothing guarding the weakening is how
     the defect this whole block exists for got in.
   */
-  const NOT_INHERITED_BY_DEV = new Set<AdminSection>(["registrations", "volunteers", "newsletter", "shop", "prKit"]);
+  const NOT_INHERITED_BY_DEV = new Set<AdminSection>(["registrations", "volunteers", "newsletter", "shop", "seo", "prKit"]);
 
-  it("never offers a higher role less than a lower one, apart from DEV, the participant list, the newsletter, the shop and the PR Kit", () => {
+  it("never offers a higher role less than a lower one, apart from DEV, the participant list, the newsletter, the shop, the PR Kit and SEO", () => {
     // The property, across every pair in the hierarchy. An equality test against a role name
     // fails this immediately, which is the whole point of asserting it rather than the lists.
     for (let lower = 0; lower < STAFF_ROLES.length; lower += 1) {
@@ -702,6 +707,8 @@ describe("BR-REQ-060-01 every capability × every role", () => {
     canWorkTheDesk: /*        */ [false, true, true, true, true, true, true],
     // §1097: «PR Kit» — the Organizer and the Administrators (the owner, 2026-12-09).
     canOpenPrKit: /*          */ [false, false, false, true, false, true, true],
+    // «SEO»: Search Console's figures — the Organizer and the Administrators, as «PR Kit» (the owner, 2026-12-11).
+    canReadSeo: /*            */ [false, false, false, true, false, true, true],
     // §1025: «Adaugă pe cineva» at the desk and the staff entry — the readers of the list; the desk's Volunteer, the Redactor and Tehnic call one of them.
     canEnterAtDesk: /*        */ [false, false, false, true, false, true, true],
     canManageTestRegistrations: [false, false, false, false, false, true, true],

@@ -1,4 +1,8 @@
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import DescriptionIcon from "@mui/icons-material/Description";
+import QueryStatsIcon from "@mui/icons-material/QueryStats";
+import SearchIcon from "@mui/icons-material/Search";
+import TrendingDownIcon from "@mui/icons-material/TrendingDown";
 import AddIcon from "@mui/icons-material/Add";
 import AlternateEmailIcon from "@mui/icons-material/AlternateEmail";
 import AnnouncementIcon from "@mui/icons-material/Announcement";
@@ -306,6 +310,11 @@ export const PANEL_GLYPHS = {
   prStickers: ContentCutIcon,
   prPoster: SmartDisplayIcon,
   prColours: PaletteIcon,
+  // «SEO»: the month's totals as a chart under a magnifier, the searches as a magnifier, the pages as a page, the losses falling.
+  seoTotals: QueryStatsIcon,
+  seoSearches: SearchIcon,
+  seoPages: DescriptionIcon,
+  seoDropped: TrendingDownIcon,
 } satisfies Record<string, ComponentType<SvgIconProps>>;
 
 export type PanelGlyphName = keyof typeof PANEL_GLYPHS;
