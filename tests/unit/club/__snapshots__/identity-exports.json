@@ -23,7 +23,17 @@
       "onPrimary": "/brand/logo-mark-on-primary.svg",
       "viewBox": "7 52 599 493",
       "width": 599,
-      "height": 493
+      "height": 493,
+      "icon": {
+        "hides": [
+          "trail",
+          "waypoint-b",
+          "waypoint-v",
+          "waypoint-r",
+          "altitude-960"
+        ],
+        "viewBox": "26 7 561 561"
+      }
     }
   },
   "CLUB_LOCALITY": "Brașov",

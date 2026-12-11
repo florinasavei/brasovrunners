@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { brandAssetsLock, brandColours, clubConfig } from "./brand-assets-lock.mjs";
-import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, inPixels, kitColours, kitFileName, kitGrounds, kitSvg } from "./brand-kit.mjs";
+import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, iconSvg, inPixels, kitColours, kitFileName, kitGrounds, kitSvg } from "./brand-kit.mjs";
 
 /**
  * `yarn brand:assets` — the club's lockup as the rasters the PDFs and the emails need (`DECISIONS.md` §174): pdfkit
@@ -197,13 +197,14 @@ if (!lockOnly) {
 }
 
 /*
-  The browser tab's icons (§1098): `src/app/icon.svg` — a Next file convention nothing imports — is the emblem's file as it
-  is, and `src/app/favicon.ico` holds it at 16, 32 and 48 pixels, each a PNG in the ICO (Windows Vista's format, read by every
-  browser since), for the clients that ask for `/favicon.ico` before they read the page.
+  The browser tab's icons (§1098): `src/app/icon.svg` — a Next file convention nothing imports — is the emblem's icon drawing
+  (`brand-kit.mjs#iconSvg`: the file without what `logo.mark.icon` hides, in its square), and `src/app/favicon.ico` holds it
+  at 16, 32 and 48 pixels, each a PNG in the ICO (Windows Vista's format, read by every browser since), for the clients that
+  ask for `/favicon.ico` before they read the page.
 */
 if (!lockOnly) {
   const club = clubConfig(root);
-  const emblem = await readFile(path.join(root, "public", club.logo.mark.src), "utf8");
+  const emblem = iconSvg(await readFile(path.join(root, "public", club.logo.mark.src), "utf8"), club.logo.mark.icon);
   await writeFile(path.join(root, "src/app/icon.svg"), emblem);
   const sizes = [16, 32, 48];
   const pngs = await Promise.all(
