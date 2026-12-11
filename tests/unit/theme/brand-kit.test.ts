@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { clubConfig } from "../../../scripts/brand-assets-lock.mjs";
-import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, KIT_WIDTH_MM, frameOf, inPixels, kitColours, kitFileName, kitGrounds, kitSvg, recolour } from "../../../scripts/brand-kit.mjs";
+import { KIT_COVER, KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, KIT_WIDTH_MM, coverFileName, coverSvg, frameOf, inPixels, kitColours, kitFileName, kitGrounds, kitSvg, recolour } from "../../../scripts/brand-kit.mjs";
 import { parseLogoSvg } from "@/modules/pr-kit/logo-vector";
 
 /**
@@ -75,6 +75,43 @@ describe("BR-REQ-101-01 §1098 the kit's committed files", () => {
       }
     }
   }
+});
+
+/*
+  The Facebook cover (the owner, 2026-12-11: «it needs more padding so it does not crop»): a computer shows the whole frame, a
+  phone its middle at about 16:9 — the frame's height times 16/9 wide. The logo must lie inside that with room to spare.
+*/
+describe("BR-REQ-101-01 the Facebook cover", () => {
+  it(`${coverFileName(club.slug)}: ${KIT_COVER.width} × ${KIT_COVER.height}, on the club's colour, the logo inside a phone's crop with room around it`, async () => {
+    const { data, info } = await sharp(path.join(ROOT, KIT_DIR, coverFileName(club.slug))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    expect([info.width, info.height]).toEqual([KIT_COVER.width, KIT_COVER.height]);
+    let [left, right, top, bottom] = [info.width, -1, info.height, -1];
+    for (let at = 0; at < data.length; at += 4) {
+      if (data[at + 3] !== 255) throw new Error(`a pixel left transparent at ${at}`);
+      if (near(data.subarray(at, at + 3), primaryHex)) continue;
+      const [x, y] = [(at / 4) % info.width, Math.floor(at / 4 / info.width)];
+      [left, right, top, bottom] = [Math.min(left, x), Math.max(right, x), Math.min(top, y), Math.max(bottom, y)];
+    }
+    expect(right, "the logo is there").toBeGreaterThan(left);
+    const phone = (KIT_COVER.height * 16) / 9;
+    const [phoneLeft, phoneRight] = [(KIT_COVER.width - phone) / 2, (KIT_COVER.width + phone) / 2];
+    const room = 0.05 * phone;
+    expect(left, "room left of the logo on a phone").toBeGreaterThan(phoneLeft + room);
+    expect(right, "room right of the logo on a phone").toBeLessThan(phoneRight - room);
+    expect(top, "room above the logo").toBeGreaterThan(0.2 * KIT_COVER.height);
+    expect(bottom, "room below the logo").toBeLessThan(0.8 * KIT_COVER.height);
+    // Centred: as much room on either side.
+    expect(Math.abs(left - (info.width - 1 - right))).toBeLessThan(0.05 * info.width);
+  });
+
+  it("nests the kit's white-on-colour logo in the middle of a frame filled with the club's colour", () => {
+    const onDark = '<svg viewBox="0 0 100 50"><g fill="#ffffff"><path d="M0 0H100"/></g></svg>';
+    const svg = coverSvg({ src: onDark, onDark, onPrimary: null }, "#123456");
+    expect(svg).toMatch(new RegExp(`^<svg xmlns="http://www.w3.org/2000/svg" width="${KIT_COVER.width}" height="${KIT_COVER.height}"`));
+    expect(svg).toContain(`<rect width="${KIT_COVER.width}" height="${KIT_COVER.height}" fill="#123456"/>`);
+    const logoHeight = KIT_COVER.logoWidth / 2;
+    expect(svg).toContain(`<svg x="${(KIT_COVER.width - KIT_COVER.logoWidth) / 2}" y="${(KIT_COVER.height - logoHeight) / 2}" width="${KIT_COVER.logoWidth}" height="${logoHeight}" viewBox="0 0 100 50">`);
+  });
 });
 
 describe("BR-REQ-101-01 §1098 the kit's pieces", () => {

@@ -11161,6 +11161,12 @@
         "v1Title": "Logo V1 — învechit",
         "v1Intro": "Logo-ul vechi, cu munții albaștri. Pentru materiale noi folosește logo-ul de mai sus."
       },
+      "cover": {
+        "title": "Copertă Facebook",
+        "what": "PNG {width} × {height} px: logo-ul alb pe culoarea clubului, cu loc în jur, ca Facebook să nu-l taie nici pe telefon, nici pe calculator.",
+        "download": "PNG",
+        "downloadLabel": "Descarcă coperta de Facebook (PNG)"
+      },
       "stickers": {
         "title": "Autocolante",
         "intro": "Foi A4 gata de tăiat. Tipărește PDF-ul la 100%, nu „Potrivește în pagină”.",

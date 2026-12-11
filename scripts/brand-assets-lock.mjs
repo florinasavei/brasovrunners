@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { KIT_DIR, kitFiles } from "./brand-kit.mjs";
+import { KIT_DIR, coverFileName, kitFiles } from "./brand-kit.mjs";
 
 /**
  * What the committed rasters were built from (§885): each SVG source's sha256 — its line endings normalised to
@@ -12,7 +12,7 @@ import { KIT_DIR, kitFiles } from "./brand-kit.mjs";
  *
  * Since §1015 it locks the «PR Kit»'s logo files too (`brand-kit.mjs`): each SVG and PNG in `public/brand/kit/`,
  * named from the club's slug, by its sha256 — an SVG's text with LF endings, a PNG's bytes as they are — so a kit
- * file changed or left behind without the script fails the same test.
+ * file changed or left behind without the script fails the same test. The Facebook cover (`coverFileName`) is one of them.
  */
 
 /** The SVG sources the rasters are drawn from, repository-relative. */
@@ -52,6 +52,7 @@ function digest(file) {
 /** The lock's content, as `club/assets.lock.json` holds it. */
 export function brandAssetsLock(root) {
   const sources = Object.fromEntries(BRAND_SOURCES.map((source) => [source, digest(path.join(root, source))]));
-  const kit = Object.fromEntries(kitFiles(clubConfig(root).slug).map(({ name }) => [`${KIT_DIR}/${name}`, digest(path.join(root, KIT_DIR, name))]));
+  const slug = clubConfig(root).slug;
+  const kit = Object.fromEntries([...kitFiles(slug).map(({ name }) => name), coverFileName(slug)].map((name) => [`${KIT_DIR}/${name}`, digest(path.join(root, KIT_DIR, name))]));
   return { sources, colours: brandColours(root), kit };
 }

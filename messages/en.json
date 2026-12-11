@@ -11161,6 +11161,12 @@
         "v1Title": "Logo V1 — deprecated",
         "v1Intro": "The old logo, the blue mountains. For new material use the logo above."
       },
+      "cover": {
+        "title": "Facebook cover",
+        "what": "PNG {width} × {height} px: the white logo on the club's colour, with room around it, so Facebook crops none of it on a phone or a computer.",
+        "download": "PNG",
+        "downloadLabel": "Download the Facebook cover (PNG)"
+      },
       "stickers": {
         "title": "Stickers",
         "intro": "A4 sheets ready to cut. Print the PDF at 100%, not “Fit to page”.",
