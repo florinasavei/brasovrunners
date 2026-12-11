@@ -2,13 +2,19 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ unstable_cache: (load: () => unknown) => load }));
 
-import { pickProperty, readSearchConsole, seoWindows } from "@/modules/seo/search-console";
+import { parseSeoQuery } from "@/modules/seo/query";
+import { inspectSeoUrl, pickProperty, readSeoSitemaps, readSeoView, underProperty } from "@/modules/seo/search-console";
 
 const KEYS = { GSC_OAUTH_CLIENT_ID: "id", GSC_OAUTH_CLIENT_SECRET: "secret", GSC_OAUTH_REFRESH_TOKEN: "refresh" };
+const ENV = { APP_BASE_URL: "https://club.example.org", ...KEYS };
 const NOW = new Date("2026-12-11T09:00:00Z");
+const page = (path: string) => `https://club.example.org${path}`;
 
-/** A Google that answers the token, the account's sites, and each Search Analytics query by its dimension and window. */
-function google(sites: string[], rows: (body: { startDate: string; dimensions: string[] }) => unknown[], token = true) {
+type Body = { startDate: string; dimensions: string[]; dimensionFilterGroups?: { filters: { dimension: string; operator: string; expression: string }[] }[] };
+
+/** A Google that answers the token, the account's sites, and each request by its address and body. */
+function google(sites: string[], answer: (url: string, body: Body) => unknown, token = true) {
+  const bodies: Body[] = [];
   const asked: string[] = [];
   const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);
@@ -16,16 +22,14 @@ function google(sites: string[], rows: (body: { startDate: string; dimensions: s
     const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
     if (url.startsWith("https://oauth2.googleapis.com/token")) return token ? json(200, { access_token: "t" }) : json(400, { error: "invalid_grant" });
     if (url.endsWith("/sites")) return json(200, { siteEntry: sites.map((siteUrl) => ({ siteUrl })) });
-    return json(200, { rows: rows(JSON.parse(String(init?.body))) });
+    const body = init?.body ? (JSON.parse(String(init.body)) as Body) : ({} as Body);
+    bodies.push(body);
+    return json(200, answer(url, body));
   }) as typeof fetch;
-  return { fetchImpl, asked };
+  return { fetchImpl, bodies, asked };
 }
 
 describe("«SEO»: the Search Console reader", () => {
-  it("reads the last 28 settled days, three days back, against the 28 before", () => {
-    expect(seoWindows(NOW)).toEqual({ from: "2026-11-11", to: "2026-12-08", previousFrom: "2026-10-14", previousTo: "2026-11-10" });
-  });
-
   it("finds the property from APP_BASE_URL: the domain of a subdomain, else the URL prefix, else none", () => {
     const sites = ["sc-domain:club.example.org", "https://other.example.net/"];
     expect(pickProperty(sites, "https://club.example.org")).toBe("sc-domain:club.example.org");
@@ -34,54 +38,97 @@ describe("«SEO»: the Search Console reader", () => {
     expect(pickProperty(sites, "https://notclub.example.org")).toBeNull();
   });
 
+  it("inspects only an address under the property", () => {
+    expect(underProperty(page("/ro"), "sc-domain:club.example.org")).toBe(true);
+    expect(underProperty("https://qa.club.example.org/ro", "sc-domain:club.example.org")).toBe(true);
+    expect(underProperty("https://evil.example.com/?club.example.org", "sc-domain:club.example.org")).toBe(false);
+    expect(underProperty("javascript:alert(1)", "sc-domain:club.example.org")).toBe(false);
+    expect(underProperty("https://other.example.net/a", "https://other.example.net/")).toBe(true);
+  });
+
   it("asks Google nothing until the three variables are set", async () => {
-    const { fetchImpl, asked } = google([], () => []);
-    const answer = await readSearchConsole({ APP_BASE_URL: "https://club.example.org", GSC_OAUTH_CLIENT_ID: "id" }, NOW, fetchImpl);
-    expect(answer).toEqual({ ok: false, reason: "unconfigured" });
+    const { fetchImpl, asked } = google([], () => ({}));
+    const query = parseSeoQuery({}, NOW);
+    expect(await readSeoView({ APP_BASE_URL: ENV.APP_BASE_URL, GSC_OAUTH_CLIENT_ID: "id" }, query, fetchImpl)).toEqual({ ok: false, reason: "unconfigured" });
     expect(asked).toEqual([]);
   });
 
   it("says why when Google refuses the token or the account does not see the site", async () => {
-    const refused = google(["sc-domain:club.example.org"], () => [], false);
-    expect(await readSearchConsole({ APP_BASE_URL: "https://club.example.org", ...KEYS }, NOW, refused.fetchImpl)).toEqual({
-      ok: false,
-      reason: "Google refused the token (invalid_grant)",
-    });
-    const elsewhere = google(["sc-domain:other.example.net"], () => []);
-    expect(await readSearchConsole({ APP_BASE_URL: "https://club.example.org", ...KEYS }, NOW, elsewhere.fetchImpl)).toEqual({ ok: false, reason: "no-property" });
+    const query = parseSeoQuery({}, NOW);
+    const refused = google(["sc-domain:club.example.org"], () => ({}), false);
+    expect(await readSeoView(ENV, query, refused.fetchImpl)).toEqual({ ok: false, reason: "Google refused the token (invalid_grant)" });
+    const elsewhere = google(["sc-domain:other.example.net"], () => ({}));
+    expect(await readSeoView(ENV, query, elsewhere.fetchImpl)).toEqual({ ok: false, reason: "no-property" });
   });
 
-  it("puts each page beside its clicks before, and lists the pages that lost clicks, the biggest loss first", async () => {
-    const page = (path: string) => `https://club.example.org${path}`;
-    const { fetchImpl } = google(["sc-domain:club.example.org"], ({ startDate, dimensions }) => {
-      const current = startDate === "2026-11-11";
-      if (dimensions.length === 0) return [current ? { clicks: 30, impressions: 900, ctr: 0.033, position: 8.2 } : { clicks: 20, impressions: 700, ctr: 0.029, position: 9.1 }];
-      if (dimensions[0] === "query") return [{ keys: ["alergare brasov"], clicks: 12, impressions: 300, ctr: 0.04, position: 5.5 }];
-      return current
-        ? [
-            { keys: [page("/ro/evenimente")], clicks: 20, impressions: 500, ctr: 0.04, position: 6 },
-            { keys: [page("/ro/despre")], clicks: 2, impressions: 100, ctr: 0.02, position: 12 },
-          ]
-        : [
-            { keys: [page("/ro/evenimente")], clicks: 10, impressions: 400, ctr: 0.025, position: 7 },
-            { keys: [page("/ro/despre")], clicks: 5, impressions: 150, ctr: 0.033, position: 10 },
-            { keys: [page("/ro/galerie")], clicks: 9, impressions: 200, ctr: 0.045, position: 4 },
-          ];
+  it("sends every filter, compares each row with the period before, keeps what was lost and sorts as asked", async () => {
+    const query = parseSeoQuery({ by: "page", q: "cros", qop: "notContains", country: "ROU", device: "mobile", sort: "change", dir: "asc" }, NOW);
+    const { fetchImpl, bodies } = google(["sc-domain:club.example.org"], (_url, { startDate, dimensions }) => {
+      const current = startDate === query.from;
+      if (dimensions.length === 0) return { rows: [current ? { clicks: 30, impressions: 900, ctr: 0.033, position: 8.2 } : { clicks: 20, impressions: 700, ctr: 0.029, position: 9.1 }] };
+      if (dimensions[0] === "country") return { rows: [{ keys: ["rou"], clicks: 25 }, { keys: ["deu"], clicks: 2 }] };
+      return {
+        rows: current
+          ? [
+              { keys: [page("/ro/evenimente")], clicks: 20, impressions: 500, ctr: 0.04, position: 6 },
+              { keys: [page("/ro/despre")], clicks: 2, impressions: 100, ctr: 0.02, position: 12 },
+            ]
+          : [
+              { keys: [page("/ro/evenimente")], clicks: 10, impressions: 400, ctr: 0.025, position: 7 },
+              { keys: [page("/ro/despre")], clicks: 5, impressions: 150, ctr: 0.033, position: 10 },
+              { keys: [page("/ro/galerie")], clicks: 9, impressions: 200, ctr: 0.045, position: 4 },
+            ],
+      };
     });
-    const answer = await readSearchConsole({ APP_BASE_URL: "https://club.example.org", ...KEYS }, NOW, fetchImpl);
+    const answer = await readSeoView(ENV, query, fetchImpl);
     if (!answer.ok) throw new Error(answer.reason);
-    const { report } = answer;
-    expect(report.property).toBe("sc-domain:club.example.org");
-    expect(report.current.clicks).toBe(30);
-    expect(report.previous.clicks).toBe(20);
-    expect(report.queries.map((row) => row.key)).toEqual(["alergare brasov"]);
-    expect(report.pages.map((row) => [row.key, row.clicks, row.previousClicks])).toEqual([
-      [page("/ro/evenimente"), 20, 10],
+    const view = answer.value;
+    expect(view.property).toBe("sc-domain:club.example.org");
+    expect([view.current.clicks, view.previous.clicks]).toEqual([30, 20]);
+    expect(view.countries).toEqual(["rou", "deu"]);
+    // Biggest loss first: the gallery lost all nine, «despre» three, the events gained ten.
+    expect(view.rows.map((row) => [row.key, row.clicks, row.previousClicks])).toEqual([
+      [page("/ro/galerie"), 0, 9],
       [page("/ro/despre"), 2, 5],
+      [page("/ro/evenimente"), 20, 10],
     ]);
-    expect(report.dropped.map((row) => [row.key, row.previousClicks, row.clicks])).toEqual([
-      [page("/ro/galerie"), 9, 0],
-      [page("/ro/despre"), 5, 2],
+    const filters = bodies.find((body) => body.dimensions[0] === "page")?.dimensionFilterGroups?.[0]?.filters;
+    expect(filters).toEqual([
+      { dimension: "query", operator: "notContains", expression: "cros" },
+      { dimension: "country", operator: "equals", expression: "rou" },
+      { dimension: "device", operator: "equals", expression: "MOBILE" },
     ]);
+    // The country list ignores the country filter, so another country can be chosen.
+    const countryFilters = bodies.find((body) => body.dimensions[0] === "country")?.dimensionFilterGroups?.[0]?.filters ?? [];
+    expect(countryFilters.map((filter) => filter.dimension)).toEqual(["query", "device"]);
+  });
+
+  it("checks an address in Google's index, and refuses one outside the property without asking", async () => {
+    const { fetchImpl, asked } = google(["sc-domain:club.example.org"], (url) =>
+      url.includes("urlInspection")
+        ? {
+            inspectionResult: {
+              inspectionResultLink: "https://search.google.com/search-console/inspect?x",
+              indexStatusResult: { verdict: "PASS", coverageState: "Trimisă și indexată", lastCrawlTime: "2026-12-01T10:00:00Z", sitemap: [page("/sitemap.xml")], crawledAs: "MOBILE" },
+              richResultsResult: { verdict: "PASS", detectedItems: [{ richResultType: "Event" }] },
+            },
+          }
+        : {},
+    );
+    const answer = await inspectSeoUrl(ENV, page("/ro/evenimente"), "ro", fetchImpl);
+    if (!answer.ok) throw new Error(answer.reason);
+    expect(answer.value).toMatchObject({ verdict: "PASS", coverageState: "Trimisă și indexată", crawledAs: "MOBILE", sitemaps: [page("/sitemap.xml")], richResults: { verdict: "PASS", items: ["Event"] } });
+    const outside = await inspectSeoUrl(ENV, "https://elsewhere.example.com/", "ro", fetchImpl);
+    expect(outside).toEqual({ ok: false, reason: "outside" });
+    expect(asked.filter((url) => url.includes("urlInspection"))).toHaveLength(1);
+  });
+
+  it("lists the sitemaps Google was given", async () => {
+    const { fetchImpl } = google(["sc-domain:club.example.org"], () => ({
+      sitemap: [{ path: page("/sitemap.xml"), lastSubmitted: "2026-11-01T00:00:00Z", isPending: false, errors: "0", warnings: "1", contents: [{ submitted: "40" }, { submitted: "2" }] }],
+    }));
+    const answer = await readSeoSitemaps(ENV, fetchImpl);
+    if (!answer.ok) throw new Error(answer.reason);
+    expect(answer.value).toEqual([{ path: page("/sitemap.xml"), lastSubmitted: "2026-11-01T00:00:00Z", lastDownloaded: "", isPending: false, errors: 0, warnings: 1, submitted: 42 }]);
   });
 });

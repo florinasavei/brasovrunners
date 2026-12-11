@@ -10972,40 +10972,161 @@
     },
     "seo": {
       "title": "SEO",
-      "intro": "Ce știe Google despre site: căutările în care a apărut, clicurile și paginile. Ultimele 28 de zile cu cifre stabile — Google le dă cu vreo 3 zile întârziere — față de cele 28 dinainte.",
-      "window": "{from} – {to}, față de {previousFrom} – {previousTo}",
-      "source": "Din Google Search Console, proprietatea {property}; citit cel mult o dată la 6 ore.",
+      "intro": "Ce știe Google despre site: căutările în care a apărut, clicurile, paginile, țările. Alege perioada, filtrează, sortează după orice coloană și apasă un rând ca să intri în el.",
+      "window": "Perioada aleasă, {days, plural, one {# zi} few {# zile} other {# de zile}}: {now}. Comparată cu perioada dinainte, la fel de lungă: {before}.",
+      "source": "Din Google Search Console, proprietatea {property}; fiecare întrebare e citită cel mult o dată la 6 ore.",
       "unconfigured": "Contul Google al clubului nu e legat de acest mediu: lipsesc GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET și GSC_OAUTH_REFRESH_TOKEN.",
       "noProperty": "Contul Google legat nu vede site-ul în Search Console.",
       "error": "Google nu a răspuns ({reason}). Pagina întreabă din nou la următoarea deschidere.",
+      "period": {
+        "label": "Perioada",
+        "7d": "7 zile",
+        "28d": "28 de zile",
+        "3m": "3 luni",
+        "12m": "12 luni",
+        "16m": "16 luni",
+        "custom": "Datele tale"
+      },
+      "filters": {
+        "title": "Filtre",
+        "intro": "Toate se adună: o căutare, o pagină, o țară, un dispozitiv și datele. Adresa paginii ține filtrele, deci un link deschide aceeași vedere.",
+        "label": "Filtrele SEO",
+        "search": "Căutarea",
+        "page": "Pagina",
+        "op": "Cum",
+        "ops": {
+          "contains": "conține",
+          "notContains": "nu conține",
+          "equals": "este exact",
+          "includingRegex": "regex (RE2)"
+        },
+        "country": "Țara",
+        "countryAll": "Toate țările",
+        "device": "Dispozitivul",
+        "deviceAll": "Toate",
+        "from": "De la",
+        "to": "Până la",
+        "apply": "Caută",
+        "clear": "Șterge filtrele"
+      },
+      "devices": {
+        "MOBILE": "Telefon",
+        "DESKTOP": "Calculator",
+        "TABLET": "Tabletă"
+      },
       "totals": {
         "title": "Site-ul în Google",
         "intro": "Afișări: de câte ori a apărut site-ul în rezultate. Poziția: locul mediu în pagină — 1 e primul rezultat, deci mai mic e mai bine.",
         "measure": "Ce",
-        "now": "Ultimele 28 de zile",
-        "before": "Cele 28 dinainte",
+        "now": "Perioada aleasă",
+        "before": "Perioada dinainte"
+      },
+      "columns": {
         "clicks": "Clicuri",
         "impressions": "Afișări",
         "ctr": "Rata de click",
-        "position": "Poziția medie"
+        "ctrPercent": "Rata de click (%)",
+        "position": "Poziția medie",
+        "previousClicks": "Clicuri înainte",
+        "change": "Diferența"
       },
-      "searches": {
-        "title": "Căutările",
-        "intro": "Ce au scris oamenii în Google când a apărut site-ul, cele cu cele mai multe clicuri primele.",
+      "by": {
         "query": "Căutarea",
-        "empty": "Nicio căutare în aceste 28 de zile."
-      },
-      "pages": {
-        "title": "Paginile",
-        "intro": "Paginile site-ului la care s-a ajuns din Google.",
         "page": "Pagina",
-        "before": "Clicuri înainte",
-        "empty": "Nicio pagină cu afișări în aceste 28 de zile."
+        "country": "Țara",
+        "device": "Dispozitivul",
+        "date": "Ziua"
       },
-      "dropped": {
-        "title": "Paginile care au pierdut clicuri",
-        "intro": "Față de cele 28 de zile dinainte. Merită citit textul lor: mai spune ce caută oamenii?",
-        "empty": "Nicio pagină n-a pierdut clicuri."
+      "tabs": {
+        "query": "Căutări",
+        "page": "Pagini",
+        "country": "Țări",
+        "device": "Dispozitive",
+        "date": "Zile"
+      },
+      "file": {
+        "query": "cautari",
+        "page": "pagini",
+        "country": "tari",
+        "device": "dispozitive",
+        "date": "zile"
+      },
+      "results": {
+        "title": "Rezultate",
+        "intro": "Apasă titlul unei coloane ca să sortezi după ea. Apasă un rând ca să intri în el: o căutare îți arată paginile ei, o pagină căutările ei, o țară sau o zi căutările de acolo.",
+        "label": "Rezultatele, după {by}",
+        "count": "{count, plural, one {# rând} few {# rânduri} other {# de rânduri}}",
+        "shown": "Primele {shown} din {count}; CSV-ul le are pe toate.",
+        "empty": "Nimic pentru filtrele alese.",
+        "csv": "Descarcă CSV",
+        "inspect": "Verifică indexarea"
+      },
+      "index": {
+        "title": "Indexare în Google",
+        "intro": "Verifică o adresă a site-ului: e în Google, când a trecut Google ultima oară pe la ea și ce a găsit. Dedesubt, sitemap-urile pe care Google le are.",
+        "address": "Adresa",
+        "check": "Verifică",
+        "verdict": "Verdictul",
+        "coverage": "Starea, în cuvintele lui Google",
+        "lastCrawl": "Ultima vizită a lui Google",
+        "crawledAs": "Văzută ca",
+        "robots": "robots.txt",
+        "fetch": "Încărcarea paginii",
+        "indexing": "Indexarea",
+        "googleCanonical": "Adresa aleasă de Google",
+        "userCanonical": "Adresa declarată de pagină",
+        "sitemaps": "În sitemap-urile",
+        "referring": "Pagini care trimit spre ea",
+        "rich": "Rezultate îmbogățite",
+        "open": "Deschide în Search Console",
+        "none": "–",
+        "outside": "Adresa nu e a site-ului: Google verifică doar adresele proprietății {property}.",
+        "error": "Google nu a verificat adresa ({reason}).",
+        "verdicts": {
+          "PASS": "În Google",
+          "PARTIAL": "În Google, cu probleme",
+          "FAIL": "Nu e în Google",
+          "NEUTRAL": "Exclusă"
+        },
+        "verdictUnknown": "Necunoscut",
+        "robotsStates": {
+          "ALLOWED": "permisă",
+          "DISALLOWED": "blocată"
+        },
+        "crawledAsValues": {
+          "DESKTOP": "calculator",
+          "MOBILE": "telefon"
+        },
+        "indexingStates": {
+          "INDEXING_ALLOWED": "permisă",
+          "BLOCKED_BY_META_TAG": "blocată de meta robots",
+          "BLOCKED_BY_HTTP_HEADER": "blocată de antetul X-Robots-Tag",
+          "BLOCKED_BY_ROBOTS_TXT": "blocată de robots.txt"
+        },
+        "fetchStates": {
+          "SUCCESSFUL": "reușită",
+          "SOFT_404": "pagină goală (soft 404)",
+          "BLOCKED_ROBOTS_TXT": "blocată de robots.txt",
+          "NOT_FOUND": "negăsită (404)",
+          "ACCESS_DENIED": "acces refuzat (401)",
+          "SERVER_ERROR": "eroare a serverului (5xx)",
+          "REDIRECT_ERROR": "eroare de redirecționare",
+          "ACCESS_FORBIDDEN": "interzisă (403)",
+          "BLOCKED_4XX": "blocată (4xx)",
+          "INTERNAL_CRAWL_ERROR": "eroare la Google",
+          "INVALID_URL": "adresă greșită"
+        },
+        "sitemapsTitle": "Sitemap-urile date lui Google",
+        "sitemapPath": "Sitemap",
+        "submitted": "Trimis",
+        "downloaded": "Citit de Google",
+        "urls": "Adrese",
+        "state": "Starea",
+        "pending": "în lucru",
+        "clean": "fără probleme",
+        "problems": "{errors} erori, {warnings} avertismente",
+        "noSitemaps": "Niciun sitemap dat lui Google. Se trimite din Search Console → Sitemaps.",
+        "sitemapsError": "Google nu a dat sitemap-urile ({reason})."
       }
     },
     "prKit": {
