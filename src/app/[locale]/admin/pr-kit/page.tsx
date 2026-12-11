@@ -6,6 +6,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import {
+  coverFileName,
+  FACEBOOK_COVER,
   KIT_PUBLIC_PATH,
   LOGO_FORMATS,
   LOGO_INK_GROUND,
@@ -154,6 +156,35 @@ export default async function PrKitPage({ params }: Props) {
             />
           ))}
         </Box>
+        {/* The Facebook cover (the owner, 2026-12-11: «it needs more padding so it does not crop»): the logo small in its middle. */}
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          data-testid="pr-kit-cover"
+          sx={{ mt: 2, gap: 2, alignItems: { sm: "center" }, borderTop: 1, borderColor: "divider", pt: 2 }}
+        >
+          <Box
+            component="img"
+            src={`${KIT_PUBLIC_PATH}/${coverFileName()}`}
+            alt={t("prKit.cover.title")}
+            sx={{ display: "block", width: { xs: "100%", sm: 240 }, aspectRatio: `${FACEBOOK_COVER.width} / ${FACEBOOK_COVER.height}`, borderRadius: 1, flexShrink: 0 }}
+          />
+          <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+            <Typography sx={{ fontWeight: 500 }}>{t("prKit.cover.title")}</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t("prKit.cover.what", FACEBOOK_COVER)}
+            </Typography>
+          </Box>
+          <GlyphButton
+            icon="download"
+            href={`/api/admin/pr-kit/logo/${coverFileName()}`}
+            variant="outlined"
+            size="small"
+            sx={{ ...TARGET_SX, alignSelf: { xs: "flex-start", sm: "center" }, flexShrink: 0 }}
+            aria-label={t("prKit.cover.downloadLabel")}
+          >
+            {t("prKit.cover.download")}
+          </GlyphButton>
+        </Stack>
       </Panel>
 
       {previousKit && (

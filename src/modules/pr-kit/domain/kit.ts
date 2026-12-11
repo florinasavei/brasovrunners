@@ -12,6 +12,7 @@ import { CLUB_SLUG, PR_KIT_COLOURS } from "@/theme/brand";
  * - **The sticker sheets**: six A4 PDFs drawn on request — two with a code to the site, four with the logo alone
  *   (`sheets.ts` holds their geometry).
  * - **The YouTube poster**: one A4 PDF drawn on request, its code to the club's channel, only while `CLUB_YOUTUBE_URL` is set.
+ * - **The Facebook cover**: one PNG, the logo in the middle of a cover with room around it (`FACEBOOK_COVER`).
  *
  * Every file is named from the club's slug, so a download says whose it is — and a fork's says the fork's.
  */
@@ -95,6 +96,18 @@ export function parseLogoFile(name: string, slug: string = CLUB_SLUG): { shape: 
     }
   }
   return null;
+}
+
+/**
+ * The Facebook cover (the owner, 2026-12-11: «it needs more padding so it does not crop»): the whole logo, white on the club's
+ * colour, small in the middle of a frame twice Facebook's 820 × 312, so neither a computer's nor a phone's crop reaches it — a
+ * PNG `yarn brand:assets` writes beside the logo's (`scripts/brand-kit.mjs`'s `KIT_COVER`, which `kit.test.ts` holds equal).
+ */
+export const FACEBOOK_COVER = { width: 1640, height: 624 } as const;
+
+/** The cover's file: `<slug>-facebook-cover-1640x624.png`. */
+export function coverFileName(slug: string = CLUB_SLUG): string {
+  return `${slug}-facebook-cover-${FACEBOOK_COVER.width}x${FACEBOOK_COVER.height}.png`;
 }
 
 /** The six sticker sheets, in the page's order: the two with a code to the site, then the logo alone. */
