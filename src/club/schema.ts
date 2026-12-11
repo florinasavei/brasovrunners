@@ -33,6 +33,13 @@ export type ClubLogoFile = {
    * place keeps the clear space. Left out, the header shows the whole file.
    */
   readonly ink?: string;
+  /**
+   * The small icons' drawing — the browser tab's `icon.svg` and `favicon.ico`, the phone's `apple-icon.png`, written by
+   * `yarn brand:assets` (`scripts/brand-kit.mjs#iconSvg`): the file without the groups whose ids `hides` names, framed by
+   * the square `viewBox`. Detail that is noise at 16 pixels: the owner, 2026-12-11, «just the runners and the mountain».
+   * Left out, the icons are the whole drawing.
+   */
+  readonly icon?: { readonly hides: readonly string[]; readonly viewBox: string };
 };
 
 export type ClubPlace = {

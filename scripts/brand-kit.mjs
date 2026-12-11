@@ -14,6 +14,22 @@
  * (`tests/unit/theme/brand-kit.test.ts`).
  */
 
+/**
+ * The small icons' drawing (`club.json`'s `logo.mark.icon`): the emblem's file without the groups `hides` names, in the
+ * square `viewBox` — the browser tab's `icon.svg`, and what `favicon.ico` and `apple-icon.png` are drawn from. Without
+ * `icon`, the emblem as it is. A named group the file no longer has throws: a redrawn emblem must say again what to hide.
+ */
+export function iconSvg(emblem, icon) {
+  if (!icon) return emblem;
+  let svg = emblem;
+  for (const id of icon.hides) {
+    const group = new RegExp(`<g id="${id}"[^>]*>[\\s\\S]*?</g>\\s*`);
+    if (!group.test(svg)) throw new Error(`logo.mark.icon.hides names "${id}", which the emblem's file has no group for`);
+    svg = svg.replace(group, "");
+  }
+  return svg.replace(/(<svg\b[^>]*?)\sviewBox="[^"]*"/, `$1 viewBox="${icon.viewBox}"`);
+}
+
 /** Where the kit's files are written, repository-relative. */
 export const KIT_DIR = "public/brand/kit";
 /** Every file's printed width: the size a viewer opens it at, and a 4000-pixel PNG at 508 dots to the inch. */
