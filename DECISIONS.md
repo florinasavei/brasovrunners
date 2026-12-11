@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.70-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.71-2026-12-11 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.70-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.71-2026-12-11`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32950,3 +32950,17 @@ Baseline `BR-V5.69-2026-12-10`.
 **Refused.** Cutting the clear space out of the files themselves: the «PR Kit», the emails, the PDFs, the race numbers and the badges size by the file and keep its margin. A taller bar: the toasts and the scrolled-to anchors clear 76 pixels. No padding at all: the drawing would touch the bar's rule.
 
 Baseline `BR-V5.70-2026-12-10`.
+
+## 1104. The small icons are the runners and the mountain; an apple-touch-icon, and the club's logo in its structured data
+
+**The owner, 2026-12-11, asking how to improve the site's SEO and replace «this default vercel icon»:** «can you fix these 2 in the meantime?» — the two gaps found while checking production — and then «I need that icon and favicon to be the new logo (just the runners and the mountain».
+
+**What was there.** The favicon was Next's default triangle until §1098 (2026-09-03 to 2026-12-10); production now serves the club's emblem, and Google's copy follows at its next crawl. But the emblem whole — the runners, the mountain, the trail from B to V to R and the altitude «960» — is noise at 16 pixels, and its 599 × 493 frame left the tab's square half empty. Two gaps besides: no `apple-touch-icon` — an iPhone asked for `/apple-touch-icon.png` and got a 404, then used a screenshot on its home screen — and no `logo` in the club's `SportsOrganization` block, which `structured-data.ts` left out until the club had a raster approved for it.
+
+**Decision.** `club.json`'s `logo.mark` gains an optional `icon`: the ids of the groups the small icons leave out (`trail`, the three waypoints, `altitude-960`) and the square `viewBox` that frames what is left (`26 7 561 561`, the runners and the mountain with a 2 % margin). `scripts/brand-kit.mjs#iconSvg` makes the drawing — a hidden id the file no longer has throws, so a redrawn emblem must say again what to hide — and `yarn brand:assets` writes from it `src/app/icon.svg`, `src/app/favicon.ico` (16, 32, 48) and, new, `src/app/apple-icon.png`: on white, 140 pixels inside a 180-pixel square, opaque — iOS paints a transparent corner black and rounds the corners itself. Next's file convention serves it at the root and writes the `<link rel="apple-touch-icon">`. The same file is the block's `logo`, `${APP_BASE_URL}/apple-icon.png` (BR-REQ-101-02): a search engine wants a bitmap of at least 112 pixels that reads on white, never the SVG. The owner's call, asked for in words, is the approval the old comment waited for. A fork's club without `icon` keeps its whole emblem in the tab, as before. The emblem everywhere else — the kit, the PDFs, the page — is unchanged.
+
+On the way: `docs:check` measured `CLAUDE.md` and `docs/VIBECODING.md` with a Windows checkout's CRLF, a character a line, and failed the pre-commit hook on files CI passes; it measures them as git stores them now.
+
+**Refused.** A web manifest and a second, larger logo file: nothing asks for them, and each is one more file to keep in step with the palette. A thicker mountain line for 16 pixels: a redrawing, the club's, not a script's.
+
+Baseline `BR-V5.71-2026-12-11`.

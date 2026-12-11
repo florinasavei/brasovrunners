@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { PublicEvent } from "@/modules/events/repository";
 import {
@@ -272,6 +274,15 @@ describe("BR-REQ-052-02 criterion 2 SportsEvent", () => {
     const block = parsed(sportsOrganizationJsonLd("Brașov Runners", LISTING));
     expect(block.url).toBe(LISTING);
     expect(block.url).not.toBe(clubId().replace(/\/#organization$/, ""));
+  });
+
+  it("names the club's logo: the 180-pixel apple-icon, opaque, under APP_BASE_URL (BR-REQ-052-02, BR-REQ-101-02)", () => {
+    const block = parsed(sportsOrganizationJsonLd("Brașov Runners", LISTING));
+    expect(block.logo).toBe(`${clubId().replace(/\/#organization$/, "")}/apple-icon.png`);
+    // The file Next serves at that address (`yarn brand:assets`): a PNG's IHDR holds the width, the height and the
+    // colour type — 2, RGB without alpha, since iOS paints a transparent corner black.
+    const png = readFileSync(path.join(process.cwd(), "src/app/apple-icon.png"));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20), png[25]]).toEqual([180, 180, 2]);
   });
 
   it("includes a postal address on the location", () => {
