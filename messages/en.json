@@ -10972,40 +10972,161 @@
     },
     "seo": {
       "title": "SEO",
-      "intro": "What Google knows about the site: the searches it appeared in, the clicks and the pages. The last 28 days of settled figures — Google gives them about 3 days late — against the 28 before.",
-      "window": "{from} – {to}, against {previousFrom} – {previousTo}",
-      "source": "From Google Search Console, property {property}; read at most once every 6 hours.",
+      "intro": "What Google knows about the site: the searches it appeared in, the clicks, the pages, the countries. Pick the period, filter, sort by any column and press a row to go into it.",
+      "window": "Chosen period, {days, plural, one {# day} other {# days}}: {now}. Compared with the period just before it, as long: {before}.",
+      "source": "From Google Search Console, property {property}; each question is read at most once every 6 hours.",
       "unconfigured": "The club's Google account is not linked to this environment: GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET and GSC_OAUTH_REFRESH_TOKEN are missing.",
       "noProperty": "The linked Google account does not see the site in Search Console.",
       "error": "Google did not answer ({reason}). The page asks again the next time it opens.",
+      "period": {
+        "label": "Period",
+        "7d": "7 days",
+        "28d": "28 days",
+        "3m": "3 months",
+        "12m": "12 months",
+        "16m": "16 months",
+        "custom": "Your dates"
+      },
+      "filters": {
+        "title": "Filters",
+        "intro": "They add up: a search, a page, a country, a device and the dates. The page's address keeps the filters, so a link opens the same view.",
+        "label": "SEO filters",
+        "search": "Search",
+        "page": "Page",
+        "op": "How",
+        "ops": {
+          "contains": "contains",
+          "notContains": "does not contain",
+          "equals": "is exactly",
+          "includingRegex": "regex (RE2)"
+        },
+        "country": "Country",
+        "countryAll": "All countries",
+        "device": "Device",
+        "deviceAll": "All",
+        "from": "From",
+        "to": "To",
+        "apply": "Search",
+        "clear": "Clear filters"
+      },
+      "devices": {
+        "MOBILE": "Phone",
+        "DESKTOP": "Computer",
+        "TABLET": "Tablet"
+      },
       "totals": {
         "title": "The site in Google",
         "intro": "Impressions: how often the site appeared in the results. Position: its average place on the page — 1 is the first result, so lower is better.",
         "measure": "What",
-        "now": "Last 28 days",
-        "before": "The 28 before",
+        "now": "Chosen period",
+        "before": "The period before"
+      },
+      "columns": {
         "clicks": "Clicks",
         "impressions": "Impressions",
         "ctr": "Click rate",
-        "position": "Average position"
+        "ctrPercent": "Click rate (%)",
+        "position": "Average position",
+        "previousClicks": "Clicks before",
+        "change": "Change"
       },
-      "searches": {
-        "title": "Searches",
-        "intro": "What people typed into Google when the site appeared, the most clicked first.",
+      "by": {
         "query": "Search",
-        "empty": "No searches in these 28 days."
-      },
-      "pages": {
-        "title": "Pages",
-        "intro": "The site's pages people reached from Google.",
         "page": "Page",
-        "before": "Clicks before",
-        "empty": "No page had impressions in these 28 days."
+        "country": "Country",
+        "device": "Device",
+        "date": "Day"
       },
-      "dropped": {
-        "title": "Pages that lost clicks",
-        "intro": "Against the 28 days before. Worth reading their text: does it still say what people search for?",
-        "empty": "No page lost clicks."
+      "tabs": {
+        "query": "Searches",
+        "page": "Pages",
+        "country": "Countries",
+        "device": "Devices",
+        "date": "Days"
+      },
+      "file": {
+        "query": "searches",
+        "page": "pages",
+        "country": "countries",
+        "device": "devices",
+        "date": "days"
+      },
+      "results": {
+        "title": "Results",
+        "intro": "Press a column's title to sort by it. Press a row to go into it: a search shows its pages, a page its searches, a country or a day the searches from there.",
+        "label": "The results, by {by}",
+        "count": "{count, plural, one {# row} other {# rows}}",
+        "shown": "The first {shown} of {count}; the CSV has them all.",
+        "empty": "Nothing for the chosen filters.",
+        "csv": "Download CSV",
+        "inspect": "Check indexing"
+      },
+      "index": {
+        "title": "Indexing in Google",
+        "intro": "Check one of the site's addresses: is it in Google, when did Google last visit it and what did it find. Below, the sitemaps Google has.",
+        "address": "Address",
+        "check": "Check",
+        "verdict": "Verdict",
+        "coverage": "State, in Google's words",
+        "lastCrawl": "Google's last visit",
+        "crawledAs": "Seen as",
+        "robots": "robots.txt",
+        "fetch": "Page fetch",
+        "indexing": "Indexing",
+        "googleCanonical": "Address Google chose",
+        "userCanonical": "Address the page declares",
+        "sitemaps": "In the sitemaps",
+        "referring": "Pages linking to it",
+        "rich": "Rich results",
+        "open": "Open in Search Console",
+        "none": "–",
+        "outside": "The address is not the site's: Google checks only the addresses of property {property}.",
+        "error": "Google did not check the address ({reason}).",
+        "verdicts": {
+          "PASS": "In Google",
+          "PARTIAL": "In Google, with problems",
+          "FAIL": "Not in Google",
+          "NEUTRAL": "Excluded"
+        },
+        "verdictUnknown": "Unknown",
+        "robotsStates": {
+          "ALLOWED": "allowed",
+          "DISALLOWED": "blocked"
+        },
+        "crawledAsValues": {
+          "DESKTOP": "computer",
+          "MOBILE": "phone"
+        },
+        "indexingStates": {
+          "INDEXING_ALLOWED": "allowed",
+          "BLOCKED_BY_META_TAG": "blocked by meta robots",
+          "BLOCKED_BY_HTTP_HEADER": "blocked by the X-Robots-Tag header",
+          "BLOCKED_BY_ROBOTS_TXT": "blocked by robots.txt"
+        },
+        "fetchStates": {
+          "SUCCESSFUL": "successful",
+          "SOFT_404": "empty page (soft 404)",
+          "BLOCKED_ROBOTS_TXT": "blocked by robots.txt",
+          "NOT_FOUND": "not found (404)",
+          "ACCESS_DENIED": "access denied (401)",
+          "SERVER_ERROR": "server error (5xx)",
+          "REDIRECT_ERROR": "redirect error",
+          "ACCESS_FORBIDDEN": "forbidden (403)",
+          "BLOCKED_4XX": "blocked (4xx)",
+          "INTERNAL_CRAWL_ERROR": "error at Google",
+          "INVALID_URL": "invalid address"
+        },
+        "sitemapsTitle": "The sitemaps Google was given",
+        "sitemapPath": "Sitemap",
+        "submitted": "Submitted",
+        "downloaded": "Read by Google",
+        "urls": "Addresses",
+        "state": "State",
+        "pending": "in progress",
+        "clean": "no problems",
+        "problems": "{errors} errors, {warnings} warnings",
+        "noSitemaps": "No sitemap given to Google. It is submitted from Search Console → Sitemaps.",
+        "sitemapsError": "Google did not give the sitemaps ({reason})."
       }
     },
     "prKit": {

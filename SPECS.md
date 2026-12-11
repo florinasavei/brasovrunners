@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.73-2026-12-11 -->
+<!-- PROJECT_BASELINE: BR-V5.74-2026-12-11 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.73-2026-12-11`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.74-2026-12-11`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3694,6 +3694,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 243. Given the Organizer or an Administrator on «PR Kit», then the logo's six tiles are today's logo from `public/brand/kit/` and the first logo folds below as «Logo V1 — învechit», its SVG and PNG served from `public/brand/kit-v1/` and saved as «<slug>-v1-…», never under a name today's logo downloads under, its blue named the old one; there is no upload, and the logo route serves none of those names. This replaces criterion 242 (2026-12-10, `DECISIONS.md` §1098). Verification: `tests/integration/pr-kit/pr-kit.test.ts`.
 244. Given the Organizer or an Administrator on «PR Kit», then the white tiles — today's logo and emblem, and V1's in its fold — arrive with their background tick ticked: the picture and its files on the colour; unticking it gives the transparent files on the checkerboard (2026-12-10, `DECISIONS.md` §1100). Verification: `tests/integration/pr-kit/pr-kit.test.ts`.
 245. «SEO» (`/admin/seo`) is offered to and opens for the Organizer and the Administrators only; every other role gets the same 404 as an unknown address, and the page reads Search Console read-only, never the database (2026-12-11, `DECISIONS.md` §1105).
+246. «SEO»'s CSV (`/api/admin/seo/export`) asserts the page's gate again: every role but the Organizer and the Administrators gets a 403 and Google is not asked (2026-12-11, `DECISIONS.md` §1107).
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 
