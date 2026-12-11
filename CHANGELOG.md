@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.72-2026-12-11
+
+- **«SEO» in the backoffice** — the Organizer and the Administrators see what Google knows about the site: the last 28 days' clicks, impressions, click rate and position against the 28 before, the searches the site appeared in, its pages, and the pages that lost clicks; read from Search Console as the club's Google account. §1105.
 ## BR-V5.71-2026-12-11
 
 - **The runners and the mountain in the browser tab, on an iPhone and in Google's results** — the tab's icon is the emblem without the trail and its markers, framed square; an iPhone that saves the site to its home screen shows it on white instead of a screenshot; and the club's structured data names the same picture as its `logo`. §1104.
