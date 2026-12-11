@@ -132,3 +132,30 @@ export function kitSvg(sources, colour, ground, primaryHex) {
   } else svg = colour === "primary" ? sources.src : colour === "white" ? sources.onDark : recolour(sources.src, "#000000");
   return sized(svg.replace(/\r\n/g, "\n"), KIT_WIDTH_MM, "mm");
 }
+
+/**
+ * The Facebook cover (the owner, 2026-12-11, on the logo cropped at both ends of a cover: «it needs more padding so it does
+ * not crop»): the white logo on the club's colour, `kitSvg`'s own file, in the middle of a frame twice Facebook's 820 × 312.
+ * A computer shows the cover about that wide; a phone shows the middle of it, about 640 × 360 of it scaled up — so its sides
+ * are cut. The logo is `logoWidth` wide, which a phone's crop (the frame's height times 16:9, 1109 pixels here) leaves whole
+ * with room to spare, and it stays clear of the profile picture's corner as well.
+ */
+export const KIT_COVER = { width: 1640, height: 624, logoWidth: 960 };
+
+/** The cover's file: `<slug>-facebook-cover-1640x624.png`. */
+export function coverFileName(slug) {
+  return `${slug}-facebook-cover-${KIT_COVER.width}x${KIT_COVER.height}.png`;
+}
+
+/**
+ * The cover as an SVG in pixels, for the PNG: the club's colour filling the frame and the lockup's white-on-colour file
+ * (`kitSvg`, as the kit hands it out) nested in its middle, `KIT_COVER.logoWidth` wide, its own frame's proportion kept.
+ */
+export function coverSvg(sources, primaryHex) {
+  const logo = kitSvg(sources, "white", "primary", primaryHex);
+  const [, , frameWidth, frameHeight] = frameOf(logo);
+  const { width, height, logoWidth } = KIT_COVER;
+  const logoHeight = (logoWidth * frameHeight) / frameWidth;
+  const placed = logo.replace(ROOT, (tag) => unsized(tag).replace(/^<svg\b/, `<svg x="${decimal((width - logoWidth) / 2)}" y="${decimal((height - logoHeight) / 2)}" width="${logoWidth}" height="${decimal(logoHeight)}"`));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${primaryHex}"/>${placed.trim()}</svg>\n`;
+}

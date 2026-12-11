@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { brandAssetsLock, brandColours, clubConfig } from "./brand-assets-lock.mjs";
-import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, iconSvg, inPixels, kitColours, kitFileName, kitGrounds, kitSvg } from "./brand-kit.mjs";
+import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, coverFileName, coverSvg, iconSvg, inPixels, kitColours, kitFileName, kitGrounds, kitSvg } from "./brand-kit.mjs";
 
 /**
  * `yarn brand:assets` — the club's lockup as the rasters the PDFs and the emails need (`DECISIONS.md` §174): pdfkit
@@ -18,7 +18,8 @@ import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, iconSvg, inPixels, kitColours, kitF
  * for a change that moved nothing the rasters are drawn from.
  *
  * It also writes the «PR Kit»'s logo files (§1015, `brand-kit.mjs`): the whole logo and its emblem in the primary, white
- * and black, as the club's own SVGs with a printed size and 4000-pixel PNGs, in `public/brand/kit/`, locked by their sha256;
+ * and black, as the club's own SVGs with a printed size and 4000-pixel PNGs, and a Facebook cover with the logo in its middle,
+ * in `public/brand/kit/`, locked by their sha256;
  * and the browser tab's icons (§1098): `src/app/icon.svg`, the emblem as it is, and `src/app/favicon.ico`, its 16, 32 and 48
  * pixel PNGs in one ICO; and `src/app/apple-icon.png`, the emblem on white at 180 pixels — a phone's home screen, and the
  * `logo` of the club's structured data.
@@ -192,6 +193,12 @@ if (!lockOnly) {
         const { width: w, height: h } = await sharp(png).metadata();
         console.log(`${pngName}: ${w}x${h}, ${(png.byteLength / 1024).toFixed(1)} KiB`);
       }
+    }
+    // The Facebook cover (`brand-kit.mjs`'s `KIT_COVER`): the whole logo, white on the club's colour, in the middle of the frame.
+    if (shape === "lockup") {
+      const cover = await sharp(Buffer.from(coverSvg({ src, onDark, onPrimary }, primaryHex))).flatten({ background: primaryHex }).png({ compressionLevel: 9 }).toBuffer();
+      await writeFile(path.join(root, KIT_DIR, coverFileName(club.slug)), cover);
+      console.log(`${coverFileName(club.slug)}: ${(cover.byteLength / 1024).toFixed(1)} KiB`);
     }
   }
 }
