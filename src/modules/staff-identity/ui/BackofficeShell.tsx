@@ -73,6 +73,8 @@ export default async function BackofficeShell({
     staff: getPathname({ locale, href: "/admin/staff" }),
     // «PR Kit» (§1015): the logo files, the sticker sheets and the YouTube poster, for the Organizer and the Administrators (§1097).
     prKit: getPathname({ locale, href: "/admin/pr-kit" }),
+    // «SEO»: Google Search Console's searches, clicks and pages, read-only.
+    seo: getPathname({ locale, href: "/admin/seo" }),
   };
 
   /*

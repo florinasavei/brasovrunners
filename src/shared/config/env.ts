@@ -168,6 +168,18 @@ export const envSchema = z
     VERCEL_TEAM_ID: z.string().min(1).optional(),
 
     /**
+     * «SEO» (`/admin/seo`): Google Search Console read as the club's Google account, read-only
+     * (`webmasters.readonly`) — an OAuth client of the club's Google Cloud project and the refresh
+     * token its one consent gave (the owner, 2026-12-11). A service account was the first try;
+     * Search Console refused to add a new one («email not found», Google's own bug since May 2026).
+     * All three or the page says it is not set up. The property is `sc-domain:` and
+     * `APP_BASE_URL`'s host, never a literal.
+     */
+    GSC_OAUTH_CLIENT_ID: z.string().min(1).optional(),
+    GSC_OAUTH_CLIENT_SECRET: z.string().min(1).optional(),
+    GSC_OAUTH_REFRESH_TOKEN: z.string().min(1).optional(),
+
+    /**
      * The club's domain's renewal reminder (§435): the day it was registered, `YYYY-MM-DD`, and
      * how many years have been paid from that day **in total** — renewing for three more years
      * after the first is `4`. Their sum is the expiry `/admin/tasks` counts down to (amber at 90

@@ -1026,6 +1026,17 @@ export function canOpenPrKit(subject: StaffSubject): boolean {
 }
 
 /**
+ * **«SEO» (`/admin/seo`)** — what Google Search Console knows of the club's site: the searches it was shown for, the clicks,
+ * the position and the pages, read-only (the owner, 2026-12-11: «under admin I wanna have SEO»). The Organizer and the
+ * Administrators, as «PR Kit»: the people who speak for the club outside it. Not the platform's helper: what the public
+ * searches is the club's to read.
+ */
+export function canReadSeo(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return role === "MODERATOR" || atLeast(role, "ADMIN");
+}
+
+/**
  * **Recording a runner's spoken wish to appear by name, at the desk (§1017, amending §143, §910, §1004)** — the desk row's eye
  * pressed: «Anonim» → «Cu nume» when the person standing at the table says they want their name on the public list and in the
  * results, and «Cu nume» → «Anonim» when they ask to be taken off. The owner, 2026-11-20: «dacă cineva are semnul ăsta de
@@ -1232,6 +1243,8 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  *                                             §450; a Superadministrator's row is not (canManageMember)
  *     legal          canReadContent           `admin/legal/page.tsx` — writing asks
  *                                             `canWriteLegalTexts` (§450)
+ *     seo            canReadSeo               `admin/seo/page.tsx` — «SEO»: Google Search Console's searches,
+ *                                             clicks and pages, read-only; the Organizer and the Administrators
  *     prKit          canOpenPrKit             `admin/pr-kit/page.tsx` — «PR Kit» (§1015): the logo files, the
  *                                             sticker sheets and the YouTube poster; the Organizer and the
  *                                             Administrators since §1097; its routes ask again
@@ -1266,6 +1279,7 @@ export const ADMIN_SECTIONS = [
   "tasks",
   "staff",
   "legal",
+  "seo",
   "prKit",
   "guide",
 ] as const;
@@ -1389,6 +1403,7 @@ export function visibleAdminSections(subject: StaffSubject): AdminSection[] {
       (`admin/pr-kit/page.tsx`, `modules/pr-kit/http.ts`).
     */
     prKit: canOpenPrKit(role),
+    seo: canReadSeo(role),
     guide: canWorkTheDesk(role),
   };
   return ADMIN_SECTIONS.filter((section) => offered[section]);
