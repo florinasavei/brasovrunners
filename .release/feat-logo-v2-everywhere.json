@@ -1,0 +1,12 @@
+{
+  "branch": "feat/logo-v2-everywhere",
+  "decisionsTitle": "An apple-touch-icon, and the club's logo in its structured data",
+  "decisionsSection": "**The owner, 2026-12-11, asking how to improve the site's SEO and replace «this default vercel icon»:** «can you fix these 2 in the meantime?» — the two gaps found while checking production.\n\n**What was missing.** The favicon was Next's default triangle until §1098 (2026-09-03 to 2026-12-10); production now serves the club's emblem, and Google's copy follows at its next crawl. Two gaps remained: no `apple-touch-icon` — an iPhone asked for `/apple-touch-icon.png` and got a 404, then used a screenshot on its home screen — and no `logo` in the club's `SportsOrganization` block, which `structured-data.ts` left out until the club had a raster approved for it.\n\n**Decision.** `yarn brand:assets` also draws `src/app/apple-icon.png`: the club's emblem (`club.json`'s `logo.mark.src`) on white, 140 pixels inside a 180-pixel square, opaque — iOS paints a transparent corner black and rounds the corners itself. Next's file convention serves it at the root and writes the `<link rel=\"apple-touch-icon\">`. The same file is the block's `logo`, `${APP_BASE_URL}/apple-icon.png` (BR-REQ-101-02): a search engine wants a bitmap of at least 112 pixels that reads on white, never the SVG. The owner's call, asked for in words, is the approval the old comment waited for.\n\n**Refused.** A web manifest and a second, larger logo file: nothing asks for them, and each is one more file to keep in step with the palette.",
+  "changelogLine": "- **The club's emblem on an iPhone and in Google's results** — an iPhone that saves the site to its home screen shows the emblem on white instead of a screenshot, and the club's structured data names the same picture as its `logo`. §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-052-02",
+      "text": "The club's `SportsOrganization` block names a `logo`: the absolute URL of `src/app/apple-icon.png` under `APP_BASE_URL`, a 180 × 180 PNG without alpha (2026-12-11, `DECISIONS.md` §NNN)."
+    }
+  ]
+}

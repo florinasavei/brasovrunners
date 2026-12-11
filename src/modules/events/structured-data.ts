@@ -29,9 +29,10 @@ export function clubId(): string {
  * hostname under `src/`) and is **omitted entirely when nothing is configured** — an empty array
  * is a claim that the club has no profiles, and a guessed URL actively misinforms.
  *
- * Still missing for the criterion: `logo`, which needs an absolute URL to a raster the club has
- * approved for the purpose. The SVG in `public/brand/` is not one — search engines want a
- * bitmap of a stated size — and producing one is the club's call, not this file's.
+ * `logo` is `src/app/apple-icon.png` — the club's emblem on white at 180 pixels, drawn by
+ * `yarn brand:assets` from the club's own file — served at the root by Next's file convention.
+ * A search engine wants a bitmap of at least 112 pixels that reads on white, never the SVG; the
+ * owner asked for it on 2026-12-11.
  *
  * `url` is the listing in the reader's language — the club's front page — and never the bare
  * `APP_BASE_URL`: the root redirects twice (to `/ro`, then to the listing), and a structured
@@ -51,6 +52,7 @@ export function sportsOrganizationJsonLd(name: string, url: string) {
     alternateName: CLUB_SHORT_NAME,
     ...associationFacts(),
     url,
+    logo: `${env.APP_BASE_URL}/apple-icon.png`,
     sport: "Running",
     areaServed: { "@type": "City", name: CLUB_LOCALITY },
     ...(sameAs.length > 0 ? { sameAs } : {}),

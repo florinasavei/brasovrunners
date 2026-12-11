@@ -20,7 +20,8 @@ import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, inPixels, kitColours, kitFileName, 
  * It also writes the «PR Kit»'s logo files (§1015, `brand-kit.mjs`): the whole logo and its emblem in the primary, white
  * and black, as the club's own SVGs with a printed size and 4000-pixel PNGs, in `public/brand/kit/`, locked by their sha256;
  * and the browser tab's icons (§1098): `src/app/icon.svg`, the emblem as it is, and `src/app/favicon.ico`, its 16, 32 and 48
- * pixel PNGs in one ICO.
+ * pixel PNGs in one ICO; and `src/app/apple-icon.png`, the emblem on white at 180 pixels — a phone's home screen, and the
+ * `logo` of the club's structured data.
  */
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -230,6 +231,34 @@ if (!lockOnly) {
   });
   await writeFile(path.join(root, "src/app/favicon.ico"), Buffer.concat([header, ...pngs]));
   console.log(`icon.svg and favicon.ico: the emblem, ${sizes.join(", ")} px`);
+
+  /*
+    `src/app/apple-icon.png` — Next's file convention for `<link rel="apple-touch-icon">`: what an iPhone puts on its home
+    screen and in a shared link, which without it asked for `/apple-touch-icon.png` and got a 404. Opaque, on white — iOS
+    paints a transparent corner black — 180 pixels, the size iOS asks for, the emblem inside a 20-pixel margin, since iOS
+    rounds the corners. The same file is the club's `logo` in its structured data (`structured-data.ts`), which a search
+    engine wants as a bitmap of at least 112 pixels that reads on white.
+  */
+  const appleSize = 180;
+  const appleInner = 140;
+  const appleIcon = await sharp(
+    await sharp(Buffer.from(emblem), { density: 600 })
+      .resize(appleInner, appleInner, { fit: "contain", background: { r: 255, g: 255, b: 255, alpha: 1 } })
+      .png()
+      .toBuffer(),
+  )
+    .extend({
+      top: (appleSize - appleInner) / 2,
+      bottom: (appleSize - appleInner) / 2,
+      left: (appleSize - appleInner) / 2,
+      right: (appleSize - appleInner) / 2,
+      background: "#ffffff",
+    })
+    .flatten({ background: "#ffffff" })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+  await writeFile(path.join(root, "src/app/apple-icon.png"), appleIcon);
+  console.log(`apple-icon.png: the emblem on white, ${appleSize}x${appleSize}, ${(appleIcon.byteLength / 1024).toFixed(1)} KiB`);
 }
 
 await writeFile(path.join(root, "club/assets.lock.json"), `${JSON.stringify(brandAssetsLock(root), null, 2)}\n`);
