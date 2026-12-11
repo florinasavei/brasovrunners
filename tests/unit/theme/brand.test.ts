@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import messages from "@/../messages/ro.json";
 import en from "@/../messages/en.json";
 import { CLUB } from "@/club/config";
+import { iconSvg } from "../../../scripts/brand-kit.mjs";
 import { contrastRatio, MAX_CARD_STEP, relativeLuminance } from "@/modules/appearance/domain/tint-contrast";
 import {
   CALENDAR_IMAGE_THEMES,
@@ -507,14 +508,17 @@ describe("the brand assets the theme points at exist", () => {
     });
   }
 
-  it("keeps the browser-tab icon identical to the emblem (§1098)", () => {
+  it("keeps the browser-tab icon the emblem's icon drawing (§1098)", () => {
     // `src/app/icon.svg` is a Next file convention: nothing imports it, so a new logo in
     // public/brand/ leaves the old one in the tab and no compiler notices. This is the only
-    // thing that does. The emblem, not the whole logo: a tab is square, the lockup 3.4:1.
+    // thing that does. The emblem, not the whole logo: a tab is square, the lockup 3.4:1 —
+    // and only what `logo.mark.icon` keeps, in its square (the owner, 2026-12-11: «just the
+    // runners and the mountain»).
     const emblem = readFileSync(join(process.cwd(), "public", LOGO.mark.src), "utf8");
     const icon = readFileSync(join(process.cwd(), "src", "app", "icon.svg"), "utf8");
 
-    expect(icon).toBe(emblem);
+    expect(icon).toBe(iconSvg(emblem, LOGO.mark.icon));
+    for (const id of LOGO.mark.icon?.hides ?? []) expect(icon).not.toContain(`id="${id}"`);
   });
 
   it("names a fallback stack, so a missing webfont does not fall back to Times", () => {

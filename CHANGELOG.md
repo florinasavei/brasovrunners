@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.71-2026-12-11
+
+- **The runners and the mountain in the browser tab, on an iPhone and in Google's results** — the tab's icon is the emblem without the trail and its markers, framed square; an iPhone that saves the site to its home screen shows it on white instead of a screenshot; and the club's structured data names the same picture as its `logo`. §1104.
 ## BR-V5.70-2026-12-10
 
 - **A bigger logo in the same header** — the header shows the logo's drawing without its file's margin, and the gap under it is gone: 67 pixels of drawing where 53 were, centred in the bar, which stays 76; a phone's logo keeps its width. §1103.

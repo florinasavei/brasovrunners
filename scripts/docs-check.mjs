@@ -496,7 +496,8 @@ const READ_FIRST_LIMITS = [
 
 async function checkReadFirstSizes() {
   for (const { name, chars, line } of READ_FIRST_LIMITS) {
-    const text = await readFile(path.join(ROOT, name), "utf8").catch(() => null);
+    // Measured as git stores it: a Windows checkout's CRLF would add a character a line and fail a file CI passes.
+    const text = await readFile(path.join(ROOT, name), "utf8").then((raw) => raw.replace(/\r\n/g, "\n")).catch(() => null);
     if (text === null) continue;
     if (text.length > chars) {
       fail(`${name} is ${text.length} characters; every AI session reads it first — keep it under ${chars} and move the detail to docs/WHERE-THINGS-LIVE.md, docs/OWNER-TODO.md or a DECISIONS.md section.`);
