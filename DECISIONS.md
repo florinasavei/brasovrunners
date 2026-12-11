@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.72-2026-12-11 -->
+<!-- PROJECT_BASELINE: BR-V5.73-2026-12-11 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.72-2026-12-11`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.73-2026-12-11`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32976,3 +32976,13 @@ Baseline `BR-V5.71-2026-12-11`.
 **Refused for now.** Visits: Google Analytics is a third-party script with cookies, which the club's privacy notice does not describe and `AGENTS.md` keeps off the token pages. Vercel Web Analytics, cookieless, is the candidate for a second change, after the club approves its line in the notice in «Legal». A chart of the days: the table says it, and a chart is one more thing to draw well.
 
 Baseline `BR-V5.72-2026-12-11`.
+
+## 1106. «PR Kit» hands out a Facebook cover: the logo in the middle, with room for every crop
+
+**The owner, 2026-12-11, with a screenshot of a cover made from the white logo on the club's colour, both ends of «BRAȘOV RUNNERS» cut off:** «on the PR kit I need to be able to download facebook cover size cuze othersse it looks cropped» and «basicaly it needs more padding so it does not crop».
+
+**Decision.** One more file in the kit, written by `yarn brand:assets` beside the logo's (`scripts/brand-kit.mjs`'s `KIT_COVER`, locked in `club/assets.lock.json` like the rest): `<slug>-facebook-cover-1640x624.png` — twice Facebook's 820 × 312, the club's colour filling it and the kit's own white-on-colour logo (`kitSvg`, nothing re-drawn) 960 pixels wide in its middle. A computer shows the whole frame; a phone shows its middle at about 16:9 — 1 109 pixels of the 1 640 — and the logo lies inside that with room on both sides and well above the corner the profile picture covers. «Logo» on the «PR Kit» page shows it under the tiles with one «PNG» button, through the logo route (`refusePrKit`, BR-REQ-060-01), as an attachment under its slug name.
+
+**Refused.** A JPG beside it (Facebook's «fastest» format): a logo on one flat colour is sharper and as small as a PNG. A cover on white or in the other inks: the screenshot was the white on the colour, and one file is the one the club uses.
+
+Baseline `BR-V5.73-2026-12-11`.
