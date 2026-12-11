@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.70-2026-12-10 -->
+<!-- PROJECT_BASELINE: BR-V5.71-2026-12-11 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.70-2026-12-10`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.71-2026-12-11`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -2968,6 +2968,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 20. Given the home page while «Pagina principală» is on, when it renders, then it carries the club's one `SportsOrganization` block with the root's own address (2026-10-11, `DECISIONS.md` §717). Verification: e2e `home-page.spec.ts` (the page), unit `i18n/root-redirect.test.ts` (the page's source).
 21. Amends criterion 8. The event page's share row (the phone's share sheet, Facebook, WhatsApp, Instagram's picture) is the house's small 28-pixel pill with a tap band, not 44-pixel buttons; the addresses it sends are unchanged (2026-10-14, `DECISIONS.md` §767).
 22. The club's organization block carries `alternateName`, and, each while set, `legalName`, `taxID`, `foundingDate`, the `founder` and the president as an `OrganizationRole`, the founder and the president one `Person` by `@id`; it is on the home page, the listing and every standing page with one `@id` (2026-12-02, `DECISIONS.md` §1062).
+23. The club's `SportsOrganization` block names a `logo`: the absolute URL of `src/app/apple-icon.png` under `APP_BASE_URL`, a 180 × 180 PNG without alpha (2026-12-11, `DECISIONS.md` §1104).
 
 **Verification:** integration `seo/structured-data.test.ts`; e2e `event-page.spec.ts`
 
