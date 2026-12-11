@@ -1185,7 +1185,8 @@
       "registeredMoreEvents": "+{count} altele",
       "newsletter": "Newsletter",
       "shop": "Magazin",
-      "prKit": "PR Kit"
+      "prKit": "PR Kit",
+      "seo": "SEO"
     },
     "outbox": {
       "status": {
@@ -10968,6 +10969,44 @@
       "familyPending": "Încă nu e pornit pe acest mediu: baza de date păstrează o singură înscriere pe adresă la un eveniment. Până atunci, a doua trimitere cu altă persoană retrimite doar emailul primei înscrieri.",
       "network": "Salvarea nu merge de pe laptopul de la birou?",
       "networkLink": "Verifică rețeaua"
+    },
+    "seo": {
+      "title": "SEO",
+      "intro": "Ce știe Google despre site: căutările în care a apărut, clicurile și paginile. Ultimele 28 de zile cu cifre stabile — Google le dă cu vreo 3 zile întârziere — față de cele 28 dinainte.",
+      "window": "{from} – {to}, față de {previousFrom} – {previousTo}",
+      "source": "Din Google Search Console, proprietatea {property}; citit cel mult o dată la 6 ore.",
+      "unconfigured": "Contul Google al clubului nu e legat de acest mediu: lipsesc GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET și GSC_OAUTH_REFRESH_TOKEN.",
+      "noProperty": "Contul Google legat nu vede site-ul în Search Console.",
+      "error": "Google nu a răspuns ({reason}). Pagina întreabă din nou la următoarea deschidere.",
+      "totals": {
+        "title": "Site-ul în Google",
+        "intro": "Afișări: de câte ori a apărut site-ul în rezultate. Poziția: locul mediu în pagină — 1 e primul rezultat, deci mai mic e mai bine.",
+        "measure": "Ce",
+        "now": "Ultimele 28 de zile",
+        "before": "Cele 28 dinainte",
+        "clicks": "Clicuri",
+        "impressions": "Afișări",
+        "ctr": "Rata de click",
+        "position": "Poziția medie"
+      },
+      "searches": {
+        "title": "Căutările",
+        "intro": "Ce au scris oamenii în Google când a apărut site-ul, cele cu cele mai multe clicuri primele.",
+        "query": "Căutarea",
+        "empty": "Nicio căutare în aceste 28 de zile."
+      },
+      "pages": {
+        "title": "Paginile",
+        "intro": "Paginile site-ului la care s-a ajuns din Google.",
+        "page": "Pagina",
+        "before": "Clicuri înainte",
+        "empty": "Nicio pagină cu afișări în aceste 28 de zile."
+      },
+      "dropped": {
+        "title": "Paginile care au pierdut clicuri",
+        "intro": "Față de cele 28 de zile dinainte. Merită citit textul lor: mai spune ce caută oamenii?",
+        "empty": "Nicio pagină n-a pierdut clicuri."
+      }
     },
     "prKit": {
       "title": "PR Kit",

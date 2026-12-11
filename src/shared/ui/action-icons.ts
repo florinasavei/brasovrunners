@@ -81,6 +81,7 @@ import StarIcon from "@mui/icons-material/Star";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import StraightenIcon from "@mui/icons-material/Straighten";
 import StyleIcon from "@mui/icons-material/Style";
+import QueryStatsIcon from "@mui/icons-material/QueryStats";
 import SubjectIcon from "@mui/icons-material/Subject";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import TextRotationNoneIcon from "@mui/icons-material/TextRotationNone";
@@ -301,7 +302,9 @@ export type ActionIconName =
   | "pickTime"
   // «PR Kit» (§1015): the tab's glyph — a brand's swatches and its brush, the club's look to take away; never the loudspeaker of
   // «Trimite un mesaj participanților», which is a message, nor the palette of «Aspect», which is the site's own settings.
-  | "prKit";
+  | "prKit"
+  // «SEO»: the tab's glyph — a chart under a magnifier, what Google's searches did with the site.
+  | "seo";
 // No runner here: the public send buttons wear it through `SubmitButton`'s own `runner` flag,
 // because this table must never reach a public page (above).
 
@@ -418,4 +421,5 @@ export const ACTION_ICONS: Record<ActionIconName, ComponentType<SvgIconProps>> =
   keepTime: TimerIcon,
   pickTime: ScheduleIcon,
   prKit: StyleIcon,
+  seo: QueryStatsIcon,
 };
