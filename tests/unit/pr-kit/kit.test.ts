@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  KIT_COVER,
   KIT_PNG_WIDTH as SCRIPT_PNG_WIDTH,
+  coverFileName as scriptCoverFileName,
   KIT_SHAPES,
   kitColours,
   kitFileName,
@@ -8,6 +10,8 @@ import {
   kitGrounds,
 } from "../../../scripts/brand-kit.mjs";
 import {
+  coverFileName,
+  FACEBOOK_COVER,
   KIT_PNG_WIDTH,
   LOGO_FORMATS,
   LOGO_INK_GROUND,
@@ -77,6 +81,13 @@ describe("§1015 the PR kit's files and names", () => {
     expect(KIT_SHAPES.map(({ key }) => key)).toEqual([...LOGO_SHAPES]);
     expect(kitFileName(CLUB_SLUG, "emblem", "black", "svg")).toBe(logoFileName("emblem", "black", "svg"));
     expect(KIT_PNG_WIDTH).toBe(SCRIPT_PNG_WIDTH);
+  });
+
+  it("names the Facebook cover as the script writes it, its size in its name, and keeps it out of the logo's names", () => {
+    expect(coverFileName()).toBe(`${CLUB_SLUG}-facebook-cover-1640x624.png`);
+    expect(coverFileName("someclub")).toBe(scriptCoverFileName("someclub"));
+    expect(FACEBOOK_COVER).toEqual({ width: KIT_COVER.width, height: KIT_COVER.height });
+    expect(parseLogoFile(coverFileName())).toBeNull();
   });
 
   it("§1098 keeps the logo before it, «V1», by the names its files had: the old lockup and mountains, three inks, the white also on colour", () => {

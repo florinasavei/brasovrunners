@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.73-2026-12-11
+
+- **«PR Kit» → Facebook cover** — a 1640 × 624 PNG with the logo in the middle and room around it, so Facebook no longer cuts the ends off on a phone or a computer. §1106.
 ## BR-V5.72-2026-12-11
 
 - **«SEO» in the backoffice** — the Organizer and the Administrators see what Google knows about the site: the last 28 days' clicks, impressions, click rate and position against the 28 before, the searches the site appeared in, its pages, and the pages that lost clicks; read from Search Console as the club's Google account. §1105.

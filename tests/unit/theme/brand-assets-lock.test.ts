@@ -4,7 +4,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { BRAND_SOURCES, brandAssetsLock } from "../../../scripts/brand-assets-lock.mjs";
-import { KIT_DIR, kitFiles } from "../../../scripts/brand-kit.mjs";
+import { KIT_DIR, coverFileName, kitFiles } from "../../../scripts/brand-kit.mjs";
 
 /**
  * BR-REQ-101-01 (§885): the committed rasters — the PDFs' lockup, the emails' letterhead and the «Nu mai pot ajunge»
@@ -43,8 +43,10 @@ describe("BR-REQ-101-01: the brand rasters are built from today's sources (§885
   */
   it("locks every file of the PR kit, named from the club's slug, and nothing else", () => {
     const slug = (JSON.parse(readFileSync(path.join(ROOT, "club/club.json"), "utf8")) as { slug: string }).slug;
-    expect(Object.keys(committed.kit).sort()).toEqual(kitFiles(slug).map(({ name }: { name: string }) => `${KIT_DIR}/${name}`).sort());
-    expect(readdirSync(path.join(ROOT, KIT_DIR)).sort()).toEqual(kitFiles(slug).map(({ name }: { name: string }) => name).sort());
+    // The logo's files and the Facebook cover.
+    const names = [...kitFiles(slug).map(({ name }: { name: string }) => name), coverFileName(slug)];
+    expect(Object.keys(committed.kit).sort()).toEqual(names.map((name) => `${KIT_DIR}/${name}`).sort());
+    expect(readdirSync(path.join(ROOT, KIT_DIR)).sort()).toEqual(names.sort());
   });
 
   it("every file of the PR kit is the one the script wrote", () => {

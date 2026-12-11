@@ -4,7 +4,7 @@ import PDFDocument from "pdfkit";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { LOGO_FORMATS, logoFileName, logoFiles, logoGrounds, logoVariants, posterFileName, STICKER_SHEET_KEYS, stickerFileName, V1_LOGO_FILES } from "@/modules/pr-kit/domain/kit";
+import { coverFileName, LOGO_FORMATS, logoFileName, logoFiles, logoGrounds, logoVariants, posterFileName, STICKER_SHEET_KEYS, stickerFileName, V1_LOGO_FILES } from "@/modules/pr-kit/domain/kit";
 import type { StaffRole } from "@/modules/staff-identity/domain/roles";
 import type { AdminTab } from "@/modules/staff-identity/ui/AdminTabs";
 import { CLUB_HASHTAGS, CLUB_SLUG, PALETTE } from "@/theme/brand";
@@ -243,9 +243,13 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       expect(html).toContain("HEX #0039CA");
       expect(html).toContain("RGB 0, 57, 202");
       expect(html).toContain(ro.Admin.prKit.colours.paper);
+      // The Facebook cover: its picture and its one PNG.
+      expect(html).toContain(`src="/brand/kit/${coverFileName()}"`);
+      expect(html).toContain(`href="/api/admin/pr-kit/logo/${coverFileName()}"`);
+      expect(html).toContain(ro.Admin.prKit.cover.title);
       // Every download is a link a thumb can hit.
       const links = html.match(/<a\b[^>]*href="\/api\/admin\/pr-kit\/[^"]+"[^>]*>/g) ?? [];
-      expect(links).toHaveLength(6 * 3 + 6 + 1);
+      expect(links).toHaveLength(6 * 3 + 6 + 1 + 1);
     });
   }
 
@@ -299,7 +303,7 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
 });
 
 describe("BR-REQ-060-01 §1015 the routes refuse on the server", () => {
-  const every = () => [logo(logoFileName("lockup", "primary", "svg")), logo(logoFileName("emblem", "white", "pdf")), stickers("qr-12"), poster()];
+  const every = () => [logo(logoFileName("lockup", "primary", "svg")), logo(logoFileName("emblem", "white", "pdf")), logo(coverFileName()), stickers("qr-12"), poster()];
 
   it("without a staff session: UNAUTHENTICATED, 401", async () => {
     state.actor = undefined;
@@ -377,6 +381,13 @@ describe("§1015 the files", () => {
     }
     // The logo sheets carry no words at all.
     expect(await wordsDrawn(() => stickers("logo-40").then((response) => response.arrayBuffer()))).toEqual([]);
+  });
+
+  it("the Facebook cover: the kit's PNG as committed", async () => {
+    state.actor = actor("MODERATOR");
+    const response = await logo(coverFileName());
+    expectDownload(response, "image/png", coverFileName());
+    expect(Buffer.from(await response.arrayBuffer()).equals(readFileSync(path.join(ROOT, "public/brand/kit", coverFileName())))).toBe(true);
   });
 
   for (const { shape, ink, ground } of logoFiles()) {
