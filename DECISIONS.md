@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.73-2026-12-11 -->
+<!-- PROJECT_BASELINE: BR-V5.72-2026-12-11 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.73-2026-12-11`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.72-2026-12-11`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32976,13 +32976,3 @@ Baseline `BR-V5.71-2026-12-11`.
 **Refused for now.** Visits: Google Analytics is a third-party script with cookies, which the club's privacy notice does not describe and `AGENTS.md` keeps off the token pages. Vercel Web Analytics, cookieless, is the candidate for a second change, after the club approves its line in the notice in «Legal». A chart of the days: the table says it, and a chart is one more thing to draw well.
 
 Baseline `BR-V5.72-2026-12-11`.
-
-## 1106. «SEO» answers questions: a period, filters, breakdowns that open into each other, any column's order, a CSV and Google's index
-
-**The owner, 2026-12-11, on the «SEO» page that had just shipped:** «I need more details on the SEO dashboard, so I can query» and «I should also be able to sort and filter»; asked which tools, he chose all four offered — filters with a period, breakdowns with drill-down, the index check, the CSV.
-
-**Decision.** The whole question is the page's address, parsed in one place (`modules/seo/query.ts`) by the page and the CSV route alike, every unknown value its default: the period (7 or 28 days, 3, 12 or 16 months — all Search Console keeps — or two dates of the reader's own, which win over a preset; a preset ends three days back, where the figures have settled), always against as many days just before; the filters, which add up — a search and a page, each «conține», «nu conține», «este exact» or a regex in Search Console's RE2, a country (the period's own countries under the other filters, as Search Console's three-letter codes) and a device; the breakdown — searches, pages, countries, devices, days; the order — any column, either way, and «Diferența», the clicks gained or lost, so the pages that lost the most come first. A row is a link into itself: a search opens its pages, a page its searches, a country, a device or a day the searches from there, the other filters kept. A plain GET form and links (`SeoFilterFields`, the newsletter list's shape, §550): it works with JavaScript off, and a link to a view is the view. A key that had clicks in the period before and not one impression now is a row with zeros, so a page that vanished from Google is in the list. Up to 1 000 rows are read, 250 drawn; «Descarcă CSV» (`/api/admin/seo/export`, the page's gate asserted again, BR-REQ-060-01) is every row, through the registrations' `csvCell`, with a BOM. «Indexare în Google» checks one address of the property through Search Console's URL Inspection API — the verdict, Google's own words for the state, the last visit, robots.txt, the fetch, the canonical Google chose against the page's, the sitemaps, rich results — and lists the sitemaps Google was given; an address outside the property is refused before Google is asked. Each answer is kept by `unstable_cache`: a view and the sitemaps six hours, an index check an hour (Google allows 2 000 a day). The scope stays `webmasters.readonly`: nothing on the page writes, to Google or to the database.
-
-**Refused.** Submitting a sitemap or asking Google to index a page: both write, and would need a wider scope for a click Search Console already has. Country names: Search Console gives ISO alpha-3 codes, which the platform's `Intl` cannot name, and a 250-line table to translate them is more than «ROU» needs.
-
-Baseline `BR-V5.73-2026-12-11`.

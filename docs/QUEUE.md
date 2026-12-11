@@ -153,7 +153,6 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
-| `BR-V5.73` | «SEO» answers questions: a period, filters, breakdowns that open into each other, any column's order, a CSV and Google's index (§1106) |
 | `BR-V5.72` | «SEO» in the backoffice: Google Search Console's searches, clicks and pages, read as the club's Google account (§1105) |
 | `BR-V5.71` | The small icons are the runners and the mountain; an apple-touch-icon, and the club's logo in its structured data (§1104) |
 | `BR-V5.70` | the header's logo fills its bar (§1103) |
