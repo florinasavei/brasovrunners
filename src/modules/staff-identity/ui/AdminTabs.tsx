@@ -21,7 +21,6 @@ import ListAltIcon from "@mui/icons-material/ListAlt";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import NewspaperIcon from "@mui/icons-material/Newspaper";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
-import QueryStatsIcon from "@mui/icons-material/QueryStats";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import TuneIcon from "@mui/icons-material/Tune";
 
@@ -108,8 +107,8 @@ const ICONS: Record<AdminSection, ComponentType<SvgIconProps>> = {
   staff: GroupIcon,
   // «PR Kit» (§1015): the swatches and the brush of a brand's kit, asked of the registry by name (§318).
   prKit: ACTION_ICONS.prKit,
-  // «SEO»: a chart under a magnifier — what Google's searches did with the site.
-  seo: QueryStatsIcon,
+  // «SEO»: a chart under a magnifier, asked of the registry by name (§318).
+  seo: ACTION_ICONS.seo,
 };
 
 /**
