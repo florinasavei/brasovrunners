@@ -50,6 +50,10 @@
     "undatedTitle": "Date or time to be announced",
     "title": "Events",
     "intro": "Runs and training sessions organised by the club.",
+    "searchResult": {
+      "title": "Events",
+      "description": "Runs and training sessions organised by the club."
+    },
     "empty": "No events are published right now. Check back soon.",
     "noUpcoming": "No upcoming events are scheduled. The club's most recent event:",
     "featured": "Featured event",

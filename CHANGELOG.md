@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.76-2026-12-13
+
+- **Better Google results** — the events page now tells Google it is the free running club in Brașov (title and description), and every event's data names the club as organizer, with its address, and as performer, which Google had flagged as missing. §1109.
 ## BR-V5.75-2026-12-13
 
 - **«PR Kit» → Facebook cover with your own margin** — a slider sets the room left and right of the logo, the preview follows, «PNG» downloads exactly what you see. §1108.
