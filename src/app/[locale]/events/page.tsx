@@ -116,8 +116,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     // What a search result says, apart from the page's own heading and intro: the club's front page in effect while the home
     // page is off, so it names the city and the words people search for (club/messages, Search Console 2026-12-13).
-    title: t("meta.title"),
-    description: t("meta.description"),
+    title: t("searchResult.title"),
+    description: t("searchResult.description"),
     alternates: pageAlternates(locale, staticRouteUrls(env.APP_BASE_URL, "/events")),
   };
 }

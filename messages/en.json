@@ -50,7 +50,7 @@
     "undatedTitle": "Date or time to be announced",
     "title": "Events",
     "intro": "Runs and training sessions organised by the club.",
-    "meta": {
+    "searchResult": {
       "title": "Events",
       "description": "Runs and training sessions organised by the club."
     },
