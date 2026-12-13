@@ -11163,7 +11163,9 @@
       },
       "cover": {
         "title": "Copertă Facebook",
-        "what": "PNG {width} × {height} px: logo-ul alb pe culoarea clubului, cu loc în jur, ca Facebook să nu-l taie nici pe telefon, nici pe calculator.",
+        "what": "PNG de {width} × {height} px, logo-ul alb pe culoarea clubului. Dacă Facebook taie din logo, mărește marginea și descarcă din nou.",
+        "picture": "Coperta de Facebook, cu marginea aleasă",
+        "margin": "Margine stânga și dreapta, în pixeli",
         "download": "PNG",
         "downloadLabel": "Descarcă coperta de Facebook (PNG)"
       },

@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.75-2026-12-13
+
+- **«PR Kit» → Facebook cover with your own margin** — a slider sets the room left and right of the logo, the preview follows, «PNG» downloads exactly what you see. §1108.
 ## BR-V5.74-2026-12-11
 
 - **«SEO» answers questions** — pick the period (up to 16 months, or your own dates), filter by search, page, country and device, break down by searches, pages, countries, devices or days, sort by any column, press a row to go into it, download the view as CSV, and check whether Google has a page in its index and which sitemaps it reads. §1107.

@@ -22,6 +22,7 @@ import {
   type StickerSheetKey,
   V1_LOGO_FILES,
 } from "@/modules/pr-kit/domain/kit";
+import CoverMaker from "@/modules/pr-kit/ui/CoverMaker";
 import LogoTile, { type LogoTileFace } from "@/modules/pr-kit/ui/LogoTile";
 import { canOpenPrKit } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
@@ -156,35 +157,24 @@ export default async function PrKitPage({ params }: Props) {
             />
           ))}
         </Box>
-        {/* The Facebook cover (the owner, 2026-12-11: «it needs more padding so it does not crop»): the logo small in its middle. */}
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          data-testid="pr-kit-cover"
-          sx={{ mt: 2, gap: 2, alignItems: { sm: "center" }, borderTop: 1, borderColor: "divider", pt: 2 }}
-        >
-          <Box
-            component="img"
-            src={`${KIT_PUBLIC_PATH}/${coverFileName()}`}
-            alt={t("prKit.cover.title")}
-            sx={{ display: "block", width: { xs: "100%", sm: 240 }, aspectRatio: `${FACEBOOK_COVER.width} / ${FACEBOOK_COVER.height}`, borderRadius: 1, flexShrink: 0 }}
+        {/* The Facebook cover (the owner, 2026-12-11: «I need to be able to set extra padding»): drawn in the browser, margin and all. */}
+        <Box data-testid="pr-kit-cover" sx={{ mt: 2, borderTop: 1, borderColor: "divider", pt: 2 }}>
+          <Typography sx={{ fontWeight: 500 }}>{t("prKit.cover.title")}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+            {t("prKit.cover.what", FACEBOOK_COVER)}
+          </Typography>
+          <CoverMaker
+            logo={`${KIT_PUBLIC_PATH}/${logoFileName("lockup", "white", "svg", undefined, "primary")}`}
+            ground={LOGO_INK_GROUND.white}
+            fileName={coverFileName()}
+            words={{
+              picture: t("prKit.cover.picture"),
+              margin: t("prKit.cover.margin"),
+              download: t("prKit.cover.download"),
+              downloadLabel: t("prKit.cover.downloadLabel"),
+            }}
           />
-          <Box sx={{ minWidth: 0, flexGrow: 1 }}>
-            <Typography sx={{ fontWeight: 500 }}>{t("prKit.cover.title")}</Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t("prKit.cover.what", FACEBOOK_COVER)}
-            </Typography>
-          </Box>
-          <GlyphButton
-            icon="download"
-            href={`/api/admin/pr-kit/logo/${coverFileName()}`}
-            variant="outlined"
-            size="small"
-            sx={{ ...TARGET_SX, alignSelf: { xs: "flex-start", sm: "center" }, flexShrink: 0 }}
-            aria-label={t("prKit.cover.downloadLabel")}
-          >
-            {t("prKit.cover.download")}
-          </GlyphButton>
-        </Stack>
+        </Box>
       </Panel>
 
       {previousKit && (
