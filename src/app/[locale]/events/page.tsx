@@ -114,8 +114,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Events" });
   return {
-    title: t("title"),
-    description: t("intro"),
+    // What a search result says, apart from the page's own heading and intro: the club's front page in effect while the home
+    // page is off, so it names the city and the words people search for (club/messages, Search Console 2026-12-13).
+    title: t("meta.title"),
+    description: t("meta.description"),
     alternates: pageAlternates(locale, staticRouteUrls(env.APP_BASE_URL, "/events")),
   };
 }

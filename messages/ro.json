@@ -50,6 +50,10 @@
     "undatedTitle": "Data sau ora se anunță",
     "title": "Alergări",
     "intro": "Alergări și antrenamente organizate de club.",
+    "meta": {
+      "title": "Alergări",
+      "description": "Alergări și antrenamente organizate de club."
+    },
     "empty": "Nu sunt alergări publicate momentan. Revino în curând.",
     "noUpcoming": "Nu sunt alergări viitoare programate. Cea mai recentă alergare a clubului:",
     "featured": "Alergarea principală",

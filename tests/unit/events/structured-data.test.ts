@@ -270,6 +270,22 @@ describe("BR-REQ-052-02 criterion 2 SportsEvent", () => {
     expect(block.organizer["@id"]).toBe(parsed(sportsOrganizationJsonLd("Brașov Runners", LISTING))["@id"]);
   });
 
+  /*
+    Search Console, 2026-12-13, on the race's page: a valid Events result with two warnings, «Missing field "url"» (the
+    organizer's) and «Missing field "performer"». The club's entry names its listing in the page's language, and the club is the
+    performer — its own entry, never a participant (criterion 6).
+  */
+  it("names the club's listing as the organizer's url and the club as the performer, in the page's language", () => {
+    const ro = parsed(sportsEventJsonLd(baseEvent(), URL, "Brașov Runners", [], "ro"));
+    expect(ro.organizer.url).toBe(`${clubId().replace(/\/#organization$/, "")}/ro/evenimente`);
+    expect(ro.performer).toEqual(ro.organizer);
+    expect(ro.performer["@id"]).toBe(clubId());
+    const en = parsed(sportsEventJsonLd(baseEvent(), URL, "Brașov Runners", [], "en"));
+    expect(en.organizer.url).toBe(`${clubId().replace(/\/#organization$/, "")}/en/events`);
+    // Without the page's language, no address is guessed for it.
+    expect(parsed(sportsEventJsonLd(baseEvent(), URL, "Brașov Runners")).organizer.url).toBeUndefined();
+  });
+
   it("names the listing as the club's url, never the bare base that redirects (§342)", () => {
     const block = parsed(sportsOrganizationJsonLd("Brașov Runners", LISTING));
     expect(block.url).toBe(LISTING);
