@@ -12,7 +12,8 @@ import { CLUB_SLUG, PR_KIT_COLOURS } from "@/theme/brand";
  * - **The sticker sheets**: six A4 PDFs drawn on request — two with a code to the site, four with the logo alone
  *   (`sheets.ts` holds their geometry).
  * - **The YouTube poster**: one A4 PDF drawn on request, its code to the club's channel, only while `CLUB_YOUTUBE_URL` is set.
- * - **The Facebook cover**: one PNG, the logo in the middle of a cover with room around it (`FACEBOOK_COVER`).
+ * - **The Facebook cover**: one PNG drawn in the browser, the logo in the middle of a cover with the margin the reader sets
+ *   (`FACEBOOK_COVER`, `COVER_MARGIN`, `coverLayout`).
  *
  * Every file is named from the club's slug, so a download says whose it is — and a fork's says the fork's.
  */
@@ -99,15 +100,30 @@ export function parseLogoFile(name: string, slug: string = CLUB_SLUG): { shape: 
 }
 
 /**
- * The Facebook cover (the owner, 2026-12-11: «it needs more padding so it does not crop»): the whole logo, white on the club's
- * colour, small in the middle of a frame twice Facebook's 820 × 312, so neither a computer's nor a phone's crop reaches it — a
- * PNG `yarn brand:assets` writes beside the logo's (`scripts/brand-kit.mjs`'s `KIT_COVER`, which `kit.test.ts` holds equal).
+ * The Facebook cover (the owner, 2026-12-11: «it needs more padding so it does not crop», then, the cover in use: «still looks
+ * cropped, I need to be able to set extra padding»): the whole logo, white on the club's colour, in the middle of a frame twice
+ * Facebook's 820 × 312, with as much margin left and right as the reader sets (`COVER_MARGIN`). Drawn in the browser
+ * (`CoverMaker`), from the kit's own white-on-colour SVG: nothing is stored, so any margin is one move of the slider.
  */
 export const FACEBOOK_COVER = { width: 1640, height: 624 } as const;
+
+/** The margin left and right of the logo, in the cover's pixels: the slider's ends, its step and where it starts. */
+export const COVER_MARGIN = { min: 120, max: 640, step: 20, start: 440 } as const;
 
 /** The cover's file: `<slug>-facebook-cover-1640x624.png`. */
 export function coverFileName(slug: string = CLUB_SLUG): string {
   return `${slug}-facebook-cover-${FACEBOOK_COVER.width}x${FACEBOOK_COVER.height}.png`;
+}
+
+/**
+ * Where the logo lies on the cover for a margin: as wide as the frame less the margin on both sides — the margin held to the
+ * slider's ends — as tall as the logo's own proportion (`logo`, its width and height in any unit), in the middle of the height.
+ */
+export function coverLayout(margin: number, logo: { width: number; height: number }): { x: number; y: number; width: number; height: number } {
+  const side = Math.min(COVER_MARGIN.max, Math.max(COVER_MARGIN.min, Number.isFinite(margin) ? margin : COVER_MARGIN.start));
+  const width = FACEBOOK_COVER.width - 2 * side;
+  const height = logo.width > 0 && logo.height > 0 ? (width * logo.height) / logo.width : 0;
+  return { x: side, y: (FACEBOOK_COVER.height - height) / 2, width, height };
 }
 
 /** The six sticker sheets, in the page's order: the two with a code to the site, then the logo alone. */

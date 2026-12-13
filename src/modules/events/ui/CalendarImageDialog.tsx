@@ -33,6 +33,7 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import { useEffect, useRef, useState } from "react";
 import PressButton from "@/shared/ui/PressButton";
+import { canvasPng, saveFile } from "@/shared/ui/canvas-png";
 import { LOGO } from "@/theme/brand";
 import { type CalendarImageData, periodHasPlace } from "../domain/calendar-image";
 import { calendarImageFonts, loadCalendarImageFonts } from "./calendar-image-fonts";
@@ -163,30 +164,11 @@ export default function CalendarImageDialog({
     };
   }, [open, logo]);
 
-  // `toBlob` answers through its callback and returns nothing: a `??` after it resolved null at once,
-  // so «Descarcă PNG» and «Distribuie» did nothing (the owner, 2026-10-27).
-  const blob = () =>
-    new Promise<Blob | null>((resolve) => {
-      const element = canvas.current;
-      if (!element) {
-        resolve(null);
-        return;
-      }
-      element.toBlob(resolve, "image/png");
-    });
+  const blob = () => canvasPng(canvas.current);
 
   async function download() {
     const file = await blob();
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName;
-    // In the document while it is pressed: an anchor outside it is not followed by every browser.
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (file) saveFile(file, fileName);
   }
 
   async function share() {
