@@ -11163,7 +11163,9 @@
       },
       "cover": {
         "title": "Facebook cover",
-        "what": "PNG {width} × {height} px: the white logo on the club's colour, with room around it, so Facebook crops none of it on a phone or a computer.",
+        "what": "A {width} × {height} px PNG, the white logo on the club's colour. If Facebook cuts into the logo, widen the margin and download it again.",
+        "picture": "The Facebook cover, with the chosen margin",
+        "margin": "Margin left and right, in pixels",
         "download": "PNG",
         "downloadLabel": "Download the Facebook cover (PNG)"
       },

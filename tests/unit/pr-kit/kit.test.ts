@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  KIT_COVER,
   KIT_PNG_WIDTH as SCRIPT_PNG_WIDTH,
-  coverFileName as scriptCoverFileName,
   KIT_SHAPES,
   kitColours,
   kitFileName,
@@ -10,7 +8,9 @@ import {
   kitGrounds,
 } from "../../../scripts/brand-kit.mjs";
 import {
+  COVER_MARGIN,
   coverFileName,
+  coverLayout,
   FACEBOOK_COVER,
   KIT_PNG_WIDTH,
   LOGO_FORMATS,
@@ -83,11 +83,36 @@ describe("§1015 the PR kit's files and names", () => {
     expect(KIT_PNG_WIDTH).toBe(SCRIPT_PNG_WIDTH);
   });
 
-  it("names the Facebook cover as the script writes it, its size in its name, and keeps it out of the logo's names", () => {
+  it("names the Facebook cover by the club and its size, never as one of the logo's files", () => {
+    expect(FACEBOOK_COVER).toEqual({ width: 1640, height: 624 });
     expect(coverFileName()).toBe(`${CLUB_SLUG}-facebook-cover-1640x624.png`);
-    expect(coverFileName("someclub")).toBe(scriptCoverFileName("someclub"));
-    expect(FACEBOOK_COVER).toEqual({ width: KIT_COVER.width, height: KIT_COVER.height });
+    expect(coverFileName("someclub")).toBe("someclub-facebook-cover-1640x624.png");
     expect(parseLogoFile(coverFileName())).toBeNull();
+  });
+
+  /*
+    The owner, 2026-12-11, the cover in use: «still looks cropped, I need to be able to set extra padding». The slider's margin
+    is left and right of the logo, in the cover's pixels; the logo keeps its proportion, in the middle of the height.
+  */
+  it("lays the logo on the cover with the margin the slider sets, held to the slider's ends", () => {
+    const logo = { width: 1669.9, height: 493 };
+    const start = coverLayout(COVER_MARGIN.start, logo);
+    expect(start.x).toBe(COVER_MARGIN.start);
+    expect(start.width).toBe(FACEBOOK_COVER.width - 2 * COVER_MARGIN.start);
+    expect(start.height).toBeCloseTo((start.width * 493) / 1669.9, 6);
+    expect(start.y).toBeCloseTo((FACEBOOK_COVER.height - start.height) / 2, 6);
+    // A wider margin, a smaller logo; past the ends, the ends.
+    expect(coverLayout(600, logo).width).toBeLessThan(start.width);
+    expect(coverLayout(10_000, logo)).toEqual(coverLayout(COVER_MARGIN.max, logo));
+    expect(coverLayout(-5, logo)).toEqual(coverLayout(COVER_MARGIN.min, logo));
+    expect(coverLayout(Number.NaN, logo)).toEqual(start);
+    // At the narrowest margin the logo still fits the height, and the start lies on the slider's own steps.
+    const widest = coverLayout(COVER_MARGIN.min, logo);
+    expect(widest.y).toBeGreaterThan(0);
+    expect((COVER_MARGIN.start - COVER_MARGIN.min) % COVER_MARGIN.step).toBe(0);
+    expect((COVER_MARGIN.max - COVER_MARGIN.min) % COVER_MARGIN.step).toBe(0);
+    // A logo not loaded yet has no height to draw.
+    expect(coverLayout(COVER_MARGIN.start, { width: 0, height: 0 }).height).toBe(0);
   });
 
   it("§1098 keeps the logo before it, «V1», by the names its files had: the old lockup and mountains, three inks, the white also on colour", () => {
