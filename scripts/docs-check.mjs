@@ -305,6 +305,8 @@ const PROVIDER_HOSTS = [
   // Google Search Console's API and Google's OAuth token endpoint, read by «SEO» as the club's Google account: Google's own, fixed.
   "www.googleapis.com",
   "oauth2.googleapis.com",
+  // Search Console's URL Inspection API, the same account's «Indexare în Google» on «SEO»: Google's own, fixed.
+  "searchconsole.googleapis.com",
 ];
 
 async function checkHostnameLiterals() {

@@ -1,47 +1,68 @@
 import { unstable_cache } from "next/cache";
 import type { Env } from "@/shared/config/env";
+import { type SeoQuery, type SeoRow, type SeoTotals, seoFilterGroups, sortSeoRows } from "./query";
 
 /**
- * «SEO» (`/admin/seo`): what Google Search Console knows of the club's site — the searches it was shown for, the clicks,
- * the position, the pages — read as the club's Google account, read-only (the owner, 2026-12-11: «I wanna see page vizits
- * and searches inside the <domain> backoffice»).
+ * «SEO» (`/admin/seo`): what Google Search Console knows of the club's site, read as the club's Google account, read-only
+ * (`webmasters.readonly`; the owner, 2026-12-11: «I wanna see page vizits and searches inside the <domain> backoffice», then
+ * «I need more details on the SEO dashboard, so I can query»).
  *
  * The property is not configured: it is the one of the account's own sites that holds `APP_BASE_URL`'s host — the domain
  * property (`sc-domain:`) of the host or of a domain it is a subdomain of, else a URL-prefix property of the base — so QA,
  * on a subdomain, reads the club's domain and no hostname is written here (BR-REQ-101-02).
  *
- * Search Console's figures settle about three days late, so the window ends three days ago: the last 28 days of settled
- * data, against the 28 before them. Read at most every six hours per window (`unstable_cache`): the page costs Google a
- * handful of requests a day and the club's database nothing.
+ * Three readers, each kept by `unstable_cache` so the page costs Google a handful of requests per question and the club's
+ * database nothing: the view (a question from `query.ts`: totals, the breakdown's rows, the countries), six hours; one
+ * address's place in Google's index (URL Inspection), an hour; the sitemaps Google was given, six hours. None throws: a
+ * missing variable, an account that does not see the site or a refusal is an answer with its reason.
  */
 
-export const SEO_WINDOW_DAYS = 28;
-/** Days Search Console takes to settle a day's figures; the window ends this many days before today (UTC). */
-export const SEO_SETTLE_DAYS = 3;
-/** How long one window's answer is kept: Search Console's figures change about once a day. */
+/** How long a view and the sitemaps are kept: Search Console's figures change about once a day. */
 export const SEO_CACHE_SECONDS = 6 * 60 * 60;
-/** How many searches and pages the page lists. */
-export const SEO_TOP_ROWS = 25;
+/** How long one address's index check is kept: Google's quota is 2 000 a day per property. */
+export const SEO_INSPECT_CACHE_SECONDS = 60 * 60;
+/** The most rows a breakdown asks for; the page shows the first `SEO_SHOWN_ROWS`, the CSV all of them. */
+export const SEO_ROW_LIMIT = 1000;
+export const SEO_SHOWN_ROWS = 250;
 
-export type SeoTotals = { clicks: number; impressions: number; ctr: number; position: number };
-export type SeoRow = SeoTotals & { key: string };
-export type SeoPageRow = SeoRow & { previousClicks: number };
-
-export type SeoReport = {
+export type SeoView = {
   property: string;
-  from: string;
-  to: string;
-  previousFrom: string;
-  previousTo: string;
   current: SeoTotals;
   previous: SeoTotals;
-  queries: SeoRow[];
-  pages: SeoPageRow[];
-  /** Pages that had clicks in the 28 days before and fewer now, the biggest loss first. */
-  dropped: SeoPageRow[];
+  /** The breakdown, in the asked order; a key that had clicks in the period before and none now is a row with zeros. */
+  rows: SeoRow[];
+  /** The countries the period's data has under the other filters, most clicks first: the country filter's choices. */
+  countries: string[];
 };
 
-export type SeoAnswer = { ok: true; report: SeoReport } | { ok: false; reason: "unconfigured" | "no-property" | string };
+export type SeoInspection = {
+  verdict: string;
+  coverageState: string;
+  indexingState: string;
+  robotsTxtState: string;
+  pageFetchState: string;
+  crawledAs: string;
+  lastCrawlTime: string;
+  googleCanonical: string;
+  userCanonical: string;
+  sitemaps: string[];
+  referringUrls: string[];
+  richResults: { verdict: string; items: string[] } | null;
+  /** Search Console's own page for the address. */
+  link: string;
+};
+
+export type SeoSitemap = {
+  path: string;
+  lastSubmitted: string;
+  lastDownloaded: string;
+  isPending: boolean;
+  errors: number;
+  warnings: number;
+  submitted: number;
+};
+
+export type SeoAnswer<T> = { ok: true; value: T } | { ok: false; reason: "unconfigured" | "no-property" | "outside" | string };
 
 type Credentials = Pick<Env, "APP_BASE_URL" | "GSC_OAUTH_CLIENT_ID" | "GSC_OAUTH_CLIENT_SECRET" | "GSC_OAUTH_REFRESH_TOKEN">;
 type ApiRow = { keys?: string[]; clicks?: number; impressions?: number; ctr?: number; position?: number };
@@ -53,24 +74,8 @@ class SeoNotRead extends Error {
 }
 
 const API = "https://www.googleapis.com/webmasters/v3";
+const INSPECT = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect";
 const EMPTY: SeoTotals = { clicks: 0, impressions: 0, ctr: 0, position: 0 };
-
-/** `YYYY-MM-DD`, `days` before `now`'s UTC day. */
-export function dayBefore(now: Date, days: number): string {
-  const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - days));
-  return day.toISOString().slice(0, 10);
-}
-
-/** The settled window and the one before it. */
-export function seoWindows(now: Date) {
-  const end = SEO_SETTLE_DAYS;
-  return {
-    from: dayBefore(now, end + SEO_WINDOW_DAYS - 1),
-    to: dayBefore(now, end),
-    previousFrom: dayBefore(now, end + 2 * SEO_WINDOW_DAYS - 1),
-    previousTo: dayBefore(now, end + SEO_WINDOW_DAYS),
-  };
-}
 
 /** The account's property that holds `baseUrl`, or null: the host's domain property first, then a URL prefix. */
 export function pickProperty(sites: readonly string[], baseUrl: string): string | null {
@@ -86,6 +91,20 @@ export function pickProperty(sites: readonly string[], baseUrl: string): string 
   return sites.find((site) => site === prefix) ?? null;
 }
 
+/** Whether `url` belongs to `property`: Google refuses to inspect an address outside it. */
+export function underProperty(url: string, property: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+  if (!property.startsWith("sc-domain:")) return url.startsWith(property);
+  const name = property.slice("sc-domain:".length);
+  return parsed.hostname === name || parsed.hostname.endsWith(`.${name}`);
+}
+
 function row(raw: ApiRow): SeoRow {
   return {
     key: raw.keys?.[0] ?? "",
@@ -93,10 +112,17 @@ function row(raw: ApiRow): SeoRow {
     impressions: raw.impressions ?? 0,
     ctr: raw.ctr ?? 0,
     position: raw.position ?? 0,
+    previousClicks: null,
   };
 }
 
-async function accessToken(env: Credentials, fetchImpl: typeof fetch): Promise<string> {
+async function refusal(answer: Response): Promise<SeoNotRead> {
+  const body = (await answer.json().catch(() => ({}))) as { error?: { message?: string } };
+  return new SeoNotRead(`Search Console answered ${answer.status}${body.error?.message ? `: ${body.error.message}` : ""}`);
+}
+
+/** A token for the club's account and the property that holds the site. */
+async function connect(env: Credentials, fetchImpl: typeof fetch) {
   const answer = await fetchImpl("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -109,72 +135,134 @@ async function accessToken(env: Credentials, fetchImpl: typeof fetch): Promise<s
   });
   const body = (await answer.json().catch(() => ({}))) as { access_token?: string; error?: string };
   if (!answer.ok || !body.access_token) throw new SeoNotRead(`Google refused the token (${body.error ?? answer.status})`);
-  return body.access_token;
-}
-
-async function load(env: Credentials, now: Date, fetchImpl: typeof fetch): Promise<SeoReport> {
-  const token = await accessToken(env, fetchImpl);
-  const headers = { authorization: `Bearer ${token}`, "content-type": "application/json" };
+  const headers = { authorization: `Bearer ${body.access_token}`, "content-type": "application/json" };
   const sitesAnswer = await fetchImpl(`${API}/sites`, { headers });
-  if (!sitesAnswer.ok) throw new SeoNotRead(`Search Console answered ${sitesAnswer.status}`);
+  if (!sitesAnswer.ok) throw await refusal(sitesAnswer);
   const sites = ((await sitesAnswer.json()) as { siteEntry?: { siteUrl: string }[] }).siteEntry?.map((s) => s.siteUrl) ?? [];
   const property = pickProperty(sites, env.APP_BASE_URL);
   if (!property) throw new SeoNotRead("no-property");
+  return { headers, property };
+}
 
-  const query = async (startDate: string, endDate: string, dimensions: string[], rowLimit: number) => {
+async function loadView(env: Credentials, query: SeoQuery, fetchImpl: typeof fetch): Promise<SeoView> {
+  const { headers, property } = await connect(env, fetchImpl);
+  const ask = async (startDate: string, endDate: string, dimensions: string[], rowLimit: number, groups = seoFilterGroups(query)) => {
     const answer = await fetchImpl(`${API}/sites/${encodeURIComponent(property)}/searchAnalytics/query`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit }),
+      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit, dimensionFilterGroups: groups }),
     });
-    if (!answer.ok) throw new SeoNotRead(`Search Console answered ${answer.status}`);
+    if (!answer.ok) throw await refusal(answer);
     return (((await answer.json()) as { rows?: ApiRow[] }).rows ?? []).map(row);
   };
 
-  const w = seoWindows(now);
-  const [current, previous, queries, pages, previousPages] = await Promise.all([
-    query(w.from, w.to, [], 1),
-    query(w.previousFrom, w.previousTo, [], 1),
-    query(w.from, w.to, ["query"], SEO_TOP_ROWS),
-    query(w.from, w.to, ["page"], 500),
-    query(w.previousFrom, w.previousTo, ["page"], 500),
+  const compared = query.by !== "date";
+  const [current, previous, rows, previousRows, countries] = await Promise.all([
+    ask(query.from, query.to, [], 1),
+    ask(query.previousFrom, query.previousTo, [], 1),
+    ask(query.from, query.to, [query.by], SEO_ROW_LIMIT),
+    compared ? ask(query.previousFrom, query.previousTo, [query.by], SEO_ROW_LIMIT) : Promise.resolve([]),
+    ask(query.from, query.to, ["country"], 250, seoFilterGroups(query, "country")),
   ]);
-  const before = new Map(previousPages.map((p) => [p.key, p.clicks]));
-  const withBefore = pages.map((p) => ({ ...p, previousClicks: before.get(p.key) ?? 0 }));
-  const currentByPage = new Map(pages.map((p) => [p.key, p]));
-  const dropped = previousPages
-    .map((p) => ({ ...(currentByPage.get(p.key) ?? { ...EMPTY, key: p.key }), previousClicks: p.clicks }))
-    .filter((p) => p.clicks < p.previousClicks)
-    .sort((a, b) => b.previousClicks - b.clicks - (a.previousClicks - a.clicks))
-    .slice(0, 10);
 
+  let merged = rows;
+  if (compared) {
+    const before = new Map(previousRows.map((r) => [r.key, r.clicks]));
+    const seen = new Set(rows.map((r) => r.key));
+    merged = [
+      ...rows.map((r) => ({ ...r, previousClicks: before.get(r.key) ?? 0 })),
+      // Lost entirely: clicks before, not one impression now.
+      ...previousRows.filter((r) => r.clicks > 0 && !seen.has(r.key)).map((r) => ({ ...EMPTY, key: r.key, previousClicks: r.clicks })),
+    ];
+  }
   return {
     property,
-    ...w,
     current: current[0] ?? EMPTY,
     previous: previous[0] ?? EMPTY,
-    queries,
-    pages: withBefore.slice(0, SEO_TOP_ROWS),
-    dropped,
+    rows: sortSeoRows(merged, query.sort, query.dir),
+    countries: countries.map((c) => c.key),
   };
 }
 
-/** The report for the settled window ending three days before `now`, kept six hours; never throws. */
-export async function readSearchConsole(env: Credentials, now: Date, fetchImpl: typeof fetch = fetch): Promise<SeoAnswer> {
+async function loadInspection(env: Credentials, url: string, language: string, fetchImpl: typeof fetch): Promise<SeoInspection> {
+  const { headers, property } = await connect(env, fetchImpl);
+  if (!underProperty(url, property)) throw new SeoNotRead("outside");
+  const answer = await fetchImpl(INSPECT, { method: "POST", headers, body: JSON.stringify({ inspectionUrl: url, siteUrl: property, languageCode: language }) });
+  if (!answer.ok) throw await refusal(answer);
+  const body = (await answer.json().catch(() => ({}))) as {
+    inspectionResult?: {
+      inspectionResultLink?: string;
+      indexStatusResult?: Record<string, unknown>;
+      richResultsResult?: { verdict?: string; detectedItems?: { richResultType?: string }[] };
+    };
+  };
+  const result = body.inspectionResult ?? {};
+  const index = result.indexStatusResult ?? {};
+  const text = (name: string) => (typeof index[name] === "string" ? (index[name] as string) : "");
+  const list = (name: string) => (Array.isArray(index[name]) ? (index[name] as unknown[]).filter((item): item is string => typeof item === "string") : []);
+  const rich = result.richResultsResult;
+  return {
+    verdict: text("verdict"),
+    coverageState: text("coverageState"),
+    indexingState: text("indexingState"),
+    robotsTxtState: text("robotsTxtState"),
+    pageFetchState: text("pageFetchState"),
+    crawledAs: text("crawledAs"),
+    lastCrawlTime: text("lastCrawlTime"),
+    googleCanonical: text("googleCanonical"),
+    userCanonical: text("userCanonical"),
+    sitemaps: list("sitemap"),
+    referringUrls: list("referringUrls"),
+    richResults: rich ? { verdict: rich.verdict ?? "", items: (rich.detectedItems ?? []).map((item) => item.richResultType ?? "").filter(Boolean) } : null,
+    link: result.inspectionResultLink ?? "",
+  };
+}
+
+async function loadSitemaps(env: Credentials, fetchImpl: typeof fetch): Promise<SeoSitemap[]> {
+  const { headers, property } = await connect(env, fetchImpl);
+  const answer = await fetchImpl(`${API}/sites/${encodeURIComponent(property)}/sitemaps`, { headers });
+  if (!answer.ok) throw await refusal(answer);
+  const body = (await answer.json()) as {
+    sitemap?: { path?: string; lastSubmitted?: string; lastDownloaded?: string; isPending?: boolean; errors?: string; warnings?: string; contents?: { submitted?: string }[] }[];
+  };
+  return (body.sitemap ?? []).map((s) => ({
+    path: s.path ?? "",
+    lastSubmitted: s.lastSubmitted ?? "",
+    lastDownloaded: s.lastDownloaded ?? "",
+    isPending: s.isPending ?? false,
+    errors: Number(s.errors ?? 0),
+    warnings: Number(s.warnings ?? 0),
+    submitted: (s.contents ?? []).reduce((sum, c) => sum + Number(c.submitted ?? 0), 0),
+  }));
+}
+
+/** One reader's answer, kept `seconds` per key; outside a request (no data cache) it asks once, directly. Never throws. */
+async function kept<T>(env: Credentials, key: string[], seconds: number, load: () => Promise<T>): Promise<SeoAnswer<T>> {
   if (!env.GSC_OAUTH_CLIENT_ID || !env.GSC_OAUTH_CLIENT_SECRET || !env.GSC_OAUTH_REFRESH_TOKEN) return { ok: false, reason: "unconfigured" };
-  const reasonOf = (error: unknown) => (error instanceof SeoNotRead ? error.reason : "unexpected answer");
   try {
-    const report = await unstable_cache(() => load(env, now, fetchImpl), ["br-seo-report", env.APP_BASE_URL, seoWindows(now).to], {
-      revalidate: SEO_CACHE_SECONDS,
-    })();
-    return { ok: true, report };
+    return { ok: true, value: await unstable_cache(load, [...key, env.APP_BASE_URL], { revalidate: seconds })() };
   } catch (error) {
     if (error instanceof SeoNotRead) return { ok: false, reason: error.reason };
-    // No data cache here (outside a request): ask once, directly.
     try {
-      return { ok: true, report: await load(env, now, fetchImpl) };
+      return { ok: true, value: await load() };
     } catch (again) {
-      return { ok: false, reason: reasonOf(again) };
+      return { ok: false, reason: again instanceof SeoNotRead ? again.reason : "unexpected answer" };
     }
   }
+}
+
+/** The view a question asks for; the address to inspect is not part of it. */
+export function readSeoView(env: Credentials, query: SeoQuery, fetchImpl: typeof fetch = fetch): Promise<SeoAnswer<SeoView>> {
+  const asked = { ...query, inspect: "" };
+  return kept(env, ["br-seo-view", JSON.stringify(asked)], SEO_CACHE_SECONDS, () => loadView(env, asked, fetchImpl));
+}
+
+/** One address's place in Google's index, its messages in `language` (BCP-47). */
+export function inspectSeoUrl(env: Credentials, url: string, language: string, fetchImpl: typeof fetch = fetch): Promise<SeoAnswer<SeoInspection>> {
+  return kept(env, ["br-seo-inspect", url, language], SEO_INSPECT_CACHE_SECONDS, () => loadInspection(env, url, language, fetchImpl));
+}
+
+/** The sitemaps Google was given for the property. */
+export function readSeoSitemaps(env: Credentials, fetchImpl: typeof fetch = fetch): Promise<SeoAnswer<SeoSitemap[]>> {
+  return kept(env, ["br-seo-sitemaps"], SEO_CACHE_SECONDS, () => loadSitemaps(env, fetchImpl));
 }
