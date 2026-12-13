@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.75-2026-12-13 -->
+<!-- PROJECT_BASELINE: BR-V5.76-2026-12-13 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.75-2026-12-13`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.76-2026-12-13`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33006,3 +33006,13 @@ Baseline `BR-V5.74-2026-12-11`.
 **Refused.** A saved margin setting: the right margin is whatever Facebook shows on the reader's phone today, found by trying, and a setting would only remember one try. Guides drawn over the preview for a phone's crop: Facebook's own figures differ between pages, profiles and apps, and a wrong guide is worse than none.
 
 Baseline `BR-V5.75-2026-12-13`.
+
+## 1109. The listing's search result names the city and what people search for; every event names the club as organizer with its address and as performer
+
+**The owner, 2026-12-13:** «continue with the seo stuff» and «do seo magic in the meantime». Search Console, read through the club's account the same day: of 575 clicks in 28 days, the club's name brings nearly all — «brasov runners» at position 1.3 — while what a runner new to the club types stands far down: «alergare brasov» at 36, «cross brasov» 28, «cros brasov» 24, «comunitate alergători» 22, «concurs alergare» 35. The home page is off in production, so `/ro` redirects to the listing, and the listing's result read «Alergări · Brașov Runners» over its on-page intro. URL Inspection of the race's page: a valid Events result with two warnings, «Missing field url» and «Missing field performer».
+
+**Decision.** The listing's title and description are their own catalogue words, `Events.searchResult`, apart from the page's heading and intro: the platform's neutral, the club's in `club/messages` (§882) — «Alergări de grup gratuite în Brașov» / «Free group runs in Brașov», and a description that says «clubul de alergare din Brașov», weekly free group runs, mountain outings, cross-country races and competitions, and free sign-up. Every event's structured data names the club's entry with its `url` — the listing in the page's language, the address its own block names (§342) — and the same entry as `performer`: the club's runners are the people on the line, and no participant is named (BR-REQ-052-02 criterion 6).
+
+**Not code, left to the club:** a Google Business Profile; links to the site from the sponsors, race calendars and the club's social profiles; and the event titles typed in the admin — the 2025 race's slug still reads «crosul-aniversal…» from a typo in its title.
+
+Baseline `BR-V5.76-2026-12-13`.

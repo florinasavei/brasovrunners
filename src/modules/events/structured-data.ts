@@ -3,6 +3,7 @@ import { bareRegistrationNumber, CLUB_FOUNDED_ON, CLUB_FOUNDER_NAME, CLUB_PRESID
 import { CLUB_SHORT_NAME } from "@/theme/brand";
 import { coHostDescription, primaryCoHostLink, readCoHosts } from "./domain/co-hosts";
 import { effectiveMinimumAge } from "@/modules/registrations/domain/age";
+import { staticRouteUrl } from "@/modules/seo/alternates";
 import { forecastPlace } from "@/modules/weather/domain/place";
 import { CLUB_LOCALITY, HOME_COUNTRY } from "./domain/place";
 import type { PublicEvent } from "./repository";
@@ -131,6 +132,11 @@ export function toOffsetIsoString(date: Date, timeZone: string): string {
   return `${local}${offset}`;
 }
 
+/** The club as an event names it: its one `@id`, its name, and its listing's address when the page's language is known. */
+function clubEntry(organizationName: string, locale?: "ro" | "en") {
+  return { "@type": "SportsOrganization", "@id": clubId(), name: organizationName, ...(locale ? { url: staticRouteUrl(env.APP_BASE_URL, "/events", locale) } : {}) };
+}
+
 /**
  * The club, then the partners (§168): schema.org takes one organizer or several, and the
  * order is what says who holds the event. The club's entry is the same `@id` every event
@@ -139,9 +145,12 @@ export function toOffsetIsoString(date: Date, timeZone: string): string {
  * its first link if it named no site — and, on a page whose language is known, the partnership's
  * `description` in that language (§352), by the same both-or-neither reading the page's own card
  * uses (`coHostDescription`): the block never says in English what only the Romanian page says.
+ *
+ * The club's entry names its `url` too — the listing in the page's language, the address its own
+ * block names (§342) — which Google's event result reported missing (Search Console, 2026-12-13).
  */
 function organizers(event: PublicEvent, organizationName: string, locale?: "ro" | "en") {
-  const club = { "@type": "SportsOrganization", "@id": clubId(), name: organizationName };
+  const club = clubEntry(organizationName, locale);
   const coHosts = readCoHosts(event);
   if (coHosts.length === 0) return club;
   return [
@@ -285,6 +294,12 @@ export function sportsEventJsonLd(
     // first, the partners in the club's own order. A bare object when the club hosts alone,
     // because `organizer` is one value there and an array of one reads as a list of one.
     organizer: organizers(event, organizationName, locale),
+    /*
+      Who runs it: the club — its runners are the people on the line. Google's event result asks for
+      a `performer` and reported it missing (Search Console, 2026-12-13); no participant is ever
+      named here (criterion 6), only the club's own entry.
+    */
+    performer: clubEntry(organizationName, locale),
     ...costJsonLd(event, url),
     location: eventPlace(event),
     sport: "Running",
