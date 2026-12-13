@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.76` | The listing's search result names the city and what people search for; every event names the club as organizer with its address and as performer (§1109) |
 | `BR-V5.75` | «PR Kit»'s Facebook cover takes the margin the reader sets, drawn in the browser (§1108) |
 | `BR-V5.74` | «SEO» answers questions: a period, filters, breakdowns that open into each other, any column's order, a CSV and Google's index (§1107) |
 | `BR-V5.73` | «PR Kit» hands out a Facebook cover: the logo in the middle, with room for every crop (§1106) |
