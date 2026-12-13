@@ -514,8 +514,9 @@ describe("the brand assets the theme points at exist", () => {
     // thing that does. The emblem, not the whole logo: a tab is square, the lockup 3.4:1 —
     // and only what `logo.mark.icon` keeps, in its square (the owner, 2026-12-11: «just the
     // runners and the mountain»).
-    const emblem = readFileSync(join(process.cwd(), "public", LOGO.mark.src), "utf8");
-    const icon = readFileSync(join(process.cwd(), "src", "app", "icon.svg"), "utf8");
+    // Line endings aside: a Windows checkout writes either file with CRLF (`text=auto`), the script writes LF.
+    const emblem = readFileSync(join(process.cwd(), "public", LOGO.mark.src), "utf8").replace(/\r\n/g, "\n");
+    const icon = readFileSync(join(process.cwd(), "src", "app", "icon.svg"), "utf8").replace(/\r\n/g, "\n");
 
     expect(icon).toBe(iconSvg(emblem, LOGO.mark.icon));
     for (const id of LOGO.mark.icon?.hides ?? []) expect(icon).not.toContain(`id="${id}"`);

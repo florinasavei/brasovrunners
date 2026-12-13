@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.74-2026-12-11 -->
+<!-- PROJECT_BASELINE: BR-V5.75-2026-12-13 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.74-2026-12-11`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.75-2026-12-13`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32996,3 +32996,13 @@ Baseline `BR-V5.73-2026-12-11`.
 **Refused.** Submitting a sitemap or asking Google to index a page: both write, and would need a wider scope for a click Search Console already has. Country names: Search Console gives ISO alpha-3 codes, which the platform's `Intl` cannot name, and a 250-line table to translate them is more than «ROU» needs.
 
 Baseline `BR-V5.74-2026-12-11`.
+
+## 1108. «PR Kit»'s Facebook cover takes the margin the reader sets, drawn in the browser
+
+**The owner, 2026-12-11, the fixed cover of §1106 in use:** «so the facebook cover still looks cropped, I need to be able to set extra padding».
+
+**Decision.** Amends §1106. The cover is no longer a file `yarn brand:assets` writes: «Copertă Facebook» on the «PR Kit» page draws it on a canvas in the browser (`CoverMaker`), at the same 1640 × 624, the kit's own white-on-colour logo (`/brand/kit/<slug>-logo-white-on-primary.svg`, drawn as a vector at the size it lands at) in the middle of the club's colour. A slider sets the margin left and right of the logo, 120 to 640 pixels of the cover in steps of 20, starting at 440 — wider than §1106's 340 — and the picture follows at once; «PNG» saves the canvas as it is, through the calendar picture's own way of saving a canvas (§855), now one helper both use (`shared/ui/canvas-png.ts`). Nothing is stored and no route serves it: the logo it draws is the public kit file, and the page around it keeps its gate (`canOpenPrKit`, BR-REQ-060-01). The static PNG, its lock entry and the logo route's case for it are gone.
+
+**Refused.** A saved margin setting: the right margin is whatever Facebook shows on the reader's phone today, found by trying, and a setting would only remember one try. Guides drawn over the preview for a phone's crop: Facebook's own figures differ between pages, profiles and apps, and a wrong guide is worse than none.
+
+Baseline `BR-V5.75-2026-12-13`.
