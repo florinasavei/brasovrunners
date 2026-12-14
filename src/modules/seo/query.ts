@@ -76,6 +76,30 @@ export function dayBefore(now: Date, days: number): string {
   return iso(utcDay(now) - days * DAY_MS);
 }
 
+/** The calendar chips, in their order: the Monday-to-Sunday week before this one, last month, this month. */
+export const SEO_CALENDAR = ["lastWeek", "lastMonth", "thisMonth"] as const;
+export type SeoCalendarPeriod = (typeof SEO_CALENDAR)[number];
+
+/**
+ * The calendar periods (the owner, 2026-12-14: «vreau să pot pre-selecta gen ultima săptămână»), each as the reader's own two
+ * dates, so a chip is a link to them and the date boxes show what it chose. Whole calendar units, UTC days as every period
+ * here: last week's last days and last month's may not have settled yet (`SEO_SETTLE_DAYS`) and are read as Google has them;
+ * «Luna aceasta» ends on the last settled day and is left out while this month has none.
+ */
+export function seoCalendarPeriods(now: Date): { name: SeoCalendarPeriod; from: string; to: string }[] {
+  const today = utcDay(now);
+  const date = new Date(today);
+  const monday = today - ((date.getUTCDay() + 6) % 7) * DAY_MS;
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+  const periods: { name: SeoCalendarPeriod; from: number; to: number }[] = [
+    { name: "lastWeek", from: monday - 7 * DAY_MS, to: monday - DAY_MS },
+    { name: "lastMonth", from: Date.UTC(year, month - 1, 1), to: Date.UTC(year, month, 0) },
+    { name: "thisMonth", from: Date.UTC(year, month, 1), to: today - SEO_SETTLE_DAYS * DAY_MS },
+  ];
+  return periods.filter((period) => period.from <= period.to).map((period) => ({ name: period.name, from: iso(period.from), to: iso(period.to) }));
+}
+
 function parseDay(value: string): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const ms = Date.parse(`${value}T00:00:00Z`);

@@ -11000,6 +11000,9 @@
         "3m": "3 luni",
         "12m": "12 luni",
         "16m": "16 luni",
+        "lastWeek": "Săptămâna trecută",
+        "lastMonth": "Luna trecută",
+        "thisMonth": "Luna aceasta",
         "custom": "Datele tale"
       },
       "filters": {

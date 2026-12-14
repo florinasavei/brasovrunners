@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSeoCsv } from "@/modules/seo/csv";
-import { parseSeoQuery, type SeoRow, seoSearch, seoWindows, sortSeoRows } from "@/modules/seo/query";
+import { parseSeoQuery, type SeoRow, seoCalendarPeriods, seoSearch, seoWindows, sortSeoRows } from "@/modules/seo/query";
 
 const NOW = new Date("2026-12-11T09:00:00Z");
 
@@ -14,6 +14,26 @@ describe("«SEO»: the question is the address", () => {
     expect(seoWindows(NOW, "7d")).toEqual({ from: "2026-12-02", to: "2026-12-08", previousFrom: "2026-11-25", previousTo: "2026-12-01" });
     expect(seoWindows(NOW, "3m")).toMatchObject({ from: "2026-09-09", to: "2026-12-08", previousTo: "2026-09-08" });
     expect(seoWindows(NOW, "16m")).toMatchObject({ from: "2025-08-09", to: "2026-12-08" });
+  });
+
+  it("offers last week, last month and this month as the reader's own dates, each one a period the address keeps", () => {
+    // Friday 11 December 2026: the week before is Monday 30 November to Sunday 6 December.
+    expect(seoCalendarPeriods(NOW)).toEqual([
+      { name: "lastWeek", from: "2026-11-30", to: "2026-12-06" },
+      { name: "lastMonth", from: "2026-11-01", to: "2026-11-30" },
+      { name: "thisMonth", from: "2026-12-01", to: "2026-12-08" },
+    ]);
+    for (const period of seoCalendarPeriods(NOW)) {
+      expect(parseSeoQuery({ from: period.from, to: period.to }, NOW), period.name).toMatchObject({ period: "custom", from: period.from, to: period.to });
+    }
+    // On a Monday the week before ends yesterday; in January last month is December of the year before.
+    expect(seoCalendarPeriods(new Date("2027-01-04T06:00:00Z")).slice(0, 2)).toEqual([
+      { name: "lastWeek", from: "2026-12-28", to: "2027-01-03" },
+      { name: "lastMonth", from: "2026-12-01", to: "2026-12-31" },
+    ]);
+    // In a month's first days nothing of it has settled yet: no «Luna aceasta».
+    expect(seoCalendarPeriods(new Date("2027-01-03T06:00:00Z")).map((period) => period.name)).toEqual(["lastWeek", "lastMonth"]);
+    expect(seoCalendarPeriods(new Date("2027-01-04T06:00:00Z")).map((period) => period.name)).toEqual(["lastWeek", "lastMonth", "thisMonth"]);
   });
 
   it("takes two good dates as the reader's own period, and falls back to 28 days for bad ones", () => {
