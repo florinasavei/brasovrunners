@@ -129,7 +129,7 @@
     },
     {
       "on": "2026-09-16",
-      "url": "https://lookup.icann.org/en/lookup?name={domain}",
+      "url": "https://www.whois.com/whois/{domain}",
       "title": "WHOIS",
       "ro": "Se cumpără domeniul {domain} (WHOIS) pentru „{legalName}”; a doua zi, site-ul clubului e online pe el",
       "en": "The domain {domain} (WHOIS) is bought for “{legalName}”; the next day, the club's site goes live on it"
