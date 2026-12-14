@@ -3,13 +3,13 @@
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import MuiLink from "@mui/material/Link";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { type FormEvent, useEffect, useState, useSyncExternalStore } from "react";
+import SubmitButton from "@/shared/ui/SubmitButton";
 import { adTagAllowedOn } from "../domain/pages";
 import { AD_CHOICE_EVENT, type AdConsentAnswer, ensureAdTag, readAdConsent, withdrawAdTag, writeAdConsent } from "./ad-tag";
 
@@ -61,6 +61,10 @@ export default function AdConsent({ tagId, privacyHref, words }: { tagId: string
     setReopened(false);
     window.dispatchEvent(new Event(ANSWER_EVENT));
   };
+  const answerWith = (event: FormEvent<HTMLFormElement>, next: AdConsentAnswer) => {
+    event.preventDefault();
+    choose(next);
+  };
 
   return (
     <Paper
@@ -77,13 +81,16 @@ export default function AdConsent({ tagId, privacyHref, words }: { tagId: string
           <MuiLink href={privacyHref}>{words.privacy}</MuiLink>
         </Typography>
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, justifyContent: "flex-end" }}>
-          {/* Its two glyphs imported by name, never the backoffice registry (`action-icons.ts` stays off public pages, §318). */}
-          <Button variant="outlined" startIcon={<CloseIcon />} onClick={() => choose("denied")} data-testid="ad-consent-refuse">
-            {words.refuse}
-          </Button>
-          <Button variant="outlined" startIcon={<CheckIcon />} onClick={() => choose("granted")} data-testid="ad-consent-accept">
-            {words.accept}
-          </Button>
+          {/*
+            The house's SubmitButton (§694), each in a form of its own that answers in the browser and posts nothing; its two
+            glyphs imported by name, never the backoffice registry (`action-icons.ts` stays off public pages, §318).
+          */}
+          <form data-testid="ad-consent-refuse" onSubmit={(event) => answerWith(event, "denied")}>
+            <SubmitButton label={words.refuse} pendingLabel={words.refuse} glyph={CloseIcon} variant="outlined" />
+          </form>
+          <form data-testid="ad-consent-accept" onSubmit={(event) => answerWith(event, "granted")}>
+            <SubmitButton label={words.accept} pendingLabel={words.accept} glyph={CheckIcon} variant="outlined" />
+          </form>
         </Box>
       </Stack>
     </Paper>
