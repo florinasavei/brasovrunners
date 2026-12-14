@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.80-2026-12-14
+
+- «SEO»: the filters offer «Săptămâna trecută», «Luna trecută» and «Luna aceasta» beside the rolling periods; each fills «De la» and «Până la» with its own dates. §1113.
 ## BR-V5.79-2026-12-14
 
 - Bing Webmaster Tools can verify the site: `BING_SITE_VERIFICATION` on the host writes its `msvalidate.01` meta tag into every page. §1112.

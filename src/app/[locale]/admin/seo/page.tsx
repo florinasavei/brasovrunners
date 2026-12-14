@@ -33,6 +33,7 @@ import {
   type SeoRow,
   type SeoSort,
   type SeoTotals,
+  seoCalendarPeriods,
   seoSearch,
 } from "@/modules/seo/query";
 import { inspectSeoUrl, readSeoSitemaps, readSeoView, SEO_SHOWN_ROWS } from "@/modules/seo/search-console";
@@ -116,6 +117,8 @@ export default async function SeoPage({ params, searchParams }: Props) {
 
   const now = new Date();
   const query = parseSeoQuery(await searchParams, now);
+  const calendar = seoCalendarPeriods(now);
+  const calendarChosen = calendar.some((period) => query.period === "custom" && query.from === period.from && query.to === period.to);
   const t = await getTranslations("Admin");
   const format = await getFormatter();
   const path = getPathname({ locale, href: "/admin/seo" });
@@ -216,7 +219,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
     <Panel glyph="seoFilters" title={t("seo.filters.title")} intro={t("seo.filters.intro")} id="filters" data-testid="seo-filters">
       <Stack spacing={2}>
         <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }} role="group" aria-label={t("seo.period.label")} data-testid="seo-periods">
-          {SEO_PERIODS.filter((period) => period !== "custom" || query.period === "custom").map((period) => (
+          {SEO_PERIODS.filter((period) => period !== "custom" || (query.period === "custom" && !calendarChosen)).map((period) => (
             <ChipLink
               key={period}
               href={period === "custom" ? href() : href({ period })}
@@ -226,6 +229,20 @@ export default async function SeoPage({ params, searchParams }: Props) {
               keepScroll
             />
           ))}
+          {/* A calendar chip is the reader's own two dates (`seoCalendarPeriods`): chosen while the period is exactly them. */}
+          {calendar.map((period) => {
+            const chosen = query.period === "custom" && query.from === period.from && query.to === period.to;
+            return (
+              <ChipLink
+                key={period.name}
+                href={href({ period: "custom", from: period.from, to: period.to })}
+                label={t(`seo.period.${period.name}`)}
+                active={chosen}
+                current={chosen ? "page" : undefined}
+                keepScroll
+              />
+            );
+          })}
         </Stack>
         <Box component="form" method="get" action={path} role="search" aria-label={t("seo.filters.label")} data-testid="seo-filter-form">
           <Carried query={query} drop={["q", "qop", "p", "pop", "country", "device", "from", "to"]} />
