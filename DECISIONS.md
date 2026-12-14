@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.78-2026-12-14 -->
+<!-- PROJECT_BASELINE: BR-V5.79-2026-12-14 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.78-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.79-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33038,3 +33038,13 @@ Baseline `BR-V5.77-2026-12-14`.
 **Refused.** Google Analytics, remarketing and personalised ads: more data than one count needs. Enhanced conversions: they hash the address and send it. A banner drawn on the server: it would flash at everybody who already answered. QA's variables: a test registration must never count.
 
 Baseline `BR-V5.78-2026-12-14`.
+
+## 1112. «SEO»: «Săptămâna trecută», «Luna trecută» and «Luna aceasta» beside the rolling periods
+
+**The owner, 2026-12-14**, on the filters of «SEO» (§1107): «Aici vreau să pot pre-selecta gen ultima săptămână» — asked whether that was the rolling «7 zile» already there, the answer was calendar weeks and months.
+
+**Decision.** Three more chips after the rolling ones: the Monday-to-Sunday week before this one, last month, this month up to its last settled day (`seoCalendarPeriods` in `seo/query.ts`). Each is the reader's own two dates, so the chip is a link to `?from=…&to=…`, the date boxes show what it chose, and the address keeps exactly that view; a chip is lit while the period is exactly its dates, and the «Datele tale» chip is not drawn then. Whole calendar units in UTC days, as every period on the page: last week's last days and last month's may not have settled yet (`SEO_SETTLE_DAYS`) and are read as Google has them; «Luna aceasta» is left out in a month's first days, while nothing of it has settled. The comparison stays the same number of days just before.
+
+**Refused.** New `period` values parsed from the address: a calendar period is two dates, and the dates already are the reader's own period — one more name for them would be a second way to say the same view. Filling the date boxes for the rolling chips too: the «16 luni» window starts before the boxes' earliest day, so the form would refuse its own preset.
+
+Baseline `BR-V5.79-2026-12-14`.

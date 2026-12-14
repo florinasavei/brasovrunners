@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.79-2026-12-14
+
+- «SEO»: the filters offer «Săptămâna trecută», «Luna trecută» and «Luna aceasta» beside the rolling periods; each fills «De la» and «Până la» with its own dates. §1112.
 ## BR-V5.78-2026-12-14
 
 - **Free Google ads, measured with consent** — with the club's Google Ads tag set and the privacy notice approved, the site asks «Accept» / «Refuz» once; only after «Accept» does Google's tag load, and a sent registration counts for the ads, with no name or address. Never on email-link pages, the backoffice or the members' zone; «Cookie-uri și reclame» in the footer changes the answer. §1111.
