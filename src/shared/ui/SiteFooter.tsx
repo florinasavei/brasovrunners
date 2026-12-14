@@ -224,7 +224,7 @@ export default async function SiteFooter() {
   const social = await clubSocialLinks();
   // «Telefon public» (§565): beside «Scrie-ne» in the fold while one is set, never a column of its own (§582).
   const phone = await cachedPublicPhone();
-  // «Cookie-uri și reclame» (§NNN): the consent banner's way back, while the banner may be asked at all.
+  // «Cookie-uri și reclame» (§1111): the consent banner's way back, while the banner may be asked at all.
   const adTag = await adTagOnSite();
   const adConsent = await getTranslations("AdConsent");
 

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.77-2026-12-14 -->
+<!-- PROJECT_BASELINE: BR-V5.78-2026-12-14 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.77-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.78-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -2873,7 +2873,7 @@ never bills — its «Billing» page reads «We don't bill you» — and never a
 account. Use only the Ad Grants account (its Customer ID is in the club's own notes, never here); the other accounts the
 same sign-in lists, «Setup in progress», are ordinary paid ones and stay unfinished. Ad Grants requires that the ads count
 registrations, so the site measures one thing — «Înscriere trimisă» — and only for visitors who press «Accept»
-(`DECISIONS.md` §NNN). The steps:
+(`DECISIONS.md` §1111). The steps:
 
 1. **The conversion, in Google Ads.** «Goals» → «Conversions» → «New conversion action» → «Website» → set it up by hand:
    category «Submit lead form», name «Înscriere trimisă», value «Don't use a value», count «One». «Use Google tag» then shows

@@ -5,7 +5,7 @@ import { env } from "@/shared/config/env";
 export type AdTag = { tagId: string; conversionLabel: string | undefined };
 
 /**
- * The club's Google Ads tag while it may be offered (§NNN): `GOOGLE_ADS_TAG_ID` set and the privacy notice in force naming
+ * The club's Google Ads tag while it may be offered (§1111): `GOOGLE_ADS_TAG_ID` set and the privacy notice in force naming
  * `{{adMeasurement}}` in every language. Null otherwise — and with no tag set nothing is read at all, so a deployment
  * without one pays nothing. The database away counts as silent: no banner, never a broken page.
  */

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.77-2026-12-14 -->
+<!-- PROJECT_BASELINE: BR-V5.78-2026-12-14 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.77-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.78-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33026,3 +33026,15 @@ Baseline `BR-V5.76-2026-12-13`.
 **Tests.** The content, club and about-page tests, unchanged: they build the step from a made-up lookup address, and none pins ICANN's.
 
 Baseline `BR-V5.77-2026-12-14`.
+
+## 1111. Google Ad Grants: a consent banner, Google's tag only after «Accept», one «Înscriere trimisă» per form sent — all behind the privacy notice
+
+**The owner, 2026-12-13/14:** «we have google goodstack», then, after the club's Gmail showed Ad Grants activated on 2026-11-03 and an account that never bills («We don't bill you»): «make sure it is free», «make sure i never get charged man» and «do it al». Google for Nonprofits verified the association through Goodstack; Ad Grants gives it free search ads, which is what reaches the searches the club ranks far down on («alergare brasov» at 36, «cros brasov» 24, §1109). Ad Grants requires accurate conversion tracking — at least one recorded conversion a month — and §1105's refusal of Google Analytics stands: it was refused because the privacy notice did not describe it and a third party's script has no place on a token page.
+
+**Decision.** One measurement, of one thing, under consent. `GOOGLE_ADS_TAG_ID` (`AW-…`) and `GOOGLE_ADS_CONVERSION_LABEL` on the production project; a value of the wrong shape counts as unset, so a typo turns the measurement off and never the site. With the tag set, the layout draws a consent banner (`ad-measurement/ui/AdConsent.tsx`) only while the privacy notice in force names `{{adMeasurement}}` in every language (`describesAdMeasurement`, the newsletter's pattern, §445) — the club's approval is the switch. «Refuz» and «Accept» side by side, the same size; the answer in `localStorage`, never sent; nothing loads from Google before «Accept». Under «Accept» Google's tag loads with ads storage and the conversion's data granted, personalisation, analytics and Google signals off. The register form's screen after a form just posted (its facts cookie, never a typed `?submitted=1`) sends one conversion, once per screen per tab, with no name, address or event data. The tag never loads on a page an email's link opens or what follows from one (every internal route under `/registrations`, `/newsletter`, `/vin`, `/volunteers/agreement`, `/volunteers/guardian`, any `[token]` route — `AGENTS.md` §12.8), nor in the backoffice, the members' zone or the sign-in. «Cookie-uri și reclame» in the footer's fold opens the banner again; «Refuz» after «Accept» tells Google at once and drops its `_gcl` cookies. The platform's privacy notice gains one paragraph in section 10 — what Google Ireland Ltd. receives after «Accept», never a name, an address or a form's answer, Google as an independent controller, the transfer under the EU-US Data Privacy Framework, the pages it never loads on, the basis (consent, art. 6(1)(a) GDPR and art. 4(5) of Legea 506/2004) — and the section's first sentence no longer says «no advertising». `/admin/tasks` carries «Nota de confidențialitate: reclamele Google» while the tag is set and the notice is silent. `SETUP.md` §49 has the steps: the conversion in Google Ads, the two variables, the approval, the campaigns.
+
+**Free, and kept free.** The Ad Grants account has no payment method and Google never asks for one; the two unfinished «Setup in progress» accounts the same sign-in lists are ordinary paid ones and stay unfinished. The repository names no account number.
+
+**Refused.** Google Analytics, remarketing and personalised ads: more data than one count needs. Enhanced conversions: they hash the address and send it. A banner drawn on the server: it would flash at everybody who already answered. QA's variables: a test registration must never count.
+
+Baseline `BR-V5.78-2026-12-14`.

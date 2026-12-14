@@ -28,7 +28,7 @@ function subscribe(onChange: () => void): () => void {
 type Words = { label: string; text: string; privacy: string; accept: string; refuse: string };
 
 /**
- * The consent banner for the club's Google Ads measurement (§NNN), drawn by the layout only while `GOOGLE_ADS_TAG_ID` is set
+ * The consent banner for the club's Google Ads measurement (§1111), drawn by the layout only while `GOOGLE_ADS_TAG_ID` is set
  * and the privacy notice in force names `{{adMeasurement}}`.
  *
  * Asked once, on a page where the tag may load (`adTagAllowedOn`): «Refuz» and «Accept» side by side, the same size, so

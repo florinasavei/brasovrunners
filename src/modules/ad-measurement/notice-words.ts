@@ -5,7 +5,7 @@ const en = catalogueOf("en");
 const ro = catalogueOf("ro");
 
 /**
- * The privacy notice's `{{adMeasurement}}` (§NNN): the footer's own words where a visitor changes their answer, quoted —
+ * The privacy notice's `{{adMeasurement}}` (§1111): the footer's own words where a visitor changes their answer, quoted —
  * „Cookie-uri și reclame” — read from the catalogue the footer reads, so the approved sentence names exactly the link on the
  * page. Outside a request, like `notifications/fallback-notice-words.ts`, for the legal pages, the declaration and the signed PDF.
  */

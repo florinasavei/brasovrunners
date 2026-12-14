@@ -693,7 +693,7 @@ export async function cachedNewsletterOffered(now: Date): Promise<boolean> {
 }
 
 /**
- * Whether the consent banner may be drawn and the Google Ads tag load behind its «Accept» (§NNN): the privacy notice in force
+ * Whether the consent banner may be drawn and the Google Ads tag load behind its «Accept» (§1111): the privacy notice in force
  * describes the measurement (`describesAdMeasurement`), in every language — `cachedNewsletterOffered`'s reading, so an
  * approval opens the banner the moment the notice itself changes. `noticeDescribesAdMeasurement` is the uncached twin `/admin/tasks` asks.
  */

@@ -169,7 +169,7 @@ export default async function RegisterPage({ params, searchParams }: Props) {
   // Only meaningful on the screen that follows a successful submit (§224): the inbox to open
   // and the first name to greet, from the form just posted, never from the registrations table.
   const submittedFacts = submitted ? await readSubmittedFacts() : null;
-  // «Înscriere trimisă» for the club's Google Ads (§NNN): only on the screen a form just posted reaches (its facts cookie), never a typed `?submitted=1`.
+  // «Înscriere trimisă» for the club's Google Ads (§1111): only on the screen a form just posted reaches (its facts cookie), never a typed `?submitted=1`.
   const adTag = submittedFacts ? await adTagOnSite() : null;
 
   /**

@@ -469,7 +469,7 @@ export const RAFFLE_GROUPS_MERGE_FIELD = "raffleGroups";
 export const RAFFLE_MERGE_FIELD = "raffle";
 
 /**
- * The privacy notice's marker for the club's Google Ads measurement (§NNN): filled, when the notice is shown, with the
+ * The privacy notice's marker for the club's Google Ads measurement (§1111): filled, when the notice is shown, with the
  * footer's own words where a visitor changes their answer, quoted (`ad-measurement/notice-words.ts#adMeasurementClause`) —
  * „Cookie-uri și reclame” / “Cookies and ads” — in section 10's paragraph that says what Google receives once the visitor
  * presses «Accept», why, on which pages it never loads, and how to change the answer. The switch, `{{newsletterTopics}}`'
@@ -1063,7 +1063,7 @@ export function describesGmailFallback(body: unknown): boolean {
 }
 
 /**
- * Whether a privacy notice describes the club's Google Ads measurement (§NNN): it names `{{adMeasurement}}`. The gate for the
+ * Whether a privacy notice describes the club's Google Ads measurement (§1111): it names `{{adMeasurement}}`. The gate for the
  * consent banner and the tag behind its «Accept» — the club's approval of such a text is the switch, as for the newsletter
  * (§445). Pure; the caller asks it of the notice in force, in every language.
  */

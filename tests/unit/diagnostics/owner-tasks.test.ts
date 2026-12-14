@@ -794,7 +794,7 @@ describe("owner tasks", () => {
     }
   });
 
-  /** §NNN — the Google Ads banner waits on a notice that names `{{adMeasurement}}`; open while the tag is set, absent with neither. */
+  /** §1111 — the Google Ads banner waits on a notice that names `{{adMeasurement}}`; open while the tag is set, absent with neither. */
   it("keeps the Google Ads notice row open while the tag is set and the notice in force is silent, and says what to approve and why", () => {
     expect(stateOf({ ...LAUNCHED, adMeasurementDescribed: false }, "adMeasurementNotice")).toBe("open");
     expect(stateOf(LAUNCHED, "adMeasurementNotice")).toBe("done");

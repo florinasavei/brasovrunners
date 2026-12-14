@@ -2,7 +2,7 @@ import { routing } from "@/i18n/routing";
 import { isPrivatePath } from "@/shared/security/private-paths";
 
 /**
- * Where the Google Ads tag may load (§NNN), and so where the consent banner is asked at all.
+ * Where the Google Ads tag may load (§1111), and so where the consent banner is asked at all.
  *
  * Never on a page an email's link opens, nor on the pages that follow from one: `AGENTS.md` §12.8 keeps every third party's
  * script off a token page, and a token in the address would reach Google with the page's URL. Never in the backoffice, the
@@ -48,7 +48,7 @@ function refusedRoutes(): RegExp[] {
 
 const REFUSED = refusedRoutes();
 
-/** Whether the Google Ads tag may load on this path (§NNN). Pure. */
+/** Whether the Google Ads tag may load on this path (§1111). Pure. */
 export function adTagAllowedOn(pathname: string): boolean {
   if (isPrivatePath(pathname)) return false;
   return !REFUSED.some((pattern) => pattern.test(pathname));

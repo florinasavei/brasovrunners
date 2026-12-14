@@ -377,7 +377,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: RAFFLE_MERGE_FIELD,
     example: inBoth((locale) => raffleClause(locale)),
   },
-  // The privacy notice's marker for the club's Google Ads measurement (§NNN): the footer's link where a visitor changes their
+  // The privacy notice's marker for the club's Google Ads measurement (§1111): the footer's link where a visitor changes their
   // answer, and the switch — the consent banner, and the tag behind its «Accept», wait for a notice naming it (`describesAdMeasurement`).
   {
     token: `{{${AD_MEASUREMENT_MERGE_FIELD}}}`,

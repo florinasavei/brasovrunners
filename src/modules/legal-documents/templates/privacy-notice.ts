@@ -201,7 +201,7 @@
  * `{{teamPage}}` in section 4 (§459) is the team page's name in the reader's language and the
  * marker `/admin/tasks` reads: a notice that names it describes the page's cards and photographs.
  *
- * `{{adMeasurement}}` in section 10 (§NNN) is the footer's «Cookie-uri și reclame», quoted, in the paragraph on the club's
+ * `{{adMeasurement}}` in section 10 (§1111) is the footer's «Cookie-uri și reclame», quoted, in the paragraph on the club's
  * Google Ads measurement (Google Ad Grants): asked by a banner, nothing loaded before «Accept», what Google receives once it
  * is pressed — never a name, an address or a form's answer —, Google as an independent controller, the pages it never loads
  * on, and how to change the answer. Section 10's first sentence makes room for it. It is also the switch: the banner and the

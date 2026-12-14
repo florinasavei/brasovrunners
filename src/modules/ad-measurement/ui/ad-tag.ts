@@ -1,5 +1,5 @@
 /**
- * The visitor's answer to the consent banner, and Google's tag behind it (§NNN). Browser-only: every function here is called
+ * The visitor's answer to the consent banner, and Google's tag behind it (§1111). Browser-only: every function here is called
  * from an effect or a press, never while rendering.
  *
  * The answer is one value in `localStorage`, never sent to the club: «Accept» or «Refuz». Storing it needs no consent of its

@@ -270,7 +270,7 @@ export const envSchema = z
     TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 
     /**
-     * The club's Google Ads measurement (§NNN; Google Ad Grants, free for the ONG). `GOOGLE_ADS_TAG_ID` is the account's
+     * The club's Google Ads measurement (§1111; Google Ad Grants, free for the ONG). `GOOGLE_ADS_TAG_ID` is the account's
      * tag, `AW-` and digits; `GOOGLE_ADS_CONVERSION_LABEL` is the label of the conversion «Înscriere trimisă» that
      * Google Ads gives beside it. Both public — the page itself sends them to Google. Without the tag nothing is drawn;
      * with it, the consent banner shows only while the privacy notice in force names `{{adMeasurement}}`, and Google's

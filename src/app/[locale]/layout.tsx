@@ -166,7 +166,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   // «Aspectul nou» (§708): the facelift's scope on <html> and the club's accent as the primary (pink by default) — nothing at all while off.
   const look = await cachedSiteLook();
   const lookStyle = siteLookStyle(look);
-  // The club's Google Ads measurement (§NNN): the consent banner, only while the tag is set and the notice in force describes it.
+  // The club's Google Ads measurement (§1111): the consent banner, only while the tag is set and the notice in force describes it.
   const adTag = await adTagOnSite();
   const adConsent = await getTranslations({ locale, namespace: "AdConsent" });
 

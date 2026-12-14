@@ -398,7 +398,7 @@ export async function noticeDescribesResults<T extends Record<string, unknown>>(
 }
 
 /**
- * Whether the privacy notice in force describes the club's Google Ads measurement (§NNN, `describesAdMeasurement`) — in every
+ * Whether the privacy notice in force describes the club's Google Ads measurement (§1111, `describesAdMeasurement`) — in every
  * language, like `noticeDescribesResults`. For `/admin/tasks`; the public pages read the cached twin (`cachedAdMeasurementDescribed`).
  */
 export async function noticeDescribesAdMeasurement<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {

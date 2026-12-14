@@ -8,13 +8,13 @@ import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/temp
 import { DECLARATION_TOKENS } from "@/modules/legal-documents/templates/tokens";
 
 /**
- * §NNN — the club's Google Ads measurement (Google Ad Grants): a consent banner, Google's tag only after «Accept», one
+ * §1111 — the club's Google Ads measurement (Google Ad Grants): a consent banner, Google's tag only after «Accept», one
  * «Înscriere trimisă» per form sent, and none of it before the privacy notice in force names `{{adMeasurement}}`.
  */
 const text = (paragraph: string) => ({ sections: [{ paragraphs: [paragraph] }] });
 const paragraphs = (body: typeof privacyNoticeRo) => body.sections.flatMap((section) => section.paragraphs);
 
-describe("§NNN the privacy notice's marker for the club's Google Ads measurement", () => {
+describe("§1111 the privacy notice's marker for the club's Google Ads measurement", () => {
   it("is a merge field the platform's notice carries in both languages, and the legend lists", () => {
     expect(isMergeField("adMeasurement")).toBe(true);
     expect(describesAdMeasurement(privacyNoticeRo)).toBe(true);
@@ -67,7 +67,7 @@ describe("§NNN the privacy notice's marker for the club's Google Ads measuremen
   });
 });
 
-describe("§NNN where the Google Ads tag may load", () => {
+describe("§1111 where the Google Ads tag may load", () => {
   it("may load on the club's public pages, an event's page and its register form", () => {
     for (const path of ["/ro/evenimente", "/en/events", "/ro/evenimente/cros-2027", "/ro/evenimente/cros-2027/inscriere", "/en/events/cross-2027/register", "/ro/despre-noi", "/ro", "/en"]) {
       expect(adTagAllowedOn(path), path).toBe(true);

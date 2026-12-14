@@ -27,7 +27,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // «sportivii de top», as every text a participant reads names them (§917).
   // And on purpose again (§1017): one sentence in section 4's public-list paragraph — the wish to appear by name may also be told to
   // the organizers at the race-number desk, who record it (who and when kept), the person emailed at once the link to withdraw it.
-  // And on purpose again (§NNN): section 10's paragraph on the club's Google Ads measurement (`{{adMeasurement}}`), and the
+  // And on purpose again (§1111): section 10's paragraph on the club's Google Ads measurement (`{{adMeasurement}}`), and the
   // section's first sentence making room for it — «Fără analiză de trafic sau urmărire», the ads asked for below.
   PRIVACY_NOTICE: {
     ro: "737a6f31316ccfb98f42b0bae6fa487d753bb7c38929caa38c026f20f0ed34a2",
