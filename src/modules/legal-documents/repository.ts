@@ -40,6 +40,7 @@ import {
   describesNewsletter,
   describesPromotionalMaterials,
   describesPromotionalMaterialsShared,
+  describesAdMeasurement,
   describesResults,
   describesResultsNameAsk,
   describesRsvp,
@@ -394,6 +395,15 @@ export async function noticeDescribesVolunteers<T extends Record<string, unknown
 export async function noticeDescribesResults<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesResults(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force describes the club's Google Ads measurement (§1111, `describesAdMeasurement`) — in every
+ * language, like `noticeDescribesResults`. For `/admin/tasks`; the public pages read the cached twin (`cachedAdMeasurementDescribed`).
+ */
+export async function noticeDescribesAdMeasurement<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesAdMeasurement(notice.body));
 }
 
 /**

@@ -29,6 +29,8 @@ import { NO_WAITLIST, WAITLIST_FULL } from "@/modules/registrations/domain/waitl
 import { pausedNoteOf, PUBLIC_REGISTRATION_PAUSED } from "@/modules/registrations/domain/public-door";
 import { formatDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
+import { adTagOnSite } from "@/modules/ad-measurement/on-site";
+import AdConversion from "@/modules/ad-measurement/ui/AdConversion";
 import { routing } from "@/i18n/routing";
 import { registrationState } from "@/modules/events/domain/registration-window";
 import { datedOrNull } from "@/modules/events/domain/dated";
@@ -167,6 +169,8 @@ export default async function RegisterPage({ params, searchParams }: Props) {
   // Only meaningful on the screen that follows a successful submit (§224): the inbox to open
   // and the first name to greet, from the form just posted, never from the registrations table.
   const submittedFacts = submitted ? await readSubmittedFacts() : null;
+  // «Înscriere trimisă» for the club's Google Ads (§1111): only on the screen a form just posted reaches (its facts cookie), never a typed `?submitted=1`.
+  const adTag = submittedFacts ? await adTagOnSite() : null;
 
   /**
    * Which boxes to mark, when the server rejected the form.
@@ -422,6 +426,7 @@ export default async function RegisterPage({ params, searchParams }: Props) {
       {/* Where they are in the journey, and what happens next — the same component every page
           of this flow renders, so the answer never depends on which page they are looking at. */}
       <RegistrationJourney current={submitted && !sittingScreen ? "confirm" : "details"} />
+      {adTag?.conversionLabel && <AdConversion tagId={adTag.tagId} label={adTag.conversionLabel} screen={`register:${slug}`} />}
 
       {/* The five steps and the waiting list, folded: the journey above says where they are,
           this says the whole of it (`DECISIONS.md` §91). The waiting list's step speaks of a full

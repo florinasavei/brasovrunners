@@ -4612,7 +4612,8 @@
         "rsvpAskAnswerers": "Doar în nota de confidențialitate: numele butonului „Nu mă mai întreba la seria aceasta”, între ghilimele. Cu el în nota în vigoare, se întreabă „Vii?” și cei care au mai răspuns „Vin și eu!”",
         "rsvpMember": "Doar în nota de confidențialitate: semnul „{short}”, între ghilimele. Cu el în nota în vigoare, „Vin și eu!” are bifa „Sunt membru al grupului …”, iar „Cine vine” arată semnul lângă numele membrilor",
         "raffleGroups": "Doar în Regulamentul tombolei: cine poate participa, după bifele evenimentului de la „Cine poate participa la tombolă”",
-        "raffle": "Doar în nota de confidențialitate: numele formularului tombolei, între ghilimele. Cu el în nota în vigoare, înscrierea la tombolă se poate deschide"
+        "raffle": "Doar în nota de confidențialitate: numele formularului tombolei, între ghilimele. Cu el în nota în vigoare, înscrierea la tombolă se poate deschide",
+        "adMeasurement": "Doar în nota de confidențialitate: legătura din subsol „Cookie-uri și reclame”, între ghilimele. Cu el în nota în vigoare și eticheta Google Ads setată, apare bannerul de acord"
       },
       "removeBlockedReferenced": "Nu se poate nici retrage, nici șterge definitiv: {signatures}, {events} și {acknowledgements} depind de ea. «Șterge» de pe rândul ei o scoate din listă.",
       "removeBlockedCurrent": "În vigoare acum — nu se poate nici retrage, nici șterge. Aprobă întâi versiunea următoare; apoi aceasta se poate scoate.",
@@ -5540,6 +5541,16 @@
             "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Secțiunea 6 spune că un mesaj poate pleca prin Gmail-ul clubului (Google) când Mailgun refuză sau amână.",
             "Deschide ciorna, citește, completează ce a rămas, „Salvează ciorna”, apoi „Aprobă și publică”.",
             "De ce: numele, linkurile și PDF-ul semnat al unui participant ajung atunci la Google, iar nota trebuie s-o spună înainte. După aprobare comutatorul nu mai e gri."
+          ]
+        },
+        "adMeasurementNotice": {
+          "title": "Nota de confidențialitate: reclamele Google",
+          "todo": "Eticheta Google Ads e setată, dar nota în vigoare nu spune încă ce primește Google: bannerul de acord nu apare, iar reclamele clubului nu pot număra înscrierile.",
+          "done": "Nota în vigoare descrie măsurarea reclamelor Google: bannerul de acord apare, iar eticheta Google se încarcă doar după «Accept».",
+          "how": [
+            "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Secțiunea 10 spune ce primește Google după «Accept» și pe ce pagini nu se încarcă niciodată.",
+            "Deschide ciorna, citește, completează ce a rămas, „Salvează ciorna”, apoi „Aprobă și publică”.",
+            "De ce: Google Ad Grants cere ca înscrierile aduse de reclame să fie numărate, iar cookie-urile Google se pun doar cu acordul vizitatorului, pe care nota trebuie să-l descrie înainte."
           ]
         },
         "emailFailSafe": {
@@ -14263,6 +14274,13 @@
       "or": "sau"
     },
     "contactPage": "Scrie-ne"
+  },
+  "AdConsent": {
+    "label": "Cookie-uri și reclame",
+    "text": "Clubul face reclame gratuite pe Google pentru alergările lui. Dacă accepți, Google pune cookie-uri ca să ne spună câte înscrieri aduc reclamele: doar numere, fără reclame personalizate.",
+    "privacy": "Nota de confidențialitate",
+    "accept": "Accept",
+    "refuse": "Refuz"
   },
   "Llms": {
     "section": "Română",

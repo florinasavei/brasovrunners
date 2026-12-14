@@ -270,6 +270,17 @@ export const envSchema = z
     TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 
     /**
+     * The club's Google Ads measurement (§1111; Google Ad Grants, free for the ONG). `GOOGLE_ADS_TAG_ID` is the account's
+     * tag, `AW-` and digits; `GOOGLE_ADS_CONVERSION_LABEL` is the label of the conversion «Înscriere trimisă» that
+     * Google Ads gives beside it. Both public — the page itself sends them to Google. Without the tag nothing is drawn;
+     * with it, the consent banner shows only while the privacy notice in force names `{{adMeasurement}}`, and Google's
+     * script loads only after the visitor's «Accept». Without the label the tag loads and no conversion is sent. A value
+     * of the wrong shape counts as unset (`.catch`), so a typo on the host turns the measurement off, never the site.
+     */
+    GOOGLE_ADS_TAG_ID: z.string().trim().regex(/^AW-\d{6,}$/).optional().catch(undefined),
+    GOOGLE_ADS_CONVERSION_LABEL: z.string().trim().regex(/^[A-Za-z0-9_-]{4,}$/).optional().catch(undefined),
+
+    /**
      * «Tradu din română» (`DECISIONS.md` §464): which engine fills an English box from the
      * Romanian one. `deepl` by default — one DeepL key with a one-time credit of 1 000 000 characters that
      * does not renew (§497), the owner's choice for an ONG — and live only once `DEEPL_API_KEY` is set; `off` hides every button

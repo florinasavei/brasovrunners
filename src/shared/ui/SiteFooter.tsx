@@ -13,6 +13,8 @@ import { weatherListWords } from "@/modules/weather/words";
 import { telHref } from "@/modules/contact/domain/public-phone";
 import { cachedPublicPhone, cachedShownContactAddresses } from "@/modules/public-cache/reads";
 import { clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
+import { adTagOnSite } from "@/modules/ad-measurement/on-site";
+import AdChoiceLink from "@/modules/ad-measurement/ui/AdChoiceLink";
 import { env } from "@/shared/config/env";
 import { CLUB_NAME } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
@@ -222,6 +224,9 @@ export default async function SiteFooter() {
   const social = await clubSocialLinks();
   // «Telefon public» (§565): beside «Scrie-ne» in the fold while one is set, never a column of its own (§582).
   const phone = await cachedPublicPhone();
+  // «Cookie-uri și reclame» (§1111): the consent banner's way back, while the banner may be asked at all.
+  const adTag = await adTagOnSite();
+  const adConsent = await getTranslations("AdConsent");
 
   return (
     <Box
@@ -409,6 +414,7 @@ export default async function SiteFooter() {
                 {/* "My registrations" (BR-REQ-036-04): the one place a runner finds it without an email. A form rendered per request: never prefetched (§549). */}
                 <Link href="/registrations/mine" prefetch={false}>{footer("myRegistrations")}</Link>
                 {showFaq && !faqAfterContact && <Link href="/faq" data-testid="footer-faq">{footer("faq")}</Link>}
+                {adTag && <AdChoiceLink label={adConsent("label")} />}
                 {/* The members' zone (§591): the header's «Membri» moved here, after the standing links, with its glyph (§498);
                     rendered per request (the sign-in), so never prefetched (§549). */}
                 {showMembers && (
