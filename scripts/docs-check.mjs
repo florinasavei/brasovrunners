@@ -307,6 +307,9 @@ const PROVIDER_HOSTS = [
   "oauth2.googleapis.com",
   // Search Console's URL Inspection API, the same account's «Indexare în Google» on «SEO»: Google's own, fixed.
   "searchconsole.googleapis.com",
+  // Google Ads' tag (§1111): its script, loaded in the browser only after the visitor's «Accept» and only while the privacy
+  // notice in force describes it; never on a token page. Google's own, fixed.
+  "www.googletagmanager.com",
 ];
 
 async function checkHostnameLiterals() {

@@ -84,6 +84,7 @@ export type TaskId =
   | "raffleNotice"
   | "teamAgreement"
   | "gmailFallbackNotice"
+  | "adMeasurementNotice"
   | "refusalTerms"
   | "teamPageNotice"
   | "raceDeclarations"
@@ -150,6 +151,7 @@ export const TASK_KIND: Record<TaskId, TaskKind> = {
   raffleNotice: "text",
   teamAgreement: "text",
   gmailFallbackNotice: "text",
+  adMeasurementNotice: "text",
   refusalTerms: "text",
   teamPageNotice: "text",
   raceDeclarations: "text",
@@ -421,6 +423,13 @@ export type OwnerTaskInputs = {
    * Mailgun se oprește» is greyed and a Mailgun stop holds participants' mail.
    */
   gmailFallbackDescribed: boolean;
+  /**
+   * Is the club's Google Ads tag set on this deployment (§1111, `GOOGLE_ADS_TAG_ID`), and does the notice in force, in every
+   * language, describe its measurement (`noticeDescribesAdMeasurement`)? Until it does, the consent banner is not drawn
+   * and the ads count no registration.
+   */
+  adTagConfigured: boolean;
+  adMeasurementDescribed: boolean;
   /**
    * Do the terms in force, in every language, carry the club's right to refuse a registration on
    * objective grounds (§636, §618, `termsDescribeRefusal`)? Until they do, the form's express box and
@@ -886,6 +895,17 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
       owner: "club",
       state: input.gmailFallbackDescribed ? "done" : "open",
     });
+    /*
+      The club's Google Ads measurement (§1111), the same shape: open while the tag is set and the notice in force is silent —
+      the banner is not drawn and nothing loads from Google, so nothing is refused and nobody is tracked —, done by itself the
+      day a notice naming `{{adMeasurement}}` takes effect, and absent while there is no tag and no such notice.
+    */
+    if (input.adTagConfigured || input.adMeasurementDescribed) {
+      push("adMeasurementNotice", {
+        owner: "club",
+        state: input.adMeasurementDescribed ? "done" : "open",
+      });
+    }
   }
 
   /*

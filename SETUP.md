@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.77-2026-12-14 -->
+<!-- PROJECT_BASELINE: BR-V5.78-2026-12-14 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.77-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.78-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -2865,3 +2865,28 @@ production. So the club's steps are:
    prima intrare»: `/admin/legal` then shows the template changed and the daily email «Șabloanele textelor legale s-au
    schimbat» names the undertaking — «Regenerează din șablon» on its card, read the draft, «Aprobă și publică» on its own
    page, a lawyer first, as in step 2. Until then the text in force keeps its words while the platform asks at every sign-in.
+
+## 49. Reclamele Google — Google Ad Grants, the consent banner and «Înscriere trimisă»
+
+The club is a verified ONG on Google for Nonprofits (Goodstack), and **Google Ad Grants** gives it free search ads: the account
+never bills — its «Billing» page reads «We don't bill you» — and never asks for a card; a page that asks for one is the wrong
+account. Use only the Ad Grants account (its Customer ID is in the club's own notes, never here); the other accounts the
+same sign-in lists, «Setup in progress», are ordinary paid ones and stay unfinished. Ad Grants requires that the ads count
+registrations, so the site measures one thing — «Înscriere trimisă» — and only for visitors who press «Accept»
+(`DECISIONS.md` §1111). The steps:
+
+1. **The conversion, in Google Ads.** «Goals» → «Conversions» → «New conversion action» → «Website» → set it up by hand:
+   category «Submit lead form», name «Înscriere trimisă», value «Don't use a value», count «One». «Use Google tag» then shows
+   the tag (`AW-` and digits) and the conversion's label.
+2. **The two variables, on the production Vercel project** (never QA: a test registration must not count):
+   `GOOGLE_ADS_TAG_ID` and `GOOGLE_ADS_CONVERSION_LABEL`, then a redeploy. A value of the wrong shape counts as unset.
+   With the tag set, `/admin/tasks` shows «Nota de confidențialitate: reclamele Google» until step 3.
+3. **The privacy notice, approved by the club.** `/admin/legal` → the «GDPR» card → «Regenerează din șablon»: section 10
+   gains the paragraph on Google Ads (`{{adMeasurement}}`), and its first sentence no longer says «fără reclame». A lawyer
+   reads it; «Aprobă și publică» in both languages. From that moment the banner appears to every visitor, on every page but
+   the ones an email's link opens, the backoffice and the members' zone; Google's script loads only after «Accept»;
+   «Cookie-uri și reclame» in the footer's fold opens the banner again.
+4. **The campaigns.** Two ad groups at least, two ads each, sitelinks, keywords a runner new to the club types («alergare
+   brasov», «alergare de grup brasov», «cros brasov», «concurs alergare brasov»). Ad Grants caps a click at about $2 unless the
+   bidding is «Maximize conversions», which step 1 makes possible, and keeps an account only while its ads are clicked by at
+   least 5% of those who see them.

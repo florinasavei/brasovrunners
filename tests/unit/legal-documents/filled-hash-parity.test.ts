@@ -27,10 +27,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // «sportivii de top», as every text a participant reads names them (§917).
   // And on purpose again (§1017): one sentence in section 4's public-list paragraph — the wish to appear by name may also be told to
   // the organizers at the race-number desk, who record it (who and when kept), the person emailed at once the link to withdraw it.
+  // And on purpose again (§1111): section 10's paragraph on the club's Google Ads measurement (`{{adMeasurement}}`), and the
+  // section's first sentence making room for it — «Fără analiză de trafic sau urmărire», the ads asked for below.
   PRIVACY_NOTICE: {
-    ro: "b5c61a66689d72c6ab217b3c49fc36857f43113ed8ebc77bf4af45304f4b0f06",
-    en: "9283b9a3be8c6e1d416a5c9b5fe6c180171892cf091a9f8448dbb01790a40813",
-    both: "9fdef0318510a7786f2464f01c285e27d9faed1ef32b867c8504cf22aa12b15f",
+    ro: "737a6f31316ccfb98f42b0bae6fa487d753bb7c38929caa38c026f20f0ed34a2",
+    en: "401dc38297193c50b8e54c7842d06672ccf368a0a3fc1a1d440394d1dc63a53b",
+    both: "be5532d59d85563d9b67d60c0c5633fc0fed588b4e4a1afe3328e24ca75979c9",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

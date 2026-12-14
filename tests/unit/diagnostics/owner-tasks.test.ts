@@ -61,6 +61,8 @@ const LAUNCHED: OwnerTaskInputs = {
   volunteersListDescribed: true,
   volunteersListEvents: 1,
   gmailFallbackDescribed: true,
+  adTagConfigured: true,
+  adMeasurementDescribed: true,
   refusalDescribed: true,
   teamPageDescribed: true,
   raceDeclarationsCurrent: true,
@@ -691,6 +693,7 @@ describe("owner tasks", () => {
       "volunteerMinorsTexts",
       "volunteersListNotice",
       "gmailFallbackNotice",
+      "adMeasurementNotice",
       "volunteerAgreement",
       "volunteerRoleChoicesAgreement",
       // §984: the raffle's rules and its notice, shown done while both are in force.
@@ -788,6 +791,21 @@ describe("owner tasks", () => {
       expect(Object.keys(item.broken).sort()).toEqual(["few", "one", "other"]);
       expect(Object.keys(item.todo).sort()).toEqual(["few", "one", "other"]);
       expect(item.how.length).toBeGreaterThan(0);
+    }
+  });
+
+  /** §1111 — the Google Ads banner waits on a notice that names `{{adMeasurement}}`; open while the tag is set, absent with neither. */
+  it("keeps the Google Ads notice row open while the tag is set and the notice in force is silent, and says what to approve and why", () => {
+    expect(stateOf({ ...LAUNCHED, adMeasurementDescribed: false }, "adMeasurementNotice")).toBe("open");
+    expect(stateOf(LAUNCHED, "adMeasurementNotice")).toBe("done");
+    expect(stateOf({ ...LAUNCHED, adTagConfigured: false }, "adMeasurementNotice")).toBe("done");
+    expect(ownerTasks({ ...LAUNCHED, adTagConfigured: false, adMeasurementDescribed: false }).some((task) => task.id === "adMeasurementNotice")).toBe(false);
+    expect(ownerTasks({ ...LAUNCHED, adMeasurementDescribed: false }).find((task) => task.id === "adMeasurementNotice")).toMatchObject({ owner: "club", kind: "text" });
+    for (const catalogue of [ro, en]) {
+      const item = catalogue.Admin.tasks.items.adMeasurementNotice;
+      expect(item.title && item.todo && item.done && item.how.length > 0).toBeTruthy();
+      expect(item.how.join("\n")).toContain("/admin/legal");
+      expect(item.how.join("\n")).toContain("Google Ad Grants");
     }
   });
 
