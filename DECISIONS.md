@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.78-2026-12-14 -->
+<!-- PROJECT_BASELINE: BR-V5.79-2026-12-14 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.78-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.79-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33038,3 +33038,13 @@ Baseline `BR-V5.77-2026-12-14`.
 **Refused.** Google Analytics, remarketing and personalised ads: more data than one count needs. Enhanced conversions: they hash the address and send it. A banner drawn on the server: it would flash at everybody who already answered. QA's variables: a test registration must never count.
 
 Baseline `BR-V5.78-2026-12-14`.
+
+## 1112. Bing Webmaster Tools: the site's proof as a meta tag from the host
+
+**The owner, 2026-12-14**, after Bing's results still showed Vercel's triangle beside the club's pages — the old icon Bing had kept from before §1104 — and Bing Webmaster Tools asked to verify the site: «add this meta tag: `<meta name="msvalidate.01" …>`».
+
+**Decision.** `BING_SITE_VERIFICATION`, the tag's 32 hexadecimal characters, on the production project; while it is set the locale layout's metadata writes `msvalidate.01` into every page's head (`verification.other`, Next's own field). A value of the wrong shape counts as unset, as `GOOGLE_ADS_TAG_ID`'s (§1111). Once verified, Bing re-reads the pages on request, the icon with them.
+
+**Refused.** The token in the code: the repository is public and forked (§882), and a fork would claim this club's site in Bing. An XML file or a DNS record: the file is the same token in the code, and DNS is the owner's, outside the repository.
+
+Baseline `BR-V5.79-2026-12-14`.
