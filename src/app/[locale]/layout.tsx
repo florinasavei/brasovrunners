@@ -144,6 +144,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // The large card on X and everywhere that reads Twitter tags; Facebook reads `og:*`, which
     // the `opengraph-image.tsx` files write (`DECISIONS.md` §90).
     twitter: { card: "summary_large_image" },
+    // Bing Webmaster Tools' `msvalidate.01`, only while the host sets it (`BING_SITE_VERIFICATION`).
+    ...(env.BING_SITE_VERIFICATION ? { verification: { other: { "msvalidate.01": env.BING_SITE_VERIFICATION } } } : {}),
   };
 }
 

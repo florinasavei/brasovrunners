@@ -281,6 +281,13 @@ export const envSchema = z
     GOOGLE_ADS_CONVERSION_LABEL: z.string().trim().regex(/^[A-Za-z0-9_-]{4,}$/).optional().catch(undefined),
 
     /**
+     * Bing Webmaster Tools' proof that the site is the club's: the `content` of its `msvalidate.01` meta tag, 32 hexadecimal
+     * characters, written into every page's head while set. Public — every page shows it. On the host and never in the code, so
+     * a fork does not claim this club's site; a value of the wrong shape counts as unset.
+     */
+    BING_SITE_VERIFICATION: z.string().trim().regex(/^[A-Fa-f0-9]{32}$/).optional().catch(undefined),
+
+    /**
      * «Tradu din română» (`DECISIONS.md` §464): which engine fills an English box from the
      * Romanian one. `deepl` by default — one DeepL key with a one-time credit of 1 000 000 characters that
      * does not renew (§497), the owner's choice for an ONG — and live only once `DEEPL_API_KEY` is set; `off` hides every button

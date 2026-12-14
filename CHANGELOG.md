@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.79-2026-12-14
+
+- Bing Webmaster Tools can verify the site: `BING_SITE_VERIFICATION` on the host writes its `msvalidate.01` meta tag into every page. §1112.
 ## BR-V5.78-2026-12-14
 
 - **Free Google ads, measured with consent** — with the club's Google Ads tag set and the privacy notice approved, the site asks «Accept» / «Refuz» once; only after «Accept» does Google's tag load, and a sent registration counts for the ads, with no name or address. Never on email-link pages, the backoffice or the members' zone; «Cookie-uri și reclame» in the footer changes the answer. §1111.
