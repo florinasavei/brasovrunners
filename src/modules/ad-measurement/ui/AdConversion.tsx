@@ -1,0 +1,15 @@
+"use client";
+
+import { useEffect } from "react";
+import { sendAdConversion } from "./ad-tag";
+
+/**
+ * One «Înscriere trimisă» for Google Ads (§NNN), on the screen after the register form, only under the visitor's «Accept».
+ * Google learns that a registration was sent and nothing about it: no name, no address, no event's data. Draws nothing.
+ */
+export default function AdConversion({ tagId, label, screen }: { tagId: string; label: string; screen: string }) {
+  useEffect(() => {
+    sendAdConversion(tagId, label, screen);
+  }, [tagId, label, screen]);
+  return null;
+}

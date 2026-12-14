@@ -1,0 +1,18 @@
+import { catalogueOf } from "@/i18n/catalogue";
+
+// The platform's words with the club's own laid over them (§887, `i18n/catalogue.ts`).
+const en = catalogueOf("en");
+const ro = catalogueOf("ro");
+
+/**
+ * The privacy notice's `{{adMeasurement}}` (§NNN): the footer's own words where a visitor changes their answer, quoted —
+ * „Cookie-uri și reclame” — read from the catalogue the footer reads, so the approved sentence names exactly the link on the
+ * page. Outside a request, like `notifications/fallback-notice-words.ts`, for the legal pages, the declaration and the signed PDF.
+ */
+export function adMeasurementClause(locale: string): string {
+  return locale === "en" ? `“${en.AdConsent.label}”` : `„${ro.AdConsent.label}”`;
+}
+
+export function adMeasurementMergeValues(locale: string): { adMeasurement: string } {
+  return { adMeasurement: adMeasurementClause(locale) };
+}

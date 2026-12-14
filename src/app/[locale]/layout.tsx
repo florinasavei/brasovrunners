@@ -8,6 +8,9 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import { env } from "@/shared/config/env";
+import { getPathname } from "@/i18n/navigation";
+import { adTagOnSite } from "@/modules/ad-measurement/on-site";
+import AdConsent from "@/modules/ad-measurement/ui/AdConsent";
 import { PUBLIC_CLIENT_MESSAGES, pickMessages } from "@/i18n/client-messages";
 import { missingMessagesAreLoud } from "@/i18n/errors";
 import IntlErrorHandling from "@/i18n/IntlErrorHandling";
@@ -163,6 +166,9 @@ export default async function LocaleLayout({ children, params }: Props) {
   // «Aspectul nou» (§708): the facelift's scope on <html> and the club's accent as the primary (pink by default) — nothing at all while off.
   const look = await cachedSiteLook();
   const lookStyle = siteLookStyle(look);
+  // The club's Google Ads measurement (§NNN): the consent banner, only while the tag is set and the notice in force describes it.
+  const adTag = await adTagOnSite();
+  const adConsent = await getTranslations({ locale, namespace: "AdConsent" });
 
   return (
     // suppressHydrationWarning: MUI's CSS-variable theme initialises on the client.
@@ -248,6 +254,14 @@ export default async function LocaleLayout({ children, params }: Props) {
                       §608), not a label of its own here. Under «Aspectul nou» the footer's bar
                       carries both languages at every width, by CSS under the look's scope (§724). */}
                   <SiteFooter />
+                  {/* Asked in the browser, never drawn on the server (`AdConsent`): nothing at all while the tag is off. */}
+                  {adTag && (
+                    <AdConsent
+                      tagId={adTag.tagId}
+                      privacyHref={getPathname({ locale, href: "/legal/privacy" })}
+                      words={{ label: adConsent("label"), text: adConsent("text"), privacy: adConsent("privacy"), accept: adConsent("accept"), refuse: adConsent("refuse") }}
+                    />
+                  )}
                 </Box>
               </IntlErrorHandling>
             </NextIntlClientProvider>

@@ -73,6 +73,7 @@ import { emailLeavesAt, emailWaitMinutes } from "@/modules/notifications/domain/
 import { type EmailDelay, judgeEmailDelay } from "@/modules/notifications/domain/email-delay";
 import { readEmailDelayFacts } from "@/modules/notifications/public-delay";
 import {
+  describesAdMeasurement,
   describesFeedbackForms,
   describesFeedbackFormsNamed,
   describesFeedbackSafetyGmail,
@@ -689,6 +690,16 @@ export async function cachedPromotionalMaterialsShared(now: Date): Promise<boole
 export async function cachedNewsletterOffered(now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesNewsletter(notice.body));
+}
+
+/**
+ * Whether the consent banner may be drawn and the Google Ads tag load behind its «Accept» (§NNN): the privacy notice in force
+ * describes the measurement (`describesAdMeasurement`), in every language — `cachedNewsletterOffered`'s reading, so an
+ * approval opens the banner the moment the notice itself changes. `noticeDescribesAdMeasurement` is the uncached twin `/admin/tasks` asks.
+ */
+export async function cachedAdMeasurementDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesAdMeasurement(notice.body));
 }
 
 /**

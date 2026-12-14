@@ -468,6 +468,17 @@ export const RAFFLE_GROUPS_MERGE_FIELD = "raffleGroups";
  */
 export const RAFFLE_MERGE_FIELD = "raffle";
 
+/**
+ * The privacy notice's marker for the club's Google Ads measurement (§NNN): filled, when the notice is shown, with the
+ * footer's own words where a visitor changes their answer, quoted (`ad-measurement/notice-words.ts#adMeasurementClause`) —
+ * „Cookie-uri și reclame” / “Cookies and ads” — in section 10's paragraph that says what Google receives once the visitor
+ * presses «Accept», why, on which pages it never loads, and how to change the answer. The switch, `{{newsletterTopics}}`'
+ * pattern (§445): the consent banner is drawn, and the Google Ads tag can load, only while the notice in force names it in
+ * every language (`describesAdMeasurement`) and `GOOGLE_ADS_TAG_ID` is set. `/admin/tasks` carries `adMeasurementNotice`
+ * while the tag is set and the notice is silent.
+ */
+export const AD_MEASUREMENT_MERGE_FIELD = "adMeasurement";
+
 /** The fields whose "" drops the paragraph that names them (see `MINIMUM_AGE_MERGE_FIELD`, `SERIES_MERGE_FIELDS`, `VOLUNTEER_MERGE_FIELDS`). */
 export const PARAGRAPH_MERGE_FIELDS: ReadonlySet<string> = new Set([
   MINIMUM_AGE_MERGE_FIELD,
@@ -659,6 +670,7 @@ export const MERGE_FIELDS = [
   VOLUNTEER_MINORS_NOTICE_MERGE_FIELD,
   VOLUNTEERS_LIST_NOTICE_MERGE_FIELD,
   RAFFLE_MERGE_FIELD,
+  AD_MEASUREMENT_MERGE_FIELD,
 ] as const;
 
 /**
@@ -1048,6 +1060,15 @@ export function describesPromotionalMaterialsShared(body: unknown): boolean {
  */
 export function describesGmailFallback(body: unknown): boolean {
   return mergeFieldsIn(body).has(GMAIL_FALLBACK_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice describes the club's Google Ads measurement (§NNN): it names `{{adMeasurement}}`. The gate for the
+ * consent banner and the tag behind its «Accept» — the club's approval of such a text is the switch, as for the newsletter
+ * (§445). Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesAdMeasurement(body: unknown): boolean {
+  return mergeFieldsIn(body).has(AD_MEASUREMENT_MERGE_FIELD);
 }
 
 export function isMergeField(name: string): name is MergeField {
