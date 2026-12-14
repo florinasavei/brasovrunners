@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.76-2026-12-13 -->
+<!-- PROJECT_BASELINE: BR-V5.77-2026-12-14 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.76-2026-12-13`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.77-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33016,3 +33016,13 @@ Baseline `BR-V5.75-2026-12-13`.
 **Not code, left to the club:** a Google Business Profile; links to the site from the sponsors, race calendars and the club's social profiles; and the event titles typed in the admin — the 2025 race's slug still reads «crosul-aniversal…» from a typo in its title.
 
 Baseline `BR-V5.76-2026-12-13`.
+
+## 1110. «Cronologie»: the domain's «(WHOIS)» links whois.com
+
+**The owner, 2026-12-14**, of the link on «(WHOIS)» in the domain's step of «Cronologie» (§1079): "PT whois pune acest link pt ca da mai multe detalii" — whois.com's page for the club's domain.
+
+**Decision.** The step's address in the club's file (`club/legal.json`) is `https://www.whois.com/whois/{domain}` instead of ICANN's lookup, the domain filled from the site's own address as before, so no file names it. «Cronologie» follows the club's file (§1102), so the live page shows the new link with this release, nobody saving.
+
+**Tests.** The content, club and about-page tests, unchanged: they build the step from a made-up lookup address, and none pins ICANN's.
+
+Baseline `BR-V5.77-2026-12-14`.

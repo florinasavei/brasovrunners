@@ -1,7 +1,0 @@
-{
-  "branch": "ccr-ad8d04f6-iz86dv",
-  "decisionsTitle": "«Cronologie»: the domain's «(WHOIS)» links whois.com",
-  "decisionsSection": "**The owner, 2026-12-14**, of the link on «(WHOIS)» in the domain's step of «Cronologie» (§1079): \"PT whois pune acest link pt ca da mai multe detalii\" — whois.com's page for the club's domain.\n\n**Decision.** The step's address in the club's file (`club/legal.json`) is `https://www.whois.com/whois/{domain}` instead of ICANN's lookup, the domain filled from the site's own address as before, so no file names it. «Cronologie» follows the club's file (§1102), so the live page shows the new link with this release, nobody saving.\n\n**Tests.** The content, club and about-page tests, unchanged: they build the step from a made-up lookup address, and none pins ICANN's.",
-  "changelogLine": "- **«(WHOIS)» in «Cronologie» opens whois.com's page for the club's domain**, with more details than ICANN's lookup. §NNN.",
-  "batchLine": "«(WHOIS)» links whois.com"
-}
