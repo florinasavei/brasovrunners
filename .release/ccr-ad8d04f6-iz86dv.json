@@ -1,7 +1,0 @@
-{
-  "branch": "ccr-ad8d04f6-iz86dv",
-  "decisionsTitle": "«Cine vine»: those not named read «și încă N, fără nume»",
-  "decisionsSection": "**The owner, from the phone, 2026-12-15**, of a screenshot of «Cine vine (12)» on a run's page — nine names, then «și încă 3»: «Why this? Are they hidden?»; offered «și încă N, fără nume», they answered «Dap».\n\n**Decision.** The line after the names reads «și încă N, fără nume» (English «and N more, unnamed») wherever «Cine vine» is drawn: the event page's fold and the members' zone card (`rsvp/ui/RsvpCount.tsx`, `Event.rsvp.countOthers`). Nothing else changes. Those N confirmed «Da, vin» and did not tick «Vreau să apar cu numele», or gave no name, so they are counted and never named (§143, §396, `rsvp/domain/public-name.ts`); the list shows up to 60 names (`RSVP_NAMES_SHOWN`), and past the sixtieth the rest join the same line, shown without a name as well. Who they are stays in the backoffice, in the event's «Răspunsuri „Vin și eu!” (N)».\n\n**Refused.** Anything that would show them: a name is the person's own disclosure. A plural form: «fără nume» and «unnamed» need none.",
-  "changelogLine": "- **«Cine vine»: «și încă N, fără nume»** — the people who come but chose not to appear by name are said to be unnamed, so the line no longer reads as a list cut short. §NNN.",
-  "batchLine": "«Cine vine» says «și încă N, fără nume»"
-}

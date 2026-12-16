@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.80-2026-12-14 -->
+<!-- PROJECT_BASELINE: BR-V5.81-2026-12-16 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.80-2026-12-14`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.81-2026-12-16`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33058,3 +33058,13 @@ Baseline `BR-V5.79-2026-12-14`.
 **Refused.** New `period` values parsed from the address: a calendar period is two dates, and the dates already are the reader's own period — one more name for them would be a second way to say the same view. Filling the date boxes for the rolling chips too: the «16 luni» window starts before the boxes' earliest day, so the form would refuse its own preset.
 
 Baseline `BR-V5.80-2026-12-14`.
+
+## 1114. «Cine vine»: those not named read «și încă N, fără nume»
+
+**The owner, from the phone, 2026-12-15**, of a screenshot of «Cine vine (12)» on a run's page — nine names, then «și încă 3»: «Why this? Are they hidden?»; offered «și încă N, fără nume», they answered «Dap».
+
+**Decision.** The line after the names reads «și încă N, fără nume» (English «and N more, unnamed») wherever «Cine vine» is drawn: the event page's fold and the members' zone card (`rsvp/ui/RsvpCount.tsx`, `Event.rsvp.countOthers`). Nothing else changes. Those N confirmed «Da, vin» and did not tick «Vreau să apar cu numele», or gave no name, so they are counted and never named (§143, §396, `rsvp/domain/public-name.ts`); the list shows up to 60 names (`RSVP_NAMES_SHOWN`), and past the sixtieth the rest join the same line, shown without a name as well. Who they are stays in the backoffice, in the event's «Răspunsuri „Vin și eu!” (N)».
+
+**Refused.** Anything that would show them: a name is the person's own disclosure. A plural form: «fără nume» and «unnamed» need none.
+
+Baseline `BR-V5.81-2026-12-16`.
