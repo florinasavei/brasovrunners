@@ -610,7 +610,7 @@ describe("§715 «Cine vine» open under each run, the next run first", () => {
     expect(card).toContain('data-testid="rsvp-who"');
     expect(card).toContain('data-open="true"');
     expect(card).toContain("Dan Altul");
-    expect(card).toContain("și încă 2");
+    expect(card).toContain("și încă 2, fără nume");
     expect(card).not.toContain("Persoană Secretă");
     expect(card).not.toContain("ascuns@dev.test");
     // Open and always showing: a heading and a list, never a fold.
@@ -642,7 +642,7 @@ describe("§715 «Cine vine» open under each run, the next run first", () => {
     const html = await runs();
     expect(html).not.toContain("Dan Altul");
     expect(cardOf(html, eventId)).toContain("Cine vine (1)");
-    expect(cardOf(html, eventId)).toContain("și încă 1");
+    expect(cardOf(html, eventId)).toContain("și încă 1, fără nume");
     // A colleague opening the zone sees the same: the staff read the lists in the backoffice, not here.
     const [admin] = await db.insert(staffUsers).values({ email: "admin@dev.test", displayName: "Admin Test", role: "ADMIN" }).returning();
     state.cookie = admin.id;

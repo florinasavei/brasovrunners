@@ -336,7 +336,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     expect(await rsvpMessages(guest)).toBe(messagesBefore);
     await openEventFold(page, "rsvp-who");
     await expect(page.getByTestId("rsvp-who-heading")).toContainText("Cine vine (1)");
-    await expect(page.getByTestId("rsvp-others")).toHaveText("și încă 1");
+    await expect(page.getByTestId("rsvp-others")).toHaveText("și încă 1, fără nume");
     expect(await page.content()).not.toContain(guest);
 
     // One tap back.
@@ -385,7 +385,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     // Unticked: saved at once, no «Salvează» to press; «Cine vine» counts the person and names nobody.
     await tick.uncheck();
     await expect(remembered.getByTestId("rsvp-name-note")).toHaveText("Gata: numele tău nu mai apare; ești doar numărat.");
-    await expect(page.getByTestId("rsvp-others")).toHaveText("și încă 1");
+    await expect(page.getByTestId("rsvp-others")).toHaveText("și încă 1, fără nume");
     await expect(page.getByTestId("rsvp-name")).toHaveCount(0);
     await expect.poll(async () => (await rsvpRow(guest, eventId))?.showName).toBe(false);
     // The name stays saved: it is the person's, and comes back with the tick.
@@ -482,7 +482,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     // The unticked answer is only counted: the event's page says «și încă 1» (no name).
     await page.goto(`${eventUrl("ro", slug)}#vin`);
     await hydrated(page);
-    await expect(page.getByTestId("rsvp-others")).toHaveText("și încă 1");
+    await expect(page.getByTestId("rsvp-others")).toHaveText("și încă 1, fără nume");
     await expect(page.getByTestId("rsvp-name")).toHaveCount(0);
   });
 
@@ -675,7 +675,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     const hiddenWho = member.locator("li", { has: row }).getByTestId("rsvp-who");
     await expect(hiddenWho.getByTestId("rsvp-who-heading")).toContainText("Cine vine (1)");
     await expect(hiddenWho.getByTestId("rsvp-name")).toHaveCount(0);
-    await expect(hiddenWho.getByTestId("rsvp-others")).toHaveText("și încă 1");
+    await expect(hiddenWho.getByTestId("rsvp-others")).toHaveText("și încă 1, fără nume");
     await withDatabase(async (client) => {
       const { rows } = await client.query<{ showName: boolean; displayName: string | null }>(`SELECT show_name AS "showName", display_name AS "displayName" FROM event_rsvps WHERE event_id = $1`, [eventId]);
       expect(rows[0]).toEqual({ showName: false, displayName: shownName.displayName });
@@ -689,7 +689,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await expect(box.getByTestId("rsvp-summary-line")).toContainText("1 vine");
     await openEventFold(member, "rsvp-who");
     await expect(member.getByTestId("rsvp-who-heading")).toContainText("Cine vine (1)");
-    await expect(member.getByTestId("rsvp-others")).toHaveText("și încă 1");
+    await expect(member.getByTestId("rsvp-others")).toHaveText("și încă 1, fără nume");
 
     // One press back.
     await member.goto("/ro/zona-membri");
