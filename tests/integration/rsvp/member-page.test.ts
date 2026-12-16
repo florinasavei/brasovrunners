@@ -172,7 +172,7 @@ describe("§831 «Cine vine» marks the members who show their name", () => {
     await answers(id);
     const html = await draw(slug);
     const rows = rowsOf(html);
-    expect(rows.map((row) => text(row.html).replace(/BVR|Membru.*$/g, "").trim())).toEqual(["Ana Popescu", "Bia Ionescu", "Cont Admin", "și încă 1"]);
+    expect(rows.map((row) => text(row.html).replace(/BVR|Membru.*$/g, "").trim())).toEqual(["Ana Popescu", "Bia Ionescu", "Cont Admin", "și încă 1, fără nume"]);
     // The mark is in the first and the third row, in none of the others — least of all «și încă 1», which holds Dan.
     expect(rows.map((row) => row.html.includes('data-testid="rsvp-member-mark"'))).toEqual([true, false, true, false]);
     expect(marks(html)).toBe(2);

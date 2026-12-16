@@ -21,7 +21,7 @@ export async function readRsvpsOf(eventId: string): Promise<PublicRsvps | null> 
 /**
  * «Cine vine (N)» on a turn-up event (§811, «Vin!» part 1; moved out of the card by §825): how many come to an event the club ticked,
  * and the names of those who ticked «Vreau să apar cu numele» — in the shape of the start list's rows (`events/ui/StartList.tsx`), one name
- * to a row, «și încă N» for the rest. **A name is a disclosure** (§143, §396): the rule is `rsvp/domain/public-name.ts`, applied by the
+ * to a row, «și încă N, fără nume» for the rest (§NNN: said unnamed, so it is not read as a list cut short). **A name is a disclosure** (§143, §396): the rule is `rsvp/domain/public-name.ts`, applied by the
  * cached read (`readPublicRsvps`), so a name that is not to be shown is not even in this component's props. Nobody has answered: the bar
  * says «Cine vine» without a number and the fold says «Încă nu a confirmat nimeni.», no empty count.
  *

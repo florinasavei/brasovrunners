@@ -1005,7 +1005,7 @@
       "summaryEmpty": "Be the first to confirm",
       "whoEmpty": "Nobody has confirmed yet.",
       "countEmpty": "Be the first to say you're coming.",
-      "countOthers": "and {count} more",
+      "countOthers": "and {count} more, unnamed",
       "rememberedAs": "Answering as {who}",
       "going": "You're coming",
       "cancel": "I'm not coming any more",
