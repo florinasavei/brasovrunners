@@ -1005,7 +1005,7 @@
       "summaryEmpty": "Fii primul care confirmă",
       "whoEmpty": "Încă nu a confirmat nimeni.",
       "countEmpty": "Fii primul care spune că vine.",
-      "countOthers": "și încă {count}",
+      "countOthers": "și încă {count}, fără nume",
       "rememberedAs": "Răspunzi ca {who}",
       "going": "Tu vii",
       "cancel": "Nu mai vin",

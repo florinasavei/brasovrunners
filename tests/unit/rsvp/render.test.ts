@@ -314,7 +314,7 @@ describe("§825 the fold «Cine vine (N)» under the card", () => {
     expect(markup.match(/data-testid="rsvp-name"/g)).toHaveLength(3);
     expect(markup).toContain("Ana Popescu");
     expect(markup).toContain('data-testid="rsvp-others"');
-    expect(markup).toContain("și încă 2");
+    expect(markup).toContain("și încă 2, fără nume");
     expect(summaryOf(markup)).not.toContain("Ana Popescu");
     expect(markup.indexOf("Ana Popescu")).toBeGreaterThan(markup.indexOf("</summary>"));
   });
@@ -323,7 +323,7 @@ describe("§825 the fold «Cine vine (N)» under the card", () => {
     state.rsvps = { count: 4, names: [], others: 4 };
     const markup = await count();
     expect(summaryOf(markup)).toContain("Cine vine (4)");
-    expect(markup).toContain("și încă 4");
+    expect(markup).toContain("și încă 4, fără nume");
     expect(markup).not.toContain('data-testid="rsvp-name"');
     state.rsvps = { count: 3, names: ["Ana", "Ion", "Maria"], others: 0 };
     expect(await count()).not.toContain('data-testid="rsvp-others"');
@@ -333,7 +333,7 @@ describe("§825 the fold «Cine vine (N)» under the card", () => {
     state.rsvps = { count: 2, names: ["Ana"], others: 1 };
     const markup = await count("en");
     expect(summaryOf(markup)).toContain("Who&#x27;s coming (2)");
-    expect(markup).toContain("and 1 more");
+    expect(markup).toContain("and 1 more, unnamed");
     expect(markup).not.toContain("@");
     state.rsvps = { count: 0, names: [], others: 0 };
     const empty = await count("en");

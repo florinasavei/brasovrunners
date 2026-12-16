@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.81` | «Cine vine» says «și încă N, fără nume» (§1114) |
 | `BR-V5.80` | «SEO»: «Săptămâna trecută», «Luna trecută» and «Luna aceasta» beside the rolling periods (§1113) |
 | `BR-V5.79` | Bing Webmaster Tools: the site's proof as a meta tag from the host (§1112) |
 | `BR-V5.78` | Google Ad Grants: a consent banner, Google's tag only after «Accept», one «Înscriere trimisă» per form sent — all behind the privacy notice (§1111) |
