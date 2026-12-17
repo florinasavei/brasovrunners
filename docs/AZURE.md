@@ -1,12 +1,12 @@
 # Moving to Azure: the plan (2026-11-08)
 
-**Status (2026-12-17): decided; QA's database server exists on Azure, and nothing runs on it yet.** The owner
+**Status (2026-12-17): decided; QA's database runs on Azure, production's on Neon.** The owner
 chose code and QA resources for three
 pieces: email, the database and member sign-in. Today's providers stay as the backup (§ The owner's decisions,
 2026-12-09). On 2026-12-17 he added a second copy of the site on Azure beside Vercel (Part 3) and a kept
 record of the grant's balance (Part 6), and asked when the database moves (§ The owner's decisions,
-2026-12-17). One paid resource exists: QA's database server, holding a compared copy of QA's data, while QA
-itself still runs on Neon (§ Access, What exists). Written for the owner, who decides, and for the session that
+2026-12-17). One paid resource exists: QA's database server, which QA's site has read since that day
+(§ Access, What exists; Part 2 § QA's move). Written for the owner, who decides, and for the session that
 carries it out. The facts below were read from the providers' own pages on 2026-11-08 and the prices again on
 2026-12-09 (§ Sources); a price or a limit is re-read before anyone relies on it. Where this plan and
 `docs/PLATFORM.md` disagree, PLATFORM records what runs and this records what is proposed.
@@ -77,10 +77,11 @@ flexible server, **in North Europe** (Dublin), because every nearer region refus
 § What the first copy taught). Burstable B1ms, PostgreSQL 18.7 as on Neon, 32 GB with autogrow, 14 days of
 backups, no high availability, public access with TLS required, the four tags. On it: the database
 `brasovrunners`, owned by the application role, holding a copy of QA's data taken and compared that day.
-**QA's site still reads Neon**; the copy is the rehearsal, and the real move repeats it (Part 2 § Moving the
-data). Its names and passwords are in `.env.local` only: `AZURE_PG_QA_SERVER`, `AZURE_PG_QA_LOCATION`,
+**QA's site reads it since 2026-12-17, 11:53 UTC** (Part 2 § QA's move); Neon's QA project is kept, idle, as
+the way back. Its names and passwords are in `.env.local` only: `AZURE_PG_QA_SERVER`, `AZURE_PG_QA_LOCATION`,
 `AZURE_PG_QA_ADMIN_USER`, `AZURE_PG_QA_ADMIN_PASSWORD`, `AZURE_PG_QA_APP_USER`, `AZURE_PG_QA_APP_PASSWORD` and
-the application's address as `DATABASE_URL_QA_AZURE`. B1ms is €0.0164 an hour there, about €12 a month plus
+the application's address as `DATABASE_URL_QA_AZURE`. `DATABASE_URL_QA` now means the database QA uses, and
+Neon's address is kept as `DATABASE_URL_QA_NEON`. B1ms is €0.0164 an hour there, about €12 a month plus
 storage, from the grant.
 
 ## The owner's decisions (2026-12-17)
@@ -113,9 +114,9 @@ roll over. The larger saving on the card is Mailgun's $35 (Part 1).
 Central and West Europe refuse this subscription, and France Central, Italy North and Sweden Central refused
 the small server. QA's data was copied into it and compared: 71 tables and 1,217 rows, every table's count
 equal, as are the indexes, constraints, enum types, sequences and the migration journal's last row. The pool
-variable is on a pull request into `qa`. **Still open:** QA's site reads Neon until that variable is deployed
-on QA and QA's variables are changed; the balance was not read (Part 6); and **production's region is the
-owner's decision** (Part 2 § What the first copy taught).
+variable shipped that day (BR-V5.83) and **QA's site was moved to the Azure database at 11:53 UTC** (Part 2
+§ QA's move): the week of real use counts from there. **Still open:** the balance was not read (Part 6), and
+**production's region is the owner's decision** (Part 2 § What the first copy taught).
 
 **2. Both hosts.** Vercel goes on serving the club's domain, untouched. A complete second copy of the site
 runs on **Azure App Service**, beside the database, ready to take the domain (Part 3). Azure Functions has no
@@ -461,6 +462,47 @@ constraints, 39 enum types, both sequences' last values, and the migration journ
 last one as the repository's newest migration. Every table is owned by the application role. The server
 answers PostgreSQL 18.7, Neon's own version, with `max_connections` 50. The dump was taken with `pg_dump`
 18.7 from the `postgres:18-alpine` image and deleted after the comparison.
+
+### QA's move (2026-12-17)
+
+Asked whether to move QA at once, the owner left the choice to the session. It took the one that can be undone
+by a variable: QA only, that day. Production's steps above are unchanged.
+
+**What was changed.**
+
+- **QA's Vercel project:** `DATABASE_URL` is the Azure server's address (port 5432, `sslmode=require`, the
+  application role); `DATABASE_POOL_MAX=3` is new; `NEON_API_KEY` and `NEON_PROJECT_ID` are **kept and
+  retargeted to preview only**, which takes them off QA's deployment. This amends step 5's «remove the two
+  Neon variables»: Vercel never shows a sensitive value again, and the way back needs both.
+- **GitHub's `qa` environment:** the secret `DATABASE_URL`, which `migrate.yml` uses, is the same address.
+- **One redeployment** of QA's latest build, 184 seconds.
+
+**The order, with no freeze.** The variables first, since they change nothing until a deployment. Then a fresh
+dump, restore and comparison (equal, as in the first copy). Then the redeployment at once. Three and a half
+minutes passed between the copy and the new deployment answering; a row written to Neon in them would have
+stayed behind, and no job was due. Production gets the freeze of § Moving the data, not this shortcut.
+
+**What was seen afterwards.**
+
+- `/api/health?deep=1`: `ok`, the database `ok`, the schema `ok` with its 227 migrations, both jobs `ok`.
+  Neon's percentage is empty and the budget's level reads «unknown», as § The code said it would.
+  `yarn smoke` passes.
+- **The distance to Dublin does not show on that probe.** Five deep health answers took 1.18 to 1.23 seconds
+  on Azure (and one of 3.4 on a cold instance), against 1.33 to 1.53 on Neon minutes earlier. It is a weak
+  measure: the answer does more than query, and on Neon it also asked Neon's API. Real pages are timed
+  during the week.
+- **Fifteen connections from five instances** after that burst: three each, as set. The server takes 35.
+
+**Not done, on purpose.** Neon's QA project is not on the Free plan and gets no nightly copy: it is QA. The
+pinger's monitors are unchanged. `/devs` on QA shows no Neon panel while the two variables are off.
+
+**The way back.** Put `DATABASE_URL_QA_NEON` back as QA's `DATABASE_URL` and in the `qa` environment's
+secret, retarget the two Neon variables to production, redeploy. Rows written on Azure since the move are
+dumped and restored the other way first, or given up: it is QA.
+
+**What the week watches.** The first migration to land on `qa`, which is the first real use of the secret.
+Connections against the server's 35. The server's CPU credits. An email leaving through the outbox, a
+registration from the form to the desk, the backoffice's lists. How long real pages take.
 
 ## Part 3: a second copy of the site on Azure, beside Vercel (2026-12-17)
 
