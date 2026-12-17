@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.84-2026-12-17
+
+- **A signed group-run declaration counts for the club's Google ads** — once the club approves the regenerated privacy notice, the «done» screen after «Semnează declarația» sends the same «Înscriere trimisă» as a race's register form, only after «Accept» and with nothing of the declaration; `/admin/tasks` asks for the approval. §1117.
 ## BR-V5.83-2026-12-17
 
 - **The database pool's size is a setting, and the Azure plan is complete** — `DATABASE_POOL_MAX` (ten when unset, so nothing changes on Neon; three on Azure's small server, which has no pooler). `docs/AZURE.md` gains the dates of the database's move, a second copy of the site on Azure App Service beside Vercel, and a kept record of the grant's balance; QA's Azure database exists and holds a compared copy of QA's data, while QA still reads Neon. §1116.

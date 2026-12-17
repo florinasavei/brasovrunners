@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 import { adTagAllowedOn } from "@/modules/ad-measurement/domain/pages";
-import { adMeasurementClause, adMeasurementMergeValues } from "@/modules/ad-measurement/notice-words";
-import { describesAdMeasurement, isMergeField, mergeText } from "@/modules/legal-documents/domain/merge-fields";
+import { adGroupRunDeclarationClause, adMeasurementClause, adMeasurementMergeValues } from "@/modules/ad-measurement/notice-words";
+import { describesAdGroupRunDeclaration, describesAdMeasurement, isMergeField, mergeText } from "@/modules/legal-documents/domain/merge-fields";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
 import { DECLARATION_TOKENS } from "@/modules/legal-documents/templates/tokens";
 
@@ -94,6 +94,45 @@ describe("§1111 where the Google Ads tag may load", () => {
   it("never loads in the backoffice, the members' zone or the sign-in", () => {
     for (const path of ["/ro/admin", "/ro/admin/registrations", "/en/admin/seo", "/ro/zona-membri", "/en/members-area", "/ro/autentificare"]) {
       expect(adTagAllowedOn(path), path).toBe(false);
+    }
+  });
+});
+
+describe("§1117 a group run's signed declaration as the Google Ads conversion", () => {
+  it("is a merge field the platform's notice carries beside {{adMeasurement}} in both languages, and the legend lists", () => {
+    expect(isMergeField("adGroupRunDeclaration")).toBe(true);
+    expect(describesAdGroupRunDeclaration(privacyNoticeRo)).toBe(true);
+    expect(describesAdGroupRunDeclaration(privacyNoticeEn)).toBe(true);
+    for (const body of [privacyNoticeRo, privacyNoticeEn]) {
+      const [paragraph] = paragraphs(body).filter((each) => each.includes("{{adGroupRunDeclaration}}"));
+      expect(paragraph).toContain("{{adMeasurement}}");
+    }
+    const legend = DECLARATION_TOKENS.find((entry) => entry.token === "{{adGroupRunDeclaration}}");
+    expect(legend?.example).toEqual({ ro: adGroupRunDeclarationClause("ro"), en: adGroupRunDeclarationClause("en") });
+    expect(ro.Admin.legal.tokens.adGroupRunDeclaration).not.toBe("");
+    expect(en.Admin.legal.tokens.adGroupRunDeclaration).not.toBe("");
+  });
+
+  it("is off for a notice approved before it existed, and for one naming it without the measurement", () => {
+    expect(describesAdGroupRunDeclaration(text("{{adMeasurement}}"))).toBe(false);
+    expect(describesAdGroupRunDeclaration(text("{{adGroupRunDeclaration}}"))).toBe(false);
+    expect(describesAdGroupRunDeclaration(text("{{adMeasurement}} {{adGroupRunDeclaration}}"))).toBe(true);
+  });
+
+  it("is filled with the signing button's own words, quoted, and says Google learns only that one was signed", () => {
+    expect(adGroupRunDeclarationClause("ro")).toBe(`„${ro.Event.groupRunDeclaration.button}”`);
+    expect(adGroupRunDeclarationClause("en")).toBe(`“${en.Event.groupRunDeclaration.button}”`);
+    for (const [locale, body, words] of [["ro", privacyNoticeRo, "doar faptul că s-a trimis o înscriere sau o declarație"], ["en", privacyNoticeEn, "only the fact that a registration or a declaration was sent"]] as const) {
+      const all = paragraphs(body).map((paragraph) => mergeText(paragraph, adMeasurementMergeValues(locale))).join(" ");
+      expect(all).toContain(adGroupRunDeclarationClause(locale));
+      expect(all).toContain(words);
+      expect(all).not.toContain("{{adGroupRunDeclaration}}");
+    }
+  });
+
+  it("may load the tag on a group run's signing page, where the «done» screen sends it", () => {
+    for (const path of ["/ro/evenimente/happy-monday-2027-01-04/declaratie", "/en/events/happy-monday-2027-01-04/declaration"]) {
+      expect(adTagAllowedOn(path), path).toBe(true);
     }
   });
 });

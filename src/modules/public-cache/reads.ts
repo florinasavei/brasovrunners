@@ -73,6 +73,7 @@ import { emailLeavesAt, emailWaitMinutes } from "@/modules/notifications/domain/
 import { type EmailDelay, judgeEmailDelay } from "@/modules/notifications/domain/email-delay";
 import { readEmailDelayFacts } from "@/modules/notifications/public-delay";
 import {
+  describesAdGroupRunDeclaration,
   describesAdMeasurement,
   describesFeedbackForms,
   describesFeedbackFormsNamed,
@@ -695,11 +696,21 @@ export async function cachedNewsletterOffered(now: Date): Promise<boolean> {
 /**
  * Whether the consent banner may be drawn and the Google Ads tag load behind its «Accept» (§1111): the privacy notice in force
  * describes the measurement (`describesAdMeasurement`), in every language — `cachedNewsletterOffered`'s reading, so an
- * approval opens the banner the moment the notice itself changes. `noticeDescribesAdMeasurement` is the uncached twin `/admin/tasks` asks.
+ * approval opens the banner the moment the notice itself changes. `/admin/tasks` asks `noticeDescribesAdGroupRunDeclaration`, which needs it too.
  */
 export async function cachedAdMeasurementDescribed(now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesAdMeasurement(notice.body));
+}
+
+/**
+ * Whether a group run's signing page may send «Înscriere trimisă» on its «done» screen (§1117): the privacy notice in force describes
+ * the declaration as a conversion and the measurement itself (`describesAdGroupRunDeclaration`), in every language.
+ * `noticeDescribesAdGroupRunDeclaration` is the uncached twin `/admin/tasks` asks.
+ */
+export async function cachedAdGroupRunDeclarationDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesAdGroupRunDeclaration(notice.body));
 }
 
 /**

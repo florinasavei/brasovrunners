@@ -4613,7 +4613,8 @@
         "rsvpMember": "Doar în nota de confidențialitate: semnul „{short}”, între ghilimele. Cu el în nota în vigoare, „Vin și eu!” are bifa „Sunt membru al grupului …”, iar „Cine vine” arată semnul lângă numele membrilor",
         "raffleGroups": "Doar în Regulamentul tombolei: cine poate participa, după bifele evenimentului de la „Cine poate participa la tombolă”",
         "raffle": "Doar în nota de confidențialitate: numele formularului tombolei, între ghilimele. Cu el în nota în vigoare, înscrierea la tombolă se poate deschide",
-        "adMeasurement": "Doar în nota de confidențialitate: legătura din subsol „Cookie-uri și reclame”, între ghilimele. Cu el în nota în vigoare și eticheta Google Ads setată, apare bannerul de acord"
+        "adMeasurement": "Doar în nota de confidențialitate: legătura din subsol „Cookie-uri și reclame”, între ghilimele. Cu el în nota în vigoare și eticheta Google Ads setată, apare bannerul de acord",
+        "adGroupRunDeclaration": "Doar în nota de confidențialitate: butonul „Semnează declarația”, între ghilimele. Cu el în notă, o declarație semnată la o alergare de grup se numără la reclamele Google"
       },
       "removeBlockedReferenced": "Nu se poate nici retrage, nici șterge definitiv: {signatures}, {events} și {acknowledgements} depind de ea. «Șterge» de pe rândul ei o scoate din listă.",
       "removeBlockedCurrent": "În vigoare acum — nu se poate nici retrage, nici șterge. Aprobă întâi versiunea următoare; apoi aceasta se poate scoate.",
@@ -5545,12 +5546,12 @@
         },
         "adMeasurementNotice": {
           "title": "Nota de confidențialitate: reclamele Google",
-          "todo": "Eticheta Google Ads e setată, dar nota în vigoare nu spune încă ce primește Google: bannerul de acord nu apare, iar reclamele clubului nu pot număra înscrierile.",
-          "done": "Nota în vigoare descrie măsurarea reclamelor Google: bannerul de acord apare, iar eticheta Google se încarcă doar după «Accept».",
+          "todo": "Nota în vigoare nu spune încă tot ce primește Google: reclamele nu pot număra înscrierile și declarațiile semnate, iar Google Ad Grants cere cel puțin una pe lună.",
+          "done": "Nota în vigoare descrie reclamele Google: bannerul de acord apare, iar înscrierile și declarațiile semnate se numără după «Accept».",
           "how": [
-            "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Secțiunea 10 spune ce primește Google după «Accept» și pe ce pagini nu se încarcă niciodată.",
+            "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Secțiunea 10 spune ce primește Google după «Accept» și unde nu se încarcă niciodată.",
             "Deschide ciorna, citește, completează ce a rămas, „Salvează ciorna”, apoi „Aprobă și publică”.",
-            "De ce: Google Ad Grants cere ca înscrierile aduse de reclame să fie numărate, iar cookie-urile Google se pun doar cu acordul vizitatorului, pe care nota trebuie să-l descrie înainte."
+            "De ce: Google Ad Grants cere cel puțin o înscriere numărată pe lună; între curse, declarațiile alergărilor de grup sunt singurele. Cookie-urile Google cer acordul descris în notă."
           ]
         },
         "emailFailSafe": {

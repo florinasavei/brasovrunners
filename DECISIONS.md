@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.83-2026-12-17 -->
+<!-- PROJECT_BASELINE: BR-V5.84-2026-12-17 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.83-2026-12-17`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.84-2026-12-17`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33092,3 +33092,13 @@ Baseline `BR-V5.82-2026-12-17`.
 **Corrected.** The plan said the command line's sign-in lasts about 90 days. A guest's one-time-code session lasts 24 hours, and the CLI refused twice to prove it.
 
 Baseline `BR-V5.83-2026-12-17`.
+
+## 1117. A group run's signed declaration counts as the Google Ads conversion
+
+**The owner, 2026-12-17:** «can you track and optimize this?», then «YES MAN!» and «DO ALL FOR ME! I HAVE ADHD». Google Ads showed the campaign «Eligible (Limited)» with 0 impressions since 2026-12-14: «Conversion tracking setup is incomplete», and the conversion «Înscriere trimisă» «has never received data». Ad Grants wants at least one recorded conversion a month (accounts created after 2019-04-22), and §1111 counts only a race's register form — between races the listing has only the weekly group runs, whose «Vin și eu!» and «Semnează declarația» counted nothing. Google lists sign-ups among the meaningful conversions; homepage visits and time on site it refuses.
+
+**Decision.** The same «Înscriere trimisă», sent once more from one more screen: the «done» screen of a group run's signing page (`/events/[slug]/declaration?done=1`, no token in the address), under the visitor's «Accept», once a session (`sendAdConversion`). Google learns that a declaration was signed and nothing in it. The switch is the club's approval again: a new marker `{{adGroupRunDeclaration}}`, filled with the signing button's own words, quoted — „Semnează declarația” / “Sign the declaration” — in section 10's sentence on what Google receives («dacă trimiți formularul de înscriere sau semnezi declarația unei alergări de grup din butonul {{adGroupRunDeclaration}}, doar faptul că s-a trimis o înscriere sau o declarație»). The screen sends it only while the notice in force names it and `{{adMeasurement}}` in every language (`describesAdGroupRunDeclaration`, `adGroupRunDeclarationTagOnSite`); a notice approved before the marker existed sends nothing. `/admin/tasks`'s row «Nota de confidențialitate: reclamele Google» is done only once the notice names both, so it reopens on production until the club regenerates section 10 and approves it; its words say why (one conversion a month).
+
+**Refused.** «Vin!» as the conversion: the notice describes the answer as the event page's count, and telling Google who is coming is a disclosure no text names. A page view of the listing or of an event page: Google does not count a visit as a meaningful action, and the account could lose the grant over it. The Google tag in every page before consent (Google's «Test connection» asks for it): the notice in force promises that nothing loads from Google before «Accept».
+
+Baseline `BR-V5.84-2026-12-17`.
