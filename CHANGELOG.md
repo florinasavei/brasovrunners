@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.83-2026-12-17
+
+- **The database pool's size is a setting, and the Azure plan is complete** — `DATABASE_POOL_MAX` (ten when unset, so nothing changes on Neon; three on Azure's small server, which has no pooler). `docs/AZURE.md` gains the dates of the database's move, a second copy of the site on Azure App Service beside Vercel, and a kept record of the grant's balance; QA's Azure database exists and holds a compared copy of QA's data, while QA still reads Neon. §1116.
 ## BR-V5.82-2026-12-17
 
 - **«PR Kit»: the logo folds, and «Watermark pe fotografii» puts the club's logo on a photo** — corner, size and opacity, saved as a JPEG; the photo never leaves the browser. §1115.
