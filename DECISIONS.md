@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.82-2026-12-17 -->
+<!-- PROJECT_BASELINE: BR-V5.83-2026-12-17 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.82-2026-12-17`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.83-2026-12-17`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33078,3 +33078,17 @@ Baseline `BR-V5.81-2026-12-16`.
 **Refused.** A server route that watermarks now: it would carry the photo through Vercel for nothing the browser cannot do, and the owner asked for no storage. Several photos at once: one is what was asked; the layout already serves a batch when the function comes.
 
 Baseline `BR-V5.82-2026-12-17`.
+
+## 1116. The database pool's size is a variable, and the Azure plan gains its dates, a second host and the grant's record
+
+**The owner, 2026-12-17:** «when can I move the DB to azure in order to decrease costs?», then «what do we do about vercel? I mean I wanna keep both vercel and azure stuff, like azure functions, app services, create the docs and plans for azure migration, also we need to keep good track of usage credits».
+
+**Decision.** One piece of code was missing for the database's move and it lands here, switched off: `DATABASE_POOL_MAX` sets how many connections one function instance's pool holds. Unset it is ten, so nothing changes on Neon, whose pooled host stands in front of the database. Azure's Burstable B1ms has no pooler and takes 35 user connections, so it is set to 3 there. The rest is the plan, `docs/AZURE.md`: the database's steps with who does each and the earliest day; Vercel stays the host and Azure App Service holds a second copy of the site that takes the domain by one DNS record (Part 3, rewritten); the grant's balance is read, recorded and warned about (Part 6).
+
+**What was done the same day, on QA only.** QA's Azure Database for PostgreSQL server was created and QA's data copied into it and compared, table by table. QA's site still reads Neon: its variables change only once this variable is deployed there. The server is in North Europe, because Germany West Central and West Europe refuse the club's subscription and three nearer regions refused the small server; production's region is the owner's decision and the plan lists its three answers.
+
+**Refused.** `max: 1`: Vercel's own guidance says it does not reduce total connections and destroys concurrency within an instance (`src/db/client.ts`). Moving hosting off Vercel: the owner keeps both. Azure Functions for the application's jobs: they are HTTP endpoints an outside clock calls, and nothing needs a function. A reading of the grant's balance by the working account: it has no role on the billing profile, which is the owner's one click.
+
+**Corrected.** The plan said the command line's sign-in lasts about 90 days. A guest's one-time-code session lasts 24 hours, and the CLI refused twice to prove it.
+
+Baseline `BR-V5.83-2026-12-17`.
