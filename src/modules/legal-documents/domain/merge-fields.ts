@@ -479,6 +479,16 @@ export const RAFFLE_MERGE_FIELD = "raffle";
  */
 export const AD_MEASUREMENT_MERGE_FIELD = "adMeasurement";
 
+/**
+ * The privacy notice's marker for the group run's declaration as a Google Ads conversion (§1117): filled, when the notice is
+ * shown, with the button that opens the signing page, quoted (`ad-measurement/notice-words.ts#adGroupRunDeclarationClause`) —
+ * „Semnează declarația” / “Sign the declaration” — in the same paragraph as `{{adMeasurement}}`, which then says that Google
+ * also learns that a declaration was signed, and nothing in it. The switch: the signing page's «done» screen sends the one
+ * «Înscriere trimisă» only while the notice in force names it AND `{{adMeasurement}}` in every language
+ * (`describesAdGroupRunDeclaration`); a notice approved before the marker existed is silent, and sends nothing.
+ */
+export const AD_GROUP_RUN_DECLARATION_MERGE_FIELD = "adGroupRunDeclaration";
+
 /** The fields whose "" drops the paragraph that names them (see `MINIMUM_AGE_MERGE_FIELD`, `SERIES_MERGE_FIELDS`, `VOLUNTEER_MERGE_FIELDS`). */
 export const PARAGRAPH_MERGE_FIELDS: ReadonlySet<string> = new Set([
   MINIMUM_AGE_MERGE_FIELD,
@@ -671,6 +681,7 @@ export const MERGE_FIELDS = [
   VOLUNTEERS_LIST_NOTICE_MERGE_FIELD,
   RAFFLE_MERGE_FIELD,
   AD_MEASUREMENT_MERGE_FIELD,
+  AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
 ] as const;
 
 /**
@@ -1069,6 +1080,16 @@ export function describesGmailFallback(body: unknown): boolean {
  */
 export function describesAdMeasurement(body: unknown): boolean {
   return mergeFieldsIn(body).has(AD_MEASUREMENT_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice describes the group run's declaration as a Google Ads conversion (§1117): it names
+ * `{{adGroupRunDeclaration}}` and the measurement itself (`describesAdMeasurement`), because the conversion rides on the tag.
+ * Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesAdGroupRunDeclaration(body: unknown): boolean {
+  const fields = mergeFieldsIn(body);
+  return fields.has(AD_MEASUREMENT_MERGE_FIELD) && fields.has(AD_GROUP_RUN_DECLARATION_MERGE_FIELD);
 }
 
 export function isMergeField(name: string): name is MergeField {

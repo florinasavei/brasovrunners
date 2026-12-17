@@ -17,6 +17,7 @@ import {
   RELAY_QUEUE_MERGE_FIELD,
   RAFFLE_GROUPS_MERGE_FIELD,
   RAFFLE_MERGE_FIELD,
+  AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
   AD_MEASUREMENT_MERGE_FIELD,
   MEMBERS_SHOP_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
@@ -53,7 +54,7 @@ import { feedbackFormsClause, feedbackFormsNamedClause, feedbackSafetyGmailClaus
 import { membersShopClause } from "@/modules/content/shop/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
 import { EVERY_RAFFLE_GROUP, raffleClause, raffleGroupsPhrase } from "@/modules/volunteers/raffle-words";
-import { adMeasurementClause } from "@/modules/ad-measurement/notice-words";
+import { adGroupRunDeclarationClause, adMeasurementClause } from "@/modules/ad-measurement/notice-words";
 import { resultsClause, resultsNameAskClause } from "@/modules/results/notice-words";
 import { rsvpAskAnswerersClause, rsvpAskClause, rsvpClause, rsvpMemberClause } from "@/modules/rsvp/notice-words";
 
@@ -383,6 +384,13 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${AD_MEASUREMENT_MERGE_FIELD}}}`,
     messageKey: AD_MEASUREMENT_MERGE_FIELD,
     example: inBoth((locale) => adMeasurementClause(locale)),
+  },
+  // The privacy notice's marker for the group run's declaration as a Google Ads conversion (§1117): the button that opens the
+  // signing page, and the switch — its «done» screen sends «Înscriere trimisă» only under a notice naming it (`describesAdGroupRunDeclaration`).
+  {
+    token: `{{${AD_GROUP_RUN_DECLARATION_MERGE_FIELD}}}`,
+    messageKey: AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
+    example: inBoth((locale) => adGroupRunDeclarationClause(locale)),
   },
 ];
 
