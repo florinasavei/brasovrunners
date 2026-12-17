@@ -1,9 +1,9 @@
 {
   "sources": {
-    "public/brand/logo.svg": "5e9fe07c217ffcacdcecd6be6024643c4dfcce277fc463f82071fe0bca47e958",
+    "public/brand/logo.svg": "896916b987db95cdeb99fd57f02525ac56f38318d6d1f140f0de90aa2ffb15af",
     "public/brand/logo-white.svg": "2f92ea5d715d77247848960925ccf560c3525b44fca5cc4ad865cd01d8cad85e",
     "public/brand/logo-on-primary.svg": "024c544ffa165fdb2fa4ca035ab6b438a544b0400becb83856a428ab16f2760b",
-    "public/brand/logo-mark.svg": "4ffb6c99d7edec87509a80300cc4e637be7c8bdd97d64f72d12a7c8c2249c289",
+    "public/brand/logo-mark.svg": "5882b5461edf3f4afde7b0d2964b2cd466867a774ac9b4213a3a44cdc0716104",
     "public/brand/logo-mark-white.svg": "b894e32e39757d83c5333165b72c46d3775178ef4f5db1ee409e768a7d414d8c",
     "public/brand/logo-mark-on-primary.svg": "96658cc52b3f2f1677967676d6ac4e77d298c6fce0993f1a8fd4d373224e3148",
     "public/brand/email-cannot-come.svg": "739a63dabd4f6aa7c0ae70fb6faca7d57d7a6f58852f7b11585e193ce3c3ab55",
@@ -15,21 +15,21 @@
     "primary": "#0039ca"
   },
   "kit": {
-    "public/brand/kit/brasovrunners-logo-primary.svg": "e53eaccfabda92c9975f8d098cce6776a87b5d3f4b0073adec4f09692e9a6042",
-    "public/brand/kit/brasovrunners-logo-primary-4000px.png": "7065314b0f6a1554b172cf994f786907275dcb5f2d475d17a342147144313a92",
+    "public/brand/kit/brasovrunners-logo-primary.svg": "e6024ac1ea555974ffb5e923a6ba90749eedc6e84ef231cc0c8808316e12ac65",
+    "public/brand/kit/brasovrunners-logo-primary-4000px.png": "92fb933407864903c46bd7b21e32d140d9e637fc3ebe92cdd05d5b8834bb9bda",
     "public/brand/kit/brasovrunners-logo-white.svg": "4c0c962f11c415f2f6b93ec453a0bc6955a19afe03992b73e0f0118bb182ac22",
     "public/brand/kit/brasovrunners-logo-white-4000px.png": "e5c5b0f23701774da523ebed9729d4b2803ce148868fc2d047f2cc137cdebdad",
     "public/brand/kit/brasovrunners-logo-white-on-primary.svg": "5c1a1dc2ff916853776204c677f35a5374bd9a1646e5dba3bf7c1fcf22e63d41",
     "public/brand/kit/brasovrunners-logo-white-on-primary-4000px.png": "6ee348c3903d4c4fdde61af6d30241531f779a50b5491549ce2d7bdc61497a23",
-    "public/brand/kit/brasovrunners-logo-black.svg": "d3dd7a3717bd31d792c31b76ed49e9b35c293a56f0915fdc0ac07cb165ce0bcd",
+    "public/brand/kit/brasovrunners-logo-black.svg": "677dad971f7efdc86da9e5b36a9aeeb54e7824aa94fa32452cde72a190681000",
     "public/brand/kit/brasovrunners-logo-black-4000px.png": "6070109ea79573ca0642427bcaa1221fa0f8aad2e0b73d28d43b2337f70f3f0c",
-    "public/brand/kit/brasovrunners-emblem-primary.svg": "c615f556b096d5e342f82913f066124d736adbba600f63f9f9b6313aaadf857f",
-    "public/brand/kit/brasovrunners-emblem-primary-4000px.png": "90833aa1dad430e732430e2272c3ca84515d1d6e36e360c21ff21431af7347d9",
+    "public/brand/kit/brasovrunners-emblem-primary.svg": "1a5a192c1d5a0abcc3b6f590436ba99ef9e2900e31efeb62a3b9de10d31b76ef",
+    "public/brand/kit/brasovrunners-emblem-primary-4000px.png": "626ffcaef84e1385f461d0286d8a6c21b9f5f0d24e27c71e56d99cbeef94221b",
     "public/brand/kit/brasovrunners-emblem-white.svg": "4a96f375508325d6bb33ca3098645224e1440be982225c73cf9ca96297fa6718",
     "public/brand/kit/brasovrunners-emblem-white-4000px.png": "fa4613550a9da84982b359a28a3e87b6670c3755da2a8d711f615b51749dcd82",
     "public/brand/kit/brasovrunners-emblem-white-on-primary.svg": "61ea1fcaeef5ef4f6c4060cac6fc8f01809a239090751679b67abb90b190870d",
     "public/brand/kit/brasovrunners-emblem-white-on-primary-4000px.png": "a4c0a5693e728dd1f348b1db960173c9e782f70b819ede2df51a3eb02c2d9219",
-    "public/brand/kit/brasovrunners-emblem-black.svg": "9df9ecec89e80588f2aaf0bfc4b8a7c2534cd3451b27b5964105f0842303ddf8",
+    "public/brand/kit/brasovrunners-emblem-black.svg": "e2588562682d5293981641bd3d3b82a84bd2f3d26547a690581860a3e8283e5b",
     "public/brand/kit/brasovrunners-emblem-black-4000px.png": "276ef17b57fd92b4ef896bf79c1f23d849e11f16fc0453a409d32ce40dede426"
   }
 }
