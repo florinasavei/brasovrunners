@@ -179,7 +179,7 @@ export default async function PrKitPage({ params }: Props) {
         </Box>
       </Panel>
 
-      {/* The watermark (§NNN; the owner, 2026-12-17: «watermark stuff but in memory»): a photo from the device, the logo on it, saved back — nothing uploaded. */}
+      {/* The watermark (§1115; the owner, 2026-12-17: «watermark stuff but in memory»): a photo from the device, the logo on it, saved back — nothing uploaded. */}
       <Panel glyph="prLogo" title={t("prKit.watermark.title")} intro={t("prKit.watermark.intro")} id="watermark" data-testid="pr-kit-watermark-panel">
         <Watermarker
           logos={(["white", "primary", "black"] as const).flatMap((ink) =>

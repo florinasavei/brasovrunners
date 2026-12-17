@@ -55,7 +55,7 @@ async function load(src: string): Promise<HTMLImageElement | null> {
 }
 
 /**
- * «PR Kit» → «Watermark» (§NNN; the owner, 2026-12-17): a photo from the reader's own device, the club's logo laid on it, saved back
+ * «PR Kit» → «Watermark» (§1115; the owner, 2026-12-17): a photo from the reader's own device, the club's logo laid on it, saved back
  * as a JPEG — all in the browser's memory. The photo is never uploaded and nothing is stored: the object URL is revoked as
  * soon as the photo is decoded. Where the logo lands is `watermarkLayout`, a pure function a server function can reuse.
  */

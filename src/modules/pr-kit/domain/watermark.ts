@@ -1,5 +1,5 @@
 /**
- * «PR Kit» → «Watermark» (§NNN; the owner, 2026-12-17: «a tool to watermark stuff but in memory, later this will be done as an azure
+ * «PR Kit» → «Watermark» (§1115; the owner, 2026-12-17: «a tool to watermark stuff but in memory, later this will be done as an azure
  * function»): where the club's logo lands on a photo, as plain numbers. Nothing here touches a canvas, a file or a request, so
  * the same function serves the browser today (`ui/Watermarker.tsx`) and a server function later. Nothing is stored anywhere.
  */

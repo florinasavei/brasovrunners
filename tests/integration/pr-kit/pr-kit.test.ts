@@ -290,7 +290,7 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       }
     }
     expect(html).not.toContain("logo-archive");
-    // The one file input is the watermark's (§NNN), read in the browser and never sent; nothing uploads a logo.
+    // The one file input is the watermark's (§1115), read in the browser and never sent; nothing uploads a logo.
     expect(html.match(/type="file"/g)).toHaveLength(1);
     expect(html).toMatch(/<input[^>]*type="file"[^>]*data-testid="pr-kit-watermark-file"/);
   });
