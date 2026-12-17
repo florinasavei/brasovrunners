@@ -24,6 +24,8 @@ import {
 } from "@/modules/pr-kit/domain/kit";
 import CoverMaker from "@/modules/pr-kit/ui/CoverMaker";
 import LogoTile, { type LogoTileFace } from "@/modules/pr-kit/ui/LogoTile";
+import Watermarker from "@/modules/pr-kit/ui/Watermarker";
+import { WATERMARK_PLACES } from "@/modules/pr-kit/domain/watermark";
 import { canOpenPrKit } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
@@ -143,7 +145,7 @@ export default async function PrKitPage({ params }: Props) {
         </Typography>
       </Box>
 
-      <Panel glyph="prLogo" title={t("prKit.logo.title")} intro={t("prKit.logo.intro")} introMore={t("prKit.logo.introMore")} id="logo" data-testid="pr-kit-logo">
+      <Panel glyph="prLogo" title={t("prKit.logo.title")} intro={t("prKit.logo.intro")} introMore={t("prKit.logo.introMore")} collapsible id="logo" data-testid="pr-kit-logo">
         <Box sx={TILES_SX}>
           {logoVariants().map(({ shape, ink }) => (
             <LogoTile
@@ -175,6 +177,30 @@ export default async function PrKitPage({ params }: Props) {
             }}
           />
         </Box>
+      </Panel>
+
+      {/* The watermark (§1115; the owner, 2026-12-17: «watermark stuff but in memory»): a photo from the device, the logo on it, saved back — nothing uploaded. */}
+      <Panel glyph="prLogo" title={t("prKit.watermark.title")} intro={t("prKit.watermark.intro")} id="watermark" data-testid="pr-kit-watermark-panel">
+        <Watermarker
+          logos={(["white", "primary", "black"] as const).flatMap((ink) =>
+            (["lockup", "emblem"] as const).map((shape) => ({
+              name: t("prKit.logo.tile", { shape: t(`prKit.logo.shape.${shape}`), ink: t(`prKit.logo.ink.${ink}`) }),
+              src: `${KIT_PUBLIC_PATH}/${logoFileName(shape, ink, "svg")}`,
+            })),
+          )}
+          words={{
+            choose: t("prKit.watermark.choose"),
+            none: t("prKit.watermark.none"),
+            picture: t("prKit.watermark.picture"),
+            logo: t("prKit.watermark.logo"),
+            place: t("prKit.watermark.place"),
+            places: Object.fromEntries(WATERMARK_PLACES.map((place) => [place, t(`prKit.watermark.places.${place}`)])) as Record<(typeof WATERMARK_PLACES)[number], string>,
+            size: t("prKit.watermark.size"),
+            opacity: t("prKit.watermark.opacity"),
+            download: t("prKit.watermark.download"),
+            downloadLabel: t("prKit.watermark.downloadLabel"),
+          }}
+        />
       </Panel>
 
       {previousKit && (

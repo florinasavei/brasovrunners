@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.81-2026-12-16 -->
+<!-- PROJECT_BASELINE: BR-V5.82-2026-12-17 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.81-2026-12-16`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.82-2026-12-17`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33068,3 +33068,13 @@ Baseline `BR-V5.80-2026-12-14`.
 **Refused.** Anything that would show them: a name is the person's own disclosure. A plural form: «fără nume» and «unnamed» need none.
 
 Baseline `BR-V5.81-2026-12-16`.
+
+## 1115. «PR Kit»: the logo folds, and a photo watermark made in the browser's memory
+
+**The owner, 2026-12-17:** "Basically I need to collapse this logo section, and also I want a tool where I can watermark any photo, but I don't wanna take storage, basically I want a tool to watermark stuff but in memory, later this will be done as an azure function."
+
+**Decision.** The «Logo» panel of «PR Kit» folds and is closed on arrival, the Facebook cover inside it. A new panel, «Watermark pe fotografii», takes a photo from the reader's own device, lays one of the kit's six logos on it (the white one first) at a corner or the middle, with a size measured against the photo's shorter side and an opacity, and saves it back as a JPEG at the photo's own resolution. All of it runs on a `<canvas>` in the browser: the photo is never uploaded, nothing is written to R2 or the database, and the object URL is revoked once the photo is decoded. Where the logo lands is a pure function, `watermarkLayout` in `modules/pr-kit/domain/watermark.ts`, with no canvas, file or request in it, so the server function the owner plans can reuse it unchanged.
+
+**Refused.** A server route that watermarks now: it would carry the photo through Vercel for nothing the browser cannot do, and the owner asked for no storage. Several photos at once: one is what was asked; the layout already serves a batch when the function comes.
+
+Baseline `BR-V5.82-2026-12-17`.

@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.82-2026-12-17
+
+- **«PR Kit»: the logo folds, and «Watermark pe fotografii» puts the club's logo on a photo** — corner, size and opacity, saved as a JPEG; the photo never leaves the browser. §1115.
 ## BR-V5.81-2026-12-16
 
 - **«Cine vine»: «și încă N, fără nume»** — the people who come but chose not to appear by name are said to be unnamed, so the line no longer reads as a list cut short. §1114.
