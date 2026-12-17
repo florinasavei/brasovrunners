@@ -11187,6 +11187,26 @@
         "download": "PNG",
         "downloadLabel": "Descarcă coperta de Facebook (PNG)"
       },
+      "watermark": {
+        "title": "Watermark pe fotografii",
+        "intro": "Pune logo-ul clubului pe o fotografie. Totul se face în browser: fotografia nu se încarcă nicăieri și nu se păstrează.",
+        "choose": "Alege fotografia",
+        "none": "Nicio fotografie aleasă",
+        "picture": "Fotografia cu logo-ul clubului",
+        "logo": "Logo",
+        "place": "Poziție",
+        "places": {
+          "bottom-right": "Jos, dreapta",
+          "bottom-left": "Jos, stânga",
+          "top-right": "Sus, dreapta",
+          "top-left": "Sus, stânga",
+          "center": "Centru"
+        },
+        "size": "Mărime",
+        "opacity": "Opacitate",
+        "download": "JPG",
+        "downloadLabel": "Descarcă fotografia cu watermark (JPG)"
+      },
       "stickers": {
         "title": "Autocolante",
         "intro": "Foi A4 gata de tăiat. Tipărește PDF-ul la 100%, nu „Potrivește în pagină”.",
