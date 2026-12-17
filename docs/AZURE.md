@@ -1,10 +1,12 @@
 # Moving to Azure: the plan (2026-11-08)
 
-**Status (2026-12-17): decided, not yet provisioned.** The owner chose code and QA resources for three
+**Status (2026-12-17): decided; QA's database server exists on Azure, and nothing runs on it yet.** The owner
+chose code and QA resources for three
 pieces: email, the database and member sign-in. Today's providers stay as the backup (§ The owner's decisions,
 2026-12-09). On 2026-12-17 he added a second copy of the site on Azure beside Vercel (Part 3) and a kept
 record of the grant's balance (Part 6), and asked when the database moves (§ The owner's decisions,
-2026-12-17). Nothing that costs money exists yet. Written for the owner, who decides, and for the session that
+2026-12-17). One paid resource exists: QA's database server, holding a compared copy of QA's data, while QA
+itself still runs on Neon (§ Access, What exists). Written for the owner, who decides, and for the session that
 carries it out. The facts below were read from the providers' own pages on 2026-11-08 and the prices again on
 2026-12-09 (§ Sources); a price or a limit is re-read before anyone relies on it. Where this plan and
 `docs/PLATFORM.md` disagree, PLATFORM records what runs and this records what is proposed.
@@ -70,6 +72,17 @@ parts below need are registered: `Microsoft.App`, `Microsoft.OperationalInsights
 `bvr-monthly` is 150 a month in the billing currency, emailing the working account at 50%, 80% and 100%
 spent and at 100% forecast. Nothing that costs money is created yet.
 
+**What exists (2026-12-17).** One paid resource, in `rg-brasovrunners-qa`: QA's Azure Database for PostgreSQL
+flexible server, **in North Europe** (Dublin), because every nearer region refused this subscription (Part 2
+§ What the first copy taught). Burstable B1ms, PostgreSQL 18.7 as on Neon, 32 GB with autogrow, 14 days of
+backups, no high availability, public access with TLS required, the four tags. On it: the database
+`brasovrunners`, owned by the application role, holding a copy of QA's data taken and compared that day.
+**QA's site still reads Neon**; the copy is the rehearsal, and the real move repeats it (Part 2 § Moving the
+data). Its names and passwords are in `.env.local` only: `AZURE_PG_QA_SERVER`, `AZURE_PG_QA_LOCATION`,
+`AZURE_PG_QA_ADMIN_USER`, `AZURE_PG_QA_ADMIN_PASSWORD`, `AZURE_PG_QA_APP_USER`, `AZURE_PG_QA_APP_PASSWORD` and
+the application's address as `DATABASE_URL_QA_AZURE`. B1ms is €0.0164 an hour there, about €12 a month plus
+storage, from the grant.
+
 ## The owner's decisions (2026-12-17)
 
 The owner asked «when can I move the DB to azure in order to decrease costs?», and then: «what do we do about
@@ -95,6 +108,14 @@ day. **What it saves:** the card stops paying Neon, about $9.40 a month at Novem
 about €17.20 a month from the grant for production, and the same again if QA moves too. So the move takes
 money off the card and puts a larger sum on the grant, which is what the grant is for and which does not
 roll over. The larger saving on the card is Mailgun's $35 (Part 1).
+
+**Done the same day, once the owner had signed in.** QA's server was created, in North Europe: Germany West
+Central and West Europe refuse this subscription, and France Central, Italy North and Sweden Central refused
+the small server. QA's data was copied into it and compared: 71 tables and 1,217 rows, every table's count
+equal, as are the indexes, constraints, enum types, sequences and the migration journal's last row. The pool
+variable is on a pull request into `qa`. **Still open:** QA's site reads Neon until that variable is deployed
+on QA and QA's variables are changed; the balance was not read (Part 6); and **production's region is the
+owner's decision** (Part 2 § What the first copy taught).
 
 **2. Both hosts.** Vercel goes on serving the club's domain, untouched. A complete second copy of the site
 runs on **Azure App Service**, beside the database, ready to take the domain (Part 3). Azure Functions has no
@@ -330,8 +351,9 @@ records never left the DNS.
 - **Point-in-time restore for 7 to 35 days**, into a new server. That new server does not get the
   original's firewall rules.
 - At 95% storage the server becomes read-only; storage autogrow prevents that.
-- Someone reported Burstable as unavailable in Germany West Central on some subscriptions. If the portal
-  refuses it, use **West Europe**: a few milliseconds farther from Vercel's `fra1`.
+- **Germany West Central and West Europe refuse this subscription** (measured 2026-12-17, § What the first
+  copy taught): «Subscriptions are restricted from provisioning in this region». Microsoft's answer is a
+  region access request, reviewed in 24 to 48 hours (§ Sources).
 - **No migration creates an extension**, so nothing needs Azure's extension allow-list.
 
 ### Sizing
@@ -405,6 +427,41 @@ for checking.
 the window, Neon holds last night's copy: put its URL back for an outage, or dump and restore the newest rows
 from Azure first when Azure still answers.
 
+### What the first copy taught (2026-12-17)
+
+QA's data was copied into a new server and compared, with QA still on Neon. Five things the steps above did
+not say:
+
+1. **The region is not ours to choose yet.** The capability list (`az postgres flexible-server list-skus`)
+   marks Germany West Central and West Europe as restricted for this subscription. France Central (each of
+   its three zones), Italy North and Sweden Central are listed as open and still refused B1ms at creation
+   («SkuNotAvailable» in France Central). **North Europe accepted it.** So QA's server is in Dublin, farther
+   from Vercel's Frankfurt functions than Neon is; how much each page pays for that is measured on QA once
+   it runs there.
+2. **Production's region is the owner's decision, from three.** Ask Microsoft for access to Germany West
+   Central (Help + support → Create a support request → «Service and subscription limits (quotas)» → quota
+   type «Azure Database for PostgreSQL flexible server» → the region and B1ms), which keeps the plan as
+   written. Or take North Europe and move Vercel's function region to Dublin beside it. Or take North Europe
+   and keep Frankfurt's functions, if QA's measurement says the distance does not matter.
+3. **A refused creation holds the server's name for minutes.** The next attempt under the same name fails
+   with «already exists in location», whatever the region. Each attempt gets its own name.
+4. **The database is created with Neon's locale, by SQL.** Neon's is the built-in provider with `C.UTF-8`;
+   a database Azure creates by default sorts text by another rule, and names with diacritics would change
+   order. So: `create database … template template0 encoding 'UTF8' locale_provider builtin builtin_locale
+   'C.UTF-8' locale 'C.UTF-8'`, then on the database `default_text_search_config = 'pg_catalog.simple'` and
+   `timezone = 'GMT'`, which are Neon's.
+5. **The `public` schema is not the application role's.** On Azure it belongs to `azure_pg_admin`, and the
+   restore stops at its first object with «permission denied for schema public». The administrator grants
+   the role the schema and makes it the owner before the restore. The administrator also needs
+   `grant <application role> to <administrator> with set true` before it can create a database owned by
+   that role.
+
+**What matched after the restore:** 71 tables and 1,217 rows, every table's count; 218 indexes, 1,104
+constraints, 39 enum types, both sequences' last values, and the migration journal's 227 rows with the same
+last one as the repository's newest migration. Every table is owned by the application role. The server
+answers PostgreSQL 18.7, Neon's own version, with `max_connections` 50. The dump was taken with `pg_dump`
+18.7 from the `postgres:18-alpine` image and deleted after the comparison.
+
 ## Part 3: a second copy of the site on Azure, beside Vercel (2026-12-17)
 
 Until 2026-12-17 this part read «hosting, only if Vercel Hobby does not fit» and prepared nothing. The owner
@@ -473,6 +530,9 @@ The application imports no Vercel package, and four files read a Vercel variable
    Azure, for a day.
 5. **Memory:** two copies of the application in B1's 1.75 GB.
 6. **One instance only.** The page cache is on the instance's disk; a second instance needs a shared store.
+7. **The region, again.** Azure lists Basic B1 on Linux in Germany West Central for this subscription, and it
+   listed the database's size in regions that then refused it (Part 2 § What the first copy taught). The
+   copy of the site goes where the database is, so the database's region is settled first.
 
 ### Turning the domain, and back
 
@@ -540,6 +600,10 @@ goes to the card with no outage to announce it. So the balance is the number to 
 The budget `bvr-monthly` emails at 50%, 80% and 100% of 150 a month and at 100% forecast (§ Access). It
 watches a month's spend, not the balance. Missing:
 
+- **The account the CLI works as cannot see the balance.** It is Owner on the subscription and has no role
+  on the billing profile, which belongs to the tenant's administrator account: signed in on 2026-12-17,
+  `az billing account list` answered nothing and the balance's address answered «Not Found». It does read
+  the subscription's spend.
 - **Nobody reads the balance unattended.** The CLI's sign-in lasts 24 hours (§ Access), so each reading
   waits for the owner to sign in.
 - **The credit's expiry date is recorded nowhere.** The grant is renewed only on that date or in the 30 days
@@ -549,8 +613,10 @@ watches a month's spend, not the balance. Missing:
 
 ### The plan, smallest step first
 
-1. **At the next sign-in, the first reading:** the balance, the expiry date and the month so far, by
-   resource group, into the table below. No code.
+1. **The owner's one click, then the first reading.** Signed in to the portal as the tenant's administrator
+   (`AZURE_ADMIN_USER`): Cost Management + Billing → Billing profiles → the profile → Access control (IAM) →
+   Add → «Billing profile reader» → the working account (`AZURE_ADMIN_USER_2`). From then on the CLI reads
+   the balance, the expiry date and the month so far, by resource group, into the table below. No code.
 2. **A read-only identity:** a service principal with a reader role on the billing profile and Cost
    Management Reader on the subscription. It can read and can create or spend nothing. Its secret goes to
    `.env.local` and the GitHub environment only.
@@ -570,7 +636,7 @@ Each reading is dated and kept, the newest on top.
 
 | Date | Balance | What was spent since the row below | Note |
 | --- | --- | --- | --- |
-| 2026-12-17 | not read | | the sign-in had expired; read at the next one, with the expiry date |
+| 2026-12-17 | not read | €0 on the subscription this month (Cost Management, read by the CLI) | the working account has no role on the billing profile (the plan's step 1) |
 | 2026-11-23 | €1,743.88 | €51.54 | one image-model run on Azure AI Foundry, outside the platform; amount due €0.00 |
 | 2026-11-22 | €1,795.41 | — | the credit as first seen; no resources |
 
@@ -614,3 +680,7 @@ Read 2026-12-17:
   https://learn.microsoft.com/en-us/azure/app-service/tutorial-secure-domain-certificate
 - Container Apps, billing (the monthly free grant; scaled to zero):
   https://learn.microsoft.com/en-us/azure/container-apps/billing
+- Azure Database for PostgreSQL, resolving capacity errors (a restricted region, «SkuNotAvailable»):
+  https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/how-to-resolve-capacity-errors
+- Azure Database for PostgreSQL, requesting a quota increase (the support request's fields; «24 to 48 hours»):
+  https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/how-to-request-quota-increase
