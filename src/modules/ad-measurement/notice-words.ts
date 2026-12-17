@@ -13,6 +13,14 @@ export function adMeasurementClause(locale: string): string {
   return locale === "en" ? `“${en.AdConsent.label}”` : `„${ro.AdConsent.label}”`;
 }
 
-export function adMeasurementMergeValues(locale: string): { adMeasurement: string } {
-  return { adMeasurement: adMeasurementClause(locale) };
+/**
+ * The privacy notice's `{{adGroupRunDeclaration}}` (§NNN): the button that opens a group run's signing page, quoted —
+ * „Semnează declarația” — read from the catalogue the event page reads, so the approved sentence names exactly the button.
+ */
+export function adGroupRunDeclarationClause(locale: string): string {
+  return locale === "en" ? `“${en.Event.groupRunDeclaration.button}”` : `„${ro.Event.groupRunDeclaration.button}”`;
+}
+
+export function adMeasurementMergeValues(locale: string): { adMeasurement: string; adGroupRunDeclaration: string } {
+  return { adMeasurement: adMeasurementClause(locale), adGroupRunDeclaration: adGroupRunDeclarationClause(locale) };
 }

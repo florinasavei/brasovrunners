@@ -29,7 +29,7 @@ import {
   noticeDescribesRsvpMember,
   noticeDescribesListSocials,
   noticeDescribesGmailFallback,
-  noticeDescribesAdMeasurement,
+  noticeDescribesAdGroupRunDeclaration,
   noticeDescribesPromotionalMaterials,
   noticeDescribesPromotionalMaterialsShared,
   noticeDescribesListStates,
@@ -578,9 +578,10 @@ export default async function AdminTasksPage({ params, searchParams }: Props) {
       volunteersListDescribed: await noticeDescribesVolunteersList(db, now),
       volunteersListEvents: await countVolunteersListEvents(db, now),
       gmailFallbackDescribed: await noticeDescribesGmailFallback(db, now),
-      // §1111: the club's Google Ads tag, and the notice in force describing its measurement (`{{adMeasurement}}`), in every language.
+      // §1111: the club's Google Ads tag, and the notice in force describing its measurement (`{{adMeasurement}}`), in every language —
+      // since §NNN with the group run's declaration as a conversion (`{{adGroupRunDeclaration}}`): done only once it names both.
       adTagConfigured: Boolean(env.GOOGLE_ADS_TAG_ID),
-      adMeasurementDescribed: await noticeDescribesAdMeasurement(db, now),
+      adMeasurementDescribed: await noticeDescribesAdGroupRunDeclaration(db, now),
       // §636: the terms in force carry the club's right to refuse a registration, in every language.
       refusalDescribed: await termsDescribeRefusal(db, now),
       // §459: the team page's names and photographs, described by the notice in force.

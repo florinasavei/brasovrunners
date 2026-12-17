@@ -38,6 +38,8 @@ import { findCurrentApprovedDocument, groupRunMinorPathOffered } from "@/modules
 import LegalDocumentBody from "@/modules/legal-documents/ui/LegalDocumentBody";
 import { cachedBotCheckSiteKey, cachedCurrentApprovedDocument, cachedDeadlines } from "@/modules/public-cache/reads";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
+import { adGroupRunDeclarationTagOnSite } from "@/modules/ad-measurement/on-site";
+import AdConversion from "@/modules/ad-measurement/ui/AdConversion";
 import { formEventBySlug } from "@/modules/resilience/event-copy";
 import { membersEventBySlug } from "@/modules/events/members-only";
 import { dayIn, latestBirthDateFor, yearsPhrase } from "@/modules/registrations/domain/age";
@@ -118,9 +120,12 @@ export default async function GroupRunDeclarationPage({ params, searchParams }: 
     */
     const inForce = await readOrWhileAway(() => cachedCurrentApprovedDocument(key, locale, now), undefined);
     const doneWords = inForce && signatureCoversSeries(inForce.body) ? "groupRunDeclaration.page.done" : "groupRunDeclaration.page.doneOneDate";
+    // «Înscriere trimisă» for the club's Google Ads (§NNN): only while the notice in force names `{{adGroupRunDeclaration}}`, behind «Accept».
+    const adTag = await adGroupRunDeclarationTagOnSite();
     return (
       <Container id="main" component="main" maxWidth="md" sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
         {back}
+        {adTag?.conversionLabel && <AdConversion tagId={adTag.tagId} label={adTag.conversionLabel} screen={`declaration:${slug}`} />}
         <Typography variant="h1" gutterBottom sx={{ fontSize: "1.5rem" }}>
           {t("groupRunDeclaration.page.doneTitle")}
         </Typography>

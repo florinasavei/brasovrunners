@@ -425,8 +425,9 @@ export type OwnerTaskInputs = {
   gmailFallbackDescribed: boolean;
   /**
    * Is the club's Google Ads tag set on this deployment (§1111, `GOOGLE_ADS_TAG_ID`), and does the notice in force, in every
-   * language, describe its measurement (`noticeDescribesAdMeasurement`)? Until it does, the consent banner is not drawn
-   * and the ads count no registration.
+   * language, describe its measurement and, since §NNN, the group run's declaration as a conversion
+   * (`noticeDescribesAdGroupRunDeclaration`)? Until the measurement is described the consent banner is not drawn and the ads count
+   * no registration; until the declaration is, a signed declaration counts nothing.
    */
   adTagConfigured: boolean;
   adMeasurementDescribed: boolean;

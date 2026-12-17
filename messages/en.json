@@ -4613,7 +4613,8 @@
         "rsvpMember": "Only in the privacy notice: the mark “{short}”, in quotes. With it in force, “I'm coming!” has the tick “I am a member of the … group” and “Who's coming” marks the shown names of members",
         "raffleGroups": "Only in the raffle rules: who may take part, by the event's ticks under “Who may take part in the raffle”",
         "raffle": "Only in the privacy notice: the raffle form's name, in quotes. With it in the notice in force, the raffle's sign-up may open",
-        "adMeasurement": "Only in the privacy notice: the footer link “Cookies and ads”, in quotes. With it in the notice in force and the Google Ads tag set, the consent banner appears"
+        "adMeasurement": "Only in the privacy notice: the footer link “Cookies and ads”, in quotes. With it in the notice in force and the Google Ads tag set, the consent banner appears",
+        "adGroupRunDeclaration": "Only in the privacy notice, in the paragraph of the “Cookies and ads” link: the button “Sign the declaration”, in quotes. With both in the notice in force, signing a group run's declaration tells the club's Google Ads only that one was signed"
       },
       "removeBlockedReferenced": "Can neither be withdrawn nor deleted permanently: {signatures}, {events} and {acknowledgements} depend on it. “Delete” on its row takes it off the list.",
       "removeBlockedCurrent": "In force right now — it can neither be withdrawn nor deleted. Approve its successor first; then this one can go.",
@@ -5545,12 +5546,12 @@
         },
         "adMeasurementNotice": {
           "title": "Privacy notice: Google ads",
-          "todo": "The Google Ads tag is set, but the notice in force does not yet say what Google receives: the consent banner does not appear, and the club's ads cannot count registrations.",
-          "done": "The notice in force describes the Google ads measurement: the consent banner appears, and Google's tag loads only after «Accept».",
+          "todo": "The Google Ads tag is set, but the notice in force does not yet say all Google receives: the ads measurement and the declarations signed for group runs. Until then the club's ads cannot count registrations, and Google Ad Grants wants at least one a month.",
+          "done": "The notice in force describes the Google ads measurement and the declarations signed for group runs: the consent banner appears, Google's tag loads only after «Accept», and a signed declaration counts as a registration.",
           "how": [
-            "/admin/legal → the “GDPR” card → “Regenerate from the template” → confirm. Section 10 says what Google receives after «Accept» and on which pages it never loads.",
+            "/admin/legal → the “GDPR” card → “Regenerate from the template” → confirm. Section 10 says what Google receives after «Accept», including that a declaration was signed, and on which pages it never loads.",
             "Open the draft, read it, fill in what is left, “Save draft”, then “Approve and publish”.",
-            "Why: Google Ad Grants requires that the registrations the ads bring be counted, and Google's cookies are set only with the visitor's consent, which the notice has to describe first."
+            "Why: Google Ad Grants wants at least one counted registration a month, and between races the group runs' declarations are the only ones. Google's cookies are set only with the visitor's consent, which the notice has to describe first."
           ]
         },
         "emailFailSafe": {
