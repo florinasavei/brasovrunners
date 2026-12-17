@@ -439,11 +439,10 @@ not say:
    («SkuNotAvailable» in France Central). **North Europe accepted it.** So QA's server is in Dublin, farther
    from Vercel's Frankfurt functions than Neon is; how much each page pays for that is measured on QA once
    it runs there.
-2. **Production's region is the owner's decision, from three.** Ask Microsoft for access to Germany West
-   Central (Help + support → Create a support request → «Service and subscription limits (quotas)» → quota
-   type «Azure Database for PostgreSQL flexible server» → the region and B1ms), which keeps the plan as
-   written. Or take North Europe and move Vercel's function region to Dublin beside it. Or take North Europe
-   and keep Frankfurt's functions, if QA's measurement says the distance does not matter.
+2. **Production's region: North Europe, with Vercel's functions moved to Dublin beside it** (decided
+   2026-12-17, below). Three answers were open: ask Microsoft for Germany West Central, take North Europe
+   with the functions in Dublin, or take North Europe and keep Frankfurt's functions. The owner left the
+   choice to the session. § Production's region gives the reasons.
 3. **A refused creation holds the server's name for minutes.** The next attempt under the same name fails
    with «already exists in location», whatever the region. Each attempt gets its own name.
 4. **The database is created with Neon's locale, by SQL.** Neon's is the built-in provider with `C.UTF-8`;
@@ -499,6 +498,32 @@ pinger's monitors are unchanged. `/devs` on QA shows no Neon panel while the two
 **The way back.** Put `DATABASE_URL_QA_NEON` back as QA's `DATABASE_URL` and in the `qa` environment's
 secret, retarget the two Neon variables to production, redeploy. Rows written on Azure since the move are
 dumped and restored the other way first, or given up: it is QA.
+
+### Production's region (decided 2026-12-17)
+
+**North Europe for the database, and Vercel's function region `dub1` (Dublin) beside it**, set on the
+production project the night of production's move, with its new `DATABASE_URL`. Until then production's
+functions stay in `fra1` next to Neon.
+
+- **Every query pays the distance between the functions and the database; a visitor pays it once.**
+  Frankfurt's functions against a Dublin database add about 25 milliseconds to each round trip, and a
+  registration or a backoffice page makes several in a row. Dublin's functions against a Dublin database
+  make that about one; a visitor in Romania waits about 20 milliseconds more for a page that is not
+  cached, once. Cached pages and static files come from Vercel's network wherever the functions run.
+- **The request to Microsoft was not filed.** Microsoft documents a region-access request for this service
+  only through the portal: its API's quota formats list no PostgreSQL (§ Sources), and a guessed ticket
+  was not sent. With the functions moved, Frankfurt would buy nothing.
+- **Both places are in the EU**, and the privacy notice changes at the move in any case: it names
+  Frankfurt for the database and the functions today, and it names no Microsoft. The new version says
+  Dublin, Ireland, for both and names Microsoft as the database's host (§ Gates, 2).
+- **Vercel's `dub1` is AWS `eu-west-1`**, Dublin (Vercel's region list, § Sources).
+- **Undo:** the production project's region back to `fra1`; it takes effect at the next deployment.
+
+**QA rehearses it.** QA's functions ran in `iad1`, Washington, since the project was created: SETUP §26
+records that drift and asked for `fra1`. So QA's timings in § QA's move measured Washington against
+Dublin, and said nothing about production. Since the afternoon of 2026-12-17, QA's project is set to `dub1`,
+beside its database; the setting takes effect at QA's next deployment, and the week's timings count from
+there.
 
 **What the week watches.** The first migration to land on `qa`, which is the first real use of the secret.
 Connections against the server's 35. The server's CPU credits. An email leaving through the outbox, a
@@ -716,6 +741,10 @@ Read 2026-12-17:
   https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/mca-check-azure-credits-balance
 - Microsoft Entra External ID, email one-time passcode («User sessions expire after 24 hours»):
   https://learn.microsoft.com/en-us/entra/external-id/one-time-passcode
+- Vercel, regions (`dub1` is `eu-west-1`, Dublin; `fra1` is `eu-central-1`, Frankfurt):
+  https://vercel.com/docs/regions
+- Support tickets, quota payloads (the services whose quota requests have an API format; no PostgreSQL):
+  https://learn.microsoft.com/en-us/rest/api/support/quota-payload
 - App Service, configure a Node.js app on Linux:
   https://learn.microsoft.com/en-us/azure/app-service/configure-language-nodejs
 - App Service, custom domain and managed certificate (the tiers each needs):
