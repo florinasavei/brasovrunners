@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.83-2026-12-17 -->
+<!-- PROJECT_BASELINE: BR-V5.84-2026-12-17 -->
 
 # CLAUDE.md — start here if you are an AI coding agent
 
-**Baseline `BR-V5.83-2026-12-17`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
+**Baseline `BR-V5.84-2026-12-17`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
 
 Brașov Runners: a bilingual website and free event-registration platform for a small running
 club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material UI.
@@ -13,9 +13,9 @@ M1 — event pages, the full registration lifecycle, staff sign-in, legal docume
 transactional email, a registrations backoffice, and since 2026-09-18 the race-day desk, a
 photo gallery on R2, recurring events and a rich-text event description — exists and is
 tested. **Production serves the club's `.com`** (first deployment 2026-09-17; it runs the
-baseline above) and **QA serves its `qa.` subdomain** (the same release, plus whatever has
-merged into `qa` since), each on its own
-Neon project in Frankfurt, each with staff sign-in through Zitadel; every environment but
+baseline above) and **QA serves its `qa.` subdomain** (the same release, plus what merged
+into `qa` since), production on Neon, QA on Azure
+(`docs/AZURE.md`), each with staff sign-in through Zitadel; every environment but
 production carries clearly marked sample legal text (`DECISIONS.md` §29), so the participant
 journey can be walked on QA end to end. What is left is not application code — it is
 `/admin/tasks`, which reads it from the system, summarised in `docs/OWNER-TODO.md`.
