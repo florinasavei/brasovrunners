@@ -1,8 +1,10 @@
 # Moving to Azure: the plan (2026-11-08)
 
-**Status (2026-12-09): decided, not yet provisioned.** The owner chose code and QA resources for three
+**Status (2026-12-17): decided, not yet provisioned.** The owner chose code and QA resources for three
 pieces: email, the database and member sign-in. Today's providers stay as the backup (§ The owner's decisions,
-2026-12-09). Nothing that costs money exists yet. Written for the owner, who decides, and for the session that
+2026-12-09). On 2026-12-17 he added a second copy of the site on Azure beside Vercel (Part 3) and a kept
+record of the grant's balance (Part 6), and asked when the database moves (§ The owner's decisions,
+2026-12-17). Nothing that costs money exists yet. Written for the owner, who decides, and for the session that
 carries it out. The facts below were read from the providers' own pages on 2026-11-08 and the prices again on
 2026-12-09 (§ Sources); a price or a limit is re-read before anyone relies on it. Where this plan and
 `docs/PLATFORM.md` disagree, PLATFORM records what runs and this records what is proposed.
@@ -43,11 +45,14 @@ the general sign-in page answers «We couldn't find an account with that usernam
 `https://portal.azure.com/<AZURE_TENANT>` or through `az login --tenant`, with a one-time code Microsoft emails
 to it (Entra ID → External Identities → «Email one-time passcode» stays on). `az login` opens the browser and
 the owner signs in; `--use-device-code` prints a code to type instead. An AI agent starts the command and
-never types a password or the emailed code. The sign-in lasts until it goes unused for about 90 days; then
-`az login` again. No service principal exists yet. When something unattended needs one (a CI job, a
-migration), it gets the Contributor role on this subscription alone, and its secret goes only to
-`.env.local`, the Vercel project and the GitHub environment. Before the first paid resource, the budget
-alert in Part 2, step 1.
+never types a password or the emailed code. **The sign-in lasts 24 hours.** A guest's one-time-code session
+expires after a day (Microsoft's page, § Sources), and the CLI refused on 2026-12-09 and again on 2026-12-17
+with «The refresh token has expired due to inactivity»; then `az login` again. An earlier version of this
+paragraph said about 90 days, which is wrong for this kind of account. No service principal exists yet. When
+something unattended needs one (a CI job, a migration), it gets the Contributor role on this subscription
+alone, and its secret goes only to `.env.local`, the Vercel project and the GitHub environment. The first one
+planned only reads: the grant's balance (Part 6). Before the first paid resource, the budget alert in Part 2,
+step 1.
 
 **What exists (2026-11-30).** Three resource groups in Germany West Central, beside the Neon and Vercel
 regions, each tagged `app=brasovrunners`, `env=<name>`, `managed-by=az-cli`, `funded-by=azure-grant`:
@@ -64,6 +69,56 @@ parts below need are registered: `Microsoft.App`, `Microsoft.OperationalInsights
 `Microsoft.ContainerRegistry`, `Microsoft.Communication`, `Microsoft.DBforPostgreSQL`. The budget
 `bvr-monthly` is 150 a month in the billing currency, emailing the working account at 50%, 80% and 100%
 spent and at 100% forecast. Nothing that costs money is created yet.
+
+## The owner's decisions (2026-12-17)
+
+The owner asked «when can I move the DB to azure in order to decrease costs?», and then: «what do we do about
+vercel? I mean I wanna keep both vercel and azure stuff, like azure functions, app services, create the docs
+and plans for azure migration, also we need to keep good track of usage credits». Three answers, each with its
+part below. The decisions of 2026-12-09 stand; this section's «Next, in order» replaces theirs.
+
+**1. The database moves when its gates pass. No date is in the way, and no code is missing but one variable.**
+
+| Step | Who | Earliest |
+| --- | --- | --- |
+| Sign in to Azure again (§ Access: the sign-in lasts 24 hours) | the owner, one browser sign-in | day 0 |
+| The pool variable onto `qa`, default unchanged (commit `7e9135a29` on PR #873's branch) | the session | day 0 |
+| QA's server (B1ms), QA's data moved, QA's variables (Part 2) | the session, inside the owner's sign-in | day 0 or 1 |
+| The club approves a privacy notice naming Microsoft in `/admin/legal` (§ Gates, 2) | the club | starts now, beside the rest |
+| A week of real use on QA | everyone | day 8 |
+| Production's move, at 03:00 Romania time (Part 2 § Moving the data) | the session, on the owner's word that night | day 8, or the approval if later |
+| Neon to its Free plan, as the nightly standby | the owner, in Neon's console | after the first nightly copy is proven |
+
+Signed in on 2026-12-17, production's database is on Azure **no earlier than 2026-12-26**, and on any night
+after that. Neon bills what was used, so there is no month's end to catch: each day moved earlier saves that
+day. **What it saves:** the card stops paying Neon, about $9.40 a month at November's pace. **What it costs:**
+about €17.20 a month from the grant for production, and the same again if QA moves too. So the move takes
+money off the card and puts a larger sum on the grant, which is what the grant is for and which does not
+roll over. The larger saving on the card is Mailgun's $35 (Part 1).
+
+**2. Both hosts.** Vercel goes on serving the club's domain, untouched. A complete second copy of the site
+runs on **Azure App Service**, beside the database, ready to take the domain (Part 3). Azure Functions has no
+work the application needs today; its one candidate is the jobs' clock (Part 3).
+
+**3. The grant's balance is read, recorded and warned about** (Part 6). Today it is read by hand in the portal,
+and nobody is told when it runs low.
+
+**What this adds to the cost table below** (Retail Prices API, EUR, Germany West Central, read 2026-12-17):
+
+| Item | Today | After |
+| --- | --- | --- |
+| Azure App Service, Linux Basic B1: €0.0164 an hour; one plan runs QA's copy and production's | — | about €12, from the grant |
+| Azure Functions, Consumption: the first 400,000 GB-seconds and 1,000,000 executions a month are free | — | €0 |
+| A read-only identity and a weekly reading of the balance | — | €0 |
+| **Paid by card** | about $64 | about $20; $0 once Vercel's seat can end (Part 3 § The seat) |
+| **Paid from the grant** | — | **about €47 a month, about €570 a year**: a third of the €1,744 balance |
+
+**Next, in order.** (1) The owner signs in (§ Access). (2) The same day: the first reading of the balance and
+its expiry date into Part 6's table, the pool variable onto `qa`, QA's database on Azure. (3) The club starts
+on the privacy notice. (4) A week on QA, with the email road and member sign-in joining as their code lands
+(Parts 1 and 5). (5) Production's database. (6) The read-only identity, the weekly reading and the row on
+`/admin/tasks` (Part 6). (7) The second copy of the site on QA, then production's (Part 3). (8) After a month
+with both hosts, the decision on Vercel's seat.
 
 ## The owner's decisions (2026-12-09)
 
@@ -123,7 +178,7 @@ the club approves a privacy notice naming Microsoft (§ Gates).
 | --- | --- | --- | --- | --- |
 | **Application email** | Mailgun Foundation, $35 a month; Free from December: 100 a day | **Azure Communication Services Email**, over SMTP; Mailgun Free stays as the fallback road | About $0.25 per 1,000 messages, so roughly a dollar a month **even with no grant**. It sends 100 an hour by default, which can be raised, against Mailgun Free's 100 a day. It replaces every paid Mailgun month | QA first (2026-12-09 decision) |
 | **Database** | Neon Launch, about $11 a month | **Azure Database for PostgreSQL, Burstable B1ms**; the grant is live (2026-11-22). Neon Free stays as the nightly standby | Azure gives 7 to 35 days of point-in-time restore, is never suspended for hours used, and costs $0 cash inside the grant. Neon Free needs no migration but caps at 100 CU-hours per project and 6 hours of restore | QA first (2026-12-09 decision) |
-| **Hosting** | Vercel Pro, $20 a month | **Stays on Vercel** | PLATFORM § (c) already has the rule for returning to Hobby. Moving hosting is the biggest change on this list and saves nothing that rule does not | Only if Hobby does not fit (Part 3) |
+| **Hosting** | Vercel Pro, $20 a month | **Vercel stays the host, and a second copy of the site runs on Azure App Service** (2026-12-17) | The owner keeps both. The copy is the way back when Vercel is down or paused, and the road to $0 on the card if Hobby never fits (PLATFORM § (c)) | After the database, QA first (Part 3) |
 | **Staff sign-in** | Zitadel Free, $0 | **Stays on Zitadel** | Microsoft Entra ID would also cost $0, but every staff member would have to be invited again and `DECISIONS.md` §26 would change, for no saving | Not planned (Part 4) |
 | **Member sign-in** | Zitadel, an account per member beside the team's (§524) | **Microsoft Entra External ID**, a one-time code by email | $0 under 50,000 active users a month, and members leave Zitadel's free-tier limits to the team | QA first (Part 5) |
 
@@ -172,8 +227,9 @@ matters.
 ## Gates before any move
 
 1. **The race is over.** Nothing here touches production before 22 November.
-2. **The club approves a new privacy notice** naming Microsoft (Azure) as the email provider and, for the
-   database, as the host. The template names Mailgun and Neon (`legal-documents/templates/privacy-notice.ts`),
+2. **The club approves a new privacy notice** naming Microsoft (Azure) as the email provider, for the
+   database as the host and, for Part 3's copy of the site, as a host beside Vercel. The template names
+   Mailgun and Neon (`legal-documents/templates/privacy-notice.ts`),
    and no legal text may be in force that the club did not approve (`AGENTS.md` §10.8, `DECISIONS.md` §29).
    Draft the new version, have the club approve it in `/admin/legal`, then switch.
 3. **A `DECISIONS.md` section** records each move. The email move amends PLATFORM's «application mail is
@@ -349,25 +405,94 @@ for checking.
 the window, Neon holds last night's copy: put its URL back for an outage, or dump and restore the newest rows
 from Azure first when Azure still answers.
 
-## Part 3: hosting, only if Vercel Hobby does not fit
+## Part 3: a second copy of the site on Azure, beside Vercel (2026-12-17)
 
-PLATFORM § (c) decides first: Hobby comes back after two months under 3 Active CPU-hours. Otherwise Pro
-stays at $20. Two things would make Azure hosting worth its cost: Hobby not fitting, and the
-non-commercial clause biting (the members' shop, sponsors' logos). Azure **Container Apps** would then run
-Next.js's standalone build in Germany West Central, with the database on a private network instead of an
-open firewall, all inside the grant.
+Until 2026-12-17 this part read «hosting, only if Vercel Hobby does not fit» and prepared nothing. The owner
+then decided to keep both: «I wanna keep both vercel and azure stuff, like azure functions, app services».
+So nothing is taken from Vercel. It goes on serving the club's domain, with its builds, its previews and
+`yarn ship` as they are. Azure holds a complete second copy of the same release in Germany West Central,
+beside the database, and takes the domain only when someone turns one DNS record.
 
-That would cost more than the other parts:
+### What Azure gives (read 2026-12-17)
 
-- a Dockerfile and `output: "standalone"`;
-- the ISR cache on one replica or a shared store;
-- `sharp` in the image;
-- a GitHub Actions deploy instead of Vercel's;
-- `yarn ship`, `wait-for-migration.mjs` and the release workflows rewritten;
-- no preview deployments;
-- the Vercel readers on `/devs` retired.
+- **App Service on Linux, Basic B1:** €0.0164 an hour, about €12 a month, always running. One plan runs
+  several apps, so QA's copy and production's share it. B2 is €0.0329 an hour, about €24.
+- **The Free tier (F1) cannot answer on the club's domain:** a custom domain needs the Shared tier at least
+  and its free managed certificate needs Basic (Microsoft's tutorial, § Sources).
+- **Node runs without a container:** the built-in runtime is set with `NODE:26` in Microsoft's own example;
+  `az webapp list-runtimes --os linux` confirms it the day the app is created. So no Dockerfile and no image
+  registry (Container Registry Basic would be €0.1519 a day, about €4.60 a month).
+- **Container Apps, the earlier choice, stays the second option.** Its Consumption plan gives each
+  subscription 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests a month free, and an app
+  scaled to zero is charged nothing. It needs the Dockerfile and a registry, and the first visitor after a
+  quiet hour waits for a cold start. Take it only if B1 proves too small.
+- **Azure Functions, Consumption:** the first 400,000 GB-seconds and 1,000,000 executions a month are free.
 
-**Not prepared now.** Revisit at the December review with the CPU numbers.
+### Which host does what
+
+| | Vercel | Azure App Service |
+| --- | --- | --- |
+| The club's domain | answers it, as today | waits at its own Azure address until the DNS record is turned |
+| A release | Vercel's Git integration, as today | a GitHub Actions job deploys the same commit, after the release's migration |
+| The database, the bucket, email | one set of variables | the same values: both hosts read the same database |
+| The jobs' clock | the pinger calls the domain, so the host on the domain runs the jobs | runs no job while it waits: nobody calls it |
+| Previews, `/devs`' Vercel readers | as today | none; `/devs` says which host answered |
+
+**Azure Functions: nothing in the application needs one.** The two jobs are HTTP endpoints an outside clock
+calls (CLAUDE.md, Jobs). The one candidate is that clock: a timer function calling both endpoints with
+`JOB_SECRET`, in place of the external pinger's job monitors, with GitHub's workflow still the backstop.
+Whether its schedule can follow Romania's time, by day and by night, is checked before it is built. The
+health monitors stay outside Azure: a monitor inside the thing it watches reports nothing when that is down.
+The nightly copy into Neon (2026-12-09) needs `pg_dump`, which a function does not carry: it is a scheduled
+GitHub Actions job.
+
+### The code: one PR, off by default
+
+| Where | What |
+| --- | --- |
+| `next.config.ts` | `output: "standalone"` only when a build variable asks for it, so Vercel's build is unchanged |
+| `.github/workflows/` | One job: build on Linux (so `sharp` is the server's), zip the standalone build with `public/` and `.next/static`, deploy it. It runs after the migration, as `scripts/wait-for-migration.mjs` makes Vercel's build wait |
+| The app's settings | The Vercel project's variables, with `APP_BASE_URL` the club's address. The start command is the standalone server, on the `PORT` Azure gives |
+| `src/modules/public-cache/cache.ts` | Nothing: off Vercel its key is one per process, which fits one instance |
+| `/api/health`, `/devs` | Which host answered |
+| Docs | The `CLAUDE.md` stack table, PLATFORM (hosting, cost), SETUP, a `DECISIONS.md` section and `CHANGELOG.md` |
+
+The application imports no Vercel package, and four files read a Vercel variable (`/devs`, the cache's key,
+`src/proxy.ts`, the migration wait). Each already has an answer without it.
+
+### Open questions to settle on QA
+
+1. **The certificate before the turn.** App Service's free certificate is validated through the name's own
+   record, so a name still pointing at Vercel probably cannot have one waiting. Then either a certificate
+   validated through DNS is uploaded beforehand, or the turn accepts the minutes the issue takes.
+2. **The outbox after the response.** The request that queues an email drains the outbox with `after()`.
+   Prove on QA that an email leaves from App Service as it does from Vercel.
+3. **The Azure address stays out of search.** Canonical addresses already derive from `APP_BASE_URL`; a
+   request to any other host also gets `X-Robots-Tag: noindex`.
+4. **Staff sign-in** returns to the club's domain, so it is tested only while QA's own record points at
+   Azure, for a day.
+5. **Memory:** two copies of the application in B1's 1.75 GB.
+6. **One instance only.** The page cache is on the instance's disk; a second instance needs a shared store.
+
+### Turning the domain, and back
+
+One DNS record moves the club's domain from Vercel to the Azure copy, and the same record moves it back.
+Both read the same database, so no data moves and nothing is frozen. The record's lifetime is lowered a day
+before a planned turn. QA's record is turned first, for a day, and the participant journey walked end to
+end. Production's is turned once as a rehearsal at a quiet hour, on the owner's word, and turned back.
+
+### The seat
+
+After the database and email, Vercel's seat is the card's whole bill: $20 a month. After a month with both
+hosts running, one of two things ends it:
+
+- **Hobby fits** (PLATFORM § (c): two consecutive months under 3 Active CPU-hours). Vercel returns to Hobby
+  and still answers the domain; Azure is the way back if Hobby pauses the site.
+- **Hobby does not fit.** The Azure copy answers the domain and Vercel returns to Hobby as the copy nobody
+  visits, where its Active CPU cap is out of reach.
+
+Either way Hobby's non-commercial clause (PLATFORM § 3) still has to be answered. Until one of the two holds,
+Pro stays.
 
 ## Part 4: staff sign-in stays on Zitadel
 
@@ -391,6 +516,68 @@ application registration (redirect address on QA's domain) and the values on QA'
 under 50,000 monthly active users (Retail Prices API, 2026-12-09). Rollback: unset the values; members sign in
 at Zitadel as before.
 
+## Part 6: the grant's balance, read and recorded (2026-12-17)
+
+The owner: «we need to keep good track of usage credits». The grant is a credit on the billing profile,
+spent before the card on file. Whatever it does not cover, or anything spent after it runs out or expires,
+goes to the card with no outage to announce it. So the balance is the number to watch.
+
+### Where the balance is
+
+- **The portal:** Cost Management + Billing → the billing account → Billing → Payment methods → the «Azure
+  credits» tab. It shows the balance and, per credit, its source, effective date, **expiration date**,
+  original amount, balance and status. A reader of the billing profile can see it.
+- **The API**, the same reading for a script:
+  ```text
+  GET https://management.azure.com/providers/Microsoft.Billing/billingAccounts/<billing account>/billingProfiles/<billing profile>/providers/Microsoft.Consumption/credits/balanceSummary?api-version=2026-06-01
+  ```
+  It answers `currentBalance`, `estimatedBalance`, `pendingEligibleCharges` and `expiredCredit`.
+- **Spend by resource group** comes from Cost Management on the subscription, where every resource carries
+  the tags of § Access.
+
+### What exists, and what was missing on 2026-12-17
+
+The budget `bvr-monthly` emails at 50%, 80% and 100% of 150 a month and at 100% forecast (§ Access). It
+watches a month's spend, not the balance. Missing:
+
+- **Nobody reads the balance unattended.** The CLI's sign-in lasts 24 hours (§ Access), so each reading
+  waits for the owner to sign in.
+- **The credit's expiry date is recorded nowhere.** The grant is renewed only on that date or in the 30 days
+  before it (§ The grant).
+- **The renewal is not a row on `/admin/tasks`**, although Part 2, step 5 asks for one.
+- **Microsoft's page names no alert for a low balance.**
+
+### The plan, smallest step first
+
+1. **At the next sign-in, the first reading:** the balance, the expiry date and the month so far, by
+   resource group, into the table below. No code.
+2. **A read-only identity:** a service principal with a reader role on the billing profile and Cost
+   Management Reader on the subscription. It can read and can create or spend nothing. Its secret goes to
+   `.env.local` and the GitHub environment only.
+3. **A read-only script**, beside `yarn db:sizes` and named when written: the balance, the expiry date, the
+   month so far by resource group, the month's forecast and the months the balance lasts at that pace.
+4. **A weekly run of it on GitHub Actions** that fails, so GitHub emails the owner, when the balance covers
+   fewer than three months at the current pace, when the spend forecast to the expiry date passes the
+   balance, or inside the renewal's 30 days.
+5. **The row on `/admin/tasks` → «Costuri»:** the balance, the month's spend and the renewal date, read the
+   way Neon's and Vercel's months are, and overdue inside the renewal's 30 days.
+6. **Three rules for whoever creates a resource:** it carries the four tags; it has a line in the cost
+   table of § The owner's decisions before it exists; a one-off run is a row below the same day.
+
+### The grant's balance, measured
+
+Each reading is dated and kept, the newest on top.
+
+| Date | Balance | What was spent since the row below | Note |
+| --- | --- | --- | --- |
+| 2026-12-17 | not read | | the sign-in had expired; read at the next one, with the expiry date |
+| 2026-11-23 | €1,743.88 | €51.54 | one image-model run on Azure AI Foundry, outside the platform; amount due €0.00 |
+| 2026-11-22 | €1,795.41 | — | the credit as first seen; no resources |
+
+**What the plan spends:** about €47 a month once everything in § The owner's decisions (2026-12-17) runs,
+about €570 a year. A balance of €1,744 covers that three times over, so the grant's risk is its renewal
+date, not its size.
+
 ## Sources (read 2026-11-08)
 
 - Microsoft for Nonprofits, «Renew your Azure grant»:
@@ -409,4 +596,21 @@ at Zitadel as before.
 - Neon plans (Free: 100 CU-hours and 1 GB per project, 6 hours of restore; page dated 2026-11-04):
   https://neon.com/docs/introduction/plans
 - Azure Retail Prices API (read 2026-12-09, EUR, `germanywestcentral`: PostgreSQL Flexible Server B1MS,
-  B2S, storage and backup; Entra External ID): https://prices.azure.com/api/retail/prices
+  B2S, storage and backup; Entra External ID; read 2026-12-17: App Service Basic on Linux B1 and B2,
+  Functions, Container Apps, Container Registry Basic): https://prices.azure.com/api/retail/prices
+
+Read 2026-12-17:
+
+- Consumption REST API, «Credits - Get» (the balance summary of a billing profile):
+  https://learn.microsoft.com/en-us/rest/api/consumption/credits/get
+- Cost Management, the Azure credit balance of a Microsoft Customer Agreement (the portal's path, who can
+  read it):
+  https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/mca-check-azure-credits-balance
+- Microsoft Entra External ID, email one-time passcode («User sessions expire after 24 hours»):
+  https://learn.microsoft.com/en-us/entra/external-id/one-time-passcode
+- App Service, configure a Node.js app on Linux:
+  https://learn.microsoft.com/en-us/azure/app-service/configure-language-nodejs
+- App Service, custom domain and managed certificate (the tiers each needs):
+  https://learn.microsoft.com/en-us/azure/app-service/tutorial-secure-domain-certificate
+- Container Apps, billing (the monthly free grant; scaled to zero):
+  https://learn.microsoft.com/en-us/azure/container-apps/billing
