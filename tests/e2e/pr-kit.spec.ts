@@ -25,6 +25,10 @@ test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§1097)",
     await expect(page.getByRole("heading", { name: "PR Kit", exact: true })).toBeVisible();
     await expect(page.getByRole("tab", { name: "PR Kit" })).toHaveAttribute("aria-selected", "true");
 
+    // The logo folds (the owner, 2026-12-17): closed on arrival, opened for what follows.
+    const logoFold = page.getByTestId("pr-kit-logo");
+    await expect(logoFold).not.toHaveAttribute("open", /.*/);
+    await logoFold.locator("summary").click();
     await expect(page.getByTestId("pr-kit-logo").getByTestId("pr-kit-logo-tile")).toHaveCount(6);
     // The first logo, folded below: its six faces saved straight from the frozen files, never through the kit's route (§1098).
     const v1 = page.getByTestId("pr-kit-logo-v1");
@@ -73,11 +77,31 @@ test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§1097)",
   test("a logo's PDF and the poster download for the Organizer as well", async ({ page }) => {
     await signIn(page, "Dev Moderator");
     await page.goto("/ro/admin/pr-kit");
+    await page.getByTestId("pr-kit-logo").locator("summary").click();
     const pdf = page.getByTestId("pr-kit-logo-pdf").first();
     const [logo] = await Promise.all([page.waitForEvent("download"), pdf.click()]);
     expect(logo.suggestedFilename()).toMatch(/^[a-z0-9-]+-logo-primary\.pdf$/);
     // The suite's server sets a channel address (`playwright.config.ts`), so the poster is offered.
     const [poster] = await Promise.all([page.waitForEvent("download"), page.getByTestId("pr-kit-poster-download").click()]);
     expect(poster.suggestedFilename()).toMatch(/^[a-z0-9-]+-youtube-poster-a4-ro\.pdf$/);
+  });
+
+  test("a photo is watermarked in the browser and saved as a JPEG, nothing uploaded", async ({ page }) => {
+    await signIn(page, "Dev Moderator");
+    await page.goto("/ro/admin/pr-kit");
+    const tool = page.getByTestId("pr-kit-watermark");
+    await expect(tool.getByTestId("pr-kit-watermark-download")).toBeDisabled();
+    const uploads: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() !== "GET") uploads.push(request.url());
+    });
+    // A 1×1 PNG, made in the test: the tool reads it from memory.
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+    await tool.getByTestId("pr-kit-watermark-file").setInputFiles({ name: "cros.png", mimeType: "image/png", buffer: png });
+    await expect(tool.getByText("cros.png")).toBeVisible();
+    const [file] = await Promise.all([page.waitForEvent("download"), tool.getByTestId("pr-kit-watermark-download").click()]);
+    expect(file.suggestedFilename()).toBe("cros-watermark.jpg");
+    expect(uploads).toEqual([]);
+    await fitsTheScreen(page);
   });
 });
