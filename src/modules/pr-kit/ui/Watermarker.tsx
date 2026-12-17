@@ -1,7 +1,6 @@
 "use client";
 
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import MenuItem from "@mui/material/MenuItem";
 import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
@@ -61,7 +60,7 @@ async function load(src: string): Promise<HTMLImageElement | null> {
  */
 export default function Watermarker({ logos, words }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const ids = { size: useId(), opacity: useId() };
+  const ids = { file: useId(), size: useId(), opacity: useId() };
   const [photo, setPhoto] = useState<{ image: HTMLImageElement; name: string } | null>(null);
   const [logoSrc, setLogoSrc] = useState(logos[0]?.src ?? "");
   const [logo, setLogo] = useState<HTMLImageElement | null>(null);
@@ -117,19 +116,20 @@ export default function Watermarker({ logos, words }: Props) {
   return (
     <Stack spacing={1.5} data-testid="pr-kit-watermark" sx={{ maxWidth: 820 }}>
       <Stack direction={{ xs: "column", sm: "row" }} sx={{ gap: 1.5, alignItems: { sm: "center" } }}>
-        <Button component="label" variant="outlined" size="small" sx={{ ...TARGET_SX, alignSelf: "flex-start" }}>
+        <GlyphButton icon="upload" htmlFor={ids.file} variant="outlined" size="small" sx={{ ...TARGET_SX, alignSelf: "flex-start" }}>
           {words.choose}
-          <input
-            hidden
-            type="file"
-            accept="image/*"
-            data-testid="pr-kit-watermark-file"
-            onChange={(event) => {
-              void choose(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        </Button>
+        </GlyphButton>
+        <input
+          id={ids.file}
+          hidden
+          type="file"
+          accept="image/*"
+          data-testid="pr-kit-watermark-file"
+          onChange={(event) => {
+            void choose(event.target.files?.[0]);
+            event.target.value = "";
+          }}
+        />
         <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
           {photo ? photo.name : words.none}
         </Typography>
