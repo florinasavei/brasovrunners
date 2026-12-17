@@ -22,7 +22,7 @@ credential lives, never the credential.
 
 ## Accounts and plans
 
-Four accounts exist today: **Vercel, Neon, Mailgun and Zitadel**, plus GitHub. Cloudflare R2 and
+Five accounts exist today: **Vercel, Neon, Mailgun, Zitadel and, since 2026-12-17, Microsoft Azure**, plus GitHub. Cloudflare R2 and
 the domain registrar have no account yet. A row that says "not created" is a row somebody is
 waiting on.
 
@@ -35,6 +35,7 @@ waiting on.
 | **GitHub** | Free (public repository) | Code, Actions: `docs-check`, `migrate`, `scheduled-jobs` | github.com | Live, under the maintainer's personal account |
 | **Domain registrar** | ROMARG, one `.com` for one year | `<domain>` and its DNS, edited in ROMARG's Zone Editor — a `.com` first, a `.ro` a year later (`DECISIONS.md` §55) | ROMARG client area | **`.com` registered 2026-09-16, DNS live**, renews 2027-09-16; the invoice amount is still to be recorded below. `.ro` not registered. `.com` registry wholesale $10.26/year, **$10.97 from 2026-11-01** (Verisign, checked 2026-09-16); the registrar charges more and adds VAT |
 | **Team mail** | **Google Workspace for Nonprofits, Free plan** — granted 2026-11-03, no charges, 300 licences (a trial from 2026-11-02 until then); Google granted before Microsoft, so the mail stays on Google (the owner, 2026-11-02: whichever grants first) | Team mailboxes on `<domain>`, and a shared `contact@` — never application mail, which stays on a subdomain (`SETUP.md` §26, `DECISIONS.md` §56) | admin.google.com | **MX, SPF and DKIM on Google** (2026-11-02); the `mail.` subdomain is Mailgun's and is never touched. Microsoft, if it grants too, gets only its verification TXT. § Nonprofit offers below |
+| **Microsoft Azure** | Azure Plan, paid from the Microsoft Nonprofits grant's credit before the card on file | **QA's database since 2026-12-17**: Azure Database for PostgreSQL flexible server, Burstable B1ms, PostgreSQL 18, North Europe (the nearer regions refuse the subscription). Nothing of production's | the portal, through the club's own tenant (`docs/AZURE.md` § Access) | QA's site reads it; QA's Neon project is kept idle as the way back. Production stays on Neon until the gates of `docs/AZURE.md` pass. The grant's balance and its renewal date: `docs/AZURE.md` Part 6 |
 | **Cloudflare R2** | *no account* | Media, when a non-developer needs to upload — the photo gallery the owner asked for on 2026-09-17 | — | **Not signed up.** Next: `SETUP.md` §32 is the ten-minute procedure. Free for the club's size (below), with one catch: Cloudflare asks for a **payment method on file to enable R2**, even on the free plan; nothing is charged inside the allowance |
 
 Hostnames: `SETUP.md` §26, which is the only file allowed to name one.
