@@ -704,7 +704,7 @@ export async function cachedAdMeasurementDescribed(now: Date): Promise<boolean> 
 }
 
 /**
- * Whether a group run's signing page may send «Înscriere trimisă» on its «done» screen (§NNN): the privacy notice in force describes
+ * Whether a group run's signing page may send «Înscriere trimisă» on its «done» screen (§1117): the privacy notice in force describes
  * the declaration as a conversion and the measurement itself (`describesAdGroupRunDeclaration`), in every language.
  * `noticeDescribesAdGroupRunDeclaration` is the uncached twin `/admin/tasks` asks.
  */

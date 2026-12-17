@@ -579,7 +579,7 @@ export default async function AdminTasksPage({ params, searchParams }: Props) {
       volunteersListEvents: await countVolunteersListEvents(db, now),
       gmailFallbackDescribed: await noticeDescribesGmailFallback(db, now),
       // §1111: the club's Google Ads tag, and the notice in force describing its measurement (`{{adMeasurement}}`), in every language —
-      // since §NNN with the group run's declaration as a conversion (`{{adGroupRunDeclaration}}`): done only once it names both.
+      // since §1117 with the group run's declaration as a conversion (`{{adGroupRunDeclaration}}`): done only once it names both.
       adTagConfigured: Boolean(env.GOOGLE_ADS_TAG_ID),
       adMeasurementDescribed: await noticeDescribesAdGroupRunDeclaration(db, now),
       // §636: the terms in force carry the club's right to refuse a registration, in every language.

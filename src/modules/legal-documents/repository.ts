@@ -398,7 +398,7 @@ export async function noticeDescribesResults<T extends Record<string, unknown>>(
 }
 
 /**
- * Whether the privacy notice in force describes the group run's declaration as a Google Ads conversion (§NNN,
+ * Whether the privacy notice in force describes the group run's declaration as a Google Ads conversion (§1117,
  * `describesAdGroupRunDeclaration`) — in every language, the measurement (§1111) with it, like `noticeDescribesResults`. For
  * `/admin/tasks`, whose Google Ads row is done only then; the public pages read the cached twins (`cachedAdMeasurementDescribed`,
  * `cachedAdGroupRunDeclarationDescribed`).

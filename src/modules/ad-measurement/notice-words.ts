@@ -14,7 +14,7 @@ export function adMeasurementClause(locale: string): string {
 }
 
 /**
- * The privacy notice's `{{adGroupRunDeclaration}}` (§NNN): the button that opens a group run's signing page, quoted —
+ * The privacy notice's `{{adGroupRunDeclaration}}` (§1117): the button that opens a group run's signing page, quoted —
  * „Semnează declarația” — read from the catalogue the event page reads, so the approved sentence names exactly the button.
  */
 export function adGroupRunDeclarationClause(locale: string): string {

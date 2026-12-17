@@ -480,7 +480,7 @@ export const RAFFLE_MERGE_FIELD = "raffle";
 export const AD_MEASUREMENT_MERGE_FIELD = "adMeasurement";
 
 /**
- * The privacy notice's marker for the group run's declaration as a Google Ads conversion (§NNN): filled, when the notice is
+ * The privacy notice's marker for the group run's declaration as a Google Ads conversion (§1117): filled, when the notice is
  * shown, with the button that opens the signing page, quoted (`ad-measurement/notice-words.ts#adGroupRunDeclarationClause`) —
  * „Semnează declarația” / “Sign the declaration” — in the same paragraph as `{{adMeasurement}}`, which then says that Google
  * also learns that a declaration was signed, and nothing in it. The switch: the signing page's «done» screen sends the one
@@ -1083,7 +1083,7 @@ export function describesAdMeasurement(body: unknown): boolean {
 }
 
 /**
- * Whether a privacy notice describes the group run's declaration as a Google Ads conversion (§NNN): it names
+ * Whether a privacy notice describes the group run's declaration as a Google Ads conversion (§1117): it names
  * `{{adGroupRunDeclaration}}` and the measurement itself (`describesAdMeasurement`), because the conversion rides on the tag.
  * Pure; the caller asks it of the notice in force, in every language.
  */

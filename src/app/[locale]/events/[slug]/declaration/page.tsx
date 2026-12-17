@@ -120,7 +120,7 @@ export default async function GroupRunDeclarationPage({ params, searchParams }: 
     */
     const inForce = await readOrWhileAway(() => cachedCurrentApprovedDocument(key, locale, now), undefined);
     const doneWords = inForce && signatureCoversSeries(inForce.body) ? "groupRunDeclaration.page.done" : "groupRunDeclaration.page.doneOneDate";
-    // «Înscriere trimisă» for the club's Google Ads (§NNN): only while the notice in force names `{{adGroupRunDeclaration}}`, behind «Accept».
+    // «Înscriere trimisă» for the club's Google Ads (§1117): only while the notice in force names `{{adGroupRunDeclaration}}`, behind «Accept».
     const adTag = await adGroupRunDeclarationTagOnSite();
     return (
       <Container id="main" component="main" maxWidth="md" sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>

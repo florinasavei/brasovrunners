@@ -17,7 +17,7 @@ export async function adTagOnSite(): Promise<AdTag | null> {
 }
 
 /**
- * The tag for a group run's signed declaration (§NNN): `adTagOnSite`'s, but only while the notice in force also names
+ * The tag for a group run's signed declaration (§1117): `adTagOnSite`'s, but only while the notice in force also names
  * `{{adGroupRunDeclaration}}` in every language. Google Ad Grants wants one conversion a month, and the weekly runs' signatures
  * are the sign-ups the club has between races. Null otherwise, and nothing is read without a tag.
  */

@@ -98,7 +98,7 @@ describe("§1111 where the Google Ads tag may load", () => {
   });
 });
 
-describe("§NNN a group run's signed declaration as the Google Ads conversion", () => {
+describe("§1117 a group run's signed declaration as the Google Ads conversion", () => {
   it("is a merge field the platform's notice carries beside {{adMeasurement}} in both languages, and the legend lists", () => {
     expect(isMergeField("adGroupRunDeclaration")).toBe(true);
     expect(describesAdGroupRunDeclaration(privacyNoticeRo)).toBe(true);

@@ -206,7 +206,7 @@
  * is pressed — never a name, an address or a form's answer —, Google as an independent controller, the pages it never loads
  * on, and how to change the answer. Section 10's first sentence makes room for it. It is also the switch: the banner and the
  * tag wait for a notice naming it in every language; `/admin/tasks` carries `adMeasurementNotice` while the tag is set.
- * `{{adGroupRunDeclaration}}` (§NNN) in the same sentence is the button „Semnează declarația”, quoted: the paragraph then says that
+ * `{{adGroupRunDeclaration}}` (§1117) in the same sentence is the button „Semnează declarația”, quoted: the paragraph then says that
  * signing a group run's declaration tells Google only that one was signed, and its «done» screen sends «Înscriere trimisă» only
  * under a notice naming both (`describesAdGroupRunDeclaration`).
  *
