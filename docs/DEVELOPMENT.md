@@ -132,7 +132,8 @@ yarn calendar:preview    «Salvează ca imagine» drawn without a server: five s
 yarn brand:assets        the logo's rasters — the PDFs' lockup, the emails' letterhead, the «Nu mai pot ajunge» glyph — from
                          public/brand/*.svg in the colours of club/club.json's palette (the email band `tints.emailBand`, or
                          the primary when it is left out, and the primary's ink); the square avatars, public/brand/square/
-                         emptied and written again; the browser tab's src/app/icon.svg and favicon.ico, from the emblem; the
+                         emptied and written again; the YouTube banner (2560 × 1440) and the Facebook cover (1640 × 624),
+                         public/brand/banner/ emptied and written again; the browser tab's src/app/icon.svg and favicon.ico, from the emblem; the
                          «PR Kit»'s logo files in public/brand/kit/ — the club's own drawings, the whole logo and the emblem,
                          in the primary, white (also on the primary) and black, 200 mm wide in the designer's frame, and a
                          4000-pixel PNG, named from the slug (scripts/brand-kit.mjs); then
