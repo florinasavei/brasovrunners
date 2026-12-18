@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { clubConfig } from "../../../scripts/brand-assets-lock.mjs";
-import { KIT_DIR, KIT_PNG_WIDTH, KIT_WIDTH_MM, frameOf, inPixels, kitColours, kitFileName, kitGrounds, kitShapes, kitSvg, partSvg, recolour } from "../../../scripts/brand-kit.mjs";
+import { KIT_DIR, KIT_PNG_WIDTH, KIT_WIDTH_MM, frameOf, inPixels, kitColours, kitFileName, kitGrounds, kitShapes, kitStyles, kitSvg, partSvg, recolour } from "../../../scripts/brand-kit.mjs";
 import { parseLogoSvg } from "@/modules/pr-kit/logo-vector";
 
 /**
@@ -32,14 +32,16 @@ describe("BR-REQ-101-01 §1098 the kit's committed files", () => {
     const cut = (svg: string | null) => (svg && part ? (partSvg(svg, part) as string) : svg);
     const sources = { src: cut(read(files.src)), onDark: cut(read(files.onDark)), onPrimary: cut(read(files.onPrimary)) };
     for (const { key: ink, hex } of kitColours(club.palette)) {
-      for (const ground of kitGrounds(ink)) {
-        const svgName = kitFileName(club.slug, shape, ink, "svg", ground);
-        const pngName = kitFileName(club.slug, shape, ink, "png", ground);
+      // Each ground, and each style (§1120): as the club drew it, and in one colour.
+      for (const ground of kitGrounds(ink)) for (const style of kitStyles(ink)) {
+        const svgName = kitFileName(club.slug, shape, ink, "svg", ground, style);
+        const pngName = kitFileName(club.slug, shape, ink, "png", ground, style);
         const svg = readFileSync(path.join(ROOT, KIT_DIR, svgName), "utf8").replace(/\r\n/g, "\n");
-        const inks = ink === "primary" ? [hex, "#000000"] : [hex];
+        // As the club drew it, the trail, waypoints and altitude are black; in one colour, and the black, nothing else.
+        const inks = style === "colour" && ink !== "black" ? [hex, "#000000"] : [hex];
 
         it(`${svgName} is what yarn brand:assets writes from today's sources and palette`, () => {
-          expect(svg, "the logo or the palette changed since the kit was built — run yarn brand:assets").toBe(kitSvg(sources, ink, ground, primaryHex));
+          expect(svg, "the logo or the palette changed since the kit was built — run yarn brand:assets").toBe(kitSvg(sources, ink, ground, primaryHex, style));
         });
 
         it(`${svgName}: the club's own frame, 200 mm wide with its height written out`, () => {

@@ -11171,6 +11171,8 @@
         "v1TileOnPrimary": "{shape} · {ink} pe albastrul vechi",
         "v1OnPrimary": "Cu fundal în albastrul vechi",
         "onPrimary": "Cu fundal în culoarea clubului",
+        "mono": "Monocrom",
+        "tileMono": "{name} · monocrom",
         "format": {
           "svg": "SVG",
           "png": "PNG",

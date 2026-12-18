@@ -11171,6 +11171,8 @@
         "v1TileOnPrimary": "{shape} · {ink} on the old blue",
         "v1OnPrimary": "On the old blue",
         "onPrimary": "On the club's colour",
+        "mono": "One colour",
+        "tileMono": "{name} · one colour",
         "format": {
           "svg": "SVG",
           "png": "PNG",
