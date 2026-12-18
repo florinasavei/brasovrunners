@@ -1,4 +1,4 @@
-import { CLUB_SLUG, PR_KIT_COLOURS } from "@/theme/brand";
+import { CLUB_SLUG, LOGO_PARTS, PR_KIT_COLOURS } from "@/theme/brand";
 
 /**
  * «PR Kit» (§1015; the owner, 2026-11-20: «also put them in the backoffice website and call it "PR Kit" so we can download it
@@ -20,6 +20,20 @@ import { CLUB_SLUG, PR_KIT_COLOURS } from "@/theme/brand";
 
 export const LOGO_SHAPES = ["lockup", "emblem"] as const;
 export type LogoShape = (typeof LOGO_SHAPES)[number];
+
+/**
+ * A piece the kit hands out: one of the two shapes, or a part of the lockup on its own (§NNN; the owner, 2026-12-17: «download
+ * just the runners, individual and combined and just the mountains») — `club.json`'s `logo.parts`, whose key is its files' word.
+ */
+export type LogoPiece = LogoShape | (string & {});
+
+/** One of the two shapes, not a part. */
+function isLogoShape(piece: LogoPiece): piece is LogoShape {
+  return (LOGO_SHAPES as readonly string[]).includes(piece);
+}
+
+/** The lockup's parts' keys, in the page's order: `scripts/brand-kit.mjs#kitShapes` draws their files. */
+export const LOGO_PART_KEYS: readonly string[] = LOGO_PARTS.map(({ key }) => key);
 
 /** The logo's inks: the club's primary on a light ground, white on a dark one or a photograph, black for one ink. */
 export const LOGO_INKS = ["primary", "white", "black"] as const;
@@ -75,8 +89,8 @@ export function logoGrounds(ink: LogoInk): readonly LogoGround[] {
  * One logo file: `<slug>-logo-primary.svg`, `<slug>-emblem-white-4000px.png`, `<slug>-logo-black.pdf`, and on the club's
  * colour `<slug>-logo-white-on-primary.svg` — the stickers' `-on-primary` word.
  */
-export function logoFileName(shape: LogoShape, ink: LogoInk, format: LogoFormat, slug: string = CLUB_SLUG, ground: LogoGround = "none"): string {
-  return `${slug}-${SHAPE_WORD[shape]}-${ink}${ground === "primary" ? "-on-primary" : ""}${format === "png" ? `-${KIT_PNG_WIDTH}px` : ""}.${format}`;
+export function logoFileName(shape: LogoPiece, ink: LogoInk, format: LogoFormat, slug: string = CLUB_SLUG, ground: LogoGround = "none"): string {
+  return `${slug}-${isLogoShape(shape) ? SHAPE_WORD[shape] : shape}-${ink}${ground === "primary" ? "-on-primary" : ""}${format === "png" ? `-${KIT_PNG_WIDTH}px` : ""}.${format}`;
 }
 
 /** Every logo tile, shape by shape and ink by ink, in the page's order. */
@@ -84,13 +98,18 @@ export function logoVariants(): Array<{ shape: LogoShape; ink: LogoInk }> {
   return LOGO_SHAPES.flatMap((shape) => LOGO_INKS.map((ink) => ({ shape, ink })));
 }
 
-/** Every logo download: each tile's shape and ink on each of its grounds. */
-export function logoFiles(): Array<{ shape: LogoShape; ink: LogoInk; ground: LogoGround }> {
-  return logoVariants().flatMap(({ shape, ink }) => logoGrounds(ink).map((ground) => ({ shape, ink, ground })));
+/** Every part's tile, part by part and ink by ink, in the page's order (§NNN). */
+export function partVariants(): Array<{ shape: LogoPiece; ink: LogoInk }> {
+  return LOGO_PART_KEYS.flatMap((shape) => LOGO_INKS.map((ink) => ({ shape, ink })));
+}
+
+/** Every logo download: each tile's shape or part and ink on each of its grounds. */
+export function logoFiles(): Array<{ shape: LogoPiece; ink: LogoInk; ground: LogoGround }> {
+  return [...logoVariants(), ...partVariants()].flatMap(({ shape, ink }) => logoGrounds(ink).map((ground) => ({ shape, ink, ground })));
 }
 
 /** A logo download's address path segment back to what it names, or null for anything else: the route's one parser. */
-export function parseLogoFile(name: string, slug: string = CLUB_SLUG): { shape: LogoShape; ink: LogoInk; ground: LogoGround; format: LogoFormat } | null {
+export function parseLogoFile(name: string, slug: string = CLUB_SLUG): { shape: LogoPiece; ink: LogoInk; ground: LogoGround; format: LogoFormat } | null {
   for (const { shape, ink, ground } of logoFiles()) {
     for (const format of LOGO_FORMATS) {
       if (logoFileName(shape, ink, format, slug, ground) === name) return { shape, ink, ground, format };

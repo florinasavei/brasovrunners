@@ -13,10 +13,11 @@ import {
   LOGO_INK_GROUND,
   type LogoGround,
   type LogoInk,
-  type LogoShape,
+  type LogoPiece,
   logoFileName,
   logoGrounds,
   logoVariants,
+  partVariants,
   rgbOf,
   shownAddress,
   type StickerSheetKey,
@@ -32,7 +33,7 @@ import { env } from "@/shared/config/env";
 import GlyphButton from "@/shared/ui/GlyphButton";
 import { HEADING_SX } from "@/shared/ui/heading-scale";
 import Panel from "@/shared/ui/Panel";
-import { PALETTE, PREVIOUS_LOGO_KIT } from "@/theme/brand";
+import { LOGO_PARTS, PALETTE, PREVIOUS_LOGO_KIT } from "@/theme/brand";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -95,8 +96,10 @@ export default async function PrKitPage({ params }: Props) {
    * A tile on one ground: its name, its picture and its three files. Transparent, the white one lies on the checkerboard (§1046)
    * and the others on white, the ground they are meant for; on the club's colour, the white one's own `-on-primary` files.
    */
-  const face = (shape: LogoShape, ink: LogoInk, ground: LogoGround): LogoTileFace => {
-    const words = { shape: t(`prKit.logo.shape.${shape}`), ink: t(`prKit.logo.ink.${ink}`) };
+  const face = (shape: LogoPiece, ink: LogoInk, ground: LogoGround): LogoTileFace => {
+    // A part of the lockup (§NNN) is named in the club's own words, `club.json`'s `logo.parts`.
+    const part = LOGO_PARTS.find(({ key }) => key === shape);
+    const words = { shape: part ? part.name[locale === "en" ? "en" : "ro"] : t(`prKit.logo.shape.${shape as "lockup" | "emblem"}`), ink: t(`prKit.logo.ink.${ink}`) };
     const name = ground === "primary" ? t("prKit.logo.tileOnPrimary", words) : t("prKit.logo.tile", words);
     return {
       name,
@@ -178,6 +181,24 @@ export default async function PrKitPage({ params }: Props) {
           />
         </Box>
       </Panel>
+
+      {/* The lockup's parts on their own (§NNN; the owner, 2026-12-17: «download just the runners, individual and combined and just the mountains»). */}
+      {LOGO_PARTS.length > 0 && (
+        <Panel glyph="prLogo" title={t("prKit.parts.title")} intro={t("prKit.parts.intro")} collapsible id="logo-parts" data-testid="pr-kit-logo-parts">
+          <Box sx={TILES_SX}>
+            {partVariants().map(({ shape, ink }) => (
+              <LogoTile
+                key={`${shape}-${ink}`}
+                shape={shape}
+                ink={ink}
+                face={face(shape, ink, "none")}
+                onPrimary={logoGrounds(ink).includes("primary") ? { face: face(shape, ink, "primary"), tick: t("prKit.logo.onPrimary") } : undefined}
+                startOnPrimary
+              />
+            ))}
+          </Box>
+        </Panel>
+      )}
 
       {/* The watermark (§1115; the owner, 2026-12-17: «watermark stuff but in memory»): a photo from the device, the logo on it, saved back — nothing uploaded. */}
       <Panel glyph="prLogo" title={t("prKit.watermark.title")} intro={t("prKit.watermark.intro")} id="watermark" data-testid="pr-kit-watermark-panel">

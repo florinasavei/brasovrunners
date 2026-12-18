@@ -5,6 +5,8 @@ import {
   kitColours,
   kitFileName,
   kitFiles,
+  kitShapes,
+  partSvg,
   kitGrounds,
 } from "../../../scripts/brand-kit.mjs";
 import {
@@ -31,7 +33,7 @@ import {
   stickerFileName,
   V1_LOGO_FILES,
 } from "@/modules/pr-kit/domain/kit";
-import { CLUB_SLUG, PALETTE } from "@/theme/brand";
+import { CLUB_SLUG, LOGO_PARTS, PALETTE } from "@/theme/brand";
 
 /**
  * §1015 — «PR Kit»: what the kit holds and what every file is called.
@@ -67,7 +69,7 @@ describe("§1015 the PR kit's files and names", () => {
   });
 
   it("names the SVGs and PNGs exactly as the script writes them, and shares its PNG width", () => {
-    const written = kitFiles(CLUB_SLUG).map(({ name }) => name).sort();
+    const written = kitFiles(CLUB_SLUG, [...LOGO_PARTS]).map(({ name }) => name).sort();
     const named = logoFiles()
       .flatMap(({ shape, ink, ground }) => (["svg", "png"] as const).map((format) => logoFileName(shape, ink, format, undefined, ground)))
       .sort();
@@ -77,6 +79,7 @@ describe("§1015 the PR kit's files and names", () => {
     expect(logoFiles().filter(({ ground }) => ground === "primary")).toEqual([
       { shape: "lockup", ink: "white", ground: "primary" },
       { shape: "emblem", ink: "white", ground: "primary" },
+      ...LOGO_PARTS.map(({ key }) => ({ shape: key, ink: "white", ground: "primary" })),
     ]);
     expect(KIT_SHAPES.map(({ key }) => key)).toEqual([...LOGO_SHAPES]);
     expect(kitFileName(CLUB_SLUG, "emblem", "black", "svg")).toBe(logoFileName("emblem", "black", "svg"));
@@ -126,10 +129,9 @@ describe("§1015 the PR kit's files and names", () => {
       saveAs: { svg: `${CLUB_SLUG}-v1-logo-primary.svg`, png: `${CLUB_SLUG}-v1-logo-primary-4000px.png` },
     });
     expect(V1_LOGO_FILES.filter(({ ground }) => ground === "primary").map(({ svg }) => svg)).toEqual([`${CLUB_SLUG}-logo-white-on-primary.svg`, `${CLUB_SLUG}-mountains-white-on-primary.svg`]);
-    // Saved as «<slug>-v1-…», never under a name today's logo downloads under — half the names they lie by are today's (§1098) —
-    // and the route serves none of the names they are saved as.
-    for (const { svg, png, saveAs } of V1_LOGO_FILES) {
-      if (svg.includes("-mountains-")) expect(parseLogoFile(svg), svg).toBeNull();
+    // Saved as «<slug>-v1-…», never under a name today's logo downloads under — the names they lie by are today's (§1098; the
+    // mountains since today's lockup has a part of that name, §NNN) — and the route serves none of the names they are saved as.
+    for (const { png, saveAs } of V1_LOGO_FILES) {
       expect(png.endsWith("-4000px.png")).toBe(true);
       expect(saveAs.svg.startsWith(`${CLUB_SLUG}-v1-`), saveAs.svg).toBe(true);
       for (const name of [saveAs.svg, saveAs.png]) expect(parseLogoFile(name), name).toBeNull();
@@ -170,5 +172,20 @@ describe("§1015 the PR kit's files and names", () => {
     expect(rgbOf("#D6176F")).toEqual([214, 23, 111]);
     expect(() => rgbOf("blue")).toThrow();
     expect(rgbOf(PALETTE.primary)).toHaveLength(3);
+  });
+});
+
+describe("§NNN the lockup's parts on their own", () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><g id="a"><g id="b"><path d="M0 0"/></g><path id="c" d="M1 1"/></g><g id="d"><path d="M2 2"/></g></svg>';
+
+  it("leaves out each element it hides, a nested group whole, and frames the rest", () => {
+    expect(partSvg(svg, { key: "x", hides: ["a"], viewBox: "1 2 3 4" })).toBe('<svg xmlns="http://www.w3.org/2000/svg" viewBox="1 2 3 4"><g id="d"><path d="M2 2"/></g></svg>');
+    expect(partSvg(svg, { key: "x", hides: ["c", "d"], viewBox: "0 0 1 1" })).toBe('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><g id="a"><g id="b"><path d="M0 0"/></g></g></svg>');
+  });
+
+  it("throws on an id the file has not, and on a part named like a shape", () => {
+    expect(() => partSvg(svg, { key: "x", hides: ["missing"], viewBox: "0 0 1 1" })).toThrow(/missing/);
+    expect(() => kitShapes([{ key: "logo", hides: [], viewBox: "0 0 1 1" }])).toThrow(/logo/);
+    expect(LOGO_PARTS.every(({ hides }) => hides.length > 0)).toBe(true);
   });
 });

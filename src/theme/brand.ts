@@ -672,6 +672,9 @@ const LOGO_CONFIG: ClubConfig["logo"] = CLUB.logo;
 /** Where the «PR Kit» files of the logo before this one lie under `public/`, folded on «PR Kit» as «V1» (§1098); null for a club without one. */
 export const PREVIOUS_LOGO_KIT: string | null = LOGO_CONFIG.previousKit ?? null;
 
+/** The lockup's parts the «PR Kit» hands out on their own (§NNN; `club.json`'s `logo.parts`), in its order; none for a club without them. */
+export const LOGO_PARTS: NonNullable<ClubConfig["logo"]["parts"]> = LOGO_CONFIG.parts ?? [];
+
 /**
  * The lockup's width over its height, to three decimals (§885): what a race number, a volunteer badge and the bib
  * designer's swatch size the logo by — 3.387 for Brașov's 1669.9 × 493 (§1098; 2.424 for the first logo's 2880 × 1188). A

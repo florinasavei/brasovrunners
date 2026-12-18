@@ -66,14 +66,29 @@ export function kitGrounds(colour) {
  * colour `<slug>-logo-white-on-primary.svg`.
  */
 export function kitFileName(slug, shape, colour, format, ground = "none") {
-  const word = KIT_SHAPES.find((candidate) => candidate.key === shape)?.word;
+  // A part of the lockup (`kitShapes`) carries its own key as its word.
+  const word = KIT_SHAPES.find((candidate) => candidate.key === shape)?.word ?? (PART_KEY.test(shape) ? shape : null);
   if (!word) throw new Error(`brand-kit: no shape "${shape}"`);
   return `${slug}-${word}-${colour}${ground === "primary" ? "-on-primary" : ""}${format === "png" ? `-${KIT_PNG_WIDTH}px` : ""}.${format}`;
 }
 
-/** Every file the kit holds, in a stable order: two shapes × three colours × their grounds × SVG and PNG. */
-export function kitFiles(slug) {
-  return KIT_SHAPES.flatMap(({ key: shape }) =>
+/** A part's key, which its files carry as their word: lowercase letters and digits joined by hyphens, never a shape's. */
+const PART_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * The kit's shapes and then the lockup's parts (§NNN; `club.json`'s `logo.parts`), each as `{ key, word, drawing, part? }`: a part
+ * is drawn from the lockup's files by `partSvg`.
+ */
+export function kitShapes(parts = []) {
+  for (const part of parts) {
+    if (!PART_KEY.test(part.key) || KIT_SHAPES.some(({ key, word }) => key === part.key || word === part.key)) throw new Error(`brand-kit: a part's key "${part.key}" is not one a file can carry`);
+  }
+  return [...KIT_SHAPES, ...parts.map((part) => ({ key: part.key, word: part.key, drawing: "lockup", part }))];
+}
+
+/** Every file the kit holds, in a stable order: each shape and part × three colours × their grounds × SVG and PNG. */
+export function kitFiles(slug, parts = []) {
+  return kitShapes(parts).flatMap(({ key: shape }) =>
     ["primary", "white", "black"].flatMap((colour) =>
       kitGrounds(colour).flatMap((ground) => ["svg", "png"].map((format) => ({ shape, colour, ground, format, name: kitFileName(slug, shape, colour, format, ground) }))),
     ),
@@ -131,4 +146,38 @@ export function kitSvg(sources, colour, ground, primaryHex) {
     }
   } else svg = colour === "primary" ? sources.src : colour === "white" ? sources.onDark : recolour(sources.src, "#000000");
   return sized(svg.replace(/\r\n/g, "\n"), KIT_WIDTH_MM, "mm");
+}
+
+/**
+ * The source without the elements whose ids `hides` names — a `<g>` with everything inside it, or a single element — framed by
+ * `viewBox` (§NNN): one part of the lockup, the runners or the mountain, drawn exactly as the lockup draws it. An id the file no
+ * longer has throws: a redrawn logo must say again what each part leaves out.
+ */
+export function partSvg(svg, part) {
+  let out = svg;
+  for (const id of part.hides) {
+    const start = out.search(new RegExp(`<(\\w+)\\s[^>]*\\bid="${id}"`));
+    if (start === -1) throw new Error(`brand-kit: logo.parts "${part.key}" hides "${id}", which the file has no element for`);
+    const tag = /^<(\w+)/.exec(out.slice(start))[1];
+    const open = out.indexOf(">", start);
+    let end;
+    if (out[open - 1] === "/") end = open + 1;
+    else {
+      // The element's own closing tag, past any of the same name nested inside it.
+      const pattern = new RegExp(`<${tag}\\b[^>]*?(/?)>|</${tag}>`, "g");
+      pattern.lastIndex = open + 1;
+      let depth = 1;
+      for (let match = pattern.exec(out); match; match = pattern.exec(out)) {
+        if (match[0].startsWith("</")) depth -= 1;
+        else if (match[1] !== "/") depth += 1;
+        if (depth === 0) {
+          end = match.index + match[0].length;
+          break;
+        }
+      }
+      if (end === undefined) throw new Error(`brand-kit: "${id}" is never closed`);
+    }
+    out = out.slice(0, start) + out.slice(end);
+  }
+  return out.replace(/(<svg\b[^>]*?)\sviewBox="[^"]*"/, `$1 viewBox="${part.viewBox}"`);
 }
