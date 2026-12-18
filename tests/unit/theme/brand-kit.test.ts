@@ -25,7 +25,7 @@ const corners = (width: number, height: number, length: number) => [0, (width - 
 const near = (pixel: Buffer, hex: string) => [1, 3, 5].every((start, index) => Math.abs(pixel[index] - Number.parseInt(hex.slice(start, start + 2), 16)) <= 1);
 
 describe("BR-REQ-101-01 §1098 the kit's committed files", () => {
-  // The two shapes, then the lockup's parts (§NNN), each cut from the lockup's own files.
+  // The two shapes, then the lockup's parts (§1119), each cut from the lockup's own files.
   type Part = { key: string; hides: string[]; viewBox: string };
   for (const { key: shape, drawing, part } of kitShapes(club.logo.parts) as Array<{ key: string; drawing: "lockup" | "mark"; part?: Part }>) {
     const files = club.logo[drawing];

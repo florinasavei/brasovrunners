@@ -19,7 +19,7 @@ export type ClubWords = { readonly ro: string; readonly en: string };
 export type HomeCountry = "RO";
 
 /**
- * A piece of the lockup on its own (§NNN; the owner, 2026-12-17: «download just the runners, individual and combined and just the
+ * A piece of the lockup on its own (§1119; the owner, 2026-12-17: «download just the runners, individual and combined and just the
  * mountains»): the lockup's files without the elements whose ids `hides` names, framed by `viewBox`. `key` is the word its files carry.
  */
 export type ClubLogoPart = { readonly key: string; readonly name: ClubWords; readonly hides: readonly string[]; readonly viewBox: string };
@@ -139,7 +139,7 @@ export type ClubConfig = {
     readonly mark: ClubLogoFile;
     /** Where the «PR Kit» files of the club's logo before this one lie, frozen, under `public/` — folded on «PR Kit» as «V1» (§1098). */
     readonly previousKit?: string;
-    /** Pieces of the lockup the «PR Kit» also hands out on their own (§NNN): `scripts/brand-kit.mjs#partSvg`. Left out, none. */
+    /** Pieces of the lockup the «PR Kit» also hands out on their own (§1119): `scripts/brand-kit.mjs#partSvg`. Left out, none. */
     readonly parts?: readonly ClubLogoPart[];
   };
 };

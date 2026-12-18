@@ -177,7 +177,7 @@ if (!lockOnly) {
   const read = (file) => (file ? readFile(path.join(root, "public", file), "utf8") : Promise.resolve(null));
   for (const { key: shape, drawing, part } of kitShapes(club.logo.parts)) {
     const files = club.logo[drawing];
-    // A part of the lockup (§NNN) is each of the lockup's own files without what the part hides.
+    // A part of the lockup (§1119) is each of the lockup's own files without what the part hides.
     const cut = (svg) => (svg && part ? partSvg(svg, part) : svg);
     const [src, onDark, onPrimary] = (await Promise.all([read(files.src), read(files.onDark), read(files.onPrimary)])).map(cut);
     for (const { key: colour } of kitColours(club.palette)) {

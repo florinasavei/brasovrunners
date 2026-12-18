@@ -97,7 +97,7 @@ export default async function PrKitPage({ params }: Props) {
    * and the others on white, the ground they are meant for; on the club's colour, the white one's own `-on-primary` files.
    */
   const face = (shape: LogoPiece, ink: LogoInk, ground: LogoGround): LogoTileFace => {
-    // A part of the lockup (§NNN) is named in the club's own words, `club.json`'s `logo.parts`.
+    // A part of the lockup (§1119) is named in the club's own words, `club.json`'s `logo.parts`.
     const part = LOGO_PARTS.find(({ key }) => key === shape);
     const words = { shape: part ? part.name[locale === "en" ? "en" : "ro"] : t(`prKit.logo.shape.${shape as "lockup" | "emblem"}`), ink: t(`prKit.logo.ink.${ink}`) };
     const name = ground === "primary" ? t("prKit.logo.tileOnPrimary", words) : t("prKit.logo.tile", words);
@@ -182,7 +182,7 @@ export default async function PrKitPage({ params }: Props) {
         </Box>
       </Panel>
 
-      {/* The lockup's parts on their own (§NNN; the owner, 2026-12-17: «download just the runners, individual and combined and just the mountains»). */}
+      {/* The lockup's parts on their own (§1119; the owner, 2026-12-17: «download just the runners, individual and combined and just the mountains»). */}
       {LOGO_PARTS.length > 0 && (
         <Panel glyph="prLogo" title={t("prKit.parts.title")} intro={t("prKit.parts.intro")} collapsible id="logo-parts" data-testid="pr-kit-logo-parts">
           <Box sx={TILES_SX}>

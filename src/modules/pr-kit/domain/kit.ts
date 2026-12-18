@@ -22,7 +22,7 @@ export const LOGO_SHAPES = ["lockup", "emblem"] as const;
 export type LogoShape = (typeof LOGO_SHAPES)[number];
 
 /**
- * A piece the kit hands out: one of the two shapes, or a part of the lockup on its own (§NNN; the owner, 2026-12-17: «download
+ * A piece the kit hands out: one of the two shapes, or a part of the lockup on its own (§1119; the owner, 2026-12-17: «download
  * just the runners, individual and combined and just the mountains») — `club.json`'s `logo.parts`, whose key is its files' word.
  */
 export type LogoPiece = LogoShape | (string & {});
@@ -98,7 +98,7 @@ export function logoVariants(): Array<{ shape: LogoShape; ink: LogoInk }> {
   return LOGO_SHAPES.flatMap((shape) => LOGO_INKS.map((ink) => ({ shape, ink })));
 }
 
-/** Every part's tile, part by part and ink by ink, in the page's order (§NNN). */
+/** Every part's tile, part by part and ink by ink, in the page's order (§1119). */
 export function partVariants(): Array<{ shape: LogoPiece; ink: LogoInk }> {
   return LOGO_PART_KEYS.flatMap((shape) => LOGO_INKS.map((ink) => ({ shape, ink })));
 }

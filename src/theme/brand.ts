@@ -672,7 +672,7 @@ const LOGO_CONFIG: ClubConfig["logo"] = CLUB.logo;
 /** Where the «PR Kit» files of the logo before this one lie under `public/`, folded on «PR Kit» as «V1» (§1098); null for a club without one. */
 export const PREVIOUS_LOGO_KIT: string | null = LOGO_CONFIG.previousKit ?? null;
 
-/** The lockup's parts the «PR Kit» hands out on their own (§NNN; `club.json`'s `logo.parts`), in its order; none for a club without them. */
+/** The lockup's parts the «PR Kit» hands out on their own (§1119; `club.json`'s `logo.parts`), in its order; none for a club without them. */
 export const LOGO_PARTS: NonNullable<ClubConfig["logo"]["parts"]> = LOGO_CONFIG.parts ?? [];
 
 /**

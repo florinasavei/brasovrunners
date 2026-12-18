@@ -29,7 +29,7 @@ test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§1097)",
     const logoFold = page.getByTestId("pr-kit-logo");
     await expect(logoFold).not.toHaveAttribute("open", /.*/);
     await logoFold.locator("summary").click();
-    // The lockup's parts (§NNN): folded as well, opened for the measuring below — the runners together and alone, the mountain, the lettering.
+    // The lockup's parts (§1119): folded as well, opened for the measuring below — the runners together and alone, the mountain, the lettering.
     const partsFold = page.getByTestId("pr-kit-logo-parts");
     await expect(partsFold).not.toHaveAttribute("open", /.*/);
     await partsFold.locator("summary").click();

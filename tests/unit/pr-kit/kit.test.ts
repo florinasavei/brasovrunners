@@ -130,7 +130,7 @@ describe("§1015 the PR kit's files and names", () => {
     });
     expect(V1_LOGO_FILES.filter(({ ground }) => ground === "primary").map(({ svg }) => svg)).toEqual([`${CLUB_SLUG}-logo-white-on-primary.svg`, `${CLUB_SLUG}-mountains-white-on-primary.svg`]);
     // Saved as «<slug>-v1-…», never under a name today's logo downloads under — the names they lie by are today's (§1098; the
-    // mountains since today's lockup has a part of that name, §NNN) — and the route serves none of the names they are saved as.
+    // mountains since today's lockup has a part of that name, §1119) — and the route serves none of the names they are saved as.
     for (const { png, saveAs } of V1_LOGO_FILES) {
       expect(png.endsWith("-4000px.png")).toBe(true);
       expect(saveAs.svg.startsWith(`${CLUB_SLUG}-v1-`), saveAs.svg).toBe(true);
@@ -175,7 +175,7 @@ describe("§1015 the PR kit's files and names", () => {
   });
 });
 
-describe("§NNN the lockup's parts on their own", () => {
+describe("§1119 the lockup's parts on their own", () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><g id="a"><g id="b"><path d="M0 0"/></g><path id="c" d="M1 1"/></g><g id="d"><path d="M2 2"/></g></svg>';
 
   it("leaves out each element it hides, a nested group whole, and frames the rest", () => {

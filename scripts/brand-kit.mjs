@@ -76,7 +76,7 @@ export function kitFileName(slug, shape, colour, format, ground = "none") {
 const PART_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
- * The kit's shapes and then the lockup's parts (§NNN; `club.json`'s `logo.parts`), each as `{ key, word, drawing, part? }`: a part
+ * The kit's shapes and then the lockup's parts (§1119; `club.json`'s `logo.parts`), each as `{ key, word, drawing, part? }`: a part
  * is drawn from the lockup's files by `partSvg`.
  */
 export function kitShapes(parts = []) {
@@ -150,7 +150,7 @@ export function kitSvg(sources, colour, ground, primaryHex) {
 
 /**
  * The source without the elements whose ids `hides` names — a `<g>` with everything inside it, or a single element — framed by
- * `viewBox` (§NNN): one part of the lockup, the runners or the mountain, drawn exactly as the lockup draws it. An id the file no
+ * `viewBox` (§1119): one part of the lockup, the runners or the mountain, drawn exactly as the lockup draws it. An id the file no
  * longer has throws: a redrawn logo must say again what each part leaves out.
  */
 export function partSvg(svg, part) {

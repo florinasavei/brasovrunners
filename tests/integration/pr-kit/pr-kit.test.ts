@@ -217,7 +217,7 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       state.actor = actor(role);
       state.youtube = CHANNEL;
       const html = await pageHtml();
-      // Six of today's logo, six of the one before it in the fold (§1098), and the lockup's parts in three inks each (§NNN).
+      // Six of today's logo, six of the one before it in the fold (§1098), and the lockup's parts in three inks each (§1119).
       expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(12 + 3 * LOGO_PARTS.length);
       expect(LOGO_PARTS.map(({ key }) => key)).toEqual(["runners", "runner-man", "runner-woman", "mountains", "wordmark"]);
       for (const { shape, ink } of partVariants()) {
@@ -231,7 +231,7 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
         for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format, undefined, ground)}"`);
       }
       // §1046: the two white tiles carry the tick — ticked on arrival since §1100 (the owner, 2026-12-10: «vreau sa fie bifat cu
-      // fundal»), today's logo, its parts (§NNN) and V1's alike: the picture and the files on the colour; unticked, the transparent ones.
+      // fundal»), today's logo, its parts (§1119) and V1's alike: the picture and the files on the colour; unticked, the transparent ones.
       expect(html.match(/data-testid="pr-kit-logo-ground"/g)).toHaveLength(4 + LOGO_PARTS.length);
       expect(html.match(/data-ink="white" data-ground="primary"/g)).toHaveLength(4 + LOGO_PARTS.length);
       expect(html).not.toContain('data-ink="white" data-ground="none"');
