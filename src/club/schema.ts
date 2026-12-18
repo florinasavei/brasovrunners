@@ -18,6 +18,12 @@ export type ClubWords = { readonly ro: string; readonly en: string };
 /** The one country the platform's laws, languages and currency are written for. */
 export type HomeCountry = "RO";
 
+/**
+ * A piece of the lockup on its own (§1119; the owner, 2026-12-17: «download just the runners, individual and combined and just the
+ * mountains»): the lockup's files without the elements whose ids `hides` names, framed by `viewBox`. `key` is the word its files carry.
+ */
+export type ClubLogoPart = { readonly key: string; readonly name: ClubWords; readonly hides: readonly string[]; readonly viewBox: string };
+
 /** One of the logo's two drawings: its files under `public/` and its intrinsic proportions. */
 export type ClubLogoFile = {
   readonly src: string;
@@ -133,6 +139,8 @@ export type ClubConfig = {
     readonly mark: ClubLogoFile;
     /** Where the «PR Kit» files of the club's logo before this one lie, frozen, under `public/` — folded on «PR Kit» as «V1» (§1098). */
     readonly previousKit?: string;
+    /** Pieces of the lockup the «PR Kit» also hands out on their own (§1119): `scripts/brand-kit.mjs#partSvg`. Left out, none. */
+    readonly parts?: readonly ClubLogoPart[];
   };
 };
 

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { brandAssetsLock, brandColours, clubConfig } from "./brand-assets-lock.mjs";
-import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, iconSvg, inPixels, kitColours, kitFileName, kitGrounds, kitSvg } from "./brand-kit.mjs";
+import { KIT_DIR, KIT_PNG_WIDTH, iconSvg, inPixels, kitColours, kitFileName, kitGrounds, kitShapes, kitSvg, partSvg } from "./brand-kit.mjs";
 
 /**
  * `yarn brand:assets` — the club's lockup as the rasters the PDFs and the emails need (`DECISIONS.md` §174): pdfkit
@@ -175,9 +175,11 @@ if (!lockOnly) {
   await mkdir(path.join(root, KIT_DIR), { recursive: true });
   const primaryHex = kitColours(club.palette).find(({ key }) => key === "primary").hex;
   const read = (file) => (file ? readFile(path.join(root, "public", file), "utf8") : Promise.resolve(null));
-  for (const { key: shape, drawing } of KIT_SHAPES) {
+  for (const { key: shape, drawing, part } of kitShapes(club.logo.parts)) {
     const files = club.logo[drawing];
-    const [src, onDark, onPrimary] = await Promise.all([read(files.src), read(files.onDark), read(files.onPrimary)]);
+    // A part of the lockup (§1119) is each of the lockup's own files without what the part hides.
+    const cut = (svg) => (svg && part ? partSvg(svg, part) : svg);
+    const [src, onDark, onPrimary] = (await Promise.all([read(files.src), read(files.onDark), read(files.onPrimary)])).map(cut);
     for (const { key: colour } of kitColours(club.palette)) {
       for (const ground of kitGrounds(colour)) {
         const groundHex = ground === "primary" ? primaryHex : null;

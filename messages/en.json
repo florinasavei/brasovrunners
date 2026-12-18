@@ -11180,6 +11180,10 @@
         "v1Title": "Logo V1 — deprecated",
         "v1Intro": "The old logo, the blue mountains. For new material use the logo above."
       },
+      "parts": {
+        "title": "Parts of the logo",
+        "intro": "The runners together or each alone, the mountain with its trail, and the lettering, each in the three colours, as SVG, PNG or PDF."
+      },
       "cover": {
         "title": "Facebook cover",
         "what": "A {width} × {height} px PNG, the white logo on the club's colour. If Facebook cuts into the logo, widen the margin and download it again.",

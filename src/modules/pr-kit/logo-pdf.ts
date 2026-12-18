@@ -1,5 +1,5 @@
 import { CLUB_NAME } from "@/theme/brand";
-import { LOGO_INK_HEX, type LogoGround, type LogoInk, type LogoShape } from "./domain/kit";
+import { LOGO_INK_HEX, type LogoGround, type LogoInk, type LogoPiece } from "./domain/kit";
 import { mm } from "./domain/sheets";
 import { drawLogo, kitDocument } from "./draw";
 import { readLogoVector } from "./logo-vector";
@@ -11,7 +11,7 @@ import { readLogoVector } from "./logo-vector";
  * on a white page — it is meant for a dark ground — unless it is asked on the club's colour (§1046, `ground: "primary"`): then
  * the whole page is filled first with that file's own ground, as its rectangle fills its frame.
  */
-export async function renderLogoPdf(input: { shape: LogoShape; ink: LogoInk; ground?: LogoGround; generatedAt: Date }): Promise<Buffer> {
+export async function renderLogoPdf(input: { shape: LogoPiece; ink: LogoInk; ground?: LogoGround; generatedAt: Date }): Promise<Buffer> {
   const ground = input.ground ?? "none";
   const vector = await readLogoVector(input.shape, input.ink, ground);
   const { doc, finished } = await kitDocument(

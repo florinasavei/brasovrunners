@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.86-2026-12-18
+
+- **«PR Kit» → «Părți din logo»: the runners together or each alone, the mountain with its trail, and the lettering** — each in the three colours, as SVG, PNG or PDF. §1119.
 ## BR-V5.85-2026-12-17
 
 - **The logo in the club's colour draws the trail, the B/V/R waypoints and «960» in black**, as the white logo on the club's colour already did — on the site, in emails and in «PR Kit». §1118.

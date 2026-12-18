@@ -29,6 +29,13 @@ test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§1097)",
     const logoFold = page.getByTestId("pr-kit-logo");
     await expect(logoFold).not.toHaveAttribute("open", /.*/);
     await logoFold.locator("summary").click();
+    // The lockup's parts (§1119): folded as well, opened for the measuring below — the runners together and alone, the mountain, the lettering.
+    const partsFold = page.getByTestId("pr-kit-logo-parts");
+    await expect(partsFold).not.toHaveAttribute("open", /.*/);
+    await partsFold.locator("summary").click();
+    await expect(partsFold.getByTestId("pr-kit-logo-tile")).toHaveCount(15);
+    const part = partsFold.getByTestId("pr-kit-logo-tile").first().locator("img");
+    await expect.poll(() => part.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect(page.getByTestId("pr-kit-logo").getByTestId("pr-kit-logo-tile")).toHaveCount(6);
     // The first logo, folded below: its six faces saved straight from the frozen files, never through the kit's route (§1098).
     const v1 = page.getByTestId("pr-kit-logo-v1");
@@ -47,7 +54,7 @@ test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§1097)",
 
     // Every download a thumb can hit.
     const links = page.locator('a[href^="/api/admin/pr-kit/"]');
-    expect(await links.count()).toBeGreaterThanOrEqual(6 * 3 + 6);
+    expect(await links.count()).toBeGreaterThanOrEqual(6 * 3 + 6 + 15 * 3);
     for (const box of await links.evaluateAll((anchors) => anchors.map((anchor) => anchor.getBoundingClientRect().toJSON() as DOMRect))) {
       expect(Math.round(box.height * 10) / 10).toBeGreaterThanOrEqual(44);
       expect(Math.round(box.width * 10) / 10).toBeGreaterThanOrEqual(44);
