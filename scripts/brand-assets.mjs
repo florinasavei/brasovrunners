@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { brandAssetsLock, brandColours, clubConfig } from "./brand-assets-lock.mjs";
-import { KIT_DIR, KIT_PNG_WIDTH, iconSvg, inPixels, kitColours, kitFileName, kitGrounds, kitShapes, kitSvg, partSvg } from "./brand-kit.mjs";
+import { KIT_DIR, KIT_PNG_WIDTH, iconSvg, inPixels, kitColours, kitFileName, kitGrounds, kitShapes, kitStyles, kitSvg, partSvg } from "./brand-kit.mjs";
 
 /**
  * `yarn brand:assets` — the club's lockup as the rasters the PDFs and the emails need (`DECISIONS.md` §174): pdfkit
@@ -182,17 +182,19 @@ if (!lockOnly) {
     const [src, onDark, onPrimary] = (await Promise.all([read(files.src), read(files.onDark), read(files.onPrimary)])).map(cut);
     for (const { key: colour } of kitColours(club.palette)) {
       for (const ground of kitGrounds(colour)) {
-        const groundHex = ground === "primary" ? primaryHex : null;
-        const svg = kitSvg({ src, onDark, onPrimary }, colour, ground, primaryHex);
-        await writeFile(path.join(root, KIT_DIR, kitFileName(club.slug, shape, colour, "svg", ground)), svg);
-        // Drawn from the same SVG sized in pixels (`inPixels`): KIT_PNG_WIDTH wide whatever the renderer makes of a millimetre.
-        // On a ground, flattened onto it too, so a rounded last row of pixels is never left half transparent.
-        const raster = sharp(Buffer.from(inPixels(svg, KIT_PNG_WIDTH)));
-        const png = await (groundHex === null ? raster : raster.flatten({ background: groundHex })).png({ compressionLevel: 9 }).toBuffer();
-        const pngName = kitFileName(club.slug, shape, colour, "png", ground);
-        await writeFile(path.join(root, KIT_DIR, pngName), png);
-        const { width: w, height: h } = await sharp(png).metadata();
-        console.log(`${pngName}: ${w}x${h}, ${(png.byteLength / 1024).toFixed(1)} KiB`);
+        for (const style of kitStyles(colour)) {
+          const groundHex = ground === "primary" ? primaryHex : null;
+          const svg = kitSvg({ src, onDark, onPrimary }, colour, ground, primaryHex, style);
+          await writeFile(path.join(root, KIT_DIR, kitFileName(club.slug, shape, colour, "svg", ground, style)), svg);
+          // Drawn from the same SVG sized in pixels (`inPixels`): KIT_PNG_WIDTH wide whatever the renderer makes of a millimetre.
+          // On a ground, flattened onto it too, so a rounded last row of pixels is never left half transparent.
+          const raster = sharp(Buffer.from(inPixels(svg, KIT_PNG_WIDTH)));
+          const png = await (groundHex === null ? raster : raster.flatten({ background: groundHex })).png({ compressionLevel: 9 }).toBuffer();
+          const pngName = kitFileName(club.slug, shape, colour, "png", ground, style);
+          await writeFile(path.join(root, KIT_DIR, pngName), png);
+          const { width: w, height: h } = await sharp(png).metadata();
+          console.log(`${pngName}: ${w}x${h}, ${(png.byteLength / 1024).toFixed(1)} KiB`);
+        }
       }
     }
   }

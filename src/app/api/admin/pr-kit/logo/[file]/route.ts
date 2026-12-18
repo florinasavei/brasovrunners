@@ -20,6 +20,6 @@ export async function GET(_request: Request, context: { params: Promise<{ file: 
   const { file } = await context.params;
   const named = parseLogoFile(file);
   if (!named) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
-  if (named.format === "pdf") return kitDownload(await renderLogoPdf({ shape: named.shape, ink: named.ink, ground: named.ground, generatedAt: new Date() }), "application/pdf", file);
+  if (named.format === "pdf") return kitDownload(await renderLogoPdf({ shape: named.shape, ink: named.ink, ground: named.ground, style: named.style, generatedAt: new Date() }), "application/pdf", file);
   return kitDownload(await readFile(kitFilePath(file)), named.format === "svg" ? "image/svg+xml" : "image/png", file);
 }
