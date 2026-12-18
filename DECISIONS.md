@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.84-2026-12-17 -->
+<!-- PROJECT_BASELINE: BR-V5.85-2026-12-17 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.84-2026-12-17`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.85-2026-12-17`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33102,3 +33102,11 @@ Baseline `BR-V5.83-2026-12-17`.
 **Refused.** «Vin!» as the conversion: the notice describes the answer as the event page's count, and telling Google who is coming is a disclosure no text names. A page view of the listing or of an event page: Google does not count a visit as a meaningful action, and the account could lose the grant over it. The Google tag in every page before consent (Google's «Test connection» asks for it): the notice in force promises that nothing loads from Google before «Accept».
 
 Baseline `BR-V5.84-2026-12-17`.
+
+## 1118. The logo in the club's colour draws its trail, waypoints and altitude in black
+
+**The owner, 2026-12-17**, on «PR Kit»'s logo in the club's colour: "the logo should be with black dots and letters code BVR and elevation".
+
+**Decision.** `public/brand/logo.svg` and `logo-mark.svg` draw the dotted trail, the B, V and R waypoints and «960» in black, as the white-on-colour files already did; the runners, the mountain and the wordmark stay in the club's colour. `yarn brand:assets` rebuilt the kit, the email logos, the PDF logo and the lock. The site's header, the share pictures and the kit's files in the club's colour change with it; the white and the black files do not. The palette test now allows black as the one colour beside the club's.
+
+Baseline `BR-V5.85-2026-12-17`.

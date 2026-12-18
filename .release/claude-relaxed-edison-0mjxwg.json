@@ -1,7 +1,0 @@
-{
-  "branch": "claude/relaxed-edison-0mjxwg",
-  "decisionsTitle": "The logo in the club's colour draws its trail, waypoints and altitude in black",
-  "decisionsSection": "**The owner, 2026-12-17**, on «PR Kit»'s logo in the club's colour: \"the logo should be with black dots and letters code BVR and elevation\".\n\n**Decision.** `public/brand/logo.svg` and `logo-mark.svg` draw the dotted trail, the B, V and R waypoints and «960» in black, as the white-on-colour files already did; the runners, the mountain and the wordmark stay in the club's colour. `yarn brand:assets` rebuilt the kit, the email logos, the PDF logo and the lock. The site's header, the share pictures and the kit's files in the club's colour change with it; the white and the black files do not. The palette test now allows black as the one colour beside the club's.",
-  "changelogLine": "- **The logo in the club's colour draws the trail, the B/V/R waypoints and «960» in black**, as the white logo on the club's colour already did — on the site, in emails and in «PR Kit». §NNN.",
-  "batchLine": "the logo's trail, waypoints and altitude in black"
-}
