@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.85` | the logo's trail, waypoints and altitude in black (§1118) |
 | `BR-V5.84` | a signed group-run declaration counts as the Google Ads conversion (§1117) |
 | `BR-V5.83` | the pool's size is a variable; the Azure plan's dates, second host and credit record (§1116) |
 | `BR-V5.82` | «PR Kit»: the logo folds; a photo watermark in the browser (§1115) |

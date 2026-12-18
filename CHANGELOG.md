@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.85-2026-12-17
+
+- **The logo in the club's colour draws the trail, the B/V/R waypoints and «960» in black**, as the white logo on the club's colour already did — on the site, in emails and in «PR Kit». §1118.
 ## BR-V5.84-2026-12-17
 
 - **A signed group-run declaration counts for the club's Google ads** — once the club approves the regenerated privacy notice, the «done» screen after «Semnează declarația» sends the same «Înscriere trimisă» as a race's register form, only after «Accept» and with nothing of the declaration; `/admin/tasks` asks for the approval. §1117.
