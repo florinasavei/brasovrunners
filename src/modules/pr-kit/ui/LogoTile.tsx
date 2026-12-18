@@ -55,7 +55,7 @@ export default function LogoTile({
   /** The same tile on the club's colour, and the tick's words: the white ink only. */
   onPrimary?: { face: LogoTileFace; tick: string };
   /**
-   * The same tile in one colour (§NNN; the owner, 2026-12-18: «for each logo I must be able to choose between monochrome and these
+   * The same tile in one colour (§1120; the owner, 2026-12-18: «for each logo I must be able to choose between monochrome and these
    * colors variations») — on its own ground and, for the white, on the club's colour — and the tick's words. Unticked on arrival:
    * the logo as the club drew it. Every ink but the black, which is one colour already.
    */

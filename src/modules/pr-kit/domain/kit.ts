@@ -86,7 +86,7 @@ export function logoGrounds(ink: LogoInk): readonly LogoGround[] {
 }
 
 /**
- * The style a logo file is drawn in (§NNN; the owner, 2026-12-18: «for each logo I must be able to choose between monochrome and
+ * The style a logo file is drawn in (§1120; the owner, 2026-12-18: «for each logo I must be able to choose between monochrome and
  * these colors variations»): `colour`, as the club drew it — the trail, its waypoints and the altitude in black — or `mono`, every
  * line in the ink's one colour, the files' `-mono` word. Black is one colour already. `scripts/brand-kit.mjs`'s `kitStyles` says the same.
  */

@@ -117,7 +117,7 @@ export default async function PrKitPage({ params }: Props) {
     };
   };
   /**
-   * A tile's two ticks (§1046, §NNN): the white also on the club's colour, and every ink but the black also in one colour — the
+   * A tile's two ticks (§1046, §1120): the white also on the club's colour, and every ink but the black also in one colour — the
    * logo as the club drew it first, its trail, waypoints and altitude in black.
    */
   const ticks = (shape: LogoPiece, ink: LogoInk) => {
@@ -221,7 +221,7 @@ export default async function PrKitPage({ params }: Props) {
           logos={(["white", "primary", "black"] as const).flatMap((ink) =>
             (["lockup", "emblem"] as const).map((shape) => ({
               name: t("prKit.logo.tile", { shape: t(`prKit.logo.shape.${shape}`), ink: t(`prKit.logo.ink.${ink}`) }),
-              // In one colour (§NNN): a watermark is one ink, as it was before the logo had a colour version.
+              // In one colour (§1120): a watermark is one ink, as it was before the logo had a colour version.
               src: `${KIT_PUBLIC_PATH}/${logoFileName(shape, ink, "svg", undefined, "none", ink === "black" ? "colour" : "mono")}`,
             })),
           )}

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.86-2026-12-18 -->
+<!-- PROJECT_BASELINE: BR-V5.87-2026-12-18 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.86-2026-12-18`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.87-2026-12-18`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33120,3 +33120,13 @@ Baseline `BR-V5.85-2026-12-17`.
 **Refused.** Drawing the parts in the browser instead of committing their files: the PDF and the print shop need the same vector, and the files are what the lock already guards. A part's frame measured at build time: the designer's clear space is a choice, so each part's `viewBox` is written down.
 
 Baseline `BR-V5.86-2026-12-18`.
+
+## 1120. «PR Kit»: every logo as the club drew it or in one colour — «Monocrom»
+
+**The owner, 2026-12-18:** "For each logo I must be able to choose between monochrome and these colors variations."
+
+**Decision.** Every logo file of «PR Kit» — the lockup, the emblem and the lockup's parts — now comes in two styles. `colour` is the logo as the club drew it: the trail, its waypoints and the altitude in black. `mono` puts every line in the ink's one colour, and its files carry `-mono` in their name. The club's colour as the club drew it is `logo.svg`; in one colour it is that file recoloured. The white as the club drew it is `logo-on-primary.svg`'s drawing, its black accents kept: on nothing it is lifted off its `<rect id="background"/>`, on the club's colour it is the file as it is. The white in one colour is `logo-white.svg`, and on the club's colour that file with the colour behind it. The black is one colour already and has no `-mono`. Each tile but the black gets a «Monocrom» tick beside «Cu fundal», unticked on arrival. The tick changes the picture and all three files together. The white files on nothing now carry the black accents unless «Monocrom» is ticked, which changes what the old `…-white.svg` name holds. The watermark tool keeps the one-colour white, as it drew before. `yarn brand:assets` writes the new files: 98, about 13 MB.
+
+**Refused.** A separate set of tiles for the one-colour files: the tile already says what it hands out, and a second tick keeps the page as long as it was.
+
+Baseline `BR-V5.87-2026-12-18`.

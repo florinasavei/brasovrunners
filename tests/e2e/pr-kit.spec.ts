@@ -37,7 +37,7 @@ test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§1097)",
     const part = partsFold.getByTestId("pr-kit-logo-tile").first().locator("img");
     await expect.poll(() => part.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect(page.getByTestId("pr-kit-logo").getByTestId("pr-kit-logo-tile")).toHaveCount(6);
-    // «Monocrom» (§NNN): the club's-colour tile in one colour hands out its «-mono» files, and back.
+    // «Monocrom» (§1120): the club's-colour tile in one colour hands out its «-mono» files, and back.
     const blue = page.getByTestId("pr-kit-logo").locator('[data-testid="pr-kit-logo-tile"][data-ink="primary"]').first();
     await expect(blue.getByTestId("pr-kit-logo-svg")).toHaveAttribute("href", /-logo-primary\.svg$/);
     await blue.getByTestId("pr-kit-logo-mono").check();

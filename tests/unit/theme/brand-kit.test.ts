@@ -32,7 +32,7 @@ describe("BR-REQ-101-01 §1098 the kit's committed files", () => {
     const cut = (svg: string | null) => (svg && part ? (partSvg(svg, part) as string) : svg);
     const sources = { src: cut(read(files.src)), onDark: cut(read(files.onDark)), onPrimary: cut(read(files.onPrimary)) };
     for (const { key: ink, hex } of kitColours(club.palette)) {
-      // Each ground, and each style (§NNN): as the club drew it, and in one colour.
+      // Each ground, and each style (§1120): as the club drew it, and in one colour.
       for (const ground of kitGrounds(ink)) for (const style of kitStyles(ink)) {
         const svgName = kitFileName(club.slug, shape, ink, "svg", ground, style);
         const pngName = kitFileName(club.slug, shape, ink, "png", ground, style);

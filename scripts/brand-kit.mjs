@@ -62,7 +62,7 @@ export function kitGrounds(colour) {
 }
 
 /**
- * The styles a colour's files come in (§NNN; the owner, 2026-12-18: «for each logo I must be able to choose between monochrome
+ * The styles a colour's files come in (§1120; the owner, 2026-12-18: «for each logo I must be able to choose between monochrome
  * and these colors variations»): `colour`, the logo as the club drew it — the trail, its waypoints and the altitude in black — and
  * `mono`, every line in the one colour. Black is one colour already: it comes as it is. The app's `logoStyles` says the same.
  */
@@ -152,7 +152,7 @@ function withoutBackground(svg) {
 /**
  * One kit SVG from the shape's sources (`{ src, onDark, onPrimary? }`, each file's text): the colour's own file, 200 mm wide.
  * The white on the primary is `onPrimary` as the club approved it, or for a club without one the white with a rectangle of
- * `primaryHex` filling its frame. In `mono` style (§NNN), every line in the one colour: the primary recoloured, the white `onDark`.
+ * `primaryHex` filling its frame. In `mono` style (§1120), every line in the one colour: the primary recoloured, the white `onDark`.
  */
 export function kitSvg(sources, colour, ground, primaryHex, style = "colour") {
   let svg;

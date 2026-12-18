@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.87` | «PR Kit»: «Monocrom» on every logo (§1120) |
 | `BR-V5.86` | «PR Kit»: the logo's parts on their own (§1119) |
 | `BR-V5.85` | the logo's trail, waypoints and altitude in black (§1118) |
 | `BR-V5.84` | a signed group-run declaration counts as the Google Ads conversion (§1117) |

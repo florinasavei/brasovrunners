@@ -83,7 +83,7 @@ describe("§1015 the PR kit's files and names", () => {
       { shape: "emblem", ink: "white", ground: "primary", style: "colour" },
       ...LOGO_PARTS.map(({ key }) => ({ shape: key, ink: "white", ground: "primary", style: "colour" })),
     ]);
-    // §NNN: every ink but the black also in one colour, in the app as in the script, named «-mono».
+    // §1120: every ink but the black also in one colour, in the app as in the script, named «-mono».
     for (const ink of LOGO_INKS) expect([...logoStyles(ink)], ink).toEqual(kitStyles(ink));
     expect(logoFileName("lockup", "primary", "png", undefined, "none", "mono")).toBe(`${CLUB_SLUG}-logo-primary-mono-4000px.png`);
     expect(logoFileName("runners", "white", "pdf", undefined, "primary", "mono")).toBe(kitFileName(CLUB_SLUG, "runners", "white", "svg", "primary", "mono").replace(/\.svg$/, ".pdf"));
