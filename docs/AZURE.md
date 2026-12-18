@@ -439,11 +439,10 @@ not say:
    («SkuNotAvailable» in France Central). **North Europe accepted it.** So QA's server is in Dublin, farther
    from Vercel's Frankfurt functions than Neon is; how much each page pays for that is measured on QA once
    it runs there.
-2. **Production's region is the owner's decision, from three.** Ask Microsoft for access to Germany West
-   Central (Help + support → Create a support request → «Service and subscription limits (quotas)» → quota
-   type «Azure Database for PostgreSQL flexible server» → the region and B1ms), which keeps the plan as
-   written. Or take North Europe and move Vercel's function region to Dublin beside it. Or take North Europe
-   and keep Frankfurt's functions, if QA's measurement says the distance does not matter.
+2. **Production's region: North Europe, with Vercel's functions moved to Dublin beside it** (decided
+   2026-12-17, below). Three answers were open: ask Microsoft for Germany West Central, take North Europe
+   with the functions in Dublin, or take North Europe and keep Frankfurt's functions. The owner left the
+   choice to the session. § Production's region gives the reasons.
 3. **A refused creation holds the server's name for minutes.** The next attempt under the same name fails
    with «already exists in location», whatever the region. Each attempt gets its own name.
 4. **The database is created with Neon's locale, by SQL.** Neon's is the built-in provider with `C.UTF-8`;
@@ -499,6 +498,32 @@ pinger's monitors are unchanged. `/devs` on QA shows no Neon panel while the two
 **The way back.** Put `DATABASE_URL_QA_NEON` back as QA's `DATABASE_URL` and in the `qa` environment's
 secret, retarget the two Neon variables to production, redeploy. Rows written on Azure since the move are
 dumped and restored the other way first, or given up: it is QA.
+
+### Production's region (decided 2026-12-17)
+
+**North Europe for the database, and Vercel's function region `dub1` (Dublin) beside it**, set on the
+production project the night of production's move, with its new `DATABASE_URL`. Until then production's
+functions stay in `fra1` next to Neon.
+
+- **Every query pays the distance between the functions and the database; a visitor pays it once.**
+  Frankfurt's functions against a Dublin database add about 25 milliseconds to each round trip, and a
+  registration or a backoffice page makes several in a row. Dublin's functions against a Dublin database
+  make that about one; a visitor in Romania waits about 20 milliseconds more for a page that is not
+  cached, once. Cached pages and static files come from Vercel's network wherever the functions run.
+- **The request to Microsoft was not filed.** Microsoft documents a region-access request for this service
+  only through the portal: its API's quota formats list no PostgreSQL (§ Sources), and a guessed ticket
+  was not sent. With the functions moved, Frankfurt would buy nothing.
+- **Both places are in the EU**, and the privacy notice changes at the move in any case: it names
+  Frankfurt for the database and the functions today, and it names no Microsoft. The new version says
+  Dublin, Ireland, for both and names Microsoft as the database's host (§ Gates, 2).
+- **Vercel's `dub1` is AWS `eu-west-1`**, Dublin (Vercel's region list, § Sources).
+- **Undo:** the production project's region back to `fra1`; it takes effect at the next deployment.
+
+**QA rehearses it.** QA's functions ran in `iad1`, Washington, since the project was created: SETUP §26
+records that drift and asked for `fra1`. So QA's timings in § QA's move measured Washington against
+Dublin, and said nothing about production. Since the afternoon of 2026-12-17, QA's project is set to `dub1`,
+beside its database; the setting takes effect at QA's next deployment, and the week's timings count from
+there.
 
 **What the week watches.** The first migration to land on `qa`, which is the first real use of the secret.
 Connections against the server's 35. The server's CPU credits. An email leaving through the outbox, a
@@ -631,34 +656,53 @@ goes to the card with no outage to announce it. So the balance is the number to 
   original amount, balance and status. A reader of the billing profile can see it.
 - **The API**, the same reading for a script:
   ```text
-  GET https://management.azure.com/providers/Microsoft.Billing/billingAccounts/<billing account>/billingProfiles/<billing profile>/providers/Microsoft.Consumption/credits/balanceSummary?api-version=2026-06-01
+  GET https://management.azure.com/providers/Microsoft.Billing/billingAccounts/<billing account>/billingProfiles/<billing profile>/providers/Microsoft.Consumption/credits/balanceSummary?api-version=2023-05-01
   ```
-  It answers `currentBalance`, `estimatedBalance`, `pendingEligibleCharges` and `expiredCredit`.
-- **Spend by resource group** comes from Cost Management on the subscription, where every resource carries
-  the tags of § Access.
+  It answers `currentBalance`, `estimatedBalance`, `pendingEligibleCharges` and `expiredCredit`. The credit
+  is kept in US dollars and billed in euros: the answer gives both and the month's exchange rate. The same
+  address with `lots` in place of `credits/balanceSummary` answers each credit's source, original amount and
+  **expiration date**. The subscription's `Microsoft.Billing/billingProperty/default` names the billing account
+  and profile.
+- **Spend by resource group** comes from Cost Management **on the billing profile**
+  (`<billing profile>/providers/Microsoft.CostManagement/query`, grouped by `ResourceGroupName`). On
+  2026-12-17 the same query on the subscription answered nothing, then «Too many requests» for half an hour,
+  and the subscription's usage details had no rows for a month the billing profile had charged.
 
 ### What exists, and what was missing on 2026-12-17
 
-The budget `bvr-monthly` emails at 50%, 80% and 100% of 150 a month and at 100% forecast (§ Access). It
-watches a month's spend, not the balance. Missing:
+Two budgets on the subscription watch a month's spend, not the balance: `bvr-monthly` emails at 50%, 80% and
+100% of €150 and at 100% forecast (§ Access), and `50-per-motn` at 50% and 80% of €50. Missing:
 
-- **The account the CLI works as cannot see the balance.** It is Owner on the subscription and has no role
-  on the billing profile, which belongs to the tenant's administrator account: signed in on 2026-12-17,
-  `az billing account list` answered nothing and the balance's address answered «Not Found». It does read
-  the subscription's spend.
+- ~~**The account the CLI works as cannot see the balance.**~~ Done 2026-12-17: the owner made the working
+  account **owner** of the billing profile, more than the reader the plan asked for. The CLI read the
+  balance, the expiry date and the spend by resource group the same evening.
 - **Nobody reads the balance unattended.** The CLI's sign-in lasts 24 hours (§ Access), so each reading
   waits for the owner to sign in.
-- **The credit's expiry date is recorded nowhere.** The grant is renewed only on that date or in the 30 days
-  before it (§ The grant).
+- ~~**The credit's expiry date is recorded nowhere.**~~ **2027-11-04.** The grant is renewed only on that date
+  or in the 30 days before it (§ The grant): **from 2027-10-05 to 2027-11-04**.
 - **The renewal is not a row on `/admin/tasks`**, although Part 2, step 5 asks for one.
 - **Microsoft's page names no alert for a low balance.**
 
+### The resource groups (2026-12-17)
+
+Every group in the subscription, what it holds and what it has cost. Since 2026-12-17 each carries the four
+tags of § Access (`app`, `env`, `funded-by`, `managed-by`), so a cost query can also group by `app`. A new
+group gets a row here the day it is made.
+
+| Resource group | Region | What it holds | What it costs | Spent to 2026-12-17 |
+| --- | --- | --- | --- | --- |
+| `rg-brasovrunners-qa` | Germany West Central (the server: North Europe) | QA's database, `psql-brasovrunners-qa-northeurope`, B1ms, since 2026-12-17 | about €16 a month: €12 by the hour plus 32 GB of storage (§ What exists) | €0 billed yet: a day's usage arrives the next day |
+| `rg-brasovrunners-production` | Germany West Central | nothing yet; production's database goes here (Part 2 § Production's region) | — | €0 |
+| `rg-brasovrunners-shared` | Germany West Central | `bvrmembri`, the External ID directory for members' sign-in (Part 5) | free up to 50,000 monthly users | €0 |
+| `rg-foto-ai-us` | East US 2 (the account: Sweden Central) | `bvr-foto-ai`, Azure AI Foundry, two image models (FLUX.1-Kontext-pro, FLUX.2-pro), the race photos' edits, outside the platform | per image only, nothing while idle | **€51.54** (November) |
+| `rg-foto-ai` | West Europe | empty | — | €0 |
+| `dashboards` | East US | the portal's «costs» dashboard | free | €0 |
+| `azure-signup-rg` | East US | the account's free-services record, made by Microsoft at sign-up | free | €0 |
+
 ### The plan, smallest step first
 
-1. **The owner's one click, then the first reading.** Signed in to the portal as the tenant's administrator
-   (`AZURE_ADMIN_USER`): Cost Management + Billing → Billing profiles → the profile → Access control (IAM) →
-   Add → «Billing profile reader» → the working account (`AZURE_ADMIN_USER_2`). From then on the CLI reads
-   the balance, the expiry date and the month so far, by resource group, into the table below. No code.
+1. ~~**The owner's one click, then the first reading.**~~ Done 2026-12-17: the readings are the rows below and
+   the groups above.
 2. **A read-only identity:** a service principal with a reader role on the billing profile and Cost
    Management Reader on the subscription. It can read and can create or spend nothing. Its secret goes to
    `.env.local` and the GitHub environment only.
@@ -678,13 +722,13 @@ Each reading is dated and kept, the newest on top.
 
 | Date | Balance | What was spent since the row below | Note |
 | --- | --- | --- | --- |
-| 2026-12-17 | not read | €0 on the subscription this month (Cost Management, read by the CLI) | the working account has no role on the billing profile (the plan's step 1) |
+| 2026-12-17 | **$1,942.59**, about €1,770.74 at December's rate (0.9115) | €0 billed in December | the credit: «Azure non-profit sponsorship credit», €1,795.41 at the start, from 2026-11-04, **expires 2027-11-04**; its balance at the last closed invoice €1,743.88; QA's server, running since that morning, not billed yet |
 | 2026-11-23 | €1,743.88 | €51.54 | one image-model run on Azure AI Foundry, outside the platform; amount due €0.00 |
 | 2026-11-22 | €1,795.41 | — | the credit as first seen; no resources |
 
 **What the plan spends:** about €47 a month once everything in § The owner's decisions (2026-12-17) runs,
-about €570 a year. A balance of €1,744 covers that three times over, so the grant's risk is its renewal
-date, not its size.
+about €570 a year. A balance of €1,771 covers that three times over, so the grant's risk is its renewal
+date, 2027-11-04, not its size.
 
 ## Sources (read 2026-11-08)
 
@@ -716,6 +760,10 @@ Read 2026-12-17:
   https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/mca-check-azure-credits-balance
 - Microsoft Entra External ID, email one-time passcode («User sessions expire after 24 hours»):
   https://learn.microsoft.com/en-us/entra/external-id/one-time-passcode
+- Vercel, regions (`dub1` is `eu-west-1`, Dublin; `fra1` is `eu-central-1`, Frankfurt):
+  https://vercel.com/docs/regions
+- Support tickets, quota payloads (the services whose quota requests have an API format; no PostgreSQL):
+  https://learn.microsoft.com/en-us/rest/api/support/quota-payload
 - App Service, configure a Node.js app on Linux:
   https://learn.microsoft.com/en-us/azure/app-service/configure-language-nodejs
 - App Service, custom domain and managed certificate (the tiers each needs):

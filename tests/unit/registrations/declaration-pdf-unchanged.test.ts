@@ -148,16 +148,16 @@ describe("§991 the race declaration's PDF draws exactly what it drew before the
     to the race declaration's own PDF captures them again, deliberately; the Association's column moved none.
   */
   const GOLDEN: Record<keyof typeof SHAPES, string> = {
-    signedByLink: "05e916ad7aa7997df779b40530a354009bc38e9c607e8da565e6e3dd188f1e65",
-    signedOnPaperEn: "a91b2d2b3ac804a716c4bf8a53a69b98112c67e5e1d62d8db0cc7ea26e71da3f",
-    minorBesideParent: "1c23612f796c7bd5ef432ddb1902b838f64734bb6642655860b6493b70b8a7bb",
-    groupRunMinor: "72fe7352f24b2166b88f1c39c5e1db05c1d2d8d5ea222f6b0088d2368cf88a89",
-    blankForm: "eade06982662b02c2b930db713ef2e7f6c1719ba78bf134c9f9241c6afca8af0",
-    blankFormForMinor: "494b8a6ce91b9c3a9f29307034314b8c6b5b4c7ab6234c8e7168577b0a196668",
-    eventBundle: "9ba48ca4b48d057b8e7e29badab97c910ac072112f1a8f22099d81db753e22e7",
-    blockOnTheNextPage: "7481eac5bb9a40421acba74081e00adc1ecb2811d1e5ef3f6a7c92344baaeaad",
-    noIdDocumentWithOwnLabel: "7ae4ffa07a5f0ab71f3632e61f26abc583adb7b2067a4b038ab71ad9a4158199",
-    parts: "1618e09d0cf19b20bd79bf66f0f6381d02f24bc610efafd7d8793b3e230a37a6",
+    signedByLink: "955088d3c5f0bad04add469af3cf702152a03b902554e4bac20c757cf9395491",
+    signedOnPaperEn: "3e68019f306c186081cf402637f18e69d27180dc0a2f7e641d8d9c293b8892aa",
+    minorBesideParent: "3a5898c576ae6f299997ec313620cc5afb0298f9b18471fc1bba8b2e0bb9fe8d",
+    groupRunMinor: "78c903776b2772d3549a4509cab608e6f17edbb5e52e3cae5b293856f3b58e78",
+    blankForm: "b798cd2944f382e16392e3ea4b337db15653027d7e4a835be7b92d1a9e388519",
+    blankFormForMinor: "4d6d179ae5f98a09316af27444f27b01134955ab61a0192739f48c462e544d46",
+    eventBundle: "0f08b0628ea04eaf557a543227b500ac00b2257600e466d9d8091f8ff06bbde7",
+    blockOnTheNextPage: "8478e962884e5970e028700e6d31b372c4e8f48b62f9cd0f8648b2d0fd1e36e4",
+    noIdDocumentWithOwnLabel: "dee38d2e39222948716b1fd5345b99b37f56ef7db4dadc6f986e9c876ac1305f",
+    parts: "998ac34064870d3372b407341a6722b5a0e5231e304b6aecb435b95ff6287856",
   };
 
   it("is byte for byte the same file for every shape: signed by link or on paper, a minor beside a parent, the blank forms, the bundle and the parts", async () => {

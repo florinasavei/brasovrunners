@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.84-2026-12-17 -->
+<!-- PROJECT_BASELINE: BR-V5.85-2026-12-17 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.84-2026-12-17`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.85-2026-12-17`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -533,7 +533,9 @@ configuration (`DECISIONS.md` §56). Until a sending domain is verified, product
 
 Two projects rather than one project with preview deployments, so each environment has its
 own environment variables and its own stable hostname. Set the function region to `fra1` on
-both. Verify the exact setting names in the Vercel dashboard when creating them.
+both. Verify the exact setting names in the Vercel dashboard when creating them. **Since 2026-12-17 QA's
+is `dub1`, Dublin**, beside its database on Azure, and production's moves there with its own database
+(`docs/AZURE.md` Part 2 § Production's region).
 
 Fill the current hostname column when each application is created, and replace this table
 with the final values once binding is complete.

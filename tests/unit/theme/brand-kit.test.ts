@@ -33,6 +33,7 @@ describe("BR-REQ-101-01 §1098 the kit's committed files", () => {
         const svgName = kitFileName(club.slug, shape, ink, "svg", ground);
         const pngName = kitFileName(club.slug, shape, ink, "png", ground);
         const svg = readFileSync(path.join(ROOT, KIT_DIR, svgName), "utf8").replace(/\r\n/g, "\n");
+        const inks = ink === "primary" ? [hex, "#000000"] : [hex];
 
         it(`${svgName} is what yarn brand:assets writes from today's sources and palette`, () => {
           expect(svg, "the logo or the palette changed since the kit was built — run yarn brand:assets").toBe(kitSvg(sources, ink, ground, primaryHex));
@@ -48,7 +49,8 @@ describe("BR-REQ-101-01 §1098 the kit's committed files", () => {
           const vector = parseLogoSvg(svg);
           expect(vector.widthMm).toBe(KIT_WIDTH_MM);
           if (ground === "primary") expect(vector.ground).toBe(primaryHex);
-          else for (const { fill, stroke } of vector.paths) expect([fill ?? hex, stroke?.colour ?? hex]).toEqual([hex, hex]);
+          // The club's colour draws its trail, waypoints and altitude in black (the owner, 2026-12-17); every other ink is one colour.
+          else for (const { fill, stroke } of vector.paths) for (const colour of [fill ?? hex, stroke?.colour ?? hex]) expect(inks).toContain(colour);
         });
 
         it(`${pngName}: ${KIT_PNG_WIDTH} pixels wide, ${ground === "primary" ? `opaque, ${primaryHex} at the corners` : `transparent around the drawing, drawn in ${hex}`}`, async () => {
@@ -66,10 +68,10 @@ describe("BR-REQ-101-01 §1098 the kit's committed files", () => {
             for (let at = 0; at < data.length; at += 4) {
               if (data[at + 3] !== 255) continue;
               inked += 1;
-              if (!near(data.subarray(at, at + 3), hex)) strays.add(`#${data.subarray(at, at + 3).toString("hex")}`);
+              if (!inks.some((colour) => near(data.subarray(at, at + 3), colour))) strays.add(`#${data.subarray(at, at + 3).toString("hex")}`);
             }
             expect(inked, "the drawing is there").toBeGreaterThan(0);
-            expect([...strays], `only ${hex} where the drawing is whole`).toEqual([]);
+            expect([...strays], `only ${inks.join(" and ")} where the drawing is whole`).toEqual([]);
           }
         });
       }

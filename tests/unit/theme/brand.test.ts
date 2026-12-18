@@ -46,7 +46,9 @@ import { cmapHas, sfntCmap } from "../../helpers/font-cmap";
 const LOGO_FILL = (() => {
   const text = readFileSync(join(process.cwd(), "public", LOGO.lockup.src), "utf8");
   const fills = new Set([...text.matchAll(/(?:fill|stroke)(?:="|\s*:\s*)(#[0-9a-fA-F]{6})/g)].map((match) => match[1].toLowerCase()));
-  expect(fills.size, "logo.svg states one colour").toBe(1);
+  // Black is the trail's, its waypoints' and the altitude's (the owner, 2026-12-17); the one other colour is the club's.
+  fills.delete("#000000");
+  expect(fills.size, "logo.svg states one colour besides the trail's black").toBe(1);
   return [...fills][0];
 })();
 
