@@ -4,10 +4,10 @@ import PDFDocument from "pdfkit";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { LOGO_FORMATS, logoFileName, logoFiles, logoGrounds, logoVariants, posterFileName, STICKER_SHEET_KEYS, stickerFileName, V1_LOGO_FILES } from "@/modules/pr-kit/domain/kit";
+import { LOGO_FORMATS, logoFileName, logoFiles, logoGrounds, logoVariants, partVariants, posterFileName, STICKER_SHEET_KEYS, stickerFileName, V1_LOGO_FILES } from "@/modules/pr-kit/domain/kit";
 import type { StaffRole } from "@/modules/staff-identity/domain/roles";
 import type { AdminTab } from "@/modules/staff-identity/ui/AdminTabs";
-import { CLUB_HASHTAGS, CLUB_SLUG, PALETTE } from "@/theme/brand";
+import { CLUB_HASHTAGS, CLUB_SLUG, LOGO_PARTS, PALETTE } from "@/theme/brand";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
@@ -217,8 +217,13 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       state.actor = actor(role);
       state.youtube = CHANNEL;
       const html = await pageHtml();
-      // Six of today's logo, and six of the one before it in the fold (§1098).
-      expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(12);
+      // Six of today's logo, six of the one before it in the fold (§1098), and the lockup's parts in three inks each (§1119).
+      expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(12 + 3 * LOGO_PARTS.length);
+      expect(LOGO_PARTS.map(({ key }) => key)).toEqual(["runners", "runner-man", "runner-woman", "mountains", "wordmark"]);
+      for (const { shape, ink } of partVariants()) {
+        const ground = logoGrounds(ink).includes("primary") ? "primary" : "none";
+        for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format, undefined, ground)}"`);
+      }
       for (const { shape, ink } of logoVariants()) {
         // Each tile as it arrives: a tile with the tick on the club's colour (§1100), its `-on-primary` picture and files.
         const ground = logoGrounds(ink).includes("primary") ? "primary" : "none";
@@ -226,11 +231,11 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
         for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format, undefined, ground)}"`);
       }
       // §1046: the two white tiles carry the tick — ticked on arrival since §1100 (the owner, 2026-12-10: «vreau sa fie bifat cu
-      // fundal»), today's logo and V1's alike: the picture and the files on the colour; unticked, the transparent ones.
-      expect(html.match(/data-testid="pr-kit-logo-ground"/g)).toHaveLength(4);
-      expect(html.match(/data-ink="white" data-ground="primary"/g)).toHaveLength(4);
+      // fundal»), today's logo, its parts (§1119) and V1's alike: the picture and the files on the colour; unticked, the transparent ones.
+      expect(html.match(/data-testid="pr-kit-logo-ground"/g)).toHaveLength(4 + LOGO_PARTS.length);
+      expect(html.match(/data-ink="white" data-ground="primary"/g)).toHaveLength(4 + LOGO_PARTS.length);
       expect(html).not.toContain('data-ink="white" data-ground="none"');
-      expect(html.match(/<input(?=[^>]*data-testid="pr-kit-logo-ground")(?=[^>]*\schecked="")[^>]*>/g)).toHaveLength(4);
+      expect(html.match(/<input(?=[^>]*data-testid="pr-kit-logo-ground")(?=[^>]*\schecked="")[^>]*>/g)).toHaveLength(4 + LOGO_PARTS.length);
       expect(html.match(/<label\b/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
       expect(html).toContain(ro.Admin.prKit.logo.onPrimary);
       expect(html.match(/data-testid="pr-kit-sheet"/g)).toHaveLength(6);
@@ -250,7 +255,7 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       expect(html).toContain(ro.Admin.prKit.cover.margin);
       // Every download is a link a thumb can hit.
       const links = html.match(/<a\b[^>]*href="\/api\/admin\/pr-kit\/[^"]+"[^>]*>/g) ?? [];
-      expect(links).toHaveLength(6 * 3 + 6 + 1);
+      expect(links).toHaveLength(6 * 3 + 6 + 1 + LOGO_PARTS.length * 3 * 3);
     });
   }
 
@@ -354,7 +359,7 @@ describe("BR-REQ-060-01 §1015 the routes refuse on the server", () => {
 
   it("finds nothing under any other name", async () => {
     // The «V1» files are public files, never this route's (§1098).
-    for (const name of ["logo.svg", "..%2F..%2Fclub%2Fclub.json", `${CLUB_SLUG}-logo-red.svg`, `${CLUB_SLUG}-mountains-primary.svg`, `${CLUB_SLUG}-v1-logo-primary.svg`]) {
+    for (const name of ["logo.svg", "..%2F..%2Fclub%2Fclub.json", `${CLUB_SLUG}-logo-red.svg`, `${CLUB_SLUG}-mountains-red.svg`, `${CLUB_SLUG}-hills-primary.svg`, `${CLUB_SLUG}-v1-logo-primary.svg`]) {
       expect((await logo(name)).status).toBe(404);
     }
     for (const sheet of ["qr-99", "", "__proto__"]) expect((await stickers(sheet)).status).toBe(404);

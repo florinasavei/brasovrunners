@@ -11180,6 +11180,10 @@
         "v1Title": "Logo V1 — învechit",
         "v1Intro": "Logo-ul vechi, cu munții albaștri. Pentru materiale noi folosește logo-ul de mai sus."
       },
+      "parts": {
+        "title": "Părți din logo",
+        "intro": "Alergătorii împreună sau fiecare singur, muntele cu traseul și textul, fiecare în cele trei culori, ca SVG, PNG sau PDF."
+      },
       "cover": {
         "title": "Copertă Facebook",
         "what": "PNG de {width} × {height} px, logo-ul alb pe culoarea clubului. Dacă Facebook taie din logo, mărește marginea și descarcă din nou.",

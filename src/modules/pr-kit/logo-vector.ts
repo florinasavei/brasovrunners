@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { type LogoGround, type LogoInk, type LogoShape, logoFileName } from "./domain/kit";
+import { type LogoGround, type LogoInk, type LogoPiece, logoFileName } from "./domain/kit";
 import type { Box } from "./domain/sheets";
 import { PR_KIT_COLOURS } from "@/theme/brand";
 
@@ -44,7 +44,7 @@ const read = new Map<string, Promise<LogoVector>>();
  * One shape of the logo as paths, read once per process: the ink's own file on its ground, so a PDF draws exactly what that
  * SVG holds. A file that cannot be read is not remembered, so the next request tries again.
  */
-export function readLogoVector(shape: LogoShape, ink: LogoInk = "primary", ground: LogoGround = "none"): Promise<LogoVector> {
+export function readLogoVector(shape: LogoPiece, ink: LogoInk = "primary", ground: LogoGround = "none"): Promise<LogoVector> {
   const name = logoFileName(shape, ink, "svg", undefined, ground);
   let vector = read.get(name);
   if (!vector) {

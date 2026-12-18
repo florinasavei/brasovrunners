@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.85-2026-12-17 -->
+<!-- PROJECT_BASELINE: BR-V5.86-2026-12-18 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.85-2026-12-17`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.86-2026-12-18`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33110,3 +33110,13 @@ Baseline `BR-V5.84-2026-12-17`.
 **Decision.** `public/brand/logo.svg` and `logo-mark.svg` draw the dotted trail, the B, V and R waypoints and «960» in black, as the white-on-colour files already did; the runners, the mountain and the wordmark stay in the club's colour. `yarn brand:assets` rebuilt the kit, the email logos, the PDF logo and the lock. The site's header, the share pictures and the kit's files in the club's colour change with it; the white and the black files do not. The palette test now allows black as the one colour beside the club's.
 
 Baseline `BR-V5.85-2026-12-17`.
+
+## 1119. «PR Kit» hands out the lockup's parts on their own: the runners together and alone, the mountain, the lettering
+
+**The owner, 2026-12-17:** "this page should be more versatile, I should be able to download just the runners, individual and combined and just the mountains and so on"; asked which pieces, he chose all four offered: both runners, each runner alone, the mountain with its trail, the lettering alone.
+
+**Decision.** `club.json`'s `logo.parts` lists five parts of the lockup — `runners`, `runner-man`, `runner-woman`, `mountains`, `wordmark` — each with its name in both languages, the ids it leaves out and its frame. `scripts/brand-kit.mjs#partSvg` cuts each from the lockup's own three files (the club's colour, white, white on the club's colour), so a part is drawn exactly as the lockup draws it, and `yarn brand:assets` writes them as the shapes are written: three inks, the white also on the club's colour, SVG and a 4000-pixel PNG; the PDF is drawn on request by the logo route like the others. «PR Kit» shows them in a folded panel, «Părți din logo», under the logo. For the two runners to come apart, the lockup's sources name each speed line by its runner (`speed-line-man-N`, `speed-line-woman-N`; the man's own trailing lines are part of his outline) and split the shoe lugs into `runner-man-lugs` and `runner-woman-lugs`; the picture is the same, a few anti-aliased edge pixels aside, which moved the PDFs' golden digests. The «V1» mountains files keep their old names under `kit-v1/` and still download as «…-v1-…».
+
+**Refused.** Drawing the parts in the browser instead of committing their files: the PDF and the print shop need the same vector, and the files are what the lock already guards. A part's frame measured at build time: the designer's clear space is a choice, so each part's `viewBox` is written down.
+
+Baseline `BR-V5.86-2026-12-18`.

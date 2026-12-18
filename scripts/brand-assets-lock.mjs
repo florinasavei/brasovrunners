@@ -52,6 +52,6 @@ function digest(file) {
 /** The lock's content, as `club/assets.lock.json` holds it. */
 export function brandAssetsLock(root) {
   const sources = Object.fromEntries(BRAND_SOURCES.map((source) => [source, digest(path.join(root, source))]));
-  const kit = Object.fromEntries(kitFiles(clubConfig(root).slug).map(({ name }) => [`${KIT_DIR}/${name}`, digest(path.join(root, KIT_DIR, name))]));
+  const kit = Object.fromEntries(kitFiles(clubConfig(root).slug, clubConfig(root).logo.parts).map(({ name }) => [`${KIT_DIR}/${name}`, digest(path.join(root, KIT_DIR, name))]));
   return { sources, colours: brandColours(root), kit };
 }

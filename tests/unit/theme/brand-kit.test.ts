@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { clubConfig } from "../../../scripts/brand-assets-lock.mjs";
-import { KIT_DIR, KIT_PNG_WIDTH, KIT_SHAPES, KIT_WIDTH_MM, frameOf, inPixels, kitColours, kitFileName, kitGrounds, kitSvg, recolour } from "../../../scripts/brand-kit.mjs";
+import { KIT_DIR, KIT_PNG_WIDTH, KIT_WIDTH_MM, frameOf, inPixels, kitColours, kitFileName, kitGrounds, kitShapes, kitSvg, partSvg, recolour } from "../../../scripts/brand-kit.mjs";
 import { parseLogoSvg } from "@/modules/pr-kit/logo-vector";
 
 /**
@@ -25,9 +25,12 @@ const corners = (width: number, height: number, length: number) => [0, (width - 
 const near = (pixel: Buffer, hex: string) => [1, 3, 5].every((start, index) => Math.abs(pixel[index] - Number.parseInt(hex.slice(start, start + 2), 16)) <= 1);
 
 describe("BR-REQ-101-01 §1098 the kit's committed files", () => {
-  for (const { key: shape, drawing } of KIT_SHAPES as Array<{ key: "lockup" | "emblem"; drawing: "lockup" | "mark" }>) {
+  // The two shapes, then the lockup's parts (§1119), each cut from the lockup's own files.
+  type Part = { key: string; hides: string[]; viewBox: string };
+  for (const { key: shape, drawing, part } of kitShapes(club.logo.parts) as Array<{ key: string; drawing: "lockup" | "mark"; part?: Part }>) {
     const files = club.logo[drawing];
-    const sources = { src: read(files.src), onDark: read(files.onDark), onPrimary: read(files.onPrimary) };
+    const cut = (svg: string | null) => (svg && part ? (partSvg(svg, part) as string) : svg);
+    const sources = { src: cut(read(files.src)), onDark: cut(read(files.onDark)), onPrimary: cut(read(files.onPrimary)) };
     for (const { key: ink, hex } of kitColours(club.palette)) {
       for (const ground of kitGrounds(ink)) {
         const svgName = kitFileName(club.slug, shape, ink, "svg", ground);
