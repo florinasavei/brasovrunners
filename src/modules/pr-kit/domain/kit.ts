@@ -86,11 +86,24 @@ export function logoGrounds(ink: LogoInk): readonly LogoGround[] {
 }
 
 /**
+ * The style a logo file is drawn in (§NNN; the owner, 2026-12-18: «for each logo I must be able to choose between monochrome and
+ * these colors variations»): `colour`, as the club drew it — the trail, its waypoints and the altitude in black — or `mono`, every
+ * line in the ink's one colour, the files' `-mono` word. Black is one colour already. `scripts/brand-kit.mjs`'s `kitStyles` says the same.
+ */
+export const LOGO_STYLES = ["colour", "mono"] as const;
+export type LogoStyle = (typeof LOGO_STYLES)[number];
+
+/** The styles an ink's files come in: both, but the black's one. */
+export function logoStyles(ink: LogoInk): readonly LogoStyle[] {
+  return ink === "black" ? ["colour"] : LOGO_STYLES;
+}
+
+/**
  * One logo file: `<slug>-logo-primary.svg`, `<slug>-emblem-white-4000px.png`, `<slug>-logo-black.pdf`, and on the club's
  * colour `<slug>-logo-white-on-primary.svg` — the stickers' `-on-primary` word.
  */
-export function logoFileName(shape: LogoPiece, ink: LogoInk, format: LogoFormat, slug: string = CLUB_SLUG, ground: LogoGround = "none"): string {
-  return `${slug}-${isLogoShape(shape) ? SHAPE_WORD[shape] : shape}-${ink}${ground === "primary" ? "-on-primary" : ""}${format === "png" ? `-${KIT_PNG_WIDTH}px` : ""}.${format}`;
+export function logoFileName(shape: LogoPiece, ink: LogoInk, format: LogoFormat, slug: string = CLUB_SLUG, ground: LogoGround = "none", style: LogoStyle = "colour"): string {
+  return `${slug}-${isLogoShape(shape) ? SHAPE_WORD[shape] : shape}-${ink}${style === "mono" ? "-mono" : ""}${ground === "primary" ? "-on-primary" : ""}${format === "png" ? `-${KIT_PNG_WIDTH}px` : ""}.${format}`;
 }
 
 /** Every logo tile, shape by shape and ink by ink, in the page's order. */
@@ -103,16 +116,18 @@ export function partVariants(): Array<{ shape: LogoPiece; ink: LogoInk }> {
   return LOGO_PART_KEYS.flatMap((shape) => LOGO_INKS.map((ink) => ({ shape, ink })));
 }
 
-/** Every logo download: each tile's shape or part and ink on each of its grounds. */
-export function logoFiles(): Array<{ shape: LogoPiece; ink: LogoInk; ground: LogoGround }> {
-  return [...logoVariants(), ...partVariants()].flatMap(({ shape, ink }) => logoGrounds(ink).map((ground) => ({ shape, ink, ground })));
+/** Every logo download: each tile's shape or part and ink on each of its grounds, in each of its styles. */
+export function logoFiles(): Array<{ shape: LogoPiece; ink: LogoInk; ground: LogoGround; style: LogoStyle }> {
+  return [...logoVariants(), ...partVariants()].flatMap(({ shape, ink }) =>
+    logoGrounds(ink).flatMap((ground) => logoStyles(ink).map((style) => ({ shape, ink, ground, style }))),
+  );
 }
 
 /** A logo download's address path segment back to what it names, or null for anything else: the route's one parser. */
-export function parseLogoFile(name: string, slug: string = CLUB_SLUG): { shape: LogoPiece; ink: LogoInk; ground: LogoGround; format: LogoFormat } | null {
-  for (const { shape, ink, ground } of logoFiles()) {
+export function parseLogoFile(name: string, slug: string = CLUB_SLUG): { shape: LogoPiece; ink: LogoInk; ground: LogoGround; style: LogoStyle; format: LogoFormat } | null {
+  for (const { shape, ink, ground, style } of logoFiles()) {
     for (const format of LOGO_FORMATS) {
-      if (logoFileName(shape, ink, format, slug, ground) === name) return { shape, ink, ground, format };
+      if (logoFileName(shape, ink, format, slug, ground, style) === name) return { shape, ink, ground, style, format };
     }
   }
   return null;

@@ -62,14 +62,23 @@ export function kitGrounds(colour) {
 }
 
 /**
+ * The styles a colour's files come in (§NNN; the owner, 2026-12-18: «for each logo I must be able to choose between monochrome
+ * and these colors variations»): `colour`, the logo as the club drew it — the trail, its waypoints and the altitude in black — and
+ * `mono`, every line in the one colour. Black is one colour already: it comes as it is. The app's `logoStyles` says the same.
+ */
+export function kitStyles(colour) {
+  return colour === "black" ? ["colour"] : ["colour", "mono"];
+}
+
+/**
  * A kit file's name: the club's slug first, so a download says whose logo it is — `<slug>-logo-primary.svg`; on the club's
  * colour `<slug>-logo-white-on-primary.svg`.
  */
-export function kitFileName(slug, shape, colour, format, ground = "none") {
+export function kitFileName(slug, shape, colour, format, ground = "none", style = "colour") {
   // A part of the lockup (`kitShapes`) carries its own key as its word.
   const word = KIT_SHAPES.find((candidate) => candidate.key === shape)?.word ?? (PART_KEY.test(shape) ? shape : null);
   if (!word) throw new Error(`brand-kit: no shape "${shape}"`);
-  return `${slug}-${word}-${colour}${ground === "primary" ? "-on-primary" : ""}${format === "png" ? `-${KIT_PNG_WIDTH}px` : ""}.${format}`;
+  return `${slug}-${word}-${colour}${style === "mono" ? "-mono" : ""}${ground === "primary" ? "-on-primary" : ""}${format === "png" ? `-${KIT_PNG_WIDTH}px` : ""}.${format}`;
 }
 
 /** A part's key, which its files carry as their word: lowercase letters and digits joined by hyphens, never a shape's. */
@@ -90,7 +99,9 @@ export function kitShapes(parts = []) {
 export function kitFiles(slug, parts = []) {
   return kitShapes(parts).flatMap(({ key: shape }) =>
     ["primary", "white", "black"].flatMap((colour) =>
-      kitGrounds(colour).flatMap((ground) => ["svg", "png"].map((format) => ({ shape, colour, ground, format, name: kitFileName(slug, shape, colour, format, ground) }))),
+      kitGrounds(colour).flatMap((ground) =>
+        kitStyles(colour).flatMap((style) => ["svg", "png"].map((format) => ({ shape, colour, ground, style, format, name: kitFileName(slug, shape, colour, format, ground, style) }))),
+      ),
     ),
   );
 }
@@ -131,20 +142,31 @@ export function inPixels(svg, width) {
   return sized(svg, width, "");
 }
 
+/** `onPrimary` without the rectangle of the club's colour it lies on: the white drawing, its accents kept, on nothing. */
+function withoutBackground(svg) {
+  const stripped = svg.replace(/<rect\b[^>]*\bid="background"[^>]*\/>/, "");
+  if (stripped === svg) throw new Error('brand-kit: an onPrimary file has no <rect id="background"/> to lift the drawing from');
+  return stripped;
+}
+
 /**
  * One kit SVG from the shape's sources (`{ src, onDark, onPrimary? }`, each file's text): the colour's own file, 200 mm wide.
  * The white on the primary is `onPrimary` as the club approved it, or for a club without one the white with a rectangle of
- * `primaryHex` filling its frame.
+ * `primaryHex` filling its frame. In `mono` style (§NNN), every line in the one colour: the primary recoloured, the white `onDark`.
  */
-export function kitSvg(sources, colour, ground, primaryHex) {
+export function kitSvg(sources, colour, ground, primaryHex, style = "colour") {
   let svg;
+  // The white as the club drew it is `onPrimary`'s drawing (its accents kept); in one colour, `onDark`. Without `onPrimary`, `onDark` both ways.
+  const whiteInColour = style === "colour" && sources.onPrimary;
   if (ground === "primary") {
-    if (sources.onPrimary) svg = sources.onPrimary;
+    if (whiteInColour) svg = sources.onPrimary;
     else {
       const [x, y, width, height] = frameOf(sources.onDark);
       svg = sources.onDark.replace(ROOT, (tag) => `${tag}<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${primaryHex}"/>`);
     }
-  } else svg = colour === "primary" ? sources.src : colour === "white" ? sources.onDark : recolour(sources.src, "#000000");
+  } else if (colour === "primary") svg = style === "mono" ? recolour(sources.src, primaryHex) : sources.src;
+  else if (colour === "white") svg = whiteInColour ? withoutBackground(sources.onPrimary) : sources.onDark;
+  else svg = recolour(sources.src, "#000000");
   return sized(svg.replace(/\r\n/g, "\n"), KIT_WIDTH_MM, "mm");
 }
 

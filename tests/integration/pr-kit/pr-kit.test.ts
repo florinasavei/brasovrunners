@@ -233,6 +233,10 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       // §1046: the two white tiles carry the tick — ticked on arrival since §1100 (the owner, 2026-12-10: «vreau sa fie bifat cu
       // fundal»), today's logo, its parts (§1119) and V1's alike: the picture and the files on the colour; unticked, the transparent ones.
       expect(html.match(/data-testid="pr-kit-logo-ground"/g)).toHaveLength(4 + LOGO_PARTS.length);
+      // §NNN: every tile of today's logo and its parts but the black's has «Monocrom», unticked on arrival — V1's none.
+      expect(html.match(/data-testid="pr-kit-logo-mono"/g)).toHaveLength(2 * (2 + LOGO_PARTS.length));
+      expect(html).not.toContain('data-style="mono"');
+      expect(html).toContain(ro.Admin.prKit.logo.mono);
       expect(html.match(/data-ink="white" data-ground="primary"/g)).toHaveLength(4 + LOGO_PARTS.length);
       expect(html).not.toContain('data-ink="white" data-ground="none"');
       expect(html.match(/<input(?=[^>]*data-testid="pr-kit-logo-ground")(?=[^>]*\schecked="")[^>]*>/g)).toHaveLength(4 + LOGO_PARTS.length);

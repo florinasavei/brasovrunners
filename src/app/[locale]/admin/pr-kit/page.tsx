@@ -16,6 +16,8 @@ import {
   type LogoPiece,
   logoFileName,
   logoGrounds,
+  logoStyles,
+  type LogoStyle,
   logoVariants,
   partVariants,
   rgbOf,
@@ -96,21 +98,36 @@ export default async function PrKitPage({ params }: Props) {
    * A tile on one ground: its name, its picture and its three files. Transparent, the white one lies on the checkerboard (§1046)
    * and the others on white, the ground they are meant for; on the club's colour, the white one's own `-on-primary` files.
    */
-  const face = (shape: LogoPiece, ink: LogoInk, ground: LogoGround): LogoTileFace => {
+  const face = (shape: LogoPiece, ink: LogoInk, ground: LogoGround, style: LogoStyle = "colour"): LogoTileFace => {
     // A part of the lockup (§1119) is named in the club's own words, `club.json`'s `logo.parts`.
     const part = LOGO_PARTS.find(({ key }) => key === shape);
     const words = { shape: part ? part.name[locale === "en" ? "en" : "ro"] : t(`prKit.logo.shape.${shape as "lockup" | "emblem"}`), ink: t(`prKit.logo.ink.${ink}`) };
-    const name = ground === "primary" ? t("prKit.logo.tileOnPrimary", words) : t("prKit.logo.tile", words);
+    const named = ground === "primary" ? t("prKit.logo.tileOnPrimary", words) : t("prKit.logo.tile", words);
+    const name = style === "mono" ? t("prKit.logo.tileMono", { name: named }) : named;
     return {
       name,
-      preview: `${KIT_PUBLIC_PATH}/${logoFileName(shape, ink, "svg", undefined, ground)}`,
+      preview: `${KIT_PUBLIC_PATH}/${logoFileName(shape, ink, "svg", undefined, ground, style)}`,
       ground: ground === "primary" ? LOGO_INK_GROUND.white : ink === "white" ? null : LOGO_INK_GROUND[ink],
       downloads: LOGO_FORMATS.map((format) => ({
         format,
-        href: `/api/admin/pr-kit/logo/${logoFileName(shape, ink, format, undefined, ground)}`,
+        href: `/api/admin/pr-kit/logo/${logoFileName(shape, ink, format, undefined, ground, style)}`,
         text: t(`prKit.logo.format.${format}`),
         label: t("prKit.logo.download", { name, format: t(`prKit.logo.format.${format}`) }),
       })),
+    };
+  };
+  /**
+   * A tile's two ticks (§1046, §NNN): the white also on the club's colour, and every ink but the black also in one colour — the
+   * logo as the club drew it first, its trail, waypoints and altitude in black.
+   */
+  const ticks = (shape: LogoPiece, ink: LogoInk) => {
+    const onColour = logoGrounds(ink).includes("primary");
+    return {
+      face: face(shape, ink, "none"),
+      onPrimary: onColour ? { face: face(shape, ink, "primary"), tick: t("prKit.logo.onPrimary") } : undefined,
+      mono: logoStyles(ink).includes("mono")
+        ? { face: face(shape, ink, "none", "mono"), onPrimary: onColour ? face(shape, ink, "primary", "mono") : undefined, tick: t("prKit.logo.mono") }
+        : undefined,
     };
   };
   /**
@@ -155,8 +172,7 @@ export default async function PrKitPage({ params }: Props) {
               key={`${shape}-${ink}`}
               shape={shape}
               ink={ink}
-              face={face(shape, ink, "none")}
-              onPrimary={logoGrounds(ink).includes("primary") ? { face: face(shape, ink, "primary"), tick: t("prKit.logo.onPrimary") } : undefined}
+              {...ticks(shape, ink)}
               // Ticked on arrival (§1100; the owner, 2026-12-10: «vreau sa fie bifat cu fundal»): the white logo on the club's colour.
               startOnPrimary
             />
@@ -191,8 +207,7 @@ export default async function PrKitPage({ params }: Props) {
                 key={`${shape}-${ink}`}
                 shape={shape}
                 ink={ink}
-                face={face(shape, ink, "none")}
-                onPrimary={logoGrounds(ink).includes("primary") ? { face: face(shape, ink, "primary"), tick: t("prKit.logo.onPrimary") } : undefined}
+                {...ticks(shape, ink)}
                 startOnPrimary
               />
             ))}
@@ -206,7 +221,8 @@ export default async function PrKitPage({ params }: Props) {
           logos={(["white", "primary", "black"] as const).flatMap((ink) =>
             (["lockup", "emblem"] as const).map((shape) => ({
               name: t("prKit.logo.tile", { shape: t(`prKit.logo.shape.${shape}`), ink: t(`prKit.logo.ink.${ink}`) }),
-              src: `${KIT_PUBLIC_PATH}/${logoFileName(shape, ink, "svg")}`,
+              // In one colour (§NNN): a watermark is one ink, as it was before the logo had a colour version.
+              src: `${KIT_PUBLIC_PATH}/${logoFileName(shape, ink, "svg", undefined, "none", ink === "black" ? "colour" : "mono")}`,
             })),
           )}
           words={{
