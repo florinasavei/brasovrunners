@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.88-2026-12-19
+
+- **The site notice's title is smaller** — bold at the text's own size, in a lower bar, so a title in capitals no longer fills a phone's screen. §1121.
 ## BR-V5.87-2026-12-18
 
 - **«PR Kit»: «Monocrom» on every logo tile** — each logo and part, in the club's colour or white, as the club drew it (black trail, waypoints and «960») or in one colour; SVG, PNG and PDF follow the tick. §1120.
