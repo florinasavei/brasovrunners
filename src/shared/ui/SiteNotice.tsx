@@ -25,15 +25,16 @@ const FOLD_SX = {
   ...PUBLIC_FOLD_SX,
   ...EDGE_SX,
   ...ROOM_SX,
-  "& > summary": { ...PUBLIC_FOLD_SX["& > summary"], py: 2.5 },
+  "& > summary": { ...PUBLIC_FOLD_SX["& > summary"], py: 1.5 },
   "&[open]": { pb: 3.5 },
   "&[open] > summary": { borderBottom: 1, borderColor: "divider", mb: 1.5 },
 } as const;
 
 /** A one-line notice: the same card, with nothing to open. */
-const LINE_SX = { border: 1, borderColor: "divider", borderRadius: 2, py: 2.5, ...EDGE_SX, ...ROOM_SX } as const;
+const LINE_SX = { border: 1, borderColor: "divider", borderRadius: 2, py: 1.5, ...EDGE_SX, ...ROOM_SX } as const;
 
-const TITLE_SX = { fontWeight: 700, fontSize: "1.125rem", letterSpacing: "0.01em" } as const;
+/** The body's size, bold (the owner, 2026-12-19, of a title typed in capitals: «scrisul ăsta de la comunicarea oficială e prea mare»). */
+const TITLE_SX = { fontWeight: 700, fontSize: "1rem", letterSpacing: "0.01em" } as const;
 /** Inside `<summary>` the title is a block `<span>`: a summary holds phrasing content, never a `<p>`. */
 const SUMMARY_TITLE_SX = { ...TITLE_SX, display: "block" } as const;
 const PIN_SX = { ...FOLD_GLYPH_INLINE_SX, color: "primary.main" } as const;

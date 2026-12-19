@@ -1,0 +1,7 @@
+{
+  "branch": "claude/relaxed-edison-0mjxwg",
+  "decisionsTitle": "The site notice's title at the body's size",
+  "decisionsSection": "**The owner, 2026-12-19**, of «COMUNICARE OFICIALĂ — BRAȘOV RUNNERS» on «Alergări», a title typed in capitals, on a phone: \"Scrisul ăsta de la comunicarea oficială e prea mare.\"\n\n**Decision.** The notice's title is bold at the body's size, 1 rem instead of 1.125 rem, and its bar is shorter: the summary's and the one-line card's padding goes from 2.5 to 1.5 above and below. The pin and the fold stay as they were.",
+  "changelogLine": "- **The site notice's title is smaller** — bold at the text's own size, in a lower bar, so a title in capitals no longer fills a phone's screen. §NNN.",
+  "batchLine": "the site notice's title at the body's size"
+}
