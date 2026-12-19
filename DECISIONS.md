@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.87-2026-12-18 -->
+<!-- PROJECT_BASELINE: BR-V5.88-2026-12-19 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.87-2026-12-18`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.88-2026-12-19`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33130,3 +33130,11 @@ Baseline `BR-V5.86-2026-12-18`.
 **Refused.** A separate set of tiles for the one-colour files: the tile already says what it hands out, and a second tick keeps the page as long as it was.
 
 Baseline `BR-V5.87-2026-12-18`.
+
+## 1121. The site notice's title at the body's size
+
+**The owner, 2026-12-19**, of «COMUNICARE OFICIALĂ — BRAȘOV RUNNERS» on «Alergări», a title typed in capitals, on a phone: "Scrisul ăsta de la comunicarea oficială e prea mare."
+
+**Decision.** The notice's title is bold at the body's size, 1 rem instead of 1.125 rem, and its bar is shorter: the summary's and the one-line card's padding goes from 2.5 to 1.5 above and below. The pin and the fold stay as they were.
+
+Baseline `BR-V5.88-2026-12-19`.
