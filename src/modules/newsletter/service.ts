@@ -359,6 +359,39 @@ export async function unsubscribeNewsletter<T extends Record<string, unknown>>(d
   });
 }
 
+export type StopRsvpAskOutcome = { kind: "stopped"; successor: string } | { kind: "gone" } | { kind: "invalid" };
+
+/**
+ * «Nu mai vreau emailurile „Vii?”» — the one-press way out of the question (§818) from the link under its two buttons (§NNN; the owner,
+ * 2026-12-21: «I need to be able to unsubscribe from these email more easily»). The link spent, the topic taken off and the
+ * question's unanswered rows deleted, every other topic kept; «Toate noutățile» becomes every topic a message is written for. A
+ * subscriber who chose the question alone is unsubscribed, as «Dezabonează-mă de la tot» does. Like any choice on the page, the
+ * successor link is minted with the spent one's expiry.
+ */
+export async function stopRsvpAsk<T extends Record<string, unknown>>(db: Database<T>, secret: string, now: Date): Promise<StopRsvpAskOutcome> {
+  return db.transaction(async (tx) => {
+    const spent = await consumeNewsletterToken(tx, { secret, purpose: "MANAGE", now });
+    if (!spent) return { kind: "invalid" } as const;
+    const [current] = await tx
+      .select()
+      .from(newsletterSubscribers)
+      .where(and(eq(newsletterSubscribers.id, spent.subscriberId), isNotNull(newsletterSubscribers.confirmedAt)))
+      .for("update")
+      .limit(1);
+    if (!current) return { kind: "invalid" } as const;
+    const had = normalizeTopics(current.topics);
+    const topics = had.includes("ALL") ? [...SENDABLE_TOPICS] : had.filter((topic) => topic !== "RSVP_ASK");
+    if (topics.length === 0) {
+      await deleteSubscriberIn(tx, current.id);
+      return { kind: "gone" } as const;
+    }
+    await tx.update(newsletterSubscribers).set({ topics, updatedAt: now }).where(eq(newsletterSubscribers.id, current.id));
+    await deleteAskedUnanswered(tx, current.canonicalEmail);
+    const successor = await issueNewsletterToken(tx, { subscriberId: current.id, purpose: "MANAGE", expiresAt: spent.expiresAt, now });
+    return { kind: "stopped", successor } as const;
+  });
+}
+
 async function deleteSubscriber<T extends Record<string, unknown>>(db: Database<T>, subscriberId: string): Promise<void> {
   await db.transaction(async (tx) => deleteSubscriberIn(tx, subscriberId));
 }

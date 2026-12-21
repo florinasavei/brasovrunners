@@ -1,3 +1,4 @@
+import NotificationsOffIcon from "@mui/icons-material/NotificationsOff";
 import SaveIcon from "@mui/icons-material/Save";
 import UnsubscribeIcon from "@mui/icons-material/Unsubscribe";
 import Alert from "@mui/material/Alert";
@@ -19,11 +20,12 @@ import { readNewsletterSubscription } from "@/modules/newsletter/service";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
-import { unsubscribeNewsletterAction, updateNewsletterTopicsAction } from "./actions";
+import { stopRsvpAskAction, unsubscribeNewsletterAction, updateNewsletterTopicsAction } from "./actions";
+import { receives } from "@/modules/newsletter/domain/topics";
 
 type Props = {
   params: Promise<{ locale: string; token: string }>;
-  searchParams: Promise<{ saved?: string; gone?: string; invalid?: string; topics?: string }>;
+  searchParams: Promise<{ saved?: string; gone?: string; invalid?: string; topics?: string; stop?: string; stopped?: string }>;
 };
 
 export const dynamic = "force-dynamic";
@@ -43,7 +45,7 @@ export default async function NewsletterManagePage({ params, searchParams }: Pro
   const { locale, token } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const { saved, gone, invalid, topics: topicsRefused } = await searchParams;
+  const { saved, gone, invalid, topics: topicsRefused, stop, stopped } = await searchParams;
   const t = await getTranslations("Newsletter");
   const inlineLink = { display: "inline-flex", alignItems: "center", minHeight: TAP_TARGET.minHeight } as const;
 
@@ -91,7 +93,29 @@ export default async function NewsletterManagePage({ params, searchParams }: Pro
               {t("manage.saved")}
             </Alert>
           )}
+          {stopped && (
+            <Alert severity="success" role="status" data-testid="newsletter-ask-stopped">
+              {t("manage.askStopped")}
+            </Alert>
+          )}
           <Typography>{t("manage.intro", { email: subscription.email })}</Typography>
+
+          {/* «Nu mai vreau emailurile „Vii?”» (§NNN): the link under the question's buttons lands here; one press, the other topics kept. */}
+          {stop === "ask" && receives(subscription.topics, ["RSVP_ASK"]) && (
+            <Alert severity="info" icon={false} data-testid="newsletter-ask-stop">
+              <AlertTitle>{t("manage.askStopTitle")}</AlertTitle>
+              <Typography variant="body2" sx={{ mb: 1.5 }}>
+                {t("manage.askStopBody")}
+              </Typography>
+              <form action={stopRsvpAskAction} data-testid="newsletter-ask-stop-form">
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="token" value={token} />
+                <SubmitButton label={t("manage.askStop")} pendingLabel={t("manage.saving")}>
+                  <NotificationsOffIcon />
+                </SubmitButton>
+              </form>
+            </Alert>
+          )}
 
           <form action={updateNewsletterTopicsAction} data-testid="newsletter-topics-form">
             <input type="hidden" name="locale" value={locale} />

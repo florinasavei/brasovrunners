@@ -84,6 +84,11 @@ export type TemplateContent = {
    */
   secondaryAction?: { label: string; url: string; note?: string };
   /**
+   * The way out of a recurring question, as a plain link right under the buttons (§NNN; the owner, 2026-12-21: «I need to be able to
+   * unsubscribe from these email more easily») — «Vii?»'s «Nu mai vreau emailurile „Vii?”». Only beside an action.
+   */
+  stopLink?: { label: string; url: string };
+  /**
    * «Nu mai pot ajunge» (§558): the registration's own cancel, a full-width outlined button with the
    * cancel glyph under the action — or the one button when the message has no other — and one plain
    * sentence under it. Only on a message about a live registration (`CANNOT_COME_MESSAGES`), never on
@@ -467,6 +472,9 @@ export function renderContent(
                 : []),
             ]
           : []),
+        ...(content.stopLink
+          ? [`<p style="margin:0 0 20px;font-size:14px;line-height:1.5"><a href="${content.stopLink.url}" style="color:${COLOR.blueInk}">${escapeHtml(content.stopLink.label)}</a></p>`]
+          : []),
       ]
     : [];
   const actionText = content.action
@@ -474,6 +482,7 @@ export function renderContent(
         `${content.action.label}: ${content.action.url}`,
         ...(content.secondaryAction ? [`${content.secondaryAction.label}: ${content.secondaryAction.url}`] : []),
         ...(content.secondaryAction?.note ? [content.secondaryAction.note] : []),
+        ...(content.stopLink ? [`${content.stopLink.label}: ${content.stopLink.url}`] : []),
       ]
     : [];
 
@@ -2937,6 +2946,7 @@ const T = {
       // §823: the question to someone who answered «Vin!» before: why it came, and the way out for the whole series.
       answerer: "Îți scriem pentru că ai răspuns „Vin și eu!” la un eveniment anterior din aceeași serie. Dacă nu vrei să mai fii întrebat, apasă linkul de mai jos: nu te mai întrebăm niciodată pentru această serie.",
       refuse: "Nu mă mai întreba la seria aceasta",
+      stopAsk: "Nu mai vreau emailurile „Vii?”",
     },
     /** What the update and the cancellation add around the club's words (§331): the facts named as new, the labels of the organizer's text. */
     noticeWords: {
@@ -3934,6 +3944,7 @@ const T = {
       // §823: the question to someone who answered “I'm coming!” before: why it came, and the way out for the whole series.
       answerer: "We write because you answered “I'm coming!” at an earlier event of the same series. If you do not want to be asked again, press the link below: we will never ask you again for this series.",
       refuse: "Don't ask me again for this series",
+      stopAsk: "Stop the “Coming?” emails",
     },
     noticeWords: {
       place: (d: TemplateData) => (d.eventLocationName ? `The meeting point is now: ${d.eventLocationName}.` : "The meeting point has changed — it is on the event's page."),
@@ -5025,6 +5036,12 @@ export function buildTemplateContent(
           (messageType === "RSVP_ASK" || (messageType === "RSVP_CONFIRM" && (data.rsvpStage === undefined || data.rsvpStage === "confirm"))) && entry.action && actionUrl && data.rsvpWithdrawUrl
           ? { label: copy.rsvpNo, url: data.rsvpWithdrawUrl, note: copy.rsvpNameNote }
           : undefined,
+    // «Nu mai vreau emailurile „Vii?”» (§NNN): a subscriber's one-press way out, under the two buttons, to their page's `?stop=ask`.
+    // An earlier answerer's way out is «Nu mă mai întreba la seria aceasta», under the message as before.
+    stopLink:
+      messageType === "RSVP_ASK" && data.rsvpAskAnswerer !== true && entry.action && actionUrl && data.rsvpWithdrawUrl && data.newsletterManageUrl
+        ? { label: copy.newsletterWords.stopAsk, url: `${data.newsletterManageUrl}?stop=ask` }
+        : undefined,
     /*
       «Nu mai pot ajunge» (§558): only on a message about a live registration, and only with the link
       the renderer minted for this send — never on a club copy, whose data lost it above (§320).

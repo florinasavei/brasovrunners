@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { unsubscribeNewsletter, updateNewsletterTopics } from "@/modules/newsletter/service";
+import { stopRsvpAsk, unsubscribeNewsletter, updateNewsletterTopics } from "@/modules/newsletter/service";
 import { isDomainError } from "@/shared/errors/domain-error";
 
 function pagePath(locale: Locale, token: string): string {
@@ -38,4 +38,13 @@ export async function unsubscribeNewsletterAction(form: FormData): Promise<void>
   const path = pagePath(locale, token);
   const gone = await unsubscribeNewsletter(getDb(), token, new Date());
   redirect(gone ? `${path}?gone=1` : `${path}?invalid=1`);
+}
+
+/** «Nu mai vreau emailurile „Vii?”» (§NNN): only the question's topic off, from the link under its buttons; alone, it unsubscribes. */
+export async function stopRsvpAskAction(form: FormData): Promise<void> {
+  const locale: Locale = form.get("locale") === "en" ? "en" : "ro";
+  const token = String(form.get("token") ?? "");
+  const outcome = await stopRsvpAsk(getDb(), token, new Date());
+  if (outcome.kind === "stopped") redirect(`${pagePath(locale, outcome.successor)}?stopped=1`);
+  redirect(outcome.kind === "gone" ? `${pagePath(locale, token)}?gone=1` : `${pagePath(locale, token)}?invalid=1`);
 }
