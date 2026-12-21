@@ -316,6 +316,9 @@ export async function cachedSitemapEvents(locale: Locale) {
     return rows.map((event) => ({
       slug: event.slug,
       publishedAt: event.publishedAt,
+      // A date of a weekly series and its start: the sitemap leaves it out once it has passed (§1122).
+      startsAt: event.startsAt,
+      isSeriesDate: event.repeatOf !== null,
       translations: translations.get(event.id) ?? [],
     }));
   });
