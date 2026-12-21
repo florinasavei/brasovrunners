@@ -878,13 +878,14 @@ export async function listMembersOnlyEvents(db: Database, locale: Locale, now: D
 }
 
 /**
- * Every published event's address in one locale, dated or not (§533) — the sitemap's rows, which
- * need the page and when it was first published, never a date: one query, as before the date could
- * be held back.
+ * Every published event's address in one locale, dated or not (§533) — the sitemap's rows: the
+ * page, when it was first published, and, for a date of a weekly series, its start and its source,
+ * so the sitemap can leave out the dates that have passed (§NNN). One query, as before the date
+ * could be held back.
  */
 export async function listPublishedEventAddresses(db: Database, locale: Locale) {
   return db
-    .select({ id: events.id, slug: eventTranslations.slug, publishedAt: events.publishedAt })
+    .select({ id: events.id, slug: eventTranslations.slug, publishedAt: events.publishedAt, startsAt: events.startsAt, repeatOf: events.repeatOf })
     .from(events)
     .innerJoin(eventTranslations, eq(eventTranslations.eventId, events.id))
     .where(publishedAnyDateIn(locale))
