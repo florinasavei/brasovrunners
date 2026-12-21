@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.88-2026-12-19 -->
+<!-- PROJECT_BASELINE: BR-V5.89-2026-12-21 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.88-2026-12-19`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.89-2026-12-21`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33138,3 +33138,13 @@ Baseline `BR-V5.87-2026-12-18`.
 **Decision.** The notice's title is bold at the body's size, 1 rem instead of 1.125 rem, and its bar is shorter: the summary's and the one-line card's padding goes from 2.5 to 1.5 above and below. The pin and the fold stay as they were.
 
 Baseline `BR-V5.88-2026-12-19`.
+
+## 1122. The sitemap leaves out a weekly series' dates that have passed
+
+**The owner, 2026-12-21:** «DO IT!», to «Should I remove past weekly-run dates from the sitemap?». Search Console emailed «Duplicate, Google chose different canonical than user» on 2026-12-18: three past Happy Monday dates (2026-10-12, 10-19, 10-26). The same report showed 40 pages «Crawled - currently not indexed» and 25 «Discovered - currently not indexed», with 126 addresses in the sitemap, about 90 of them dates of the two weekly runs: the series' text again with another date.
+
+**Decision.** `sitemap.ts` skips an event that is a date of a series (`repeat_of` set) once its start has passed. The series' own page, its coming dates and every event that is not a date of a series (a race with its results above all) stay. The page itself is unchanged and keeps its own canonical (§342): a link to it still works, the sitemap only stops asking a crawler to read it. Decided per request in `sitemap.ts`, not in the cached read (`cachedSitemapEvents`), which no write expires when a date passes; the read now carries the start and whether the row is a date of a series.
+
+**Refused.** A canonical from each date to the series' page: §342 keeps a date its own page, with its own places and start list, and the series card's date chips link to it. A `noindex` on past dates: a change to every page for what one file can say.
+
+Baseline `BR-V5.89-2026-12-21`.

@@ -92,6 +92,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     for (const event of events) {
+      /*
+        A date of a weekly series that has passed stays out (§1122): it is the series' text again with
+        an earlier date, and Search Console reported such dates as «Duplicate, Google chose different
+        canonical than user» and «Crawled - currently not indexed». The page stays and keeps its own
+        canonical (§342) — a link to it still works; the sitemap only stops asking a crawler to read
+        it. The series' own page and its coming dates stay, and so does every event that is not a
+        date of a series, a race with its results above all. Decided here, per request, rather than
+        in the cached read, which no write expires when a date passes.
+      */
+      if (event.isSeriesDate && event.startsAt && new Date(event.startsAt).getTime() < now.getTime()) continue;
       const urls = slugRouteUrls(env.APP_BASE_URL, "/events/[slug]", event.translations);
       const url = urls[locale];
       if (!url) continue; // Just read as published in this locale; never advertise otherwise.
