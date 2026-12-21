@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.89-2026-12-21 -->
+<!-- PROJECT_BASELINE: BR-V5.90-2026-12-21 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.89-2026-12-21`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.90-2026-12-21`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33148,3 +33148,13 @@ Baseline `BR-V5.88-2026-12-19`.
 **Refused.** A canonical from each date to the series' page: §342 keeps a date its own page, with its own places and start list, and the series card's date chips link to it. A `noindex` on past dates: a change to every page for what one file can say.
 
 Baseline `BR-V5.89-2026-12-21`.
+
+## 1123. «Nu mai vreau emailurile „Vii?”» under the question's buttons
+
+**The owner, 2026-12-21, with a screenshot of «Vii mâine la Happy Monday?»:** "I need to be able to unsubscribe from these email more easaly." Asked how, the owner chose a one-tap link over the mail clients' List-Unsubscribe button.
+
+**Decision.** The question a subscriber gets (§818) carries a plain link right under «Vin» / «Nu vin»: «Nu mai vreau emailurile „Vii?”» / “Stop the “Coming?” emails”, to the subscriber's own page with `?stop=ask`. The page (GET changes nothing, AGENTS.md §12.8) shows one box with one button; its POST (`stopRsvpAsk`) spends the link, takes `RSVP_ASK` off and deletes the question's unanswered rows, keeps every other topic — «Toate noutățile» becomes every topic a message is written for — and lands on the successor link with «Gata». A subscriber who had chosen the question alone is unsubscribed, as «Dezabonează-mă de la tot» does. An earlier answerer's question keeps «Nu mă mai întreba la seria aceasta» (§823) as before; the link to choose topics or unsubscribe stays at the foot of every newsletter message.
+
+**Refused for now.** `List-Unsubscribe` / `List-Unsubscribe-Post` headers: they touch the three mail adapters and need a one-click endpoint — a change of its own if the owner asks.
+
+Baseline `BR-V5.90-2026-12-21`.

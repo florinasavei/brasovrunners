@@ -216,6 +216,17 @@ describe("§823 the question's email: the refusal link is an earlier answerer's 
     expect(build("ro").text).toContain("https://example.test/ro/newsletter/manage");
   });
 
+  it("puts a subscriber's one-press way out right under the two buttons: «Nu mai vreau emailurile „Vii?”», to their page's ?stop=ask", () => {
+    const message = build("ro");
+    expect(message.text).toContain("Nu mai vreau emailurile „Vii?”: https://example.test/ro/newsletter/manage?stop=ask");
+    expect(message.html).toContain('href="https://example.test/ro/newsletter/manage?stop=ask"');
+    // Under the buttons: after «Nu vin», before the event's page and the topics link at the foot.
+    expect(message.html.indexOf("?stop=ask")).toBeGreaterThan(message.html.indexOf("withdraw-token"));
+    expect(build("en").text).toContain("Stop the “Coming?” emails: https://example.test/ro/newsletter/manage?stop=ask");
+    // An earlier answerer keeps «Nu mă mai întreba la seria aceasta» instead.
+    expect(build("ro", { rsvpAskAnswerer: true, rsvpRefuseUrl: "https://example.test/ro/vin/refuse-token" }).text).not.toContain("?stop=ask");
+  });
+
   it("fills the club's own words with the day in each half's language: {rsvpAskDay} is a field, so a saved text never freezes «mâine»", () => {
     const overrides = {
       [emailCopyKey("RSVP_ASK", "ro")]: { subject: "Vii {rsvpAskDay} la {eventTitle}?", paragraphs: ["Ne vedem {rsvpAskDay}? Apasă „Vin”."] },

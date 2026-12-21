@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.90-2026-12-21
+
+- **«Nu mai vreau emailurile „Vii?”» right under the question's buttons** — one press on the page it opens stops the «Vii?» email and keeps the other newsletter topics. §1123.
 ## BR-V5.89-2026-12-21
 
 - **The sitemap leaves out the weekly runs' past dates** — Search Console reported them as duplicates of one another; the series' pages, the coming dates and every race stay listed, and the past pages still open. §1122.

@@ -6,7 +6,7 @@ import { newsletterSubscribers, type NewsletterTopic } from "@/db/schema/newslet
 import { computeContentHash, type LegalDocumentTranslationInput } from "@/modules/legal-documents/domain/content-hash";
 import { insertLegalDocumentVersion } from "@/modules/legal-documents/repository";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
-import { readNewsletterSubscription, subscribeToNewsletter, updateNewsletterTopics } from "@/modules/newsletter/service";
+import { readNewsletterSubscription, stopRsvpAsk, subscribeToNewsletter, updateNewsletterTopics } from "@/modules/newsletter/service";
 import { issueNewsletterToken } from "@/modules/newsletter/tokens";
 import { canonicalizeEmail } from "@/modules/participants/domain/canonical-email";
 import { isDomainError } from "@/shared/errors/domain-error";
@@ -156,6 +156,35 @@ describe("§818 the topic «Întrebarea «Vii?» …» is a consent the notice m
       const left = await db.select().from(eventRsvps);
       expect(left).toHaveLength(1);
       expect(left[0].eventId).toBe(other.id);
+    });
+  });
+
+  describe("«Nu mai vreau emailurile „Vii?”» (stopRsvpAsk), the link under the question's buttons", () => {
+    it("takes the topic off and keeps the others, spending the link and minting its successor", async () => {
+      await approveNotice(1, true);
+      const subscriber = await confirmed("ana@example.test", ["WEEKLY_RUNS", "RSVP_ASK"], 1);
+      const secret = await manageLink(subscriber.id);
+      const outcome = await stopRsvpAsk(db, secret, NOW);
+      expect(outcome).toEqual({ kind: "stopped", successor: expect.any(String) });
+      expect((await subscriberOf("ana@example.test")).topics).toEqual(["WEEKLY_RUNS"]);
+      expect(await stopRsvpAsk(db, secret, NOW)).toEqual({ kind: "invalid" });
+    });
+
+    it("turns «Toate noutățile» into every written topic, without the question", async () => {
+      await approveNotice(1, true);
+      const subscriber = await confirmed("ana@example.test", ["ALL"], 1);
+      await stopRsvpAsk(db, await manageLink(subscriber.id), NOW);
+      const topics = (await subscriberOf("ana@example.test")).topics;
+      expect(topics).not.toContain("ALL");
+      expect(topics).not.toContain("RSVP_ASK");
+      expect(topics.length).toBeGreaterThan(0);
+    });
+
+    it("unsubscribes someone who chose the question alone", async () => {
+      await approveNotice(1, true);
+      const subscriber = await confirmed("ana@example.test", ["RSVP_ASK"], 1);
+      expect(await stopRsvpAsk(db, await manageLink(subscriber.id), NOW)).toEqual({ kind: "gone" });
+      expect(await subscriberOf("ana@example.test")).toBeUndefined();
     });
   });
 });
