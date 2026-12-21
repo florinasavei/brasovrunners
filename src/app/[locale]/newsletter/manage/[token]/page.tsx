@@ -100,7 +100,7 @@ export default async function NewsletterManagePage({ params, searchParams }: Pro
           )}
           <Typography>{t("manage.intro", { email: subscription.email })}</Typography>
 
-          {/* «Nu mai vreau emailurile „Vii?”» (§NNN): the link under the question's buttons lands here; one press, the other topics kept. */}
+          {/* «Nu mai vreau emailurile „Vii?”» (§1123): the link under the question's buttons lands here; one press, the other topics kept. */}
           {stop === "ask" && receives(subscription.topics, ["RSVP_ASK"]) && (
             <Alert severity="info" icon={false} data-testid="newsletter-ask-stop">
               <AlertTitle>{t("manage.askStopTitle")}</AlertTitle>

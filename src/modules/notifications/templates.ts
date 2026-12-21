@@ -84,7 +84,7 @@ export type TemplateContent = {
    */
   secondaryAction?: { label: string; url: string; note?: string };
   /**
-   * The way out of a recurring question, as a plain link right under the buttons (§NNN; the owner, 2026-12-21: «I need to be able to
+   * The way out of a recurring question, as a plain link right under the buttons (§1123; the owner, 2026-12-21: «I need to be able to
    * unsubscribe from these email more easily») — «Vii?»'s «Nu mai vreau emailurile „Vii?”». Only beside an action.
    */
   stopLink?: { label: string; url: string };
@@ -5036,7 +5036,7 @@ export function buildTemplateContent(
           (messageType === "RSVP_ASK" || (messageType === "RSVP_CONFIRM" && (data.rsvpStage === undefined || data.rsvpStage === "confirm"))) && entry.action && actionUrl && data.rsvpWithdrawUrl
           ? { label: copy.rsvpNo, url: data.rsvpWithdrawUrl, note: copy.rsvpNameNote }
           : undefined,
-    // «Nu mai vreau emailurile „Vii?”» (§NNN): a subscriber's one-press way out, under the two buttons, to their page's `?stop=ask`.
+    // «Nu mai vreau emailurile „Vii?”» (§1123): a subscriber's one-press way out, under the two buttons, to their page's `?stop=ask`.
     // An earlier answerer's way out is «Nu mă mai întreba la seria aceasta», under the message as before.
     stopLink:
       messageType === "RSVP_ASK" && data.rsvpAskAnswerer !== true && entry.action && actionUrl && data.rsvpWithdrawUrl && data.newsletterManageUrl

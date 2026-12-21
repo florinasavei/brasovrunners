@@ -362,7 +362,7 @@ export async function unsubscribeNewsletter<T extends Record<string, unknown>>(d
 export type StopRsvpAskOutcome = { kind: "stopped"; successor: string } | { kind: "gone" } | { kind: "invalid" };
 
 /**
- * «Nu mai vreau emailurile „Vii?”» — the one-press way out of the question (§818) from the link under its two buttons (§NNN; the owner,
+ * «Nu mai vreau emailurile „Vii?”» — the one-press way out of the question (§818) from the link under its two buttons (§1123; the owner,
  * 2026-12-21: «I need to be able to unsubscribe from these email more easily»). The link spent, the topic taken off and the
  * question's unanswered rows deleted, every other topic kept; «Toate noutățile» becomes every topic a message is written for. A
  * subscriber who chose the question alone is unsubscribed, as «Dezabonează-mă de la tot» does. Like any choice on the page, the

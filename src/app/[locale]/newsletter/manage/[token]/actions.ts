@@ -40,7 +40,7 @@ export async function unsubscribeNewsletterAction(form: FormData): Promise<void>
   redirect(gone ? `${path}?gone=1` : `${path}?invalid=1`);
 }
 
-/** «Nu mai vreau emailurile „Vii?”» (§NNN): only the question's topic off, from the link under its buttons; alone, it unsubscribes. */
+/** «Nu mai vreau emailurile „Vii?”» (§1123): only the question's topic off, from the link under its buttons; alone, it unsubscribes. */
 export async function stopRsvpAskAction(form: FormData): Promise<void> {
   const locale: Locale = form.get("locale") === "en" ? "en" : "ro";
   const token = String(form.get("token") ?? "");
