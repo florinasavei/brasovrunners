@@ -16801,7 +16801,11 @@
       "unsubscribing": "Unsubscribing…",
       "gone": "You have unsubscribed",
       "goneBody": "We deleted your address from the news list. You can come back at any time from the contact page.",
-      "invalidBody": "It has expired or the subscription no longer exists. Every new email from us carries a new link; you can also subscribe again from the contact page."
+      "invalidBody": "It has expired or the subscription no longer exists. Every new email from us carries a new link; you can also subscribe again from the contact page.",
+      "askStopTitle": "No more “Coming?” emails?",
+      "askStopBody": "One click: we stop asking you before the runs. Your other topics stay as they are; if it was the only one, you are unsubscribed from everything.",
+      "askStop": "Stop the “Coming?” emails",
+      "askStopped": "Done: we no longer ask “Coming?” before the runs. Your other topics stay."
     }
   },
   "Home": {

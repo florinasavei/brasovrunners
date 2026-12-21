@@ -16801,7 +16801,11 @@
       "unsubscribing": "Se dezabonează…",
       "gone": "Te-ai dezabonat",
       "goneBody": "Ți-am șters adresa din lista de noutăți. Poți reveni oricând de pe pagina de contact.",
-      "invalidBody": "A expirat sau abonamentul nu mai există. Fiecare email nou de la noi are un link nou; te poți și abona din nou de pe pagina de contact."
+      "invalidBody": "A expirat sau abonamentul nu mai există. Fiecare email nou de la noi are un link nou; te poți și abona din nou de pe pagina de contact.",
+      "askStopTitle": "Nu mai vrei emailurile „Vii?”?",
+      "askStopBody": "Un singur clic: nu te mai întrebăm înaintea alergărilor. Restul temelor alese rămân cum sunt; dacă era singura, te dezabonăm de tot.",
+      "askStop": "Nu mai vreau emailurile „Vii?”",
+      "askStopped": "Gata: nu te mai întrebăm „Vii?” înaintea alergărilor. Restul temelor au rămas."
     }
   },
   "Home": {
