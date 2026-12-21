@@ -86,7 +86,7 @@ describe("BR-REQ-070-02 criterion 2 — the sitemap", () => {
     expect(ro?.alternates?.languages?.["x-default"]).toBe(`${BASE}/ro/evenimente/doar-romana`);
   });
 
-  it("§NNN leaves out a weekly series' dates that have passed, and keeps the series, its coming dates and a past race", async () => {
+  it("§1122 leaves out a weekly series' dates that have passed, and keeps the series, its coming dates and a past race", async () => {
     // Relative to the real clock, so `yarn test:clock` moves the dates with it.
     const day = 24 * 60 * 60 * 1000;
     const at = (days: number) => new Date(Date.now() + days * day);

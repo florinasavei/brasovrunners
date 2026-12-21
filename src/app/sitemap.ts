@@ -93,7 +93,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     for (const event of events) {
       /*
-        A date of a weekly series that has passed stays out (§NNN): it is the series' text again with
+        A date of a weekly series that has passed stays out (§1122): it is the series' text again with
         an earlier date, and Search Console reported such dates as «Duplicate, Google chose different
         canonical than user» and «Crawled - currently not indexed». The page stays and keeps its own
         canonical (§342) — a link to it still works; the sitemap only stops asking a crawler to read

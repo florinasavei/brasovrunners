@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.89` | the sitemap leaves out a weekly series' dates that have passed (§1122) |
 | `BR-V5.88` | the site notice's title at the body's size (§1121) |
 | `BR-V5.87` | «PR Kit»: «Monocrom» on every logo (§1120) |
 | `BR-V5.86` | «PR Kit»: the logo's parts on their own (§1119) |
