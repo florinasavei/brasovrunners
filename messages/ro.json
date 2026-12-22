@@ -15611,6 +15611,7 @@
       "deployment": "Deploy-ul curent: {env} · regiunea {region} · commit {commit} pe {branch}.",
       "id": "Id deploy: {id}",
       "notOnVercel": "Nu rulează pe Vercel (local sau test).",
+      "onAzure": "Rulează pe Azure App Service: {site} · regiunea {region}.",
       "usageLink": "Deschide Vercel → Usage.",
       "month": "Luna aceasta: {deployments} deploy-uri ({today} azi, din {perDay} pe zi), {minutes} minute de build, {errored} eșuate.",
       "unavailable": "Nu este configurat: pune VERCEL_API_TOKEN și VERCEL_PROJECT_ID în variabilele proiectului. Pașii sunt pe /admin/tasks.",

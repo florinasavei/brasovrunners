@@ -7,7 +7,8 @@ import { type AnswerTable, visitsQuery, type VisitsReport, visitsReport } from "
  *
  * **No password anywhere.** The site's host signs a short statement of who this deployment is (Vercel's OIDC token, on every request
  * in `x-vercel-oidc-token`); Microsoft trusts it for one identity of the club's (`AZURE_VISITS_READER_CLIENT_ID`), whose only right
- * is to read this one resource, and gives a token for it. Neither is written down, logged or kept.
+ * is to read this one resource, and gives a token for it. On Azure App Service the site carries that identity itself and asks for the
+ * token at an address only it can reach (§NNN). Neither is written down, logged or kept.
  *
  * Asked once each time the page is opened and never kept: «now» is worth something only while it is true, the questions are free
  * and the readers are a handful. Never throws: a missing variable or a refusal is an answer with its reason.
@@ -25,25 +26,43 @@ function refusalCode(body: { error?: string; error_description?: string }, statu
   return /AADSTS\d+/.exec(body.error_description ?? "")?.[0] ?? body.error ?? String(status);
 }
 
+/** How the site proves who it is: the statement Vercel signed, or App Service's address for tokens and the key to it. */
+type Proof = { statement: string } | { endpoint: string; key: string };
+
+function proofOf(hostToken: string | null): Proof | null {
+  if (hostToken) return { statement: hostToken };
+  const { IDENTITY_ENDPOINT: endpoint, IDENTITY_HEADER: key } = process.env;
+  return endpoint && key ? { endpoint, key } : null;
+}
+
+function askForToken(tenant: string, clientId: string, proof: Proof, signal: AbortSignal, fetchImpl: typeof fetch): Promise<Response> {
+  if ("endpoint" in proof) {
+    const question = new URLSearchParams({ resource: API, "api-version": "2019-08-01", client_id: clientId });
+    return fetchImpl(`${proof.endpoint}?${question}`, { headers: { "x-identity-header": proof.key }, cache: "no-store", signal });
+  }
+  return fetchImpl(`https://login.microsoftonline.com/${tenant}/oauth2/v2.0/token`, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_assertion: proof.statement,
+      client_assertion_type: "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+      grant_type: "client_credentials",
+      scope: `${API}/.default`,
+    }),
+    cache: "no-store",
+    signal,
+  });
+}
+
 export async function readVisits(env: Reader, days: number, hostToken: string | null, fetchImpl: typeof fetch = fetch): Promise<VisitsAnswer> {
   const appId = insightsOf(env.APPLICATIONINSIGHTS_CONNECTION_STRING)?.appId;
   if (!appId || !env.AZURE_TENANT_ID || !env.AZURE_VISITS_READER_CLIENT_ID) return { ok: false, reason: "unconfigured" };
-  if (!hostToken) return { ok: false, reason: "no-identity" };
+  const proof = proofOf(hostToken);
+  if (!proof) return { ok: false, reason: "no-identity" };
   const signal = AbortSignal.timeout(PATIENCE_MS);
   try {
-    const signIn = await fetchImpl(`https://login.microsoftonline.com/${env.AZURE_TENANT_ID}/oauth2/v2.0/token`, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: env.AZURE_VISITS_READER_CLIENT_ID,
-        client_assertion: hostToken,
-        client_assertion_type: "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
-        grant_type: "client_credentials",
-        scope: `${API}/.default`,
-      }),
-      cache: "no-store",
-      signal,
-    });
+    const signIn = await askForToken(env.AZURE_TENANT_ID, env.AZURE_VISITS_READER_CLIENT_ID, proof, signal, fetchImpl);
     const signedIn = (await signIn.json().catch(() => ({}))) as { access_token?: string; error?: string; error_description?: string };
     if (!signIn.ok || !signedIn.access_token) return { ok: false, reason: refusalCode(signedIn, signIn.status) };
 

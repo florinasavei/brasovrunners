@@ -99,6 +99,16 @@ export default function proxy(request: NextRequest) {
   */
   try {
     request.headers.set(REQUEST_PATH_HEADER, `${url.pathname}${url.search}`);
+    /*
+      The visitor's address on Azure App Service (§NNN), handed on as Vercel hands it: one address, the host's own word. Azure keeps
+      whatever the visitor wrote in the header and adds what it saw itself at the end, with the port («203.0.113.7:51234»), so the
+      first entry there is anybody's to choose — and it is the one a signature keeps (§771) and the bot check sends.
+    */
+    const seen = process.env.WEBSITE_SITE_NAME ? request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() : undefined;
+    if (seen) {
+      const [, bracketed, plain] = /^(?:\[(.+)\]|([\d.]+))(?::\d+)?$/.exec(seen) ?? [];
+      request.headers.set("x-forwarded-for", bracketed ?? plain ?? seen);
+    }
   } catch {
     // Headers the runtime keeps read-only: the resting page then brings the reader to the root.
   }

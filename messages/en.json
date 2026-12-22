@@ -15611,6 +15611,7 @@
       "deployment": "Current deployment: {env} · region {region} · commit {commit} on {branch}.",
       "id": "Deployment id: {id}",
       "notOnVercel": "Not running on Vercel (local or test).",
+      "onAzure": "Running on Azure App Service: {site} · region {region}.",
       "usageLink": "Open Vercel → Usage.",
       "month": "This month: {deployments} deployments ({today} today, of {perDay} a day), {minutes} build minutes, {errored} failed.",
       "unavailable": "Not configured: set VERCEL_API_TOKEN and VERCEL_PROJECT_ID in the project's variables. The steps are on /admin/tasks.",

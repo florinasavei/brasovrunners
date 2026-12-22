@@ -679,7 +679,9 @@ export default async function DevsPage({ params, searchParams }: Props) {
             </Stack>
           ) : (
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              {t("vercel.notOnVercel")}
+              {process.env.WEBSITE_SITE_NAME
+                ? t("vercel.onAzure", { site: process.env.WEBSITE_SITE_NAME, region: process.env.REGION_NAME ?? "?" })
+                : t("vercel.notOnVercel")}
             </Typography>
           )}
           {vercel.ok ? (
