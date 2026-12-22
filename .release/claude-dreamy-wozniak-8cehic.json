@@ -1,0 +1,7 @@
+{
+  "branch": "claude/dreamy-wozniak-8cehic",
+  "decisionsTitle": "The privacy notice names Microsoft Azure before anything of production's moves there",
+  "decisionsSection": "**The owner, 2026-12-22,** on `/admin/legal`, after hearing that the Azure move waits for a privacy notice naming Microsoft: «I do not see any document regen».\n\n**Decision.** The template changes first, so `/admin/legal` offers the regeneration. One text covers the database, email and the second copy of the site (`docs/AZURE.md` § Gates, 2), worded to be true before, during and after each move: today's providers stay named, with the standby role each takes once its service has moved. The database backups' period goes from seven days to 14, because Azure's server keeps 14 (`docs/AZURE.md` Part 2).\n\n**Refused.** A text that says the data is already in Dublin: approved before the move, it would be untrue. A second notice per move: the club would approve three times. Members' sign-in at Microsoft Entra is not in it: that change brings its own marker.\n\n**Nothing in effect changes** until the club approves the new version, and approving it moves nothing by itself.",
+  "changelogLine": "- **The privacy notice's template names Microsoft Azure** — the database, email and a standby copy of the site, beside today's providers, true before and after the move; database backups are kept at most 14 days. The club regenerates and approves it in `/admin/legal`. §NNN.",
+  "batchLine": "the privacy notice's template names Microsoft Azure ahead of the move"
+}

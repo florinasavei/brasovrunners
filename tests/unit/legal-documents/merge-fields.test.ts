@@ -171,7 +171,8 @@ describe("the declaration's merge fields", () => {
         // And the notice by one sentence in section 4's public-list paragraph: the wish to appear by name told at the race-number desk, recorded, the person emailed the way back (§1017).
         // And the terms by the president who represents the association in section 1 and the club's name and signs in section 7 (§1060).
         // And the notice by one paragraph in section 10 for the club's Google Ads measurement, asked by a banner (§1111).
-        const ceiling = key === "EVENT_DECLARATION" || key === "EVENT_DECLARATION_ROAD" ? 11700 : key === "PRIVACY_NOTICE" ? 39500 + 1500 + 1000 + 1000 + 3500 + 500 + 600 + 1500 + 300 + 1200 + 1200 + 300 + 1600 : key === "TERMS" ? 12000 + 600 : 11000;
+        // And the notice by section 6's clauses naming Microsoft Azure beside today's providers, each one's role before and after the move (§NNN).
+        const ceiling = key === "EVENT_DECLARATION" || key === "EVENT_DECLARATION_ROAD" ? 11700 : key === "PRIVACY_NOTICE" ? 39500 + 1500 + 1000 + 1000 + 3500 + 500 + 600 + 1500 + 300 + 1200 + 1200 + 300 + 1600 + 600 : key === "TERMS" ? 12000 + 600 : 11000;
         expect(text.length, `${key} ${locale}`).toBeGreaterThan(key === "EVENT_DECLARATION" ? 1500 : 2500);
         expect(text.length, `${key} ${locale}`).toBeLessThan(ceiling);
       }

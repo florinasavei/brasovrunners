@@ -31,10 +31,11 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // section's first sentence making room for it — «Fără analiză de trafic sau urmărire», the ads asked for below.
   // And on purpose again (§1117): that paragraph's sentence on what Google receives also names a group run's declaration signed from
   // `{{adGroupRunDeclaration}}` — only the fact that one was signed.
+  // And on purpose again (§NNN): Microsoft Azure named beside Neon and Mailgun, true before and after the move; the backups' 14 days.
   PRIVACY_NOTICE: {
-    ro: "16067044c2d0b0f4698588cec9bbcccb67c2586cefed11b8ba84a68fddb2ff21",
-    en: "87bfd7a19be0dd9e4146b974b3b424ee9ef43004021706edec1f1c55a7b567e2",
-    both: "b0ed26e69e00d140948121570e3ecc97a047c31961575dce8f718827cc604d83",
+    ro: "2e720fa9fd37c8d9fe86f8c7e9afaf1380e0c0810247f0ec6fa0d1f9520be35f",
+    en: "2b842cd928903f9a0703f2cf4e1659c9a56172b3e9b16ab97a3e53d16f6e795a",
+    both: "c7528dc6d8bb830851c0b591c76c317bb394602967bd31716462a29b895ce057",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.
