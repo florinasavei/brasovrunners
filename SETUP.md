@@ -2961,7 +2961,7 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa; TAGS="app=brasovrunners env=qa 
 2. **The site on it**: HTTPS alone, always awake, no cookie of Azure's, and no password that could send files to it. Azure asks
    `/api/build-id` whether it lives, not `/api/health`, which says no for reasons a new server cures nothing of (the domain's renewal, a
    missing setting), and Azure replaces a server that says no for an hour. Request logs stay off, as Azure leaves them
-   (`az webapp log show`): the privacy notice says how long the hosting keeps an address.
+   (`az monitor diagnostic-settings list --resource "$SITE"` answers `[]`): the privacy notice says how long the hosting keeps an address.
 
    ```bash
    PLAN=$(az appservice plan show -g rg-brasovrunners-shared -n asp-brasovrunners-polandcentral --query id -o tsv)
@@ -2998,8 +2998,9 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa; TAGS="app=brasovrunners env=qa 
    `CLUB_REGISTRATION_NUMBER`, `CLUB_REGISTERED_ADDRESS`, `CLUB_FACEBOOK_URL`, `CLUB_INSTAGRAM_URL`, `CLUB_STRAVA_URL`, `CLUB_YOUTUBE_URL`.
    Production's is `azure-production`, open to `main` alone. Last, **the switch**: Settings → Secrets and variables → Actions → Variables →
    `AZURE_SITES` = `qa`, later `qa main`. From then on each push sends its release (`.github/workflows/azure-site.yml`). **The first one is
-   sent by hand**, once its migration has run: Actions → azure-site → «Run workflow», with its tick on, because there is no copy yet to
-   ask which migration the database has. The same tick sends a repair to a copy that does not answer.
+   sent by hand**, once its migration has run: Actions → azure-site → «Run workflow», on the environment's branch, with the tick on, because
+   there is no copy yet to ask which migration the database has. The same tick sends a repair to a copy that does not answer; cancel first
+   a run that is still waiting for it, or the repair stands behind it.
 6. **Check it**: `yarn smoke https://<the app>.azurewebsites.net --allow-degraded`; the first start takes two to four minutes.
 
 **To start the copy afresh**, send the release again (Actions → azure-site → «Run workflow»), never `az webapp restart`: the first leaves no gap,

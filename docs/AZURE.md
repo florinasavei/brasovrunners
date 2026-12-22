@@ -652,7 +652,8 @@ participant's journey walked end to end; production's at a quiet hour, on the ow
    `.com` is Vercel's (`SETUP.md` §26), and on Azure it would be a second site.
 5. **The jobs are turned the same hour.** They do not follow the domain: cron-job.org's pings of that environment
    and GitHub's `PRODUCTION_APP_BASE_URL` or `QA_APP_BASE_URL` name a host's own address (`SETUP.md` §40). They
-   get the app's `azurewebsites.net` one, with the same `JOB_SECRET`. Left on Vercel they would still run, but
+   get the app's `azurewebsites.net` one, with the same `JOB_SECRET`, and so does the health monitor that asks the
+   host behind the name, or an outage on Azure would read as a dead name. Left on Vercel they would still run, but
    each host remembers by itself when the next job is due, so Vercel would not hear of a registration made on
    Azure: its reminder, or the place it frees, could wait until the next night. Turned back, they go back too.
 
@@ -661,9 +662,8 @@ participant's journey walked end to end; production's at a quiet hour, on the ow
 After the database and email, Vercel's seat is the card's whole bill: $20 a month, renewed on the 28th. The
 free plan stops a site that passes 4 processor hours a month, and the two sites used 6.8 in October, 7.5 in
 November and 4.1 by 2026-12-22 (`docs/PLATFORM.md` § (c)), so they cannot be on it while they answer the
-domains. Once the copies answer, Vercel's projects keep `www`'s redirect and a health question now and then, and
-fit with room. The owner presses
-«Cancel Pro» before 2027-01-28; nothing else at Vercel changes, and it stays the way back.
+domains. Once the copies answer, Vercel's projects keep `www`'s redirect and little else, and fit with room. The
+owner presses «Cancel Pro» before 2027-01-28; nothing else at Vercel changes, and it stays the way back.
 
 Its terms allow the free plan for «personal or non-commercial use» (PLATFORM § 3): a waiting copy of a
 non-profit club's site sells nothing.

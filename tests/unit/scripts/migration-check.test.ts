@@ -153,7 +153,12 @@ describe("AGENTS.md §7.6 wait-for-migration — the build waits for the databas
   });
 
   it("asks a running site instead, and tells one that does not say apart from a database that is behind (§NNN)", async () => {
-    const asked = (answer: () => Promise<Response>) => appliedHeadAt("https://copy.example", answer);
+    const asked = (answer: () => Promise<Response>) =>
+      appliedHeadAt("https://copy.example", async (address: RequestInfo | URL) => {
+        // Only the deep answer names the migration.
+        expect(String(address)).toBe("https://copy.example/api/health?deep=1");
+        return answer();
+      });
     expect(await asked(async () => Response.json({ schema: { appliedWhen: "1789657704764" } }))).toBe("1789657704764");
     for (const silent of [
       async () => Response.json({}),
