@@ -1,6 +1,3 @@
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
-import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
-import RemoveIcon from "@mui/icons-material/Remove";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
@@ -46,6 +43,7 @@ import { SeoTrendChart, SeoTrendKey } from "@/modules/seo/ui/SeoTrendChart";
 import { canReadSeo } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
+import { ACTION_ICONS } from "@/shared/ui/action-icons";
 import ChipLink from "@/shared/ui/ChipLink";
 import GlyphButton from "@/shared/ui/GlyphButton";
 import { HEADING_SX } from "@/shared/ui/heading-scale";
@@ -230,7 +228,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
     const change = seoChange(key, view.current[key], view.previous[key]);
     if (!change) return <TableCell sx={FIGURE_SX}>–</TableCell>;
     const verdict = change.better === null ? "same" : change.better ? "better" : "worse";
-    const Arrow = change.better === null ? RemoveIcon : change.better ? ArrowUpwardIcon : ArrowDownwardIcon;
+    const Arrow = change.better === null ? ACTION_ICONS.trendLevel : change.better ? ACTION_ICONS.trendBetter : ACTION_ICONS.trendWorse;
     const amount =
       change.unit === "share"
         ? format.number(change.amount, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" })
