@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.90-2026-12-21 -->
+<!-- PROJECT_BASELINE: BR-V5.91-2026-12-22 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.90-2026-12-21`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.91-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33158,3 +33158,13 @@ Baseline `BR-V5.89-2026-12-21`.
 **Refused for now.** `List-Unsubscribe` / `List-Unsubscribe-Post` headers: they touch the three mail adapters and need a one-click endpoint — a change of its own if the owner asks.
 
 Baseline `BR-V5.90-2026-12-21`.
+
+## 1124. «SEO» says whether the site got better: an arrow per total and «Evoluția», both periods as one line
+
+**The owner, 2026-12-22:** «vreau să văd și grafic cum am îmbunătățit site-ul și dacă a crescut sau scăzut», then, with a screenshot of «Site-ul în Google»: «vreau și săgețile sus jos să văd dacă chiar s-a îmbunătățit ceva». §1105 had refused a chart («the table says it»); the owner asked for one.
+
+**Decision.** «Site-ul în Google» gains a column «Schimbare»: an arrow up and green when a total got better than in the period before, down and red when worse, a dash when level, with the change beside it — a share of the period before for clicks, impressions and the click rate, places for the position, where a smaller number is the better one, so its arrow points the way the site moved in the page. The word («mai bine», «mai rău», «la fel») is there for a screen reader; nothing is said by colour alone. Under it a panel «Evoluția» draws the two periods as one line a measure — clicks, then impressions, never on one chart with two scales — by the day, or by the week past 120 days, the period before in grey and the chosen one in the club's blue, a dashed line where one becomes the other. A day Google has no row for counts as nothing; the line starts no earlier than the oldest day Search Console keeps (486 days). Drawn on the server as an SVG, no script and no library; hovering a point shows its figures through the point's `<title>`, and the breakdown «Zile» is its table. One more Search Console question per view: both periods by the date (`search-console.ts`); the arithmetic is `modules/seo/trend.ts`.
+
+**Refused.** A chart library: one line is a path. Clicks and impressions on one chart with two scales. Visitors in the same chart: Search Console counts searches, not visits; visitors come with the Azure Application Insights change, after the club approves its line in the privacy notice.
+
+Baseline `BR-V5.91-2026-12-22`.

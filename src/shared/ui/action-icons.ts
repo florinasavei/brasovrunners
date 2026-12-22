@@ -87,6 +87,9 @@ import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import TextRotationNoneIcon from "@mui/icons-material/TextRotationNone";
 import TimerIcon from "@mui/icons-material/Timer";
 import TranslateIcon from "@mui/icons-material/Translate";
+import TrendingDownIcon from "@mui/icons-material/TrendingDown";
+import TrendingFlatIcon from "@mui/icons-material/TrendingFlat";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import UndoIcon from "@mui/icons-material/Undo";
 import UploadIcon from "@mui/icons-material/Upload";
 import VerifiedIcon from "@mui/icons-material/Verified";
@@ -304,7 +307,12 @@ export type ActionIconName =
   // «Trimite un mesaj participanților», which is a message, nor the palette of «Aspect», which is the site's own settings.
   | "prKit"
   // «SEO»: the tab's glyph — a chart under a magnifier, what Google's searches did with the site.
-  | "seo";
+  | "seo"
+  // «Schimbare» on «Site-ul în Google» (§1124): a total better than the period before, worse, or level — a trend's arrow
+  // rising, falling or flat, coloured by the page; never the plain arrows of «Mută mai sus / mai jos».
+  | "trendBetter"
+  | "trendWorse"
+  | "trendLevel";
 // No runner here: the public send buttons wear it through `SubmitButton`'s own `runner` flag,
 // because this table must never reach a public page (above).
 
@@ -402,6 +410,9 @@ export const ACTION_ICONS: Record<ActionIconName, ComponentType<SvgIconProps>> =
   signOut: LogoutIcon,
   moveUp: ArrowUpwardIcon,
   moveDown: ArrowDownwardIcon,
+  trendBetter: TrendingUpIcon,
+  trendWorse: TrendingDownIcon,
+  trendLevel: TrendingFlatIcon,
   goTo: ArrowOutwardIcon,
   guide: MenuBookIcon,
   boxes: ViewAgendaIcon,

@@ -11038,7 +11038,21 @@
         "intro": "Afișări: de câte ori a apărut site-ul în rezultate. Poziția: locul mediu în pagină — 1 e primul rezultat, deci mai mic e mai bine.",
         "measure": "Ce",
         "now": "Perioada aleasă",
-        "before": "Perioada dinainte"
+        "before": "Perioada dinainte",
+        "change": "Schimbare",
+        "places": "{places} locuri",
+        "better": "mai bine",
+        "worse": "mai rău",
+        "same": "la fel"
+      },
+      "trend": {
+        "title": "Evoluția",
+        "intro": "Cele două perioade de sus, zi cu zi (pe săptămâni la perioadele lungi): gri e perioada dinainte, albastru cea aleasă. Ține mouse-ul pe o zi ca să vezi cifrele.",
+        "clicksDaily": "Clicuri pe zi",
+        "clicksWeekly": "Clicuri pe săptămână",
+        "impressionsDaily": "Afișări pe zi",
+        "impressionsWeekly": "Afișări pe săptămână",
+        "tip": "{when}: {clicks, plural, one {# clic} few {# clicuri} other {# de clicuri}}, {impressions, plural, one {# afișare} few {# afișări} other {# de afișări}}"
       },
       "columns": {
         "clicks": "Clicuri",

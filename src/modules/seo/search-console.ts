@@ -33,6 +33,8 @@ export type SeoView = {
   rows: SeoRow[];
   /** The countries the period's data has under the other filters, most clicks first: the country filter's choices. */
   countries: string[];
+  /** Both periods by the day, under the same filters, keyed `YYYY-MM-DD`: the line «Evoluția» draws (`trend.ts`). */
+  trend: SeoRow[];
 };
 
 export type SeoInspection = {
@@ -157,12 +159,14 @@ async function loadView(env: Credentials, query: SeoQuery, fetchImpl: typeof fet
   };
 
   const compared = query.by !== "date";
-  const [current, previous, rows, previousRows, countries] = await Promise.all([
+  const [current, previous, rows, previousRows, countries, trend] = await Promise.all([
     ask(query.from, query.to, [], 1),
     ask(query.previousFrom, query.previousTo, [], 1),
     ask(query.from, query.to, [query.by], SEO_ROW_LIMIT),
     compared ? ask(query.previousFrom, query.previousTo, [query.by], SEO_ROW_LIMIT) : Promise.resolve([]),
     ask(query.from, query.to, ["country"], 250, seoFilterGroups(query, "country")),
+    // A day a row: two periods of at most sixteen months each are under a thousand.
+    ask(query.previousFrom, query.to, ["date"], 1000),
   ]);
 
   let merged = rows;
@@ -181,6 +185,7 @@ async function loadView(env: Credentials, query: SeoQuery, fetchImpl: typeof fet
     previous: previous[0] ?? EMPTY,
     rows: sortSeoRows(merged, query.sort, query.dir),
     countries: countries.map((c) => c.key),
+    trend,
   };
 }
 

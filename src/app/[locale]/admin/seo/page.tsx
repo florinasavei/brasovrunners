@@ -37,14 +37,18 @@ import {
   seoSearch,
 } from "@/modules/seo/query";
 import { inspectSeoUrl, readSeoSitemaps, readSeoView, SEO_SHOWN_ROWS } from "@/modules/seo/search-console";
+import { seoChange, seoTrend, type SeoTotalKey, type SeoTrendPoint } from "@/modules/seo/trend";
 import SeoFilterFields from "@/modules/seo/ui/SeoFilterFields";
+import { SeoTrendChart, SeoTrendKey } from "@/modules/seo/ui/SeoTrendChart";
 import { canReadSeo } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
+import { ACTION_ICONS } from "@/shared/ui/action-icons";
 import ChipLink from "@/shared/ui/ChipLink";
 import GlyphButton from "@/shared/ui/GlyphButton";
 import { HEADING_SX } from "@/shared/ui/heading-scale";
 import Panel from "@/shared/ui/Panel";
+import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import TopScrollbar from "@/shared/ui/TopScrollbar";
 import { frameIdFor } from "@/shared/ui/top-scrollbar";
 
@@ -208,12 +212,69 @@ export default async function SeoPage({ params, searchParams }: Props) {
     );
   };
 
-  const totals: { key: keyof SeoTotals; shown: (value: number) => string }[] = [
+  const totals: { key: keyof SeoTotals & SeoTotalKey; shown: (value: number) => string }[] = [
     { key: "clicks", shown: count },
     { key: "impressions", shown: count },
     { key: "ctr", shown: rate },
     { key: "position", shown: place },
   ];
+
+  /**
+   * A total's arrow (§1124; the owner, 2026-12-22: «vreau și săgețile sus jos să văd dacă chiar s-a îmbunătățit ceva»): up
+   * and green when the figure got better, down and red when worse — for the position a smaller number is the better one,
+   * so its arrow points the way the site moved in the page — with the change beside it and the word for a screen reader.
+   */
+  const changeCell = (key: SeoTotalKey) => {
+    const change = seoChange(key, view.current[key], view.previous[key]);
+    if (!change) return <TableCell sx={FIGURE_SX}>–</TableCell>;
+    const verdict = change.better === null ? "same" : change.better ? "better" : "worse";
+    const Arrow = change.better === null ? ACTION_ICONS.trendLevel : change.better ? ACTION_ICONS.trendBetter : ACTION_ICONS.trendWorse;
+    const amount =
+      change.unit === "share"
+        ? format.number(change.amount, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" })
+        : t("seo.totals.places", { places: format.number(change.amount, { maximumFractionDigits: 1, signDisplay: "exceptZero" }) });
+    return (
+      <TableCell sx={FIGURE_SX} data-testid={`seo-change-${key}`} data-verdict={verdict}>
+        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}>
+          <Arrow fontSize="small" aria-hidden sx={{ color: change.better === null ? "text.secondary" : change.better ? "success.main" : "error.main" }} />
+          {amount}
+          <Box component="span" sx={SR_ONLY_SX}>
+            {t(`seo.totals.${verdict}`)}
+          </Box>
+        </Box>
+      </TableCell>
+    );
+  };
+
+  /** «Evoluția» (§1124): both periods as one line a measure, by the day or, past four months, by the week. */
+  const trend = seoTrend(view.trend ?? [], query, dayBefore(now, 486));
+  const pointWhen = (point: SeoTrendPoint) => (point.from === point.to ? day(point.from) : span(point.from, point.to, "inline"));
+  const pointTip = (point: SeoTrendPoint) => t("seo.trend.tip", { when: pointWhen(point), clicks: point.clicks, impressions: point.impressions });
+  const trendPanel = trend.points.length > 1 && (
+    <Panel glyph="seoTrend" title={t("seo.trend.title")} intro={t("seo.trend.intro")} id="trend" data-testid="seo-trend">
+      <Stack spacing={2.5}>
+        <SeoTrendChart
+          points={trend.points}
+          measure="clicks"
+          name={t(trend.weekly ? "seo.trend.clicksWeekly" : "seo.trend.clicksDaily")}
+          tip={pointTip}
+          figure={count}
+          date={day}
+          data-testid="seo-trend-clicks"
+        />
+        <SeoTrendChart
+          points={trend.points}
+          measure="impressions"
+          name={t(trend.weekly ? "seo.trend.impressionsWeekly" : "seo.trend.impressionsDaily")}
+          tip={pointTip}
+          figure={count}
+          date={day}
+          data-testid="seo-trend-impressions"
+        />
+        <SeoTrendKey before={t("seo.totals.before")} now={t("seo.totals.now")} />
+      </Stack>
+    </Panel>
+  );
 
   const filters = (
     <Panel glyph="seoFilters" title={t("seo.filters.title")} intro={t("seo.filters.intro")} id="filters" data-testid="seo-filters">
@@ -409,6 +470,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
               <TableCell>{t("seo.totals.measure")}</TableCell>
               <TableCell sx={FIGURE_SX}>{dated(t("seo.totals.now"), query.from, query.to)}</TableCell>
               <TableCell sx={FIGURE_SX}>{dated(t("seo.totals.before"), query.previousFrom, query.previousTo)}</TableCell>
+              <TableCell sx={FIGURE_SX}>{t("seo.totals.change")}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -417,11 +479,14 @@ export default async function SeoPage({ params, searchParams }: Props) {
                 <TableCell>{t(`seo.columns.${key}`)}</TableCell>
                 <TableCell sx={{ ...FIGURE_SX, fontWeight: 700 }}>{words(view.current[key])}</TableCell>
                 <TableCell sx={FIGURE_SX}>{words(view.previous[key])}</TableCell>
+                {changeCell(key)}
               </TableRow>
             ))}
           </TableBody>
         </Frame>
       </Panel>
+
+      {trendPanel}
 
       <Panel glyph="seoResults" title={t("seo.results.title")} intro={t("seo.results.intro")} id="results" data-testid="seo-results">
         <Stack spacing={2}>

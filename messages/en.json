@@ -11038,7 +11038,21 @@
         "intro": "Impressions: how often the site appeared in the results. Position: its average place on the page — 1 is the first result, so lower is better.",
         "measure": "What",
         "now": "Chosen period",
-        "before": "The period before"
+        "before": "The period before",
+        "change": "Change",
+        "places": "{places} places",
+        "better": "better",
+        "worse": "worse",
+        "same": "the same"
+      },
+      "trend": {
+        "title": "Trend",
+        "intro": "The two periods above, day by day (by the week for long periods): grey is the period before, blue the chosen one. Hold the mouse over a day to see its figures.",
+        "clicksDaily": "Clicks a day",
+        "clicksWeekly": "Clicks a week",
+        "impressionsDaily": "Impressions a day",
+        "impressionsWeekly": "Impressions a week",
+        "tip": "{when}: {clicks, plural, one {# click} other {# clicks}}, {impressions, plural, one {# impression} other {# impressions}}"
       },
       "columns": {
         "clicks": "Clicks",
