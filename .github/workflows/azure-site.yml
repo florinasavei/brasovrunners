@@ -1,0 +1,113 @@
+name: azure-site
+
+# The copy of the site on Azure App Service (docs/AZURE.md Part 3, DECISIONS.md §NNN): the commit Vercel builds, built once more on
+# Linux as a server of its own and sent to the environment's app — `qa` to QA's copy, `main` to production's.
+#
+# **Off until the repository variable AZURE_SITES names the branch** («qa», later «qa main»): a branch it does not name is skipped.
+#
+# **No password.** GitHub signs a statement of which repository and environment this run is; Azure trusts it for one identity, whose
+# only right is to change that one app (SETUP.md § 51). The environments are this workflow's own, each open to its branch alone and
+# without a reviewer: the release's migration already has one, and this waits for it.
+#
+# **A workflow of its own, on a push alone.** `yarn ship` waits for nothing here, and a red run changes nothing anywhere: the copy goes
+# on with its previous release, and so does the site.
+#
+# **Nothing is kept as an artifact.** This repository is public, and the build carries the key that seals the forms' actions.
+
+on:
+  push:
+    branches: [qa, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  # Never cancelled halfway: the next release waits for this one to be sent.
+  group: azure-site-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    if: ${{ contains(vars.AZURE_SITES, github.ref_name) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ github.ref_name == 'main' && 'azure-production' || 'azure-qa' }}
+    env:
+      COPY: https://${{ secrets.AZURE_APP }}.azurewebsites.net
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Corepack must be enabled before setup-node, or the yarn cache probe has no yarn.
+      - run: npm install --global corepack@0.37.0 && corepack enable
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      # Node 25 and later ship without Corepack: install the pinned one into the Node selected above.
+      - run: npm install --global corepack@0.37.0 && corepack enable
+
+      # --mode=skip-build: any step of this job could ask for the identity, and a compromised package's install script would (§878).
+      - run: yarn install --immutable --mode=skip-build
+
+      # New code never meets an old schema (AGENTS.md §7.6), and this job is given no database password: it asks the copy that is running.
+      - name: Wait for the release's migration
+        run: node scripts/wait-for-migration.mjs --ask "$COPY"
+
+      # The address and the club's facts are frozen here into robots.txt and llms.txt; the rest is the app's own settings, read as it runs.
+      - name: Build
+        env:
+          BUILD_STANDALONE: "1"
+          APP_ENV: ${{ github.ref_name == 'main' && 'production' || 'qa' }}
+          APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
+          CLUB_LEGAL_NAME: ${{ secrets.CLUB_LEGAL_NAME }}
+          CLUB_REGISTRATION_NUMBER: ${{ secrets.CLUB_REGISTRATION_NUMBER }}
+          CLUB_REGISTERED_ADDRESS: ${{ secrets.CLUB_REGISTERED_ADDRESS }}
+          CLUB_FACEBOOK_URL: ${{ secrets.CLUB_FACEBOOK_URL }}
+          CLUB_INSTAGRAM_URL: ${{ secrets.CLUB_INSTAGRAM_URL }}
+          CLUB_STRAVA_URL: ${{ secrets.CLUB_STRAVA_URL }}
+          CLUB_YOUTUBE_URL: ${{ secrets.CLUB_YOUTUBE_URL }}
+          # The same key at every build, or a form left open across a release is refused.
+          NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
+          NEXT_TELEMETRY_DISABLED: "1"
+          # The type check needs more memory than Node gives itself here.
+          NODE_OPTIONS: --max-old-space-size=5120
+        run: yarn build
+
+      # Next leaves `public/` and the static files out of the server it packs. An archive inside the zip: the packed server holds links,
+      # which Azure's unzip would write as text. And the pictures' library is asked to draw, since a build can leave out half of it.
+      - name: Pack
+        run: |
+          site=.next/standalone
+          cp -r public/. "$site/public/"
+          mkdir -p "$site/.next/static" && cp -r .next/static/. "$site/.next/static/"
+          test -z "$(find "$site" -name '.env*' -print -quit)"
+          (cd "$site" && node -e 'require("sharp")({ create: { width: 8, height: 8, channels: 3, background: "white" } }).webp().toBuffer().then((b) => console.log("a picture:", b.length, "bytes"))')
+          mkdir -p out && tar -czf out/site.tgz -C "$site" . && cp scripts/azure-start.sh out/start.sh
+          (cd out && zip -0 -q site.zip start.sh site.tgz && ls -l)
+
+      - name: Send
+        env:
+          CLIENT: ${{ secrets.AZURE_CLIENT_ID }}
+          TENANT: ${{ secrets.AZURE_TENANT_ID }}
+          SUBSCRIPTION: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          GROUP: ${{ secrets.AZURE_GROUP }}
+          APP: ${{ secrets.AZURE_APP }}
+        run: |
+          statement=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" | jq -r .value)
+          echo "::add-mask::$statement"
+          az login --service-principal --username "$CLIENT" --tenant "$TENANT" --federated-token "$statement" --output none
+          az webapp deploy --subscription "$SUBSCRIPTION" -g "$GROUP" -n "$APP" --type zip --src-path out/site.zip --timeout 900 --output none
+
+      # The previous release answers until the new one is ready, so «it answers» is not enough: this commit has to be the one that does.
+      - name: Wait until this release answers, then smoke it
+        run: |
+          for _ in $(seq 60); do
+            now=$(curl -s --max-time 10 "$COPY/api/health" | jq -r '.build.commit // empty' || true)
+            [ "$now" = "${GITHUB_SHA::7}" ] && break
+            sleep 10
+          done
+          [ "$now" = "${GITHUB_SHA::7}" ] || { echo "::error::ten minutes after it was sent, the copy still answers with ${now:-nothing}"; exit 1; }
+          yarn smoke "$COPY" --allow-degraded

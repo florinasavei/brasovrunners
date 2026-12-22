@@ -28,14 +28,14 @@ waiting on.
 
 | Service | Plan / SKU | What it holds | Console | State |
 | --- | --- | --- | --- | --- |
-| **Vercel** | **Pro** since 2026-09-30, one seat, for the function quota before the race; Hobby until then; after the 21 November race the plan is decided by the December rule (back to Hobby only if two consecutive months show under 3 Active CPU-hours, otherwise Pro stays; § (c) Vercel after December, «The fit») | Account exists. Both applications. One project per environment, function region `fra1` — QA's was `iad1` until read back on 2026-09-16 (`SETUP.md` §26) | vercel.com/dashboard | deployed on both projects since 2026-09-17 |
+| **Vercel** | **Pro** since 2026-09-30, one seat, for the function quota before the race; Hobby until then; back to Hobby by 2027-01-28, once the site answers from Azure (§ (c) Vercel after December; `docs/AZURE.md` Part 3) | Account exists. Both applications. One project per environment, function region `fra1` — QA's was `iad1` until read back on 2026-09-16 (`SETUP.md` §26) | vercel.com/dashboard | deployed on both projects since 2026-09-17 |
 | **Neon** | **Launch** since 2026-09-22 (usage-based; Free until then). The pages read the plan from Neon's project row; `platform_settings.neonPlan` is the fallback without a key (`DECISIONS.md` §326). Capped 2026-09-23: production ≤ 1 CU and 100 CU-hours a month, QA 0.25 CU and 30 (`SETUP.md` §40) | PostgreSQL, Frankfurt. Region is fixed at project creation. Both plans allow 100 projects, so the second one adds no fee (checked 2026-09-22) | console.neon.tech | QA project live, migrated, seeded; production project created 2026-09-16, **never migrated** — `SETUP.md` §25 |
 | **Zitadel** | Free | Staff identity. `staff_users` is the allowlist; Zitadel never decides who may in | `brasov-runners-8iqx8c.eu1.zitadel.cloud/ui/console` | One instance, one project, one application per environment. QA live since 2026-09-04; production application created 2026-09-17. Own mail through Mailgun SMTP (`smtp.mailgun.org:587`, US sandbox, working 2026-09-05). Setup, traps and limits: `docs/RUNBOOKS.md` § Staff sign-in |
 | **Mailgun** | **Foundation** since 2026-10-01 ($35 a month); Basic advised for November once the probation is lifted, Free from December | Transactional email, the delivery webhook, and Zitadel's SMTP | app.mailgun.com | Created 2026-09-05; live on the verified `mail.` subdomain, EU region |
 | **GitHub** | Free (public repository) | Code, Actions: `docs-check`, `migrate`, `scheduled-jobs` | github.com | Live, under the maintainer's personal account |
 | **Domain registrar** | ROMARG, one `.com` for one year | `<domain>` and its DNS, edited in ROMARG's Zone Editor — a `.com` first, a `.ro` a year later (`DECISIONS.md` §55) | ROMARG client area | **`.com` registered 2026-09-16, DNS live**, renews 2027-09-16; the invoice amount is still to be recorded below. `.ro` not registered. `.com` registry wholesale $10.26/year, **$10.97 from 2026-11-01** (Verisign, checked 2026-09-16); the registrar charges more and adds VAT |
 | **Team mail** | **Google Workspace for Nonprofits, Free plan** — granted 2026-11-03, no charges, 300 licences (a trial from 2026-11-02 until then); Google granted before Microsoft, so the mail stays on Google (the owner, 2026-11-02: whichever grants first) | Team mailboxes on `<domain>`, and a shared `contact@` — never application mail, which stays on a subdomain (`SETUP.md` §26, `DECISIONS.md` §56) | admin.google.com | **MX, SPF and DKIM on Google** (2026-11-02); the `mail.` subdomain is Mailgun's and is never touched. Microsoft, if it grants too, gets only its verification TXT. § Nonprofit offers below |
-| **Microsoft Azure** | Azure Plan, paid from the Microsoft Nonprofits grant's credit before the card on file | **QA's database since 2026-12-17**: Azure Database for PostgreSQL flexible server, Burstable B1ms, PostgreSQL 18, North Europe (the nearer regions refuse the subscription). **QA's visits since 2026-12-22**: Application Insights, free and capped (`docs/AZURE.md` Part 7). Nothing of production's | the portal, through the club's own tenant (`docs/AZURE.md` § Access) | QA's site reads it; QA's Neon project is kept idle as the way back. Production stays on Neon until the gates of `docs/AZURE.md` pass. The grant's balance and its renewal date: `docs/AZURE.md` Part 6 |
+| **Microsoft Azure** | Azure Plan, paid from the Microsoft Nonprofits grant's credit before the card on file | **QA's database since 2026-12-17**: Azure Database for PostgreSQL flexible server, Burstable B1ms, PostgreSQL 18, North Europe (the nearer regions refuse the subscription). **QA's visits since 2026-12-22**: Application Insights, free and capped (`docs/AZURE.md` Part 7). **A copy of QA's site since 2026-12-22**: App Service, Linux Basic B1, Warsaw, about €12 a month (Part 3). Nothing of production's yet | the portal, through the club's own tenant (`docs/AZURE.md` § Access) | QA's site reads it; QA's Neon project is kept idle as the way back. Production stays on Neon until the gates of `docs/AZURE.md` pass. The grant's balance and its renewal date: `docs/AZURE.md` Part 6 |
 | **Cloudflare R2** | *no account* | Media, when a non-developer needs to upload — the photo gallery the owner asked for on 2026-09-17 | — | **Not signed up.** Next: `SETUP.md` §32 is the ten-minute procedure. Free for the club's size (below), with one catch: Cloudflare asks for a **payment method on file to enable R2**, even on the free plan; nothing is charged inside the allowance |
 
 Hostnames: `SETUP.md` §26, which is the only file allowed to name one.
@@ -58,7 +58,7 @@ notice — **re-check before spending, and update the date in this heading when 
 | Service | Plan in use | What it includes or costs | Next paid tier or trigger |
 | --- | --- | --- | --- |
 | **Mailgun** | **Foundation since 2026-10-01** ($35 a month, 50k emails; the owner's Mailgun console); Free, $0, until then. Basic advised for November once the probation is lifted; Free from December. The platform is told the tier on «Setări» → «Emailuri» (§100) — until it is, the outbox defers everything past Free's hundred a day | On Free: **100 emails/day.** Sandbox: 5 authorized recipients. 1 day log retention, 2 API keys, 1 inbound route. No monthly figure is published | **Basic $15/mo** — 10,000 emails/mo, **and no daily limit**. Then Foundation $35/mo (50k), Scale $90/mo (100k) |
-| **Vercel** | **Pro since 2026-09-30**, one seat: $20 a month with $20 of usage credit; Hobby, $0, until then; after the race, Hobby again only if two consecutive months show under 3 Active CPU-hours (§ (c) Vercel after December, «The fit»), otherwise Pro stays | On Hobby: 100 GB bandwidth, 1M function invocations, 1M edge requests, 100 deployments/day, 1 concurrent build, 300s max function duration | **Pro $20/month per developer seat.** Viewer seats free and unlimited. $20 usage credit included; overage uncapped by default |
+| **Vercel** | **Pro since 2026-09-30**, one seat: $20 a month with $20 of usage credit; Hobby, $0, until then; Hobby again by 2027-01-28, once the site answers from Azure (§ (c) Vercel after December) | On Hobby: 100 GB bandwidth, 1M function invocations, 1M edge requests, 100 deployments/day, 1 concurrent build, 300s max function duration | **Pro $20/month per developer seat.** Viewer seats free and unlimited. $20 usage credit included; overage uncapped by default |
 | **Neon** | **Launch**, usage-based; active since 2026-09-22 | No monthly minimum; $0.106/CU-hour, $0.35/GB-month storage, $0.20/GB-month of changes retained for Instant Restore; 100 projects, 10 included branches/project, 500 GB public transfer, autoscale to 16 CU, scale-to-zero after 5 idle minutes | **Scale** when the club needs the 99.95% SLA or its additional security/compliance controls; not required by today's load |
 | **Zitadel** | Free, $0 | **100 daily active users**, 5,000 management API requests, 1 instance, **1 administrator**, **0 custom domains**, 1 day audit trail | Paid tier — required for a custom domain and for more than one administrator |
 | **GitHub Actions** | Free | **Unlimited on public repositories** — standard runners consume no minutes. Private: 2,000 min/month | Metered only for private repos or larger runners. Team $4/user/month |
@@ -89,8 +89,8 @@ charges**, by line — build CPU minutes $0.21, Fluid Active CPU $0.02, observab
 function storage $0.01, ISR writes $0.01, Fluid provisioned memory $0.01; function invocations,
 fast origin transfer, CDN requests and deployment storage $0.00. Deployments are the spend;
 serving the site is cents. The $20 credit is **Pro's**: the team moved to Pro on 2026-09-30 for the
-function quota before the race, one seat at $20 a month, and goes back to Hobby only if two consecutive months
-show under 3 Active CPU-hours (§ (c) Vercel after December, «The fit»; October paced 6.9 against Hobby's 4, and going over on Hobby pauses the site for about 30 days) — the credit absorbs the usage, the seat is the bill.
+function quota before the race, one seat at $20 a month, and goes back to Hobby once the site answers from Azure
+(§ (c) Vercel after December; October used 6.78 Active CPU-hours against Hobby's 4, and going over on Hobby pauses the site for about 30 days) — the credit absorbs the usage, the seat is the bill.
 
 **Review in December 2026.** Launch is not assumed permanent. The owner may return Neon to Free
 after comparing the invoices with actual use. Nothing changes automatically: at the review,
@@ -280,10 +280,11 @@ and no code change. A `*.vercel.app` host cannot be verified, because its DNS is
 
 ### 3. Vercel Hobby is non-commercial, and the club may not stay non-commercial
 
-Vercel's fair-use guidelines say Hobby teams are "restricted to non-commercial personal use only"
-and that asking for donations "fall[s] under commercial usage" (`DECISIONS.md`, hosting). A club
-site taking no money is a grey area. **The day the club charges an entry fee or adds a donate
-button, this stops being grey.**
+Vercel's terms allow Hobby for "personal or non-commercial use" (§ 4, read 2026-12-22; the fair-use page no longer
+carries the section quoted below under «The commercial clause, precisely», which said that asking for donations is not
+commercial and that advertising a sale is). A club site taking no money is a grey area. **The day the club charges
+an entry fee, this stops being grey.** Once the site answers from Azure (`docs/AZURE.md` Part 3), what is left on
+Vercel is a copy nobody visits.
 
 **Lift:** Vercel Pro, or the fallback already chosen and recorded — Render Free in Frankfurt,
 which runs the literal `yarn start` contract and needs no code change, because BR-REQ-101-01
@@ -816,7 +817,12 @@ saving is not money (Neon's storage is 1.4 cents) but the amount of personal dat
 | logs and firewall | runtime logs for 1 hour; up to 3 custom firewall rules and 3 IP blocks |
 | commercial use | «restricted to non-commercial personal use only»; **asking for donations does not count**, but «advertising the sale of a product or service» and «receiving payment to create, update, or host the site» do (vercel.com/docs/limits/fair-use-guidelines § Commercial usage) |
 
-**The fit.** Everything fits with room except **Active CPU** (the table above: 6.9 CPU-hours at the October
+**Decided 2026-12-22: Hobby once the site answers from Azure, before the seat renews on 2027-01-28**
+(`docs/AZURE.md` Part 3 § The seat). The rule below never came true: Active CPU was 6.78 hours in October, 7.52 in
+November and 4.07 on 1–22 December, both projects together, against Hobby's 4. December's bill was the seat alone, $20:
+the usage, $12.18 by the 22nd, is inside its credit.
+
+**The fit (2026-10-16).** Everything fits with room except **Active CPU** (the table above: 6.9 CPU-hours at the October
 pace against 4), and a pause would take the site down. **Decision rule proposed: go back to Hobby in
 December only if two consecutive months show under 3 CPU-hours (read on `/devs` → «Vercel: consumul lunii»);
 otherwise stay on Pro — $20 a month, one seat — and apply the levers below to bring the usage back inside
