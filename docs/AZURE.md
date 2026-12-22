@@ -1,12 +1,13 @@
 # Moving to Azure: the plan (2026-11-08)
 
-**Status (2026-12-17): decided; QA's database runs on Azure, production's on Neon.** The owner
+**Status (2026-12-22): QA's database and a copy of QA's site run on Azure; production is on Neon and Vercel, and
+moves by 2027-01-28** (Part 3). Decided 2026-12-09 and 2026-12-17: the owner
 chose code and QA resources for three
 pieces: email, the database and member sign-in. Today's providers stay as the backup (§ The owner's decisions,
 2026-12-09). On 2026-12-17 he added a second copy of the site on Azure beside Vercel (Part 3) and a kept
 record of the grant's balance (Part 6), and asked when the database moves (§ The owner's decisions,
-2026-12-17). One paid resource exists: QA's database server, which QA's site has read since that day
-(§ Access, What exists; Part 2 § QA's move). Written for the owner, who decides, and for the session that
+2026-12-17). Two paid resources exist: QA's database server, which QA's site has read since that day
+(§ Access, What exists; Part 2 § QA's move), and since 2026-12-22 the App Service plan (Part 3). Written for the owner, who decides, and for the session that
 carries it out. The facts below were read from the providers' own pages on 2026-11-08 and the prices again on
 2026-12-09 (§ Sources); a price or a limit is re-read before anyone relies on it. Where this plan and
 `docs/PLATFORM.md` disagree, PLATFORM records what runs and this records what is proposed.
@@ -129,7 +130,7 @@ and nobody is told when it runs low.
 
 | Item | Today | After |
 | --- | --- | --- |
-| Azure App Service, Linux Basic B1: €0.0164 an hour; one plan runs QA's copy and production's | — | about €12, from the grant |
+| Azure App Service, Linux Basic B1: €0.0164 an hour; one plan runs QA's copy, since 2026-12-22, and production's | — | about €12, from the grant |
 | Azure Functions, Consumption: the first 400,000 GB-seconds and 1,000,000 executions a month are free | — | €0 |
 | A read-only identity and a weekly reading of the balance | — | €0 |
 | Azure Application Insights and its Log Analytics workspace, the site's visits (Part 7, 2026-12-22): the first 5 GB taken in a month are free and 90 days are kept free; each environment's workspace stops taking in at its daily cap, 0.023 GB on QA, and the site passes on only so many pages a minute | — | €0 |
@@ -140,8 +141,9 @@ and nobody is told when it runs low.
 its expiry date into Part 6's table, the pool variable onto `qa`, QA's database on Azure. (3) The club starts
 on the privacy notice. (4) A week on QA, with the email road and member sign-in joining as their code lands
 (Parts 1 and 5). (5) Production's database. (6) The read-only identity, the weekly reading and the row on
-`/admin/tasks` (Part 6). (7) The second copy of the site on QA, then production's (Part 3). (8) After a month
-with both hosts, the decision on Vercel's seat.
+`/admin/tasks` (Part 6). (7) The second copy of the site on QA, then production's (Part 3). (8) ~~After a month
+with both hosts, the decision on Vercel's seat.~~ Since 2026-12-22 the month is dropped and the seat ends by
+2027-01-28 (Part 3).
 
 ## The owner's decisions (2026-12-09)
 
@@ -500,7 +502,14 @@ pinger's monitors are unchanged. `/devs` on QA shows no Neon panel while the two
 secret, retarget the two Neon variables to production, redeploy. Rows written on Azure since the move are
 dumped and restored the other way first, or given up: it is QA.
 
-### Production's region (decided 2026-12-17)
+### Production's region (decided 2026-12-17; amended 2026-12-22)
+
+**Amended: beside the site, in Warsaw.** The decision below was for a site that stays on Vercel. It is to answer from
+Azure instead, in Warsaw (Part 3), 38 ms from a database in Dublin, and each question of a registration pays that
+while it holds the event's lock. So production's server is asked for in **Poland Central**, B1ms at €0.0181 an hour,
+about €13 a month, and €4 for its 32 GB. Azure lists it as open there and accepts the template, which it also did for the regions that then
+refused (§ What the first copy taught, 1), so only the creation tells. If it refuses, North Europe stands. The
+privacy notice's template names both places (§1127), so one approval covers either.
 
 **North Europe for the database, and Vercel's function region `dub1` (Dublin) beside it**, set on the
 production project the night of production's move, with its new `DATABASE_URL`. Until then production's
@@ -530,37 +539,46 @@ there.
 Connections against the server's 35. The server's CPU credits. An email leaving through the outbox, a
 registration from the form to the desk, the backoffice's lists. How long real pages take.
 
-## Part 3: a second copy of the site on Azure, beside Vercel (2026-12-17)
+## Part 3: the site on Azure App Service, beside Vercel (2026-12-17; QA's copy since 2026-12-22)
 
 Until 2026-12-17 this part read «hosting, only if Vercel Hobby does not fit» and prepared nothing. The owner
 then decided to keep both: «I wanna keep both vercel and azure stuff, like azure functions, app services».
-So nothing is taken from Vercel. It goes on serving the club's domain, with its builds, its previews and
-`yarn ship` as they are. Azure holds a complete second copy of the same release in Germany West Central,
-beside the database, and takes the domain only when someone turns one DNS record.
+On 2026-12-22, over Vercel's bill: «when can I move to free?». The answer, that a month with both hosts came
+first, got «why so long?????», and the question whether to start, «yas man! wtf are you waiting for???». So
+that month is dropped and the aim is a date: **the site answers from Azure, and Vercel is on its free
+plan, before the seat renews on 2027-01-28** (§ The seat).
 
-### What Azure gives (read 2026-12-17)
+**Where it stands (2026-12-22).** QA's copy runs in Warsaw, at the address Azure gave it. Vercel serves both
+domains as before. Next, in order: QA's domain turned to the copy for a few days; production's database, from
+2026-12-26 (Part 2); production's copy; production's domain; Vercel's plan.
 
-- **App Service on Linux, Basic B1:** €0.0164 an hour, about €12 a month, always running. One plan runs
-  several apps, so QA's copy and production's share it. B2 is €0.0329 an hour, about €24.
+### What Azure gives (read 2026-12-17 and 2026-12-22)
+
+- **App Service on Linux, Basic B1:** €0.0164 an hour, about €12 a month, always running, the same price in
+  every region read. One plan runs several apps, so QA's copy and production's share it.
+- **Warsaw (Poland Central), because North Europe refuses.** The subscription's limit for a small App Service
+  server is 0 in North Europe, Germany West Central, UK South, Switzerland North and Norway East, and a
+  request for one in North Europe was refused the same minute («QuotaNotAvailableForResource»). It is 30 in
+  Poland Central, West Europe, Sweden Central, Italy North and Austria East. Warsaw is the nearest of them to
+  Brașov: 31–36 ms, against Dublin's 51.
+- **A busier day costs a day.** Node answers on one processor, so a stronger one helps and a second does not:
+  P0v3 is €0.0811 an hour, about €2 for the day registration opens, and the plan goes back to B1 the next day.
 - **The Free tier (F1) cannot answer on the club's domain:** a custom domain needs the Shared tier at least
   and its free managed certificate needs Basic (Microsoft's tutorial, § Sources).
-- **Node runs without a container:** the built-in runtime is set with `NODE:26` in Microsoft's own example;
-  `az webapp list-runtimes --os linux` confirms it the day the app is created. So no Dockerfile and no image
-  registry (Container Registry Basic would be €0.1519 a day, about €4.60 a month).
-- **Container Apps, the earlier choice, stays the second option.** Its Consumption plan gives each
-  subscription 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests a month free, and an app
-  scaled to zero is charged nothing. It needs the Dockerfile and a registry, and the first visitor after a
-  quiet hour waits for a cold start. Take it only if B1 proves too small.
+- **Node runs without a container:** `NODE|26`. So no Dockerfile and no image registry (Container Registry
+  Basic would be €0.1519 a day, about €4.60 a month).
+- **Container Apps stays the second option.** The subscription may have it in North Europe, but it is billed by
+  use, needs the Dockerfile and a registry, and scaled to zero it makes the first visitor wait.
 - **Azure Functions, Consumption:** the first 400,000 GB-seconds and 1,000,000 executions a month are free.
 
 ### Which host does what
 
 | | Vercel | Azure App Service |
 | --- | --- | --- |
-| The club's domain | answers it, as today | waits at its own Azure address until the DNS record is turned |
-| A release | Vercel's Git integration, as today | a GitHub Actions job deploys the same commit, after the release's migration |
+| The club's domain | answers it until the DNS record is turned | then answers it, and Vercel waits as the way back |
+| A release | Vercel's Git integration, as today | `.github/workflows/azure-site.yml` sends the same commit, after the release's migration |
 | The database, the bucket, email | one set of variables | the same values: both hosts read the same database |
-| The jobs' clock | the pinger calls the domain, so the host on the domain runs the jobs | runs no job while it waits: nobody calls it |
+| The jobs' clock | the pinger and GitHub's backstop call each project's own `vercel.app` address (`SETUP.md` §40) | runs no job while it waits: nobody calls it. The calls are moved with the domain (§ Turning a domain, 5) |
 | Previews, `/devs`' Vercel readers | as today | none; `/devs` says which host answered |
 
 **Azure Functions: nothing in the application needs one.** The two jobs are HTTP endpoints an outside clock
@@ -571,56 +589,84 @@ health monitors stay outside Azure: a monitor inside the thing it watches report
 The nightly copy into Neon (2026-12-09) needs `pg_dump`, which a function does not carry: it is a scheduled
 GitHub Actions job.
 
-### The code: one PR, off by default
+### The code (`DECISIONS.md` §1127)
+
+Vercel's build is unchanged: everything below answers only in the copy's own build, or only where Azure names
+its site to the process.
 
 | Where | What |
 | --- | --- |
-| `next.config.ts` | `output: "standalone"` only when a build variable asks for it, so Vercel's build is unchanged |
-| `.github/workflows/` | One job: build on Linux (so `sharp` is the server's), zip the standalone build with `public/` and `.next/static`, deploy it. It runs after the migration, as `scripts/wait-for-migration.mjs` makes Vercel's build wait |
-| The app's settings | The Vercel project's variables, with `APP_BASE_URL` the club's address. The start command is the standalone server, on the `PORT` Azure gives |
-| `src/modules/public-cache/cache.ts` | Nothing: off Vercel its key is one per process, which fits one instance |
-| `/api/health`, `/devs` | Which host answered |
-| Docs | The `CLAUDE.md` stack table, PLATFORM (hosting, cost), SETUP, a `DECISIONS.md` section and `CHANGELOG.md` |
+| `next.config.ts` | `BUILD_STANDALONE=1` packs Next's own server with only the packages it uses: 118 MB, sent as 43. It also adds what Vercel's front sends by itself, two years of HTTPS, and `noindex` at any address but the club's |
+| `src/proxy.ts` | the visitor's address as Azure saw it (below, 3) |
+| `src/app/api/locale/route.ts` | the language switch sends a path without a host: a server of our own knows itself as `0.0.0.0` |
+| `site-visits/reader.ts` | «Vizitatori» reads its figures with the identity the copy carries (Part 7) |
+| `.github/workflows/azure-site.yml` | builds on Linux, sends, waits until this commit answers. Off until `AZURE_SITES` names the branch (`SETUP.md` §51) |
+| `scripts/azure-start.sh` | how the copy starts: the packed site opened on the server's own disk |
+| `scripts/wait-for-migration.mjs --ask <address>` | the workflow waits for the release's migration as Vercel's build does, with no database password: it asks the running copy |
+| The app's settings | the Vercel project's variables, and `AUTH_URL`, without which Auth.js trusts no host outside Vercel |
 
-The application imports no Vercel package, and four files read a Vercel variable (`/devs`, the cache's key,
-`src/proxy.ts`, the migration wait). Each already has an answer without it.
+### What QA's copy taught (2026-12-22)
 
-### Open questions to settle on QA
+1. **A release leaves no gap.** The previous release went on answering until the new one was ready, 2 minutes
+   and 11 seconds after it was sent; asked every second meanwhile, none of 146 questions failed. A changed
+   setting starts the site the same way. **`az webapp restart` does leave a gap, about a minute and a half:** to
+   start the site afresh, change a setting or send the release again.
+2. **A cookie of its own.** Azure's front put `ARRAffinity` on every answer, against the privacy notice's
+   words. It is for several instances and there is one, so it is off: `--client-affinity-enabled false`.
+3. **`x-forwarded-for` begins with the visitor's own words.** Azure keeps what the visitor sent and adds the
+   address it saw at the end, with the port; Vercel writes the header whole. A signature keeps that address
+   and the bot check sends it, so on Azure the proxy hands on the last entry, without the port.
+4. **The site is not told when it is stopped.** An email still being sent after a response stays in the outbox
+   for the next run, as when Vercel ends a function.
+5. **The database belongs beside the site.** From Warsaw one round trip to Dublin takes 38 ms; side by side it
+   is about one. A page makes several in a row, and a registration makes them while it holds the event's lock,
+   so a busy opening would wait on the distance. Hence Part 2 § Production's region, amended.
+6. **One small server is enough for the club's days.** 237 MB of memory; ready 14 seconds after its start; a kept
+   page in 37–50 ms and 12–28 pages a second with twenty readers at once (the same build and the same size,
+   measured in a container). Next loads every page at the start, so memory is steady rather than growing.
+7. **The page cache starts empty at every start**, on purpose: Next forgets at a restart what had expired, and
+   a page kept from before would be shown for up to a day. The start script opens the site afresh each time.
 
-1. **The certificate before the turn.** App Service's free certificate is validated through the name's own
-   record, so a name still pointing at Vercel probably cannot have one waiting. Then either a certificate
-   validated through DNS is uploaded beforehand, or the turn accepts the minutes the issue takes.
-2. **The outbox after the response.** The request that queues an email drains the outbox with `after()`.
-   Prove on QA that an email leaves from App Service as it does from Vercel.
-3. **The Azure address stays out of search.** Canonical addresses already derive from `APP_BASE_URL`; a
-   request to any other host also gets `X-Robots-Tag: noindex`.
-4. **Staff sign-in** returns to the club's domain, so it is tested only while QA's own record points at
-   Azure, for a day.
-5. **Memory:** two copies of the application in B1's 1.75 GB.
-6. **One instance only.** The page cache is on the instance's disk; a second instance needs a shared store.
-7. **The region, again.** Azure lists Basic B1 on Linux in Germany West Central for this subscription, and it
-   listed the database's size in regions that then refused it (Part 2 § What the first copy taught). The
-   copy of the site goes where the database is, so the database's region is settled first.
+### Still to settle on QA
 
-### Turning the domain, and back
+1. **An email leaves from the copy** as it does from Vercel.
+2. **Staff sign-in** returns to the club's domain, so it is tested only once QA's own record points at Azure.
+3. **One instance only.** The page cache is on the instance's disk; a second instance needs a shared store.
 
-One DNS record moves the club's domain from Vercel to the Azure copy, and the same record moves it back.
-Both read the same database, so no data moves and nothing is frozen. The record's lifetime is lowered a day
-before a planned turn. QA's record is turned first, for a day, and the participant journey walked end to
-end. Production's is turned once as a rehearsal at a quiet hour, on the owner's word, and turned back.
+### Turning a domain, and back
+
+One DNS record moves a domain from Vercel to the copy, and the same record moves it back. Both hosts read the
+same database, so no data moves and nothing is frozen. QA's is turned first, for a few days, and the
+participant's journey walked end to end; production's at a quiet hour, on the owner's word that day.
+
+1. **The certificate goes first, or nobody gets in.** Vercel has told every browser that visited to use HTTPS
+   alone for two years, and Azure's free certificate can be issued only once the name already points at it. So
+   beforehand: the `asuid` TXT record (the app's own verification id), the name added to the app, a
+   certificate validated through DNS uploaded and bound. After the turn the free one replaces it and renews
+   itself; the uploaded one does not.
+2. **The record's lifetime is lowered** a day before, so a turn back is minutes.
+3. **The copy is started afresh** right before (what QA's copy taught, 1): the two hosts keep their own pages
+   and neither hears of the other's changes. For the same reason nobody edits an event during the turn, and
+   Vercel is redeployed if the record is turned back.
+4. **The record is turned**, and `yarn smoke` asks the domain. **`www` stays where it is**: its redirect to the
+   `.com` is Vercel's (`SETUP.md` §26), and on Azure it would be a second site.
+5. **The jobs are turned the same hour.** They do not follow the domain: cron-job.org's pings of that environment
+   and GitHub's `PRODUCTION_APP_BASE_URL` or `QA_APP_BASE_URL` name a host's own address (`SETUP.md` §40). They
+   get the app's `azurewebsites.net` one, with the same `JOB_SECRET`, and so does the health monitor that asks the
+   host behind the name, or an outage on Azure would read as a dead name. Left on Vercel they would still run, but
+   each host remembers by itself when the next job is due, so Vercel would not hear of a registration made on
+   Azure: its reminder, or the place it frees, could wait until the next night. Turned back, they go back too.
 
 ### The seat
 
-After the database and email, Vercel's seat is the card's whole bill: $20 a month. After a month with both
-hosts running, one of two things ends it:
+After the database and email, Vercel's seat is the card's whole bill: $20 a month, renewed on the 28th. The
+free plan stops a site that passes 4 processor hours a month, and the two sites used 6.8 in October, 7.5 in
+November and 4.1 by 2026-12-22 (`docs/PLATFORM.md` § (c)), so they cannot be on it while they answer the
+domains. Once the copies answer, Vercel's projects keep `www`'s redirect and little else, and fit with room. The
+owner presses «Cancel Pro» before 2027-01-28; nothing else at Vercel changes, and it stays the way back.
 
-- **Hobby fits** (PLATFORM § (c): two consecutive months under 3 Active CPU-hours). Vercel returns to Hobby
-  and still answers the domain; Azure is the way back if Hobby pauses the site.
-- **Hobby does not fit.** The Azure copy answers the domain and Vercel returns to Hobby as the copy nobody
-  visits, where its Active CPU cap is out of reach.
-
-Either way Hobby's non-commercial clause (PLATFORM § 3) still has to be answered. Until one of the two holds,
-Pro stays.
+Its terms allow the free plan for «personal or non-commercial use» (PLATFORM § 3): a waiting copy of a
+non-profit club's site sells nothing.
 
 ## Part 4: staff sign-in stays on Zitadel
 
@@ -692,9 +738,9 @@ group gets a row here the day it is made.
 
 | Resource group | Region | What it holds | What it costs | Spent to 2026-12-17 |
 | --- | --- | --- | --- | --- |
-| `rg-brasovrunners-qa` | Germany West Central (the server: North Europe) | QA's database, `psql-brasovrunners-qa-northeurope`, B1ms, since 2026-12-17; the site's visits, `log-brasovrunners-qa` and `appi-brasovrunners-qa`, since 2026-12-22 (Part 7) | about €16 a month: €12 by the hour plus 32 GB of storage (§ What exists); the visits €0, capped under the free 5 GB | €0 billed yet: a day's usage arrives the next day |
+| `rg-brasovrunners-qa` | Germany West Central (the server: North Europe) | QA's database, `psql-brasovrunners-qa-northeurope`, B1ms, since 2026-12-17; the site's visits, `log-brasovrunners-qa` and `appi-brasovrunners-qa`, and who may read them, `id-brasovrunners-qa-visits`, since 2026-12-22 (Part 7); QA's copy of the site, `app-brasovrunners-qa`, since the same day (Part 3), on the shared plan below | about €16 a month: €12 by the hour plus 32 GB of storage (§ What exists); the visits €0, capped under the free 5 GB | €0 billed yet: a day's usage arrives the next day |
 | `rg-brasovrunners-production` | Germany West Central | nothing yet; production's database goes here (Part 2 § Production's region) | — | €0 |
-| `rg-brasovrunners-shared` | Germany West Central | `bvrmembri`, the External ID directory for members' sign-in (Part 5) | free up to 50,000 monthly users | €0 |
+| `rg-brasovrunners-shared` | Germany West Central (the plan: Poland Central) | `bvrmembri`, the External ID directory for members' sign-in (Part 5); `asp-brasovrunners-polandcentral`, the App Service plan both copies of the site run on, since 2026-12-22 (Part 3) | the directory free up to 50,000 monthly users; the plan about €12 a month | €0 |
 | `rg-foto-ai-us` | East US 2 (the account: Sweden Central) | `bvr-foto-ai`, Azure AI Foundry, two image models (FLUX.1-Kontext-pro, FLUX.2-pro), the race photos' edits, outside the platform | per image only, nothing while idle | **€51.54** (November) |
 | `rg-foto-ai` | West Europe | empty | — | €0 |
 | `dashboards` | East US | the portal's «costs» dashboard | free | €0 |
@@ -799,8 +845,8 @@ az resource list -g rg-brasovrunners-qa -o table     # the two, and later the ac
 
 A user-assigned managed identity, free, that Azure lets do **one** thing: read this one Application Insights resource (the role `Reader`, on that
 resource and nowhere else). It trusts the statement Vercel signs for the project's production deployment, so there is no secret to keep,
-leak or renew. It is made only on the owner's word: until then the pages are counted and «Vizitatori» says what it is missing. The steps and
-their values: `SETUP.md` §50.
+leak or renew. Made for QA on 2026-12-22, on the owner's word; production's waits for its turn. QA's copy of the site on Azure (Part 3) carries the same
+identity itself and asks with it, with no statement from Vercel. The steps and their values: `SETUP.md` §50.
 
 ## Sources (read 2026-11-08)
 
@@ -822,6 +868,19 @@ their values: `SETUP.md` §50.
 - Azure Retail Prices API (read 2026-12-09, EUR, `germanywestcentral`: PostgreSQL Flexible Server B1MS,
   B2S, storage and backup; Entra External ID; read 2026-12-17: App Service Basic on Linux B1 and B2,
   Functions, Container Apps, Container Registry Basic): https://prices.azure.com/api/retail/prices
+
+Read 2026-12-22 (Part 3):
+
+- App Service, moving an active domain without a gap (the `asuid` record, the certificate first):
+  https://learn.microsoft.com/en-us/azure/app-service/manage-custom-dns-migrate-domain
+- App Service, certificates (the free one only after the name points at the app):
+  https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate
+- App Service, managed identities (what the site asks, and with which header):
+  https://learn.microsoft.com/en-us/azure/app-service/overview-managed-identity
+- App Service, deploying from GitHub Actions (the role `Website Contributor` on one app):
+  https://learn.microsoft.com/en-us/azure/app-service/deploy-github-actions
+- Next.js, the packed server, and running it oneself: https://nextjs.org/docs/app/api-reference/config/next-config-js/output and
+  https://nextjs.org/docs/app/guides/self-hosting
 
 Read 2026-12-22 (Part 7):
 

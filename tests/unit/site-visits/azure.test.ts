@@ -202,6 +202,29 @@ describe("§1126 reading the visits with no password", () => {
     expect(asked).toHaveLength(0);
   });
 
+  it("on Azure App Service asks with the identity the site carries, and only there (§1127)", async () => {
+    vi.stubEnv("IDENTITY_ENDPOINT", "http://169.254.129.5:8081/msi/token");
+    vi.stubEnv("IDENTITY_HEADER", "the-hosts-key");
+    try {
+      const { asked, fake } = answers(signedIn(), Response.json({ tables: [table([["clock", "2026-12-22", "", null, null, null]])] }));
+      expect(await readVisits(env, 7, null, fake)).toMatchObject({ ok: true });
+      const { origin, pathname, searchParams } = new URL(asked[0].url);
+      expect(origin + pathname).toBe("http://169.254.129.5:8081/msi/token");
+      expect(Object.fromEntries(searchParams)).toEqual({ resource: "https://api.applicationinsights.io", "api-version": "2019-08-01", client_id: env.AZURE_VISITS_READER_CLIENT_ID });
+      expect(asked[0].init.headers).toEqual({ "x-identity-header": "the-hosts-key" });
+      expect(asked[1].init.headers).toMatchObject({ authorization: "Bearer azure-token" });
+      // There Vercel's header is anybody's to send: it is not even looked at.
+      const forged = answers(signedIn(), Response.json({}));
+      await readVisits(env, 7, "somebodys-own-statement", forged.fake);
+      expect(new URL(forged.asked[0].url).pathname).toBe("/msi/token");
+      // Half of the pair is no identity.
+      vi.stubEnv("IDENTITY_HEADER", "");
+      expect(await readVisits(env, 7, null, answers().fake)).toEqual({ ok: false, reason: "no-identity" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("answers a refusal with its reason, never with the message around it, and never throws", async () => {
     const told = async (...given: Response[]) => {
       const answer = await readVisits(env, 7, "host-statement", answers(...given).fake);

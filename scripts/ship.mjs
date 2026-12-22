@@ -3,7 +3,7 @@
  * Ship one small batch to production, end to end — the release step of `docs/DISPATCHER.md`.
  *
  * Usage: yarn ship <batch PR> <new baseline> <previous baseline> "<release title>"
- *        yarn ship 163 BR-V5.93-2026-12-22 BR-V1.81-2026-09-24 "the listing cards and the partner marker"
+ *        yarn ship 163 BR-V5.94-2026-12-22 BR-V1.81-2026-09-24 "the listing cards and the partner marker"
  *
  *   1. waits until production reports the previous baseline: one release at a time;
  *   2. waits for the batch PR's checks to settle (§426), stops unless green, merges it into `qa`
@@ -358,7 +358,7 @@ clock.step(`${NEW} on production`);
 console.log(`== waiting for ${NEW} on production`);
 const live = await productionReports(NEW, 20, 60);
 if (live.status !== "expected") {
-  const hint = live.judged?.kind === "other-build" ? " — check Vercel's production deployment" : "";
+  const hint = live.judged?.kind === "other-build" ? " — check production's deployment: Vercel's, or Actions → azure-site once Azure answers the domain" : "";
   stop(`production did not report ${NEW} in time — ${live.line}${hint}`);
 }
 // One deep call, now that the new build answers: the database, the schema and the jobs (§577).

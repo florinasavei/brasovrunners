@@ -199,6 +199,10 @@ it is the authority, this is the summary):
     expired. Say yes or no to each DNS record before it is added (the email domain's verification, SPF and DKIM; Mailgun's
     stay). Check that Mailgun is on Free (item 24): after the move it stays as the fallback road, not closed. Before
     production: the club approves a privacy notice naming Microsoft as email provider, database host and members' sign-in.
+    **Since 2026-12-22 the site moves too, and Vercel's seat ends by 2027-01-28** (`docs/AZURE.md` Part 3). The owner's own presses, one
+    at a time as each comes due: the line that sends QA's settings to its copy; a yes for GitHub's identity (`SETUP.md` §51, step 5) and
+    for production's database server; one approval of the privacy notice on production, which now covers the visits, the database and
+    the site; the word on the night the database moves, no earlier than 2026-12-26; the DNS records; «Cancel Pro» on Vercel.
 
 **The values behind items 10 and 11 are in `.env.local` and on both Vercel projects**, never in
 this repository — it is public, and `yarn secrets:check` blocks a commit that carries one. The

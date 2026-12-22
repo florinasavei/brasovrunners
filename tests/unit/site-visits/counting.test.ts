@@ -132,6 +132,11 @@ describe("§1126 what a page tells the site as it opens", () => {
     }
   });
 
+  it("does not call the team's own sign-in a source: from the backoffice, the first public page still names it (§1127)", () => {
+    expect(viewOf({ ...opened, referrer: "https://club-1a2b3c.eu1.zitadel.cloud/" })).toEqual({ page: "/ro/evenimente" });
+    expect(viewOf({ ...opened, referrer: "https://zitadel.cloud.example.org/" })).toMatchObject({ start: { source: "site" } });
+  });
+
   it("says nothing of a public page an email's link opened with a secret of its own (AGENTS.md §12.8)", () => {
     expect(viewOf({ ...opened, pathname: "/ro/evenimente/cros-2027", search: "?declaratie=abc123" })).toBeNull();
     expect(viewOf({ ...opened, pathname: "/ro/evenimente/cros-2027", search: "?lista=2&invite=abc123" })).toBeNull();

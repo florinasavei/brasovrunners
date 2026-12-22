@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.93-2026-12-22 -->
+<!-- PROJECT_BASELINE: BR-V5.94-2026-12-22 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.93-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.94-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33198,3 +33198,23 @@ Baseline `BR-V5.92-2026-12-22`.
 **Refused.** Google Analytics (§1105). Vercel Web Analytics: the owner's no, on the host the club is leaving. Microsoft's own browser library: it writes cookies and gives each reader a number. A table of our own: every page view would keep the database awake. A consent banner for this: nothing is stored and nobody is recognised. The number of readers shown on the public site: the club asked to see it, not to show it.
 
 Baseline `BR-V5.93-2026-12-22`.
+
+## 1127. The site runs a second time on Azure App Service, QA's copy first, so that Vercel's seat can end by 28 January
+
+**The owner, 2026-12-22,** over Vercel's bill: «this is my current vercel ost, when can I move to free?» Told that the site first has to answer from Azure and that a month with both hosts was planned: «why so long?????» Asked whether to start, with a small server at about €12 a month from the nonprofit credit: «yas man! wtf are you waiting for???»
+
+**Decision.** The month with both hosts is dropped. The site is built a second time as a complete server of its own and runs on Azure App Service: QA's copy since 2026-12-22, production's next. When both answer their domains, Vercel goes to its free plan, before its seat renews on 2027-01-28, and stays the way back (`docs/AZURE.md` Part 3, `SETUP.md` §51).
+
+**Vercel's build does not change.** `BUILD_STANDALONE=1` asks for the packed server, and what Vercel's front does by itself is answered in one place each. The copy's build adds two years of HTTPS, and `noindex` at any address but the club's. The visitor's address is the one Azure saw: Azure keeps what the visitor wrote in `x-forwarded-for` and adds its own word last, with the port, while the first entry is what a signature keeps (§771) and the bot check sends. The language switch sends a path without a host, because a server of our own knows itself as `0.0.0.0`. `AUTH_URL` is set, or Auth.js trusts no host there. Azure's own cookie, `ARRAffinity`, is off: the privacy notice promises none like it.
+
+**Each release reaches the copy by itself, once the owner allows it.** `.github/workflows/azure-site.yml` builds the same commit, waits for the release's migration by asking the copy that is running, sends it and waits until it answers. It is off until a repository variable names the branch, holds no password, and until a domain is turned nothing waits for it: a red run leaves the site and the copy as they were. A release leaves no gap: asked every second while one replaced another, none of 146 questions failed.
+
+**In Warsaw.** Azure refuses this subscription a small server in North Europe, beside QA's database, and refused the request for one. Warsaw costs the same and is nearer to Brașov. One round trip from there to a database in Dublin takes 38 ms, and a registration makes several while it holds the event's lock, so production's database is to live beside the site (`docs/AZURE.md` Part 2, amended). The privacy notice's template therefore names Warsaw beside Dublin, and the site among what moves to Microsoft, with Vercel as its standby: one approval still covers every move (§1125). It also says the hosting's log is kept at most one day: the hour it said was the free plan's, and the paid one keeps a day.
+
+**Beside it, «Vizitatori» (§1126)** no longer calls the team's own sign-in a source: from the backoffice, the first public page still named it.
+
+**Refused.** The free tier: it cannot answer on the club's domain. Container Apps: billed by use, and it needs an image registry. Two servers, or a staging slot: a release already leaves no gap. A container of our own: Azure runs Node itself. Asking GitHub to keep the built site between two jobs: the repository is public, and the build carries the key that seals the forms' actions.
+
+**Not proved yet:** an email leaving from the copy, and staff sign-in there, which returns to the club's domain and so waits for QA's own record to point at Azure.
+
+Baseline `BR-V5.94-2026-12-22`.

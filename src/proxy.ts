@@ -13,6 +13,7 @@ import {
 import { resolveMovedBackofficePath } from "@/i18n/moved-paths";
 import { routing } from "@/i18n/routing";
 import { REQUEST_PATH_HEADER } from "@/modules/resilience/domain/resting-page";
+import { addressAzureSaw } from "@/shared/http/seen-address";
 import { isPrivatePath } from "@/shared/security/private-paths";
 
 // Next.js 16 renamed middleware.ts to proxy.ts; the runtime is Node.js only.
@@ -99,6 +100,9 @@ export default function proxy(request: NextRequest) {
   */
   try {
     request.headers.set(REQUEST_PATH_HEADER, `${url.pathname}${url.search}`);
+    // On Azure App Service (§1127) the visitor's address is handed on as Vercel hands it: one address, the host's own word.
+    const seen = addressAzureSaw(request.headers.get("x-forwarded-for"));
+    if (seen) request.headers.set("x-forwarded-for", seen);
   } catch {
     // Headers the runtime keeps read-only: the resting page then brings the reader to the root.
   }
