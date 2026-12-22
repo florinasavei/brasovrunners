@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.95-2026-12-22
+
+- **«www» can be answered from Azure** — the copy's own build sends it to the club's address with the page asked for, as Vercel does, so the club's old links keep working after Vercel's paid plan ends. Nothing changes on the site today. §1128.
 ## BR-V5.94-2026-12-22
 
 - **The site can run on Azure as well as on Vercel** — QA's copy answers from Warsaw, sent as a complete server of its own, and a release replaces the previous one there without a gap. Production's follows, then the domain, then Vercel's free plan. The privacy notice's template names the move and the place, so the club approves it once. «Vizitatori» no longer lists the team's own sign-in among the sources. Vercel's build is unchanged. §1127.

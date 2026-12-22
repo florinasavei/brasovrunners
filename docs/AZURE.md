@@ -407,8 +407,13 @@ move removes `NEON_API_KEY` and `NEON_PROJECT_ID` and needs no code for this. Re
 The database is about 0.04 GB (PLATFORM § (a)), so dump and restore take a minute or two. The window is
 for checking.
 
-1. **Freeze.** For production, pick 03:00 Romania time. Pause the external pinger's monitors, and on every
-   event open for registration untick «Înscrieri publice deschise» (§906).
+1. **Freeze.** (Corrected 2026-12-22.) Unticking «Înscrieri publice deschise» closes the public form alone: staff, the
+   jobs and Mailgun's reports go on writing. Nor does taking the role's rights away stop anything on Neon, whose roles
+   may write to all data whatever they are granted. What does is **a lock on every table** (`exclusive` mode), held by one
+   session on Neon's direct address: pages are read and the dump is taken, and no write passes. Tried on QA's old
+   database that day: 71 tables held, a write refused, a full dump in six seconds. Before it, no email may be half
+   sent (`PROCESSING` in the outbox). A write that meets the lock waits on it, so the site must have left this database
+   before the lock is let go. Any quiet hour after the jobs' run at :00 serves, and GitHub's backstop is switched off for it.
 2. **Dump** from Neon's *direct*, non-pooled URL, with a `pg_dump` at least as new as the server:
    ```text
    pg_dump --format=custom --no-owner --no-privileges --dbname "$NEON_DIRECT_URL" --file br.dump
@@ -425,7 +430,10 @@ for checking.
 6. **Unfreeze:** tick the events again and resume the monitors. Then walk through one registration, one
    email and the desk.
 7. **Keep Neon as the standby** (2026-12-09, replacing «delete after 14 days»): move it to the Free plan, and
-   from the next night a job copies Azure into it with the same dump and restore, direction reversed.
+   from the next night a job copies Azure into it with the same dump and restore, direction reversed. **That job is not
+   built.** Until it is, what stays on Neon never hears of a deletion, and the privacy notice promises that a backup outlives one by
+   14 days at most: so the old data, and the move's dump files, are deleted within 14 days of the move. The Neon role's
+   password is changed once the move is checked: the old deployments still hold it.
 
 **Rollback:** inside the window, put Neon's URL back and redeploy, because Neon was not written to. After
 the window, Neon holds last night's copy: put its URL back for an outage, or dump and restore the newest rows
@@ -535,9 +543,21 @@ Dublin, and said nothing about production. Since the afternoon of 2026-12-17, QA
 beside its database; the setting takes effect at QA's next deployment, and the week's timings count from
 there.
 
-**What the week watches.** The first migration to land on `qa`, which is the first real use of the secret.
+**What the week watches.** (Each settled by a check, not by more days: § What was settled on 2026-12-22.) The
+first migration to land on `qa`, which is the first real use of the secret.
 Connections against the server's 35. The server's CPU credits. An email leaving through the outbox, a
 registration from the form to the desk, the backoffice's lists. How long real pages take.
+
+**What was settled on 2026-12-22**, when the owner asked «can't we speed up the process?»: the 26th was caution, five
+quiet days on QA had shown what days can show, and the rest is a check of minutes.
+
+- **GitHub's migration job reaches the Azure database.** Run by hand on `qa` with nothing to apply: green. A
+  migration that changes something is still to land.
+- **Connections:** 26 at most in a day, against 35, with both hosts attached and every page read twice for the
+  comparison. **Processor credits** rose to their ceiling and stayed. Four emails left through the outbox on the first day.
+- **The copy in Warsaw reaches** Mailgun's European address, Gmail's mail server, Turnstile and the staff sign-in service.
+- **The move itself** was practised with production's backup of that day: 71 tables, 6,920 rows, 218 indexes and 1,104
+  constraints, two seconds, equal by every row's content and not only by its count. A changed row is found and named.
 
 ## Part 3: the site on Azure App Service, beside Vercel (2026-12-17; QA's copy since 2026-12-22)
 
@@ -548,14 +568,22 @@ first, got «why so long?????», and the question whether to start, «yas man! w
 that month is dropped and the aim is a date: **the site answers from Azure, and Vercel is on its free
 plan, before the seat renews on 2027-01-28** (§ The seat).
 
-**Where it stands (2026-12-22).** QA's copy runs in Warsaw, at the address Azure gave it. Vercel serves both
-domains as before. Next, in order: QA's domain turned to the copy for a few days; production's database, from
-2026-12-26 (Part 2); production's copy; production's domain; Vercel's plan.
+**Where it stands (2026-12-22).** QA's copy runs in Warsaw, at the address Azure gave it, and every release reaches it by
+itself. Vercel serves both domains as before.
+
+**The order, made shorter the same evening** («can't we speed up the process?»), each step on the owner's word: QA's domain,
+checked within the hour; production's copy, still reading Neon; production's domain and `www`; «Cancel Pro» before the
+period ends; the database last. The site goes before the database because only the site holds the seat, no data moves
+with it, and afterwards the database's move is one setting of one server, with the same setting as the way back.
+Meanwhile each question a page asks travels from Warsaw to Frankfurt, about 23 ms by Microsoft's table: fine for the club's
+ordinary days, so no race opens its registration in that state.
 
 ### What Azure gives (read 2026-12-17 and 2026-12-22)
 
 - **App Service on Linux, Basic B1:** €0.0164 an hour, about €12 a month, always running, the same price in
-  every region read. One plan runs several apps, so QA's copy and production's share it.
+  every region read. One plan can run several apps, but **production's copy gets a plan of its own**, €12 a month more
+  from the grant: with QA's copy alone the small server's memory stands at 80% and touches 85% at a release (read
+  2026-12-22), and the second site and its releases would not fit. Nor can a release of QA's slow the club's site then.
 - **Warsaw (Poland Central), because North Europe refuses.** The subscription's limit for a small App Service
   server is 0 in North Europe, Germany West Central, UK South, Switzerland North and Norway East, and a
   request for one in North Europe was refused the same minute («QuotaNotAvailableForResource»). It is 30 in
@@ -644,11 +672,15 @@ participant's journey walked end to end; production's at a quiet hour, on the ow
    beforehand: the `asuid` TXT record (the app's own verification id), the name added to the app, a
    certificate validated through DNS uploaded and bound. After the turn the free one replaces it and renews
    itself; the uploaded one does not.
-2. **The record's lifetime is lowered** a day before, so a turn back is minutes.
+2. **The record's lifetime is already 30 seconds** on every record (read 2026-12-22), so there is nothing to lower and no
+   day to wait: a turn back is minutes. It is free of errors only while Vercel's own certificates are valid, to
+   2027-02-15: Vercel renews them only for a name that points at it.
 3. **The copy is started afresh** right before (what QA's copy taught, 1): the two hosts keep their own pages
    and neither hears of the other's changes. For the same reason nobody edits an event during the turn, and
    Vercel is redeployed if the record is turned back.
-4. **The record is turned**, and `yarn smoke` asks the domain. **`www` stays where it is**: its redirect to the
+4. **The record is turned**, and `yarn smoke` asks the domain. **`www` is turned with it** (2026-12-22): the copy's own
+   build sends it to the club's address as Vercel does (§1128), because Vercel's free plan may stop answering (§ The seat).
+   Its name and certificate go on the app first, like the domain's. Until then its redirect to the
    `.com` is Vercel's (`SETUP.md` §26), and on Azure it would be a second site.
 5. **The jobs are turned the same hour.** They do not follow the domain: cron-job.org's pings of that environment
    and GitHub's `PRODUCTION_APP_BASE_URL` or `QA_APP_BASE_URL` name a host's own address (`SETUP.md` §40). They
@@ -662,7 +694,10 @@ participant's journey walked end to end; production's at a quiet hour, on the ow
 After the database and email, Vercel's seat is the card's whole bill: $20 a month, renewed on the 28th. The
 free plan stops a site that passes 4 processor hours a month, and the two sites used 6.8 in October, 7.5 in
 November and 4.1 by 2026-12-22 (`docs/PLATFORM.md` § (c)), so they cannot be on it while they answer the
-domains. Once the copies answer, Vercel's projects keep `www`'s redirect and little else, and fit with room. The
+domains. **Nor for some weeks afterwards:** Vercel's forum says the free plan counts the thirty days before, whatever the
+plan was then, and a team over the limit is paused, every address of it, usually for thirty days. So nothing the club
+needs may be left there when the seat ends: not the domain, not `www`, not the jobs' addresses. While it is paused the way
+back costs a month of Pro. The period in course ends on 2026-12-29 at 10:00 (read from Vercel, 2026-12-22). The
 owner presses «Cancel Pro» before 2027-01-28; nothing else at Vercel changes, and it stays the way back.
 
 Its terms allow the free plan for «personal or non-commercial use» (PLATFORM § 3): a waiting copy of a

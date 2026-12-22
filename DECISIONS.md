@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.94-2026-12-22 -->
+<!-- PROJECT_BASELINE: BR-V5.95-2026-12-22 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.94-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.95-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33218,3 +33218,17 @@ Baseline `BR-V5.93-2026-12-22`.
 **Not proved yet:** an email leaving from the copy, and staff sign-in there, which returns to the club's domain and so waits for QA's own record to point at Azure.
 
 Baseline `BR-V5.94-2026-12-22`.
+
+## 1128. «www» is answered by the copy on Azure too, so nothing the club needs is left on Vercel when its seat ends
+
+**The owner, 2026-12-22:** «can't we speed up the process?», «Basically I wanna prepare so that everything is smooth when we move» and «I want to not pay anything man». The process is the site's move from Vercel to Azure (§1127, `docs/AZURE.md` Part 3).
+
+**What was believed, and is not so.** §1127 left `www` on Vercel: its redirect to the club's address is a setting there, and Azure App Service has none. And it said Vercel's projects would fit the free plan with room once the copies answered. Vercel's forum says the free plan counts the thirty days before it, whatever the plan was then; the two projects used 7.5 processor hours in November and 4.1 by 2026-12-22, against 4 allowed; and a team over the limit is paused, every address of it, usually for thirty days. No page of Vercel's says whether a redirect goes on answering then. So `www` is treated as lost on the day the seat ends, unless it has left before.
+
+**Decision.** The copy's own build (`BUILD_STANDALONE=1`, `next.config.ts`) sends `www.` before the club's address to the address itself, for good (308), with the page and the question it carried, as Vercel's setting does. The name is derived from `APP_BASE_URL`, so no hostname is written in the code. `www.` also stops being told `noindex`, which was meant for the address Azure gave the copy: a search engine that follows the redirect is not to be told to forget it. Vercel's build is unchanged. When production's domain is turned, `www` is turned with it, its name and certificate on the app first.
+
+**Also recorded, in `docs/AZURE.md`.** Production's copy gets a small server of its own: with QA's copy alone the memory stands at 80%. The DNS records already live 30 seconds, so there is no day of waiting before a turn. And the week of watching QA is replaced by checks, each named with what it showed.
+
+**Refused.** A forward at the registrar for `www`: every browser that visited was told to use HTTPS alone for two years, so the forward would need a certificate of its own, and whether the registrar gives one is unknown. A redirect in `src/proxy.ts`: it would run on Vercel too, on every request, for a name Vercel already answers.
+
+Baseline `BR-V5.95-2026-12-22`.
