@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.93-2026-12-22 -->
+<!-- PROJECT_BASELINE: BR-V5.94-2026-12-22 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.93-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.94-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -2937,3 +2937,71 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
 
 **To stop counting**, clear `APPLICATIONINSIGHTS_CONNECTION_STRING` and redeploy: no page sends anything any more. **What one reader can do**: turn on
 «Global Privacy Control» or «Do Not Track» in the browser, and none of their pages is counted.
+
+## 51. The site's copy on Azure — App Service, and how a release reaches it
+
+The site runs a second time on Azure App Service and takes the club's domain when its DNS record is turned (`docs/AZURE.md` Part 3,
+`DECISIONS.md` §1127). Until then nothing depends on it. Per environment, QA first, in Git Bash, on the club's own profile (`docs/AZURE.md`
+§ Access). QA's was made on 2026-12-22 by steps 1–4; production's is the same with `production` for `qa`, on the same plan.
+
+```bash
+export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners" MSYS_NO_PATHCONV=1; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+G=rg-brasovrunners-qa; APP=app-brasovrunners-qa; TAGS="app=brasovrunners env=qa managed-by=az-cli funded-by=azure-grant"
+```
+
+1. **The server, once for both environments: about €12 a month from the grant**, from the hour it exists. In Warsaw: this subscription is
+   refused a small one nearer (`docs/AZURE.md` Part 3 § What Azure gives).
+
+   ```bash
+   az provider register -n Microsoft.Web                 # once per subscription, free
+   az appservice plan create -g rg-brasovrunners-shared -n asp-brasovrunners-polandcentral -l polandcentral --is-linux \
+     --sku B1 --number-of-workers 1 --tags app=brasovrunners env=shared managed-by=az-cli funded-by=azure-grant
+   ```
+
+2. **The site on it**: HTTPS alone, always awake, no cookie of Azure's, and no password that could send files to it. Azure asks
+   `/api/build-id` whether it lives, not `/api/health`, which says no for reasons a new server cures nothing of (the domain's renewal, a
+   missing setting), and Azure replaces a server that says no for an hour. Request logs stay off, as Azure leaves them
+   (`az monitor diagnostic-settings list --resource "$SITE"` answers `[]`): the privacy notice says how long the hosting keeps an address.
+
+   ```bash
+   PLAN=$(az appservice plan show -g rg-brasovrunners-shared -n asp-brasovrunners-polandcentral --query id -o tsv)
+   az webapp create -g $G -n $APP --plan "$PLAN" --runtime "NODE:26" --https-only true --tags $TAGS
+   az webapp update -g $G -n $APP --client-affinity-enabled false
+   az webapp config set -g $G -n $APP --always-on true --http20-enabled true --min-tls-version 1.2 --ftps-state Disabled \
+     --startup-file "sh /home/site/wwwroot/start.sh" --generic-configurations '{"healthCheckPath":"/api/build-id"}'
+   SITE=$(az webapp show -g $G -n $APP --query id -o tsv)
+   for door in scm ftp; do az rest --method put --body '{"properties":{"allow":false}}' \
+     --url "https://management.azure.com$SITE/basicPublishingCredentialsPolicies/$door?api-version=2023-12-01"; done
+   az webapp config appsettings set -g $G -n $APP -o none --settings SCM_DO_BUILD_DURING_DEPLOYMENT=false WEBSITES_CONTAINER_START_TIME_LIMIT=600
+   ```
+
+3. **Its settings are the environment's Vercel variables** (Production), and one more: `AUTH_URL`, the same address as `APP_BASE_URL`, or nobody
+   can sign in. They are the club's secrets, so the owner sends them: from `.env.local` with the line a session prepares under `.private/`, or
+   in the portal, on the app → Settings → «Environment variables». Never add `ApplicationInsightsAgent_EXTENSION_VERSION`: it starts
+   Microsoft's own monitoring, which is billed. Nor `WEBSITE_RUN_FROM_PACKAGE`.
+4. **«Vizitatori» there** reads with the identity of §50, carried by the site itself:
+   `az webapp identity assign -g $G -n $APP --identities <the id of id-brasovrunners-qa-visits>`.
+5. **How each release gets there: an identity for GitHub, made only on the owner's word.** It has no password and one right, to change this one
+   app. The first part of `--subject` is what `gh api repos/<owner>/<repository>/actions/oidc/customization/sub` calls `sub_claim_prefix`.
+
+   ```bash
+   az identity create -g $G -n id-brasovrunners-qa-deploy -l northeurope --tags $TAGS
+   az identity federated-credential create -g $G --identity-name id-brasovrunners-qa-deploy -n github \
+     --issuer https://token.actions.githubusercontent.com --audiences api://AzureADTokenExchange --subject "<prefix>:environment:azure-qa"
+   az role assignment create --role "Website Contributor" --scope "$SITE" \
+     --assignee-object-id <the identity's principalId> --assignee-principal-type ServicePrincipal
+   ```
+
+   Then on GitHub, Settings → Environments → `azure-qa`, open to the branch `qa` alone and with no reviewer, with these secrets:
+   `AZURE_CLIENT_ID` (the identity's `clientId`), `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_GROUP`, `AZURE_APP`, `APP_BASE_URL`,
+   `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (`openssl rand -base64 32`, once) and the club's public facts, `CLUB_LEGAL_NAME`,
+   `CLUB_REGISTRATION_NUMBER`, `CLUB_REGISTERED_ADDRESS`, `CLUB_FACEBOOK_URL`, `CLUB_INSTAGRAM_URL`, `CLUB_STRAVA_URL`, `CLUB_YOUTUBE_URL`.
+   Production's is `azure-production`, open to `main` alone. Last, **the switch**: Settings → Secrets and variables → Actions → Variables →
+   `AZURE_SITES` = `qa`, later `qa main`. From then on each push sends its release (`.github/workflows/azure-site.yml`). **The first one is
+   sent by hand**, once its migration has run: Actions → azure-site → «Run workflow», on the environment's branch, with the tick on, because
+   there is no copy yet to ask which migration the database has. The same tick sends a repair to a copy that does not answer; cancel first
+   a run that is still waiting for it, or the repair stands behind it.
+6. **Check it**: `yarn smoke https://<the app>.azurewebsites.net --allow-degraded`; the first start takes two to four minutes.
+
+**To start the copy afresh**, send the release again (Actions → azure-site → «Run workflow»), never `az webapp restart`: the first leaves no gap,
+the second about a minute and a half of one. **To stop paying for it**: delete the apps, then the plan.

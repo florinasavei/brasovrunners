@@ -9,10 +9,12 @@ const text = (body: typeof privacyNoticeRo) => body.sections.flatMap((s) => s.pa
 
 describe("§1125 the notice covers the move to Azure", () => {
   it.each([
-    ["ro", privacyNoticeRo, "încă cel mult 14 zile după o ștergere"],
-    ["en", privacyNoticeEn, "at most 14 days more after a deletion"],
-  ] as const)("%s: names both hosts, both email services, both places and the backups' 14 days", (_locale, body, backups) => {
+    ["ro", privacyNoticeRo, "încă cel mult 14 zile după o ștergere", "site-ul și baza de date (Varșovia, Polonia, sau Dublin, Irlanda)"],
+    ["en", privacyNoticeEn, "at most 14 days more after a deletion", "the site and the database (Warsaw, Poland, or Dublin, Ireland)"],
+  ] as const)("%s: names both hosts, both email services, every place and the backups' 14 days", (_locale, body, backups, atMicrosoft) => {
     const t = text(body);
+    // The site moves too (§1127), and the database to the site's side: one approval covers whichever goes first.
+    expect(t).toContain(atMicrosoft);
     for (const name of ["Microsoft Ireland Operations Limited", "Neon, Inc.", "Mailgun Technologies, Inc.", "Vercel Inc.", "Frankfurt", "Dublin"]) {
       expect(t).toContain(name);
     }

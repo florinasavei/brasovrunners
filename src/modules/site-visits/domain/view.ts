@@ -36,9 +36,13 @@ export function refusesCounting(browser: { globalPrivacyControl?: boolean; doNot
  */
 const PERSONAL_KEYS = ["invite", "declaratie"] as const;
 
-/** Whether the page was opened from another page of this site. */
+/** Where the team signs in (`AGENTS.md` §13). The backoffice is not counted, so the first public page opened from it still names this. */
+const TEAM_SIGN_IN = ".zitadel.cloud";
+
+/** Whether the page was opened from another page of this site, or by somebody of the team who has just signed in. */
 function fromInside({ referrer, hostname }: OpenedPage): boolean {
-  return siteOf(referrer) === hostname.toLowerCase().replace(/^www\./, "");
+  const site = siteOf(referrer);
+  return site === hostname.toLowerCase().replace(/^www\./, "") || site?.endsWith(TEAM_SIGN_IN) === true;
 }
 
 /**

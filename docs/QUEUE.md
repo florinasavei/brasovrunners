@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.94` | the site can run on Azure App Service; QA's copy answers from Warsaw (§1127) |
 | `BR-V5.93` | «SEO» → «Vizitatori»: the site's visits, without cookies, in the club's own Application Insights (§1126) |
 | `BR-V5.92` | the privacy notice's template names Microsoft Azure ahead of the move (§1125) |
 | `BR-V5.91` | «SEO»: an arrow per total and «Evoluția», both periods as one line (§1124) |

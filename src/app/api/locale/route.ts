@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
 import { cachedLocaleSwitch } from "@/modules/public-cache/reads";
 
@@ -37,10 +37,11 @@ export async function GET(request: NextRequest) {
   // click every visitor may make, and it should not be the one that wakes the database.
   const destination = await cachedLocaleSwitch(isSafePath(from) ? from : "/", target);
 
-  const response = NextResponse.redirect(new URL(destination, request.nextUrl.origin), 307);
+  // A path alone, no host (§1127): the browser resolves it against the address it asked. The host a server of our own knows itself by
+  // is the one it listens on, «0.0.0.0», and would send the visitor there. One slash at its start: two would be read as a host.
+  const { pathname, search, hash } = new URL(destination, request.nextUrl.origin);
   // The answer depends on the database and on which locales are published, so no HTTP cache may
   // hold it (AGENTS.md §14.5) — the public cache above is expired by publication; a browser's or
   // a CDN's copy would not be.
-  response.headers.set("Cache-Control", "no-store");
-  return response;
+  return new Response(null, { status: 307, headers: { Location: `${pathname.replace(/^\/+/, "/")}${search}${hash}`, "Cache-Control": "no-store" } });
 }
