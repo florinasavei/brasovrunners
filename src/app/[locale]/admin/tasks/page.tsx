@@ -30,6 +30,7 @@ import {
   noticeDescribesListSocials,
   noticeDescribesGmailFallback,
   noticeDescribesAdGroupRunDeclaration,
+  noticeDescribesSiteVisits,
   noticeDescribesPromotionalMaterials,
   noticeDescribesPromotionalMaterialsShared,
   noticeDescribesListStates,
@@ -62,6 +63,7 @@ import { countVisibleProducts } from "@/modules/content/shop/repository";
 import { readRsvpAskAudienceSetting } from "@/modules/rsvp/ask-audience";
 import { asksAnswerers } from "@/modules/rsvp/domain/ask-audience";
 import { countRsvpEvents } from "@/modules/rsvp/rsvp";
+import { insightsOf } from "@/modules/site-visits/application-insights";
 import { countVolunteersListEvents } from "@/modules/volunteers/public-list";
 import { countVolunteeringEvents } from "@/modules/volunteers/volunteers";
 import { countRaffleSignUpEvents } from "@/modules/volunteers/raffle-roster";
@@ -582,6 +584,9 @@ export default async function AdminTasksPage({ params, searchParams }: Props) {
       // since §1117 with the group run's declaration as a conversion (`{{adGroupRunDeclaration}}`): done only once it names both.
       adTagConfigured: Boolean(env.GOOGLE_ADS_TAG_ID),
       adMeasurementDescribed: await noticeDescribesAdGroupRunDeclaration(db, now),
+      // §1126: the club's Application Insights, and the notice in force describing the counting of visits (`{{siteVisits}}`), in every language.
+      siteVisitsConfigured: insightsOf(env.APPLICATIONINSIGHTS_CONNECTION_STRING) !== null,
+      siteVisitsDescribed: await noticeDescribesSiteVisits(db, now),
       // §636: the terms in force carry the club's right to refuse a registration, in every language.
       refusalDescribed: await termsDescribeRefusal(db, now),
       // §459: the team page's names and photographs, described by the notice in force.

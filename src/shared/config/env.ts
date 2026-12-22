@@ -24,6 +24,9 @@ const allowlist = z
       .filter((entry) => entry !== ""),
   );
 
+/** How Azure writes the id of a directory or of an identity. */
+const AZURE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 export const envSchema = z
   .object({
     APP_ENV: z.enum(APP_ENVIRONMENTS).default("local"),
@@ -286,6 +289,17 @@ export const envSchema = z
      */
     GOOGLE_ADS_TAG_ID: z.string().trim().regex(/^AW-\d{6,}$/).optional().catch(undefined),
     GOOGLE_ADS_CONVERSION_LABEL: z.string().trim().regex(/^[A-Za-z0-9_-]{4,}$/).optional().catch(undefined),
+
+    /**
+     * The site's visits (§1126): counted in this environment's own Azure Application Insights and read back on «SEO» →
+     * «Vizitatori» (`docs/AZURE.md` Part 7). `APPLICATIONINSIGHTS_CONNECTION_STRING` is the resource's own, from its page in the
+     * portal: it says where a page view goes and can read nothing. Without it nothing is counted; with it, only while the privacy
+     * notice in force names `{{siteVisits}}`. The other two let the backoffice read the figures back with no password: the club's
+     * Azure directory and the read-only identity that trusts this deployment. A value of the wrong shape counts as unset.
+     */
+    APPLICATIONINSIGHTS_CONNECTION_STRING: z.string().trim().min(1).optional().catch(undefined),
+    AZURE_TENANT_ID: z.string().trim().regex(AZURE_ID).optional().catch(undefined),
+    AZURE_VISITS_READER_CLIENT_ID: z.string().trim().regex(AZURE_ID).optional().catch(undefined),
 
     /**
      * Bing Webmaster Tools' proof that the site is the club's: the `content` of its `msvalidate.01` meta tag, 32 hexadecimal

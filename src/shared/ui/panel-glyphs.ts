@@ -1,6 +1,10 @@
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import ManageSearchIcon from "@mui/icons-material/ManageSearch";
 import QueryStatsIcon from "@mui/icons-material/QueryStats";
+import SensorsIcon from "@mui/icons-material/Sensors";
+import AltRouteIcon from "@mui/icons-material/AltRoute";
+import WebIcon from "@mui/icons-material/Web";
+import TravelExploreIcon from "@mui/icons-material/TravelExplore";
 import ShowChartIcon from "@mui/icons-material/ShowChart";
 import TableRowsIcon from "@mui/icons-material/TableRows";
 import AddIcon from "@mui/icons-material/Add";
@@ -317,6 +321,13 @@ export const PANEL_GLYPHS = {
   seoTrend: ShowChartIcon,
   seoResults: TableRowsIcon,
   seoIndex: ManageSearchIcon,
+  // «Vizitatori» (§1126): the globe somebody is looking at for the page itself, a signal for «Acum», the roads that meet for where
+  // the visits come from, a page for the pages opened. Its totals and its line wear «SEO»'s own two.
+  visits: TravelExploreIcon,
+  visitsNow: SensorsIcon,
+  visitDays: DateRangeIcon,
+  visitSources: AltRouteIcon,
+  visitPages: WebIcon,
 } satisfies Record<string, ComponentType<SvgIconProps>>;
 
 export type PanelGlyphName = keyof typeof PANEL_GLYPHS;

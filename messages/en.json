@@ -4614,7 +4614,8 @@
         "raffleGroups": "Only in the raffle rules: who may take part, by the event's ticks under “Who may take part in the raffle”",
         "raffle": "Only in the privacy notice: the raffle form's name, in quotes. With it in the notice in force, the raffle's sign-up may open",
         "adMeasurement": "Only in the privacy notice: the footer link “Cookies and ads”, in quotes. With it in the notice in force and the Google Ads tag set, the consent banner appears",
-        "adGroupRunDeclaration": "Only in the privacy notice: the button “Sign the declaration”, in quotes. With it in the notice, a declaration signed for a group run counts for the club's Google ads"
+        "adGroupRunDeclaration": "Only in the privacy notice: the button “Sign the declaration”, in quotes. With it in the notice, a declaration signed for a group run counts for the club's Google ads",
+        "siteVisits": "Only in the privacy notice: the backoffice page “Visitors”, in quotes. With it in the notice in force and Application Insights set, the site counts its visits"
       },
       "removeBlockedReferenced": "Can neither be withdrawn nor deleted permanently: {signatures}, {events} and {acknowledgements} depend on it. “Delete” on its row takes it off the list.",
       "removeBlockedCurrent": "In force right now — it can neither be withdrawn nor deleted. Approve its successor first; then this one can go.",
@@ -5542,6 +5543,16 @@
             "/admin/legal → the “GDPR” card → “Regenerate from the template” → confirm. Section 6 says a message may leave through the club's Gmail (Google) when Mailgun refuses or delays.",
             "Open the draft, read it, fill in what is left, “Save draft”, then “Approve and publish”.",
             "Why: a participant's name, links and signed PDF then reach Google, and the notice has to say so first. Once it is approved the switch is no longer grey."
+          ]
+        },
+        "siteVisitsNotice": {
+          "title": "Privacy notice: counting visits",
+          "todo": "The notice in force does not yet say the site counts its visits: nothing is counted, and «SEO» → «Visitors» stays empty.",
+          "done": "The notice in force describes the counting of visits: where Application Insights is set, the site counts them without cookies, and «SEO» → «Visitors» shows them.",
+          "how": [
+            "/admin/legal → the “GDPR” card → “Regenerate from the template” → confirm. Section 10 says what is counted, what is never kept and how to ask not to be counted; section 6 names the Microsoft company.",
+            "Open the draft, read it, fill in what is left, “Save draft”, then “Approve and publish”.",
+            "Why: the figures stay at Microsoft, in Ireland, and the notice has to say so first. Once it is approved the counting starts by itself."
           ]
         },
         "adMeasurementNotice": {
@@ -11115,6 +11126,8 @@
         "none": "–",
         "outside": "The address is not the site's: Google checks only the addresses of property {property}.",
         "error": "Google did not check the address ({reason}).",
+        "elsewhere": "Nothing to repair: this address leads to {page}, and Google shows that one in its place.",
+        "elsewhereLink": "Check that page",
         "verdicts": {
           "PASS": "In Google",
           "PARTIAL": "In Google, with problems",
@@ -11161,6 +11174,98 @@
         "noSitemaps": "No sitemap given to Google. It is submitted from Search Console → Sitemaps.",
         "sitemapsError": "Google did not give the sitemaps ({reason})."
       }
+    },
+    "visits": {
+      "title": "Visitors",
+      "tabs": {
+        "label": "SEO: Google and the visitors",
+        "google": "Google",
+        "visits": "Visitors"
+      },
+      "intro": "How many visits the site has, where they come from and which pages are opened. A visit begins when somebody reaches the site from outside; what they open next belongs to it.",
+      "limits": "No cookies and no knowing who the reader is, so these are visits, not people: the same person the next day is another visit.",
+      "notCounted": "Not counted: robots, whoever asked in their browser not to be, the personal pages behind the emails' links, the members' zone and the backoffice.",
+      "delay": "An opened page shows here a few minutes later.",
+      "source": "From the club's Azure Application Insights. Oldest day kept: {since}. Kept for 90 days.",
+      "empty": "No visit counted yet. The first one shows a few minutes after somebody opens the site.",
+      "silent": "Visits are not counted yet: the privacy notice in force does not say the site counts them. Approve the new notice in «Legal texts» and the counting starts by itself.",
+      "silentLink": "Open «Legal texts»",
+      "unread": {
+        "unconfigured": "The visits cannot be read on this environment. At least one is missing: APPLICATIONINSIGHTS_CONNECTION_STRING (without it nothing is counted either), AZURE_TENANT_ID, AZURE_VISITS_READER_CLIENT_ID.",
+        "noIdentity": "Azure does not know who is asking: the host did not send the proof that it is the club's site. It is turned on in Vercel → Settings → Security → OIDC.",
+        "notAllowed": "Azure does not let the site read the visits yet. The right to read is given once and arrives within minutes.",
+        "error": "Azure did not answer ({reason}). The page asks again the next time it is opened."
+      },
+      "now": {
+        "title": "Now",
+        "intro": "Visits begun and pages opened: in the last half hour, today and yesterday.",
+        "when": "When",
+        "last30": "The last half hour",
+        "today": "Today, so far",
+        "yesterday": "Yesterday, the whole day"
+      },
+      "totals": {
+        "title": "Up or down",
+        "intro": "The chosen period, today included, against as many days before it, up to the same hour. A green arrow: more; a red one: fewer.",
+        "notCompared": "Not comparable yet: the period before was not counted whole.",
+        "notKept": "90 days have nothing to be compared with: older visits are deleted."
+      },
+      "period": {
+        "label": "Period",
+        "today": "Today",
+        "7d": "7 days",
+        "28d": "28 days",
+        "90d": "90 days"
+      },
+      "columns": {
+        "visits": "Visits",
+        "views": "Pages opened",
+        "share": "Of the total",
+        "before": "Visits before",
+        "started": "Visits begun here"
+      },
+      "trend": {
+        "title": "The visits over time",
+        "intro": "Day by day, finished days only: grey is the period before, blue the chosen one. Each day's figures are in the table under the lines.",
+        "visits": "Visits a day",
+        "views": "Pages opened a day",
+        "tip": "{when}: {visits, plural, one {# visit} other {# visits}}, {views, plural, one {# page opened} other {# pages opened}}",
+        "soon": "Not enough finished days for a line yet.",
+        "table": "The figures, day by day",
+        "day": "Day"
+      },
+      "sources": {
+        "title": "Where they come from",
+        "intro": "Every visit, by the place the reader came from. «Direct» means the browser did not say: a typed address, a bookmark, a message or a document.",
+        "source": "Source",
+        "none": "No visit in the chosen period.",
+        "names": {
+          "ads": "Google ads",
+          "google": "Google search",
+          "search": "Another search engine",
+          "facebook": "Facebook",
+          "instagram": "Instagram",
+          "youtube": "YouTube",
+          "strava": "Strava",
+          "whatsapp": "WhatsApp",
+          "ai": "AI assistants (ChatGPT, Gemini…)",
+          "email": "Email",
+          "site": "Another site",
+          "direct": "Direct"
+        }
+      },
+      "pages": {
+        "title": "Which pages are opened",
+        "intro": "The public pages, the most opened first. Press one to open it.",
+        "page": "Page",
+        "none": "No page opened in the chosen period."
+      },
+      "verdicts": {
+        "better": "more",
+        "worse": "fewer",
+        "same": "the same"
+      },
+      "first": "The first {shown}."
     },
     "prKit": {
       "title": "PR Kit",

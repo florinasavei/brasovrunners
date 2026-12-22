@@ -267,6 +267,19 @@ export function inspectSeoUrl(env: Credentials, url: string, language: string, f
   return kept(env, ["br-seo-inspect", url, language], SEO_INSPECT_CACHE_SECONDS, () => loadInspection(env, url, language, fetchImpl));
 }
 
+/**
+ * The address Google keeps in place of the one checked, where that is what the site asks for: the checked one only forwards
+ * there, or its page names that one as its own. "" for a page Google keeps, one it does not know, and one it replaced
+ * against what the page declares — that last is worth a look. Google's own words are «Pagină cu redirecționare» under
+ * «Exclusă», which reads as a fault (§1126; the owner, 2026-12-22, of the site's root: "Why is my page excluded??").
+ */
+export function keptInstead(address: string, found: Pick<SeoInspection, "verdict" | "googleCanonical" | "userCanonical">): string {
+  const kept = found.googleCanonical;
+  if (found.verdict !== "NEUTRAL" || !URL.canParse(kept) || !URL.canParse(address)) return "";
+  if (new URL(kept).href === new URL(address).href) return "";
+  return found.userCanonical === "" || found.userCanonical === kept ? kept : "";
+}
+
 /** The sitemaps Google was given for the property. */
 export function readSeoSitemaps(env: Credentials, fetchImpl: typeof fetch = fetch): Promise<SeoAnswer<SeoSitemap[]>> {
   return kept(env, ["br-seo-sitemaps"], SEO_CACHE_SECONDS, () => loadSitemaps(env, fetchImpl));

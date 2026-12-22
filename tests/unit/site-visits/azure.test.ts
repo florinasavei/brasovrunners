@@ -1,0 +1,221 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { envelopeOf, insightsOf, sendView } from "@/modules/site-visits/application-insights";
+import { type AnswerTable, dayFrom, VISIT_PERIOD_DAYS, VISIT_ROWS, visitPeriod, visitsQuery, visitsReport } from "@/modules/site-visits/domain/report";
+import { readVisits } from "@/modules/site-visits/reader";
+
+/**
+ * §1126 — the club's Application Insights: the one message a counted page sends, and the visits read back from it. No request leaves
+ * these tests; the shapes were checked against the real resource on 2026-12-22 (`docs/AZURE.md`, Part 7).
+ */
+const KEY = "11111111-2222-3333-4444-555555555555";
+const APP = "66666666-7777-8888-9999-000000000000";
+const CONNECTION = `InstrumentationKey=${KEY};IngestionEndpoint=https://region-1.in.example.test/;LiveEndpoint=https://region.live.example.test/;ApplicationId=${APP}`;
+const context = { at: new Date("2026-12-22T15:00:00Z"), baseUrl: "https://club.example.org", role: "site-qa" };
+const insights = insightsOf(CONNECTION)!;
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("§1126 the resource's connection string", () => {
+  it("says where a page view goes and which resource it is", () => {
+    expect(insights).toEqual({ key: KEY, track: "https://region-1.in.example.test/v2/track", appId: APP });
+    expect(insightsOf(`ApplicationId=${APP}; IngestionEndpoint=https://region-1.in.example.test ;InstrumentationKey=${KEY}`)).toEqual(insights);
+    expect(insightsOf(`InstrumentationKey=${KEY};IngestionEndpoint=https://region-1.in.example.test/`)?.appId).toBeNull();
+  });
+
+  it("is nothing when it is missing or is not one, so a typo turns the counting off and never the site", () => {
+    for (const value of [undefined, "", "abc", `InstrumentationKey=${KEY}`, "InstrumentationKey=x;IngestionEndpoint=https://region-1.in.example.test/", `InstrumentationKey=${KEY};IngestionEndpoint=http://region-1.in.example.test/`, `InstrumentationKey=${KEY};IngestionEndpoint=nowhere`]) {
+      expect(insightsOf(value), String(value)).toBeNull();
+    }
+  });
+});
+
+describe("§1126 one page view, sent", () => {
+  it("carries the page, where the visit came from and nothing that says who opened it", () => {
+    const envelope = envelopeOf({ page: "/ro/evenimente", start: { source: "site", site: "alergotura.ro" } }, insights, context);
+    expect(envelope).toEqual({
+      name: "Microsoft.ApplicationInsights.PageView",
+      time: "2026-12-22T15:00:00.000Z",
+      iKey: KEY,
+      // Told outright: left out, Azure would write down where the sender is.
+      tags: { "ai.cloud.role": "site-qa", "ai.location.ip": "0.0.0.0" },
+      data: {
+        baseType: "PageViewData",
+        baseData: {
+          ver: 2,
+          name: "/ro/evenimente",
+          url: "https://club.example.org/ro/evenimente",
+          properties: { page: "/ro/evenimente", source: "site", site: "alergotura.ro" },
+        },
+      },
+    });
+    expect(JSON.stringify(envelope)).not.toMatch(/user|session|device|operation/i);
+  });
+
+  it("has no source on a page that goes on with a visit: a visit is a page view with one", () => {
+    expect(envelopeOf({ page: "/ro" }, insights, context).data.baseData.properties).toEqual({ page: "/ro" });
+    expect(envelopeOf({ page: "/ro", start: { source: "direct" } }, insights, context).data.baseData.properties).toEqual({ page: "/ro", source: "direct" });
+  });
+
+  it("goes to the resource's own address, and a refusal is one line in the log however often it comes", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const took = vi.fn<typeof fetch>(async () => Response.json({ itemsReceived: 1, itemsAccepted: 1, errors: [] }));
+    await sendView({ page: "/ro" }, insights, context, took);
+    expect(took).toHaveBeenCalledTimes(1);
+    expect(took.mock.calls[0][0]).toBe(insights.track);
+    expect(JSON.parse(String(took.mock.calls[0][1]?.body))).toEqual([envelopeOf({ page: "/ro" }, insights, context)]);
+    expect(warn).not.toHaveBeenCalled();
+
+    const full = (async () => new Response("", { status: 439 })) as typeof fetch;
+    await sendView({ page: "/ro" }, insights, context, full);
+    await sendView({ page: "/ro" }, insights, context, full);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain("439");
+    expect(String(warn.mock.calls[0][0])).not.toContain(KEY);
+
+    await expect(sendView({ page: "/ro" }, insights, context, (async () => { throw new TypeError("network"); }) as typeof fetch)).resolves.toBeUndefined();
+  });
+});
+
+const COLUMNS = ["part", "name", "more", "opened", "begun", "begunBefore"].map((name) => ({ name }));
+const table = (rows: unknown[][]): AnswerTable => ({ columns: COLUMNS, rows });
+
+describe("§1126 the question and its answer", () => {
+  it("asks for whole days of the club's time, today among them, and as many before up to the same hour", () => {
+    const week = visitsQuery(7);
+    expect(week).toContain('datetime_utc_to_local(now(), "Europe/Bucharest")');
+    expect(week).toContain("let periodStart = clubToday - 6d;");
+    expect(week).toContain("let beforeStart = periodStart - 7d;");
+    expect(week).toContain("let beforeEnd = clubNow - 7d;");
+    expect(visitsQuery(1)).toContain("let periodStart = clubToday - 0d;");
+    // The last half hour is the world's: the club's clock has one hour twice in autumn and one missing in spring.
+    expect(week).toContain("where timestamp > now() - 30m");
+    // Anybody may post a page's address: both lists stop where they are made.
+    expect(week.match(new RegExp(`take ${VISIT_ROWS}\\b`, "g"))).toHaveLength(2);
+  });
+
+  it("reads the figures whatever order the rows come in, most first", () => {
+    const report = visitsReport(
+      table([
+        ["page", "/ro", "", 3, 2, null],
+        ["page", "/ro/evenimente", "", 9, 1, null],
+        ["source", "facebook", "", null, 2, 6],
+        ["source", "site", "alergotura.ro", null, 5, 0],
+        ["source", "something-else", "", null, 50, 0],
+        ["day", "2026-12-21", "", 7, 3, null],
+        ["day", "2026-12-20", "", 4, 2, null],
+        ["now", "", "", 2, 1, null],
+        ["today", "", "", 5, 2, null],
+        ["yesterday", "", "", 7, 3, null],
+        ["period", "", "", 16, 7, null],
+        ["before", "", "", 10, 6, null],
+        ["clock", "2026-12-22", "2026-11-01", null, null, null],
+      ]),
+      7,
+    );
+    expect(report).toEqual({
+      since: "2026-11-01",
+      from: "2026-12-16",
+      to: "2026-12-22",
+      beforeFrom: "2026-12-09",
+      now: { views: 2, visits: 1 },
+      today: { views: 5, visits: 2 },
+      yesterday: { views: 7, visits: 3 },
+      period: { views: 16, visits: 7 },
+      before: { views: 10, visits: 6 },
+      days: [
+        { key: "2026-12-20", views: 4, visits: 2 },
+        { key: "2026-12-21", views: 7, visits: 3 },
+      ],
+      sources: [
+        { source: "site", site: "alergotura.ro", visits: 5, before: 0 },
+        { source: "facebook", site: "", visits: 2, before: 6 },
+      ],
+      pages: [
+        { page: "/ro/evenimente", views: 9, visits: 1 },
+        { page: "/ro", views: 3, visits: 2 },
+      ],
+    });
+  });
+
+  it("compares with the days before only once all of them were counted", () => {
+    const asked = (since: string, days: number) => visitsReport(table([["clock", "2026-12-22", since, null, null, null], ["before", "", "", 4, 2, null]]), days)?.before;
+    expect(asked("2026-12-08", 7)).toEqual({ views: 4, visits: 2 });
+    // The counting began on the first of those days, at some hour of it.
+    expect(asked("2026-12-09", 7)).toBeNull();
+    expect(asked("2026-12-20", 1)).toEqual({ views: 4, visits: 2 });
+    expect(asked("2026-12-21", 1)).toBeNull();
+    // Azure keeps ninety days: the ninety before them are never whole.
+    expect(asked("2026-09-24", VISIT_PERIOD_DAYS["90d"])).toBeNull();
+    expect(asked("", 7)).toBeNull();
+  });
+
+  it("is no report without the answer's own clock", () => {
+    expect(visitsReport(table([]), 7)).toBeNull();
+    expect(visitsReport({ columns: [], rows: [[1]] }, 7)).toBeNull();
+  });
+
+  it("opens on seven days whatever the address says", () => {
+    expect(visitPeriod(undefined)).toBe("7d");
+    expect(visitPeriod("28d")).toBe("28d");
+    expect(visitPeriod("1000d")).toBe("7d");
+    expect(visitPeriod(["28d", "90d"])).toBe("7d");
+    expect(dayFrom("2026-03-01", -1)).toBe("2026-02-28");
+  });
+});
+
+describe("§1126 reading the visits with no password", () => {
+  const env = { APPLICATIONINSIGHTS_CONNECTION_STRING: CONNECTION, AZURE_TENANT_ID: "aaaaaaaa-0000-0000-0000-000000000000", AZURE_VISITS_READER_CLIENT_ID: "bbbbbbbb-0000-0000-0000-000000000000" };
+  const answers = (...given: Response[]) => {
+    const asked: { url: string; init: RequestInit }[] = [];
+    const fake = (async (url: string | URL | Request, init?: RequestInit) => {
+      asked.push({ url: String(url), init: init ?? {} });
+      return given.shift() ?? new Response("", { status: 500 });
+    }) as typeof fetch;
+    return { asked, fake };
+  };
+  const signedIn = () => Response.json({ access_token: "azure-token", expires_in: 3600 });
+
+  it("trades the host's own statement for a token that reads, then asks one question", async () => {
+    const { asked, fake } = answers(signedIn(), Response.json({ tables: [table([["clock", "2026-12-22", "", null, null, null]])] }));
+    const answer = await readVisits(env, 28, "host-statement", fake);
+    expect(answer).toMatchObject({ ok: true, value: { since: null, from: "2026-11-25", to: "2026-12-22" } });
+    expect(asked).toHaveLength(2);
+    expect(asked[0].url).toBe(`https://login.microsoftonline.com/${env.AZURE_TENANT_ID}/oauth2/v2.0/token`);
+    expect(Object.fromEntries(asked[0].init.body as URLSearchParams)).toEqual({
+      client_id: env.AZURE_VISITS_READER_CLIENT_ID,
+      client_assertion: "host-statement",
+      client_assertion_type: "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+      grant_type: "client_credentials",
+      scope: "https://api.applicationinsights.io/.default",
+    });
+    expect(asked[1].url).toBe(`https://api.applicationinsights.io/v1/apps/${APP}/query`);
+    expect(asked[1].init.headers).toMatchObject({ authorization: "Bearer azure-token" });
+    expect(JSON.parse(String(asked[1].init.body))).toEqual({ query: visitsQuery(28) });
+  });
+
+  it("asks nobody without its three settings or without the host's statement", async () => {
+    const { asked, fake } = answers();
+    for (const missing of ["APPLICATIONINSIGHTS_CONNECTION_STRING", "AZURE_TENANT_ID", "AZURE_VISITS_READER_CLIENT_ID"] as const) {
+      expect(await readVisits({ ...env, [missing]: undefined }, 7, "host-statement", fake), missing).toEqual({ ok: false, reason: "unconfigured" });
+    }
+    expect(await readVisits(env, 7, null, fake)).toEqual({ ok: false, reason: "no-identity" });
+    expect(asked).toHaveLength(0);
+  });
+
+  it("answers a refusal with its reason, never with the message around it, and never throws", async () => {
+    const told = async (...given: Response[]) => {
+      const answer = await readVisits(env, 7, "host-statement", answers(...given).fake);
+      return answer.ok ? null : answer.reason;
+    };
+    expect(await told(Response.json({ error: "invalid_client", error_description: "AADSTS700213: No matching federated identity record found for presented assertion subject 'owner:club'." }, { status: 401 }))).toBe("AADSTS700213");
+    expect(await told(Response.json({ error: "unauthorized_client" }, { status: 400 }))).toBe("unauthorized_client");
+    expect(await told(signedIn(), Response.json({ error: { code: "InsufficientAccessError" } }, { status: 403 }))).toBe("not-allowed");
+    expect(await told(signedIn(), Response.json({ error: { code: "BadArgumentError" } }, { status: 400 }))).toBe("Azure 400, BadArgumentError");
+    expect(await told(signedIn(), Response.json({}))).toBe("unexpected answer");
+    // Azure's answer to a question it could only answer in part: a 200, some rows, and the reason. Its missing rows are no zeros.
+    const inPart = { tables: [table([["clock", "2026-12-22", "2026-12-01", null, null, null]])], error: { code: "PartialError" } };
+    expect(await told(signedIn(), Response.json(inPart))).toBe("Azure 200, PartialError");
+    const thrown = await readVisits(env, 7, "host-statement", (async () => { throw new DOMException("late", "TimeoutError"); }) as typeof fetch);
+    expect(thrown).toEqual({ ok: false, reason: "TimeoutError" });
+  });
+});

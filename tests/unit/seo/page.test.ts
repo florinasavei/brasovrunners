@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import ro from "../../../messages/ro.json";
+import { phoneTables } from "../../helpers/phone-tables";
 
 const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, inspected: [] as string[] }));
 
@@ -46,16 +47,39 @@ vi.mock("@/modules/seo/search-console", async (importOriginal) => ({
   }),
   inspectSeoUrl: async (_env: unknown, url: string) => {
     state.inspected.push(url);
-    return { ok: true, value: { verdict: "PASS", coverageState: "Trimisă și indexată", indexingState: "INDEXING_ALLOWED", robotsTxtState: "ALLOWED", pageFetchState: "SUCCESSFUL", crawledAs: "MOBILE", lastCrawlTime: "2026-12-01T10:00:00Z", googleCanonical: url, userCanonical: url, sitemaps: [], referringUrls: [], richResults: null, link: "" } };
+    const forwards = url === "https://club.example.org/";
+    return {
+      ok: true,
+      value: {
+        verdict: forwards ? "NEUTRAL" : "PASS",
+        coverageState: forwards ? "Pagină cu redirecționare" : "Trimisă și indexată",
+        indexingState: "INDEXING_ALLOWED",
+        robotsTxtState: "ALLOWED",
+        pageFetchState: "SUCCESSFUL",
+        crawledAs: "MOBILE",
+        lastCrawlTime: "2026-12-01T10:00:00Z",
+        googleCanonical: forwards ? "https://club.example.org/ro/evenimente" : url,
+        userCanonical: forwards ? "" : url,
+        sitemaps: [],
+        referringUrls: [],
+        richResults: null,
+        link: "",
+      },
+    };
   },
-  readSeoSitemaps: async () => ({ ok: true, value: [] }),
+  readSeoSitemaps: async () => ({
+    ok: true,
+    value: [{ path: "https://club.example.org/sitemap.xml", lastSubmitted: "2026-12-01T08:00:00Z", lastDownloaded: "2026-12-02T08:00:00Z", isPending: false, errors: 0, warnings: 0, submitted: 74 }],
+  }),
 }));
 
 const { default: SeoPage } = await import("@/app/[locale]/admin/seo/page");
 
+async function drawn(search: Record<string, string>): Promise<string> {
+  return renderToStaticMarkup(await SeoPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve(search) }));
+}
 async function html(search: Record<string, string>): Promise<string> {
-  const tree = await SeoPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve(search) });
-  return renderToStaticMarkup(tree).replace(/<style\b[\s\S]*?<\/style>/g, "");
+  return (await drawn(search)).replace(/<style\b[\s\S]*?<\/style>/g, "");
 }
 
 describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () => {
@@ -93,5 +117,28 @@ describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () =
     expect(page).toContain(ro.Admin.seo.index.verdicts.PASS);
     expect(page).toContain("Trimisă și indexată");
     expect(page).toContain(ro.Admin.seo.index.crawledAsValues.MOBILE);
+    expect(page).not.toContain("seo-inspect-elsewhere");
+  });
+
+  it("§1126 offers a page to check, not the root that only forwards to it", async () => {
+    const page = await html({});
+    const field = page.slice(page.indexOf('data-testid="seo-index-form"')).match(/<input[^>]*name="inspect"[^>]*>/)?.[0];
+    expect(field).toContain('value="https://club.example.org/ro/events"');
+  });
+
+  it("§1126 says that an address which only forwards is no fault, and links the page Google keeps (the owner, 2026-12-22: “Why is my page excluded??”)", async () => {
+    const page = await html({ inspect: "https://club.example.org/" });
+    const said = page.slice(page.indexOf('data-testid="seo-inspect-elsewhere"')).split("<table")[0];
+    expect(said).toContain(ro.Admin.seo.index.elsewhere.replace("{page}", "/ro/evenimente"));
+    expect(said).toContain("inspect=https%3A%2F%2Fclub.example.org%2Fro%2Fevenimente#index");
+    // Google's own verdict stays under it.
+    expect(page).toContain(ro.Admin.seo.index.verdicts.NEUTRAL);
+  });
+
+  it("§1126 cuts no table on a phone: past three columns a row is a block, every figure with its word where they take two lines", async () => {
+    // The totals, the results, the index check's facts and the sitemaps.
+    const tables = phoneTables(await drawn({ by: "page", inspect: "https://club.example.org/ro/evenimente" }));
+    expect(tables.map((table) => table.columns).sort()).toEqual([2, 4, 5, 7]);
+    for (const table of tables) expect({ ...table, stacked: table.columns > 3, wordless: 0 }).toEqual(table);
   });
 });

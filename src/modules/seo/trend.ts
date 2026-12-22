@@ -27,6 +27,11 @@ export function seoChange(key: SeoTotalKey, now: number, before: number): SeoCha
     if (gained === 0) return { better: null, amount: 0, unit: "places" };
     return { better: gained > 0, amount: gained, unit: "places" };
   }
+  return countChange(now, before);
+}
+
+/** A count against the period before, as a share of it, where more is better: the visits' figures too («Vizitatori», §1126). */
+export function countChange(now: number, before: number): SeoChange {
   if (before <= 0) return null;
   const share = (now - before) / before;
   // Under half a percent is «the same» at the precision the cell has.
@@ -34,15 +39,14 @@ export function seoChange(key: SeoTotalKey, now: number, before: number): SeoCha
   return { better: share > 0, amount: share, unit: "share" };
 }
 
-export type SeoTrendPoint = {
+/** One point of the line, with a figure for each measure it was asked for. */
+export type TrendPoint<Measure extends string> = {
   /** The first and last day the point covers, `YYYY-MM-DD`: one day, or seven by the week. */
   from: string;
   to: string;
-  clicks: number;
-  impressions: number;
   /** Whether the point belongs to the period before the chosen one. */
   before: boolean;
-};
+} & Record<Measure, number>;
 
 function iso(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
@@ -53,17 +57,18 @@ function day(value: string): number {
 }
 
 /**
- * The line: every day from the period before's first to the chosen period's last, a day Google has no row for counting
+ * The line: every day from the period before's first to the chosen period's last, a day with no row counting
  * as nothing, never skipped — a gap drawn as a slope would invent the days between. It starts no earlier than
- * `earliest`, the oldest day Search Console still keeps: before it, «nothing» would be a lie about clicks rather than
- * the truth about the data. Past `SEO_TREND_DAILY_LIMIT` days it is summed by the week, counted back from the last day
+ * `earliest`, the oldest day Search Console still keeps or the visits were counted on: before it, «nothing» would be a lie
+ * about clicks rather than the truth about the data. Past `SEO_TREND_DAILY_LIMIT` days it is summed by the week, counted back from the last day
  * so the newest week is whole; an oldest week left short is dropped rather than drawn as a dip.
  */
-export function seoTrend(
-  rows: readonly { key: string; clicks: number; impressions: number }[],
+export function seoTrend<Measure extends string>(
+  rows: readonly ({ key: string } & Record<Measure, number>)[],
+  measures: readonly Measure[],
   window: { previousFrom: string; from: string; to: string },
   earliest: string,
-): { points: SeoTrendPoint[]; weekly: boolean } {
+): { points: TrendPoint<Measure>[]; weekly: boolean } {
   const start = Math.max(day(window.previousFrom), day(earliest));
   const end = day(window.to);
   const boundary = day(window.from);
@@ -72,17 +77,12 @@ export function seoTrend(
   const count = Math.round((end - start) / DAY_MS) + 1;
   const weekly = count > SEO_TREND_DAILY_LIMIT;
   const span = weekly ? 7 : 1;
-  const points: SeoTrendPoint[] = [];
+  const points: TrendPoint<Measure>[] = [];
   for (let last = end; last - (span - 1) * DAY_MS >= start; last -= span * DAY_MS) {
     const first = last - (span - 1) * DAY_MS;
-    let clicks = 0;
-    let impressions = 0;
-    for (let ms = first; ms <= last; ms += DAY_MS) {
-      const row = byDay.get(iso(ms));
-      clicks += row?.clicks ?? 0;
-      impressions += row?.impressions ?? 0;
-    }
-    points.push({ from: iso(first), to: iso(last), clicks, impressions, before: last < boundary });
+    const covered = Array.from({ length: span }, (_, offset) => byDay.get(iso(first + offset * DAY_MS)));
+    const sums = Object.fromEntries(measures.map((measure) => [measure, covered.reduce((sum, row) => sum + (row?.[measure] ?? 0), 0)])) as Record<Measure, number>;
+    points.push({ from: iso(first), to: iso(last), before: last < boundary, ...sums });
   }
   return { points: points.reverse(), weekly };
 }

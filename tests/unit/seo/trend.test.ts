@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { niceCeiling, SEO_TREND_DAILY_LIMIT, seoChange, seoTrend } from "@/modules/seo/trend";
+import { countChange, niceCeiling, SEO_TREND_DAILY_LIMIT, seoChange, seoTrend } from "@/modules/seo/trend";
 
 /**
  * §1124 — «SEO»'s arrows and its «Evoluția» line: a total better or worse than the period before, and both periods'
@@ -26,7 +26,17 @@ describe("§1124 the SEO totals' arrows", () => {
   });
 });
 
+describe("§1126 a plain count's change", () => {
+  it("is a share of the period before, more being better, and nothing with nothing before", () => {
+    expect(countChange(15, 10)).toEqual({ better: true, amount: 0.5, unit: "share" });
+    expect(countChange(5, 10)).toEqual({ better: false, amount: -0.5, unit: "share" });
+    expect(countChange(10, 10)).toEqual({ better: null, amount: 0, unit: "share" });
+    expect(countChange(3, 0)).toBeNull();
+  });
+});
+
 describe("§1124 the SEO trend line", () => {
+  const measures = ["clicks", "impressions"] as const;
   const window = { previousFrom: "2026-12-01", from: "2026-12-08", to: "2026-12-14" };
 
   it("draws every day of both periods, a day Google has no row for as nothing, and marks the period before", () => {
@@ -35,6 +45,7 @@ describe("§1124 the SEO trend line", () => {
         { key: "2026-12-02", clicks: 3, impressions: 40 },
         { key: "2026-12-10", clicks: 7, impressions: 90 },
       ],
+      measures,
       window,
       "2025-01-01",
     );
@@ -48,7 +59,7 @@ describe("§1124 the SEO trend line", () => {
   });
 
   it("starts no earlier than the oldest day Search Console keeps", () => {
-    const { points } = seoTrend([], window, "2026-12-05");
+    const { points } = seoTrend([], measures, window, "2026-12-05");
     expect(points[0].from).toBe("2026-12-05");
     expect(points).toHaveLength(10);
   });
@@ -58,7 +69,7 @@ describe("§1124 the SEO trend line", () => {
     const to = Date.parse("2026-12-14T00:00:00Z");
     const iso = (offset: number) => new Date(to - offset * 86_400_000).toISOString().slice(0, 10);
     const rows = Array.from({ length: days }, (_, offset) => ({ key: iso(offset), clicks: 1, impressions: 2 }));
-    const { points, weekly } = seoTrend(rows, { previousFrom: iso(days - 1), from: iso(64), to: iso(0) }, "2020-01-01");
+    const { points, weekly } = seoTrend(rows, measures, { previousFrom: iso(days - 1), from: iso(64), to: iso(0) }, "2020-01-01");
     expect(weekly).toBe(true);
     expect(points).toHaveLength(Math.floor(days / 7));
     expect(points.at(-1)).toEqual({ from: iso(6), to: iso(0), clicks: 7, impressions: 14, before: false });

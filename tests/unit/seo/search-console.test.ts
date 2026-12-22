@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/cache", () => ({ unstable_cache: (load: () => unknown) => load }));
 
 import { parseSeoQuery } from "@/modules/seo/query";
-import { inspectSeoUrl, pickProperty, readSeoSitemaps, readSeoView, underProperty } from "@/modules/seo/search-console";
+import { inspectSeoUrl, keptInstead, pickProperty, readSeoSitemaps, readSeoView, underProperty } from "@/modules/seo/search-console";
 
 const KEYS = { GSC_OAUTH_CLIENT_ID: "id", GSC_OAUTH_CLIENT_SECRET: "secret", GSC_OAUTH_REFRESH_TOKEN: "refresh" };
 const ENV = { APP_BASE_URL: "https://club.example.org", ...KEYS };
@@ -121,6 +121,21 @@ describe("«SEO»: the Search Console reader", () => {
     const outside = await inspectSeoUrl(ENV, "https://elsewhere.example.com/", "ro", fetchImpl);
     expect(outside).toEqual({ ok: false, reason: "outside" });
     expect(asked.filter((url) => url.includes("urlInspection"))).toHaveLength(1);
+  });
+
+  it("§1126 names the page Google keeps instead of an address that only forwards to it, and nothing else", () => {
+    const listing = "https://club.example.org/ro/evenimente";
+    const answered = (verdict: string, googleCanonical: string, userCanonical = "") => ({ verdict, googleCanonical, userCanonical });
+    // The root forwards to the listing; a page with a query says the listing is its own address.
+    expect(keptInstead("https://club.example.org/", answered("NEUTRAL", listing))).toBe(listing);
+    expect(keptInstead(`${listing}?from=mail`, answered("NEUTRAL", listing, listing))).toBe(listing);
+    // In Google itself; excluded for another reason; not known to Google; the same address written otherwise.
+    expect(keptInstead(listing, answered("PASS", listing, listing))).toBe("");
+    expect(keptInstead(listing, answered("NEUTRAL", listing, listing))).toBe("");
+    expect(keptInstead(listing, answered("NEUTRAL", ""))).toBe("");
+    expect(keptInstead("https://club.example.org", answered("NEUTRAL", "https://club.example.org/"))).toBe("");
+    // Replaced against what the page declares: worth a look, so not called fine.
+    expect(keptInstead(`${listing}/cros`, answered("NEUTRAL", listing, `${listing}/cros`))).toBe("");
   });
 
   it("lists the sitemaps Google was given", async () => {
