@@ -101,7 +101,7 @@
  * as a legal claim needs it, the three-year limitation period in view — never «three years from the
  * signing», which was untrue of a declaration still active.
  *
- * Section 6 names Microsoft Azure beside Neon and Mailgun (§NNN), worded to be true before, during and
+ * Section 6 names Microsoft Azure beside Neon and Mailgun (§1125), worded to be true before, during and
  * after the move (`docs/AZURE.md`): the club approves it first, once, and each service then moves on its
  * own day. Section 7's 14 days for database backups is the longest of the two hosts' — Azure keeps 14.
  *

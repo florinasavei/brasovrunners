@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
 
 /**
- * §NNN — the notice names Microsoft before the database and email move there (`docs/AZURE.md` § Gates), and keeps
+ * §1125 — the notice names Microsoft before the database and email move there (`docs/AZURE.md` § Gates), and keeps
  * today's providers, so one approval is true before and after. The backups' period is the longer host's.
  */
 const text = (body: typeof privacyNoticeRo) => body.sections.flatMap((s) => s.paragraphs).join("\n");
 
-describe("§NNN the notice covers the move to Azure", () => {
+describe("§1125 the notice covers the move to Azure", () => {
   it.each([
     ["ro", privacyNoticeRo, "încă cel mult 14 zile după o ștergere"],
     ["en", privacyNoticeEn, "at most 14 days more after a deletion"],

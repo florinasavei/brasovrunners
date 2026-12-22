@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.92-2026-12-22
+
+- **The privacy notice's template names Microsoft Azure** — the database, email and a standby copy of the site, beside today's providers, true before and after the move; database backups are kept at most 14 days. The club regenerates and approves it in `/admin/legal`. §1125.
 ## BR-V5.91-2026-12-22
 
 - **«SEO» shows whether the site got better** — an arrow up or down beside each total against the period before, and «Evoluția»: clicks and impressions day by day (by the week for long periods), the period before in grey. §1124.
