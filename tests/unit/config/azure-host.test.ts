@@ -22,6 +22,7 @@ describe("§1127 what the copy's own build adds, and Vercel's never", () => {
     const built = await config();
     expect(built.output).toBeUndefined();
     expect((await built.headers?.())?.map((entry) => entry.source)).toEqual(["/sitemap.xml"]);
+    expect(built.redirects).toBeUndefined();
   });
 
   it("packs the server, promises HTTPS for two years as Vercel does, and keeps every address but the club's out of search", async () => {
@@ -31,7 +32,7 @@ describe("§1127 what the copy's own build adds, and Vercel's never", () => {
     expect(built.output).toBe("standalone");
     expect((await built.headers?.())?.slice(1)).toEqual([
       { source: "/:path*", headers: [{ key: "Strict-Transport-Security", value: "max-age=63072000" }] },
-      { source: "/:path*", missing: [{ type: "host", value: "qa\\.club\\.example" }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/:path*", missing: [{ type: "host", value: "(?:www\\.)?qa\\.club\\.example" }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ]);
   });
 
@@ -40,9 +41,27 @@ describe("§1127 what the copy's own build adds, and Vercel's never", () => {
     vi.stubEnv("APP_BASE_URL", "https://club.example");
     const { headers } = await config();
     const robots = async (host: string, url = "/ro/evenimente") => (await unstable_getResponseFromNextConfig({ url, nextConfig: { headers }, headers: { host } })).headers.get("x-robots-tag");
-    for (const host of ["club.example", "CLUB.example", "club.example:443"]) expect(await robots(host), host).toBeNull();
-    for (const host of ["app-club.azurewebsites.net", "www.club.example", "clubxexample", "club.example.evil.test"]) {
+    for (const host of ["club.example", "CLUB.example", "club.example:443", "www.club.example"]) expect(await robots(host), host).toBeNull();
+    for (const host of ["app-club.azurewebsites.net", "wwwxclub.example", "clubxexample", "club.example.evil.test"]) {
       for (const url of ["/", "/ro", "/en/events/crosul", "/_next/static/a.js"]) expect(await robots(host, url), `${host}${url}`).toBe("noindex, nofollow");
+    }
+  });
+
+  it("sends «www.» to the club's own address for good, with the page and the question it carried, and no other name anywhere", async () => {
+    vi.stubEnv("BUILD_STANDALONE", "1");
+    vi.stubEnv("APP_BASE_URL", "https://club.example");
+    const { redirects } = await config();
+    const answer = (host: string, url: string) => unstable_getResponseFromNextConfig({ url, nextConfig: { redirects }, headers: { host } });
+    for (const [host, url, to] of [
+      ["www.club.example", "/", "https://club.example/"],
+      ["WWW.club.example:443", "/ro/evenimente/crosul?lista=1", "https://club.example/ro/evenimente/crosul?lista=1"],
+      ["www.club.example", "/ro/inscriere/confirma/abc.def", "https://club.example/ro/inscriere/confirma/abc.def"],
+    ] as const) {
+      const sent = await answer(host, url);
+      expect([sent.status, sent.headers.get("location")], `${host}${url}`).toEqual([308, to]);
+    }
+    for (const host of ["club.example", "app-club.azurewebsites.net", "wwwxclub.example", "www.club.example.evil.test"]) {
+      expect((await answer(host, "/ro")).headers.get("location"), host).toBeNull();
     }
   });
 
@@ -51,6 +70,7 @@ describe("§1127 what the copy's own build adds, and Vercel's never", () => {
     vi.stubEnv("APP_BASE_URL", "");
     const built = await config();
     await expect(built.headers?.()).rejects.toThrow("APP_BASE_URL");
+    await expect(built.redirects?.()).rejects.toThrow("APP_BASE_URL");
   });
 });
 
