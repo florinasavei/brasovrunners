@@ -2,7 +2,6 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
-import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
@@ -13,7 +12,6 @@ import Typography from "@mui/material/Typography";
 import { hasLocale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 import { CLUB_TIME_ZONE, formatCalendarDay, formatDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -36,28 +34,25 @@ import {
   seoCalendarPeriods,
   seoSearch,
 } from "@/modules/seo/query";
-import { inspectSeoUrl, readSeoSitemaps, readSeoView, SEO_SHOWN_ROWS } from "@/modules/seo/search-console";
-import { seoChange, seoTrend, type SeoTotalKey, type SeoTrendPoint } from "@/modules/seo/trend";
+import { inspectSeoUrl, keptInstead, readSeoSitemaps, readSeoView, SEO_SHOWN_ROWS } from "@/modules/seo/search-console";
+import { seoChange, seoTrend, type SeoTotalKey, type TrendPoint } from "@/modules/seo/trend";
+import { SeoChangeCell } from "@/modules/seo/ui/SeoChangeCell";
 import SeoFilterFields from "@/modules/seo/ui/SeoFilterFields";
+import { CHIPS_SX, FIGURE_SX, SeoFrame } from "@/modules/seo/ui/SeoFrame";
+import SeoTabs from "@/modules/seo/ui/SeoTabs";
 import { SeoTrendChart, SeoTrendKey } from "@/modules/seo/ui/SeoTrendChart";
 import { canReadSeo } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
-import { ACTION_ICONS } from "@/shared/ui/action-icons";
 import ChipLink from "@/shared/ui/ChipLink";
 import GlyphButton from "@/shared/ui/GlyphButton";
 import { HEADING_SX } from "@/shared/ui/heading-scale";
 import Panel from "@/shared/ui/Panel";
-import { SR_ONLY_SX } from "@/shared/ui/sr-only";
-import TopScrollbar from "@/shared/ui/TopScrollbar";
-import { frameIdFor } from "@/shared/ui/top-scrollbar";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<SeoParams> };
 
 export const dynamic = "force-dynamic";
 
-/** A number column: right-aligned, never wrapped. */
-const FIGURE_SX = { whiteSpace: "nowrap", textAlign: "right" } as const;
 /** A button a thumb must hit (BR-REQ-041-01 criterion 6). */
 const TAP_TARGET = { minHeight: 44 } as const;
 /** Where the index check lands, so its answer opens in view. */
@@ -70,20 +65,6 @@ function shownPath(url: string): string {
   } catch {
     return url;
   }
-}
-
-/** A table that scrolls sideways on a phone rather than squeezing its columns into 320px, its scrollbar on top too (§977). */
-function Frame({ name, label, children }: { name: string; label: string; children: ReactNode }) {
-  return (
-    <Box>
-      <TopScrollbar frameId={frameIdFor(name)} />
-      <Box id={frameIdFor(name)} sx={{ overflowX: "auto" }}>
-        <Table size="small" aria-label={label}>
-          {children}
-        </Table>
-      </Box>
-    </Box>
-  );
 }
 
 /** The question's state as hidden fields, for a form that changes only its own part. */
@@ -158,6 +139,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
   const reasonWords = (reason: string, fallback: (reason: string) => string) =>
     reason === "unconfigured" ? t("seo.unconfigured") : reason === "no-property" ? t("seo.noProperty") : fallback(reason);
 
+  const tabs = <SeoTabs locale={locale} active="google" words={(key) => t(`visits.tabs.${key}`)} />;
   const header = (
     <Box>
       <Typography variant="h2" sx={HEADING_SX.title}>
@@ -172,6 +154,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
   if (!answer.ok) {
     return (
       <Stack spacing={3} data-testid="seo-page">
+        {tabs}
         {header}
         <Alert severity={answer.reason === "unconfigured" ? "info" : "warning"} data-testid="seo-unread">
           {reasonWords(answer.reason, (reason) => t("seo.error", { reason }))}
@@ -212,6 +195,13 @@ export default async function SeoPage({ params, searchParams }: Props) {
     );
   };
 
+  /** One figure of a result, with its column's word for the phone (`SeoFrame`). */
+  const figureCell = (column: "clicks" | "impressions" | "ctr" | "position" | "previousClicks" | "change", words: string) => (
+    <TableCell sx={FIGURE_SX} data-label={t(`seo.columns.${column}`)}>
+      {words}
+    </TableCell>
+  );
+
   const totals: { key: keyof SeoTotals & SeoTotalKey; shown: (value: number) => string }[] = [
     { key: "clicks", shown: count },
     { key: "impressions", shown: count },
@@ -219,37 +209,24 @@ export default async function SeoPage({ params, searchParams }: Props) {
     { key: "position", shown: place },
   ];
 
-  /**
-   * A total's arrow (§1124; the owner, 2026-12-22: «vreau și săgețile sus jos să văd dacă chiar s-a îmbunătățit ceva»): up
-   * and green when the figure got better, down and red when worse — for the position a smaller number is the better one,
-   * so its arrow points the way the site moved in the page — with the change beside it and the word for a screen reader.
-   */
-  const changeCell = (key: SeoTotalKey) => {
-    const change = seoChange(key, view.current[key], view.previous[key]);
-    if (!change) return <TableCell sx={FIGURE_SX}>–</TableCell>;
-    const verdict = change.better === null ? "same" : change.better ? "better" : "worse";
-    const Arrow = change.better === null ? ACTION_ICONS.trendLevel : change.better ? ACTION_ICONS.trendBetter : ACTION_ICONS.trendWorse;
-    const amount =
-      change.unit === "share"
-        ? format.number(change.amount, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" })
-        : t("seo.totals.places", { places: format.number(change.amount, { maximumFractionDigits: 1, signDisplay: "exceptZero" }) });
-    return (
-      <TableCell sx={FIGURE_SX} data-testid={`seo-change-${key}`} data-verdict={verdict}>
-        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}>
-          <Arrow fontSize="small" aria-hidden sx={{ color: change.better === null ? "text.secondary" : change.better ? "success.main" : "error.main" }} />
-          {amount}
-          <Box component="span" sx={SR_ONLY_SX}>
-            {t(`seo.totals.${verdict}`)}
-          </Box>
-        </Box>
-      </TableCell>
-    );
-  };
+  /** A total's arrow (§1124). For the position a smaller number is the better one, so it points the way the site moved in the page. */
+  const changeCell = (key: SeoTotalKey) => (
+    <SeoChangeCell
+      change={seoChange(key, view.current[key], view.previous[key])}
+      amount={(change) =>
+        change.unit === "share"
+          ? format.number(change.amount, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" })
+          : t("seo.totals.places", { places: format.number(change.amount, { maximumFractionDigits: 1, signDisplay: "exceptZero" }) })
+      }
+      word={(verdict) => t(`seo.totals.${verdict}`)}
+      data-testid={`seo-change-${key}`}
+    />
+  );
 
   /** «Evoluția» (§1124): both periods as one line a measure, by the day or, past four months, by the week. */
-  const trend = seoTrend(view.trend ?? [], query, dayBefore(now, 486));
-  const pointWhen = (point: SeoTrendPoint) => (point.from === point.to ? day(point.from) : span(point.from, point.to, "inline"));
-  const pointTip = (point: SeoTrendPoint) => t("seo.trend.tip", { when: pointWhen(point), clicks: point.clicks, impressions: point.impressions });
+  const trend = seoTrend(view.trend ?? [], ["clicks", "impressions"], query, dayBefore(now, 486));
+  const pointWhen = (point: { from: string; to: string }) => (point.from === point.to ? day(point.from) : span(point.from, point.to, "inline"));
+  const pointTip = (point: TrendPoint<"clicks" | "impressions">) => t("seo.trend.tip", { when: pointWhen(point), clicks: point.clicks, impressions: point.impressions });
   const trendPanel = trend.points.length > 1 && (
     <Panel glyph="seoTrend" title={t("seo.trend.title")} intro={t("seo.trend.intro")} id="trend" data-testid="seo-trend">
       <Stack spacing={2.5}>
@@ -279,7 +256,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
   const filters = (
     <Panel glyph="seoFilters" title={t("seo.filters.title")} intro={t("seo.filters.intro")} id="filters" data-testid="seo-filters">
       <Stack spacing={2}>
-        <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }} role="group" aria-label={t("seo.period.label")} data-testid="seo-periods">
+        <Stack direction="row" sx={CHIPS_SX} role="group" aria-label={t("seo.period.label")} data-testid="seo-periods">
           {SEO_PERIODS.filter((period) => period !== "custom" || (query.period === "custom" && !calendarChosen)).map((period) => (
             <ChipLink
               key={period}
@@ -348,6 +325,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
     </Panel>
   );
 
+  const elsewhere = inspection?.ok ? keptInstead(query.inspect, inspection.value) : "";
   const indexPanel = (
     <Panel glyph="seoIndex" title={t("seo.index.title")} intro={t("seo.index.intro")} id={INDEX_ANCHOR} data-testid="seo-index">
       <Stack spacing={2}>
@@ -360,7 +338,8 @@ export default async function SeoPage({ params, searchParams }: Props) {
               id="seo-inspect"
               type="url"
               label={t("seo.index.address")}
-              defaultValue={query.inspect || `${env.APP_BASE_URL}/`}
+              // The events' page, where the site's front door leads: Google never keeps an address that only forwards, the root's.
+              defaultValue={query.inspect || `${env.APP_BASE_URL}${getPathname({ locale, href: "/events" })}`}
               autoComplete="off"
               slotProps={{ htmlInput: { maxLength: SEO_MAX_TEXT }, inputLabel: { shrink: true } }}
               sx={{ minWidth: 260, flex: "1 1 360px" }}
@@ -380,7 +359,15 @@ export default async function SeoPage({ params, searchParams }: Props) {
         )}
         {inspection?.ok && (
           <Stack spacing={1} data-testid="seo-inspection">
-            <Frame name="seo-inspection" label={t("seo.index.title")}>
+            {elsewhere && (
+              <Alert severity="success" data-testid="seo-inspect-elsewhere">
+                {t("seo.index.elsewhere", { page: shownPath(elsewhere) })}{" "}
+                <MuiLink href={href({ inspect: elsewhere }, `#${INDEX_ANCHOR}`)} color="inherit">
+                  {t("seo.index.elsewhereLink")}
+                </MuiLink>
+              </Alert>
+            )}
+            <SeoFrame name="seo-inspection" label={t("seo.index.title")}>
               <TableBody>
                 {(
                   [
@@ -399,14 +386,14 @@ export default async function SeoPage({ params, searchParams }: Props) {
                   ] as const
                 ).map(([name, value]) => (
                   <TableRow key={name}>
-                    <TableCell component="th" scope="row" sx={{ fontWeight: 500, whiteSpace: "nowrap", verticalAlign: "top" }}>
+                    <TableCell component="th" scope="row" sx={{ fontWeight: 500, whiteSpace: { sm: "nowrap" }, verticalAlign: "top", width: { xs: "42%", sm: "auto" } }}>
                       {t(`seo.index.${name}`)}
                     </TableCell>
-                    <TableCell sx={{ whiteSpace: "pre-line", wordBreak: "break-word" }}>{value || t("seo.index.none")}</TableCell>
+                    <TableCell sx={{ whiteSpace: "pre-line", wordBreak: "break-word", verticalAlign: "top" }}>{value || t("seo.index.none")}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
-            </Frame>
+            </SeoFrame>
             {inspection.value.link && (
               <Typography variant="body2">
                 <MuiLink href={inspection.value.link} target="_blank" rel="noopener">
@@ -425,7 +412,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
         ) : sitemaps.value.length === 0 ? (
           <Typography variant="body2">{t("seo.index.noSitemaps")}</Typography>
         ) : (
-          <Frame name="seo-sitemaps" label={t("seo.index.sitemapsTitle")}>
+          <SeoFrame name="seo-sitemaps" label={t("seo.index.sitemapsTitle")} phoneColumns={2} phoneLabels>
             <TableHead>
               <TableRow>
                 <TableCell>{t("seo.index.sitemapPath")}</TableCell>
@@ -439,20 +426,26 @@ export default async function SeoPage({ params, searchParams }: Props) {
               {sitemaps.value.map((sitemap) => (
                 <TableRow key={sitemap.path} data-testid="seo-sitemap-row">
                   <TableCell sx={{ wordBreak: "break-word" }}>{sitemap.path}</TableCell>
-                  <TableCell sx={{ whiteSpace: "nowrap" }}>{moment(sitemap.lastSubmitted)}</TableCell>
-                  <TableCell sx={{ whiteSpace: "nowrap" }}>{moment(sitemap.lastDownloaded)}</TableCell>
-                  <TableCell>
+                  <TableCell sx={{ whiteSpace: { sm: "nowrap" } }} data-label={t("seo.index.submitted")}>
+                    {moment(sitemap.lastSubmitted)}
+                  </TableCell>
+                  <TableCell sx={{ whiteSpace: { sm: "nowrap" } }} data-label={t("seo.index.downloaded")}>
+                    {moment(sitemap.lastDownloaded)}
+                  </TableCell>
+                  <TableCell data-label={t("seo.index.state")}>
                     {sitemap.isPending
                       ? t("seo.index.pending")
                       : sitemap.errors + sitemap.warnings > 0
                         ? t("seo.index.problems", { errors: sitemap.errors, warnings: sitemap.warnings })
                         : t("seo.index.clean")}
                   </TableCell>
-                  <TableCell sx={FIGURE_SX}>{count(sitemap.submitted)}</TableCell>
+                  <TableCell sx={FIGURE_SX} data-label={t("seo.index.urls")}>
+                    {count(sitemap.submitted)}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
-          </Frame>
+          </SeoFrame>
         )}
       </Stack>
     </Panel>
@@ -460,11 +453,12 @@ export default async function SeoPage({ params, searchParams }: Props) {
 
   return (
     <Stack spacing={3} data-testid="seo-page">
+      {tabs}
       {header}
       {filters}
 
       <Panel glyph="seoTotals" title={t("seo.totals.title")} intro={t("seo.totals.intro")} id="totals" data-testid="seo-totals">
-        <Frame name="seo-totals" label={t("seo.totals.title")}>
+        <SeoFrame name="seo-totals" label={t("seo.totals.title")} phoneColumns={3}>
           <TableHead>
             <TableRow>
               <TableCell>{t("seo.totals.measure")}</TableCell>
@@ -483,14 +477,14 @@ export default async function SeoPage({ params, searchParams }: Props) {
               </TableRow>
             ))}
           </TableBody>
-        </Frame>
+        </SeoFrame>
       </Panel>
 
       {trendPanel}
 
       <Panel glyph="seoResults" title={t("seo.results.title")} intro={t("seo.results.intro")} id="results" data-testid="seo-results">
         <Stack spacing={2}>
-          <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }} role="group" aria-label={t("seo.results.title")} data-testid="seo-breakdowns">
+          <Stack direction="row" sx={CHIPS_SX} role="group" aria-label={t("seo.results.title")} data-testid="seo-breakdowns">
             {SEO_DIMENSIONS.map((by) => (
               <ChipLink key={by} href={href({ by })} label={t(`seo.tabs.${by}`)} active={query.by === by} current={query.by === by ? "page" : undefined} keepScroll />
             ))}
@@ -507,7 +501,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
           {shown.length === 0 ? (
             <Typography variant="body2">{t("seo.results.empty")}</Typography>
           ) : (
-            <Frame name="seo-results" label={t("seo.results.label", { by: t(`seo.by.${query.by}`) })}>
+            <SeoFrame name="seo-results" label={t("seo.results.label", { by: t(`seo.by.${query.by}`) })} phoneColumns={3} phoneLabels>
               <TableHead>
                 <TableRow>
                   {sortHead("key", t(`seo.by.${query.by}`), false)}
@@ -532,18 +526,16 @@ export default async function SeoPage({ params, searchParams }: Props) {
                         </Typography>
                       )}
                     </TableCell>
-                    <TableCell sx={FIGURE_SX}>{count(row.clicks)}</TableCell>
-                    <TableCell sx={FIGURE_SX}>{count(row.impressions)}</TableCell>
-                    <TableCell sx={FIGURE_SX}>{row.impressions > 0 ? rate(row.ctr) : "–"}</TableCell>
-                    <TableCell sx={FIGURE_SX}>{row.impressions > 0 ? place(row.position) : "–"}</TableCell>
-                    {compared && <TableCell sx={FIGURE_SX}>{count(row.previousClicks ?? 0)}</TableCell>}
-                    {compared && (
-                      <TableCell sx={FIGURE_SX}>{format.number(Math.round(row.clicks - (row.previousClicks ?? 0)), { signDisplay: "exceptZero" })}</TableCell>
-                    )}
+                    {figureCell("clicks", count(row.clicks))}
+                    {figureCell("impressions", count(row.impressions))}
+                    {figureCell("ctr", row.impressions > 0 ? rate(row.ctr) : "–")}
+                    {figureCell("position", row.impressions > 0 ? place(row.position) : "–")}
+                    {compared && figureCell("previousClicks", count(row.previousClicks ?? 0))}
+                    {compared && figureCell("change", format.number(Math.round(row.clicks - (row.previousClicks ?? 0)), { signDisplay: "exceptZero" }))}
                   </TableRow>
                 ))}
               </TableBody>
-            </Frame>
+            </SeoFrame>
           )}
         </Stack>
       </Panel>

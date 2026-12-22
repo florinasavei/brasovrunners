@@ -32,10 +32,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose again (§1117): that paragraph's sentence on what Google receives also names a group run's declaration signed from
   // `{{adGroupRunDeclaration}}` — only the fact that one was signed.
   // And on purpose again (§1125): Microsoft Azure named beside Neon and Mailgun, true before and after the move; the backups' 14 days.
+  // And on purpose again (§1126): the counting of the site's visits, without cookies — section 10's paragraph (`{{siteVisits}}`) and its
+  // first words, Microsoft's entry in section 6, how long in section 7 and the right to object in section 8.
   PRIVACY_NOTICE: {
-    ro: "2e720fa9fd37c8d9fe86f8c7e9afaf1380e0c0810247f0ec6fa0d1f9520be35f",
-    en: "2b842cd928903f9a0703f2cf4e1659c9a56172b3e9b16ab97a3e53d16f6e795a",
-    both: "c7528dc6d8bb830851c0b591c76c317bb394602967bd31716462a29b895ce057",
+    ro: "ca9fdae0bf4b2d40644472821923da89a689d0cdb61304d4011a45d82b81c9de",
+    en: "595ee976e6d43886e8a60ad292de8defa1b67d15f86494fde4d87070f7b0f627",
+    both: "145d250eaa3fee3856f9824ec32c88fbbdafe8359cf570ba28c56a576d9115d1",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

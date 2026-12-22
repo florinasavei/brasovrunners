@@ -90,6 +90,7 @@ import {
   describesRsvp,
   describesRsvpAsk,
   describesRsvpMember,
+  describesSiteVisits,
   describesVolunteerAgreement,
   describesVolunteerMinors,
   describesVolunteerProfile,
@@ -714,6 +715,16 @@ export async function cachedAdMeasurementDescribed(now: Date): Promise<boolean> 
 export async function cachedAdGroupRunDeclarationDescribed(now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesAdGroupRunDeclaration(notice.body));
+}
+
+/**
+ * Whether the public pages may count themselves as opened (§1126): the privacy notice in force describes it
+ * (`describesSiteVisits`), in every language — `cachedNewsletterOffered`'s reading, so the counting starts and stops with the
+ * notice itself. `noticeDescribesSiteVisits` is the uncached twin `/admin/tasks` asks.
+ */
+export async function cachedSiteVisitsDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesSiteVisits(notice.body));
 }
 
 /**

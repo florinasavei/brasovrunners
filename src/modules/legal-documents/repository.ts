@@ -41,6 +41,7 @@ import {
   describesPromotionalMaterials,
   describesPromotionalMaterialsShared,
   describesAdGroupRunDeclaration,
+  describesSiteVisits,
   describesResults,
   describesResultsNameAsk,
   describesRsvp,
@@ -406,6 +407,16 @@ export async function noticeDescribesResults<T extends Record<string, unknown>>(
 export async function noticeDescribesAdGroupRunDeclaration<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesAdGroupRunDeclaration(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force describes the counting of the site's visits (§1126, `describesSiteVisits`) — in every
+ * language, like `noticeDescribesResults`. For `/admin/tasks` and «Vizitatori»; the public pages read the cached twin
+ * (`cachedSiteVisitsDescribed`).
+ */
+export async function noticeDescribesSiteVisits<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesSiteVisits(notice.body));
 }
 
 /**

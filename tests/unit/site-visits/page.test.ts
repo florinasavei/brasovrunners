@@ -1,0 +1,220 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import ro from "../../../messages/ro.json";
+import type { VisitsReport } from "@/modules/site-visits/domain/report";
+import type { VisitsAnswer } from "@/modules/site-visits/reader";
+import { phoneTables } from "../../helpers/phone-tables";
+
+const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, described: true, hostToken: "host-statement" as string | null, asked: [] as { days: number; hostToken: string | null }[], answer: null as unknown }));
+
+vi.mock("next-intl/server", async () => {
+  const { intlServerMock } = await import("../../helpers/intl-server");
+  return {
+    ...intlServerMock,
+    setRequestLocale: (locale: "ro" | "en") => {
+      state.locale = locale;
+    },
+    getTranslations: (arg: string | { locale?: string; namespace: string }) => intlServerMock.getTranslations(typeof arg === "string" ? { locale: state.locale, namespace: arg } : arg),
+    getFormatter: async () => (await import("next-intl")).createFormatter({ locale: state.locale, timeZone: "Europe/Bucharest" }),
+  };
+});
+vi.mock("@/i18n/navigation", () => ({ getPathname: ({ locale, href }: { locale: string; href: string }) => `/${locale}${href}` }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(state.hostToken ? { "x-vercel-oidc-token": state.hostToken } : {}) }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  usePathname: () => "/ro/admin/seo/visits",
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
+vi.mock("@/db/client", () => ({ getDb: () => ({}) }));
+vi.mock("@/modules/staff-identity/session", () => ({ requireStaff: async () => ({ id: "staff-1", role: state.role }) }));
+vi.mock("@/modules/legal-documents/repository", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/modules/legal-documents/repository")>()),
+  noticeDescribesSiteVisits: async () => state.described,
+}));
+vi.mock("@/modules/site-visits/reader", () => ({
+  readVisits: async (_env: unknown, days: number, hostToken: string | null) => {
+    state.asked.push({ days, hostToken });
+    return state.answer;
+  },
+}));
+
+const { default: VisitsPage } = await import("@/app/[locale]/admin/seo/visits/page");
+
+const REPORT: VisitsReport = {
+  since: "2026-11-01",
+  from: "2026-12-16",
+  to: "2026-12-22",
+  beforeFrom: "2026-12-09",
+  now: { views: 4, visits: 3 },
+  today: { views: 41, visits: 17 },
+  yesterday: { views: 90, visits: 31 },
+  period: { views: 640, visits: 200 },
+  before: { views: 800, visits: 100 },
+  days: [
+    { key: "2026-12-10", views: 12, visits: 5 },
+    { key: "2026-12-18", views: 60, visits: 22 },
+  ],
+  sources: [
+    { source: "google", site: "", visits: 150, before: 60 },
+    { source: "site", site: "alergotura.ro", visits: 50, before: 0 },
+    { source: "facebook", site: "", visits: 0, before: 40 },
+  ],
+  pages: [
+    { page: "/ro/evenimente", views: 400, visits: 120 },
+    { page: "/en", views: 20, visits: 3 },
+  ],
+};
+const read = (change: Partial<VisitsReport> = {}): VisitsAnswer => ({ ok: true, value: { ...REPORT, ...change } });
+
+async function drawn(search: { period?: string } = {}): Promise<string> {
+  return renderToStaticMarkup(await VisitsPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve(search) }));
+}
+async function html(search: { period?: string } = {}): Promise<string> {
+  return (await drawn(search)).replace(/<style\b[\s\S]*?<\/style>/g, "");
+}
+const words = (page: string) => page.replace(/<[^>]+>/g, " ").replace(/&nbsp;| /g, " ").replace(/\s+/g, " ");
+
+beforeEach(() => {
+  Object.assign(state, { role: "ADMIN", described: true, hostToken: "host-statement", asked: [], answer: read() });
+});
+
+describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to which pages", () => {
+  it("is the Organizer's and the Administrators' and a 404 for every other role, with nothing asked of Azure", async () => {
+    for (const role of ["MEMBER", "CONTRIBUTOR", "COPYWRITER", "DEV"]) {
+      state.role = role;
+      await expect(html(), role).rejects.toThrow("NOT_FOUND");
+    }
+    expect(state.asked).toEqual([]);
+    for (const role of ["MODERATOR", "ADMIN", "SUPERADMIN"]) {
+      state.role = role;
+      expect(await html(), role).toContain(ro.Admin.visits.title);
+    }
+  });
+
+  it("is «SEO»'s second tab and asks for the chosen period with the host's own statement", async () => {
+    const page = await html({ period: "28d" });
+    expect(state.asked).toEqual([{ days: 28, hostToken: "host-statement" }]);
+    expect(page).toMatch(/<a[^>]*href="\/ro\/admin\/seo"/);
+    expect(page).toMatch(/<a[^>]*href="\/ro\/admin\/seo\/visits"[^>]*aria-current="page"/);
+    expect(page).toContain("/ro/admin/seo/visits?period=90d");
+  });
+
+  it("says what is happening now, today and yesterday, each figure under its name", async () => {
+    const page = await html();
+    const row = (id: string) => words(page.slice(page.indexOf(`data-testid="visits-${id}"`)).split("</tr>")[0].replace(/^[^>]*>/, "")).trim();
+    expect(row("last30")).toBe("Ultima jumătate de oră 3 4");
+    expect(row("today")).toBe("Azi, până acum 17 41");
+    expect(row("yesterday")).toBe("Ieri, toată ziua 31 90");
+  });
+
+  it("says nothing of a day it did not count whole, and dates the period from the first day it counted", async () => {
+    const yesterday = (page: string) => words(page.slice(page.indexOf('data-testid="visits-yesterday"')).split("</tr>")[0].replace(/^[^>]*>/, "")).trim();
+    const heading = (page: string) => words(page.slice(page.indexOf('data-testid="visits-totals"')).split("</thead>")[0]);
+    for (const since of ["2026-12-22", "2026-12-21"]) {
+      state.answer = read({ since, before: null });
+      const page = await html();
+      expect(yesterday(page), since).toBe("Ieri, toată ziua – –");
+      expect(heading(page), since).not.toContain("16 dec. 2026");
+      expect(heading(page), since).toContain(since === "2026-12-22" ? "22 dec. 2026" : "21 dec. 2026 – mar., 22 dec. 2026");
+    }
+    state.answer = read({ since: "2026-12-20", before: null });
+    expect(yesterday(await html())).toBe("Ieri, toată ziua 31 90");
+    state.answer = read();
+    expect(heading(await html())).toContain("16 dec. 2026 – mar., 22 dec. 2026");
+  });
+
+  it("points an arrow up for more and down for fewer, with the change and its word", async () => {
+    const page = await html();
+    const cell = (measure: string) => page.slice(page.indexOf(`data-testid="visits-change-${measure}"`)).split("</td>")[0];
+    expect(cell("visits")).toContain('data-verdict="better"');
+    expect(words(cell("visits"))).toMatch(/\+100\s?%\s+mai mult/);
+    expect(cell("views")).toContain('data-verdict="worse"');
+    expect(words(cell("views"))).toMatch(/[-−]20\s?%\s+mai puțin/);
+    expect(page).toContain('data-testid="visits-trend-visits"');
+    expect(page).toContain('data-testid="visits-trend-views"');
+  });
+
+  it("draws the line over finished days only: today is never its last point", async () => {
+    const page = await html();
+    const chart = page.slice(page.indexOf('data-testid="visits-trend-visits"')).split("</svg>")[0];
+    expect(chart.match(/<title>/g)).toHaveLength(13);
+    expect(chart).toContain("22 de vizite");
+    expect(chart).not.toMatch(/22 dec/);
+  });
+
+  it("gives every day of the line its figures in a table too, newest first, in a closed fold", async () => {
+    const page = await html();
+    const fold = page.slice(page.indexOf('data-testid="visits-days"')).split("</details>")[0];
+    expect(page).toMatch(/<details[^>]*data-testid="visits-days"/);
+    expect(page).not.toMatch(/<details[^>]*data-testid="visits-days"[^>]*\sopen/);
+    const rows = fold.split("<tr").filter((row) => row.includes('data-testid="visits-day-row"')).map((row) => words(row.replace(/^[^>]*>/, "")).trim());
+    expect(rows).toHaveLength(13);
+    expect(rows[0]).toMatch(/21 dec\. 2026 0 0$/);
+    expect(rows.find((row) => /\b18 dec/.test(row))).toMatch(/2026 22 60$/);
+    expect(rows.at(-1)).toMatch(/ 9 dec\. 2026 0 0$/);
+  });
+
+  it("names every source, another site by its own name and never as a link, a lost source with what it had before", async () => {
+    const page = await html();
+    const sources = page.slice(page.indexOf('data-testid="visits-sources"'), page.indexOf('data-testid="visits-pages"'));
+    expect(sources).toContain(ro.Admin.visits.sources.names.google);
+    expect(sources).toContain("alergotura.ro");
+    expect(sources).not.toMatch(/href="[^"]*alergotura/);
+    expect(words(sources)).toMatch(/75\s?%/);
+    expect(words(sources)).toMatch(/Facebook 0 0\s?% 40/);
+  });
+
+  it("lists the pages, each a link to itself", async () => {
+    const page = await html();
+    expect(page).toMatch(/<a[^>]*href="\/ro\/evenimente"[^>]*>\/ro\/evenimente<\/a>/);
+  });
+
+  it("compares with nothing while the days before were not all counted, and says so", async () => {
+    state.answer = read({ before: null });
+    const page = await html();
+    expect(page).toContain(ro.Admin.visits.totals.notCompared);
+    expect(page).not.toContain("data-verdict");
+    // A source seen only in the days before says nothing without them.
+    expect(page).not.toContain(`>${ro.Admin.visits.sources.names.facebook}<`);
+    expect(await html({ period: "90d" })).toContain(ro.Admin.visits.totals.notKept);
+  });
+
+  it("cuts no table on a phone: past three columns a row is a block there", async () => {
+    for (const [before, columns] of [
+      [REPORT.before, [3, 3, 3, 4, 5]],
+      [null, [2, 3, 3, 3, 3]],
+    ] as const) {
+      state.answer = read({ before });
+      const tables = phoneTables(await drawn());
+      expect(tables.map((table) => table.columns).sort()).toEqual(columns);
+      for (const table of tables) expect({ ...table, stacked: table.columns > 3 }).toEqual(table);
+    }
+  });
+
+  it("says that nothing is counted yet, and which approval starts it", async () => {
+    state.described = false;
+    state.answer = read({ since: null });
+    const page = await html();
+    expect(page).toContain('data-testid="visits-silent"');
+    expect(page).toContain('href="/ro/admin/legal"');
+    expect(page).not.toContain('data-testid="visits-empty"');
+    state.described = true;
+    expect(await html()).toContain(ro.Admin.visits.empty);
+  });
+
+  it("says why when the visits cannot be read", async () => {
+    for (const [reason, said] of [
+      ["unconfigured", ro.Admin.visits.unread.unconfigured],
+      ["no-identity", ro.Admin.visits.unread.noIdentity],
+      ["not-allowed", ro.Admin.visits.unread.notAllowed],
+      ["AADSTS700213", "AADSTS700213"],
+    ]) {
+      state.answer = { ok: false, reason };
+      const page = (await html()).replace(/&gt;/g, ">");
+      expect(page, reason).toContain('data-testid="visits-unread"');
+      expect(page, reason).toContain(said);
+    }
+  });
+});

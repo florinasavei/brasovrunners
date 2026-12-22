@@ -489,6 +489,16 @@ export const AD_MEASUREMENT_MERGE_FIELD = "adMeasurement";
  */
 export const AD_GROUP_RUN_DECLARATION_MERGE_FIELD = "adGroupRunDeclaration";
 
+/**
+ * The privacy notice's marker for the site's visits, counted (§1126): filled, when the notice is shown, with the backoffice page
+ * where the club reads the figures, quoted (`site-visits/notice-words.ts#siteVisitsClause`) — „Vizitatori” / “Visitors” — in
+ * section 10's paragraph that says what a page tells the site as it opens, what is never kept, where the figures are, for how
+ * long and how not to be counted. The switch, `{{adMeasurement}}`'s pattern (§1111): no page is counted until the notice in
+ * force names it in every language (`describesSiteVisits`). `/admin/tasks` carries `siteVisitsNotice` while the club's
+ * Application Insights is set and the notice is silent.
+ */
+export const SITE_VISITS_MERGE_FIELD = "siteVisits";
+
 /** The fields whose "" drops the paragraph that names them (see `MINIMUM_AGE_MERGE_FIELD`, `SERIES_MERGE_FIELDS`, `VOLUNTEER_MERGE_FIELDS`). */
 export const PARAGRAPH_MERGE_FIELDS: ReadonlySet<string> = new Set([
   MINIMUM_AGE_MERGE_FIELD,
@@ -682,6 +692,7 @@ export const MERGE_FIELDS = [
   RAFFLE_MERGE_FIELD,
   AD_MEASUREMENT_MERGE_FIELD,
   AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
+  SITE_VISITS_MERGE_FIELD,
 ] as const;
 
 /**
@@ -1090,6 +1101,14 @@ export function describesAdMeasurement(body: unknown): boolean {
 export function describesAdGroupRunDeclaration(body: unknown): boolean {
   const fields = mergeFieldsIn(body);
   return fields.has(AD_MEASUREMENT_MERGE_FIELD) && fields.has(AD_GROUP_RUN_DECLARATION_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice describes the counting of the site's visits (§1126): it names `{{siteVisits}}`. The gate for the
+ * counter on every public page. Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesSiteVisits(body: unknown): boolean {
+  return mergeFieldsIn(body).has(SITE_VISITS_MERGE_FIELD);
 }
 
 export function isMergeField(name: string): name is MergeField {

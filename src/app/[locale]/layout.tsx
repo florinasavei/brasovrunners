@@ -11,6 +11,8 @@ import { env } from "@/shared/config/env";
 import { getPathname } from "@/i18n/navigation";
 import { adTagOnSite } from "@/modules/ad-measurement/on-site";
 import AdConsent from "@/modules/ad-measurement/ui/AdConsent";
+import { visitsCountedOnSite } from "@/modules/site-visits/on-site";
+import VisitCounter from "@/modules/site-visits/ui/VisitCounter";
 import { PUBLIC_CLIENT_MESSAGES, pickMessages } from "@/i18n/client-messages";
 import { missingMessagesAreLoud } from "@/i18n/errors";
 import IntlErrorHandling from "@/i18n/IntlErrorHandling";
@@ -171,6 +173,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   // The club's Google Ads measurement (§1111): the consent banner, only while the tag is set and the notice in force describes it.
   const adTag = await adTagOnSite();
   const adConsent = await getTranslations({ locale, namespace: "AdConsent" });
+  // The site's visits (§1126): counted only while the club's Application Insights is set and the notice in force describes it.
+  const countsVisits = await visitsCountedOnSite();
 
   return (
     // suppressHydrationWarning: MUI's CSS-variable theme initialises on the client.
@@ -264,6 +268,8 @@ export default async function LocaleLayout({ children, params }: Props) {
                       words={{ label: adConsent("label"), text: adConsent("text"), privacy: adConsent("privacy"), accept: adConsent("accept"), refuse: adConsent("refuse") }}
                     />
                   )}
+                  {/* Draws nothing; the browser tells the site that a public page was opened (`VisitCounter`), and by which road. */}
+                  {countsVisits && <VisitCounter />}
                 </Box>
               </IntlErrorHandling>
             </NextIntlClientProvider>

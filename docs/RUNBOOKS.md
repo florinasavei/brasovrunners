@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V5.92-2026-12-22`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V5.93-2026-12-22`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
