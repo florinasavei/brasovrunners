@@ -679,7 +679,7 @@ participant's journey walked end to end; production's at a quiet hour, on the ow
    and neither hears of the other's changes. For the same reason nobody edits an event during the turn, and
    Vercel is redeployed if the record is turned back.
 4. **The record is turned**, and `yarn smoke` asks the domain. **`www` is turned with it** (2026-12-22): the copy's own
-   build sends it to the club's address as Vercel does (§NNN), because Vercel's free plan may stop answering (§ The seat).
+   build sends it to the club's address as Vercel does (§1128), because Vercel's free plan may stop answering (§ The seat).
    Its name and certificate go on the app first, like the domain's. Until then its redirect to the
    `.com` is Vercel's (`SETUP.md` §26), and on Azure it would be a second site.
 5. **The jobs are turned the same hour.** They do not follow the domain: cron-job.org's pings of that environment

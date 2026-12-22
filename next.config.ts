@@ -115,7 +115,7 @@ function standaloneHeaders() {
   ];
 }
 
-/** «www.» before the club's address leads to the address itself, for good, as Vercel's own setting does (§NNN): Azure has none, and there it would be a second site. */
+/** «www.» before the club's address leads to the address itself, for good, as Vercel's own setting does (§1128): Azure has none, and there it would be a second site. */
 function standaloneRedirects() {
   const { club, origin } = standaloneAddress();
   return [{ source: "/:path*", has: [{ type: "host" as const, value: `www\\.${club}` }], destination: `${origin}/:path*`, permanent: true }];
