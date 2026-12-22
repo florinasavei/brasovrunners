@@ -812,7 +812,7 @@ describe("owner tasks", () => {
     }
   });
 
-  /** §NNN — the counting of visits waits on a notice that names `{{siteVisits}}`; open while the resource is set, absent with neither. */
+  /** §1126 — the counting of visits waits on a notice that names `{{siteVisits}}`; open while the resource is set, absent with neither. */
   it("keeps the visits' notice row open while Application Insights is set and the notice in force is silent, and says what to approve and why", () => {
     expect(stateOf({ ...LAUNCHED, siteVisitsDescribed: false }, "siteVisitsNotice")).toBe("open");
     expect(stateOf(LAUNCHED, "siteVisitsNotice")).toBe("done");

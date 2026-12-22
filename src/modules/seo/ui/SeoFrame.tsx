@@ -54,7 +54,7 @@ const stackedSx = (columns: number, labels: boolean) => ({
 });
 
 /**
- * One of «SEO»'s tables, on both its halves. On a phone nothing in it is cut and nothing scrolls sideways (§NNN; the owner,
+ * One of «SEO»'s tables, on both its halves. On a phone nothing in it is cut and nothing scrolls sideways (§1126; the owner,
  * 2026-12-22: "this SEO page looks terrible in mobile"): up to three columns stay a table, a wider one says how many of its
  * figures stand abreast (`phoneColumns`). Between a phone and a wide screen it scrolls sideways, its scrollbar on top too
  * (§977); `position: relative` keeps a cell's words for screen readers inside it, which otherwise widen the whole page.

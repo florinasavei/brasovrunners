@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.92-2026-12-22 -->
+<!-- PROJECT_BASELINE: BR-V5.93-2026-12-22 -->
 
 # Brașov Runners — Business Guide
 
-**Baseline `BR-V5.92-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.93-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Club organizers, event coordinators, content contributors, sponsors, and other non-technical stakeholders.
@@ -1098,7 +1098,7 @@ The club must approve:
 - final confirmation-link, direct-hold, and waiting-list offer durations if different from the initial defaults of 48 hours, 30 minutes, and 24 hours — set on `/admin/emails` → Termene since `BR-V1.86` (§377);
 - the domain name to be registered and bound at the end of M1;
 - any future event requiring questions, minors, medical data, payments, or results;
-- ~~whether analytics is needed and what consent is required~~ — decided 2026-12-22 (`DECISIONS.md` §NNN):
+- ~~whether analytics is needed and what consent is required~~ — decided 2026-12-22 (`DECISIONS.md` §1126):
   the site counts its own visits, without cookies and without recognising a reader; the privacy notice the club
   approves says so, and a browser's own setting stops it. The ads' tag loads only with consent (§1111);
 - the default for the public-results consent at registration, and its wording;

@@ -271,7 +271,7 @@ export function inspectSeoUrl(env: Credentials, url: string, language: string, f
  * The address Google keeps in place of the one checked, where that is what the site asks for: the checked one only forwards
  * there, or its page names that one as its own. "" for a page Google keeps, one it does not know, and one it replaced
  * against what the page declares — that last is worth a look. Google's own words are «Pagină cu redirecționare» under
- * «Exclusă», which reads as a fault (§NNN; the owner, 2026-12-22, of the site's root: "Why is my page excluded??").
+ * «Exclusă», which reads as a fault (§1126; the owner, 2026-12-22, of the site's root: "Why is my page excluded??").
  */
 export function keptInstead(address: string, found: Pick<SeoInspection, "verdict" | "googleCanonical" | "userCanonical">): string {
   const kept = found.googleCanonical;

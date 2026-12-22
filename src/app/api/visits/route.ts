@@ -4,7 +4,7 @@ import { isProgram, minuteGate, parseView, VIEW_MAX_LENGTH } from "@/modules/sit
 import { env } from "@/shared/config/env";
 
 /**
- * A public page was opened (§NNN): the message `ui/VisitCounter.tsx` sends, passed on to the club's Application Insights after
+ * A public page was opened (§1126): the message `ui/VisitCounter.tsx` sends, passed on to the club's Application Insights after
  * the answer has gone out.
  *
  * It passes on what the message says and nothing about who sent it: not the address, not the browser, no cookie read. It opens no

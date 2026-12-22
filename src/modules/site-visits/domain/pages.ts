@@ -2,7 +2,7 @@ import { routing } from "@/i18n/routing";
 import { adTagAllowedOn } from "@/modules/ad-measurement/domain/pages";
 
 /**
- * Which page a visit is counted on, and the one address it is counted under (§NNN).
+ * Which page a visit is counted on, and the one address it is counted under (§1126).
  *
  * **An allow-list.** Only an address the routing table knows as a public page is counted. A link with a letter missing — an
  * email's own link cut short, its secret still in it — is a 404 like any other, and its address never leaves the browser.

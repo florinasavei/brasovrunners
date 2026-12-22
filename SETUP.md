@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.92-2026-12-22 -->
+<!-- PROJECT_BASELINE: BR-V5.93-2026-12-22 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.92-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.93-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -2896,7 +2896,7 @@ registrations, so the site measures one thing — «Înscriere trimisă» — an
 ## 50. Vizitatorii site-ului — Azure Application Insights, and what «SEO» → «Vizitatori» reads
 
 The site counts its own visits, without cookies and without a number for the reader, and «SEO» → «Vizitatori» shows them: how many now,
-today and yesterday, whether they grew, where they come from and which pages are opened (`DECISIONS.md` §NNN). The figures are kept 90
+today and yesterday, whether they grew, where they come from and which pages are opened (`DECISIONS.md` §1126). The figures are kept 90
 days in the club's Azure Application Insights, **free, and capped so that it stays free** (`docs/AZURE.md` Part 7, with the commands).
 Until every step below is done nothing breaks: no page is counted, and «Vizitatori» says what is missing. Per environment, QA first:
 

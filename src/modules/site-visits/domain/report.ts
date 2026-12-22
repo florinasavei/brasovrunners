@@ -1,7 +1,7 @@
 import { VISIT_SOURCES, type VisitSource } from "./source";
 
 /**
- * What «Vizitatori» asks and what it is told (§NNN): how many visits, from where, to which pages, and whether that is more than
+ * What «Vizitatori» asks and what it is told (§1126): how many visits, from where, to which pages, and whether that is more than
  * before (the owner, 2026-12-22: «vreau să văd și grafic … dacă a crescut sau scăzut»). One question to Application Insights and
  * one table back, so every figure on the page is of the same moment.
  */

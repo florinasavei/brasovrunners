@@ -1028,7 +1028,7 @@ export function canOpenPrKit(subject: StaffSubject): boolean {
 /**
  * **«SEO» (`/admin/seo`)** — what Google Search Console knows of the club's site: the searches it was shown for, the clicks,
  * the position and the pages, read-only (the owner, 2026-12-11: «under admin I wanna have SEO»); and «Vizitatori»
- * (`/admin/seo/visits`, §NNN), how many visits the site had, read-only as well. The Organizer and the
+ * (`/admin/seo/visits`, §1126), how many visits the site had, read-only as well. The Organizer and the
  * Administrators, as «PR Kit»: the people who speak for the club outside it. Not the platform's helper: what the public
  * searches is the club's to read.
  */
@@ -1246,7 +1246,7 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  *                                             `canWriteLegalTexts` (§450)
  *     seo            canReadSeo               `admin/seo/page.tsx` — «SEO»: Google Search Console's searches,
  *                                             clicks and pages, read-only; the Organizer and the Administrators.
- *                                             `admin/seo/visits/page.tsx` — «Vizitatori» (§NNN), the same people
+ *                                             `admin/seo/visits/page.tsx` — «Vizitatori» (§1126), the same people
  *     prKit          canOpenPrKit             `admin/pr-kit/page.tsx` — «PR Kit» (§1015): the logo files, the
  *                                             sticker sheets and the YouTube poster; the Organizer and the
  *                                             Administrators since §1097; its routes ask again

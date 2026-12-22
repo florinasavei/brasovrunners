@@ -123,7 +123,7 @@ describe("«SEO»: the Search Console reader", () => {
     expect(asked.filter((url) => url.includes("urlInspection"))).toHaveLength(1);
   });
 
-  it("§NNN names the page Google keeps instead of an address that only forwards to it, and nothing else", () => {
+  it("§1126 names the page Google keeps instead of an address that only forwards to it, and nothing else", () => {
     const listing = "https://club.example.org/ro/evenimente";
     const answered = (verdict: string, googleCanonical: string, userCanonical = "") => ({ verdict, googleCanonical, userCanonical });
     // The root forwards to the listing; a page with a query says the listing is its own address.

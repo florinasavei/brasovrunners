@@ -490,7 +490,7 @@ export const AD_MEASUREMENT_MERGE_FIELD = "adMeasurement";
 export const AD_GROUP_RUN_DECLARATION_MERGE_FIELD = "adGroupRunDeclaration";
 
 /**
- * The privacy notice's marker for the site's visits, counted (§NNN): filled, when the notice is shown, with the backoffice page
+ * The privacy notice's marker for the site's visits, counted (§1126): filled, when the notice is shown, with the backoffice page
  * where the club reads the figures, quoted (`site-visits/notice-words.ts#siteVisitsClause`) — „Vizitatori” / “Visitors” — in
  * section 10's paragraph that says what a page tells the site as it opens, what is never kept, where the figures are, for how
  * long and how not to be counted. The switch, `{{adMeasurement}}`'s pattern (§1111): no page is counted until the notice in
@@ -1104,7 +1104,7 @@ export function describesAdGroupRunDeclaration(body: unknown): boolean {
 }
 
 /**
- * Whether a privacy notice describes the counting of the site's visits (§NNN): it names `{{siteVisits}}`. The gate for the
+ * Whether a privacy notice describes the counting of the site's visits (§1126): it names `{{siteVisits}}`. The gate for the
  * counter on every public page. Pure; the caller asks it of the notice in force, in every language.
  */
 export function describesSiteVisits(body: unknown): boolean {

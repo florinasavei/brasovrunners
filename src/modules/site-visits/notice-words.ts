@@ -5,7 +5,7 @@ const en = catalogueOf("en");
 const ro = catalogueOf("ro");
 
 /**
- * The privacy notice's `{{siteVisits}}` (§NNN): the backoffice page where the club reads how many visits the site had, quoted —
+ * The privacy notice's `{{siteVisits}}` (§1126): the backoffice page where the club reads how many visits the site had, quoted —
  * „Vizitatori” — from the catalogue that page reads, so the approved sentence names the page as it stands. Outside a request,
  * like `ad-measurement/notice-words.ts`, for the legal pages, the declaration and the signed PDF.
  */

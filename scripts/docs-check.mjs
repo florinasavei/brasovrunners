@@ -307,7 +307,7 @@ const PROVIDER_HOSTS = [
   "oauth2.googleapis.com",
   // Search Console's URL Inspection API, the same account's «Indexare în Google» on «SEO»: Google's own, fixed.
   "searchconsole.googleapis.com",
-  // Microsoft's sign-in and Application Insights' own query address (§NNN), read by «SEO» → «Vizitatori» as the club's read-only
+  // Microsoft's sign-in and Application Insights' own query address (§1126), read by «SEO» → «Vizitatori» as the club's read-only
   // identity: fixed. Where a page view is sent is not here: it comes from the resource's own connection string.
   "login.microsoftonline.com",
   "api.applicationinsights.io",

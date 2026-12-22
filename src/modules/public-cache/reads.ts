@@ -718,7 +718,7 @@ export async function cachedAdGroupRunDeclarationDescribed(now: Date): Promise<b
 }
 
 /**
- * Whether the public pages may count themselves as opened (§NNN): the privacy notice in force describes it
+ * Whether the public pages may count themselves as opened (§1126): the privacy notice in force describes it
  * (`describesSiteVisits`), in every language — `cachedNewsletterOffered`'s reading, so the counting starts and stops with the
  * notice itself. `noticeDescribesSiteVisits` is the uncached twin `/admin/tasks` asks.
  */

@@ -31,7 +31,7 @@ import type { ComponentProps } from "react";
  * `rel="noopener"` keeps the new tab from reaching back into this one through `window.opener`.
  * `referrerPolicy="origin"` tells it only that it was opened from this site, never from which page —
  * that one's address may hold an email's secret. It was `noreferrer`, which told it nothing, and the
- * text was counted as a new visit from nowhere (§NNN).
+ * text was counted as a new visit from nowhere (§1126).
  */
 export default function LegalLink({
   href,

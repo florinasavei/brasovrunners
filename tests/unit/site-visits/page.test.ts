@@ -80,7 +80,7 @@ beforeEach(() => {
   Object.assign(state, { role: "ADMIN", described: true, hostToken: "host-statement", asked: [], answer: read() });
 });
 
-describe("BR-REQ-060-01 §NNN «Vizitatori»: how many visits, where from, to which pages", () => {
+describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to which pages", () => {
   it("is the Organizer's and the Administrators' and a 404 for every other role, with nothing asked of Azure", async () => {
     for (const role of ["MEMBER", "CONTRIBUTOR", "COPYWRITER", "DEV"]) {
       state.role = role;

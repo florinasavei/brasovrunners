@@ -30,7 +30,7 @@ export function seoChange(key: SeoTotalKey, now: number, before: number): SeoCha
   return countChange(now, before);
 }
 
-/** A count against the period before, as a share of it, where more is better: the visits' figures too («Vizitatori», §NNN). */
+/** A count against the period before, as a share of it, where more is better: the visits' figures too («Vizitatori», §1126). */
 export function countChange(now: number, before: number): SeoChange {
   if (before <= 0) return null;
   const share = (now - before) / before;

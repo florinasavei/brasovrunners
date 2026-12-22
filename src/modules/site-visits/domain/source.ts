@@ -1,5 +1,5 @@
 /**
- * Where a visit came from (§NNN; the owner, 2026-12-22: «de unde vin vizitatorii, ce surse de trafic avem»), told from what the
+ * Where a visit came from (§1126; the owner, 2026-12-22: «de unde vin vizitatorii, ce surse de trafic avem»), told from what the
  * browser says as the first page opens: the site or the app the link was on, and whether the address carries the mark Google Ads
  * or Facebook puts on a click. The mark's value is a click's own number and is never read: only that it is there. Pure.
  *

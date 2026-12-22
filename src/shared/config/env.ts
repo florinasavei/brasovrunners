@@ -291,7 +291,7 @@ export const envSchema = z
     GOOGLE_ADS_CONVERSION_LABEL: z.string().trim().regex(/^[A-Za-z0-9_-]{4,}$/).optional().catch(undefined),
 
     /**
-     * The site's visits (§NNN): counted in this environment's own Azure Application Insights and read back on «SEO» →
+     * The site's visits (§1126): counted in this environment's own Azure Application Insights and read back on «SEO» →
      * «Vizitatori» (`docs/AZURE.md` Part 7). `APPLICATIONINSIGHTS_CONNECTION_STRING` is the resource's own, from its page in the
      * portal: it says where a page view goes and can read nothing. Without it nothing is counted; with it, only while the privacy
      * notice in force names `{{siteVisits}}`. The other two let the backoffice read the figures back with no password: the club's

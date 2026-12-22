@@ -2,7 +2,7 @@ import { countedPage } from "./pages";
 import { siteOf, visitStart, type VisitStart } from "./source";
 
 /**
- * One page opened, as the browser tells the site (§NNN): its address and, when the page begins a visit, where the visit came
+ * One page opened, as the browser tells the site (§1126): its address and, when the page begins a visit, where the visit came
  * from. This is all of it — no number the visitor could be known by on the next page, nothing about the device.
  */
 export type PageView = { page: string; start?: VisitStart };

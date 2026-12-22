@@ -410,7 +410,7 @@ export async function noticeDescribesAdGroupRunDeclaration<T extends Record<stri
 }
 
 /**
- * Whether the privacy notice in force describes the counting of the site's visits (§NNN, `describesSiteVisits`) — in every
+ * Whether the privacy notice in force describes the counting of the site's visits (§1126, `describesSiteVisits`) — in every
  * language, like `noticeDescribesResults`. For `/admin/tasks` and «Vizitatori»; the public pages read the cached twin
  * (`cachedSiteVisitsDescribed`).
  */

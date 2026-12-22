@@ -321,7 +321,7 @@ export const PANEL_GLYPHS = {
   seoTrend: ShowChartIcon,
   seoResults: TableRowsIcon,
   seoIndex: ManageSearchIcon,
-  // «Vizitatori» (§NNN): the globe somebody is looking at for the page itself, a signal for «Acum», the roads that meet for where
+  // «Vizitatori» (§1126): the globe somebody is looking at for the page itself, a signal for «Acum», the roads that meet for where
   // the visits come from, a page for the pages opened. Its totals and its line wear «SEO»'s own two.
   visits: TravelExploreIcon,
   visitsNow: SensorsIcon,

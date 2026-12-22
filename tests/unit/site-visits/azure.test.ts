@@ -4,7 +4,7 @@ import { type AnswerTable, dayFrom, VISIT_PERIOD_DAYS, VISIT_ROWS, visitPeriod, 
 import { readVisits } from "@/modules/site-visits/reader";
 
 /**
- * §NNN — the club's Application Insights: the one message a counted page sends, and the visits read back from it. No request leaves
+ * §1126 — the club's Application Insights: the one message a counted page sends, and the visits read back from it. No request leaves
  * these tests; the shapes were checked against the real resource on 2026-12-22 (`docs/AZURE.md`, Part 7).
  */
 const KEY = "11111111-2222-3333-4444-555555555555";
@@ -15,7 +15,7 @@ const insights = insightsOf(CONNECTION)!;
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("§NNN the resource's connection string", () => {
+describe("§1126 the resource's connection string", () => {
   it("says where a page view goes and which resource it is", () => {
     expect(insights).toEqual({ key: KEY, track: "https://region-1.in.example.test/v2/track", appId: APP });
     expect(insightsOf(`ApplicationId=${APP}; IngestionEndpoint=https://region-1.in.example.test ;InstrumentationKey=${KEY}`)).toEqual(insights);
@@ -29,7 +29,7 @@ describe("§NNN the resource's connection string", () => {
   });
 });
 
-describe("§NNN one page view, sent", () => {
+describe("§1126 one page view, sent", () => {
   it("carries the page, where the visit came from and nothing that says who opened it", () => {
     const envelope = envelopeOf({ page: "/ro/evenimente", start: { source: "site", site: "alergotura.ro" } }, insights, context);
     expect(envelope).toEqual({
@@ -79,7 +79,7 @@ describe("§NNN one page view, sent", () => {
 const COLUMNS = ["part", "name", "more", "opened", "begun", "begunBefore"].map((name) => ({ name }));
 const table = (rows: unknown[][]): AnswerTable => ({ columns: COLUMNS, rows });
 
-describe("§NNN the question and its answer", () => {
+describe("§1126 the question and its answer", () => {
   it("asks for whole days of the club's time, today among them, and as many before up to the same hour", () => {
     const week = visitsQuery(7);
     expect(week).toContain('datetime_utc_to_local(now(), "Europe/Bucharest")');
@@ -163,7 +163,7 @@ describe("§NNN the question and its answer", () => {
   });
 });
 
-describe("§NNN reading the visits with no password", () => {
+describe("§1126 reading the visits with no password", () => {
   const env = { APPLICATIONINSIGHTS_CONNECTION_STRING: CONNECTION, AZURE_TENANT_ID: "aaaaaaaa-0000-0000-0000-000000000000", AZURE_VISITS_READER_CLIENT_ID: "bbbbbbbb-0000-0000-0000-000000000000" };
   const answers = (...given: Response[]) => {
     const asked: { url: string; init: RequestInit }[] = [];

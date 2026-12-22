@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.93-2026-12-22
+
+- **«SEO» → «Vizitatori»: how many visits the site has, where they come from and which pages they open** — now, today, yesterday, and over 7, 28 or 90 days with an arrow against the period before. Counted without cookies, in the club's own Azure Application Insights, and only once the club approves the privacy notice that says so. «SEO» itself now fits a phone, and its index check says when an address only forwards to another page. §1126.
 ## BR-V5.92-2026-12-22
 
 - **The privacy notice's template names Microsoft Azure** — the database, email and a standby copy of the site, beside today's providers, true before and after the move; database backups are kept at most 14 days. The club regenerates and approves it in `/admin/legal`. §1125.

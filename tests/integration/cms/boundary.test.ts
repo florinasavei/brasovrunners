@@ -259,7 +259,7 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/admin/registrations/person",
       // «SEO»: Search Console's searches, clicks and pages, read-only.
       "/admin/seo",
-      // «Vizitatori» (§NNN): the visits read back from Application Insights, read-only.
+      // «Vizitatori» (§1126): the visits read back from Application Insights, read-only.
       "/admin/seo/visits",
       // «Setări» (§516): the club's settings as one row of tabs, each written here by hand — the
       // email page and «Aspect» (§488) moved in, and answer 308 from their old addresses.

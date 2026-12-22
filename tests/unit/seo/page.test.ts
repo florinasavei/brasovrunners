@@ -120,13 +120,13 @@ describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () =
     expect(page).not.toContain("seo-inspect-elsewhere");
   });
 
-  it("§NNN offers a page to check, not the root that only forwards to it", async () => {
+  it("§1126 offers a page to check, not the root that only forwards to it", async () => {
     const page = await html({});
     const field = page.slice(page.indexOf('data-testid="seo-index-form"')).match(/<input[^>]*name="inspect"[^>]*>/)?.[0];
     expect(field).toContain('value="https://club.example.org/ro/events"');
   });
 
-  it("§NNN says that an address which only forwards is no fault, and links the page Google keeps (the owner, 2026-12-22: “Why is my page excluded??”)", async () => {
+  it("§1126 says that an address which only forwards is no fault, and links the page Google keeps (the owner, 2026-12-22: “Why is my page excluded??”)", async () => {
     const page = await html({ inspect: "https://club.example.org/" });
     const said = page.slice(page.indexOf('data-testid="seo-inspect-elsewhere"')).split("<table")[0];
     expect(said).toContain(ro.Admin.seo.index.elsewhere.replace("{page}", "/ro/evenimente"));
@@ -135,7 +135,7 @@ describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () =
     expect(page).toContain(ro.Admin.seo.index.verdicts.NEUTRAL);
   });
 
-  it("§NNN cuts no table on a phone: past three columns a row is a block, every figure with its word where they take two lines", async () => {
+  it("§1126 cuts no table on a phone: past three columns a row is a block, every figure with its word where they take two lines", async () => {
     // The totals, the results, the index check's facts and the sitemaps.
     const tables = phoneTables(await drawn({ by: "page", inspect: "https://club.example.org/ro/evenimente" }));
     expect(tables.map((table) => table.columns).sort()).toEqual([2, 4, 5, 7]);

@@ -32,7 +32,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose again (§1117): that paragraph's sentence on what Google receives also names a group run's declaration signed from
   // `{{adGroupRunDeclaration}}` — only the fact that one was signed.
   // And on purpose again (§1125): Microsoft Azure named beside Neon and Mailgun, true before and after the move; the backups' 14 days.
-  // And on purpose again (§NNN): the counting of the site's visits, without cookies — section 10's paragraph (`{{siteVisits}}`) and its
+  // And on purpose again (§1126): the counting of the site's visits, without cookies — section 10's paragraph (`{{siteVisits}}`) and its
   // first words, Microsoft's entry in section 6, how long in section 7 and the right to object in section 8.
   PRIVACY_NOTICE: {
     ro: "ca9fdae0bf4b2d40644472821923da89a689d0cdb61304d4011a45d82b81c9de",

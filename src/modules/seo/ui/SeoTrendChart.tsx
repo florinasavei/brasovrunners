@@ -9,7 +9,7 @@ import { niceCeiling, type TrendPoint } from "../trend";
  * (`preserveAspectRatio="none"`, every stroke `non-scaling-stroke` so it stays 2 pixels), the scale's figures and the
  * dates in HTML beside it so they never stretch. Hovering a day or a week shows it through the point's own `<title>`;
  * the figures themselves are the breakdown «Pe zile» under it, which is this chart's table. «Vizitatori» draws its visits
- * and its opened pages with it too (§NNN), with a table of its own in the fold under them.
+ * and its opened pages with it too (§1126), with a table of its own in the fold under them.
  *
  * One measure a chart: clicks and impressions differ by a hundred times, and two scales on one chart would let either
  * line say anything (the page draws one under the other).

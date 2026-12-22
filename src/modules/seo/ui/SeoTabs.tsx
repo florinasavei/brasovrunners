@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { PANEL_GLYPHS, type PanelGlyphName } from "@/shared/ui/panel-glyphs";
 import SubNav from "@/shared/ui/SubNav";
 
-/** «SEO»'s two halves (§NNN), each its own page: what Google knows of the site, and the visits it had. */
+/** «SEO»'s two halves (§1126), each its own page: what Google knows of the site, and the visits it had. */
 const TABS = {
   google: { route: "/admin/seo", glyph: "seoTotals" },
   visits: { route: "/admin/seo/visits", glyph: "visits" },

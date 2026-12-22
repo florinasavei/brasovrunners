@@ -394,7 +394,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
     example: inBoth((locale) => adGroupRunDeclarationClause(locale)),
   },
-  // The privacy notice's marker for the site's visits, counted (§NNN): the backoffice page with the figures, and the switch — no
+  // The privacy notice's marker for the site's visits, counted (§1126): the backoffice page with the figures, and the switch — no
   // page is counted until the notice in force names it (`describesSiteVisits`).
   {
     token: `{{${SITE_VISITS_MERGE_FIELD}}}`,

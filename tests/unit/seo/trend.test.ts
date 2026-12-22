@@ -26,7 +26,7 @@ describe("§1124 the SEO totals' arrows", () => {
   });
 });
 
-describe("§NNN a plain count's change", () => {
+describe("§1126 a plain count's change", () => {
   it("is a share of the period before, more being better, and nothing with nothing before", () => {
     expect(countChange(15, 10)).toEqual({ better: true, amount: 0.5, unit: "share" });
     expect(countChange(5, 10)).toEqual({ better: false, amount: -0.5, unit: "share" });

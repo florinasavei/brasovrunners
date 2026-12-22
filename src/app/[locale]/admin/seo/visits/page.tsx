@@ -38,7 +38,7 @@ export const dynamic = "force-dynamic";
 const SHOWN_ROWS = 25;
 
 /**
- * «Vizitatori» (§NNN; the owner, 2026-12-22: «cum să fac să văd și de unde vin vizitatorii, ce surse de trafic avem și câți am
+ * «Vizitatori» (§1126; the owner, 2026-12-22: «cum să fac să văd și de unde vin vizitatorii, ce surse de trafic avem și câți am
  * acum pe site?», «să văd și pe site ca admin», «vreau să văd și grafic … dacă a crescut sau scăzut»): the visits this site had,
  * read from the club's own Application Insights as the page opens (`site-visits/reader.ts`). «SEO»'s other half and for the same
  * readers, the Organizer and the Administrators (`canReadSeo`), asserted here (BR-REQ-060-01). Nothing on it writes.

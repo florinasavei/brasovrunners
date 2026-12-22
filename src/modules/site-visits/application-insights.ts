@@ -1,7 +1,7 @@
 import type { PageView } from "./domain/view";
 
 /**
- * Where the counted pages are kept: the club's own Azure Application Insights, in the EU (§NNN; the owner, 2026-12-22: «acolo
+ * Where the counted pages are kept: the club's own Azure Application Insights, in the EU (§1126; the owner, 2026-12-22: «acolo
  * avem azure analytics»). One small HTTP message a page, in the shape Microsoft's own libraries send, with no library: theirs
  * for the browser writes a cookie and gives each visitor a number, and theirs for the server wraps every request.
  *

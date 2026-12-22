@@ -9,10 +9,10 @@ import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 
 /**
- * §NNN — the site's visits: which pages are counted and under which address, where a visit is said to come from, what a page
+ * §1126 — the site's visits: which pages are counted and under which address, where a visit is said to come from, what a page
  * tells the site and what the site accepts of it.
  */
-describe("§NNN the pages a visit is counted on", () => {
+describe("§1126 the pages a visit is counted on", () => {
   it("counts the public pages, each under its own address in its own language", () => {
     for (const path of ["/ro", "/en", "/ro/evenimente", "/en/events", "/ro/evenimente/cros-2027", "/en/events/cross-2027/register", "/ro/galerie", "/ro/contact"]) {
       expect(countedPage(path), path).toBe(path);
@@ -47,7 +47,7 @@ describe("§NNN the pages a visit is counted on", () => {
   });
 });
 
-describe("§NNN where a visit comes from", () => {
+describe("§1126 where a visit comes from", () => {
   it("knows the places the club's readers come from, their phones' apps among them", () => {
     for (const [referrer, source] of [
       ["https://www.google.com/", "google"],
@@ -109,7 +109,7 @@ describe("§NNN where a visit comes from", () => {
   });
 });
 
-describe("§NNN what a page tells the site as it opens", () => {
+describe("§1126 what a page tells the site as it opens", () => {
   const opened: OpenedPage = {
     pathname: "/ro/evenimente",
     search: "",
@@ -158,7 +158,7 @@ describe("§NNN what a page tells the site as it opens", () => {
   });
 });
 
-describe("§NNN the island that tells it", () => {
+describe("§1126 the island that tells it", () => {
   const source = (relative: string) => readFileSync(path.resolve(__dirname, "../../..", relative), "utf8").replace(/\r\n/g, "\n");
 
   it("is drawn by the locale layout, and only where the visits are counted", () => {
@@ -185,7 +185,7 @@ describe("§NNN the island that tells it", () => {
   });
 });
 
-describe("§NNN what the site accepts of it", () => {
+describe("§1126 what the site accepts of it", () => {
   const read = (value: unknown) => parseView(JSON.stringify(value));
 
   it("lets so many through in a minute of the clock, and counts again in the next", () => {

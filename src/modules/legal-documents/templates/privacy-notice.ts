@@ -214,7 +214,7 @@
  * signing a group run's declaration tells Google only that one was signed, and its «done» screen sends «Înscriere trimisă» only
  * under a notice naming both (`describesAdGroupRunDeclaration`).
  *
- * `{{siteVisits}}` in section 10 (§NNN; the owner, 2026-12-22: «cum să fac să văd și de unde vin vizitatorii, ce surse de trafic
+ * `{{siteVisits}}` in section 10 (§1126; the owner, 2026-12-22: «cum să fac să văd și de unde vin vizitatorii, ce surse de trafic
  * avem») is the backoffice page «Vizitatori», quoted, in the paragraph on the counting of the site's visits: what a page tells the
  * site as it opens, what never leaves the browser and what the site leaves out before it passes the message on, where the figures
  * are and for how long, the pages never counted, the basis (art. 6(1)(f)) and how to object with a setting of the browser. Section

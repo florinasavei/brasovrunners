@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * §NNN — `/api/visits`, where a public page says it was opened: what it passes on, after answering, and to whom it says nothing.
+ * §1126 — `/api/visits`, where a public page says it was opened: what it passes on, after answering, and to whom it says nothing.
  */
 const state = vi.hoisted(() => ({ connection: undefined as string | undefined, later: [] as (() => unknown)[] }));
 const CONNECTION = "InstrumentationKey=11111111-2222-3333-4444-555555555555;IngestionEndpoint=https://region-1.in.example.test/;ApplicationId=66666666-7777-8888-9999-000000000000";
@@ -45,7 +45,7 @@ async function post(request: Request) {
   return answer;
 }
 
-describe("§NNN the address a page tells it was opened", () => {
+describe("§1126 the address a page tells it was opened", () => {
   it("answers at once with nothing, then passes on the page and its source, and nothing of the reader's request", async () => {
     const answer = await post(opened('{"page":"/ro/evenimente","start":{"source":"google"}}'));
     expect(answer.status).toBe(204);

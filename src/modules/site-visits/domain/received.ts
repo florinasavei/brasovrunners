@@ -4,7 +4,7 @@ import { isSiteName, VISIT_SOURCES } from "./source";
 import type { PageView } from "./view";
 
 /**
- * What the site accepts of a page view it is sent (§NNN). The address is open to anybody, so nothing in a message is taken on
+ * What the site accepts of a page view it is sent (§1126). The address is open to anybody, so nothing in a message is taken on
  * trust: the page has to be one of the site's own public addresses, written exactly as the site counts it, the source one of
  * ours, and another site's name a name and nothing longer. The server's half of `view.ts`, in a file of its own because a
  * visitor's browser has no use for it.

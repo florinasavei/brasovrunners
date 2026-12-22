@@ -2,7 +2,7 @@
 
 # Practice guides
 
-**Baseline `BR-V5.92-2026-12-22`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V5.93-2026-12-22`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 ## About these guides
@@ -738,7 +738,7 @@ A running club is a local entity even without premises.
 - Verify the production host in Google Search Console and Bing Webmaster Tools after domain
   binding, and submit the sitemap (see [Domain binding runbook](./RUNBOOKS.md#domain-binding)).
 - Watch coverage errors and the query report for the club's own name first.
-- The site counts its own visits, without cookies: «SEO» → «Vizitatori» (`DECISIONS.md` §NNN). The
+- The site counts its own visits, without cookies: «SEO» → «Vizitatori» (`DECISIONS.md` §1126). The
   ads' tag loads only with the reader's consent (§1111). Add no other tracking script.
 - Do not set numeric traffic targets the club has not agreed (`BUSINESS.md` §7).
 
@@ -909,7 +909,7 @@ There is no console for AI visibility. Use three cheap proxies:
 1. **Server logs.** Verified AI crawler user agents show which pages are being fetched and
    how often. Review with the same cadence as the crawler policy.
 2. **Referrals.** Assistants that link out send referral traffic with identifiable sources:
-   «SEO» → «Vizitatori» counts them as «Asistenți AI» (`DECISIONS.md` §NNN).
+   «SEO» → «Vizitatori» counts them as «Asistenți AI» (`DECISIONS.md` §1126).
 3. **Ask them.** Once a quarter, ask two or three assistants the questions the club cares
    about, in Romanian and English. Record the answers in `DECISIONS.md` or a club document.
    Wrong answers usually trace back to a missing fact on a page, not to a ranking problem.
@@ -1166,7 +1166,7 @@ The most effective performance decision available is to add almost none.
 - No map embed unless a specific requirement appears; a static map image plus a link to
   directions is faster and simpler.
 - No analytics library. The site counts its visits with a few lines of its own, after the page is
-  shown (`DECISIONS.md` §NNN).
+  shown (`DECISIONS.md` §1126).
 - No tag manager. It is an open door for unreviewed scripts on a site handling registrations.
 
 ### 6. Server and database

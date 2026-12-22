@@ -3,7 +3,7 @@ import { insightsOf } from "./application-insights";
 import { type AnswerTable, visitsQuery, type VisitsReport, visitsReport } from "./domain/report";
 
 /**
- * Reads the visits back for «Vizitatori» (§NNN), read-only, from the club's own Application Insights.
+ * Reads the visits back for «Vizitatori» (§1126), read-only, from the club's own Application Insights.
  *
  * **No password anywhere.** The site's host signs a short statement of who this deployment is (Vercel's OIDC token, on every request
  * in `x-vercel-oidc-token`); Microsoft trusts it for one identity of the club's (`AZURE_VISITS_READER_CLIENT_ID`), whose only right

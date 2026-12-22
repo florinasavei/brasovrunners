@@ -7,7 +7,7 @@ import { DECLARATION_TOKENS } from "@/modules/legal-documents/templates/tokens";
 import { siteVisitsClause, siteVisitsMergeValues } from "@/modules/site-visits/notice-words";
 
 /**
- * §NNN — the visits are counted only as the privacy notice in force says they are: `{{siteVisits}}`, its paragraph in section 10, and
+ * §1126 — the visits are counted only as the privacy notice in force says they are: `{{siteVisits}}`, its paragraph in section 10, and
  * the switch the public pages ask.
  */
 const state = vi.hoisted(() => ({ connection: undefined as string | undefined, described: true, reads: 0 }));
@@ -27,7 +27,7 @@ const text = (paragraph: string) => ({ sections: [{ paragraphs: [paragraph] }] }
 const paragraphs = (body: typeof privacyNoticeRo) => body.sections.flatMap((section) => section.paragraphs);
 const section = (body: typeof privacyNoticeRo, number: number) => body.sections.find(({ heading }) => heading?.startsWith(`${number}. `))?.paragraphs.join(" ") ?? "";
 
-describe("§NNN the privacy notice's marker for the counted visits", () => {
+describe("§1126 the privacy notice's marker for the counted visits", () => {
   it("is a merge field the platform's notice carries in both languages, and the legend lists", () => {
     expect(isMergeField("siteVisits")).toBe(true);
     expect(describesSiteVisits(privacyNoticeRo)).toBe(true);
@@ -89,7 +89,7 @@ describe("§NNN the privacy notice's marker for the counted visits", () => {
   });
 });
 
-describe("§NNN whether this site counts its visits", () => {
+describe("§1126 whether this site counts its visits", () => {
   beforeEach(() => {
     state.connection = "InstrumentationKey=11111111-2222-3333-4444-555555555555;IngestionEndpoint=https://region-1.in.example.test/";
     state.described = true;

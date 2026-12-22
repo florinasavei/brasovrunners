@@ -4,7 +4,7 @@ import { insertLegalDocumentVersion, noticeDescribesSiteVisits } from "@/modules
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-053-01 §NNN — no visit is counted until the privacy notice in force describes the counting in every language. The two
+ * BR-REQ-053-01 §1126 — no visit is counted until the privacy notice in force describes the counting in every language. The two
  * readings of it over real PostgreSQL: the public pages' (`cachedSiteVisitsDescribed`; outside a Next server the public cache reads
  * straight through, §333) and the one `/admin/tasks` and «Vizitatori» ask.
  */
@@ -15,7 +15,7 @@ const { cachedSiteVisitsDescribed } = await import("@/modules/public-cache/reads
 
 const NOW = new Date("2026-12-22T15:00:00.000Z");
 
-describe("§NNN the notice in force switches the counting of visits on", () => {
+describe("§1126 the notice in force switches the counting of visits on", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
 

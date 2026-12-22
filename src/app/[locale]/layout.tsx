@@ -173,7 +173,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   // The club's Google Ads measurement (§1111): the consent banner, only while the tag is set and the notice in force describes it.
   const adTag = await adTagOnSite();
   const adConsent = await getTranslations({ locale, namespace: "AdConsent" });
-  // The site's visits (§NNN): counted only while the club's Application Insights is set and the notice in force describes it.
+  // The site's visits (§1126): counted only while the club's Application Insights is set and the notice in force describes it.
   const countsVisits = await visitsCountedOnSite();
 
   return (

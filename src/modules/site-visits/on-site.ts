@@ -4,7 +4,7 @@ import { env } from "@/shared/config/env";
 import { insightsOf } from "./application-insights";
 
 /**
- * Whether this site counts its visits (§NNN): the club's Application Insights is set on the host and the privacy notice in force
+ * Whether this site counts its visits (§1126): the club's Application Insights is set on the host and the privacy notice in force
  * describes the counting, in every language. No otherwise, and with nothing set nothing is read. The database away is a no:
  * a page that cannot tell what the club approved counts nobody.
  */

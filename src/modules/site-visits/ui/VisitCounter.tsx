@@ -9,7 +9,7 @@ import { refusesCounting, viewOf } from "../domain/view";
 let counted: string | null = null;
 
 /**
- * Tells the site that a public page was opened (§NNN): once for each address, when the page is really shown — not while the
+ * Tells the site that a public page was opened (§1126): once for each address, when the page is really shown — not while the
  * browser only prepares it, nor in a tab still in the background (`mayCountNow`, §812). What it says is `viewOf`'s, and most of
  * what a page knows never leaves it. Nothing is stored in the browser and nothing is read from its storage. Draws nothing, and
  * earns being an island because only the browser knows where the reader came from and that a cached page was opened at all.

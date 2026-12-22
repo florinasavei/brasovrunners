@@ -434,7 +434,7 @@ export type OwnerTaskInputs = {
   adTagConfigured: boolean;
   adMeasurementDescribed: boolean;
   /**
-   * Is this deployment's Application Insights set (§NNN, `APPLICATIONINSIGHTS_CONNECTION_STRING`), and does the notice in force, in
+   * Is this deployment's Application Insights set (§1126, `APPLICATIONINSIGHTS_CONNECTION_STRING`), and does the notice in force, in
    * every language, describe the counting of the site's visits (`noticeDescribesSiteVisits`)? Until it does no page is counted.
    */
   siteVisitsConfigured: boolean;
@@ -916,7 +916,7 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
       });
     }
     /*
-      The site's visits (§NNN), the same shape again: open while the resource is set and the notice in force is silent — no page is
+      The site's visits (§1126), the same shape again: open while the resource is set and the notice in force is silent — no page is
       counted meanwhile —, done by itself the day a notice naming `{{siteVisits}}` takes effect, and absent without either.
     */
     if (input.siteVisitsConfigured || input.siteVisitsDescribed) {
