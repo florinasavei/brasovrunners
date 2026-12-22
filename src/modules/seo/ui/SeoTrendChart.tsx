@@ -1,14 +1,15 @@
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { niceCeiling, type SeoTrendPoint } from "../trend";
+import { niceCeiling, type TrendPoint } from "../trend";
 
 /**
  * One measure of «Evoluția» (§1124) as a line: the period before in grey, the chosen period in the club's blue, a dashed
  * line where one becomes the other. Drawn on the server, no script and no library: an SVG stretched to the width
  * (`preserveAspectRatio="none"`, every stroke `non-scaling-stroke` so it stays 2 pixels), the scale's figures and the
  * dates in HTML beside it so they never stretch. Hovering a day or a week shows it through the point's own `<title>`;
- * the figures themselves are the breakdown «Pe zile» under it, which is this chart's table.
+ * the figures themselves are the breakdown «Pe zile» under it, which is this chart's table. «Vizitatori» draws its visits
+ * and its opened pages with it too (§NNN), with a table of its own in the fold under them.
  *
  * One measure a chart: clicks and impressions differ by a hundred times, and two scales on one chart would let either
  * line say anything (the page draws one under the other).
@@ -25,13 +26,13 @@ const NOW = "var(--mui-palette-primary-main)";
 const BEFORE = "var(--mui-palette-grey-500)";
 const GRID = "var(--mui-palette-divider)";
 
-type Props = {
-  points: readonly SeoTrendPoint[];
-  measure: "clicks" | "impressions";
+type Props<Measure extends string> = {
+  points: readonly TrendPoint<Measure>[];
+  measure: Measure;
   /** The chart's name, «Clicuri pe zi». */
   name: string;
   /** The words a point says on hover, «Dum., 14 dec.: 12 clicuri». */
-  tip: (point: SeoTrendPoint) => string;
+  tip: (point: TrendPoint<Measure>) => string;
   /** A figure on the scale. */
   figure: (value: number) => string;
   /** A date under the line, short. */
@@ -39,7 +40,7 @@ type Props = {
   "data-testid"?: string;
 };
 
-export function SeoTrendChart({ points, measure, name, tip, figure, date, "data-testid": testId }: Props) {
+export function SeoTrendChart<Measure extends string>({ points, measure, name, tip, figure, date, "data-testid": testId }: Props<Measure>) {
   if (points.length === 0) return null;
   const values = points.map((point) => point[measure]);
   const top = niceCeiling(Math.max(...values));

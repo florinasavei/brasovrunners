@@ -132,6 +132,7 @@ and nobody is told when it runs low.
 | Azure App Service, Linux Basic B1: €0.0164 an hour; one plan runs QA's copy and production's | — | about €12, from the grant |
 | Azure Functions, Consumption: the first 400,000 GB-seconds and 1,000,000 executions a month are free | — | €0 |
 | A read-only identity and a weekly reading of the balance | — | €0 |
+| Azure Application Insights and its Log Analytics workspace, the site's visits (Part 7, 2026-12-22): the first 5 GB taken in a month are free and 90 days are kept free; each environment's workspace stops taking in at its daily cap, 0.023 GB on QA, and the site passes on only so many pages a minute | — | €0 |
 | **Paid by card** | about $64 | about $20; $0 once Vercel's seat can end (Part 3 § The seat) |
 | **Paid from the grant** | — | **about €47 a month, about €570 a year**: a third of the €1,744 balance |
 
@@ -691,7 +692,7 @@ group gets a row here the day it is made.
 
 | Resource group | Region | What it holds | What it costs | Spent to 2026-12-17 |
 | --- | --- | --- | --- | --- |
-| `rg-brasovrunners-qa` | Germany West Central (the server: North Europe) | QA's database, `psql-brasovrunners-qa-northeurope`, B1ms, since 2026-12-17 | about €16 a month: €12 by the hour plus 32 GB of storage (§ What exists) | €0 billed yet: a day's usage arrives the next day |
+| `rg-brasovrunners-qa` | Germany West Central (the server: North Europe) | QA's database, `psql-brasovrunners-qa-northeurope`, B1ms, since 2026-12-17; the site's visits, `log-brasovrunners-qa` and `appi-brasovrunners-qa`, since 2026-12-22 (Part 7) | about €16 a month: €12 by the hour plus 32 GB of storage (§ What exists); the visits €0, capped under the free 5 GB | €0 billed yet: a day's usage arrives the next day |
 | `rg-brasovrunners-production` | Germany West Central | nothing yet; production's database goes here (Part 2 § Production's region) | — | €0 |
 | `rg-brasovrunners-shared` | Germany West Central | `bvrmembri`, the External ID directory for members' sign-in (Part 5) | free up to 50,000 monthly users | €0 |
 | `rg-foto-ai-us` | East US 2 (the account: Sweden Central) | `bvr-foto-ai`, Azure AI Foundry, two image models (FLUX.1-Kontext-pro, FLUX.2-pro), the race photos' edits, outside the platform | per image only, nothing while idle | **€51.54** (November) |
@@ -722,6 +723,7 @@ Each reading is dated and kept, the newest on top.
 
 | Date | Balance | What was spent since the row below | Note |
 | --- | --- | --- | --- |
+| 2026-12-22 | **$1,942.59**, unchanged | €0: no charge pending, both budgets at €0 | read before Application Insights was created (Part 7); QA's server has run for five days |
 | 2026-12-17 | **$1,942.59**, about €1,770.74 at December's rate (0.9115) | €0 billed in December | the credit: «Azure non-profit sponsorship credit», €1,795.41 at the start, from 2026-11-04, **expires 2027-11-04**; its balance at the last closed invoice €1,743.88; QA's server, running since that morning, not billed yet |
 | 2026-11-23 | €1,743.88 | €51.54 | one image-model run on Azure AI Foundry, outside the platform; amount due €0.00 |
 | 2026-11-22 | €1,795.41 | — | the credit as first seen; no resources |
@@ -729,6 +731,76 @@ Each reading is dated and kept, the newest on top.
 **What the plan spends:** about €47 a month once everything in § The owner's decisions (2026-12-17) runs,
 about €570 a year. A balance of €1,771 covers that three times over, so the grant's risk is its renewal
 date, 2027-11-04, not its size.
+
+## Part 7: the site's visits, in Application Insights (2026-12-22)
+
+The owner: «cum să fac să văd și de unde vin vizitatorii, ce surse de trafic avem și câți am acum pe site?», then «lasă Vercel … acolo
+avem Azure Analytics», «da, bagă! și să văd și pe site ca admin», and «hai mai întâi din QA», with nothing ever to be charged for it. So: the club's own
+Application Insights, QA first, read back on «SEO» → «Vizitatori», and **nothing that can cost money**.
+
+### What runs
+
+| Piece | What it does |
+| --- | --- |
+| `site-visits/ui/VisitCounter.tsx` | on a public page, tells `/api/visits` the page's address and, on a visit's first page, where the reader came from. No cookie, nothing stored, no number for the reader |
+| `src/app/api/visits/route.ts` | checks the message and passes it on **without the reader's IP address or browser**, after answering. No database, no cache |
+| Application Insights, over a Log Analytics workspace | keeps it 90 days, in Ireland (North Europe) |
+| `site-visits/reader.ts` | asks one question as «Vizitatori» opens, as a read-only identity with no password |
+
+Microsoft's own browser library is not used: it writes cookies, gives each reader a number, weighs more than the page it would sit on, and
+the lists the ad blockers use stop its address. Nothing is counted until the privacy notice in force names `{{siteVisits}}`.
+
+### What it costs: €0, and why it stays there
+
+Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the monitoring price page (§ Sources):
+
+- **Taking data in:** the first 5 GB a month are free for the whole billing account, then €2.5158 a GB. A page view measured
+  **353 bytes**, so 5 GB is about 14 million page views.
+- **The brake in Azure:** the workspace **stops taking data in at 0.023 GB a day**, the least Azure accepts (about 65,000 page views), and the
+  Application Insights resource has the same cap of its own. **Production's cap is to be 0.05 GB** (about 140,000). With both full on every day
+  of a month that is 2.26 GB, under half of the free 5.
+- **That brake is not exact**, and Microsoft says so: what arrives while it closes is taken in, and billed past the free amount, all the same.
+  So half of the free amount is left for it, and the site has **a second brake, before anything is sent**: one running copy of the server passes
+  on at most 300 pages a minute (`VIEWS_A_MINUTE` in `/api/visits`), whatever a stranger sends it.
+- **Keeping:** 90 days are free for these tables. **Asking questions:** free.
+- **On Vercel** a counted page is one more function call: at the rates in `docs/PLATFORM.md`, an estimate of $0.25 for 100,000 pages, out of the
+  $20 of usage the seat already includes.
+- **Never create here:** alert rules, web tests, the Sentinel or commitment tiers, diagnostic settings that send other resources' logs to this
+  workspace. Each is billed.
+- **What Azure adds by itself**, within the hour: an action group named «Application Insights Smart Detection», the list of who would be told if an
+  alert rule fired. No rule uses it and the price list has no entry for one, so it costs nothing and stays. Should a rule named «Failure
+  Anomalies - …» appear beside it, Azure added that too, and the price page does not say what it costs: delete it, `az resource delete --ids <its id>`.
+
+### What exists on QA (2026-12-22)
+
+| Resource | In | Settings |
+| --- | --- | --- |
+| `log-brasovrunners-qa`, Log Analytics workspace | `rg-brasovrunners-qa`, North Europe | pay as you go, cap 0.023 GB a day, 30 days (90 for the page views) |
+| `appi-brasovrunners-qa`, Application Insights | the same | over that workspace, cap 0.023 GB a day, IP addresses masked |
+| `Application Insights Smart Detection`, action group | the same, global | made by Azure, used by nothing |
+
+The first two are made for production by the same commands, with `production` for `qa` and `0.05` for `0.023`. In Git Bash, on the club's own
+profile and never the PC's default one (§ Access):
+
+```bash
+export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+az provider register -n Microsoft.Insights          # once per subscription, free
+az monitor log-analytics workspace create -g rg-brasovrunners-qa -n log-brasovrunners-qa -l northeurope \
+  --sku PerGB2018 --retention-time 30 --quota 0.023 \
+  --tags app=brasovrunners env=qa managed-by=az-cli funded-by=azure-grant
+az rest --method put --url "https://management.azure.com<group id>/providers/Microsoft.Insights/components/appi-brasovrunners-qa?api-version=2020-02-02" \
+  --body '{"location":"northeurope","kind":"web","tags":{…the same four…},"properties":{"Application_Type":"web","WorkspaceResourceId":"<workspace id>","IngestionMode":"LogAnalytics","RetentionInDays":90}}'
+az rest --method put --url "https://management.azure.com<group id>/providers/Microsoft.Insights/components/appi-brasovrunners-qa/CurrentBillingFeatures?api-version=2015-05-01" \
+  --body '{"CurrentBillingFeatures":["Basic"],"DataVolumeCap":{"Cap":0.023,"WarningThreshold":90,"StopSendNotificationWhenHitCap":true,"StopSendNotificationWhenHitThreshold":true}}'
+az resource list -g rg-brasovrunners-qa -o table     # the two, and later the action group Azure adds
+```
+
+### The reader: an identity with no password
+
+A user-assigned managed identity, free, that Azure lets do **one** thing: read this one Application Insights resource (the role `Reader`, on that
+resource and nowhere else). It trusts the statement Vercel signs for the project's production deployment, so there is no secret to keep,
+leak or renew. It is made only on the owner's word: until then the pages are counted and «Vizitatori» says what it is missing. The steps and
+their values: `SETUP.md` §50.
 
 ## Sources (read 2026-11-08)
 
@@ -750,6 +822,19 @@ date, 2027-11-04, not its size.
 - Azure Retail Prices API (read 2026-12-09, EUR, `germanywestcentral`: PostgreSQL Flexible Server B1MS,
   B2S, storage and backup; Entra External ID; read 2026-12-17: App Service Basic on Linux B1 and B2,
   Functions, Container Apps, Container Registry Basic): https://prices.azure.com/api/retail/prices
+
+Read 2026-12-22 (Part 7):
+
+- Azure Monitor pricing (the free 5 GB a month per billing account, 90 days kept free for Application Insights, questions free):
+  https://azure.microsoft.com/en-us/pricing/details/monitor/
+- Azure Monitor, the daily cap (not exact, and what passes it is billed; of the two caps the lower one holds). The least it can be, 0.023 GB, is
+  the `az` CLI's own help on `--quota`:
+  https://learn.microsoft.com/en-us/azure/azure-monitor/logs/daily-cap
+- Failure Anomalies, the alert rule Azure may add beside a new Application Insights resource, and how to delete it:
+  https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/proactive-failure-diagnostics
+- Microsoft Products and Services Data Protection Addendum (Microsoft Ireland Operations Limited, the Standard Contractual Clauses, the EU-U.S.
+  Data Privacy Framework): https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA
+- Vercel, OIDC federation with Azure: https://vercel.com/docs/oidc/azure
 
 Read 2026-12-17:
 

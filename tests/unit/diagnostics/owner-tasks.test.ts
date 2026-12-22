@@ -63,6 +63,8 @@ const LAUNCHED: OwnerTaskInputs = {
   gmailFallbackDescribed: true,
   adTagConfigured: true,
   adMeasurementDescribed: true,
+  siteVisitsConfigured: true,
+  siteVisitsDescribed: true,
   refusalDescribed: true,
   teamPageDescribed: true,
   raceDeclarationsCurrent: true,
@@ -694,6 +696,7 @@ describe("owner tasks", () => {
       "volunteersListNotice",
       "gmailFallbackNotice",
       "adMeasurementNotice",
+      "siteVisitsNotice",
       "volunteerAgreement",
       "volunteerRoleChoicesAgreement",
       // §984: the raffle's rules and its notice, shown done while both are in force.
@@ -806,6 +809,21 @@ describe("owner tasks", () => {
       expect(item.title && item.todo && item.done && item.how.length > 0).toBeTruthy();
       expect(item.how.join("\n")).toContain("/admin/legal");
       expect(item.how.join("\n")).toContain("Google Ad Grants");
+    }
+  });
+
+  /** §NNN — the counting of visits waits on a notice that names `{{siteVisits}}`; open while the resource is set, absent with neither. */
+  it("keeps the visits' notice row open while Application Insights is set and the notice in force is silent, and says what to approve and why", () => {
+    expect(stateOf({ ...LAUNCHED, siteVisitsDescribed: false }, "siteVisitsNotice")).toBe("open");
+    expect(stateOf(LAUNCHED, "siteVisitsNotice")).toBe("done");
+    expect(stateOf({ ...LAUNCHED, siteVisitsConfigured: false }, "siteVisitsNotice")).toBe("done");
+    expect(ownerTasks({ ...LAUNCHED, siteVisitsConfigured: false, siteVisitsDescribed: false }).some((task) => task.id === "siteVisitsNotice")).toBe(false);
+    expect(ownerTasks({ ...LAUNCHED, siteVisitsDescribed: false }).find((task) => task.id === "siteVisitsNotice")).toMatchObject({ owner: "club", kind: "text" });
+    for (const catalogue of [ro, en]) {
+      const item = catalogue.Admin.tasks.items.siteVisitsNotice;
+      expect(item.title && item.todo && item.done && item.how.length > 0).toBeTruthy();
+      expect(item.how.join("\n")).toContain("/admin/legal");
+      expect(item.how.join("\n")).toContain("Microsoft");
     }
   });
 

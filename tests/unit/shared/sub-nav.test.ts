@@ -179,6 +179,7 @@ describe("§360 one look for every backoffice sub-navigation", () => {
         "src/modules/notifications/ui/ParticipantEmailsPanel.tsx",
         // «Ziua cursei»'s tabs (§979, §984, §986, §996): «Prezența», «Clasament», «Cronometrare», «Tombolă», «Lucruri de adus», «Jurnal» — with the scroller.
         "src/modules/race-day/ui/RaceDayTabs.tsx",
+        "src/modules/seo/ui/SeoTabs.tsx",
         "src/modules/staff-identity/ui/SettingsSubNav.tsx",
       ].sort(),
     );

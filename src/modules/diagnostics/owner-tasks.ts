@@ -85,6 +85,7 @@ export type TaskId =
   | "teamAgreement"
   | "gmailFallbackNotice"
   | "adMeasurementNotice"
+  | "siteVisitsNotice"
   | "refusalTerms"
   | "teamPageNotice"
   | "raceDeclarations"
@@ -152,6 +153,7 @@ export const TASK_KIND: Record<TaskId, TaskKind> = {
   teamAgreement: "text",
   gmailFallbackNotice: "text",
   adMeasurementNotice: "text",
+  siteVisitsNotice: "text",
   refusalTerms: "text",
   teamPageNotice: "text",
   raceDeclarations: "text",
@@ -431,6 +433,12 @@ export type OwnerTaskInputs = {
    */
   adTagConfigured: boolean;
   adMeasurementDescribed: boolean;
+  /**
+   * Is this deployment's Application Insights set (§NNN, `APPLICATIONINSIGHTS_CONNECTION_STRING`), and does the notice in force, in
+   * every language, describe the counting of the site's visits (`noticeDescribesSiteVisits`)? Until it does no page is counted.
+   */
+  siteVisitsConfigured: boolean;
+  siteVisitsDescribed: boolean;
   /**
    * Do the terms in force, in every language, carry the club's right to refuse a registration on
    * objective grounds (§636, §618, `termsDescribeRefusal`)? Until they do, the form's express box and
@@ -905,6 +913,16 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
       push("adMeasurementNotice", {
         owner: "club",
         state: input.adMeasurementDescribed ? "done" : "open",
+      });
+    }
+    /*
+      The site's visits (§NNN), the same shape again: open while the resource is set and the notice in force is silent — no page is
+      counted meanwhile —, done by itself the day a notice naming `{{siteVisits}}` takes effect, and absent without either.
+    */
+    if (input.siteVisitsConfigured || input.siteVisitsDescribed) {
+      push("siteVisitsNotice", {
+        owner: "club",
+        state: input.siteVisitsDescribed ? "done" : "open",
       });
     }
   }

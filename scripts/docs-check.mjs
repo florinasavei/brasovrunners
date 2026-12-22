@@ -307,6 +307,10 @@ const PROVIDER_HOSTS = [
   "oauth2.googleapis.com",
   // Search Console's URL Inspection API, the same account's «Indexare în Google» on «SEO»: Google's own, fixed.
   "searchconsole.googleapis.com",
+  // Microsoft's sign-in and Application Insights' own query address (§NNN), read by «SEO» → «Vizitatori» as the club's read-only
+  // identity: fixed. Where a page view is sent is not here: it comes from the resource's own connection string.
+  "login.microsoftonline.com",
+  "api.applicationinsights.io",
   // Google Ads' tag (§1111): its script, loaded in the browser only after the visitor's «Accept» and only while the privacy
   // notice in force describes it; never on a token page. Google's own, fixed.
   "www.googletagmanager.com",

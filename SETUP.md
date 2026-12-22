@@ -2892,3 +2892,47 @@ registrations, so the site measures one thing — «Înscriere trimisă» — an
    brasov», «alergare de grup brasov», «cros brasov», «concurs alergare brasov»). Ad Grants caps a click at about $2 unless the
    bidding is «Maximize conversions», which step 1 makes possible, and keeps an account only while its ads are clicked by at
    least 5% of those who see them.
+
+## 50. Vizitatorii site-ului — Azure Application Insights, and what «SEO» → «Vizitatori» reads
+
+The site counts its own visits, without cookies and without a number for the reader, and «SEO» → «Vizitatori» shows them: how many now,
+today and yesterday, whether they grew, where they come from and which pages are opened (`DECISIONS.md` §NNN). The figures are kept 90
+days in the club's Azure Application Insights, **free, and capped so that it stays free** (`docs/AZURE.md` Part 7, with the commands).
+Until every step below is done nothing breaks: no page is counted, and «Vizitatori» says what is missing. Per environment, QA first:
+
+1. **The two resources**, the workspace with its daily cap and Application Insights over it: `docs/AZURE.md` Part 7 § What exists. Then
+   the resource group's list has those two and, within the hour, the action group Azure adds by itself (the same section).
+2. **Where the pages are sent.** Azure Portal → `appi-brasovrunners-qa` → «Overview» → «Connection String», into
+   `APPLICATIONINSIGHTS_CONNECTION_STRING` on the environment's Vercel project (Production), then a redeploy. It is not a password — it can only
+   add a page view, never read one — but it stays out of the repository like every other value.
+3. **The privacy notice**, the switch: `/admin/legal` → the «GDPR» card → «Regenerează din șablon» → read it → «Aprobă și publică», both
+   languages. Section 10 then says what is counted (`{{siteVisits}}`), and the counting starts by itself. `/admin/tasks` carries «Nota de
+   confidențialitate: numărarea vizitelor» until it is done. The same press on QA, whose texts are samples: a notice seeded from outside the site
+   (`yarn db:seed:legal`) is seen by the public pages only after the next deployment.
+4. **Who may read them back**: an identity with no password, for the site alone. `TEAM` is the Vercel team's slug (the first part of the
+   project's address on vercel.com) and `PROJECT` the project's name; both have to match to the letter. In Git Bash, on the club's own profile
+   (`docs/AZURE.md` § Access):
+
+   ```bash
+   export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+   TEAM=<the team's slug>; PROJECT=<the project's name>
+   az provider register -n Microsoft.ManagedIdentity     # once per subscription, free
+   az identity create -g rg-brasovrunners-qa -n id-brasovrunners-qa-visits -l northeurope \
+     --tags app=brasovrunners env=qa managed-by=az-cli funded-by=azure-grant
+   az identity federated-credential create -g rg-brasovrunners-qa --identity-name id-brasovrunners-qa-visits -n vercel \
+     --issuer "https://oidc.vercel.com/$TEAM" --audiences "https://vercel.com/$TEAM" \
+     --subject "owner:$TEAM:project:$PROJECT:environment:production"
+   az role assignment create --role Reader --scope <the Application Insights resource's id> \
+     --assignee-object-id <the identity's principalId> --assignee-principal-type ServicePrincipal
+   ```
+
+   Then `AZURE_TENANT_ID` (the directory's id) and `AZURE_VISITS_READER_CLIENT_ID` (the identity's `clientId`) on the same Vercel project, and a
+   redeploy. The project needs Settings → Security → «OIDC Federation» on, with the team's own issuer; it is on for both.
+5. **Check it.** Open a public page, wait about four minutes, open «SEO» → «Vizitatori». If it says instead:
+   - «Lipsește cel puțin una: APPLICATIONINSIGHTS_CONNECTION_STRING…» — step 2 or 4, or no redeploy since;
+   - «Vizitele nu se numără încă» — step 3;
+   - «Azure nu lasă încă site-ul să citească» — the role is minutes old, or it was given on another resource;
+   - «Azure nu a răspuns (AADSTS700213)» or another `AADSTS` number — the issuer, the subject or the audience of step 4 differs by a letter.
+
+**To stop counting**, clear `APPLICATIONINSIGHTS_CONNECTION_STRING` and redeploy: no page sends anything any more. **What one reader can do**: turn on
+«Global Privacy Control» or «Do Not Track» in the browser, and none of their pages is counted.

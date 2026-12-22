@@ -4614,7 +4614,8 @@
         "raffleGroups": "Doar în Regulamentul tombolei: cine poate participa, după bifele evenimentului de la „Cine poate participa la tombolă”",
         "raffle": "Doar în nota de confidențialitate: numele formularului tombolei, între ghilimele. Cu el în nota în vigoare, înscrierea la tombolă se poate deschide",
         "adMeasurement": "Doar în nota de confidențialitate: legătura din subsol „Cookie-uri și reclame”, între ghilimele. Cu el în nota în vigoare și eticheta Google Ads setată, apare bannerul de acord",
-        "adGroupRunDeclaration": "Doar în nota de confidențialitate: butonul „Semnează declarația”, între ghilimele. Cu el în notă, o declarație semnată la o alergare de grup se numără la reclamele Google"
+        "adGroupRunDeclaration": "Doar în nota de confidențialitate: butonul „Semnează declarația”, între ghilimele. Cu el în notă, o declarație semnată la o alergare de grup se numără la reclamele Google",
+        "siteVisits": "Doar în nota de confidențialitate: pagina „Vizitatori” din backoffice, între ghilimele. Cu ea în nota în vigoare și Application Insights setat, site-ul își numără vizitele"
       },
       "removeBlockedReferenced": "Nu se poate nici retrage, nici șterge definitiv: {signatures}, {events} și {acknowledgements} depind de ea. «Șterge» de pe rândul ei o scoate din listă.",
       "removeBlockedCurrent": "În vigoare acum — nu se poate nici retrage, nici șterge. Aprobă întâi versiunea următoare; apoi aceasta se poate scoate.",
@@ -5542,6 +5543,16 @@
             "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Secțiunea 6 spune că un mesaj poate pleca prin Gmail-ul clubului (Google) când Mailgun refuză sau amână.",
             "Deschide ciorna, citește, completează ce a rămas, „Salvează ciorna”, apoi „Aprobă și publică”.",
             "De ce: numele, linkurile și PDF-ul semnat al unui participant ajung atunci la Google, iar nota trebuie s-o spună înainte. După aprobare comutatorul nu mai e gri."
+          ]
+        },
+        "siteVisitsNotice": {
+          "title": "Nota de confidențialitate: numărarea vizitelor",
+          "todo": "Nota în vigoare nu spune încă că site-ul își numără vizitele: nu se numără nimic, iar «SEO» → «Vizitatori» rămâne gol.",
+          "done": "Nota în vigoare descrie numărarea vizitelor: unde Application Insights e setat, site-ul le numără fără cookie-uri, iar «SEO» → «Vizitatori» le arată.",
+          "how": [
+            "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Secțiunea 10 spune ce se numără, ce nu se păstrează niciodată și cum ceri să nu fii numărat; secțiunea 6 numește firma Microsoft.",
+            "Deschide ciorna, citește, completează ce a rămas, „Salvează ciorna”, apoi „Aprobă și publică”.",
+            "De ce: cifrele stau la Microsoft, în Irlanda, iar nota trebuie s-o spună înainte. După aprobare numărarea pornește singură."
           ]
         },
         "adMeasurementNotice": {
@@ -11161,6 +11172,98 @@
         "noSitemaps": "Niciun sitemap dat lui Google. Se trimite din Search Console → Sitemaps.",
         "sitemapsError": "Google nu a dat sitemap-urile ({reason})."
       }
+    },
+    "visits": {
+      "title": "Vizitatori",
+      "tabs": {
+        "label": "SEO: Google și vizitatorii",
+        "google": "Google",
+        "visits": "Vizitatori"
+      },
+      "intro": "Câte vizite are site-ul, de unde vin și ce pagini se deschid. O vizită începe când cineva ajunge pe site din afară; ce mai deschide apoi ține de ea.",
+      "limits": "Fără cookie-uri și fără să știm cine e cititorul, deci sunt vizite, nu persoane: același om, a doua zi, e altă vizită.",
+      "notCounted": "Nu se numără roboții, cine a cerut în browser să nu fie numărat, paginile personale din legăturile emailurilor, zona membrilor și backoffice-ul.",
+      "delay": "O pagină deschisă apare aici după câteva minute.",
+      "source": "Din Azure Application Insights al clubului. Cea mai veche zi păstrată: {since}. Se păstrează 90 de zile.",
+      "empty": "Încă nu s-a numărat nicio vizită. Prima apare la câteva minute după ce cineva deschide site-ul.",
+      "silent": "Vizitele nu se numără încă: nota de confidențialitate în vigoare nu spune că site-ul le numără. Aprobă nota nouă în «Texte legale» și numărarea pornește singură.",
+      "silentLink": "Deschide «Texte legale»",
+      "unread": {
+        "unconfigured": "Vizitele nu pot fi citite pe acest mediu. Lipsește cel puțin una: APPLICATIONINSIGHTS_CONNECTION_STRING (fără ea nici nu se numără), AZURE_TENANT_ID, AZURE_VISITS_READER_CLIENT_ID.",
+        "noIdentity": "Azure nu știe cine întreabă: găzduirea nu a trimis dovada că e site-ul clubului. Se pornește în Vercel → Settings → Security → OIDC.",
+        "notAllowed": "Azure nu lasă încă site-ul să citească vizitele. Dreptul de citire se dă o singură dată și ajunge în câteva minute.",
+        "error": "Azure nu a răspuns ({reason}). Pagina întreabă din nou la următoarea deschidere."
+      },
+      "now": {
+        "title": "Acum",
+        "intro": "Ce se întâmplă pe site chiar acum, azi și ieri.",
+        "when": "Când",
+        "last30": "Ultima jumătate de oră",
+        "today": "Azi, până acum",
+        "yesterday": "Ieri, toată ziua"
+      },
+      "totals": {
+        "title": "A crescut sau a scăzut",
+        "intro": "Perioada aleasă, cu azi cu tot, față de tot atâtea zile dinainte, până la aceeași oră. Săgeata verde: mai mult; cea roșie: mai puțin.",
+        "notCompared": "Încă nu se poate compara: vizitele din perioada dinainte nu au fost numărate toate.",
+        "notKept": "Pe 90 de zile nu există comparație: vizitele mai vechi se șterg."
+      },
+      "period": {
+        "label": "Perioada",
+        "today": "Azi",
+        "7d": "7 zile",
+        "28d": "28 de zile",
+        "90d": "90 de zile"
+      },
+      "columns": {
+        "visits": "Vizite",
+        "views": "Pagini deschise",
+        "share": "Din total",
+        "before": "Vizite înainte",
+        "started": "Vizite începute aici"
+      },
+      "trend": {
+        "title": "Evoluția vizitelor",
+        "intro": "Zi cu zi, doar zile încheiate: gri e perioada dinainte, albastru cea aleasă. Cifrele fiecărei zile sunt în tabelul de sub linii.",
+        "visits": "Vizite pe zi",
+        "views": "Pagini deschise pe zi",
+        "tip": "{when}: {visits, plural, one {# vizită} few {# vizite} other {# de vizite}}, {views, plural, one {# pagină deschisă} few {# pagini deschise} other {# de pagini deschise}}",
+        "soon": "Încă nu sunt destule zile încheiate pentru o linie.",
+        "table": "Cifrele, zi cu zi",
+        "day": "Ziua"
+      },
+      "sources": {
+        "title": "De unde vin",
+        "intro": "Fiecare vizită, după locul de unde a venit cititorul. «Direct» înseamnă că browserul nu a spus de unde: adresa scrisă de mână, un semn de carte, un mesaj sau un document.",
+        "source": "Sursa",
+        "none": "Nicio vizită în perioada aleasă.",
+        "names": {
+          "ads": "Reclame Google",
+          "google": "Google, din căutare",
+          "search": "Alt motor de căutare",
+          "facebook": "Facebook",
+          "instagram": "Instagram",
+          "youtube": "YouTube",
+          "strava": "Strava",
+          "whatsapp": "WhatsApp",
+          "ai": "Asistenți AI (ChatGPT, Gemini…)",
+          "email": "Email",
+          "site": "Alt site",
+          "direct": "Direct"
+        }
+      },
+      "pages": {
+        "title": "Ce pagini se deschid",
+        "intro": "Paginile publice, cele mai deschise întâi. Apasă una ca s-o deschizi.",
+        "page": "Pagina",
+        "none": "Nicio pagină deschisă în perioada aleasă."
+      },
+      "verdicts": {
+        "better": "mai mult",
+        "worse": "mai puțin",
+        "same": "la fel"
+      },
+      "first": "Primele {shown}."
     },
     "prKit": {
       "title": "PR Kit",

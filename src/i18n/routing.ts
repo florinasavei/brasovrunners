@@ -294,6 +294,7 @@ export const routing = defineRouting({
     "/admin/pr-kit": "/admin/pr-kit",
     /** «SEO»: Google Search Console's searches, clicks and pages, read-only, for the Organizer and the Administrators. */
     "/admin/seo": "/admin/seo",
+    "/admin/seo/visits": "/admin/seo/visits",
     /**
      * The team's undertaking (§1006): where a colleague below the Administrator reads and accepts it before the backoffice opens
      * to them. One spelling in both locales, like every backoffice path.
