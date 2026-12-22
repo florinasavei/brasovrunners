@@ -169,7 +169,7 @@ describe("§NNN the island that tells it", () => {
 
   it("counts a page once, when it is really shown, and asks the reader's browser first", () => {
     const counter = source("src/modules/site-visits/ui/VisitCounter.tsx");
-    for (const line of ["if (!mayCountNow(", "if (counted === address) return;", "first: counted === null,", "refuses: refusesCounting(navigator),", "driven: navigator.webdriver,"]) {
+    for (const line of ["if (!mayCountNow(", "if (counted === address) return;", "first: counted === null,", "refuses: refusesCounting(navigator),", "driven: navigator.webdriver,", 'credentials: "omit",', 'referrerPolicy: "no-referrer",']) {
       expect(counter).toContain(line);
     }
     // Nothing kept in the browser and nothing read from what it keeps.
@@ -181,7 +181,7 @@ describe("§NNN the island that tells it", () => {
       expect(source(file), file).toMatch(/rel="noopener"\s+referrerPolicy="origin"/);
       expect(source(file), file).not.toContain('rel="noreferrer"');
     }
-    expect(viewOf({ pathname: "/ro/legal/confidentialitate", search: "", referrer: "https://club.example.org/", hostname: "club.example.org", navigation: "navigate", first: true, refuses: false, driven: false })?.start).toBeUndefined();
+    expect(viewOf({ pathname: "/ro/confidentialitate", search: "", referrer: "https://club.example.org/", hostname: "club.example.org", navigation: "navigate", first: true, refuses: false, driven: false })).toEqual({ page: "/ro/confidentialitate" });
   });
 });
 

@@ -2907,8 +2907,8 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
    add a page view, never read one — but it stays out of the repository like every other value.
 3. **The privacy notice**, the switch: `/admin/legal` → the «GDPR» card → «Regenerează din șablon» → read it → «Aprobă și publică», both
    languages. Section 10 then says what is counted (`{{siteVisits}}`), and the counting starts by itself. `/admin/tasks` carries «Nota de
-   confidențialitate: numărarea vizitelor» until it is done. The same press on QA, whose texts are samples: a notice seeded from outside the site
-   (`yarn db:seed:legal`) is seen by the public pages only after the next deployment.
+   confidențialitate: numărarea vizitelor» until it is done. The same press on QA, and never `yarn db:seed:legal` there: it would put the sample
+   texts in force over the ones approved by hand.
 4. **Who may read them back**: an identity with no password, for the site alone. `TEAM` is the Vercel team's slug (the first part of the
    project's address on vercel.com) and `PROJECT` the project's name; both have to match to the letter. In Git Bash, on the club's own profile
    (`docs/AZURE.md` § Access):
@@ -2922,7 +2922,8 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
    az identity federated-credential create -g rg-brasovrunners-qa --identity-name id-brasovrunners-qa-visits -n vercel \
      --issuer "https://oidc.vercel.com/$TEAM" --audiences "https://vercel.com/$TEAM" \
      --subject "owner:$TEAM:project:$PROJECT:environment:production"
-   az role assignment create --role Reader --scope <the Application Insights resource's id> \
+   # MSYS_NO_PATHCONV: an id starts with a slash, which Git Bash would rewrite into a Windows path
+   MSYS_NO_PATHCONV=1 az role assignment create --role Reader --scope <the Application Insights resource's id> \
      --assignee-object-id <the identity's principalId> --assignee-principal-type ServicePrincipal
    ```
 

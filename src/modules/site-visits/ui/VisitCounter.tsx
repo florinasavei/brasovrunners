@@ -39,8 +39,16 @@ export default function VisitCounter() {
       });
       if (!view) return;
       counted = address;
-      // `keepalive`: a reader who leaves at once is still counted. A failure is nobody's problem on this page.
-      void fetch("/api/visits", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify(view) }).catch(() => {});
+      // The message is all that is sent: left to itself the browser adds the site's cookies and the page's whole address, with
+      // whatever stands after its «?». `keepalive`: a reader who leaves at once is still counted. A failure is nobody's problem here.
+      void fetch("/api/visits", {
+        method: "POST",
+        keepalive: true,
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(view),
+      }).catch(() => {});
     };
     const stop = () => {
       document.removeEventListener("visibilitychange", count);

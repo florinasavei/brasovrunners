@@ -18,7 +18,7 @@ import { routing } from "@/i18n/routing";
 import { noticeDescribesSiteVisits } from "@/modules/legal-documents/repository";
 import { countChange, seoTrend, type TrendPoint } from "@/modules/seo/trend";
 import { SeoChangeCell } from "@/modules/seo/ui/SeoChangeCell";
-import { FIGURE_SX, SeoFrame } from "@/modules/seo/ui/SeoFrame";
+import { CHIPS_SX, FIGURE_SX, SeoFrame } from "@/modules/seo/ui/SeoFrame";
 import SeoTabs from "@/modules/seo/ui/SeoTabs";
 import { SeoTrendChart, SeoTrendKey } from "@/modules/seo/ui/SeoTrendChart";
 import { type Counted, dayFrom, VISIT_PERIOD_DAYS, VISIT_PERIODS, visitPeriod } from "@/modules/site-visits/domain/report";
@@ -156,11 +156,14 @@ export default async function VisitsPage({ params, searchParams }: Props) {
   const trend = seoTrend(report.days, ["visits", "views"], { previousFrom: report.beforeFrom, from: report.from, to: dayFrom(report.to, -1) }, dayFrom(report.since, 1));
   const pointTip = (point: TrendPoint<"visits" | "views">) => t("visits.trend.tip", { when: day(point.from), visits: point.visits, views: point.views });
 
-  const moments: { key: "last30" | "today" | "yesterday"; counted: Counted }[] = [
+  /** Yesterday has figures only when it was counted from its first hour: the counting is older than it. */
+  const moments: { key: "last30" | "today" | "yesterday"; counted: Counted | null }[] = [
     { key: "last30", counted: report.now },
     { key: "today", counted: report.today },
-    { key: "yesterday", counted: report.yesterday },
+    { key: "yesterday", counted: report.since < dayFrom(report.to, -1) ? report.yesterday : null },
   ];
+  /** The chosen period's first day, or the counting's own where that is later. */
+  const firstDay = report.since > report.from ? report.since : report.from;
   const sources = report.sources.filter((row) => row.visits > 0 || before !== null);
   const beginnings = report.period.visits;
 
@@ -181,15 +184,15 @@ export default async function VisitsPage({ params, searchParams }: Props) {
             {moments.map(({ key, counted }) => (
               <TableRow key={key} data-testid={`visits-${key}`}>
                 <TableCell>{t(`visits.now.${key}`)}</TableCell>
-                <TableCell sx={{ ...FIGURE_SX, fontWeight: 700 }}>{count(counted.visits)}</TableCell>
-                <TableCell sx={FIGURE_SX}>{count(counted.views)}</TableCell>
+                <TableCell sx={{ ...FIGURE_SX, fontWeight: 700 }}>{counted ? count(counted.visits) : "–"}</TableCell>
+                <TableCell sx={FIGURE_SX}>{counted ? count(counted.views) : "–"}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </SeoFrame>
       </Panel>
 
-      <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }} role="group" aria-label={t("visits.period.label")} data-testid="visits-periods">
+      <Stack direction="row" sx={CHIPS_SX} role="group" aria-label={t("visits.period.label")} data-testid="visits-periods">
         {VISIT_PERIODS.map((period) => (
           <ChipLink key={period} href={`${path}?period=${period}`} label={t(`visits.period.${period}`)} active={period === chosen} current={period === chosen ? "page" : undefined} keepScroll />
         ))}
@@ -197,11 +200,11 @@ export default async function VisitsPage({ params, searchParams }: Props) {
 
       <Panel glyph="seoTotals" title={t("visits.totals.title")} intro={t("visits.totals.intro")} id="totals" data-testid="visits-totals">
         <Stack spacing={1}>
-          <SeoFrame name="visits-totals" label={t("visits.totals.title")}>
+          <SeoFrame name="visits-totals" label={t("visits.totals.title")} phoneColumns={before ? 3 : undefined}>
             <TableHead>
               <TableRow>
                 <TableCell>{t("seo.totals.measure")}</TableCell>
-                <TableCell sx={FIGURE_SX}>{dated(t("seo.totals.now"), report.from, report.to)}</TableCell>
+                <TableCell sx={FIGURE_SX}>{dated(t("seo.totals.now"), firstDay, report.to)}</TableCell>
                 {before && <TableCell sx={FIGURE_SX}>{dated(t("seo.totals.before"), report.beforeFrom, dayFrom(report.from, -1))}</TableCell>}
                 {before && <TableCell sx={FIGURE_SX}>{t("seo.totals.change")}</TableCell>}
               </TableRow>
@@ -255,7 +258,7 @@ export default async function VisitsPage({ params, searchParams }: Props) {
                   <TableBody>
                     {[...trend.points].reverse().map((point) => (
                       <TableRow key={point.from} data-testid="visits-day-row">
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>{day(point.from)}</TableCell>
+                        <TableCell sx={{ whiteSpace: { sm: "nowrap" } }}>{day(point.from)}</TableCell>
                         <TableCell sx={{ ...FIGURE_SX, fontWeight: 700 }}>{count(point.visits)}</TableCell>
                         <TableCell sx={FIGURE_SX}>{count(point.views)}</TableCell>
                       </TableRow>
@@ -277,7 +280,7 @@ export default async function VisitsPage({ params, searchParams }: Props) {
           <Typography variant="body2">{t("visits.sources.none")}</Typography>
         ) : (
           <Stack spacing={1}>
-            <SeoFrame name="visits-sources" label={t("visits.sources.title")}>
+            <SeoFrame name="visits-sources" label={t("visits.sources.title")} phoneColumns={before ? 4 : undefined}>
               <TableHead>
                 <TableRow>
                   <TableCell>{t("visits.sources.source")}</TableCell>
@@ -291,7 +294,7 @@ export default async function VisitsPage({ params, searchParams }: Props) {
                 {sources.slice(0, SHOWN_ROWS).map((row) => (
                   <TableRow key={`${row.source}:${row.site}`} data-testid="visits-source-row">
                     {/* Another site's name as it reached us, never a link: anybody can send one. */}
-                    <TableCell sx={{ wordBreak: "break-word", minWidth: 140 }}>{row.site || t(`visits.sources.names.${row.source}`)}</TableCell>
+                    <TableCell sx={{ wordBreak: "break-word", minWidth: { sm: 140 } }}>{row.site || t(`visits.sources.names.${row.source}`)}</TableCell>
                     <TableCell sx={{ ...FIGURE_SX, fontWeight: 700 }}>{count(row.visits)}</TableCell>
                     <TableCell sx={FIGURE_SX}>{share(row.visits, beginnings)}</TableCell>
                     {before && <TableCell sx={FIGURE_SX}>{count(row.before)}</TableCell>}
@@ -325,7 +328,7 @@ export default async function VisitsPage({ params, searchParams }: Props) {
               <TableBody>
                 {report.pages.slice(0, SHOWN_ROWS).map((row) => (
                   <TableRow key={row.page} data-testid="visits-page-row">
-                    <TableCell sx={{ wordBreak: "break-word", minWidth: 160 }}>
+                    <TableCell sx={{ wordBreak: "break-word", minWidth: { sm: 160 } }}>
                       <MuiLink href={row.page}>{row.page}</MuiLink>
                     </TableCell>
                     <TableCell sx={{ ...FIGURE_SX, fontWeight: 700 }}>{count(row.views)}</TableCell>

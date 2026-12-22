@@ -91,9 +91,12 @@ describe("§NNN the address a page tells it was opened", () => {
       headers: { "user-agent": BROWSER, "sec-fetch-site": "same-origin", "content-length": "14" },
       duplex: "half",
     } as RequestInit);
-    expect((await post(request)).status).toBe(204);
+    const answer = await post(request);
+    expect(answer.status).toBe(204);
     expect(sent).not.toHaveBeenCalled();
     expect(given).toBeLessThan(10);
+    // What was not read would stand in the way of the connection's next request.
+    expect(answer.headers.get("connection")).toBe("close");
   });
 
   it("passes on so many pages in a minute and no more, so a flood is held before it can cost anything", async () => {

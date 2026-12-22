@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import ro from "../../../messages/ro.json";
 import type { VisitsReport } from "@/modules/site-visits/domain/report";
 import type { VisitsAnswer } from "@/modules/site-visits/reader";
+import { phoneTables } from "../../helpers/phone-tables";
 
 const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, described: true, hostToken: "host-statement" as string | null, asked: [] as { days: number; hostToken: string | null }[], answer: null as unknown }));
 
@@ -67,9 +68,11 @@ const REPORT: VisitsReport = {
 };
 const read = (change: Partial<VisitsReport> = {}): VisitsAnswer => ({ ok: true, value: { ...REPORT, ...change } });
 
+async function drawn(search: { period?: string } = {}): Promise<string> {
+  return renderToStaticMarkup(await VisitsPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve(search) }));
+}
 async function html(search: { period?: string } = {}): Promise<string> {
-  const tree = await VisitsPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve(search) });
-  return renderToStaticMarkup(tree).replace(/<style\b[\s\S]*?<\/style>/g, "");
+  return (await drawn(search)).replace(/<style\b[\s\S]*?<\/style>/g, "");
 }
 const words = (page: string) => page.replace(/<[^>]+>/g, " ").replace(/&nbsp;| /g, " ").replace(/\s+/g, " ");
 
@@ -104,6 +107,22 @@ describe("BR-REQ-060-01 §NNN «Vizitatori»: how many visits, where from, to wh
     expect(row("last30")).toBe("Ultima jumătate de oră 3 4");
     expect(row("today")).toBe("Azi, până acum 17 41");
     expect(row("yesterday")).toBe("Ieri, toată ziua 31 90");
+  });
+
+  it("says nothing of a day it did not count whole, and dates the period from the first day it counted", async () => {
+    const yesterday = (page: string) => words(page.slice(page.indexOf('data-testid="visits-yesterday"')).split("</tr>")[0].replace(/^[^>]*>/, "")).trim();
+    const heading = (page: string) => words(page.slice(page.indexOf('data-testid="visits-totals"')).split("</thead>")[0]);
+    for (const since of ["2026-12-22", "2026-12-21"]) {
+      state.answer = read({ since, before: null });
+      const page = await html();
+      expect(yesterday(page), since).toBe("Ieri, toată ziua – –");
+      expect(heading(page), since).not.toContain("16 dec. 2026");
+      expect(heading(page), since).toContain(since === "2026-12-22" ? "22 dec. 2026" : "21 dec. 2026 – mar., 22 dec. 2026");
+    }
+    state.answer = read({ since: "2026-12-20", before: null });
+    expect(yesterday(await html())).toBe("Ieri, toată ziua 31 90");
+    state.answer = read();
+    expect(heading(await html())).toContain("16 dec. 2026 – mar., 22 dec. 2026");
   });
 
   it("points an arrow up for more and down for fewer, with the change and its word", async () => {
@@ -160,6 +179,18 @@ describe("BR-REQ-060-01 §NNN «Vizitatori»: how many visits, where from, to wh
     // A source seen only in the days before says nothing without them.
     expect(page).not.toContain(`>${ro.Admin.visits.sources.names.facebook}<`);
     expect(await html({ period: "90d" })).toContain(ro.Admin.visits.totals.notKept);
+  });
+
+  it("cuts no table on a phone: past three columns a row is a block there", async () => {
+    for (const [before, columns] of [
+      [REPORT.before, [3, 3, 3, 4, 5]],
+      [null, [2, 3, 3, 3, 3]],
+    ] as const) {
+      state.answer = read({ before });
+      const tables = phoneTables(await drawn());
+      expect(tables.map((table) => table.columns).sort()).toEqual(columns);
+      for (const table of tables) expect({ ...table, stacked: table.columns > 3 }).toEqual(table);
+    }
   });
 
   it("says that nothing is counted yet, and which approval starts it", async () => {

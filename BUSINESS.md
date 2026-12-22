@@ -1098,7 +1098,9 @@ The club must approve:
 - final confirmation-link, direct-hold, and waiting-list offer durations if different from the initial defaults of 48 hours, 30 minutes, and 24 hours — set on `/admin/emails` → Termene since `BR-V1.86` (§377);
 - the domain name to be registered and bound at the end of M1;
 - any future event requiring questions, minors, medical data, payments, or results;
-- whether analytics is needed and what consent is required;
+- ~~whether analytics is needed and what consent is required~~ — decided 2026-12-22 (`DECISIONS.md` §NNN):
+  the site counts its own visits, without cookies and without recognising a reader; the privacy notice the club
+  approves says so, and a browser's own setting stops it. The ads' tag loads only with consent (§1111);
 - the default for the public-results consent at registration, and its wording;
 - ~~whether AI training crawlers may use the club's published content~~ — decided 2026-12-01
   (`DECISIONS.md` §1060): they may, like the crawlers that retrieve pages to answer questions and

@@ -11126,6 +11126,8 @@
         "none": "–",
         "outside": "The address is not the site's: Google checks only the addresses of property {property}.",
         "error": "Google did not check the address ({reason}).",
+        "elsewhere": "Nothing to repair: this address leads to {page}, and Google shows that one in its place.",
+        "elsewhereLink": "Check that page",
         "verdicts": {
           "PASS": "In Google",
           "PARTIAL": "In Google, with problems",
@@ -11196,7 +11198,7 @@
       },
       "now": {
         "title": "Now",
-        "intro": "What is happening on the site right now, today and yesterday.",
+        "intro": "Visits begun and pages opened: in the last half hour, today and yesterday.",
         "when": "When",
         "last30": "The last half hour",
         "today": "Today, so far",

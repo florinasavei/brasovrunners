@@ -34,11 +34,11 @@ import {
   seoCalendarPeriods,
   seoSearch,
 } from "@/modules/seo/query";
-import { inspectSeoUrl, readSeoSitemaps, readSeoView, SEO_SHOWN_ROWS } from "@/modules/seo/search-console";
+import { inspectSeoUrl, keptInstead, readSeoSitemaps, readSeoView, SEO_SHOWN_ROWS } from "@/modules/seo/search-console";
 import { seoChange, seoTrend, type SeoTotalKey, type TrendPoint } from "@/modules/seo/trend";
 import { SeoChangeCell } from "@/modules/seo/ui/SeoChangeCell";
 import SeoFilterFields from "@/modules/seo/ui/SeoFilterFields";
-import { FIGURE_SX, SeoFrame } from "@/modules/seo/ui/SeoFrame";
+import { CHIPS_SX, FIGURE_SX, SeoFrame } from "@/modules/seo/ui/SeoFrame";
 import SeoTabs from "@/modules/seo/ui/SeoTabs";
 import { SeoTrendChart, SeoTrendKey } from "@/modules/seo/ui/SeoTrendChart";
 import { canReadSeo } from "@/modules/staff-identity/domain/roles";
@@ -195,6 +195,13 @@ export default async function SeoPage({ params, searchParams }: Props) {
     );
   };
 
+  /** One figure of a result, with its column's word for the phone (`SeoFrame`). */
+  const figureCell = (column: "clicks" | "impressions" | "ctr" | "position" | "previousClicks" | "change", words: string) => (
+    <TableCell sx={FIGURE_SX} data-label={t(`seo.columns.${column}`)}>
+      {words}
+    </TableCell>
+  );
+
   const totals: { key: keyof SeoTotals & SeoTotalKey; shown: (value: number) => string }[] = [
     { key: "clicks", shown: count },
     { key: "impressions", shown: count },
@@ -249,7 +256,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
   const filters = (
     <Panel glyph="seoFilters" title={t("seo.filters.title")} intro={t("seo.filters.intro")} id="filters" data-testid="seo-filters">
       <Stack spacing={2}>
-        <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }} role="group" aria-label={t("seo.period.label")} data-testid="seo-periods">
+        <Stack direction="row" sx={CHIPS_SX} role="group" aria-label={t("seo.period.label")} data-testid="seo-periods">
           {SEO_PERIODS.filter((period) => period !== "custom" || (query.period === "custom" && !calendarChosen)).map((period) => (
             <ChipLink
               key={period}
@@ -318,6 +325,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
     </Panel>
   );
 
+  const elsewhere = inspection?.ok ? keptInstead(query.inspect, inspection.value) : "";
   const indexPanel = (
     <Panel glyph="seoIndex" title={t("seo.index.title")} intro={t("seo.index.intro")} id={INDEX_ANCHOR} data-testid="seo-index">
       <Stack spacing={2}>
@@ -330,7 +338,8 @@ export default async function SeoPage({ params, searchParams }: Props) {
               id="seo-inspect"
               type="url"
               label={t("seo.index.address")}
-              defaultValue={query.inspect || `${env.APP_BASE_URL}/`}
+              // The events' page, where the site's front door leads: Google never keeps an address that only forwards, the root's.
+              defaultValue={query.inspect || `${env.APP_BASE_URL}${getPathname({ locale, href: "/events" })}`}
               autoComplete="off"
               slotProps={{ htmlInput: { maxLength: SEO_MAX_TEXT }, inputLabel: { shrink: true } }}
               sx={{ minWidth: 260, flex: "1 1 360px" }}
@@ -350,6 +359,14 @@ export default async function SeoPage({ params, searchParams }: Props) {
         )}
         {inspection?.ok && (
           <Stack spacing={1} data-testid="seo-inspection">
+            {elsewhere && (
+              <Alert severity="success" data-testid="seo-inspect-elsewhere">
+                {t("seo.index.elsewhere", { page: shownPath(elsewhere) })}{" "}
+                <MuiLink href={href({ inspect: elsewhere }, `#${INDEX_ANCHOR}`)} color="inherit">
+                  {t("seo.index.elsewhereLink")}
+                </MuiLink>
+              </Alert>
+            )}
             <SeoFrame name="seo-inspection" label={t("seo.index.title")}>
               <TableBody>
                 {(
@@ -369,10 +386,10 @@ export default async function SeoPage({ params, searchParams }: Props) {
                   ] as const
                 ).map(([name, value]) => (
                   <TableRow key={name}>
-                    <TableCell component="th" scope="row" sx={{ fontWeight: 500, whiteSpace: "nowrap", verticalAlign: "top" }}>
+                    <TableCell component="th" scope="row" sx={{ fontWeight: 500, whiteSpace: { sm: "nowrap" }, verticalAlign: "top", width: { xs: "42%", sm: "auto" } }}>
                       {t(`seo.index.${name}`)}
                     </TableCell>
-                    <TableCell sx={{ whiteSpace: "pre-line", wordBreak: "break-word" }}>{value || t("seo.index.none")}</TableCell>
+                    <TableCell sx={{ whiteSpace: "pre-line", wordBreak: "break-word", verticalAlign: "top" }}>{value || t("seo.index.none")}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -395,7 +412,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
         ) : sitemaps.value.length === 0 ? (
           <Typography variant="body2">{t("seo.index.noSitemaps")}</Typography>
         ) : (
-          <SeoFrame name="seo-sitemaps" label={t("seo.index.sitemapsTitle")}>
+          <SeoFrame name="seo-sitemaps" label={t("seo.index.sitemapsTitle")} phoneColumns={2} phoneLabels>
             <TableHead>
               <TableRow>
                 <TableCell>{t("seo.index.sitemapPath")}</TableCell>
@@ -409,16 +426,22 @@ export default async function SeoPage({ params, searchParams }: Props) {
               {sitemaps.value.map((sitemap) => (
                 <TableRow key={sitemap.path} data-testid="seo-sitemap-row">
                   <TableCell sx={{ wordBreak: "break-word" }}>{sitemap.path}</TableCell>
-                  <TableCell sx={{ whiteSpace: "nowrap" }}>{moment(sitemap.lastSubmitted)}</TableCell>
-                  <TableCell sx={{ whiteSpace: "nowrap" }}>{moment(sitemap.lastDownloaded)}</TableCell>
-                  <TableCell>
+                  <TableCell sx={{ whiteSpace: { sm: "nowrap" } }} data-label={t("seo.index.submitted")}>
+                    {moment(sitemap.lastSubmitted)}
+                  </TableCell>
+                  <TableCell sx={{ whiteSpace: { sm: "nowrap" } }} data-label={t("seo.index.downloaded")}>
+                    {moment(sitemap.lastDownloaded)}
+                  </TableCell>
+                  <TableCell data-label={t("seo.index.state")}>
                     {sitemap.isPending
                       ? t("seo.index.pending")
                       : sitemap.errors + sitemap.warnings > 0
                         ? t("seo.index.problems", { errors: sitemap.errors, warnings: sitemap.warnings })
                         : t("seo.index.clean")}
                   </TableCell>
-                  <TableCell sx={FIGURE_SX}>{count(sitemap.submitted)}</TableCell>
+                  <TableCell sx={FIGURE_SX} data-label={t("seo.index.urls")}>
+                    {count(sitemap.submitted)}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -435,7 +458,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
       {filters}
 
       <Panel glyph="seoTotals" title={t("seo.totals.title")} intro={t("seo.totals.intro")} id="totals" data-testid="seo-totals">
-        <SeoFrame name="seo-totals" label={t("seo.totals.title")}>
+        <SeoFrame name="seo-totals" label={t("seo.totals.title")} phoneColumns={3}>
           <TableHead>
             <TableRow>
               <TableCell>{t("seo.totals.measure")}</TableCell>
@@ -461,7 +484,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
 
       <Panel glyph="seoResults" title={t("seo.results.title")} intro={t("seo.results.intro")} id="results" data-testid="seo-results">
         <Stack spacing={2}>
-          <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }} role="group" aria-label={t("seo.results.title")} data-testid="seo-breakdowns">
+          <Stack direction="row" sx={CHIPS_SX} role="group" aria-label={t("seo.results.title")} data-testid="seo-breakdowns">
             {SEO_DIMENSIONS.map((by) => (
               <ChipLink key={by} href={href({ by })} label={t(`seo.tabs.${by}`)} active={query.by === by} current={query.by === by ? "page" : undefined} keepScroll />
             ))}
@@ -478,7 +501,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
           {shown.length === 0 ? (
             <Typography variant="body2">{t("seo.results.empty")}</Typography>
           ) : (
-            <SeoFrame name="seo-results" label={t("seo.results.label", { by: t(`seo.by.${query.by}`) })}>
+            <SeoFrame name="seo-results" label={t("seo.results.label", { by: t(`seo.by.${query.by}`) })} phoneColumns={3} phoneLabels>
               <TableHead>
                 <TableRow>
                   {sortHead("key", t(`seo.by.${query.by}`), false)}
@@ -503,14 +526,12 @@ export default async function SeoPage({ params, searchParams }: Props) {
                         </Typography>
                       )}
                     </TableCell>
-                    <TableCell sx={FIGURE_SX}>{count(row.clicks)}</TableCell>
-                    <TableCell sx={FIGURE_SX}>{count(row.impressions)}</TableCell>
-                    <TableCell sx={FIGURE_SX}>{row.impressions > 0 ? rate(row.ctr) : "–"}</TableCell>
-                    <TableCell sx={FIGURE_SX}>{row.impressions > 0 ? place(row.position) : "–"}</TableCell>
-                    {compared && <TableCell sx={FIGURE_SX}>{count(row.previousClicks ?? 0)}</TableCell>}
-                    {compared && (
-                      <TableCell sx={FIGURE_SX}>{format.number(Math.round(row.clicks - (row.previousClicks ?? 0)), { signDisplay: "exceptZero" })}</TableCell>
-                    )}
+                    {figureCell("clicks", count(row.clicks))}
+                    {figureCell("impressions", count(row.impressions))}
+                    {figureCell("ctr", row.impressions > 0 ? rate(row.ctr) : "–")}
+                    {figureCell("position", row.impressions > 0 ? place(row.position) : "–")}
+                    {compared && figureCell("previousClicks", count(row.previousClicks ?? 0))}
+                    {compared && figureCell("change", format.number(Math.round(row.clicks - (row.previousClicks ?? 0)), { signDisplay: "exceptZero" }))}
                   </TableRow>
                 ))}
               </TableBody>

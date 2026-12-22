@@ -11126,6 +11126,8 @@
         "none": "–",
         "outside": "Adresa nu e a site-ului: Google verifică doar adresele proprietății {property}.",
         "error": "Google nu a verificat adresa ({reason}).",
+        "elsewhere": "Nu e nimic de reparat: adresa aceasta duce la {page}, iar Google o arată pe aceea în locul ei.",
+        "elsewhereLink": "Verifică pagina aceea",
         "verdicts": {
           "PASS": "În Google",
           "PARTIAL": "În Google, cu probleme",
@@ -11196,7 +11198,7 @@
       },
       "now": {
         "title": "Acum",
-        "intro": "Ce se întâmplă pe site chiar acum, azi și ieri.",
+        "intro": "Vizitele începute și paginile deschise: în ultima jumătate de oră, azi și ieri.",
         "when": "Când",
         "last30": "Ultima jumătate de oră",
         "today": "Azi, până acum",

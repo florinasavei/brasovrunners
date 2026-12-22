@@ -108,16 +108,17 @@ export function SeoTrendChart<Measure extends string>({ points, measure, name, t
           ))}
         </Box>
       </Box>
-      <Box sx={{ position: "relative", height: 18, ml: `${GUTTER_PX}px` }} aria-hidden>
-        <Typography component="span" variant="caption" color="text.secondary" sx={{ position: "absolute", left: 0 }}>
+      {/* Three dates side by side are wider than a phone: there the middle one is a line lower. */}
+      <Box sx={{ position: "relative", height: { xs: boundaryLabelled ? 36 : 18, sm: 18 }, ml: `${GUTTER_PX}px`, "& > span": { position: "absolute", whiteSpace: "nowrap" } }} aria-hidden>
+        <Typography component="span" variant="caption" color="text.secondary" sx={{ left: 0 }}>
           {date(points[0].from)}
         </Typography>
         {boundaryLabelled && (
-          <Typography component="span" variant="caption" sx={{ position: "absolute", left: `${(boundaryShare ?? 0) * 100}%`, transform: "translateX(-50%)", fontWeight: 500 }}>
+          <Typography component="span" variant="caption" sx={{ top: { xs: 18, sm: 0 }, left: `${(boundaryShare ?? 0) * 100}%`, transform: "translateX(-50%)", fontWeight: 500 }}>
             {date(points[firstNow].from)}
           </Typography>
         )}
-        <Typography component="span" variant="caption" color="text.secondary" sx={{ position: "absolute", right: 0 }}>
+        <Typography component="span" variant="caption" color="text.secondary" sx={{ right: 0 }}>
           {date(points[lastIndex].to)}
         </Typography>
       </Box>

@@ -769,7 +769,7 @@ Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the m
   workspace. Each is billed.
 - **What Azure adds by itself**, within the hour: an action group named «Application Insights Smart Detection», the list of who would be told if an
   alert rule fired. No rule uses it and the price list has no entry for one, so it costs nothing and stays. Should a rule named «Failure
-  Anomalies - …» appear beside it, Azure added that too, and the price page does not say what it costs: delete it, `az resource delete --ids <its id>`.
+  Anomalies - …» appear beside it, Azure added that too, and the price page does not say what it costs: delete it, in Git Bash `MSYS_NO_PATHCONV=1 az resource delete --ids <its id>`.
 
 ### What exists on QA (2026-12-22)
 

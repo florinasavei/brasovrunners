@@ -30,13 +30,13 @@ function fromThisSite(request: Request): boolean {
   return site === null || site === "same-origin";
 }
 
-/** What was sent, or nothing at all once it is longer than a page's message can be, whatever length it was said to have. */
-async function messageOf(request: Request): Promise<string> {
+/** What was sent, or null once it is longer than a page's message can be, whatever length it was said to have: the rest is not read. */
+async function messageOf(request: Request): Promise<string | null> {
   const decoder = new TextDecoder();
   let text = "";
   for await (const part of request.body ?? []) {
     text += decoder.decode(part, { stream: true });
-    if (text.length > VIEW_MAX_LENGTH) return "";
+    if (text.length > VIEW_MAX_LENGTH) return null;
   }
   return text;
 }
@@ -45,7 +45,10 @@ export async function POST(request: Request): Promise<Response> {
   const done = new Response(null, { status: 204, headers: { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
   const insights = insightsOf(env.APPLICATIONINSIGHTS_CONNECTION_STRING);
   if (!insights || !fromThisSite(request) || isProgram(request.headers.get("user-agent"))) return done;
-  const view = parseView(await messageOf(request).catch(() => ""));
+  const message = await messageOf(request).catch(() => "");
+  // The rest of it still stands on the connection, where the next request would wait behind it for ever: the connection ends here.
+  if (message === null) done.headers.set("connection", "close");
+  const view = parseView(message ?? "");
   if (view && hasRoom(Date.now())) {
     const at = new Date();
     after(() => sendView(view, insights, { at, baseUrl: env.APP_BASE_URL, role: `site-${env.APP_ENV}` }));
