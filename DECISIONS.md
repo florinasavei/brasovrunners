@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.91-2026-12-22 -->
+<!-- PROJECT_BASELINE: BR-V5.92-2026-12-22 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.91-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.92-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33168,3 +33168,15 @@ Baseline `BR-V5.90-2026-12-21`.
 **Refused.** A chart library: one line is a path. Clicks and impressions on one chart with two scales. Visitors in the same chart: Search Console counts searches, not visits; visitors come with the Azure Application Insights change, after the club approves its line in the privacy notice.
 
 Baseline `BR-V5.91-2026-12-22`.
+
+## 1125. The privacy notice names Microsoft Azure before anything of production's moves there
+
+**The owner, 2026-12-22,** on `/admin/legal`, after hearing that the Azure move waits for a privacy notice naming Microsoft: «I do not see any document regen».
+
+**Decision.** The template changes first, so `/admin/legal` offers the regeneration. One text covers the database, email and the second copy of the site (`docs/AZURE.md` § Gates, 2), worded to be true before, during and after each move: today's providers stay named, with the standby role each takes once its service has moved. The database backups' period goes from seven days to 14, because Azure's server keeps 14 (`docs/AZURE.md` Part 2).
+
+**Refused.** A text that says the data is already in Dublin: approved before the move, it would be untrue. A second notice per move: the club would approve three times. Members' sign-in at Microsoft Entra is not in it: that change brings its own marker.
+
+**Nothing in effect changes** until the club approves the new version, and approving it moves nothing by itself.
+
+Baseline `BR-V5.92-2026-12-22`.
