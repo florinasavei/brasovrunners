@@ -358,7 +358,7 @@ clock.step(`${NEW} on production`);
 console.log(`== waiting for ${NEW} on production`);
 const live = await productionReports(NEW, 20, 60);
 if (live.status !== "expected") {
-  const hint = live.judged?.kind === "other-build" ? " — check Vercel's production deployment" : "";
+  const hint = live.judged?.kind === "other-build" ? " — check production's deployment: Vercel's, or Actions → azure-site once Azure answers the domain" : "";
   stop(`production did not report ${NEW} in time — ${live.line}${hint}`);
 }
 // One deep call, now that the new build answers: the database, the schema and the jobs (§577).

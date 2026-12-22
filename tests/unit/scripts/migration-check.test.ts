@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { auditMigration, constraintKindsIn, problemsFor } from "../../../scripts/migration-check.mjs";
-import { compare } from "../../../scripts/wait-for-migration.mjs";
+import { appliedHeadAt, compare } from "../../../scripts/wait-for-migration.mjs";
 
 /**
  * AGENTS.md §7.6 — a deployment never runs against the wrong schema (DECISIONS.md §62).
@@ -150,5 +150,19 @@ describe("AGENTS.md §7.6 wait-for-migration — the build waits for the databas
     expect(compare("1788754816383", "1789657704764")).toBe("ok");
     expect(compare("1789657704764", "1788754816383")).toBe("behind");
     expect(compare("1789657704764", null)).toBe("behind");
+  });
+
+  it("asks a running site instead, and tells one that does not say apart from a database that is behind (§NNN)", async () => {
+    const asked = (answer: () => Promise<Response>) => appliedHeadAt("https://copy.example", answer);
+    expect(await asked(async () => Response.json({ schema: { appliedWhen: "1789657704764" } }))).toBe("1789657704764");
+    for (const silent of [
+      async () => Response.json({}),
+      async () => Response.json({ schema: { appliedWhen: null } }),
+      async () => new Response("", { status: 500 }),
+      async () => Promise.reject(new TypeError("fetch failed")),
+    ]) {
+      expect(await asked(silent)).toBeUndefined();
+    }
+    expect(compare("1789657704764", undefined)).toBe("behind");
   });
 });

@@ -2958,14 +2958,17 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa; TAGS="app=brasovrunners env=qa 
      --sku B1 --number-of-workers 1 --tags app=brasovrunners env=shared managed-by=az-cli funded-by=azure-grant
    ```
 
-2. **The site on it**: HTTPS alone, always awake, no cookie of Azure's, and no password that could send files to it.
+2. **The site on it**: HTTPS alone, always awake, no cookie of Azure's, and no password that could send files to it. Azure asks
+   `/api/build-id` whether it lives, not `/api/health`, which says no for reasons a new server cures nothing of (the domain's renewal, a
+   missing setting), and Azure replaces a server that says no for an hour. Request logs stay off, as Azure leaves them
+   (`az webapp log show`): the privacy notice says how long the hosting keeps an address.
 
    ```bash
    PLAN=$(az appservice plan show -g rg-brasovrunners-shared -n asp-brasovrunners-polandcentral --query id -o tsv)
    az webapp create -g $G -n $APP --plan "$PLAN" --runtime "NODE:26" --https-only true --tags $TAGS
    az webapp update -g $G -n $APP --client-affinity-enabled false
    az webapp config set -g $G -n $APP --always-on true --http20-enabled true --min-tls-version 1.2 --ftps-state Disabled \
-     --startup-file "sh /home/site/wwwroot/start.sh" --generic-configurations '{"healthCheckPath":"/api/health"}'
+     --startup-file "sh /home/site/wwwroot/start.sh" --generic-configurations '{"healthCheckPath":"/api/build-id"}'
    SITE=$(az webapp show -g $G -n $APP --query id -o tsv)
    for door in scm ftp; do az rest --method put --body '{"properties":{"allow":false}}' \
      --url "https://management.azure.com$SITE/basicPublishingCredentialsPolicies/$door?api-version=2023-12-01"; done
@@ -2994,7 +2997,9 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa; TAGS="app=brasovrunners env=qa 
    `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (`openssl rand -base64 32`, once) and the club's public facts, `CLUB_LEGAL_NAME`,
    `CLUB_REGISTRATION_NUMBER`, `CLUB_REGISTERED_ADDRESS`, `CLUB_FACEBOOK_URL`, `CLUB_INSTAGRAM_URL`, `CLUB_STRAVA_URL`, `CLUB_YOUTUBE_URL`.
    Production's is `azure-production`, open to `main` alone. Last, **the switch**: Settings → Secrets and variables → Actions → Variables →
-   `AZURE_SITES` = `qa`, later `qa main`. From then on each push sends its release (`.github/workflows/azure-site.yml`).
+   `AZURE_SITES` = `qa`, later `qa main`. From then on each push sends its release (`.github/workflows/azure-site.yml`). **The first one is
+   sent by hand**, once its migration has run: Actions → azure-site → «Run workflow», with its tick on, because there is no copy yet to
+   ask which migration the database has. The same tick sends a repair to a copy that does not answer.
 6. **Check it**: `yarn smoke https://<the app>.azurewebsites.net --allow-degraded`; the first start takes two to four minutes.
 
 **To start the copy afresh**, send the release again (Actions → azure-site → «Run workflow»), never `az webapp restart`: the first leaves no gap,

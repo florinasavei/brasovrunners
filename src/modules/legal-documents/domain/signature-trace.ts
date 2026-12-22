@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import { z } from "zod";
+import { addressAzureSaw } from "@/shared/http/seen-address";
 
 /**
  * The trace of an electronic signature (§771, amending §418, §330 and §769; the owner, 2026-10-14, after a SportID
@@ -13,10 +14,11 @@ import { z } from "zod";
  * its electronic road, and the paper roads never name it.
  *
  * The address is read the way the whole platform reads a caller's address (the contact form's and the sign-ups'
- * Turnstile check: the first entry of `x-forwarded-for`, which Vercel sets and a client cannot prepend to), never a
- * literal and never a socket's. A value that is not an IP address is dropped, not stored: nothing the caller typed
- * reaches a column or a PDF through this door but a bounded, printable browser string. A missing header leaves a
- * null, and a null is printed as nothing — never a dash that looks like a measurement.
+ * Turnstile check): the first entry of `x-forwarded-for`, which Vercel sets and a client cannot prepend to, or the last on
+ * Azure App Service (`shared/http/seen-address.ts`); never a literal and never a socket's. A value that is not an IP address
+ * is dropped, not stored: nothing the caller typed reaches a column or a PDF through this door but a bounded, printable
+ * browser string. A missing header leaves a null, and a null is printed as nothing — never a dash that looks like a
+ * measurement.
  *
  * Pure: the headers arrive as an object with `get`, so a unit test needs no request.
  */
@@ -41,7 +43,9 @@ type HeaderReader = { get(name: string): string | null };
 
 /** The caller's address from `x-forwarded-for` (the house way), or null when absent or not an address. */
 export function callerIp(headers: HeaderReader): string | null {
-  const first = headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const forwarded = headers.get("x-forwarded-for");
+  // Asked here as well as in the proxy, which skips an address with a dot in it: an action posted to one is answered all the same.
+  const first = addressAzureSaw(forwarded) ?? forwarded?.split(",")[0]?.trim() ?? "";
   // `isIP` accepts v4 and v6 and nothing else — no port, no brackets, no label — so only an address is kept.
   // Bounded by the column and the schema alike: an IPv6 address with a very long zone id passes `isIP` and would be refused later.
   return first !== "" && first.length <= IP_MAX && isIP(first) !== 0 ? first : null;

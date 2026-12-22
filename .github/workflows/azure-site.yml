@@ -9,8 +9,9 @@ name: azure-site
 # only right is to change that one app (SETUP.md § 51). The environments are this workflow's own, each open to its branch alone and
 # without a reviewer: the release's migration already has one, and this waits for it.
 #
-# **A workflow of its own, on a push alone.** `yarn ship` waits for nothing here, and a red run changes nothing anywhere: the copy goes
-# on with its previous release, and so does the site.
+# **A workflow of its own, on a push alone.** While Vercel answers the domain nothing waits for this, and a red run changes nothing
+# anywhere: the copy goes on with its previous release, and so does the site. Once a domain is turned, this is that site's deployment,
+# and the last step of `yarn ship` waits for it on the domain, for twenty minutes.
 #
 # **Nothing is kept as an artifact.** This repository is public, and the build carries the key that seals the forms' actions.
 
@@ -18,6 +19,11 @@ on:
   push:
     branches: [qa, main]
   workflow_dispatch:
+    inputs:
+      now:
+        description: "Do not ask the copy about the migration first: its first release, or a repair to one that does not answer"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,9 +36,10 @@ concurrency:
 
 jobs:
   copy:
-    if: ${{ contains(vars.AZURE_SITES, github.ref_name) }}
+    # Between spaces, so that only a whole name counts.
+    if: ${{ contains(format(' {0} ', vars.AZURE_SITES), format(' {0} ', github.ref_name)) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     environment: ${{ github.ref_name == 'main' && 'azure-production' || 'azure-qa' }}
     env:
       COPY: https://${{ secrets.AZURE_APP }}.azurewebsites.net
@@ -54,6 +61,7 @@ jobs:
 
       # New code never meets an old schema (AGENTS.md §7.6), and this job is given no database password: it asks the copy that is running.
       - name: Wait for the release's migration
+        if: ${{ !inputs.now }}
         run: node scripts/wait-for-migration.mjs --ask "$COPY"
 
       # The address and the club's facts are frozen here into robots.txt and llms.txt; the rest is the app's own settings, read as it runs.

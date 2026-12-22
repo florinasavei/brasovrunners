@@ -213,10 +213,11 @@ describe("§1126 reading the visits with no password", () => {
       expect(Object.fromEntries(searchParams)).toEqual({ resource: "https://api.applicationinsights.io", "api-version": "2019-08-01", client_id: env.AZURE_VISITS_READER_CLIENT_ID });
       expect(asked[0].init.headers).toEqual({ "x-identity-header": "the-hosts-key" });
       expect(asked[1].init.headers).toMatchObject({ authorization: "Bearer azure-token" });
-      // A site that has Vercel's statement never asks there, and half of the pair is no identity.
-      const vercel = answers(signedIn(), Response.json({}));
-      await readVisits(env, 7, "host-statement", vercel.fake);
-      expect(vercel.asked[0].url).toContain("login.microsoftonline.com");
+      // There Vercel's header is anybody's to send: it is not even looked at.
+      const forged = answers(signedIn(), Response.json({}));
+      await readVisits(env, 7, "somebodys-own-statement", forged.fake);
+      expect(new URL(forged.asked[0].url).pathname).toBe("/msi/token");
+      // Half of the pair is no identity.
       vi.stubEnv("IDENTITY_HEADER", "");
       expect(await readVisits(env, 7, null, answers().fake)).toEqual({ ok: false, reason: "no-identity" });
     } finally {

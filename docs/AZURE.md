@@ -507,7 +507,7 @@ dumped and restored the other way first, or given up: it is QA.
 **Amended: beside the site, in Warsaw.** The decision below was for a site that stays on Vercel. It is to answer from
 Azure instead, in Warsaw (Part 3), 38 ms from a database in Dublin, and each question of a registration pays that
 while it holds the event's lock. So production's server is asked for in **Poland Central**, B1ms at €0.0181 an hour,
-about €13 a month. Azure lists it as open there and accepts the template, which it also did for the regions that then
+about €13 a month, and €4 for its 32 GB. Azure lists it as open there and accepts the template, which it also did for the regions that then
 refused (§ What the first copy taught, 1), so only the creation tells. If it refuses, North Europe stands. The
 privacy notice's template names both places (§NNN), so one approval covers either.
 
@@ -578,7 +578,7 @@ domains as before. Next, in order: QA's domain turned to the copy for a few days
 | The club's domain | answers it until the DNS record is turned | then answers it, and Vercel waits as the way back |
 | A release | Vercel's Git integration, as today | `.github/workflows/azure-site.yml` sends the same commit, after the release's migration |
 | The database, the bucket, email | one set of variables | the same values: both hosts read the same database |
-| The jobs' clock | the pinger calls the domain, so the host on the domain runs the jobs | runs no job while it waits: nobody calls it |
+| The jobs' clock | the pinger and GitHub's backstop call each project's own `vercel.app` address (`SETUP.md` §40) | runs no job while it waits: nobody calls it. The calls are moved with the domain (§ Turning a domain, 5) |
 | Previews, `/devs`' Vercel readers | as today | none; `/devs` says which host answered |
 
 **Azure Functions: nothing in the application needs one.** The two jobs are HTTP endpoints an outside clock
@@ -648,14 +648,21 @@ participant's journey walked end to end; production's at a quiet hour, on the ow
 3. **The copy is started afresh** right before (what QA's copy taught, 1): the two hosts keep their own pages
    and neither hears of the other's changes. For the same reason nobody edits an event during the turn, and
    Vercel is redeployed if the record is turned back.
-4. **The record is turned**, and `yarn smoke` asks the domain.
+4. **The record is turned**, and `yarn smoke` asks the domain. **`www` stays where it is**: its redirect to the
+   `.com` is Vercel's (`SETUP.md` §26), and on Azure it would be a second site.
+5. **The jobs are turned the same hour.** They do not follow the domain: cron-job.org's pings of that environment
+   and GitHub's `PRODUCTION_APP_BASE_URL` or `QA_APP_BASE_URL` name a host's own address (`SETUP.md` §40). They
+   get the app's `azurewebsites.net` one, with the same `JOB_SECRET`. Left on Vercel they would still run, but
+   each host remembers by itself when the next job is due, so Vercel would not hear of a registration made on
+   Azure: its reminder, or the place it frees, could wait until the next night. Turned back, they go back too.
 
 ### The seat
 
 After the database and email, Vercel's seat is the card's whole bill: $20 a month, renewed on the 28th. The
 free plan stops a site that passes 4 processor hours a month, and the two sites used 6.8 in October, 7.5 in
 November and 4.1 by 2026-12-22 (`docs/PLATFORM.md` § (c)), so they cannot be on it while they answer the
-domains. Once the copies answer, Vercel's projects are visited by nobody and fit with room. The owner presses
+domains. Once the copies answer, Vercel's projects keep `www`'s redirect and a health question now and then, and
+fit with room. The owner presses
 «Cancel Pro» before 2027-01-28; nothing else at Vercel changes, and it stays the way back.
 
 Its terms allow the free plan for «personal or non-commercial use» (PLATFORM § 3): a waiting copy of a

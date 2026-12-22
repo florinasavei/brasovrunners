@@ -38,10 +38,10 @@ export async function GET(request: NextRequest) {
   const destination = await cachedLocaleSwitch(isSafePath(from) ? from : "/", target);
 
   // A path alone, no host (§NNN): the browser resolves it against the address it asked. The host a server of our own knows itself by
-  // is the one it listens on, «0.0.0.0», and would send the visitor there.
+  // is the one it listens on, «0.0.0.0», and would send the visitor there. One slash at its start: two would be read as a host.
   const { pathname, search, hash } = new URL(destination, request.nextUrl.origin);
   // The answer depends on the database and on which locales are published, so no HTTP cache may
   // hold it (AGENTS.md §14.5) — the public cache above is expired by publication; a browser's or
   // a CDN's copy would not be.
-  return new Response(null, { status: 307, headers: { Location: `${pathname}${search}${hash}`, "Cache-Control": "no-store" } });
+  return new Response(null, { status: 307, headers: { Location: `${pathname.replace(/^\/+/, "/")}${search}${hash}`, "Cache-Control": "no-store" } });
 }

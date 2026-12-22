@@ -38,10 +38,14 @@ async function appliedHead(pool) {
   return applied.rows[0]?.applied_when ?? null;
 }
 
-/** The same answer from a site running on that database; null when it does not answer, or cannot read it. */
-async function appliedHeadAt(site) {
-  const response = await fetch(new URL("/api/health?deep=1", site), { signal: AbortSignal.timeout(15_000) });
-  return (await response.json()).schema?.appliedWhen ?? null;
+/** The same answer from a site running on that database; undefined while it gives none: it is down, or cannot reach its database. */
+export async function appliedHeadAt(site, ask = fetch) {
+  try {
+    const response = await ask(new URL("/api/health?deep=1", site), { signal: AbortSignal.timeout(15_000) });
+    return (await response.json()).schema?.appliedWhen ?? undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** `ok` when the database is at or beyond the build's head; `behind` otherwise. */
@@ -54,7 +58,7 @@ async function main() {
   const [flag, site] = process.argv.slice(2);
   if (flag === "--ask") {
     if (!site) throw new Error("Usage: node scripts/wait-for-migration.mjs [--ask <address of the running site>]");
-    return waitFor(() => appliedHeadAt(site).catch(() => null));
+    return waitFor(() => appliedHeadAt(site));
   }
   // VERCEL_ENV is `production` for each project's production branch: `qa` on QA, `main` on production.
   if (!process.env.VERCEL) {
@@ -94,6 +98,14 @@ async function waitFor(readApplied) {
       log(`database is at ${head.tag}; building`);
       return;
     }
+    const silent = applied === undefined;
+    if (Date.now() >= deadline && silent) {
+      console.error(
+        `[wait-for-migration] gave up after ${WAIT_MINUTES} minutes: the running site does not say which migration its database has. ` +
+          `Its first release, or a site that is down, is sent without asking: SETUP.md § 51, step 5.`,
+      );
+      process.exit(1);
+    }
     if (Date.now() >= deadline) {
       console.error(
         `[wait-for-migration] gave up after ${WAIT_MINUTES} minutes: the database has not applied ` +
@@ -102,7 +114,7 @@ async function waitFor(readApplied) {
       );
       process.exit(1);
     }
-    log(`database is behind ${head.tag}; waiting ${POLL_SECONDS}s for migrate.yml`);
+    log(`${silent ? "no answer yet from the running site" : `database is behind ${head.tag}`}; waiting ${POLL_SECONDS}s${silent ? "" : " for migrate.yml"}`);
     await new Promise((resolve) => setTimeout(resolve, POLL_SECONDS * 1_000));
   }
 }

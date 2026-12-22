@@ -34,11 +34,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose again (§1125): Microsoft Azure named beside Neon and Mailgun, true before and after the move; the backups' 14 days.
   // And on purpose again (§1126): the counting of the site's visits, without cookies — section 10's paragraph (`{{siteVisits}}`) and its
   // first words, Microsoft's entry in section 6, how long in section 7 and the right to object in section 8.
-  // And on purpose again (§NNN): section 6, the site's own move to Microsoft, and Warsaw beside Dublin and Frankfurt.
+  // And on purpose again (§NNN): section 6, the site's own move to Microsoft, and Warsaw beside Dublin and Frankfurt; the hosting's
+  // log is kept a day, not an hour.
   PRIVACY_NOTICE: {
-    ro: "d83f0da548b993027ad3fbcd9534eee2d83328dd184f45152aba117d67d293ce",
-    en: "e2a6d0f1b73ddb254fe73423720174913aefc5b3cae4a218fe1d5efbf74a8383",
-    both: "053e1583d2281430644d8cb3e456b8f6beed635377a267fed4358372d652194b",
+    ro: "6a2d6fc47824c92ba106eb14774fcc45f6dadf548f343e4363d86d11689bd98c",
+    en: "e73bd44c6bbc803eadb55a859a6bca97aeac4bd6e8b4ad5741d0d3bee60d293b",
+    both: "ae0b2d4e4f610d8e41f17c49f1be65b047a3d8fb165c06f12f4b33c6320536fe",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

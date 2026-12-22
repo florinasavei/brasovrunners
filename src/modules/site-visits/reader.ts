@@ -26,13 +26,14 @@ function refusalCode(body: { error?: string; error_description?: string }, statu
   return /AADSTS\d+/.exec(body.error_description ?? "")?.[0] ?? body.error ?? String(status);
 }
 
-/** How the site proves who it is: the statement Vercel signed, or App Service's address for tokens and the key to it. */
+/** How the site proves who it is: App Service's address for tokens and the key to it, or the statement Vercel signed. */
 type Proof = { statement: string } | { endpoint: string; key: string };
 
 function proofOf(hostToken: string | null): Proof | null {
-  if (hostToken) return { statement: hostToken };
+  // First, because only Vercel writes that header itself: on Azure whoever asks for the page may send one.
   const { IDENTITY_ENDPOINT: endpoint, IDENTITY_HEADER: key } = process.env;
-  return endpoint && key ? { endpoint, key } : null;
+  if (endpoint && key) return { endpoint, key };
+  return hostToken ? { statement: hostToken } : null;
 }
 
 function askForToken(tenant: string, clientId: string, proof: Proof, signal: AbortSignal, fetchImpl: typeof fetch): Promise<Response> {
