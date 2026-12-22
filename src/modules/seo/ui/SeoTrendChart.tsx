@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import { niceCeiling, type SeoTrendPoint } from "../trend";
 
 /**
- * One measure of «Evoluția» (§NNN) as a line: the period before in grey, the chosen period in the club's blue, a dashed
+ * One measure of «Evoluția» (§1124) as a line: the period before in grey, the chosen period in the club's blue, a dashed
  * line where one becomes the other. Drawn on the server, no script and no library: an SVG stretched to the width
  * (`preserveAspectRatio="none"`, every stroke `non-scaling-stroke` so it stays 2 pixels), the scale's figures and the
  * dates in HTML beside it so they never stretch. Hovering a day or a week shows it through the point's own `<title>`;

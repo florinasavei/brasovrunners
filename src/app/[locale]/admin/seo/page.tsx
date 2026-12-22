@@ -222,7 +222,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
   ];
 
   /**
-   * A total's arrow (§NNN; the owner, 2026-12-22: «vreau și săgețile sus jos să văd dacă chiar s-a îmbunătățit ceva»): up
+   * A total's arrow (§1124; the owner, 2026-12-22: «vreau și săgețile sus jos să văd dacă chiar s-a îmbunătățit ceva»): up
    * and green when the figure got better, down and red when worse — for the position a smaller number is the better one,
    * so its arrow points the way the site moved in the page — with the change beside it and the word for a screen reader.
    */
@@ -248,7 +248,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
     );
   };
 
-  /** «Evoluția» (§NNN): both periods as one line a measure, by the day or, past four months, by the week. */
+  /** «Evoluția» (§1124): both periods as one line a measure, by the day or, past four months, by the week. */
   const trend = seoTrend(view.trend ?? [], query, dayBefore(now, 486));
   const pointWhen = (point: SeoTrendPoint) => (point.from === point.to ? day(point.from) : span(point.from, point.to, "inline"));
   const pointTip = (point: SeoTrendPoint) => t("seo.trend.tip", { when: pointWhen(point), clicks: point.clicks, impressions: point.impressions });

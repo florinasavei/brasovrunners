@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { niceCeiling, SEO_TREND_DAILY_LIMIT, seoChange, seoTrend } from "@/modules/seo/trend";
 
 /**
- * §NNN — «SEO»'s arrows and its «Evoluția» line: a total better or worse than the period before, and both periods'
+ * §1124 — «SEO»'s arrows and its «Evoluția» line: a total better or worse than the period before, and both periods'
  * days as one line, by the week when long.
  */
-describe("§NNN the SEO totals' arrows", () => {
+describe("§1124 the SEO totals' arrows", () => {
   it("points up for more clicks, impressions or click rate, and down for fewer", () => {
     expect(seoChange("clicks", 235, 481)).toEqual({ better: false, amount: (235 - 481) / 481, unit: "share" });
     expect(seoChange("impressions", 1190, 851)?.better).toBe(true);
@@ -26,7 +26,7 @@ describe("§NNN the SEO totals' arrows", () => {
   });
 });
 
-describe("§NNN the SEO trend line", () => {
+describe("§1124 the SEO trend line", () => {
   const window = { previousFrom: "2026-12-01", from: "2026-12-08", to: "2026-12-14" };
 
   it("draws every day of both periods, a day Google has no row for as nothing, and marks the period before", () => {

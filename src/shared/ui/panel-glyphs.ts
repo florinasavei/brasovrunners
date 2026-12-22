@@ -313,7 +313,7 @@ export const PANEL_GLYPHS = {
   // «SEO»: the filters' funnel, the totals as a chart under a magnifier, the breakdown's rows, and the magnifier over a list for Google's index.
   seoFilters: FilterAltIcon,
   seoTotals: QueryStatsIcon,
-  // «Evoluția» (§NNN): both periods as one line.
+  // «Evoluția» (§1124): both periods as one line.
   seoTrend: ShowChartIcon,
   seoResults: TableRowsIcon,
   seoIndex: ManageSearchIcon,
