@@ -108,12 +108,24 @@ const STANDALONE = process.env.BUILD_STANDALONE === "1";
  * the search engines to keep nothing: the same pages a second time. The address is the build's, as `robots.txt` and `llms.txt` are.
  */
 function standaloneHeaders() {
-  if (!process.env.APP_BASE_URL) throw new Error("BUILD_STANDALONE=1 needs APP_BASE_URL, the address the copy answers for");
-  const club = new URL(process.env.APP_BASE_URL).hostname.replaceAll(".", "\\.");
+  const { club } = standaloneAddress();
   return [
     { source: "/:path*", headers: [{ key: "Strict-Transport-Security", value: "max-age=63072000" }] },
-    { source: "/:path*", missing: [{ type: "host" as const, value: club }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    { source: "/:path*", missing: [{ type: "host" as const, value: `(?:www\\.)?${club}` }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
   ];
+}
+
+/** «www.» before the club's address leads to the address itself, for good, as Vercel's own setting does (§NNN): Azure has none, and there it would be a second site. */
+function standaloneRedirects() {
+  const { club, origin } = standaloneAddress();
+  return [{ source: "/:path*", has: [{ type: "host" as const, value: `www\\.${club}` }], destination: `${origin}/:path*`, permanent: true }];
+}
+
+/** The address the copy answers for: whole, and its name as a pattern, which is how Next compares a host. */
+function standaloneAddress() {
+  if (!process.env.APP_BASE_URL) throw new Error("BUILD_STANDALONE=1 needs APP_BASE_URL, the address the copy answers for");
+  const { origin, hostname } = new URL(process.env.APP_BASE_URL);
+  return { origin, club: hostname.replaceAll(".", "\\.") };
 }
 
 const nextConfig: NextConfig = {
@@ -174,7 +186,7 @@ const nextConfig: NextConfig = {
   // that block is worth keeping, so it lives in CLAUDE.md, which is the agent entry point.
   agentRules: false,
 
-  ...(STANDALONE ? { output: "standalone" as const } : {}),
+  ...(STANDALONE ? { output: "standalone" as const, redirects: async () => standaloneRedirects() } : {}),
 };
 
 // Looks for src/i18n/request.ts by default.

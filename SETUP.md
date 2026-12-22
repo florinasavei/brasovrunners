@@ -2949,7 +2949,9 @@ export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners" MSYS_NO_PATHCONV=1; az acco
 G=rg-brasovrunners-qa; APP=app-brasovrunners-qa; TAGS="app=brasovrunners env=qa managed-by=az-cli funded-by=azure-grant"
 ```
 
-1. **The server, once for both environments: about €12 a month from the grant**, from the hour it exists. In Warsaw: this subscription is
+1. **The server, one for each environment: about €12 a month each from the grant**, from the hour it exists. QA's is below; production's is
+   the same in `rg-brasovrunners-production`, as `asp-brasovrunners-production-polandcentral` with `env=production`, because one small
+   server's memory does not hold two sites (`docs/AZURE.md` Part 3 § What Azure gives). In Warsaw: this subscription is
    refused a small one nearer (`docs/AZURE.md` Part 3 § What Azure gives).
 
    ```bash
