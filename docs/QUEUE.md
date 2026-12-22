@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.91` | «SEO»: an arrow per total and «Evoluția», both periods as one line (§1124) |
 | `BR-V5.90` | a one-press way out of the «Vii?» email under its buttons (§1123) |
 | `BR-V5.89` | the sitemap leaves out a weekly series' dates that have passed (§1122) |
 | `BR-V5.88` | the site notice's title at the body's size (§1121) |

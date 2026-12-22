@@ -1,6 +1,7 @@
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import ManageSearchIcon from "@mui/icons-material/ManageSearch";
 import QueryStatsIcon from "@mui/icons-material/QueryStats";
+import ShowChartIcon from "@mui/icons-material/ShowChart";
 import TableRowsIcon from "@mui/icons-material/TableRows";
 import AddIcon from "@mui/icons-material/Add";
 import AlternateEmailIcon from "@mui/icons-material/AlternateEmail";
@@ -312,6 +313,8 @@ export const PANEL_GLYPHS = {
   // «SEO»: the filters' funnel, the totals as a chart under a magnifier, the breakdown's rows, and the magnifier over a list for Google's index.
   seoFilters: FilterAltIcon,
   seoTotals: QueryStatsIcon,
+  // «Evoluția» (§1124): both periods as one line.
+  seoTrend: ShowChartIcon,
   seoResults: TableRowsIcon,
   seoIndex: ManageSearchIcon,
 } satisfies Record<string, ComponentType<SvgIconProps>>;
