@@ -1,6 +1,6 @@
 name: azure-site
 
-# The copy of the site on Azure App Service (docs/AZURE.md Part 3, DECISIONS.md §NNN): the commit Vercel builds, built once more on
+# The copy of the site on Azure App Service (docs/AZURE.md Part 3, DECISIONS.md §1127): the commit Vercel builds, built once more on
 # Linux as a server of its own and sent to the environment's app — `qa` to QA's copy, `main` to production's.
 #
 # **Off until the repository variable AZURE_SITES names the branch** («qa», later «qa main»): a branch it does not name is skipped.

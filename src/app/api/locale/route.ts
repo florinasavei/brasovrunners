@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
   // click every visitor may make, and it should not be the one that wakes the database.
   const destination = await cachedLocaleSwitch(isSafePath(from) ? from : "/", target);
 
-  // A path alone, no host (§NNN): the browser resolves it against the address it asked. The host a server of our own knows itself by
+  // A path alone, no host (§1127): the browser resolves it against the address it asked. The host a server of our own knows itself by
   // is the one it listens on, «0.0.0.0», and would send the visitor there. One slash at its start: two would be read as a host.
   const { pathname, search, hash } = new URL(destination, request.nextUrl.origin);
   // The answer depends on the database and on which locales are published, so no HTTP cache may

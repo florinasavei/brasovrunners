@@ -100,7 +100,7 @@ export default function proxy(request: NextRequest) {
   */
   try {
     request.headers.set(REQUEST_PATH_HEADER, `${url.pathname}${url.search}`);
-    // On Azure App Service (§NNN) the visitor's address is handed on as Vercel hands it: one address, the host's own word.
+    // On Azure App Service (§1127) the visitor's address is handed on as Vercel hands it: one address, the host's own word.
     const seen = addressAzureSaw(request.headers.get("x-forwarded-for"));
     if (seen) request.headers.set("x-forwarded-for", seen);
   } catch {

@@ -13,7 +13,7 @@ describe("§1125 the notice covers the move to Azure", () => {
     ["en", privacyNoticeEn, "at most 14 days more after a deletion", "the site and the database (Warsaw, Poland, or Dublin, Ireland)"],
   ] as const)("%s: names both hosts, both email services, every place and the backups' 14 days", (_locale, body, backups, atMicrosoft) => {
     const t = text(body);
-    // The site moves too (§NNN), and the database to the site's side: one approval covers whichever goes first.
+    // The site moves too (§1127), and the database to the site's side: one approval covers whichever goes first.
     expect(t).toContain(atMicrosoft);
     for (const name of ["Microsoft Ireland Operations Limited", "Neon, Inc.", "Mailgun Technologies, Inc.", "Vercel Inc.", "Frankfurt", "Dublin"]) {
       expect(t).toContain(name);

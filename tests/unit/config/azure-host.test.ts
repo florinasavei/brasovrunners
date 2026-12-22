@@ -9,10 +9,10 @@ import proxy from "@/proxy";
 vi.mock("@/modules/public-cache/reads", () => ({ cachedLocaleSwitch: vi.fn() }));
 
 /**
- * §NNN — the copy of the site on Azure App Service (`docs/AZURE.md` Part 3) answers as Vercel's does. Each case is something Vercel's
+ * §1127 — the copy of the site on Azure App Service (`docs/AZURE.md` Part 3) answers as Vercel's does. Each case is something Vercel's
  * front does by itself and Azure's does not, seen on the copy the day it was made (2026-12-22).
  */
-describe("§NNN what the copy's own build adds, and Vercel's never", () => {
+describe("§1127 what the copy's own build adds, and Vercel's never", () => {
   beforeEach(() => vi.resetModules());
   afterEach(() => vi.unstubAllEnvs());
   const config = async () => (await import("../../../next.config")).default;
@@ -54,7 +54,7 @@ describe("§NNN what the copy's own build adds, and Vercel's never", () => {
   });
 });
 
-describe("§NNN the visitor's address is the host's word, never the visitor's", () => {
+describe("§1127 the visitor's address is the host's word, never the visitor's", () => {
   afterEach(() => vi.unstubAllEnvs());
   /** The address a page or an action reads from `x-forwarded-for` after the proxy. */
   const handedOn = (forwarded: string) =>
@@ -84,7 +84,7 @@ describe("§NNN the visitor's address is the host's word, never the visitor's", 
   });
 });
 
-describe("§NNN the language switch names no host", () => {
+describe("§1127 the language switch names no host", () => {
   it("answers a path alone, so a server that knows itself as «0.0.0.0» sends nobody there", async () => {
     vi.mocked(cachedLocaleSwitch).mockImplementation(async (from, target) => `/${target}/events/${from.split("/").at(-1)}?q=ăt`);
     const answer = await switchLanguage(new NextRequest("https://0.0.0.0:8080/api/locale?to=en&from=/ro/evenimente/crosul"));

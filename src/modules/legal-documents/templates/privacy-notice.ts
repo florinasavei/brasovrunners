@@ -103,7 +103,7 @@
  *
  * Section 6 names Microsoft Azure beside Neon and Mailgun (§1125), worded to be true before, during and
  * after the move (`docs/AZURE.md`): the club approves it first, once, and each service then moves on its
- * own day — the site itself among them since §NNN, with Warsaw beside Dublin as the place. Section 7's 14 days for database backups is the longest of the two hosts' — Azure keeps 14.
+ * own day — the site itself among them since §1127, with Warsaw beside Dublin as the place. Section 7's 14 days for database backups is the longest of the two hosts' — Azure keeps 14.
  *
  * `{{gmailFallback}}` in section 6 (§622, amending §443) says that while Mailgun refuses or delays
  * sending, a message may leave through the club's own mailbox (the club's words, `club/legal.json`) with

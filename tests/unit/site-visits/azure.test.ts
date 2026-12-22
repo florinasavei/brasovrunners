@@ -202,7 +202,7 @@ describe("§1126 reading the visits with no password", () => {
     expect(asked).toHaveLength(0);
   });
 
-  it("on Azure App Service asks with the identity the site carries, and only there (§NNN)", async () => {
+  it("on Azure App Service asks with the identity the site carries, and only there (§1127)", async () => {
     vi.stubEnv("IDENTITY_ENDPOINT", "http://169.254.129.5:8081/msi/token");
     vi.stubEnv("IDENTITY_HEADER", "the-hosts-key");
     try {

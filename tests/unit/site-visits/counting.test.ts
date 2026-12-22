@@ -132,7 +132,7 @@ describe("§1126 what a page tells the site as it opens", () => {
     }
   });
 
-  it("does not call the team's own sign-in a source: from the backoffice, the first public page still names it (§NNN)", () => {
+  it("does not call the team's own sign-in a source: from the backoffice, the first public page still names it (§1127)", () => {
     expect(viewOf({ ...opened, referrer: "https://club-1a2b3c.eu1.zitadel.cloud/" })).toEqual({ page: "/ro/evenimente" });
     expect(viewOf({ ...opened, referrer: "https://zitadel.cloud.example.org/" })).toMatchObject({ start: { source: "site" } });
   });

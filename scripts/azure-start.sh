@@ -1,5 +1,5 @@
 #!/bin/sh
-# What Azure App Service runs to start the copy of the site (DECISIONS.md §NNN, docs/AZURE.md Part 3), packed beside the built site by
+# What Azure App Service runs to start the copy of the site (DECISIONS.md §1127, docs/AZURE.md Part 3), packed beside the built site by
 # .github/workflows/azure-site.yml: `sh /home/site/wwwroot/start.sh`.
 #
 # /home is network storage, slow for the site's thousands of small files, so the packed site is opened on the instance's own disk and

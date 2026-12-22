@@ -8,7 +8,7 @@ import { type AnswerTable, visitsQuery, type VisitsReport, visitsReport } from "
  * **No password anywhere.** The site's host signs a short statement of who this deployment is (Vercel's OIDC token, on every request
  * in `x-vercel-oidc-token`); Microsoft trusts it for one identity of the club's (`AZURE_VISITS_READER_CLIENT_ID`), whose only right
  * is to read this one resource, and gives a token for it. On Azure App Service the site carries that identity itself and asks for the
- * token at an address only it can reach (§NNN). Neither is written down, logged or kept.
+ * token at an address only it can reach (§1127). Neither is written down, logged or kept.
  *
  * Asked once each time the page is opened and never kept: «now» is worth something only while it is true, the questions are free
  * and the readers are a handful. Never throws: a missing variable or a refusal is an answer with its reason.

@@ -34,7 +34,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose again (§1125): Microsoft Azure named beside Neon and Mailgun, true before and after the move; the backups' 14 days.
   // And on purpose again (§1126): the counting of the site's visits, without cookies — section 10's paragraph (`{{siteVisits}}`) and its
   // first words, Microsoft's entry in section 6, how long in section 7 and the right to object in section 8.
-  // And on purpose again (§NNN): section 6, the site's own move to Microsoft, and Warsaw beside Dublin and Frankfurt; the hosting's
+  // And on purpose again (§1127): section 6, the site's own move to Microsoft, and Warsaw beside Dublin and Frankfurt; the hosting's
   // log is kept a day, not an hour.
   PRIVACY_NOTICE: {
     ro: "c10c4fde8e09f5d95d7824720bd090a3c89ecf282ada9104ddad93bf6b3caa07",

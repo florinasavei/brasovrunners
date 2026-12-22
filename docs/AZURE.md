@@ -509,7 +509,7 @@ Azure instead, in Warsaw (Part 3), 38 ms from a database in Dublin, and each que
 while it holds the event's lock. So production's server is asked for in **Poland Central**, B1ms at €0.0181 an hour,
 about €13 a month, and €4 for its 32 GB. Azure lists it as open there and accepts the template, which it also did for the regions that then
 refused (§ What the first copy taught, 1), so only the creation tells. If it refuses, North Europe stands. The
-privacy notice's template names both places (§NNN), so one approval covers either.
+privacy notice's template names both places (§1127), so one approval covers either.
 
 **North Europe for the database, and Vercel's function region `dub1` (Dublin) beside it**, set on the
 production project the night of production's move, with its new `DATABASE_URL`. Until then production's
@@ -589,7 +589,7 @@ health monitors stay outside Azure: a monitor inside the thing it watches report
 The nightly copy into Neon (2026-12-09) needs `pg_dump`, which a function does not carry: it is a scheduled
 GitHub Actions job.
 
-### The code (`DECISIONS.md` §NNN)
+### The code (`DECISIONS.md` §1127)
 
 Vercel's build is unchanged: everything below answers only in the copy's own build, or only where Azure names
 its site to the process.

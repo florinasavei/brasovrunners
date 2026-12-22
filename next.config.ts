@@ -97,13 +97,13 @@ function readDeploymentIdentity(): string {
 }
 
 /**
- * The copy of the site on Azure App Service (§NNN, `docs/AZURE.md` Part 3) runs Next's own small server, with only the packages it
+ * The copy of the site on Azure App Service (§1127, `docs/AZURE.md` Part 3) runs Next's own small server, with only the packages it
  * uses. Asked for by its build alone (`.github/workflows/azure-site.yml`): Vercel packs the functions itself and never sets this.
  */
 const STANDALONE = process.env.BUILD_STANDALONE === "1";
 
 /**
- * What the copy's own build adds to every answer (§NNN). The browser's promise to come back over HTTPS alone, for the two years Vercel's
+ * What the copy's own build adds to every answer (§1127). The browser's promise to come back over HTTPS alone, for the two years Vercel's
  * front sends by itself. And at any address but the club's — the one Azure gave the copy, where it waits for the domain — a word to
  * the search engines to keep nothing: the same pages a second time. The address is the build's, as `robots.txt` and `llms.txt` are.
  */

@@ -4,7 +4,7 @@
 // (production's waits for the reviewer's approval) fails the build after MIGRATION_WAIT_MINUTES,
 // leaving the previous deployment serving.
 //
-// `--ask <address>` (§NNN) is how the copy on Azure waits: it is built on GitHub, which holds no database password for it, so it asks
+// `--ask <address>` (§1127) is how the copy on Azure waits: it is built on GitHub, which holds no database password for it, so it asks
 // the copy already running there which migration that database has (its deep health says).
 
 import { readFile } from "node:fs/promises";

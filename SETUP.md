@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.93-2026-12-22 -->
+<!-- PROJECT_BASELINE: BR-V5.94-2026-12-22 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.93-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.94-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -2941,7 +2941,7 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
 ## 51. The site's copy on Azure — App Service, and how a release reaches it
 
 The site runs a second time on Azure App Service and takes the club's domain when its DNS record is turned (`docs/AZURE.md` Part 3,
-`DECISIONS.md` §NNN). Until then nothing depends on it. Per environment, QA first, in Git Bash, on the club's own profile (`docs/AZURE.md`
+`DECISIONS.md` §1127). Until then nothing depends on it. Per environment, QA first, in Git Bash, on the club's own profile (`docs/AZURE.md`
 § Access). QA's was made on 2026-12-22 by steps 1–4; production's is the same with `production` for `qa`, on the same plan.
 
 ```bash

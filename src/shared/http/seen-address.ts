@@ -1,5 +1,5 @@
 /**
- * The visitor's address where the site runs on Azure App Service (§NNN, `docs/AZURE.md` Part 3), which names its site to the process.
+ * The visitor's address where the site runs on Azure App Service (§1127, `docs/AZURE.md` Part 3), which names its site to the process.
  *
  * Azure keeps whatever the visitor wrote in `x-forwarded-for` and adds, last, what it saw itself, with the port: «198.51.100.1,
  * 203.0.113.7:51234». So the first entry there, the one a signature keeps (§771) and the bot check sends, is anybody's to choose, and
