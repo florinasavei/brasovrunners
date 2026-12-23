@@ -43,15 +43,15 @@ is in use; write GitHub's address and key for them over the ones it has.
    ```
 
 2. **All that it stands on.** On the branch `qa`, just pulled, because the tables come from the branch you stand on: `yarn infra <name>`, to read what it
-   would make and what it costs, then `yarn infra <name> --apply`. In about ten minutes it has its own server, a database with every table, its
+   would make and what it costs, then `yarn infra <name> --apply`. In eight or nine minutes it has its own server, a database with every table, its
    first settings and GitHub's leave to send it releases. Its passwords go to `.env.local`.
 3. **The sample events**, if you want some: once, before the site is sent, in PowerShell:
 
    ```powershell
-   $env:DATABASE_URL = (Select-String '^DATABASE_URL_<NAME>=(.+)' .env.local).Matches.Groups[1].Value; yarn db:seed; Remove-Item Env:DATABASE_URL
+   $line = Select-String '^DATABASE_URL_<NAME>=(.+)' .env.local; if ($line) { $env:DATABASE_URL = $line.Matches.Groups[1].Value; yarn db:seed; Remove-Item Env:DATABASE_URL }
    ```
 
-4. **The site**, with the line the command prints: `gh workflow run azure-site.yml --ref qa -f copy=<name> -f now=true`. Some six minutes later it
+4. **The site**, with the line the command prints: `gh workflow run azure-site.yml --ref qa -f copy=<name> -f now=true`. Some seven minutes later it
    answers at `https://app-<club>-<name>.azurewebsites.net`; `<club>` is `slug` in `club/club.json`.
 5. **The same day**, commit its file and give its group a row in `docs/AZURE.md` Part 6: it is a bill, and somebody has to know of it.
 
@@ -63,7 +63,7 @@ run goes on from it.
 
 It costs about €29 a month, €0.04 an hour, from the hour it exists. **It is a copy that harms nobody**: it is marked as a test site, it sends no
 email, it shares no data, no picture and no key with the others, and nobody can sign in to it. **And it cannot become the club's real site**: only
-`production` is built as one, and any other tells the search engines to keep nothing.
+`production` is built as one, and any other keeps the search engines out.
 
 **To remove a copy**, all of it and for good. Never `shared`, every environment's own group, with the keys' vault in it; nor `qa` or `production`. In Git Bash:
 
