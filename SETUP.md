@@ -2912,7 +2912,7 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
    free: `az provider register -n Microsoft.ManagedIdentity`. Then the resource group's list has those two, the identity of step 4 and, within
    the hour, the action group Azure adds by itself (the same section).
 2. **Where the pages are sent.** Azure Portal → `appi-brasovrunners-qa` → «Overview» → «Connection String», into
-   `APPLICATIONINSIGHTS_CONNECTION_STRING` on the environment's Vercel project (Production), then a redeploy. It is not a password — it can only
+   `APPLICATIONINSIGHTS_CONNECTION_STRING` among the settings of the environment's site on Azure, or on its Vercel project (Production), then a redeploy. It is not a password — it can only
    add a page view, never read one — but it stays out of the repository like every other value.
 3. **The privacy notice**, the switch: `/admin/legal` → the «GDPR» card → «Regenerează din șablon» → read it → «Aprobă și publică», both
    languages. Section 10 then says what is counted (`{{siteVisits}}`), and the counting starts by itself. `/admin/tasks` carries «Nota de

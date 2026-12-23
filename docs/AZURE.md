@@ -810,7 +810,7 @@ group gets a row here the day it is made. What the first two hold, and QA's serv
 | Resource group | Region | What it holds | What it costs | Spent to 2026-12-17 |
 | --- | --- | --- | --- | --- |
 | `rg-brasovrunners-qa` | Germany West Central (the server: North Europe) | QA's database, `psql-brasovrunners-qa-northeurope`, B1ms, since 2026-12-17; the site's visits, `log-brasovrunners-qa` and `appi-brasovrunners-qa`, and who may read them, `id-brasovrunners-qa-visits`, since 2026-12-22 (Part 7); QA's copy of the site, `app-brasovrunners-qa`, since the same day (Part 3), on the shared plan below | about €16 a month: €12 by the hour plus 32 GB of storage (§ What exists); the visits €0, capped under the free 5 GB | €0 billed yet: a day's usage arrives the next day |
-| `rg-brasovrunners-production` | Germany West Central (what it holds: Poland Central) | since 2026-12-23: the live site's copy, `app-brasovrunners-production`, on a server of its own, `asp-brasovrunners-production-polandcentral` (Part 3); its database server, `psql-brasovrunners-production-polandcentral`, empty until the move (Part 2); GitHub's identity for it; the alerts, `ag-brasovrunners` | about €29 a month: the server €12, the database €17; the alerts €0 | €0 |
+| `rg-brasovrunners-production` | Germany West Central (what it holds: Poland Central) | since 2026-12-23: the live site's copy, `app-brasovrunners-production`, on a server of its own, `asp-brasovrunners-production-polandcentral` (Part 3); its database server, `psql-brasovrunners-production-polandcentral`, empty until the move (Part 2); GitHub's identity for it; the alerts, `ag-brasovrunners`; the site's visits, `log-brasovrunners-production` and `appi-brasovrunners-production`, and who may read them, `id-brasovrunners-production-visits` (Part 7) | about €29 a month: the server €12, the database €17; the alerts and the visits €0 | €0 |
 | `rg-brasovrunners-shared` | Germany West Central (the plan: Poland Central) | `bvrmembri`, the External ID directory for members' sign-in (Part 5); `asp-brasovrunners-polandcentral`, the App Service plan QA's copy of the site runs on, since 2026-12-22 (Part 3); `kv-brasovrunners`, a safe copy of the club's keys, since 2026-12-23, which nothing reads | the directory free up to 50,000 monthly users; the plan about €12 a month; the vault €0.03 for ten thousand questions | €0 |
 | `rg-foto-ai-us` | East US 2 (the account: Sweden Central) | `bvr-foto-ai`, Azure AI Foundry, two image models (FLUX.1-Kontext-pro, FLUX.2-pro), the race photos' edits, outside the platform | per image only, nothing while idle | **€51.54** (November) |
 | `rg-foto-ai` | West Europe | empty | — | €0 |
@@ -874,7 +874,7 @@ Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the m
 - **Taking data in:** the first 5 GB a month are free for the whole billing account, then €2.5158 a GB. A page view measured
   **353 bytes**, so 5 GB is about 14 million page views.
 - **The brake in Azure:** the workspace **stops taking data in at 0.023 GB a day**, the least Azure accepts (about 65,000 page views), and the
-  Application Insights resource has the same cap of its own. **Production's cap is to be 0.05 GB** (about 140,000). With both full on every day
+  Application Insights resource has the same cap of its own. **Production's cap is 0.05 GB** (about 140,000). With both full on every day
   of a month that is 2.26 GB, under half of the free 5.
 - **That brake is not exact**, and Microsoft says so: what arrives while it closes is taken in, and billed past the free amount, all the same.
   So half of the free amount is left for it, and the site has **a second brake, before anything is sent**: one running copy of the server passes
@@ -888,7 +888,7 @@ Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the m
   alert rule fired. No rule uses it and the price list has no entry for one, so it costs nothing and stays. Should a rule named «Failure
   Anomalies - …» appear beside it, Azure added that too, and the price page does not say what it costs: delete it, in Git Bash `MSYS_NO_PATHCONV=1 az resource delete --ids <its id>`.
 
-### What exists on QA (2026-12-22)
+### What exists: QA (2026-12-22), and production's the same (2026-12-23)
 
 | Resource | In | Settings |
 | --- | --- | --- |
@@ -908,8 +908,8 @@ az rest --method put --url "https://management.azure.com<the component's id>/Cur
 
 A user-assigned managed identity, free, that Azure lets do **one** thing: read this one Application Insights resource (the role `Reader`, on that
 resource and nowhere else). It trusts the statement Vercel signs for the project's production deployment, so there is no secret to keep,
-leak or renew. Made for QA on 2026-12-22, on the owner's word; production's waits for its turn. QA's copy of the site on Azure (Part 3) carries the same
-identity itself and asks with it, with no statement from Vercel. The steps and their values: `SETUP.md` §50.
+leak or renew. Made for QA on 2026-12-22 and for production on 2026-12-23, each on the owner's word. The site on Azure (Part 3) carries its
+identity itself and asks with it, with no statement from Vercel; production's trusts Azure alone, so on Vercel the live site counts nothing. The steps and their values: `SETUP.md` §50.
 
 ## Sources (read 2026-11-08)
 
