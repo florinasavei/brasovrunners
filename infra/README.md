@@ -23,8 +23,9 @@ yarn infra qa --apply    makes Azure as written; production wants --yes too
 They use the club's own Azure account (`docs/AZURE.md` § Access) and refuse any other. They need `az`, `gh` and, once, `az bicep install`.
 
 **Change the file, not the portal.** What these files say and somebody changed by hand shows up in the next dry run, and the next `--apply`
-puts it back as written. What they do not say (§ What is not here) is never shown and never touched. An `--apply` writes to everything in the
-environment, even where it changes nothing: on `qa` first, and never on the day something else about the site changes.
+puts it back as written. What they do not say (§ What is not here) is never shown and never touched. With nothing to change, `--apply` writes
+nothing; with one thing, it writes to the whole environment, and Azure may start the site again: on `qa` first, never beside a release, and
+never on the day something else about the site changes.
 
 ## A whole new copy of the site
 
@@ -43,7 +44,7 @@ environment, even where it changes nothing: on `qa` first, and never on the day 
    Some ten minutes later it answers at `https://app-<club>-<name>.azurewebsites.net`.
 
 If Azure answers «RegionalAllocationFailed», it has no room for a database in Warsaw at that hour (seen twice on 2026-12-23): run it again
-later, or say `param databaseLocation = 'northeurope'`, Dublin, which has had room each time. What was made stays, and the next run goes on from it.
+later, or say `param databaseLocation = 'northeurope'`, Dublin, which had room. What was made stays, and the next run goes on from it.
 
 It costs about €29 a month, €0.04 an hour, from the hour it exists. **It is a copy that harms nobody**: it is marked as a test site, it sends
 no email, it shares no data, no picture and no key with the others, and nobody can sign in to it. To fill it, `yarn db:seed` with its

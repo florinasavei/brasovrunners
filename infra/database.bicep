@@ -16,8 +16,8 @@ resource server 'Microsoft.DBforPostgreSQL/flexibleServers@2025-08-01' = {
   properties: {
     version: '18'
     administratorLogin: '${toLower(loadJsonContent('../club/club.json', 'shortName'))}admin'
-    administratorLoginPassword: empty(password) ? null : password // left out, the server keeps the one it has
-    storage: { storageSizeGB: 32, autoGrow: 'Enabled' } // it grows by itself, at a cost, and can never be made smaller
+    administratorLoginPassword: this.exists() || empty(password) ? null : password // whatever is sent becomes the password: a server that exists is sent none
+    storage: { storageSizeGB: 32, autoGrow: 'Enabled' } // it grows by itself, at a cost, and can never be made smaller: once it has grown, its new size goes here
     backup: { backupRetentionDays: 14, geoRedundantBackup: 'Disabled' } // 14 days: the privacy notice says how long a copy outlives a deletion
     highAvailability: { mode: 'Disabled' }
     network: { publicNetworkAccess: 'Enabled' }

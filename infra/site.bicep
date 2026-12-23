@@ -33,7 +33,7 @@ resource site 'Microsoft.Web/sites@2025-03-01' = {
 
   // No password can send files to it.
   resource scm 'basicPublishingCredentialsPolicies' = { name: 'scm', properties: { allow: false } }
-  resource ftp 'basicPublishingCredentialsPolicies' = { name: 'ftp', properties: { allow: false } }
+  resource ftp 'basicPublishingCredentialsPolicies' = { name: 'ftp', dependsOn: [scm], properties: { allow: false } } // Azure refuses two changes of one site at once
 }
 
 resource deployer 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = {

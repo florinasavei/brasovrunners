@@ -526,6 +526,11 @@ lists the size as open there, and in Austria, Sweden and Italy, which the notice
 cost: from Warsaw its backoffice, a page of many questions in a row, takes 1.6 to 10 seconds, where production's on
 Vercel, beside its database, takes 0.7 to 4 for the same pages and 13 for the slowest. The place is settled with the owner before the move.
 
+**The same day, a little later, it was given there**, and production's server stands in Warsaw. Then two practice servers were refused in the hour
+after («RegionalAllocationFailed», «CapacityNotAvailable»), while Dublin made one in five minutes. **So production's server is never stopped and never resized**
+without a plan for a refusal: a stopped one is started again only if there is room. A restart keeps its place. And a restore, which makes a new
+server, may be refused as well: then the club's own copy of the data goes to a server in Dublin (`infra/README.md`, `param databaseLocation`).
+
 **North Europe for the database, and Vercel's function region `dub1` (Dublin) beside it**, set on the
 production project the night of production's move, with its new `DATABASE_URL`. Until then production's
 functions stay in `fra1` next to Neon.

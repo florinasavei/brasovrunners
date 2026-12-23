@@ -1,5 +1,5 @@
 // One whole environment of the site on Azure: its group, its server, the site, its database, GitHub's way in, its alerts and its visit counter.
-// `yarn infra check <environment>` says what would change; `yarn infra apply <environment>` makes it so. A new copy is a new parameter file:
+// `yarn infra <environment>` says what would change; with `--apply` it makes it so. A new copy is a new parameter file:
 // infra/README.md. No secret is written here: the database's first password comes from the environment, the site's own settings are sent apart.
 targetScope = 'subscription'
 

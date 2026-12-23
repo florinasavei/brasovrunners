@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { differences, reasonOf, refusalOf } from "../../../scripts/infra.mjs";
+import { differences, reasonOf, refusalOf, refusedName } from "../../../scripts/infra.mjs";
 
 /**
  * §NNN — `yarn infra`: the club's Azure as `infra/` writes it. Azure's own answer to «what would change» reports several things that are
@@ -67,6 +67,24 @@ describe("yarn infra --apply: what stops it (§NNN)", () => {
   });
 });
 
+describe("yarn infra <name>: which name is one to make (§NNN)", () => {
+  const file = (name: string) => `using 'environment.bicep'\r\n\r\nparam environment = '${name}'\r\n`;
+
+  it("takes a copy whose own file says its name", () => {
+    expect(refusedName("spare", file("spare"))).toBeNull();
+  });
+
+  it("refuses one without a file, and a file copied from another environment, which it would change instead", () => {
+    expect(refusedName("spare", undefined)).toMatch(/There is no infra\/spare\.bicepparam/);
+    expect(refusedName("spare", file("production"))).toMatch(/has to say: param environment = 'spare'/);
+    expect(refusedName("spare", `// param environment = 'spare'\n${file("qa")}`)).toMatch(/has to say/);
+  });
+
+  it("refuses the group every environment uses, with the keys' vault in it, and this computer's own database", () => {
+    for (const name of ["shared", "local"]) expect(refusedName(name, file(name)), name).toMatch(/is not a copy's name/);
+  });
+});
+
 describe("yarn infra: why Azure said no (§NNN)", () => {
   it("gives the one reason under the layers of «a deployment failed», and any other answer as it is", () => {
     const inner = { code: "RegionalAllocationFailed", message: "We do not have sufficient capacity." };
@@ -80,6 +98,12 @@ describe("yarn infra: why Azure said no (§NNN)", () => {
 describe("infra/: what must never be written there (§NNN)", () => {
   const files = readdirSync(path.join(process.cwd(), "infra")).filter((name) => /\.bicep(param)?$/.test(name));
   const code = (name: string) => readFileSync(path.join(process.cwd(), "infra", name), "utf8").replace(/\/\/.*$/gm, "");
+
+  it("each environment's file says its own name", () => {
+    const environments = files.filter((name) => name.endsWith(".bicepparam")).map((name) => name.replace(".bicepparam", ""));
+    expect(environments).toEqual(expect.arrayContaining(["production", "qa"]));
+    for (const name of environments) expect(refusedName(name, readFileSync(path.join(process.cwd(), "infra", `${name}.bicepparam`), "utf8")), name).toBeNull();
+  });
 
   it("no list of the site's settings: Azure would replace the whole one it has, keys and all, with it", () => {
     expect(files.length).toBeGreaterThan(5);
