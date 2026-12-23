@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { eventShareImage, SHARE_SHAPES } from "@/modules/events/share-image";
 import { eventBySlugWithLastGood } from "@/modules/resilience/event-copy";
+import { drawnInTurn } from "@/shared/drawn-in-turn";
 
 /**
  * The Open Graph picture of one event (`DECISIONS.md` §90): what Facebook, WhatsApp and a
@@ -25,12 +26,12 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const event = known ? await eventBySlugWithLastGood(known, slug) : undefined;
   if (!known || !event) return new Response("Not found", { status: 404 });
   const t = await getTranslations({ locale: known, namespace: "Event" });
-  return await eventShareImage(event, known, "og", {
+  return drawnInTurn(() => eventShareImage(event, known, "og", {
     type: t(`type.${event.type}`),
     cancelled: t("cancelled"),
     locationToBeAnnounced: t("locationToBeAnnounced"),
     dateToBeAnnounced: t("dateToBeAnnounced"),
     timeToBeAnnounced: t("timeToBeAnnounced"),
     t: (key, values) => t(key, values),
-  });
+  }));
 }

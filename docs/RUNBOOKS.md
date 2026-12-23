@@ -810,7 +810,7 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
   nothing; after the fix, a resolver that cached the «no such name» keeps it for up to fifteen
   minutes. One person who sees the site proves nothing, either way.
 - **cron-job.org emails** a failed «brasovrunners PROD health» (and «QA health»): the monitors on
-  the public name. The monitors on the `vercel.app` addresses stay green (`SETUP.md` §40) — that
+  the public name. The monitors on the hosts' own addresses (`vercel.app`, `azurewebsites.net`) stay green (`SETUP.md` §40) — that
   pair, one red and one green, is this runbook's case.
 - **Ship's wait** prints «no answer for N min: TypeError fetch failed — ENOTFOUND …: a name or
   network failure», or «production answers but its body carries no baseline» when the registrar
@@ -834,7 +834,7 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
      fails is your own network's cache: switch the phone to mobile data, or wait fifteen minutes.
      Green everywhere and still nothing on mobile data → cause 6, Vercel.
 3. **Since when, and do the jobs run?** cron-job.org → each job → **History**. The health monitor
-   on the public name dates the start to the hour. The job pings and the `vercel.app` health
+   on the public name dates the start to the hour. The job pings and the host's own (`vercel.app` or `azurewebsites.net`) health
    monitor green → the jobs run and the outage grace (below) is watching the name; the job pings
    red too → they still call the public name, and nothing runs until it is back (`SETUP.md` §40
    moves them).
@@ -854,12 +854,12 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
    verification email and click its link; no email, or the link expired: the registrar's control
    panel → the domain → resend the verification, then click. The hold lifts at the registry within
    minutes; resolvers that cached the «no such name» answer keep it up to fifteen minutes more.
-2. **The yearly renewal.** The expiry is in `SETUP.md` §26 (2027-09-16); once
+2. **The yearly renewal.** The expiry is in `SETUP.md` §26 (2028-09-16); once
    `DOMAIN_REGISTERED_ON` is set, «Sarcini» turns amber 90 days before it, and from 30 days before
    it `/api/health` answers 503 on every host, so the monitors alarm. Auto-renew fails on an
    expired or refused card; the domain expires and the registrar parks it (a parking page: «carries
    no baseline») or holds it. Fix: the control panel → renew, update the card; then raise
-   `DOMAIN_RENEWAL_YEARS` on both Vercel projects and redeploy. Past the registrar's grace period a
+   `DOMAIN_RENEWAL_YEARS` wherever the site runs (`SETUP.md` §26) and redeploy. Past the registrar's grace period a
    redemption fee applies, so the day it is seen, not later.
 3. **An unpaid invoice** at the registrar — another service on the same account — can suspend the
    account's domains. Fix: pay it, and ask the registrar's support to lift the suspension.
@@ -884,7 +884,7 @@ run their deadlines — an address link, a declaration hold, a waiting-list offe
 family form — while nobody can reach the page that keeps them. **The outage grace**, its own
 decision in this release (`docs/PLATFORM.md` § When the name is gone), stops that clock:
 
-- **While the name is gone**, if the job pings call the `vercel.app` addresses (`SETUP.md` §40),
+- **While the name is gone**, if the job pings call the hosts' own addresses (`SETUP.md` §40),
   the maintenance job sees the name fail twice ten minutes apart, holds every running deadline
   still and emails the Administrators «Site-ul nu se găsește după nume». If the pings call the
   public name, no job runs at all and the grace sees the silence at the first run after.

@@ -91,8 +91,8 @@ export default function robots(): MetadataRoute.Robots {
             - The live twins themselves (`/<locale>/live/…`), never linked.
             - The forms and the pages behind an emailed link: registration, the group run's
               declaration, every token page, the newsletter's two.
-            - The share picture asked for a shape (`?shape=`): a function per shape. The bare one
-              stays open, as every Open Graph picture: it is one of the event's JSON-LD images.
+            - The share picture with any query: the same picture again. The bare one stays open, as
+              every Open Graph picture: it is one of the event's JSON-LD images.
           */
           "/ro/evenimente?",
           "/en/events?",

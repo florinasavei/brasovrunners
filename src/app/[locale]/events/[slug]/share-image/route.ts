@@ -1,40 +1,43 @@
 import { contentDisposition } from "@/shared/http/content-disposition";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { eventShareImage, type ShareShape } from "@/modules/events/share-image";
+import { eventShareImage } from "@/modules/events/share-image";
 import { eventBySlugWithLastGood } from "@/modules/resilience/event-copy";
+import { drawnInTurn } from "@/shared/drawn-in-turn";
 
 /**
- * The same picture as the Open Graph one, as a file to save (`DECISIONS.md` §90): square by
- * default, because Instagram takes no link and a post there is a picture somebody uploads by
- * hand; `?shape=og` for the wide one. Public, like the event: it shows nothing the page does
+ * The event's picture as a file to save (`DECISIONS.md` §90): square, because Instagram takes no link and a post there is a picture
+ * somebody uploads by hand; the wide one is the Open Graph picture itself. Public, like the event: it shows nothing the page does
  * not, and reads the same cached row (§333).
+ *
+ * Drawn once and kept, like the Open Graph one (§NNN, amending §549): static, made on its first request, and a save of the event
+ * expires it through the row's tag. It was drawn per request with an hour in the CDN, for a `?shape=` nothing links to; on Azure no
+ * CDN stands in front, and every download took the server's one processor eight seconds. A literal, as Next requires:
+ * `PUBLIC_PAGE_CEILING_SECONDS` (a test holds them together).
  */
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 86400;
 
-export async function GET(request: Request, { params }: { params: Promise<{ locale: string; slug: string }> }) {
+/** Made on its first request, never at build: no event is known before the database is asked (§549). */
+export function generateStaticParams(): { locale: string; slug: string }[] {
+  return [];
+}
+
+export async function GET(_request: Request, { params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   const known = routing.locales.find((candidate) => candidate === locale);
   const event = known ? await eventBySlugWithLastGood(known, slug) : undefined;
   if (!known || !event) return new Response("Not found", { status: 404 });
-  const shape: ShareShape = new URL(request.url).searchParams.get("shape") === "og" ? "og" : "square";
   const t = await getTranslations({ locale: known, namespace: "Event" });
-  const image = await eventShareImage(event, known, shape, {
+  const image = await drawnInTurn(() => eventShareImage(event, known, "square", {
     type: t(`type.${event.type}`),
     cancelled: t("cancelled"),
     locationToBeAnnounced: t("locationToBeAnnounced"),
     dateToBeAnnounced: t("dateToBeAnnounced"),
     timeToBeAnnounced: t("timeToBeAnnounced"),
     t: (key, values) => t(key, values),
-  });
-  image.headers.set("Content-Disposition", contentDisposition("attachment", `${slug}-${shape}.png`, "event"));
-  /*
-    Kept by the CDN for an hour, then served once more while it is drawn again (§549): the file
-    depends on `?shape=`, so it stays a function, and a shared cache is what spares it being drawn
-    for every download. The same picture for everyone, never a person's; an hour is how long a
-    changed title may take to reach a picture somebody saves, and the Open Graph one follows the
-    save at once.
-  */
-  image.headers.set("Cache-Control", "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400");
+  }));
+  // No Cache-Control of its own (§549): Next writes the static response's, and a save expires the kept copy.
+  image.headers.set("Content-Disposition", contentDisposition("attachment", `${slug}-square.png`, "event"));
   return image;
 }

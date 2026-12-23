@@ -1,13 +1,15 @@
 # Moving to Azure: the plan (2026-11-08)
 
-**Status (2026-12-22): QA's database and a copy of QA's site run on Azure; production is on Neon and Vercel, and
-moves by 2027-01-28** (Part 3). Decided 2026-12-09 and 2026-12-17: the owner
+**Status (2026-12-23): QA runs on Azure whole, its database since 2026-12-17 and its site since this morning. Production is
+on Neon and Vercel; its server on Azure is made and still empty, and it moves in the last days of December, each step on
+the owner's word** (Part 3). Decided 2026-12-09 and 2026-12-17: the owner
 chose code and QA resources for three
 pieces: email, the database and member sign-in. Today's providers stay as the backup (§ The owner's decisions,
 2026-12-09). On 2026-12-17 he added a second copy of the site on Azure beside Vercel (Part 3) and a kept
 record of the grant's balance (Part 6), and asked when the database moves (§ The owner's decisions,
-2026-12-17). Two paid resources exist: QA's database server, which QA's site has read since that day
-(§ Access, What exists; Part 2 § QA's move), and since 2026-12-22 the App Service plan (Part 3). Written for the owner, who decides, and for the session that
+2026-12-17). Three paid resources exist: QA's database server, which QA's site has read since that day
+(§ Access, What exists; Part 2 § QA's move), QA's App Service plan since 2026-12-22 and production's since 2026-12-23
+(Part 3). Written for the owner, who decides, and for the session that
 carries it out. The facts below were read from the providers' own pages on 2026-11-08 and the prices again on
 2026-12-09 (§ Sources); a price or a limit is re-read before anyone relies on it. Where this plan and
 `docs/PLATFORM.md` disagree, PLATFORM records what runs and this records what is proposed.
@@ -519,6 +521,11 @@ about €13 a month, and €4 for its 32 GB. Azure lists it as open there and ac
 refused (§ What the first copy taught, 1), so only the creation tells. If it refuses, North Europe stands. The
 privacy notice's template names both places (§1127), so one approval covers either.
 
+**2026-12-23: Warsaw had no room for it that morning** («RegionalAllocationFailed»), and nothing was made or billed. Azure still
+lists the size as open there, and in Austria, Sweden and Italy, which the notice does not name. QA shows what Dublin would
+cost: from Warsaw its backoffice, a page of many questions in a row, takes 1.6 to 10 seconds, where production's on
+Vercel, beside its database, takes 0.7 to 4 for the same pages and 13 for the slowest. The place is settled with the owner before the move.
+
 **North Europe for the database, and Vercel's function region `dub1` (Dublin) beside it**, set on the
 production project the night of production's move, with its new `DATABASE_URL`. Until then production's
 functions stay in `fra1` next to Neon.
@@ -568,8 +575,9 @@ first, got «why so long?????», and the question whether to start, «yas man! w
 that month is dropped and the aim is a date: **the site answers from Azure, and Vercel is on its free
 plan, before the seat renews on 2027-01-28** (§ The seat).
 
-**Where it stands (2026-12-22).** QA's copy runs in Warsaw, at the address Azure gave it, and every release reaches it by
-itself. Vercel serves both domains as before.
+**Where it stands (2026-12-23).** QA's domain is answered from Azure since 07:34, checked page by page (66 pages, 29 files), with
+a certificate Azure renews by itself. Production's own server is made in Warsaw, with GitHub's right to update it, and
+waits for its settings; Vercel serves the club's `.com` and `www` as before.
 
 **The order, made shorter the same evening** («can't we speed up the process?»), each step on the owner's word: QA's domain,
 checked within the hour; production's copy, still reading Neon; production's domain and `www`; «Cancel Pro» before the
@@ -603,7 +611,7 @@ ordinary days, so no race opens its registration in that state.
 
 | | Vercel | Azure App Service |
 | --- | --- | --- |
-| The club's domain | answers it until the DNS record is turned | then answers it, and Vercel waits as the way back |
+| The club's domain | answers it until the DNS record is turned (QA's was, on 2026-12-23) | then answers it, and Vercel waits as the way back |
 | A release | Vercel's Git integration, as today | `.github/workflows/azure-site.yml` sends the same commit, after the release's migration |
 | The database, the bucket, email | one set of variables | the same values: both hosts read the same database |
 | The jobs' clock | the pinger and GitHub's backstop call each project's own `vercel.app` address (`SETUP.md` §40) | runs no job while it waits: nobody calls it. The calls are moved with the domain (§ Turning a domain, 5) |
@@ -655,10 +663,24 @@ its site to the process.
 7. **The page cache starts empty at every start**, on purpose: Next forgets at a restart what had expired, and
    a page kept from before would be shown for up to a day. The start script opens the site afresh each time.
 
+And on the day its domain was turned (2026-12-23):
+
+8. **Nothing stands in front of the server.** Vercel's network kept an answer for as long as its header said, and Azure passes every
+   question on. A kept page takes 61–164 ms (Vercel: 61–124), one made each time 245–565 (198–249), and whatever leaned
+   on that network is made again for each visitor. Only the event's square picture did: 8 to 11 seconds each time. Since
+   §NNN it is drawn once and kept by the site itself, as the link's picture already was.
+9. **Pictures are what fills the memory.** Six drawn at once took the server from 300 MB to 780, and it has little over a gigabyte for
+   everything. Since §NNN one is drawn at a time (`src/shared/drawn-in-turn.ts`), and `scripts/azure-start.sh` lets the
+   allocator keep two pools instead of eight a processor: under 400 MB for the same pictures. Node's own heap limit does not help,
+   because a picture is drawn outside it.
+10. **Whoever is signed in stays signed in**, since both hosts have the same `AUTH_SECRET`. A form opened before the turn is refused
+    after it, because each host seals its forms with its own key: nobody works in the backoffice while a domain is turned.
+11. **A name just added to the app needs about five minutes** before Azure's front shows its certificate; until then it shows Azure's own.
 ### Still to settle on QA
 
 1. **An email leaves from the copy** as it does from Vercel.
-2. **Staff sign-in** returns to the club's domain, so it is tested only once QA's own record points at Azure.
+2. **A staff sign-in from the start.** The owner's open session went on working after the turn; signing out and in again
+   is still to be tried.
 3. **One instance only.** The page cache is on the instance's disk; a second instance needs a shared store.
 
 ### Turning a domain, and back
@@ -671,7 +693,8 @@ participant's journey walked end to end; production's at a quiet hour, on the ow
    alone for two years, and Azure's free certificate can be issued only once the name already points at it. So
    beforehand: the `asuid` TXT record (the app's own verification id), the name added to the app, a
    certificate validated through DNS uploaded and bound. After the turn the free one replaces it and renews
-   itself; the uploaded one does not.
+   itself; the uploaded one does not. Done so far: one certificate for the three names, from Let's Encrypt, good until
+   2027-03-23, and on QA's name Azure's own free one, five minutes after the turn (`SETUP.md` §51, 7).
 2. **The record's lifetime is already 30 seconds** on every record (read 2026-12-22), so there is nothing to lower and no
    day to wait: a turn back is minutes. It is free of errors only while Vercel's own certificates are valid, to
    2027-02-15: Vercel renews them only for a name that points at it.
@@ -699,6 +722,11 @@ plan was then, and a team over the limit is paused, every address of it, usually
 needs may be left there when the seat ends: not the domain, not `www`, not the jobs' addresses. While it is paused the way
 back costs a month of Pro. The period in course ends on 2026-12-29 at 10:00 (read from Vercel, 2026-12-22). The
 owner presses «Cancel Pro» before 2027-01-28; nothing else at Vercel changes, and it stays the way back.
+
+**The free Vercel stays, as a spare** (the owner, 2026-12-23: «I wanna use the free vercel as a back-up, you never know»). Both projects
+stay connected to GitHub, so every release is built there too. It helps when Azure's web server is down and the
+database is not; both hosts read the same database, so it does not help with the database's own trouble. After the database
+moves, both projects are given its new address, or the spare opens on an empty room.
 
 Its terms allow the free plan for «personal or non-commercial use» (PLATFORM § 3): a waiting copy of a
 non-profit club's site sells nothing.
