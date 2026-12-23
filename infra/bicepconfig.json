@@ -1,0 +1,14 @@
+{
+  "bicep": { "version": ">=0.49.2" },
+  "analyzers": {
+    "core": {
+      "rules": {
+        "secure-secrets-in-params": { "level": "error" },
+        "secure-parameter-default": { "level": "error" },
+        "outputs-should-not-contain-secrets": { "level": "error" },
+        "use-secure-value-for-secure-inputs": { "level": "error" },
+        "what-if-short-circuiting": { "level": "error" }
+      }
+    }
+  }
+}

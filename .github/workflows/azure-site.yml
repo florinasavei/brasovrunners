@@ -20,6 +20,9 @@ on:
     branches: [qa, main]
   workflow_dispatch:
     inputs:
+      copy:
+        description: "A copy of its own (infra/README.md), by name; empty for the branch's own site"
+        default: ""
       now:
         description: "Do not ask the copy about the migration first: its first release, or a repair to one that does not answer"
         type: boolean
@@ -31,16 +34,16 @@ permissions:
 
 concurrency:
   # Never cancelled halfway: the next release waits for this one to be sent.
-  group: azure-site-${{ github.ref_name }}
+  group: azure-site-${{ inputs.copy || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   copy:
     # Between spaces, so that only a whole name counts.
-    if: ${{ contains(format(' {0} ', vars.AZURE_SITES), format(' {0} ', github.ref_name)) }}
+    if: ${{ inputs.copy || contains(format(' {0} ', vars.AZURE_SITES), format(' {0} ', github.ref_name)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
-    environment: ${{ github.ref_name == 'main' && 'azure-production' || 'azure-qa' }}
+    environment: ${{ inputs.copy && format('azure-{0}', inputs.copy) || github.ref_name == 'main' && 'azure-production' || 'azure-qa' }}
     env:
       COPY: https://${{ secrets.AZURE_APP }}.azurewebsites.net
 

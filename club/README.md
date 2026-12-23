@@ -21,6 +21,9 @@ nothing under `src/` (`tests/unit/club/import-surface.test.ts`; `DECISIONS.md` �
   required, so a bare repository name does not match.
 - `vercelProjects` — the Vercel project of each environment, `qa` and `production`, which
   `yarn domain:bind` addresses by name.
+- `githubSubject` — what GitHub writes before `:environment:` in the statement it signs for this repository
+  (`gh api repos/<owner>/<repository>/actions/oidc/customization/sub`, `sub_claim_prefix`), by which Azure knows
+  that a release is the club's own (`infra/site.bicep`).
 - `releaseAuthor` — the name on the release workflow's commits (`.github/workflows/release.yml`);
   without the file, the repository's name.
 

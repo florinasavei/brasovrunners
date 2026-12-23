@@ -2,7 +2,7 @@
 /**
  * Apply the committed migrations to one named environment, deliberately.
  *
- * Usage: node scripts/db-migrate.mjs <local|qa|production> [--yes]
+ * Usage: node scripts/db-migrate.mjs <local|qa|production|a copy's name> [--yes]
  *        yarn db:migrate:env qa
  *
  * Migrating is never done by a build or at startup (AGENTS.md §7.6, `DECISIONS.md` §31), so it is
@@ -21,7 +21,6 @@ import { describeError } from "./db-error.mjs";
 
 const ROOT = process.cwd();
 const MIGRATIONS_FOLDER = path.join(ROOT, "src", "db", "migrations");
-const ENVIRONMENTS = ["local", "qa", "production"];
 
 function fail(message) {
   console.error(`\n  ${message}\n`);
@@ -76,8 +75,8 @@ async function main() {
   const [environment, ...flags] = process.argv.slice(2);
   const confirmed = flags.includes("--yes");
 
-  if (!ENVIRONMENTS.includes(environment)) {
-    fail(`Usage: node scripts/db-migrate.mjs <${ENVIRONMENTS.join("|")}> [--yes]`);
+  if (!/^[a-z]{2,10}$/.test(environment ?? "")) {
+    fail("Usage: node scripts/db-migrate.mjs <local|qa|production|a copy's name> [--yes]");
   }
   if (environment === "production" && !confirmed) {
     fail(

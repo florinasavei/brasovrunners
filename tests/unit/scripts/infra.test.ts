@@ -1,0 +1,94 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { differences, reasonOf, refusalOf } from "../../../scripts/infra.mjs";
+
+/**
+ * §NNN — `yarn infra`: the club's Azure as `infra/` writes it. Azure's own answer to «what would change» reports several things that are
+ * not changes; a dry run that cried wolf on each of them would hide the day somebody really changed something by hand.
+ */
+const GROUP = "/subscriptions/0/resourceGroups/rg-club-qa";
+const SITE = `${GROUP}/providers/Microsoft.Web/sites/app-club-qa`;
+const SERVER = `${GROUP}/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-club-qa`;
+const modify = (resourceId: string, ...delta: object[]) => ({ changes: [{ changeType: "Modify", resourceId, delta }] });
+const property = (at: string, before: unknown, after: unknown, propertyChangeType = "Modify") => ({ path: at, propertyChangeType, before, after });
+
+describe("yarn infra: what Azure would change (§NNN)", () => {
+  it("says what would be made or removed, and nothing of what stays", () => {
+    const changes = [
+      { changeType: "Create", resourceId: SITE },
+      { changeType: "Delete", resourceId: SERVER },
+      { changeType: "NoChange", resourceId: `${SITE}/basicPublishingCredentialsPolicies/scm` },
+      { changeType: "Ignore", resourceId: `${GROUP}/providers/Microsoft.Web/certificates/one` },
+    ];
+    expect(differences({ changes })).toEqual([
+      "create  rg-club-qa  Microsoft.Web/sites/app-club-qa",
+      "delete  rg-club-qa  Microsoft.DBforPostgreSQL/flexibleServers/psql-club-qa",
+    ]);
+  });
+
+  it("says what Azure could not foresee, so that nobody takes its silence for «nothing»", () => {
+    const answer = { changes: [], potentialChanges: [{ resourceId: SITE }], diagnostics: [{ level: "Warning", message: "The deployment was not expanded." }] };
+    expect(differences(answer)).toEqual([`unknown  ${SITE}`, "unknown  The deployment was not expanded."]);
+  });
+
+  it("names a changed value by its whole path, however deep Azure nests it", () => {
+    const nested = { path: "properties", propertyChangeType: "Modify", children: [{ path: "storage", propertyChangeType: "Modify", children: [property("storageSizeGB", 64, 32)] }] };
+    expect(differences(modify(SERVER, nested))).toEqual([
+      "modify  rg-club-qa  Microsoft.DBforPostgreSQL/flexibleServers/psql-club-qa  properties.storage.storageSizeGB: 64 → 32",
+    ]);
+  });
+
+  it("compares the site's configuration with the one it runs with, which Azure's answer calls missing", () => {
+    const answer = modify(SITE, property("properties.siteConfig.minTlsVersion", null, "1.2", "Create"), property("properties.siteConfig.ftpsState", null, "Disabled", "Create"));
+    expect(differences(answer, { minTlsVersion: "1.2", ftpsState: "Disabled" })).toEqual([]);
+    expect(differences(answer, { minTlsVersion: "1.0", ftpsState: "Disabled" })).toEqual([
+      'modify  rg-club-qa  Microsoft.Web/sites/app-club-qa  properties.siteConfig.minTlsVersion: "1.0" → "1.2"',
+    ]);
+  });
+
+  it("passes over what Azure gives by itself or works out only while it runs, and not over what somebody set", () => {
+    const given = modify(SERVER, property("properties.storage.iops", 120, null, "Delete"), property("properties.replicationRole", "Primary", null, "Delete"));
+    expect(differences(given)).toEqual([]);
+    expect(differences(modify(SITE, property("properties.principalId", "a", "[reference('b').principalId]"), property("properties.principalType", null, "x", "NoEffect")))).toEqual([]);
+    expect(differences(modify(SERVER, property("properties.maintenanceWindow", { dayOfWeek: 1 }, null, "Delete")))).toHaveLength(1);
+  });
+});
+
+describe("yarn infra --apply: what stops it (§NNN)", () => {
+  it("wants a second word for production, as its migrations do", () => {
+    expect(refusalOf("production", ["--apply"], ["modify  one"])).toMatch(/^Nothing is changed/);
+    expect(refusalOf("production", ["--apply", "--yes"], ["modify  one"])).toBeNull();
+    expect(refusalOf("qa", ["--apply"], ["create  one", "modify  two"])).toBeNull();
+  });
+
+  it("never goes on over a line that removes something or that Azure could not foresee, whatever it is told", () => {
+    for (const line of ["delete  one", "unknown  one", "unsupported  one"]) expect(refusalOf("qa", ["--apply", "--yes"], [line]), line).toMatch(/^Nothing is changed/);
+  });
+});
+
+describe("yarn infra: why Azure said no (§NNN)", () => {
+  it("gives the one reason under the layers of «a deployment failed», and any other answer as it is", () => {
+    const inner = { code: "RegionalAllocationFailed", message: "We do not have sufficient capacity." };
+    const layers = { code: "DeploymentFailed", target: "/subscriptions/0", message: "At least one failed.", details: [{ code: "ResourceDeploymentFailure", target: "/x", message: "Failed.", details: [inner] }] };
+    expect(reasonOf(`ERROR: ${JSON.stringify(layers)}`)).toBe("RegionalAllocationFailed: We do not have sufficient capacity.");
+    expect(reasonOf("ERROR: Please run 'az login'\n")).toBe("ERROR: Please run 'az login'");
+    expect(reasonOf("")).toBe("no answer");
+  });
+});
+
+describe("infra/: what must never be written there (§NNN)", () => {
+  const files = readdirSync(path.join(process.cwd(), "infra")).filter((name) => /\.bicep(param)?$/.test(name));
+  const code = (name: string) => readFileSync(path.join(process.cwd(), "infra", name), "utf8").replace(/\/\/.*$/gm, "");
+
+  it("no list of the site's settings: Azure would replace the whole one it has, keys and all, with it", () => {
+    expect(files.length).toBeGreaterThan(5);
+    for (const name of files) expect(code(name), name).not.toMatch(/appSettings|connectionStrings/i);
+  });
+
+  it("no password: a parameter that holds one is secure, and its value comes from the environment", () => {
+    for (const name of files) {
+      for (const [, value] of code(name).matchAll(/^param \w*[pP]assword\w*(?: string)? = (.*)$/gm)) expect(value, name).toMatch(/^(''|readEnvironmentVariable\('INFRA_DATABASE_PASSWORD', ''\))$/);
+    }
+  });
+});

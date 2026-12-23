@@ -797,13 +797,14 @@ Two budgets on the subscription watch a month's spend, not the balance: `bvr-mon
 
 Every group in the subscription, what it holds and what it has cost. Since 2026-12-17 each carries the four
 tags of § Access (`app`, `env`, `funded-by`, `managed-by`), so a cost query can also group by `app`. A new
-group gets a row here the day it is made.
+group gets a row here the day it is made. What the first three hold is written as code, `infra/`, and `yarn infra <environment>` says what differs
+(`infra/README.md`, `DECISIONS.md` §NNN).
 
 | Resource group | Region | What it holds | What it costs | Spent to 2026-12-17 |
 | --- | --- | --- | --- | --- |
 | `rg-brasovrunners-qa` | Germany West Central (the server: North Europe) | QA's database, `psql-brasovrunners-qa-northeurope`, B1ms, since 2026-12-17; the site's visits, `log-brasovrunners-qa` and `appi-brasovrunners-qa`, and who may read them, `id-brasovrunners-qa-visits`, since 2026-12-22 (Part 7); QA's copy of the site, `app-brasovrunners-qa`, since the same day (Part 3), on the shared plan below | about €16 a month: €12 by the hour plus 32 GB of storage (§ What exists); the visits €0, capped under the free 5 GB | €0 billed yet: a day's usage arrives the next day |
-| `rg-brasovrunners-production` | Germany West Central | nothing yet; production's database goes here (Part 2 § Production's region) | — | €0 |
-| `rg-brasovrunners-shared` | Germany West Central (the plan: Poland Central) | `bvrmembri`, the External ID directory for members' sign-in (Part 5); `asp-brasovrunners-polandcentral`, the App Service plan both copies of the site run on, since 2026-12-22 (Part 3) | the directory free up to 50,000 monthly users; the plan about €12 a month | €0 |
+| `rg-brasovrunners-production` | Germany West Central (what it holds: Poland Central) | since 2026-12-23: the live site's copy, `app-brasovrunners-production`, on a server of its own, `asp-brasovrunners-production-polandcentral` (Part 3); its database server, `psql-brasovrunners-production-polandcentral`, empty until the move (Part 2); GitHub's identity for it; the alerts, `ag-brasovrunners` | about €29 a month: the server €12, the database €17; the alerts €0 | €0 |
+| `rg-brasovrunners-shared` | Germany West Central (the plan: Poland Central) | `bvrmembri`, the External ID directory for members' sign-in (Part 5); `asp-brasovrunners-polandcentral`, the App Service plan QA's copy of the site runs on, since 2026-12-22 (Part 3); `kv-brasovrunners`, a safe copy of the club's keys, since 2026-12-23, which nothing reads | the directory free up to 50,000 monthly users; the plan about €12 a month; the vault €0.03 for ten thousand questions | €0 |
 | `rg-foto-ai-us` | East US 2 (the account: Sweden Central) | `bvr-foto-ai`, Azure AI Foundry, two image models (FLUX.1-Kontext-pro, FLUX.2-pro), the race photos' edits, outside the platform | per image only, nothing while idle | **€51.54** (November) |
 | `rg-foto-ai` | West Europe | empty | — | €0 |
 | `dashboards` | East US | the portal's «costs» dashboard | free | €0 |
@@ -888,20 +889,12 @@ Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the m
 | `appi-brasovrunners-qa`, Application Insights | the same | over that workspace, cap 0.023 GB a day, IP addresses masked |
 | `Application Insights Smart Detection`, action group | the same, global | made by Azure, used by nothing |
 
-The first two are made for production by the same commands, with `production` for `qa` and `0.05` for `0.023`. In Git Bash, on the club's own
-profile and never the PC's default one (§ Access):
+The first two, and the reader below, are made by `infra/visits.bicep`, for any environment whose file says `param visits = true`; production's cap is 0.05 GB
+a day. A second cap, on Application Insights itself, is not something Bicep can write; on the club's own profile and never the PC's default one (§ Access):
 
 ```bash
-export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
-az provider register -n Microsoft.Insights          # once per subscription, free
-az monitor log-analytics workspace create -g rg-brasovrunners-qa -n log-brasovrunners-qa -l northeurope \
-  --sku PerGB2018 --retention-time 30 --quota 0.023 \
-  --tags app=brasovrunners env=qa managed-by=az-cli funded-by=azure-grant
-az rest --method put --url "https://management.azure.com<group id>/providers/Microsoft.Insights/components/appi-brasovrunners-qa?api-version=2020-02-02" \
-  --body '{"location":"northeurope","kind":"web","tags":{…the same four…},"properties":{"Application_Type":"web","WorkspaceResourceId":"<workspace id>","IngestionMode":"LogAnalytics","RetentionInDays":90}}'
-az rest --method put --url "https://management.azure.com<group id>/providers/Microsoft.Insights/components/appi-brasovrunners-qa/CurrentBillingFeatures?api-version=2015-05-01" \
+az rest --method put --url "https://management.azure.com<the component's id>/CurrentBillingFeatures?api-version=2015-05-01" \
   --body '{"CurrentBillingFeatures":["Basic"],"DataVolumeCap":{"Cap":0.023,"WarningThreshold":90,"StopSendNotificationWhenHitCap":true,"StopSendNotificationWhenHitThreshold":true}}'
-az resource list -g rg-brasovrunners-qa -o table     # the two, and later the action group Azure adds
 ```
 
 ### The reader: an identity with no password

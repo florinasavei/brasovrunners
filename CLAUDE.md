@@ -52,11 +52,11 @@ yarn secrets:check  refuse a commit carrying a provider credential — the repos
 yarn migrations:check  a migration expands or contracts, never both (AGENTS.md §7.6)
 yarn db:migrate   apply migrations locally · db:seed sample events · db:studio browse
 yarn db:seed:legal  the sample legal documents alone; never deletes, safe on a live database
-yarn db:migrate:env  apply migrations to local|qa|production — the only supported way to
-                  migrate a deployed database (AGENTS.md §7.6, DECISIONS.md §31)
+yarn db:migrate:env  migrate local|qa|production — the only supported way (AGENTS.md §7.6)
 yarn smoke        ask a deployment's /api/health?deep=1 whether it works; ends every deploy
 yarn idle:measure  Neon's wakes and Vercel's requests while nobody visited (docs/PLATFORM.md)
 yarn db:sizes     the database's size, its largest tables and 30-day growth; `--env qa|production` (read-only; docs/PLATFORM.md)
+yarn infra        the club's Azure vs infra/; `--apply` makes it so (infra/README.md)
 yarn release      versioned archive and share copies under dist/
 yarn calendar:preview  the calendar picture drawn without a server, every format, to dist/calendar-preview/
 yarn brand:assets  the logo's rasters (PDFs, emails) from public/brand/*.svg in club/club.json's colours,
