@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.95-2026-12-22 -->
+<!-- PROJECT_BASELINE: BR-V5.96-2026-12-23 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.95-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.96-2026-12-23`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -450,7 +450,7 @@ provider-assigned default hostnames; the custom domain is bound at the end of M1
 
 | Project | Production branch | APP_ENV | Current hostname | Final hostname |
 | --- | --- | --- | --- | --- |
-| `brasov-runners-qa` | `qa` | `qa` | `qa.brasovrunners.com` — `APP_BASE_URL` moved to it on 2026-09-17 by `yarn domain:bind qa`, effective on the next QA deployment; `brasov-runners-qa-nu.vercel.app` still serves and is the address the QA job pings, the backstop and a second health monitor must call (§40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19) — on 2026-10-03 the pings in use called the public name | `qa.brasovrunners.com` |
+| `brasov-runners-qa` | `qa` | `qa` | `qa.brasovrunners.com` — `APP_BASE_URL` moved to it on 2026-09-17 by `yarn domain:bind qa`, effective on the next QA deployment; **answered from Azure since 2026-12-23** (§51); `brasov-runners-qa-nu.vercel.app` still serves and was until then the address the QA job pings, the backstop and a second health monitor must call (§40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19) — on 2026-10-03 the pings in use called the public name | `qa.brasovrunners.com` |
 | `brasov-runners-production` | `main` | `production` | `brasov-runners-production.vercel.app` (created 2026-09-16; stays reachable, and is the address the production job pings, the backstop and a second health monitor must call — §40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19 — on 2026-10-03 the pings in use called the public name) | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
 
 The QA project's hostname carries a `-nu` suffix Vercel appended because the plain name was
@@ -459,19 +459,21 @@ sitemap, the canonical tags and every email action link name a host that is not 
 first deployment got this wrong and the sitemap proved it within a minute.
 
 **Registrar and DNS, as they are (2026-09-16) — CURRENT.** Registrar **ROMARG** (registry
-authority OpenSRS), registered 2026-09-16 for one year, renews 2027-09-16. Nameservers
-`ns1`–`ns4.romarg.com`; records are edited in ROMARG's cPanel Zone Editor. Every record the zone
-holds:
+authority OpenSRS), registered 2026-09-16, paid until 2028-09-16 (read there 2026-12-23). Nameservers
+`ns1`–`ns4.romarg.com`; records are edited in ROMARG's cPanel Zone Editor: **Domenii** → **Detalii** →
+**Creare/Administrare zona DNS** → **Administreaza Zona DNS**, never «Sterge zona DNS» beside it → **Zone
+Editor**. The records that say who answers:
 
 | Name | TTL | Type | Value |
 | --- | ---: | --- | --- |
 | `brasovrunners.com.` | 30 | A | `216.198.79.1` |
 | `www.brasovrunners.com.` | 30 | CNAME | `0b1d9745f650b685.vercel-dns-017.com` |
-| `qa.brasovrunners.com.` | 30 | CNAME | `c3b032cf9c2dea0e.vercel-dns-017.com` |
+| `qa.brasovrunners.com.` | 30 | CNAME | `app-brasovrunners-qa.azurewebsites.net` since 2026-12-23; the way back is `c3b032cf9c2dea0e.vercel-dns-017.com` |
+| `asuid`, `asuid.www`, `asuid.qa` | 30 | TXT | Azure's proof that the names are the club's (§51, 7); they stay |
 
 ROMARG's default records — an FTP host, a `mail` CNAME and an MX — were removed on purpose:
 there is **no MX and no `mail.` record today**, so nothing on the domain receives mail yet. HTTPS
-is issued and renewed by Vercel; nothing is bought or installed at the registrar. FTP is not used.
+is issued and renewed by whoever answers the name, Vercel or Azure; nothing is bought or installed at the registrar. FTP is not used.
 Vercel reports both production hostnames configured (`A` and `CNAME`), and `www` answers 308 to
 the apex.
 
@@ -494,15 +496,15 @@ control panel and in the contact mailbox, once and after every change:
   Spam** and **Star it**; and one filter per sender — ROMARG's address and the verification
   service's, as they appear on their first email — with the same two ticks. A message that names
   the domain then never lands in spam, whoever sends it.
-- **Auto-renew is on, with a card valid past the renewal date** (2027-09-16). Check the card's
+- **Auto-renew is on, with a card valid past the renewal date** (2028-09-16). Check the card's
   expiry each summer; a refused card at renewal is an expired domain.
-- **The renewal date on both Vercel projects:** `DOMAIN_REGISTERED_ON=2026-09-16` and
-  `DOMAIN_RENEWAL_YEARS=1` (the years paid from registration in total; 2 after the first yearly
-  renewal), in the Production environment, then a redeploy. What the code does with them
+- **The renewal date wherever the site runs** (both Vercel projects and both apps on Azure): `DOMAIN_REGISTERED_ON=2026-09-16` and
+  `DOMAIN_RENEWAL_YEARS=2` (the years paid from registration in total; it was 1 until the domain was paid
+  to 2028), in the Production environment, then a redeploy. What the code does with them
   (`src/modules/diagnostics/domain/domain-renewal.ts`, from configuration and the clock only, never
-  a WHOIS query): the expiry is the registration day plus the years paid — 2027-09-16;
+  a WHOIS query): the expiry is the registration day plus the years paid — 2028-09-16;
   «Sarcini» (`/admin/tasks`) shows the row «Reînnoirea domeniului .com» green until 90 days before,
-  amber from 2027-06-18, red from 2027-08-17 (30 days) and past the day; from that same red day
+  amber from 2028-06-18, red from 2028-08-17 (30 days) and past the day; from that same red day
   `/api/health` — shallow and `?deep=1` alike — answers `degraded` with a 503, so the hourly
   health monitor emails a month before the expiry; «Setări» → «Costuri» shows the expiry with the
   month's costs. Unset, the row says the date is not known and nothing else changes, so nothing
@@ -1046,8 +1048,8 @@ Operations/privacy:
 - [ ] Volunteer accounts for race day — §34; and a rehearsal on QA with test registrations.
 - [ ] Ownership/recovery/handover documented — §2 and §31 exist; the repository, Vercel, Neon,
       Mailgun and Zitadel accounts are the maintainer's personal ones (BR-BUS-101).
-- [x] Domain renewal date and owner recorded — the `.com` at ROMARG, registered 2026-09-16 for
-      one year, renews 2027-09-16, DNS in ROMARG's Zone Editor (§26). The registrar's invoice
+- [x] Domain renewal date and owner recorded — the `.com` at ROMARG, registered 2026-09-16,
+      paid until 2028-09-16, DNS in ROMARG's Zone Editor (§26). The registrar's invoice
       amount is still to be recorded in `docs/PLATFORM.md` § Cost.
 
 ## 31. Freelancer onboarding and offboarding
@@ -1940,6 +1942,11 @@ new, beside the two on the public names, which stay:
 brasovrunners PROD origin    GET  https://brasov-runners-production.vercel.app/api/health   2 0-1,4-23 * * *   hourly at :02, as PROD health
 brasovrunners QA origin      GET  https://brasov-runners-qa-nu.vercel.app/api/health        2 */6 * * *        every six hours, as QA health
 ```
+
+**Since 2026-12-23 QA is answered from Azure, and its addresses go with it** (`docs/AZURE.md` Part 3 § Turning a domain, 5): the
+two QA jobs, «QA origin» and GitHub's `QA_APP_BASE_URL` name `https://app-brasovrunners-qa.azurewebsites.net` in place of
+the `vercel.app` address, with the same paths and the same header. An environment's jobs always call the host that
+answers its domain, at that host's own address.
 
 1. **The job pings** — every job of the table above, six in all, two endpoints per environment:
    cron-job.org → the job → **Common** → **URL** → the address above; the *Advanced* tab's
@@ -2942,7 +2949,8 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
 
 The site runs a second time on Azure App Service and takes the club's domain when its DNS record is turned (`docs/AZURE.md` Part 3,
 `DECISIONS.md` §1127). Until then nothing depends on it. Per environment, QA first, in Git Bash, on the club's own profile (`docs/AZURE.md`
-§ Access). QA's was made on 2026-12-22 by steps 1–4; production's is the same with `production` for `qa`, on the same plan.
+§ Access). QA's was made on 2026-12-22 by steps 1–4 and took its domain on 2026-12-23 by step 7; production's is the same with
+`production` for `qa`, on a plan of its own, made on 2026-12-23.
 
 ```bash
 export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners" MSYS_NO_PATHCONV=1; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
@@ -3004,6 +3012,18 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa; TAGS="app=brasovrunners env=qa 
    there is no copy yet to ask which migration the database has. The same tick sends a repair to a copy that does not answer; cancel first
    a run that is still waiting for it, or the repair stands behind it.
 6. **Check it**: `yarn smoke https://<the app>.azurewebsites.net --allow-degraded`; the first start takes two to four minutes.
+7. **The club's name on it, the certificate first** (`docs/AZURE.md` Part 3 § Turning a domain): Vercel told every browser to use HTTPS
+   alone for two years, so a name turned to a server without its certificate is a site nobody can open.
+   - At the registrar, a TXT record `asuid` for the domain itself, `asuid.www`, `asuid.qa`, each with the app's proof:
+     `az webapp show -g $G -n $APP --query customDomainVerificationId -o tsv`.
+   - A certificate proved by DNS, before the turn: Let's Encrypt through `acme.sh` in a container, whose terms the owner accepts. It
+     shows one TXT record `_acme-challenge` for each name. The three names' one is good until 2027-03-23 and nothing renews it.
+   - On the app: `az webapp config hostname add`, `az webapp config ssl upload`, `az webapp config ssl bind --ssl-type SNI`. Then ask Azure's own
+     address for the name (`curl --resolve <name>:443:<Azure's address>`): the club's certificate must answer, about five minutes later.
+   - The turn, at the registrar: the CNAME to `<the app>.azurewebsites.net`; for the domain itself, which may not be a CNAME, the A record to
+     the address `az webapp config hostname get-external-ip` gives.
+   - The same day, Azure's free certificate, which it renews by itself: `az webapp config ssl create --hostname <name>`, then `ssl bind` with the new
+     thumbprint. Never `unbind` first. It is issued only to a name that already points at Azure.
 
 **To start the copy afresh**, send the release again (Actions → azure-site → «Run workflow»), never `az webapp restart`: the first leaves no gap,
 the second about a minute and a half of one. **To stop paying for it**: delete the apps, then the plan.

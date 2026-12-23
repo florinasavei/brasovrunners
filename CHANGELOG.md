@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.96-2026-12-23
+
+- **An event's picture for Instagram downloads at once** — it is drawn once and kept until the event is saved again, where on the new server it took about ten seconds each time. Race numbers and badges in the backoffice are drawn one after another, so a page full of them no longer fills the server's memory. §1129.
 ## BR-V5.95-2026-12-22
 
 - **«www» can be answered from Azure** — the copy's own build sends it to the club's address with the page asked for, as Vercel does, so the club's old links keep working after Vercel's paid plan ends. Nothing changes on the site today. §1128.

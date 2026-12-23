@@ -11,6 +11,7 @@ mkdir -p /tmp/site
 tar -xzf /home/site/wwwroot/site.tgz -C /tmp/site
 cd /tmp/site
 # Next's server listens on the name in HOSTNAME, and a container's own is its id. A connection is kept for 65 seconds, longer than Azure's
-# front goes on using one it has open.
-export HOSTNAME=0.0.0.0 KEEP_ALIVE_TIMEOUT=65000
+# front goes on using one it has open. And the allocator keeps two pools of memory instead of eight for each processor: what a picture was
+# drawn in is given back to the next one, or six pictures leave a small server full (DECISIONS.md §1129).
+export HOSTNAME=0.0.0.0 KEEP_ALIVE_TIMEOUT=65000 MALLOC_ARENA_MAX=2
 exec node server.js

@@ -28,12 +28,12 @@ waiting on.
 
 | Service | Plan / SKU | What it holds | Console | State |
 | --- | --- | --- | --- | --- |
-| **Vercel** | **Pro** since 2026-09-30, one seat, for the function quota before the race; Hobby until then; back to Hobby by 2027-01-28, once the site answers from Azure (§ (c) Vercel after December; `docs/AZURE.md` Part 3) | Account exists. Both applications. One project per environment, function region `fra1` — QA's was `iad1` until read back on 2026-09-16 (`SETUP.md` §26) | vercel.com/dashboard | deployed on both projects since 2026-09-17 |
+| **Vercel** | **Pro** since 2026-09-30, one seat, for the function quota before the race; Hobby until then; back to Hobby by 2027-01-28, once the site answers from Azure (§ (c) Vercel after December; `docs/AZURE.md` Part 3) | Account exists. Both applications. One project per environment, function region `fra1` — QA's was `iad1` until read back on 2026-09-16 (`SETUP.md` §26) | vercel.com/dashboard | deployed on both projects since 2026-09-17; QA's domain is answered from Azure since 2026-12-23 |
 | **Neon** | **Launch** since 2026-09-22 (usage-based; Free until then). The pages read the plan from Neon's project row; `platform_settings.neonPlan` is the fallback without a key (`DECISIONS.md` §326). Capped 2026-09-23: production ≤ 1 CU and 100 CU-hours a month, QA 0.25 CU and 30 (`SETUP.md` §40) | PostgreSQL, Frankfurt. Region is fixed at project creation. Both plans allow 100 projects, so the second one adds no fee (checked 2026-09-22) | console.neon.tech | QA project live, migrated, seeded; production project created 2026-09-16, **never migrated** — `SETUP.md` §25 |
 | **Zitadel** | Free | Staff identity. `staff_users` is the allowlist; Zitadel never decides who may in | `brasov-runners-8iqx8c.eu1.zitadel.cloud/ui/console` | One instance, one project, one application per environment. QA live since 2026-09-04; production application created 2026-09-17. Own mail through Mailgun SMTP (`smtp.mailgun.org:587`, US sandbox, working 2026-09-05). Setup, traps and limits: `docs/RUNBOOKS.md` § Staff sign-in |
 | **Mailgun** | **Free** (the owner, 2026-12-22); Foundation, $35 a month, from 2026-10-01 for the race | Transactional email, the delivery webhook, and Zitadel's SMTP | app.mailgun.com | Created 2026-09-05; live on the verified `mail.` subdomain, EU region |
 | **GitHub** | Free (public repository) | Code, Actions: `docs-check`, `migrate`, `scheduled-jobs` | github.com | Live, under the maintainer's personal account |
-| **Domain registrar** | ROMARG, one `.com` for one year | `<domain>` and its DNS, edited in ROMARG's Zone Editor — a `.com` first, a `.ro` a year later (`DECISIONS.md` §55) | ROMARG client area | **`.com` registered 2026-09-16, DNS live**, renews 2027-09-16; the invoice amount is still to be recorded below. `.ro` not registered. `.com` registry wholesale $10.26/year, **$10.97 from 2026-11-01** (Verisign, checked 2026-09-16); the registrar charges more and adds VAT |
+| **Domain registrar** | ROMARG, one `.com`, paid for two years | `<domain>` and its DNS, edited in ROMARG's Zone Editor — a `.com` first, a `.ro` a year later (`DECISIONS.md` §55) | ROMARG client area | **`.com` registered 2026-09-16, DNS live**, paid until 2028-09-16; the invoice amount is still to be recorded below. `.ro` not registered. `.com` registry wholesale $10.26/year, **$10.97 from 2026-11-01** (Verisign, checked 2026-09-16); the registrar charges more and adds VAT |
 | **Team mail** | **Google Workspace for Nonprofits, Free plan** — granted 2026-11-03, no charges, 300 licences (a trial from 2026-11-02 until then); Google granted before Microsoft, so the mail stays on Google (the owner, 2026-11-02: whichever grants first) | Team mailboxes on `<domain>`, and a shared `contact@` — never application mail, which stays on a subdomain (`SETUP.md` §26, `DECISIONS.md` §56) | admin.google.com | **MX, SPF and DKIM on Google** (2026-11-02); the `mail.` subdomain is Mailgun's and is never touched. Microsoft, if it grants too, gets only its verification TXT. § Nonprofit offers below |
 | **Microsoft Azure** | Azure Plan, paid from the Microsoft Nonprofits grant's credit before the card on file | **QA's database since 2026-12-17**: Azure Database for PostgreSQL flexible server, Burstable B1ms, PostgreSQL 18, North Europe (the nearer regions refuse the subscription). **QA's visits since 2026-12-22**: Application Insights, free and capped (`docs/AZURE.md` Part 7). **A copy of QA's site since 2026-12-22**: App Service, Linux Basic B1, Warsaw, about €12 a month (Part 3). Nothing of production's yet | the portal, through the club's own tenant (`docs/AZURE.md` § Access) | QA's site reads it; QA's Neon project is kept idle as the way back. Production stays on Neon until the gates of `docs/AZURE.md` pass. The grant's balance and its renewal date: `docs/AZURE.md` Part 6 |
 | **Cloudflare R2** | *no account* | Media, when a non-developer needs to upload — the photo gallery the owner asked for on 2026-09-17 | — | **Not signed up.** Next: `SETUP.md` §32 is the ten-minute procedure. Free for the club's size (below), with one catch: Cloudflare asks for a **payment method on file to enable R2**, even on the free plan; nothing is charged inside the allowance |
@@ -328,10 +328,10 @@ quiet for a season would trip. **Since `DECISIONS.md` §98 there is an alert on 
 on failure" emails the club — from cron-job.org's own mail, which is the point, because the
 commonest reason is that the club cannot send any. **Since `DECISIONS.md` §659 (2026-10-03), once
 `CLAUDE.md` «Still owed» item 19 is done, the monitors come in pairs:** one on the public name and
-one on the deployment's own `vercel.app` address, per environment — the public one red and the other
+one on the host's own address (`vercel.app`, or `azurewebsites.net` once on Azure), per environment — the public one red and the other
 green is the name, both red is the site, unless both bodies carry a build and `domain.status` says
 `urgent` or `expired`: from 30 days before the expiry that pair is the renewal — and the job pings
-and this workflow's `*_APP_BASE_URL` secrets call the `vercel.app` address, so the jobs run while a
+and this workflow's `*_APP_BASE_URL` secrets call that same address, so the jobs run while a
 registrar holds the name (`SETUP.md` §40, `docs/RUNBOOKS.md` § The domain stops answering).
 
 ### 5. Neon Launch scales to zero and bills what stays awake
@@ -610,7 +610,7 @@ then sweep.
   second one at least ten minutes later opens a `dns` window at the first probe's instant, and it stays
   open until the name answers again. A timeout or a failed resolver opens and closes nothing. **This
   signal works only while the job pings reach the platform by an address that does not hang on the
-  public name** — the deployment's own `vercel.app` address (`SETUP.md` §40); a pinger that calls the
+  public name** — the host's own address, `vercel.app` or `azurewebsites.net` (`SETUP.md` §40); a pinger that calls the
   public name cannot reach the job while the name is gone, and the window is then seen by the pings,
   once the name is back.
 
