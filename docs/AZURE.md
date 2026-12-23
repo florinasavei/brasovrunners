@@ -668,9 +668,9 @@ And on the day its domain was turned (2026-12-23):
 8. **Nothing stands in front of the server.** Vercel's network kept an answer for as long as its header said, and Azure passes every
    question on. A kept page takes 61–164 ms (Vercel: 61–124), one made each time 245–565 (198–249), and whatever leaned
    on that network is made again for each visitor. Only the event's square picture did: 8 to 11 seconds each time. Since
-   §NNN it is drawn once and kept by the site itself, as the link's picture already was.
+   §1129 it is drawn once and kept by the site itself, as the link's picture already was.
 9. **Pictures are what fills the memory.** Six drawn at once took the server from 300 MB to 780, and it has little over a gigabyte for
-   everything. Since §NNN one is drawn at a time (`src/shared/drawn-in-turn.ts`), and `scripts/azure-start.sh` lets the
+   everything. Since §1129 one is drawn at a time (`src/shared/drawn-in-turn.ts`), and `scripts/azure-start.sh` lets the
    allocator keep two pools instead of eight a processor: under 400 MB for the same pictures. Node's own heap limit does not help,
    because a picture is drawn outside it.
 10. **Whoever is signed in stays signed in**, since both hosts have the same `AUTH_SECRET`. A form opened before the turn is refused

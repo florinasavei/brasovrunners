@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.95-2026-12-22 -->
+<!-- PROJECT_BASELINE: BR-V5.96-2026-12-23 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.95-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.96-2026-12-23`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33232,3 +33232,21 @@ Baseline `BR-V5.94-2026-12-22`.
 **Refused.** A forward at the registrar for `www`: every browser that visited was told to use HTTPS alone for two years, so the forward would need a certificate of its own, and whether the registrar gives one is unknown. A redirect in `src/proxy.ts`: it would run on Vercel too, on every request, for a name Vercel already answers.
 
 Baseline `BR-V5.95-2026-12-22`.
+
+## 1129. The event's square picture is drawn once and kept, and pictures are drawn one at a time, because nothing stands in front of the server on Azure
+
+**The owner, 2026-12-23:** «there was a lot of work to put vercel up so I want a stable website mate». QA's domain was turned to Azure that morning (§1127, `docs/AZURE.md` Part 3), and what the small server does was measured before production follows.
+
+**What was found.** Vercel's network keeps an answer for as long as its header says; on Azure every question reaches the server. One public answer leaned on that network: the event's square picture, the one somebody saves for Instagram, drawn per request with an hour's `s-maxage` (§549, point 5). On Azure it took 8 to 11 seconds every time, and other visitors waited up to a second beside it. And pictures are what fills the server's memory: `next/og` draws outside Node's own heap, and six asked for at once took the process from about 300 MB to 780, on a server with little over a gigabyte for everything. The backoffice asks for race numbers by the dozen.
+
+**Decision, amending §549.**
+
+1. The square picture is `force-static` with the public pages' day, as the Open Graph one is: drawn on its first request, kept by the site itself, and expired by the event's save through the row's tag. `?shape=og` is gone: nothing linked to it, and that picture has its own address.
+2. `drawnInTurn` (`src/shared/drawn-in-turn.ts`): one picture is drawn at a time over the whole server. The event's two, the race numbers and the volunteers' badges in the backoffice go through it. A drawing that fails keeps nobody waiting; one that hangs holds its turn for thirty seconds. The turn is on `globalThis`, because a production build gives each route its own instance of a module. On one processor the pictures take as long in all as they did side by side.
+3. `scripts/azure-start.sh` sets `MALLOC_ARENA_MAX=2`: the allocator keeps two pools instead of eight for each processor, so what one picture was drawn in is given back to the next. Measured in a container of the server's size, six pictures asked for at once: a peak of 784 MB before, 550 with this alone, 442 with the turn alone, 396 with both.
+
+**Refused.** A content network in front of the server: one more paid service, for one route. A limit on Node's heap: tried at 320 MB, and the peak was 753, because the memory is not Node's. A bigger server for this alone: it would hide the drawing made again for every download, not cure it; the server's size is the owner's decision, on what the live site shows.
+
+**Also recorded, in `docs/AZURE.md` and `SETUP.md` §26, §40 and §51.** QA's turn as it was done, with its certificate; what its first hours taught; Warsaw's refusal of production's database that morning; the free Vercel kept as a spare, the owner's wish; and the domain's expiry, which is 2028-09-16 (read from the registry), so `DOMAIN_RENEWAL_YEARS` is 2.
+
+Baseline `BR-V5.96-2026-12-23`.

@@ -68,7 +68,7 @@ const STATIC_HANDLERS = [
   "src/app/[locale]/events/calendar.ics/route.ts",
   "src/app/[locale]/events/[slug]/calendar.ics/route.ts",
   "src/app/[locale]/events/[slug]/opengraph-image.tsx",
-  // The square picture somebody saves (§NNN): drawn once and kept, where it was drawn per request behind a CDN Azure does not have.
+  // The square picture somebody saves (§1129): drawn once and kept, where it was drawn per request behind a CDN Azure does not have.
   "src/app/[locale]/events/[slug]/share-image/route.ts",
   "src/app/[locale]/opengraph-image.tsx",
 ] as const;

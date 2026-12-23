@@ -10,7 +10,7 @@ import { drawnInTurn } from "@/shared/drawn-in-turn";
  * somebody uploads by hand; the wide one is the Open Graph picture itself. Public, like the event: it shows nothing the page does
  * not, and reads the same cached row (§333).
  *
- * Drawn once and kept, like the Open Graph one (§NNN, amending §549): static, made on its first request, and a save of the event
+ * Drawn once and kept, like the Open Graph one (§1129, amending §549): static, made on its first request, and a save of the event
  * expires it through the row's tag. It was drawn per request with an hour in the CDN, for a `?shape=` nothing links to; on Azure no
  * CDN stands in front, and every download took the server's one processor eight seconds. A literal, as Next requires:
  * `PUBLIC_PAGE_CEILING_SECONDS` (a test holds them together).

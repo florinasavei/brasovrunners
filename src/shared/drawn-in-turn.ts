@@ -1,5 +1,5 @@
 /**
- * One picture at a time, over the whole server (§NNN).
+ * One picture at a time, over the whole server (§1129).
  *
  * `next/og` spends seconds of a small server's one processor on a picture, and memory it is slow to give back: six at once took the
  * copy on Azure from 300 MB to 780, and in turn the same six stay under 450 (measured 2026-12-23). So each picture waits

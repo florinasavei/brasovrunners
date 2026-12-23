@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { drawnInTurn, TURN_SECONDS } from "@/shared/drawn-in-turn";
 
 /**
- * One picture at a time over the whole server (§NNN; `AGENTS.md` §16, the platform's limits): several drawn at once filled the small
+ * One picture at a time over the whole server (§1129; `AGENTS.md` §16, the platform's limits): several drawn at once filled the small
  * server's memory. What is proven is the turn itself — nobody draws beside another, and nobody waits for one that failed or hangs.
  */
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -30,7 +30,7 @@ function picture(name: string, log: string[]) {
 
 afterEach(() => vi.useRealTimers());
 
-describe("§NNN pictures are drawn one at a time", () => {
+describe("§1129 pictures are drawn one at a time", () => {
   it("begins the second only once the first is drawn whole, and hands each its own bytes and headers", async () => {
     const log: string[] = [];
     const [first, second] = [picture("first", log), picture("second", log)];
