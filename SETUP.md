@@ -2908,8 +2908,9 @@ days in the club's Azure Application Insights, **free, and capped so that it sta
 Until every step below is done nothing breaks: no page is counted, and «Vizitatori» says what is missing. Per environment, QA first:
 
 1. **The two resources**, the workspace with its daily cap and Application Insights over it: `param visits = true` in the environment's file,
-   `yarn infra <environment> --apply` (`infra/README.md`), and the second cap of `docs/AZURE.md` Part 7 § What exists. Then
-   the resource group's list has those two and, within the hour, the action group Azure adds by itself (the same section).
+   `yarn infra <environment> --apply` (`infra/README.md`), and the second cap of `docs/AZURE.md` Part 7 § What exists. Once per subscription, and
+   free: `az provider register -n Microsoft.ManagedIdentity`. Then the resource group's list has those two, the identity of step 4 and, within
+   the hour, the action group Azure adds by itself (the same section).
 2. **Where the pages are sent.** Azure Portal → `appi-brasovrunners-qa` → «Overview» → «Connection String», into
    `APPLICATIONINSIGHTS_CONNECTION_STRING` on the environment's Vercel project (Production), then a redeploy. It is not a password — it can only
    add a page view, never read one — but it stays out of the repository like every other value.
@@ -2917,22 +2918,16 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
    languages. Section 10 then says what is counted (`{{siteVisits}}`), and the counting starts by itself. `/admin/tasks` carries «Nota de
    confidențialitate: numărarea vizitelor» until it is done. The same press on QA, and never `yarn db:seed:legal` there: it would put the sample
    texts in force over the ones approved by hand.
-4. **Who may read them back**: an identity with no password, for the site alone. `TEAM` is the Vercel team's slug (the first part of the
-   project's address on vercel.com) and `PROJECT` the project's name; both have to match to the letter. In Git Bash, on the club's own profile
-   (`docs/AZURE.md` § Access):
+4. **Who may read them back**: an identity with no password, for the site alone. Step 1 made it, with its one right, and the site on Azure carries it;
+   Vercel's has to be trusted by hand. `TEAM` is the Vercel team's slug (the first part of the project's address on vercel.com) and `PROJECT` the
+   project's name; both have to match to the letter. In Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
 
    ```bash
    export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
    TEAM=<the team's slug>; PROJECT=<the project's name>
-   az provider register -n Microsoft.ManagedIdentity     # once per subscription, free
-   az identity create -g rg-brasovrunners-qa -n id-brasovrunners-qa-visits -l northeurope \
-     --tags app=brasovrunners env=qa managed-by=az-cli funded-by=azure-grant
    az identity federated-credential create -g rg-brasovrunners-qa --identity-name id-brasovrunners-qa-visits -n vercel \
      --issuer "https://oidc.vercel.com/$TEAM" --audiences "https://vercel.com/$TEAM" \
      --subject "owner:$TEAM:project:$PROJECT:environment:production"
-   # MSYS_NO_PATHCONV: an id starts with a slash, which Git Bash would rewrite into a Windows path
-   MSYS_NO_PATHCONV=1 az role assignment create --role Reader --scope <the Application Insights resource's id> \
-     --assignee-object-id <the identity's principalId> --assignee-principal-type ServicePrincipal
    ```
 
    Then `AZURE_TENANT_ID` (the directory's id) and `AZURE_VISITS_READER_CLIENT_ID` (the identity's `clientId`) on the same Vercel project, and a
@@ -2970,7 +2965,8 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
 3. **Its settings are the environment's Vercel variables** (Production), and one more: `AUTH_URL`, the same address as `APP_BASE_URL`, or nobody
    can sign in. They are the club's secrets, so the owner sends them: from `.env.local` with the line a session prepares under `.private/`, or
    in the portal, on the app → Settings → «Environment variables». Never add `ApplicationInsightsAgent_EXTENSION_VERSION`: it starts
-   Microsoft's own monitoring, which is billed. Nor `WEBSITE_RUN_FROM_PACKAGE`.
+   Microsoft's own monitoring, which is billed. Nor `WEBSITE_RUN_FROM_PACKAGE`. Keep `WEBSITES_CONTAINER_START_TIME_LIMIT=600`, which the command put
+   there: a first start takes up to four minutes, and Azure by itself waits 230 seconds.
 4. **«Vizitatori» there** reads with the identity of §50, carried by the site itself (`param visits`).
 5. **How each release gets there: an identity for GitHub, made only on the owner's word.** It has no password and one right, to change this one
    app. GitHub signs for it from an environment of its own, `azure-qa`, open to the branch `qa` alone and with no reviewer; production's is
@@ -2979,7 +2975,8 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
    push sends its release (`.github/workflows/azure-site.yml`). **The first one is sent by hand**, once its migration has run: Actions →
    azure-site → «Run workflow», on the environment's branch, with the tick on, because there is no copy yet to ask which migration the
    database has. The same tick sends a repair to a copy that does not answer; cancel first a run that is still waiting for it, or the
-   repair stands behind it. A copy that is neither `qa` nor `production` is sent its releases only so, with its name in «copy».
+   repair stands behind it. A copy that is neither `qa` nor `production` is sent its releases only so, with its name in «copy», its tables first
+   (`infra/README.md`).
 6. **Check it**: `yarn smoke https://<the app>.azurewebsites.net --allow-degraded`; the first start takes two to four minutes.
 7. **The club's name on it, the certificate first** (`docs/AZURE.md` Part 3 § Turning a domain): Vercel told every browser to use HTTPS
    alone for two years, so a name turned to a server without its certificate is a site nobody can open.
@@ -2989,6 +2986,8 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
      shows one TXT record `_acme-challenge` for each name. The three names' one is good until 2027-03-23 and nothing renews it.
    - On the app: `az webapp config hostname add`, `az webapp config ssl upload`, `az webapp config ssl bind --ssl-type SNI`. Then ask Azure's own
      address for the name (`curl --resolve <name>:443:<Azure's address>`): the club's certificate must answer, about five minutes later.
+   - **GitHub's `azure-<environment>` holds the address too**, and the build tells the search engines to keep nothing at any other. So before the turn:
+     `gh secret set APP_BASE_URL --env azure-<environment>`, the club's address, then the release sent again.
    - The turn, at the registrar: the CNAME to `<the app>.azurewebsites.net`; for the domain itself, which may not be a CNAME, the A record to
      the address `az webapp config hostname get-external-ip` gives.
    - The same day, Azure's free certificate, which it renews by itself: `az webapp config ssl create --hostname <name>`, then `ssl bind` with the new

@@ -560,8 +560,8 @@ It prints what it will do before it does it. `production` additionally requires 
   for a migration (`scripts/wait-for-migration.mjs`); it never applies one.
 - A drop shipped in the same release as the code change that made it possible.
 - A deployment finished without a smoke check. "The build went green" is not "the site works".
-- `yarn db:seed` against a deployed database: it deletes every event and translation before
-  re-seeding. Use `yarn db:seed:legal` for the sample legal documents alone.
+- `yarn db:seed` against a deployed database, a new copy's own excepted (`infra/README.md`): it deletes every
+  event and translation before re-seeding. Use `yarn db:seed:legal` for the sample legal documents alone.
 
 
 ---

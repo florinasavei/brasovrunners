@@ -38,7 +38,20 @@ param before { deployRight: string?, visitsRight: string?, databaseDoor: string?
 
 var club = loadJsonContent('../club/club.json', 'slug')
 var tags = tagsOf(environment)
-var serverGroup = ownServer ? environment : 'shared'
+
+// Every name once, and the ids that point from one part to another made from the names: a dry run cannot compare what Azure works out only while it runs.
+var home = 'rg-${club}-${environment}'
+var serverHome = ownServer ? environment : 'shared'
+var names = {
+  server: ownServer ? 'asp-${club}-${environment}-${location}' : 'asp-${club}-${location}'
+  site: 'app-${club}-${environment}'
+  database: 'psql-${club}-${environment}-${databaseLocation}'
+  reader: 'id-${club}-${environment}-visits'
+}
+var serverId = resourceId(subscription().subscriptionId, 'rg-${club}-${serverHome}', 'Microsoft.Web/serverfarms', names.server)
+var siteId = resourceId(subscription().subscriptionId, home, 'Microsoft.Web/sites', names.site)
+var databaseId = resourceId(subscription().subscriptionId, home, 'Microsoft.DBforPostgreSQL/flexibleServers', names.database)
+var readerId = resourceId(subscription().subscriptionId, home, 'Microsoft.ManagedIdentity/userAssignedIdentities', names.reader)
 
 func tagsOf(environment string) object => {
   app: loadJsonContent('../club/club.json', 'slug')
@@ -49,19 +62,19 @@ func tagsOf(environment string) object => {
 
 // The place of a group is only where its own record is kept, and can never change.
 resource group 'Microsoft.Resources/resourceGroups@2025-04-01' = {
-  name: 'rg-${club}-${environment}'
+  name: home
   location: 'germanywestcentral'
   tags: tags
 }
 
 module server 'server.bicep' = {
-  scope: resourceGroup('rg-${club}-${serverGroup}')
+  scope: resourceGroup('rg-${club}-${serverHome}')
   dependsOn: [group]
   params: {
-    name: ownServer ? 'asp-${club}-${environment}-${location}' : 'asp-${club}-${location}'
+    name: names.server
     location: location
     size: serverSize
-    tags: tagsOf(serverGroup)
+    tags: tagsOf(serverHome)
   }
 }
 
@@ -70,6 +83,7 @@ module counter 'visits.bicep' = if (visits) {
   params: {
     club: club
     environment: environment
+    readerName: names.reader
     readerRight: before.?visitsRight
     tags: tags
   }
@@ -77,12 +91,14 @@ module counter 'visits.bicep' = if (visits) {
 
 module site 'site.bicep' = {
   scope: group
+  dependsOn: [server, counter]
   params: {
+    name: names.site
     club: club
     environment: environment
     location: location
-    serverId: server.outputs.id
-    readerId: visits ? counter!.outputs.readerId : ''
+    serverId: serverId
+    readerId: visits ? readerId : ''
     githubSubject: githubSubject
     deployRight: before.?deployRight
     tags: tags
@@ -92,8 +108,7 @@ module site 'site.bicep' = {
 module database 'database.bicep' = {
   scope: group
   params: {
-    club: club
-    environment: environment
+    name: names.database
     location: databaseLocation
     password: databasePassword
     door: before.?databaseDoor
@@ -103,16 +118,12 @@ module database 'database.bicep' = {
 
 module watch 'alerts.bicep' = if (alerts) {
   scope: group
+  dependsOn: [server, site, database]
   params: {
     club: club
-    siteId: site.outputs.id
-    serverId: server.outputs.id
-    databaseId: database.outputs.id
+    siteId: siteId
+    serverId: serverId
+    databaseId: databaseId
     tags: tags
   }
 }
-
-output site string = site.outputs.address
-output database string = database.outputs.address
-output domainProof string = site.outputs.domainProof
-output githubClient string = site.outputs.githubClient

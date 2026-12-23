@@ -101,7 +101,7 @@ yarn test:clock          the suite with the real clock moved to +1 month, +1 yea
 yarn test:watch          re-run on change
 yarn test:e2e            browser tests, mobile and desktop; needs the database running
 yarn db:seed:legal       the sample legal documents alone; never deletes, safe on a live database
-yarn db:migrate:env      apply migrations to one named environment (local|qa|production)
+yarn db:migrate:env      apply migrations to one named environment (local|qa|production, or a copy's name: infra/README.md)
 yarn smoke               ask a deployment's /api/health?deep=1 whether it actually works
 yarn idle:measure        Neon's wakes (and, with --vercel-project, the last hour of requests) while nobody visited; docs/PLATFORM.md § Idle cost
 yarn db:sizes            the database's size, the eight largest tables, 30-day growth and registrations by event age; --env qa|production (asks Neon, read-only); docs/PLATFORM.md § Keeping Neon and Vercel light

@@ -7,9 +7,9 @@ chose code and QA resources for three
 pieces: email, the database and member sign-in. Today's providers stay as the backup (§ The owner's decisions,
 2026-12-09). On 2026-12-17 he added a second copy of the site on Azure beside Vercel (Part 3) and a kept
 record of the grant's balance (Part 6), and asked when the database moves (§ The owner's decisions,
-2026-12-17). Three paid resources exist: QA's database server, which QA's site has read since that day
-(§ Access, What exists; Part 2 § QA's move), QA's App Service plan since 2026-12-22 and production's since 2026-12-23
-(Part 3). Written for the owner, who decides, and for the session that
+2026-12-17). Four paid resources exist: QA's database server, which QA's site has read since that day
+(§ Access, What exists; Part 2 § QA's move), production's, since 2026-12-23 and empty until the move, and an App Service plan
+for each, QA's since 2026-12-22 and production's since 2026-12-23 (Part 3). Written for the owner, who decides, and for the session that
 carries it out. The facts below were read from the providers' own pages on 2026-11-08 and the prices again on
 2026-12-09 (§ Sources); a price or a limit is re-read before anyone relies on it. Where this plan and
 `docs/PLATFORM.md` disagree, PLATFORM records what runs and this records what is proposed.
@@ -132,12 +132,12 @@ and nobody is told when it runs low.
 
 | Item | Today | After |
 | --- | --- | --- |
-| Azure App Service, Linux Basic B1: €0.0164 an hour; one plan runs QA's copy, since 2026-12-22, and production's | — | about €12, from the grant |
+| Azure App Service, Linux Basic B1: €0.0164 an hour; a plan for QA's copy, since 2026-12-22, and one for production's, since 2026-12-23 | — | about €24, from the grant |
 | Azure Functions, Consumption: the first 400,000 GB-seconds and 1,000,000 executions a month are free | — | €0 |
 | A read-only identity and a weekly reading of the balance | — | €0 |
 | Azure Application Insights and its Log Analytics workspace, the site's visits (Part 7, 2026-12-22): the first 5 GB taken in a month are free and 90 days are kept free; each environment's workspace stops taking in at its daily cap, 0.023 GB on QA, and the site passes on only so many pages a minute | — | €0 |
 | **Paid by card** | about $64 | about $20; $0 once Vercel's seat can end (Part 3 § The seat) |
-| **Paid from the grant** | — | **about €47 a month, about €570 a year**: a third of the €1,744 balance |
+| **Paid from the grant** | — | **about €57 a month, about €680 a year**: under half of the €1,744 balance |
 
 **Next, in order.** (1) The owner signs in (§ Access). (2) The same day: the first reading of the balance and
 its expiry date into Part 6's table, the pool variable onto `qa`, QA's database on Azure. (3) The club starts
@@ -367,6 +367,8 @@ records never left the DNS.
 **B1ms for both QA and production, and the pool cut to 3 per instance.** Vercel's instances times 3 must
 stay under 35. For a registration window, scale production up the way PLATFORM § «Registration day»
 surges Neon: change it to B2s beforehand and back afterwards. Each change is a restart of a few minutes.
+**Amended 2026-12-23: not production's server in Warsaw**, which is never resized without a plan for a refusal (§ «The same day, a
+little later», below).
 `max_connections` keeps the value it was provisioned with, so set it by hand after each change (Microsoft's
 limits page). Expected total: about $30 to $40 a month for both servers with storage, plus about $1 for
 email. That is under a quarter of the grant.
@@ -802,8 +804,8 @@ Two budgets on the subscription watch a month's spend, not the balance: `bvr-mon
 
 Every group in the subscription, what it holds and what it has cost. Since 2026-12-17 each carries the four
 tags of § Access (`app`, `env`, `funded-by`, `managed-by`), so a cost query can also group by `app`. A new
-group gets a row here the day it is made. What the first three hold is written as code, `infra/`, and `yarn infra <environment>` says what differs
-(`infra/README.md`, `DECISIONS.md` §NNN).
+group gets a row here the day it is made. What the first two hold, and QA's server in the third, is written as code, `infra/`, and
+`yarn infra <environment>` says what differs (`infra/README.md`, `DECISIONS.md` §NNN).
 
 | Resource group | Region | What it holds | What it costs | Spent to 2026-12-17 |
 | --- | --- | --- | --- | --- |
@@ -843,9 +845,9 @@ Each reading is dated and kept, the newest on top.
 | 2026-11-23 | €1,743.88 | €51.54 | one image-model run on Azure AI Foundry, outside the platform; amount due €0.00 |
 | 2026-11-22 | €1,795.41 | — | the credit as first seen; no resources |
 
-**What the plan spends:** about €47 a month once everything in § The owner's decisions (2026-12-17) runs,
-about €570 a year. A balance of €1,771 covers that three times over, so the grant's risk is its renewal
-date, 2027-11-04, not its size.
+**What the plan spends:** about €57 a month once everything in § The owner's decisions (2026-12-17) runs, about €680 a year; about
+€41 a month in the first year, while Azure gives one small database server for nothing. A balance of €1,771 covers that two and a half
+times over, so the grant's risk is its renewal date, 2027-11-04, not its size.
 
 ## Part 7: the site's visits, in Application Insights (2026-12-22)
 
@@ -895,7 +897,7 @@ Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the m
 | `Application Insights Smart Detection`, action group | the same, global | made by Azure, used by nothing |
 
 The first two, and the reader below, are made by `infra/visits.bicep`, for any environment whose file says `param visits = true`; production's cap is 0.05 GB
-a day. A second cap, on Application Insights itself, is not something Bicep can write; on the club's own profile and never the PC's default one (§ Access):
+a day. A second cap, on Application Insights itself, is not something Bicep can write, with `0.05` for production; on the club's own profile and never the PC's default one (§ Access):
 
 ```bash
 az rest --method put --url "https://management.azure.com<the component's id>/CurrentBillingFeatures?api-version=2015-05-01" \

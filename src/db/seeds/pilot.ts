@@ -25,6 +25,20 @@ async function seed() {
   }
 
   /**
+   * Registrations reference events, so the delete would fail halfway on the foreign key anyway;
+   * refuse before anything is written, the sample legal texts too: over a live database's own they
+   * would take effect. The message says what to do instead.
+   */
+  const [registered] = await getDb()
+    .select({ count: sql<number>`count(*)::int` })
+    .from(registrations);
+  if ((registered?.count ?? 0) > 0) {
+    throw new Error(
+      `Refusing to clear ${registered?.count} registration(s) in APP_ENV=${appEnv}. Remove the test registrations from the backoffice, or reset the database (yarn db:reset:local), before re-seeding.`,
+    );
+  }
+
+  /**
    * Legal documents first: a registering event references the declaration version. Sample text
    * everywhere but production (§29); `seedSampleLegalDocuments` refuses production itself too.
    */
@@ -35,19 +49,6 @@ async function seed() {
   */
   await seedSampleTeam();
   await seedSampleShop();
-
-  /**
-   * Registrations reference events, so the delete would fail halfway on the foreign key anyway;
-   * refuse up front with a message that says what to do instead.
-   */
-  const [registered] = await getDb()
-    .select({ count: sql<number>`count(*)::int` })
-    .from(registrations);
-  if ((registered?.count ?? 0) > 0) {
-    throw new Error(
-      `Refusing to clear ${registered?.count} registration(s) in APP_ENV=${appEnv}. Remove the test registrations from the backoffice, or reset the database (yarn db:reset:local), before re-seeding.`,
-    );
-  }
 
   await getDb().delete(eventTranslations);
   await getDb().delete(events);

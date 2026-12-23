@@ -1,5 +1,6 @@
 // The site on its server, and the one identity that may send it a release: GitHub's, with no password (docs/AZURE.md Part 3, SETUP.md § 51).
 // NEVER list `appSettings` here: Azure would replace the site's whole list with it, and the site's keys live there.
+param name string
 param club string
 param environment string
 param location string
@@ -10,7 +11,7 @@ param deployRight string?
 param tags object
 
 resource site 'Microsoft.Web/sites@2025-03-01' = {
-  name: 'app-${club}-${environment}'
+  name: name
   location: location
   kind: 'app,linux'
   tags: tags
@@ -62,8 +63,3 @@ resource mayDeploy 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
     principalType: 'ServicePrincipal'
   }
 }
-
-output id string = site.id
-output address string = 'https://${site.properties.defaultHostName}'
-output domainProof string = site.properties.customDomainVerificationId
-output githubClient string = deployer.properties.clientId

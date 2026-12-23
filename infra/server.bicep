@@ -12,5 +12,3 @@ resource server 'Microsoft.Web/serverfarms@2025-03-01' = {
   sku: { name: size, capacity: 1 }
   properties: { reserved: true } // «reserved» is how Azure says Linux
 }
-
-output id string = server.id

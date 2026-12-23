@@ -3,6 +3,7 @@
 param club string
 param environment string
 param location string = 'northeurope'
+param readerName string
 param readerRight string?
 param tags object
 
@@ -33,7 +34,7 @@ resource insights 'Microsoft.Insights/components@2020-02-02' = {
 
 // Who may read it: the site itself, with no password.
 resource reader 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = {
-  name: 'id-${club}-${environment}-visits'
+  name: readerName
   location: location
   tags: tags
   properties: { isolationScope: 'None' }
@@ -49,5 +50,3 @@ resource mayRead 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
     principalType: 'ServicePrincipal'
   }
 }
-
-output readerId string = reader.id
