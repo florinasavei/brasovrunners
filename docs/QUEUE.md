@@ -153,6 +153,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.96` | an event's square picture is drawn once and kept, and pictures are drawn one at a time (§1129) |
 | `BR-V5.95` | «www» is answered by the copy on Azure too (§1128) |
 | `BR-V5.94` | the site can run on Azure App Service; QA's copy answers from Warsaw (§1127) |
 | `BR-V5.93` | «SEO» → «Vizitatori»: the site's visits, without cookies, in the club's own Application Insights (§1126) |

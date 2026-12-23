@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.95-2026-12-22 -->
+<!-- PROJECT_BASELINE: BR-V5.96-2026-12-23 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.95-2026-12-22`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.96-2026-12-23`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -4128,6 +4128,7 @@ When nothing needs changing, the page says "nothing to change" and no audit row 
 42. Given the club's lockup `public/brand/logo.svg` and its palette, when `yarn brand:assets` runs, then `public/brand/kit/` holds, named from the club's slug, the lockup and its mountains — the paths `club.json`'s `logo.mark.viewBox` shows whole — in the primary, white and black, each an SVG framed 4 % of the drawing's width outside the drawing measured from its path data, written 200 mm wide with its height, and a transparent PNG 4000 pixels wide in the ink's colour; `club/assets.lock.json` holds each file's sha256, and a lockup, a colour or a kit file changed without the script fails the tests (2026-11-20, `DECISIONS.md` §1015). Verification: unit `theme/brand-kit.test.ts`, `theme/brand-assets-lock.test.ts`, `pr-kit/kit.test.ts`.
 43. Given the club's logo, then its sources are the drawing alone in `public/brand/` — no metadata, no hidden layer, no comment — named by `club/club.json`'s `logo` with their frames; the palette's `primary` is the colour the logo draws with; `yarn brand:assets` writes from them every raster, the «PR Kit»'s files (each the club's own file at 200 mm, the black `src` made black, the white on colour `onPrimary` when given) and the tab's `icon.svg` and `favicon.ico` from the emblem; and every size computed from the logo follows its proportion — this amends criterion 38's numbers written by hand before and replaces criterion 42 (2026-12-10, `DECISIONS.md` §1098). Verification: `tests/unit/theme/{brand,brand-kit,logo-ratio}.test.ts`, `tests/unit/club/club-config.test.ts`.
 44. Given a build with `BUILD_STANDALONE=1`, then Next packs its own server, every answer carries `Strict-Transport-Security` for two years, an answer at any host but `APP_BASE_URL`'s also carries `X-Robots-Tag: noindex, nofollow`, and a build that is not told `APP_BASE_URL` is refused; given a build without it, then nothing of this is there (2026-12-22, `DECISIONS.md` §1127).
+45. Given an event's square picture (`/share-image`), when it is asked twice, then the second answer is the kept copy, as for the Open Graph one, and a save of the event expires it. Given several pictures asked for at once, the event's two, race numbers or badges, then one is drawn at a time over the whole server: one that fails keeps nobody waiting, and one that hangs holds its turn for thirty seconds at most (2026-12-23, `DECISIONS.md` §1129).
 
 **Verification:** integration `hosting/portability.test.ts`; deployment checklist
 
