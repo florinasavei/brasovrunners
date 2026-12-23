@@ -1,0 +1,7 @@
+{
+  "branch": "fix/about-page-whois-link",
+  "decisionsTitle": "«Cronologie»'s WHOIS link opens the club's own domain",
+  "decisionsSection": "**Seen on the live «Despre noi», 23 December 2026:** the step of 16 September 2026, the day the domain was bought, links its «WHOIS» to an address ending in `%7Bdomain%7D`, so the page it opens is about nothing.\n\n**Why.** The club's file writes that address with `{domain}` in it, filled from the environment at every read (§1079), because no file but `SETUP.md` §26 names the club's domain. The address is read by the platform's own parser first, and in the *path* of an address that parser writes the braces as `%7B` and `%7D`; in a *query* it leaves them. The test had only an address with a query, and the check on the club's own file looked for braces alone, so both passed.\n\n**Decision.** The reader of the club's addresses (`httpsAddress`, `src/modules/legal-documents/templates/club-facts.ts`) gives the named fact back as `{domain}`, and the facts then fill it as before. A step that names a fact nobody set is still left out. The check on the club's own file now refuses an unfilled fact in either writing. Nothing is saved on the page: «Cronologie» follows the club's file (§1102), so the release alone mends it.",
+  "changelogLine": "- **The «WHOIS» link in «Cronologie» opens the club's domain** — on «Despre noi», the step of the day the domain was bought led to an address with an unfilled name in it. §NNN.",
+  "batchLine": "«Cronologie»'s WHOIS link opens the club's own domain"
+}
