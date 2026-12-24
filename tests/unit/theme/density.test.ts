@@ -25,11 +25,11 @@ import { DENSITY } from "@/theme/density";
 const ROOT = join(__dirname, "..", "..", "..");
 
 /**
- * The public pages and the event components they are built from, and «Echipa»'s canvas (§701),
- * whose phone spacing left `page.tsx` for `content/team/ui`; the backoffice is not public (the
- * editor's rows in that folder set no phone spacing).
+ * The public pages and the event components they are built from, «Echipa»'s canvas (§701),
+ * whose phone spacing left `page.tsx` for `content/team/ui`, and «Statistici»'s cards; the
+ * backoffice is not public (the editor's rows in that folder set no phone spacing).
  */
-const TARGET_DIRS = ["src/app/[locale]", "src/modules/events/ui", "src/modules/content/team/ui", "src/modules/content/about/ui"];
+const TARGET_DIRS = ["src/app/[locale]", "src/modules/events/ui", "src/modules/content/team/ui", "src/modules/content/about/ui", "src/modules/site-visits/ui"];
 const EXCLUDED_DIRS = ["src/app/[locale]/admin", "src/app/[locale]/devs"];
 
 const posix = (path: string) => relative(ROOT, path).split(sep).join("/");
@@ -191,6 +191,10 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/tools/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2 },
   { file: "src/app/[locale]/tools/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/tools/page.tsx", prop: "p", step: "sectionGap", sm: 3, xsBefore: 3 },
+  // «Statistici» (§NNN), born on the scale: «Unelte»'s container and lead. New, so xsBefore is sm.
+  { file: "src/app/[locale]/statistics/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 3 },
+  { file: "src/app/[locale]/statistics/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
+  { file: "src/modules/site-visits/ui/SiteStatistics.tsx", prop: "p", step: "sectionGap", sm: 3, xsBefore: 3 },
   // «Despre noi» (§1063), born on the scale: «Unelte»'s container, each section after the first as the FAQ's closing break
   // (§1065: the club's sections, «Rădăcini» one of them), and the facts' card as the members' sign-in card. New, so xsBefore is sm.
   { file: "src/app/[locale]/about/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 3 },

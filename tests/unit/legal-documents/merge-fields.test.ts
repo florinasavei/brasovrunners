@@ -174,7 +174,8 @@ describe("the declaration's merge fields", () => {
         // And the notice by section 6's clauses naming Microsoft Azure beside today's providers, each one's role before and after the move (§1125).
         // And the notice by one paragraph in section 10 on the counting of the site's visits, without cookies, and its words in sections 6, 7 and 8 (§1126).
         // And the notice by section 6's clause on the site's own move to Microsoft, with Warsaw beside Dublin (§1127).
-        const ceiling = key === "EVENT_DECLARATION" || key === "EVENT_DECLARATION_ROAD" ? 11700 : key === "PRIVACY_NOTICE" ? 39500 + 1500 + 1000 + 1000 + 3500 + 500 + 600 + 1500 + 300 + 1200 + 1200 + 300 + 1600 + 600 + 1700 + 100 : key === "TERMS" ? 12000 + 600 : 11000;
+        // And the notice by one sentence in section 10's paragraph on the visits: the page of the site that shows anybody some of the totals (§NNN).
+        const ceiling = key === "EVENT_DECLARATION" || key === "EVENT_DECLARATION_ROAD" ? 11700 : key === "PRIVACY_NOTICE" ? 39500 + 1500 + 1000 + 1000 + 3500 + 500 + 600 + 1500 + 300 + 1200 + 1200 + 300 + 1600 + 600 + 1700 + 100 + 300 : key === "TERMS" ? 12000 + 600 : 11000;
         expect(text.length, `${key} ${locale}`).toBeGreaterThan(key === "EVENT_DECLARATION" ? 1500 : 2500);
         expect(text.length, `${key} ${locale}`).toBeLessThan(ceiling);
       }

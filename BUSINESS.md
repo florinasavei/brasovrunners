@@ -1100,7 +1100,8 @@ The club must approve:
 - any future event requiring questions, minors, medical data, payments, or results;
 - ~~whether analytics is needed and what consent is required~~ — decided 2026-12-22 (`DECISIONS.md` §1126):
   the site counts its own visits, without cookies and without recognising a reader; the privacy notice the club
-  approves says so, and a browser's own setting stops it. The ads' tag loads only with consent (§1111);
+  approves says so, and a browser's own setting stops it. Some of the totals may be shown to anyone, on «Statistici»,
+  once that notice says so and the club publishes the page (§NNN). The ads' tag loads only with consent (§1111);
 - the default for the public-results consent at registration, and its wording;
 - ~~whether AI training crawlers may use the club's published content~~ — decided 2026-12-01
   (`DECISIONS.md` §1060): they may, like the crawlers that retrieve pages to answer questions and

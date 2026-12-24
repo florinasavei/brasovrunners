@@ -499,6 +499,16 @@ export const AD_GROUP_RUN_DECLARATION_MERGE_FIELD = "adGroupRunDeclaration";
  */
 export const SITE_VISITS_MERGE_FIELD = "siteVisits";
 
+/**
+ * The privacy notice's marker for the visits' totals shown on the site itself (§NNN): filled, when the notice is shown, with the public
+ * page's title, quoted (`site-visits/notice-words.ts#siteStatisticsClause`) — „Statistici” / “Statistics” — in the same paragraph as
+ * `{{siteVisits}}`, which then says that anyone may see some of the totals, and which. A marker of its own and not a sentence under that
+ * one, for the gate's sake (§823): every notice approved since §1126 names `{{siteVisits}}` and says that the organizers and the
+ * administrators see the figures, so the page would have opened on a text that says the opposite. It is on the site only while the
+ * notice in force names both in every language (`describesSiteStatistics`), and only if the club publishes it.
+ */
+export const SITE_STATISTICS_MERGE_FIELD = "siteStatistics";
+
 /** The fields whose "" drops the paragraph that names them (see `MINIMUM_AGE_MERGE_FIELD`, `SERIES_MERGE_FIELDS`, `VOLUNTEER_MERGE_FIELDS`). */
 export const PARAGRAPH_MERGE_FIELDS: ReadonlySet<string> = new Set([
   MINIMUM_AGE_MERGE_FIELD,
@@ -693,6 +703,7 @@ export const MERGE_FIELDS = [
   AD_MEASUREMENT_MERGE_FIELD,
   AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
   SITE_VISITS_MERGE_FIELD,
+  SITE_STATISTICS_MERGE_FIELD,
 ] as const;
 
 /**
@@ -1109,6 +1120,15 @@ export function describesAdGroupRunDeclaration(body: unknown): boolean {
  */
 export function describesSiteVisits(body: unknown): boolean {
   return mergeFieldsIn(body).has(SITE_VISITS_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice says that some of the visits' totals are shown to anyone (§NNN): it names `{{siteStatistics}}` and the counting
+ * itself (`describesSiteVisits`). The gate for «Statistici». Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesSiteStatistics(body: unknown): boolean {
+  const fields = mergeFieldsIn(body);
+  return fields.has(SITE_VISITS_MERGE_FIELD) && fields.has(SITE_STATISTICS_MERGE_FIELD);
 }
 
 export function isMergeField(name: string): name is MergeField {

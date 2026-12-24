@@ -4615,7 +4615,8 @@
         "raffle": "Only in the privacy notice: the raffle form's name, in quotes. With it in the notice in force, the raffle's sign-up may open",
         "adMeasurement": "Only in the privacy notice: the footer link “Cookies and ads”, in quotes. With it in the notice in force and the Google Ads tag set, the consent banner appears",
         "adGroupRunDeclaration": "Only in the privacy notice: the button “Sign the declaration”, in quotes. With it in the notice, a declaration signed for a group run counts for the club's Google ads",
-        "siteVisits": "Only in the privacy notice: the backoffice page “Visitors”, in quotes. With it in the notice in force and Application Insights set, the site counts its visits"
+        "siteVisits": "Only in the privacy notice: the backoffice page “Visitors”, in quotes. With it in the notice in force and Application Insights set, the site counts its visits",
+        "siteStatistics": "Only in the privacy notice: the public page “Statistics”, in quotes. With it and “Visitors” in the notice in force, the page may be on the site"
       },
       "removeBlockedReferenced": "Can neither be withdrawn nor deleted permanently: {signatures}, {events} and {acknowledgements} depend on it. “Delete” on its row takes it off the list.",
       "removeBlockedCurrent": "In force right now — it can neither be withdrawn nor deleted. Approve its successor first; then this one can go.",
@@ -12374,6 +12375,31 @@
       "showBody": "The tool appears on the «Tools» page, if the page is published.",
       "showConfirm": "Put on the page"
     },
+    "statisticsPage": {
+      "title": "Statistics",
+      "intro": "The public page with the site's visits: how many a day, which pages are opened and where readers come from. The figures come by themselves; you choose whether the page is on the site.",
+      "line": "The site's visits: how many, on which pages and from where",
+      "lineSilent": "Waits for the new privacy notice",
+      "viewPublic": "See the page on the site",
+      "readOnly": "Only an Administrator puts the page on the site or takes it off.",
+      "pageHeading": "The page",
+      "pagePublished": "Published",
+      "pageDraft": "Draft",
+      "pagePublishedHelp": "On the site, with a link in the footer: {ro} and {en}.",
+      "pageDraftHelp": "Not on the site: it is missing from the footer, and its address answers that the page does not exist.",
+      "silent": "The privacy notice in force does not say that anyone may see the figures. Until you approve the new notice, the page is not on the site, even while published.",
+      "silentLink": "Open «Legal documents»",
+      "unreadable": "The visits cannot be read on this environment, so the page is not on the site here.",
+      "publish": "Publish the page",
+      "unpublish": "Take off the site",
+      "publishTitle": "Publish the «Statistics» page?",
+      "publishBody": "Anyone sees the figures at {ro} and {en}, and the footer of every page leads to them.",
+      "publishBodySilent": "The page shows at {ro} and {en} only once the new privacy notice is in force. From then on anyone sees the figures, and the footer of every page leads to them.",
+      "unpublishTitle": "Take the «Statistics» page off the site?",
+      "unpublishBody": "It leaves the footer, and its address answers that the page does not exist. The visits are still counted; you can publish it again at any time.",
+      "previewHeading": "How it looks",
+      "previewHelp": "Exactly what a reader sees. «Period» says when the figures were read."
+    },
     "aboutPage": {
       "title": "About us",
       "intro": "The page that says who the club is, in sections: each an optional title and a text, in Romanian and English. The page's address is fixed; you can change its title below.",
@@ -16382,6 +16408,8 @@
       "toolsPageUnpublished": "The Tools page was taken off the site.",
       "aboutPagePublished": "The About us page is on the site, in both languages.",
       "aboutPageUnpublished": "The About us page was taken off the site.",
+      "statisticsPagePublished": "The Statistics page is published.",
+      "statisticsPageUnpublished": "The Statistics page was taken off the site.",
       "aboutPageSaved": "The About us page was saved.",
       "toolsShown": "The Tools page's tools were saved.",
       "translationBudget": "The translation budget was saved.",
@@ -17054,6 +17082,45 @@
     "runsAll": "See the whole calendar",
     "contactTitle": "Contact and socials",
     "contactForm": "Write to us"
+  },
+  "Statistics": {
+    "title": "Statistics",
+    "description": "How many visits the club's site has, day by day, which pages are opened most and where readers come from.",
+    "period": "Period: {span}",
+    "unread": "The figures cannot be read just now. Try again in a few minutes.",
+    "empty": "No visit has been counted yet.",
+    "totals": "At a glance",
+    "visits": "Visits",
+    "views": "Pages opened",
+    "site": "The site",
+    "noClosures": "No long interruptions",
+    "closures": "{count, plural, one {# long stretch without a successful check} other {# long stretches without a successful check}}",
+    "watched": "Checked automatically, day and night",
+    "lastClosure": "The last one: {span}",
+    "home": "Home page",
+    "album": "Gallery: {title}",
+    "days": {
+      "title": "Day by day",
+      "intro": "Only the days that are over.",
+      "chart": "Visits a day",
+      "tip": "{when}: {visits, plural, one {# visit} other {# visits}}",
+      "soon": "The line shows after the first full days.",
+      "table": "Each day's figures",
+      "day": "Day"
+    },
+    "opened": {
+      "title": "Most opened pages",
+      "intro": "How many times each was opened, in Romanian and in English together."
+    },
+    "sources": {
+      "title": "Where the visits come from",
+      "intro": "How many visits came from each place. “Direct” means the browser did not say where from: a typed address, a bookmark or a message.",
+      "other": "Other sites"
+    },
+    "how": {
+      "title": "How we count",
+      "body": "A visit begins when somebody reaches the site from outside; whatever they open next belongs to it. We count visits, not people: no cookies, and no knowing who the reader is. Robots are left out, and so is anyone who asked in their browser not to be counted. The lists hold only the pages opened at least {least} times and the places that sent at least {least} visits."
+    }
   },
   "Translate": {
     "button": "Translate from Romanian",

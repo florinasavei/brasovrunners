@@ -234,6 +234,8 @@ export const CONFIRMED_ACTIONS: Readonly<Record<string, readonly string[]>> = {
   // «Unelte» (§926): the page's own switch, and its tools' «Pe site» — each asks before a tool goes on or off the page.
   setToolsPagePublishedAction: [],
   saveShownToolsAction: [],
+  // «Statistici» (§NNN): the visits' totals on the site for anybody, or off it.
+  setStatisticsPagePublishedAction: [],
   // «Beneficiile membrilor» on the site or off it (§524).
   setMembersPagePublishedAction: [],
   // «Despre noi» (§1063): the page's own switch, and the save of its sections (§1065) — which asks on a deletion, a section put on

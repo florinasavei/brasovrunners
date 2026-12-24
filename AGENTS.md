@@ -976,6 +976,8 @@ Logical/public route mapping includes:
 /races                          /ro/curse                    /en/races
 /news/[slug]                    /ro/noutati/[slug]           /en/news/[slug]
 /gallery/[slug]                 /ro/galerie/[slug]           /en/gallery/[slug]
+/statistics                     /ro/statistici               /en/statistics
+                                (§NNN: a 404 until the club publishes it under a privacy notice that names it)
 /runners/[slug]                 /ro/alergatori/[slug]        /en/runners/[slug]
 /legal/privacy                  /ro/confidentialitate        /en/privacy
 /legal/terms                    /ro/termeni                  /en/terms

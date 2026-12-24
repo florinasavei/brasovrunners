@@ -41,6 +41,7 @@ import {
   describesPromotionalMaterials,
   describesPromotionalMaterialsShared,
   describesAdGroupRunDeclaration,
+  describesSiteStatistics,
   describesSiteVisits,
   describesResults,
   describesResultsNameAsk,
@@ -417,6 +418,15 @@ export async function noticeDescribesAdGroupRunDeclaration<T extends Record<stri
 export async function noticeDescribesSiteVisits<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesSiteVisits(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force says that some of the visits' totals are shown to anyone (§NNN, `describesSiteStatistics`) — in
+ * every language. For «Statistici»'s backoffice screen; the page and the footer read the cached twin (`cachedSiteStatisticsDescribed`).
+ */
+export async function noticeDescribesSiteStatistics<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesSiteStatistics(notice.body));
 }
 
 /**

@@ -689,7 +689,7 @@ its site to the process.
 | `src/proxy.ts` | the visitor's address as Azure saw it (below, 3) |
 | `src/app/api/locale/route.ts` | the language switch sends a path without a host: a server of our own knows itself as `0.0.0.0` |
 | `staff-identity/sign-in-address.ts` | for the same reason, Auth.js is told where the visitor is: at the club's address or at the server's own, never at any other (§1133) |
-| `site-visits/reader.ts` | «Vizitatori» reads its figures with the identity the copy carries (Part 7) |
+| `site-visits/reader.ts` | «Vizitatori» and «Statistici» read their figures with the identity the copy carries (Part 7) |
 | `.github/workflows/azure-site.yml` | builds on Linux, sends, waits until this commit answers. Off until `AZURE_SITES` names the branch (`SETUP.md` §51) |
 | `scripts/azure-start.sh` | how the copy starts: the packed site opened on the server's own disk |
 | `scripts/wait-for-migration.mjs --ask <address>` | the workflow waits for the release's migration as Vercel's build does, with no database password: it asks the running copy |
@@ -942,10 +942,11 @@ Application Insights, QA first, read back on «SEO» → «Vizitatori», and **n
 | `site-visits/ui/VisitCounter.tsx` | on a public page, tells `/api/visits` the page's address and, on a visit's first page, where the reader came from. No cookie, nothing stored, no number for the reader |
 | `src/app/api/visits/route.ts` | checks the message and passes it on **without the reader's IP address or browser**, after answering. No database, no cache |
 | Application Insights, over a Log Analytics workspace | keeps it 90 days, in Ireland (North Europe) |
-| `site-visits/reader.ts` | asks one question as «Vizitatori» opens, as a read-only identity with no password |
+| `site-visits/reader.ts` | asks one question as «Vizitatori» opens, as a read-only identity with no password. For the public page «Statistici» (§NNN), the same question at most once an hour, however many open it: the site keeps the answer (`cachedSiteVisits`) |
 
 Microsoft's own browser library is not used: it writes cookies, gives each reader a number, weighs more than the page it would sit on, and
-the lists the ad blockers use stop its address. Nothing is counted until the privacy notice in force names `{{siteVisits}}`.
+the lists the ad blockers use stop its address. Nothing is counted until the privacy notice in force names `{{siteVisits}}`, and no
+total is shown to the public until it names `{{siteStatistics}}` too and an Administrator publishes «Statistici» (`SETUP.md` §50, step 6).
 
 **Azure's own «Sessions»** (the resource → Usage → Sessions) counts visits too, since §1133. The message that begins a visit carries a random
 number the server draws as it sends it and uses once, kept nowhere but in Azure, with that one message, for the 90 days. The reader's browser is

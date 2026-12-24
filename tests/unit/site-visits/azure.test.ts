@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { envelopeOf, insightsOf, sendView } from "@/modules/site-visits/application-insights";
 import { type AnswerTable, dayFrom, VISIT_PERIOD_DAYS, VISIT_ROWS, visitPeriod, visitsQuery, visitsReport } from "@/modules/site-visits/domain/report";
-import { readVisits } from "@/modules/site-visits/reader";
+import { readsVisitsByItself, readVisits } from "@/modules/site-visits/reader";
 
 /**
  * §1126 — the club's Application Insights: the one message a counted page sends, and the visits read back from it. No request leaves
@@ -230,6 +230,51 @@ describe("§1126 reading the visits with no password", () => {
       // Half of the pair is no identity.
       vi.stubEnv("IDENTITY_HEADER", "");
       expect(await readVisits(env, 7, null, answers().fake)).toEqual({ ok: false, reason: "no-identity" });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("§NNN names no cache mode in either request: «Statistici» is a static page, where one that forbids keeping is refused", async () => {
+    vi.stubEnv("IDENTITY_ENDPOINT", "http://169.254.129.5:8081/msi/token");
+    vi.stubEnv("IDENTITY_HEADER", "the-hosts-key");
+    try {
+      const answer = () => Response.json({ tables: [table([["clock", "2026-12-22", "", null, null, null]])] });
+      const own = answers(signedIn(), answer());
+      expect(await readVisits(env, 28, null, own.fake)).toMatchObject({ ok: true });
+      vi.stubEnv("IDENTITY_ENDPOINT", "");
+      const stated = answers(signedIn(), answer());
+      expect(await readVisits(env, 28, "host-statement", stated.fake)).toMatchObject({ ok: true });
+      for (const { init, url } of [...own.asked, ...stated.asked]) {
+        expect(init, url).not.toHaveProperty("cache");
+        expect(init, url).not.toHaveProperty("next");
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("§NNN waits as long as it is told and no longer: a page's reader is waiting with it", async () => {
+    const never = ((_url: string | URL | Request, init?: RequestInit) =>
+      new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal?.reason)))) as typeof fetch;
+    const began = performance.now();
+    expect(await readVisits(env, 28, "host-statement", never, 30)).toEqual({ ok: false, reason: "TimeoutError" });
+    expect(performance.now() - began).toBeLessThan(5_000);
+  });
+
+  it("§NNN knows whether the host can ask with nothing from a request: its own identity and all three settings", () => {
+    // On Vercel the statement comes with each request, and a page that is the same for everybody has none to read.
+    vi.stubEnv("IDENTITY_ENDPOINT", "");
+    vi.stubEnv("IDENTITY_HEADER", "");
+    try {
+      expect(readsVisitsByItself(env)).toBe(false);
+      vi.stubEnv("IDENTITY_ENDPOINT", "http://169.254.129.5:8081/msi/token");
+      expect(readsVisitsByItself(env)).toBe(false);
+      vi.stubEnv("IDENTITY_HEADER", "the-hosts-key");
+      expect(readsVisitsByItself(env)).toBe(true);
+      for (const missing of ["APPLICATIONINSIGHTS_CONNECTION_STRING", "AZURE_TENANT_ID", "AZURE_VISITS_READER_CLIENT_ID"] as const) {
+        expect(readsVisitsByItself({ ...env, [missing]: undefined }), missing).toBe(false);
+      }
     } finally {
       vi.unstubAllEnvs();
     }

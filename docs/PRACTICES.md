@@ -738,8 +738,9 @@ A running club is a local entity even without premises.
 - Verify the production host in Google Search Console and Bing Webmaster Tools after domain
   binding, and submit the sitemap (see [Domain binding runbook](./RUNBOOKS.md#domain-binding)).
 - Watch coverage errors and the query report for the club's own name first.
-- The site counts its own visits, without cookies: «SEO» → «Vizitatori» (`DECISIONS.md` §1126). The
-  ads' tag loads only with the reader's consent (§1111). Add no other tracking script.
+- The site counts its own visits, without cookies: «SEO» → «Vizitatori» (`DECISIONS.md` §1126), and
+  some of the totals for anyone on «Statistici», `noindex` and in no sitemap (§NNN). The ads' tag loads
+  only with the reader's consent (§1111). Add no other tracking script.
 - Do not set numeric traffic targets the club has not agreed (`BUSINESS.md` §7).
 
 ### Checklist by phase

@@ -35,6 +35,9 @@ let storedOrder: string[] = [];
 let membersPublished = false;
 vi.mock("@/modules/content/menu/on-site", () => ({ menuOrderOnSite: async () => storedOrder, membersOnSite: async () => membersPublished }));
 
+let statisticsPublished = false;
+vi.mock("@/modules/site-visits/statistics-on-site", () => ({ statisticsOnSite: async () => statisticsPublished }));
+
 const { NextIntlClientProvider } = await import("next-intl");
 const messages = (await import("../../../messages/ro.json")).default;
 const { default: SiteFooter } = await import("@/shared/ui/SiteFooter");
@@ -62,6 +65,17 @@ describe("§591 the members' zone is a link in the footer's fold", () => {
     const markup = await renderFooter();
     expect(markup).toMatch(/data-testid="footer-panel-links"[\s\S]*<a[^>]*href="\/ro\/members"[^>]*data-testid="footer-members"[\s\S]*Zona membrilor/);
     membersPublished = false;
+  });
+});
+
+describe("§NNN «Statistici» is a link in the footer's fold, and in no menu", () => {
+  it("is there while the page is on the site, and nothing otherwise", async () => {
+    storedOrder = [];
+    statisticsPublished = false;
+    expect(await renderFooter()).not.toContain("/ro/statistics");
+    statisticsPublished = true;
+    expect(await renderFooter()).toMatch(/data-testid="footer-panel-links"[\s\S]*<a[^>]*href="\/ro\/statistics"[^>]*data-testid="footer-statistics"[^>]*>Statistici<\/a>/);
+    statisticsPublished = false;
   });
 });
 

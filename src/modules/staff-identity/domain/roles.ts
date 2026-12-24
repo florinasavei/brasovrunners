@@ -587,6 +587,12 @@ export function canPublishToolsPage(subject: StaffSubject): boolean {
   return atLeast(role, "ADMIN");
 }
 
+/** «Statistici» on the site or off it (§NNN): crossing public view, the Administrator's — «Unelte»'s threshold (§201). */
+export function canPublishStatisticsPage(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return atLeast(role, "ADMIN");
+}
+
 /**
  * **«Despre noi» — the about page's two texts (§1063).** The club's words about itself and its «Rădăcini»: the Redactor's
  * and the Administrator's, as a standing page's text is. The facts «Rădăcini» opens with are the association's records,
