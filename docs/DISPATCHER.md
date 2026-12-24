@@ -9,7 +9,7 @@ documentation, ships one batch at a time, and watches the usage while doing it (
 
 The repository is public. Nothing on this page, in a card, a brief, a commit or a PR names a
 secret, a key, a token, a database URL, a personal address, an account id or a local path;
-values live in `.env.local` and on the Vercel projects, and the club's domain only in `SETUP.md`
+values live in `.env.local` and in each site's settings on Azure, and the club's domain only in `SETUP.md`
 §26.
 
 ## The prompt

@@ -14,7 +14,7 @@ transactional email, a registrations backoffice, and since 2026-09-18 the race-d
 photo gallery on R2, recurring events and a rich-text event description — exists and is
 tested. **Production serves the club's `.com`** (first deployment 2026-09-17; it runs the
 baseline above) and **QA serves its `qa.` subdomain** (the same release, plus what merged
-into `qa` since), both on Azure, production's data still on Neon
+into `qa` since), both on Azure with their databases
 (`docs/AZURE.md`), each with staff sign-in through Zitadel; every environment but
 production carries clearly marked sample legal text (`DECISIONS.md` §29), so the participant
 journey can be walked on QA end to end. What is left is not application code — it is
@@ -146,11 +146,11 @@ The areas, and where their code lives:
 | Legal texts: templates, approval, versions, the signed PDF | `src/modules/legal-documents/` (the templates in `templates/`) | §29, §95, §418, §515 |
 | Backoffice: roles, the event editor, «Setări», «Sarcini», registrations | `src/app/[locale]/admin/`, `src/modules/staff-identity/` | §103, §406, §450, §516, §542 |
 | Costs and the database's brakes: the cache, the governor, Neon's limits | `src/modules/public-cache/`, `src/modules/resilience/` | §327, §333–§335, §447, §479, §549 |
-| Platform: Vercel + Neon per environment, migrations, health, monitors | `scripts/`, `.github/workflows/` | §31, §62, §98, §280; `docs/PLATFORM.md` |
+| Platform: Azure, migrations, health, monitors | `scripts/`, `infra/`, `.github/workflows/` | §31, §62, §98, §280, §1127, §1130; `docs/AZURE.md`, `docs/PLATFORM.md` |
 
 `/admin/tasks` shows what the club still owes and what it pays, read from the live system;
-`/devs` (under «Setări» → «Configurație») shows the configuration, Neon's month, Vercel's
-deployments and the outbox.
+`/devs` (under «Setări» → «Configurație») shows the configuration, the host that answered, the
+database's size and the outbox.
 
 Not built: articles and what M2–M4 name (multi-distance races, runner profiles; results exist
 since §808); a custom domain for the bucket. `SETUP.md` is the numbered procedures with their values;
@@ -164,7 +164,7 @@ hand, because the screen that invites people is behind the sign-in it would gran
 **What the club still owes** — approving the legal texts, the race's event, volunteer accounts and the rest of the
 club's own work — is `/admin/tasks` on each environment (read from the live system: the authority) and
 [`docs/OWNER-TODO.md`](./docs/OWNER-TODO.md) (the summary with its history). None of it is an AI agent's to do; the
-values behind it live in `.env.local` and on the Vercel projects, never in this public repository.
+values behind it live in `.env.local` and in each site's settings on Azure, never in this public repository.
 
 Open pull requests are listed on GitHub; the convention below says who merges them.
 
@@ -175,12 +175,12 @@ Open pull requests are listed on GitHub; the convention below says who merges th
 | App | Next.js 16 App Router, TypeScript 6.0 strict, `src/`, Yarn 4, Node 26 | done |
 | UI | Material UI 9 + Emotion, `@mui/material-nextjs/v16-appRouter` | done |
 | i18n | `next-intl` 4; `ro` default, `en`; `localePrefix` always; no cross-locale fallback | done; both locales published |
-| Data | PostgreSQL on Neon, Frankfurt; Drizzle over `node-postgres`, pooled URL. Local: `docker compose up -d db` | both projects live; the gated `migrate.yml` run on a push to `main` is the only way production migrates. Launch since 2026-09-22; **the pages read the plan from Neon's own answer**, and `platform_settings.neonPlan` is only the fallback without a key (`DECISIONS.md` §280, §306, §326). **Capped since 2026-09-23**: production 0.25–1 CU and 100 CU-hours a month, QA 0.25 CU and 30 — a project that reaches its limit is suspended until the next period (`SETUP.md` §40) |
-| Hosting | Azure App Service, one server each (`docs/AZURE.md` Part 3); Vercel, built at every release: the spare | QA since 2026-12-23, production since 2026-12-24 (`SETUP.md` §51); a build waits for its migration (`scripts/wait-for-migration.mjs`) |
+| Data | PostgreSQL 18 on Azure, a server each: QA's in Dublin, production's in Warsaw; Drizzle over `node-postgres`. Local: `docker compose up -d db` | QA's since 2026-12-17, production's since 2026-12-24 (`docs/AZURE.md` Part 2), 14 days of point-in-time restore. **Production's server is never stopped or resized**: Warsaw may have no room for another. The gated `migrate.yml` run on a push to `main` is the only way production migrates. Neon, the host before, holds only production's old data, locked, to be deleted by 2027-01-07 |
+| Hosting | Azure App Service, one server each (`docs/AZURE.md` Part 3); Vercel, on its free plan: the spare, switched off until about 2 January | QA since 2026-12-23, production since 2026-12-24 (`SETUP.md` §51); a build waits for its migration (`scripts/wait-for-migration.mjs`) |
 | Jobs | No in-process interval — serverless has no process for one. The request that queues an email drains the outbox after its own response (`notifications/drain.ts`); an external HTTP pinger POSTs both endpoints every fifteen minutes by day and hourly at night (Romania time) with each environment's `JOB_SECRET`; `.github/workflows/scheduled-jobs.yml` is the backstop, not the clock | eight monitors, as set 2026-09-24 (`SETUP.md` §40): production jobs every 15 min by day and hourly at night, production health hourly, QA outbox hourly, maintenance every 2 h, health every 6 h; both `/api/health` `ok` |
 | Auth | staff only. **Decided:** Auth.js with the Zitadel OAuth provider, `staff_users` as the server-side allowlist (`DECISIONS.md` §26, reversing §24). Roles, helpers, backoffice, the development switcher and the provider wiring are all built, and a QA tenant exists | built; live in QA |
 | Email | Mailgun, EU region, on the club's `mail.` subdomain — production with its key, QA with its own (§307); the US sandbox was the first step (§37) and is unused. A `*.vercel.app` domain cannot be verified — its DNS is not ours. Templates, the outbox jobs and the webhook are built | live: production `live`, QA `allowlist` with the star (§163), every QA subject tagged `[QA]`; both share the domain's daily allowance and its webhooks |
-| Storage | Cloudflare R2 behind the four-method adapter in `AGENTS.md` §17; one bucket, per-environment prefixes; public reads on the `r2.dev` address | live: bucket `brasovrunners-media` created 2026-09-18, variables on both Vercel projects (`SETUP.md` §32) |
+| Storage | Cloudflare R2 behind the four-method adapter in `AGENTS.md` §17; one bucket, per-environment prefixes; public reads on the `r2.dev` address | live: bucket `brasovrunners-media` created 2026-09-18, variables on both sites (`SETUP.md` §32) |
 | Spam | Honeypot + timing check on registration submission, built. Cloudflare Turnstile behind `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` (`DECISIONS.md` §97); the privacy notice names it | built; Turnstile on when the keys are set; a contact message that passes every gate but looks automated is delivered marked `[posibil spam]`, never dropped (§310) |
 | Weather | Open-Meteo's hourly forecast — public, keyless, no account and no variable; fetched on the server for the club's coordinates, cached an hour, silent on any failure, credited on the page (CC BY) (§402) | built; nothing to set up; its last answer on `/devs` → Stare |
 | Translation | DeepL API Free (500 000 characters a month, EU) behind a one-method adapter; `TRANSLATE_PROVIDER=deepl|off`, `DEEPL_API_KEY` (§464; one always-visible «Copiază și tradu tot: RO → EN» per editor §482) | built; the key is the club's — until it is set the editors' button is greyed and links the steps and `/admin/tasks` carries the row |

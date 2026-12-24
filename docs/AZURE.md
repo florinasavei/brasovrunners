@@ -1,23 +1,25 @@
 # Moving to Azure: the plan (2026-11-08)
 
-**Status (2026-12-24): both sites answer from Azure, QA's since 2026-12-23 and the club's own since this morning at 07:41.
-QA's database is there too, since 2026-12-17. Production's is still on Neon: its server on Azure is made and empty, and it
-moves on a night of its own, not before 26 December, on the owner's word. Vercel, still built at every release, is the
-spare** (Part 3). Decided 2026-12-09 and 2026-12-17: the owner
+**Status (2026-12-24): both sites and both databases are on Azure. The sites answer from it since 2026-12-23, QA's, and since
+2026-12-24 at 07:41, the club's own (Part 3); the databases since 2026-12-17, QA's, and since 2026-12-24 at 12:14, production's (Part 2
+§ Production's move). Neon's production project is locked and only holds the old data, until it is deleted by 7 January 2027.
+Vercel, on its free plan since the same morning, is the spare, and has switched both copies off until about 2 January
+(Part 3 § The seat).** Decided 2026-12-09 and 2026-12-17: the owner
 chose code and QA resources for three
-pieces: email, the database and member sign-in. Today's providers stay as the backup (§ The owner's decisions,
-2026-12-09). On 2026-12-17 he added a second copy of the site on Azure beside Vercel (Part 3) and a kept
+pieces: email, the database and member sign-in. The providers of that time were to stay as the backup (§ The owner's decisions,
+2026-12-09): Mailgun and Vercel do, Neon does not. On 2026-12-17 he added a second copy of the site on Azure beside Vercel (Part 3) and a kept
 record of the grant's balance (Part 6), and asked when the database moves (§ The owner's decisions,
 2026-12-17). Four paid resources exist: QA's database server, which QA's site has read since that day
-(§ Access, What exists; Part 2 § QA's move), production's, since 2026-12-23 and empty until the move, and an App Service plan
+(§ Access, What exists; Part 2 § QA's move), production's, made on 2026-12-23 and read by the live site since the 24th, and an App Service plan
 for each, QA's since 2026-12-22 and production's since 2026-12-23 (Part 3). Written for the owner, who decides, and for the session that
 carries it out. The facts below were read from the providers' own pages on 2026-11-08 and the prices again on
 2026-12-09 (§ Sources); a price or a limit is re-read before anyone relies on it. Where this plan and
 `docs/PLATFORM.md` disagree, PLATFORM records what runs and this records what is proposed.
 
 The goal is the owner's: **pay less**. On 2026-11-08 the platform cost about $66 a month: Mailgun Foundation at $35,
-one Vercel Pro seat at $20 and Neon Launch at about $11 for both databases. Mailgun is Free since December 2026, so what
-is left on the card is Vercel's seat, until «Cancel Pro» (Part 3 § The seat), and Neon's usage (PLATFORM § Cost). The
+one Vercel Pro seat at $20 and Neon Launch at about $11 for both databases. Mailgun is Free since December 2026 and Vercel
+since the 24th, so what is left on the card is Neon's December, until the owner puts it on its Free plan too, before 1 January
+(PLATFORM § Cost). The
 Microsoft Nonprofits **Azure Grant** gives $2,000 of Azure credit a year (PLATFORM § Nonprofit offers).
 
 ## Access (2026-11-30)
@@ -109,7 +111,7 @@ part below. The decisions of 2026-12-09 stand; this section's «Next, in order»
 | Neon to its Free plan, as the nightly standby | the owner, in Neon's console | after the first nightly copy is proven |
 
 Signed in on 2026-12-17, production's database is on Azure **no earlier than 2026-12-26**, and on any night
-after that. Neon bills what was used, so there is no month's end to catch: each day moved earlier saves that
+after that. **It moved on 2026-12-24**, at midday, on the owner's word (Part 2 § Production's move). Neon bills what was used, so there is no month's end to catch: each day moved earlier saves that
 day. **What it saves:** the card stops paying Neon, about $9.40 a month at November's pace. **What it costs:**
 about €17.20 a month from the grant for production, and the same again if QA moves too. So the move takes
 money off the card and puts a larger sum on the grant, which is what the grant is for and which does not
@@ -141,13 +143,16 @@ and nobody is told when it runs low.
 | **Paid by card** | about $64 | about $20; $0 once Vercel's seat can end (Part 3 § The seat) |
 | **Paid from the grant** | — | **about €57 a month, about €680 a year**: under half of the €1,744 balance |
 
+**Since 2026-12-24 the card pays none of these any more** but what Neon was used until that day: Mailgun is Free, Vercel's seat ended
+that morning (Part 3 § The seat), and no site reads Neon.
+
 **Next, in order.** (1) The owner signs in (§ Access). (2) The same day: the first reading of the balance and
 its expiry date into Part 6's table, the pool variable onto `qa`, QA's database on Azure. (3) The club starts
 on the privacy notice. (4) A week on QA, with the email road and member sign-in joining as their code lands
-(Parts 1 and 5). (5) Production's database. (6) The read-only identity, the weekly reading and the row on
-`/admin/tasks` (Part 6). (7) The second copy of the site on QA, then production's (Part 3). (8) ~~After a month
-with both hosts, the decision on Vercel's seat.~~ Since 2026-12-22 the month is dropped and the seat ends by
-2027-01-28 (Part 3).
+(Parts 1 and 5). (5) ~~Production's database.~~ Done 2026-12-24. (6) The read-only identity, the weekly reading and the row on
+`/admin/tasks` (Part 6). (7) ~~The second copy of the site on QA, then production's (Part 3).~~ Done, and both answer
+their domains. (8) ~~After a month with both hosts, the decision on Vercel's seat.~~ The month was dropped on 2026-12-22, and the
+seat ended on 2026-12-24 (Part 3).
 
 ## The owner's decisions (2026-12-09)
 
@@ -164,7 +169,8 @@ to Microsoft Entra External ID (Part 5). Then, in the same conversation:
    - **Neon** stays as a standby on its Free plan. A nightly job copies Azure into it (`pg_dump` and
      `pg_restore`, minutes a night, well inside Free's 100 CU-hours), so switching back is one variable. This
      replaces Part 2 step 7's «delete after 14 days». Logical replication was refused: it keeps Neon awake
-     around the clock, past Free's hours.
+     around the clock, past Free's hours. **Not so as of 2026-12-24:** that job is not built, so there is no standby, and
+     production's old data goes after 14 days after all (Part 2 § Production's move).
    - **Mailgun** stays as a delivery road on its Free plan (100 a day), its DNS records kept beside Azure's. This
      replaces Part 1's «close Mailgun after a clean month». Gmail stays the spill road (§443).
    - **Vercel** stays the host and **Zitadel** the staff sign-in, unchanged.
@@ -205,9 +211,9 @@ the club approves a privacy notice naming Microsoft (§ Gates).
 
 | Piece | Today | Proposed | Why | When |
 | --- | --- | --- | --- | --- |
-| **Application email** | Mailgun Foundation, $35 a month; Free from December: 100 a day | **Azure Communication Services Email**, over SMTP; Mailgun Free stays as the fallback road | About $0.25 per 1,000 messages, so roughly a dollar a month **even with no grant**. It sends 100 an hour by default, which can be raised, against Mailgun Free's 100 a day. It replaces every paid Mailgun month | QA first (2026-12-09 decision) |
-| **Database** | Neon Launch, about $11 a month | **Azure Database for PostgreSQL, Burstable B1ms**; the grant is live (2026-11-22). Neon Free stays as the nightly standby | Azure gives 7 to 35 days of point-in-time restore, is never suspended for hours used, and costs $0 cash inside the grant. Neon Free needs no migration but caps at 100 CU-hours per project and 6 hours of restore | QA first (2026-12-09 decision) |
-| **Hosting** | Vercel Pro, $20 a month | **Vercel stays the host, and a second copy of the site runs on Azure App Service** (2026-12-17) | The owner keeps both. The copy is the way back when Vercel is down or paused, and the road to $0 on the card if Hobby never fits (PLATFORM § (c)) | After the database, QA first (Part 3) |
+| **Application email** | Mailgun **Free, $0**, since December 2026: 100 a day (Foundation, $35 a month, before it) | **Azure Communication Services Email**, over SMTP; Mailgun Free stays as the fallback road | About $0.25 per 1,000 messages, so roughly a dollar a month **even with no grant**. It sends 100 an hour by default, which can be raised, against Mailgun Free's 100 a day. It replaces every paid Mailgun month | QA first (2026-12-09 decision) |
+| **Database** | **Azure Database for PostgreSQL, Burstable B1ms**, one server for each environment (Neon Launch, about $11 a month, before it) | Done, paid from the grant. A nightly standby on Neon Free was planned with it and is not built | Azure gives 7 to 35 days of point-in-time restore, is never suspended for hours used, and costs $0 cash inside the grant. Neon Free needed no migration but caps at 100 CU-hours per project and 6 hours of restore | QA's on 2026-12-17, production's on 2026-12-24 (Part 2) |
+| **Hosting** | **Azure App Service**, one server for each environment (Vercel Pro, $20 a month, before it) | Done; Vercel stays as the spare, on its free plan | The owner keeps both. Vercel's free plan could not hold the two sites while they answered from it (PLATFORM § (c)) | QA's on 2026-12-23, the club's own on 2026-12-24 (Part 3) |
 | **Staff sign-in** | Zitadel Free, $0 | **Stays on Zitadel** | Microsoft Entra ID would also cost $0, but every staff member would have to be invited again and `DECISIONS.md` §26 would change, for no saving | Not planned (Part 4) |
 | **Member sign-in** | Zitadel, an account per member beside the team's (§524) | **Microsoft Entra External ID**, a one-time code by email | $0 under 50,000 active users a month, and members leave Zitadel's free-tier limits to the team | QA first (Part 5) |
 
@@ -346,6 +352,9 @@ records never left the DNS.
 
 ## Part 2: the database to Azure Database for PostgreSQL
 
+**Done: QA's on 2026-12-17 (§ QA's move), production's on 2026-12-24 (§ Production's move).** What comes before those two is the plan
+they followed, kept for the next one.
+
 ### What Azure gives (read 2026-11-08)
 
 - **Burstable B1ms:** 1 vCore and 2 GiB, about $15 a month in Germany West Central. That price comes from
@@ -438,12 +447,13 @@ for checking.
 7. **Keep Neon as the standby** (2026-12-09, replacing «delete after 14 days»): move it to the Free plan, and
    from the next night a job copies Azure into it with the same dump and restore, direction reversed. **That job is not
    built.** Until it is, what stays on Neon never hears of a deletion, and the privacy notice promises that a backup outlives one by
-   14 days at most: so the old data, and the move's dump files, are deleted within 14 days of the move. The Neon role's
-   password is changed once the move is checked: the old deployments still hold it.
+   14 days at most: so the old data, and the move's dump files, are deleted within 14 days of the move: production's, moved on
+   2026-12-24, by 2027-01-07. The Neon role's
+   password is changed once the move is checked, before the lock is let go: the old deployments still hold it.
 
 **Rollback:** inside the window, put Neon's URL back and redeploy, because Neon was not written to. After
-the window, Neon holds last night's copy: put its URL back for an outage, or dump and restore the newest rows
-from Azure first when Azure still answers.
+the window Neon is no way back, since no copy goes to it: what was written meanwhile is on Azure alone, and the way back is Azure's own
+restore, any moment of the last 14 days in a new server (`docs/RUNBOOKS.md` § Restoring production's database).
 
 ### What the first copy taught (2026-12-17)
 
@@ -575,6 +585,38 @@ quiet days on QA had shown what days can show, and the rest is a check of minute
 - **The move itself** was practised with production's backup of that day: 71 tables, 6,920 rows, 218 indexes and 1,104
   constraints, two seconds, equal by every row's content and not only by its count. A changed row is found and named.
 
+### Production's move, 24 December 2026
+
+Two days before the earliest date set above, and at midday, on the owner's word: «why not move the DB today?». By then the steps of
+§ Moving the data had been practised twice, and the site had answered from Warsaw, beside the new server, since the morning. The
+times are Brașov's.
+
+1. **12:13:33, saving stops.** One session on Neon's direct address locked every table, all 71, in `exclusive` mode: pages went on being read, and a
+   save waited. With the lock held, a check that no email was half sent (`PROCESSING` in the outbox): none was.
+2. **The copy**, in about 40 seconds, by dump and restore, then the comparison: 71 tables, 6,744 rows, 218 indexes and 1,104 constraints, the
+   same on both sides.
+3. **12:14:23, the one setting:** the live site's `DATABASE_URL`. Azure started the site afresh beside the old one, as at a release, and about a hundred
+   seconds later it read and saved on the new database.
+4. **Both jobs were run on it before anything was locked behind it.** They saved there at 12:18, the deep health answered `ok`, and every page and the
+   staff sign-in were checked as after a release.
+5. **12:19:34, the old password was changed, under the lock**, and Neon refused it at both of its addresses; two seconds later the lock was let go. The
+   order matters: a save that waits on a lock goes through when the lock goes, so any still waiting would have landed in Neon, where nobody
+   looks for it any more (seen on QA's old database on 22 December). None was waiting.
+6. **GitHub's address for the migrations** was changed next, and a run of `migrate.yml` on `main` answered «Already up to date».
+
+**What visitors met.** Saving was closed for about two and a half minutes. Of 1,768 pages asked from the lock on, none failed, and one
+took 8.6 seconds, while the site changed over. The pages are as quick as before: 49–73 ms for a kept one, 172–351 for one made each time.
+
+**What holds from now on:**
+
+- **That server is never stopped and never resized** (§ Production's region): Warsaw had no room for another, and one that lets go of its place may not
+  get it back. A restart keeps the place.
+- **What was written since the move is on Azure alone**, so Neon's old address is no way back. The way back is Azure's own restore, any moment of the last
+  14 days in a new server (`docs/RUNBOOKS.md` § Restoring production's database).
+- **Neon's production project only holds the old data**, locked, until the owner has it deleted, with the move's dump files, by 7 January 2027: the
+  privacy notice promises that no copy outlives a deletion by more than 14 days. The account goes to its Free plan before 1 January, also the owner's press.
+- **The spare on Vercel still has the old address** and cannot serve until it is given the new one (Part 3 § The seat).
+
 ## Part 3: the site on Azure App Service, beside Vercel (2026-12-17; QA's copy since 2026-12-22)
 
 Until 2026-12-17 this part read «hosting, only if Vercel Hobby does not fit» and prepared nothing. The owner
@@ -585,16 +627,17 @@ that month is dropped and the aim is a date: **the site answers from Azure, and 
 plan, before the seat renews on 2027-01-28** (§ The seat).
 
 **Where it stands (2026-12-24).** Azure answers every name: QA's since 2026-12-23 at 07:34, the club's `.com` and `www` since
-2026-12-24 at 07:41, both sites checked page by page and every name with a certificate Azure renews by itself. Vercel, still
-built at every release, answers none of them: it is the spare. Production's site reads its database on Neon, as before. Left,
-each on the owner's word: «Cancel Pro», and the database's night, not before 26 December.
+2026-12-24 at 07:41, both sites checked page by page and every name with a certificate Azure renews by itself. Each reads its own database
+on Azure too, production's since 12:14 that day (Part 2 § Production's move). Vercel answers none of the names: it is the spare, on its free plan since
+the same morning, and has switched both copies off until about 2 January (§ The seat). Left, for the owner: Neon to its Free plan before
+1 January, the old data there deleted by the 7th, and the new database's address on the spare when Vercel answers again.
 
 **The order, made shorter on the evening of 2026-12-22** («can't we speed up the process?»), each step on the owner's word: QA's domain,
 checked within the hour; production's copy, still reading Neon; production's domain and `www`; «Cancel Pro» before the
 period ends; the database last. The site goes before the database because only the site holds the seat, no data moves
 with it, and afterwards the database's move is one setting of one server, with the same setting as the way back.
 Meanwhile each question a page asks travels from Warsaw to Frankfurt, about 23 ms by Microsoft's table: fine for the club's
-ordinary days, so no race opens its registration in that state.
+ordinary days, so no race opens its registration in that state. It lasted from 07:41 to 12:14 on 2026-12-24.
 
 ### What Azure gives (read 2026-12-17 and 2026-12-22)
 
@@ -622,8 +665,8 @@ ordinary days, so no race opens its registration in that state.
 | | Vercel | Azure App Service |
 | --- | --- | --- |
 | The club's domain | none of it since the records were turned, QA's on 2026-12-23, the `.com` and `www` on 2026-12-24: it waits as the way back | answers every name |
-| A release | Vercel's Git integration, as today | `.github/workflows/azure-site.yml` sends the same commit, after the release's migration |
-| The database, the bucket, email | one set of variables | the same values: both hosts read the same database |
+| A release | Vercel's Git integration, once Vercel builds again (§ The seat) | `.github/workflows/azure-site.yml` sends the same commit, after the release's migration |
+| The database, the bucket, email | one set of variables; production's database address is still Neon's there, to be changed before the spare can serve | the same values, and the databases on Azure |
 | The jobs' clock | runs no job while it waits: nobody calls it | the pinger and GitHub's backstop call each app's own address (`SETUP.md` §40); the calls moved with each domain (§ Turning a domain, 5) |
 | Previews, `/devs`' Vercel readers | as today | none; `/devs` says which host answered |
 
@@ -715,7 +758,8 @@ And on the day the club's own domain was turned (2026-12-24, both records saved 
 ### Turning a domain, and back
 
 One DNS record moves a domain from Vercel to the copy, and the same record moves it back. Both hosts read the
-same database, so no data moves and nothing is frozen. QA's was turned first, on 2026-12-23, and the club's `.com` and
+same database, so no data moves and nothing is frozen (since 2026-12-24 at 12:14 production's spare has to be given the new address
+first, § The seat). QA's was turned first, on 2026-12-23, and the club's `.com` and
 `www` on 2026-12-24, at a quiet hour, on the owner's word that day.
 
 1. **The certificate goes first, or nobody gets in.** Vercel has told every browser that visited to use HTTPS
@@ -750,14 +794,18 @@ November and 4.1 by 2026-12-22 (`docs/PLATFORM.md` § (c)), so they cannot be on
 domains. **Nor for some weeks afterwards:** Vercel's forum says the free plan counts the thirty days before, whatever the
 plan was then, and a team over the limit is paused, every address of it, usually for thirty days. So nothing the club
 needs may be left there when the seat ends: not the domain, not `www`, not the jobs' addresses. **Since 2026-12-24 none of
-them is.** While it is paused the way back costs a month of Pro. The period in course ends on 2026-12-29 at 10:00 (read from
-Vercel, 2026-12-22), so the owner may press «Cancel Pro» before then, and does before 2027-01-28; nothing else at Vercel changes,
-and it stays the way back.
+them is.**
+
+**The seat ended on 2026-12-24, about 10:43**, when the owner pressed «Cancel Pro»: on the spot, not at the period's end, so the $20 of
+29 December are not paid. The thirty days before held 5.36 processor hours against the free 4, and by 11:45 Vercel had switched both
+copies off. Every address of theirs answers 402, `DEPLOYMENT_DISABLED`, and every build fails with «Account is blocked.»: a red line on each pull
+request, which none needs in order to merge. By the same count they answer again about 2 January. Until then the way back to Vercel costs a month of Pro, $20.
 
 **The free Vercel stays, as a spare** (the owner, 2026-12-23: «I wanna use the free vercel as a back-up, you never know»). Both projects
-stay connected to GitHub, so every release is built there too. It helps when Azure's web server is down and the
-database is not; both hosts read the same database, so it does not help with the database's own trouble. After the database
-moves, both projects are given its new address, or the spare opens on an empty room.
+stay connected to GitHub, so every release is built there too once Vercel builds again. It helps when Azure's web server is down and the
+database is not; both hosts read the same database, so it does not help with the database's own trouble. **When they answer again, production's
+project is first given the new database's address**, with `DATABASE_POOL_MAX=3`, and built once more: the address it holds is Neon's, which is locked. QA's
+project has had the new one since 2026-12-17.
 
 Its terms allow the free plan for «personal or non-commercial use» (PLATFORM § 3): a waiting copy of a
 non-profit club's site sells nothing.
@@ -842,7 +890,7 @@ group gets a row here the day it is made. What the first two hold, and QA's serv
 | Resource group | Region | What it holds | What it costs | Spent to 2026-12-17 |
 | --- | --- | --- | --- | --- |
 | `rg-brasovrunners-qa` | Germany West Central (the server: North Europe) | QA's database, `psql-brasovrunners-qa-northeurope`, B1ms, since 2026-12-17; the site's visits, `log-brasovrunners-qa` and `appi-brasovrunners-qa`, and who may read them, `id-brasovrunners-qa-visits`, since 2026-12-22 (Part 7); QA's copy of the site, `app-brasovrunners-qa`, since the same day (Part 3), on the shared plan below | about €16 a month: €12 by the hour plus 32 GB of storage (§ What exists); the visits €0, capped under the free 5 GB | €0 billed yet: a day's usage arrives the next day |
-| `rg-brasovrunners-production` | Germany West Central (what it holds: Poland Central) | since 2026-12-23: the live site, `app-brasovrunners-production`, which answers the club's domain since 2026-12-24, on a server of its own, `asp-brasovrunners-production-polandcentral` (Part 3); its database server, `psql-brasovrunners-production-polandcentral`, empty until the move (Part 2); GitHub's identity for it; the alerts, `ag-brasovrunners`; the site's visits, `log-brasovrunners-production` and `appi-brasovrunners-production`, and who may read them, `id-brasovrunners-production-visits` (Part 7) | about €29 a month: the server €12, the database €17; the alerts and the visits €0 | €0 |
+| `rg-brasovrunners-production` | Germany West Central (what it holds: Poland Central) | since 2026-12-23: the live site, `app-brasovrunners-production`, which answers the club's domain since 2026-12-24, on a server of its own, `asp-brasovrunners-production-polandcentral` (Part 3); its database server, `psql-brasovrunners-production-polandcentral`, which holds the live data since 2026-12-24 (Part 2); GitHub's identity for it; the alerts, `ag-brasovrunners`; the site's visits, `log-brasovrunners-production` and `appi-brasovrunners-production`, and who may read them, `id-brasovrunners-production-visits` (Part 7) | about €29 a month: the server €12, the database €17; the alerts and the visits €0 | €0 |
 | `rg-brasovrunners-shared` | Germany West Central (the plan: Poland Central) | `bvrmembri`, the External ID directory for members' sign-in (Part 5); `asp-brasovrunners-polandcentral`, the App Service plan QA's copy of the site runs on, since 2026-12-22 (Part 3); `kv-brasovrunners`, a safe copy of the club's keys, since 2026-12-23, which nothing reads | the directory free up to 50,000 monthly users; the plan about €12 a month; the vault €0.03 for ten thousand questions | €0 |
 | `rg-foto-ai-us` | East US 2 (the account: Sweden Central) | `bvr-foto-ai`, Azure AI Foundry, two image models (FLUX.1-Kontext-pro, FLUX.2-pro), the race photos' edits, outside the platform | per image only, nothing while idle | **€51.54** (November) |
 | `rg-foto-ai` | West Europe | empty | — | €0 |
@@ -900,8 +948,8 @@ Microsoft's own browser library is not used: it writes cookies, gives each reade
 the lists the ad blockers use stop its address. Nothing is counted until the privacy notice in force names `{{siteVisits}}`.
 
 **Azure's own «Sessions»** (the resource → Usage → Sessions) counts visits too, since §NNN. The message that begins a visit carries a random
-number the server draws as it sends it, uses once and keeps nowhere; the reader's browser is never told it, and a page opened inside a visit
-has none. Azure counts «no number» as one more session, so it shows one above «Vizitatori» whenever such a page was opened, and before §NNN it said
+number the server draws as it sends it and uses once, kept nowhere but in Azure, with that one message, for the 90 days. The reader's browser is
+never told it, and a page opened inside a visit has none. Azure counts «no number» as one more session, so it shows one above «Vizitatori» whenever such a page was opened, and before §NNN it said
 «1 sessions» whatever had happened. **«Users» there says 1 for good**: nobody is told apart from anybody. The figures to read are «Vizitatori»'s.
 
 ### What it costs: €0, and why it stays there
@@ -909,7 +957,7 @@ has none. Azure counts «no number» as one more session, so it shows one above 
 Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the monitoring price page (§ Sources):
 
 - **Taking data in:** the first 5 GB a month are free for the whole billing account, then €2.5158 a GB. A page view measured
-  **353 bytes**, so 5 GB is about 14 million page views.
+  **353 bytes**, before a visit's first one carried the number above, so 5 GB is about 14 million page views.
 - **The brake in Azure:** the workspace **stops taking data in at 0.023 GB a day**, the least Azure accepts (about 65,000 page views), and the
   Application Insights resource has the same cap of its own. **Production's cap is 0.05 GB** (about 140,000). With both full on every day
   of a month that is 2.26 GB, under half of the free 5.

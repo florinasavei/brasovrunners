@@ -59,17 +59,19 @@ Do not create a separate CMS, participant identity provider, backend API, Redis 
 
 ## 2. Ownership and prerequisite accounts
 
-Create resources under Brașov Runners-controlled ownership, not a freelancer's personal account. The domain and DNS live with the club's registrar; hosting is a Brașov Runners-owned Vercel account; R2 remains in Cloudflare.
+Create resources under Brașov Runners-controlled ownership, not a freelancer's personal account. The domain and DNS live with the club's registrar; hosting and the databases are in the club's own Azure, with a Brașov Runners-owned Vercel account as the spare; R2 remains in Cloudflare.
 
 Required:
 
 - GitHub organization or organization-controlled repository;
-- Vercel account (Hobby) with two projects, QA and production;
+- the club's own Azure tenant and subscription, paid from the nonprofit grant: both sites and both
+  databases since December 2026 (§51, `docs/AZURE.md`);
+- Vercel account (Hobby) with two projects, QA and production, the spare since then;
 - a registrar account for the club's domain and its DNS — **ROMARG** holds the `.com`
   (registered 2026-09-16) and edits its DNS; a `.ro` at a ROTLD-accredited registrar a year
   later, both kept (`DECISIONS.md` §55);
 - Cloudflare account for R2 object storage;
-- Neon account, on the Launch usage-based plan since 2026-09-22;
+- Neon account, which held both databases until December 2026 and goes to its Free plan (§25);
 - Mailgun account/domain;
 - Cloudflare R2;
 - organization password manager;
@@ -97,6 +99,7 @@ Create password-manager records grouped by environment/provider:
 ```text
 Brașov Runners / GitHub
 Brașov Runners / Registrar Domain & DNS
+Brașov Runners / Azure
 Brașov Runners / Vercel QA
 Brașov Runners / Vercel Production
 Brașov Runners / Cloudflare R2
@@ -372,6 +375,11 @@ See §6–8 above for why. What each section asked for, and where it is:
 
 Use separate production boundary, not only schemas in one shared project.
 
+**Overtaken in December 2026: both databases are on Azure**, a server each (`docs/AZURE.md` Part 2), QA's since the 17th and
+production's since the 24th, and a new environment's is made by `yarn infra` (`infra/README.md`). What follows is how they were
+made on Neon, kept for its checklist. There, production's project is locked and only holds the old data, until it is deleted
+by 2027-01-07; QA's is idle; and the owner puts the account on Free before 2027-01-01.
+
 ```text
 Neon QA project          exists — AWS Frankfurt (aws-eu-central-1), migrated, seeded (2026-09-04)
 Neon production project  exists — brasov-runners-production (lively-haze-50960748), aws-eu-central-1,
@@ -389,12 +397,10 @@ is about $19.08 per project. Storage and restore history are additional. Re-chec
 [official pricing](https://neon.com/pricing) before budgeting; these figures are observations,
 not a promised vendor contract.
 
-**December 2026 checkpoint, not an automatic change.** The owner may return the account to Free
-after reviewing the Launch invoices and real QA/production usage. Before changing the plan,
-re-check Neon's then-current Free limits and confirm both projects' compute, storage, branches,
-restore needs and production expectations fit them. If the owner chooses Free, update
-BR-REQ-090-07, the diagnostics constants and labels, this section and `docs/PLATFORM.md` in the
-same change; until then Launch remains the active plan.
+**The December 2026 checkpoint is settled by the move.** The question was whether both projects fit
+Neon's Free plan; no site reads them any more, so nothing has to, and the owner puts the account on
+it. The pages follow by a setting, not by code: «Setări» → «Costuri» → «Planul Neon (baza de date)»
+on Free, on both sites, since neither holds a Neon key (§33). Until then Launch remains the active plan.
 
 **How it was created, for the next environment.** The Neon CLI authenticates through the browser,
 and a login started from an agent's shell prints a link whose callback port is closed by the time
@@ -431,11 +437,11 @@ Checklist, walked 2026-09-16:
       `APP_BASE_URL`, which the post-migration smoke check reads. `production` has a required
       reviewer and a `main`-only deployment branch policy since 2026-09-16; `qa` has neither, by
       design.
-- [ ] Backup/restore capability documented and tested before launch — Neon's own restore exists;
-      nothing has been rehearsed, and the configured Launch retention window is not recorded here.
-      The steps are `docs/RUNBOOKS.md` § Restoring production from Neon's history; tick this once someone has rehearsed them.
+- [ ] Backup/restore capability documented and tested before launch — since December 2026 Azure
+      brings back any moment of the last 14 days, in a new server; nothing has been rehearsed.
+      The steps are `docs/RUNBOOKS.md` § Restoring production's database; tick this once someone has rehearsed them.
 - [x] No production clone into QA — nothing to clone yet, and no procedure does it.
-- [ ] PostgreSQL majors match — QA and production are both PostgreSQL 18 on Neon; the local
+- [ ] PostgreSQL majors match — QA and production are both PostgreSQL 18, on Azure as on Neon before; the local
       `docker-compose.yml` image is `postgres:17.6-alpine` and PGlite runs its own. Nothing has
       broken on the gap, and it is named so a migration proven only on 17 is not a surprise on 18.
 
@@ -450,8 +456,8 @@ provider-assigned default hostnames; the custom domain is bound at the end of M1
 
 | Project | Production branch | APP_ENV | Current hostname | Final hostname |
 | --- | --- | --- | --- | --- |
-| `brasov-runners-qa` | `qa` | `qa` | `qa.brasovrunners.com` — `APP_BASE_URL` moved to it on 2026-09-17 by `yarn domain:bind qa`, effective on the next QA deployment; **answered from Azure since 2026-12-23** (§51); `brasov-runners-qa-nu.vercel.app` still serves and was until then the address the QA job pings, the backstop and a second health monitor must call (§40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19) — on 2026-10-03 the pings in use called the public name | `qa.brasovrunners.com` |
-| `brasov-runners-production` | `main` | `production` | the final one, **answered from Azure since 2026-12-24** (§51); `brasov-runners-production.vercel.app` (created 2026-09-16) stays reachable, as the spare, and was until then the address the production job pings, the backstop and a second health monitor must call (§40, since 2026-10-03) — on 2026-10-03 the pings in use called the public name | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
+| `brasov-runners-qa` | `qa` | `qa` | `qa.brasovrunners.com` — `APP_BASE_URL` moved to it on 2026-09-17 by `yarn domain:bind qa`, effective on the next QA deployment; **answered from Azure since 2026-12-23** (§51); `brasov-runners-qa-nu.vercel.app`, the spare's, was until then the address the QA job pings, the backstop and a second health monitor must call (§40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19) — on 2026-10-03 the pings in use called the public name | `qa.brasovrunners.com` |
+| `brasov-runners-production` | `main` | `production` | the final one, **answered from Azure since 2026-12-24** (§51); `brasov-runners-production.vercel.app` (created 2026-09-16), the spare's, which like QA's answers 402 until about 2 January (`docs/AZURE.md` Part 3 § The seat), was until then the address the production job pings, the backstop and a second health monitor must call (§40, since 2026-10-03) — on 2026-10-03 the pings in use called the public name | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
 
 The QA project's hostname carries a `-nu` suffix Vercel appended because the plain name was
 taken. It is not cosmetic: `APP_BASE_URL` must match it character for character, or the
@@ -538,8 +544,8 @@ configuration (`DECISIONS.md` §56). Until a sending domain is verified, product
 Two projects rather than one project with preview deployments, so each environment has its
 own environment variables and its own stable hostname. Set the function region to `fra1` on
 both. Verify the exact setting names in the Vercel dashboard when creating them. **Since 2026-12-17 QA's
-is `dub1`, Dublin**, beside its database on Azure, and production's moves there with its own database
-(`docs/AZURE.md` Part 2 § Production's region).
+is `dub1`, Dublin**, beside its database on Azure. Production's is still `fra1`: its database went to Warsaw instead, with the
+site itself (`docs/AZURE.md` Part 2 § Production's region), and what is left on Vercel is the spare.
 
 Fill the current hostname column when each application is created, and replace this table
 with the final values once binding is complete.
@@ -1005,9 +1011,9 @@ Providers:
 
 - [x] Separate QA/production Vercel projects — both exist, `fra1`, separate variables, separate
       secrets, separate Git production branches (2026-09-16).
-- [x] Separate QA/production Neon projects — both exist in `aws-eu-central-1`, both migrated
-      by the gated workflow (§25), under Launch since 2026-09-22. The §26 monitor cadences keep
-      usage-based compute cost down; there is no longer a 100-CU-hour suspension.
+- [x] Separate QA/production databases — a server each on Azure since December 2026
+      (`docs/AZURE.md` Part 2), both migrated by the gated workflow; two Neon projects until then
+      (§25). Paid by the hour from the grant, with no ceiling of hours and no suspension.
 - [x] R2 resources — bucket `brasovrunners-media`, one account token, the five variables on
       both Vercel projects (§32, 2026-09-18).
 - [x] Mailgun production domain verified — `mail.brasovrunners.com`, EU region, DKIM 2048,
@@ -1040,9 +1046,9 @@ Operations/privacy:
       with the numbers on `/devs` → «Baza de date» (`yarn db:sizes`) and the proposal table in
       `docs/PLATFORM.md` § Keeping Neon and Vercel light, long term.
 - [ ] Participant/profile/photo support process — the club.
-- [ ] Backups and restore test — Neon's own restore, not rehearsed (§25). The steps: `docs/RUNBOOKS.md` § Restoring production from Neon's history.
-- [ ] Monitoring/alerts — `/api/health` and `yarn smoke` exist; `/devs` shows the database's
-      CU-hours once `NEON_API_KEY` is set (§33); failure alerting from the pinger to a real
+- [ ] Backups and restore test — Azure's own restore, 14 days, not rehearsed (§25). The steps: `docs/RUNBOOKS.md` § Restoring production's database.
+- [ ] Monitoring/alerts — `/api/health` and `yarn smoke` exist; Azure emails the owner when the live
+      site or its database stops, fails or fills up (`docs/AZURE.md` Part 6); failure alerting from the pinger to a real
       inbox is not confirmed.
 - [x] Production staff sign-in — the "Brasov Runners Production" Zitadel application
       (2026-09-17), `STAFF_AUTH_MODE=provider`, the owner's SUPERADMIN row; verified by the owner
@@ -1114,6 +1120,10 @@ a custom domain for the bucket (`media.brasovrunners.com` would be the name) —
 only worth it once the `r2.dev` address in the gallery's image URLs bothers somebody.
 
 ## 33. Let `/devs` read the database's consumption from Neon
+
+**Since 2026-12-24 neither site reads Neon** (`docs/AZURE.md` Part 2), and neither has the two variables below, on purpose: with them a
+site would show the month of a database it has left, and slow its jobs by it. This is for a deployment whose database is on Neon;
+the part about Vercel, at the end, is as it was.
 
 Two minutes, optional, read-only (BR-REQ-090-07). Launch bills CU-hours instead of suspending the
 project at Free's former 100-hour allowance, and the figure lives in Neon's console, which no
@@ -1856,6 +1866,10 @@ nothing here needs a developer.
 
 ## 40. Neon's limits and the monitors' cadence — set 2026-09-23
 
+**Since 2026-12-24 neither site reads Neon** (`docs/AZURE.md` Part 2), so a limit reached there stops nothing of the club's, and Azure's servers
+have none. A database that does not answer: `docs/RUNBOOKS.md` § The database does not answer. **What stays in force here is the monitors'
+table and all that follows it**; the reasons before it are Neon's.
+
 **Why.** The owner, with Neon's billing page open: "$1 in two days — I need to throttle", then
 "QA cheaper, and production capped, not unlimited". Measured the same night from Neon's
 operations log: the bill is **time awake**, not size. Both computes averaged 0.26 CU while awake,
@@ -2105,7 +2119,7 @@ quota before the 21 November race — an Administrator opens **«Setări» → �
 environment, finds the card **«Planul Vercel (găzduirea)»** under the database's card, chooses
 **Pro**, types the number of **developer seats** (the people who deploy; view-only seats are
 free), writes a note (why, until when) and saves. The day the club drops Pro, the same card goes
-back to **Hobby**. A deployment that never set it reads Hobby, which is what the page said before
+back to **Hobby**: that day was 2026-12-24, so both sites' cards are to say Hobby. A deployment that never set it reads Hobby, which is what the page said before
 the card existed. Each save is audited (`vercel_plan.changed`, with the seats before and after).
 
 Three places read it: the «Cât costă» sentence (per month and per year), the table under it
@@ -2945,7 +2959,9 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
 
 The site runs on Azure App Service, which answers the club's names since their DNS records were turned to it (`docs/AZURE.md` Part 3,
 `DECISIONS.md` §1127): QA's, made on 2026-12-22, since 2026-12-23, and production's, made on 2026-12-23, since 2026-12-24 at 07:41, both by
-step 7. So a release is live once **azure-site** is green on its branch (step 5); what Vercel builds from the same commit is the spare.
+step 7. Each reads its own database on Azure too, production's since 12:14 that day (`docs/AZURE.md` Part 2). So a release is live once **azure-site**
+is green on its branch (step 5); what Vercel builds from the same commit is the spare, and until about 2 January it builds nothing: its red line on a pull request,
+«Account is blocked.», is that, and no pull request needs it (`docs/AZURE.md` Part 3 § The seat).
 
 **Steps 1, 2, 4 and 5 are one command, `yarn infra <environment> --apply`**, and what it makes is written in `infra/` (`infra/README.md`,
 `DECISIONS.md` §1130); they stay here for their reasons. The rest is run in Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
@@ -2967,7 +2983,8 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
    club's name does not (`DECISIONS.md` §NNN); Zitadel must know both (`docs/RUNBOOKS.md` § Staff sign-in). **Not `AUTH_URL`**, which the two
    sites were made with: while it is there, only the address it names can sign anybody in. To change a site over, in this order: a
    release with §NNN is on it; the server's own address is on the application's two lists in Zitadel; `AUTH_TRUST_HOST=true` is added and `AUTH_URL`
-   deleted; `<each address>/api/auth/providers` names that same address. On a release before §NNN the same change would lock everybody out.
+   deleted; `<each address>/api/auth/providers` names that same address. **QA first**, proved there with a real sign-in at both addresses, and only then
+   production. On a release before §NNN the same change would lock everybody out.
    The settings are the club's secrets, so the owner sends them: from `.env.local` with the line a session prepares under `.private/`, or
    in the portal, on the app → Settings → «Environment variables». Never add `ApplicationInsightsAgent_EXTENSION_VERSION`: it starts
    Microsoft's own monitoring, which is billed. Nor `WEBSITE_RUN_FROM_PACKAGE`. Keep `WEBSITES_CONTAINER_START_TIME_LIMIT=600`, which the command put
