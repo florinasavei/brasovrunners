@@ -19,6 +19,7 @@ import {
   RAFFLE_MERGE_FIELD,
   AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
   AD_MEASUREMENT_MERGE_FIELD,
+  SITE_STATISTICS_MERGE_FIELD,
   SITE_VISITS_MERGE_FIELD,
   MEMBERS_SHOP_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
@@ -56,7 +57,7 @@ import { membersShopClause } from "@/modules/content/shop/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
 import { EVERY_RAFFLE_GROUP, raffleClause, raffleGroupsPhrase } from "@/modules/volunteers/raffle-words";
 import { adGroupRunDeclarationClause, adMeasurementClause } from "@/modules/ad-measurement/notice-words";
-import { siteVisitsClause } from "@/modules/site-visits/notice-words";
+import { siteStatisticsClause, siteVisitsClause } from "@/modules/site-visits/notice-words";
 import { resultsClause, resultsNameAskClause } from "@/modules/results/notice-words";
 import { rsvpAskAnswerersClause, rsvpAskClause, rsvpClause, rsvpMemberClause } from "@/modules/rsvp/notice-words";
 
@@ -400,6 +401,13 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${SITE_VISITS_MERGE_FIELD}}}`,
     messageKey: SITE_VISITS_MERGE_FIELD,
     example: inBoth((locale) => siteVisitsClause(locale)),
+  },
+  // …and for some of those totals shown to anyone (§1134): the public page with them, and the switch beside the club's own — the page is
+  // not on the site until the notice in force names it (`describesSiteStatistics`).
+  {
+    token: `{{${SITE_STATISTICS_MERGE_FIELD}}}`,
+    messageKey: SITE_STATISTICS_MERGE_FIELD,
+    example: inBoth((locale) => siteStatisticsClause(locale)),
   },
 ];
 

@@ -15,6 +15,7 @@ import { cachedPublicPhone, cachedShownContactAddresses } from "@/modules/public
 import { clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
 import { adTagOnSite } from "@/modules/ad-measurement/on-site";
 import AdChoiceLink from "@/modules/ad-measurement/ui/AdChoiceLink";
+import { statisticsOnSite } from "@/modules/site-visits/statistics-on-site";
 import { env } from "@/shared/config/env";
 import { CLUB_NAME } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
@@ -206,6 +207,7 @@ function copyrightHolder(): string {
 export default async function SiteFooter() {
   const legal = await getTranslations("Legal");
   const footer = await getTranslations("Footer");
+  const statistics = await getTranslations("Statistics");
   const locale = (await getLocale()) as "ro" | "en";
   const weatherCredit = weatherListWords(locale).credit;
   const contacts = await cachedShownContactAddresses();
@@ -213,6 +215,8 @@ export default async function SiteFooter() {
   const showFaq = await faqOnSite(locale);
   // «Zona membrilor» in the fold (§591, moved from the header's menu): while «Beneficiile membrilor» is published with its words (§524).
   const showMembers = await membersOnSite(locale);
+  // «Statistici» (§1134), in the fold alone and never in the header's menu: while the club has it on the site. The page's own question.
+  const showStatistics = await statisticsOnSite();
   /*
     The menu's entries the fold carries — «Întrebări frecvente» and «Contact» — in the club's one
     order (§571), the header's. «Întrebări frecvente» stays on the first line after the terms and
@@ -423,6 +427,7 @@ export default async function SiteFooter() {
                     {footer("membersZone")}
                   </Link>
                 )}
+                {showStatistics && <Link href="/statistics" data-testid="footer-statistics">{statistics("title")}</Link>}
               </Box>
               {/* "Scrie-ne" once (BR-REQ-070-04; the form is rendered per request, so never prefetched, §549): the form, and — when the club's mailbox is
                   configured (§8; nothing here invents an address) — the address beside it as the

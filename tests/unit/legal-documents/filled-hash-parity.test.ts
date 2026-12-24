@@ -36,10 +36,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // first words, Microsoft's entry in section 6, how long in section 7 and the right to object in section 8.
   // And on purpose again (§1127): section 6, the site's own move to Microsoft, and Warsaw beside Dublin and Frankfurt; the hosting's
   // log is kept a day, not an hour.
+  // And on purpose again (§1134): section 10's paragraph on the visits names the page of the site that shows anybody some of the totals
+  // (`{{siteStatistics}}`), which totals, and that the figures are for showing too.
   PRIVACY_NOTICE: {
-    ro: "c10c4fde8e09f5d95d7824720bd090a3c89ecf282ada9104ddad93bf6b3caa07",
-    en: "2a00a66612aa99a5d051f5207ea09e3e477d7a56722e0580ff549858d1d5016b",
-    both: "f280ef3545c38d451842454345c5a7ddab5239a9ecd7f6cddbe95a5b5ae7a85a",
+    ro: "1c51e2f29bc9d89664221faf9dc965dde92a64247af0bb5cee8c17deee52aa2c",
+    en: "a261c84254fb6779a130e895838955c7be5fe229cc43eecd74146f5aa3722864",
+    both: "6caa60aeb5425ad330ad44024b45d0d21967126b4fc281e07bb18650b440c2ae",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

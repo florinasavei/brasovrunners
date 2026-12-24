@@ -76,6 +76,7 @@ import ScheduleIcon from "@mui/icons-material/Schedule";
 import ScreenRotationAltIcon from "@mui/icons-material/ScreenRotationAlt";
 import SearchIcon from "@mui/icons-material/Search";
 import SendIcon from "@mui/icons-material/Send";
+import ShowChartIcon from "@mui/icons-material/ShowChart";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import StarIcon from "@mui/icons-material/Star";
 import StorefrontIcon from "@mui/icons-material/Storefront";
@@ -296,6 +297,8 @@ export type ActionIconName =
   | "tools"
   // «Despre noi» (§1063): the «i» of the page that says who the club is, on its «Pagini» tab and card and its «Ordinea meniului» entry.
   | "about"
+  // «Statistici» (§1134): the line of the visits a day, as «Evoluția vizitelor» wears it, on its «Pagini» tab and card.
+  | "statistics"
   // «Cronometrare» (§986): «Start» — the flag an organizer drops at the gun — and «⏱ Finish», the stopwatch that keeps one
   // moment for the next number pressed when runners arrive in a bunch.
   | "raceStart"
@@ -428,6 +431,7 @@ export const ACTION_ICONS: Record<ActionIconName, ComponentType<SvgIconProps>> =
   volunteers: VolunteerActivismIcon,
   tools: SpeedIcon,
   about: InfoOutlinedIcon,
+  statistics: ShowChartIcon,
   raceStart: FlagIcon,
   keepTime: TimerIcon,
   pickTime: ScheduleIcon,

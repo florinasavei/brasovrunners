@@ -54,6 +54,13 @@ describe("yarn infra: what Azure would change (§1130)", () => {
     expect(differences(modify(right, property("properties.principalId", "a", "[reference('b').principalId]"), property("properties.principalType", null, "x", "NoEffect")))).toEqual([]);
   });
 
+  it("passes over a portal page's text, which Azure never gives back, and says when its mark changed", () => {
+    const page = `${GROUP}/providers/Microsoft.Insights/workbooks/one`;
+    expect(differences(modify(page, property("properties.serializedData", null, "{}"), property("tags.text", "a", "b")))).toEqual([
+      'modify  rg-club-qa  Microsoft.Insights/workbooks/one  tags.text: "a" → "b"',
+    ]);
+  });
+
   it("says what somebody added by hand and would be taken away, and anything else Azure knows only as it runs", () => {
     expect(differences(modify(SERVER, property("properties.maintenanceWindow", { dayOfWeek: 1 }, null, "Delete")))).toEqual([
       'remove  rg-club-qa  Microsoft.DBforPostgreSQL/flexibleServers/psql-club-qa  properties.maintenanceWindow: {"dayOfWeek":1}',

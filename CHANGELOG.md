@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.00-2026-12-24
+
+- **«Statistici», how much the site is read, for anyone to see** — the visits and the opened pages of the last four weeks, day by day, the most opened pages, where readers come from and whether there was a long stretch without a successful check of the site, in both languages; on the site only once the club approves the new privacy notice and publishes the page. And one page in Azure, «The site at a glance», for whoever runs the site; it collects nothing new and costs nothing. §1134.
 ## BR-V5.99-2026-12-24
 
 - **The charts of «SEO» name every day, the team can sign in at the server's own address, and Azure's «Sessions» counts visits** — under each point of «Evoluția» and of «Vizitatori»'s lines stands its date, written as long as the width allows, fourteen days on a phone too; on Azure the sign-in works at the club's address and at the server's own, once the site's setting is changed (`SETUP.md` §51); a visit's first message carries a one-time number that the browser never sees, and the figures of «Vizitatori» are as they were. §1133.

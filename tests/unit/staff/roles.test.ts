@@ -665,6 +665,7 @@ describe("BR-REQ-060-01 every capability × every role", () => {
     canEditFaqPage: /*        */ [false, false, true, false, false, true, true],
     canShowFaqItem: /*        */ [false, false, false, false, false, true, true],
     canPublishToolsPage: /*   */ [false, false, false, false, false, true, true],
+    canPublishStatisticsPage: [false, false, false, false, false, true, true],
     // «Despre noi» (§1063): «Întrebări frecvente»'s thresholds — the texts the copywriter's, the switch the Administrator's.
     canEditAboutPage: /*      */ [false, false, true, false, false, true, true],
     canPublishAboutPage: /*   */ [false, false, false, false, false, true, true],

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.99-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V6.00-2026-12-24 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.00-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33354,3 +33354,25 @@ Baseline `BR-V5.98-2026-12-24`.
 **Refused.** Slanted dates, a chart that scrolls sideways, a year on every date, a script or a library for the axis. `AUTH_TRUST_HOST` without the code beside it, and believing whatever address a request names: a header is anybody's to write. A cookie, Microsoft's own browser library or a number for the reader, which would make «Sessions» and «Users» exact: the site counts visits and knows nobody (§1126).
 
 Baseline `BR-V5.99-2026-12-24`.
+
+## 1134. «Statistici»: anyone may see how much the site is read, once the club approves the notice and publishes the page; one page in Azure shows the site at a glance
+
+**The owner, 2026-12-24,** over the monitoring page made in Azure the same day (at the end): “can this be embedded or can we create a public dashboard?” Offered a page on the club's own site with the visits a day, the most opened pages, where people come from and whether the site is up, the errors, the memory and the database staying private: “yes”.
+
+**Decision, reversing the last of §1126's refusals** (“The number of readers shown on the public site: the club asked to see it, not to show it”). «Statistici» (`/ro/statistici`, `/en/statistics`) is a standard page like «Unelte» (§926): its address and its words are the platform's, its figures the site's own, and the club only puts it on the site or takes it off, on «Pagini» → «Statistici». It looks back 28 days and shows how many visits there were and how many pages were opened; the visits a day as one line, finished days only, with the figures in a fold under it; the ten most opened pages; where the visits came from; whether there was a long stretch when no check of the site got through (§657); and how a visit is counted. The footer's fold leads to it and no menu does; it is `noindex` and in no sitemap, because it answers no search about the club.
+
+**Three yeses before anyone sees it.** The privacy notice in force names the page in every language (`{{siteStatistics}}`, beside `{{siteVisits}}`): every notice approved since §1126 says that the organizers and the administrators see these figures, so no switch can stand in for the club's approval of one that says otherwise. An Administrator publishes the page. And the host can ask Azure by itself, which the site on Azure can and a copy on Vercel cannot. Until then the address is a 404 and the footer says nothing, while the backoffice's screen says what it waits for and shows the page as it will look to whoever reads «Vizitatori» already: the notice in force names nobody else. The page is optional, so `/admin/tasks` carries no row for it.
+
+**A stranger's words never reach it.** Anybody can send the counter an address of the right shape or the name of a site of their own, and «Vizitatori» shows both as they came. Here a page is written by the title the site itself gives it, the published events, pages and albums among them, both languages of one together, or it is left out; and every site with no name of its own is in one row, «Alte site-uri».
+
+**Nor what is not for showing.** A page the club has taken off the site loses its row at once, however often it was opened before. «Spune-ne ceva» is never named: its form is anonymous (§676), and a figure that rises by one each time somebody opens it is something its readers were not told of. A row needs at least five: one that said «1» would tell whoever sent that one link that it was opened. And a silence of the monitors is called what it is, a stretch without a successful check, because from here it looks the same whether the site was away or the monitors were.
+
+**Kept for an hour.** The page is static like every public page (§549), so nothing on it says «now» or «today»: it names its days and the moment its figures were read. Azure is asked at most once an hour however many open the page, and the first of them waits six seconds at most; a refusal is not kept, and the page then says that the figures cannot be read just now and is made again a minute later. Azure's bad minute and the database's stay apart: without the database the page keeps its figures and leaves out the names. Nothing new is collected and nothing new is billed.
+
+**What changes in the notice.** Section 10's paragraph on the visits says that the page exists, which totals it shows and that none of them is about any one reader, and its last words that the figures are for showing too. The days counted under the older notice stay inside the page's 28 until four weeks after the approval: they are totals of pages and never were anybody's, and publishing four weeks later leaves none of them on it. Whether section 11 announces such a change by email is left to the club's lawyer, in the template's comment.
+
+**One page in Azure for whoever runs the site.** The owner, the same day: “I wanna monitore more using app insinghts”, then “yes” to one free page with the visits, the speed, the errors, the memory and the database. It is an Azure workbook, «The site at a glance», written as code (`infra/overview.bicep`, `infra/overview.workbook.json`) and made wherever visits are counted. It draws only what exists already, the page views and Azure's own figures for the server and the database, so nothing is added to what is collected or billed. Azure never gives a workbook's text back, so `yarn infra` would have called it changed every time: the text is passed over, and a tag carries a mark of it that differs when the file does.
+
+**Refused.** Azure's own page embedded in the site or opened to anyone: it opens only for somebody with an account in the club's directory, and it shows the errors and the database beside the visits. How many are on the site this minute: kept for an hour it would be untrue, and asked each time it would be a question to Azure for every passer-by. A comparison with the weeks before: that is for who runs the site, on «Vizitatori». Application Insights' agent for the server: it would send every request, with the reader's address, fill the free 5 GB and take memory the small server does not have. The monitoring page as a chart in `/admin`: when the site is down, that is where nobody could look.
+
+Baseline `BR-V6.00-2026-12-24`.

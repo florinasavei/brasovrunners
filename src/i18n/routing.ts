@@ -190,6 +190,8 @@ export const routing = defineRouting({
      * `/pagini/` (migration 0233) answers a permanent redirect here.
      */
     "/about": { ro: "/despre-noi", en: "/about" },
+    /** «Statistici» / "Statistics" (§1134): how much the site is read, for anyone to see, while the club publishes it. A platform page, static; its figures are Azure's. */
+    "/statistics": { ro: "/statistici", en: "/statistics" },
     /**
      * The members' pages (§524): «Beneficiile membrilor», public, with the sign-in button; and the
      * members' zone behind the sign-in, at an address of its own rather than under `/membri/`, so
@@ -388,6 +390,8 @@ export const routing = defineRouting({
     "/admin/pages/tools": "/admin/pages/tools",
     /** «Despre noi» (§1063): a standard page, beside «Unelte». */
     "/admin/pages/about": "/admin/pages/about",
+    /** «Statistici» (§1134): the switch of the site's public figures, and how the page looks. */
+    "/admin/pages/statistics": "/admin/pages/statistics",
     /** The members' pages (§524): the public benefits and the member-only words, beside «Echipa». */
     "/admin/pages/members": "/admin/pages/members",
     "/admin/pages/[id]": "/admin/pages/[id]",

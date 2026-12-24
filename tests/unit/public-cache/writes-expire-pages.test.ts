@@ -38,6 +38,7 @@ const WALKED_DIRECTORIES = [
   "src/modules/contact",
   "src/modules/appearance",
   "src/modules/deadlines",
+  "src/modules/site-visits",
 ] as const;
 
 /** The server actions whose verbs are not services of their own: the events list's bulk bar. */
@@ -115,6 +116,8 @@ const WRITES: Record<string, Expected> = {
   // «Despre noi» (§1063): read by its page, the menu, the sitemap and the old address's redirect, all under `pages`.
   "src/modules/content/about/page-settings.ts#setAboutPagePublished": ["pages"],
   "src/modules/content/about/page-settings.ts#saveAboutPage": ["pages"],
+  // «Statistici» (§1134): read by its page and by the footer of every other.
+  "src/modules/site-visits/statistics-settings.ts#setStatisticsPagePublished": ["pages"],
   // The members' discount codes (§552): read only in the members' zone, behind the account and per request
   // (§524, §549's per-request list), never through the public cache — so no public page shows one.
   "src/modules/content/member-codes/service.ts#createDiscountCode": MEMBERS_ZONE_ONLY,
