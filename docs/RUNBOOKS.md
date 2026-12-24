@@ -94,11 +94,14 @@ And these, which differ:
 | | QA | Production |
 | --- | --- | --- |
 | Development Mode | **on** — only so `http://localhost` is accepted | **off** |
-| Redirect URIs | `https://qa.<domain>/api/auth/callback/zitadel`, `https://<the qa provider host>/api/auth/callback/zitadel`, `http://localhost:47821/api/auth/callback/zitadel` | `https://<domain>/api/auth/callback/zitadel`, `https://<the production provider host>/api/auth/callback/zitadel` |
-| Post Logout URIs | `https://qa.<domain>`, `https://<the qa provider host>` | `https://<domain>`, `https://<the production provider host>` |
+| Redirect URIs | `https://qa.<domain>/api/auth/callback/zitadel`, `https://<the qa app>.azurewebsites.net/api/auth/callback/zitadel`, `https://<the qa provider host>/api/auth/callback/zitadel`, `http://localhost:47821/api/auth/callback/zitadel` | `https://<domain>/api/auth/callback/zitadel`, `https://<the production app>.azurewebsites.net/api/auth/callback/zitadel`, `https://<the production provider host>/api/auth/callback/zitadel` |
+| Post Logout URIs | `https://qa.<domain>`, `https://<the qa app>.azurewebsites.net`, `https://<the qa provider host>` | `https://<domain>`, `https://<the production app>.azurewebsites.net`, `https://<the production provider host>` |
 
-Keep the provider hostname in both lists alongside the club's domain. It is what still works when
-DNS has a bad day, and it is the host the smoke check and the scheduler call.
+Keep the hosts' own names in both lists alongside the club's domain: the server's on Azure, and
+Vercel's, the spare (`<the … provider host>` above). They are what still works when DNS has a bad day,
+and the first is the one the smoke check and the scheduler call. The team signs in at the server's own
+name as at the club's once the site has `AUTH_TRUST_HOST` in place of `AUTH_URL` (`DECISIONS.md` §NNN;
+the order of that change: `SETUP.md` §51, 3).
 
 **The redirect URI must match what the application sends, character for character.** Add a new
 hostname to a Vercel project and you have created a second redirect URI that Zitadel has never
@@ -314,7 +317,7 @@ do.
 - [ ] Create the DNS record the provider's domain screen asks for. Do not guess the record
       type; use what the screen shows.
 - [ ] Set `APP_BASE_URL=https://qa.<domain>` in the QA application environment and restart.
-- [ ] Staff authentication QA: add the new callback and post-logout URLs and the new allowed origin. Auth.js derives these from `APP_BASE_URL`, so this is a configuration change and not a provider one.
+- [ ] Staff authentication QA: add the new callback and post-logout URLs and the new allowed origin. Auth.js derives these from the address the sign-in was opened at (§NNN), so this is a configuration change and not a provider one.
       Keep the old entries until step 4.
 - [ ] Verify HTTPS resolves and `/api/health` responds.
 - [ ] Verify staff login completes end to end.
@@ -346,7 +349,7 @@ do.
 - [ ] Set `APP_BASE_URL=https://<domain>` in the production application and restart.
 - [ ] The `www` to apex redirect exists — `yarn domain:bind` sets it on the host when it adds the
       apex; confirm with `curl -sI https://www.<domain>`, which answers 308 to the apex.
-- [ ] Staff authentication production: the same callback, post-logout and origin entries, derived from `APP_BASE_URL`.
+- [ ] Staff authentication production: the same callback, post-logout and origin entries, for the new address.
 
 ### Switching the canonical domain
 
@@ -438,9 +441,10 @@ one variable and two redirects.
 - [ ] Confirm production allows indexing and QA still does not.
 - [ ] Confirm runner profile pages still carry `noindex, nofollow` and are absent from the
       sitemap.
-- [ ] Remove the provider default hostnames from every allowlist.
-- [ ] Decide whether the default hostnames stay reachable. Recommended: no, otherwise they
-      are duplicate content.
+- [ ] Keep the hosts' own names on Zitadel's two lists (§ Staff sign-in), and remove them from every other allowlist.
+- [ ] Decide whether Vercel's default hostnames stay reachable. Recommended: no, otherwise they
+      are duplicate content. The server's own name on Azure stays: the jobs, the monitors and the
+      team's sign-in use it (§NNN), and it tells search engines to keep nothing (§1127).
 - [ ] Submit the production sitemap to Search Console.
 
 ### Step 5 — Records
@@ -836,7 +840,8 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
 
 1. **Is the site alive?** Open `/api/health` on production's own address on Azure, the one its jobs call
    (`SETUP.md` §40; QA's is beside it), which no registrar can hold. It answers with a `build` and a
-   baseline → the site is alive and **the name is the problem**: go on. It does not answer either
+   baseline → the site is alive and **the name is the problem**: go on; meanwhile the team can sign in and
+   work at that same address (§ Staff sign-in). It does not answer either
    → not this runbook: Azure's status page, the last **azure-site** run on `main`, and § The live site
    on Azure, and the way back.
 2. **Is the name in the registry?** dnschecker.org → `<domain>` (the apex) → type **A** →

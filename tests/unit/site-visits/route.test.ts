@@ -57,8 +57,26 @@ describe("§1126 the address a page tells it was opened", () => {
     expect(init?.headers).toEqual({ "content-type": "application/json" });
     const message = String(init?.body);
     expect(JSON.parse(message)[0].data.baseData.properties).toEqual({ page: "/ro/evenimente", source: "google" });
-    expect(JSON.parse(message)[0].tags).toEqual({ "ai.cloud.role": "site-qa", "ai.location.ip": "0.0.0.0" });
+    expect(JSON.parse(message)[0].tags).toEqual({ "ai.cloud.role": "site-qa", "ai.location.ip": "0.0.0.0", "ai.session.id": expect.any(String) });
     for (const secret of ["203.0.113.7", "secret", "iPhone", "Safari"]) expect(message).not.toContain(secret);
+  });
+
+  it("§NNN gives a visit's number to Azure alone: the same reader's next visit has another, a page inside one none, and the browser is told nothing", async () => {
+    const numbers: (string | undefined)[] = [];
+    for (const body of ['{"page":"/ro","start":{"source":"google"}}', '{"page":"/ro/evenimente"}', '{"page":"/ro","start":{"source":"google"}}']) {
+      state.later = [];
+      sent.mockClear();
+      const answer = await post(opened(body));
+      const number: string | undefined = JSON.parse(String(sent.mock.calls[0][1]?.body))[0].tags["ai.session.id"];
+      numbers.push(number);
+      expect([answer.status, await answer.text()]).toEqual([204, ""]);
+      expect([...answer.headers.keys()].sort()).toEqual(["cache-control", "x-robots-tag"]);
+    }
+    const [first, inside, next] = numbers;
+    expect(first).toMatch(/^[0-9a-f-]{36}$/);
+    expect(inside).toBeUndefined();
+    expect(next).toMatch(/^[0-9a-f-]{36}$/);
+    expect(next).not.toBe(first);
   });
 
   it("gives the same empty answer and passes on nothing for another site's page, a program, or a message that is not ours", async () => {

@@ -2962,8 +2962,13 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
    `/api/build-id` whether it lives, not `/api/health`, which says no for reasons a new server cures nothing of (the domain's renewal, a
    missing setting), and Azure replaces a server that says no for an hour. Request logs stay off, as Azure leaves them
    (`az monitor diagnostic-settings list --resource <the site's id>` answers `[]`): the privacy notice says how long the hosting keeps an address.
-3. **Its settings are the environment's Vercel variables** (Production), and one more: `AUTH_URL`, the same address as `APP_BASE_URL`, or nobody
-   can sign in. They are the club's secrets, so the owner sends them: from `.env.local` with the line a session prepares under `.private/`, or
+3. **Its settings are the environment's Vercel variables** (Production), and one more: `AUTH_TRUST_HOST=true`, or nobody can sign in. With it
+   the team signs in at the club's address and at the server's own, `https://<the app>.azurewebsites.net`, which still answers when the
+   club's name does not (`DECISIONS.md` §NNN); Zitadel must know both (`docs/RUNBOOKS.md` § Staff sign-in). **Not `AUTH_URL`**, which the two
+   sites were made with: while it is there, only the address it names can sign anybody in. To change a site over, in this order: a
+   release with §NNN is on it; the server's own address is on the application's two lists in Zitadel; `AUTH_TRUST_HOST=true` is added and `AUTH_URL`
+   deleted; `<each address>/api/auth/providers` names that same address. On a release before §NNN the same change would lock everybody out.
+   The settings are the club's secrets, so the owner sends them: from `.env.local` with the line a session prepares under `.private/`, or
    in the portal, on the app → Settings → «Environment variables». Never add `ApplicationInsightsAgent_EXTENSION_VERSION`: it starts
    Microsoft's own monitoring, which is billed. Nor `WEBSITE_RUN_FROM_PACKAGE`. Keep `WEBSITES_CONTAINER_START_TIME_LIMIT=600`, which the command put
    there: a first start takes up to four minutes, and Azure by itself waits 230 seconds.
