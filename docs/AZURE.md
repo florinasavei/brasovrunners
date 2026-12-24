@@ -697,8 +697,9 @@ And on the day the club's own domain was turned (2026-12-24, both records saved 
     Vercel, the odd one being a redirect's own text, and after the turn 78 of 78 pages were the same on both.
 14. **Azure's free certificates came the same quarter of an hour:** asked at 07:43, served on the `.com` by 07:48 and on `www` by
     07:51, good until 24 June 2027 and renewed by Azure. The uploaded one covered the minutes before.
-15. **The deep health answers 503, «degraded», until the jobs have called a fresh host once.** It was `ok` from 07:44, when the four
-    jobs had been moved; the ordinary run of 07:45 came to Azure by itself.
+15. **The deep health answered 503, «degraded», until the jobs had called a fresh host once.** It was `ok` from 07:44, when the four
+    jobs had been moved; the ordinary run of 07:45 came to Azure by itself. The same after the morning's release, when the backstop read
+    it six minutes in and mailed a false alarm; since §NNN a server that has just started counts the pinger's silence from its start.
 16. **The plan's memory is the figure to watch:** 74–76% at rest before that start and 83–86% after it, the site itself taking
     361–421 MB. The processor stood at 89% during the start and at 12–37% after.
 17. **A kept page is no slower than before:** 50–72 ms, against 56–101 from Vercel.

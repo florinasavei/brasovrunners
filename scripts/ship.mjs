@@ -11,7 +11,7 @@
  *   3. waits for `qa`'s docs-check run on that merge to complete (§504);
  *   4. only then opens (or takes) the `qa → main` release PR, so its run finds the tree tested;
  *   5. waits until GitHub would let it merge — the checks the base branch requires, never a Vercel
- *      status (§703) — and merges it;
+ *      status (§703), brought up to date first when `main` is ahead (§NNN) — and merges it;
  *   6. if the release changes a migration, approves the gated `migrate.yml` run (`DECISIONS.md` §31)
  *      and waits for it;
  *   7. waits until production's `/api/health` reports the new baseline.
@@ -197,6 +197,11 @@ async function mergeGate(pr, base) {
     polls: 180,
     onPoll: (judged, i, state) => {
       console.log(`  ${gateLine(judged, state)}`);
+    },
+    update: () => {
+      const { status, stderr } = spawnSync("gh", ["pr", "update-branch", pr], { encoding: "utf8" });
+      console.log(`  #${pr} is behind ${base}: ${status === 0 ? "brought up to date" : `could not be brought up to date — ${(stderr || "").trim()}`}`);
+      return status === 0;
     },
   });
   if (waited.status === "stopped") stop(`PR #${pr}: ${waited.judged.stop}`);

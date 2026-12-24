@@ -43,7 +43,7 @@ export function sourceLine(listed) {
 /**
  * @param {{ mergeStateStatus?: string, statusCheckRollup?: object[] }} pr
  * @param {string[] | null | undefined} requiredList what branch protection requires; null when unreadable
- * @returns {{ mergeable: boolean, waitingOn: { name: string, required: boolean }[], stop?: string }}
+ * @returns {{ mergeable: boolean, waitingOn: { name: string, required: boolean }[], behind?: true, stop?: string }}
  */
 export function judgeMergeGate(pr, requiredList) {
   const required = requiredContexts(requiredList);
@@ -53,7 +53,7 @@ export function judgeMergeGate(pr, requiredList) {
   const isRequired = (name) => required.some((r) => name === r || name.startsWith(`${r} `) || name.startsWith(`${r}/`));
 
   if (state === "DIRTY") return { mergeable: false, waitingOn: [], stop: "the pull request has conflicts with its base" };
-  if (state === "BEHIND") return { mergeable: false, waitingOn: [], stop: "the pull request is behind its base: update the branch" };
+  if (state === "BEHIND") return { mergeable: false, waitingOn: [], behind: true, stop: "the pull request is behind its base: update the branch" };
 
   const failed = entries.filter((e) => e.verdict === "bad" && isRequired(e.name)).map((e) => e.name);
   if (failed.length) return { mergeable: false, waitingOn: [], stop: `a required check failed: ${failed.join(", ")}` };
@@ -78,18 +78,30 @@ export function gateLine(judged, state = "") {
   return `waiting on: ${judged.waitingOn.map((w) => `${w.name} (${w.required ? "required" : "not required"})`).join(", ")}…`;
 }
 
+/** How many readings GitHub is given to show a branch it has just brought up to date (five minutes at one every thirty seconds). */
+const UPDATE_POLLS = 10;
+
 /**
  * Polls `read()` (returning `{ pr, required }`) until the PR is mergeable or the gate stops, or the polls run out.
  * Returns `{ status: "mergeable" | "stopped" | "timeout", judged }`.
+ *
+ * A PR behind its base is brought up to date once by `update` (true when GitHub took it) and waited for (§NNN): each
+ * release leaves `main` one merge ahead of `qa`, and `main` takes an up-to-date branch only, where ten releases stopped
+ * between 17 November and 24 December 2026. What `main` alone had is then tested on the branch before it merges. Without
+ * `update`, or when it fails, or still behind after it, the gate stops as before.
  * @param {() => { pr: object, required: string[] | null }} read
- * @param {{ sleep: (seconds: number) => Promise<unknown>, every?: number, polls?: number, onPoll?: (judged: ReturnType<typeof judgeMergeGate>, i: number, state: string) => void }} options
+ * @param {{ sleep: (seconds: number) => Promise<unknown>, every?: number, polls?: number, onPoll?: (judged: ReturnType<typeof judgeMergeGate>, i: number, state: string) => void, update?: () => boolean }} options
  */
-export async function waitForMergeGate(read, { sleep, every = 30, polls = 180, onPoll = () => {} }) {
+export async function waitForMergeGate(read, { sleep, every = 30, polls = 180, onPoll = () => {}, update = () => false }) {
+  /** @type {ReturnType<typeof judgeMergeGate>} */
   let judged = { mergeable: false, waitingOn: [] };
+  let updatedAt = null;
   for (let i = 0; i < polls; i++) {
     const { pr, required } = read();
     judged = judgeMergeGate(pr, required);
-    if (judged.stop) return { status: "stopped", judged };
+    if (judged.behind && updatedAt === null && update()) updatedAt = i;
+    const updating = judged.behind && updatedAt !== null && i - updatedAt < UPDATE_POLLS;
+    if (judged.stop && !updating) return { status: "stopped", judged };
     if (judged.mergeable) return { status: "mergeable", judged };
     onPoll(judged, i, String(pr.mergeStateStatus ?? ""));
     if (i < polls - 1) await sleep(every);
