@@ -104,7 +104,8 @@ export type DayOptions = {
   /**
    * False only where a header around the date already names the year — a month's calendar
    * grid — or where the date is within the coming twelve months and the row is too narrow for
-   * the year: a listing card's phone width (§366). Everywhere else a date carries its year.
+   * the year: a listing card's phone width (§366); and under a chart's line, which says a year once,
+   * when there are two (§1133). Everywhere else a date carries its year.
    */
   year?: boolean;
   /**

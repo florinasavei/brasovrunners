@@ -3,7 +3,7 @@
  * Ship one small batch to production, end to end — the release step of `docs/DISPATCHER.md`.
  *
  * Usage: yarn ship <batch PR> <new baseline> <previous baseline> "<release title>"
- *        yarn ship 163 BR-V5.98-2026-12-24 BR-V1.81-2026-09-24 "the listing cards and the partner marker"
+ *        yarn ship 163 BR-V5.99-2026-12-24 BR-V1.81-2026-09-24 "the listing cards and the partner marker"
  *
  *   1. waits until production reports the previous baseline: one release at a time;
  *   2. waits for the batch PR's checks to settle (§426), stops unless green, merges it into `qa`
@@ -261,7 +261,8 @@ if (batchInfo.state === "MERGED" && batchInfo.baseRefName === "qa") {
 } else if (batchInfo.state === "MERGED") {
   stop(`PR #${PR} is already merged, but into ${batchInfo.baseRefName}, not qa`);
 } else {
-  await settledChecks(PR);
+  // Vercel is the spare since December 2026 and its account is blocked at times: its red is named, as at the release PR (§703, §1133).
+  await settledChecks(PR, { tolerate: /^Vercel\b/i });
   await merge(PR);
   batchMerge = gh("pr", "view", PR, "--json", "mergeCommit", "-q", ".mergeCommit.oid");
 }

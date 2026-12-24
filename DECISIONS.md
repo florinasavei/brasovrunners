@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.98-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V5.99-2026-12-24 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.98-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33338,3 +33338,19 @@ calling on time. An alarm that cries over good news is an alarm people learn to 
 plain restart. Loosening `main`'s rule about up-to-date branches: it is what makes the tree that was tested the tree that goes live.
 
 Baseline `BR-V5.98-2026-12-24`.
+
+## 1133. The charts of «SEO» name every day, the team signs in at the server's own address too, and Azure's «Sessions» counts visits
+
+**The owner, 24 December 2026,** three things within the hour: over a picture of «Evoluția», fourteen days with three dates under them, «here on the chart I should see all days»; that the sign-in «should also work for» the server's own address on Azure, «not just for the default domain»; and over Azure's own «Sessions», which said «1 sessions», «basically I wanna monitore more using app insinghts».
+
+**Decision: the dates under the line.** On «Google» and on «Vizitatori» every point has a small mark and its date under it, written as long as the width allows: «mar., 8 dec.», then «8 dec.», then the number alone, with the month under the line's first day, under each first of a month and under the chosen period's first day, which is bold. Fourteen days are all there on a phone. Where not even the numbers fit, one day in so many is written, counted from the chosen period's first day, so that this one always is. Past 120 days the line is by the week and a date is the week's first day; a line that passes from one year to the next says each year once. The server does not know the width, so it writes every way of saying the dates that a screen may need, and the page's CSS shows the longest that fits (container queries): no script and no library, as §1124 decided. Hovering, the names and the figures are as they were. Measured in a browser every ten pixels from 320 to 2670, in both languages and with letters up to half as large again: no two dates touch and none leaves its card (`modules/seo/trend-axis.ts`).
+
+**Decision: the sign-in at the server's own address.** That address still answers when the club's name does not, and now the team can sign in there too. It takes this code first and then a setting, on each site: `AUTH_TRUST_HOST=true` in place of `AUTH_URL`, which ties the sign-in to one address (the order: `SETUP.md` §51, 3). The setting alone would have locked everybody out at both addresses: a server of our own knows itself as `0.0.0.0` (§1127), and there Auth.js would send whoever comes back from Zitadel. So Auth.js is told where the visitor is (`staff-identity/sign-in-address.ts`): at the server's own address when the request names it, and at the site's public address for any other name. While `AUTH_URL` is still set, nothing changes; who may sign in is decided as before, by the list of the staff. On 24 December a whole sign-in and sign-out was walked at both addresses, with these lines and without them, through a made-up issuer on the development machine. `yarn infra` gives a new copy of the site the new setting.
+
+**Decision: Azure's «Sessions».** The message that begins a visit carries a random number, drawn by the server as it sends the message, used once, and kept nowhere but in Azure, with that one message, for 90 days. The browser is told nothing and keeps nothing, and two visits of one person have two numbers with nothing between them. So the privacy notice's words stay as they are and stay true: the site still cannot know whether two visits are the same person's. «Vizitatori» counts as before. A page opened inside a visit has no number, because nothing here knows which visit it goes on with: Azure counts «no number» as one session more, and its «Users» goes on saying 1 (`docs/AZURE.md` Part 7).
+
+**Done the same day: the live site's data moved to Azure**, at 12:14, two days before the earliest night §1126 to §1129 had planned, on the owner's word. Both sites and both databases are there now; the production data left at Neon is locked and goes by 7 January 2027, as the privacy notice promises. How it was done, what was measured and what must never be done to that server: `docs/AZURE.md` Part 2 § Production's move, 24 December 2026.
+
+**Refused.** Slanted dates, a chart that scrolls sideways, a year on every date, a script or a library for the axis. `AUTH_TRUST_HOST` without the code beside it, and believing whatever address a request names: a header is anybody's to write. A cookie, Microsoft's own browser library or a number for the reader, which would make «Sessions» and «Users» exact: the site counts visits and knows nobody (§1126).
+
+Baseline `BR-V5.99-2026-12-24`.

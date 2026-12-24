@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { PageView } from "./domain/view";
 
 /**
@@ -32,13 +33,20 @@ export function insightsOf(connectionString: string | undefined): Insights | nul
 /** The address Azure is told the reader has. Left out, it would write down the place of whoever sent the message: this server. */
 const NO_ADDRESS = "0.0.0.0";
 
-/** One page view as Application Insights takes it. `baseUrl` is the site's own, `role` the environment's name. */
+/**
+ * One page view as Application Insights takes it. `baseUrl` is the site's own, `role` the environment's name.
+ *
+ * The one that begins a visit carries a number of its own, which is what Azure's «Sessions» counts (§1133; it said «1 sessions» while
+ * none had any). It is the message's, not the reader's: drawn here as the message is sent, never used again, kept nowhere else and never
+ * told to the browser, so two visits of one person have two numbers with nothing between them. A page opened inside a visit has none,
+ * because nothing here knows which visit that is.
+ */
 export function envelopeOf(view: PageView, insights: Pick<Insights, "key">, { at, baseUrl, role }: { at: Date; baseUrl: string; role: string }) {
   return {
     name: "Microsoft.ApplicationInsights.PageView",
     time: at.toISOString(),
     iKey: insights.key,
-    tags: { "ai.cloud.role": role, "ai.location.ip": NO_ADDRESS },
+    tags: { "ai.cloud.role": role, "ai.location.ip": NO_ADDRESS, ...(view.start ? { "ai.session.id": randomUUID() } : {}) },
     data: {
       baseType: "PageViewData",
       baseData: {

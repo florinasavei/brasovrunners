@@ -89,7 +89,8 @@ its row in `docs/AZURE.md`, and its lines (`AZURE_PG_<NAME>_…`, `DATABASE_URL_
   migrations use (`gh secret set DATABASE_URL --env <name>`).
 - **GitHub's identity**, deleted by itself, leaves its right behind, and Azure refuses the new one («RoleAssignmentUpdateNotPermitted»): in the
   portal, on the site → «Access control (IAM)» → «Role assignments», remove the one of «Identity not found», and run it again.
-- **All of a region** is not covered here. While the database answers, the spare on Vercel does too (`docs/AZURE.md` Part 3 § The seat).
+- **All of a region** is not covered here. While the database answers, the spare on Vercel can stand in for the site alone, once Vercel has
+  switched it on again and production's project there has the new database's address (`docs/AZURE.md` Part 3 § The seat).
 
 `qa` also needs the group `rg-<club>-shared`, where its server stands.
 

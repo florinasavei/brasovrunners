@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.98-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V5.99-2026-12-24 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.98-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3089,6 +3089,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 79. Given the platform's template of `STAFF_DATA_AGREEMENT`, then its section 10 says, in Romanian and English, that the undertaking is accepted electronically at every sign-in while a version the club approved is in force, each acceptance recorded with the sign-in it answers, and a new version accepted again before working on — never «la prima intrare» or once —; a version approved before keeps its words until the club approves the regenerated draft, which no agent approves and no seed writes (2026-11-20, `DECISIONS.md` §1026).
 80. No public page counts a visit until the privacy notice in force names the counting (`{{siteVisits}}`) in every language. What a page then sends is its own public address and, on a visit's first page, a source from the platform's list or another site's name — never a query, a token, the reader's address, their browser or a number for them — and a browser with «Global Privacy Control» or «Do Not Track» on sends nothing (2026-12-22, `DECISIONS.md` §1126).
 81. Given the privacy notice's template, in both languages, then section 6 names Microsoft for the site and the database, in Warsaw or Dublin, with Vercel and Neon as the standby once each has moved (2026-12-22, `DECISIONS.md` §1127).
+82. Extends criterion 80, whose page goes on sending no number. Given a page view that begins a visit, when the server passes it on, then the message carries a random number drawn for it alone: the next visit has another, whoever makes it, and a page opened inside a visit has none; the browser's answer has no body, no cookie and no number, and «Vizitatori» counts as before. Verification: unit `tests/unit/site-visits/azure.test.ts`, `tests/unit/site-visits/route.test.ts` (2026-12-24, `DECISIONS.md` §1133).
 
 **Verification:** integration `legal/versions.test.ts`; unit `legal/inline.test.ts`; e2e `legal-pages.spec.ts`
 
@@ -4131,6 +4132,7 @@ When nothing needs changing, the page says "nothing to change" and no audit row 
 43. Given the club's logo, then its sources are the drawing alone in `public/brand/` — no metadata, no hidden layer, no comment — named by `club/club.json`'s `logo` with their frames; the palette's `primary` is the colour the logo draws with; `yarn brand:assets` writes from them every raster, the «PR Kit»'s files (each the club's own file at 200 mm, the black `src` made black, the white on colour `onPrimary` when given) and the tab's `icon.svg` and `favicon.ico` from the emblem; and every size computed from the logo follows its proportion — this amends criterion 38's numbers written by hand before and replaces criterion 42 (2026-12-10, `DECISIONS.md` §1098). Verification: `tests/unit/theme/{brand,brand-kit,logo-ratio}.test.ts`, `tests/unit/club/club-config.test.ts`.
 44. Given a build with `BUILD_STANDALONE=1`, then Next packs its own server, every answer carries `Strict-Transport-Security` for two years, an answer at any host but `APP_BASE_URL`'s also carries `X-Robots-Tag: noindex, nofollow`, and a build that is not told `APP_BASE_URL` is refused; given a build without it, then nothing of this is there (2026-12-22, `DECISIONS.md` §1127).
 45. Given an event's square picture (`/share-image`), when it is asked twice, then the second answer is the kept copy, as for the Open Graph one, and a save of the event expires it. Given several pictures asked for at once, the event's two, race numbers or badges, then one is drawn at a time over the whole server: one that fails keeps nobody waiting, and one that hangs holds its turn for thirty seconds at most (2026-12-23, `DECISIONS.md` §1129).
+46. Given a site on Azure App Service with `AUTH_TRUST_HOST=true` and no `AUTH_URL`, when a staff member signs in at the site's public address or at the server's own (`WEBSITE_HOSTNAME`), then the provider is told, and sends them back to, the address they opened; a request that names any other host is taken for the public address, and nothing else in it changes; with `AUTH_URL` set, or on any other host, everything is as before. Verification: unit `tests/unit/staff/sign-in-address.test.ts`, `tests/unit/scripts/infra.test.ts` (2026-12-24, `DECISIONS.md` §1133).
 
 **Verification:** integration `hosting/portability.test.ts`; deployment checklist
 

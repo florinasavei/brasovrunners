@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.98-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V5.99-2026-12-24 -->
 
 # Brașov Runners Platform
 
-**Baseline `BR-V5.98-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 > **Write code once, run forever, always vibe.**
 
@@ -24,8 +24,8 @@ The project is intentionally one maintainable Next.js modular monolith. It shoul
 | Baseline | The `PROJECT_BASELINE` marker on line 1 of every root document; `MANIFEST.txt` repeats it. `docs:check` rejects a mismatch or a stale copy anywhere else. |
 | Repository | [`florinasavei/brasovrunners`](https://github.com/florinasavei/brasovrunners); to be transferred to a club-owned organization before handover |
 | Code | M1 complete in code. Public event pages; a backoffice where an organizer creates, duplicates, configures, previews, publishes, archives and deletes a race, with every column an organizer owns and both languages going live together; staff sign-in through Auth.js and Zitadel; the full registration lifecycle — submission, email confirmation, the declaration hold, capacity, the waiting list, self-unregistration — proven against real PostgreSQL under concurrent load; versioned legal documents, with clearly marked sample text everywhere but production and no invented text there at all; ten transactional message types through the outbox; a registrations backoffice that can enter, rename and cancel a registration — and nothing else — each with an audit row, and a CSV export and labelled test registrations for exercising the queue. Registration is reachable from the public pages, and a public participant list exists and is switched off everywhere until the club's approved privacy notice describes it. See [`DECISIONS.md`](./DECISIONS.md) §26–§34. |
-| Priority | Account creation and DevOps, not application code: DNS for the club's `.com` domain (bought 2026-09-16; a `.ro` follows in a year — [`DECISIONS.md`](./DECISIONS.md) §55), a Mailgun sending domain verified on it, a production Zitadel application, the first release PR, and the club's approved privacy notice and declaration text. The production Vercel and Neon projects exist and track `main` |
-| Now | QA and production use separate Neon projects in Frankfurt under the **Launch** usage-based plan (upgraded 2026-09-22). The first 1.8 CU-hours cost $0.19; at 1.8 CU-hours a day the compute projection is about $5.72 for 30 days, before storage and restore history. Launch has no 100-CU-hour shutdown; which plan `/devs` and `/admin/tasks` read the month against is a setting on `/admin/tasks` → Costuri (`DECISIONS.md` §306). The owner will review invoices and usage in December 2026 and may return to Free; nothing changes automatically. See [`SETUP.md`](./SETUP.md) §25 and [`docs/PLATFORM.md`](./docs/PLATFORM.md). Production is live on the club domain; `WEEKEND.md` records the narrower pilot this replaced. |
+| Priority | Account creation and DevOps, not application code: DNS for the club's `.com` domain (bought 2026-09-16; a `.ro` follows in a year — [`DECISIONS.md`](./DECISIONS.md) §55), a Mailgun sending domain verified on it, a production Zitadel application, the first release PR, and the club's approved privacy notice and declaration text. The production site and its database are on Azure since 2026-12-24 ([`docs/AZURE.md`](./docs/AZURE.md)) |
+| Now | Production is live on the club domain. **Both sites and both databases are on Azure**, in the EU, paid from the club's nonprofit grant: a small server and a PostgreSQL server for each environment, QA's database since 2026-12-17, its site since 2026-12-23, production's site and database since 2026-12-24. Neon, which held the data until then, only holds production's old copy, locked, until it is deleted by 2027-01-07; Vercel, the host until then, is on its free plan and is the spare. See [`docs/AZURE.md`](./docs/AZURE.md), [`docs/PLATFORM.md`](./docs/PLATFORM.md) and [`SETUP.md`](./SETUP.md) §51. `WEEKEND.md` records the narrower pilot this replaced. |
 | History | [`CHANGELOG.md`](./CHANGELOG.md), one entry per baseline |
 | Open questions | Owner decisions in [`BUSINESS.md`](./BUSINESS.md) §9; provisional baseline decisions in [`DECISIONS.md`](./DECISIONS.md) §6 |
 
@@ -140,7 +140,7 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`docs/PRACTICES.md`](./docs/PRACTICES.md) | Practice guides and checklists: code priorities, delivery, mobile-first, SEO, AIO, accessibility, performance, editorial, launch. Guidance, not authority |
 | [`docs/brand/README.md`](./docs/brand/README.md) | The club's logo, kit photograph and display typeface: what each file is, which of the two blues is authoritative, and why the kit font cannot set a Romanian word |
 | [`docs/PLATFORM.md`](./docs/PLATFORM.md) | Every account the platform runs on: plan, what it holds, who can recover it, and **what its limits stop the club from doing**. Operational fact, not authority; no secret and no hostname |
-| [`docs/AZURE.md`](./docs/AZURE.md) | The plan (2026-11-08) to move the application's email and the database to Azure under the nonprofit grant: what moves and what stays, the grant's renewal risk, the gates, the owner's portal clicks, the code, the data move and the rollback. A plan, not a record of what runs |
+| [`docs/AZURE.md`](./docs/AZURE.md) | The move to Azure under the nonprofit grant, planned on 2026-11-08 and made in December 2026: the two databases (Part 2) and the two sites (Part 3), each with the record of its move, what it taught and the way back; the email and the members' sign-in, which have not moved; the grant's balance and its renewal; the counting of the visits |
 | [`docs/QUEUE.md`](./docs/QUEUE.md) | The work queue: what the owner asked for, what is being built, what waits on the owner, and what shipped in which baseline — updated with every batch. A list, not authority: the decisions are in `DECISIONS.md` The release plan — what V2.13, V2.14, V2.15 and V2.16 carry — is at its top; the backoffice shows the same page on the Tasks screen, under its Application tab. |
 | [`docs/DISPATCHER.md`](./docs/DISPATCHER.md) | How one orchestrating session runs the queue through subagents: the prompt to start it, the loop, which Claude model each kind of task gets, the usage bands, the machine's limits, and a card per kind of work. Its workflows are `.claude/workflows/br-chain.js` and `br-fix-round.js` (`DECISIONS.md` §368) |
 | [`docs/RUNBOOKS.md`](./docs/RUNBOOKS.md) | Three runbooks: [repository bootstrap](./docs/RUNBOOKS.md#repository-bootstrap) for the first push, [domain binding](./docs/RUNBOOKS.md#domain-binding) at the end of M1, [legal document version](./docs/RUNBOOKS.md#legal-document-version) whenever approved wording changes, [race results: registering the finishers](./docs/RUNBOOKS.md#race-results-registering-the-finishers) for race day and after |
@@ -421,11 +421,11 @@ people screenshot.
 **PostgreSQL with Drizzle ORM.** A real relational database because the hard part of this
 product is correctness under concurrency — two people claiming the last place at the same
 instant — and that is what database transactions are for. Drizzle keeps the SQL visible instead
-of hiding it behind magic. Hosted on **Neon Launch** (Frankfurt) in QA and production; a local Docker
-container for development.
+of hiding it behind magic. Hosted on **Azure Database for PostgreSQL** since December 2026, a server
+each for QA and production, in the EU; a local Docker container for development.
 
 **Azure App Service** hosts it since December 2026, one server per environment, in the EU; **Vercel**, its
-host until then, is still built at every release as the spare. The application stays portable by
+host until then, stays as the spare, on its free plan. The application stays portable by
 rule: it must build and run as an ordinary Node server on any host, and no Vercel-only API is
 allowed anywhere in the code. Moving hosts should be a configuration change, not a rewrite.
 
@@ -449,7 +449,7 @@ email now exist — see [`DECISIONS.md`](./DECISIONS.md) §26 and the current-st
 | UI | Material UI 9 + Emotion | Official App Router integration; custom club theme |
 | Rich-text editor | Tiptap open-source core | JSON is the canonical editorial body — not built yet |
 | Internationalization | next-intl 4 | `ro` default and `en`; localized paths; no cross-locale fallback |
-| Database | PostgreSQL + Drizzle ORM | Separate Neon Launch projects in QA and production, Docker locally |
+| Database | PostgreSQL + Drizzle ORM | Azure Database for PostgreSQL, a separate server in QA and production; Docker locally |
 | Validation | Zod | At every boundary, including environment variables |
 | Hosting | Azure App Service, Warsaw; Vercel is the spare | One server per environment; portable by rule |
 | Domain / DNS | The club's registrar; a `.com` first, a `.ro` added later | Exactly one canonical host, every other domain redirects to it, switched by `yarn domain:bind`; see [`SETUP.md`](./SETUP.md) §26 |
@@ -497,13 +497,14 @@ Rules:
 
 ### Hosting rule
 
-Vercel is the V1 application host, one project per environment. Keep the application portable: it must build with `yarn build`, start with `yarn start`, use the runtime `PORT`, and use no Vercel-only runtime API. Vercel itself never runs `yarn start` — it builds serverless functions — so CI must exercise that contract, or a portability regression stays invisible until a host change (BR-REQ-101-01).
+Azure App Service is the application's host since December 2026, one server per environment; Vercel, the V1 host, is the spare, one project per environment. Keep the application portable: it must build with `yarn build`, start with `yarn start`, use the runtime `PORT`, and use no Vercel-only runtime API. Neither host runs `yarn start` — Azure starts Next's own packed server, Vercel builds serverless functions — so CI must exercise that contract, or a portability regression stays invisible until a host change (BR-REQ-101-01).
 
-Use two Vercel projects from the same repository:
+Each branch has its app on Azure and its project on Vercel, from the same repository:
 
 ```text
-brasov-runners-qa          <- qa branch   <- QA host
-brasov-runners-production  <- main branch <- production host
+              on Azure, which answers        on Vercel, the spare
+qa branch     app-brasovrunners-qa           brasov-runners-qa          <- QA host
+main branch   app-brasovrunners-production   brasov-runners-production  <- production host
 ```
 
 Hostnames are deliberately not written into this document. Both applications run on
@@ -526,7 +527,7 @@ Time-driven work such as email-outbox retries and waitlist/hold expiry must be i
 | --- | --- | --- |
 | Local | Daily development | Local PostgreSQL, the development staff switcher, captured email, local/fake storage |
 | Test | CI and automated integration tests | Disposable PostgreSQL and fake/capture adapters |
-| QA | Integrated testing and club acceptance | Dedicated Neon and R2, allowlisted or captured email, staff sign-in through its own Zitadel application; synthetic data only |
+| QA | Integrated testing and club acceptance | Dedicated database and R2, allowlisted or captured email, staff sign-in through its own Zitadel application; synthetic data only |
 | Production | Live website | Dedicated production resources and authorized real data |
 
 `APP_ENV` distinguishes these environments. `NODE_ENV` is not used as the environment identity.

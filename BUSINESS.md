@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.98-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V5.99-2026-12-24 -->
 
 # Brașov Runners — Business Guide
 
-**Baseline `BR-V5.98-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Club organizers, event coordinators, content contributors, sponsors, and other non-technical stakeholders.
@@ -1110,18 +1110,18 @@ The club must approve:
 
 Brașov Runners should own the domain, hosting, repository, database, staff authentication, email service, and media storage accounts. A freelancer may be granted access but must not become the only person capable of recovering the platform.
 
-The V1 application host is Vercel, with one QA project and one production project. This is an operational choice, not a product dependency: changing hosting later must not change registration, waiting-list, declaration, CMS, profile, or participant behavior.
+The application's host is Azure App Service since December 2026, one server for QA and one for production; Vercel, the V1 host, stays as the spare. This is an operational choice, not a product dependency: changing hosting later must not change registration, waiting-list, declaration, CMS, profile, or participant behavior.
 
-QA and production have separate Neon database projects under the Launch usage-based plan. The
-club pays for what the databases use rather than working against the former Free plan's monthly
-compute cutoff. The cost screen must name the plan that is actually active and show usage as
-money; it must not present the old 100-CU-hour allowance as a current outage threshold. Launch is
-appropriate while the club values low cost over a contractual availability promise. Move to a
-plan with an SLA or additional security controls only when the club decides those guarantees are
-worth their higher compute rate, not merely because a quiet database accumulated ordinary use.
-Launch may be temporary: the owner will review the actual invoices and operational need in
-December 2026 and may return the account to Free. That is a decision checkpoint, not an automatic
-downgrade; the site remains on Launch until the owner explicitly changes it.
+QA and production have separate database servers, on Azure since December 2026: the smallest size
+offered there, paid from the nonprofit grant, each keeping its last 14 days so that any moment of
+them can be brought back. The small server is appropriate while the club values low cost over a
+contractual availability promise. Move to a size or a plan with stronger guarantees or additional
+security controls only when the club decides those guarantees are worth their higher price, not
+merely because a quiet database accumulated ordinary use. The cost screen must name the plan that
+is actually active and show usage as money; it must not present the 100 CU-hours of Neon's Free
+plan as a current outage threshold. Neon held both databases until then. The checkpoint set for
+December 2026, whether its account returns to Free, is settled by the move: no site depends on it
+any more, and the owner puts it on Free.
 
 The public domain and normal DNS stay with the club's registrar, which may change. Cloudflare is used for R2 media storage and does not need to control the main site's DNS unless a later feature requires it.
 

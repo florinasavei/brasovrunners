@@ -240,7 +240,7 @@ export default async function VisitsPage({ params, searchParams }: Props) {
                   name={t(`visits.trend.${measure}`)}
                   tip={pointTip}
                   figure={count}
-                  date={day}
+                  locale={locale}
                   data-testid={`visits-trend-${measure}`}
                 />
               ))}

@@ -2,7 +2,7 @@
 
 # Practice guides
 
-**Baseline `BR-V5.98-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 ## About these guides

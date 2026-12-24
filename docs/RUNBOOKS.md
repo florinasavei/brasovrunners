@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V5.98-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -14,6 +14,8 @@
 | [Deploy a release](#deploy-a-release) | Every merge to `qa`, and every promotion to `main` |
 | [Release from the phone](#release-from-the-phone) | A release with the PC off — the owner on holiday, GitHub's app in hand |
 | [Copy an event from production to QA and back](#copy-an-event-from-production-to-qa-and-back) | A change to a live event is to be tried and approved on QA first, then brought back |
+| [The database does not answer](#the-database-does-not-answer) | The deep health or an email from Azure says so; kept pages still show, and whatever is made for one person fails |
+| [Restoring production's database](#restoring-productions-database) | Rows were deleted or changed by mistake, and the audit trail cannot put them back |
 | [The live site on Azure, and the way back](#the-live-site-on-azure-and-the-way-back) | Azure does not answer and the site has to come from Vercel again; or a page here says «Vercel» about what visitors see |
 | [The domain stops answering](#the-domain-stops-answering) | The site, the backoffice and QA «cannot be found» at once; the monitor on the public name is red |
 | [The raffle on race day: drawing the winner](#the-raffle-on-race-day-drawing-the-winner) | An event's raffle is drawn: the numbers, the file for random.org, the winner by number |
@@ -94,11 +96,14 @@ And these, which differ:
 | | QA | Production |
 | --- | --- | --- |
 | Development Mode | **on** — only so `http://localhost` is accepted | **off** |
-| Redirect URIs | `https://qa.<domain>/api/auth/callback/zitadel`, `https://<the qa provider host>/api/auth/callback/zitadel`, `http://localhost:47821/api/auth/callback/zitadel` | `https://<domain>/api/auth/callback/zitadel`, `https://<the production provider host>/api/auth/callback/zitadel` |
-| Post Logout URIs | `https://qa.<domain>`, `https://<the qa provider host>` | `https://<domain>`, `https://<the production provider host>` |
+| Redirect URIs | `https://qa.<domain>/api/auth/callback/zitadel`, `https://<the qa app>.azurewebsites.net/api/auth/callback/zitadel`, `https://<the qa provider host>/api/auth/callback/zitadel`, `http://localhost:47821/api/auth/callback/zitadel` | `https://<domain>/api/auth/callback/zitadel`, `https://<the production app>.azurewebsites.net/api/auth/callback/zitadel`, `https://<the production provider host>/api/auth/callback/zitadel` |
+| Post Logout URIs | `https://qa.<domain>`, `https://<the qa app>.azurewebsites.net`, `https://<the qa provider host>` | `https://<domain>`, `https://<the production app>.azurewebsites.net`, `https://<the production provider host>` |
 
-Keep the provider hostname in both lists alongside the club's domain. It is what still works when
-DNS has a bad day, and it is the host the smoke check and the scheduler call.
+Keep the hosts' own names in both lists alongside the club's domain: the server's on Azure, and
+Vercel's, the spare (`<the … provider host>` above). They are what still works when DNS has a bad day,
+and the first is the one the smoke check and the scheduler call. The team signs in at the server's own
+name as at the club's once the site has `AUTH_TRUST_HOST` in place of `AUTH_URL` (`DECISIONS.md` §1133;
+the order of that change: `SETUP.md` §51, 3).
 
 **The redirect URI must match what the application sends, character for character.** Add a new
 hostname to a Vercel project and you have created a second redirect URI that Zitadel has never
@@ -183,7 +188,8 @@ insert into staff_users (email, display_name, role)
 values ('<the administrator address>', '<their name>', 'SUPERADMIN');
 ```
 
-Run it in the Neon console's SQL Editor, against that environment's project. Every later
+Run it with `psql` against that environment's own database, at the address its site reads
+(`DATABASE_URL`); both are on Azure since December 2026. Every later
 colleague is invited from `/admin/staff` normally.
 
 ### Verifying, without guessing
@@ -314,7 +320,7 @@ do.
 - [ ] Create the DNS record the provider's domain screen asks for. Do not guess the record
       type; use what the screen shows.
 - [ ] Set `APP_BASE_URL=https://qa.<domain>` in the QA application environment and restart.
-- [ ] Staff authentication QA: add the new callback and post-logout URLs and the new allowed origin. Auth.js derives these from `APP_BASE_URL`, so this is a configuration change and not a provider one.
+- [ ] Staff authentication QA: add the new callback and post-logout URLs and the new allowed origin. Auth.js derives these from the address the sign-in was opened at (§1133), so this is a configuration change and not a provider one.
       Keep the old entries until step 4.
 - [ ] Verify HTTPS resolves and `/api/health` responds.
 - [ ] Verify staff login completes end to end.
@@ -346,7 +352,7 @@ do.
 - [ ] Set `APP_BASE_URL=https://<domain>` in the production application and restart.
 - [ ] The `www` to apex redirect exists — `yarn domain:bind` sets it on the host when it adds the
       apex; confirm with `curl -sI https://www.<domain>`, which answers 308 to the apex.
-- [ ] Staff authentication production: the same callback, post-logout and origin entries, derived from `APP_BASE_URL`.
+- [ ] Staff authentication production: the same callback, post-logout and origin entries, for the new address.
 
 ### Switching the canonical domain
 
@@ -438,9 +444,10 @@ one variable and two redirects.
 - [ ] Confirm production allows indexing and QA still does not.
 - [ ] Confirm runner profile pages still carry `noindex, nofollow` and are absent from the
       sitemap.
-- [ ] Remove the provider default hostnames from every allowlist.
-- [ ] Decide whether the default hostnames stay reachable. Recommended: no, otherwise they
-      are duplicate content.
+- [ ] Keep the hosts' own names on Zitadel's two lists (§ Staff sign-in), and remove them from every other allowlist.
+- [ ] Decide whether Vercel's default hostnames stay reachable. Recommended: no, otherwise they
+      are duplicate content. The server's own name on Azure stays: the jobs, the monitors and the
+      team's sign-in use it (§1133), and it tells search engines to keep nothing (§1127).
 - [ ] Submit the production sitemap to Search Console.
 
 ### Step 5 — Records
@@ -716,11 +723,38 @@ watch over production's jobs and outbox (§874). It reads `/api/health?deep=1` *
 - **«email outbox is stalled»** — a message is deferred by the provider's allowance, overdue or failed
   (`modules/notifications/health.ts`). Open `/devs` → outbox: deferred rows go at the allowance reset, overdue rows mean
   the outbox job is not running (the pinger, as above), failed ones need «Reîncearcă emailurile eșuate».
-- **«database does not answer» / the Neon budget** — § Neon suspended a project, below.
+- **«database does not answer»** — § The database does not answer, below. The line goes on to speak of Neon's quota, which stops
+  neither site since 2026-12-24; for the same reason its «Neon budget» reads «unknown», and that is right.
 - **A `::warning::` «production is not configured»** is not red: `PRODUCTION_APP_BASE_URL` or `PRODUCTION_JOB_SECRET` is
   empty and nothing is watching or poking production — `SETUP.md` §40 step 3.
 
+## The database does not answer
+
+Both databases are on Azure Database for PostgreSQL, QA's since 2026-12-17 and production's since 2026-12-24 (`docs/AZURE.md` Part 2). There
+is no monthly quota there and nothing sleeps, so there is nothing to raise and nothing to wake: a database that does not answer is down, full, or
+refuses the address it is asked at. What it looks like: `/api/health?deep=1` names the database, kept pages still show while the backoffice, a sign-in
+and a registration fail, and for production Azure emails the owner («Baza de date nu raspunde», «Baza de date se umple», «Baza de date are
+prea multe conexiuni»: `infra/alerts.bicep`).
+
+1. **Look at the server.** Azure Portal, through the club's own tenant (`docs/AZURE.md` § Access) → `psql-brasovrunners-production-polandcentral`, or
+   QA's, `psql-brasovrunners-qa-northeurope` → «Overview»: does it run? «Resource health»: is the trouble Microsoft's? Then there is nothing to do but wait.
+2. **Is it full?** The same page → «Metrics»: storage (at 95% the server only reads, though it grows by itself before that), active connections (the
+   site may open ten, the server takes 35), memory.
+3. **Restart it**, when it runs and still does not answer: «Overview» → «Restart». It keeps its place. **Never «Stop», and never another size, on production's
+   server:** Warsaw had no room for another one in December 2026, so a server that lets go of its place may not get it back.
+4. **«password authentication failed»**: the address is not the database's own any more. Two places hold it and both must say the one kept in the club's key
+   vault (`docs/AZURE.md` Part 6): `DATABASE_URL` in the site's settings (App Service → the app → Settings → «Environment variables»; saving starts the site
+   afresh by itself) and `DATABASE_URL` in GitHub's environment of the same name, which the migrations use. The migration's own log says to copy it from
+   Neon: those words are older than the move.
+5. **It answers, and what it holds is wrong**: § Restoring production's database, below. **It is gone altogether**: `infra/README.md` § If something ever has to be
+   made again.
+
+Then finish what failed: the run of `migrate.yml` or of **azure-site** once more, and the label `ship` again if a release stopped.
+
 ## Neon suspended a project
+
+**Neither site reads Neon since 2026-12-24**, so this stops nothing of the club's: for QA or for production, § The database does not answer,
+above. What follows is for a deployment whose database is on Neon.
 
 What it looks like: every query refused with `53000 Your account or project has exceeded the quota`; a migration run
 that stops with it (printed by `scripts/db-error.mjs` since §868, with what to do); the environment's job endpoints
@@ -739,7 +773,35 @@ Neon suspends a project at its monthly compute quota until the next period (`SET
 4. **Finish what failed**: re-run the failed `migrate.yml` run (`gh run rerun <id> --failed`), redeploy the
    environment's newest Vercel deployment if its build gave up waiting, and tick `ship` again if a release stopped.
 
+## Restoring production's database
+
+When: rows were deleted or changed by mistake (a bad script, an erase of the wrong registration), and the audit trail cannot put them back. Azure
+brings back any moment of the last 14 days **in a new server** and leaves the live one as it is; what was lost is then carried over. Nobody has rehearsed this
+yet (`docs/OWNER-TODO.md` item 22): do it once on a quiet day.
+
+1. **Pick the moment**, in UTC, just before the mistake, from the audit log or the registrations' history. Earlier is safer than later, and more than 14 days
+   ago is gone.
+2. **Ask for the new server**, with the moment and a name that says what it is, in Git Bash on the club's own profile (`docs/AZURE.md` § Access):
+
+   ```bash
+   export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+   az postgres flexible-server restore -g rg-brasovrunners-production -n psql-brasovrunners-restore-check \
+     --source-server psql-brasovrunners-production-polandcentral --restore-time "<YYYY-MM-DD>T<HH:MM:SS>Z"
+   ```
+
+   Warsaw may have no room for it («RegionalAllocationFailed», `docs/AZURE.md` Part 2 § Production's region): ask again later. The live server is not touched
+   either way.
+3. **Let yourself in.** The new server does not get the old one's firewall rules: portal → the new server → «Networking» → your own address, alone.
+4. **Check it with a read-only count**: only `SELECT`, as in step 4 of § Restoring production from Neon's history, below, compared with `/admin` as it stood.
+5. **Bring the rows back, or switch**: step 5 of the same section, with this server in place of the branch. Those rules are the allocator's and the law's, not
+   the host's, so they hold here word for word. To switch, the new server first needs the old one's firewall rule, or the site cannot reach it.
+6. **Delete the new server the same day**, and read its name twice first: in the list it stands beside the live one. It is billed by the hour, and it holds
+   people's data that production may since have erased.
+
 ## Restoring production from Neon's history
+
+**Until 2026-12-24.** Production's data is on Azure since then (§ Restoring production's database, above), and Neon only holds the old copy, locked, until it is
+deleted by 2027-01-07. Steps 4 and 5 still hold for both; the rest is for a deployment whose database is on Neon.
 
 When: rows were deleted or changed by mistake (a bad script, an erase of the wrong registration), and the audit trail cannot
 put them back. **Never restore over production**: a restore in place rewrites the live database, including every
@@ -795,16 +857,23 @@ item 22, and then tick `SETUP.md` §25 and §30.
 
 ## The live site on Azure, and the way back
 
-Since 2026-12-24 at 07:41 both sites answer from Azure (`docs/AZURE.md` Part 3), and Vercel, still built at every release, is the
+Since 2026-12-24 at 07:41 both sites answer from Azure (`docs/AZURE.md` Part 3), and since 12:14 that day both databases are there too (Part 2). Vercel is the
 spare. So where a page here says Vercel about what visitors see, read Azure: the deployment is the run of Actions → **azure-site** on
 its branch, and «redeploy» is that run once more; a variable is changed among the app's settings, and on the Vercel project too, so
 that the spare keeps up. Never `az webapp restart`: it leaves a gap of a minute and a half (`SETUP.md` §51).
 
-**The way back**, for the day Azure's web server is down and the database answers, on the owner's word: redeploy the production
-project on Vercel, because each host keeps its own drawn pages, then put the two old records back at the registrar (`SETUP.md` §26)
-and the jobs' old addresses on cron-job.org and on GitHub (`SETUP.md` §40); all of them stand together in the club's private plan of the
-move. The records live 30 seconds, so it is minutes. If Vercel has paused the free plan it takes a month of Pro first; after 2027-02-15,
-when Vercel's own certificates end, some minutes without HTTPS; and once production's database has moved, its new address on the spare.
+**The way back**, for the day Azure's web server is down and the database answers, on the owner's word. **Until about 2 January 2027 there is
+none for free:** Vercel has switched its copies off (402, `DEPLOYMENT_DISABLED`) and builds nothing («Account is blocked.»), so it takes a month of Pro first,
+$20. Then, or afterwards:
+
+1. **The new database's address on the production project there**, `DATABASE_URL`, with `DATABASE_POOL_MAX=3`: what it holds is Neon's, which is locked.
+   Once is enough, and it is best done as soon as Vercel answers again, not on the day it is needed.
+2. **Redeploy that project**, because each host keeps its own drawn pages.
+3. **Put the two old records back** at the registrar (`SETUP.md` §26), and the jobs' old addresses on cron-job.org and on GitHub (`SETUP.md` §40); all of
+   them stand together in the club's private plan of the move.
+
+The records live 30 seconds, so with step 1 already done it is minutes; after 2027-02-15, when Vercel's own certificates end, some of them without HTTPS.
+The spare is no help when it is the database that is down, because both hosts read the same one: § The database does not answer.
 
 ## The domain stops answering
 
@@ -836,7 +905,9 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
 
 1. **Is the site alive?** Open `/api/health` on production's own address on Azure, the one its jobs call
    (`SETUP.md` §40; QA's is beside it), which no registrar can hold. It answers with a `build` and a
-   baseline → the site is alive and **the name is the problem**: go on. It does not answer either
+   baseline → the site is alive and **the name is the problem**: go on; meanwhile the team can sign in and
+   work at that same address, once the site has `AUTH_TRUST_HOST` in place of `AUTH_URL` (`SETUP.md` §51, 3);
+   with `AUTH_URL` still set, the sign-in goes back to the club's name (§ Staff sign-in). It does not answer either
    → not this runbook: Azure's status page, the last **azure-site** run on `main`, and § The live site
    on Azure, and the way back.
 2. **Is the name in the registry?** dnschecker.org → `<domain>` (the apex) → type **A** →
@@ -1617,4 +1688,4 @@ When production shows something broken that must go now — the owner, 2026-09-2
 5. **Production.** Actions → **azure-site** sends main by itself; then read `/api/health`. Vercel, the spare, builds it too; after an instant rollback there it no longer gives the domain to new deployments: promote the new production deployment once it is READY (`vercel promote <deployment url> --yes --scope <team>`).
 6. **The next batch, first item:** the tests the hotfix left behind, and a `.release` entry that records the hotfix as an amendment of the decision it changed.
 
-Azure has no instant rollback. The stop-gap while the hotfix builds is the last good **azure-site** run of `main`, run again: it sends that run's commit once more, in about seven minutes (not tried yet, 2026-12-24). On the spare it is `vercel rollback <previous production deployment> --yes --scope <team>`. Never instead of the hotfix: the owner wants the fix, not yesterday's site.
+Azure has no instant rollback. The stop-gap while the hotfix builds is the last good **azure-site** run of `main`, run again: it sends that run's commit once more, in about seven minutes (not tried yet, 2026-12-24). If that run is from before §1133 and the site already has `AUTH_TRUST_HOST` in place of `AUTH_URL`, put `AUTH_URL` (the same address as `APP_BASE_URL`) back first, or nobody can sign in (`SETUP.md` §51, 3). On the spare it is `vercel rollback <previous production deployment> --yes --scope <team>`. Never instead of the hotfix: the owner wants the fix, not yesterday's site.
