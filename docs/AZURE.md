@@ -952,6 +952,10 @@ number the server draws as it sends it and uses once, kept nowhere but in Azure,
 never told it, and a page opened inside a visit has none. Azure counts «no number» as one more session, so it shows one above «Vizitatori» whenever such a page was opened, and before §1133 it said
 «1 sessions» whatever had happened. **«Users» there says 1 for good**: nobody is told apart from anybody. The figures to read are «Vizitatori»'s.
 
+**«The site at a glance»** (since 2026-12-24; the resource → Workbooks) is one page in the portal with the visits, the speed, the errors, the memory
+and the database of the live site, made by `infra/overview.bicep` for any environment that counts visits. It keeps nothing of its own: it draws the
+page views above and Azure's own figures, and reading both is free. Change its file, `infra/overview.workbook.json`, not the page in the portal.
+
 ### What it costs: €0, and why it stays there
 
 Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the monitoring price page (§ Sources):

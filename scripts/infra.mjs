@@ -91,8 +91,9 @@ function kept(name, make) {
 /** The password of something that exists already: a new one would only lock everybody out. */
 const known = (name) => process.env[name] || fail(`${name} is not in .env.local, and what it opens exists already. The club's key vault has it, or the computer that made it.`);
 
-/** What Azure gives by itself and reports although the file leaves it alone, and the one number it knows only as it runs: whose a right is. */
-const NOT_A_CHANGE = /flexibleServers\S+ {2}properties\.(replica|replicationRole|dataEncryption|storage\.(iops|type))$|siteConfig\.netFrameworkVersion$|roleAssignments\S+ {2}properties\.principalId$/;
+/** What Azure gives by itself and reports although the file leaves it alone, the one number it knows only as it runs: whose a right is,
+ * and the text of a portal page, which it never gives back (`overview.bicep` carries a mark of it in a tag). */
+const NOT_A_CHANGE = /flexibleServers\S+ {2}properties\.(replica|replicationRole|dataEncryption|storage\.(iops|type))$|siteConfig\.netFrameworkVersion$|roleAssignments\S+ {2}properties\.principalId$|workbooks\S+ {2}properties\.serializedData$/;
 
 /**
  * Azure's answer to «what would change», as lines. The site's configuration it cannot see: `running` is that, read apart. What it cannot

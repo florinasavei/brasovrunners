@@ -127,3 +127,17 @@ module watch 'alerts.bicep' = if (alerts) {
     tags: tags
   }
 }
+
+// The page draws the visits too, so it is made only where they are counted.
+module overview 'overview.bicep' = if (visits) {
+  scope: group
+  dependsOn: [counter]
+  params: {
+    club: club
+    environment: environment
+    siteId: siteId
+    serverId: serverId
+    databaseId: databaseId
+    tags: tags
+  }
+}
