@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { emailOutbox } from "@/db/schema/email-outbox";
 import { jobRuns } from "@/db/schema/job-runs";
 import { platformSettings } from "@/db/schema/platform-settings";
@@ -79,6 +79,52 @@ describe("BR-REQ-090-03 criterion 12 liveness is measured against the pings", ()
     await realRun(50, "email-outbox");
     await recordPing("registration-maintenance", ago(5), false);
     expect((await checkJobHealth(db, "email-outbox", NOON)).status).toBe("stale");
+  });
+});
+
+/**
+ * §NNN — on Azure the cache is the server's own and starts empty at every release: on 2026-12-24 the backstop read the
+ * live site six minutes after a release and mailed «the pinger may be dead» over a pinger that was calling on time.
+ */
+describe("BR-REQ-090-03 criterion 4 on a server of its own, the silence is counted from its start", () => {
+  const startedAgo = (minutes: number) => vi.spyOn(process, "uptime").mockReturnValue(minutes * 60);
+  const status = async () => (await checkJobHealth(db, "registration-maintenance", NOON)).status;
+  beforeEach(() => {
+    vi.stubEnv("WEBSITE_SITE_NAME", "a-site");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("is ok right after a release, and stale once the threshold has passed with no call", async () => {
+    await realRun(8 * 60);
+    startedAgo(6);
+    expect(await status()).toBe("ok");
+    startedAgo(34);
+    expect(await status()).toBe("ok");
+    startedAgo(36);
+    expect(await status()).toBe("stale");
+  });
+
+  it("is stale when the calls stopped after the start, however early the server heard one", async () => {
+    await realRun(8 * 60);
+    await recordPing("registration-maintenance", ago(50), false);
+    startedAgo(60);
+    expect(await status()).toBe("stale");
+  });
+
+  it("still asks for the day's real run, however fresh the server", async () => {
+    await realRun(26 * 60 + 40);
+    startedAgo(1);
+    expect(await status()).toBe("stale");
+  });
+
+  it("is no excuse on any other host, where the cache outlives the process that reads it", async () => {
+    vi.stubEnv("WEBSITE_SITE_NAME", undefined);
+    await realRun(40);
+    startedAgo(1);
+    expect(await status()).toBe("stale");
   });
 });
 

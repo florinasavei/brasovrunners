@@ -507,9 +507,10 @@ check is what makes deciding it wrong impossible to merge.
    yarn smoke https://<the QA hostname from SETUP.md §26>
    ```
 
-   `ok` is what you want. `degraded` immediately after a deploy is normal — the scheduled jobs
-   tick every five minutes and report as stale until the first one lands. Anything else, read
-   the report: it names which of the database, the schema and the jobs is unhappy.
+   `ok` is what you want, on Azure from the first minute: the jobs' silence is counted from the
+   server's start there (§NNN). Anything else, read the report: it names which of the database,
+   the schema and the jobs is unhappy. A question nobody answers within fifteen seconds is put
+   three times before the site counts as out of reach.
 4. **If the schema is behind**, the smoke output says so and names the migration. It should no
    longer happen — the build waits — but a migration applied by hand to the wrong database
    would produce it. Run the migrate workflow for `qa` from the Actions tab, then redeploy.
@@ -704,7 +705,8 @@ watch over production's jobs and outbox (§874). It reads `/api/health?deep=1` *
 (`scripts/backstop-verdict.mjs`). GitHub emails the owner when it is red. Read the `::error::` line of that step:
 
 - **«job … is stale» / «failing» / «never_run»** — the pinger (cron-job.org, `SETUP.md` §40) has stopped calling, or
-  the job fails. `registration-maintenance` stale between 03:05 and 04:00 in Brașov is the known nightly gap and does
+  the job fails. A release or a restart is no reason since §NNN: a server that has just started counts the silence from
+  its start. `registration-maintenance` stale between 03:05 and 04:00 in Brașov is the known nightly gap and does
   not turn the run red. What to do: open the pinger's monitors for that environment (disabled, failed, wrong secret?),
   fix or re-enable them; the pokes of this very run already did the due work. **Do not judge the pinger by re-running
   the workflow:** its own pokes record pings, so a re-run within 35 minutes by day (125 at night) reads green whether the
