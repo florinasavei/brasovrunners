@@ -28,20 +28,20 @@ waiting on.
 
 | Service | Plan / SKU | What it holds | Console | State |
 | --- | --- | --- | --- | --- |
-| **Vercel** | **Pro** since 2026-09-30, one seat, for the function quota before the race; Hobby until then; back to Hobby by 2027-01-28, once the site answers from Azure (§ (c) Vercel after December; `docs/AZURE.md` Part 3) | Account exists. Both applications. One project per environment, function region `fra1` — QA's was `iad1` until read back on 2026-09-16 (`SETUP.md` §26) | vercel.com/dashboard | deployed on both projects since 2026-09-17; QA's domain is answered from Azure since 2026-12-23 |
+| **Vercel** | **Pro** since 2026-09-30, one seat, for the function quota before the race; Hobby until then, and again once the owner presses «Cancel Pro», before 2027-01-28 (§ (c) Vercel after December; `docs/AZURE.md` Part 3) | Account exists. Both applications. One project per environment, function region `fra1` — QA's was `iad1` until read back on 2026-09-16 (`SETUP.md` §26) | vercel.com/dashboard | deployed on both projects since 2026-09-17; **the spare since 2026-12-24**, still built at every release: Azure answers QA's domain since 2026-12-23 and the club's own since 2026-12-24 |
 | **Neon** | **Launch** since 2026-09-22 (usage-based; Free until then). The pages read the plan from Neon's project row; `platform_settings.neonPlan` is the fallback without a key (`DECISIONS.md` §326). Capped 2026-09-23: production ≤ 1 CU and 100 CU-hours a month, QA 0.25 CU and 30 (`SETUP.md` §40) | PostgreSQL, Frankfurt. Region is fixed at project creation. Both plans allow 100 projects, so the second one adds no fee (checked 2026-09-22) | console.neon.tech | QA project live, migrated, seeded; production project created 2026-09-16, **never migrated** — `SETUP.md` §25 |
 | **Zitadel** | Free | Staff identity. `staff_users` is the allowlist; Zitadel never decides who may in | `brasov-runners-8iqx8c.eu1.zitadel.cloud/ui/console` | One instance, one project, one application per environment. QA live since 2026-09-04; production application created 2026-09-17. Own mail through Mailgun SMTP (`smtp.mailgun.org:587`, US sandbox, working 2026-09-05). Setup, traps and limits: `docs/RUNBOOKS.md` § Staff sign-in |
-| **Mailgun** | **Free** (the owner, 2026-12-22); Foundation, $35 a month, from 2026-10-01 for the race | Transactional email, the delivery webhook, and Zitadel's SMTP | app.mailgun.com | Created 2026-09-05; live on the verified `mail.` subdomain, EU region |
+| **Mailgun** | **Free, $0**, since December 2026: a hundred emails a day for both sites (the owner, 2026-12-22). Foundation, $35 a month, from 2026-10-01 for the race, until then | Transactional email, the delivery webhook, and Zitadel's SMTP | app.mailgun.com | Created 2026-09-05; live on the verified `mail.` subdomain, EU region |
 | **GitHub** | Free (public repository) | Code, Actions: `docs-check`, `migrate`, `scheduled-jobs` | github.com | Live, under the maintainer's personal account |
 | **Domain registrar** | ROMARG, one `.com`, paid for two years | `<domain>` and its DNS, edited in ROMARG's Zone Editor — a `.com` first, a `.ro` a year later (`DECISIONS.md` §55) | ROMARG client area | **`.com` registered 2026-09-16, DNS live**, paid until 2028-09-16; the invoice amount is still to be recorded below. `.ro` not registered. `.com` registry wholesale $10.26/year, **$10.97 from 2026-11-01** (Verisign, checked 2026-09-16); the registrar charges more and adds VAT |
 | **Team mail** | **Google Workspace for Nonprofits, Free plan** — granted 2026-11-03, no charges, 300 licences (a trial from 2026-11-02 until then); Google granted before Microsoft, so the mail stays on Google (the owner, 2026-11-02: whichever grants first) | Team mailboxes on `<domain>`, and a shared `contact@` — never application mail, which stays on a subdomain (`SETUP.md` §26, `DECISIONS.md` §56) | admin.google.com | **MX, SPF and DKIM on Google** (2026-11-02); the `mail.` subdomain is Mailgun's and is never touched. Microsoft, if it grants too, gets only its verification TXT. § Nonprofit offers below |
-| **Microsoft Azure** | Azure Plan, paid from the Microsoft Nonprofits grant's credit before the card on file | **QA's database since 2026-12-17**: Azure Database for PostgreSQL flexible server, Burstable B1ms, PostgreSQL 18, North Europe (the nearer regions refuse the subscription). **QA's visits since 2026-12-22**: Application Insights, free and capped (`docs/AZURE.md` Part 7). **A copy of QA's site since 2026-12-22**: App Service, Linux Basic B1, Warsaw, about €12 a month (Part 3). Nothing of production's yet | the portal, through the club's own tenant (`docs/AZURE.md` § Access) | QA's site reads it; QA's Neon project is kept idle as the way back. Production stays on Neon until the gates of `docs/AZURE.md` pass. The grant's balance and its renewal date: `docs/AZURE.md` Part 6 |
+| **Microsoft Azure** | Azure Plan, paid from the Microsoft Nonprofits grant's credit before the card on file | **QA's database since 2026-12-17**: Azure Database for PostgreSQL flexible server, Burstable B1ms, PostgreSQL 18, North Europe (the nearer regions refuse the subscription). **QA's visits since 2026-12-22**: Application Insights, free and capped (`docs/AZURE.md` Part 7). **Both sites**: App Service, Linux Basic B1, Warsaw, about €12 a month each (Part 3); QA's domain is answered there since 2026-12-23, the club's own since 2026-12-24. **Production's database server since 2026-12-23**, Warsaw, about €17 a month, empty until the data moves. All written as code (`infra/README.md`) | the portal, through the club's own tenant (`docs/AZURE.md` § Access) | Both sites answer from it. QA reads its database there, and its Neon project is kept idle as the way back; production's database stays on Neon until the owner's word, not before 2026-12-26 (`docs/AZURE.md` Part 2). The grant's balance and its renewal date: `docs/AZURE.md` Part 6 |
 | **Cloudflare R2** | *no account* | Media, when a non-developer needs to upload — the photo gallery the owner asked for on 2026-09-17 | — | **Not signed up.** Next: `SETUP.md` §32 is the ten-minute procedure. Free for the club's size (below), with one catch: Cloudflare asks for a **payment method on file to enable R2**, even on the free plan; nothing is charged inside the allowance |
 
 Hostnames: `SETUP.md` §26, which is the only file allowed to name one.
-Secrets: each Vercel project's own environment; the two GitHub Environments used by
-`migrate.yml`; repository secrets for `scheduled-jobs.yml`. `SETUP.md` §26 lists which
-environment contributes what.
+Secrets: the settings of each site's app on Azure, and the same on its Vercel project, the spare; a safe
+copy in the club's key vault (`docs/AZURE.md` Part 6); the two GitHub Environments used by `migrate.yml`;
+repository secrets for `scheduled-jobs.yml`. `SETUP.md` §26 lists which environment contributes what.
 
 ---
 
@@ -57,16 +57,17 @@ notice — **re-check before spending, and update the date in this heading when 
 
 | Service | Plan in use | What it includes or costs | Next paid tier or trigger |
 | --- | --- | --- | --- |
-| **Mailgun** | **Free, $0** (the owner, 2026-12-22). Foundation from 2026-10-01 for the race ($35 a month, 50k emails). The platform is told the tier on «Setări» → «Emailuri» (§100) — until it is, the outbox defers everything past Free's hundred a day | On Free: **100 emails/day.** Sandbox: 5 authorized recipients. 1 day log retention, 2 API keys, 1 inbound route. No monthly figure is published | **Basic $15/mo** — 10,000 emails/mo, **and no daily limit**. Then Foundation $35/mo (50k), Scale $90/mo (100k) |
-| **Vercel** | **Pro since 2026-09-30**, one seat: $20 a month with $20 of usage credit; Hobby, $0, until then; Hobby again by 2027-01-28, once the site answers from Azure (§ (c) Vercel after December) | On Hobby: 100 GB bandwidth, 1M function invocations, 1M edge requests, 100 deployments/day, 1 concurrent build, 300s max function duration | **Pro $20/month per developer seat.** Viewer seats free and unlimited. $20 usage credit included; overage uncapped by default |
+| **Mailgun** | **Free, $0** (the owner, 2026-12-22). Foundation from 2026-10-01 for the race ($35 a month, 50k emails). The platform is told the tier on «Setări» → «Emailuri» (§100): Free on both sites since 2026-12-23, and the outbox defers what passes Free's hundred a day | On Free: **100 emails/day.** Sandbox: 5 authorized recipients. 1 day log retention, 2 API keys, 1 inbound route. No monthly figure is published | **Basic $15/mo** — 10,000 emails/mo, **and no daily limit**. Then Foundation $35/mo (50k), Scale $90/mo (100k) |
+| **Vercel** | **Pro since 2026-09-30**, one seat: $20 a month with $20 of usage credit; Hobby, $0, until then, and again once the owner presses «Cancel Pro»: since 2026-12-24 both sites answer from Azure (§ (c) Vercel after December) | On Hobby: 100 GB bandwidth, 1M function invocations, 1M edge requests, 100 deployments/day, 1 concurrent build, 300s max function duration | **Pro $20/month per developer seat.** Viewer seats free and unlimited. $20 usage credit included; overage uncapped by default |
 | **Neon** | **Launch**, usage-based; active since 2026-09-22 | No monthly minimum; $0.106/CU-hour, $0.35/GB-month storage, $0.20/GB-month of changes retained for Instant Restore; 100 projects, 10 included branches/project, 500 GB public transfer, autoscale to 16 CU, scale-to-zero after 5 idle minutes | **Scale** when the club needs the 99.95% SLA or its additional security/compliance controls; not required by today's load |
 | **Zitadel** | Free, $0 | **100 daily active users**, 5,000 management API requests, 1 instance, **1 administrator**, **0 custom domains**, 1 day audit trail | Paid tier — required for a custom domain and for more than one administrator |
 | **GitHub Actions** | Free | **Unlimited on public repositories** — standard runners consume no minutes. Private: 2,000 min/month | Metered only for private repos or larger runners. Team $4/user/month |
 | **`.com` domain** *(registered 2026-09-16)* | **none — this is the one line with no free plan** | — | **$10.97 per year** at the registry from 2026-11-01 ($10.26 until then) — Verisign's wholesale price, checked 2026-09-16; the club buys through a registrar, which adds its margin and Romania's 21% VAT and invoices in its own currency. The `.ro` that follows a year later is 12 EUR + VAT at ROTLD (checked 2026-09-07 on rotld.ro/prices), invoiced in lei |
 | **Cloudflare R2** *(no account yet)* | Included allowance | 10 GB-month storage, 1M Class A ops, 10M Class B ops, **egress always $0** — which is why R2 and not S3: a gallery viewed a thousand times costs nothing extra. A club gallery of ~2,000 photos at ~500 KB after the thumbnails the site makes is ~1 GB, inside the allowance indefinitely. **A payment method must be on file to enable R2**; nothing is charged inside the allowance (checked 2026-09-17) | Usage-based: $0.015/GB-month storage, $4.50/M Class A (writes), $0.36/M Class B (reads) |
 
-Running cost today: the `.com` registration, **Neon Launch usage**, since 2026-09-30 **one Vercel Pro
-seat** ($20 a month, taken for the race) and since 2026-10-01 **Mailgun Foundation**. The console showed 1.8
+Running cost today (2026-12-24): the `.com` registration, paid until 2028-09-16, **Neon Launch usage** ($7.42 for
+69.9 CU-hours in December, by the 23rd) and **one Vercel Pro seat**, $20 a month until the owner presses «Cancel Pro».
+Mailgun is Free, $0, since December 2026, and Azure is paid by the grant. Neon's console showed 1.8
 CU-hours and $0.19 in the Sep 22–Oct 1 partial period — and **$1.09 for 10.6 CU-hours after the
 first 37 hours** (production 6.3, QA 4.3), measured 2026-09-23 on a day two people tested all day.
 Both computes averaged 0.26 CU while awake: the money is time awake, and Launch's 5-minute
@@ -76,7 +77,7 @@ the organisation's $15 spending notification — `SETUP.md` §40. If 1.8 CU-hour
 day, 30 days is 54 CU-hours or about **$5.72 compute**, before storage and restore history. A
 0.25 CU compute kept warm for all 720 hours of a 30-day month is **$19.08 per project**; two
 always-warm projects would be $38.16. These are projections, not a fixed subscription or invoice.
-Mailgun steps down from Foundation to Basic in November once the probation is lifted and to Free in December; the next separate cost after that is the domain's renewal in September 2027.
+The next separate cost is the domain's renewal in September 2028.
 
 **Read from both consoles on 2026-10-01, the first day of Neon's October period (Oct 1 – Nov 1).**
 Neon, organisation-wide: plan Launch, **1.28 compute hours and $0.14** charged so far — $0.14 of
@@ -283,7 +284,7 @@ and no code change. A `*.vercel.app` host cannot be verified, because its DNS is
 Vercel's terms allow Hobby for "personal or non-commercial use" (§ 4, read 2026-12-22; the fair-use page no longer
 carries the section quoted below under «The commercial clause, precisely», which said that asking for donations is not
 commercial and that advertising a sale is). A club site taking no money is a grey area. **The day the club charges
-an entry fee, this stops being grey.** Once the site answers from Azure (`docs/AZURE.md` Part 3), what is left on
+an entry fee, this stops being grey.** Since 2026-12-24 the site answers from Azure (`docs/AZURE.md` Part 3), and what is left on
 Vercel is a copy nobody visits.
 
 **Lift:** Vercel Pro, or the fallback already chosen and recorded — Render Free in Frankfurt,
@@ -817,7 +818,7 @@ saving is not money (Neon's storage is 1.4 cents) but the amount of personal dat
 | logs and firewall | runtime logs for 1 hour; up to 3 custom firewall rules and 3 IP blocks |
 | commercial use | «restricted to non-commercial personal use only»; **asking for donations does not count**, but «advertising the sale of a product or service» and «receiving payment to create, update, or host the site» do (vercel.com/docs/limits/fair-use-guidelines § Commercial usage) |
 
-**Decided 2026-12-22: Hobby once the site answers from Azure, before the seat renews on 2027-01-28**
+**Decided 2026-12-22: Hobby once the site answers from Azure, which it does since 2026-12-24, before the seat renews on 2027-01-28**
 (`docs/AZURE.md` Part 3 § The seat). The rule below never came true: Active CPU was 6.78 hours in October, 7.52 in
 November and 4.07 on 1–22 December, both projects together, against Hobby's 4. December's bill was the seat alone, $20:
 the usage, $12.18 by the 22nd, is inside its credit.
@@ -888,21 +889,20 @@ so the renewal date goes on `/admin/tasks` the day one is taken.
 
 ## Cost
 
-Three services are paid now — Neon Launch since 2026-09-22, one Vercel Pro seat since 2026-09-30 and
-Mailgun since 2026-10-01 — and the rest stay on free plans: the running cost is the domain, the
-seat, the Mailgun tier and what the two databases use. Record a row the day a plan is
+Two services are paid by card now, Neon Launch since 2026-09-22 and one Vercel Pro seat since 2026-09-30;
+Azure is paid by the grant, and the rest stay on free plans, Mailgun among them again since December 2026: the
+running cost is the domain, the seat and what the databases use at Neon. Record a row the day a plan is
 taken **and the day it is dropped** — a temporary upgrade nobody reverses is the expensive failure
 here — and a reading now and then, so the December review compares invoices with a record.
 
 | Service | Plan | Cost | Taken | Dropped |
 | --- | --- | --- | --- | --- |
-| `.com` domain, one year | registration at the club's registrar | *record the invoice: amount, currency, VAT* | 2026-09-16 | renews 2027-09 |
+| `.com` domain, two years | registration at the club's registrar | *record the invoice: amount, currency, VAT* | 2026-09-16 | renews 2028-09 |
 | Neon, both projects | Launch, usage-based: $0.106/CU-hour, $0.35/GB-month of storage, $0.20/GB-month of instant-restore history; no monthly minimum | $1.09 for 10.6 CU-hours in the first 37 hours (2026-09-23, two people testing all day); **$0.14 for 1.28 CU-hours on 2026-10-01**, the first day of the Oct 1 – Nov 1 period. Ceiling: the projects' own limits, production 100 CU-hours and QA 30 (`SETUP.md` §40) — about $13.80 a month at most, under the organisation's $15 spending notification | 2026-09-22 | — review in December 2026 (above) |
-| Vercel, the team (both projects) | Pro, one seat: $20 a month, $20 of usage credit included — taken for the function quota before the race | $0.29 of the credit used on 2026-10-01 with 28 days left in the cycle ($0.21 of it build minutes; $0 on demand): the seat is the bill, the usage sits inside its credit | 2026-09-30 | December decision by the two-months-under-3-Active-CPU-hours rule (§ (c) Vercel after December, «The fit»), not automatic after the race |
-| Mailgun | Foundation ($35 a month, 50k emails); Basic advised for November once the probation is lifted; Free from December | $35 a month while it lasts; *record the invoice*; tell the platform on «Setări» → «Emailuri» (§100), or the outbox goes on deferring past Free's hundred a day | 2026-10-01 | Basic advised for November once the probation is lifted; Free from December |
+| Vercel, the team (both projects) | Pro, one seat: $20 a month, $20 of usage credit included — taken for the function quota before the race | $0.29 of the credit used on 2026-10-01 with 28 days left in the cycle ($0.21 of it build minutes; $0 on demand): the seat is the bill, the usage sits inside its credit | 2026-09-30 | on the owner's «Cancel Pro», before 2027-01-28: since 2026-12-24 both sites answer from Azure (§ (c) Vercel after December) |
+| Mailgun | **Free since December 2026**; Foundation before it, for the race ($35 a month, 50k emails) | **$0 today**; for the months on Foundation *record the invoices*. The platform is told on «Setări» → «Emailuri» (§100): Free on both sites since 2026-12-23 | 2026-10-01 | December 2026 |
 
-Expected next spend: the registrar's renewal of the domain in September 2027 ($10.97 a year at the
+Expected next spend: the registrar's renewal of the domain in September 2028 ($10.97 a year at the
 `.com` registry plus the registrar's margin and VAT; record what the registrar actually charged in
-the row above). The two plans taken for the race are the ones to drop after it — the Vercel seat the
-day the quota is no longer needed, Mailgun when the volume fits Free again — and Neon's review is
-December's.
+the row above). Of the two plans taken for the race Mailgun's is dropped and the Vercel seat is next, on the
+owner's «Cancel Pro»; Neon goes to Free after production's database moves (`docs/AZURE.md` Part 2).

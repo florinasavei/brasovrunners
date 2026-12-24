@@ -8,6 +8,10 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.97-2026-12-24
+
+- **The club's Azure is written as code** — `infra/`, in Bicep: `yarn infra qa` says in half a minute what differs between the files and Azure and changes nothing, `--apply` makes it so, and a whole new copy of the site, with its own server, database and releases, is one small file and one command (`infra/README.md`). A release can be sent to such a copy by name, and a new one's first release no longer ends red though it answers. The club's site answers from Azure since 24 December 2026, with Vercel as the spare, and since that morning it has its own visit counter, on «SEO» → «Vizitatori». `yarn db:seed` refuses a database with registrations before it writes anything. §1130.
+- **«Despre noi» tells Google what the club is** — its description says «o comunitate de alergători din Brașov», with the free group runs and how to join, in both languages; and the «WHOIS» link in «Cronologie» opens the club's domain. §1131.
 ## BR-V5.96-2026-12-23
 
 - **An event's picture for Instagram downloads at once** — it is drawn once and kept until the event is saved again, where on the new server it took about ten seconds each time. Race numbers and badges in the backoffice are drawn one after another, so a page full of them no longer fills the server's memory. §1129.

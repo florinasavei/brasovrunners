@@ -1,21 +1,23 @@
 # Moving to Azure: the plan (2026-11-08)
 
-**Status (2026-12-23): QA runs on Azure whole, its database since 2026-12-17 and its site since this morning. Production is
-on Neon and Vercel; its server on Azure is made and still empty, and it moves in the last days of December, each step on
-the owner's word** (Part 3). Decided 2026-12-09 and 2026-12-17: the owner
+**Status (2026-12-24): both sites answer from Azure, QA's since 2026-12-23 and the club's own since this morning at 07:41.
+QA's database is there too, since 2026-12-17. Production's is still on Neon: its server on Azure is made and empty, and it
+moves on a night of its own, not before 26 December, on the owner's word. Vercel, still built at every release, is the
+spare** (Part 3). Decided 2026-12-09 and 2026-12-17: the owner
 chose code and QA resources for three
 pieces: email, the database and member sign-in. Today's providers stay as the backup (§ The owner's decisions,
 2026-12-09). On 2026-12-17 he added a second copy of the site on Azure beside Vercel (Part 3) and a kept
 record of the grant's balance (Part 6), and asked when the database moves (§ The owner's decisions,
-2026-12-17). Three paid resources exist: QA's database server, which QA's site has read since that day
-(§ Access, What exists; Part 2 § QA's move), QA's App Service plan since 2026-12-22 and production's since 2026-12-23
-(Part 3). Written for the owner, who decides, and for the session that
+2026-12-17). Four paid resources exist: QA's database server, which QA's site has read since that day
+(§ Access, What exists; Part 2 § QA's move), production's, since 2026-12-23 and empty until the move, and an App Service plan
+for each, QA's since 2026-12-22 and production's since 2026-12-23 (Part 3). Written for the owner, who decides, and for the session that
 carries it out. The facts below were read from the providers' own pages on 2026-11-08 and the prices again on
 2026-12-09 (§ Sources); a price or a limit is re-read before anyone relies on it. Where this plan and
 `docs/PLATFORM.md` disagree, PLATFORM records what runs and this records what is proposed.
 
-The goal is the owner's: **pay less**. Today the platform costs about $66 a month: Mailgun Foundation at $35,
-one Vercel Pro seat at $20 and Neon Launch at about $11 for both databases (PLATFORM § Cost). The
+The goal is the owner's: **pay less**. On 2026-11-08 the platform cost about $66 a month: Mailgun Foundation at $35,
+one Vercel Pro seat at $20 and Neon Launch at about $11 for both databases. Mailgun is Free since December 2026, so what
+is left on the card is Vercel's seat, until «Cancel Pro» (Part 3 § The seat), and Neon's usage (PLATFORM § Cost). The
 Microsoft Nonprofits **Azure Grant** gives $2,000 of Azure credit a year (PLATFORM § Nonprofit offers).
 
 ## Access (2026-11-30)
@@ -72,7 +74,7 @@ regions, each tagged `app=brasovrunners`, `env=<name>`, `managed-by=az-cli`, `fu
 `dashboards`, `azure-signup-rg`) are not the platform's and nothing here touches them. The providers the
 parts below need are registered: `Microsoft.App`, `Microsoft.OperationalInsights`,
 `Microsoft.ContainerRegistry`, `Microsoft.Communication`, `Microsoft.DBforPostgreSQL`. The budget
-`bvr-monthly` is 150 a month in the billing currency, emailing the working account at 50%, 80% and 100%
+`bvr-monthly` is 150 a month in the billing currency (60 since 2026-12-23, Part 6), emailing the working account at 50%, 80% and 100%
 spent and at 100% forecast. Nothing that costs money is created yet.
 
 **What exists (2026-12-17).** One paid resource, in `rg-brasovrunners-qa`: QA's Azure Database for PostgreSQL
@@ -132,12 +134,12 @@ and nobody is told when it runs low.
 
 | Item | Today | After |
 | --- | --- | --- |
-| Azure App Service, Linux Basic B1: €0.0164 an hour; one plan runs QA's copy, since 2026-12-22, and production's | — | about €12, from the grant |
+| Azure App Service, Linux Basic B1: €0.0164 an hour; a plan for QA's copy, since 2026-12-22, and one for production's, since 2026-12-23 | — | about €24, from the grant |
 | Azure Functions, Consumption: the first 400,000 GB-seconds and 1,000,000 executions a month are free | — | €0 |
 | A read-only identity and a weekly reading of the balance | — | €0 |
 | Azure Application Insights and its Log Analytics workspace, the site's visits (Part 7, 2026-12-22): the first 5 GB taken in a month are free and 90 days are kept free; each environment's workspace stops taking in at its daily cap, 0.023 GB on QA, and the site passes on only so many pages a minute | — | €0 |
 | **Paid by card** | about $64 | about $20; $0 once Vercel's seat can end (Part 3 § The seat) |
-| **Paid from the grant** | — | **about €47 a month, about €570 a year**: a third of the €1,744 balance |
+| **Paid from the grant** | — | **about €57 a month, about €680 a year**: under half of the €1,744 balance |
 
 **Next, in order.** (1) The owner signs in (§ Access). (2) The same day: the first reading of the balance and
 its expiry date into Part 6's table, the pool variable onto `qa`, QA's database on Azure. (3) The club starts
@@ -367,6 +369,8 @@ records never left the DNS.
 **B1ms for both QA and production, and the pool cut to 3 per instance.** Vercel's instances times 3 must
 stay under 35. For a registration window, scale production up the way PLATFORM § «Registration day»
 surges Neon: change it to B2s beforehand and back afterwards. Each change is a restart of a few minutes.
+**Amended 2026-12-23: not production's server in Warsaw**, which is never resized without a plan for a refusal (§ «The same day, a
+little later», below).
 `max_connections` keeps the value it was provisioned with, so set it by hand after each change (Microsoft's
 limits page). Expected total: about $30 to $40 a month for both servers with storage, plus about $1 for
 email. That is under a quarter of the grant.
@@ -526,6 +530,11 @@ lists the size as open there, and in Austria, Sweden and Italy, which the notice
 cost: from Warsaw its backoffice, a page of many questions in a row, takes 1.6 to 10 seconds, where production's on
 Vercel, beside its database, takes 0.7 to 4 for the same pages and 13 for the slowest. The place is settled with the owner before the move.
 
+**The same day, a little later, it was given there**, and production's server stands in Warsaw. Then two practice servers were refused in the hour
+after («RegionalAllocationFailed», «CapacityNotAvailable»), while Dublin made one in five minutes. **So production's server is never stopped and never resized**
+without a plan for a refusal: a stopped one is started again only if there is room. A restart keeps its place. And a restore, which makes a new
+server, may be refused as well: then the club's own copy of the data goes to a server in Dublin (`infra/README.md`, `param databaseLocation`).
+
 **North Europe for the database, and Vercel's function region `dub1` (Dublin) beside it**, set on the
 production project the night of production's move, with its new `DATABASE_URL`. Until then production's
 functions stay in `fra1` next to Neon.
@@ -575,11 +584,12 @@ first, got «why so long?????», and the question whether to start, «yas man! w
 that month is dropped and the aim is a date: **the site answers from Azure, and Vercel is on its free
 plan, before the seat renews on 2027-01-28** (§ The seat).
 
-**Where it stands (2026-12-23).** QA's domain is answered from Azure since 07:34, checked page by page (66 pages, 29 files), with
-a certificate Azure renews by itself. Production's own server is made in Warsaw, with GitHub's right to update it, and
-waits for its settings; Vercel serves the club's `.com` and `www` as before.
+**Where it stands (2026-12-24).** Azure answers every name: QA's since 2026-12-23 at 07:34, the club's `.com` and `www` since
+2026-12-24 at 07:41, both sites checked page by page and every name with a certificate Azure renews by itself. Vercel, still
+built at every release, answers none of them: it is the spare. Production's site reads its database on Neon, as before. Left,
+each on the owner's word: «Cancel Pro», and the database's night, not before 26 December.
 
-**The order, made shorter the same evening** («can't we speed up the process?»), each step on the owner's word: QA's domain,
+**The order, made shorter on the evening of 2026-12-22** («can't we speed up the process?»), each step on the owner's word: QA's domain,
 checked within the hour; production's copy, still reading Neon; production's domain and `www`; «Cancel Pro» before the
 period ends; the database last. The site goes before the database because only the site holds the seat, no data moves
 with it, and afterwards the database's move is one setting of one server, with the same setting as the way back.
@@ -611,10 +621,10 @@ ordinary days, so no race opens its registration in that state.
 
 | | Vercel | Azure App Service |
 | --- | --- | --- |
-| The club's domain | answers it until the DNS record is turned (QA's was, on 2026-12-23) | then answers it, and Vercel waits as the way back |
+| The club's domain | none of it since the records were turned, QA's on 2026-12-23, the `.com` and `www` on 2026-12-24: it waits as the way back | answers every name |
 | A release | Vercel's Git integration, as today | `.github/workflows/azure-site.yml` sends the same commit, after the release's migration |
 | The database, the bucket, email | one set of variables | the same values: both hosts read the same database |
-| The jobs' clock | the pinger and GitHub's backstop call each project's own `vercel.app` address (`SETUP.md` §40) | runs no job while it waits: nobody calls it. The calls are moved with the domain (§ Turning a domain, 5) |
+| The jobs' clock | runs no job while it waits: nobody calls it | the pinger and GitHub's backstop call each app's own address (`SETUP.md` §40); the calls moved with each domain (§ Turning a domain, 5) |
 | Previews, `/devs`' Vercel readers | as today | none; `/devs` says which host answered |
 
 **Azure Functions: nothing in the application needs one.** The two jobs are HTTP endpoints an outside clock
@@ -676,9 +686,26 @@ And on the day its domain was turned (2026-12-23):
 10. **Whoever is signed in stays signed in**, since both hosts have the same `AUTH_SECRET`. A form opened before the turn is refused
     after it, because each host seals its forms with its own key: nobody works in the backoffice while a domain is turned.
 11. **A name just added to the app needs about five minutes** before Azure's front shows its certificate; until then it shows Azure's own.
+
+And on the day the club's own domain was turned (2026-12-24, both records saved at 07:40):
+
+12. **Nobody met an error.** Within half a minute of saving, the three public resolvers asked, Google's, Cloudflare's and Quad9's,
+    all gave Azure. A watch asked the site through them every second for the minute and a half in which it happened: 546
+    questions, none failed, none took over two seconds.
+13. **The copy is started afresh before a turn**, because each host keeps its own drawn pages and neither hears of the other's
+    changes (§ Turning a domain, 3). So it was, from 07:34 to 07:39: 90 of 91 questions were then answered word for word as on
+    Vercel, the odd one being a redirect's own text, and after the turn 78 of 78 pages were the same on both.
+14. **Azure's free certificates came the same quarter of an hour:** asked at 07:43, served on the `.com` by 07:48 and on `www` by
+    07:51, good until 24 June 2027 and renewed by Azure. The uploaded one covered the minutes before.
+15. **The deep health answers 503, «degraded», until the jobs have called a fresh host once.** It was `ok` from 07:44, when the four
+    jobs had been moved; the ordinary run of 07:45 came to Azure by itself.
+16. **The plan's memory is the figure to watch:** 74–76% at rest before that start and 83–86% after it, the site itself taking
+    361–421 MB. The processor stood at 89% during the start and at 12–37% after.
+17. **A kept page is no slower than before:** 50–72 ms, against 56–101 from Vercel.
+
 ### Still to settle on QA
 
-1. **An email leaves from the copy** as it does from Vercel.
+1. ~~**An email leaves from the copy** as it does from Vercel.~~ Done: three left from it on 2026-12-23.
 2. **A staff sign-in from the start.** The owner's open session went on working after the turn; signing out and in again
    is still to be tried.
 3. **One instance only.** The page cache is on the instance's disk; a second instance needs a shared store.
@@ -686,15 +713,15 @@ And on the day its domain was turned (2026-12-23):
 ### Turning a domain, and back
 
 One DNS record moves a domain from Vercel to the copy, and the same record moves it back. Both hosts read the
-same database, so no data moves and nothing is frozen. QA's is turned first, for a few days, and the
-participant's journey walked end to end; production's at a quiet hour, on the owner's word that day.
+same database, so no data moves and nothing is frozen. QA's was turned first, on 2026-12-23, and the club's `.com` and
+`www` on 2026-12-24, at a quiet hour, on the owner's word that day.
 
 1. **The certificate goes first, or nobody gets in.** Vercel has told every browser that visited to use HTTPS
    alone for two years, and Azure's free certificate can be issued only once the name already points at it. So
    beforehand: the `asuid` TXT record (the app's own verification id), the name added to the app, a
    certificate validated through DNS uploaded and bound. After the turn the free one replaces it and renews
-   itself; the uploaded one does not. Done so far: one certificate for the three names, from Let's Encrypt, good until
-   2027-03-23, and on QA's name Azure's own free one, five minutes after the turn (`SETUP.md` §51, 7).
+   itself; the uploaded one does not. Done: one certificate for the three names, from Let's Encrypt, good until
+   2027-03-23, and on each name, minutes after its turn, Azure's own free one (`SETUP.md` §51, 7).
 2. **The record's lifetime is already 30 seconds** on every record (read 2026-12-22), so there is nothing to lower and no
    day to wait: a turn back is minutes. It is free of errors only while Vercel's own certificates are valid, to
    2027-02-15: Vercel renews them only for a name that points at it.
@@ -710,7 +737,8 @@ participant's journey walked end to end; production's at a quiet hour, on the ow
    get the app's `azurewebsites.net` one, with the same `JOB_SECRET`, and so does the health monitor that asks the
    host behind the name, or an outage on Azure would read as a dead name. Left on Vercel they would still run, but
    each host remembers by itself when the next job is due, so Vercel would not hear of a registration made on
-   Azure: its reminder, or the place it frees, could wait until the next night. Turned back, they go back too.
+   Azure: its reminder, or the place it frees, could wait until the next night. Turned back, they go back too. Production's
+   were moved by 07:43 on 2026-12-24.
 
 ### The seat
 
@@ -719,9 +747,10 @@ free plan stops a site that passes 4 processor hours a month, and the two sites 
 November and 4.1 by 2026-12-22 (`docs/PLATFORM.md` § (c)), so they cannot be on it while they answer the
 domains. **Nor for some weeks afterwards:** Vercel's forum says the free plan counts the thirty days before, whatever the
 plan was then, and a team over the limit is paused, every address of it, usually for thirty days. So nothing the club
-needs may be left there when the seat ends: not the domain, not `www`, not the jobs' addresses. While it is paused the way
-back costs a month of Pro. The period in course ends on 2026-12-29 at 10:00 (read from Vercel, 2026-12-22). The
-owner presses «Cancel Pro» before 2027-01-28; nothing else at Vercel changes, and it stays the way back.
+needs may be left there when the seat ends: not the domain, not `www`, not the jobs' addresses. **Since 2026-12-24 none of
+them is.** While it is paused the way back costs a month of Pro. The period in course ends on 2026-12-29 at 10:00 (read from
+Vercel, 2026-12-22), so the owner may press «Cancel Pro» before then, and does before 2027-01-28; nothing else at Vercel changes,
+and it stays the way back.
 
 **The free Vercel stays, as a spare** (the owner, 2026-12-23: «I wanna use the free vercel as a back-up, you never know»). Both projects
 stay connected to GitHub, so every release is built there too. It helps when Azure's web server is down and the
@@ -793,17 +822,26 @@ Two budgets on the subscription watch a month's spend, not the balance: `bvr-mon
 - **The renewal is not a row on `/admin/tasks`**, although Part 2, step 5 asks for one.
 - **Microsoft's page names no alert for a low balance.**
 
+**What warns and what keeps, since 2026-12-23.** *The alerts*, `ag-brasovrunners`: an email to the subscription's owners when the
+live site or its database stops, fails or fills up (eight figures, `infra/alerts.bicep`), and Microsoft's own notices: an
+outage, a security matter, something to be done. *The budget*, `bvr-monthly`: €60 a month since that day, an email when the
+month heads above it, passes it, or reaches 90; it warns and stops nothing. *The vault*, `kv-brasovrunners`, in Frankfurt: a
+safe copy of the club's keys, which the owner fills with one line and from which they are put back by hand if a site has to be
+made again (`infra/README.md`). Nothing reads it, because a reference Azure cannot resolve hands the site its own words in
+place of the key.
+
 ### The resource groups (2026-12-17)
 
 Every group in the subscription, what it holds and what it has cost. Since 2026-12-17 each carries the four
 tags of § Access (`app`, `env`, `funded-by`, `managed-by`), so a cost query can also group by `app`. A new
-group gets a row here the day it is made.
+group gets a row here the day it is made. What the first two hold, and QA's server in the third, is written as code, `infra/`, and
+`yarn infra <environment>` says what differs (`infra/README.md`, `DECISIONS.md` §1130).
 
 | Resource group | Region | What it holds | What it costs | Spent to 2026-12-17 |
 | --- | --- | --- | --- | --- |
 | `rg-brasovrunners-qa` | Germany West Central (the server: North Europe) | QA's database, `psql-brasovrunners-qa-northeurope`, B1ms, since 2026-12-17; the site's visits, `log-brasovrunners-qa` and `appi-brasovrunners-qa`, and who may read them, `id-brasovrunners-qa-visits`, since 2026-12-22 (Part 7); QA's copy of the site, `app-brasovrunners-qa`, since the same day (Part 3), on the shared plan below | about €16 a month: €12 by the hour plus 32 GB of storage (§ What exists); the visits €0, capped under the free 5 GB | €0 billed yet: a day's usage arrives the next day |
-| `rg-brasovrunners-production` | Germany West Central | nothing yet; production's database goes here (Part 2 § Production's region) | — | €0 |
-| `rg-brasovrunners-shared` | Germany West Central (the plan: Poland Central) | `bvrmembri`, the External ID directory for members' sign-in (Part 5); `asp-brasovrunners-polandcentral`, the App Service plan both copies of the site run on, since 2026-12-22 (Part 3) | the directory free up to 50,000 monthly users; the plan about €12 a month | €0 |
+| `rg-brasovrunners-production` | Germany West Central (what it holds: Poland Central) | since 2026-12-23: the live site, `app-brasovrunners-production`, which answers the club's domain since 2026-12-24, on a server of its own, `asp-brasovrunners-production-polandcentral` (Part 3); its database server, `psql-brasovrunners-production-polandcentral`, empty until the move (Part 2); GitHub's identity for it; the alerts, `ag-brasovrunners`; the site's visits, `log-brasovrunners-production` and `appi-brasovrunners-production`, and who may read them, `id-brasovrunners-production-visits` (Part 7) | about €29 a month: the server €12, the database €17; the alerts and the visits €0 | €0 |
+| `rg-brasovrunners-shared` | Germany West Central (the plan: Poland Central) | `bvrmembri`, the External ID directory for members' sign-in (Part 5); `asp-brasovrunners-polandcentral`, the App Service plan QA's copy of the site runs on, since 2026-12-22 (Part 3); `kv-brasovrunners`, a safe copy of the club's keys, since 2026-12-23, which nothing reads | the directory free up to 50,000 monthly users; the plan about €12 a month; the vault €0.03 for ten thousand questions | €0 |
 | `rg-foto-ai-us` | East US 2 (the account: Sweden Central) | `bvr-foto-ai`, Azure AI Foundry, two image models (FLUX.1-Kontext-pro, FLUX.2-pro), the race photos' edits, outside the platform | per image only, nothing while idle | **€51.54** (November) |
 | `rg-foto-ai` | West Europe | empty | — | €0 |
 | `dashboards` | East US | the portal's «costs» dashboard | free | €0 |
@@ -837,9 +875,9 @@ Each reading is dated and kept, the newest on top.
 | 2026-11-23 | €1,743.88 | €51.54 | one image-model run on Azure AI Foundry, outside the platform; amount due €0.00 |
 | 2026-11-22 | €1,795.41 | — | the credit as first seen; no resources |
 
-**What the plan spends:** about €47 a month once everything in § The owner's decisions (2026-12-17) runs,
-about €570 a year. A balance of €1,771 covers that three times over, so the grant's risk is its renewal
-date, 2027-11-04, not its size.
+**What the plan spends:** about €57 a month once everything in § The owner's decisions (2026-12-17) runs, about €680 a year; about
+€41 a month in the first year, while Azure gives one small database server for nothing. A balance of €1,771 covers that two and a half
+times over, so the grant's risk is its renewal date, 2027-11-04, not its size.
 
 ## Part 7: the site's visits, in Application Insights (2026-12-22)
 
@@ -866,7 +904,7 @@ Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the m
 - **Taking data in:** the first 5 GB a month are free for the whole billing account, then €2.5158 a GB. A page view measured
   **353 bytes**, so 5 GB is about 14 million page views.
 - **The brake in Azure:** the workspace **stops taking data in at 0.023 GB a day**, the least Azure accepts (about 65,000 page views), and the
-  Application Insights resource has the same cap of its own. **Production's cap is to be 0.05 GB** (about 140,000). With both full on every day
+  Application Insights resource has the same cap of its own. **Production's cap is 0.05 GB** (about 140,000). With both full on every day
   of a month that is 2.26 GB, under half of the free 5.
 - **That brake is not exact**, and Microsoft says so: what arrives while it closes is taken in, and billed past the free amount, all the same.
   So half of the free amount is left for it, and the site has **a second brake, before anything is sent**: one running copy of the server passes
@@ -880,7 +918,7 @@ Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the m
   alert rule fired. No rule uses it and the price list has no entry for one, so it costs nothing and stays. Should a rule named «Failure
   Anomalies - …» appear beside it, Azure added that too, and the price page does not say what it costs: delete it, in Git Bash `MSYS_NO_PATHCONV=1 az resource delete --ids <its id>`.
 
-### What exists on QA (2026-12-22)
+### What exists: QA (2026-12-22), and production's the same (2026-12-23)
 
 | Resource | In | Settings |
 | --- | --- | --- |
@@ -888,28 +926,21 @@ Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the m
 | `appi-brasovrunners-qa`, Application Insights | the same | over that workspace, cap 0.023 GB a day, IP addresses masked |
 | `Application Insights Smart Detection`, action group | the same, global | made by Azure, used by nothing |
 
-The first two are made for production by the same commands, with `production` for `qa` and `0.05` for `0.023`. In Git Bash, on the club's own
-profile and never the PC's default one (§ Access):
+The first two, and the reader below, are made by `infra/visits.bicep`, for any environment whose file says `param visits = true`; production's cap is 0.05 GB
+a day. A second cap, on Application Insights itself, is not something Bicep can write, with `0.05` for production; on the club's own profile and never the PC's default one (§ Access):
 
 ```bash
-export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
-az provider register -n Microsoft.Insights          # once per subscription, free
-az monitor log-analytics workspace create -g rg-brasovrunners-qa -n log-brasovrunners-qa -l northeurope \
-  --sku PerGB2018 --retention-time 30 --quota 0.023 \
-  --tags app=brasovrunners env=qa managed-by=az-cli funded-by=azure-grant
-az rest --method put --url "https://management.azure.com<group id>/providers/Microsoft.Insights/components/appi-brasovrunners-qa?api-version=2020-02-02" \
-  --body '{"location":"northeurope","kind":"web","tags":{…the same four…},"properties":{"Application_Type":"web","WorkspaceResourceId":"<workspace id>","IngestionMode":"LogAnalytics","RetentionInDays":90}}'
-az rest --method put --url "https://management.azure.com<group id>/providers/Microsoft.Insights/components/appi-brasovrunners-qa/CurrentBillingFeatures?api-version=2015-05-01" \
+az rest --method put --url "https://management.azure.com<the component's id>/CurrentBillingFeatures?api-version=2015-05-01" \
   --body '{"CurrentBillingFeatures":["Basic"],"DataVolumeCap":{"Cap":0.023,"WarningThreshold":90,"StopSendNotificationWhenHitCap":true,"StopSendNotificationWhenHitThreshold":true}}'
-az resource list -g rg-brasovrunners-qa -o table     # the two, and later the action group Azure adds
 ```
 
 ### The reader: an identity with no password
 
 A user-assigned managed identity, free, that Azure lets do **one** thing: read this one Application Insights resource (the role `Reader`, on that
 resource and nowhere else). It trusts the statement Vercel signs for the project's production deployment, so there is no secret to keep,
-leak or renew. Made for QA on 2026-12-22, on the owner's word; production's waits for its turn. QA's copy of the site on Azure (Part 3) carries the same
-identity itself and asks with it, with no statement from Vercel. The steps and their values: `SETUP.md` §50.
+leak or renew. Made for QA on 2026-12-22 and for production on 2026-12-23, each on the owner's word. The site on Azure (Part 3) carries its
+identity itself and asks with it, with no statement from Vercel; production's trusts Azure alone, so on Vercel the live site counts nothing;
+on Azure it counts since 2026-12-24 at 07:44. The steps and their values: `SETUP.md` §50.
 
 ## Sources (read 2026-11-08)
 

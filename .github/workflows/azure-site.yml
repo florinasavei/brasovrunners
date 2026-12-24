@@ -20,6 +20,9 @@ on:
     branches: [qa, main]
   workflow_dispatch:
     inputs:
+      copy:
+        description: "A copy of its own (infra/README.md), by name; empty for the branch's own site"
+        default: ""
       now:
         description: "Do not ask the copy about the migration first: its first release, or a repair to one that does not answer"
         type: boolean
@@ -30,17 +33,17 @@ permissions:
   id-token: write
 
 concurrency:
-  # Never cancelled halfway: the next release waits for this one to be sent.
-  group: azure-site-${{ github.ref_name }}
+  # Never cancelled halfway: the next release waits for this one to be sent. By the site, not the branch: a repair sent by name waits too.
+  group: azure-site-${{ inputs.copy || github.ref_name == 'main' && 'production' || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   copy:
     # Between spaces, so that only a whole name counts.
-    if: ${{ contains(format(' {0} ', vars.AZURE_SITES), format(' {0} ', github.ref_name)) }}
+    if: ${{ inputs.copy || contains(format(' {0} ', vars.AZURE_SITES), format(' {0} ', github.ref_name)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
-    environment: ${{ github.ref_name == 'main' && 'azure-production' || 'azure-qa' }}
+    environment: ${{ inputs.copy && format('azure-{0}', inputs.copy) || github.ref_name == 'main' && 'azure-production' || 'azure-qa' }}
     env:
       COPY: https://${{ secrets.AZURE_APP }}.azurewebsites.net
 
@@ -96,6 +99,8 @@ jobs:
           mkdir -p out && tar -czf out/site.tgz -C "$site" . && cp scripts/azure-start.sh out/start.sh
           (cd out && zip -0 -q site.zip start.sh site.tgz && ls -l)
 
+      # Azure's own watch over the start is off: it calls a new copy's first one a failure after ten minutes, though the site has long been
+      # answering (twice on 2026-12-23). The next step is the check, and it asks for this very commit.
       - name: Send
         env:
           CLIENT: ${{ secrets.AZURE_CLIENT_ID }}
@@ -107,7 +112,7 @@ jobs:
           statement=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" | jq -r .value)
           echo "::add-mask::$statement"
           az login --service-principal --username "$CLIENT" --tenant "$TENANT" --federated-token "$statement" --output none
-          az webapp deploy --subscription "$SUBSCRIPTION" -g "$GROUP" -n "$APP" --type zip --src-path out/site.zip --timeout 900 --output none
+          az webapp deploy --subscription "$SUBSCRIPTION" -g "$GROUP" -n "$APP" --type zip --src-path out/site.zip --timeout 900 --track-status false --output none
 
       # The previous release answers until the new one is ready, so «it answers» is not enough: this commit has to be the one that does.
       - name: Wait until this release answers, then smoke it
