@@ -44,6 +44,10 @@ The same ones an implementer returns to the dispatcher (`.claude/workflows/br-ch
 Cite the decision in the code and in these texts as `§NNN`: the landing replaces it with the
 section's number, in the code by the commit that wrote the line.
 
+**A pull request that carries an entry enters `qa` through `ship`, never by a merge of its own:** only the lines `qa` does
+not have yet are numbered, so after such a merge its `§NNN` would stay in the code for good. Where it happened (#1033,
+2026-12-24), `yarn docs:land` with a manifest whose `base` is the commit before that merge lands it whole, on a branch of its own.
+
 ## An example
 
 ```json

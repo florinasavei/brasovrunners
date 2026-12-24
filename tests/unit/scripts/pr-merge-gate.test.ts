@@ -120,8 +120,8 @@ describe("§703 ship: the merge gate", () => {
   });
 });
 
-/** §NNN — each release leaves `main` one merge ahead of `qa`: ten ships stopped at «behind its base» from 17 November to 24 December 2026. */
-describe("§NNN ship: a release pull request behind main is brought up to date, once", () => {
+/** §1132 — each release leaves `main` one merge ahead of `qa`: ten ships stopped at «behind its base» from 17 November to 24 December 2026. */
+describe("§1132 ship: a release pull request behind main is brought up to date, once", () => {
   const behind = { mergeStateStatus: "BEHIND", statusCheckRollup: [] };
   const checking = { mergeStateStatus: "BLOCKED", statusCheckRollup: [...house, run("docs-check", null, "QUEUED")] };
   const clean = { mergeStateStatus: "CLEAN", statusCheckRollup: houseAnd(run("docs-check", "SUCCESS")) };

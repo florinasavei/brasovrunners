@@ -83,7 +83,7 @@ describe("BR-REQ-090-03 criterion 12 liveness is measured against the pings", ()
 });
 
 /**
- * §NNN — on Azure the cache is the server's own and starts empty at every release: on 2026-12-24 the backstop read the
+ * §1132 — on Azure the cache is the server's own and starts empty at every release: on 2026-12-24 the backstop read the
  * live site six minutes after a release and mailed «the pinger may be dead» over a pinger that was calling on time.
  */
 describe("BR-REQ-090-03 criterion 4 on a server of its own, the silence is counted from its start", () => {
