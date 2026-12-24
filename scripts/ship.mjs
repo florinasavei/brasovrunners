@@ -261,7 +261,8 @@ if (batchInfo.state === "MERGED" && batchInfo.baseRefName === "qa") {
 } else if (batchInfo.state === "MERGED") {
   stop(`PR #${PR} is already merged, but into ${batchInfo.baseRefName}, not qa`);
 } else {
-  await settledChecks(PR);
+  // Vercel is the spare since December 2026 and its account is blocked at times: its red is named, as at the release PR (§703, §1133).
+  await settledChecks(PR, { tolerate: /^Vercel\b/i });
   await merge(PR);
   batchMerge = gh("pr", "view", PR, "--json", "mergeCommit", "-q", ".mergeCommit.oid");
 }
