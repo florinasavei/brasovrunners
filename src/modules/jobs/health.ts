@@ -48,7 +48,7 @@ import { plannedCadenceMinutes, readLastPing } from "./schedule-cache";
  * false `stale`, which the next ping's slot clears.
  *
  * On a server of its own that would be a false `stale` after every release and restart, so there
- * the silence is counted from the server's start (`listeningSince`, §NNN).
+ * the silence is counted from the server's start (`listeningSince`, §1132).
  *
  * ## `failing` (§322)
  *
@@ -76,7 +76,7 @@ export type JobHealth = {
 };
 
 /**
- * Since when this server could have heard the pinger (§NNN), where the site has a server of its own: Azure App Service,
+ * Since when this server could have heard the pinger (§1132), where the site has a server of its own: Azure App Service,
  * which names its site to the process. The cache that remembers the pings is that server's alone there and starts empty
  * at every release and restart, so a call from before its start is forgotten, not missing; a pinger that has died still
  * shows, one threshold after the start. Anywhere else 0, no bound: Vercel's cache outlives its functions, whose own

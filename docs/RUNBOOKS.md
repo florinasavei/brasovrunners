@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V5.97-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V5.98-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -512,7 +512,7 @@ check is what makes deciding it wrong impossible to merge.
    ```
 
    `ok` is what you want, on Azure from the first minute: the jobs' silence is counted from the
-   server's start there (§NNN). Anything else, read the report: it names which of the database,
+   server's start there (§1132). Anything else, read the report: it names which of the database,
    the schema and the jobs is unhappy. A question nobody answers within fifteen seconds is put
    three times before the site counts as out of reach.
 4. **If the schema is behind**, the smoke output says so and names the migration. It should no
@@ -709,7 +709,7 @@ watch over production's jobs and outbox (§874). It reads `/api/health?deep=1` *
 (`scripts/backstop-verdict.mjs`). GitHub emails the owner when it is red. Read the `::error::` line of that step:
 
 - **«job … is stale» / «failing» / «never_run»** — the pinger (cron-job.org, `SETUP.md` §40) has stopped calling, or
-  the job fails. A release or a restart is no reason since §NNN: a server that has just started counts the silence from
+  the job fails. A release or a restart is no reason since §1132: a server that has just started counts the silence from
   its start. `registration-maintenance` stale between 03:05 and 04:00 in Brașov is the known nightly gap and does
   not turn the run red. What to do: open the pinger's monitors for that environment (disabled, failed, wrong secret?),
   fix or re-enable them; the pokes of this very run already did the due work. **Do not judge the pinger by re-running

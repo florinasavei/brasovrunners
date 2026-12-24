@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V5.98-2026-12-24
+
+- **A good release no longer ends in a false alarm** — on Azure the jobs' silence is counted from the server's start, so the deep health is `ok` from the first minute after a release; the smoke puts an unanswered question three times before it calls a site down; `yarn ship` brings the release pull request up to date by itself instead of stopping there. §1132.
 ## BR-V5.97-2026-12-24
 
 - **The club's Azure is written as code** — `infra/`, in Bicep: `yarn infra qa` says in half a minute what differs between the files and Azure and changes nothing, `--apply` makes it so, and a whole new copy of the site, with its own server, database and releases, is one small file and one command (`infra/README.md`). A release can be sent to such a copy by name, and a new one's first release no longer ends red though it answers. The club's site answers from Azure since 24 December 2026, with Vercel as the spare, and since that morning it has its own visit counter, on «SEO» → «Vizitatori». `yarn db:seed` refuses a database with registrations before it writes anything. §1130.

@@ -85,7 +85,7 @@ const UPDATE_POLLS = 10;
  * Polls `read()` (returning `{ pr, required }`) until the PR is mergeable or the gate stops, or the polls run out.
  * Returns `{ status: "mergeable" | "stopped" | "timeout", judged }`.
  *
- * A PR behind its base is brought up to date once by `update` (true when GitHub took it) and waited for (§NNN): each
+ * A PR behind its base is brought up to date once by `update` (true when GitHub took it) and waited for (§1132): each
  * release leaves `main` one merge ahead of `qa`, and `main` takes an up-to-date branch only, where ten releases stopped
  * between 17 November and 24 December 2026. What `main` alone had is then tested on the branch before it merges. Without
  * `update`, or when it fails, or still behind after it, the gate stops as before.

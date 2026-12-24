@@ -157,6 +157,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.98` | a good release no longer ends in a false alarm (§1132) |
 | `BR-V5.97` | the club's Azure is written as code, and a new copy of the site is one command (§1130) · «Despre noi» says in Google what the club is; its WHOIS link opens the club's own domain (§1131) |
 | `BR-V5.96` | an event's square picture is drawn once and kept, and pictures are drawn one at a time (§1129) |
 | `BR-V5.95` | «www» is answered by the copy on Azure too (§1128) |
