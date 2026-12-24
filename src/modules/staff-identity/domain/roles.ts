@@ -587,7 +587,7 @@ export function canPublishToolsPage(subject: StaffSubject): boolean {
   return atLeast(role, "ADMIN");
 }
 
-/** «Statistici» on the site or off it (§NNN): crossing public view, the Administrator's — «Unelte»'s threshold (§201). */
+/** «Statistici» on the site or off it (§1134): crossing public view, the Administrator's — «Unelte»'s threshold (§201). */
 export function canPublishStatisticsPage(subject: StaffSubject): boolean {
   const role = roleOf(subject);
   return atLeast(role, "ADMIN");

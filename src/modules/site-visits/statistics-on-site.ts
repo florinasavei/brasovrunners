@@ -7,7 +7,7 @@ import { readsVisitsByItself } from "./reader";
 import { readStatisticsPageStatus } from "./statistics-settings";
 
 /**
- * Whether «Statistici» is on the site (§NNN), for the page and for the footer's link to it. Three yeses: the host can read the visits
+ * Whether «Statistici» is on the site (§1134), for the page and for the footer's link to it. Three yeses: the host can read the visits
  * by itself, an Administrator published the page, and the privacy notice in force names it in every language. The last is the one no
  * switch can stand in for: until the club approves such a notice, the one people read says that only its team sees these figures. The
  * database away is a no, as for the counting itself (`on-site.ts`).

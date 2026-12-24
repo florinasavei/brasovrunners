@@ -36,7 +36,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // first words, Microsoft's entry in section 6, how long in section 7 and the right to object in section 8.
   // And on purpose again (§1127): section 6, the site's own move to Microsoft, and Warsaw beside Dublin and Frankfurt; the hosting's
   // log is kept a day, not an hour.
-  // And on purpose again (§NNN): section 10's paragraph on the visits names the page of the site that shows anybody some of the totals
+  // And on purpose again (§1134): section 10's paragraph on the visits names the page of the site that shows anybody some of the totals
   // (`{{siteStatistics}}`), which totals, and that the figures are for showing too.
   PRIVACY_NOTICE: {
     ro: "1c51e2f29bc9d89664221faf9dc965dde92a64247af0bb5cee8c17deee52aa2c",

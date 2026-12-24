@@ -235,7 +235,7 @@ describe("§1126 reading the visits with no password", () => {
     }
   });
 
-  it("§NNN names no cache mode in either request: «Statistici» is a static page, where one that forbids keeping is refused", async () => {
+  it("§1134 names no cache mode in either request: «Statistici» is a static page, where one that forbids keeping is refused", async () => {
     vi.stubEnv("IDENTITY_ENDPOINT", "http://169.254.129.5:8081/msi/token");
     vi.stubEnv("IDENTITY_HEADER", "the-hosts-key");
     try {
@@ -254,7 +254,7 @@ describe("§1126 reading the visits with no password", () => {
     }
   });
 
-  it("§NNN waits as long as it is told and no longer: a page's reader is waiting with it", async () => {
+  it("§1134 waits as long as it is told and no longer: a page's reader is waiting with it", async () => {
     const never = ((_url: string | URL | Request, init?: RequestInit) =>
       new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal?.reason)))) as typeof fetch;
     const began = performance.now();
@@ -262,7 +262,7 @@ describe("§1126 reading the visits with no password", () => {
     expect(performance.now() - began).toBeLessThan(5_000);
   });
 
-  it("§NNN knows whether the host can ask with nothing from a request: its own identity and all three settings", () => {
+  it("§1134 knows whether the host can ask with nothing from a request: its own identity and all three settings", () => {
     // On Vercel the statement comes with each request, and a page that is the same for everybody has none to read.
     vi.stubEnv("IDENTITY_ENDPOINT", "");
     vi.stubEnv("IDENTITY_HEADER", "");

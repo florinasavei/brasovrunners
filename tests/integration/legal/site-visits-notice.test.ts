@@ -6,7 +6,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 /**
  * BR-REQ-053-01 §1126 — no visit is counted until the privacy notice in force describes the counting in every language. The two
  * readings of it over real PostgreSQL: the public pages' (`cachedSiteVisitsDescribed`; outside a Next server the public cache reads
- * straight through, §333) and the one `/admin/tasks` and «Vizitatori» ask. And §NNN — «Statistici», which shows anybody some of the
+ * straight through, §333) and the one `/admin/tasks` and «Vizitatori» ask. And §1134 — «Statistici», which shows anybody some of the
  * totals, waits for a notice that says so, in every language, beside the counting itself.
  */
 const state = vi.hoisted(() => ({ db: undefined as unknown }));
@@ -70,7 +70,7 @@ describe("§1126 the notice in force switches the counting of visits on", () => 
 
   const shownToAnyone = async () => [await noticeDescribesSiteStatistics(db, NOW), await cachedSiteStatisticsDescribed(NOW)];
 
-  it("§NNN keeps the totals from the public while the notice in force speaks of the counting alone, or says it in one language", async () => {
+  it("§1134 keeps the totals from the public while the notice in force speaks of the counting alone, or says it in one language", async () => {
     expect(await shownToAnyone()).toEqual([false, false]);
     await notice({ ro: true, en: true });
     expect(await both()).toEqual([true, true]);
@@ -81,7 +81,7 @@ describe("§1126 the notice in force switches the counting of visits on", () => 
     expect(await shownToAnyone()).toEqual([false, false]);
   });
 
-  it("§NNN lets them be shown under one that says both in every language, and no longer under a newer one that does not", async () => {
+  it("§1134 lets them be shown under one that says both in every language, and no longer under a newer one that does not", async () => {
     await notice({ ro: true, en: true }, { shown: { ro: true, en: true } });
     expect(await shownToAnyone()).toEqual([true, true]);
     await notice({ ro: true, en: true }, { version: 2 });

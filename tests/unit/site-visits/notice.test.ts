@@ -89,7 +89,7 @@ describe("§1126 the privacy notice's marker for the counted visits", () => {
   });
 });
 
-describe("BR-REQ-053-01 §NNN the notice's marker for the totals shown to anyone", () => {
+describe("BR-REQ-053-01 §1134 the notice's marker for the totals shown to anyone", () => {
   it("is a merge field of its own, in the same paragraph as the counting, in both languages, and the legend lists it", () => {
     expect(isMergeField("siteStatistics")).toBe(true);
     for (const body of [privacyNoticeRo, privacyNoticeEn]) {

@@ -4,7 +4,7 @@ import { publicPageOf } from "@/modules/site-visits/domain/pages";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 
-/** §NNN — «Statistici» calls every counted page by the name the site gives it, and one it has no name for by none. */
+/** §1134 — «Statistici» calls every counted page by the name the site gives it, and one it has no name for by none. */
 type Row = { id: string; slug: string; title: string };
 const lists = vi.hoisted(() => ({ events: {} as Record<string, unknown[]>, pages: {} as Record<string, unknown[]>, albums: {} as Record<string, unknown[]> }));
 const off = vi.hoisted(() => new Set<string>());
@@ -46,7 +46,7 @@ beforeEach(() => {
 
 const named = async (locale: Locale, address: string) => (await pageNames(locale))(address);
 
-describe("§NNN the names of the counted pages", () => {
+describe("§1134 the names of the counted pages", () => {
   it("has one for every counted page with an address of its own but the anonymous form, and none for a page that is not counted", () => {
     const own = new Set(COUNTED.filter(({ slug }) => slug === null).map(({ route }) => route));
     expect(own.size).toBeGreaterThan(10);

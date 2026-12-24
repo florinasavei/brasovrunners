@@ -226,7 +226,7 @@
  * storage and no identifier — needs the consent of art. 4(5) of Legea nr. 506/2004, as the EDPB's Guidelines 2/2023 read its twin in
  * the ePrivacy Directive; the text claims no exemption, it says what is read. And whether a setting of the browser is enough of a
  * way to object (art. 21(5) GDPR) for a reader whose browser has neither of the two.
- * `{{siteStatistics}}` (§NNN; the owner, 2026-12-24: "can we create a public dashboard?") in the same paragraph is the site's own page
+ * `{{siteStatistics}}` (§1134; the owner, 2026-12-24: "can we create a public dashboard?") in the same paragraph is the site's own page
  * «Statistici», quoted: the paragraph then says that anyone may see some of the totals, which ones, and that none of them is about any
  * one reader; its last words say the figures are for showing too. The page waits for a notice naming both
  * (`describesSiteStatistics`) and for the club's own switch, so the text is on the site before the page is.

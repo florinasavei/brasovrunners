@@ -21,7 +21,7 @@ vi.mock("@/modules/public-cache/cache", async (importOriginal) => ({
   },
 }));
 
-describe("BR-REQ-060-01 §NNN «Statistici»: the page's switch, the Administrator's", () => {
+describe("BR-REQ-060-01 §1134 «Statistici»: the page's switch, the Administrator's", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   const staff: Partial<Record<StaffRole, StaffUser>> = {};

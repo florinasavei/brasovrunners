@@ -297,7 +297,7 @@ export type ActionIconName =
   | "tools"
   // «Despre noi» (§1063): the «i» of the page that says who the club is, on its «Pagini» tab and card and its «Ordinea meniului» entry.
   | "about"
-  // «Statistici» (§NNN): the line of the visits a day, as «Evoluția vizitelor» wears it, on its «Pagini» tab and card.
+  // «Statistici» (§1134): the line of the visits a day, as «Evoluția vizitelor» wears it, on its «Pagini» tab and card.
   | "statistics"
   // «Cronometrare» (§986): «Start» — the flag an organizer drops at the gun — and «⏱ Finish», the stopwatch that keeps one
   // moment for the next number pressed when runners arrive in a bunch.

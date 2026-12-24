@@ -3,7 +3,7 @@ import type { VisitsReport } from "@/modules/site-visits/domain/report";
 import type { VisitsAnswer } from "@/modules/site-visits/reader";
 
 /**
- * §NNN — `cachedSiteVisits()`: «Statistici»'s figures, asked of Azure at most once an hour and kept with the moment they were read; a
+ * §1134 — `cachedSiteVisits()`: «Statistici»'s figures, asked of Azure at most once an hour and kept with the moment they were read; a
  * refusal is never kept and holds the page a minute, not an hour; and Azure's bad minute stays out of the database's breaker, as the
  * database's stays out of Azure's.
  */
@@ -73,7 +73,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("§NNN the visits «Statistici» shows, kept for an hour", () => {
+describe("§1134 the visits «Statistici» shows, kept for an hour", () => {
   it("asks Azure for four weeks with nothing from a request, and not for longer than a reader waits", async () => {
     await cachedSiteVisits();
     expect(azure.ask).toHaveBeenCalledTimes(1);

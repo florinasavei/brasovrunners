@@ -76,7 +76,7 @@ function BarRows({ rows, figure, testId }: { rows: readonly { name: string; href
 }
 
 /**
- * «Statistici»'s blocks (§NNN; the owner, 2026-12-24: "can we create a public dashboard?"): the totals, the line of the visits a day with
+ * «Statistici»'s blocks (§1134; the owner, 2026-12-24: "can we create a public dashboard?"): the totals, the line of the visits a day with
  * its figures in a fold, the most opened pages, where the visits come from, and how they are counted. One component for the public page
  * and for its preview in the backoffice. A Server Component with no island: nothing here answers a press but the links and the fold.
  *

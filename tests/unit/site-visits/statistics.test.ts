@@ -3,7 +3,7 @@ import type { VisitsReport } from "@/modules/site-visits/domain/report";
 import { closuresWithin, type NamedPage, siteStatistics, STATISTICS_DAYS, STATISTICS_LEAST, STATISTICS_ROWS } from "@/modules/site-visits/domain/statistics";
 import { parseStatisticsPageStatus } from "@/modules/site-visits/statistics-settings";
 
-/** §NNN — «Statistici»: what the public page says out of the backoffice's report, and what it leaves out. */
+/** §1134 — «Statistici»: what the public page says out of the backoffice's report, and what it leaves out. */
 const REPORT: VisitsReport = {
   since: "2026-11-01",
   from: "2026-12-16",
@@ -32,7 +32,7 @@ const NAMES: Record<string, NamedPage> = {
 const nameOf = (address: string) => NAMES[address] ?? null;
 const said = (change: Partial<VisitsReport>) => siteStatistics({ ...REPORT, ...change }, nameOf)!;
 
-describe("§NNN what «Statistici» says of the visits", () => {
+describe("§1134 what «Statistici» says of the visits", () => {
   it("is nothing while no page was ever counted", () => {
     expect(siteStatistics({ ...REPORT, since: null }, nameOf)).toBeNull();
   });
@@ -133,7 +133,7 @@ describe("§NNN what «Statistici» says of the visits", () => {
   });
 });
 
-describe("§NNN the long interruptions of the page's days", () => {
+describe("§1134 the long interruptions of the page's days", () => {
   const stretch = (startedAt: string, endedAt: string | null) => ({ startedAt: new Date(startedAt), endedAt: endedAt ? new Date(endedAt) : null });
 
   it("counts those that ended on its first day or after, newest first, and none before", () => {
@@ -157,7 +157,7 @@ describe("§NNN the long interruptions of the page's days", () => {
   });
 });
 
-describe("§NNN «Statistici»'s one setting", () => {
+describe("§1134 «Statistici»'s one setting", () => {
   it("is a draft with no row and with one it cannot read: figures nobody chose to show are not shown", () => {
     for (const value of [undefined, null, "PUBLISHED", {}, { status: "yes" }, { status: "DRAFT" }]) expect(parseStatisticsPageStatus(value)).toBe("DRAFT");
     expect(parseStatisticsPageStatus({ status: "PUBLISHED" })).toBe("PUBLISHED");

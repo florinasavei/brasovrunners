@@ -191,7 +191,7 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/tools/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2 },
   { file: "src/app/[locale]/tools/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/tools/page.tsx", prop: "p", step: "sectionGap", sm: 3, xsBefore: 3 },
-  // «Statistici» (§NNN), born on the scale: «Unelte»'s container and lead. New, so xsBefore is sm.
+  // «Statistici» (§1134), born on the scale: «Unelte»'s container and lead. New, so xsBefore is sm.
   { file: "src/app/[locale]/statistics/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/statistics/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/modules/site-visits/ui/SiteStatistics.tsx", prop: "p", step: "sectionGap", sm: 3, xsBefore: 3 },

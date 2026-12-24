@@ -8,7 +8,7 @@ import { STATISTICS_LEAST } from "@/modules/site-visits/domain/statistics";
 import { withClientWords } from "../../helpers/client-words";
 
 /**
- * BR-REQ-053-01, BR-REQ-060-01 §NNN — «Statistici»: on the site only while the notice in force names it, an Administrator published it and
+ * BR-REQ-053-01, BR-REQ-060-01 §1134 — «Statistici»: on the site only while the notice in force names it, an Administrator published it and
  * the host can read the figures; what it says and what it never says; and its screen in the backoffice. The page, its figures and its
  * names are the real ones; the cache, the database and Azure answer from here.
  */
@@ -157,7 +157,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("BR-REQ-053-01 §NNN whether «Statistici» is on the site", () => {
+describe("BR-REQ-053-01 §1134 whether «Statistici» is on the site", () => {
   it("is a 404 in both languages, with nothing asked of Azure, until the notice, the switch and the host all say yes", async () => {
     for (const refuse of [() => (state.described = false), () => (state.status = "DRAFT"), () => vi.stubEnv("IDENTITY_ENDPOINT", "")]) {
       refuse();
@@ -177,7 +177,7 @@ describe("BR-REQ-053-01 §NNN whether «Statistici» is on the site", () => {
   });
 });
 
-describe("§NNN what «Statistici» says", () => {
+describe("§1134 what «Statistici» says", () => {
   it("gives the four weeks' totals under their dates and the moment they were read, never «now» or «today»", async () => {
     for (const locale of ["ro", "en"] as const) {
       const markup = await page(locale);
@@ -281,7 +281,7 @@ describe("§NNN what «Statistici» says", () => {
   });
 });
 
-describe("BR-REQ-060-01 §NNN «Statistici» in the backoffice", () => {
+describe("BR-REQ-060-01 §1134 «Statistici» in the backoffice", () => {
   it("opens for whoever reads the club's content; the switch is drawn for the Administrators alone", async () => {
     for (const role of ["MEMBER", "CONTRIBUTOR"]) {
       state.role = role;

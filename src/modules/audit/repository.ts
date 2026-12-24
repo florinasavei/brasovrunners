@@ -1011,7 +1011,7 @@ export type AuditAction =
   | "tools_page.published"
   | "tools_page.unpublished"
   | "tools_page.tools_changed"
-  /** «Statistici» (§NNN): the page published or taken off the site. */
+  /** «Statistici» (§1134): the page published or taken off the site. */
   | "statistics_page.published"
   | "statistics_page.unpublished"
   /**

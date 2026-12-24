@@ -31,7 +31,7 @@ type Props = {
 export const dynamic = "force-dynamic";
 
 /**
- * «Statistici» in the backoffice (§NNN): a standard page like «Unelte» (§926) — its address, its words and its figures are the
+ * «Statistici» in the backoffice (§1134): a standard page like «Unelte» (§926) — its address, its words and its figures are the
  * platform's — so the screen is the page's switch, asked first (§384), and the page as a reader sees it, before and after it is on the
  * site. Published is not yet on the site: the privacy notice in force has to say that anyone may see the figures, and the host has to
  * be able to read them; the screen says which is missing.

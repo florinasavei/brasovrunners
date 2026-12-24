@@ -332,7 +332,7 @@ export async function cachedSitemapEvents(locale: Locale) {
 }
 
 /**
- * Every published event's title beside its slug and id, for «Statistici» (§NNN), which calls a page by its name: `listPublishedEventAddresses`,
+ * Every published event's title beside its slug and id, for «Statistici» (§1134), which calls a page by its name: `listPublishedEventAddresses`,
  * so never a members' event. Its own entry, narrowed like the sitemap's.
  */
 export async function cachedPublishedEventNames(locale: Locale) {
@@ -744,7 +744,7 @@ export async function cachedSiteVisitsDescribed(now: Date): Promise<boolean> {
 }
 
 /**
- * Whether «Statistici» may be on the site (§NNN): the privacy notice in force names the page (`describesSiteStatistics`), in every
+ * Whether «Statistici» may be on the site (§1134): the privacy notice in force names the page (`describesSiteStatistics`), in every
  * language, so an approval opens it. `noticeDescribesSiteStatistics` is the uncached twin its backoffice screen asks.
  */
 export async function cachedSiteStatisticsDescribed(now: Date): Promise<boolean> {
@@ -752,7 +752,7 @@ export async function cachedSiteStatisticsDescribed(now: Date): Promise<boolean>
   return notices.every((notice) => notice !== undefined && describesSiteStatistics(notice.body));
 }
 
-/** How long «Statistici»'s figures are kept (§NNN): an hour. The page is made again as often, so Azure is asked at most once an hour. */
+/** How long «Statistici»'s figures are kept (§1134): an hour. The page is made again as often, so Azure is asked at most once an hour. */
 export const SITE_STATISTICS_SECONDS = 60 * 60;
 
 /** How long that page waits for Azure, which answers in one or two seconds: whoever opens it first after a release waits with it. */
@@ -762,7 +762,7 @@ const SITE_STATISTICS_PATIENCE_MS = 6_000;
 class VisitsUnread extends Error {}
 
 /**
- * The visits of the last `STATISTICS_DAYS` days, for «Statistici» (§NNN), with the moment they were read, which is the only time the
+ * The visits of the last `STATISTICS_DAYS` days, for «Statistici» (§1134), with the moment they were read, which is the only time the
  * page may say its figures are of. One answer for both languages. It never asks the database (`storeOnly`, as the elevation profile,
  * §802): Azure's bad minute must not close the database's breaker for every page, nor its good one open it. Null when it could not
  * be read; then the page is kept a minute and not an hour. Once there is an answer Next goes on showing it while Azure is away.
@@ -788,7 +788,7 @@ export async function cachedSiteVisits(): Promise<{ report: VisitsReport; at: Da
 }
 
 /**
- * The last long stretches the site could not be reached (`readUnreachableWindows`, §657), newest first, for «Statistici» (§NNN): their two
+ * The last long stretches the site could not be reached (`readUnreachableWindows`, §657), newest first, for «Statistici» (§1134): their two
  * instants alone, as `/api/health` already says them, never the row's registrations. As old as the figures beside them at most:
  * no write announces one.
  */
@@ -1176,7 +1176,7 @@ export async function cachedToolsPage() {
   return publicRead(["tools.page"], ["pages"], () => readToolsPageSettings(getDb()));
 }
 
-/** `readStatisticsPageStatus`: whether the club published «Statistici» (§NNN), for the page and the footer's link. Under `pages`, as «Unelte» is. */
+/** `readStatisticsPageStatus`: whether the club published «Statistici» (§1134), for the page and the footer's link. Under `pages`, as «Unelte» is. */
 export async function cachedStatisticsPageStatus() {
   return publicRead(["statistics.page"], ["pages"], () => readStatisticsPageStatus(getDb()));
 }

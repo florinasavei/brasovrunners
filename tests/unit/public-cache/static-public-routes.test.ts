@@ -54,7 +54,7 @@ const STATIC_PAGES = [
   "src/app/[locale]/tools/page.tsx",
   // «Despre noi» (§1063): a standard page, its row from the public cache.
   "src/app/[locale]/about/page.tsx",
-  // «Statistici» (§NNN): the visits' totals, from the public cache; a 404 while it is off the site.
+  // «Statistici» (§1134): the visits' totals, from the public cache; a 404 while it is off the site.
   "src/app/[locale]/statistics/page.tsx",
   "src/app/[locale]/gallery/page.tsx",
   "src/app/[locale]/gallery/[slug]/page.tsx",

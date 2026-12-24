@@ -68,7 +68,7 @@ describe("§591 the members' zone is a link in the footer's fold", () => {
   });
 });
 
-describe("§NNN «Statistici» is a link in the footer's fold, and in no menu", () => {
+describe("§1134 «Statistici» is a link in the footer's fold, and in no menu", () => {
   it("is there while the page is on the site, and nothing otherwise", async () => {
     storedOrder = [];
     statisticsPublished = false;

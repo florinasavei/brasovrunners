@@ -421,7 +421,7 @@ export async function noticeDescribesSiteVisits<T extends Record<string, unknown
 }
 
 /**
- * Whether the privacy notice in force says that some of the visits' totals are shown to anyone (§NNN, `describesSiteStatistics`) — in
+ * Whether the privacy notice in force says that some of the visits' totals are shown to anyone (§1134, `describesSiteStatistics`) — in
  * every language. For «Statistici»'s backoffice screen; the page and the footer read the cached twin (`cachedSiteStatisticsDescribed`).
  */
 export async function noticeDescribesSiteStatistics<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {

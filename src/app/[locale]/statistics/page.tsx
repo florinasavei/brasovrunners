@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * «Statistici» / "Statistics" (§NNN; the owner, 2026-12-24, of the club's screen in Azure: "can this be embedded or can we create a public
+ * «Statistici» / "Statistics" (§1134; the owner, 2026-12-24, of the club's screen in Azure: "can this be embedded or can we create a public
  * dashboard?"): how much the site is read, for anybody. The club's own page rather than Azure's: a dashboard there opens only for who has
  * an account in the club's directory, and would show its errors and its database with the visits. A standard page: its address and its
  * words are the platform's and the figures the site's own, so the club only puts it on the site or takes it off

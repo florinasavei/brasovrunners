@@ -2,7 +2,7 @@
 
 # Practice guides
 
-**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V6.00-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 ## About these guides
@@ -739,7 +739,7 @@ A running club is a local entity even without premises.
   binding, and submit the sitemap (see [Domain binding runbook](./RUNBOOKS.md#domain-binding)).
 - Watch coverage errors and the query report for the club's own name first.
 - The site counts its own visits, without cookies: «SEO» → «Vizitatori» (`DECISIONS.md` §1126), and
-  some of the totals for anyone on «Statistici», `noindex` and in no sitemap (§NNN). The ads' tag loads
+  some of the totals for anyone on «Statistici», `noindex` and in no sitemap (§1134). The ads' tag loads
   only with the reader's consent (§1111). Add no other tracking script.
 - Do not set numeric traffic targets the club has not agreed (`BUSINESS.md` §7).
 

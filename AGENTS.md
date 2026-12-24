@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.99-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V6.00-2026-12-24 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.00-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -977,7 +977,7 @@ Logical/public route mapping includes:
 /news/[slug]                    /ro/noutati/[slug]           /en/news/[slug]
 /gallery/[slug]                 /ro/galerie/[slug]           /en/gallery/[slug]
 /statistics                     /ro/statistici               /en/statistics
-                                (§NNN: a 404 until the club publishes it under a privacy notice that names it)
+                                (§1134: a 404 until the club publishes it under a privacy notice that names it)
 /runners/[slug]                 /ro/alergatori/[slug]        /en/runners/[slug]
 /legal/privacy                  /ro/confidentialitate        /en/privacy
 /legal/terms                    /ro/termeni                  /en/terms

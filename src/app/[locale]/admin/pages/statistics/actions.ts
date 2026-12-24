@@ -9,7 +9,7 @@ import { isDomainError } from "@/shared/errors/domain-error";
 import { flashOutcome } from "@/shared/feedback/flash";
 import type { FormOutcome } from "@/shared/forms/outcome";
 
-/** «Publică pagina» / «Retrage de pe site» on «Statistici» (§NNN). The service asserts the role again (BR-REQ-060-01); the screen only offers the button. */
+/** «Publică pagina» / «Retrage de pe site» on «Statistici» (§1134). The service asserts the role again (BR-REQ-060-01); the screen only offers the button. */
 export async function setStatisticsPagePublishedAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
   const wanted = form.get("published") === "true";
   let outcome: { error?: string; saved?: string };

@@ -246,7 +246,7 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       // The members' pages (§524): one screen for both texts, by hand.
       "/admin/pages/members",
       "/admin/pages/new",
-      // «Statistici» (§NNN): the page's switch and how it looks, one screen by hand.
+      // «Statistici» (§1134): the page's switch and how it looks, one screen by hand.
       "/admin/pages/statistics",
       // «Echipa»'s cards (§459): one screen, written here by hand.
       "/admin/pages/team",
@@ -336,7 +336,7 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/registrations/mine/[token]",
       "/registrations/resend",
       "/sign-in",
-      // «Statistici» (§NNN): the visits' totals for anybody, a platform page with nothing from the CMS.
+      // «Statistici» (§1134): the visits' totals for anybody, a platform page with nothing from the CMS.
       "/statistics",
       // «Echipa» (§459): a platform page like the contact form, never one the CMS makes.
       "/team",

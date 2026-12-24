@@ -8,7 +8,7 @@ import { publicPageOf } from "./domain/pages";
 import type { NamedPage } from "./domain/statistics";
 
 /**
- * The public pages with one address in each language, each by the name the site already gives it (§NNN). A test holds every counted page
+ * The public pages with one address in each language, each by the name the site already gives it (§1134). A test holds every counted page
  * to a name, all but «Spune-ne ceva»: its form is anonymous (§676), so how often it is opened is for the club, on «Vizitatori».
  */
 export const PAGE_NAMES = {
@@ -50,7 +50,7 @@ async function inLanguage(locale: Locale, published: (locale: Locale) => Promise
 }
 
 /**
- * What each counted address is called, for a reader of this language (§NNN): the page's own title and its address there, or null for one
+ * What each counted address is called, for a reader of this language (§1134): the page's own title and its address there, or null for one
  * with neither — an event no longer on the site, a members' event, an address somebody made up. The lists behind it are the published
  * ones and the sections the menu's own, so a page that is not on the site now has no name here, however often it was opened before.
  */

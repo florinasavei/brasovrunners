@@ -942,7 +942,7 @@ Application Insights, QA first, read back on «SEO» → «Vizitatori», and **n
 | `site-visits/ui/VisitCounter.tsx` | on a public page, tells `/api/visits` the page's address and, on a visit's first page, where the reader came from. No cookie, nothing stored, no number for the reader |
 | `src/app/api/visits/route.ts` | checks the message and passes it on **without the reader's IP address or browser**, after answering. No database, no cache |
 | Application Insights, over a Log Analytics workspace | keeps it 90 days, in Ireland (North Europe) |
-| `site-visits/reader.ts` | asks one question as «Vizitatori» opens, as a read-only identity with no password. For the public page «Statistici» (§NNN), the same question at most once an hour, however many open it: the site keeps the answer (`cachedSiteVisits`) |
+| `site-visits/reader.ts` | asks one question as «Vizitatori» opens, as a read-only identity with no password. For the public page «Statistici» (§1134), the same question at most once an hour, however many open it: the site keeps the answer (`cachedSiteVisits`) |
 
 Microsoft's own browser library is not used: it writes cookies, gives each reader a number, weighs more than the page it would sit on, and
 the lists the ad blockers use stop its address. Nothing is counted until the privacy notice in force names `{{siteVisits}}`, and no

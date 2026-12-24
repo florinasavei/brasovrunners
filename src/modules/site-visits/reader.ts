@@ -3,7 +3,7 @@ import { insightsOf } from "./application-insights";
 import { type AnswerTable, visitsQuery, type VisitsReport, visitsReport } from "./domain/report";
 
 /**
- * Reads the visits back for «Vizitatori» (§1126) and for the site's own page «Statistici» (§NNN), read-only, from the club's own
+ * Reads the visits back for «Vizitatori» (§1126) and for the site's own page «Statistici» (§1134), read-only, from the club's own
  * Application Insights.
  *
  * **No password anywhere.** The site's host signs a short statement of who this deployment is (Vercel's OIDC token, on every request

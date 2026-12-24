@@ -881,7 +881,7 @@ export async function listMembersOnlyEvents(db: Database, locale: Locale, now: D
  * Every published event's address in one locale, dated or not (§533) — the sitemap's rows: the
  * page, when it was first published, and, for a date of a weekly series, its start and its source,
  * so the sitemap can leave out the dates that have passed (§1122). One query, as before the date
- * could be held back. The title is for «Statistici» (§NNN), which calls a page by its name.
+ * could be held back. The title is for «Statistici» (§1134), which calls a page by its name.
  */
 export async function listPublishedEventAddresses(db: Database, locale: Locale) {
   return db

@@ -215,7 +215,7 @@ export default async function SiteFooter() {
   const showFaq = await faqOnSite(locale);
   // «Zona membrilor» in the fold (§591, moved from the header's menu): while «Beneficiile membrilor» is published with its words (§524).
   const showMembers = await membersOnSite(locale);
-  // «Statistici» (§NNN), in the fold alone and never in the header's menu: while the club has it on the site. The page's own question.
+  // «Statistici» (§1134), in the fold alone and never in the header's menu: while the club has it on the site. The page's own question.
   const showStatistics = await statisticsOnSite();
   /*
     The menu's entries the fold carries — «Întrebări frecvente» and «Contact» — in the club's one

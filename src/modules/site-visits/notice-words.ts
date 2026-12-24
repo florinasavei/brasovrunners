@@ -13,7 +13,7 @@ export function siteVisitsClause(locale: string): string {
   return locale === "en" ? `“${en.Admin.visits.title}”` : `„${ro.Admin.visits.title}”`;
 }
 
-/** `{{siteStatistics}}` (§NNN): the site's own page with some of those totals, quoted — „Statistici” — from the title that page wears. */
+/** `{{siteStatistics}}` (§1134): the site's own page with some of those totals, quoted — „Statistici” — from the title that page wears. */
 export function siteStatisticsClause(locale: string): string {
   return locale === "en" ? `“${en.Statistics.title}”` : `„${ro.Statistics.title}”`;
 }

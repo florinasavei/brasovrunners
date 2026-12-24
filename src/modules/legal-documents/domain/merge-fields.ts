@@ -500,7 +500,7 @@ export const AD_GROUP_RUN_DECLARATION_MERGE_FIELD = "adGroupRunDeclaration";
 export const SITE_VISITS_MERGE_FIELD = "siteVisits";
 
 /**
- * The privacy notice's marker for the visits' totals shown on the site itself (§NNN): filled, when the notice is shown, with the public
+ * The privacy notice's marker for the visits' totals shown on the site itself (§1134): filled, when the notice is shown, with the public
  * page's title, quoted (`site-visits/notice-words.ts#siteStatisticsClause`) — „Statistici” / “Statistics” — in the same paragraph as
  * `{{siteVisits}}`, which then says that anyone may see some of the totals, and which. A marker of its own and not a sentence under that
  * one, for the gate's sake (§823): every notice approved since §1126 names `{{siteVisits}}` and says that the organizers and the
@@ -1123,7 +1123,7 @@ export function describesSiteVisits(body: unknown): boolean {
 }
 
 /**
- * Whether a privacy notice says that some of the visits' totals are shown to anyone (§NNN): it names `{{siteStatistics}}` and the counting
+ * Whether a privacy notice says that some of the visits' totals are shown to anyone (§1134): it names `{{siteStatistics}}` and the counting
  * itself (`describesSiteVisits`). The gate for «Statistici». Pure; the caller asks it of the notice in force, in every language.
  */
 export function describesSiteStatistics(body: unknown): boolean {

@@ -9,7 +9,7 @@ import { canPublishStatisticsPage } from "@/modules/staff-identity/domain/roles"
 import { DomainError } from "@/shared/errors/domain-error";
 
 /**
- * «Statistici» on the site or off it (§NNN): one `platform_settings` row, like «Unelte»'s (§926), and the club's only choice about the
+ * «Statistici» on the site or off it (§1134): one `platform_settings` row, like «Unelte»'s (§926), and the club's only choice about the
  * page. No row, or an unreadable one, is a DRAFT: figures nobody chose to show are not shown. Published is not yet on the site: the
  * privacy notice in force has to name the page too (`statistics-on-site.ts`).
  */

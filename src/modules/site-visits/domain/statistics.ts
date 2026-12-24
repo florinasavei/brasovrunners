@@ -4,7 +4,7 @@ import { dayFrom, type VisitsReport } from "./report";
 import type { VisitSource } from "./source";
 
 /**
- * What «Statistici», the site's own page of figures, says out of the backoffice's report (§NNN; the owner, 2026-12-24: "can we create
+ * What «Statistici», the site's own page of figures, says out of the backoffice's report (§1134; the owner, 2026-12-24: "can we create
  * a public dashboard?"): how much the site was read in the last four weeks, on which days, which pages and from where. Totals, and
  * fewer of them than «Vizitatori» shows. Pure.
  *

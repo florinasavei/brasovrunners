@@ -5,7 +5,7 @@ import { closuresWithin, type SiteStatistics, siteStatistics, type Stretch } fro
 import { pageNames } from "./page-names";
 
 /**
- * What «Statistici» draws (§NNN), for the page and for its preview in the backoffice, so the two cannot differ: the figures with the
+ * What «Statistici» draws (§1134), for the page and for its preview in the backoffice, so the two cannot differ: the figures with the
  * moment they were read; or that they could not be read, or that there are none yet.
  */
 export type ShownStatistics =

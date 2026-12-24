@@ -402,7 +402,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: SITE_VISITS_MERGE_FIELD,
     example: inBoth((locale) => siteVisitsClause(locale)),
   },
-  // …and for some of those totals shown to anyone (§NNN): the public page with them, and the switch beside the club's own — the page is
+  // …and for some of those totals shown to anyone (§1134): the public page with them, and the switch beside the club's own — the page is
   // not on the site until the notice in force names it (`describesSiteStatistics`).
   {
     token: `{{${SITE_STATISTICS_MERGE_FIELD}}}`,
