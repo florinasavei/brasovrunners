@@ -40,6 +40,9 @@
       "wildlife": "Animale și vreme: urmezi indicațiile generale de siguranță date de organizator."
     }
   },
+  "About": {
+    "description": "{club} este o comunitate de alergători din Brașov: alergări de grup gratuite, pe asfalt și pe Tâmpa, pentru orice ritm. Vezi cum ni te alături."
+  },
   "Newsletter": {
     "topicHints": {
       "BIG_EVENTS": "Marile zile ale clubului, de exemplu crosul aniversar: un anunț când apare în calendar, apoi înscrierile și ce se schimbă."

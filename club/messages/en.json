@@ -40,6 +40,9 @@
       "wildlife": "Animals and weather: follow the organiser's general safety instructions."
     }
   },
+  "About": {
+    "description": "{club} is a running community in Brașov, Romania: free group runs on road and up Tâmpa, for any pace. See how to join us."
+  },
   "Newsletter": {
     "topicHints": {
       "BIG_EVENTS": "The club's big days, such as the anniversary cross: an announcement when one appears on the calendar, then registration and what changes."
