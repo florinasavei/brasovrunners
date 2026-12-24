@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V5.96-2026-12-23`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V5.97-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -14,6 +14,7 @@
 | [Deploy a release](#deploy-a-release) | Every merge to `qa`, and every promotion to `main` |
 | [Release from the phone](#release-from-the-phone) | A release with the PC off — the owner on holiday, GitHub's app in hand |
 | [Copy an event from production to QA and back](#copy-an-event-from-production-to-qa-and-back) | A change to a live event is to be tried and approved on QA first, then brought back |
+| [The live site on Azure, and the way back](#the-live-site-on-azure-and-the-way-back) | Azure does not answer and the site has to come from Vercel again; or a page here says «Vercel» about what visitors see |
 | [The domain stops answering](#the-domain-stops-answering) | The site, the backoffice and QA «cannot be found» at once; the monitor on the public name is red |
 | [The raffle on race day: drawing the winner](#the-raffle-on-race-day-drawing-the-winner) | An event's raffle is drawn: the numbers, the file for random.org, the winner by number |
 | [Google Calendar will not add the calendar again](#google-calendar-will-not-add-the-calendar-again) | Somebody removed or hid the club's calendar, or deleted an event, and the site's buttons now do nothing |
@@ -560,8 +561,8 @@ It prints what it will do before it does it. `production` additionally requires 
   for a migration (`scripts/wait-for-migration.mjs`); it never applies one.
 - A drop shipped in the same release as the code change that made it possible.
 - A deployment finished without a smoke check. "The build went green" is not "the site works".
-- `yarn db:seed` against a deployed database: it deletes every event and translation before
-  re-seeding. Use `yarn db:seed:legal` for the sample legal documents alone.
+- `yarn db:seed` against a deployed database, a new copy's own excepted (`infra/README.md`): it deletes every
+  event and translation before re-seeding. Use `yarn db:seed:legal` for the sample legal documents alone.
 
 
 ---
@@ -613,7 +614,7 @@ one — its log says what production answers every two minutes, one of three lin
   certificate fails. It is not the release: follow § The domain stops answering.
 - **«production answers with BR-V2.64-…; waiting for BR-V2.65-…»** — the site is up and runs
   another build. At the end of a release that means the new deployment is slow or failed: open
-  Vercel → the production project → **Deployments** and look at the newest one.
+  Actions → **azure-site** and look at the run on `main`.
 - **«production answers but its body carries no baseline»** — something answers that is not the
   application: a parking or hold page, a proxy's error, an empty body. Treat it like no answer.
 
@@ -667,7 +668,7 @@ The run's **Summary** says where, in words:
   request ships `qa` as it is.
 - **"production never reported …"** (at the start, step 1): nothing has merged yet. The words
   after it say which case (above, under § Every release): no answer → § The domain stops
-  answering; another build → Vercel's production deployment. Once production answers with the
+  answering; another build → the **azure-site** run on `main`. Once production answers with the
   baseline `main` carries, tick **ship** again — the label came off at the stop.
 - **A stop after the `qa → main` release merged** — the migration's or production's; the table
   lists the step «migration», and the comment says «The release is already in main»
@@ -678,7 +679,7 @@ The run's **Summary** says where, in words:
     failure; production still runs the previous build»): the summary names the run. Fix the
     migration, or approve and re-run **migrate** on `main` by hand (Actions → the run → **Review
     deployments** / **Re-run jobs**); then, if production's build gave up waiting for the
-    migration, open Vercel → the production project → **Deployments** and redeploy the newest;
+    migration, run its **azure-site** run on `main` again, and redeploy Vercel's newest, the spare;
   - **the migration still «Waiting» although the run's log says «approved migration run …»**
     (2026-10-06, BR-V2.72): the `Production` environment does not count an approval by the person
     whose push started the run, and the release token acts as that person. On the run's page
@@ -687,8 +688,8 @@ The run's **Summary** says where, in words:
     ran. Then the production build that gave up waiting needs a new deployment: Vercel →
     **Redeploy**, or the next change merged into `main`;
   - **"production did not report … in time"** (step 7): no answer → § The domain stops
-    answering; another build → open Vercel → the production project → **Deployments**, fix the
-    newest deployment or redeploy it.
+    answering; another build → open Actions → **azure-site** → the run on `main`, fix what stopped
+    it and run it again.
 
   Either way the release is done once `/api/health` reports the new baseline.
 
@@ -781,18 +782,31 @@ backup branch. Until then, read the console against this text on the first rehea
    and commits, or rolls back as a whole. Then drop the staging tables, re-check the event's counted places on `/admin`,
    run `yarn smoke` on production, and write what was brought back, and why, into `docs/OWNER-TODO.md` item 22. If that is
    more than a few rows, close the event's registrations while you do it. *Switch:* only if the whole database is damaged;
-   it means pointing `DATABASE_URL` on the production Vercel project and the GitHub `production` environment to the
-   branch's connection strings and redeploying, which loses everything written since the moment chosen — an owner's
-   decision, not a reflex.
+   it means pointing `DATABASE_URL` in the live app's settings on Azure, on the production Vercel project (the spare) and
+   in the GitHub `production` environment to the branch's connection strings and redeploying, which loses everything
+   written since the moment chosen — an owner's decision, not a reflex.
 6. **Delete the branch.** When the rows are back and checked, Branches → the restore-check branch → **Delete**. A forgotten
    branch keeps computing and storing, and bills, and holds personal data that production may since have erased.
 
 Record the date, the moment restored to, what was brought back and what the console really said in `docs/OWNER-TODO.md`
 item 22, and then tick `SETUP.md` §25 and §30.
 
+## The live site on Azure, and the way back
+
+Since 2026-12-24 at 07:41 both sites answer from Azure (`docs/AZURE.md` Part 3), and Vercel, still built at every release, is the
+spare. So where a page here says Vercel about what visitors see, read Azure: the deployment is the run of Actions → **azure-site** on
+its branch, and «redeploy» is that run once more; a variable is changed among the app's settings, and on the Vercel project too, so
+that the spare keeps up. Never `az webapp restart`: it leaves a gap of a minute and a half (`SETUP.md` §51).
+
+**The way back**, for the day Azure's web server is down and the database answers, on the owner's word: redeploy the production
+project on Vercel, because each host keeps its own drawn pages, then put the two old records back at the registrar (`SETUP.md` §26)
+and the jobs' old addresses on cron-job.org and on GitHub (`SETUP.md` §40); all of them stand together in the club's private plan of the
+move. The records live 30 seconds, so it is minutes. If Vercel has paused the free plan it takes a month of Pro first; after 2027-02-15,
+when Vercel's own certificates end, some minutes without HTTPS; and once production's database has moved, its new address on the spare.
+
 ## The domain stops answering
 
-(«Domeniul nu mai răspunde».) The club's name does not resolve, or does not reach Vercel, while
+(«Domeniul nu mai răspunde».) The club's name does not resolve, or does not reach its host, while
 the deployments behind it run on: the database, the outbox and the functions are fine, nobody can
 find them by name (`DECISIONS.md` §659). The names are in `SETUP.md` §26's table; below, `<domain>`
 is the club's `.com` and every time is UTC. The setup that keeps such an hour cheap — the contact
@@ -818,11 +832,11 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
 
 ### Two minutes from a phone
 
-1. **Is the site alive?** Open `https://brasov-runners-production.vercel.app/api/health` —
-   production's own `vercel.app` address, which no registrar can hold (QA's:
-   `https://brasov-runners-qa-nu.vercel.app/api/health`). It answers with a `build` and a
+1. **Is the site alive?** Open `/api/health` on production's own address on Azure, the one its jobs call
+   (`SETUP.md` §40; QA's is beside it), which no registrar can hold. It answers with a `build` and a
    baseline → the site is alive and **the name is the problem**: go on. It does not answer either
-   → not this runbook: Vercel's status page and production's deployments (§ Deploy a release).
+   → not this runbook: Azure's status page, the last **azure-site** run on `main`, and § The live site
+   on Azure, and the way back.
 2. **Is the name in the registry?** dnschecker.org → `<domain>` (the apex) → type **A** →
    **Search**.
    - **Red everywhere** → the name is gone from the registry: the registrar. Causes 1–3 below,
@@ -832,7 +846,7 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
      and nothing was lifted, read it as red everywhere.
    - **Green everywhere**, with the address in `SETUP.md` §26's table → the name is fine and what
      fails is your own network's cache: switch the phone to mobile data, or wait fifteen minutes.
-     Green everywhere and still nothing on mobile data → cause 6, Vercel.
+     Green everywhere and still nothing on mobile data → cause 6, the host.
 3. **Since when, and do the jobs run?** cron-job.org → each job → **History**. The health monitor
    on the public name dates the start to the hour. The job pings and the host's own (`vercel.app` or `azurewebsites.net`) health
    monitor green → the jobs run and the outage grace (below) is watching the name; the job pings
@@ -870,11 +884,11 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
 5. **A deleted zone or record.** The registrar's Zone Editor lost the apex `A`, a `CNAME` or the
    whole zone: the registry answers (step 4 above), the name has no address. Fix: enter the records
    again from `SETUP.md` §26's table (TTL 30) and §35's for `mail.`.
-6. **Vercel's domain configuration.** The name resolves to Vercel and Vercel refuses it. Vercel →
-   the production project → **Settings** → **Domains**: each domain «Valid Configuration»;
-   «Invalid Configuration» names the record Vercel expects, and a domain missing from the list is
-   added back. A «certificate failure» in ship's line: the same page shows the certificate's state;
-   Vercel renews it on its own once the records are right again.
+6. **The host's own configuration.** The name resolves to Azure and Azure refuses it. The portal → the
+   production app → **Custom domains**: each name is there with its certificate; one that is missing is
+   added back with it (`SETUP.md` §51, 7). A «certificate failure» in ship's line: the same page; Azure
+   renews its own while the name points at it. On the spare the page is Vercel → the production project →
+   **Settings** → **Domains**, and «Invalid Configuration» there is ordinary while Azure answers.
 
 ### What the platform does meanwhile, and what is left to do after
 
@@ -925,8 +939,8 @@ it is (§ Release from the phone).
   nothing merged. Once `/api/health` on the domain answers with a baseline, tick **ship** again on
   the pull request, or **Actions** → **release** → **Run workflow** with its number.
 - **A STOP once the release is in `main`** (the comment says «The release is already in main»):
-  **never tick ship again**. § When it stops says what instead — the migration's run, or Vercel's
-  production deployment — and the release is done once `/api/health` reports the new baseline.
+  **never tick ship again**. § When it stops says what instead — the migration's run, or the
+  **azure-site** run on `main` — and the release is done once `/api/health` reports the new baseline.
 
 ### The worked example: 2026-10-03
 
@@ -1598,7 +1612,7 @@ When production shows something broken that must go now — the owner, 2026-09-2
 2. **The smallest change, and only the checks that break a deploy:** `yarn typecheck`, `eslint` on the touched files, `yarn secrets:check` (the repository is public). A test that no longer compiles is made to compile; the tests themselves follow in the next batch.
 3. **Into main with the owner's authorisation.** Commit, push, `gh pr create --base main`, then `gh pr merge <n> --merge --admin`. Nothing else is ever merged with `--admin`.
 4. **Back into qa at once.** `gh pr create --base qa --head main`, then `gh pr merge <n> --merge --admin`, so the next batch starts from the fixed code.
-5. **Production.** Vercel builds main by itself. After an instant rollback it no longer gives the domain to new deployments: promote the new production deployment once it is READY (`vercel promote <deployment url> --yes --scope <team>`), then read `/api/health`.
+5. **Production.** Actions → **azure-site** sends main by itself; then read `/api/health`. Vercel, the spare, builds it too; after an instant rollback there it no longer gives the domain to new deployments: promote the new production deployment once it is READY (`vercel promote <deployment url> --yes --scope <team>`).
 6. **The next batch, first item:** the tests the hotfix left behind, and a `.release` entry that records the hotfix as an amendment of the decision it changed.
 
-An instant rollback (`vercel rollback <previous production deployment> --yes --scope <team>`) is the stop-gap while the hotfix builds, never instead of it: the owner wants the fix, not yesterday's site.
+Azure has no instant rollback. The stop-gap while the hotfix builds is the last good **azure-site** run of `main`, run again: it sends that run's commit once more, in about seven minutes (not tried yet, 2026-12-24). On the spare it is `vercel rollback <previous production deployment> --yes --scope <team>`. Never instead of the hotfix: the owner wants the fix, not yesterday's site.

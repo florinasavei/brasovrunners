@@ -290,12 +290,16 @@ export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.orig
   return whole.sort((a, b) => a.on.localeCompare(b.on));
 }
 
-/** An `https:` address on a named host, without a user or a password in it; anything else, null. */
+/**
+ * An `https:` address on a named host, without a user or a password in it; anything else, null. A fact it names stays `{domain}`:
+ * in a path the parser writes `%7Bdomain%7D`, which `withClubFacts` would never fill (§1130).
+ */
 function httpsAddress(value: string | undefined): string | null {
   if (!value) return null;
   try {
     const url = new URL(value.trim());
-    return url.protocol === "https:" && url.hostname.includes(".") && !url.username && !url.password ? url.href : null;
+    const named = url.protocol === "https:" && url.hostname.includes(".") && !url.username && !url.password;
+    return named ? url.href.replace(/%7B(\w+)%7D/g, "{$1}") : null;
   } catch {
     return null;
   }

@@ -4,5 +4,6 @@
     "qa": "brasov-runners-qa",
     "production": "brasov-runners-production"
   },
+  "githubSubject": "repo:florinasavei@10842995/brasovrunners@1342527378",
   "releaseAuthor": "Brașov Runners release"
 }

@@ -14,6 +14,10 @@ decision or a click only the club can make · **released** — on production, wi
 The owner, 2026-10-10: «Soon I need to start a new session from the laptop … You need to save and document everything».
 This section is the one page a session with none of the conversation reads; `yarn handoff` checks it against GitHub.
 
+- **2026-12-24, 07:41: both sites answer from Azure** (`docs/AZURE.md` Part 3), QA's since the day before. Vercel, still built at
+  every release, is the spare, and a release is live once **azure-site** is green on its branch. Production's database stays on Neon
+  until a night of its own, not before 26 December, on the owner's word. What is left is the owner's: `docs/OWNER-TODO.md` item 30.
+  Something wrong with the live site: `docs/RUNBOOKS.md` § The live site on Azure, and the way back.
 - **2026-12-01, open: pull request #884** (`ccr-ad8d04f6-iz86dv` → `qa`, the cloud session's assigned branch name —
   rename on landing if the batch wants one named for its work). It carries the association's identity and copyright: the
   president, Enescu Ardeleanu Amalia Florentina, in `club/legal.json` (`president`), named in the terms' §1 and as the
@@ -153,6 +157,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.97` | the club's Azure is written as code, and a new copy of the site is one command (§1130) · «Despre noi» says in Google what the club is; its WHOIS link opens the club's own domain (§1131) |
 | `BR-V5.96` | an event's square picture is drawn once and kept, and pictures are drawn one at a time (§1129) |
 | `BR-V5.95` | «www» is answered by the copy on Azure too (§1128) |
 | `BR-V5.94` | the site can run on Azure App Service; QA's copy answers from Warsaw (§1127) |

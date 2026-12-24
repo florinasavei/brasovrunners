@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.96-2026-12-23 -->
+<!-- PROJECT_BASELINE: BR-V5.97-2026-12-24 -->
 
 # Brașov Runners Platform
 
-**Baseline `BR-V5.96-2026-12-23`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.97-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 > **Write code once, run forever, always vibe.**
 
@@ -89,7 +89,7 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`LICENSE`](./LICENSE) | all rights reserved, copyright Brașov Runners; readable, not reusable without the club's written permission (§685); the club owns the platform per BR-BUS-101 |
 | [`MANIFEST.txt`](./MANIFEST.txt) | One-page handoff summary of the baseline and the headline decisions |
 | [`CHANGELOG.md`](./CHANGELOG.md) | One entry per baseline, newest first; top heading must equal the marker |
-| [`scripts/db-migrate.mjs`](./scripts/db-migrate.mjs) | `yarn db:migrate:env <local\|qa\|production>` — the only supported way to migrate a deployed database. Prints the target and the pending migrations before applying; production needs `--yes` (`AGENTS.md` §7.6) |
+| [`scripts/db-migrate.mjs`](./scripts/db-migrate.mjs) | `yarn db:migrate:env <local\|qa\|production\|a copy's name>` — the only supported way to migrate a deployed database. Prints the target and the pending migrations before applying; production needs `--yes` (`AGENTS.md` §7.6) |
 | [`scripts/db-error.mjs`](./scripts/db-error.mjs) | `describeError(error)` — a database error as a person can act on it: every level of its `.cause` chain with its code (drizzle's own message is only «Failed query: …»), then what to do for the causes met so far — Neon's quota suspension (`53000`), a wrong password, a host that does not resolve or answer. Printed by `db-migrate.mjs` and `wait-for-migration.mjs` (`DECISIONS.md` §868) |
 | [`scripts/email-probe.ts`](./scripts/email-probe.ts) | `yarn email:probe [--fail] <address>` — sends one message through the real Mailgun adapter, to an address typed on the command line. Exercises the provider half of `AGENTS.md` §16 (key, region, sending domain, and the transient/permanent mapping) without going near the outbox |
 | [`scripts/bind-domain.mjs`](./scripts/bind-domain.mjs) | `yarn domain:bind <qa\|production> <domain> [--alias-of <canonical>] [--apply]` — the scriptable half of `docs/RUNBOOKS.md` § Domain binding, through `vercel api`: adds the hostnames to that environment's own Vercel project, redirects `www` to the apex, sets `APP_BASE_URL` for a canonical domain or a permanent redirect for a second one, prints the DNS records to create and the consoles a machine must not touch. Dry run unless `--apply` |
@@ -109,6 +109,7 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`scripts/merge-resolve.mjs`](./scripts/merge-resolve.mjs) | The rules `yarn batch:merge` resolves a conflict by — the journal rebuilt in file order, the catalogues merged by key, a test file as the union with one import per module — kept apart so they are testable (`DECISIONS.md` §535) |
 | [`scripts/wait-for-migration.mjs`](./scripts/wait-for-migration.mjs) | First step of `yarn build`: on a Vercel production deployment, waits until the environment's database has applied the migration the build was compiled against, so new code never goes live against an old schema. Applies nothing (`AGENTS.md` §7.6, `DECISIONS.md` §62). `--ask <address>` asks a running site instead of the database: how `azure-site.yml` waits, with no password |
 | [`scripts/azure-start.sh`](./scripts/azure-start.sh) | What Azure App Service runs to start the copy of the site: opens the packed site on the server's own disk and starts it, its page cache empty (`docs/AZURE.md` Part 3) |
+| [`scripts/infra.mjs`](./scripts/infra.mjs) | `yarn infra <environment> [--apply]` — the club's Azure against what `infra/` writes: a dry run says what differs; `--apply` makes it so, and for a new copy of the site also its database, its first settings and GitHub's leave to send it releases (`infra/README.md`, `DECISIONS.md` §1130) |
 | [`scripts/migration-check.mjs`](./scripts/migration-check.mjs) | `yarn migrations:check` — refuses a migration that both expands and contracts, and a contract migration without its `-- contract:` line; a leading `-- expand:` / `-- contract:` note overrides the classification; runs in `yarn check` (`AGENTS.md` §7.6, `DECISIONS.md` §426) |
 | [`.github/workflows/e2e-dev-nightly.yml`](./.github/workflows/e2e-dev-nightly.yml) | Once a night on `qa`: the `next dev` walk of every backoffice and public route (`yarn test:e2e:dev`, §370) — minutes, so it is not on every pull request; a red run emails whoever last changed the schedule (`DECISIONS.md` §426) |
 | [`.github/workflows/date-nightly.yml`](./.github/workflows/date-nightly.yml) | Once a night on `main`: `yarn test:clock` (the suite with the real clock at +1 month, +1 year, +10 years, one runner each) and the whole end-to-end suite in six shards — what only the date breaks; a red run emails the owner, and it is not a required check (`DECISIONS.md` §878) |
@@ -159,6 +160,7 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`vitest.concurrency.config.mts`](./vitest.concurrency.config.mts) | The suite that needs two real PostgreSQL connections; `yarn test:concurrency` |
 | [`vitest.fork.config.mts`](./vitest.fork.config.mts) | The fork check: `@club` pointed at a made-up club (`tests/fixtures/fork-club/`) and `tests/fork/` asserting none of this club's words comes out; `yarn test:fork`, a step of CI's `checks` job (`DECISIONS.md` §882) |
 | [`club/`](./club/) | Which club this platform is: `club/club.json` — the name, slug, short mark, wordmark, place, time zone, coordinates, hashtags, palette and logo files — read at build time through `src/club/config.ts` by `brand.ts`, `place.ts`, `dates.ts`, `sun.ts` and `env.ts` alone; `club/decor.json`, the mountains drawing, read through `src/club/decor.ts` by the drawing's readers alone; `club/assets.lock.json`, what the committed rasters were built from (`yarn brand:assets`); `club/guard-words.json`, the words the literal check refuses, read by that check alone; `club/legal.json`, the club's own choices in its legal texts — the data protection officer, the mailbox, the photo channels, the prize money — written into the platform's templates where their `<PLACEHOLDER>` stands, read by `legal-documents/templates/club-facts.ts` alone; `club/infra.json`, the names the tooling holds (the hostname labels, the Vercel projects, the release commit's author), read by the scripts and the release workflow alone and never by `src/`; `club/messages/<locale>.json`, the club's own sentences — its home page, its places, its history — laid over the platform's neutral catalogues by `src/i18n/catalogue.ts` alone; [`club/README.md`](./club/README.md) (`DECISIONS.md` §882, §884–§886, §887) |
+| [`infra/`](./infra/) | The club's Azure, written in Bicep: an environment's server, site, database, GitHub's way in, alerts and visit counter, and one small file for each environment. [`infra/README.md`](./infra/README.md) says how to change it, how to make a whole new copy of the site and what is left out (`DECISIONS.md` §1130) |
 | [`next.config.ts`](./next.config.ts) | Next.js configuration, wrapped by the next-intl plugin; nothing host-specific |
 | [`vercel.json`](./vercel.json) | Vercel settings both projects read: feature branches create **no** deployment, so the Hobby plan's hundred a day is spent on `qa` and `main` only (`DECISIONS.md` §313) — both projects cancelled those builds anyway, but a cancelled build still counted |
 | [`tsconfig.json`](./tsconfig.json) | TypeScript, strict, as generated by create-next-app |
@@ -422,7 +424,8 @@ instant — and that is what database transactions are for. Drizzle keeps the SQ
 of hiding it behind magic. Hosted on **Neon Launch** (Frankfurt) in QA and production; a local Docker
 container for development.
 
-**Vercel** hosts it, one project per environment, EU region. The application stays portable by
+**Azure App Service** hosts it since December 2026, one server per environment, in the EU; **Vercel**, its
+host until then, is still built at every release as the spare. The application stays portable by
 rule: it must build and run as an ordinary Node server on any host, and no Vercel-only API is
 allowed anywhere in the code. Moving hosts should be a configuration change, not a rewrite.
 
@@ -448,7 +451,7 @@ email now exist — see [`DECISIONS.md`](./DECISIONS.md) §26 and the current-st
 | Internationalization | next-intl 4 | `ro` default and `en`; localized paths; no cross-locale fallback |
 | Database | PostgreSQL + Drizzle ORM | Separate Neon Launch projects in QA and production, Docker locally |
 | Validation | Zod | At every boundary, including environment variables |
-| Hosting | Vercel, region `fra1` | One project per environment; portable by rule |
+| Hosting | Azure App Service, Warsaw; Vercel is the spare | One server per environment; portable by rule |
 | Domain / DNS | The club's registrar; a `.com` first, a `.ro` added later | Exactly one canonical host, every other domain redirects to it, switched by `yarn domain:bind`; see [`SETUP.md`](./SETUP.md) §26 |
 | Staff authentication | Auth.js with the Zitadel OAuth provider, `staff_users` as the allowlist | Live in QA; production needs its own Zitadel application ([`docs/RUNBOOKS.md`](./docs/RUNBOOKS.md) § Staff sign-in) |
 | Participant access | Verified email action links | No participant account or password, ever |

@@ -136,6 +136,10 @@ jobs:
       - name: Fork check
         run: yarn test:fork
 
+      # The club's Azure as code (§1130) has to compile. GitHub's Linux machines carry Bicep, and nothing here signs in to Azure.
+      - name: infra/ compiles
+        run: for file in infra/*.bicepparam; do echo "$file" && bicep build-params "$file" --stdout > /dev/null || exit 1; done
+
       # The build's own cache (§276): a Turbopack build that does not start from nothing. It
       # used to carry the fonts too, while `next/font/google` downloaded them at build time and
       # a runner that could not reach Google failed with "cannot resolve

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.96-2026-12-23 -->
+<!-- PROJECT_BASELINE: BR-V5.97-2026-12-24 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.96-2026-12-23`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.97-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -451,7 +451,7 @@ provider-assigned default hostnames; the custom domain is bound at the end of M1
 | Project | Production branch | APP_ENV | Current hostname | Final hostname |
 | --- | --- | --- | --- | --- |
 | `brasov-runners-qa` | `qa` | `qa` | `qa.brasovrunners.com` — `APP_BASE_URL` moved to it on 2026-09-17 by `yarn domain:bind qa`, effective on the next QA deployment; **answered from Azure since 2026-12-23** (§51); `brasov-runners-qa-nu.vercel.app` still serves and was until then the address the QA job pings, the backstop and a second health monitor must call (§40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19) — on 2026-10-03 the pings in use called the public name | `qa.brasovrunners.com` |
-| `brasov-runners-production` | `main` | `production` | `brasov-runners-production.vercel.app` (created 2026-09-16; stays reachable, and is the address the production job pings, the backstop and a second health monitor must call — §40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19 — on 2026-10-03 the pings in use called the public name) | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
+| `brasov-runners-production` | `main` | `production` | the final one, **answered from Azure since 2026-12-24** (§51); `brasov-runners-production.vercel.app` (created 2026-09-16) stays reachable, as the spare, and was until then the address the production job pings, the backstop and a second health monitor must call (§40, since 2026-10-03) — on 2026-10-03 the pings in use called the public name | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
 
 The QA project's hostname carries a `-nu` suffix Vercel appended because the plain name was
 taken. It is not cosmetic: `APP_BASE_URL` must match it character for character, or the
@@ -462,7 +462,9 @@ first deployment got this wrong and the sitemap proved it within a minute.
 authority OpenSRS), registered 2026-09-16, paid until 2028-09-16 (read there 2026-12-23). Nameservers
 `ns1`–`ns4.romarg.com`; records are edited in ROMARG's cPanel Zone Editor: **Domenii** → **Detalii** →
 **Creare/Administrare zona DNS** → **Administreaza Zona DNS**, never «Sterge zona DNS» beside it → **Zone
-Editor**. The records that say who answers:
+Editor**. The records that say who answers. **Since 2026-12-24 the first two hold other values than the table's:** the `A`
+the address Azure gives for the production app (`az webapp config hostname get-external-ip`, §51, 7) and `www` that app's own
+name. What the table shows for them is Vercel's, the way back (`docs/RUNBOOKS.md` § The live site on Azure, and the way back):
 
 | Name | TTL | Type | Value |
 | --- | ---: | --- | --- |
@@ -474,7 +476,7 @@ Editor**. The records that say who answers:
 ROMARG's default records — an FTP host, a `mail` CNAME and an MX — were removed on purpose:
 there is **no MX and no `mail.` record today**, so nothing on the domain receives mail yet. HTTPS
 is issued and renewed by whoever answers the name, Vercel or Azure; nothing is bought or installed at the registrar. FTP is not used.
-Vercel reports both production hostnames configured (`A` and `CNAME`), and `www` answers 308 to
+Azure holds a certificate of its own for each of the three names since 2026-12-24, and `www` answers 308 to
 the apex.
 
 **The registrant contact and the renewal — since 2026-10-03 (`DECISIONS.md` §659).** On
@@ -1889,10 +1891,10 @@ The size ceiling is `PATCH …/projects/<id>/endpoints/<endpoint id>` with
 `default_endpoint_settings` so a recreated compute inherits them.
 
 **The monitors on cron-job.org, as set — read back from the owner's screenshots on
-2026-09-24.** Account time zone `Europe/Bucharest`. The job addresses are each Vercel project's
-own `vercel.app` address (§26's table), on purpose — on 2026-10-03 the pings in use were not, so
-read them back (below); the health monitors call the club's hosts, and since 2026-10-03 a second
-pair calls the `vercel.app` addresses.
+2026-09-24, and in the account on 2026-12-24: the first eight of the table, and no others.** Account time
+zone `Europe/Bucharest`. The job addresses are each site's own address on the host that answers it, Azure
+since December 2026 (below), on purpose — on 2026-10-03 the pings in use were not, so
+read them back; the health monitors call the club's hosts.
 Every job POST carries `Authorization: Bearer <that environment's JOB_SECRET>` (the job's
 *Advanced* tab); the health GETs carry nothing.
 
@@ -1900,7 +1902,7 @@ Every job POST carries `Authorization: Bearer <that environment's JOB_SECRET>` (
 cron-job.org title          request                                          crontab               when
 prod outbox day             POST production …/api/internal/jobs/email-outbox  */15 7-22 * * *       every 15 min, 07:00–22:45
 prod outbox night           POST production …/api/internal/jobs/email-outbox  0 0-6,23 * * *        hourly, 23:00–06:00
-prod maintenance day        POST production …/jobs/registration-maintenance   0,15,30 7-22 * * *    :00 :15 :30, 07:00–22:30 — see below
+prod maintenance day        POST production …/jobs/registration-maintenance   */15 7-22 * * *       every 15 min, 07:00–22:45
 prod maintenance night      POST production …/jobs/registration-maintenance   0 0-1,4-6,23 * * *    hourly, 23:00–06:00, not 02:00 or 03:00
 brasovrunners PROD health   GET  the .com /api/health                         2 0-1,4-23 * * *      hourly at :02, not 02:02 or 03:02
 qa outbox                   POST QA …/api/internal/jobs/email-outbox          0 * * * *             hourly
@@ -1911,7 +1913,8 @@ brasovrunners QA deep       GET  qa. /api/health?deep=1                       2 
 ```
 
 All of them: *notify on failure* after 1 failure, *notify when disabled for too many failures* on,
-responses not saved.
+responses not saved. The two health monitors also write 21 days before the certificate they meet ends
+(set 2026-12-23): Azure renews its own by itself, and this is how the club hears if it did not.
 
 **A long real run is not a failure (`DECISIONS.md` §667).** cron-job.org gives up on a request
 after 30 seconds and reports «Timeout». A job ping that runs for real answers within twenty
@@ -1943,10 +1946,12 @@ brasovrunners PROD origin    GET  https://brasov-runners-production.vercel.app/a
 brasovrunners QA origin      GET  https://brasov-runners-qa-nu.vercel.app/api/health        2 */6 * * *        every six hours, as QA health
 ```
 
-**Since 2026-12-23 QA is answered from Azure, and its addresses go with it** (`docs/AZURE.md` Part 3 § Turning a domain, 5): the
-two QA jobs, «QA origin» and GitHub's `QA_APP_BASE_URL` name `https://app-brasovrunners-qa.azurewebsites.net` in place of
-the `vercel.app` address, with the same paths and the same header. An environment's jobs always call the host that
-answers its domain, at that host's own address.
+**Since 2026-12-23 QA is answered from Azure, and since 2026-12-24 production, and their addresses went with them**
+(`docs/AZURE.md` Part 3 § Turning a domain, 5): the two QA jobs and GitHub's `QA_APP_BASE_URL` name
+`https://app-brasovrunners-qa.azurewebsites.net` in place of the `vercel.app` address above, and the four production jobs and
+`PRODUCTION_APP_BASE_URL` the same with `app-brasovrunners-production` for the app, with the same paths and the same header. An
+environment's jobs always call the host that answers its domain, at that host's own address. The two «origin» monitors above were
+never made: if they are, they take these addresses too.
 
 1. **The job pings** — every job of the table above, six in all, two endpoints per environment:
    cron-job.org → the job → **Common** → **URL** → the address above; the *Advanced* tab's
@@ -1954,7 +1959,7 @@ answers its domain, at that host's own address.
    run**: 200. While the name is gone the jobs keep running, and the outage grace — its own
    decision in this release — needs exactly that: its `dns` signal is the maintenance job finding
    the public name gone, which it can only do if something reaches the job by another address.
-2. **The two new health monitors** — *Create cronjob* → the address above, *GET*, no header,
+2. **The two new health monitors** (not made, 2026-12-24) — *Create cronjob* → the address above, *GET*, no header,
    *Custom* schedule as in the table, *notify on failure* after 1 failure and *when disabled*, the
    same as the others. Each is the shallow `/api/health` (§577): it wakes no database and costs one
    function call an hour. **The monitors on the public names stay**: they are the ones that say the
@@ -1964,13 +1969,13 @@ answers its domain, at that host's own address.
    (once `DOMAIN_REGISTERED_ON` is set) the shallow health answers 503 on every host, and that pair
    is the renewal (§26), not the site.
 3. **The backstop's secrets.** GitHub → the repository → **Settings** → **Secrets and variables**
-   → **Actions** → **Secrets**: `PRODUCTION_APP_BASE_URL` = `https://brasov-runners-production.vercel.app`
-   and `QA_APP_BASE_URL` = `https://brasov-runners-qa-nu.vercel.app`, no trailing slash, beside
-   `PRODUCTION_JOB_SECRET` and `QA_JOB_SECRET` (each that project's `JOB_SECRET`, character for
-   character). **Both base URLs are set; the missing value is `PRODUCTION_JOB_SECRET`**: it is empty,
-   so the production steps print "production is not configured" and poke nothing (run 41206544730
-   printed `JOB_SECRET:` empty). Copy it character for character from the production Vercel
-   project's **Settings** → **Environment Variables** → `JOB_SECRET` (the value the pinger's
+   → **Actions** → **Secrets**: `PRODUCTION_APP_BASE_URL` and `QA_APP_BASE_URL`, each site's own address on
+   Azure (above), no trailing slash, beside
+   `PRODUCTION_JOB_SECRET` and `QA_JOB_SECRET` (each that site's `JOB_SECRET`, character for
+   character). **All four are set**: the run of 2026-12-24 (51520185021) was green for both sites and printed
+   both production jobs' JSON. An empty `PRODUCTION_JOB_SECRET`, as on 2026-11-01, makes the production steps
+   print "production is not configured" and poke nothing (run 41206544730): copy it character for character
+   from the production site's own settings, `JOB_SECRET` (the value the pinger's
    `Authorization: Bearer` carries), never into a file or a message. Verify with **Actions** →
    **scheduled-jobs** → **Run workflow**: the production steps print the two jobs' JSON, and the
    last step, «Verdict», prints the database, the Neon budget and no error. Since §874 the run reads
@@ -2040,14 +2045,9 @@ queued email leaves; `/admin/tasks` → the monitors row says this environment's
 **The setting is per environment:** each database keeps its own, so switching it on QA changes
 nothing on production, and the reverse.
 
-**Two things still open, both the owner's:**
-
-1. **prod maintenance day** reads `0,15,30` — the :45 run is missing (probably a click). It
-   passes the health check (a 30-minute gap against 35), but by day a hold or a waiting-list offer
-   is then released up to 30 minutes late instead of 15, at no saving: tick minute **45** too, so
-   it reads `*/15 7-22 * * *` like the outbox.
-2. On QA, «Setări» → «Costuri» (`/admin/settings/costs#job-cadence`, §516) → „Cât de des verifică site-ul" → **2 ore** (the card is
-   live since BR-V1.70); production stays on „La nevoie".
+**The two things that were still open are done** (read 2026-12-24): **prod maintenance day** has its minute 45, so by day a
+hold or a waiting-list offer is released within 15 minutes, and on QA «Setări» → «Costuri»
+(`/admin/settings/costs#job-cadence`, §516) → „Cât de des verifică site-ul" is on **2 ore**; production stays on „La nevoie".
 
 ## 41. Release from the phone — the token, the variable and the label (once, before a holiday)
 
@@ -2907,31 +2907,27 @@ today and yesterday, whether they grew, where they come from and which pages are
 days in the club's Azure Application Insights, **free, and capped so that it stays free** (`docs/AZURE.md` Part 7, with the commands).
 Until every step below is done nothing breaks: no page is counted, and «Vizitatori» says what is missing. Per environment, QA first:
 
-1. **The two resources**, the workspace with its daily cap and Application Insights over it: `docs/AZURE.md` Part 7 § What exists. Then
-   the resource group's list has those two and, within the hour, the action group Azure adds by itself (the same section).
+1. **The two resources**, the workspace with its daily cap and Application Insights over it: `param visits = true` in the environment's file,
+   `yarn infra <environment> --apply` (`infra/README.md`), and the second cap of `docs/AZURE.md` Part 7 § What exists. Once per subscription, and
+   free: `az provider register -n Microsoft.ManagedIdentity`. Then the resource group's list has those two, the identity of step 4 and, within
+   the hour, the action group Azure adds by itself (the same section).
 2. **Where the pages are sent.** Azure Portal → `appi-brasovrunners-qa` → «Overview» → «Connection String», into
-   `APPLICATIONINSIGHTS_CONNECTION_STRING` on the environment's Vercel project (Production), then a redeploy. It is not a password — it can only
+   `APPLICATIONINSIGHTS_CONNECTION_STRING` among the settings of the environment's site on Azure, or on its Vercel project (Production), then a redeploy. It is not a password — it can only
    add a page view, never read one — but it stays out of the repository like every other value.
 3. **The privacy notice**, the switch: `/admin/legal` → the «GDPR» card → «Regenerează din șablon» → read it → «Aprobă și publică», both
    languages. Section 10 then says what is counted (`{{siteVisits}}`), and the counting starts by itself. `/admin/tasks` carries «Nota de
    confidențialitate: numărarea vizitelor» until it is done. The same press on QA, and never `yarn db:seed:legal` there: it would put the sample
    texts in force over the ones approved by hand.
-4. **Who may read them back**: an identity with no password, for the site alone. `TEAM` is the Vercel team's slug (the first part of the
-   project's address on vercel.com) and `PROJECT` the project's name; both have to match to the letter. In Git Bash, on the club's own profile
-   (`docs/AZURE.md` § Access):
+4. **Who may read them back**: an identity with no password, for the site alone. Step 1 made it, with its one right, and the site on Azure carries it;
+   Vercel's has to be trusted by hand. `TEAM` is the Vercel team's slug (the first part of the project's address on vercel.com) and `PROJECT` the
+   project's name; both have to match to the letter. In Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
 
    ```bash
    export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
    TEAM=<the team's slug>; PROJECT=<the project's name>
-   az provider register -n Microsoft.ManagedIdentity     # once per subscription, free
-   az identity create -g rg-brasovrunners-qa -n id-brasovrunners-qa-visits -l northeurope \
-     --tags app=brasovrunners env=qa managed-by=az-cli funded-by=azure-grant
    az identity federated-credential create -g rg-brasovrunners-qa --identity-name id-brasovrunners-qa-visits -n vercel \
      --issuer "https://oidc.vercel.com/$TEAM" --audiences "https://vercel.com/$TEAM" \
      --subject "owner:$TEAM:project:$PROJECT:environment:production"
-   # MSYS_NO_PATHCONV: an id starts with a slash, which Git Bash would rewrite into a Windows path
-   MSYS_NO_PATHCONV=1 az role assignment create --role Reader --scope <the Application Insights resource's id> \
-     --assignee-object-id <the identity's principalId> --assignee-principal-type ServicePrincipal
    ```
 
    Then `AZURE_TENANT_ID` (the directory's id) and `AZURE_VISITS_READER_CLIENT_ID` (the identity's `clientId`) on the same Vercel project, and a
@@ -2947,79 +2943,52 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
 
 ## 51. The site's copy on Azure — App Service, and how a release reaches it
 
-The site runs a second time on Azure App Service and takes the club's domain when its DNS record is turned (`docs/AZURE.md` Part 3,
-`DECISIONS.md` §1127). Until then nothing depends on it. Per environment, QA first, in Git Bash, on the club's own profile (`docs/AZURE.md`
-§ Access). QA's was made on 2026-12-22 by steps 1–4 and took its domain on 2026-12-23 by step 7; production's is the same with
-`production` for `qa`, on a plan of its own, made on 2026-12-23.
+The site runs on Azure App Service, which answers the club's names since their DNS records were turned to it (`docs/AZURE.md` Part 3,
+`DECISIONS.md` §1127): QA's, made on 2026-12-22, since 2026-12-23, and production's, made on 2026-12-23, since 2026-12-24 at 07:41, both by
+step 7. So a release is live once **azure-site** is green on its branch (step 5); what Vercel builds from the same commit is the spare.
+
+**Steps 1, 2, 4 and 5 are one command, `yarn infra <environment> --apply`**, and what it makes is written in `infra/` (`infra/README.md`,
+`DECISIONS.md` §1130); they stay here for their reasons. The rest is run in Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
 
 ```bash
 export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners" MSYS_NO_PATHCONV=1; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
-G=rg-brasovrunners-qa; APP=app-brasovrunners-qa; TAGS="app=brasovrunners env=qa managed-by=az-cli funded-by=azure-grant"
+G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
 ```
 
-1. **The server, one for each environment: about €12 a month each from the grant**, from the hour it exists. QA's is below; production's is
-   the same in `rg-brasovrunners-production`, as `asp-brasovrunners-production-polandcentral` with `env=production`, because one small
-   server's memory does not hold two sites (`docs/AZURE.md` Part 3 § What Azure gives). In Warsaw: this subscription is
-   refused a small one nearer (`docs/AZURE.md` Part 3 § What Azure gives).
-
-   ```bash
-   az provider register -n Microsoft.Web                 # once per subscription, free
-   az appservice plan create -g rg-brasovrunners-shared -n asp-brasovrunners-polandcentral -l polandcentral --is-linux \
-     --sku B1 --number-of-workers 1 --tags app=brasovrunners env=shared managed-by=az-cli funded-by=azure-grant
-   ```
-
+1. **The server, one for each environment: about €12 a month each from the grant**, from the hour it exists, because one small server's
+   memory does not hold two sites. In Warsaw: this subscription is refused a small one nearer (`docs/AZURE.md` Part 3 § What Azure gives).
+   Once per subscription, and free: `az provider register -n Microsoft.Web`.
 2. **The site on it**: HTTPS alone, always awake, no cookie of Azure's, and no password that could send files to it. Azure asks
    `/api/build-id` whether it lives, not `/api/health`, which says no for reasons a new server cures nothing of (the domain's renewal, a
    missing setting), and Azure replaces a server that says no for an hour. Request logs stay off, as Azure leaves them
-   (`az monitor diagnostic-settings list --resource "$SITE"` answers `[]`): the privacy notice says how long the hosting keeps an address.
-
-   ```bash
-   PLAN=$(az appservice plan show -g rg-brasovrunners-shared -n asp-brasovrunners-polandcentral --query id -o tsv)
-   az webapp create -g $G -n $APP --plan "$PLAN" --runtime "NODE:26" --https-only true --tags $TAGS
-   az webapp update -g $G -n $APP --client-affinity-enabled false
-   az webapp config set -g $G -n $APP --always-on true --http20-enabled true --min-tls-version 1.2 --ftps-state Disabled \
-     --startup-file "sh /home/site/wwwroot/start.sh" --generic-configurations '{"healthCheckPath":"/api/build-id"}'
-   SITE=$(az webapp show -g $G -n $APP --query id -o tsv)
-   for door in scm ftp; do az rest --method put --body '{"properties":{"allow":false}}' \
-     --url "https://management.azure.com$SITE/basicPublishingCredentialsPolicies/$door?api-version=2023-12-01"; done
-   az webapp config appsettings set -g $G -n $APP -o none --settings SCM_DO_BUILD_DURING_DEPLOYMENT=false WEBSITES_CONTAINER_START_TIME_LIMIT=600
-   ```
-
+   (`az monitor diagnostic-settings list --resource <the site's id>` answers `[]`): the privacy notice says how long the hosting keeps an address.
 3. **Its settings are the environment's Vercel variables** (Production), and one more: `AUTH_URL`, the same address as `APP_BASE_URL`, or nobody
    can sign in. They are the club's secrets, so the owner sends them: from `.env.local` with the line a session prepares under `.private/`, or
    in the portal, on the app → Settings → «Environment variables». Never add `ApplicationInsightsAgent_EXTENSION_VERSION`: it starts
-   Microsoft's own monitoring, which is billed. Nor `WEBSITE_RUN_FROM_PACKAGE`.
-4. **«Vizitatori» there** reads with the identity of §50, carried by the site itself:
-   `az webapp identity assign -g $G -n $APP --identities <the id of id-brasovrunners-qa-visits>`.
+   Microsoft's own monitoring, which is billed. Nor `WEBSITE_RUN_FROM_PACKAGE`. Keep `WEBSITES_CONTAINER_START_TIME_LIMIT=600`, which the command put
+   there: a first start takes up to four minutes, and Azure by itself waits 230 seconds.
+4. **«Vizitatori» there** reads with the identity of §50, carried by the site itself (`param visits`).
 5. **How each release gets there: an identity for GitHub, made only on the owner's word.** It has no password and one right, to change this one
-   app. The first part of `--subject` is what `gh api repos/<owner>/<repository>/actions/oidc/customization/sub` calls `sub_claim_prefix`.
-
-   ```bash
-   az identity create -g $G -n id-brasovrunners-qa-deploy -l northeurope --tags $TAGS
-   az identity federated-credential create -g $G --identity-name id-brasovrunners-qa-deploy -n github \
-     --issuer https://token.actions.githubusercontent.com --audiences api://AzureADTokenExchange --subject "<prefix>:environment:azure-qa"
-   az role assignment create --role "Website Contributor" --scope "$SITE" \
-     --assignee-object-id <the identity's principalId> --assignee-principal-type ServicePrincipal
-   ```
-
-   Then on GitHub, Settings → Environments → `azure-qa`, open to the branch `qa` alone and with no reviewer, with these secrets:
-   `AZURE_CLIENT_ID` (the identity's `clientId`), `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_GROUP`, `AZURE_APP`, `APP_BASE_URL`,
-   `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (`openssl rand -base64 32`, once) and the club's public facts, `CLUB_LEGAL_NAME`,
-   `CLUB_REGISTRATION_NUMBER`, `CLUB_REGISTERED_ADDRESS`, `CLUB_FACEBOOK_URL`, `CLUB_INSTAGRAM_URL`, `CLUB_STRAVA_URL`, `CLUB_YOUTUBE_URL`.
-   Production's is `azure-production`, open to `main` alone. Last, **the switch**: Settings → Secrets and variables → Actions → Variables →
-   `AZURE_SITES` = `qa`, later `qa main`. From then on each push sends its release (`.github/workflows/azure-site.yml`). **The first one is
-   sent by hand**, once its migration has run: Actions → azure-site → «Run workflow», on the environment's branch, with the tick on, because
-   there is no copy yet to ask which migration the database has. The same tick sends a repair to a copy that does not answer; cancel first
-   a run that is still waiting for it, or the repair stands behind it.
+   app. GitHub signs for it from an environment of its own, `azure-qa`, open to the branch `qa` alone and with no reviewer; production's is
+   `azure-production`, open to `main` alone. The command makes both sides, and a key of the copy's own that seals the forms' actions.
+   Then **the switch**: Settings → Secrets and variables → Actions → Variables → `AZURE_SITES` = `qa`, later `qa main`. From then on each
+   push sends its release (`.github/workflows/azure-site.yml`). **The first one is sent by hand**, once its migration has run: Actions →
+   azure-site → «Run workflow», on the environment's branch, with the tick on, because there is no copy yet to ask which migration the
+   database has. The same tick sends a repair to a copy that does not answer; cancel first a run that is still waiting for it, or the
+   repair stands behind it. A copy that is neither `qa` nor `production` is sent its releases only so, with its name in «copy», its tables first
+   (`infra/README.md`).
 6. **Check it**: `yarn smoke https://<the app>.azurewebsites.net --allow-degraded`; the first start takes two to four minutes.
 7. **The club's name on it, the certificate first** (`docs/AZURE.md` Part 3 § Turning a domain): Vercel told every browser to use HTTPS
    alone for two years, so a name turned to a server without its certificate is a site nobody can open.
    - At the registrar, a TXT record `asuid` for the domain itself, `asuid.www`, `asuid.qa`, each with the app's proof:
      `az webapp show -g $G -n $APP --query customDomainVerificationId -o tsv`.
    - A certificate proved by DNS, before the turn: Let's Encrypt through `acme.sh` in a container, whose terms the owner accepts. It
-     shows one TXT record `_acme-challenge` for each name. The three names' one is good until 2027-03-23 and nothing renews it.
+     shows one TXT record `_acme-challenge` for each name. The three names' one is good until 2027-03-23 and nothing renews it: since
+     2026-12-24 none of them shows it any more, each has Azure's own (below).
    - On the app: `az webapp config hostname add`, `az webapp config ssl upload`, `az webapp config ssl bind --ssl-type SNI`. Then ask Azure's own
      address for the name (`curl --resolve <name>:443:<Azure's address>`): the club's certificate must answer, about five minutes later.
+   - **GitHub's `azure-<environment>` holds the address too**, and the build tells the search engines to keep nothing at any other. So before the turn:
+     `gh secret set APP_BASE_URL --env azure-<environment>`, the club's address, then the release sent again.
    - The turn, at the registrar: the CNAME to `<the app>.azurewebsites.net`; for the domain itself, which may not be a CNAME, the A record to
      the address `az webapp config hostname get-external-ip` gives.
    - The same day, Azure's free certificate, which it renews by itself: `az webapp config ssl create --hostname <name>`, then `ssl bind` with the new

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.96-2026-12-23 -->
+<!-- PROJECT_BASELINE: BR-V5.97-2026-12-24 -->
 
 # CLAUDE.md — start here if you are an AI coding agent
 
-**Baseline `BR-V5.96-2026-12-23`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
+**Baseline `BR-V5.97-2026-12-24`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
 
 Brașov Runners: a bilingual website and free event-registration platform for a small running
 club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material UI.
@@ -14,7 +14,7 @@ transactional email, a registrations backoffice, and since 2026-09-18 the race-d
 photo gallery on R2, recurring events and a rich-text event description — exists and is
 tested. **Production serves the club's `.com`** (first deployment 2026-09-17; it runs the
 baseline above) and **QA serves its `qa.` subdomain** (the same release, plus what merged
-into `qa` since), production on Vercel and Neon, QA on Azure
+into `qa` since), both on Azure, production's data still on Neon
 (`docs/AZURE.md`), each with staff sign-in through Zitadel; every environment but
 production carries clearly marked sample legal text (`DECISIONS.md` §29), so the participant
 journey can be walked on QA end to end. What is left is not application code — it is
@@ -52,11 +52,11 @@ yarn secrets:check  refuse a commit carrying a provider credential — the repos
 yarn migrations:check  a migration expands or contracts, never both (AGENTS.md §7.6)
 yarn db:migrate   apply migrations locally · db:seed sample events · db:studio browse
 yarn db:seed:legal  the sample legal documents alone; never deletes, safe on a live database
-yarn db:migrate:env  apply migrations to local|qa|production — the only supported way to
-                  migrate a deployed database (AGENTS.md §7.6, DECISIONS.md §31)
+yarn db:migrate:env  migrate local|qa|production — the only supported way (AGENTS.md §7.6)
 yarn smoke        ask a deployment's /api/health?deep=1 whether it works; ends every deploy
 yarn idle:measure  Neon's wakes and Vercel's requests while nobody visited (docs/PLATFORM.md)
 yarn db:sizes     the database's size, its largest tables and 30-day growth; `--env qa|production` (read-only; docs/PLATFORM.md)
+yarn infra        the club's Azure vs infra/; `--apply` makes it so (infra/README.md)
 yarn release      versioned archive and share copies under dist/
 yarn calendar:preview  the calendar picture drawn without a server, every format, to dist/calendar-preview/
 yarn brand:assets  the logo's rasters (PDFs, emails) from public/brand/*.svg in club/club.json's colours,
@@ -176,7 +176,7 @@ Open pull requests are listed on GitHub; the convention below says who merges th
 | UI | Material UI 9 + Emotion, `@mui/material-nextjs/v16-appRouter` | done |
 | i18n | `next-intl` 4; `ro` default, `en`; `localePrefix` always; no cross-locale fallback | done; both locales published |
 | Data | PostgreSQL on Neon, Frankfurt; Drizzle over `node-postgres`, pooled URL. Local: `docker compose up -d db` | both projects live; the gated `migrate.yml` run on a push to `main` is the only way production migrates. Launch since 2026-09-22; **the pages read the plan from Neon's own answer**, and `platform_settings.neonPlan` is only the fallback without a key (`DECISIONS.md` §280, §306, §326). **Capped since 2026-09-23**: production 0.25–1 CU and 100 CU-hours a month, QA 0.25 CU and 30 — a project that reaches its limit is suspended until the next period (`SETUP.md` §40) |
-| Hosting | Vercel Pro, one project each. **Moving to Azure App Service by 2027-01-28** (`docs/AZURE.md` Part 3) | production on Vercel (`SETUP.md` §26), QA on Azure since 2026-12-23 (§51); a build waits for its migration (`scripts/wait-for-migration.mjs`) |
+| Hosting | Azure App Service, one server each (`docs/AZURE.md` Part 3); Vercel, built at every release: the spare | QA since 2026-12-23, production since 2026-12-24 (`SETUP.md` §51); a build waits for its migration (`scripts/wait-for-migration.mjs`) |
 | Jobs | No in-process interval — serverless has no process for one. The request that queues an email drains the outbox after its own response (`notifications/drain.ts`); an external HTTP pinger POSTs both endpoints every fifteen minutes by day and hourly at night (Romania time) with each environment's `JOB_SECRET`; `.github/workflows/scheduled-jobs.yml` is the backstop, not the clock | eight monitors, as set 2026-09-24 (`SETUP.md` §40): production jobs every 15 min by day and hourly at night, production health hourly, QA outbox hourly, maintenance every 2 h, health every 6 h; both `/api/health` `ok` |
 | Auth | staff only. **Decided:** Auth.js with the Zitadel OAuth provider, `staff_users` as the server-side allowlist (`DECISIONS.md` §26, reversing §24). Roles, helpers, backoffice, the development switcher and the provider wiring are all built, and a QA tenant exists | built; live in QA |
 | Email | Mailgun, EU region, on the club's `mail.` subdomain — production with its key, QA with its own (§307); the US sandbox was the first step (§37) and is unused. A `*.vercel.app` domain cannot be verified — its DNS is not ours. Templates, the outbox jobs and the webhook are built | live: production `live`, QA `allowlist` with the star (§163), every QA subject tagged `[QA]`; both share the domain's daily allowance and its webhooks |

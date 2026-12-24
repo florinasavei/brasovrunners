@@ -482,6 +482,9 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     // The real site's, as this file sets it, without its `www.`: the words and the lookup's address both name it.
     expect(lines(originsDoc("ro", bought))).toEqual(["15 noiembrie: Grupul", "2 ianuarie: Se cumpără domeniul exemplu.test (WHOIS) pentru „Asociația Exemplu”"]);
     expect(JSON.stringify(originsDoc("en", bought))).toContain('"text":"WHOIS","marks":[{"type":"link","attrs":{"href":"https://lookup.example.test/whois?name=exemplu.test"}}]');
+    // Named in the address's path, which an address parser writes as `%7Bdomain%7D`: filled all the same (§1130).
+    const byPath = clubOrigins([{ on: "2020-01-02", url: "https://lookup.example.test/whois/{domain}", title: "WHOIS", ro: "Domeniul (WHOIS)", en: "The domain (WHOIS)" }]);
+    expect(JSON.stringify(originsDoc("ro", byPath))).toContain('"href":"https://lookup.example.test/whois/exemplu.test"');
     // No domain: the step goes from both languages, the others stay.
     for (const domain of [null, undefined]) expect(lines(originsDoc("en", bought, { legalName: "Asociația Exemplu", cif: "00000000", domain }))).toEqual(["15 November: The group"]);
     // An address naming it alone leaves the step out as well: never a link to nowhere.
@@ -657,7 +660,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     const told = { ro: originsDoc("ro", clubOrigins()), en: originsDoc("en", clubOrigins()) };
     expect(lines(told.ro)).toHaveLength(written.length);
     expect(lines(told.en)).toHaveLength(written.length);
-    expect(JSON.stringify(told)).not.toMatch(/\{\w+\}/);
+    expect(JSON.stringify(told)).not.toMatch(/\{\w+\}|%7B\w+%7D/i);
     // With its events on the same line (§1083): every step of theirs told too.
     const events = clubEventGroups((clubLegal as ClubLegalClauses).events ?? []);
     expect(lines(originsDoc("ro", clubOrigins(), undefined, events))).toHaveLength(written.length + events.flatMap((group) => group.steps).length);

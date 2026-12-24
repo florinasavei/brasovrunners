@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.96-2026-12-23 -->
+<!-- PROJECT_BASELINE: BR-V5.97-2026-12-24 -->
 
 # Running this locally
 
-**Baseline `BR-V5.96-2026-12-23`** · [agent entry point](../CLAUDE.md) · [pilot scope](../WEEKEND.md)
+**Baseline `BR-V5.97-2026-12-24`** · [agent entry point](../CLAUDE.md) · [pilot scope](../WEEKEND.md)
 
 Everything here is a command that exists today. If a command is in this file it is in
 `package.json`; if it is not, it has not been built yet.
@@ -101,10 +101,11 @@ yarn test:clock          the suite with the real clock moved to +1 month, +1 yea
 yarn test:watch          re-run on change
 yarn test:e2e            browser tests, mobile and desktop; needs the database running
 yarn db:seed:legal       the sample legal documents alone; never deletes, safe on a live database
-yarn db:migrate:env      apply migrations to one named environment (local|qa|production)
+yarn db:migrate:env      apply migrations to one named environment (local|qa|production, or a copy's name: infra/README.md)
 yarn smoke               ask a deployment's /api/health?deep=1 whether it actually works
 yarn idle:measure        Neon's wakes (and, with --vercel-project, the last hour of requests) while nobody visited; docs/PLATFORM.md § Idle cost
 yarn db:sizes            the database's size, the eight largest tables, 30-day growth and registrations by event age; --env qa|production (asks Neon, read-only); docs/PLATFORM.md § Keeping Neon and Vercel light
+yarn infra               what differs between infra/ and the club's Azure, by environment; --apply makes it so, a whole new copy too (infra/README.md)
 yarn test:e2e:ui         the same, in Playwright's UI mode
 yarn test:e2e:dev        every backoffice and public route against `next dev` (E2E_DEV=1; port 4784, or a running `yarn dev` via E2E_PORT); minutes; not on the docs-check CI a pull request waits on — `.github/workflows/e2e-dev-nightly.yml` runs it once a night at 01:37 UTC on `qa` instead (§370, §426)
 yarn typecheck           tsc --noEmit

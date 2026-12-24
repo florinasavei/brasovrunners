@@ -64,8 +64,8 @@ it is the authority, this is the summary):
     later recounts the saved results' category places (`docs/RUNBOOKS.md` § Race results).
 13. ~~**The monitors' cadence, for Neon's bill**~~ — set 2026-09-24, the eight jobs recorded in
     `SETUP.md` §40: production health hourly at :02 (not 02:02 or 03:02), QA's every six hours;
-    the job monitors frequent, because an idle ping wakes nothing. **Two small things left:** tick
-    minute 45 on "prod maintenance day", and QA's „Cât de des verifică platforma" → 2 ore. The
+    the job monitors frequent, because an idle ping wakes nothing. The two small things left then, minute 45
+    on "prod maintenance day" and QA's „Cât de des verifică platforma" → 2 ore, are done too (read 2026-12-24). The
     Neon limits themselves are set (production 100 CU-hours a month, QA 30).
 
 14. **The privacy notice, once more** — the template now says a person may register someone else on their own address, entering Since `BR-V2.03` (§445) the template also describes the newsletter and its topics — approve the notice after this release, once, to cover everything.
@@ -121,18 +121,14 @@ it is the authority, this is the summary):
     write «Pagini» → «Pagini standard» → «Membri» and «Întrebări frecvente» (§525) in both languages, then publish them;
     add the partners' codes in «Membri» → «Coduri de reducere» → «Adaugă un cod».
 19. **Keep the jobs and a monitor off the public name, and the domain's contact read** — from the
-    registrar hold of 2026-10-03 (`docs/RUNBOOKS.md` § The domain stops answering). On cron-job.org: the job pings (two
-    endpoints per environment, six jobs) moved to each project's `vercel.app` address, and two new health monitors on those
-    addresses, production hourly and QA six-hourly, beside the ones on the public name (`SETUP.md` §40, with the addresses).
-    On GitHub: the backstop's secrets `PRODUCTION_APP_BASE_URL` and `QA_APP_BASE_URL` set to the same addresses — unset,
-    `scheduled-jobs.yml` skips green in zero seconds and guards nothing. At the registrar: the registrant and admin contact
+    registrar hold of 2026-10-03 (`docs/RUNBOOKS.md` § The domain stops answering). **Done:** the six job pings of cron-job.org and
+    the backstop's `PRODUCTION_APP_BASE_URL` and `QA_APP_BASE_URL` on GitHub call each site's own address, on Azure since
+    2026-12-23 (QA) and 2026-12-24 (production), and `PRODUCTION_JOB_SECRET`, missing on 2026-11-01, is set: the run of
+    2026-12-24 was green for both sites and printed both production jobs' JSON. **Never made:** the two health monitors on those same
+    addresses, production hourly and QA six-hourly, beside the ones on the public name (`SETUP.md` §40, step 2). **Left, at the
+    registrar:** the registrant and admin contact
     a mailbox outside the domain, read daily; the registrar's and its verification service's senders whitelisted there;
-    auto-renew on with a valid card; `DOMAIN_REGISTERED_ON` and `DOMAIN_RENEWAL_YEARS` on both Vercel projects (`SETUP.md` §26).
-    **Still missing (checked 2026-11-01): the GitHub secret `PRODUCTION_JOB_SECRET`.** The base URL is set, but run
-    41206544730 of `scheduled-jobs` printed the secret empty and «production is not configured; skipping», so the production
-    backstop guards nothing. Copy the production Vercel project's `JOB_SECRET` character for character into GitHub →
-    Settings → Secrets and variables → Actions → `PRODUCTION_JOB_SECRET`, then Actions → scheduled-jobs → Run workflow once:
-    each production step must take a second or two and print the job's JSON, not «skipping» (`SETUP.md` §40, «The backstop's secrets»).
+    auto-renew on with a valid card; `DOMAIN_REGISTERED_ON` and `DOMAIN_RENEWAL_YEARS` wherever each site runs (`SETUP.md` §26).
 20. **Open the members' shop** — approve a privacy notice from the template (section 5 names the shop,
     `{{membersShop}}`; a lawyer reads the accounting-records period first), then in the top bar's «Magazin»
     write how to pay and who receives the orders, and add the products. Payment is never on the site.
@@ -154,13 +150,11 @@ it is the authority, this is the summary):
     account's two-factor recovery codes are kept (never the codes in this repository). Then the same for Vercel, GitHub,
     the registrar, Cloudflare and Mailgun. On Zitadel the free tier allows one administrator (`docs/PLATFORM.md`), so a second
     person there needs the paid tier, or a recovery route that does not need one (the sealed note of recovery codes).
-24. **Mailgun's two dates.** On 1 November move Mailgun to Basic and set «Planul Mailgun» on «Setări» → «Emailuri» to Basic
-    the same day (the platform's daily brake follows the setting, `src/modules/notifications/domain/email-plan.ts`; Basic counts only once the probation is lifted); on 30
-    November move it to Free and set it to Free the same day.
-25. **Vercel in December.** The team is on Pro for the race. Back to Hobby is not automatic after 21 November: the rule is
-    `docs/PLATFORM.md` § (c) Vercel after December, «The fit» — only if two consecutive months show under 3 Active CPU-hours (`/devs` → «Vercel: consumul
-    lunii»); otherwise stay on Pro, because October paced 6.9 hours against Hobby's 4 and passing it pauses the site for
-    about 30 days.
+24. ~~**Mailgun's two dates.**~~ — done: Mailgun is Free, $0, since December 2026, and «Planul Mailgun» on «Setări» → «Emailuri» says
+    Free on both sites since 2026-12-23. The platform's daily brake follows that setting
+    (`src/modules/notifications/domain/email-plan.ts`): a hundred emails a day, for both sites together. Nothing to pay, nothing to press.
+25. ~~**Vercel in December.**~~ — overtaken by the move to Azure: since 2026-12-24 Vercel answers neither site, so its seat ends with
+    the owner's «Cancel Pro» (item 30) and no longer waits for two months under 3 Active CPU-hours.
 26. **Approve the team's undertaking — before the next race day** (§1006; the owner, 2026-11-19: «Voluntarii trebuie să
     semneze acordul GDPR când intră în platformă»). A ninth text, «Angajament de confidențialitate și protecția datelor
     pentru echipă»: a lawyer reads the template first (its questions are at the top of
@@ -197,12 +191,13 @@ it is the authority, this is the summary):
 30. **The Azure move (2026-12-09), the owner's part** (`docs/AZURE.md` § The owner's decisions). Sign in to the club's
     Azure again — `az login --tenant` with the club's own profile, as `AZURE_ADMIN_USER_2` (§ Access); the sign-in had
     expired. Say yes or no to each DNS record before it is added (the email domain's verification, SPF and DKIM; Mailgun's
-    stay). Check that Mailgun is on Free (item 24): after the move it stays as the fallback road, not closed. Before
+    stay). Mailgun is on Free (item 24) and stays as the fallback road, not closed. Before the emails move on
     production: the club approves a privacy notice naming Microsoft as email provider, database host and members' sign-in.
-    **Since 2026-12-22 the site moves too, and Vercel's seat ends by 2027-01-28** (`docs/AZURE.md` Part 3). The owner's own presses, one
-    at a time as each comes due: the line that sends QA's settings to its copy; a yes for GitHub's identity (`SETUP.md` §51, step 5) and
-    for production's database server; one approval of the privacy notice on production, which now covers the visits, the database and
-    the site; the word on the night the database moves, no earlier than 2026-12-26; the DNS records; «Cancel Pro» on Vercel.
+    **The site moved: both answer from Azure since 2026-12-24 at 07:41** (`docs/AZURE.md` Part 3). Done with it: both sites' settings,
+    GitHub's identities, production's database server, the privacy notice on production, which covers the visits, the database and
+    the site, the DNS records and the jobs. **Left, the owner's own presses:** «Cancel Pro» on Vercel, best before its period ends on
+    2026-12-29 at 10:00 and by 2027-01-28 at the latest; the word on the night production's database moves, no earlier than
+    2026-12-26; after it, Neon to its Free plan.
 
 **The values behind items 10 and 11 are in `.env.local` and on both Vercel projects**, never in
 this repository — it is public, and `yarn secrets:check` blocks a commit that carries one. The
