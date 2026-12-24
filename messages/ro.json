@@ -4615,7 +4615,8 @@
         "raffle": "Doar în nota de confidențialitate: numele formularului tombolei, între ghilimele. Cu el în nota în vigoare, înscrierea la tombolă se poate deschide",
         "adMeasurement": "Doar în nota de confidențialitate: legătura din subsol „Cookie-uri și reclame”, între ghilimele. Cu el în nota în vigoare și eticheta Google Ads setată, apare bannerul de acord",
         "adGroupRunDeclaration": "Doar în nota de confidențialitate: butonul „Semnează declarația”, între ghilimele. Cu el în notă, o declarație semnată la o alergare de grup se numără la reclamele Google",
-        "siteVisits": "Doar în nota de confidențialitate: pagina „Vizitatori” din backoffice, între ghilimele. Cu ea în nota în vigoare și Application Insights setat, site-ul își numără vizitele"
+        "siteVisits": "Doar în nota de confidențialitate: pagina „Vizitatori” din backoffice, între ghilimele. Cu ea în nota în vigoare și Application Insights setat, site-ul își numără vizitele",
+        "siteStatistics": "Doar în nota de confidențialitate: pagina publică „Statistici”, între ghilimele. Cu ea și cu „Vizitatori” în nota în vigoare, pagina poate fi pe site"
       },
       "removeBlockedReferenced": "Nu se poate nici retrage, nici șterge definitiv: {signatures}, {events} și {acknowledgements} depind de ea. «Șterge» de pe rândul ei o scoate din listă.",
       "removeBlockedCurrent": "În vigoare acum — nu se poate nici retrage, nici șterge. Aprobă întâi versiunea următoare; apoi aceasta se poate scoate.",
@@ -12374,6 +12375,31 @@
       "showBody": "Unealta apare pe pagina «Unelte», dacă pagina e publicată.",
       "showConfirm": "Pune pe pagină"
     },
+    "statisticsPage": {
+      "title": "Statistici",
+      "intro": "Pagina publică cu vizitele site-ului: câte pe zi, ce pagini se deschid și de unde vin cititorii. Cifrele vin singure; tu alegi dacă pagina e pe site.",
+      "line": "Vizitele site-ului: câte, pe ce pagini și de unde",
+      "lineSilent": "Așteaptă nota de confidențialitate nouă",
+      "viewPublic": "Vezi pagina pe site",
+      "readOnly": "Doar un Administrator pune pagina pe site sau o retrage.",
+      "pageHeading": "Pagina",
+      "pagePublished": "Publicat",
+      "pageDraft": "Ciornă",
+      "pagePublishedHelp": "E pe site, cu o legătură în subsol: {ro} și {en}.",
+      "pageDraftHelp": "Nu e pe site: lipsește din subsol, iar adresa ei răspunde că pagina nu există.",
+      "silent": "Nota de confidențialitate în vigoare nu spune că oricine poate vedea cifrele. Până aprobi nota nouă, pagina nu apare pe site, chiar dacă e publicată.",
+      "silentLink": "Deschide «Documente legale»",
+      "unreadable": "Vizitele nu pot fi citite pe acest mediu, așa că pagina nu apare pe site aici.",
+      "publish": "Publică pagina",
+      "unpublish": "Retrage de pe site",
+      "publishTitle": "Publici pagina «Statistici»?",
+      "publishBody": "Oricine vede cifrele la {ro} și {en}, iar subsolul fiecărei pagini duce la ele.",
+      "publishBodySilent": "Pagina apare la {ro} și {en} abia după ce intră în vigoare nota de confidențialitate nouă. De atunci oricine vede cifrele, iar subsolul fiecărei pagini duce la ele.",
+      "unpublishTitle": "Retragi pagina «Statistici» de pe site?",
+      "unpublishBody": "Dispare din subsol, iar adresa ei răspunde că pagina nu există. Vizitele se numără mai departe; o poți publica oricând din nou.",
+      "previewHeading": "Cum arată",
+      "previewHelp": "Exact ce vede un cititor. La «Perioada» scrie când au fost citite cifrele."
+    },
     "aboutPage": {
       "title": "Despre noi",
       "intro": "Pagina care spune cine e clubul, în secțiuni: fiecare cu un titlu opțional și un text, în română și engleză. Adresa paginii e fixă; titlul ei îl puteți schimba mai jos.",
@@ -16382,6 +16408,8 @@
       "toolsPageUnpublished": "Pagina «Unelte» a fost retrasă de pe site.",
       "aboutPagePublished": "Pagina «Despre noi» este pe site, în ambele limbi.",
       "aboutPageUnpublished": "Pagina «Despre noi» a fost retrasă de pe site.",
+      "statisticsPagePublished": "Pagina «Statistici» este publicată.",
+      "statisticsPageUnpublished": "Pagina «Statistici» a fost retrasă de pe site.",
       "aboutPageSaved": "Pagina «Despre noi» a fost salvată.",
       "toolsShown": "Uneltele paginii «Unelte» au fost salvate.",
       "translationBudget": "Bugetul de traduceri a fost salvat.",
@@ -17054,6 +17082,45 @@
     "runsAll": "Vezi tot calendarul",
     "contactTitle": "Contact și rețele",
     "contactForm": "Scrie-ne"
+  },
+  "Statistics": {
+    "title": "Statistici",
+    "description": "Câte vizite are site-ul clubului, zi cu zi, ce pagini se deschid cel mai des și de unde vin cititorii.",
+    "period": "Perioada: {span}",
+    "unread": "Cifrele nu pot fi citite acum. Încearcă din nou peste câteva minute.",
+    "empty": "Încă nu s-a numărat nicio vizită.",
+    "totals": "Pe scurt",
+    "visits": "Vizite",
+    "views": "Pagini deschise",
+    "site": "Site-ul",
+    "noClosures": "Fără întreruperi lungi",
+    "closures": "{count, plural, one {# perioadă lungă fără verificări reușite} few {# perioade lungi fără verificări reușite} other {# de perioade lungi fără verificări reușite}}",
+    "watched": "Verificat automat, zi și noapte",
+    "lastClosure": "Ultima: {span}",
+    "home": "Prima pagină",
+    "album": "Galerie: {title}",
+    "days": {
+      "title": "Zi cu zi",
+      "intro": "Doar zilele încheiate.",
+      "chart": "Vizite pe zi",
+      "tip": "{when}: {visits, plural, one {# vizită} few {# vizite} other {# de vizite}}",
+      "soon": "Linia apare după primele zile încheiate.",
+      "table": "Cifrele fiecărei zile",
+      "day": "Ziua"
+    },
+    "opened": {
+      "title": "Paginile deschise cel mai des",
+      "intro": "De câte ori s-a deschis fiecare, în română și în engleză la un loc."
+    },
+    "sources": {
+      "title": "De unde vin vizitele",
+      "intro": "Câte vizite au venit din fiecare loc. „Direct” înseamnă că browserul nu a spus de unde: adresa scrisă de mână, un semn de carte sau un mesaj.",
+      "other": "Alte site-uri"
+    },
+    "how": {
+      "title": "Cum numărăm",
+      "body": "O vizită începe când cineva ajunge pe site din afară; ce mai deschide apoi ține de ea. Numărăm vizite, nu persoane: fără cookie-uri și fără să știm cine e cititorul. Roboții nu intră în cifre, nici cine a cerut în browser să nu fie numărat. În liste sunt doar paginile deschise de cel puțin {least} ori și locurile din care au venit cel puțin {least} vizite."
+    }
   },
   "Translate": {
     "button": "Tradu din română",

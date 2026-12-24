@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
-import { describesSiteVisits, isMergeField, mergeText } from "@/modules/legal-documents/domain/merge-fields";
+import { describesSiteStatistics, describesSiteVisits, isMergeField, mergeText } from "@/modules/legal-documents/domain/merge-fields";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
 import { DECLARATION_TOKENS } from "@/modules/legal-documents/templates/tokens";
-import { siteVisitsClause, siteVisitsMergeValues } from "@/modules/site-visits/notice-words";
+import { siteStatisticsClause, siteVisitsClause, siteVisitsMergeValues } from "@/modules/site-visits/notice-words";
 
 /**
  * §1126 — the visits are counted only as the privacy notice in force says they are: `{{siteVisits}}`, its paragraph in section 10, and
@@ -86,6 +86,49 @@ describe("§1126 the privacy notice's marker for the counted visits", () => {
     for (const body of [privacyNoticeRo, privacyNoticeEn]) expect(section(body, 6)).toContain("Vercel, Neon, Microsoft, Mailgun, Cloudflare");
     expect(section(privacyNoticeRo, 8)).toContain("numărarea vizitelor");
     expect(section(privacyNoticeEn, 8)).toContain("the counting of visits");
+  });
+});
+
+describe("BR-REQ-053-01 §1134 the notice's marker for the totals shown to anyone", () => {
+  it("is a merge field of its own, in the same paragraph as the counting, in both languages, and the legend lists it", () => {
+    expect(isMergeField("siteStatistics")).toBe(true);
+    for (const body of [privacyNoticeRo, privacyNoticeEn]) {
+      expect(describesSiteStatistics(body)).toBe(true);
+      const naming = paragraphs(body).filter((paragraph) => paragraph.includes("{{siteStatistics}}"));
+      expect(naming).toHaveLength(1);
+      expect(naming[0]).toContain("{{siteVisits}}");
+    }
+    const legend = DECLARATION_TOKENS.find((entry) => entry.token === "{{siteStatistics}}");
+    expect(legend?.example).toEqual({ ro: siteStatisticsClause("ro"), en: siteStatisticsClause("en") });
+    expect(ro.Admin.legal.tokens.siteStatistics).not.toBe("");
+    expect(en.Admin.legal.tokens.siteStatistics).not.toBe("");
+  });
+
+  it("is off for every notice approved before it, which says that only the club's team sees the figures", () => {
+    expect(describesSiteStatistics(text("…le văd doar ca totaluri, în pagina {{siteVisits}} din backoffice."))).toBe(false);
+    // Nor on its own: a page of totals nobody was told are counted.
+    expect(describesSiteStatistics(text("Pagina {{siteStatistics}} arată oricui câteva totaluri."))).toBe(false);
+    expect(describesSiteStatistics("not a body")).toBe(false);
+    expect(describesSiteStatistics(text("În pagina {{ siteVisits }}, iar câteva și în pagina {{ siteStatistics }}."))).toBe(true);
+  });
+
+  it("is filled with the public page's own title, quoted", () => {
+    expect(siteStatisticsClause("ro")).toBe(`„${ro.Statistics.title}”`);
+    expect(siteStatisticsClause("en")).toBe(`“${en.Statistics.title}”`);
+    for (const [locale, body] of [["ro", privacyNoticeRo], ["en", privacyNoticeEn]] as const) {
+      const all = paragraphs(body).map((paragraph) => mergeText(paragraph, siteVisitsMergeValues(locale))).join(" ");
+      expect(all).toContain(siteStatisticsClause(locale));
+      expect(all).not.toContain("{{siteStatistics}}");
+    }
+  });
+
+  it("says who sees them, which they are, that none is about any one reader, and what they are for", () => {
+    for (const words of ["Cât timp clubul o ține pe site, pagina {{siteStatistics}} arată oricui câteva dintre aceste totaluri", "câte vizite au fost și câte pagini s-au deschis, pe zile", "ce pagini s-au deschis cel mai des și de unde au venit vizitele", "Niciunul nu spune nimic despre vreun cititor anume", "doar ca să știm, și să arătăm,"]) {
+      expect(section(privacyNoticeRo, 10)).toContain(words);
+    }
+    for (const words of ["While the club keeps it on the site, the page {{siteStatistics}} shows anyone some of these totals", "how many visits there were and how many pages were opened, by day", "which pages were opened most and where the visits came from", "None of them says anything about any one reader", "only to know, and to show,"]) {
+      expect(section(privacyNoticeEn, 10)).toContain(words);
+    }
   });
 });
 

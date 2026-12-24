@@ -13,8 +13,8 @@ import { PAGES_ROW_ROUTE, type PagesRowEntry } from "../pages-row";
 
 /**
  * The Pagini tab's row (§459, §524, §525), in two groups: «Pagini standard» (Contact, Echipa,
- * Întrebări frecvente, Membri — the members' two texts as one page, §524 —, Unelte and Despre noi, §1063) and «Pagini
- * personalizate». Every entry is under `/admin/pages` (`PAGES_ROW_ROUTE`) and gated by
+ * Întrebări frecvente, Membri — the members' two texts as one page, §524 —, Unelte, Despre noi, §1063, and Statistici, §1134) and
+ * «Pagini personalizate». Every entry is under `/admin/pages` (`PAGES_ROW_ROUTE`) and gated by
  * `canReadContent`, like its page; `active` comes from `pagesRowEntryOf` (unit-tested). Hrefs are
  * resolved on the server because `SubNav` (§360) takes strings.
  */
@@ -22,6 +22,8 @@ import { PAGES_ROW_ROUTE, type PagesRowEntry } from "../pages-row";
 const ToolsGlyph = ACTION_ICONS.tools;
 /** «Despre noi»'s (§1063), the same way. */
 const AboutGlyph = ACTION_ICONS.about;
+/** «Statistici»'s (§1134), the same way: a line going up. */
+const StatisticsGlyph = ACTION_ICONS.statistics;
 
 export default async function PagesSubNav({ locale, active }: { locale: Locale; active: PagesRowEntry }) {
   const t = await getTranslations("Admin");
@@ -45,6 +47,7 @@ export default async function PagesSubNav({ locale, active }: { locale: Locale; 
         entry("members", t("pages.tabMembers"), standard, <CardMembershipIcon />),
         entry("tools", t("pages.tabTools"), standard, <ToolsGlyph />),
         entry("about", t("pages.tabAbout"), standard, <AboutGlyph />),
+        entry("statistics", t("statisticsPage.title"), standard, <StatisticsGlyph />),
         entry("pages", t("pages.tabPages"), custom, <ArticleIcon />),
       ]}
     />

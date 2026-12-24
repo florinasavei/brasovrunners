@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.99-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V6.00-2026-12-24 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.00-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3090,6 +3090,8 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 80. No public page counts a visit until the privacy notice in force names the counting (`{{siteVisits}}`) in every language. What a page then sends is its own public address and, on a visit's first page, a source from the platform's list or another site's name — never a query, a token, the reader's address, their browser or a number for them — and a browser with «Global Privacy Control» or «Do Not Track» on sends nothing (2026-12-22, `DECISIONS.md` §1126).
 81. Given the privacy notice's template, in both languages, then section 6 names Microsoft for the site and the database, in Warsaw or Dublin, with Vercel and Neon as the standby once each has moved (2026-12-22, `DECISIONS.md` §1127).
 82. Extends criterion 80, whose page goes on sending no number. Given a page view that begins a visit, when the server passes it on, then the message carries a random number drawn for it alone: the next visit has another, whoever makes it, and a page opened inside a visit has none; the browser's answer has no body, no cookie and no number, and «Vizitatori» counts as before. Verification: unit `tests/unit/site-visits/azure.test.ts`, `tests/unit/site-visits/route.test.ts` (2026-12-24, `DECISIONS.md` §1133).
+83. Given «Statistici» (`/ro/statistici`, `/en/statistics`), then it is on the site only while the privacy notice in force names the counting (`{{siteVisits}}`) and the page itself (`{{siteStatistics}}`) in every language, an Administrator has published it and the host can read the visits with an identity of its own; otherwise it is a 404 in both languages, the footer has no link to it and Azure is not asked. A notice that names the counting alone never opens it. Verification: unit `tests/unit/site-visits/statistics-page.test.ts`, integration `tests/integration/legal/site-visits-notice.test.ts` (2026-12-24, `DECISIONS.md` §1134).
+84. Given «Statistici» on the site, then it shows totals alone, of the last 28 days: a page only by the title and the address the site itself gives it, both languages of one page together, an address with no published title left out, and so are a page that is off the site now and the anonymous form «Spune-ne ceva»; every site the platform has no name for in one row, unnamed; no row under five; the days that are over and the moment the figures were read, and never a figure called «now» or «today». Verification: unit `tests/unit/site-visits/statistics.test.ts`, `tests/unit/site-visits/page-names.test.ts`, `tests/unit/public-cache/site-visits-cache.test.ts` (2026-12-24, `DECISIONS.md` §1134).
 
 **Verification:** integration `legal/versions.test.ts`; unit `legal/inline.test.ts`; e2e `legal-pages.spec.ts`
 
@@ -3701,6 +3703,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 245. «SEO» (`/admin/seo`) is offered to and opens for the Organizer and the Administrators only; every other role gets the same 404 as an unknown address, and the page reads Search Console read-only, never the database (2026-12-11, `DECISIONS.md` §1105).
 246. «SEO»'s CSV (`/api/admin/seo/export`) asserts the page's gate again: every role but the Organizer and the Administrators gets a 403 and Google is not asked (2026-12-11, `DECISIONS.md` §1107).
 247. «SEO» → «Vizitatori» (`/admin/seo/visits`) opens for the Organizer and the Administrators only; every other role gets the same 404 as an unknown address, and the page asks Azure only after that, read-only, writing nothing (2026-12-22, `DECISIONS.md` §1126).
+248. Only an Administrator puts «Statistici» on the site or takes it off (`setStatisticsPagePublished`), asked first and audited from → to, and a press for the state it is already in writes nothing; every other role is refused by the server, and the ones that read the club's content open its screen. The figures on that screen are only for who reads «Vizitatori» until the page is on the site, and the question before publishing says whether anyone will see it at once or only once the new notice is in force. Verification: unit `tests/unit/site-visits/statistics-page.test.ts`, integration `tests/integration/cms/statistics-page.test.ts` (2026-12-24, `DECISIONS.md` §1134).
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 
@@ -3773,6 +3776,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 18. The public glyph table holds only names a public page draws (`done`, `cancelled`, `planned` and `club` also sit in the backoffice's status registry, each from its own icon file); the shop's backoffice chips draw `visible`, `hidden`, `language`, `orders` and `club` through `StatusChip`, and `tests/unit/design/status-chip.test.ts` holds both tables to their surfaces (2026-10-12, `DECISIONS.md` §728).
 19. The setting that switches the facelift is drawn as the choice «Tema» with two radios, «Tema v1» and «Tema v2» ("Theme v1", "Theme v2"), the same field and stored value as before, and neither catalogue reads «Aspectul nou» or "the new look"; on the «Aspect» page light and dark are «varianta deschisă» / «varianta întunecată» ("light mode" / "dark mode") and no `Admin` string says «ambele teme», «tema deschisă» or «tema întunecată» (2026-10-13, `DECISIONS.md` §745).
 20. Given the calendar's old address naming a month inside its two-year window (`/ro/calendar?month=YYYY-MM`, the month derived from the suite's dates helper), when it is requested without following redirects, then it answers 308 to `/ro/calendar/YYYY-MM`, and that period page's canonical is the bare `/ro/calendar`, carrying neither the month nor `month=` (2026-11-01, `DECISIONS.md` §883).
+21. «Statistici» carries `noindex, follow`, its canonical address and its other language's, and is in no sitemap; every day of its chart is in a table too, of three columns (2026-12-24, `DECISIONS.md` §1134).
 
 **Verification:** e2e `seo.spec.ts`; accessibility audit in CI
 

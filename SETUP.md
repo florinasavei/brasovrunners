@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.99-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V6.00-2026-12-24 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.00-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -2951,8 +2951,12 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
    - «Vizitele nu se numără încă» — step 3;
    - «Azure nu lasă încă site-ul să citească» — the role is minutes old, or it was given on another resource;
    - «Azure nu a răspuns (AADSTS700213)» or another `AADSTS` number — the issuer, the subject or the audience of step 4 differs by a letter.
+6. **«Statistici»**, if the club wants to show some of the totals to anyone (`/ro/statistici`, `DECISIONS.md` §1134). A notice approved before it says
+   that only the organizers and the administrators see the figures, so step 3 once more: the regenerated text names the page (`{{siteStatistics}}`).
+   Then «Pagini» → «Statistici» → «Publică pagina». That screen shows the page before anyone else sees it and says what it still waits for;
+   «Retrage de pe site», there too, takes it off. It reads with step 4's identity carried by the site itself, so only the site on Azure has the page.
 
-**To stop counting**, clear `APPLICATIONINSIGHTS_CONNECTION_STRING` and redeploy: no page sends anything any more. **What one reader can do**: turn on
+**To stop counting**, clear `APPLICATIONINSIGHTS_CONNECTION_STRING` and redeploy: no page sends anything any more, and «Statistici» leaves the site. **What one reader can do**: turn on
 «Global Privacy Control» or «Do Not Track» in the browser, and none of their pages is counted.
 
 ## 51. The site's copy on Azure — App Service, and how a release reaches it

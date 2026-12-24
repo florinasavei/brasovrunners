@@ -38,6 +38,11 @@ import {
 } from "@/modules/content/pages/repository";
 import { readPublicFaqPage } from "@/modules/content/faq/repository";
 import { readToolsPageSettings } from "@/modules/tools/page-settings";
+import { STATISTICS_DAYS } from "@/modules/site-visits/domain/statistics";
+import type { VisitsReport } from "@/modules/site-visits/domain/report";
+import { readVisits } from "@/modules/site-visits/reader";
+import { readStatisticsPageStatus } from "@/modules/site-visits/statistics-settings";
+import { readUnreachableWindows } from "@/modules/jobs/unreachable-windows";
 import { parseAboutPageSettings, readAboutPageSettings } from "@/modules/content/about/page-settings";
 import { memberDefinitionFor, parseMemberDefinition, readMemberDefinition } from "@/modules/content/members/member-definition";
 import { readPublicMembersPage } from "@/modules/content/members/page-settings";
@@ -90,6 +95,7 @@ import {
   describesRsvp,
   describesRsvpAsk,
   describesRsvpMember,
+  describesSiteStatistics,
   describesSiteVisits,
   describesVolunteerAgreement,
   describesVolunteerMinors,
@@ -323,6 +329,16 @@ export async function cachedSitemapEvents(locale: Locale) {
       translations: translations.get(event.id) ?? [],
     }));
   });
+}
+
+/**
+ * Every published event's title beside its slug and id, for «Statistici» (§1134), which calls a page by its name: `listPublishedEventAddresses`,
+ * so never a members' event. Its own entry, narrowed like the sitemap's.
+ */
+export async function cachedPublishedEventNames(locale: Locale) {
+  return publicRead(["events.names", locale], ["events"], async () =>
+    (await listPublishedEventAddresses(getDb(), locale)).map(({ id, slug, title }) => ({ id, slug, title })),
+  );
 }
 
 /**
@@ -728,6 +744,64 @@ export async function cachedSiteVisitsDescribed(now: Date): Promise<boolean> {
 }
 
 /**
+ * Whether «Statistici» may be on the site (§1134): the privacy notice in force names the page (`describesSiteStatistics`), in every
+ * language, so an approval opens it. `noticeDescribesSiteStatistics` is the uncached twin its backoffice screen asks.
+ */
+export async function cachedSiteStatisticsDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesSiteStatistics(notice.body));
+}
+
+/** How long «Statistici»'s figures are kept (§1134): an hour. The page is made again as often, so Azure is asked at most once an hour. */
+export const SITE_STATISTICS_SECONDS = 60 * 60;
+
+/** How long that page waits for Azure, which answers in one or two seconds: whoever opens it first after a release waits with it. */
+const SITE_STATISTICS_PATIENCE_MS = 6_000;
+
+/** Azure's refusal as an error: the cache keeps what a read returns, and never what it throws. */
+class VisitsUnread extends Error {}
+
+/**
+ * The visits of the last `STATISTICS_DAYS` days, for «Statistici» (§1134), with the moment they were read, which is the only time the
+ * page may say its figures are of. One answer for both languages. It never asks the database (`storeOnly`, as the elevation profile,
+ * §802): Azure's bad minute must not close the database's breaker for every page, nor its good one open it. Null when it could not
+ * be read; then the page is kept a minute and not an hour. Once there is an answer Next goes on showing it while Azure is away.
+ */
+export async function cachedSiteVisits(): Promise<{ report: VisitsReport; at: Date } | null> {
+  try {
+    return await publicRead(
+      ["site.visits", STATISTICS_DAYS],
+      [],
+      async () => {
+        const answer = await readVisits(env, STATISTICS_DAYS, null, fetch, SITE_STATISTICS_PATIENCE_MS);
+        if (!answer.ok) throw new VisitsUnread(answer.reason);
+        return { report: answer.value, at: new Date() };
+      },
+      SITE_STATISTICS_SECONDS,
+      { storeOnly: true },
+    );
+  } catch (error) {
+    if (!(error instanceof VisitsUnread)) throw error;
+    await holdPageFor(DEGRADED_PAGE_SECONDS);
+    return null;
+  }
+}
+
+/**
+ * The last long stretches the site could not be reached (`readUnreachableWindows`, §657), newest first, for «Statistici» (§1134): their two
+ * instants alone, as `/api/health` already says them, never the row's registrations. As old as the figures beside them at most:
+ * no write announces one.
+ */
+export async function cachedUnreachableStretches() {
+  return publicRead(
+    ["site.unreachable"],
+    [],
+    async () => (await readUnreachableWindows(getDb(), 20)).map(({ startedAt, endedAt }) => ({ startedAt, endedAt })),
+    SITE_STATISTICS_SECONDS,
+  );
+}
+
+/**
  * Whether an event's page may offer «Vreau să fiu voluntar» (§754): the privacy notice in force describes
  * the event volunteers (`describesVolunteers`), in every language — `cachedNewsletterOffered`'s reading,
  * so an approval opens the form the moment the notice itself changes. `noticeDescribesVolunteers` is the
@@ -1100,6 +1174,11 @@ export async function cachedFaqPage(locale: Locale) {
  */
 export async function cachedToolsPage() {
   return publicRead(["tools.page"], ["pages"], () => readToolsPageSettings(getDb()));
+}
+
+/** `readStatisticsPageStatus`: whether the club published «Statistici» (§1134), for the page and the footer's link. Under `pages`, as «Unelte» is. */
+export async function cachedStatisticsPageStatus() {
+  return publicRead(["statistics.page"], ["pages"], () => readStatisticsPageStatus(getDb()));
 }
 
 /**

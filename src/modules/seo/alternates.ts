@@ -30,6 +30,8 @@ export type StaticPublicRoute =
   | "/tools"
   // «Despre noi» (§1063).
   | "/about"
+  // «Statistici» (§1134), never in the sitemap.
+  | "/statistics"
   | "/members"
   | "/contact"
   | "/legal/privacy"

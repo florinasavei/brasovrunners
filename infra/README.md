@@ -12,6 +12,7 @@ everything they share is in `environment.bicep` and the pieces it puts together.
 | `database.bicep` | the PostgreSQL server, about €17 a month |
 | `alerts.bicep` | the emails when the site or its database stops, fails or fills up; free |
 | `visits.bicep` | the visit counter behind «SEO» → «Vizitatori»; free, and capped so |
+| `overview.bicep`, `overview.workbook.json` | one page in the portal, «The site at a glance»: visits, speed, errors, memory and the database; free |
 
 ## The commands
 
