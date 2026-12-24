@@ -201,7 +201,7 @@ did, so a finding the dispatcher can decide in the brief is cheaper than one a r
   answers on the first reading and then every two minutes (§658): «no answer for N min: <the fetch
   error>» → the site does not answer at all, `docs/RUNBOOKS.md` § The domain stops answering;
   «production answers with <baseline>; waiting for <baseline>» → another build is live, check
-  Vercel's production deployment; «production answers but its body carries no baseline» → a page
+  the **azure-site** run on `main`; «production answers but its body carries no baseline» → a page
   that is not the application, treat it as no answer. The STOP names the case in the same words,
   and so do the times file's `outcome`, the summary page and the release workflow's comment. After
   step 1's STOP («never reported», nothing merged yet) run `yarn ship` again with the same
@@ -213,8 +213,8 @@ did, so a finding the dispatcher can decide in the brief is cheaper than one a r
   run, and stops again. The times record lists the step «migration», which ship opens right after
   that merge, and the release workflow's comment says «The release is already in main». The
   migration: fix it, or approve and re-run `migrate.yml` on `main` by hand, then redeploy
-  production if its build gave up waiting. Production: the domain triage, or fix or redeploy
-  Vercel's production deployment. The release is done once `/api/health` reports the new
+  production if its build gave up waiting. Production: the domain triage, or fix or run again
+  the **azure-site** run on `main`. The release is done once `/api/health` reports the new
   baseline.
 
 ### Cloud loop
@@ -294,7 +294,7 @@ did, so a finding the dispatcher can decide in the brief is cheaper than one a r
   reviewer all read (lessons 6, 7).
 - The load is read before each launch; a result from a run the machine rule forbids is not relied
   on (lesson 8). `src/db/migrations/meta` is backed up before any generate (lesson 9).
-- After a name incident, `/devs` → Stare: the jobs ran, by the `vercel.app` address (lesson 10).
+- After a name incident, `/devs` → Stare: the jobs ran, by the host's own address (lesson 10).
 
 ## Keeping branches mergeable — the lessons of 2026-09-29
 
@@ -320,7 +320,7 @@ page. What the dispatcher keeps from it:
    for it; the dispatcher read that as the world's answer, then doubted it when the owner saw the
    site, and was right after all — the owner's phone had the delegation cached. The rule: judge a
    dead name from outside — a GitHub runner's log, dnschecker.org, a phone on mobile data, the
-   `vercel.app` address's `/api/health` — never from inside the container, and say which vantage
+   `/api/health` of the host's own address (`SETUP.md` §40) — never from inside the container, and say which vantage
    point a claim rests on.
 2. **A registrar hold has a shape.** NXDOMAIN at the `.com` registry's own servers; the site still
    visible to anyone whose resolver cached the delegation (up to two days); up to fifteen minutes of

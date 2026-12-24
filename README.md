@@ -424,7 +424,8 @@ instant — and that is what database transactions are for. Drizzle keeps the SQ
 of hiding it behind magic. Hosted on **Neon Launch** (Frankfurt) in QA and production; a local Docker
 container for development.
 
-**Vercel** hosts it, one project per environment, EU region. The application stays portable by
+**Azure App Service** hosts it since December 2026, one server per environment, in the EU; **Vercel**, its
+host until then, is still built at every release as the spare. The application stays portable by
 rule: it must build and run as an ordinary Node server on any host, and no Vercel-only API is
 allowed anywhere in the code. Moving hosts should be a configuration change, not a rewrite.
 
@@ -450,7 +451,7 @@ email now exist — see [`DECISIONS.md`](./DECISIONS.md) §26 and the current-st
 | Internationalization | next-intl 4 | `ro` default and `en`; localized paths; no cross-locale fallback |
 | Database | PostgreSQL + Drizzle ORM | Separate Neon Launch projects in QA and production, Docker locally |
 | Validation | Zod | At every boundary, including environment variables |
-| Hosting | Vercel, region `fra1` | One project per environment; portable by rule |
+| Hosting | Azure App Service, Warsaw; Vercel is the spare | One server per environment; portable by rule |
 | Domain / DNS | The club's registrar; a `.com` first, a `.ro` added later | Exactly one canonical host, every other domain redirects to it, switched by `yarn domain:bind`; see [`SETUP.md`](./SETUP.md) §26 |
 | Staff authentication | Auth.js with the Zitadel OAuth provider, `staff_users` as the allowlist | Live in QA; production needs its own Zitadel application ([`docs/RUNBOOKS.md`](./docs/RUNBOOKS.md) § Staff sign-in) |
 | Participant access | Verified email action links | No participant account or password, ever |

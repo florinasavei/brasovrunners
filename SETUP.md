@@ -451,7 +451,7 @@ provider-assigned default hostnames; the custom domain is bound at the end of M1
 | Project | Production branch | APP_ENV | Current hostname | Final hostname |
 | --- | --- | --- | --- | --- |
 | `brasov-runners-qa` | `qa` | `qa` | `qa.brasovrunners.com` — `APP_BASE_URL` moved to it on 2026-09-17 by `yarn domain:bind qa`, effective on the next QA deployment; **answered from Azure since 2026-12-23** (§51); `brasov-runners-qa-nu.vercel.app` still serves and was until then the address the QA job pings, the backstop and a second health monitor must call (§40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19) — on 2026-10-03 the pings in use called the public name | `qa.brasovrunners.com` |
-| `brasov-runners-production` | `main` | `production` | `brasov-runners-production.vercel.app` (created 2026-09-16; stays reachable, and is the address the production job pings, the backstop and a second health monitor must call — §40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19 — on 2026-10-03 the pings in use called the public name) | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
+| `brasov-runners-production` | `main` | `production` | the final one, **answered from Azure since 2026-12-24** (§51); `brasov-runners-production.vercel.app` (created 2026-09-16) stays reachable, as the spare, and was until then the address the production job pings, the backstop and a second health monitor must call (§40, since 2026-10-03) — on 2026-10-03 the pings in use called the public name | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
 
 The QA project's hostname carries a `-nu` suffix Vercel appended because the plain name was
 taken. It is not cosmetic: `APP_BASE_URL` must match it character for character, or the
@@ -462,7 +462,9 @@ first deployment got this wrong and the sitemap proved it within a minute.
 authority OpenSRS), registered 2026-09-16, paid until 2028-09-16 (read there 2026-12-23). Nameservers
 `ns1`–`ns4.romarg.com`; records are edited in ROMARG's cPanel Zone Editor: **Domenii** → **Detalii** →
 **Creare/Administrare zona DNS** → **Administreaza Zona DNS**, never «Sterge zona DNS» beside it → **Zone
-Editor**. The records that say who answers:
+Editor**. The records that say who answers. **Since 2026-12-24 the first two hold other values than the table's:** the `A`
+the address Azure gives for the production app (`az webapp config hostname get-external-ip`, §51, 7) and `www` that app's own
+name. What the table shows for them is Vercel's, the way back (`docs/RUNBOOKS.md` § The live site on Azure, and the way back):
 
 | Name | TTL | Type | Value |
 | --- | ---: | --- | --- |
@@ -474,7 +476,7 @@ Editor**. The records that say who answers:
 ROMARG's default records — an FTP host, a `mail` CNAME and an MX — were removed on purpose:
 there is **no MX and no `mail.` record today**, so nothing on the domain receives mail yet. HTTPS
 is issued and renewed by whoever answers the name, Vercel or Azure; nothing is bought or installed at the registrar. FTP is not used.
-Vercel reports both production hostnames configured (`A` and `CNAME`), and `www` answers 308 to
+Azure holds a certificate of its own for each of the three names since 2026-12-24, and `www` answers 308 to
 the apex.
 
 **The registrant contact and the renewal — since 2026-10-03 (`DECISIONS.md` §659).** On
@@ -1889,10 +1891,10 @@ The size ceiling is `PATCH …/projects/<id>/endpoints/<endpoint id>` with
 `default_endpoint_settings` so a recreated compute inherits them.
 
 **The monitors on cron-job.org, as set — read back from the owner's screenshots on
-2026-09-24.** Account time zone `Europe/Bucharest`. The job addresses are each Vercel project's
-own `vercel.app` address (§26's table), on purpose — on 2026-10-03 the pings in use were not, so
-read them back (below); the health monitors call the club's hosts, and since 2026-10-03 a second
-pair calls the `vercel.app` addresses.
+2026-09-24, and in the account on 2026-12-24: the first eight of the table, and no others.** Account time
+zone `Europe/Bucharest`. The job addresses are each site's own address on the host that answers it, Azure
+since December 2026 (below), on purpose — on 2026-10-03 the pings in use were not, so
+read them back; the health monitors call the club's hosts.
 Every job POST carries `Authorization: Bearer <that environment's JOB_SECRET>` (the job's
 *Advanced* tab); the health GETs carry nothing.
 
@@ -1900,7 +1902,7 @@ Every job POST carries `Authorization: Bearer <that environment's JOB_SECRET>` (
 cron-job.org title          request                                          crontab               when
 prod outbox day             POST production …/api/internal/jobs/email-outbox  */15 7-22 * * *       every 15 min, 07:00–22:45
 prod outbox night           POST production …/api/internal/jobs/email-outbox  0 0-6,23 * * *        hourly, 23:00–06:00
-prod maintenance day        POST production …/jobs/registration-maintenance   0,15,30 7-22 * * *    :00 :15 :30, 07:00–22:30 — see below
+prod maintenance day        POST production …/jobs/registration-maintenance   */15 7-22 * * *       every 15 min, 07:00–22:45
 prod maintenance night      POST production …/jobs/registration-maintenance   0 0-1,4-6,23 * * *    hourly, 23:00–06:00, not 02:00 or 03:00
 brasovrunners PROD health   GET  the .com /api/health                         2 0-1,4-23 * * *      hourly at :02, not 02:02 or 03:02
 qa outbox                   POST QA …/api/internal/jobs/email-outbox          0 * * * *             hourly
@@ -1911,7 +1913,8 @@ brasovrunners QA deep       GET  qa. /api/health?deep=1                       2 
 ```
 
 All of them: *notify on failure* after 1 failure, *notify when disabled for too many failures* on,
-responses not saved.
+responses not saved. The two health monitors also write 21 days before the certificate they meet ends
+(set 2026-12-23): Azure renews its own by itself, and this is how the club hears if it did not.
 
 **A long real run is not a failure (`DECISIONS.md` §667).** cron-job.org gives up on a request
 after 30 seconds and reports «Timeout». A job ping that runs for real answers within twenty
@@ -1943,10 +1946,12 @@ brasovrunners PROD origin    GET  https://brasov-runners-production.vercel.app/a
 brasovrunners QA origin      GET  https://brasov-runners-qa-nu.vercel.app/api/health        2 */6 * * *        every six hours, as QA health
 ```
 
-**Since 2026-12-23 QA is answered from Azure, and its addresses go with it** (`docs/AZURE.md` Part 3 § Turning a domain, 5): the
-two QA jobs, «QA origin» and GitHub's `QA_APP_BASE_URL` name `https://app-brasovrunners-qa.azurewebsites.net` in place of
-the `vercel.app` address, with the same paths and the same header. An environment's jobs always call the host that
-answers its domain, at that host's own address.
+**Since 2026-12-23 QA is answered from Azure, and since 2026-12-24 production, and their addresses went with them**
+(`docs/AZURE.md` Part 3 § Turning a domain, 5): the two QA jobs and GitHub's `QA_APP_BASE_URL` name
+`https://app-brasovrunners-qa.azurewebsites.net` in place of the `vercel.app` address above, and the four production jobs and
+`PRODUCTION_APP_BASE_URL` the same with `app-brasovrunners-production` for the app, with the same paths and the same header. An
+environment's jobs always call the host that answers its domain, at that host's own address. The two «origin» monitors above were
+never made: if they are, they take these addresses too.
 
 1. **The job pings** — every job of the table above, six in all, two endpoints per environment:
    cron-job.org → the job → **Common** → **URL** → the address above; the *Advanced* tab's
@@ -1954,7 +1959,7 @@ answers its domain, at that host's own address.
    run**: 200. While the name is gone the jobs keep running, and the outage grace — its own
    decision in this release — needs exactly that: its `dns` signal is the maintenance job finding
    the public name gone, which it can only do if something reaches the job by another address.
-2. **The two new health monitors** — *Create cronjob* → the address above, *GET*, no header,
+2. **The two new health monitors** (not made, 2026-12-24) — *Create cronjob* → the address above, *GET*, no header,
    *Custom* schedule as in the table, *notify on failure* after 1 failure and *when disabled*, the
    same as the others. Each is the shallow `/api/health` (§577): it wakes no database and costs one
    function call an hour. **The monitors on the public names stay**: they are the ones that say the
@@ -1964,13 +1969,13 @@ answers its domain, at that host's own address.
    (once `DOMAIN_REGISTERED_ON` is set) the shallow health answers 503 on every host, and that pair
    is the renewal (§26), not the site.
 3. **The backstop's secrets.** GitHub → the repository → **Settings** → **Secrets and variables**
-   → **Actions** → **Secrets**: `PRODUCTION_APP_BASE_URL` = `https://brasov-runners-production.vercel.app`
-   and `QA_APP_BASE_URL` = `https://brasov-runners-qa-nu.vercel.app`, no trailing slash, beside
-   `PRODUCTION_JOB_SECRET` and `QA_JOB_SECRET` (each that project's `JOB_SECRET`, character for
-   character). **Both base URLs are set; the missing value is `PRODUCTION_JOB_SECRET`**: it is empty,
-   so the production steps print "production is not configured" and poke nothing (run 41206544730
-   printed `JOB_SECRET:` empty). Copy it character for character from the production Vercel
-   project's **Settings** → **Environment Variables** → `JOB_SECRET` (the value the pinger's
+   → **Actions** → **Secrets**: `PRODUCTION_APP_BASE_URL` and `QA_APP_BASE_URL`, each site's own address on
+   Azure (above), no trailing slash, beside
+   `PRODUCTION_JOB_SECRET` and `QA_JOB_SECRET` (each that site's `JOB_SECRET`, character for
+   character). **All four are set**: the run of 2026-12-24 (51520185021) was green for both sites and printed
+   both production jobs' JSON. An empty `PRODUCTION_JOB_SECRET`, as on 2026-11-01, makes the production steps
+   print "production is not configured" and poke nothing (run 41206544730): copy it character for character
+   from the production site's own settings, `JOB_SECRET` (the value the pinger's
    `Authorization: Bearer` carries), never into a file or a message. Verify with **Actions** →
    **scheduled-jobs** → **Run workflow**: the production steps print the two jobs' JSON, and the
    last step, «Verdict», prints the database, the Neon budget and no error. Since §874 the run reads
@@ -2040,14 +2045,9 @@ queued email leaves; `/admin/tasks` → the monitors row says this environment's
 **The setting is per environment:** each database keeps its own, so switching it on QA changes
 nothing on production, and the reverse.
 
-**Two things still open, both the owner's:**
-
-1. **prod maintenance day** reads `0,15,30` — the :45 run is missing (probably a click). It
-   passes the health check (a 30-minute gap against 35), but by day a hold or a waiting-list offer
-   is then released up to 30 minutes late instead of 15, at no saving: tick minute **45** too, so
-   it reads `*/15 7-22 * * *` like the outbox.
-2. On QA, «Setări» → «Costuri» (`/admin/settings/costs#job-cadence`, §516) → „Cât de des verifică site-ul" → **2 ore** (the card is
-   live since BR-V1.70); production stays on „La nevoie".
+**The two things that were still open are done** (read 2026-12-24): **prod maintenance day** has its minute 45, so by day a
+hold or a waiting-list offer is released within 15 minutes, and on QA «Setări» → «Costuri»
+(`/admin/settings/costs#job-cadence`, §516) → „Cât de des verifică site-ul" is on **2 ore**; production stays on „La nevoie".
 
 ## 41. Release from the phone — the token, the variable and the label (once, before a holiday)
 
@@ -2943,9 +2943,9 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
 
 ## 51. The site's copy on Azure — App Service, and how a release reaches it
 
-The site runs a second time on Azure App Service and takes the club's domain when its DNS record is turned (`docs/AZURE.md` Part 3,
-`DECISIONS.md` §1127). Until then nothing depends on it. QA's was made on 2026-12-22 and took its domain on 2026-12-23 by step 7;
-production's was made on 2026-12-23.
+The site runs on Azure App Service, which answers the club's names since their DNS records were turned to it (`docs/AZURE.md` Part 3,
+`DECISIONS.md` §1127): QA's, made on 2026-12-22, since 2026-12-23, and production's, made on 2026-12-23, since 2026-12-24 at 07:41, both by
+step 7. So a release is live once **azure-site** is green on its branch (step 5); what Vercel builds from the same commit is the spare.
 
 **Steps 1, 2, 4 and 5 are one command, `yarn infra <environment> --apply`**, and what it makes is written in `infra/` (`infra/README.md`,
 `DECISIONS.md` §NNN); they stay here for their reasons. The rest is run in Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
@@ -2983,7 +2983,8 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
    - At the registrar, a TXT record `asuid` for the domain itself, `asuid.www`, `asuid.qa`, each with the app's proof:
      `az webapp show -g $G -n $APP --query customDomainVerificationId -o tsv`.
    - A certificate proved by DNS, before the turn: Let's Encrypt through `acme.sh` in a container, whose terms the owner accepts. It
-     shows one TXT record `_acme-challenge` for each name. The three names' one is good until 2027-03-23 and nothing renews it.
+     shows one TXT record `_acme-challenge` for each name. The three names' one is good until 2027-03-23 and nothing renews it: since
+     2026-12-24 none of them shows it any more, each has Azure's own (below).
    - On the app: `az webapp config hostname add`, `az webapp config ssl upload`, `az webapp config ssl bind --ssl-type SNI`. Then ask Azure's own
      address for the name (`curl --resolve <name>:443:<Azure's address>`): the club's certificate must answer, about five minutes later.
    - **GitHub's `azure-<environment>` holds the address too**, and the build tells the search engines to keep nothing at any other. So before the turn:
