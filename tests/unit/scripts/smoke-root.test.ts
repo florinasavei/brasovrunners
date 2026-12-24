@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { LISTING_PATH, judgeRoot } from "../../../scripts/smoke.mjs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { LISTING_PATH, ask, judgeRoot } from "../../../scripts/smoke.mjs";
 import { routing } from "@/i18n/routing";
 
 /**
@@ -33,5 +33,35 @@ describe("§717 the smoke's verdict on the root", () => {
 
   it("reads the listing's path per language exactly as the routing maps it", () => {
     expect(LISTING_PATH).toEqual(routing.pathnames["/events"]);
+  });
+});
+
+/** AGENTS.md §6.4 step 7 — the release's last check: one slow answer while the server starts is not a site that is down. */
+describe("the smoke asks again when nothing answers in time", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("takes the answer that comes at the second asking, to the same question", async () => {
+    const answer = new Response("{}");
+    const asked = vi.fn().mockRejectedValueOnce(new Error("The operation was aborted due to timeout")).mockResolvedValueOnce(answer);
+    vi.stubGlobal("fetch", asked);
+    await expect(ask("https://club.example/ro", { redirect: "manual" })).resolves.toBe(answer);
+    expect(asked).toHaveBeenCalledTimes(2);
+    expect(asked).toHaveBeenLastCalledWith("https://club.example/ro", expect.objectContaining({ redirect: "manual" }));
+  });
+
+  it("still fails when nothing answers three times, with the reason", async () => {
+    const asked = vi.fn().mockRejectedValue(new Error("fetch failed"));
+    vi.stubGlobal("fetch", asked);
+    await expect(ask("https://club.example/ro")).rejects.toThrow("fetch failed");
+    expect(asked).toHaveBeenCalledTimes(3);
+  });
+
+  it("asks once when there is an answer, an error among them", async () => {
+    const asked = vi.fn().mockResolvedValue(new Response("", { status: 500 }));
+    vi.stubGlobal("fetch", asked);
+    await expect(ask("https://club.example/ro")).resolves.toMatchObject({ status: 500 });
+    expect(asked).toHaveBeenCalledTimes(1);
   });
 });

@@ -236,7 +236,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
           name={t(trend.weekly ? "seo.trend.clicksWeekly" : "seo.trend.clicksDaily")}
           tip={pointTip}
           figure={count}
-          date={day}
+          locale={locale}
           data-testid="seo-trend-clicks"
         />
         <SeoTrendChart
@@ -245,7 +245,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
           name={t(trend.weekly ? "seo.trend.impressionsWeekly" : "seo.trend.impressionsDaily")}
           tip={pointTip}
           figure={count}
-          date={day}
+          locale={locale}
           data-testid="seo-trend-impressions"
         />
         <SeoTrendKey before={t("seo.totals.before")} now={t("seo.totals.now")} />

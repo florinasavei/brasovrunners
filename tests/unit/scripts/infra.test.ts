@@ -114,6 +114,14 @@ describe("yarn infra: why Azure said no (§1130)", () => {
   });
 });
 
+describe("yarn infra --apply: a new site's first settings", () => {
+  it("let the team sign in at whichever of the site's addresses they opened, and tie the sign-in to none (§1133)", () => {
+    const script = readFileSync(path.join(process.cwd(), "scripts", "infra.mjs"), "utf8").replace(/\/\/ .*$/gm, "");
+    expect(script).toContain('AUTH_TRUST_HOST: "true"');
+    expect(script).not.toContain("AUTH_URL");
+  });
+});
+
 describe("infra/: what must never be written there (§1130)", () => {
   const files = readdirSync(path.join(process.cwd(), "infra")).filter((name) => /\.bicep(param)?$/.test(name));
   const code = (name: string) => readFileSync(path.join(process.cwd(), "infra", name), "utf8").replace(/\/\/.*$/gm, "");

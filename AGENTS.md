@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.97-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V5.99-2026-12-24 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V5.97-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -327,12 +327,12 @@ Requires an owner decision recorded in `DECISIONS.md` before any of it is built:
 | Default timezone | `Europe/Bucharest` |
 | Validation | Zod at application boundaries |
 | ORM | Drizzle ORM |
-| Database | PostgreSQL; separate Neon Launch projects for QA/production |
+| Database | PostgreSQL 18 on Azure Database for PostgreSQL, a separate server for QA and for production (`docs/AZURE.md` Part 2); on Neon until December 2026 |
 | Staff authentication | Auth.js with the Zitadel OAuth provider; `staff_users` is the server-side allowlist — an unknown Zitadel account is refused (§13.1, `DECISIONS.md` §26) |
 | Participant access | Hashed, expiring, purpose-scoped email action tokens |
 | Email | Mailgun behind adapter and PostgreSQL outbox |
 | Storage | Cloudflare R2 behind adapter |
-| Hosting | Vercel Hobby, region `fra1`; one project per environment; no Vercel-only runtime API |
+| Hosting | Azure App Service, one server per environment (`docs/AZURE.md` Part 3); Vercel, the host until December 2026, is the spare, one project per environment; no Vercel-only runtime API |
 | Source control/CI | GitHub and GitHub Actions |
 | Unit/integration | Vitest and real disposable PostgreSQL |
 | Browser tests | Playwright |
@@ -376,13 +376,13 @@ Public pages must look like a local running community, not a default MUI dashboa
               qa branch                    main branch
                   |                             |
                   v                             v
-          Vercel QA project           Vercel production project
+           Azure QA server             Azure production server
              QA host                        production host
                   |                             |
        +----------+----------+       +----------+----------+
        |          |          |       |          |          |
        v          v          v       v          v          v
-     Neon        R2                Neon        R2
+  PostgreSQL     R2             PostgreSQL     R2
       QA          QA                PROD        PROD
                   |                             |
               Mailgun QA                  Mailgun PROD
@@ -648,8 +648,8 @@ type AppEnvironment = "local" | "test" | "qa" | "production";
 | --- | --- | --- | --- | --- | --- |
 | local | Local PostgreSQL | Development switcher | Capture | Local/fake | Synthetic |
 | test | Disposable PostgreSQL | Development switcher | Capture | Fake | Disposable |
-| qa | Dedicated Neon Launch project | Auth.js + Zitadel, live | Capture/allowlist | Dedicated R2 | Persistent synthetic |
-| production | Dedicated Neon Launch project | Auth.js + Zitadel through its own Zitadel application; `disabled` until it exists | Live once a sending domain is verified; capture until then | Dedicated R2 | Authorized real |
+| qa | Dedicated PostgreSQL server on Azure | Auth.js + Zitadel, live | Capture/allowlist | Dedicated R2 | Persistent synthetic |
+| production | Dedicated PostgreSQL server on Azure | Auth.js + Zitadel through its own Zitadel application; `disabled` until it exists | Live once a sending domain is verified; capture until then | Dedicated R2 | Authorized real |
 
 ### 7.2 Provider modes
 
@@ -695,7 +695,7 @@ does both halves, and switching which domain is canonical is that script run twi
 The function region is a project setting, not a repository one, and it drifted once — `iad1` while
 every document said `fra1` — so `SETUP.md` §26 records how to read it back and how to set it.
 
-Separate projects prevent environment-variable/deployment mixing. The host is an adapter, not part of the business/domain architecture. Vercel builds the app into serverless functions and never runs `yarn start`, so the portability contract below is verified in CI, not by the host.
+Separate projects prevent environment-variable/deployment mixing. The host is an adapter, not part of the business/domain architecture. Since December 2026 it is Azure App Service, a server for each environment (`docs/AZURE.md` Part 3), and the two Vercel projects above are the spare. Azure runs Next's own packed server, Vercel builds the app into serverless functions, and neither runs `yarn start`, so the portability contract below is verified in CI, not by the host.
 
 Hosting rules:
 
@@ -715,19 +715,23 @@ The primary domain and normal DNS stay with the club's registrar. Cloudflare is 
 
 ### 7.4 Database isolation
 
-Production uses separate Neon project/boundary from QA. QA never receives production clone or participant data.
+Production uses a separate database server/boundary from QA. QA never receives production clone or participant data.
 
-The Neon account is on Launch since 2026-09-22: usage-based with no monthly minimum, $0.106 per
-CU-hour, $0.35 per GB-month of storage, and $0.20 per GB-month of retained restore changes at
-the rates verified that day. The first 1.8 CU-hours appeared as $0.19 in the provider console.
-These are dated operational facts, not constants for business logic; re-check Neon before
-changing a budget or plan. Launch removes Free's 100-CU-hour suspension, so diagnostics MUST
-report cost and MUST NOT continue presenting 100 CU-hours or 0.5 GB as current ceilings
-(BR-REQ-090-07). Scale is the next-plan decision only when the club needs its SLA or additional
-security/compliance controls. The owner may return the account to Free after reviewing usage and
-invoices in December 2026. Do not schedule or assume that downgrade: first re-check the then-current
-Free limits, confirm both projects fit, and change the diagnostics, documentation and operating
-expectations in the same change. `docs/PLATFORM.md` holds the comparison and cost arithmetic.
+Both databases are on Azure Database for PostgreSQL (`docs/AZURE.md` Part 2), QA's since 2026-12-17
+and production's since 2026-12-24: a small server each, paid by the hour from the nonprofit grant,
+with no ceiling of hours and nothing that sleeps. Production's is never stopped or resized without a
+plan for a refusal. Neon held both until then. Its production project is locked and only holds the
+old data, until that is deleted by 2027-01-07, and no site reads it.
+
+What follows is about the Neon account and the panels that read it, which stay in the code for a
+deployment that gives them a key. The account is on Launch since 2026-09-22: usage-based with no
+monthly minimum, $0.106 per CU-hour, $0.35 per GB-month of storage, and $0.20 per GB-month of
+retained restore changes at the rates verified that day. These are dated operational facts, not
+constants for business logic; re-check Neon before changing a budget or plan. Launch removes Free's
+100-CU-hour suspension, so diagnostics MUST report cost and MUST NOT continue presenting 100
+CU-hours or 0.5 GB as current ceilings (BR-REQ-090-07). The December 2026 review of that plan is
+settled by the move: with no site on Neon nothing has to fit its Free plan, and the owner puts the
+account on it before 2027-01-01. `docs/PLATFORM.md` holds the comparison and cost arithmetic.
 
 Each deployed database contains environment marker:
 
@@ -4976,7 +4980,7 @@ GET /api/health
 
 No secrets/schema/PII.
 
-Brașov Runners owns the domain/DNS, Vercel, GitHub, Neon, Mailgun, Cloudflare R2, password manager, billing/recovery. Freelancer least privilege, not sole recovery owner.
+Brașov Runners owns the domain/DNS, Azure, Vercel, GitHub, Neon, Mailgun, Cloudflare R2, password manager, billing/recovery. Freelancer least privilege, not sole recovery owner.
 
 ---
 
@@ -5112,7 +5116,7 @@ A new maintainer receives:
 - QA credentials through password manager;
 - architecture/data model/decision records;
 - migration/backup/restore runbooks;
-- registrar/Vercel/Mailgun/R2/Neon ownership map;
+- registrar/Azure/Vercel/Mailgun/R2/Neon ownership map;
 - registration/waitlist/declaration/email support runbook;
 - known limitations/deferred scope;
 - current incident contacts.

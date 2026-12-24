@@ -12,6 +12,7 @@ const APP = "66666666-7777-8888-9999-000000000000";
 const CONNECTION = `InstrumentationKey=${KEY};IngestionEndpoint=https://region-1.in.example.test/;LiveEndpoint=https://region.live.example.test/;ApplicationId=${APP}`;
 const context = { at: new Date("2026-12-22T15:00:00Z"), baseUrl: "https://club.example.org", role: "site-qa" };
 const insights = insightsOf(CONNECTION)!;
+const NUMBER = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -36,8 +37,8 @@ describe("§1126 one page view, sent", () => {
       name: "Microsoft.ApplicationInsights.PageView",
       time: "2026-12-22T15:00:00.000Z",
       iKey: KEY,
-      // Told outright: left out, Azure would write down where the sender is.
-      tags: { "ai.cloud.role": "site-qa", "ai.location.ip": "0.0.0.0" },
+      // Told outright: left out, Azure would write down where the sender is. The number is the message's own (below).
+      tags: { "ai.cloud.role": "site-qa", "ai.location.ip": "0.0.0.0", "ai.session.id": expect.stringMatching(NUMBER) },
       data: {
         baseType: "PageViewData",
         baseData: {
@@ -48,7 +49,16 @@ describe("§1126 one page view, sent", () => {
         },
       },
     });
-    expect(JSON.stringify(envelope)).not.toMatch(/user|session|device|operation/i);
+    expect(JSON.stringify(envelope)).not.toMatch(/user|device|operation/i);
+  });
+
+  it("§1133 numbers each visit for Azure's own «Sessions», no two alike, and no page opened inside one", () => {
+    const begun = Array.from({ length: 200 }, () => envelopeOf({ page: "/ro", start: { source: "direct" } }, insights, context).tags["ai.session.id"]);
+    expect(new Set(begun).size).toBe(200);
+    for (const number of begun) expect(number).toMatch(NUMBER);
+    expect(JSON.stringify(envelopeOf({ page: "/ro" }, insights, context))).not.toMatch(/user|session|device|operation/i);
+    // «Vizitatori» goes on counting a visit by where it came from: its figures do not know of the number.
+    expect(visitsQuery(28)).not.toMatch(/session/i);
   });
 
   it("has no source on a page that goes on with a visit: a visit is a page view with one", () => {

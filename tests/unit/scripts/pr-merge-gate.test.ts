@@ -119,3 +119,36 @@ describe("§703 ship: the merge gate", () => {
     expect(stuck.status).toBe("timeout");
   });
 });
+
+/** §1132 — each release leaves `main` one merge ahead of `qa`: ten ships stopped at «behind its base» from 17 November to 24 December 2026. */
+describe("§1132 ship: a release pull request behind main is brought up to date, once", () => {
+  const behind = { mergeStateStatus: "BEHIND", statusCheckRollup: [] };
+  const checking = { mergeStateStatus: "BLOCKED", statusCheckRollup: [...house, run("docs-check", null, "QUEUED")] };
+  const clean = { mergeStateStatus: "CLEAN", statusCheckRollup: houseAnd(run("docs-check", "SUCCESS")) };
+  /** The gate over these readings, the last one repeated, with what `update` answers. */
+  const gate = async (readings: object[], took: boolean) => {
+    let i = 0;
+    let updates = 0;
+    const waited = await waitForMergeGate(() => ({ pr: readings[Math.min(i++, readings.length - 1)], required: ["docs-check"] }), {
+      sleep: async () => {},
+      update: () => {
+        updates += 1;
+        return took;
+      },
+    });
+    return { status: waited.status, stop: waited.judged.stop, updates, readings: i };
+  };
+
+  it("waits for GitHub to show the update and for the checks after it, then merges", async () => {
+    expect(await gate([behind, behind, checking, clean], true)).toMatchObject({ status: "mergeable", updates: 1, readings: 4 });
+  });
+
+  it("stops, as before, when GitHub refuses the update, and when the branch is still behind five minutes after it", async () => {
+    expect(await gate([behind], false)).toEqual({ status: "stopped", stop: expect.stringMatching(/update the branch/), updates: 1, readings: 1 });
+    expect(await gate([behind], true)).toEqual({ status: "stopped", stop: expect.stringMatching(/update the branch/), updates: 1, readings: 11 });
+  });
+
+  it("never updates a branch that is not behind", async () => {
+    expect(await gate([checking, clean], true)).toMatchObject({ status: "mergeable", updates: 0 });
+  });
+});

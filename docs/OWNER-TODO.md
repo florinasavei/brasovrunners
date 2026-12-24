@@ -142,19 +142,21 @@ it is the authority, this is the summary):
     release reaches production, open each upcoming race in `/admin/events` → «Când și unde» and confirm
     «Timp limită» — the 21 November race first.
 
-22. **Rehearse restoring production from Neon's history** — never done; the box in `SETUP.md` §25 and §30 stays open until
-    someone does it once. The steps are `docs/RUNBOOKS.md` § Restoring production from Neon's history: a restore to a new
-    branch, a read-only count, then delete the branch. Do it on a quiet day before 21 November, not on the day it is needed.
+22. **Rehearse restoring production's database** — never done; the box in `SETUP.md` §25 and §30 stays open until
+    someone does it once. Since 2026-12-24 the data is on Azure, which brings back any moment of the last 14 days, in a new
+    server. The steps are `docs/RUNBOOKS.md` § Restoring production's database: the new server, a read-only count, then delete
+    that server the same day. Do it on a quiet day, not on the day it is needed; an hour of it costs about two cents, from the grant.
 23. **A second person who can recover the platform** (`BR-BUS-101`, `BUSINESS.md`): today one person holds every account.
-    The cheap first step: a second member in the Neon organisation, and a sealed note, kept by someone else, of where each
-    account's two-factor recovery codes are kept (never the codes in this repository). Then the same for Vercel, GitHub,
-    the registrar, Cloudflare and Mailgun. On Zitadel the free tier allows one administrator (`docs/PLATFORM.md`), so a second
+    The cheap first step: a second person on the club's Azure, where both sites and both databases are since December 2026, and a
+    sealed note, kept by someone else, of where each
+    account's two-factor recovery codes are kept (never the codes in this repository). Then the same for GitHub,
+    the registrar, Cloudflare, Mailgun and Vercel. On Zitadel the free tier allows one administrator (`docs/PLATFORM.md`), so a second
     person there needs the paid tier, or a recovery route that does not need one (the sealed note of recovery codes).
 24. ~~**Mailgun's two dates.**~~ — done: Mailgun is Free, $0, since December 2026, and «Planul Mailgun» on «Setări» → «Emailuri» says
     Free on both sites since 2026-12-23. The platform's daily brake follows that setting
     (`src/modules/notifications/domain/email-plan.ts`): a hundred emails a day, for both sites together. Nothing to pay, nothing to press.
-25. ~~**Vercel in December.**~~ — overtaken by the move to Azure: since 2026-12-24 Vercel answers neither site, so its seat ends with
-    the owner's «Cancel Pro» (item 30) and no longer waits for two months under 3 Active CPU-hours.
+25. ~~**Vercel in December.**~~ — done 2026-12-24: Azure answers both sites, so the owner pressed «Cancel Pro» that morning and the seat
+    ended on the spot. Vercel is on its free plan, as the spare (item 30).
 26. **Approve the team's undertaking — before the next race day** (§1006; the owner, 2026-11-19: «Voluntarii trebuie să
     semneze acordul GDPR când intră în platformă»). A ninth text, «Angajament de confidențialitate și protecția datelor
     pentru echipă»: a lawyer reads the template first (its questions are at the top of
@@ -193,13 +195,16 @@ it is the authority, this is the summary):
     expired. Say yes or no to each DNS record before it is added (the email domain's verification, SPF and DKIM; Mailgun's
     stay). Mailgun is on Free (item 24) and stays as the fallback road, not closed. Before the emails move on
     production: the club approves a privacy notice naming Microsoft as email provider, database host and members' sign-in.
-    **The site moved: both answer from Azure since 2026-12-24 at 07:41** (`docs/AZURE.md` Part 3). Done with it: both sites' settings,
-    GitHub's identities, production's database server, the privacy notice on production, which covers the visits, the database and
-    the site, the DNS records and the jobs. **Left, the owner's own presses:** «Cancel Pro» on Vercel, best before its period ends on
-    2026-12-29 at 10:00 and by 2027-01-28 at the latest; the word on the night production's database moves, no earlier than
-    2026-12-26; after it, Neon to its Free plan.
+    **The sites and the databases moved: both sites answer from Azure since 2026-12-24 at 07:41, and production's database is there since
+    12:14 the same day, QA's since 2026-12-17** (`docs/AZURE.md` Part 3, and Part 2 § Production's move). Done with it: both sites' settings, GitHub's
+    identities, the privacy notice on production, which covers the visits, the database and the site, the DNS records, the jobs, and
+    «Cancel Pro» on Vercel. **Left, the owner's own:** (a) before 1 January 2027, Neon to its Free plan, in Neon's console: no site reads it any
+    more; (b) by 7 January 2027, a yes to delete the old data on Neon and the move's dump files, as the privacy notice promises; (c) then, on
+    «Setări» → «Costuri» of each site, «Planul Vercel (găzduirea)» on Hobby and «Planul Neon (baza de date)» on Free, so that the page says what is
+    paid; (d) about 2 January, once Vercel answers again, the new database's address on production's project there, or the spare
+    cannot serve (`docs/AZURE.md` Part 3 § The seat).
 
-**The values behind items 10 and 11 are in `.env.local` and on both Vercel projects**, never in
+**The values behind items 10 and 11 are in `.env.local` and in each site's settings on Azure**, never in
 this repository — it is public, and `yarn secrets:check` blocks a commit that carries one. The
 club's four legal facts live the same way (`SETUP.md` §30), which is why the approved texts on
 production read with the club's real name and CIF while the templates in `legal-documents/` show

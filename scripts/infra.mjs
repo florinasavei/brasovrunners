@@ -276,7 +276,7 @@ async function main() {
         ...facts,
         APP_ENV: environment === "production" ? "production" : "qa",
         APP_BASE_URL: address,
-        AUTH_URL: address,
+        AUTH_TRUST_HOST: "true", // the team signs in at the server's own address and at the club's; AUTH_URL would allow one alone (§1133)
         AUTH_SECRET: newSecret(),
         JOB_SECRET: newSecret(),
         DATABASE_URL: databaseUrl(),

@@ -14,10 +14,12 @@ decision or a click only the club can make · **released** — on production, wi
 The owner, 2026-10-10: «Soon I need to start a new session from the laptop … You need to save and document everything».
 This section is the one page a session with none of the conversation reads; `yarn handoff` checks it against GitHub.
 
-- **2026-12-24, 07:41: both sites answer from Azure** (`docs/AZURE.md` Part 3), QA's since the day before. Vercel, still built at
-  every release, is the spare, and a release is live once **azure-site** is green on its branch. Production's database stays on Neon
-  until a night of its own, not before 26 December, on the owner's word. What is left is the owner's: `docs/OWNER-TODO.md` item 30.
-  Something wrong with the live site: `docs/RUNBOOKS.md` § The live site on Azure, and the way back.
+- **2026-12-24: both sites and both databases are on Azure.** The club's own site answers from it since 07:41, QA's since the day before
+  (`docs/AZURE.md` Part 3); production's database is there since 12:14, QA's since 17 December (Part 2 § Production's move). A release is live once
+  **azure-site** is green on its branch. Vercel, on its free plan since that morning, is the spare; it has switched both copies off until about
+  2 January, so its red line on a pull request («Account is blocked.») is expected, and none needs it. What is left is the owner's:
+  `docs/OWNER-TODO.md` item 30. Something wrong with the live site: `docs/RUNBOOKS.md` § The live site on Azure, and the way back; with
+  its database: § The database does not answer.
 - **2026-12-01, open: pull request #884** (`ccr-ad8d04f6-iz86dv` → `qa`, the cloud session's assigned branch name —
   rename on landing if the batch wants one named for its work). It carries the association's identity and copyright: the
   president, Enescu Ardeleanu Amalia Florentina, in `club/legal.json` (`president`), named in the terms' §1 and as the
@@ -121,7 +123,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Item | What is needed |
 | --- | --- |
-| A DeepL API Free key | deepl.com → API → Free (a card for verification, never charged) → `DEEPL_API_KEY` on both Vercel projects; until then the translate buttons are greyed and link the steps |
+| A DeepL API Free key | deepl.com → API → Free (a card for verification, never charged) → `DEEPL_API_KEY` in both sites' settings on Azure; until then the translate buttons are greyed and link the steps |
 | The legal texts on QA, then on production | `/admin/legal`: «Aprobă acum textele care lipsesc…» approves, in one press, every text with no approved version; a text already in force whose template changed is «Versiune nouă» → «Pornește de la șablon», one at a time. Since `BR-V2.13`–`BR-V2.15` the templates carry the trail and road race declarations (§515), the series group-run declarations (§523) and a privacy notice that describes the members' zone, the newsletter's topics and the series declaration (§523, §524) — **a Romanian lawyer should read the declarations first** (Civil Code art. 1355: informed acceptance of risk, never a waiver of liability for bodily harm) |
 | The events' difficulty | every event was moved to its band's middle step by migration `0104` (§526); re-grade each one on the fifteen-step scale in the editor |
 | The members' zone | approve its address, `/ro/zona-membri` outside the backoffice (§524 departs from the brief there); add the first members on «Echipa» → «Adaugă mai mulți membri»; write «Pagini» → «Pagini standard» → «Membri» and «Întrebări frecvente», then publish them |
@@ -132,10 +134,8 @@ way into the backoffice, not even to a colleague (§684).
 | The English "Happy Monday" description | its English box holds the Romanian text — replace it in the editor, or press «Copiază și tradu tot: RO → EN» once the DeepL key is set |
 | The 21 November race on production | `SETUP.md` §39, field by field; the club decides the places and the confirmation window |
 | Volunteer accounts for race day | «Echipa» → «Adaugă o persoană», and a rehearsal on QA |
-| QA's Neon cap | 30 CU-hours may run out late in a month of heavy testing (QA only); raise it if that matters |
 | Two daily deep health monitors (§577) | cron-job.org: `GET /api/health?deep=1` on production and on QA at 04:02, notifications on failure — the hourly health check is shallow now and no longer sees a stalled outbox; the steps are on `/admin/tasks` |
 | The privacy notice from the new template, on production | `/admin/legal` → the notice → «Versiune nouă» → «Pornește de la șablon» → approve: until then «Descarcă lista pentru sponsori» refuses (§570), and the newsletter and the members' zone are not described |
-| Vercel for December | before the Pro renewal around 28 November, by `docs/PLATFORM.md`'s rule: Hobby only after two consecutive months under 3 Active CPU-hours (October paced 6.9 against Hobby's 4, and going over on Hobby pauses the site for about 30 days); production has been on Pro since 2026-09-30 (§877) |
 | Open the members' shop on production (§683) | approve a privacy notice from the template in `/admin/legal` (section 5 names the shop, `{{membersShop}}`; a lawyer reads the accounting-records retention first), then the top bar's «Magazin»: «Cum se plătește», «Cine primește comenzile», the products — `SETUP.md` §43; `/admin/tasks` shows `shopNotice` until then |
 | The members' race-number design | the owner, 2026-10-09: «I want different BIB design for BVR members». A members' own design exists since §664 (its own header colour or picture and a label, chosen in the event's bib card) and members print on their own pages since §681 — say what else should differ (a colour band, the club's logo, a «Membru» stripe, the number's colour) |
 | The club's own Google calendar | proposed, not built: the site would keep a Google calendar of the club's events in step (Calendar API through a service account the club creates in its Google account, its key on both Vercel projects). Needs the owner's yes and the account; the public `.ics` feed and the calendar page already exist (§107, §672, §674) |
@@ -157,6 +157,8 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V5.99` | «SEO»'s charts name every day, the sign-in works at the server's own address too, Azure's «Sessions» counts visits (§1133) |
+| `BR-V5.98` | a good release no longer ends in a false alarm (§1132) |
 | `BR-V5.97` | the club's Azure is written as code, and a new copy of the site is one command (§1130) · «Despre noi» says in Google what the club is; its WHOIS link opens the club's own domain (§1131) |
 | `BR-V5.96` | an event's square picture is drawn once and kept, and pictures are drawn one at a time (§1129) |
 | `BR-V5.95` | «www» is answered by the copy on Azure too (§1128) |
