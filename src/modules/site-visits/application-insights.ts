@@ -36,7 +36,7 @@ const NO_ADDRESS = "0.0.0.0";
 /**
  * One page view as Application Insights takes it. `baseUrl` is the site's own, `role` the environment's name.
  *
- * The one that begins a visit carries a number of its own, which is what Azure's «Sessions» counts (§NNN; it said «1 sessions» while
+ * The one that begins a visit carries a number of its own, which is what Azure's «Sessions» counts (§1133; it said «1 sessions» while
  * none had any). It is the message's, not the reader's: drawn here as the message is sent, never used again, kept nowhere else and never
  * told to the browser, so two visits of one person have two numbers with nothing between them. A page opened inside a visit has none,
  * because nothing here knows which visit that is.

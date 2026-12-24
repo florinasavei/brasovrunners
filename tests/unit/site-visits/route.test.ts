@@ -61,7 +61,7 @@ describe("§1126 the address a page tells it was opened", () => {
     for (const secret of ["203.0.113.7", "secret", "iPhone", "Safari"]) expect(message).not.toContain(secret);
   });
 
-  it("§NNN gives a visit's number to Azure alone: the same reader's next visit has another, a page inside one none, and the browser is told nothing", async () => {
+  it("§1133 gives a visit's number to Azure alone: the same reader's next visit has another, a page inside one none, and the browser is told nothing", async () => {
     const numbers: (string | undefined)[] = [];
     for (const body of ['{"page":"/ro","start":{"source":"google"}}', '{"page":"/ro/evenimente"}', '{"page":"/ro","start":{"source":"google"}}']) {
       state.later = [];

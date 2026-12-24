@@ -1,7 +1,7 @@
 import { formatCalendarDay } from "@/i18n/dates";
 
 /**
- * The dates under a trend line (§NNN; the owner, 2026-12-24, on fourteen days with three dates under them: «here on the chart I should
+ * The dates under a trend line (§1133; the owner, 2026-12-24, on fourteen days with three dates under them: «here on the chart I should
  * see all days»): every point says its own day, by the week the week's first. How much of a date there is room for depends on the
  * width, which the server does not know. So every way of writing them that a screen may need is made here, each with the width it
  * begins at, and the page's CSS shows the one that fits (`ui/SeoTrendChart.tsx`), with no script.

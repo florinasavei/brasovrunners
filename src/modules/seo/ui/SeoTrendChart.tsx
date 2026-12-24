@@ -9,7 +9,7 @@ import { type AxisRow, trendAxis } from "../trend-axis";
  * line where one becomes the other. Drawn on the server, no script and no library: an SVG stretched to the width
  * (`preserveAspectRatio="none"`, every stroke `non-scaling-stroke` so it stays 2 pixels), the scale's figures and the
  * dates in HTML beside it so they never stretch. Every point has its date under it, written as long as the width allows
- * (§NNN, `trend-axis.ts`). Hovering a day or a week shows it through the point's own `<title>`;
+ * (§1133, `trend-axis.ts`). Hovering a day or a week shows it through the point's own `<title>`;
  * the figures themselves are the breakdown «Pe zile» under it, which is this chart's table. «Vizitatori» draws its visits
  * and its opened pages with it too (§1126), with a table of its own in the fold under them.
  *

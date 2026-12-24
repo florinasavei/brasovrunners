@@ -6,7 +6,7 @@ import { type AxisRow, trendAxis } from "@/modules/seo/trend-axis";
 import { SeoTrendChart } from "@/modules/seo/ui/SeoTrendChart";
 
 /**
- * §NNN — the dates under «Evoluția» and «Vizitatori»'s lines. The owner, 2026-12-24, on fourteen days with three dates under them: «here
+ * §1133 — the dates under «Evoluția» and «Vizitatori»'s lines. The owner, 2026-12-24, on fourteen days with three dates under them: «here
  * on the chart I should see all days». The words' real widths were measured in a browser every ten pixels from 320 to 2670, in both
  * languages and with letters up to half as large again: no two dates touch, and none leaves its card.
  */
@@ -17,7 +17,7 @@ const said = (row: AxisRow) => row.labels.map((label) => label.lines.join(" "));
 
 const FORTNIGHT = line(14, "2026-12-15", "2026-12-21");
 
-describe("§NNN the dates under the line", () => {
+describe("§1133 the dates under the line", () => {
   it("say every day of two weeks, on a phone as on a wide screen, in both languages", () => {
     const [narrowest, phone, wider, widest] = trendAxis(FORTNIGHT, "ro");
     expect(said(phone)).toEqual(["8 dec.", "9", "10", "11", "12", "13", "14", "15 dec.", "16", "17", "18", "19", "20", "21"]);
@@ -99,7 +99,7 @@ describe("§NNN the dates under the line", () => {
   });
 });
 
-describe("§NNN the chart shows the row there is room for", () => {
+describe("§1133 the chart shows the row there is room for", () => {
   const drawn = renderToStaticMarkup(createElement(SeoTrendChart<"clicks">, { points: FORTNIGHT, measure: "clicks", name: "Clicuri pe zi", tip: (point) => point.from, figure: String, locale: "ro" }));
 
   it("by its own width, on the server alone, with every date under its point", () => {

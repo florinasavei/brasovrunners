@@ -144,7 +144,7 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
     expect(chart).not.toMatch(/22 dec/);
   });
 
-  it("§NNN writes under the line every day it is drawn over, and none after", async () => {
+  it("§1133 writes under the line every day it is drawn over, and none after", async () => {
     const page = await html();
     const dates = page.slice(page.indexOf('data-testid="visits-trend-visits"')).split("</svg>")[1].split("<h3")[0];
     expect(dates.match(/>[a-zâ]+\.?, \d+ dec\.</g)?.map((date) => Number(/\d+/.exec(date)))).toEqual(Array.from({ length: 13 }, (_, at) => at + 9));

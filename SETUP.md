@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.98-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V5.99-2026-12-24 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.98-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -2980,11 +2980,11 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
    (`az monitor diagnostic-settings list --resource <the site's id>` answers `[]`): the privacy notice says how long the hosting keeps an address.
 3. **Its settings are the environment's Vercel variables** (Production), and one more: `AUTH_TRUST_HOST=true`, or nobody can sign in. With it
    the team signs in at the club's address and at the server's own, `https://<the app>.azurewebsites.net`, which still answers when the
-   club's name does not (`DECISIONS.md` §NNN); Zitadel must know both (`docs/RUNBOOKS.md` § Staff sign-in). **Not `AUTH_URL`**, which the two
+   club's name does not (`DECISIONS.md` §1133); Zitadel must know both (`docs/RUNBOOKS.md` § Staff sign-in). **Not `AUTH_URL`**, which the two
    sites were made with: while it is there, only the address it names can sign anybody in. To change a site over, in this order: a
-   release with §NNN is on it; the server's own address is on the application's two lists in Zitadel; `AUTH_TRUST_HOST=true` is added and `AUTH_URL`
+   release with §1133 is on it; the server's own address is on the application's two lists in Zitadel; `AUTH_TRUST_HOST=true` is added and `AUTH_URL`
    deleted; `<each address>/api/auth/providers` names that same address. **QA first**, proved there with a real sign-in at both addresses, and only then
-   production. On a release before §NNN the same change would lock everybody out.
+   production. On a release before §1133 the same change would lock everybody out.
    The settings are the club's secrets, so the owner sends them: from `.env.local` with the line a session prepares under `.private/`, or
    in the portal, on the app → Settings → «Environment variables». Never add `ApplicationInsightsAgent_EXTENSION_VERSION`: it starts
    Microsoft's own monitoring, which is billed. Nor `WEBSITE_RUN_FROM_PACKAGE`. Keep `WEBSITES_CONTAINER_START_TIME_LIMIT=600`, which the command put

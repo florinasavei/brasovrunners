@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V5.98-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V5.99-2026-12-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -102,7 +102,7 @@ And these, which differ:
 Keep the hosts' own names in both lists alongside the club's domain: the server's on Azure, and
 Vercel's, the spare (`<the … provider host>` above). They are what still works when DNS has a bad day,
 and the first is the one the smoke check and the scheduler call. The team signs in at the server's own
-name as at the club's once the site has `AUTH_TRUST_HOST` in place of `AUTH_URL` (`DECISIONS.md` §NNN;
+name as at the club's once the site has `AUTH_TRUST_HOST` in place of `AUTH_URL` (`DECISIONS.md` §1133;
 the order of that change: `SETUP.md` §51, 3).
 
 **The redirect URI must match what the application sends, character for character.** Add a new
@@ -320,7 +320,7 @@ do.
 - [ ] Create the DNS record the provider's domain screen asks for. Do not guess the record
       type; use what the screen shows.
 - [ ] Set `APP_BASE_URL=https://qa.<domain>` in the QA application environment and restart.
-- [ ] Staff authentication QA: add the new callback and post-logout URLs and the new allowed origin. Auth.js derives these from the address the sign-in was opened at (§NNN), so this is a configuration change and not a provider one.
+- [ ] Staff authentication QA: add the new callback and post-logout URLs and the new allowed origin. Auth.js derives these from the address the sign-in was opened at (§1133), so this is a configuration change and not a provider one.
       Keep the old entries until step 4.
 - [ ] Verify HTTPS resolves and `/api/health` responds.
 - [ ] Verify staff login completes end to end.
@@ -447,7 +447,7 @@ one variable and two redirects.
 - [ ] Keep the hosts' own names on Zitadel's two lists (§ Staff sign-in), and remove them from every other allowlist.
 - [ ] Decide whether Vercel's default hostnames stay reachable. Recommended: no, otherwise they
       are duplicate content. The server's own name on Azure stays: the jobs, the monitors and the
-      team's sign-in use it (§NNN), and it tells search engines to keep nothing (§1127).
+      team's sign-in use it (§1133), and it tells search engines to keep nothing (§1127).
 - [ ] Submit the production sitemap to Search Console.
 
 ### Step 5 — Records
@@ -1688,4 +1688,4 @@ When production shows something broken that must go now — the owner, 2026-09-2
 5. **Production.** Actions → **azure-site** sends main by itself; then read `/api/health`. Vercel, the spare, builds it too; after an instant rollback there it no longer gives the domain to new deployments: promote the new production deployment once it is READY (`vercel promote <deployment url> --yes --scope <team>`).
 6. **The next batch, first item:** the tests the hotfix left behind, and a `.release` entry that records the hotfix as an amendment of the decision it changed.
 
-Azure has no instant rollback. The stop-gap while the hotfix builds is the last good **azure-site** run of `main`, run again: it sends that run's commit once more, in about seven minutes (not tried yet, 2026-12-24). If that run is from before §NNN and the site already has `AUTH_TRUST_HOST` in place of `AUTH_URL`, put `AUTH_URL` (the same address as `APP_BASE_URL`) back first, or nobody can sign in (`SETUP.md` §51, 3). On the spare it is `vercel rollback <previous production deployment> --yes --scope <team>`. Never instead of the hotfix: the owner wants the fix, not yesterday's site.
+Azure has no instant rollback. The stop-gap while the hotfix builds is the last good **azure-site** run of `main`, run again: it sends that run's commit once more, in about seven minutes (not tried yet, 2026-12-24). If that run is from before §1133 and the site already has `AUTH_TRUST_HOST` in place of `AUTH_URL`, put `AUTH_URL` (the same address as `APP_BASE_URL`) back first, or nobody can sign in (`SETUP.md` §51, 3). On the spare it is `vercel rollback <previous production deployment> --yes --scope <team>`. Never instead of the hotfix: the owner wants the fix, not yesterday's site.

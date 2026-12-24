@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { env } from "@/shared/config/env";
 
 /**
- * The address the team is signing in at, for Auth.js on Azure App Service (§NNN, `docs/AZURE.md` Part 3): the club's, or the server's
+ * The address the team is signing in at, for Auth.js on Azure App Service (§1133, `docs/AZURE.md` Part 3): the club's, or the server's
  * own, which still answers when the club's name does not.
  *
  * A server of our own knows itself as `0.0.0.0` (§1127), and there Auth.js would send whoever comes back from Zitadel. Where the

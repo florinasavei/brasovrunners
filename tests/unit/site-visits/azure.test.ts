@@ -52,7 +52,7 @@ describe("§1126 one page view, sent", () => {
     expect(JSON.stringify(envelope)).not.toMatch(/user|device|operation/i);
   });
 
-  it("§NNN numbers each visit for Azure's own «Sessions», no two alike, and no page opened inside one", () => {
+  it("§1133 numbers each visit for Azure's own «Sessions», no two alike, and no page opened inside one", () => {
     const begun = Array.from({ length: 200 }, () => envelopeOf({ page: "/ro", start: { source: "direct" } }, insights, context).tags["ai.session.id"]);
     expect(new Set(begun).size).toBe(200);
     for (const number of begun) expect(number).toMatch(NUMBER);

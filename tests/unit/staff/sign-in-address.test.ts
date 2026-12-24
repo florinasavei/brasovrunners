@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * §NNN — the team signs in at the club's address and at the server's own. What Auth.js takes for the site's address is the request's,
+ * §1133 — the team signs in at the club's address and at the server's own. What Auth.js takes for the site's address is the request's,
  * and a server on Azure would hand it `https://0.0.0.0:8080`. A whole sign-in and sign-out, through a made-up issuer that refuses a way
  * back it was not told, was walked at both addresses with these lines and without them on 2026-12-24.
  */
@@ -34,7 +34,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-describe("§NNN the address of a sign-in on Azure", () => {
+describe("§1133 the address of a sign-in on Azure", () => {
   it("is the one the visitor asked at, the club's or the server's own, with everything Zitadel sent back", async () => {
     expect(await handedOver({ host: "qa.club.example" })).toBe(`https://qa.club.example${BACK}`);
     expect(await handedOver({ host: OWN })).toBe(`https://${OWN}${BACK}`);
