@@ -230,6 +230,11 @@ const TYPED_BOXES: Record<string, string> = {
   emergencyContactPhone: "0722345678",
 };
 
+/** A minor on whatever day this runs, sixteen at most (§712): a written year makes an adult of the child in time. */
+const MINOR_BORN = new Date().getFullYear() - 16;
+const MINOR_TYPED = `01.03.${MINOR_BORN}`;
+const MINOR_KEPT = `${MINOR_BORN}-03-01`;
+
 async function redirectOf(press: Promise<void>): Promise<string> {
   try {
     await press;
@@ -378,13 +383,13 @@ describe("BR-REQ-037-05 criterion 23: the declaration's page asks the missing an
   it("a minor's birth date asks the parent or guardian at the same press (§108)", async () => {
     const row = await registration("PENDING_DECLARATION");
     const secret = await link(row.id, "COMPLETE_DECLARATION");
-    const minor = { ...TYPED_BOXES, birthDate: "01.03.2010" };
+    const minor = { ...TYPED_BOXES, birthDate: MINOR_TYPED };
     expect(await redirectOf(signDeclarationAction(await declarationForm(secret, minor)))).toMatch(/\?invalid=answers&answers=guardianName#complete-details$/);
     // The guardian signs a minor's declaration (§108): with the name, the press goes through under the guardian's signature.
     const form = await declarationForm(secret, { ...minor, guardianName: "Ion Munteanu" });
     form.set("typedName", "Ion Munteanu");
     expect(await redirectOf(signDeclarationAction(form))).toMatch(/\?done=confirmed/);
-    expect(await rowOf(row.id)).toMatchObject({ status: "CONFIRMED", birthDate: "2010-03-01", guardianName: "Ion Munteanu" });
+    expect(await rowOf(row.id)).toMatchObject({ status: "CONFIRMED", birthDate: MINOR_KEPT, guardianName: "Ion Munteanu" });
   });
 
   it("while the birth date is asked, the signature names nobody to match yet and says whose name it takes in either case", async () => {
@@ -421,7 +426,7 @@ describe("BR-REQ-037-05 criterion 23: the declaration's page asks the missing an
   it("a parent who signs with the minor's name is refused, and the page then asks the guardian typed above, named — the next press signs", async () => {
     const row = await registration("PENDING_DECLARATION");
     const secret = await link(row.id, "COMPLETE_DECLARATION");
-    const minor = { ...TYPED_BOXES, birthDate: "01.03.2010", guardianName: "Ion Munteanu" };
+    const minor = { ...TYPED_BOXES, birthDate: MINOR_TYPED, guardianName: "Ion Munteanu" };
     // The child's name as the signature: the answers make a minor, whose declarant is the guardian (§108).
     expect(await redirectOf(signDeclarationAction(await declarationForm(secret, minor)))).toMatch(/\?invalid=name#/);
     expect(await rowOf(row.id)).toMatchObject({ status: "PENDING_DECLARATION", birthDate: null, guardianName: null });
@@ -435,12 +440,12 @@ describe("BR-REQ-037-05 criterion 23: the declaration's page asks the missing an
     expect(html).not.toContain(ro.Registrations.complete.signatureOpen.replace("{name}", "Mara Munteanu"));
     // Every answer comes back, the guardian with them.
     expect(html).toContain('value="Ion Munteanu"');
-    expect(html).toContain('value="01.03.2010"');
+    expect(html).toContain(`value="${MINOR_TYPED}"`);
 
     const form = await declarationForm(secret, minor);
     form.set("typedName", "Ion Munteanu");
     expect(await redirectOf(signDeclarationAction(form))).toMatch(/\?done=confirmed/);
-    expect(await rowOf(row.id)).toMatchObject({ status: "CONFIRMED", birthDate: "2010-03-01", guardianName: "Ion Munteanu" });
+    expect(await rowOf(row.id)).toMatchObject({ status: "CONFIRMED", birthDate: MINOR_KEPT, guardianName: "Ion Munteanu" });
   });
 
 });
