@@ -835,7 +835,7 @@ place of the key.
 Every group in the subscription, what it holds and what it has cost. Since 2026-12-17 each carries the four
 tags of § Access (`app`, `env`, `funded-by`, `managed-by`), so a cost query can also group by `app`. A new
 group gets a row here the day it is made. What the first two hold, and QA's server in the third, is written as code, `infra/`, and
-`yarn infra <environment>` says what differs (`infra/README.md`, `DECISIONS.md` §NNN).
+`yarn infra <environment>` says what differs (`infra/README.md`, `DECISIONS.md` §1130).
 
 | Resource group | Region | What it holds | What it costs | Spent to 2026-12-17 |
 | --- | --- | --- | --- | --- |

@@ -292,7 +292,7 @@ export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.orig
 
 /**
  * An `https:` address on a named host, without a user or a password in it; anything else, null. A fact it names stays `{domain}`:
- * in a path the parser writes `%7Bdomain%7D`, which `withClubFacts` would never fill (§NNN).
+ * in a path the parser writes `%7Bdomain%7D`, which `withClubFacts` would never fill (§1130).
  */
 function httpsAddress(value: string | undefined): string | null {
   if (!value) return null;

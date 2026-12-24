@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.96-2026-12-23 -->
+<!-- PROJECT_BASELINE: BR-V5.97-2026-12-24 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.96-2026-12-23`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.97-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33250,3 +33250,67 @@ Baseline `BR-V5.95-2026-12-22`.
 **Also recorded, in `docs/AZURE.md` and `SETUP.md` §26, §40 and §51.** QA's turn as it was done, with its certificate; what its first hours taught; Warsaw's refusal of production's database that morning; the free Vercel kept as a spare, the owner's wish; and the domain's expiry, which is 2028-09-16 (read from the registry), so `DOMAIN_RENEWAL_YEARS` is 2.
 
 Baseline `BR-V5.96-2026-12-23`.
+
+## 1130. The club's Azure is written as code, and a whole new copy of the site is one command
+
+**The owner, 23 December 2026:** «we should USE IAC», «so we can easaly replicate stuff».
+
+**Decision.** What runs on Azure is written in `infra/`, in Bicep: the server, the site on it, its database, GitHub's way to send it a release, its
+alerts and its visit counter. What the environments share is one description; each environment is a small file that says only where it differs. `yarn
+infra <environment>` asks Azure what the files would change and changes nothing; `--apply` makes it so. Both environments were made by hand in the
+two days before, and the files were written until Azure itself had nothing to change in either but the label that says who keeps them.
+
+**A whole new copy is one file and one command.** Bicep cannot make all of a site, so the command goes on where it stops: the database with its role
+and its tables, GitHub's environment and, last, a first set of settings, so a run cut short is run again. Those settings are the copy's own
+address, database and keys and nobody else's: no provider's key is copied, so a copy sends no email, holds no picture and lets nobody sign in, and
+cannot do harm by existing. Nor can it become the club's real site: only `production` is built as one.
+
+**Proved the same day on a practice copy**, made, checked and deleted, all of it. The first time Azure had no room for its database in Warsaw, twice, and the
+run was cut four times on the way: each time the next one went on from there, with the database in Dublin. Then its site and GitHub's identity were
+deleted alone, and the same command made them again in three minutes beside the database, which kept what it held. After two reviewers had read the
+command and it was corrected, the whole copy was made once more in one uncut run: eight and a half minutes for the command, seven minutes for the release.
+Both real environments read the same before and after.
+
+**The same afternoon production got its visit counter** (§1126) from the same description, on the owner's «YES»: the store, its reader and that reader's one right,
+made from `infra/visits.bicep` alone, so nothing else of the live copy was written to. `infra/production.bicepparam` says so now, and Azure is again as written.
+
+**The next morning, on 24 December at 07:41, the club's own site was turned to it** (§1127), on the owner's word. Both records were saved together, the
+three public resolvers asked gave Azure within half a minute, and of the 546 questions put to the site meanwhile none failed. The jobs, GitHub's
+addresses and Azure's free certificates followed in the same quarter of an hour. Its database stays on Neon until a night of its own, and Vercel, still
+built at every release, is the spare; the documents that named the live host say so now.
+
+**What the practice taught.** Azure's own watch over a start calls a new site's first release a failure after ten minutes although the site answers, as it
+had with the live copy that morning: the workflow's own step decides instead, which asks for this very commit. And the live database's server is
+never stopped and never resized, because Warsaw might not have the room to start it again (`docs/AZURE.md` Part 2).
+
+**What the command cannot do to `qa` and `production`:** fill their database, because their tables come with their data or by the gated workflow, and a
+backup goes only into an empty one; change the password of a role that exists, which the site, GitHub and the spare on Vercel use; take GitHub's
+silence for «there is no environment» and write over the address and the key it holds, after which the next release would have told the
+search engines to forget the club's site.
+
+**What stops an `--apply`:** another subscription than the club's; a name that means something already, or a file copied from another environment that
+still says its name; anything somebody added by hand and Azure would take away; an answer Azure calls incomplete; and on production the
+lack of a second word, `--yes`, as for its migrations.
+
+**What may never be in these files**, and a test refuses it: the site's settings, because Azure takes a list of them as the whole list, so a file that
+named one would delete the other forty-eight; the club's address and its certificate, because a mistake there takes HTTPS off the site, and they are
+bound once; a log of requests or a web test, which Azure bills. A password is sent only for a server that does not exist, by two locks: the
+command gives none otherwise, and the template drops it.
+
+**Refused.** Terraform and Pulumi: another tool, and a state file to keep somewhere, with the secrets in it; to Bicep, Azure itself is the state.
+Deployment stacks: they delete what is dropped from a file. Applying at each push: GitHub's identity has one right, on one site, and would need every right
+on everything.
+
+Baseline `BR-V5.97-2026-12-24`.
+
+## 1131. «Despre noi» says in Google what the club is, and its WHOIS link opens the club's own domain
+
+**The owner, 23 December 2026, over the live «SEO» → «Google» table:** «I would like to be rated higher for "comunitate alergatori"».
+
+**What the table said.** In 28 days the search «comunitate alergători» showed the site 21 times, at place 26 on average, with no click, and the page Google chose for it was «Despre noi»: titled only «Despre noi», and described as «Cine e Brașov Runners: clubul de alergare, asociația care îl ține și rădăcinile lui».
+
+**Decision.** The page keeps its address, its place in the menu and its history. Its title, its first sentence and a part on how to join are the club's own words, saved in the admin that day on the owner's yes. Its description is written by the code, so it goes into the club's words over the platform's (`club/messages/`), in both languages: «{club} este o comunitate de alergători din Brașov: alergări de grup gratuite, pe asfalt și pe Tâmpa, pentru orice ritm. Vezi cum ni te alături.» A club that takes the platform keeps the neutral sentence. **Refused:** a second page made for the search alone, which would stand against the first one for the same words, and the searched words repeated through the text.
+
+**Found on the same page:** the step of 16 September 2026, the day the domain was bought, linked its «WHOIS» to an address ending in `%7Bdomain%7D`. The club's file writes that address with `{domain}` in it, filled from the environment at every read (§1079), and the parser that reads the address first writes the braces of a *path* as `%7B` and `%7D`, though it leaves those of a *query*. The test had only an address with a query, and the check on the club's own file looked for braces alone, so both passed. The reader of the club's addresses (`httpsAddress`, `src/modules/legal-documents/templates/club-facts.ts`) now gives the named fact back as `{domain}`, a step that names a fact nobody set is still left out, and the check refuses an unfilled fact in either writing. «Cronologie» follows the club's file (§1102), so the release alone mends it.
+
+Baseline `BR-V5.97-2026-12-24`.

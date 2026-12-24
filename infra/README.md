@@ -1,6 +1,6 @@
 # `infra/` — the club's Azure, as code
 
-What runs on Azure is written here, in Bicep, Microsoft's own language for it (`DECISIONS.md` §NNN). One environment is one small file;
+What runs on Azure is written here, in Bicep, Microsoft's own language for it (`DECISIONS.md` §1130). One environment is one small file;
 everything they share is in `environment.bicep` and the pieces it puts together.
 
 | File | What it makes |

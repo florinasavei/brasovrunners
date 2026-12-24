@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { differences, githubHas, reasonOf, refusalOf, refusedName } from "../../../scripts/infra.mjs";
 
 /**
- * §NNN — `yarn infra`: the club's Azure as `infra/` writes it. Azure's own answer to «what would change» reports several things that are
+ * §1130 — `yarn infra`: the club's Azure as `infra/` writes it. Azure's own answer to «what would change» reports several things that are
  * not changes; a dry run that cried wolf on each of them would hide the day somebody really changed something by hand.
  */
 const GROUP = "/subscriptions/0/resourceGroups/rg-club-qa";
@@ -13,7 +13,7 @@ const SERVER = `${GROUP}/providers/Microsoft.DBforPostgreSQL/flexibleServers/psq
 const modify = (resourceId: string, ...delta: object[]) => ({ changes: [{ changeType: "Modify", resourceId, delta }] });
 const property = (at: string, before: unknown, after: unknown, propertyChangeType = "Modify") => ({ path: at, propertyChangeType, before, after });
 
-describe("yarn infra: what Azure would change (§NNN)", () => {
+describe("yarn infra: what Azure would change (§1130)", () => {
   it("says what would be made or removed, and nothing of what stays", () => {
     const changes = [
       { changeType: "Create", resourceId: SITE },
@@ -64,7 +64,7 @@ describe("yarn infra: what Azure would change (§NNN)", () => {
   });
 });
 
-describe("yarn infra --apply: what stops it (§NNN)", () => {
+describe("yarn infra --apply: what stops it (§1130)", () => {
   it("wants a second word for production, as its migrations do", () => {
     expect(refusalOf("production", ["--apply"], ["modify  one"])).toMatch(/^Nothing is changed/);
     expect(refusalOf("production", ["--apply", "--yes"], ["modify  one"])).toBeNull();
@@ -76,7 +76,7 @@ describe("yarn infra --apply: what stops it (§NNN)", () => {
   });
 });
 
-describe("yarn infra --apply: GitHub's environment (§NNN)", () => {
+describe("yarn infra --apply: GitHub's environment (§1130)", () => {
   it("is made only where GitHub says there is none: a lost connection would write over the live site's address and key", () => {
     expect(githubHas({ status: 0, stdout: "APP_BASE_URL\nAZURE_APP\n", stderr: "" })).toBe(true);
     expect(githubHas({ status: 0, stdout: "APP_BASE_URL\n", stderr: "" }), "one cut short is finished").toBe(false);
@@ -86,7 +86,7 @@ describe("yarn infra --apply: GitHub's environment (§NNN)", () => {
   });
 });
 
-describe("yarn infra <name>: which name is one to make (§NNN)", () => {
+describe("yarn infra <name>: which name is one to make (§1130)", () => {
   const file = (name: string) => `using 'environment.bicep'\r\n\r\nparam environment = '${name}'\r\n`;
 
   it("takes a copy whose own file says its name", () => {
@@ -104,7 +104,7 @@ describe("yarn infra <name>: which name is one to make (§NNN)", () => {
   });
 });
 
-describe("yarn infra: why Azure said no (§NNN)", () => {
+describe("yarn infra: why Azure said no (§1130)", () => {
   it("gives the one reason under the layers of «a deployment failed», and any other answer as it is", () => {
     const inner = { code: "RegionalAllocationFailed", message: "We do not have sufficient capacity." };
     const layers = { code: "DeploymentFailed", target: "/subscriptions/0", message: "At least one failed.", details: [{ code: "ResourceDeploymentFailure", target: "/x", message: "Failed.", details: [inner] }] };
@@ -114,7 +114,7 @@ describe("yarn infra: why Azure said no (§NNN)", () => {
   });
 });
 
-describe("infra/: what must never be written there (§NNN)", () => {
+describe("infra/: what must never be written there (§1130)", () => {
   const files = readdirSync(path.join(process.cwd(), "infra")).filter((name) => /\.bicep(param)?$/.test(name));
   const code = (name: string) => readFileSync(path.join(process.cwd(), "infra", name), "utf8").replace(/\/\/.*$/gm, "");
 

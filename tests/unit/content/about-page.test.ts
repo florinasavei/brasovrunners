@@ -482,7 +482,7 @@ describe("§1065 «Cronologie»: the club's file, written once as the section's 
     // The real site's, as this file sets it, without its `www.`: the words and the lookup's address both name it.
     expect(lines(originsDoc("ro", bought))).toEqual(["15 noiembrie: Grupul", "2 ianuarie: Se cumpără domeniul exemplu.test (WHOIS) pentru „Asociația Exemplu”"]);
     expect(JSON.stringify(originsDoc("en", bought))).toContain('"text":"WHOIS","marks":[{"type":"link","attrs":{"href":"https://lookup.example.test/whois?name=exemplu.test"}}]');
-    // Named in the address's path, which an address parser writes as `%7Bdomain%7D`: filled all the same (§NNN).
+    // Named in the address's path, which an address parser writes as `%7Bdomain%7D`: filled all the same (§1130).
     const byPath = clubOrigins([{ on: "2020-01-02", url: "https://lookup.example.test/whois/{domain}", title: "WHOIS", ro: "Domeniul (WHOIS)", en: "The domain (WHOIS)" }]);
     expect(JSON.stringify(originsDoc("ro", byPath))).toContain('"href":"https://lookup.example.test/whois/exemplu.test"');
     // No domain: the step goes from both languages, the others stay.

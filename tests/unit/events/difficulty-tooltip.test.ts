@@ -252,7 +252,7 @@ describe("§528, §563 the editor's «?» explains the whole scale", () => {
   });
 
   it("«Ghid» points to the «?» and never repeats the examples in words of its own", () => {
-    // The Tâmpa example is said once in the backoffice, by the scale's own key. The public pages may name the hill (§NNN).
+    // The Tâmpa example is said once in the backoffice, by the scale's own key. The public pages may name the hill (§1130).
     expect(JSON.stringify(ro.Admin).match(/Tâmpa/g)).toHaveLength(1);
     expect(JSON.stringify(ro.Admin).match(/alergarea de pe Tâmpa/g)).toHaveLength(1);
     expect(JSON.stringify(en.Admin).match(/Tâmpa/g)).toHaveLength(1);

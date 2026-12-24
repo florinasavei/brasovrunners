@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.96-2026-12-23 -->
+<!-- PROJECT_BASELINE: BR-V5.97-2026-12-24 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.96-2026-12-23`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.97-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -2948,7 +2948,7 @@ The site runs on Azure App Service, which answers the club's names since their D
 step 7. So a release is live once **azure-site** is green on its branch (step 5); what Vercel builds from the same commit is the spare.
 
 **Steps 1, 2, 4 and 5 are one command, `yarn infra <environment> --apply`**, and what it makes is written in `infra/` (`infra/README.md`,
-`DECISIONS.md` §NNN); they stay here for their reasons. The rest is run in Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
+`DECISIONS.md` §1130); they stay here for their reasons. The rest is run in Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
 
 ```bash
 export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners" MSYS_NO_PATHCONV=1; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
