@@ -3,7 +3,7 @@
  * Ship one small batch to production, end to end — the release step of `docs/DISPATCHER.md`.
  *
  * Usage: yarn ship <batch PR> <new baseline> <previous baseline> "<release title>"
- *        yarn ship 163 BR-V5.97-2026-12-24 BR-V1.81-2026-09-24 "the listing cards and the partner marker"
+ *        yarn ship 163 BR-V5.98-2026-12-24 BR-V1.81-2026-09-24 "the listing cards and the partner marker"
  *
  *   1. waits until production reports the previous baseline: one release at a time;
  *   2. waits for the batch PR's checks to settle (§426), stops unless green, merges it into `qa`
@@ -11,7 +11,7 @@
  *   3. waits for `qa`'s docs-check run on that merge to complete (§504);
  *   4. only then opens (or takes) the `qa → main` release PR, so its run finds the tree tested;
  *   5. waits until GitHub would let it merge — the checks the base branch requires, never a Vercel
- *      status (§703), brought up to date first when `main` is ahead (§NNN) — and merges it;
+ *      status (§703), brought up to date first when `main` is ahead (§1132) — and merges it;
  *   6. if the release changes a migration, approves the gated `migrate.yml` run (`DECISIONS.md` §31)
  *      and waits for it;
  *   7. waits until production's `/api/health` reports the new baseline.

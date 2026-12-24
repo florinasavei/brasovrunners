@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.97-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V5.98-2026-12-24 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.97-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V5.98-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33314,3 +33314,27 @@ Baseline `BR-V5.97-2026-12-24`.
 **Found on the same page:** the step of 16 September 2026, the day the domain was bought, linked its «WHOIS» to an address ending in `%7Bdomain%7D`. The club's file writes that address with `{domain}` in it, filled from the environment at every read (§1079), and the parser that reads the address first writes the braces of a *path* as `%7B` and `%7D`, though it leaves those of a *query*. The test had only an address with a query, and the check on the club's own file looked for braces alone, so both passed. The reader of the club's addresses (`httpsAddress`, `src/modules/legal-documents/templates/club-facts.ts`) now gives the named fact back as `{domain}`, a step that names a fact nobody set is still left out, and the check refuses an unfilled fact in either writing. «Cronologie» follows the club's file (§1102), so the release alone mends it.
 
 Baseline `BR-V5.97-2026-12-24`.
+
+## 1132. A good release no longer ends in a false alarm
+
+**What happened, 24 December 2026.** The morning's release went live on Azure without one failed question, and three runs ended red over it, each of which GitHub mails to the
+owner: the release run stopped at its last pull request, the test site's run failed its last check, and the four-times-a-day watch said «the pinger may be dead» of a pinger that was
+calling on time. An alarm that cries over good news is an alarm people learn to ignore.
+
+**Decision.** Each of the three is told apart from a real failure at the place that judges it, and nothing that is really wrong is quieter than before.
+
+- **The jobs' silence is counted from the server's start, on a server of its own.** Whether the pinger still calls is read from the cache of the last pings (§334). On Vercel
+  that cache outlives a release; on Azure it is the server's own and starts empty with it, so for up to a quarter of an hour, an hour at night, the deep health answered «stale» and
+  503. A server that has just started has not been left alone, it has only not heard anyone yet. A pinger that has died still shows, one threshold after the start, and the day's
+  real run is asked for as before. On any other host nothing changes.
+- **The smoke puts a question three times when nobody answers it in time.** A small server works at full for about three minutes after a release, and one page slower than fifteen
+  seconds in those minutes was read as a site that is down. The same check guards every migration. An answer, whatever it says, is never asked for twice.
+- **The release pull request is brought up to date instead of stopping the release.** Each release leaves `main` one merge ahead of `qa`, and `main` takes an up-to-date branch
+  only. Ten releases stopped there between 17 November and 24 December, five of them in the last three days, and each was finished by hand with one press. `yarn ship` now makes
+  that press itself, once, and waits for the checks after it, so anything `main` alone had is tested before it goes on; if GitHub refuses, or the branch is still behind five
+  minutes later, it stops with the same words as before.
+
+**Refused.** Calling the jobs at the end of every release, so that the new server hears them at once: it would need the jobs' secret in one more place and would not help after a
+plain restart. Loosening `main`'s rule about up-to-date branches: it is what makes the tree that was tested the tree that goes live.
+
+Baseline `BR-V5.98-2026-12-24`.
