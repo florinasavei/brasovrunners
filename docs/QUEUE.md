@@ -157,6 +157,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.01` | «Confirmă prezența» without «(opțional)», with the declaration's link in it (§1135) |
 | `BR-V6.00` | «Statistici»: how much the site is read, for anyone, once the club approves and publishes it; one page in Azure shows the site at a glance (§1134) |
 | `BR-V5.99` | «SEO»'s charts name every day, the sign-in works at the server's own address too, Azure's «Sessions» counts visits (§1133) |
 | `BR-V5.98` | a good release no longer ends in a false alarm (§1132) |

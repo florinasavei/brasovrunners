@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.00-2026-12-24 -->
+<!-- PROJECT_BASELINE: BR-V6.01-2026-12-25 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.00-2026-12-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.01-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33376,3 +33376,15 @@ Baseline `BR-V5.99-2026-12-24`.
 **Refused.** Azure's own page embedded in the site or opened to anyone: it opens only for somebody with an account in the club's directory, and it shows the errors and the database beside the visits. How many are on the site this minute: kept for an hour it would be untrue, and asked each time it would be a question to Azure for every passer-by. A comparison with the weeks before: that is for who runs the site, on «Vizitatori». Application Insights' agent for the server: it would send every request, with the reader's address, fill the free 5 GB and take memory the small server does not have. The monitoring page as a chart in `/admin`: when the site is down, that is where nobody could look.
 
 Baseline `BR-V6.00-2026-12-24`.
+
+## 1135. «Confirmă prezența» without «(opțional)», and the declaration is signed from it too
+
+**The owner, 2026-12-25, over a picture of the card:** «aici, nu mai zi "(optional)" si pune si linkla semnarea declaratiei acolo».
+
+**Decision.** The fold at `#vin` is named «Confirmă prezența» / "Confirm you're coming"; its first line still says that it is not a registration. This replaces the name §825 gave it. At its foot, under every state of the card — the typed form, the one tap of a remembered browser, «Tu vii ✓» and the answer just sent — stands «Semnează declarația», a plain link to the run's signing page.
+
+It is drawn by the one condition of the button at the top of the page (§1094): the organizer offers the declaration, the run can still be signed for, and its text and the privacy notice are in force. It is not drawn for a visit from the signer's own link (§523), where the section in «Condiții de participare» says what was signed.
+
+**Refused.** Making the signature part of the answer: coming and signing stay two separate acts, and neither asks for the other.
+
+Baseline `BR-V6.01-2026-12-25`.
