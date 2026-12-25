@@ -952,13 +952,22 @@ Application Insights, QA first, read back on «SEO» → «Vizitatori», and **n
 | Piece | What it does |
 | --- | --- |
 | `site-visits/ui/VisitCounter.tsx` | on a public page, tells `/api/visits` the page's address and, on a visit's first page, where the reader came from. No cookie, nothing stored, no number for the reader |
-| `src/app/api/visits/route.ts` | checks the message and passes it on **without the reader's IP address or browser**, after answering. No database, no cache |
+| `src/app/api/visits/route.ts` | checks the message and passes it on **without the reader's IP address or browser**, after answering. No database, no cache. For a visit's first page it may send a second message, the towns' below |
 | Application Insights, over a Log Analytics workspace | keeps it 90 days, in Ireland (North Europe) |
 | `site-visits/reader.ts` | asks one question as «Vizitatori» opens, as a read-only identity with no password. For the public page «Statistici» (§1134), the same question at most once an hour, however many open it: the site keeps the answer (`cachedSiteVisits`) |
 
 Microsoft's own browser library is not used: it writes cookies, gives each reader a number, weighs more than the page it would sit on, and
 the lists the ad blockers use stop its address. Nothing is counted until the privacy notice in force names `{{siteVisits}}`, and no
 total is shown to the public until it names `{{siteStatistics}}` too and an Administrator publishes «Statistici» (`SETUP.md` §50, step 6).
+
+**The towns and the countries** (§1138), the card «Orașe și țări». Azure finds a place, free, from the reader's internet address and only as a message
+arrives, so the address has to be sent: once a visit, in a message of its own, an event named `visit-place`, with nothing else in it — no page, no
+source, no number, and the time cut to the hour. Azure keeps the town, the county and the country and writes `0.0.0.0` over the address, which it does
+only while `DisableIpMasking` is `false` (`infra/visits.bicep`): **never turn that on**, the privacy notice promises it. No page of the site asks for
+a town until the notice in force names `{{visitPlaces}}`. Azure notes by itself when each message arrived (`_TimeReceived`), so in its portal, never on the site, a
+town could still be matched to a page. Tried on QA on 2026-12-25 with the addresses of public institutions in some twenty towns: every address was
+deleted, and the names come without diacritics and the countries in English, which `site-visits/domain/places.ts` puts right. The place is where the
+connection is registered: a server's is its data centre's, and a phone's can be another town.
 
 **Azure's own «Sessions»** (the resource → Usage → Sessions) counts visits too, since §1133. The message that begins a visit carries a random
 number the server draws as it sends it and uses once, kept nowhere but in Azure, with that one message, for the 90 days. The reader's browser is
@@ -974,7 +983,8 @@ page views above and Azure's own figures, and reading both is free. Change its f
 Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the monitoring price page (§ Sources):
 
 - **Taking data in:** the first 5 GB a month are free for the whole billing account, then €2.5158 a GB. A page view measured
-  **353 bytes**, before a visit's first one carried the number above, so 5 GB is about 14 million page views.
+  **353 bytes**, before a visit's first one carried the number above, so 5 GB is about 14 million page views. The message a town is asked with
+  measured **300 bytes**, at most one a visit.
 - **The brake in Azure:** the workspace **stops taking data in at 0.023 GB a day**, the least Azure accepts (about 65,000 page views), and the
   Application Insights resource has the same cap of its own. **Production's cap is 0.05 GB** (about 140,000). With both full on every day
   of a month that is 2.26 GB, under half of the free 5.
@@ -994,7 +1004,7 @@ Read from the Retail Prices API on 2026-12-22 (EUR, North Europe) and from the m
 
 | Resource | In | Settings |
 | --- | --- | --- |
-| `log-brasovrunners-qa`, Log Analytics workspace | `rg-brasovrunners-qa`, North Europe | pay as you go, cap 0.023 GB a day, 30 days (90 for the page views) |
+| `log-brasovrunners-qa`, Log Analytics workspace | `rg-brasovrunners-qa`, North Europe | pay as you go, cap 0.023 GB a day, 30 days (90 for the page views and the towns) |
 | `appi-brasovrunners-qa`, Application Insights | the same | over that workspace, cap 0.023 GB a day, IP addresses masked |
 | `Application Insights Smart Detection`, action group | the same, global | made by Azure, used by nothing |
 

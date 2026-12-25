@@ -509,6 +509,15 @@ export const SITE_VISITS_MERGE_FIELD = "siteVisits";
  */
 export const SITE_STATISTICS_MERGE_FIELD = "siteStatistics";
 
+/**
+ * The privacy notice's marker for the town a visit comes from, looked up in the reader's internet address (§1138): filled, when the notice
+ * is shown, with the name of the card that shows the totals, quoted (`site-visits/notice-words.ts#visitPlacesClause`) — „Orașe și țări” /
+ * “Towns and countries” — in a paragraph of its own under `{{siteVisits}}`'s, which goes on saying that the page's message leaves without
+ * the address. A marker of its own for the gate's sake (§823): every notice approved before it says only that a visit goes on without the address.
+ * None is looked up until the notice in force names both in every language (`describesVisitPlaces`).
+ */
+export const VISIT_PLACES_MERGE_FIELD = "visitPlaces";
+
 /** The fields whose "" drops the paragraph that names them (see `MINIMUM_AGE_MERGE_FIELD`, `SERIES_MERGE_FIELDS`, `VOLUNTEER_MERGE_FIELDS`). */
 export const PARAGRAPH_MERGE_FIELDS: ReadonlySet<string> = new Set([
   MINIMUM_AGE_MERGE_FIELD,
@@ -704,6 +713,7 @@ export const MERGE_FIELDS = [
   AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
   SITE_VISITS_MERGE_FIELD,
   SITE_STATISTICS_MERGE_FIELD,
+  VISIT_PLACES_MERGE_FIELD,
 ] as const;
 
 /**
@@ -1129,6 +1139,15 @@ export function describesSiteVisits(body: unknown): boolean {
 export function describesSiteStatistics(body: unknown): boolean {
   const fields = mergeFieldsIn(body);
   return fields.has(SITE_VISITS_MERGE_FIELD) && fields.has(SITE_STATISTICS_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice says that a visit's town is looked up in the reader's address (§1138): it names `{{visitPlaces}}` and the counting
+ * itself (`describesSiteVisits`). Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesVisitPlaces(body: unknown): boolean {
+  const fields = mergeFieldsIn(body);
+  return fields.has(SITE_VISITS_MERGE_FIELD) && fields.has(VISIT_PLACES_MERGE_FIELD);
 }
 
 export function isMergeField(name: string): name is MergeField {

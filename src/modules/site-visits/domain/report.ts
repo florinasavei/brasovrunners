@@ -1,3 +1,4 @@
+import { PLACE_EVENT } from "./places";
 import { VISIT_SOURCES, type VisitSource } from "./source";
 
 /**
@@ -17,6 +18,23 @@ export function visitPeriod(asked: string | string[] | undefined): VisitPeriod {
 
 /** The pages opened and, among them, those a visit began on. */
 export type Counted = { views: number; visits: number };
+
+/** Visits begun in the chosen period, and in the days before it. */
+type Begun = { visits: number; before: number };
+
+/** Where visits came from, as Azure names it (§1138): most visits first, each list of its own, since one of towns stops at `VISIT_ROWS`. */
+export type VisitPlaces = {
+  /** The first day a town was looked up on, among the days Azure still keeps. */
+  since: string;
+  /**
+   * Whether the days before the period had their towns looked up too, all of them: only then is there something to compare with. Never for
+   * one day, which is compared up to the same minute: these messages carry their hour alone (`placeEnvelopeOf`).
+   */
+  compared: boolean;
+  countries: ({ country: string } & Begun)[];
+  /** `town` is "" where Azure knew the county or the country alone. */
+  towns: ({ town: string; county: string; country: string } & Begun)[];
+};
 
 export type VisitsReport = {
   /** The first day a page was counted on, among the days Azure still keeps; null when none was. */
@@ -42,6 +60,8 @@ export type VisitsReport = {
   sources: { source: VisitSource; site: string; visits: number; before: number }[];
   /** Most opened first, at most `VISIT_ROWS`. */
   pages: ({ page: string } & Counted)[];
+  /** Null while no town was ever looked up. */
+  places: VisitPlaces | null;
 };
 
 /** The most pages and sources one answer brings: anybody may post a page's address, so the list is held short where it is made. */
@@ -57,7 +77,8 @@ export function dayFrom(day: string, days: number): string {
 /**
  * The question, in Azure's query language, over the page views `application-insights.ts` sends. Its only variable is the number of
  * days; every day in it is the club's, and the last half hour the world's, which has no hour twice in autumn. One row per figure, in the same columns whatever it counts, told apart by `part`: `opened` the
- * pages, `begun` the visits. (`views` is a word of the language and cannot be a column.)
+ * pages, `begun` the visits. (`views` is a word of the language and cannot be a column.) The towns are in messages of their own, which
+ * say no page (`placeEnvelopeOf`), so nothing here can put one beside the other.
  */
 export function visitsQuery(days: number): string {
   return `
@@ -70,6 +91,10 @@ let counted = pageViews
   | extend page = tostring(customDimensions.page), source = tostring(customDimensions.source), site = tostring(customDimensions.site)
   | where isnotempty(page)
   | project timestamp, at = datetime_utc_to_local(timestamp, "Europe/Bucharest"), page, source, site, opened = tolong(itemCount), begun = iff(isnotempty(source), tolong(itemCount), tolong(0));
+let placed = customEvents
+  | where name == "${PLACE_EVENT}" and isnotempty(client_CountryOrRegion)
+  | project at = datetime_utc_to_local(timestamp, "Europe/Bucharest"), town = client_City, county = client_StateOrProvince, country = client_CountryOrRegion, begun = tolong(itemCount);
+let placedAsked = placed | where at >= periodStart or (at >= beforeStart and at < beforeEnd);
 union
   (counted | summarize since = min(at) | project part = "clock", name = format_datetime(clubNow, "yyyy-MM-dd"), more = iff(isnull(since), "", format_datetime(since, "yyyy-MM-dd"))),
   (counted | where timestamp > now() - 30m | summarize opened = sum(opened), begun = sum(begun) | extend part = "now"),
@@ -81,14 +106,19 @@ union
   (counted | where isnotempty(source) and (at >= periodStart or (at >= beforeStart and at < beforeEnd))
     | summarize begun = sumif(begun, at >= periodStart), begunBefore = sumif(begun, at < periodStart) by name = source, more = site
     | order by begun desc, begunBefore desc | take ${VISIT_ROWS} | extend part = "source"),
-  (counted | where at >= periodStart | summarize opened = sum(opened), begun = sum(begun) by name = page | order by opened desc, begun desc | take ${VISIT_ROWS} | extend part = "page")
-| project part, name, more, opened, begun, begunBefore`.trim();
+  (counted | where at >= periodStart | summarize opened = sum(opened), begun = sum(begun) by name = page | order by opened desc, begun desc | take ${VISIT_ROWS} | extend part = "page"),
+  (placed | summarize since = min(at) | project part = "placed", name = iff(isnull(since), "", format_datetime(since, "yyyy-MM-dd"))),
+  (placedAsked | summarize begun = sumif(begun, at >= periodStart), begunBefore = sumif(begun, at < periodStart) by country
+    | order by begun desc, begunBefore desc | take ${VISIT_ROWS} | extend part = "country"),
+  (placedAsked | summarize begun = sumif(begun, at >= periodStart), begunBefore = sumif(begun, at < periodStart) by name = town, more = county, country
+    | order by begun desc, begunBefore desc | take ${VISIT_ROWS} | extend part = "town")
+| project part, name, more, country, opened, begun, begunBefore`.trim();
 }
 
 /** The answer's table as Application Insights writes it: the columns' names, then the rows. */
 export type AnswerTable = { columns: { name: string }[]; rows: unknown[][] };
 
-type Row = { part: string; name: string; more: string; views: number; visits: number; visitsBefore: number };
+type Row = { part: string; name: string; more: string; country: string; views: number; visits: number; visitsBefore: number };
 
 function rowsOf({ columns, rows }: AnswerTable): Row[] {
   const at = new Map(columns.map((column, index) => [column.name, index]));
@@ -99,6 +129,7 @@ function rowsOf({ columns, rows }: AnswerTable): Row[] {
     part: text(row, "part"),
     name: text(row, "name"),
     more: text(row, "more"),
+    country: text(row, "country"),
     views: figure(row, "opened"),
     visits: figure(row, "begun"),
     visitsBefore: figure(row, "begunBefore"),
@@ -108,6 +139,8 @@ function rowsOf({ columns, rows }: AnswerTable): Row[] {
 function isSource(name: string): name is VisitSource {
   return (VISIT_SOURCES as readonly string[]).includes(name);
 }
+
+const mostFirst = (a: Begun, b: Begun) => b.visits - a.visits || b.before - a.before;
 
 /** The report a period's answer holds, or null when the answer is not one of ours. */
 export function visitsReport(table: AnswerTable, days: number): VisitsReport | null {
@@ -122,6 +155,7 @@ export function visitsReport(table: AnswerTable, days: number): VisitsReport | n
   const since = clock.more || null;
   const from = dayFrom(clock.name, 1 - days);
   const beforeFrom = dayFrom(from, -days);
+  const placedSince = all("placed")[0]?.name || null;
   return {
     since,
     from,
@@ -138,9 +172,21 @@ export function visitsReport(table: AnswerTable, days: number): VisitsReport | n
     sources: all("source")
       .filter((row) => isSource(row.name))
       .map(({ name, more, visits, visitsBefore }) => ({ source: name as VisitSource, site: more, visits, before: visitsBefore }))
-      .sort((a, b) => b.visits - a.visits || b.before - a.before),
+      .sort(mostFirst),
     pages: all("page")
       .map(({ name, views, visits }) => ({ page: name, views, visits }))
       .sort((a, b) => b.views - a.views || b.visits - a.visits),
+    places: placedSince
+      ? {
+          since: placedSince,
+          compared: days > 1 && placedSince < beforeFrom,
+          countries: all("country")
+            .map(({ country, visits, visitsBefore }) => ({ country, visits, before: visitsBefore }))
+            .sort(mostFirst),
+          towns: all("town")
+            .map(({ name, more, country, visits, visitsBefore }) => ({ town: name, county: more, country, visits, before: visitsBefore }))
+            .sort(mostFirst),
+        }
+      : null,
   };
 }
