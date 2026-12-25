@@ -3062,6 +3062,7 @@ WHO=$(said identity show -g rg-brasovrunners-production -n id-brasovrunners-prod
    - `no-identity`: the app carries no identity, which `yarn infra production` says too;
    - `not-allowed`: step 1 is missing, or minutes old, or the identity was made again and is another one now;
    - `Azure 429`: too many questions in a short time, the Azure portal's own among them. The next opening of the page asks again;
+   - `TimeoutError`: Azure did not answer within twenty seconds. The next opening asks again;
    - `AADSTS…`: Microsoft refuses the identity itself; its number says why.
 4. **Every year, the renewal**, from 30 days before the credit's last day, and only by hand: **in 2027 from 5 October to 4 November**. Sign in at
    nonprofit.microsoft.com with the account that asked for the credit → «Nonprofit grants» → the Azure credit → «Renew Now» → accept. An email from Microsoft confirms it,
