@@ -232,7 +232,7 @@
  * (`describesSiteStatistics`) and for the club's own switch, so the text is on the site before the page is.
  * **Open for counsel:** whether these totals shown to anyone are a change of substance that section 11 announces by email too. The text
  * takes them for figures about pages, with no person in them.
- * `{{visitPlaces}}` (§NNN; the owner, 2026-12-25: «aș vrea să văd și din ce orașe sunt și ce locații») in a paragraph of its own under that
+ * `{{visitPlaces}}` (§1138; the owner, 2026-12-25: «aș vrea să văd și din ce orașe sunt și ce locații») in a paragraph of its own under that
  * one is the card «Orașe și țări» on «Vizitatori», quoted: a visit's first page also has the reader's address looked up, alone, by Azure,
  * which keeps the town, the county, the country and the moment the message came, and not the address; and what it is for. The paragraph
  * above it stands but for «Atât.», no longer so: the page's own message still leaves without the address. Section 6's entry for Microsoft

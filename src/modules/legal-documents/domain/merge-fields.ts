@@ -510,7 +510,7 @@ export const SITE_VISITS_MERGE_FIELD = "siteVisits";
 export const SITE_STATISTICS_MERGE_FIELD = "siteStatistics";
 
 /**
- * The privacy notice's marker for the town a visit comes from, looked up in the reader's internet address (§NNN): filled, when the notice
+ * The privacy notice's marker for the town a visit comes from, looked up in the reader's internet address (§1138): filled, when the notice
  * is shown, with the name of the card that shows the totals, quoted (`site-visits/notice-words.ts#visitPlacesClause`) — „Orașe și țări” /
  * “Towns and countries” — in a paragraph of its own under `{{siteVisits}}`'s, which goes on saying that the page's message leaves without
  * the address. A marker of its own for the gate's sake (§823): every notice approved before it says only that a visit goes on without the address.
@@ -1142,7 +1142,7 @@ export function describesSiteStatistics(body: unknown): boolean {
 }
 
 /**
- * Whether a privacy notice says that a visit's town is looked up in the reader's address (§NNN): it names `{{visitPlaces}}` and the counting
+ * Whether a privacy notice says that a visit's town is looked up in the reader's address (§1138): it names `{{visitPlaces}}` and the counting
  * itself (`describesSiteVisits`). Pure; the caller asks it of the notice in force, in every language.
  */
 export function describesVisitPlaces(body: unknown): boolean {

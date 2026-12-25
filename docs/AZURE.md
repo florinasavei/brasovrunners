@@ -960,7 +960,7 @@ Microsoft's own browser library is not used: it writes cookies, gives each reade
 the lists the ad blockers use stop its address. Nothing is counted until the privacy notice in force names `{{siteVisits}}`, and no
 total is shown to the public until it names `{{siteStatistics}}` too and an Administrator publishes «Statistici» (`SETUP.md` §50, step 6).
 
-**The towns and the countries** (§NNN), the card «Orașe și țări». Azure finds a place, free, from the reader's internet address and only as a message
+**The towns and the countries** (§1138), the card «Orașe și țări». Azure finds a place, free, from the reader's internet address and only as a message
 arrives, so the address has to be sent: once a visit, in a message of its own, an event named `visit-place`, with nothing else in it — no page, no
 source, no number, and the time cut to the hour. Azure keeps the town, the county and the country and writes `0.0.0.0` over the address, which it does
 only while `DisableIpMasking` is `false` (`infra/visits.bicep`): **never turn that on**, the privacy notice promises it. No page of the site asks for

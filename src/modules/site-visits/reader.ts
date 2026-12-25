@@ -22,7 +22,7 @@ type Reader = Pick<Env, "APPLICATIONINSIGHTS_CONNECTION_STRING" | "AZURE_TENANT_
 const API = "https://api.applicationinsights.io";
 /**
  * Azure answers this question in a second or two. The first one on a server that had only just started had no answer after twelve
- * (2026-12-25, §NNN), as the credit's had none after eight (§1137); a page that waits longer than this says so instead.
+ * (2026-12-25, §1138), as the credit's had none after eight (§1137); a page that waits longer than this says so instead.
  */
 const PATIENCE_MS = 20_000;
 

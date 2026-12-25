@@ -51,7 +51,7 @@ type Origin = { key: string; name: ReactNode; visits: number; before: number };
  * What is counted is visits, never people: no cookie, no number, nothing by which two visits could be told to be one reader's
  * (`site-visits/domain/view.ts`). The page says so once and names every figure for what it is.
  *
- * «Orașe și țări» (§NNN; the owner, 2026-12-25: «aș vrea să văd și din ce orașe sunt și ce locații») is what Azure makes of a visit's
+ * «Orașe și țări» (§1138; the owner, 2026-12-25: «aș vrea să văd și din ce orașe sunt și ce locații») is what Azure makes of a visit's
  * internet address before it deletes it. It waits for a privacy notice that says so, and is on no public page.
  *
  * The totals, the arrows and the lines are «SEO»'s own (§1124), so the two halves read alike.

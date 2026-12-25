@@ -207,7 +207,7 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
   const places = (page: string) => page.slice(page.indexOf('data-testid="visits-places"'), page.indexOf('data-testid="visits-pages"'));
   const rows = (markup: string, id: string) => markup.split("<tr").filter((row) => row.includes(`data-testid="${id}"`)).map((row) => words(row.replace(/^[^>]*>/, "").split("</tr>")[0]).trim());
 
-  it("§NNN names the towns with their county and country, their share of the visits whose place is known, and the days before", async () => {
+  it("§1138 names the towns with their county and country, their share of the visits whose place is known, and the days before", async () => {
     const card = places(await html());
     expect(rows(card, "visits-town-row")).toEqual([
       expect.stringMatching(/^Brașov România 120 75\s?% 60 \+100\s?% mai mult$/),
@@ -221,14 +221,14 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
     expect(card).not.toContain('data-testid="visits-places-silent"');
   });
 
-  it("§NNN has the countries under the towns, in a closed fold", async () => {
+  it("§1138 has the countries under the towns, in a closed fold", async () => {
     const page = await html();
     expect(page).toMatch(/<details[^>]*data-testid="visits-countries"/);
     expect(page).not.toMatch(/<details[^>]*data-testid="visits-countries"[^>]*\sopen/);
     expect(rows(places(page), "visits-country-row").map((row) => row.split(/\s\d/)[0])).toEqual(["România", "Germania", "Ungaria"]);
   });
 
-  it("§NNN compares nothing until the days before had their towns looked up, and leaves out a town only they had", async () => {
+  it("§1138 compares nothing until the days before had their towns looked up, and leaves out a town only they had", async () => {
     state.answer = read({ places: { ...REPORT.places!, compared: false } });
     const card = places(await html());
     expect(card).not.toContain("data-verdict");
@@ -236,7 +236,7 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
     expect(rows(card, "visits-country-row").at(-1)).toMatch(/^Germania 10 6\s?%$/);
   });
 
-  it("§NNN says which approval it waits for, that the first town is on its way, or that the period has none", async () => {
+  it("§1138 says which approval it waits for, that the first town is on its way, or that the period has none", async () => {
     const said = async (change: Partial<VisitsReport>) => {
       state.answer = read(change);
       return places(await html());

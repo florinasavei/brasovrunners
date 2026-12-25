@@ -4,7 +4,7 @@ import { foldForSearch } from "@/modules/registrations/country-search";
 import { countryName } from "@/modules/registrations/names";
 
 /**
- * The places visits come from (§NNN; the owner, 2026-12-25: «aș vrea să văd și din ce orașe sunt și ce locații»), by the names Azure gives
+ * The places visits come from (§1138; the owner, 2026-12-25: «aș vrea să văd și din ce orașe sunt și ce locații»), by the names Azure gives
  * them. It knows a place from the reader's internet address alone, so it is where that connection is registered and not where the
  * reader stands. Pure.
  */

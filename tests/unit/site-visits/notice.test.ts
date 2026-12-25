@@ -136,7 +136,7 @@ describe("BR-REQ-053-01 §1134 the notice's marker for the totals shown to anyon
   });
 });
 
-describe("BR-REQ-053-01 §NNN the notice's marker for the towns the visits come from", () => {
+describe("BR-REQ-053-01 §1138 the notice's marker for the towns the visits come from", () => {
   const naming = (body: typeof privacyNoticeRo) => paragraphs(body).filter((paragraph) => paragraph.includes("{{visitPlaces}}"));
 
   it("is a merge field of its own, in a paragraph of its own right after the counting's, in both languages, and the legend lists it", () => {
@@ -197,7 +197,7 @@ describe("BR-REQ-053-01 §NNN the notice's marker for the towns the visits come 
   });
 });
 
-describe("§NNN whether a visit's town is looked up", () => {
+describe("§1138 whether a visit's town is looked up", () => {
   it("is what the notice in force says, and no while the database cannot tell", async () => {
     for (const said of [true, false]) {
       state.placesDescribed = said;

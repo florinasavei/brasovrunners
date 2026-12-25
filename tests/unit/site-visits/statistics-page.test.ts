@@ -132,7 +132,7 @@ const REPORT: VisitsReport = {
     { page: "/en/events", views: 40, visits: 12 },
     { page: "/ro/evenimente/alergare-de-marti", views: 120, visits: 20 },
   ],
-  // «Statistici» is anybody's to read, and no visit's town is on it (§NNN).
+  // «Statistici» is anybody's to read, and no visit's town is on it (§1138).
   places: { since: "2026-11-01", compared: true, countries: [{ country: "Romania", visits: 122, before: 0 }], towns: [{ town: "Fagaras", county: "Brasov", country: "Romania", visits: 122, before: 0 }] },
 };
 const AT = new Date("2026-12-22T15:05:00Z");

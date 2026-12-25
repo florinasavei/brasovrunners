@@ -431,7 +431,7 @@ export async function noticeDescribesSiteStatistics<T extends Record<string, unk
 }
 
 /**
- * Whether the privacy notice in force says that a visit's town is looked up (§NNN, `describesVisitPlaces`) — in every language. For the card
+ * Whether the privacy notice in force says that a visit's town is looked up (§1138, `describesVisitPlaces`) — in every language. For the card
  * on «Vizitatori»; the public pages read the cached twin (`cachedVisitPlacesDescribed`).
  */
 export async function noticeDescribesVisitPlaces<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {

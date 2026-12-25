@@ -22,7 +22,7 @@ export type Counted = { views: number; visits: number };
 /** Visits begun in the chosen period, and in the days before it. */
 type Begun = { visits: number; before: number };
 
-/** Where visits came from, as Azure names it (§NNN): most visits first, each list of its own, since one of towns stops at `VISIT_ROWS`. */
+/** Where visits came from, as Azure names it (§1138): most visits first, each list of its own, since one of towns stops at `VISIT_ROWS`. */
 export type VisitPlaces = {
   /** The first day a town was looked up on, among the days Azure still keeps. */
   since: string;

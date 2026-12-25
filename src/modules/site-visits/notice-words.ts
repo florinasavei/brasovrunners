@@ -18,7 +18,7 @@ export function siteStatisticsClause(locale: string): string {
   return locale === "en" ? `“${en.Statistics.title}”` : `„${ro.Statistics.title}”`;
 }
 
-/** `{{visitPlaces}}` (§NNN): the card on «Vizitatori» with how many visits came from each town and country, quoted — „Orașe și țări” — from its own title. */
+/** `{{visitPlaces}}` (§1138): the card on «Vizitatori» with how many visits came from each town and country, quoted — „Orașe și țări” — from its own title. */
 export function visitPlacesClause(locale: string): string {
   return locale === "en" ? `“${en.Admin.visits.places.title}”` : `„${ro.Admin.visits.places.title}”`;
 }

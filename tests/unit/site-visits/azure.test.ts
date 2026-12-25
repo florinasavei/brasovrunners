@@ -88,7 +88,7 @@ describe("§1126 one page view, sent", () => {
   });
 });
 
-describe("§NNN the question of a visit's town, sent", () => {
+describe("§1138 the question of a visit's town, sent", () => {
   const ADDRESS = "203.0.113.7";
 
   it("carries the reader's address and nothing it could be read beside: no page, no source, no number, and the hour alone", () => {
@@ -143,7 +143,7 @@ describe("§1126 the question and its answer", () => {
     expect(week.match(new RegExp(`take ${VISIT_ROWS}\\b`, "g"))).toHaveLength(4);
   });
 
-  it("§NNN asks for the towns on their own, by the message's name, and never for an address or beside a page", () => {
+  it("§1138 asks for the towns on their own, by the message's name, and never for an address or beside a page", () => {
     const week = visitsQuery(7);
     const placed = week.slice(week.indexOf("let placed ="), week.indexOf("let placedAsked"));
     expect(placed).toContain('customEvents\n  | where name == "visit-place" and isnotempty(client_CountryOrRegion)');
@@ -198,7 +198,7 @@ describe("§1126 the question and its answer", () => {
     });
   });
 
-  it("§NNN reads the towns and the countries most first, each with the days before, from the first day one was looked up", () => {
+  it("§1138 reads the towns and the countries most first, each with the days before, from the first day one was looked up", () => {
     const rows = (since: string) => [
       ["clock", "2026-12-22", "2026-11-01", null, null, null, ""],
       ["placed", since, "", null, null, null, ""],

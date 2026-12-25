@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.03-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.04-2026-12-25 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.03-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.04-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3093,6 +3093,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 82. Extends criterion 80, whose page goes on sending no number. Given a page view that begins a visit, when the server passes it on, then the message carries a random number drawn for it alone: the next visit has another, whoever makes it, and a page opened inside a visit has none; the browser's answer has no body, no cookie and no number, and «Vizitatori» counts as before. Verification: unit `tests/unit/site-visits/azure.test.ts`, `tests/unit/site-visits/route.test.ts` (2026-12-24, `DECISIONS.md` §1133).
 83. Given «Statistici» (`/ro/statistici`, `/en/statistics`), then it is on the site only while the privacy notice in force names the counting (`{{siteVisits}}`) and the page itself (`{{siteStatistics}}`) in every language, an Administrator has published it and the host can read the visits with an identity of its own; otherwise it is a 404 in both languages, the footer has no link to it and Azure is not asked. A notice that names the counting alone never opens it. Verification: unit `tests/unit/site-visits/statistics-page.test.ts`, integration `tests/integration/legal/site-visits-notice.test.ts` (2026-12-24, `DECISIONS.md` §1134).
 84. Given «Statistici» on the site, then it shows totals alone, of the last 28 days: a page only by the title and the address the site itself gives it, both languages of one page together, an address with no published title left out, and so are a page that is off the site now and the anonymous form «Spune-ne ceva»; every site the platform has no name for in one row, unnamed; no row under five; the days that are over and the moment the figures were read, and never a figure called «now» or «today». Verification: unit `tests/unit/site-visits/statistics.test.ts`, `tests/unit/site-visits/page-names.test.ts`, `tests/unit/public-cache/site-visits-cache.test.ts` (2026-12-24, `DECISIONS.md` §1134).
+85. Extends criterion 80. No page of the site asks for a visit's town until the privacy notice in force names it (`{{visitPlaces}}`) beside the counting, in every language. Then only a visit's first page does, and the reader's address goes to Azure in a request of its own that names no page, no source and no number and whose time is cut to the hour; the request that names the page still carries `0.0.0.0`. The towns and the countries are totals on «SEO» → «Vizitatori» for the Organizer and the Administrators, and on no public page. Verification: unit `tests/unit/site-visits/azure.test.ts`, `tests/unit/site-visits/route.test.ts`, `tests/unit/site-visits/page.test.ts`, integration `tests/integration/legal/site-visits-notice.test.ts` (2026-12-25, `DECISIONS.md` §1138).
 
 **Verification:** integration `legal/versions.test.ts`; unit `legal/inline.test.ts`; e2e `legal-pages.spec.ts`
 

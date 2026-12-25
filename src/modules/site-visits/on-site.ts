@@ -13,7 +13,7 @@ export async function visitsCountedOnSite(): Promise<boolean> {
   return readOrWhileAway(() => cachedSiteVisitsDescribed(new Date()), false);
 }
 
-/** Whether a counted visit's town is looked up too (§NNN): only once the privacy notice in force says so, in every language, and what it says of the address. */
+/** Whether a counted visit's town is looked up too (§1138): only once the privacy notice in force says so, in every language, and what it says of the address. */
 export async function visitPlacesOnSite(): Promise<boolean> {
   return readOrWhileAway(() => cachedVisitPlacesDescribed(new Date()), false);
 }

@@ -28,7 +28,7 @@ resource insights 'Microsoft.Insights/components@2020-02-02' = {
     WorkspaceResourceId: logs.id
     IngestionMode: 'LogAnalytics'
     RetentionInDays: 90
-    DisableIpMasking: false // stays: Azure writes zeros over the address it finds a visit's town from, as the privacy notice says (§NNN)
+    DisableIpMasking: false // stays: Azure writes zeros over the address it finds a visit's town from, as the privacy notice says (§1138)
   }
 }
 

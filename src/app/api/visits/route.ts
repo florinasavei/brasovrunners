@@ -9,7 +9,7 @@ import { env } from "@/shared/config/env";
  * the answer has gone out.
  *
  * It passes on what the message says and nothing about who sent it: not the address, not the browser, no cookie read. Only a visit's
- * first page may ask for the town it came from as well (§NNN): then the reader's address goes to Azure by itself, in a message that
+ * first page may ask for the town it came from as well (§1138): then the reader's address goes to Azure by itself, in a message that
  * says nothing else (`placeEnvelopeOf`), and is kept by nobody. It opens no database and reads no cache, so a page view wakes nothing
  * (`docs/PLATFORM.md`). Every answer is the same empty 204, whether the page was counted or not: there is nothing here for a stranger
  * to learn or to try again.

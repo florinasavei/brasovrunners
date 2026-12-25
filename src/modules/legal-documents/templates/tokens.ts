@@ -410,7 +410,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: SITE_STATISTICS_MERGE_FIELD,
     example: inBoth((locale) => siteStatisticsClause(locale)),
   },
-  // …and for the town a visit comes from (§NNN): the card with the totals, and the switch — no reader's address is looked up until the
+  // …and for the town a visit comes from (§1138): the card with the totals, and the switch — no reader's address is looked up until the
   // notice in force names it (`describesVisitPlaces`).
   {
     token: `{{${VISIT_PLACES_MERGE_FIELD}}}`,

@@ -127,7 +127,7 @@ describe("§1126 what a page tells the site as it opens", () => {
     expect(viewOf({ ...opened, referrer: "", search: "?email=ana@example.org&token=abc" })).toEqual({ page: "/ro/evenimente", start: { source: "direct" } });
   });
 
-  it("§NNN asks for the visit's town on that same first page and no other, and only while the privacy notice says so", () => {
+  it("§1138 asks for the visit's town on that same first page and no other, and only while the privacy notice says so", () => {
     const told: OpenedPage = { ...opened, places: true };
     expect(viewOf(told)).toEqual({ page: "/ro/evenimente", start: { source: "facebook" }, place: true });
     for (const change of [{ first: false }, { navigation: "reload" }, { navigation: "back_forward" }, { referrer: "https://club.example.org/ro" }]) {

@@ -64,7 +64,7 @@ export function envelopeOf(view: PageView, insights: Pick<Insights, "key">, { at
 const HOUR_MS = 3_600_000;
 
 /**
- * The question of where a visit comes from (§NNN): the one message that carries a reader's address, and it carries nothing else — not the
+ * The question of where a visit comes from (§1138): the one message that carries a reader's address, and it carries nothing else — not the
  * page, not the source, not the number above — with its time cut down to the hour. Neither message names the other and «Vizitatori» never
  * puts a town beside a page; Azure still notes by itself when each arrived (`_TimeReceived`), so the two could be matched in its portal.
  * Azure looks the address up as the message arrives, keeps the town, the county and the country, and writes `0.0.0.0` over it: its own way

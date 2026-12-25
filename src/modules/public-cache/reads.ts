@@ -754,7 +754,7 @@ export async function cachedSiteStatisticsDescribed(now: Date): Promise<boolean>
 }
 
 /**
- * Whether a counted visit's town may be looked up (§NNN): the privacy notice in force says so (`describesVisitPlaces`), in every language,
+ * Whether a counted visit's town may be looked up (§1138): the privacy notice in force says so (`describesVisitPlaces`), in every language,
  * so an approval starts it and a newer notice without it stops it. `noticeDescribesVisitPlaces` is the uncached twin «Vizitatori» asks.
  */
 export async function cachedVisitPlacesDescribed(now: Date): Promise<boolean> {

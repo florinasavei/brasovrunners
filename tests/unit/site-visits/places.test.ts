@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { countryIn, placeName } from "@/modules/site-visits/domain/places";
 
 /**
- * §NNN — a place as Azure names it and as the club reads it. The names on the left were read back from the club's own Application
+ * §1138 — a place as Azure names it and as the club reads it. The names on the left were read back from the club's own Application
  * Insights on 2026-12-25, for addresses in those places (`docs/AZURE.md`, Part 7).
  */
-describe("§NNN the names of the places visits come from", () => {
+describe("§1138 the names of the places visits come from", () => {
   it("gives a Romanian town and county the letters Azure leaves out", () => {
     for (const [azure, written] of [
       ["Brasov", "Brașov"],

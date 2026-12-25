@@ -7,7 +7,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
  * BR-REQ-053-01 §1126 — no visit is counted until the privacy notice in force describes the counting in every language. The two
  * readings of it over real PostgreSQL: the public pages' (`cachedSiteVisitsDescribed`; outside a Next server the public cache reads
  * straight through, §333) and the one `/admin/tasks` and «Vizitatori» ask. And §1134 — «Statistici», which shows anybody some of the
- * totals, waits for a notice that says so, in every language, beside the counting itself; §NNN — so does the looking up of a visit's
+ * totals, waits for a notice that says so, in every language, beside the counting itself; §1138 — so does the looking up of a visit's
  * town, for which a reader's address leaves the site.
  */
 const state = vi.hoisted(() => ({ db: undefined as unknown }));
@@ -93,7 +93,7 @@ describe("§1126 the notice in force switches the counting of visits on", () => 
 
   const lookedUp = async () => [await noticeDescribesVisitPlaces(db, NOW), await cachedVisitPlacesDescribed(NOW)];
 
-  it("§NNN looks no town up under a notice that is silent about it, says it in one language, is only a draft, or does not say the visits are counted", async () => {
+  it("§1138 looks no town up under a notice that is silent about it, says it in one language, is only a draft, or does not say the visits are counted", async () => {
     expect(await lookedUp()).toEqual([false, false]);
     await notice({ ro: true, en: true }, { shown: { ro: true, en: true } });
     expect(await lookedUp()).toEqual([false, false]);
@@ -105,7 +105,7 @@ describe("§1126 the notice in force switches the counting of visits on", () => 
     expect(await lookedUp()).toEqual([false, false]);
   });
 
-  it("§NNN looks them up under one that says it in every language, and no longer under a newer one that does not", async () => {
+  it("§1138 looks them up under one that says it in every language, and no longer under a newer one that does not", async () => {
     await notice({ ro: true, en: true }, { places: { ro: true, en: true } });
     expect(await lookedUp()).toEqual([true, true]);
     expect(await shownToAnyone()).toEqual([false, false]);

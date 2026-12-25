@@ -15,7 +15,7 @@ let counted: string | null = null;
  * earns being an island because only the browser knows where the reader came from and that a cached page was opened at all.
  *
  * The layout draws it only while the counting is set up and the privacy notice in force describes it (`on-site.ts`); `places` is the
- * same notice's word on looking up a visit's town (§NNN).
+ * same notice's word on looking up a visit's town (§1138).
  */
 export default function VisitCounter({ places }: { places: boolean }) {
   const pathname = usePathname();

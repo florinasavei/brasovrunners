@@ -38,7 +38,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // log is kept a day, not an hour.
   // And on purpose again (§1134): section 10's paragraph on the visits names the page of the site that shows anybody some of the totals
   // (`{{siteStatistics}}`), which totals, and that the figures are for showing too.
-  // And on purpose again (§NNN): one paragraph more in section 10, right after the visits' own — the town a visit comes from, for which
+  // And on purpose again (§1138): one paragraph more in section 10, right after the visits' own — the town a visit comes from, for which
   // the reader's address goes to Azure alone and is deleted there (`{{visitPlaces}}`); «Atât.» out of the visits' own, and the address
   // beside Microsoft in section 6.
   PRIVACY_NOTICE: {

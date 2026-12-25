@@ -4,7 +4,7 @@ import { siteOf, visitStart, type VisitStart } from "./source";
 /**
  * One page opened, as the browser tells the site (§1126): its address and, when the page begins a visit, where the visit came
  * from. This is all of it — no number the visitor could be known by on the next page, nothing about the device. `place` is on a visit's
- * first page while the privacy notice in force says that the site has a visit's town looked up (§NNN): it says that it may, not where.
+ * first page while the privacy notice in force says that the site has a visit's town looked up (§1138): it says that it may, not where.
  */
 export type PageView = { page: string; start?: VisitStart; place?: true };
 

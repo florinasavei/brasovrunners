@@ -64,7 +64,7 @@ describe("§1126 the address a page tells it was opened", () => {
     for (const secret of ["203.0.113.7", "secret", "iPhone", "Safari"]) expect(message).not.toContain(secret);
   });
 
-  it("§NNN asks for a visit's town only when its page does, in a second request with the reader's address and nothing else", async () => {
+  it("§1138 asks for a visit's town only when its page does, in a second request with the reader's address and nothing else", async () => {
     // As the club's host writes it: whatever the reader claimed, then the address it saw itself, with the port.
     vi.stubEnv("WEBSITE_SITE_NAME", "the-clubs-site");
     const answer = await post(opened('{"page":"/ro/evenimente","start":{"source":"google"},"place":true}', { "x-forwarded-for": "198.51.100.1, 203.0.113.7:51234" }));
@@ -81,7 +81,7 @@ describe("§1126 the address a page tells it was opened", () => {
     for (const other of ["evenimente", "google", "198.51.100.1", "51234", "secret", "iPhone", "Safari", "session"]) expect(place).not.toContain(other);
   });
 
-  it("§NNN asks for none on a page inside a visit, when the host cannot tell the reader's address, or from a browser that does not say whose page is asking", async () => {
+  it("§1138 asks for none on a page inside a visit, when the host cannot tell the reader's address, or from a browser that does not say whose page is asking", async () => {
     await post(opened('{"page":"/ro/evenimente","place":true}'));
     expect(sent).not.toHaveBeenCalled();
     state.later = [];
