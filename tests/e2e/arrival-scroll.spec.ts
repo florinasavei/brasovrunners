@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** BR-REQ-041-01, `DECISIONS.md` §NNN — a phone glides down to the runs and to the month; a desktop stays at the top. */
+/** BR-REQ-041-01, `DECISIONS.md` §1139 — a phone glides down to the runs and to the month; a desktop stays at the top. */
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 600;
 /** Longer than the wait and the glide together. */

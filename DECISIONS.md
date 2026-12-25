@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.04-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.05-2026-12-25 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.04-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.05-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33440,3 +33440,21 @@ Baseline `BR-V6.03-2026-12-25`.
 **The page waits longer for Azure**, twenty seconds instead of twelve: on QA, minutes after the release of the same day, its first opening said `TimeoutError` and the next one had the figures, which is what the credit's card had done (§1137).
 
 Baseline `BR-V6.04-2026-12-25`.
+
+## 1139. A phone glides down to the runs, and to the month
+
+**The owner, 2026-12-25, with a screenshot of the first card under the header:** “On mobile, I want the page to scroll down a bit so I can see the runs first”, then «Dar vreau gen slow scroll» and, with the month under the header, «Și pe calendar la fel».
+
+**Decision.** On a phone (below `sm`) «Alergări» and «Calendar» open at their top, stand still for 0.7 seconds, then glide down in 1.6 seconds, to the first card and to the month's grid, just under the sticky header. «Anunț fixat» (§1057), the title and the filters stay where they are, one swipe up. This amends §1057 on a phone: the notice is still first on the page and seen on arrival, and then slides out of sight.
+
+- **On every arrival**, the first page opened or one reached from the menu (`ArrivalScroll`).
+- **The reader wins.** The first touch, wheel, press or key stops it, before it starts or on the way.
+- **Not** on a reload or on Back, where the browser puts the reader where they were; not when the address names a place (`#…`), a filter or another month; not when a filter is cleared or the arrows come back to this month.
+- **Less motion asked of the device:** the same place, at once, with no glide.
+- With scripts off, on a tablet and on a desktop, the pages are as they were. Focus never moves.
+
+**Refused.** Moving the notice under the runs on a phone: the club asked for it first (§1057). The browser's own smooth scroll: its speed is the browser's, and too quick to follow.
+
+**Tested.** `tests/unit/shared/arrival-scroll.test.ts`, `tests/e2e/arrival-scroll.spec.ts`.
+
+Baseline `BR-V6.05-2026-12-25`.

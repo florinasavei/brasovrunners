@@ -1,5 +1,5 @@
 /**
- * A phone glides down to what a page is for (§NNN; the owner, 2026-12-25: “On mobile, I want the page to scroll down a bit so I
+ * A phone glides down to what a page is for (§1139; the owner, 2026-12-25: “On mobile, I want the page to scroll down a bit so I
  * can see the runs first”, «Dar vreau gen slow scroll», «Și pe calendar la fel»): «Alergări» to its first card, «Calendar» to
  * its month. What stands above stays there, one swipe up. The decisions, apart from the browser; `ArrivalScroll` does the rest.
  */

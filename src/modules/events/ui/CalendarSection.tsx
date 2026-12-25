@@ -103,7 +103,7 @@ export default async function CalendarSection({
               <CalendarIntroFold locale={locale} baseUrl={env.APP_BASE_URL} />
             </Box>
           )}
-          {/* What a phone glides to on «Calendar» (§NNN). */}
+          {/* What a phone glides to on «Calendar» (§1139). */}
           <Box id={MONTH_ID}>
             {/* A sideways swipe on a touch screen goes where the arrows go (§475). */}
             <CalendarSwipe previousHref={steps.previous} nextHref={steps.next}>

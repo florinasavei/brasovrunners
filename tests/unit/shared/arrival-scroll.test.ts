@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GLIDE_MS, glideProgress, glidesOn } from "@/shared/ui/arrival-scroll";
 
-/** §NNN — a phone glides down to the runs and to the month: when it does, and how it moves. */
+/** §1139 — a phone glides down to the runs and to the month: when it does, and how it moves. */
 const ARRIVAL = { phone: true, hash: "", returned: false, samePage: false };
 
 describe("the glide on arrival", () => {

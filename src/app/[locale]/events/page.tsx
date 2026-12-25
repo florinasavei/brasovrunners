@@ -289,7 +289,7 @@ export default async function EventsPage({ params, query: asked }: Props) {
           closed footer fold. */}
       <ClubIdentity place="home" />
 
-      {/* A phone glides down to the first card (§NNN); the notice, the title and «Filtre» are one swipe up. */}
+      {/* A phone glides down to the first card (§1139); the notice, the title and «Filtre» are one swipe up. */}
       <ArrivalScroll target={RUNS_ID} on={activeFilterCount(filter) + activeFilterCount(pastFilter) === 0} />
     </Container>
   );

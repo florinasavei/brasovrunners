@@ -309,7 +309,7 @@ export default async function CalendarPage({ params, query: asked, period: segme
         </Box>
       </Box>
 
-      {/* A phone glides down to the month (§NNN), on the bare calendar alone: another month or a filter is the reader's own choice. */}
+      {/* A phone glides down to the month (§1139), on the bare calendar alone: another month or a filter is the reader's own choice. */}
       <ArrivalScroll target={MONTH_ID} on={!segments && Object.keys(searched).length === 0} />
     </Container>
   );

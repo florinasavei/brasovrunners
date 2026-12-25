@@ -23,7 +23,7 @@ function loadedAgain(): boolean {
 }
 
 /**
- * Glides a phone's page down to `target` (§NNN, `arrival-scroll.ts`), slowly, once, on an arrival — the first page opened or one
+ * Glides a phone's page down to `target` (§1139, `arrival-scroll.ts`), slowly, once, on an arrival — the first page opened or one
  * reached from the menu. `on` is false where the address asks for something (a filter, another month): the island is still
  * drawn, so it knows the reader never left the page. The reader's first touch, wheel, press or key stops it for good, before
  * it starts or on the way. Someone who asked their device for less motion gets the same place at once. Focus never moves.
