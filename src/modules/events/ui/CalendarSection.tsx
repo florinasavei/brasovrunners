@@ -1,3 +1,4 @@
+import { MONTH_ID } from "@/shared/ui/arrival-scroll";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import DownloadIcon from "@mui/icons-material/Download";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
@@ -102,10 +103,13 @@ export default async function CalendarSection({
               <CalendarIntroFold locale={locale} baseUrl={env.APP_BASE_URL} />
             </Box>
           )}
-          {/* A sideways swipe on a touch screen goes where the arrows go (§475). */}
-          <CalendarSwipe previousHref={steps.previous} nextHref={steps.next}>
-            <EventCalendar view={view} events={events} now={now} query={query} layout={layout} fadePast={lookOn} />
-          </CalendarSwipe>
+          {/* What a phone glides to on «Calendar» (§1139). */}
+          <Box id={MONTH_ID}>
+            {/* A sideways swipe on a touch screen goes where the arrows go (§475). */}
+            <CalendarSwipe previousHref={steps.previous} nextHref={steps.next}>
+              <EventCalendar view={view} events={events} now={now} query={query} layout={layout} fadePast={lookOn} />
+            </CalendarSwipe>
+          </Box>
         </Box>
         {/* What the three colours mean, under «Aspectul nou» only (phase 4): a word beside every colour. */}
         <CalendarLegend {...calendarLegendWords(t)} />
