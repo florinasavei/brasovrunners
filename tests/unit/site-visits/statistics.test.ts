@@ -20,6 +20,7 @@ const REPORT: VisitsReport = {
   ],
   sources: [],
   pages: [],
+  places: null,
 };
 
 const NAMES: Record<string, NamedPage> = {

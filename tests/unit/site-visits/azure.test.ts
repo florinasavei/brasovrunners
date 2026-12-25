@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { envelopeOf, insightsOf, sendView } from "@/modules/site-visits/application-insights";
+import { envelopeOf, insightsOf, placeEnvelopeOf, sendPlace, sendView } from "@/modules/site-visits/application-insights";
 import { type AnswerTable, dayFrom, VISIT_PERIOD_DAYS, VISIT_ROWS, visitPeriod, visitsQuery, visitsReport } from "@/modules/site-visits/domain/report";
 import { readsVisitsByItself, readVisits } from "@/modules/site-visits/reader";
 
@@ -86,7 +88,45 @@ describe("§1126 one page view, sent", () => {
   });
 });
 
-const COLUMNS = ["part", "name", "more", "opened", "begun", "begunBefore"].map((name) => ({ name }));
+describe("§1138 the question of a visit's town, sent", () => {
+  const ADDRESS = "203.0.113.7";
+
+  it("carries the reader's address and nothing it could be read beside: no page, no source, no number, and the hour alone", () => {
+    const envelope = placeEnvelopeOf(ADDRESS, insights, { at: new Date("2026-12-25T15:47:31.123Z"), role: "site-qa" });
+    expect(envelope).toEqual({
+      name: "Microsoft.ApplicationInsights.Event",
+      time: "2026-12-25T15:00:00.000Z",
+      iKey: KEY,
+      tags: { "ai.cloud.role": "site-qa", "ai.location.ip": ADDRESS },
+      data: { baseType: "EventData", baseData: { ver: 2, name: "visit-place" } },
+    });
+    // …and the message that does say the page still has no address in it.
+    expect(envelopeOf({ page: "/ro", start: { source: "direct" }, place: true }, insights, context)).toEqual({
+      ...envelopeOf({ page: "/ro", start: { source: "direct" } }, insights, context),
+      tags: { "ai.cloud.role": "site-qa", "ai.location.ip": "0.0.0.0", "ai.session.id": expect.stringMatching(NUMBER) },
+    });
+  });
+
+  it("goes in a request of its own, and a refusal never writes the address in the log", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const took = vi.fn<typeof fetch>(async () => Response.json({ itemsReceived: 1, itemsAccepted: 1, errors: [] }));
+    await sendPlace(ADDRESS, insights, context, took);
+    expect(took).toHaveBeenCalledTimes(1);
+    expect(took.mock.calls[0][0]).toBe(insights.track);
+    expect(JSON.parse(String(took.mock.calls[0][1]?.body))).toEqual([placeEnvelopeOf(ADDRESS, insights, context)]);
+    await expect(sendPlace(ADDRESS, insights, context, (async () => new Response(`no: ${ADDRESS}`, { status: 418 })) as typeof fetch)).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0][0])).toContain("418");
+    expect(String(warn.mock.calls[0][0])).not.toContain(ADDRESS);
+  });
+
+  it("leans on Azure writing zeros over every address it was given, which is on for as long as this line says so", () => {
+    const bicep = readFileSync(path.resolve(__dirname, "../../../infra/visits.bicep"), "utf8");
+    expect(bicep).toMatch(/^\s*DisableIpMasking: false\b/m);
+  });
+});
+
+const COLUMNS = ["part", "name", "more", "opened", "begun", "begunBefore", "country"].map((name) => ({ name }));
 const table = (rows: unknown[][]): AnswerTable => ({ columns: COLUMNS, rows });
 
 describe("§1126 the question and its answer", () => {
@@ -99,8 +139,18 @@ describe("§1126 the question and its answer", () => {
     expect(visitsQuery(1)).toContain("let periodStart = clubToday - 0d;");
     // The last half hour is the world's: the club's clock has one hour twice in autumn and one missing in spring.
     expect(week).toContain("where timestamp > now() - 30m");
-    // Anybody may post a page's address: both lists stop where they are made.
-    expect(week.match(new RegExp(`take ${VISIT_ROWS}\\b`, "g"))).toHaveLength(2);
+    // Anybody may post a page's address: every list stops where it is made.
+    expect(week.match(new RegExp(`take ${VISIT_ROWS}\\b`, "g"))).toHaveLength(4);
+  });
+
+  it("§1138 asks for the towns on their own, by the message's name, and never for an address or beside a page", () => {
+    const week = visitsQuery(7);
+    const placed = week.slice(week.indexOf("let placed ="), week.indexOf("let placedAsked"));
+    expect(placed).toContain('customEvents\n  | where name == "visit-place" and isnotempty(client_CountryOrRegion)');
+    expect(placed).toMatch(/town = client_City, county = client_StateOrProvince, country = client_CountryOrRegion/);
+    expect(week).not.toMatch(/client_IP/i);
+    expect(week).not.toMatch(/\bjoin\b/);
+    expect(week.slice(0, week.indexOf("let placed ="))).not.toMatch(/client_/);
   });
 
   it("reads the figures whatever order the rows come in, most first", () => {
@@ -144,7 +194,43 @@ describe("§1126 the question and its answer", () => {
         { page: "/ro/evenimente", views: 9, visits: 1 },
         { page: "/ro", views: 3, visits: 2 },
       ],
+      places: null,
     });
+  });
+
+  it("§1138 reads the towns and the countries most first, each with the days before, from the first day one was looked up", () => {
+    const rows = (since: string) => [
+      ["clock", "2026-12-22", "2026-11-01", null, null, null, ""],
+      ["placed", since, "", null, null, null, ""],
+      ["town", "Brasov", "Brasov", null, 9, 12, "Romania"],
+      ["town", "", "Bayern", null, 1, 0, "Germany"],
+      ["town", "Codlea", "Brasov", null, 9, 2, "Romania"],
+      ["town", "Bucuresti", "Bucuresti", null, 14, 3, "Romania"],
+      ["country", "", "", null, 1, 0, "Germany"],
+      ["country", "", "", null, 32, 17, "Romania"],
+    ];
+    const places = visitsReport(table(rows("2026-12-01")), 7)?.places;
+    expect(places).toEqual({
+      since: "2026-12-01",
+      compared: true,
+      countries: [
+        { country: "Romania", visits: 32, before: 17 },
+        { country: "Germany", visits: 1, before: 0 },
+      ],
+      towns: [
+        { town: "Bucuresti", county: "Bucuresti", country: "Romania", visits: 14, before: 3 },
+        { town: "Brasov", county: "Brasov", country: "Romania", visits: 9, before: 12 },
+        { town: "Codlea", county: "Brasov", country: "Romania", visits: 9, before: 2 },
+        { town: "", county: "Bayern", country: "Germany", visits: 1, before: 0 },
+      ],
+    });
+    // The towns began later than the counting: the days before are compared only once every one of them had its towns looked up.
+    expect(visitsReport(table(rows("2026-12-08")), 7)?.places?.compared).toBe(true);
+    expect(visitsReport(table(rows("2026-12-09")), 7)?.places?.compared).toBe(false);
+    // One day is compared up to the same minute, and a town's message says only its hour: yesterday's would hold visits today has not had yet.
+    expect(visitsReport(table(rows("2026-12-01")), 1)?.places?.compared).toBe(false);
+    // Nobody's town was ever looked up.
+    expect(visitsReport(table([["clock", "2026-12-22", "2026-11-01", null, null, null, ""], ["placed", "", "", null, null, null, ""]]), 7)?.places).toBeNull();
   });
 
   it("compares with the days before only once all of them were counted", () => {

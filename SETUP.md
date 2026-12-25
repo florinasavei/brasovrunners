@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.03-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.04-2026-12-25 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.03-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.04-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -2955,6 +2955,10 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
    that only the organizers and the administrators see the figures, so step 3 once more: the regenerated text names the page (`{{siteStatistics}}`).
    Then «Pagini» → «Statistici» → «Publică pagina». That screen shows the page before anyone else sees it and says what it still waits for;
    «Retrage de pe site», there too, takes it off. It reads with step 4's identity carried by the site itself, so only the site on Azure has the page.
+7. **«Orașe și țări»**, the towns and the countries the visits come from (`DECISIONS.md` §1138). A notice approved before it says only that a visit
+   goes on without the reader's address, so step 3 once more: the regenerated text has one paragraph more, «Din ce orașe vin vizitele» (`{{visitPlaces}}`),
+   and names the address beside Microsoft. The looking up starts by itself with the next visit; the first town shows about four minutes later. Azure deletes the address once it has found the place, for as long
+   as «IP masking» stays on: `DisableIpMasking` is `false` in `infra/visits.bicep` and stays so.
 
 **To stop counting**, clear `APPLICATIONINSIGHTS_CONNECTION_STRING` and redeploy: no page sends anything any more, and «Statistici» leaves the site. **What one reader can do**: turn on
 «Global Privacy Control» or «Do Not Track» in the browser, and none of their pages is counted.

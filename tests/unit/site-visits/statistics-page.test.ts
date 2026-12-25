@@ -132,6 +132,8 @@ const REPORT: VisitsReport = {
     { page: "/en/events", views: 40, visits: 12 },
     { page: "/ro/evenimente/alergare-de-marti", views: 120, visits: 20 },
   ],
+  // «Statistici» is anybody's to read, and no visit's town is on it (§1138).
+  places: { since: "2026-11-01", compared: true, countries: [{ country: "Romania", visits: 122, before: 0 }], towns: [{ town: "Fagaras", county: "Brasov", country: "Romania", visits: 122, before: 0 }] },
 };
 const AT = new Date("2026-12-22T15:05:00Z");
 const read = (change: Partial<VisitsReport> = {}) => ({ report: { ...REPORT, ...change }, at: AT });
@@ -234,6 +236,7 @@ describe("§1134 what «Statistici» says", () => {
     for (const locale of ["ro", "en"] as const) {
       const markup = await page(locale);
       expect(markup).not.toMatch(/cumpara|alergotura|buy-this/);
+      expect(markup).not.toMatch(/F[aă]g[aă]ra[sș]/);
       const sources = markup.split('data-testid="statistics-source"').slice(1).map((row) => words(row.replace(/^[^>]*>/, "").split("</li>")[0]));
       const catalogue = locale === "ro" ? ro : en;
       expect(sources).toEqual([`${catalogue.Admin.visits.sources.names.google} 300`, `${catalogue.Statistics.sources.other} 150`, `${catalogue.Admin.visits.sources.names.direct} 62`]);

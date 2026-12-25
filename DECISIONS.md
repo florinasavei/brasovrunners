@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.03-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.04-2026-12-25 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.03-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.04-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33422,3 +33422,21 @@ Baseline `BR-V6.02-2026-12-25`.
 **Refused.** The morning's figures shown at once and replaced when Azure answers: two versions of one card within five seconds, and a fold that shuts while it is being read, to spare a wait that comes once an hour.
 
 Baseline `BR-V6.03-2026-12-25`.
+
+## 1138. «Vizitatori» says which towns and countries the visits come from, and the address they are found from is deleted
+
+**The owner, 2026-12-25:** «pe partea de vizitatori aș vrea să văd și din ce orașe sunt și ce locații». Until now nobody could: the site hands every page view to Azure with `0.0.0.0` in place of the reader's address (§1126), and the notice in force promises exactly that, «fără adresa ta IP».
+
+**Decision.** The card «Orașe și țări» on «SEO» → «Vizitatori», under «De unde vin»: each town with its county and its country, how many visits, their share, and what the days before had; the countries in a closed fold. For the Organizer and the Administrators, like the rest of the page. «Statistici», the public page (§1134), shows none of it.
+
+**How a town is found.** Azure Application Insights looks it up in the address a message carries, keeps the town, the county and the country, and writes `0.0.0.0` over the address: free, and tried on QA the same day with the addresses of public institutions in some twenty towns. The message that says which page was opened stays as it was, without the address. A visit's first page has the server send a second one, `visit-place`, with the address and nothing else: no page, no source, no number, and its time cut to the hour, so that the page never reads a town beside what somebody opened. Azure notes by itself when each message arrived, so in its own portal the two could still be matched: the notice says that the moment stays too.
+
+**What it waits for.** The notice's new marker, `{{visitPlaces}}`, in every language, beside `{{siteVisits}}`: a paragraph of its own in section 10 that says what is sent, who deletes it, what stays and for how long, who sees it, what for, and how to object; section 6 names the address beside Microsoft, and «Atât.» leaves the counting's own paragraph. Until the club approves it no page of the site asks for a town, and the card says which approval it waits for. A browser that asks not to be counted has no town looked up, nor has one too old to say whose page is asking.
+
+**Refused.** The address in the page's own message, which is one line less: Azure would then keep a town beside every page a visit began on, and the approved text would have to take back «fără adresa ta IP». A table of addresses and towns kept by the site itself: tens of megabytes to renew every month, for what Azure gives free. The browser's own location, which asks the reader for a permission and says where they stand, not where they come from. Towns on «Statistici»: in a small village «3 vizite» is nearly somebody's name.
+
+**What it cannot say.** The place is where the internet connection is registered: a phone on mobile data can show in another town, and somebody on a company's network or a VPN shows where that network is. The card says that it is approximate, and how many of the period's visits have a known place. Over one day it shows no change: these messages carry only their hour, too coarse to compare «up to now».
+
+**The page waits longer for Azure**, twenty seconds instead of twelve: on QA, minutes after the release of the same day, its first opening said `TimeoutError` and the next one had the figures, which is what the credit's card had done (§1137).
+
+Baseline `BR-V6.04-2026-12-25`.
