@@ -3,9 +3,10 @@ import { siteOf, visitStart, type VisitStart } from "./source";
 
 /**
  * One page opened, as the browser tells the site (§1126): its address and, when the page begins a visit, where the visit came
- * from. This is all of it — no number the visitor could be known by on the next page, nothing about the device.
+ * from. This is all of it — no number the visitor could be known by on the next page, nothing about the device. `place` is on a visit's
+ * first page while the privacy notice in force says that the site has a visit's town looked up (§NNN): it says that it may, not where.
  */
-export type PageView = { page: string; start?: VisitStart };
+export type PageView = { page: string; start?: VisitStart; place?: true };
 
 /** What the browser knows as a page opens, read once by `ui/VisitCounter.tsx`. */
 export type OpenedPage = {
@@ -23,6 +24,8 @@ export type OpenedPage = {
   refuses: boolean;
   /** `navigator.webdriver`: a browser a program drives, the end-to-end suite's among them. */
   driven: boolean;
+  /** Whether the privacy notice in force says that a visit's town is looked up (`on-site.ts`). */
+  places: boolean;
 };
 
 /** Whether the reader's browser says not to count them, by either of the two settings one may have. */
@@ -59,5 +62,5 @@ export function viewOf(opened: OpenedPage): PageView | null {
   const query = new URLSearchParams(opened.search);
   if (PERSONAL_KEYS.some((key) => query.has(key))) return null;
   const goesOn = !opened.first || opened.navigation === "reload" || opened.navigation === "back_forward" || fromInside(opened);
-  return goesOn ? { page } : { page, start: visitStart(opened.referrer, opened.search) };
+  return goesOn ? { page } : { page, start: visitStart(opened.referrer, opened.search), ...(opened.places ? { place: true } : {}) };
 }

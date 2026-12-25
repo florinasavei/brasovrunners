@@ -13,7 +13,9 @@ const start = z.union([
   z.strictObject({ source: z.literal("site"), site: z.string().refine(isSiteName) }),
   z.strictObject({ source: z.enum(VISIT_SOURCES).exclude(["site"]) }),
 ]);
-const view = z.strictObject({ page: z.string().max(300).refine((page) => countedPage(page) === page), start: start.optional() });
+const page = z.string().max(300).refine((address) => countedPage(address) === address);
+// A place is asked for a visit, so only with where it began.
+const view = z.union([z.strictObject({ page, start: start.optional() }), z.strictObject({ page, start, place: z.literal(true) })]);
 
 /** The longest message a page can send: its address, a source and a site's name. */
 export const VIEW_MAX_LENGTH = 600;

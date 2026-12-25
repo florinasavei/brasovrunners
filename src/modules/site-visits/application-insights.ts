@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { PLACE_EVENT } from "./domain/places";
 import type { PageView } from "./domain/view";
 
 /**
@@ -60,22 +61,41 @@ export function envelopeOf(view: PageView, insights: Pick<Insights, "key">, { at
   };
 }
 
+const HOUR_MS = 3_600_000;
+
+/**
+ * The question of where a visit comes from (§NNN): the one message that carries a reader's address, and it carries nothing else — not the
+ * page, not the source, not the number above — with its time cut down to the hour. Neither message names the other and «Vizitatori» never
+ * puts a town beside a page; Azure still notes by itself when each arrived (`_TimeReceived`), so the two could be matched in its portal.
+ * Azure looks the address up as the message arrives, keeps the town, the county and the country, and writes `0.0.0.0` over it: its own way
+ * for as long as `DisableIpMasking` is off (`infra/visits.bicep`), and what the privacy notice promises.
+ */
+export function placeEnvelopeOf(address: string, insights: Pick<Insights, "key">, { at, role }: { at: Date; role: string }) {
+  return {
+    name: "Microsoft.ApplicationInsights.Event",
+    time: new Date(Math.floor(at.getTime() / HOUR_MS) * HOUR_MS).toISOString(),
+    iKey: insights.key,
+    tags: { "ai.cloud.role": role, "ai.location.ip": address },
+    data: { baseType: "EventData", baseData: { ver: 2, name: PLACE_EVENT } },
+  };
+}
+
 /** The last refusal written down, so a bad day at Azure is one line and not one a page. */
 let said = "";
 
 function say(reason: string): void {
   if (reason === said) return;
   said = reason;
-  console.warn(`visits: Application Insights did not take a page view (${reason})`);
+  console.warn(`visits: Application Insights did not take a message (${reason})`);
 }
 
-/** Sends one page view. Never throws: a page that could not be counted is a page all the same. */
-export async function sendView(view: PageView, insights: Insights, context: { at: Date; baseUrl: string; role: string }, fetchImpl: typeof fetch = fetch): Promise<void> {
+/** Sends one message. Never throws: a page that could not be counted is a page all the same. */
+async function send(message: ReturnType<typeof envelopeOf> | ReturnType<typeof placeEnvelopeOf>, insights: Insights, fetchImpl: typeof fetch): Promise<void> {
   try {
     const answer = await fetchImpl(insights.track, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify([envelopeOf(view, insights, context)]),
+      body: JSON.stringify([message]),
       signal: AbortSignal.timeout(5000),
     });
     if (!answer.ok) return say(String(answer.status));
@@ -84,4 +104,13 @@ export async function sendView(view: PageView, insights: Insights, context: { at
   } catch (error) {
     say(error instanceof Error ? error.name : "no answer");
   }
+}
+
+export function sendView(view: PageView, insights: Insights, context: { at: Date; baseUrl: string; role: string }, fetchImpl: typeof fetch = fetch): Promise<void> {
+  return send(envelopeOf(view, insights, context), insights, fetchImpl);
+}
+
+/** In a request of its own, never in the one that says which page was opened. */
+export function sendPlace(address: string, insights: Insights, context: { at: Date; role: string }, fetchImpl: typeof fetch = fetch): Promise<void> {
+  return send(placeEnvelopeOf(address, insights, context), insights, fetchImpl);
 }

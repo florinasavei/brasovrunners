@@ -21,6 +21,7 @@ import {
   AD_MEASUREMENT_MERGE_FIELD,
   SITE_STATISTICS_MERGE_FIELD,
   SITE_VISITS_MERGE_FIELD,
+  VISIT_PLACES_MERGE_FIELD,
   MEMBERS_SHOP_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -57,7 +58,7 @@ import { membersShopClause } from "@/modules/content/shop/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
 import { EVERY_RAFFLE_GROUP, raffleClause, raffleGroupsPhrase } from "@/modules/volunteers/raffle-words";
 import { adGroupRunDeclarationClause, adMeasurementClause } from "@/modules/ad-measurement/notice-words";
-import { siteStatisticsClause, siteVisitsClause } from "@/modules/site-visits/notice-words";
+import { siteStatisticsClause, siteVisitsClause, visitPlacesClause } from "@/modules/site-visits/notice-words";
 import { resultsClause, resultsNameAskClause } from "@/modules/results/notice-words";
 import { rsvpAskAnswerersClause, rsvpAskClause, rsvpClause, rsvpMemberClause } from "@/modules/rsvp/notice-words";
 
@@ -408,6 +409,13 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${SITE_STATISTICS_MERGE_FIELD}}}`,
     messageKey: SITE_STATISTICS_MERGE_FIELD,
     example: inBoth((locale) => siteStatisticsClause(locale)),
+  },
+  // …and for the town a visit comes from (§NNN): the card with the totals, and the switch — no reader's address is looked up until the
+  // notice in force names it (`describesVisitPlaces`).
+  {
+    token: `{{${VISIT_PLACES_MERGE_FIELD}}}`,
+    messageKey: VISIT_PLACES_MERGE_FIELD,
+    example: inBoth((locale) => visitPlacesClause(locale)),
   },
 ];
 

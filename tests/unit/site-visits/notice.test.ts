@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
-import { describesSiteStatistics, describesSiteVisits, isMergeField, mergeText } from "@/modules/legal-documents/domain/merge-fields";
+import { describesSiteStatistics, describesSiteVisits, describesVisitPlaces, isMergeField, mergeText } from "@/modules/legal-documents/domain/merge-fields";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
 import { DECLARATION_TOKENS } from "@/modules/legal-documents/templates/tokens";
-import { siteStatisticsClause, siteVisitsClause, siteVisitsMergeValues } from "@/modules/site-visits/notice-words";
+import { siteStatisticsClause, siteVisitsClause, siteVisitsMergeValues, visitPlacesClause } from "@/modules/site-visits/notice-words";
 
 /**
  * §1126 — the visits are counted only as the privacy notice in force says they are: `{{siteVisits}}`, its paragraph in section 10, and
  * the switch the public pages ask.
  */
-const state = vi.hoisted(() => ({ connection: undefined as string | undefined, described: true, reads: 0 }));
+const state = vi.hoisted(() => ({ connection: undefined as string | undefined, described: true, placesDescribed: true as boolean | Error, reads: 0 }));
 vi.mock("@/shared/config/env", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/shared/config/env")>();
   return { ...actual, env: new Proxy(actual.env, { get: (target, key) => (key === "APPLICATIONINSIGHTS_CONNECTION_STRING" ? state.connection : Reflect.get(target, key)) }) };
@@ -20,8 +20,12 @@ vi.mock("@/modules/public-cache/reads", () => ({
     state.reads += 1;
     return state.described;
   },
+  cachedVisitPlacesDescribed: async () => {
+    if (state.placesDescribed instanceof Error) throw state.placesDescribed;
+    return state.placesDescribed;
+  },
 }));
-const { visitsCountedOnSite } = await import("@/modules/site-visits/on-site");
+const { visitPlacesOnSite, visitsCountedOnSite } = await import("@/modules/site-visits/on-site");
 
 const text = (paragraph: string) => ({ sections: [{ paragraphs: [paragraph] }] });
 const paragraphs = (body: typeof privacyNoticeRo) => body.sections.flatMap((section) => section.paragraphs);
@@ -129,6 +133,78 @@ describe("BR-REQ-053-01 §1134 the notice's marker for the totals shown to anyon
     for (const words of ["While the club keeps it on the site, the page {{siteStatistics}} shows anyone some of these totals", "how many visits there were and how many pages were opened, by day", "which pages were opened most and where the visits came from", "None of them says anything about any one reader", "only to know, and to show,"]) {
       expect(section(privacyNoticeEn, 10)).toContain(words);
     }
+  });
+});
+
+describe("BR-REQ-053-01 §NNN the notice's marker for the towns the visits come from", () => {
+  const naming = (body: typeof privacyNoticeRo) => paragraphs(body).filter((paragraph) => paragraph.includes("{{visitPlaces}}"));
+
+  it("is a merge field of its own, in a paragraph of its own right after the counting's, in both languages, and the legend lists it", () => {
+    expect(isMergeField("visitPlaces")).toBe(true);
+    for (const body of [privacyNoticeRo, privacyNoticeEn]) {
+      expect(describesVisitPlaces(body)).toBe(true);
+      const all = paragraphs(body);
+      expect(naming(body)).toHaveLength(1);
+      expect(all.indexOf(naming(body)[0])).toBe(all.findIndex((paragraph) => paragraph.includes("{{siteVisits}}")) + 1);
+    }
+    const legend = DECLARATION_TOKENS.find((entry) => entry.token === "{{visitPlaces}}");
+    expect(legend?.example).toEqual({ ro: visitPlacesClause("ro"), en: visitPlacesClause("en") });
+    expect(ro.Admin.legal.tokens.visitPlaces).not.toBe("");
+    expect(en.Admin.legal.tokens.visitPlaces).not.toBe("");
+  });
+
+  it("is off for every notice approved before it, which says only that a visit is passed on without the address", () => {
+    expect(describesVisitPlaces(text("Site-ul duce mesajul mai departe fără adresa ta IP, în pagina {{siteVisits}}."))).toBe(false);
+    // Nor on its own: a town of visits nobody was told are counted.
+    expect(describesVisitPlaces(text("Câte vizite au venit din fiecare oraș, în {{visitPlaces}}."))).toBe(false);
+    expect(describesVisitPlaces("not a body")).toBe(false);
+    expect(describesVisitPlaces(text("În pagina {{ siteVisits }}, iar orașele în {{ visitPlaces }}."))).toBe(true);
+  });
+
+  it("is filled with the card's own title, quoted", () => {
+    expect(visitPlacesClause("ro")).toBe(`„${ro.Admin.visits.places.title}”`);
+    expect(visitPlacesClause("en")).toBe(`“${en.Admin.visits.places.title}”`);
+    for (const [locale, body] of [["ro", privacyNoticeRo], ["en", privacyNoticeEn]] as const) {
+      const filled = mergeText(naming(body)[0], siteVisitsMergeValues(locale));
+      expect(filled).toContain(visitPlacesClause(locale));
+      expect(filled).not.toContain("{{");
+    }
+  });
+
+  it("says what is sent and beside what it is not, who deletes it, what stays and for how long, who sees it, what for, on what basis and how to object", () => {
+    for (const words of ["separat de mesajul de mai sus, adresa ta IP, singură", "fără pagina pe care ai deschis-o și fără site-ul sau aplicația din care ai venit", "orașul, județul și țara, apoi o șterge și scrie zerouri în locul ei", "nici noi nu o păstrăm", "Rămân locul, aproximativ, și momentul în care Azure a primit mesajul, timp de 90 de zile", "doar ca totaluri", "Nu apar pe nicio pagină publică", "O facem doar ca să știm din ce orașe și din ce țări e citit site-ul", "Temeiul și felul în care te opui sunt cele de la numărarea vizitelor"]) {
+      expect(naming(privacyNoticeRo)[0]).toContain(words);
+    }
+    for (const words of ["separately from the message above, your IP address, alone", "without the page you opened and without the site or app you came from", "the town, the county and the country from the address, then deletes it and writes zeros in its place", "we do not keep it either", "The place, approximate, and the moment Azure received the message stay, for 90 days", "only as totals", "They are on no public page", "We do it only to know which towns and countries the site is read from", "The basis and the way to object are those of the counting of visits"]) {
+      expect(naming(privacyNoticeEn)[0]).toContain(words);
+    }
+    // True on an environment that counts nothing too.
+    expect(naming(privacyNoticeRo)[0]).toMatch(/^Din ce orașe vin vizitele\. Când numărarea este pornită, /);
+    expect(naming(privacyNoticeEn)[0]).toMatch(/^Which towns the visits come from\. When the counting is on, /);
+  });
+
+  it("leaves the counting's own paragraph true: the message with the page still goes without the address, and is no longer said to be all", () => {
+    for (const [body, words, all] of [[privacyNoticeRo, "fără adresa ta IP și fără datele browserului tău", "Atât."], [privacyNoticeEn, "without your IP address and without your browser's details", "That is all."]] as const) {
+      const counting = paragraphs(body).find((paragraph) => paragraph.includes("{{siteVisits}}"));
+      expect(counting).toContain(words);
+      expect(counting).not.toContain(all);
+    }
+  });
+
+  it("names the address beside the company that gets it, in section 6", () => {
+    expect(section(privacyNoticeRo, 6)).toContain("în Irlanda (secțiunea 10), și adresa IP a cititorului la prima pagină a unei vizite, pe care o șterge după ce află orașul din ea, fără date din înscrieri,");
+    expect(section(privacyNoticeEn, 6)).toContain("in Ireland (section 10), and the reader's IP address on a visit's first page, which it deletes once it has found the town from it, no registration data,");
+  });
+});
+
+describe("§NNN whether a visit's town is looked up", () => {
+  it("is what the notice in force says, and no while the database cannot tell", async () => {
+    for (const said of [true, false]) {
+      state.placesDescribed = said;
+      expect(await visitPlacesOnSite()).toBe(said);
+    }
+    state.placesDescribed = Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" });
+    expect(await visitPlacesOnSite()).toBe(false);
   });
 });
 

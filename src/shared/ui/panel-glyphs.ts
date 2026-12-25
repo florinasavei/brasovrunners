@@ -325,11 +325,14 @@ export const PANEL_GLYPHS = {
   seoResults: TableRowsIcon,
   seoIndex: ManageSearchIcon,
   // «Vizitatori» (§1126): the globe somebody is looking at for the page itself, a signal for «Acum», the roads that meet for where
-  // the visits come from, a page for the pages opened. Its totals and its line wear «SEO»'s own two.
+  // the visits come from, a map's pin for their towns and the globe for their countries (§NNN), a page for the pages opened. Its totals
+  // and its line wear «SEO»'s own two.
   visits: TravelExploreIcon,
   visitsNow: SensorsIcon,
   visitDays: DateRangeIcon,
   visitSources: AltRouteIcon,
+  visitPlaces: PlaceIcon,
+  visitCountries: PublicIcon,
   visitPages: WebIcon,
 } satisfies Record<string, ComponentType<SvgIconProps>>;
 

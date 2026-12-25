@@ -119,11 +119,23 @@ describe("§1126 what a page tells the site as it opens", () => {
     first: true,
     refuses: false,
     driven: false,
+    places: false,
   };
 
   it("says the page and, on the first one reached from outside, where from — and nothing else", () => {
     expect(viewOf(opened)).toEqual({ page: "/ro/evenimente", start: { source: "facebook" } });
     expect(viewOf({ ...opened, referrer: "", search: "?email=ana@example.org&token=abc" })).toEqual({ page: "/ro/evenimente", start: { source: "direct" } });
+  });
+
+  it("§NNN asks for the visit's town on that same first page and no other, and only while the privacy notice says so", () => {
+    const told: OpenedPage = { ...opened, places: true };
+    expect(viewOf(told)).toEqual({ page: "/ro/evenimente", start: { source: "facebook" }, place: true });
+    for (const change of [{ first: false }, { navigation: "reload" }, { navigation: "back_forward" }, { referrer: "https://club.example.org/ro" }]) {
+      expect(viewOf({ ...told, ...change }), JSON.stringify(change)).toEqual({ page: "/ro/evenimente" });
+    }
+    // Who asked not to be counted has no town looked up either.
+    expect(viewOf({ ...told, refuses: true })).toBeNull();
+    expect(viewOf(opened)).not.toHaveProperty("place");
   });
 
   it("goes on with the same visit on a second page, a reload, the back button and a page opened from another of the site's", () => {
@@ -169,12 +181,13 @@ describe("§1126 the island that tells it", () => {
   it("is drawn by the locale layout, and only where the visits are counted", () => {
     const layout = source("src/app/[locale]/layout.tsx");
     expect(layout).toContain("const countsVisits = await visitsCountedOnSite();");
-    expect(layout).toContain("{countsVisits && <VisitCounter />}");
+    expect(layout).toContain("const looksUpPlaces = countsVisits && (await visitPlacesOnSite());");
+    expect(layout).toContain("{countsVisits && <VisitCounter places={looksUpPlaces} />}");
   });
 
   it("counts a page once, when it is really shown, and asks the reader's browser first", () => {
     const counter = source("src/modules/site-visits/ui/VisitCounter.tsx");
-    for (const line of ["if (!mayCountNow(", "if (counted === address) return;", "first: counted === null,", "refuses: refusesCounting(navigator),", "driven: navigator.webdriver,", 'credentials: "omit",', 'referrerPolicy: "no-referrer",']) {
+    for (const line of ["if (!mayCountNow(", "if (counted === address) return;", "first: counted === null,", "refuses: refusesCounting(navigator),", "driven: navigator.webdriver,", " places,\n", 'credentials: "omit",', 'referrerPolicy: "no-referrer",']) {
       expect(counter).toContain(line);
     }
     // Nothing kept in the browser and nothing read from what it keeps.
@@ -186,7 +199,7 @@ describe("§1126 the island that tells it", () => {
       expect(source(file), file).toMatch(/rel="noopener"\s+referrerPolicy="origin"/);
       expect(source(file), file).not.toContain('rel="noreferrer"');
     }
-    expect(viewOf({ pathname: "/ro/confidentialitate", search: "", referrer: "https://club.example.org/", hostname: "club.example.org", navigation: "navigate", first: true, refuses: false, driven: false })).toEqual({ page: "/ro/confidentialitate" });
+    expect(viewOf({ pathname: "/ro/confidentialitate", search: "", referrer: "https://club.example.org/", hostname: "club.example.org", navigation: "navigate", first: true, refuses: false, driven: false, places: false })).toEqual({ page: "/ro/confidentialitate" });
   });
 });
 
@@ -204,6 +217,7 @@ describe("§1126 what the site accepts of it", () => {
     expect(read({ page: "/ro" })).toEqual({ page: "/ro" });
     expect(read({ page: "/ro/evenimente", start: { source: "google" } })).toEqual({ page: "/ro/evenimente", start: { source: "google" } });
     expect(read({ page: "/ro", start: { source: "site", site: "alergotura.ro" } })).toEqual({ page: "/ro", start: { source: "site", site: "alergotura.ro" } });
+    expect(read({ page: "/ro", start: { source: "direct" }, place: true })).toEqual({ page: "/ro", start: { source: "direct" }, place: true });
   });
 
   it("refuses everything else a stranger might write", () => {
@@ -226,6 +240,11 @@ describe("§1126 what the site accepts of it", () => {
       { page: "/ro", start: { source: "site", site: "<script>" } },
       { page: "/ro", start: { source: "site", site: "ana.pop@example.org" } },
       { page: "/ro", start: { source: "site", site: `${"a".repeat(120)}.ro` } },
+      // A town is a visit's, never a page's, and nobody is told one.
+      { page: "/ro", place: true },
+      { page: "/ro", start: { source: "direct" }, place: false },
+      { page: "/ro", start: { source: "direct" }, place: "Brașov" },
+      { page: "/ro", start: { source: "direct" }, place: "203.0.113.7" },
     ]) {
       expect(read(value), JSON.stringify(value)).toBeNull();
     }

@@ -97,6 +97,7 @@ import {
   describesRsvpMember,
   describesSiteStatistics,
   describesSiteVisits,
+  describesVisitPlaces,
   describesVolunteerAgreement,
   describesVolunteerMinors,
   describesVolunteerProfile,
@@ -750,6 +751,15 @@ export async function cachedSiteVisitsDescribed(now: Date): Promise<boolean> {
 export async function cachedSiteStatisticsDescribed(now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesSiteStatistics(notice.body));
+}
+
+/**
+ * Whether a counted visit's town may be looked up (§NNN): the privacy notice in force says so (`describesVisitPlaces`), in every language,
+ * so an approval starts it and a newer notice without it stops it. `noticeDescribesVisitPlaces` is the uncached twin «Vizitatori» asks.
+ */
+export async function cachedVisitPlacesDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesVisitPlaces(notice.body));
 }
 
 /** How long «Statistici»'s figures are kept (§1134): an hour. The page is made again as often, so Azure is asked at most once an hour. */

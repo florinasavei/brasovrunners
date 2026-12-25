@@ -1,5 +1,6 @@
 import { after } from "next/server";
-import { insightsOf, sendView } from "@/modules/site-visits/application-insights";
+import { callerIp } from "@/modules/legal-documents/domain/signature-trace";
+import { insightsOf, sendPlace, sendView } from "@/modules/site-visits/application-insights";
 import { isProgram, minuteGate, parseView, VIEW_MAX_LENGTH } from "@/modules/site-visits/domain/received";
 import { env } from "@/shared/config/env";
 
@@ -7,19 +8,24 @@ import { env } from "@/shared/config/env";
  * A public page was opened (§1126): the message `ui/VisitCounter.tsx` sends, passed on to the club's Application Insights after
  * the answer has gone out.
  *
- * It passes on what the message says and nothing about who sent it: not the address, not the browser, no cookie read. It opens no
- * database and reads no cache, so a page view wakes nothing (`docs/PLATFORM.md`). Every answer is the same empty 204, whether the
- * page was counted or not: there is nothing here for a stranger to learn or to try again.
+ * It passes on what the message says and nothing about who sent it: not the address, not the browser, no cookie read. Only a visit's
+ * first page may ask for the town it came from as well (§NNN): then the reader's address goes to Azure by itself, in a message that
+ * says nothing else (`placeEnvelopeOf`), and is kept by nobody. It opens no database and reads no cache, so a page view wakes nothing
+ * (`docs/PLATFORM.md`). Every answer is the same empty 204, whether the page was counted or not: there is nothing here for a stranger
+ * to learn or to try again.
  *
- * Not asked here is whether the privacy notice describes the counting: the page asks, and draws no counter until it does
- * (`site-visits/on-site.ts`), so no reader's page sends anything before then.
+ * Not asked here is whether the privacy notice describes the counting, or the looking up of a town: the page asks, and draws no counter,
+ * or one that asks for no town, until it does (`site-visits/on-site.ts`), so no reader's page sends anything before then. A message a
+ * stranger writes by hand can have only the stranger's own address looked up; and since a browser too old to say where it is asking from
+ * could be on anybody's page, its visits are counted without a town.
  */
 export const dynamic = "force-dynamic";
 
 /**
- * The most pages one running copy of the server passes on in a minute: eighteen thousand an hour. Azure stops taking pages in at the
- * day's cap, but not exactly: what arrives while it closes is taken in, and billed past the free amount, all the same. So a flood
- * somebody sends on purpose is held here, before it is sent (`docs/AZURE.md`, Part 7).
+ * The most pages one running copy of the server passes on in a minute, each with at most one town asked for beside it: eighteen
+ * thousand an hour. Azure stops taking pages in at the day's cap, but not exactly: what arrives while it closes is taken in, and
+ * billed past the free amount, all the same. So a flood somebody sends on purpose is held here, before it is sent
+ * (`docs/AZURE.md`, Part 7).
  */
 const VIEWS_A_MINUTE = 300;
 const hasRoom = minuteGate(VIEWS_A_MINUTE);
@@ -50,8 +56,9 @@ export async function POST(request: Request): Promise<Response> {
   if (message === null) done.headers.set("connection", "close");
   const view = parseView(message ?? "");
   if (view && hasRoom(Date.now())) {
-    const at = new Date();
-    after(() => sendView(view, insights, { at, baseUrl: env.APP_BASE_URL, role: `site-${env.APP_ENV}` }));
+    const context = { at: new Date(), baseUrl: env.APP_BASE_URL, role: `site-${env.APP_ENV}` };
+    const address = view.place && request.headers.has("sec-fetch-site") ? callerIp(request.headers) : null;
+    after(() => Promise.all([sendView(view, insights, context), address && sendPlace(address, insights, context)]));
   }
   return done;
 }

@@ -35,7 +35,10 @@ beforeEach(() => {
   sent.mockClear();
   vi.stubGlobal("fetch", sent);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 /** The answer, then what the host runs after it. */
 async function post(request: Request) {
@@ -59,6 +62,39 @@ describe("§1126 the address a page tells it was opened", () => {
     expect(JSON.parse(message)[0].data.baseData.properties).toEqual({ page: "/ro/evenimente", source: "google" });
     expect(JSON.parse(message)[0].tags).toEqual({ "ai.cloud.role": "site-qa", "ai.location.ip": "0.0.0.0", "ai.session.id": expect.any(String) });
     for (const secret of ["203.0.113.7", "secret", "iPhone", "Safari"]) expect(message).not.toContain(secret);
+  });
+
+  it("§NNN asks for a visit's town only when its page does, in a second request with the reader's address and nothing else", async () => {
+    // As the club's host writes it: whatever the reader claimed, then the address it saw itself, with the port.
+    vi.stubEnv("WEBSITE_SITE_NAME", "the-clubs-site");
+    const answer = await post(opened('{"page":"/ro/evenimente","start":{"source":"google"},"place":true}', { "x-forwarded-for": "198.51.100.1, 203.0.113.7:51234" }));
+    expect([answer.status, await answer.text()]).toEqual([204, ""]);
+    expect(sent).toHaveBeenCalledTimes(2);
+    const messages = sent.mock.calls.map(([, init]) => String(init?.body));
+    const [view, place] = messages;
+    expect(JSON.parse(view)).toHaveLength(1);
+    expect(JSON.parse(view)[0].data.baseData.properties).toEqual({ page: "/ro/evenimente", source: "google" });
+    expect(view).not.toContain("203.0.113.7");
+    expect(JSON.parse(place)).toHaveLength(1);
+    expect(JSON.parse(place)[0]).toMatchObject({ tags: { "ai.cloud.role": "site-qa", "ai.location.ip": "203.0.113.7" }, data: { baseData: { name: "visit-place" } } });
+    expect(JSON.parse(place)[0].time).toMatch(/:00:00\.000Z$/);
+    for (const other of ["evenimente", "google", "198.51.100.1", "51234", "secret", "iPhone", "Safari", "session"]) expect(place).not.toContain(other);
+  });
+
+  it("§NNN asks for none on a page inside a visit, when the host cannot tell the reader's address, or from a browser that does not say whose page is asking", async () => {
+    await post(opened('{"page":"/ro/evenimente","place":true}'));
+    expect(sent).not.toHaveBeenCalled();
+    state.later = [];
+    await post(opened('{"page":"/ro","start":{"source":"direct"},"place":true}', { "x-forwarded-for": "unknown" }));
+    expect(sent).toHaveBeenCalledTimes(1);
+    expect(String(sent.mock.calls[0][1]?.body)).toContain('"0.0.0.0"');
+    state.later = [];
+    sent.mockClear();
+    const old = opened('{"page":"/ro","start":{"source":"direct"},"place":true}');
+    old.headers.delete("sec-fetch-site");
+    await post(old);
+    expect(sent).toHaveBeenCalledTimes(1);
+    expect(String(sent.mock.calls[0][1]?.body)).toContain('"0.0.0.0"');
   });
 
   it("§1133 gives a visit's number to Azure alone: the same reader's next visit has another, a page inside one none, and the browser is told nothing", async () => {

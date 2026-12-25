@@ -14,9 +14,10 @@ let counted: string | null = null;
  * what a page knows never leaves it. Nothing is stored in the browser and nothing is read from its storage. Draws nothing, and
  * earns being an island because only the browser knows where the reader came from and that a cached page was opened at all.
  *
- * The layout draws it only while the counting is set up and the privacy notice in force describes it (`on-site.ts`).
+ * The layout draws it only while the counting is set up and the privacy notice in force describes it (`on-site.ts`); `places` is the
+ * same notice's word on looking up a visit's town (§NNN).
  */
-export default function VisitCounter() {
+export default function VisitCounter({ places }: { places: boolean }) {
   const pathname = usePathname();
 
   useEffect(() => {
@@ -36,6 +37,7 @@ export default function VisitCounter() {
         first: counted === null,
         refuses: refusesCounting(navigator),
         driven: navigator.webdriver,
+        places,
       });
       if (!view) return;
       counted = address;
@@ -58,7 +60,7 @@ export default function VisitCounter() {
     document.addEventListener("prerenderingchange", count);
     count();
     return stop;
-  }, [pathname]);
+  }, [pathname, places]);
 
   return null;
 }
