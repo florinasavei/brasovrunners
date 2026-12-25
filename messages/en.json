@@ -6321,7 +6321,7 @@
           "ifNot": "If it is not renewed, nothing stops, but Azure charges the card."
         },
         "readAt": "Read from Azure on {date}. What a day cost is whole only the day after.",
-        "off": "The Azure credit is not read here and no alert about it will come: the variable AZURE_BILLING_PROFILE is missing, which only the live site is given (SETUP.md §52)."
+        "off": "The Azure credit is not read here and no alert about it will come: the variable AZURE_BILLING_PROFILE is missing, which only the live site is given."
       },
       "database": {
         "title": "The database — Neon",

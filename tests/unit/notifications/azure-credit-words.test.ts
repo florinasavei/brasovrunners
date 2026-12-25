@@ -58,6 +58,9 @@ describe("§NNN the words of the Azure credit's alerts", () => {
     for (const words of [ro, en]) {
       expect(words).not.toMatch(/undefined|null|NaN|Invalid|—|\{|\}/);
       expect(words.split("\n").length).toBeGreaterThan(1);
+      // The card says them too: a screen's own rule (`i18n/plain-words.test.ts`), which reads the catalogues alone.
+      expect(words).not.toMatch(/§|\.md\b|de obicei|în general|\busually\b|\bgenerally\b|platform/i);
+      for (const line of words.split("\n")) expect(line.length, line).toBeLessThanOrEqual(200);
     }
     // The same facts: every amount said in one is said in the other, in its own way of writing it.
     const amounts = (words: string) => [...words.matchAll(/([\d.,]+) (?:€|USD)/g)].map((found) => found[1].replace(/[.,]/g, ""));
@@ -122,10 +125,10 @@ describe("§NNN the words of the Azure credit's alerts", () => {
     expect(SITUATIONS.firstDays.en).toContain("Azure: this month has already cost 61.00 €");
   });
 
-  it("says what it can no longer read, and where the right to read it is given", () => {
+  it("says what it can no longer read, and who gives the right to read it again", () => {
     expect(SITUATIONS.unread.ro).toContain("Site-ul nu poate citi creditul Azure\nDe luni, 21 dec. 2026, Azure nu spune site-ului cât credit a mai rămas, până când e valabil și cât costă luna.");
     expect(SITUATIONS.unread.en).toContain("Since Monday, 21 Dec 2026, Azure has not told the site how much credit is left, how long it is valid and what the month costs.");
-    expect(SITUATIONS.unread.ro).toContain("și-a pierdut dreptul de a citi facturarea Azure a clubului. SETUP.md §52 spune cum se dă din nou.");
+    expect(SITUATIONS.unread.ro).toContain("„not-allowed” înseamnă că site-ul și-a pierdut dreptul de a citi, iar cine are contul Azure al clubului i-l dă din nou.");
     // One refused alone is not a right that was lost.
     expect(SITUATIONS.unreadCosts.ro).toContain("Site-ul nu poate citi din Azure cât costă luna\n");
     expect(SITUATIONS.unreadCosts.ro).toContain("Restul se citește, deci dreptul e la locul lui.");

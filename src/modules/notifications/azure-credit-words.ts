@@ -7,7 +7,8 @@ import { type NoticeWords, plainNotice } from "./plain-notice";
 
 /**
  * The words of the Azure credit's alerts (§NNN), one source for the email and for «Setări» → «Costuri», which shows each while it is
- * true. Romanian and English, in the language of the reader's own row; every amount and date is Azure's answer, never typed here.
+ * true: so they keep the backoffice's rule for what a screen says (§511), no file and no §-number. Romanian and English, in the
+ * language of the reader's own row; every amount and date is Azure's answer, never typed here.
  */
 
 /** Where a month's money went, as the card and the emails name it. */
@@ -128,14 +129,14 @@ export function azureAlertWords(alert: AzureAlert, view: AzureCreditView, locale
           subject: `Azure: the credit does not cover ${gap}`,
           paragraphs: [
             `Azure has costs of ${gap} that are not taken from the credit. That amount may be charged to the card.`,
-            "It is usually something no credit ever pays for: a product from the Azure Marketplace or a support plan. Look for it in Azure under “Cost analysis” and switch it off if you do not need it.",
+            "No credit pays for a product from the Azure Marketplace or for a support plan: look in Azure under “Cost analysis”, and switch off what you do not need.",
           ],
         }
       : {
           subject: `Azure: creditul nu acoperă ${gap}`,
           paragraphs: [
             `Azure are costuri de ${gap} care nu se iau din credit. Suma aceasta poate ajunge pe card.`,
-            "De obicei e ceva ce niciun credit nu plătește: un produs din Azure Marketplace sau un plan de suport. Caută-l în Azure la „Cost analysis” și oprește-l dacă nu îți trebuie.",
+            "Niciun credit nu plătește un produs din Azure Marketplace sau un plan de suport: caută în Azure, la „Cost analysis”, și oprește ce nu îți trebuie.",
           ],
         };
   }
@@ -202,19 +203,19 @@ export function azureAlertWords(alert: AzureAlert, view: AzureCreditView, locale
     ? {
         subject: all ? "The site cannot read the Azure credit" : `The site cannot read from Azure ${parts}`,
         paragraphs: [
-          `Since ${day(alert.since)}, Azure has not told the site ${parts}. “Costs” shows what was read last, and the alerts about the credit may not come.`,
+          `Since ${day(alert.since)}, Azure has not told the site ${parts}. While that is so, the alerts about the credit may not come.`,
           all
-            ? "Most often the site has lost its right to read the club's Azure billing. SETUP.md §52 says how it is given again."
-            : "The rest is read, so the site still has its right. “Costs” says what Azure answers, and SETUP.md §52 what it means.",
+            ? "“Costs” shows the figures read last and the reason: “not-allowed” means that the site has lost its right to read, and whoever has the club's Azure account gives it again."
+            : "“Costs” shows the figures read last and the reason. The rest is read, so the site still has its right.",
         ],
       }
     : {
         subject: all ? "Site-ul nu poate citi creditul Azure" : `Site-ul nu poate citi din Azure ${parts}`,
         paragraphs: [
-          `De ${day(alert.since)}, Azure nu spune site-ului ${parts}. Pe „Costuri” vezi ce s-a citit ultima dată, iar alertele despre credit s-ar putea să nu vină.`,
+          `De ${day(alert.since)}, Azure nu spune site-ului ${parts}. Cât timp e așa, alertele despre credit s-ar putea să nu vină.`,
           all
-            ? "Cel mai des, site-ul și-a pierdut dreptul de a citi facturarea Azure a clubului. SETUP.md §52 spune cum se dă din nou."
-            : "Restul se citește, deci dreptul e la locul lui. „Costuri” spune ce răspunde Azure, iar SETUP.md §52 ce înseamnă.",
+            ? "Pe „Costuri” sunt cifrele citite ultima dată și motivul: „not-allowed” înseamnă că site-ul și-a pierdut dreptul de a citi, iar cine are contul Azure al clubului i-l dă din nou."
+            : "Pe „Costuri” sunt cifrele citite ultima dată și motivul. Restul se citește, deci dreptul e la locul lui.",
         ],
       };
 }

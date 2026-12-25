@@ -6321,7 +6321,7 @@
           "ifNot": "Dacă nu îl reînnoiești, nimic nu se oprește, dar Azure ia banii de pe card."
         },
         "readAt": "Citit de la Azure {date}. Costul unei zile apare întreg abia a doua zi.",
-        "off": "Creditul Azure nu se citește aici și nu vine nicio alertă despre el: lipsește variabila AZURE_BILLING_PROFILE, care se pune doar pe site-ul live (SETUP.md §52)."
+        "off": "Creditul Azure nu se citește aici și nu vine nicio alertă despre el: lipsește variabila AZURE_BILLING_PROFILE, care se pune doar pe site-ul live."
       },
       "database": {
         "title": "Baza de date — Neon",

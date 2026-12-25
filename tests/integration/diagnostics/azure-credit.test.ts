@@ -179,7 +179,7 @@ describe("§NNN the day's look at the Azure credit", () => {
     expect(await look(azure, day(4))).toEqual({ looked: true, queued: 2 });
     expect(await look(azure, day(5))).toEqual({ looked: true, queued: 0 });
     const text = (await emails()).map((row) => (row.payloadJson as { text: string }).text).join("\n");
-    expect(text).toContain("SETUP.md §52");
+    expect(text).toContain("cine are contul Azure al clubului i-l dă din nou");
   });
 
   it("starts again from a row it cannot read, and from one a person emptied", async () => {

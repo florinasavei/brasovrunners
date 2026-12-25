@@ -212,8 +212,8 @@ describe("§NNN «Azure: mai ai X din credit»", () => {
 
   it("is one quiet line on the test site, and nothing away from Azure", async () => {
     // True on the live site too, on the day somebody deletes the variable there.
-    expect(text(await render("ro", "off"))).toBe("Creditul Azure nu se citește aici și nu vine nicio alertă despre el: lipsește variabila AZURE_BILLING_PROFILE, care se pune doar pe site-ul live (SETUP.md §52).");
-    expect(text(await render("en", "off"))).toBe("The Azure credit is not read here and no alert about it will come: the variable AZURE_BILLING_PROFILE is missing, which only the live site is given (SETUP.md §52).");
+    expect(text(await render("ro", "off"))).toBe("Creditul Azure nu se citește aici și nu vine nicio alertă despre el: lipsește variabila AZURE_BILLING_PROFILE, care se pune doar pe site-ul live.");
+    expect(text(await render("en", "off"))).toBe("The Azure credit is not read here and no alert about it will come: the variable AZURE_BILLING_PROFILE is missing, which only the live site is given.");
     expect(await render("ro", null)).toBe("");
   });
 });
