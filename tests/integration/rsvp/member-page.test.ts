@@ -201,7 +201,7 @@ describe("§831 «Cine vine» marks the members who show their name", () => {
     await answers(id);
     reads.rsvps.length = 0;
     const html = await draw(slug);
-    expect(text(html)).toContain("Confirmă prezența (opțional) · 4 vin · 3 membri");
+    expect(text(html)).toContain("Confirmă prezența · 4 vin · 3 membri");
     expect(factsLink(html)).toBe("4 vin · 3 membri · vezi cine");
     expect(text(html)).toContain("Cine vine (4)");
     // From the page's one read of the answers, as before: the members came with it.
@@ -213,7 +213,7 @@ describe("§831 «Cine vine» marks the members who show their name", () => {
     await answerRsvp(db, id, remembered("ana@example.test", { displayName: "Ana", showName: true, clubMember: true }), at(1));
     const one = await draw(slug);
     expect(factsLink(one)).toBe("1 vine · 1 membru · vezi cine");
-    expect(text(one)).toContain("Confirmă prezența (opțional) · 1 vine · 1 membru");
+    expect(text(one)).toContain("Confirmă prezența · 1 vine · 1 membru");
     for (let n = 2; n <= 20; n += 1) await answerRsvp(db, id, remembered(`m${n}@example.test`, { clubMember: true }), at(n));
     fakeNextCache.reset();
     expect(factsLink(await draw(slug))).toBe("20 vin · 20 de membri · vezi cine");
@@ -235,7 +235,7 @@ describe("§831 «Cine vine» marks the members who show their name", () => {
     await answers(id);
     language = "en";
     const html = await draw(slug);
-    expect(text(html)).toContain("Confirm you're coming (optional) · 4 coming · 3 members");
+    expect(text(html)).toContain("Confirm you're coming · 4 coming · 3 members");
     expect(factsLink(html)).toBe("4 coming · 3 members · see who");
     expect(text(html)).toContain("Members among them: 3 members.");
     expect(marks(html)).toBe(2);

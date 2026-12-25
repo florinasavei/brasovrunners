@@ -7,7 +7,7 @@ import type { EditableEvent } from "@/modules/content/events/repository";
 import { PANEL_GLYPHS } from "@/shared/ui/panel-glyphs";
 
 /**
- * §811 («Vin!» part 1) — what the page and the editor draw: the box «Confirmă prezența (opțional)» (the typed form, its outcomes, the small fold «Nu mai vin»,
+ * §811 («Vin!» part 1) — what the page and the editor draw: the box «Confirmă prezența» (the typed form, its outcomes, the small fold «Nu mai vin»,
  * the anti-bot widget only when the club switched it on), the fold «Cine vine (N)» under it (§825) with the names that may be shown and none of the addresses,
  * the club's tick in the registration card (a real tick box, never a toggle), and the read-only fold of answers by role. The service
  * and the gate are proved in `tests/integration/rsvp/` and `domain.test.ts`; the whole journey in `tests/e2e/rsvp.spec.ts`.
@@ -29,7 +29,7 @@ vi.mock("next-intl/server", async () => {
 });
 vi.mock("@/i18n/navigation", async () => {
   const { createElement: h } = await import("react");
-  return { Link: ({ href, children }: { href: string; children: unknown }) => h("a", { href: typeof href === "string" ? href : "/" }, children as string), getPathname: () => "/" };
+  return { Link: ({ href, children }: { href: string; children: unknown }) => h("a", { href: typeof href === "string" ? href : "/" }, children as string), getPathname: ({ href }: { href: { pathname: string; params: { slug: string } } }) => href.pathname.replace("[slug]", href.params.slug) };
 });
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined, set: () => {}, delete: () => {} }), headers: async () => new Headers() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }), notFound: () => {}, redirect: () => {} }));
@@ -92,12 +92,12 @@ beforeEach(() => {
   state.rsvps = { count: 0, names: [], others: 0 };
 });
 
-describe("§811 the box «Confirmă prezența (opțional)» — the typed form", () => {
+describe("§811 the box «Confirmă prezența» — the typed form", () => {
   it("is a named fold at #vin: the heading, the one line, the address, the optional name, the tick, the button — in Română", async () => {
     const markup = await box();
     expect(markup).toContain('id="vin"');
     expect(markup).toContain('data-testid="rsvp-box"');
-    expect(markup).toMatch(/<h2[^>]*>(?:<svg[\s\S]*?<\/svg>)?Confirmă prezența \(opțional\)/);
+    expect(markup).toMatch(/<h2[^>]*>(?:<svg[\s\S]*?<\/svg>)?Confirmă prezența/);
     // §825: said in words that it is not a registration, and no longer promising the list it does not hold.
     expect(markup).toContain("Nu e o înscriere: ne ajută să știm câți venim.");
     expect(markup).not.toContain("vezi cine mai vine");
@@ -114,7 +114,7 @@ describe("§811 the box «Confirmă prezența (opțional)» — the typed form",
 
   it("says it in English too", async () => {
     const markup = await box(null, "en");
-    expect(markup).toContain("Confirm you&#x27;re coming (optional)");
+    expect(markup).toContain("Confirm you&#x27;re coming");
     expect(markup).toContain("This is not a registration: it helps us know how many of us are coming.");
     expect(markup).toContain("I want my name to show");
     expect(markup).toContain("I&#x27;m coming!");
@@ -204,7 +204,24 @@ describe("§811 the box «Confirmă prezența (opțional)» — the typed form",
  * §812 — the card is a closed fold, like «Condiții de participare» (the owner, 2026-10-19: «Asta ar trebui să fie collapsed»): one
  * `<details>` at `#vin`, a real h2 in its summary, the count on its line, open only when the address carries an answer to read.
  */
-describe("§812 the card «Confirmă prezența (opțional)» is a closed fold with its count on the line", () => {
+describe("§1135 the card links the declaration", () => {
+  const signing = async (outcome: ComponentProps<typeof RsvpBox>["outcome"], declaration: boolean) =>
+    html(await RsvpBox({ locale: "ro", slug: "alergarea-de-joi", eventId: "11111111-1111-4111-8111-111111111111", renderedAt: RENDERED_AT, outcome, declaration }));
+
+  it("«Semnează declarația» leads to the signing page, under the form and under the answer just sent", async () => {
+    for (const outcome of [null, "sent"] as const) {
+      expect(await signing(outcome, true)).toMatch(/<a[^>]*href="\/events\/alergarea-de-joi\/declaration"[^>]*>(?:<svg[\s\S]*?<\/svg>)?Semnează declarația</);
+    }
+  });
+
+  it("is absent where the page offers no declaration, and the heading no longer says «(opțional)»", async () => {
+    const markup = await signing(null, false);
+    expect(markup).not.toContain("Semnează declarația");
+    expect(markup).not.toContain("Confirmă prezența (opțional)");
+  });
+});
+
+describe("§812 the card «Confirmă prezența» is a closed fold with its count on the line", () => {
   const detailsTag = (markup: string) => /<details\b[^>]*>/.exec(markup)?.[0] ?? "";
   const lineOf = (markup: string) => /data-testid="rsvp-summary-line"[^>]*>([^<]*)</.exec(markup)?.[1] ?? "";
   const summaryOf = (markup: string) => /<summary\b[\s\S]*?<\/summary>/.exec(markup)?.[0] ?? "";
@@ -224,7 +241,7 @@ describe("§812 the card «Confirmă prezența (opțional)» is a closed fold wi
 
   it("says «Fii primul care confirmă» on its line while nobody has answered — no «0 vin»", async () => {
     const summary = summaryOf(await box());
-    expect(summary).toContain("Confirmă prezența (opțional)");
+    expect(summary).toContain("Confirmă prezența");
     expect(summary).toContain(" · Fii primul care confirmă");
     expect(summary).not.toContain("Vii?");
     expect(summary).not.toMatch(/\b0 vin/);
@@ -238,7 +255,7 @@ describe("§812 the card «Confirmă prezența (opțional)» is a closed fold wi
     state.rsvps = { count: 25, names: [], others: 25 };
     expect(lineOf(await box())).toBe(" · 25 vin");
     expect(lineOf(await box(null, "en"))).toBe(" · 25 coming");
-    expect(summaryOf(await box(null, "en"))).toContain("Confirm you&#x27;re coming (optional)");
+    expect(summaryOf(await box(null, "en"))).toContain("Confirm you&#x27;re coming");
     expect(summaryOf(await box(null, "en"))).toContain("coming");
     // The names, when ticked, are in the fold under the card (§825) — never on the bar, never in the card.
     state.rsvps = { count: 3, names: ["Ana Popescu"], others: 2 };
@@ -254,7 +271,7 @@ describe("§812 the card «Confirmă prezența (opțional)» is a closed fold wi
   it("says nothing about the count while the database is away — a count that cannot be asked is not zero", async () => {
     state.rsvps = null;
     const markup = await box();
-    expect(summaryOf(markup)).toContain("Confirmă prezența (opțional)");
+    expect(summaryOf(markup)).toContain("Confirmă prezența");
     expect(markup).not.toContain('data-testid="rsvp-summary-line"');
     expect(markup).not.toContain("Fii primul");
   });
