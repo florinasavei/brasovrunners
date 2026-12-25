@@ -9,6 +9,7 @@ import { sportsEventJsonLd } from "@/modules/events/structured-data";
 import EventPageView from "@/modules/events/ui/EventPageView";
 import { absoluteUrl, eventPageUrl } from "@/modules/events/share-links";
 import { datedOrNull } from "@/modules/events/domain/dated";
+import { hasPassed, nextAfter } from "@/modules/events/domain/next-event";
 import { registrationState } from "@/modules/events/domain/registration-window";
 import {
   cachedCurrentApprovedDocument,
@@ -17,6 +18,7 @@ import {
   cachedPublishedTranslations,
   cachedRouteElevation,
   cachedRsvpDescribed,
+  cachedUpcomingEvents,
 } from "@/modules/public-cache/reads";
 import { readRouteGpx } from "@/modules/events/domain/route-gpx";
 import { isStorageConfigured } from "@/modules/media/storage";
@@ -231,6 +233,13 @@ export default async function EventDetailPage({ params, query, canEdit = false, 
   */
   const raffleOpen = membersOnly ? false : await readOrWhileAway(() => cachedRaffleSignUpOpen(event.id, now), false);
   if (raffleOpen && event.startsAt) await holdPageUntil([raffleSignUpEndsAt({ startsAt: event.startsAt, endsAt: event.endsAt ?? null, timezone: event.timezone }) ?? event.startsAt], now);
+  /*
+    «Următoarea alergare» (§1140): once the event has passed, its page leads to the next date of its series, else to the club's next run
+    — read from the listing's own cached list, so nothing more is asked of the database, and the page is made again when that one starts.
+    Never on a members' event, whose zone has its own next run (§830); while the database is away the box is simply not drawn.
+  */
+  const nextRun = !membersOnly && hasPassed(event, now) ? nextAfter(event, await readOrWhileAway(() => cachedUpcomingEvents(locale, now), []), now) : null;
+  if (nextRun) await holdPageUntil([nextRun.startsAt], now);
   const volunteerRoleNames = volunteerOffer
     ? // A name once, though the same role may stand in two categories (§774): the box says what is needed, the page says where.
       openRoleNames(volunteerOffer.roles, locale)
@@ -300,6 +309,7 @@ export default async function EventDetailPage({ params, query, canEdit = false, 
           volunteers: volunteerRoleNames.length > 0 && volunteerOffer && advertised ? { roleNames: volunteerRoleNames, clubOnly: volunteerOffer.access === "MEMBERS" } : null,
           volunteersList,
           raffle: raffleOpen,
+          nextRun,
         }}
       />
     </Container>

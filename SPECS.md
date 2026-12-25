@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.05-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.06-2026-12-25 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.05-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.06-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -695,6 +695,7 @@ coffee is run on nothing.
 52. Given the calendar's year, when it renders, then two pills offer «Pe scurt» (`/calendar/YYYY`) and «Toate datele» (`/calendar/YYYY/list`): the first shows each month's weekly series as one line — its weekdays, its hour when every date shares one, its title and its number of dates — linking to its next date, and every other date whole on its day; the second shows every date; in both the month boxes stand in columns without gaps (2026-10-28, `DECISIONS.md` §860).
 53. Given an internal event whose window is open and whose «Înscrieri publice deschise» is unticked, when the calendar feed, the event's `.ics` or Google's add-event link is built, then registration's line is the page's «Înscrierile pe site sunt oprite de organizatori.» / “Registration on the site has been stopped by the organizers.”, with no address of the form; before and after the window the dates speak as before, and ticked again the line is open with the form's address (2026-11-04, `DECISIONS.md` §906).
 54. Amending criterion 53 in the sentence it quotes. Given an internal event whose window is open and whose «Înscrieri publice deschise» is unticked, when the calendar feed, the event's `.ics` or Google's add-event link is built, then registration's line is «Înscrierile pe site sunt închise momentan.» / “Registration on the site is closed for now.” — or the club's own sentence for the event in the reader's language, when it wrote one — with no address of the form (2026-11-16, `DECISIONS.md` §948).
+55. Given a published event that has passed — marked completed, or its end is behind, or, with no end typed, the midnight after its day in its own time zone; a cancelled date alike; one whose date or hour is still to be announced only when marked — when its public page renders, then before its title it names the next date of its own series (criterion 9) that is still going ahead and has not started, else the club's next group run or race: the day, the hour, the name in the reader's language and one link to its page. An event still ahead, a members' event and the draft preview carry none, and a draft, a members' run or a date to be announced is never named. Verification: unit `tests/unit/events/next-after.test.ts`, integration `tests/integration/events/next-run-on-a-passed-page.test.ts` (2026-12-25, `DECISIONS.md` §1140).
 
 **Verification:** integration `events/publication.test.ts`; e2e `event-cancelled.spec.ts`
 
