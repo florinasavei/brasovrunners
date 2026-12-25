@@ -157,6 +157,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.03` | the Azure card gives Azure twenty seconds (§1137) |
 | `BR-V6.02` | «Costuri» begins with the club's Azure credit and writes to the administrators before the card pays (§1136) |
 | `BR-V6.01` | «Confirmă prezența» without «(opțional)», with the declaration's link in it (§1135) |
 | `BR-V6.00` | «Statistici»: how much the site is read, for anyone, once the club approves and publishes it; one page in Azure shows the site at a glance (§1134) |

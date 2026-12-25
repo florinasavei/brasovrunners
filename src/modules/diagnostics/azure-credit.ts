@@ -52,7 +52,7 @@ const ARM = "https://management.azure.com";
 const CLIENT_TYPE = "br-azure-credit";
 /**
  * One sign-in, then the three at once, which take Azure three to five seconds; on a server that had only just started, eight were not enough
- * (§NNN). On the page only the card waits, behind its own boundary, and the jobs' monitor gives up after half a minute.
+ * (§1137). On the page only the card waits, behind its own boundary, and the jobs' monitor gives up after half a minute.
  */
 const PATIENCE_MS = 20_000;
 /** An hour, as Vercel's month is kept (§479): Azure itself fills the figures in a few times a day. */
