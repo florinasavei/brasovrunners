@@ -74,7 +74,7 @@ export default async function RsvpBox({
    * «N vin până acum» and this card say one number from one read. Absent, the box reads them itself; `null` is «the database is away».
    */
   rsvps?: PublicRsvps | null;
-  /** «Semnează declarația» at the foot of the card (§NNN): only while the page's own offer can be signed now (`readDeclarationDoors`). */
+  /** «Semnează declarația» at the foot of the card (§1135): only while the page's own offer can be signed now (`readDeclarationDoors`). */
   declaration?: boolean;
 }) {
   const t = await getTranslations("Event");
@@ -258,7 +258,7 @@ export default async function RsvpBox({
             </RsvpRemembered>
           )}
 
-          {/* Under every state of the card — the form, «Tu vii ✓», the answer just sent: who comes signs from here too (§NNN). */}
+          {/* Under every state of the card — the form, «Tu vii ✓», the answer just sent: who comes signs from here too (§1135). */}
           {declaration && (
             <Box sx={{ mt: 1.5 }} data-testid="rsvp-declaration">
               <CardDoor

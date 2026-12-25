@@ -204,7 +204,7 @@ describe("§811 the box «Confirmă prezența» — the typed form", () => {
  * §812 — the card is a closed fold, like «Condiții de participare» (the owner, 2026-10-19: «Asta ar trebui să fie collapsed»): one
  * `<details>` at `#vin`, a real h2 in its summary, the count on its line, open only when the address carries an answer to read.
  */
-describe("§NNN the card links the declaration", () => {
+describe("§1135 the card links the declaration", () => {
   const signing = async (outcome: ComponentProps<typeof RsvpBox>["outcome"], declaration: boolean) =>
     html(await RsvpBox({ locale: "ro", slug: "alergarea-de-joi", eventId: "11111111-1111-4111-8111-111111111111", renderedAt: RENDERED_AT, outcome, declaration }));
 
