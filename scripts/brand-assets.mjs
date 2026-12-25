@@ -163,6 +163,49 @@ for (const { name, source, pad } of lockOnly ? [] : SQUARES) {
 }
 
 /*
+  The channels' banners, in `public/brand/banner/` (§NNN; the owner, 2026-12-14: «I also want a facebook and youtube banner
+  but for here in the repo», «same as the watermark for youtube»): the white lockup (`logo.lockup.onDark`) on the primary, its
+  ink (`logo.lockup.ink`) fitted inside the part every screen shows, centred. The trail, its waypoints and the altitude are
+  black, as the designer's own file on blue has them (`BANNER_BLACK`): a group the drawing does not name stays as it is, so a
+  fork's logo is drawn as its club drew it. YouTube's 2560 × 1440, whose middle 1546 × 423 is all a phone shows; Facebook's
+  1640 × 624 — the frame «PR Kit»'s cover is drawn in (`FACEBOOK_COVER`) — the logo 760 wide, the slider's start there
+  (`COVER_MARGIN.start`, 440 a side), inside the middle a phone shows. Named from the slug, as the kit's files are.
+*/
+const BANNER_BLACK = ["trail", "waypoint-b", "waypoint-v", "waypoint-r", "altitude-960"];
+const BANNERS = [
+  { kind: "youtube-banner", width: 2560, height: 1440, box: { width: 1546 * 0.85, height: 423 * 0.85 } },
+  { kind: "facebook-cover", width: 1640, height: 624, box: { width: 1640 - 2 * 440, height: 624 } },
+];
+if (!lockOnly) {
+  const club = clubConfig(root);
+  await rm(path.join(root, "public/brand/banner"), { recursive: true, force: true });
+  await mkdir(path.join(root, "public/brand/banner"), { recursive: true });
+  const text = BANNER_BLACK.reduce(
+    // A stroked group turns its stroke black, a filled one its fill.
+    (svg, id) =>
+      svg.replace(new RegExp(`<g id="${id}"([^>]*)>`), (_, attributes) =>
+        attributes.includes("stroke=")
+          ? `<g id="${id}"${attributes.replace(/stroke="[^"]*"/, 'stroke="#000000"')}>`
+          : `<g id="${id}"${attributes.replace(/\s*fill="[^"]*"/, "")} fill="#000000">`,
+      ),
+    (await readFile(path.join(root, "public", club.logo.lockup.onDark), "utf8")).replace(/<\?xml[^>]*>/, ""),
+  );
+  const [, , inkWidth, inkHeight] = club.logo.lockup.ink.split(/[\s,]+/).map(Number);
+  for (const { kind, width, height, box } of BANNERS) {
+    const scale = Math.min(box.width / inkWidth, box.height / inkHeight);
+    const [w, h] = [inkWidth * scale, inkHeight * scale];
+    const inner = text
+      .replace(/viewBox="[^"]+"/, `viewBox="${club.logo.lockup.ink}"`)
+      .replace(/<svg\b/, `<svg x="${(width - w) / 2}" y="${(height - h) / 2}" width="${w}" height="${h}" overflow="visible"`);
+    const banner = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${colours.primary}"/>${inner}</svg>\n`;
+    const png = await sharp(Buffer.from(banner)).png({ compressionLevel: 9 }).toBuffer();
+    const name = `${club.slug}-${kind}-${width}x${height}.png`;
+    await writeFile(path.join(root, "public/brand/banner", name), png);
+    console.log(`${name}: ${(png.byteLength / 1024).toFixed(1)} KiB`);
+  }
+}
+
+/*
   The «PR Kit»'s logo files (§1015; the owner, 2026-11-20: «also put them in the backoffice website and call it "PR Kit" so we
   can download it at any time»), in `public/brand/kit/`: the whole logo and its emblem, each in the palette's primary, in white
   and in black — the club's own SVG, 200 mm wide with its height written out, and a transparent PNG 4000 pixels wide drawn from
