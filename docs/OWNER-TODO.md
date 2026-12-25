@@ -197,12 +197,12 @@ it is the authority, this is the summary):
     production: the club approves a privacy notice naming Microsoft as email provider, database host and members' sign-in.
     **The sites and the databases moved: both sites answer from Azure since 2026-12-24 at 07:41, and production's database is there since
     12:14 the same day, QA's since 2026-12-17** (`docs/AZURE.md` Part 3, and Part 2 § Production's move). Done with it: both sites' settings, GitHub's
-    identities, the privacy notice on production, which covers the visits, the database and the site, the DNS records, the jobs, and
-    «Cancel Pro» on Vercel. **Left, the owner's own:** (a) before 1 January 2027, Neon to its Free plan, in Neon's console: no site reads it any
-    more; (b) by 7 January 2027, a yes to delete the old data on Neon and the move's dump files, as the privacy notice promises; (c) then, on
-    «Setări» → «Costuri» of each site, «Planul Vercel (găzduirea)» on Hobby and «Planul Neon (baza de date)» on Free, so that the page says what is
-    paid; (d) about 2 January, once Vercel answers again, the new database's address on production's project there, or the spare
-    cannot serve (`docs/AZURE.md` Part 3 § The seat).
+    identities, the privacy notice on production, which covers the visits, the database and the site, the DNS records, the jobs,
+    «Cancel Pro» on Vercel, Neon on its Free plan, and both plans named on «Setări» → «Costuri» of the live site (the last two on 2026-12-24, late).
+    **Left, the owner's own:** (a) by 7 January 2027, a yes to delete the old data on Neon and the move's dump files, as the privacy notice
+    promises; (b) about 2 January, once Vercel answers again, the new database's address on production's project there, or the spare
+    cannot serve (`docs/AZURE.md` Part 3 § The seat); (c) every year, the Azure credit renewed, or the card pays: in 2027 from 5 October to 4 November
+    (`SETUP.md` §52, step 4). The live site writes when it is time.
 
 **The values behind items 10 and 11 are in `.env.local` and in each site's settings on Azure**, never in
 this repository — it is public, and `yarn secrets:check` blocks a commit that carries one. The

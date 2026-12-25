@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import { hasLocale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { getDb } from "@/db/client";
 import { countForm } from "@/i18n/count-form";
 import { formatCalendarDay } from "@/i18n/dates";
@@ -35,6 +35,7 @@ import {
   type ServiceId,
   type ServiceRow,
 } from "@/modules/diagnostics/platform-plans";
+import { azureCreditForCosts, hasAzure } from "@/modules/diagnostics/azure-credit";
 import { readDatabaseSizeBytes } from "@/modules/diagnostics/database-size";
 import { readNeonConsumption, readNeonLimits, readNeonPreviousPeriod } from "@/modules/diagnostics/neon";
 import { readNeonPlan } from "@/modules/diagnostics/neon-plan";
@@ -43,6 +44,7 @@ import { domainRenewal } from "@/modules/diagnostics/domain/domain-renewal";
 import { readNeonBudget } from "@/modules/diagnostics/neon-budget";
 import { readMonthCosts } from "@/modules/diagnostics/month-costs-read";
 import { CARET_SX, ROW_BODY_SX, SERVICE_GLYPH, SEVERITY_CHIP } from "@/modules/diagnostics/ui/cost-rows";
+import AzureCreditPanel, { AzureCreditWaiting } from "@/modules/diagnostics/ui/AzureCreditPanel";
 import MonthCostsPanel from "@/modules/diagnostics/ui/MonthCostsPanel";
 import NeonBudgetPanel from "@/modules/diagnostics/ui/NeonBudgetPanel";
 import NeonLimitsPanel from "@/modules/diagnostics/ui/NeonLimitsPanel";
@@ -120,7 +122,8 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
  * was); each card keeps its own `mayEdit` and each action asserts its own predicate (§450).
  * Every price is quoted from `docs/PLATFORM.md` with the date it was checked (`AGENTS.md` §1.2).
  *
- * The month's total is the page's answer and stays open at the top; every card under it is a fold,
+ * The Azure credit the site runs on (§1136) and the month's total are the page's two answers and stay
+ * open at the top; every card under them is a fold,
  * closed on arrival with its value on its line, and the two lists — the providers' month and the
  * services one by one — are the house's row folds (`diagnostics/ui/cost-rows.ts`), so the page reads
  * as a list of facts before anything is opened.
@@ -401,7 +404,15 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
       </Box>
 
       {/*
-        The club's money page (§479): the month's total first, straight under the tabs (§511) —
+        What the site runs on, before what the card pays (§1136, amending §511): the Azure credit left, and whatever about it needs a
+        person. Alone behind a boundary: the first answer of an hour takes Azure some seconds, and nothing else here waits for it.
+      */}
+      <Suspense fallback={env.AZURE_BILLING_PROFILE ? <AzureCreditWaiting /> : null}>
+        <AzureCreditPanel locale={locale} credit={azureCreditForCosts(db, now)} now={now} />
+      </Suspense>
+
+      {/*
+        The club's money page (§479): the month's total, one line (§511) —
         one figure, what the month will have cost by its end — then each provider so far and
         projected, because that is what a treasurer opens Costuri for.
       */}
@@ -411,6 +422,7 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
         totals={month.totals}
         reasons={month.reasons}
         deeplConfigured={isTranslationConfigured(env)}
+        azureApart={hasAzure()}
       />
 
       {/*

@@ -1,3 +1,4 @@
+import { azureProof, azureToken } from "@/infrastructure/azure/identity";
 import type { Env } from "@/shared/config/env";
 import { insightsOf } from "./application-insights";
 import { type AnswerTable, visitsQuery, type VisitsReport, visitsReport } from "./domain/report";
@@ -6,10 +7,8 @@ import { type AnswerTable, visitsQuery, type VisitsReport, visitsReport } from "
  * Reads the visits back for «Vizitatori» (§1126) and for the site's own page «Statistici» (§1134), read-only, from the club's own
  * Application Insights.
  *
- * **No password anywhere.** The site's host signs a short statement of who this deployment is (Vercel's OIDC token, on every request
- * in `x-vercel-oidc-token`); Microsoft trusts it for one identity of the club's (`AZURE_VISITS_READER_CLIENT_ID`), whose only right
- * is to read this one resource, and gives a token for it. On Azure App Service the site carries that identity itself and asks for the
- * token at an address only it can reach (§1127). Neither is written down, logged or kept.
+ * **No password anywhere**: the site proves who it is by its host's own word (`infrastructure/azure/identity.ts`) and asks as an
+ * identity of the club's (`AZURE_VISITS_READER_CLIENT_ID`) that may read and change nothing.
  *
  * «Vizitatori» asks each time it is opened and keeps nothing: «now» is worth something only while it is true, the questions are
  * free and its readers are a handful. «Statistici», which anybody may open, asks once an hour at most and keeps the answer
@@ -24,21 +23,6 @@ const API = "https://api.applicationinsights.io";
 /** Azure answers this question in about a second; a page that waits longer says so instead. */
 const PATIENCE_MS = 12_000;
 
-/** Microsoft's own number for a refusal, `AADSTS700213`: enough to look it up, and nothing of the message around it. */
-function refusalCode(body: { error?: string; error_description?: string }, status: number): string {
-  return /AADSTS\d+/.exec(body.error_description ?? "")?.[0] ?? body.error ?? String(status);
-}
-
-/** How the site proves who it is: App Service's address for tokens and the key to it, or the statement Vercel signed. */
-type Proof = { statement: string } | { endpoint: string; key: string };
-
-function proofOf(hostToken: string | null): Proof | null {
-  // First, because only Vercel writes that header itself: on Azure whoever asks for the page may send one.
-  const { IDENTITY_ENDPOINT: endpoint, IDENTITY_HEADER: key } = process.env;
-  if (endpoint && key) return { endpoint, key };
-  return hostToken ? { statement: hostToken } : null;
-}
-
 /** The resource to ask and the identity to ask it as, or null while any of the three variables is missing. */
 function askedOf(env: Reader): { appId: string; tenant: string; clientId: string } | null {
   const appId = insightsOf(env.APPLICATIONINSIGHTS_CONNECTION_STRING)?.appId;
@@ -48,26 +32,7 @@ function askedOf(env: Reader): { appId: string; tenant: string; clientId: string
 
 /** Whether this host can ask by itself, with nothing from a request: a page that is the same for everybody has no request to read. */
 export function readsVisitsByItself(env: Reader): boolean {
-  return askedOf(env) !== null && proofOf(null) !== null;
-}
-
-function askForToken(tenant: string, clientId: string, proof: Proof, signal: AbortSignal, fetchImpl: typeof fetch): Promise<Response> {
-  if ("endpoint" in proof) {
-    const question = new URLSearchParams({ resource: API, "api-version": "2019-08-01", client_id: clientId });
-    return fetchImpl(`${proof.endpoint}?${question}`, { headers: { "x-identity-header": proof.key }, signal });
-  }
-  return fetchImpl(`https://login.microsoftonline.com/${tenant}/oauth2/v2.0/token`, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: clientId,
-      client_assertion: proof.statement,
-      client_assertion_type: "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
-      grant_type: "client_credentials",
-      scope: `${API}/.default`,
-    }),
-    signal,
-  });
+  return askedOf(env) !== null && azureProof(null) !== null;
 }
 
 export async function readVisits(
@@ -79,17 +44,16 @@ export async function readVisits(
 ): Promise<VisitsAnswer> {
   const asked = askedOf(env);
   if (!asked) return { ok: false, reason: "unconfigured" };
-  const proof = proofOf(hostToken);
+  const proof = azureProof(hostToken);
   if (!proof) return { ok: false, reason: "no-identity" };
   const signal = AbortSignal.timeout(patienceMs);
   try {
-    const signIn = await askForToken(asked.tenant, asked.clientId, proof, signal, fetchImpl);
-    const signedIn = (await signIn.json().catch(() => ({}))) as { access_token?: string; error?: string; error_description?: string };
-    if (!signIn.ok || !signedIn.access_token) return { ok: false, reason: refusalCode(signedIn, signIn.status) };
+    const signedIn = await azureToken({ tenant: asked.tenant, clientId: asked.clientId, resource: API, proof, signal, fetchImpl });
+    if (!signedIn.ok) return signedIn;
 
     const answer = await fetchImpl(`${API}/v1/apps/${asked.appId}/query`, {
       method: "POST",
-      headers: { authorization: `Bearer ${signedIn.access_token}`, "content-type": "application/json" },
+      headers: { authorization: `Bearer ${signedIn.token}`, "content-type": "application/json" },
       body: JSON.stringify({ query: visitsQuery(days) }),
       signal,
     });

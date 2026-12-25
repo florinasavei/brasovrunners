@@ -26,6 +26,8 @@ const allowlist = z
 
 /** How Azure writes the id of a directory or of an identity. */
 const AZURE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+/** …and of a billing profile, the whole path: nothing after it, so no other address can be built from the variable. */
+const AZURE_BILLING_PROFILE_ID = /^\/providers\/Microsoft\.Billing\/billingAccounts\/[\w:.-]+\/billingProfiles\/[\w-]+$/i;
 
 export const envSchema = z
   .object({
@@ -296,10 +298,14 @@ export const envSchema = z
      * portal: it says where a page view goes and can read nothing. Without it nothing is counted; with it, only while the privacy
      * notice in force names `{{siteVisits}}`. The other two let the backoffice read the figures back with no password: the club's
      * Azure directory and the read-only identity that trusts this deployment. A value of the wrong shape counts as unset.
+     *
+     * `AZURE_BILLING_PROFILE` (§1136) is where the club's Azure credit is kept, for «Costuri» and its alerts: the billing profile's id,
+     * read by that same identity once it is made a reader of it (`SETUP.md` §52). On the live site only; without it nothing is asked.
      */
     APPLICATIONINSIGHTS_CONNECTION_STRING: z.string().trim().min(1).optional().catch(undefined),
     AZURE_TENANT_ID: z.string().trim().regex(AZURE_ID).optional().catch(undefined),
     AZURE_VISITS_READER_CLIENT_ID: z.string().trim().regex(AZURE_ID).optional().catch(undefined),
+    AZURE_BILLING_PROFILE: z.string().trim().regex(AZURE_BILLING_PROFILE_ID).optional().catch(undefined),
 
     /**
      * Bing Webmaster Tools' proof that the site is the club's: the `content` of its `msvalidate.01` meta tag, 32 hexadecimal
