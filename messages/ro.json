@@ -8614,7 +8614,7 @@
           "ANSWERERS": "Până aprobi o notă nouă din șablon, nu primește nimeni întrebarea „Vii?”: ai ales doar pe cei care au răspuns „Vin și eu!”.",
           "BOTH": "Până aprobi o notă nouă din șablon, nimeni dintre cei care au răspuns „Vin și eu!” nu primește întrebarea; abonații sunt întrebați ca până acum."
         },
-        "noticeLink": "Deschide „Texte legale”",
+        "noticeLink": "Deschide „Documente legale”",
         "field": "Întrebarea „Vii?” merge la",
         "save": "Salvează alegerea",
         "saving": "Se salvează…",
@@ -9401,7 +9401,7 @@
           "mailgunMissing": "Mailgun nu trimite aici: emailurile nu sunt pornite pe acest mediu.",
           "steps": "Vezi pașii",
           "gmailNotice": "Nota de confidențialitate în vigoare promite că mesajele {safetyName} nu trec prin căsuța clubului: aprobă mai întâi o notă nouă, din șablon, care spune că pot pleca prin Gmail.",
-          "noticeSteps": "Texte legale",
+          "noticeSteps": "Documente legale",
           "safetyNote": "Prin Gmail, mesajul {safetyName} rămâne în căsuța clubului și îl văd cei care o citesc; prin Mailgun ajunge doar la persoana de mai sus.",
           "stateGmail": "Gmail",
           "stateMailgun": "Mailgun",
@@ -11243,11 +11243,11 @@
       "delay": "O pagină deschisă apare aici după câteva minute.",
       "source": "Din Azure Application Insights al clubului. Cea mai veche zi păstrată: {since}. Se păstrează 90 de zile.",
       "empty": "Încă nu s-a numărat nicio vizită. Prima apare la câteva minute după ce cineva deschide site-ul.",
-      "silent": "Vizitele nu se numără încă: nota de confidențialitate în vigoare nu spune că site-ul le numără. Aprobă nota nouă în «Texte legale» și numărarea pornește singură.",
-      "silentLink": "Deschide «Texte legale»",
+      "silent": "Vizitele nu se numără încă: nota de confidențialitate în vigoare nu spune că site-ul le numără. Aprobă nota nouă în «Documente legale» și numărarea pornește singură.",
+      "silentLink": "Deschide «Documente legale»",
       "unread": {
         "unconfigured": "Vizitele nu pot fi citite pe acest mediu. Lipsește cel puțin una: APPLICATIONINSIGHTS_CONNECTION_STRING (fără ea nici nu se numără), AZURE_TENANT_ID, AZURE_VISITS_READER_CLIENT_ID.",
-        "noIdentity": "Azure nu știe cine întreabă: găzduirea nu a trimis dovada că e site-ul clubului. Se pornește în Vercel → Settings → Security → OIDC.",
+        "noIdentity": "Azure nu știe cine întreabă: serverul nu are identitatea cu care se citesc vizitele. În Azure se dă la aplicație → Identity, în Vercel la Settings → Security → OIDC.",
         "notAllowed": "Azure nu lasă încă site-ul să citească vizitele. Dreptul de citire se dă o singură dată și ajunge în câteva minute.",
         "error": "Azure nu a răspuns ({reason}). Pagina întreabă din nou la următoarea deschidere."
       },
