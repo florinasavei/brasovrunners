@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.01-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.02-2026-12-25 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.01-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.02-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -3027,7 +3027,7 @@ the second about a minute and a half of one. **To stop paying for it**: delete t
 
 Both sites and both databases are paid from the credit Microsoft gives the club each year. Azure warns nobody when that credit ends: from then on it
 charges the card. So the live site reads the credit itself, once a morning and whenever «Setări» → «Costuri» is opened, shows what is left, what the
-month costs, how long it lasts and when it has to be renewed, and writes to every administrator when something needs doing (`DECISIONS.md` §NNN;
+month costs, how long it lasts and when it has to be renewed, and writes to every administrator when something needs doing (`DECISIONS.md` §1136;
 what each email asks for: `docs/RUNBOOKS.md` § An email about the Azure credit). It asks for amounts alone. The live site only: one site watches one
 credit, and QA's page says so. Steps 1 and 2 were done on 2026-12-25, on the owner's word; they are here for the day the site is made again or the
 club's billing account changes. In Git Bash, on the club's own profile (`docs/AZURE.md` § Access), as an owner of the billing profile:

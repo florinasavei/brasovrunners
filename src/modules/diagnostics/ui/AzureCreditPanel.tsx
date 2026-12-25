@@ -53,7 +53,7 @@ export async function AzureCreditWaiting() {
 type Asked = AzureCreditForPage | "off" | null;
 
 /**
- * «Azure: mai ai X din credit» — the first card of «Setări» → «Costuri» (§NNN; the owner, 2026-12-25: «vreau să văd în Azure exact cât
+ * «Azure: mai ai X din credit» — the first card of «Setări» → «Costuri» (§1136; the owner, 2026-12-25: «vreau să văd în Azure exact cât
  * mai am și vreau alerte ca lumea»), above the month's total: the site runs on that credit, and nothing on the page matters more
  * than how much of it is left.
  *

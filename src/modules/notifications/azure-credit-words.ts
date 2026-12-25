@@ -6,7 +6,7 @@ import { ALERT_TAGS } from "./domain/subject-tags";
 import { type NoticeWords, plainNotice } from "./plain-notice";
 
 /**
- * The words of the Azure credit's alerts (§NNN), one source for the email and for «Setări» → «Costuri», which shows each while it is
+ * The words of the Azure credit's alerts (§1136), one source for the email and for «Setări» → «Costuri», which shows each while it is
  * true: so they keep the backoffice's rule for what a screen says (§511), no file and no §-number. Romanian and English, in the
  * language of the reader's own row; every amount and date is Azure's answer, never typed here.
  */

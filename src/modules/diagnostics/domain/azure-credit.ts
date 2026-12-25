@@ -3,7 +3,7 @@ import { calendarDayIn, CLUB_TIME_ZONE, intlLocale } from "@/i18n/dates";
 import { previousMonth, utcMonth } from "./month-costs";
 
 /**
- * The club's Azure credit (§NNN; the owner, 2026-12-25: «la partea de costuri, vreau să văd în Azure exact cât mai am și vreau
+ * The club's Azure credit (§1136; the owner, 2026-12-25: «la partea de costuri, vreau să văd în Azure exact cât mai am și vreau
  * alerte ca lumea») — the arithmetic, pure: what Azure's three answers say, what a month costs, how long the credit lasts, and
  * what is worth an email.
  *

@@ -6,7 +6,7 @@ import { azureAlerts, azureBalanceOf, azureCostsOf, azureGrantOf, type AzureRead
 import { balanceAnswer, costsAnswer, everyDay, type FakeCost, type FakeLot, lotsAnswer } from "../../helpers/fake-azure";
 
 /**
- * §NNN — the first card of «Costuri», rendered to HTML the way the page sends it, over the real catalogues and in both languages: the
+ * §1136 — the first card of «Costuri», rendered to HTML the way the page sends it, over the real catalogues and in both languages: the
  * credit left as the page's largest line, what needs a person in the words of the email about it, four facts, the rest behind a press.
  */
 const state = { locale: "ro" as "ro" | "en" };
@@ -61,7 +61,7 @@ function part(html: string, id: string): string {
   return "";
 }
 
-describe("§NNN «Azure: mai ai X din credit»", () => {
+describe("§1136 «Azure: mai ai X din credit»", () => {
   it("says what is left first, then the month, how long it lasts and when it is renewed, in Romanian", async () => {
     const html = await render("ro", credit(read()));
     const words = text(html);

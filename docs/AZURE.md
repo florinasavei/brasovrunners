@@ -881,7 +881,7 @@ place of the key.
 
 ### Who reads it now: the live site, since 2026-12-25
 
-The owner: «la partea de costuri, vreau să văd în Azure exact cât mai am și vreau alerte ca lumea» (`DECISIONS.md` §NNN). The live site
+The owner: «la partea de costuri, vreau să văd în Azure exact cât mai am și vreau alerte ca lumea» (`DECISIONS.md` §1136). The live site
 asks the three addresses above, as the identity it already carries for the visits (Part 7), which the owner made a **Billing profile reader** that
 morning: no password, and no right to pay, buy or change anything. It asks for the balance, the credit with its last day, and what each day of this
 month and the last cost by resource group; never for an invoice, a card, a name or an address, although the role would open them.
@@ -930,7 +930,7 @@ Each reading is dated and kept, the newest on top.
 
 | Date | Balance | What was spent since the row below | Note |
 | --- | --- | --- | --- |
-| 2026-12-25 | **$1,940.81**, about €1,769.12 | $1.78: December's €1.62 so far, not invoiced yet | both sites and both databases on Azure since the day before; a full day costs €0.79. Read by hand; from the release with §NNN on, the live site reads it itself |
+| 2026-12-25 | **$1,940.81**, about €1,769.12 | $1.78: December's €1.62 so far, not invoiced yet | both sites and both databases on Azure since the day before; a full day costs €0.79. Read by hand; from the release with §1136 on, the live site reads it itself |
 | 2026-12-22 | **$1,942.59**, unchanged | €0: no charge pending, both budgets at €0 | read before Application Insights was created (Part 7); QA's server has run for five days |
 | 2026-12-17 | **$1,942.59**, about €1,770.74 at December's rate (0.9115) | €0 billed in December | the credit: «Azure non-profit sponsorship credit», €1,795.41 at the start, from 2026-11-04, **expires 2027-11-04**; its balance at the last closed invoice €1,743.88; QA's server, running since that morning, not billed yet |
 | 2026-11-23 | €1,743.88 | €51.54 | one image-model run on Azure AI Foundry, outside the platform; amount due €0.00 |

@@ -36,7 +36,7 @@ type Props = {
   reasons: MonthCostReasons;
   /** Whether DeepL is set up here: a line of zeros means something else when the buttons are not there. */
   deeplConfigured: boolean;
-  /** Whether the site shows an Azure credit above (§NNN): the total then says that Azure is not in it. */
+  /** Whether the site shows an Azure credit above (§1136): the total then says that Azure is not in it. */
   azureApart?: boolean;
 };
 

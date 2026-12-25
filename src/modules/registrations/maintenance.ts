@@ -75,7 +75,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
    * Superadministrator on the run that sends the day's digest (§775), zero on every other run.
    */
   legalTemplatesNoticesQueued: number;
-  /** Emails about the Azure credit queued this run (§NNN): on the morning's look, when something about it is worth one; zero on every other run. */
+  /** Emails about the Azure credit queued this run (§1136): on the morning's look, when something about it is worth one; zero on every other run. */
   azureCreditAlertsQueued: number;
   /** «Vii mâine la …?» messages queued this run (§818): one per subscriber of the topic, on the run that opens an event's window; zero on every other. */
   rsvpAsksQueued: number;
@@ -349,7 +349,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
   }
 
   /**
-   * The Azure credit (§NNN): how much is left, what the month costs and when it is renewed, asked of Azure once a club day, the first
+   * The Azure credit (§1136): how much is left, what the month costs and when it is renewed, asked of Azure once a club day, the first
    * run after 08:00, and an email when one of them needs a person. A site told of no billing profile does nothing here. Caught on its
    * own and never retryable, as the step above: Azure not answering is no error of the job's (the step remembers it, and says so after
    * three days), and what does fail here is tried again tomorrow.

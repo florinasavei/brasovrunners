@@ -299,7 +299,7 @@ export const envSchema = z
      * notice in force names `{{siteVisits}}`. The other two let the backoffice read the figures back with no password: the club's
      * Azure directory and the read-only identity that trusts this deployment. A value of the wrong shape counts as unset.
      *
-     * `AZURE_BILLING_PROFILE` (§NNN) is where the club's Azure credit is kept, for «Costuri» and its alerts: the billing profile's id,
+     * `AZURE_BILLING_PROFILE` (§1136) is where the club's Azure credit is kept, for «Costuri» and its alerts: the billing profile's id,
      * read by that same identity once it is made a reader of it (`SETUP.md` §52). On the live site only; without it nothing is asked.
      */
     APPLICATIONINSIGHTS_CONNECTION_STRING: z.string().trim().min(1).optional().catch(undefined),

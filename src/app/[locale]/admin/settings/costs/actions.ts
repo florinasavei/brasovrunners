@@ -22,7 +22,7 @@ import { type FormOutcome, refused } from "@/shared/forms/outcome";
   month's budget thresholds and the database's brakes. Moved here, unchanged, from
   `/admin/tasks` → «Costuri» (§479); each lands back on this tab.
 
-  Only the brakes expire the page's path once saved (§NNN): Neon's own answer is kept a quarter of an
+  Only the brakes expire the page's path once saved (§1136): Neon's own answer is kept a quarter of an
   hour, and nothing else would drop it. For the others the redirect draws the page anew from the
   database, a service that keeps something in the cache expires its own tag, and a path expiry also
   threw away what the page keeps of the providers — every scheduled job read «de rezolvat» until its

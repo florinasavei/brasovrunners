@@ -1,5 +1,5 @@
 /**
- * How the site proves who it is to Microsoft, with no password anywhere (§1126, §1127, §NNN): a token for one of the club's own
+ * How the site proves who it is to Microsoft, with no password anywhere (§1126, §1127, §1136): a token for one of the club's own
  * read-only identities, good for an hour and for one address of Azure's (`resource`).
  *
  * On Azure App Service the site carries the identity itself and asks for the token at an address only it can reach. On Vercel the

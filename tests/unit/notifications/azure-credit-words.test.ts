@@ -4,7 +4,7 @@ import { azureAlertEmail, azureAlertWords } from "@/modules/notifications/azure-
 import { balanceAnswer, costsAnswer, everyDay, type FakeCost, lotsAnswer } from "../../helpers/fake-azure";
 
 /**
- * §NNN — the words of the Azure credit's alerts, as the email and «Costuri» both say them: what happened, what it means for the card,
+ * §1136 — the words of the Azure credit's alerts, as the email and «Costuri» both say them: what happened, what it means for the card,
  * and the one thing to do. In Romanian and in English, with nothing left unfilled.
  */
 const LIVE = "rg-club-production";
@@ -53,7 +53,7 @@ const SITUATIONS: Record<string, ReturnType<typeof only>> = {
   unreadCosts: unread(["costs"]),
 };
 
-describe("§NNN the words of the Azure credit's alerts", () => {
+describe("§1136 the words of the Azure credit's alerts", () => {
   it.each(Object.entries(SITUATIONS))("«%s» leaves nothing unfilled, in either language", (_name, { ro, en }) => {
     for (const words of [ro, en]) {
       expect(words).not.toMatch(/undefined|null|NaN|Invalid|—|\{|\}/);

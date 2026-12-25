@@ -31,7 +31,7 @@ import {
 } from "./domain/azure-credit";
 
 /**
- * Reads the club's Azure credit for «Setări» → «Costuri», and looks at it once a day for the alerts (§NNN). What the figures mean is
+ * Reads the club's Azure credit for «Setări» → «Costuri», and looks at it once a day for the alerts (§1136). What the figures mean is
  * `domain/azure-credit.ts`; this file only asks, keeps and tells.
  *
  * **It can read amounts and nothing more.** The site asks as the read-only identity it already carries for the visits (§1127), which

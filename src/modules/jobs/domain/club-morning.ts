@@ -2,7 +2,7 @@ import { CLUB_TIME_ZONE, nextMidnightIn } from "@/i18n/dates";
 import { fromWallTimeInput, toWallTimeInput } from "@/modules/events/domain/zoned-time";
 
 /**
- * «Once a day, in the morning» for a step of the maintenance job (§775, §NNN): the first run at or after 08:00 on the club's clock
+ * «Once a day, in the morning» for a step of the maintenance job (§775, §1136): the first run at or after 08:00 on the club's clock
  * makes the day's look, and no other run that day does. Whatever it has to say is then read in the morning and not at 03:00, and a
  * job that may run every fifteen minutes asks one question a day.
  *

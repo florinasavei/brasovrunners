@@ -4,7 +4,7 @@ import { envSchema } from "@/shared/config/env";
 import { AZURE_ENV, AZURE_IDENTITY, AZURE_PROFILE, balanceAnswer, costsAnswer, fakeAzure, lotsAnswer } from "../../helpers/fake-azure";
 
 /**
- * §NNN — how the site asks Azure about the credit: as the read-only identity it carries, three addresses about amounts and no other,
+ * §1136 — how the site asks Azure about the credit: as the read-only identity it carries, three addresses about amounts and no other,
  * each answered or refused on its own. No request leaves these tests; an address that is not one of the three fails them
  * (`helpers/fake-azure.ts`).
  */
@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-describe("§NNN the three questions", () => {
+describe("§1136 the three questions", () => {
   it("signs in once, as the site's own identity, and asks for three amounts", async () => {
     const azure = fakeAzure({ costs: costsAnswer([["2026-12-24", "rg-club-production", 0.8]]) });
     const { reading, reasons } = await readAzureCredit(AZURE_ENV, NOW, azure.fetchImpl);
@@ -111,7 +111,7 @@ describe("§NNN the three questions", () => {
   });
 });
 
-describe("§NNN what the page is given", () => {
+describe("§1136 what the page is given", () => {
   const page = (azure: ReturnType<typeof fakeAzure>, row?: unknown, now = NOW) => azureCreditForCosts(database(row), now, AZURE_ENV, azure.fetchImpl);
   const kept = (when: Date, parts: { balance?: unknown } = {}) => {
     const azure = fakeAzure(parts);

@@ -122,7 +122,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
  * was); each card keeps its own `mayEdit` and each action asserts its own predicate (§450).
  * Every price is quoted from `docs/PLATFORM.md` with the date it was checked (`AGENTS.md` §1.2).
  *
- * The Azure credit the site runs on (§NNN) and the month's total are the page's two answers and stay
+ * The Azure credit the site runs on (§1136) and the month's total are the page's two answers and stay
  * open at the top; every card under them is a fold,
  * closed on arrival with its value on its line, and the two lists — the providers' month and the
  * services one by one — are the house's row folds (`diagnostics/ui/cost-rows.ts`), so the page reads
@@ -404,7 +404,7 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
       </Box>
 
       {/*
-        What the site runs on, before what the card pays (§NNN, amending §511): the Azure credit left, and whatever about it needs a
+        What the site runs on, before what the card pays (§1136, amending §511): the Azure credit left, and whatever about it needs a
         person. Alone behind a boundary: the first answer of an hour takes Azure some seconds, and nothing else here waits for it.
       */}
       <Suspense fallback={env.AZURE_BILLING_PROFILE ? <AzureCreditWaiting /> : null}>

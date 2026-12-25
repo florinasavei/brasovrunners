@@ -266,7 +266,7 @@ export async function nextMaintenanceWork<T extends Record<string, unknown>>(db:
   const outage = await nextOutageWork(db, now, outageGraceMaxMs(settings));
   // `queueRsvpAsks` (§818): the club's hour on the day N days before each ticked turn-up event (§823) — without it the job would sleep through it.
   const rsvpAsk = await nextRsvpAskWork(db, now, rsvpAskTimingOf(settings));
-  // `watchAzureCredit` (§NNN): the morning's look at the Azure credit, where this site watches one — an idle day would wait for 04:00, before its turn.
+  // `watchAzureCredit` (§1136): the morning's look at the Azure credit, where this site watches one — an idle day would wait for 04:00, before its turn.
   const azureCredit = env.AZURE_BILLING_PROFILE ? nextClubMorning(now) : null;
 
   return earliest([

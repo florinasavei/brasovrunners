@@ -14,7 +14,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 import { AZURE_ENV, AZURE_IDENTITY, balanceAnswer, costsAnswer, everyDay, fakeAzure, type FakeCost, lotsAnswer } from "../../helpers/fake-azure";
 
 /**
- * §NNN — the look at the club's Azure credit that the maintenance job makes once a day: when it asks, what it keeps, whom it writes to
+ * §1136 — the look at the club's Azure credit that the maintenance job makes once a day: when it asks, what it keeps, whom it writes to
  * and how often. Azure is `helpers/fake-azure.ts`; every instant is handed to the job.
  */
 vi.mock("@/modules/diagnostics/azure-credit", async (importOriginal) => {
@@ -66,7 +66,7 @@ const keptRow = async (): Promise<AzureCreditRow | null> => {
   return azureCreditRowOf(row?.value);
 };
 
-describe("§NNN the day's look at the Azure credit", () => {
+describe("§1136 the day's look at the Azure credit", () => {
   it("is made by the first run after 08:00 and by no other that day", async () => {
     const azure = fakeAzure();
     expect(await look(azure, new Date("2026-12-25T05:59:00.000Z"))).toEqual({ looked: false, queued: 0 });
@@ -189,7 +189,7 @@ describe("§NNN the day's look at the Azure credit", () => {
   });
 });
 
-describe("§NNN its place in the maintenance job", () => {
+describe("§1136 its place in the maintenance job", () => {
   it("counts the emails it queued, and its failure is the run's error and never a reason to run again", async () => {
     vi.mocked(watchAzureCredit).mockResolvedValueOnce({ looked: true, queued: 2 });
     const run = await runRegistrationMaintenance(db, MORNING);

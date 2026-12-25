@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CLUB_MORNING_CLOCK, clubMorning, morningLookDue, nextClubMorning } from "@/modules/jobs/domain/club-morning";
 
 /**
- * §775, §NNN — «once a day, in the morning»: the hour two steps of the maintenance job share, the digest of the legal templates and
+ * §775, §1136 — «once a day, in the morning»: the hour two steps of the maintenance job share, the digest of the legal templates and
  * the look at the Azure credit. Every instant below is handed to the function; nothing reads the real clock.
  */
 const at = (iso: string) => new Date(iso);
@@ -29,7 +29,7 @@ describe("§775 the club's morning is 08:00 on the wall clock, across both chang
   });
 });
 
-describe("§NNN the next morning, which the job's plan waits for", () => {
+describe("§1136 the next morning, which the job's plan waits for", () => {
   it("is today's before 08:00 and tomorrow's from 08:00 on: never the instant itself", () => {
     expect(nextClubMorning(at("2026-12-25T02:00:00Z")).toISOString()).toBe("2026-12-25T06:00:00.000Z");
     expect(nextClubMorning(at("2026-12-25T05:59:59Z")).toISOString()).toBe("2026-12-25T06:00:00.000Z");
@@ -45,7 +45,7 @@ describe("§NNN the next morning, which the job's plan waits for", () => {
   });
 });
 
-describe("§NNN the day's one look", () => {
+describe("§1136 the day's one look", () => {
   it("is due from 08:00 when none was made since, and once a club day", () => {
     expect(morningLookDue(null, at("2026-12-25T05:59:59Z"))).toBe(false);
     expect(morningLookDue(null, at("2026-12-25T06:00:00Z"))).toBe(true);

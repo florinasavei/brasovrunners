@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /**
- * BR-REQ-090-07 — a press on «Setări» → «Costuri» draws the page anew and keeps what the page keeps of the providers (§NNN). An
+ * BR-REQ-090-07 — a press on «Setări» → «Costuri» draws the page anew and keeps what the page keeps of the providers (§1136). An
  * expiry of the page's path after a save made each of those readings look missing: the scheduled jobs read «de rezolvat» until
  * their next real run, and Azure, which refuses after a few questions a minute, was asked once more.
  */

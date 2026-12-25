@@ -1,7 +1,7 @@
 import type { Env } from "@/shared/config/env";
 
 /**
- * The club's Azure billing, held in memory (§NNN): the three answers the site asks for, in the shape Azure gave them on 2026-12-25,
+ * The club's Azure billing, held in memory (§1136): the three answers the site asks for, in the shape Azure gave them on 2026-12-25,
  * with a made-up account and each test's own figures. Whatever else is asked of it — an invoice, the address on it, a payment method —
  * fails the test: the site may read amounts and nothing more.
  */

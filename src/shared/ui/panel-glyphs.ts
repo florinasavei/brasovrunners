@@ -292,7 +292,7 @@ export const PANEL_GLYPHS = {
   home: HomeIcon,
   textSize: FormatSizeIcon,
   costs: PaidIcon,
-  // «Azure» on «Costuri» (§NNN): the credit the site runs on.
+  // «Azure» on «Costuri» (§1136): the credit the site runs on.
   azureCredit: CloudIcon,
   database: StorageIcon,
   budget: SpeedIcon,

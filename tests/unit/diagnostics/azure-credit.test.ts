@@ -19,7 +19,7 @@ import {
 import { balanceAnswer, costsAnswer, everyDay, type FakeCost, type FakeLot, lotsAnswer } from "../../helpers/fake-azure";
 
 /**
- * §NNN — the arithmetic of the club's Azure credit: what Azure's answers say, what a month costs, how long the credit lasts and what
+ * §1136 — the arithmetic of the club's Azure credit: what Azure's answers say, what a month costs, how long the credit lasts and what
  * is worth an email. The answers have the shape Azure gave on 2026-12-25; every instant is handed to the functions.
  */
 const NOW = new Date("2026-12-25T08:05:00.000Z");
@@ -42,7 +42,7 @@ function read({ when = NOW, left = 1_746, pending = 0, lots, costs = USUAL }: Gi
   };
 }
 
-describe("§NNN what Azure's three answers say", () => {
+describe("§1136 what Azure's three answers say", () => {
   const at = NOW.toISOString();
 
   it("reads what is left, in dollars and in euro, and what of the open month the credit will pay", () => {
@@ -155,7 +155,7 @@ describe("§NNN what Azure's three answers say", () => {
   });
 });
 
-describe("§NNN what the month costs", () => {
+describe("§1136 what the month costs", () => {
   const month = (costs: readonly FakeCost[], when = NOW) => azureMonth(read({ costs, when }).costs!);
 
   it("is the days so far, then as many usual days as are left, today among them", () => {
@@ -200,7 +200,7 @@ describe("§NNN what the month costs", () => {
   });
 });
 
-describe("§NNN how long the credit lasts", () => {
+describe("§1136 how long the credit lasts", () => {
   it("is until its last day when it would outlive it, at the dearer of the two months", () => {
     const view = azureCreditView(read({ costs: [...everyDay("2026-11-01", "2026-11-30", LIVE, 1.7), ...USUAL] }), NOW);
     expect(view.lasting).toMatchObject({ untilExpiry: true, perMonth: expect.closeTo(51, 6) });
@@ -249,7 +249,7 @@ describe("§NNN how long the credit lasts", () => {
   });
 });
 
-describe("§NNN what is worth an email", () => {
+describe("§1136 what is worth an email", () => {
   const MARKS = { since: daysOn(-1).toISOString(), uncoveredSince: null, reading: NOTHING_READ };
   const alerts = (reading: AzureReading, now = NOW, marks: Parameters<typeof azureAlerts>[1] = MARKS) => azureAlerts(reading, marks, now);
   const keys = (list: readonly AzureAlert[]) => list.map((alert) => alert.key);
@@ -391,7 +391,7 @@ describe("§NNN what is worth an email", () => {
   });
 });
 
-describe("§NNN the card's state, the kept row and the figures as written", () => {
+describe("§1136 the card's state, the kept row and the figures as written", () => {
   it("is green while there is nothing to say, amber when there is, red when the card pays or the renewal is a week away", () => {
     const reading = read();
     expect(azureLevel(reading, [])).toBe("ok");

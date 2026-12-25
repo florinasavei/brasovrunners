@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V6.01-2026-12-25`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V6.02-2026-12-25`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -880,7 +880,7 @@ The spare is no help when it is the database that is down, because both hosts re
 
 («Creditul Azure…», «Azure: …», tagged `[sistem]`.) Both sites and both databases are paid from the credit Microsoft gives the club each year (`docs/AZURE.md`
 Part 6). **Nothing stops when it ends: Azure charges the card.** The live site looks at it once a day, at the maintenance job's first run after 08:00 club
-time, and writes to everybody who may open «Setări» → «Costuri» (`DECISIONS.md` §NNN). The first card there says the same words for as long as they are true.
+time, and writes to everybody who may open «Setări» → «Costuri» (`DECISIONS.md` §1136). The first card there says the same words for as long as they are true.
 
 | The subject | When it comes | What to do |
 | --- | --- | --- |

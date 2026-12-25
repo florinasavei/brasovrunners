@@ -137,7 +137,7 @@ describe("BR-REQ-090-07 «Luna aceasta» on Costuri", () => {
     expect(words).toContain("0,00 USD · 500 e-mailuri");
   });
 
-  it("says that Azure is not in the total where the page shows its credit, and nothing of it anywhere else (§NNN)", async () => {
+  it("says that Azure is not in the total where the page shows its credit, and nothing of it anywhere else (§1136)", async () => {
     const apart = await render("ro", facts(), reasons(), true);
     expect(text(apart)).toContain("Azure nu e în suma asta: îl vezi mai sus.");
     expect(text(await render("en", facts(), reasons(), true))).toContain("Azure is not in this sum: it is shown above.");
