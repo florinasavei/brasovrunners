@@ -45,6 +45,8 @@ import CalendarSection from "@/modules/events/ui/CalendarSection";
 import type { CalendarLayout, CalendarView } from "@/modules/events/ui/EventCalendar";
 import { pageAlternates, staticRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
+import ArrivalScroll from "@/shared/ui/ArrivalScroll";
+import { MONTH_ID } from "@/shared/ui/arrival-scroll";
 import MountainMark from "@/shared/ui/MountainMark";
 import { PAGE_WIDTH } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
@@ -306,6 +308,9 @@ export default async function CalendarPage({ params, query: asked, period: segme
           <SubscribeBox locale={locale} baseUrl={env.APP_BASE_URL} />
         </Box>
       </Box>
+
+      {/* A phone glides down to the month (§NNN), on the bare calendar alone: another month or a filter is the reader's own choice. */}
+      <ArrivalScroll target={MONTH_ID} on={!segments && Object.keys(searched).length === 0} />
     </Container>
   );
 }

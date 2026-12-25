@@ -8,6 +8,8 @@ import { hasLocale } from "next-intl";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import EventCard from "@/modules/events/ui/EventCard";
+import ArrivalScroll from "@/shared/ui/ArrivalScroll";
+import { RUNS_ID } from "@/shared/ui/arrival-scroll";
 import ListingCard from "@/modules/events/ui/ListingCard";
 import { forecastsForEvents } from "@/modules/weather/source";
 import { groupSeries, seriesLookup } from "@/modules/events/domain/series";
@@ -286,6 +288,9 @@ export default async function EventsPage({ params, query: asked }: Props) {
           Nonprofits refused to tie the association to the domain while the listing showed them only in the
           closed footer fold. */}
       <ClubIdentity place="home" />
+
+      {/* A phone glides down to the first card (§NNN); the notice, the title and «Filtre» are one swipe up. */}
+      <ArrivalScroll target={RUNS_ID} on={activeFilterCount(filter) + activeFilterCount(pastFilter) === 0} />
     </Container>
   );
 }
@@ -509,7 +514,7 @@ async function ListingBody({
   const offset = (featured ? 1 : 0) + leading.length;
 
   return (
-    <Box component="ul" sx={CARD_GRID_SX} data-testid="listing-cards">
+    <Box component="ul" sx={CARD_GRID_SX} data-testid="listing-cards" id={RUNS_ID}>
       {leading.map((event, index) => (
         <EventCard key={event.id} event={event} index={index} now={now} resultsChip albumSlug={albums.get(event.id)} />
       ))}
