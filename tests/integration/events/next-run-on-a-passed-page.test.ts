@@ -10,7 +10,7 @@ import { atTheClock } from "../../helpers/clock";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * §NNN (BR-REQ-020-01) — «Următoarea alergare» on a passed event's page: the owner, 2026-12-25, choosing it from a drawing. The address
+ * §1140 (BR-REQ-020-01) — «Următoarea alergare» on a passed event's page: the owner, 2026-12-25, choosing it from a drawing. The address
  * people keep and search engines show for a weekly run is its first date's, months old: its page said that date and led nowhere. The
  * real page over a real database (PGlite): what it leads to, where the box stands on it, and the box as it is drawn.
  */
@@ -118,7 +118,7 @@ async function markup(node: ReactNode): Promise<string> {
   return (await new Response(stream).text()).replace(/<style[^>]*>[\s\S]*?<\/style>/g, "");
 }
 
-describe("§NNN the page of a run that has passed", () => {
+describe("§1140 the page of a run that has passed", () => {
   beforeEach(async () => {
     await seed("alergare-pe-deal", HILL, "2026-09-23T16:00:00.000Z");
     await seed("alergare-pe-deal-2026-12-23", HILL, "2026-12-23T17:00:00.000Z");
@@ -186,7 +186,7 @@ describe("§NNN the page of a run that has passed", () => {
   });
 });
 
-describe("§NNN «Următoarea alergare», the box", () => {
+describe("§1140 «Următoarea alergare», the box", () => {
   const next = { type: "GROUP_RUN" as const, title: "Alergare pe deal", slug: "alergare-pe-deal-2026-12-30", startsAt: new Date("2026-12-30T17:00:00.000Z"), timezone: "Europe/Bucharest" };
 
   it("says the day and the hour, the name, and has one button to its page", async () => {

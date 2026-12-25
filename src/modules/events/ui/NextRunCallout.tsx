@@ -12,7 +12,7 @@ import type { PublicEvent } from "../repository";
 export type NextRun = Pick<PublicEvent, "type" | "title" | "slug" | "startsAt" | "timezone">;
 
 /**
- * «Următoarea alergare» at the top of a passed event's page (§NNN; the owner, 2026-12-25, choosing it from a drawing): the day and
+ * «Următoarea alergare» at the top of a passed event's page (§1140; the owner, 2026-12-25, choosing it from a drawing): the day and
  * the hour, the name, and one button to its page. A weekly run's lasting address and every shared link of a past date open on a page
  * that says when the club runs next, where they said only that it was over. Which one it is, the page decides (`nextAfter`); an event
  * that is no run — a coffee's own next date — says «Următorul eveniment». The frame is the calendar's next-event panel's.

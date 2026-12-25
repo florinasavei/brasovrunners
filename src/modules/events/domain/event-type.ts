@@ -21,7 +21,7 @@ export const EVENT_TYPES = ["GROUP_RUN", "RACE", "HIKE", "COFFEE", "GEAR_TEST", 
 
 export type EventType = (typeof EVENT_TYPES)[number];
 
-/** The types that are a run: what «Următoarea alergare» may be, on the home page (§717) and on a passed event's page (§NNN). */
+/** The types that are a run: what «Următoarea alergare» may be, on the home page (§717) and on a passed event's page (§1140). */
 export const RUN_TYPES: ReadonlySet<string> = new Set<EventType>(["GROUP_RUN", "RACE"]);
 
 /** Nullable on the event: a meetup is run on nothing. */

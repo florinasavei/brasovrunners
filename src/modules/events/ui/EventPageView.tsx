@@ -109,7 +109,7 @@ export type EventPageVisit = {
   volunteersList?: { offerOpen: boolean } | null;
   /** The raffle's sign-up is open (§984): one calm link to its own page. A visit's page only, like the volunteers' callout. */
   raffle?: boolean;
-  /** «Următoarea alergare» (§NNN): what a passed event's page leads to, decided by the page (`nextAfter`); null while it has not passed or nothing is ahead. */
+  /** «Următoarea alergare» (§1140): what a passed event's page leads to, decided by the page (`nextAfter`); null while it has not passed or nothing is ahead. */
   nextRun?: NextRun | null;
 };
 
@@ -272,7 +272,7 @@ export default async function EventPageView({
           {t("completedNotice")}
         </Alert>
       )}
-      {/* «Următoarea alergare» (§NNN): on a passed event's page, first: the reader came too late for this one. */}
+      {/* «Următoarea alergare» (§1140): on a passed event's page, first: the reader came too late for this one. */}
       {visit?.nextRun && <NextRunCallout event={visit.nextRun} locale={locale} />}
       {/* «Spune-ne cum a fost» once it is over (§676), under the line that says so; a visit's page only —
           the preview before saving reads no public cache. Never on a members' event (§552): the form's

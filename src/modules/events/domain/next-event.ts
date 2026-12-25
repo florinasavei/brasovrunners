@@ -22,7 +22,7 @@ export function nextCalendarEvent<T extends { startsAt: Date; eventStatus: strin
 }
 
 /**
- * Whether an event has passed, so its page is one somebody reads too late (§NNN): the club marked it completed, or its end is
+ * Whether an event has passed, so its page is one somebody reads too late (§1140): the club marked it completed, or its end is
  * behind — with no end typed, the midnight after its day, so a run somebody is only late for has not passed. A cancelled date
  * passes like any other; one whose date or hour is still to be announced (no `startsAt`, §533) only once it is marked completed.
  */
@@ -33,7 +33,7 @@ export function hasPassed(event: { eventStatus: string; startsAt: Date | null; e
 }
 
 /**
- * What a passed event's page leads to (§NNN): the next date of its own series, recognised as the listing recognises one
+ * What a passed event's page leads to (§1140): the next date of its own series, recognised as the listing recognises one
  * (`seriesKey`, §113), else the club's next run, a group run or a race, as the home page's «Următoarea alergare» reads it (§717).
  * Only a date still going ahead and not started: nobody can come to one that has. Null when nothing is ahead.
  */

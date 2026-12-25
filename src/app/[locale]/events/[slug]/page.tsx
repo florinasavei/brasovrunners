@@ -234,7 +234,7 @@ export default async function EventDetailPage({ params, query, canEdit = false, 
   const raffleOpen = membersOnly ? false : await readOrWhileAway(() => cachedRaffleSignUpOpen(event.id, now), false);
   if (raffleOpen && event.startsAt) await holdPageUntil([raffleSignUpEndsAt({ startsAt: event.startsAt, endsAt: event.endsAt ?? null, timezone: event.timezone }) ?? event.startsAt], now);
   /*
-    «Următoarea alergare» (§NNN): once the event has passed, its page leads to the next date of its series, else to the club's next run
+    «Următoarea alergare» (§1140): once the event has passed, its page leads to the next date of its series, else to the club's next run
     — read from the listing's own cached list, so nothing more is asked of the database, and the page is made again when that one starts.
     Never on a members' event, whose zone has its own next run (§830); while the database is away the box is simply not drawn.
   */

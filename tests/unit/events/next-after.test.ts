@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hasPassed, nextAfter } from "@/modules/events/domain/next-event";
 
 /**
- * §NNN (BR-REQ-020-01) — the owner, 2026-12-25, choosing «Următoarea alergare» for the page of a run that has passed: which event has
+ * §1140 (BR-REQ-020-01) — the owner, 2026-12-25, choosing «Următoarea alergare» for the page of a run that has passed: which event has
  * passed, and which one its page leads to.
  */
 const NOW = new Date("2026-12-25T12:00:00.000Z");
@@ -18,7 +18,7 @@ const row = (title: string, startsAt: string, over: { type?: string; eventStatus
 });
 const HILL = { type: "GROUP_RUN", title: "Alergare pe deal" };
 
-describe("§NNN which event has passed", () => {
+describe("§1140 which event has passed", () => {
   const event = (over: Partial<Parameters<typeof hasPassed>[0]> = {}) => ({
     eventStatus: "SCHEDULED",
     startsAt: new Date("2026-12-23T17:00:00.000Z"),
@@ -49,7 +49,7 @@ describe("§NNN which event has passed", () => {
   });
 });
 
-describe("§NNN what a passed event's page leads to", () => {
+describe("§1140 what a passed event's page leads to", () => {
   it("the next date of its own series, though another run is sooner, whatever order the rows come in", () => {
     const monday = row("Alergare de luni", "2026-12-28T16:30:00.000Z");
     const later = row("Alergare pe deal", "2027-01-06T17:00:00.000Z");
