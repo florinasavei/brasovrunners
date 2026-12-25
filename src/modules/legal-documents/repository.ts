@@ -43,6 +43,7 @@ import {
   describesAdGroupRunDeclaration,
   describesSiteStatistics,
   describesSiteVisits,
+  describesVisitPlaces,
   describesResults,
   describesResultsNameAsk,
   describesRsvp,
@@ -427,6 +428,15 @@ export async function noticeDescribesSiteVisits<T extends Record<string, unknown
 export async function noticeDescribesSiteStatistics<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesSiteStatistics(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force says that a visit's town is looked up (§1138, `describesVisitPlaces`) — in every language. For the card
+ * on «Vizitatori»; the public pages read the cached twin (`cachedVisitPlacesDescribed`).
+ */
+export async function noticeDescribesVisitPlaces<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesVisitPlaces(notice.body));
 }
 
 /**

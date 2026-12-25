@@ -5,7 +5,7 @@ import type { VisitsReport } from "@/modules/site-visits/domain/report";
 import type { VisitsAnswer } from "@/modules/site-visits/reader";
 import { phoneTables } from "../../helpers/phone-tables";
 
-const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, described: true, hostToken: "host-statement" as string | null, asked: [] as { days: number; hostToken: string | null }[], answer: null as unknown }));
+const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, described: true, placesDescribed: true, hostToken: "host-statement" as string | null, asked: [] as { days: number; hostToken: string | null }[], answer: null as unknown }));
 
 vi.mock("next-intl/server", async () => {
   const { intlServerMock } = await import("../../helpers/intl-server");
@@ -32,6 +32,7 @@ vi.mock("@/modules/staff-identity/session", () => ({ requireStaff: async () => (
 vi.mock("@/modules/legal-documents/repository", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/modules/legal-documents/repository")>()),
   noticeDescribesSiteVisits: async () => state.described,
+  noticeDescribesVisitPlaces: async () => state.placesDescribed,
 }));
 vi.mock("@/modules/site-visits/reader", () => ({
   readVisits: async (_env: unknown, days: number, hostToken: string | null) => {
@@ -65,6 +66,21 @@ const REPORT: VisitsReport = {
     { page: "/ro/evenimente", views: 400, visits: 120 },
     { page: "/en", views: 20, visits: 3 },
   ],
+  places: {
+    since: "2026-11-05",
+    compared: true,
+    countries: [
+      { country: "Romania", visits: 150, before: 80 },
+      { country: "Germany", visits: 10, before: 0 },
+      { country: "Hungary", visits: 0, before: 5 },
+    ],
+    towns: [
+      { town: "Brasov", county: "Brasov", country: "Romania", visits: 120, before: 60 },
+      { town: "Fagaras", county: "Brasov", country: "Romania", visits: 30, before: 20 },
+      { town: "", county: "Bayern", country: "Germany", visits: 10, before: 0 },
+      { town: "Budapest", county: "Budapest", country: "Hungary", visits: 0, before: 5 },
+    ],
+  },
 };
 const read = (change: Partial<VisitsReport> = {}): VisitsAnswer => ({ ok: true, value: { ...REPORT, ...change } });
 
@@ -77,7 +93,7 @@ async function html(search: { period?: string } = {}): Promise<string> {
 const words = (page: string) => page.replace(/<[^>]+>/g, " ").replace(/&nbsp;| /g, " ").replace(/\s+/g, " ");
 
 beforeEach(() => {
-  Object.assign(state, { role: "ADMIN", described: true, hostToken: "host-statement", asked: [], answer: read() });
+  Object.assign(state, { role: "ADMIN", described: true, placesDescribed: true, hostToken: "host-statement", asked: [], answer: read() });
 });
 
 describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to which pages", () => {
@@ -165,7 +181,7 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
 
   it("names every source, another site by its own name and never as a link, a lost source with what it had before", async () => {
     const page = await html();
-    const sources = page.slice(page.indexOf('data-testid="visits-sources"'), page.indexOf('data-testid="visits-pages"'));
+    const sources = page.slice(page.indexOf('data-testid="visits-sources"'), page.indexOf('data-testid="visits-places"'));
     expect(sources).toContain(ro.Admin.visits.sources.names.google);
     expect(sources).toContain("alergotura.ro");
     expect(sources).not.toMatch(/href="[^"]*alergotura/);
@@ -179,7 +195,7 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
   });
 
   it("compares with nothing while the days before were not all counted, and says so", async () => {
-    state.answer = read({ before: null });
+    state.answer = read({ before: null, places: null });
     const page = await html();
     expect(page).toContain(ro.Admin.visits.totals.notCompared);
     expect(page).not.toContain("data-verdict");
@@ -188,12 +204,62 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
     expect(await html({ period: "90d" })).toContain(ro.Admin.visits.totals.notKept);
   });
 
+  const places = (page: string) => page.slice(page.indexOf('data-testid="visits-places"'), page.indexOf('data-testid="visits-pages"'));
+  const rows = (markup: string, id: string) => markup.split("<tr").filter((row) => row.includes(`data-testid="${id}"`)).map((row) => words(row.replace(/^[^>]*>/, "").split("</tr>")[0]).trim());
+
+  it("§1138 names the towns with their county and country, their share of the visits whose place is known, and the days before", async () => {
+    const card = places(await html());
+    expect(rows(card, "visits-town-row")).toEqual([
+      expect.stringMatching(/^Brașov România 120 75\s?% 60 \+100\s?% mai mult$/),
+      expect.stringMatching(/^Făgăraș Brașov, România 30 19\s?% 20 \+50\s?% mai mult$/),
+      expect.stringMatching(new RegExp(`^${ro.Admin.visits.places.unknownTown} Bayern, Germania 10 6\\s?% 0 `)),
+      expect.stringMatching(/^Budapest Ungaria 0 0\s?% 5 [-−]100\s?% mai puțin$/),
+    ]);
+    // How many of the period's visits those are, and since when towns are looked up at all.
+    expect(words(card)).toContain("160 din 200");
+    expect(words(card)).toMatch(/5 nov\. 2026/);
+    expect(card).not.toContain('data-testid="visits-places-silent"');
+  });
+
+  it("§1138 has the countries under the towns, in a closed fold", async () => {
+    const page = await html();
+    expect(page).toMatch(/<details[^>]*data-testid="visits-countries"/);
+    expect(page).not.toMatch(/<details[^>]*data-testid="visits-countries"[^>]*\sopen/);
+    expect(rows(places(page), "visits-country-row").map((row) => row.split(/\s\d/)[0])).toEqual(["România", "Germania", "Ungaria"]);
+  });
+
+  it("§1138 compares nothing until the days before had their towns looked up, and leaves out a town only they had", async () => {
+    state.answer = read({ places: { ...REPORT.places!, compared: false } });
+    const card = places(await html());
+    expect(card).not.toContain("data-verdict");
+    expect(rows(card, "visits-town-row")).toHaveLength(3);
+    expect(rows(card, "visits-country-row").at(-1)).toMatch(/^Germania 10 6\s?%$/);
+  });
+
+  it("§1138 says which approval it waits for, that the first town is on its way, or that the period has none", async () => {
+    const said = async (change: Partial<VisitsReport>) => {
+      state.answer = read(change);
+      return places(await html());
+    };
+    state.placesDescribed = false;
+    const waiting = await said({ places: null });
+    expect(words(waiting)).toContain(ro.Admin.visits.places.silent);
+    expect(waiting).toContain('href="/ro/admin/legal"');
+    expect(waiting).not.toContain(ro.Admin.visits.places.soon);
+    // Towns looked up under an older notice are still there to read.
+    expect(rows(await said({}), "visits-town-row")).toHaveLength(4);
+    state.placesDescribed = true;
+    expect(await said({ places: null })).toContain(ro.Admin.visits.places.soon);
+    expect(await said({ places: { since: "2026-11-05", compared: false, countries: [], towns: [] } })).toContain(ro.Admin.visits.places.none);
+  });
+
   it("cuts no table on a phone: past three columns a row is a block there", async () => {
-    for (const [before, columns] of [
-      [REPORT.before, [3, 3, 3, 4, 5]],
-      [null, [2, 3, 3, 3, 3]],
+    for (const [before, compared, columns] of [
+      [REPORT.before, true, [3, 3, 3, 4, 5, 5, 5]],
+      [REPORT.before, false, [3, 3, 3, 3, 3, 4, 5]],
+      [null, false, [2, 3, 3, 3, 3, 3, 3]],
     ] as const) {
-      state.answer = read({ before });
+      state.answer = read({ before, places: { ...REPORT.places!, compared } });
       const tables = phoneTables(await drawn());
       expect(tables.map((table) => table.columns).sort()).toEqual(columns);
       for (const table of tables) expect({ ...table, stacked: table.columns > 3 }).toEqual(table);
