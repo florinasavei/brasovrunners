@@ -50,10 +50,11 @@ const ARM = "https://management.azure.com";
  * none: on 2026-12-25 the first question in an hour was refused that way, and the same one with a name was not.
  */
 const CLIENT_TYPE = "br-azure-credit";
-/** A question takes Azure three to five seconds, and the three are asked at once; a card that waits longer shows what it had. */
-const PAGE_PATIENCE_MS = 8_000;
-/** Nobody waits for the morning's look, and its next try is a day away; less than the half minute the jobs' monitor waits for. */
-const LOOK_PATIENCE_MS = 20_000;
+/**
+ * One sign-in, then the three at once, which take Azure three to five seconds; on a server that had only just started, eight were not enough
+ * (§1137). On the page only the card waits, behind its own boundary, and the jobs' monitor gives up after half a minute.
+ */
+const PATIENCE_MS = 20_000;
 /** An hour, as Vercel's month is kept (§479): Azure itself fills the figures in a few times a day. */
 const KEPT_SECONDS = 3_600;
 
@@ -67,7 +68,7 @@ class AzureNotRead extends Error {
 type Loaders = { [Part in AzurePart]: () => Promise<NonNullable<AzureReading[Part]>> };
 
 /** The three questions, each asked only when its loader runs, with one sign-in between them. */
-function loaders(env: Reader, now: Date, fetchImpl: typeof fetch, patienceMs: number): Loaders {
+function loaders(env: Reader, now: Date, fetchImpl: typeof fetch): Loaders {
   const { AZURE_BILLING_PROFILE: profile, AZURE_TENANT_ID: tenant, AZURE_VISITS_READER_CLIENT_ID: clientId } = env;
   const readAt = now.toISOString();
   let signIn: ReturnType<typeof azureToken> | undefined;
@@ -78,7 +79,7 @@ function loaders(env: Reader, now: Date, fetchImpl: typeof fetch, patienceMs: nu
     if (!profile || !tenant || !clientId) throw new AzureNotRead("unconfigured");
     const proof = azureProof(null);
     if (!proof) throw new AzureNotRead("no-identity");
-    signal ??= AbortSignal.timeout(patienceMs);
+    signal ??= AbortSignal.timeout(PATIENCE_MS);
     try {
       // The trailing slash is part of the name this token is asked for.
       signIn ??= azureToken({ tenant, clientId, resource: `${ARM}/`, proof, signal, fetchImpl });
@@ -133,7 +134,7 @@ async function gather(load: Loaders): Promise<AzureAnswer> {
 
 /** The three parts read now, from Azure: the morning's look. */
 export function readAzureCredit(env: Reader, now: Date, fetchImpl: typeof fetch = fetch): Promise<AzureAnswer> {
-  return gather(loaders(env, now, fetchImpl, LOOK_PATIENCE_MS));
+  return gather(loaders(env, now, fetchImpl));
 }
 
 /**
@@ -143,7 +144,7 @@ export function readAzureCredit(env: Reader, now: Date, fetchImpl: typeof fetch 
  * log: so the card waits for that question too, and a site that lost its right to read says so the same day.
  */
 function readAzureCreditCached(env: Reader, now: Date, fetchImpl: typeof fetch): Promise<AzureAnswer> {
-  const load = loaders(env, now, fetchImpl, PAGE_PATIENCE_MS);
+  const load = loaders(env, now, fetchImpl);
   const kept = <T>(part: AzurePart, one: () => Promise<T>) => async (): Promise<T> => {
     let asked: Promise<T> | undefined;
     const ask = () => (asked ??= one());

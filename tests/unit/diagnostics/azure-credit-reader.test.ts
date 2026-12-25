@@ -82,12 +82,11 @@ describe("§1136 the three questions", () => {
     expect((await readAzureCredit(AZURE_ENV, NOW, down.fetchImpl)).reasons).toEqual({ balance: "TypeError" });
   });
 
-  it("holds the page up for eight seconds at most, and lets the morning's look, which nobody waits for, take twenty", async () => {
+  it("lets Azure take twenty seconds: on the page only the card waits, and nobody for the morning's look", async () => {
     const patience = vi.spyOn(AbortSignal, "timeout");
     await azureCreditForCosts(database(), NOW, AZURE_ENV, fakeAzure().fetchImpl);
-    expect(patience.mock.calls).toEqual([[8_000]]);
     await readAzureCredit(AZURE_ENV, NOW, fakeAzure().fetchImpl);
-    expect(patience.mock.calls).toEqual([[8_000], [20_000]]);
+    expect(patience.mock.calls).toEqual([[20_000], [20_000]]);
     patience.mockRestore();
   });
 

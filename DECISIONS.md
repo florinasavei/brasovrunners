@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.02-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.03-2026-12-25 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.02-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.03-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33410,3 +33410,15 @@ Baseline `BR-V6.01-2026-12-25`.
 **Refused.** An amount typed by hand, like the plans: it is out of date the next day, and the reason to look is the day it moves by itself. A service principal with a secret, a script and a weekly run on GitHub, the plan of 2026-12-17: one more key to renew, for a message that would only have said that a run failed. A new kind of email: that is a migration, and the platform's own notices already have one that skips no one. Switching anything off by itself when the credit ends: the club would rather pay a few euro than lose the site. A row on `/admin/tasks`: the card, its colour and the emails say it already, and the renewal is ten months away.
 
 Baseline `BR-V6.02-2026-12-25`.
+
+## 1137. The Azure card gives Azure twenty seconds, and the links to «Documente legale» say its name
+
+**Found on 2026-12-25, on the live site, minutes after §1136 went out.** The first opening of «Costuri» said «Azure: nu știm încă cât credit mai ai», with a time-out for each of the three figures; the second showed them, after five seconds. The server had only just started, and the sign-in comes out of the same eight seconds as the questions; which of the two was slow was not measured.
+
+**Decision.** Twenty seconds for the page, as for the morning's look. The eight were chosen while the whole page waited for Azure; since §1136 only the card does, behind its own boundary, so a longer wait holds nothing else up, and a figure a few seconds late is better than none.
+
+**Beside it, words that named what is no longer there.** Four sentences and links sent an administrator to «Texte legale», a page the menu calls «Documente legale»; and what the visits' page says when the server has no identity to read them with named Vercel alone, where the site no longer runs.
+
+**Refused.** The morning's figures shown at once and replaced when Azure answers: two versions of one card within five seconds, and a fold that shuts while it is being read, to spare a wait that comes once an hour.
+
+Baseline `BR-V6.03-2026-12-25`.

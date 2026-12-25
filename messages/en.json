@@ -8614,7 +8614,7 @@
           "ANSWERERS": "Until you approve a new notice from the template, nobody gets the “Coming?” question: you chose only those who answered “I'm coming!”.",
           "BOTH": "Until you approve a new notice from the template, none of those who answered “I'm coming!” gets the question; subscribers are asked as before."
         },
-        "noticeLink": "Open “Legal texts”",
+        "noticeLink": "Open “Legal documents”",
         "field": "The “Coming?” question goes to",
         "save": "Save the choice",
         "saving": "Saving…",
@@ -9401,7 +9401,7 @@
           "mailgunMissing": "Mailgun does not send here: emails are not switched on in this environment.",
           "steps": "See the steps",
           "gmailNotice": "The privacy notice in force promises that {safetyName} messages do not pass through the club's mailbox: first approve a new notice, from the template, that says they may leave by Gmail.",
-          "noticeSteps": "Legal texts",
+          "noticeSteps": "Legal documents",
           "safetyNote": "Through Gmail, a {safetyName} message stays in the club's mailbox and whoever reads it sees it; through Mailgun it reaches only the person above.",
           "stateGmail": "Gmail",
           "stateMailgun": "Mailgun",
@@ -11243,11 +11243,11 @@
       "delay": "An opened page shows here a few minutes later.",
       "source": "From the club's Azure Application Insights. Oldest day kept: {since}. Kept for 90 days.",
       "empty": "No visit counted yet. The first one shows a few minutes after somebody opens the site.",
-      "silent": "Visits are not counted yet: the privacy notice in force does not say the site counts them. Approve the new notice in «Legal texts» and the counting starts by itself.",
-      "silentLink": "Open «Legal texts»",
+      "silent": "Visits are not counted yet: the privacy notice in force does not say the site counts them. Approve the new notice in «Legal documents» and the counting starts by itself.",
+      "silentLink": "Open «Legal documents»",
       "unread": {
         "unconfigured": "The visits cannot be read on this environment. At least one is missing: APPLICATIONINSIGHTS_CONNECTION_STRING (without it nothing is counted either), AZURE_TENANT_ID, AZURE_VISITS_READER_CLIENT_ID.",
-        "noIdentity": "Azure does not know who is asking: the host did not send the proof that it is the club's site. It is turned on in Vercel → Settings → Security → OIDC.",
+        "noIdentity": "Azure does not know who is asking: the server has no identity to read the visits with. In Azure it is given to the app → Identity, in Vercel under Settings → Security → OIDC.",
         "notAllowed": "Azure does not let the site read the visits yet. The right to read is given once and arrives within minutes.",
         "error": "Azure did not answer ({reason}). The page asks again the next time it is opened."
       },
