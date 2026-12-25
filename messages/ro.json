@@ -376,6 +376,16 @@
     "completedNotice": "Evenimentul s-a încheiat. Mulțumim tuturor celor care au venit.",
     "cancelledNotice": "Acest eveniment a fost anulat.",
     "replacedNotice": "În locul lui: <link>{title}</link>.",
+    "next": {
+      "run": {
+        "title": "Următoarea alergare",
+        "open": "Vezi alergarea"
+      },
+      "event": {
+        "title": "Următorul eveniment",
+        "open": "Vezi evenimentul"
+      }
+    },
     "type": {
       "GROUP_RUN": "Alergare de grup",
       "RACE": "Concurs",
