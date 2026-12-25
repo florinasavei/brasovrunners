@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.05-2026-12-25
+
+- **On a phone, «Alergări» and «Calendar» glide down to the runs and to the month** — slowly, a moment after they open; a touch stops it, and the pinned notice, the title and the filters are one swipe up. Nothing changes on a tablet or a desktop. §1139.
 ## BR-V6.04-2026-12-25
 
 - **«Vizitatori» says which towns and countries the visits come from** — «SEO» → «Vizitatori» has a new card, «Orașe și țări»: each town with its county and country, how many visits came from it and whether that grew, and the countries in a fold under them. Azure finds the town from the reader's internet address and then deletes the address; the site never keeps it. It starts once the club approves the new privacy notice, which has one paragraph more, and it is on no public page. §1138.
