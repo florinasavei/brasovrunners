@@ -27,7 +27,7 @@ import { fakeNextCache } from "../../helpers/next-cache";
  * Că inițial am citit în „zig-zag" și am sărit peste secțiune. Și pune „Confirmă prezența (opțional)"»). The real `EventPageView`, drawn the way
  * the page draws it, over a real database (PGlite) and the real catalogue, proves four things the pieces cannot prove alone:
  *
- * - on a turn-up event the page reads facts → the rest → «Confirmă prezența (opțional)» → «Cine vine (N)», two closed folds together, the LAST thing
+ * - on a turn-up event the page reads facts → the rest → «Confirmă prezența» → «Cine vine (N)», two closed folds together, the LAST thing
  *   on the page (§825 put them at the top; the owner, 2026-10-20, «adică trebuie să fie ultima chestie de pe site», put them at the very end);
  * - on a race the public list is right under the registration card, no longer under «Condiții de participare»;
  * - the facts carry «N vin · vezi cine», a link to the fold that holds the names, with the very number the fold's bar says — on a race from the
@@ -231,7 +231,7 @@ const link = (html: string) => /<a[^>]*data-testid="who-comes-link"[^>]*>([^<]*)
 const hrefOf = (anchor: string) => /href="([^"]*)"/.exec(anchor)?.[1];
 const text = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'");
 
-describe("§825 a turn-up event: «Confirmă prezența (opțional)» and «Cine vine (N)» stand together, last on the page", () => {
+describe("§825 a turn-up event: «Confirmă prezența» and «Cine vine (N)» stand together, last on the page", () => {
   it("draws facts → «Condiții de participare» → the card → the fold of who comes, the fold its own closed <details> at #cine-vine", async () => {
     const { id, slug } = await seed();
     await answerRsvp(db, id, confirm("ana@example.test"), NOW);
@@ -253,7 +253,7 @@ describe("§825 a turn-up event: «Confirmă prezența (opțional)» and «Cine 
     expect(/<details\b[^>]*id="cine-vine"[^>]*>/.exec(html)?.[0]).toBeDefined();
     expect(/<details\b[^>]*id="cine-vine"[^>]*>/.exec(html)![0]).not.toMatch(/\sopen[\s=>]/);
     // Both bars read as words: the card's «… · 2 vin» and the fold's «Cine vine (2)».
-    expect(text(html)).toContain("Confirmă prezența (opțional) · 2 vin");
+    expect(text(html)).toContain("Confirmă prezența · 2 vin");
     expect(text(html)).toContain("Cine vine (2)");
     // The card no longer holds the list: the fold is not inside the card's <details>.
     const cardEnd = html.indexOf('data-testid="rsvp-who"');
@@ -288,7 +288,7 @@ describe("§825 a turn-up event: «Confirmă prezența (opțional)» and «Cine 
     const html = await draw(slug);
     expect(link(html)![1]).toBe("1 coming · see who");
     expect(text(html)).toContain("Who's coming (1)");
-    expect(text(html)).toContain("Confirm you're coming (optional)");
+    expect(text(html)).toContain("Confirm you're coming");
     expect(text(html)).toContain("This is not a registration");
   });
 
@@ -296,7 +296,7 @@ describe("§825 a turn-up event: «Confirmă prezența (opțional)» and «Cine 
     const { slug } = await seed();
     const html = await draw(slug);
     expect(link(html)).toBeNull();
-    expect(text(html)).toContain("Confirmă prezența (opțional) · Fii primul care confirmă");
+    expect(text(html)).toContain("Confirmă prezența · Fii primul care confirmă");
     const fold = /<details\b[^>]*id="cine-vine"[\s\S]*?<\/details>/.exec(html)![0];
     expect(/<summary[\s\S]*?<\/summary>/.exec(fold)![0].replace(/<[^>]+>/g, "")).toBe("Cine vine");
     expect(fold).toContain("Încă nu a confirmat nimeni.");

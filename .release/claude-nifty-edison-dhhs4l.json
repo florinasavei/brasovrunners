@@ -1,0 +1,13 @@
+{
+  "branch": "claude/nifty-edison-dhhs4l",
+  "decisionsTitle": "«Confirmă prezența» without «(opțional)», and the declaration is signed from it too",
+  "decisionsSection": "**The owner, 2026-12-25, over a picture of the card:** «aici, nu mai zi \"(optional)\" si pune si linkla semnarea declaratiei acolo».\n\n**Decision.** The fold at `#vin` is named «Confirmă prezența» / \"Confirm you're coming\"; its first line still says that it is not a registration. This replaces the name §825 gave it. At its foot, under every state of the card — the typed form, the one tap of a remembered browser, «Tu vii ✓» and the answer just sent — stands «Semnează declarația», a plain link to the run's signing page.\n\nIt is drawn by the one condition of the button at the top of the page (§1094): the organizer offers the declaration, the run can still be signed for, and its text and the privacy notice are in force. It is not drawn for a visit from the signer's own link (§523), where the section in «Condiții de participare» says what was signed.\n\n**Refused.** Making the signature part of the answer: coming and signing stay two separate acts, and neither asks for the other.",
+  "changelogLine": "- **«Confirmă prezența» no longer says «(opțional)», and links the declaration** — the card on a run's page now ends with «Semnează declarația», wherever the declaration can be signed. §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-039-01",
+      "text": "This replaces the name «Confirmă prezența (opțional)» in the criteria above. Given an event the page offers «Vin!» to, when it renders, then the fold `#vin` is named «Confirmă prezența» / \"Confirm you're coming\", and it ends with «Semnează declarația», a link to the signing page, in every state of the card, only while the declaration can be signed there (2026-12-25, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "batchLine": "«Confirmă prezența» without «(opțional)», with the declaration's link in it"
+}

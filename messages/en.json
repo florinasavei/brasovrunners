@@ -984,7 +984,7 @@
       }
     },
     "rsvp": {
-      "heading": "Confirm you're coming (optional)",
+      "heading": "Confirm you're coming",
       "intro": "This is not a registration: it helps us know how many of us are coming.",
       "email": "Your email address",
       "emailPrivate": "It is not shown on the site and stays private.",

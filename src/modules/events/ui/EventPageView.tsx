@@ -86,7 +86,7 @@ export type EventPageVisit = {
   /** When the render a corrected address is timed from was made (§146). */
   interestRenderedAt: Date;
   /**
-   * «Confirmă prezența (opțional)» (§811, «Vin!» part 1): whether the page offers the answer — `rsvpOffered`, decided by the page from the one rule — and
+   * «Confirmă prezența» (§811, «Vin!» part 1): whether the page offers the answer — `rsvpOffered`, decided by the page from the one rule — and
    * how the typed form answered (`?vin=`). Absent in the preview before saving (§579): it takes an address and reads the public cache.
    */
   rsvpBox?: boolean;
@@ -548,7 +548,7 @@ export default async function EventPageView({
               the public cache. Nor a members' event (§552): the results are a public disclosure, and this page is not public. */}
           {/* «Clasament» moved up, right under the title (§1031). */}
 
-          {/* «Confirmă prezența (opțional)» (§811) and «Cine vine (N)» — `#vin` and `#cine-vine`, two closed bars together, the LAST thing on the
+          {/* «Confirmă prezența» (§811) and «Cine vine (N)» — `#vin` and `#cine-vine`, two closed bars together, the LAST thing on the
               event page (§825 amended; the owner, 2026-10-20: «adică trebuie să fie ultima chestie de pe site»): after the route, the checkpoints,
               the links, the programme, the volunteers, «Condiții de participare» and the results, whatever the event fills in — just before the
               footer. Only while the page decided the answer is offered (`rsvpOffered`), and never in the preview before saving (§579) or on a
@@ -556,7 +556,7 @@ export default async function EventPageView({
               their anchors, wherever they stand. */}
           {visit?.rsvpBox && !membersOnly && (
             <>
-              <RsvpBox locale={locale} slug={slug} eventId={event.id} renderedAt={visit.rsvpRenderedAt ?? now} outcome={visit.rsvpOutcome ?? null} rsvps={rsvpsRead} />
+              <RsvpBox locale={locale} slug={slug} eventId={event.id} renderedAt={visit.rsvpRenderedAt ?? now} outcome={visit.rsvpOutcome ?? null} rsvps={rsvpsRead} declaration={joinDeclaration} />
               <RsvpCount eventId={event.id} rsvps={rsvpsRead} />
             </>
           )}

@@ -8,9 +8,10 @@ import Typography from "@mui/material/Typography";
 import { getTranslations } from "next-intl/server";
 import { answerRsvpAction, requestRsvpWithdrawAction } from "@/app/[locale]/events/[slug]/actions";
 import { countForm } from "@/i18n/count-form";
-import { Link } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cachedMemberDefinition, cachedRsvpMemberDescribed } from "@/modules/public-cache/reads";
+import CardDoor from "@/modules/events/ui/CardDoor";
 import { BOT_CHECK_SLOT_SX } from "@/modules/registrations/domain/turnstile-widget";
 import BotCheck from "@/modules/registrations/ui/BotCheck";
 import { spamHintWords } from "@/modules/registrations/ui/link-wait-words";
@@ -30,7 +31,7 @@ import { rsvpForgetAction, rsvpGoAction, rsvpLeaveAction, rsvpMemberAction, rsvp
 import RsvpRemembered from "./RsvpRemembered";
 
 /**
- * «Confirmă prezența (opțional)» (§811, «Vin!» part 1, named «Vii?» until §825; the owner, 2026-10-19: «Și pune „Confirmă prezența
+ * «Confirmă prezența» (§811, «Vin!» part 1, named «Vii?» until §825; the owner, 2026-10-19: «Și pune „Confirmă prezența
  * (opțional)", ceva de genul») — the answer «Vin!» on a turn-up event the club ticked. Drawn by `EventPageView` as the LAST thing on the event
  * page (§825 amended; the owner, 2026-10-20: «adică trebuie să fie ultima chestie de pe site»), with the anchor `#vin`, **only while `rsvpOffered` says so** (the page decides, from the one rule): otherwise the page
  * shows nothing — no box, no count, no sentence. Who comes is **not in it any more**: «Cine vine (N)» is the fold right under it
@@ -44,7 +45,7 @@ import RsvpRemembered from "./RsvpRemembered";
  *
  * **A closed fold since §812** (the owner, 2026-10-19: «Asta ar trebui să fie collapsed, ca și condițiile de participare»): the same
  * `<details>` as «Condiții de participare» (`EventPageView`) — the 44-pixel bar, the glyph, a real `h2` in the summary — closed on
- * arrival, with what a reader decides by on its line: «Confirmă prezența (opțional) · 3 vin», «… · Fii primul care confirmă» when nobody has
+ * arrival, with what a reader decides by on its line: «Confirmă prezența · 3 vin», «… · Fii primul care confirmă» when nobody has
  * answered, «… · Tu vii ✓ · 3 vin» once the island knows this browser did (`RsvpSummary`, `domain/summary.ts`). Opened: the form (or the
  * one-tap state), its help and «Nu mai vin». The anchor `#vin` is the fold's own id, so a link to it — the calendar's «Vin! →», the
  * listing's chip, the link page's landing — opens it (`OpenFoldFromHash`, mounted by the page), and the answer a post leaves in the
@@ -60,6 +61,7 @@ export default async function RsvpBox({
   renderedAt,
   outcome,
   rsvps: given,
+  declaration = false,
 }: {
   locale: Locale;
   slug: string;
@@ -72,6 +74,8 @@ export default async function RsvpBox({
    * «N vin până acum» and this card say one number from one read. Absent, the box reads them itself; `null` is «the database is away».
    */
   rsvps?: PublicRsvps | null;
+  /** «Semnează declarația» at the foot of the card (§NNN): only while the page's own offer can be signed now (`readDeclarationDoors`). */
+  declaration?: boolean;
 }) {
   const t = await getTranslations("Event");
   const tForm = await getTranslations("Registration");
@@ -252,6 +256,17 @@ export default async function RsvpBox({
                 </form>
               </Box>
             </RsvpRemembered>
+          )}
+
+          {/* Under every state of the card — the form, «Tu vii ✓», the answer just sent: who comes signs from here too (§NNN). */}
+          {declaration && (
+            <Box sx={{ mt: 1.5 }} data-testid="rsvp-declaration">
+              <CardDoor
+                href={getPathname({ locale, href: { pathname: "/events/[slug]/declaration", params: { slug } } })}
+                label={t("groupRunDeclaration.button")}
+                glyph="declaration"
+              />
+            </Box>
           )}
         </Box>
       </Box>

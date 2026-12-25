@@ -11,7 +11,7 @@ import { ahead } from "./support/dates";
  * page that changes nothing, «Da, vin» counts the answer and remembers the browser — and then, on a SECOND ticked event in the same browser,
  * «Vin!» is one tap, counted at once with no email; «Nu mai vin» is one tap; «Nu sunt eu» brings the typed form back.
  *
- * **The card is a closed fold (§812)**, like «Condiții de participare»: its line says «Confirmă prezența (opțional) · N vin», `#vin` and the
+ * **The card is a closed fold (§812)**, like «Condiții de participare»: its line says «Confirmă prezența · N vin», `#vin` and the
  * answer's own redirect open it, and the specs open it first through `openEventFold` (`support/fold.ts`). **Who comes is its own closed fold under
  * it (§825)**, `#cine-vine`, «Cine vine (N)», and the facts say «N vin · vezi cine», a link that opens it. The link of the email counts the person BY ITSELF when a
  * browser opens it — a scanner that fetches without running scripts, and a browser without JavaScript, see the button and count nobody (a context with scripts off stands in for both; a sandbox that runs scripts would count the address — accepted, §819).
@@ -142,9 +142,9 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await hydrated(page);
     const box = page.getByTestId("rsvp-box");
     await expect(box).toBeVisible();
-    // Closed on arrival, like «Condiții de participare»: the bar says «Confirmă prezența (opțional)» and, with nobody yet, the sentence that asks to be first.
+    // Closed on arrival, like «Condiții de participare»: the bar says «Confirmă prezența» and, with nobody yet, the sentence that asks to be first.
     await expect(box).not.toHaveAttribute("open", /.*/);
-    await expect(box.getByRole("heading", { name: "Confirmă prezența (opțional) · Fii primul care confirmă" })).toBeVisible();
+    await expect(box.getByRole("heading", { name: "Confirmă prezența · Fii primul care confirmă" })).toBeVisible();
     // «Cine vine» is its own closed bar right under it, with no number while nobody has confirmed — and the facts say nothing yet.
     const who = page.getByTestId("rsvp-who");
     await expect(who).toBeVisible();
@@ -201,7 +201,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await page.goto(eventUrl("en", englishSlug));
     await hydrated(page);
     const english = await openEventFold(page, "rsvp-box");
-    await expect(english.getByRole("heading", { name: "Confirm you're coming (optional) · Be the first to confirm" })).toBeVisible();
+    await expect(english.getByRole("heading", { name: "Confirm you're coming · Be the first to confirm" })).toBeVisible();
     await expect(page.getByTestId("rsvp-who").getByRole("heading", { name: "Who's coming", exact: true })).toBeVisible();
     await expect(english.getByRole("button", { name: "I'm coming!", exact: true })).toBeVisible();
     await expect(english.getByRole("checkbox", { name: "I want my name to show" })).toBeVisible();
@@ -230,7 +230,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     const before = await page.request.get(`/ro/events/${slug}/calendar.ics`);
     expect((await before.text()).replace(/\r\n /g, "").replace(/\\n/g, "\n")).toContain("Fii primul care spune că vine.");
 
-    // A person's browser (§812): opening the link is enough — the page presses its own button once, and lands on the event page's «Confirmă prezența (opțional)»
+    // A person's browser (§812): opening the link is enough — the page presses its own button once, and lands on the event page's «Confirmă prezența»
     // fold, open (the landing is `#vin`), with the tick on its line. No press from the spec.
     await page.goto(`/ro/vin/${secret}`, { waitUntil: "commit" });
     await page.waitForURL(new RegExp(`/ro/evenimente/${slug}#vin$`));
@@ -277,7 +277,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await noSidewaysScroll(page);
 
     // The listing's card for this date (the second date has a title of its own, so this one is not a series' card): «1 vine», a link to the
-    // page's «Confirmă prezența (opțional)» card, and the 44 pixels every link on a card has in both directions.
+    // page's «Confirmă prezența» card, and the 44 pixels every link on a card has in both directions.
     // The link now counts by itself, so the listing is asked within seconds of the write: the public cache expires a second time three
     // seconds after it (§583) for a render that was already running, so a visit inside that window may be given the page it made before.
     // A person reloads; so does the spec, until the chip is there.
@@ -313,7 +313,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     // The second date: the remembered state, not the typed form — inside the closed fold, whose line has no tick for this event yet.
     await page.goto(eventUrl("ro", secondSlug));
     await hydrated(page);
-    await expect(page.getByTestId("rsvp-box").getByRole("heading", { name: "Confirmă prezența (opțional) · Fii primul care confirmă" })).toBeVisible();
+    await expect(page.getByTestId("rsvp-box").getByRole("heading", { name: "Confirmă prezența · Fii primul care confirmă" })).toBeVisible();
     await openEventFold(page, "rsvp-box");
     const remembered = page.getByTestId("rsvp-remembered");
     await expect(remembered).toBeVisible();
@@ -682,7 +682,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     });
     await noSidewaysScroll(member);
 
-    // The event's page counts it: the «Confirmă prezența (opțional)» fold's line and the «Cine vine» fold say one, and name nobody.
+    // The event's page counts it: the «Confirmă prezența» fold's line and the «Cine vine» fold say one, and name nobody.
     await member.goto(eventUrl("ro", slug));
     await hydrated(member);
     const box = await openEventFold(member, "rsvp-box");

@@ -81,7 +81,7 @@ type ZoneRsvpFacts = { count: number; going: boolean } & AccountAnswer;
 
 /**
  * «Vin!» on the runs the zone lists (§822): which of the shown runs take answers and how many come — the public pages' one gate and
- * cached counts (`readPublicComing`, §815), so a members' event is never in it (`couldBeOffered`: its page draws no «Confirmă prezența (opțional)», and the
+ * cached counts (`readPublicComing`, §815), so a members' event is never in it (`couldBeOffered`: its page draws no «Confirmă prezența», and the
  * service refuses an answer to it) — and, live and for this account alone, which of those it has answered (one query,
  * `answeredByAccount`). A run absent from the map takes no answers and gets no row. Nothing at all while the database is away: a
  * «Vin!» that cannot be told from «Tu vii» is worse than none.
@@ -225,7 +225,7 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
                   <Typography variant={next ? "body1" : "body2"} color="text.secondary" sx={{ fontWeight: next ? 600 : 400 }}>
                     {formatDay(event.startsAt, { locale, timeZone: event.timezone, withTime: true })}
                   </Typography>
-                  {/* «Vin!» (§825): only a run that takes answers, with this account's own state; a members' event has none (its page draws no «Confirmă prezența (opțional)»). */}
+                  {/* «Vin!» (§825): only a run that takes answers, with this account's own state; a members' event has none (its page draws no «Confirmă prezența»). */}
                   {facts && <ZoneRsvp locale={locale} eventId={event.id} titleId={zoneRsvpTitleId(event.id)} going={facts.going} count={facts.count} publicName={publicName} showName={facts.showName} name={facts.name} clubMember={facts.clubMember} />}
                   {facts && who.has(event.id) && <RsvpCount eventId={event.id} rsvps={who.get(event.id)} open />}
                 </Card>
