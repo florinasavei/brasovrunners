@@ -1,4 +1,5 @@
 import { eventKind, type EventKind, type EventKindFacts } from "@/modules/events/domain/event-kind";
+import { RUN_TYPES } from "@/modules/events/domain/event-type";
 import { groupSeries, type Series, type SeriesMember } from "@/modules/events/domain/series";
 
 /**
@@ -20,9 +21,6 @@ import { groupSeries, type Series, type SeriesMember } from "@/modules/events/do
  *   listing still says so). Soonest first, at most `limit` a section; the rest is the listing's.
  */
 export type HomeRow = SeriesMember & EventKindFacts & { id: string; eventStatus: string };
-
-/** The types that are a run: what «Următoarea alergare» may be. */
-export const RUN_TYPES: ReadonlySet<string> = new Set(["GROUP_RUN", "RACE"]);
 
 /** How many cards a section shows before the listing takes over. */
 export const HOME_SECTION_LIMIT = 6;

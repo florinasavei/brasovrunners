@@ -47,7 +47,8 @@ async function render(element: ReactElement): Promise<string> {
   return (await new Response(stream).text()).replace(/<style[^>]*>[^<]*<\/style>/g, "");
 }
 
-const { homeSections, HOME_SECTION_LIMIT, RUN_TYPES } = await import("@/modules/home/domain/sections");
+const { homeSections, HOME_SECTION_LIMIT } = await import("@/modules/home/domain/sections");
+const { RUN_TYPES } = await import("@/modules/events/domain/event-type");
 const { DEFAULT_HOME_PAGE_SETTING, heroLines, parseHomePage, postedPair, splitHeadline } = await import("@/modules/appearance/domain/home-page");
 const { sampleHome } = await import("@/modules/design/home-fixtures");
 const { default: HomePage } = await import("@/modules/home/ui/HomePage");

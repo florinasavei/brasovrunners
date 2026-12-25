@@ -376,6 +376,16 @@
     "completedNotice": "This event has finished. Thank you to everyone who came.",
     "cancelledNotice": "This event has been cancelled.",
     "replacedNotice": "In its place: <link>{title}</link>.",
+    "next": {
+      "run": {
+        "title": "Next run",
+        "open": "See the run"
+      },
+      "event": {
+        "title": "Next event",
+        "open": "See the event"
+      }
+    },
     "type": {
       "GROUP_RUN": "Group run",
       "RACE": "Race",

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.05-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.06-2026-12-25 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.05-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.06-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33458,3 +33458,19 @@ Baseline `BR-V6.04-2026-12-25`.
 **Tested.** `tests/unit/shared/arrival-scroll.test.ts`, `tests/e2e/arrival-scroll.spec.ts`.
 
 Baseline `BR-V6.05-2026-12-25`.
+
+## 1140. The page of a run that has passed leads to the next one: «Următoarea alergare»
+
+**The owner, 2026-12-25:** «I still have usage and IDK what else to develope». Of four ideas, each with its drawing, this one was chosen: «Old runs show the next one».
+
+The weekly runs' lasting addresses, the ones people keep, share and find in a search engine, belong to their first dates, of 21 and 23 September. Three months later each page still said that date, and nothing on it led to a later one: only the menu and «Înapoi la alergări». The same for every shared link of a past Monday or Wednesday, and for the page of November's race.
+
+**Decision.** The page of an event that has passed starts with a small box: «Următoarea alergare», the day and the hour, the name, and «Vezi alergarea». It leads to the next date of the same run, recognised as the listing recognises a series (the same type and title, §113); when the series has no date ahead, or the event was held once, to the club's next run, a group run or a race, as the home page reads it (§717). Only a date still going ahead and not started: a cancelled one is passed over. An event that is no run, a coffee with a next coffee, says «Următorul eveniment» and «Vezi evenimentul».
+
+**Passed** means marked completed, or its end is behind; with no end typed, the midnight after its day in its own time zone, so somebody late for tonight's run is not sent to next week's. A cancelled date passes as well: its page says that it was cancelled, then where the next one is. An event whose date or hour is still to be announced passes only once it is marked completed: its page has no date to be late for. Nothing to switch on and nothing to keep up: the calendar decides, and the page is made again when the run it names starts.
+
+**How.** `hasPassed` and `nextAfter` beside `nextCalendarEvent` (`events/domain/next-event.ts`), `NextRunCallout` in the frame of the calendar's next-event panel, asked by the event's page from the listing's own cached list (`cachedUpcomingEvents`), so a visitor costs the database nothing more. Never in the editor's preview, nor on a members' event, whose zone has its own next run (§830).
+
+**Refused.** The weekly run's first page speaking for the whole series, with the next date in place of its own: it is the event of its first date, with the declarations signed for it, and §342 and §1122 keep every date its own page. The calendar's whole panel, with the place, the route and the weather: on a phone it would push the page's own title off the first screen. A date typed by hand: it would be old again in a week.
+
+Baseline `BR-V6.06-2026-12-25`.

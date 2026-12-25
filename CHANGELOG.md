@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.06-2026-12-25
+
+- **The page of a run that has passed leads to the next one** — an old link of a weekly run, its first page that search engines show, or the page of November's race starts with «Următoarea alergare»: the day, the hour, the name and «Vezi alergarea». It is the next date of the same run, or the club's next run when there is none, read from the calendar by itself; a cancelled date is passed over. In both languages. §1140.
 ## BR-V6.05-2026-12-25
 
 - **On a phone, «Alergări» and «Calendar» glide down to the runs and to the month** — slowly, a moment after they open; a touch stops it, and the pinned notice, the title and the filters are one swipe up. Nothing changes on a tablet or a desktop. §1139.
