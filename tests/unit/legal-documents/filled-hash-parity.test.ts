@@ -38,10 +38,13 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // log is kept a day, not an hour.
   // And on purpose again (§1134): section 10's paragraph on the visits names the page of the site that shows anybody some of the totals
   // (`{{siteStatistics}}`), which totals, and that the figures are for showing too.
+  // And on purpose again (§1138): one paragraph more in section 10, right after the visits' own — the town a visit comes from, for which
+  // the reader's address goes to Azure alone and is deleted there (`{{visitPlaces}}`); «Atât.» out of the visits' own, and the address
+  // beside Microsoft in section 6.
   PRIVACY_NOTICE: {
-    ro: "1c51e2f29bc9d89664221faf9dc965dde92a64247af0bb5cee8c17deee52aa2c",
-    en: "a261c84254fb6779a130e895838955c7be5fe229cc43eecd74146f5aa3722864",
-    both: "6caa60aeb5425ad330ad44024b45d0d21967126b4fc281e07bb18650b440c2ae",
+    ro: "b7379828cc84454b6c4407f2db7e4b59f726beb03e954d6d4af657b5ef094c52",
+    en: "605232898911e98ce567551bf1dcc358d05732231b832a954c1eab2c372c53fc",
+    both: "ef0030ed3ee2a9bd74ac2af3256db675d08df8d82564c2091a6003a9c585eb1f",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

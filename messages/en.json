@@ -4616,7 +4616,8 @@
         "adMeasurement": "Only in the privacy notice: the footer link “Cookies and ads”, in quotes. With it in the notice in force and the Google Ads tag set, the consent banner appears",
         "adGroupRunDeclaration": "Only in the privacy notice: the button “Sign the declaration”, in quotes. With it in the notice, a declaration signed for a group run counts for the club's Google ads",
         "siteVisits": "Only in the privacy notice: the backoffice page “Visitors”, in quotes. With it in the notice in force and Application Insights set, the site counts its visits",
-        "siteStatistics": "Only in the privacy notice: the public page “Statistics”, in quotes. With it and “Visitors” in the notice in force, the page may be on the site"
+        "siteStatistics": "Only in the privacy notice: the public page “Statistics”, in quotes. With it and “Visitors” in the notice in force, the page may be on the site",
+        "visitPlaces": "Only in the privacy notice: the card “Towns and countries” on the page “Visitors”, in quotes. With it and “Visitors” in the notice in force, the site finds out which town a visit comes from"
       },
       "removeBlockedReferenced": "Can neither be withdrawn nor deleted permanently: {signatures}, {events} and {acknowledgements} depend on it. “Delete” on its row takes it off the list.",
       "removeBlockedCurrent": "In force right now — it can neither be withdrawn nor deleted. Approve its successor first; then this one can go.",
@@ -11237,7 +11238,7 @@
         "google": "Google",
         "visits": "Visitors"
       },
-      "intro": "How many visits the site has, where they come from and which pages are opened. A visit begins when somebody reaches the site from outside; what they open next belongs to it.",
+      "intro": "How many visits the site has, where they come from, from which towns, and which pages are opened. A visit begins when somebody reaches the site from outside; what they open next belongs to it.",
       "limits": "No cookies and no knowing who the reader is, so these are visits, not people: the same person the next day is another visit.",
       "notCounted": "Not counted: robots, whoever asked in their browser not to be, the personal pages behind the emails' links, the members' zone and the backoffice.",
       "delay": "An opened page shows here a few minutes later.",
@@ -11308,6 +11309,19 @@
           "site": "Another site",
           "direct": "Direct"
         }
+      },
+      "places": {
+        "title": "Towns and countries",
+        "intro": "The place each visit came from, as Azure finds it from the reader's IP address. It is approximate: a phone on mobile data may show in another town.",
+        "town": "Town",
+        "unknownTown": "Unknown town",
+        "byCountry": "By country",
+        "country": "Country",
+        "share": "Share",
+        "known": "The share is of the visits with a known place: {known} of {visits} in the chosen period. Oldest day with towns: {since}.",
+        "none": "No known place in the chosen period.",
+        "soon": "No town yet. The first one shows a few minutes after the next visit.",
+        "silent": "Towns are not looked up yet: the privacy notice in force does not say that they are. Approve the new notice in «Legal documents» and the looking up starts by itself."
       },
       "pages": {
         "title": "Which pages are opened",

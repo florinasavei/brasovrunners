@@ -11,7 +11,7 @@ import { env } from "@/shared/config/env";
 import { getPathname } from "@/i18n/navigation";
 import { adTagOnSite } from "@/modules/ad-measurement/on-site";
 import AdConsent from "@/modules/ad-measurement/ui/AdConsent";
-import { visitsCountedOnSite } from "@/modules/site-visits/on-site";
+import { visitPlacesOnSite, visitsCountedOnSite } from "@/modules/site-visits/on-site";
 import VisitCounter from "@/modules/site-visits/ui/VisitCounter";
 import { PUBLIC_CLIENT_MESSAGES, pickMessages } from "@/i18n/client-messages";
 import { missingMessagesAreLoud } from "@/i18n/errors";
@@ -175,6 +175,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const adConsent = await getTranslations({ locale, namespace: "AdConsent" });
   // The site's visits (§1126): counted only while the club's Application Insights is set and the notice in force describes it.
   const countsVisits = await visitsCountedOnSite();
+  const looksUpPlaces = countsVisits && (await visitPlacesOnSite());
 
   return (
     // suppressHydrationWarning: MUI's CSS-variable theme initialises on the client.
@@ -269,7 +270,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                     />
                   )}
                   {/* Draws nothing; the browser tells the site that a public page was opened (`VisitCounter`), and by which road. */}
-                  {countsVisits && <VisitCounter />}
+                  {countsVisits && <VisitCounter places={looksUpPlaces} />}
                 </Box>
               </IntlErrorHandling>
             </NextIntlClientProvider>

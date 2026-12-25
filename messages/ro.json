@@ -4616,7 +4616,8 @@
         "adMeasurement": "Doar în nota de confidențialitate: legătura din subsol „Cookie-uri și reclame”, între ghilimele. Cu el în nota în vigoare și eticheta Google Ads setată, apare bannerul de acord",
         "adGroupRunDeclaration": "Doar în nota de confidențialitate: butonul „Semnează declarația”, între ghilimele. Cu el în notă, o declarație semnată la o alergare de grup se numără la reclamele Google",
         "siteVisits": "Doar în nota de confidențialitate: pagina „Vizitatori” din backoffice, între ghilimele. Cu ea în nota în vigoare și Application Insights setat, site-ul își numără vizitele",
-        "siteStatistics": "Doar în nota de confidențialitate: pagina publică „Statistici”, între ghilimele. Cu ea și cu „Vizitatori” în nota în vigoare, pagina poate fi pe site"
+        "siteStatistics": "Doar în nota de confidențialitate: pagina publică „Statistici”, între ghilimele. Cu ea și cu „Vizitatori” în nota în vigoare, pagina poate fi pe site",
+        "visitPlaces": "Doar în nota de confidențialitate: cardul „Orașe și țări” de pe pagina „Vizitatori”, între ghilimele. Cu el și cu „Vizitatori” în nota în vigoare, site-ul află din ce oraș vine o vizită"
       },
       "removeBlockedReferenced": "Nu se poate nici retrage, nici șterge definitiv: {signatures}, {events} și {acknowledgements} depind de ea. «Șterge» de pe rândul ei o scoate din listă.",
       "removeBlockedCurrent": "În vigoare acum — nu se poate nici retrage, nici șterge. Aprobă întâi versiunea următoare; apoi aceasta se poate scoate.",
@@ -11237,7 +11238,7 @@
         "google": "Google",
         "visits": "Vizitatori"
       },
-      "intro": "Câte vizite are site-ul, de unde vin și ce pagini se deschid. O vizită începe când cineva ajunge pe site din afară; ce mai deschide apoi ține de ea.",
+      "intro": "Câte vizite are site-ul, de unde vin, din ce orașe și ce pagini se deschid. O vizită începe când cineva ajunge pe site din afară; ce mai deschide apoi ține de ea.",
       "limits": "Fără cookie-uri și fără să știm cine e cititorul, deci sunt vizite, nu persoane: același om, a doua zi, e altă vizită.",
       "notCounted": "Nu se numără roboții, cine a cerut în browser să nu fie numărat, paginile personale din legăturile emailurilor, zona membrilor și backoffice-ul.",
       "delay": "O pagină deschisă apare aici după câteva minute.",
@@ -11308,6 +11309,19 @@
           "site": "Alt site",
           "direct": "Direct"
         }
+      },
+      "places": {
+        "title": "Orașe și țări",
+        "intro": "Locul din care a venit fiecare vizită, aflat de Azure din adresa IP a cititorului. E aproximativ: un telefon pe date mobile poate apărea în alt oraș.",
+        "town": "Orașul",
+        "unknownTown": "Oraș necunoscut",
+        "byCountry": "Pe țări",
+        "country": "Țara",
+        "share": "Pondere",
+        "known": "Ponderea e din vizitele cu loc cunoscut: {known} din {visits} în perioada aleasă. Cea mai veche zi cu orașe: {since}.",
+        "none": "Niciun loc cunoscut în perioada aleasă.",
+        "soon": "Încă niciun oraș. Primul apare la câteva minute după următoarea vizită.",
+        "silent": "Orașele nu se caută încă: nota de confidențialitate în vigoare nu spune că se caută. Aprobă nota nouă în «Documente legale» și căutarea pornește singură."
       },
       "pages": {
         "title": "Ce pagini se deschid",

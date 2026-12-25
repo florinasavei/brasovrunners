@@ -1,4 +1,4 @@
-import { cachedSiteVisitsDescribed } from "@/modules/public-cache/reads";
+import { cachedSiteVisitsDescribed, cachedVisitPlacesDescribed } from "@/modules/public-cache/reads";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
 import { env } from "@/shared/config/env";
 import { insightsOf } from "./application-insights";
@@ -11,4 +11,9 @@ import { insightsOf } from "./application-insights";
 export async function visitsCountedOnSite(): Promise<boolean> {
   if (!insightsOf(env.APPLICATIONINSIGHTS_CONNECTION_STRING)) return false;
   return readOrWhileAway(() => cachedSiteVisitsDescribed(new Date()), false);
+}
+
+/** Whether a counted visit's town is looked up too (§1138): only once the privacy notice in force says so, in every language, and what it says of the address. */
+export async function visitPlacesOnSite(): Promise<boolean> {
+  return readOrWhileAway(() => cachedVisitPlacesDescribed(new Date()), false);
 }

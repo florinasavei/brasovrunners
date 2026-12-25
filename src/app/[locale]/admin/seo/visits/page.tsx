@@ -11,16 +11,18 @@ import { hasLocale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { getDb } from "@/db/client";
 import { formatCalendarDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { noticeDescribesSiteVisits } from "@/modules/legal-documents/repository";
+import { noticeDescribesSiteVisits, noticeDescribesVisitPlaces } from "@/modules/legal-documents/repository";
 import { countChange, seoTrend, type TrendPoint } from "@/modules/seo/trend";
 import { SeoChangeCell } from "@/modules/seo/ui/SeoChangeCell";
 import { CHIPS_SX, FIGURE_SX, SeoFrame } from "@/modules/seo/ui/SeoFrame";
 import SeoTabs from "@/modules/seo/ui/SeoTabs";
 import { SeoTrendChart, SeoTrendKey } from "@/modules/seo/ui/SeoTrendChart";
+import { countryIn, placeName } from "@/modules/site-visits/domain/places";
 import { type Counted, dayFrom, VISIT_PERIOD_DAYS, VISIT_PERIODS, visitPeriod } from "@/modules/site-visits/domain/report";
 import { readVisits } from "@/modules/site-visits/reader";
 import { canReadSeo } from "@/modules/staff-identity/domain/roles";
@@ -37,6 +39,9 @@ export const dynamic = "force-dynamic";
 /** The rows a table shows; the rest of a long tail says nothing the first ones do not. */
 const SHOWN_ROWS = 25;
 
+/** What visits came from: a source, a town, a country. */
+type Origin = { key: string; name: ReactNode; visits: number; before: number };
+
 /**
  * «Vizitatori» (§1126; the owner, 2026-12-22: «cum să fac să văd și de unde vin vizitatorii, ce surse de trafic avem și câți am
  * acum pe site?», «să văd și pe site ca admin», «vreau să văd și grafic … dacă a crescut sau scăzut»): the visits this site had,
@@ -45,6 +50,9 @@ const SHOWN_ROWS = 25;
  *
  * What is counted is visits, never people: no cookie, no number, nothing by which two visits could be told to be one reader's
  * (`site-visits/domain/view.ts`). The page says so once and names every figure for what it is.
+ *
+ * «Orașe și țări» (§1138; the owner, 2026-12-25: «aș vrea să văd și din ce orașe sunt și ce locații») is what Azure makes of a visit's
+ * internet address before it deletes it. It waits for a privacy notice that says so, and is on no public page.
  *
  * The totals, the arrows and the lines are «SEO»'s own (§1124), so the two halves read alike.
  */
@@ -56,11 +64,12 @@ export default async function VisitsPage({ params, searchParams }: Props) {
   if (!canReadSeo(actor.role)) notFound();
 
   const chosen = visitPeriod((await searchParams).period);
-  const [t, format, hostToken, described] = await Promise.all([
+  const [t, format, hostToken, described, placesDescribed] = await Promise.all([
     getTranslations("Admin"),
     getFormatter(),
     headers().then((all) => all.get("x-vercel-oidc-token")),
     noticeDescribesSiteVisits(getDb(), new Date()),
+    noticeDescribesVisitPlaces(getDb(), new Date()),
   ]);
   const answer = await readVisits(env, VISIT_PERIOD_DAYS[chosen], hostToken);
 
@@ -90,6 +99,47 @@ export default async function VisitsPage({ params, searchParams }: Props) {
     />
   );
 
+  /** How many visits came from each, their share of `whole` and, once those are counted, what the days before had. */
+  const originsTable = (
+    rows: Origin[],
+    { id, label, heading, whole, shareWord, compared }: { id: "source" | "town" | "country"; label: string; heading: string; whole: number; shareWord: string; compared: boolean },
+  ) => (
+    <Stack spacing={1}>
+      <SeoFrame name={`visits-${id}`} label={label} phoneColumns={compared ? 4 : undefined}>
+        <TableHead>
+          <TableRow>
+            <TableCell>{heading}</TableCell>
+            <TableCell sx={FIGURE_SX}>{t("visits.columns.visits")}</TableCell>
+            <TableCell sx={FIGURE_SX}>{shareWord}</TableCell>
+            {compared && <TableCell sx={FIGURE_SX}>{t("visits.columns.before")}</TableCell>}
+            {compared && <TableCell sx={FIGURE_SX}>{t("seo.totals.change")}</TableCell>}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.slice(0, SHOWN_ROWS).map((row) => (
+            <TableRow key={row.key} data-testid={`visits-${id}-row`}>
+              <TableCell sx={{ wordBreak: "break-word", minWidth: { sm: 140 } }}>{row.name}</TableCell>
+              <TableCell sx={{ ...FIGURE_SX, fontWeight: 700 }}>{count(row.visits)}</TableCell>
+              <TableCell sx={FIGURE_SX}>{share(row.visits, whole)}</TableCell>
+              {compared && <TableCell sx={FIGURE_SX}>{count(row.before)}</TableCell>}
+              {compared && changeCell(row.visits, row.before)}
+            </TableRow>
+          ))}
+        </TableBody>
+      </SeoFrame>
+      {rows.length > SHOWN_ROWS && (
+        <Typography variant="caption" color="text.secondary">
+          {t("visits.first", { shown: SHOWN_ROWS })}
+        </Typography>
+      )}
+    </Stack>
+  );
+
+  const legalTexts = (
+    <MuiLink href={getPathname({ locale, href: "/admin/legal" })} color="inherit">
+      {t("visits.silentLink")}
+    </MuiLink>
+  );
   const top = (
     <>
       <SeoTabs locale={locale} active="visits" words={(key) => t(`visits.tabs.${key}`)} />
@@ -103,10 +153,7 @@ export default async function VisitsPage({ params, searchParams }: Props) {
       </Box>
       {!described && (
         <Alert severity="info" data-testid="visits-silent">
-          {t("visits.silent")}{" "}
-          <MuiLink href={getPathname({ locale, href: "/admin/legal" })} color="inherit">
-            {t("visits.silentLink")}
-          </MuiLink>
+          {t("visits.silent")} {legalTexts}
         </Alert>
       )}
     </>
@@ -165,7 +212,20 @@ export default async function VisitsPage({ params, searchParams }: Props) {
   /** The chosen period's first day, or the counting's own where that is later. */
   const firstDay = report.since > report.from ? report.since : report.from;
   const sources = report.sources.filter((row) => row.visits > 0 || before !== null);
-  const beginnings = report.period.visits;
+  const { places } = report;
+  const placesCompared = places?.compared ?? false;
+  const towns = places?.towns.filter((row) => row.visits > 0 || placesCompared) ?? [];
+  const countries = places?.countries.filter((row) => row.visits > 0 || placesCompared) ?? [];
+  const placed = countries.reduce((sum, row) => sum + row.visits, 0);
+  /** A town with its county and its country under it; a county of the same name says nothing more. */
+  const townCell = ({ town, county, country }: { town: string; county: string; country: string }) => (
+    <>
+      {town ? placeName(town, country) : t("visits.places.unknownTown")}
+      <Typography component="span" variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 400 }}>
+        {[county !== town && placeName(county, country), countryIn(locale, country)].filter(Boolean).join(", ")}
+      </Typography>
+    </>
+  );
 
   return (
     <Stack spacing={3} data-testid="visits-page">
@@ -279,37 +339,41 @@ export default async function VisitsPage({ params, searchParams }: Props) {
         {sources.length === 0 ? (
           <Typography variant="body2">{t("visits.sources.none")}</Typography>
         ) : (
-          <Stack spacing={1}>
-            <SeoFrame name="visits-sources" label={t("visits.sources.title")} phoneColumns={before ? 4 : undefined}>
-              <TableHead>
-                <TableRow>
-                  <TableCell>{t("visits.sources.source")}</TableCell>
-                  <TableCell sx={FIGURE_SX}>{t("visits.columns.visits")}</TableCell>
-                  <TableCell sx={FIGURE_SX}>{t("visits.columns.share")}</TableCell>
-                  {before && <TableCell sx={FIGURE_SX}>{t("visits.columns.before")}</TableCell>}
-                  {before && <TableCell sx={FIGURE_SX}>{t("seo.totals.change")}</TableCell>}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {sources.slice(0, SHOWN_ROWS).map((row) => (
-                  <TableRow key={`${row.source}:${row.site}`} data-testid="visits-source-row">
-                    {/* Another site's name as it reached us, never a link: anybody can send one. */}
-                    <TableCell sx={{ wordBreak: "break-word", minWidth: { sm: 140 } }}>{row.site || t(`visits.sources.names.${row.source}`)}</TableCell>
-                    <TableCell sx={{ ...FIGURE_SX, fontWeight: 700 }}>{count(row.visits)}</TableCell>
-                    <TableCell sx={FIGURE_SX}>{share(row.visits, beginnings)}</TableCell>
-                    {before && <TableCell sx={FIGURE_SX}>{count(row.before)}</TableCell>}
-                    {before && changeCell(row.visits, row.before)}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </SeoFrame>
-            {sources.length > SHOWN_ROWS && (
-              <Typography variant="caption" color="text.secondary">
-                {t("visits.first", { shown: SHOWN_ROWS })}
-              </Typography>
-            )}
-          </Stack>
+          originsTable(
+            // Another site's name as it reached us, never a link: anybody can send one.
+            sources.map(({ source, site, visits, before: earlier }) => ({ key: `${source}:${site}`, name: site || t(`visits.sources.names.${source}`), visits, before: earlier })),
+            { id: "source", label: t("visits.sources.title"), heading: t("visits.sources.source"), whole: report.period.visits, shareWord: t("visits.columns.share"), compared: before !== null },
+          )
         )}
+      </Panel>
+
+      <Panel glyph="visitPlaces" title={t("visits.places.title")} intro={t("visits.places.intro")} id="places" data-testid="visits-places">
+        <Stack spacing={1.5}>
+          {!placesDescribed && (
+            <Alert severity="info" data-testid="visits-places-silent">
+              {t("visits.places.silent")} {legalTexts}
+            </Alert>
+          )}
+          {places && towns.length > 0 ? (
+            <>
+              {originsTable(
+                towns.map((row) => ({ key: `${row.country}:${row.county}:${row.town}`, name: townCell(row), visits: row.visits, before: row.before })),
+                { id: "town", label: t("visits.places.title"), heading: t("visits.places.town"), whole: placed, shareWord: t("visits.places.share"), compared: placesCompared },
+              )}
+              <Typography variant="caption" color="text.secondary" data-testid="visits-places-known">
+                {t("visits.places.known", { known: count(placed), visits: count(report.period.visits), since: day(places.since) })}
+              </Typography>
+              <Panel glyph="visitCountries" title={t("visits.places.byCountry")} level={3} collapsible data-testid="visits-countries">
+                {originsTable(
+                  countries.map((row) => ({ key: row.country, name: countryIn(locale, row.country), visits: row.visits, before: row.before })),
+                  { id: "country", label: t("visits.places.byCountry"), heading: t("visits.places.country"), whole: placed, shareWord: t("visits.places.share"), compared: placesCompared },
+                )}
+              </Panel>
+            </>
+          ) : (
+            (places || placesDescribed) && <Typography variant="body2">{t(places ? "visits.places.none" : "visits.places.soon")}</Typography>
+          )}
+        </Stack>
       </Panel>
 
       <Panel glyph="visitPages" title={t("visits.pages.title")} intro={t("visits.pages.intro")} id="pages" data-testid="visits-pages">
