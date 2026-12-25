@@ -22,6 +22,7 @@ import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CategoryIcon from "@mui/icons-material/Category";
 import CheckroomIcon from "@mui/icons-material/Checkroom";
 import ChecklistIcon from "@mui/icons-material/Checklist";
+import CloudIcon from "@mui/icons-material/Cloud";
 import CloudOffIcon from "@mui/icons-material/CloudOff";
 import ConfirmationNumberIcon from "@mui/icons-material/ConfirmationNumber";
 import ContactMailIcon from "@mui/icons-material/ContactMail";
@@ -291,6 +292,8 @@ export const PANEL_GLYPHS = {
   home: HomeIcon,
   textSize: FormatSizeIcon,
   costs: PaidIcon,
+  // «Azure» on «Costuri» (§1136): the credit the site runs on.
+  azureCredit: CloudIcon,
   database: StorageIcon,
   budget: SpeedIcon,
   limits: DataUsageIcon,

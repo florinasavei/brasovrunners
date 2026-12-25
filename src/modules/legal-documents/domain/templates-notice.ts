@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { LegalDocumentKey } from "@/db/schema/legal-documents";
-import { CLUB_TIME_ZONE } from "@/i18n/dates";
-import { fromWallTimeInput, toWallTimeInput } from "@/modules/events/domain/zoned-time";
+import { CLUB_MORNING_CLOCK, morningLookDue } from "@/modules/jobs/domain/club-morning";
 import { LEGAL_DOCUMENT_KEYS } from "./keys";
 
 /**
@@ -13,7 +12,7 @@ import { LEGAL_DOCUMENT_KEYS } from "./keys";
  *
  * - **A digest, not a notice per change** (§775; the owner, 2026-10-15: «Parcă totuși șabloanele
  *   textelor se schimbă prea des, că tot primesc email, de ce?» — six releases in one night sent six
- *   emails). ONE look at the templates per club day (`LEGAL_TEMPLATES_DIGEST_HOUR`, `CLUB_TIME_ZONE`),
+ *   emails). ONE look at the templates per club day (`jobs/domain/club-morning.ts`),
  *   made by the first run at or after 08:00 club time; if it finds a change the last email did not
  *   carry, it sends ONE email naming every text whose template is newer than the text in force. A
  *   change that lands after the day's look — at 10:00, at 22:30 — waits for tomorrow's. The mark is
@@ -30,13 +29,10 @@ import { LEGAL_DOCUMENT_KEYS } from "./keys";
  */
 
 /**
- * The club hour from which the day's digest may go (§775): the first run at or after it. Before it a
+ * The club hour from which the day's digest may go (§775), «08:00» as the email writes it: the club's morning. Before it a
  * night's releases wait, so the one email is read in the morning and not at 03:00.
  */
-export const LEGAL_TEMPLATES_DIGEST_HOUR = 8;
-
-/** The same hour as the email writes it, «08:00» — read from the one constant, never typed twice. */
-export const LEGAL_TEMPLATES_DIGEST_CLOCK = `${String(LEGAL_TEMPLATES_DIGEST_HOUR).padStart(2, "0")}:00`;
+export const LEGAL_TEMPLATES_DIGEST_CLOCK = CLUB_MORNING_CLOCK;
 
 const KEY = z.enum(LEGAL_DOCUMENT_KEYS);
 const PAIR = /^[A-Z_]+:[0-9a-f]{64}$/;
@@ -73,19 +69,6 @@ export function readLegalTemplatesNoticeValue(value: unknown): LegalTemplatesNot
 }
 
 /**
- * The instant the club day of `now` opens its digest: 08:00 on the wall clock of `CLUB_TIME_ZONE`
- * that day — 05:00Z in summer time, 06:00Z in winter — so the hour holds across the two changes of
- * the clock (the wall clock, never «plus 24 hours»; the changes happen between 03:00 and 04:00, so
- * 08:00 is never in a gap or an overlap).
- */
-export function legalTemplatesDigestOpensAt(now: Date): Date {
-  const today = toWallTimeInput(now, CLUB_TIME_ZONE).slice(0, 10);
-  const opens = fromWallTimeInput(`${today}T${LEGAL_TEMPLATES_DIGEST_CLOCK}`, CLUB_TIME_ZONE);
-  if (!opens) throw new Error(`cannot place ${LEGAL_TEMPLATES_DIGEST_CLOCK} on ${today} in ${CLUB_TIME_ZONE}`);
-  return opens;
-}
-
-/**
  * Whether it is the digest's turn (§775): `now` is at or after today's 08:00 club time, and the day's
  * look has not been made — ONE look per club day, by the first run at or after 08:00. A change that
  * lands after that look, at 10:00 or at 22:30, waits for tomorrow's: the day's look found what it
@@ -95,9 +78,7 @@ export function legalTemplatesDigestOpensAt(now: Date): Date {
  * from the first morning.
  */
 export function legalTemplatesDigestDue(notice: LegalTemplatesNotice, now: Date): boolean {
-  const opensAt = legalTemplatesDigestOpensAt(now);
-  if (now.getTime() < opensAt.getTime()) return false;
-  return Date.parse(notice.checkedAt) < opensAt.getTime();
+  return morningLookDue(notice.checkedAt, now);
 }
 
 export type NewerTemplate = { key: LegalDocumentKey; filledHash: string };

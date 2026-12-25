@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.01-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.02-2026-12-25 -->
 
 # Brașov Runners — Business Guide
 
-**Baseline `BR-V6.01-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.02-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Club organizers, event coordinators, content contributors, sponsors, and other non-technical stakeholders.
@@ -1122,7 +1122,7 @@ merely because a quiet database accumulated ordinary use. The cost screen must n
 is actually active and show usage as money; it must not present the 100 CU-hours of Neon's Free
 plan as a current outage threshold. Neon held both databases until then. The checkpoint set for
 December 2026, whether its account returns to Free, is settled by the move: no site depends on it
-any more, and the owner puts it on Free.
+any more, and it is on Free since 2026-12-24.
 
 The public domain and normal DNS stay with the club's registrar, which may change. Cloudflare is used for R2 media storage and does not need to control the main site's DNS unless a later feature requires it.
 

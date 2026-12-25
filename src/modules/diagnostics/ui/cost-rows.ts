@@ -63,5 +63,8 @@ export const CARET_SX = {
   "details[open] > summary > &": { transform: "rotate(90deg)" },
 } as const;
 
+/** The box of the page's two answers, one line each at `HEADING_SX.answer`: the Azure credit left (`AzureCreditPanel`) and the month's total (`MonthCostsPanel`). */
+export const HEADLINE_BOX_SX = { border: 1, borderColor: "divider", borderRadius: 1, px: 2, py: { xs: 1.5, sm: 2 }, bgcolor: "background.paper", scrollMarginTop: 16 } as const;
+
 /** The body under an open row: the figures, then the sentences, clear of the next row's line. */
 export const ROW_BODY_SX = { pb: 1.5, pt: 0.5 } as const;

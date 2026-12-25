@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.02-2026-12-25
+
+- **«Costuri» begins with the club's Azure credit, and writes before the card pays** — how much is left, what the month has cost and will come to, how long it lasts and between which days it can be renewed, read from Azure by the live site itself with a right that can only read; an email to the administrators when something goes to the card, when the renewal opens and until it is made, when less than three months are left, when a month heads above €60, and when the credit cannot be read. Beside it: saving a plan on «Costuri» no longer paints the scheduled jobs red until their next run. §1136.
 ## BR-V6.01-2026-12-25
 
 - **«Confirmă prezența» no longer says «(opțional)», and links the declaration** — the card on a run's page now ends with «Semnează declarația», wherever the declaration can be signed. §1135.

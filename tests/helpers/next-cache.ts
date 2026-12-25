@@ -13,11 +13,15 @@
  * the `set`). A miss whose store is held (`holdStore`) is a render that read its rows before a
  * write and is stored after the write's expiry, as on a real server (§583).
  *
+ * And one more, for what is kept for a time: `age(seconds)` lets time pass, and an entry older than its `revalidate` is then handed
+ * back at once, as Next does, while the function runs again behind it — stored where it answers, and where it throws only logged, so
+ * the caller is never told.
+ *
  * One instance per test file, shared with the module under test through `vi.mock`:
  *
  *   vi.mock("next/cache", async () => (await import("../../helpers/next-cache")).fakeNextCache.module);
  */
-type Entry = { value: string | undefined; tags: readonly string[] };
+type Entry = { value: string | undefined; tags: readonly string[]; revalidate?: number | false; age?: number };
 
 /** A miss whose store waits: `loaded` once its function has answered, stored once the gate opens. */
 type Hold = { matches: (keyParts: readonly string[]) => boolean; loaded: () => void; gate: Promise<void> };
@@ -40,6 +44,12 @@ function createFakeNextCache() {
         const hit = entries.get(key);
         // A stored `undefined` ("no such row") is a hit that answers `undefined`, as Next's own
         // `unstable_cache` answers it (`body !== undefined ? JSON.parse(body) : undefined`).
+        if (hit && typeof hit.revalidate === "number" && (hit.age ?? 0) >= hit.revalidate) {
+          void callback(...args).then(
+            (again) => entries.set(key, { value: JSON.stringify(again), tags: options.tags ?? [], revalidate: options.revalidate }),
+            () => {},
+          );
+        }
         if (hit) return (hit.value === undefined ? undefined : JSON.parse(hit.value)) as R;
         const result = await callback(...args);
         const held = holds.findIndex((hold) => hold.matches(keyParts));
@@ -49,7 +59,7 @@ function createFakeNextCache() {
           await hold.gate;
         }
         counts.writes += 1;
-        entries.set(key, { value: JSON.stringify(result), tags: options.tags ?? [] });
+        entries.set(key, { value: JSON.stringify(result), tags: options.tags ?? [], revalidate: options.revalidate });
         return result;
       };
     },
@@ -81,6 +91,10 @@ function createFakeNextCache() {
       const gate = new Promise<void>((resolve) => (release = resolve));
       holds.push({ matches, loaded, gate });
       return { loaded: reached, release };
+    },
+    /** So many seconds pass. */
+    age(seconds: number): void {
+      for (const entry of entries.values()) entry.age = (entry.age ?? 0) + seconds;
     },
     reset(): void {
       holds.length = 0;

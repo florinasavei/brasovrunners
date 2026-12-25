@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.01-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.02-2026-12-25 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.01-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.02-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33388,3 +33388,25 @@ It is drawn by the one condition of the button at the top of the page (§1094): 
 **Refused.** Making the signature part of the answer: coming and signing stay two separate acts, and neither asks for the other.
 
 Baseline `BR-V6.01-2026-12-25`.
+
+## 1136. «Costuri» begins with the club's Azure credit: how much is left, how long it lasts, and an email before the card pays
+
+**The owner, 2026-12-25,** over a picture of «Setări» → «Costuri», the day after the live site moved to Azure: «la partea de costuri, vreau să văd în Azure exact cât mai am și vreau alerte ca lumea». Shown what it would take, they chose «Yes, read-only billing».
+
+**Why it matters.** Both sites and both databases are paid from the credit Microsoft gives a nonprofit, 2,000 dollars a year. When that credit is spent, or expires with nobody having renewed it, nothing stops: Azure charges the card, with no outage to announce it, and Azure itself has no alert for either (`docs/AZURE.md` Part 6, which had recorded both gaps since 2026-12-17). The page said nothing of Azure at all.
+
+**Decision.** The first card of «Costuri» says «Azure: mai ai … din credit», in the currency Azure bills in and as Azure itself counts it, with the credit's own dollars and a bar under it. Then four facts: this month so far; what it will come to by its end; how long the credit lasts; and between which days it can be renewed. Where the money went (the live site, the test site, anything else), when an email comes and how a renewal is made are in a fold. Every administrator gets an email when something goes to the card; when the credit can be renewed, on the first day of the 30 in which Microsoft accepts it and then 21, 14, 7, 3 and 1 days before the last one, and on it; when less than three months are left; when a month heads above €60, the figure the budget in Azure warns at; and when the credit has not been read for three days, because an alert that can go blind in silence is worse than none. The card shows the email's own words for as long as they are true.
+
+**Once a day, after 08:00.** The look is a step of the maintenance job, on the legal digest's own clock (§775), which is now one small module both use: the first run of the day at or after 08:00 club time asks, and no other. What it read is kept part by part in one `platform_settings` row, so a part Azure refused shows yesterday's figure and says so, and one email per person per alert is held by the outbox's key. Azure allows a few of these questions a minute and refuses the next with a 429, so the page keeps each answer for an hour; and the site asks under a name of its own, because Azure counts whoever gives none together with every other customer who gives none, and refused the first question we asked that day. Past the hour the card waits for the new answer, a few seconds, with the rest of the page already there; left to itself, Next would show the old figure and tell a refusal to the server's log alone.
+
+**What a month will come to is told from its own last three whole days, the middle one,** and not before three have passed. Azure fills yesterday in during the morning, and one dear day, as the pictures through an image model were in November, is a day and not a pace. Never from the month before: the two databases share one server's free hours, so each month's second half costs more than the first half of the next. Something going to the card is believed only from the second morning in a row, because Azure's balance and its costs are filled in at different hours and one morning's gap closes by itself; a morning Azure did not answer counts for neither. In a month's first four days last month is held against the credit too, until its invoice closes, or a charge made on a month's last two days would never be told; it is told under that month, so one told in January is not told again on 1 February.
+
+**Read by the identity the live site already has.** It reads the visits (§1127), carries no password, and the owner made it a «Billing profile reader» that morning. The role would also open the invoices and the billing contact; the site asks three addresses, for the balance, the credit and each day's cost, and keeps amounts and dates alone. The test site does not read it, on purpose: two sites watching one credit would send every alert twice.
+
+**The month's total stays what it was**, the money that leaves the club's account, and says that Azure is not in it. The names of the two old providers on the page lost the word that called them the site's host and its database, which they no longer are.
+
+**Found beside it.** Saving a plan on «Costuri» expired the page's path, which also threw away what the page keeps of the providers: right after a press the scheduled jobs' row read «de rezolvat» with nothing wrong. Three of the four expiries are gone, because the redirect already draws the page anew. The database's limits keep theirs: Neon's own answer is kept for a quarter of an hour, and nothing else would drop it.
+
+**Refused.** An amount typed by hand, like the plans: it is out of date the next day, and the reason to look is the day it moves by itself. A service principal with a secret, a script and a weekly run on GitHub, the plan of 2026-12-17: one more key to renew, for a message that would only have said that a run failed. A new kind of email: that is a migration, and the platform's own notices already have one that skips no one. Switching anything off by itself when the credit ends: the club would rather pay a few euro than lose the site. A row on `/admin/tasks`: the card, its colour and the emails say it already, and the renewal is ten months away.
+
+Baseline `BR-V6.02-2026-12-25`.
