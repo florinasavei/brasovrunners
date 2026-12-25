@@ -311,6 +311,8 @@ const PROVIDER_HOSTS = [
   // identity: fixed. Where a page view is sent is not here: it comes from the resource's own connection string.
   "login.microsoftonline.com",
   "api.applicationinsights.io",
+  // Azure's own address for an account's figures, read by «Costuri» for the club's credit as that same identity (§NNN): fixed.
+  "management.azure.com",
   // Google Ads' tag (§1111): its script, loaded in the browser only after the visitor's «Accept» and only while the privacy
   // notice in force describes it; never on a token page. Google's own, fixed.
   "www.googletagmanager.com",

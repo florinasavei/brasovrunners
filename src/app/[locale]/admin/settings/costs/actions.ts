@@ -21,6 +21,12 @@ import { type FormOutcome, refused } from "@/shared/forms/outcome";
   «Setări» → «Costuri» (§516): the Neon plan, the jobs' interval, the translation allowance, the
   month's budget thresholds and the database's brakes. Moved here, unchanged, from
   `/admin/tasks` → «Costuri» (§479); each lands back on this tab.
+
+  Only the brakes expire the page's path once saved (§NNN): Neon's own answer is kept a quarter of an
+  hour, and nothing else would drop it. For the others the redirect draws the page anew from the
+  database, a service that keeps something in the cache expires its own tag, and a path expiry also
+  threw away what the page keeps of the providers — every scheduled job read «de rezolvat» until its
+  next real run, and Azure, which refuses after a few questions a minute, was asked again.
 */
 
 /** Which language to land back in: the form carries it, because an action has no request locale. */
@@ -51,7 +57,6 @@ export async function updateNeonPlanAction(_previous: FormOutcome | null, form: 
   } catch (error) {
     return refused(error, form);
   }
-  revalidatePath(path);
   await flashOutcome({ saved: "neonPlan" });
   redirect(`${path}?saved=neonPlan#admin-alert`);
 }
@@ -83,7 +88,6 @@ export async function updateVercelPlanAction(_previous: FormOutcome | null, form
   } catch (error) {
     return refused(error, form);
   }
-  revalidatePath(path);
   await flashOutcome({ saved: "vercelPlan" });
   redirect(`${path}?saved=vercelPlan#admin-alert`);
 }
@@ -94,10 +98,6 @@ export async function updateVercelPlanAction(_previous: FormOutcome | null, form
  * higher door since §450 — Superadministrator, a platform setting that can hold every job back —
  * with the service asserting the role again, writing the audit row and forgetting every cached
  * schedule, and a refusal handed back as the form's state (§315).
- *
- * No `revalidatePath` here, unlike its neighbours, on purpose: the service's tag invalidation
- * already refreshes the page this action answers, and a path revalidation would make every
- * schedule the page reads from the cache look missing on it until the next real run.
  */
 export async function updateJobCadenceAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
   const locale = localeOf(form);
@@ -150,7 +150,6 @@ export async function updateBudgetThresholdsAction(_previous: FormOutcome | null
   } catch (error) {
     return refused(error, form);
   }
-  revalidatePath(path);
   await flashOutcome({ saved: "budgetThresholds" });
   redirect(`${path}?saved=budgetThresholds#admin-alert`);
 }

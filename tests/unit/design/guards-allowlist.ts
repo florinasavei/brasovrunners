@@ -209,7 +209,7 @@ export const ALLOWED: { colours: Entry[]; icons: Entry[]; primitives: Entry[]; t
     { path: "src/modules/design/ui/DesignSystem.tsx", reason: "a heading sized by hand from before the backoffice's scale had a name (§848); size it from HEADING_SX by its level, or make it a Panel, when the file is next touched", count: 1 },
     { path: "src/modules/design/ui/section.tsx", reason: "a heading sized by hand from before the backoffice's scale had a name (§848); size it from HEADING_SX by its level, or make it a Panel, when the file is next touched", count: 2 },
     { path: "src/modules/diagnostics/ui/DatabaseSizesPanel.tsx", reason: "a heading sized by hand from before the backoffice's scale had a name (§848); size it from HEADING_SX by its level, or make it a Panel, when the file is next touched", count: 3 },
-    { path: "src/modules/diagnostics/ui/MonthCostsPanel.tsx", reason: "a heading sized by hand from before the backoffice's scale had a name (§848); size it from HEADING_SX by its level, or make it a Panel, when the file is next touched", count: 2 },
+    { path: "src/modules/diagnostics/ui/MonthCostsPanel.tsx", reason: "a heading sized by hand from before the backoffice's scale had a name (§848); size it from HEADING_SX by its level, or make it a Panel, when the file is next touched", count: 1 },
     { path: "src/modules/diagnostics/ui/NetworkProbes.tsx", reason: "a heading sized by hand from before the backoffice's scale had a name (§848); size it from HEADING_SX by its level, or make it a Panel, when the file is next touched", count: 2 },
     { path: "src/modules/diagnostics/ui/VercelUsagePanel.tsx", reason: "a heading sized by hand from before the backoffice's scale had a name (§848); size it from HEADING_SX by its level, or make it a Panel, when the file is next touched", count: 2 },
     { path: "src/modules/legal-documents/ui/LegalRetireSteps.tsx", reason: "a heading sized by hand from before the backoffice's scale had a name (§848); size it from HEADING_SX by its level, or make it a Panel, when the file is next touched", count: 2 },
@@ -247,7 +247,7 @@ export const PINNED = {
   toggles: { entries: 0, hits: 0 },
   rowBoxes: { entries: 14, hits: 15 },
   pageHeadings: { entries: 0, hits: 0 },
-  headingSizes: { entries: 55, hits: 108 },
+  headingSizes: { entries: 55, hits: 107 },
   rowFolds: { entries: 4, hits: 5 },
 } as const;
 

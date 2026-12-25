@@ -724,14 +724,14 @@ plan for a refusal. Neon held both until then. Its production project is locked 
 old data, until that is deleted by 2027-01-07, and no site reads it.
 
 What follows is about the Neon account and the panels that read it, which stay in the code for a
-deployment that gives them a key. The account is on Launch since 2026-09-22: usage-based with no
+deployment that gives them a key. The account was on Launch from 2026-09-22 to 2026-12-24: usage-based with no
 monthly minimum, $0.106 per CU-hour, $0.35 per GB-month of storage, and $0.20 per GB-month of
 retained restore changes at the rates verified that day. These are dated operational facts, not
 constants for business logic; re-check Neon before changing a budget or plan. Launch removes Free's
 100-CU-hour suspension, so diagnostics MUST report cost and MUST NOT continue presenting 100
 CU-hours or 0.5 GB as current ceilings (BR-REQ-090-07). The December 2026 review of that plan is
-settled by the move: with no site on Neon nothing has to fit its Free plan, and the owner puts the
-account on it before 2027-01-01. `docs/PLATFORM.md` holds the comparison and cost arithmetic.
+settled by the move: with no site on Neon nothing has to fit its Free plan, and the account is on it
+since 2026-12-24. `docs/PLATFORM.md` holds the comparison and cost arithmetic.
 
 Each deployed database contains environment marker:
 

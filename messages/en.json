@@ -5955,7 +5955,7 @@
           "more": "QA and production share the allowance. Emails over it are not lost, but they leave only the next day."
         },
         "vercel": {
-          "name": "Vercel (where the site lives)",
+          "name": "Vercel (hosting)",
           "freeGives": "Free: enough traffic and power for a club site, but only for non-commercial use.",
           "ceiling": "The first limit: the site may not be used commercially, and the club sells nothing, so we are fine.",
           "whenCrossed": "A compulsory fee for an event would count as commercial; a donation would not.",
@@ -5973,7 +5973,7 @@
           }
         },
         "neon": {
-          "name": "Neon (the database)",
+          "name": "Neon (database)",
           "freeGives": "Free: a small database (half a gigabyte) and an amount of work included every month.",
           "ceiling": "The first limit: the space and the monthly amount of work included.",
           "whenCrossed": "Past the limit the site gets slow and errors can appear.",
@@ -6267,7 +6267,61 @@
         "eurPlusVat": "{amount} € + VAT",
         "domainYear": "The .com domain: {amount} a year.",
         "onlyNeon": "Neon is the only monthly cost; everything else is on a free plan.",
+        "azureApart": "Azure is not in this sum: it is shown above.",
         "totalMore": "The providers bill in USD; the total is converted at the ECB rate of {date}: 1 € = {rate} USD."
+      },
+      "azure": {
+        "left": "Azure: {amount} of the credit left",
+        "leftMore": "The credit is Microsoft's help for nonprofits, kept in dollars. Azure turns it into euro itself, at the month's rate, so the euro figure can move a little without anything being spent.",
+        "leftUnknown": "Azure: we do not know yet how much credit is left",
+        "waiting": "Reading the Azure credit…",
+        "ofOriginal": "{left} of the {original} given by Microsoft.",
+        "field": {
+          "month": "This month",
+          "soFar": "In {month}, so far",
+          "projected": "By the end of the month",
+          "lasts": "How long it lasts",
+          "renews": "To be renewed"
+        },
+        "about": "about {amount}",
+        "tooEarly": "too early to tell",
+        "notRead": "not read",
+        "renewNow": "now",
+        "lasts": {
+          "untilExpiry": "until it expires",
+          "until": "until about {date}",
+          "over": "it has ended"
+        },
+        "fromCredit": "Paid from the credit, not from the card.",
+        "unread": "Azure did not answer everything just now ({reasons}). What you see is what was read last.",
+        "part": {
+          "balance": "how much is left",
+          "grant": "how long it is valid",
+          "costs": "what the month costs"
+        },
+        "more": "Details and alerts",
+        "spent": {
+          "title": "Where it went in {month}",
+          "nothing": "Nothing yet.",
+          "line": "{place}: {amount}",
+          "previous": "In {month}: {amount}.",
+          "perMonth": "At {amount} a month the credit lasts until it expires. What is unused by then is lost."
+        },
+        "emails": {
+          "title": "You get an email when",
+          "card": "something goes to the card and not to the credit",
+          "renew": "it is time to renew it, from the first day it can be",
+          "low": "it lasts less than {months} more months",
+          "month": "a month is heading above {amount}",
+          "unread": "the site has not been able to read the credit for {days} days",
+          "who": "The site looks once a day, after {hour}, and writes to every administrator."
+        },
+        "renewal": {
+          "title": "How it is renewed",
+          "ifNot": "If it is not renewed, nothing stops, but Azure charges the card."
+        },
+        "readAt": "Read from Azure on {date}. What a day cost is whole only the day after.",
+        "off": "The Azure credit is not read here and no alert about it will come: the variable AZURE_BILLING_PROFILE is missing, which only the live site is given (SETUP.md §52)."
       },
       "database": {
         "title": "The database — Neon",

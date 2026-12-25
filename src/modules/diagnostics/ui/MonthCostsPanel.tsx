@@ -1,7 +1,6 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { getFormatter, getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
 import { formatCalendarDay, formatDayRange } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
 import type { MonthCostLine, MonthTotals, MonthUsage } from "@/modules/diagnostics/domain/month-costs";
@@ -19,10 +18,12 @@ import { EMAIL_PLANS } from "@/modules/notifications/domain/email-plan";
 import Panel from "@/shared/ui/Panel";
 import QuietHelp from "@/shared/ui/QuietHelp";
 import { FOLD_GLYPH_INLINE_SX } from "@/shared/ui/disclosure";
+import { HEADING_SX } from "@/shared/ui/heading-scale";
 import { PANEL_GLYPHS } from "@/shared/ui/panel-glyphs";
 import { FACTS_SX, ROW_SX, SUMMARY_SX } from "@/shared/ui/row-fold";
 import StatusChip from "@/shared/ui/StatusChip";
-import { CARET_SX, MONTH_GLYPH, ROW_BODY_SX, SEVERITY_CHIP } from "./cost-rows";
+import Fact, { COST_FACTS_SX } from "./CostFact";
+import { CARET_SX, HEADLINE_BOX_SX, MONTH_GLYPH, ROW_BODY_SX, SEVERITY_CHIP } from "./cost-rows";
 
 type Props = {
   locale: Locale;
@@ -35,25 +36,9 @@ type Props = {
   reasons: MonthCostReasons;
   /** Whether DeepL is set up here: a line of zeros means something else when the buttons are not there. */
   deeplConfigured: boolean;
+  /** Whether the site shows an Azure credit above (§NNN): the total then says that Azure is not in it. */
+  azureApart?: boolean;
 };
-
-/**
- * One labelled fact inside a line: two columns on a phone, four from `md` — the cost table's own
- * grid. `wide` takes the whole row on a phone, for the usage sentence that would otherwise wrap a
- * word to a line; a variable's long name breaks anywhere rather than pushing the page sideways.
- */
-function Fact({ label, wide = false, testId, children }: { label: string; wide?: boolean; testId?: string; children: ReactNode }) {
-  return (
-    <Box sx={wide ? { gridColumn: { xs: "1 / -1", md: "auto" } } : undefined} data-testid={testId}>
-      <Typography variant="caption" color="text.secondary" component="div">
-        {label}
-      </Typography>
-      <Typography variant="body2" component="div" sx={{ overflowWrap: "anywhere" }}>
-        {children}
-      </Typography>
-    </Box>
-  );
-}
 
 /**
  * The total first (`total` below), then «Luna aceasta» — the first card on Costuri (§479): what
@@ -78,7 +63,7 @@ function Fact({ label, wide = false, testId, children }: { label: string; wide?:
  * the line says it in words — the name, a chip with the month by its end, a chip with its state —
  * and the figures and the sentences open under it, so the card reads as a list before it is opened.
  */
-export default async function MonthCostsPanel({ locale, lines, totals, reasons, deeplConfigured }: Props) {
+export default async function MonthCostsPanel({ locale, lines, totals, reasons, deeplConfigured, azureApart = false }: Props) {
   const t = await getTranslations("Admin");
   const format = await getFormatter();
   const usd = (value: number) => format.number(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -205,14 +190,14 @@ export default async function MonthCostsPanel({ locale, lines, totals, reasons, 
       component="section"
       aria-labelledby="costs-total-title"
       data-testid="costs-total"
-      sx={{ border: 1, borderColor: "divider", borderRadius: 1, px: 2, py: { xs: 1.5, sm: 2 }, bgcolor: "background.paper" }}
+      sx={HEADLINE_BOX_SX}
     >
       {/* The answer, the largest line on the page: so far and by the month's end, every provider in one currency. */}
       <Typography
         id="costs-total-title"
         component="h2"
         data-testid="month-costs-total"
-        sx={{ fontSize: { xs: "1.25rem", sm: "1.6rem" }, fontWeight: 700, lineHeight: 1.3 }}
+        sx={HEADING_SX.answer}
       >
         {t("tasks.month.total", { soFar: eur(totals.soFarUsd, totals.soFarPlusVat), projected: eur(totals.projectedUsd, totals.projectedPlusVat) })}
         <QuietHelp text={t("tasks.month.totalMore", { rate: format.number(USD_PER_EUR, { maximumFractionDigits: 4 }), date: formatCalendarDay(USD_PER_EUR_CHECKED_ON, { locale, style: "short", position: "inline" }) })} />
@@ -223,6 +208,11 @@ export default async function MonthCostsPanel({ locale, lines, totals, reasons, 
       {onlyNeonBills && (
         <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="month-costs-only-neon">
           {t("tasks.month.onlyNeon")}
+        </Typography>
+      )}
+      {azureApart && (
+        <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="month-costs-azure-apart">
+          {t("tasks.month.azureApart")}
         </Typography>
       )}
       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }} data-testid="month-costs-last">
@@ -291,8 +281,7 @@ export default async function MonthCostsPanel({ locale, lines, totals, reasons, 
                     <Box component="span" aria-hidden sx={CARET_SX} />
                   </Box>
                   <Box sx={ROW_BODY_SX}>
-                    {/* Two columns at 320 px, four from `md`: a table would scroll sideways on a phone (§18.5). */}
-                    <Box sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(4, minmax(0, 1fr))" }, gap: 1.5 }}>
+                    <Box sx={COST_FACTS_SX}>
                       <Fact label={t("tasks.month.field.plan")} wide>
                         {t("tasks.month.planLine", { plan: line.plan, billing: t(`tasks.month.billing.${line.billing}`) })}
                       </Fact>

@@ -5955,7 +5955,7 @@
           "more": "QA și producția împart limita. Emailurile peste limită nu se pierd, dar pleacă abia a doua zi."
         },
         "vercel": {
-          "name": "Vercel (locul unde stă site-ul)",
+          "name": "Vercel (găzduire)",
           "freeGives": "Gratuit: destul trafic și destulă putere pentru un site de club, dar numai pentru folosire necomercială.",
           "ceiling": "Prima limită: site-ul nu are voie să fie folosit comercial, iar clubul nu vinde nimic, deci suntem în regulă.",
           "whenCrossed": "O taxă obligatorie la un eveniment ar fi socotită comercială; o donație, nu.",
@@ -5973,7 +5973,7 @@
           }
         },
         "neon": {
-          "name": "Neon (baza de date)",
+          "name": "Neon (bază de date)",
           "freeGives": "Gratuit: o bază de date mică (o jumătate de gigabyte) și o cantitate de lucru inclusă în fiecare lună.",
           "ceiling": "Prima limită: spațiul și cantitatea de lucru incluse lunar.",
           "whenCrossed": "Peste limită site-ul devine lent și poate da erori.",
@@ -6162,8 +6162,8 @@
         "name": {
           "domain": "Domeniul .com",
           "mailgun": "E-mailurile — Mailgun",
-          "vercel": "Găzduirea — Vercel",
-          "neon": "Baza de date — Neon",
+          "vercel": "Găzduire — Vercel",
+          "neon": "Bază de date — Neon",
           "deepl": "Traducerea — DeepL",
           "r2": "Pozele — Cloudflare R2"
         },
@@ -6267,7 +6267,61 @@
         "eurPlusVat": "{amount} € + TVA",
         "domainYear": "Domeniul .com: {amount} pe an.",
         "onlyNeon": "Neon este singurul cost lunar; restul sunt pe planurile gratuite.",
+        "azureApart": "Azure nu e în suma asta: îl vezi mai sus.",
         "totalMore": "Furnizorii facturează în USD; totalul e convertit la cursul BCE din {date}: 1 € = {rate} USD."
+      },
+      "azure": {
+        "left": "Azure: mai ai {amount} din credit",
+        "leftMore": "Creditul e un ajutor de la Microsoft pentru ONG-uri, socotit în dolari. Azure îl trece singur în euro, la cursul lunii, așa că suma în euro se poate mișca puțin și fără să cheltui.",
+        "leftUnknown": "Azure: nu știm încă cât credit mai ai",
+        "waiting": "Se citește creditul Azure…",
+        "ofOriginal": "{left} din cei {original} primiți de la Microsoft.",
+        "field": {
+          "month": "Luna aceasta",
+          "soFar": "În {month}, până acum",
+          "projected": "Până la sfârșitul lunii",
+          "lasts": "Cât ține",
+          "renews": "De reînnoit"
+        },
+        "about": "cam {amount}",
+        "tooEarly": "prea devreme de spus",
+        "notRead": "necitit",
+        "renewNow": "acum",
+        "lasts": {
+          "untilExpiry": "până expiră",
+          "until": "cam până {date}",
+          "over": "s-a terminat"
+        },
+        "fromCredit": "Se plătește din credit, nu de pe card.",
+        "unread": "Azure nu a răspuns acum la tot ({reasons}). Ce vezi e ce s-a citit ultima dată.",
+        "part": {
+          "balance": "cât a rămas",
+          "grant": "până când e valabil",
+          "costs": "cât costă luna"
+        },
+        "more": "Detalii și alerte",
+        "spent": {
+          "title": "Pe ce s-a dus în {month}",
+          "nothing": "Nimic, deocamdată.",
+          "line": "{place}: {amount}",
+          "previous": "În {month}: {amount}.",
+          "perMonth": "La {amount} pe lună, creditul ajunge până expiră. Ce rămâne nefolosit atunci se pierde."
+        },
+        "emails": {
+          "title": "Primești un email când",
+          "card": "ceva ajunge pe card, nu în credit",
+          "renew": "e timpul să-l reînnoiești, din ziua în care se poate",
+          "low": "mai ajunge mai puțin de {months} luni",
+          "month": "o lună se îndreaptă spre mai mult de {amount}",
+          "unread": "site-ul nu mai poate citi creditul de {days} zile",
+          "who": "Site-ul se uită o dată pe zi, după ora {hour}, și scrie tuturor administratorilor."
+        },
+        "renewal": {
+          "title": "Cum îl reînnoiești",
+          "ifNot": "Dacă nu îl reînnoiești, nimic nu se oprește, dar Azure ia banii de pe card."
+        },
+        "readAt": "Citit de la Azure {date}. Costul unei zile apare întreg abia a doua zi.",
+        "off": "Creditul Azure nu se citește aici și nu vine nicio alertă despre el: lipsește variabila AZURE_BILLING_PROFILE, care se pune doar pe site-ul live (SETUP.md §52)."
       },
       "database": {
         "title": "Baza de date — Neon",

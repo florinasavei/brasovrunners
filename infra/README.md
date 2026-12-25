@@ -101,4 +101,6 @@ its row in `docs/AZURE.md`, and its lines (`AZURE_PG_<NAME>_…`, `DATABASE_URL_
 - **The site's own database and its role**: Azure cannot make one that sorts as PostgreSQL itself does, so the command does, by SQL.
 - **The club's address and its certificate**: bound by hand, once (`SETUP.md` § 51, step 7), so that no `--apply` can take HTTPS off the site.
 - **Vercel's trust in the visits' identity, and the counter's second cap**: by hand (`SETUP.md` § 50, step 4; `docs/AZURE.md` Part 7).
+- **The right to read what is left of the club's Azure credit**, and the setting that says which credit: given once, by hand, by an owner of the billing
+  profile, for the live site alone (`SETUP.md` § 52).
 - **The key vault, the monthly budget, the members' sign-in**: one of each for the club, not one for each copy (`docs/AZURE.md`).

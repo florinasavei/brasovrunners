@@ -17,6 +17,7 @@
 | [The database does not answer](#the-database-does-not-answer) | The deep health or an email from Azure says so; kept pages still show, and whatever is made for one person fails |
 | [Restoring production's database](#restoring-productions-database) | Rows were deleted or changed by mistake, and the audit trail cannot put them back |
 | [The live site on Azure, and the way back](#the-live-site-on-azure-and-the-way-back) | Azure does not answer and the site has to come from Vercel again; or a page here says «Vercel» about what visitors see |
+| [An email about the Azure credit](#an-email-about-the-azure-credit) | An email tagged `[sistem]` says that the credit expires, ends, or does not cover something |
 | [The domain stops answering](#the-domain-stops-answering) | The site, the backoffice and QA «cannot be found» at once; the monitor on the public name is red |
 | [The raffle on race day: drawing the winner](#the-raffle-on-race-day-drawing-the-winner) | An event's raffle is drawn: the numbers, the file for random.org, the winner by number |
 | [Google Calendar will not add the calendar again](#google-calendar-will-not-add-the-calendar-again) | Somebody removed or hid the club's calendar, or deleted an event, and the site's buttons now do nothing |
@@ -874,6 +875,32 @@ $20. Then, or afterwards:
 
 The records live 30 seconds, so with step 1 already done it is minutes; after 2027-02-15, when Vercel's own certificates end, some of them without HTTPS.
 The spare is no help when it is the database that is down, because both hosts read the same one: § The database does not answer.
+
+## An email about the Azure credit
+
+(«Creditul Azure…», «Azure: …», tagged `[sistem]`.) Both sites and both databases are paid from the credit Microsoft gives the club each year (`docs/AZURE.md`
+Part 6). **Nothing stops when it ends: Azure charges the card.** The live site looks at it once a day, at the maintenance job's first run after 08:00 club
+time, and writes to everybody who may open «Setări» → «Costuri» (`DECISIONS.md` §NNN). The first card there says the same words for as long as they are true.
+
+| The subject | When it comes | What to do |
+| --- | --- | --- |
+| «Creditul Azure expiră …: trebuie reînnoit» | from the first day it can be renewed, then 21, 14, 7, 3 and 1 days before the last one, and on it; once renewed, never again that year. Once that day has passed and Azure has not been read since, it says «Ultima zi a creditului Azure a trecut: verifică dacă e reînnoit» | renew it, a few minutes and only by hand: `SETUP.md` §52, step 4 |
+| «Creditul Azure a expirat: acum plătește cardul» | its last day has passed; once a month while it stays so | the same, at once; if «Renew Now» is no longer there, a new credit from Microsoft's support for nonprofits |
+| «Creditul Azure s-a terminat: acum plătește cardul» | nothing is left of it; once a month while it stays so | switch off what the site does not need (below), and ask for the next credit from the day the email names |
+| «Creditul Azure e pe terminate: …» | less than three months are left, at what this month or the last one costs; once for each whole month left | the same page and the same care |
+| «Azure: luna aceasta se îndreaptă spre …» | the month heads above €60, the budget's own figure; once a month | the email says how much went on the live site, on the test site and on anything else: switch off what nobody expected (below). The credit pays it, and ends sooner |
+| «Azure: creditul nu acoperă …» | two mornings in a row, what Azure has not invoiced yet was more than the credit will pay, by over €5 and a tenth of it; once a month while it lasts, and again when it starts again | usually an Azure Marketplace product or a support plan, which no credit pays |
+| «Site-ul nu poate citi creditul Azure», or «… nu poate citi din Azure …» for a part of it | all three readings, or that part, have not been answered for three days | the card says which and why; the words are in `SETUP.md` §52, step 3 |
+
+**Where to look, and what never to switch off.** Azure Portal, through the club's own tenant (`docs/AZURE.md` § Access) → Cost Management → «Cost analysis», by
+resource group. Whatever is under `rg-brasovrunners-production` is the live site: **its database server is never stopped and never resized**, because
+Warsaw may have no room to give it back (`docs/AZURE.md` Part 2). `rg-brasovrunners-shared` is never removed either: it holds the safe copy of
+the club's keys and the members' sign-in directory, and only the test site's server in it, `asp-brasovrunners-polandcentral`, may go, with that site. What
+costs on its own is `rg-foto-ai-us`, by the picture.
+
+**One email per person per alert.** The day's look is `lookedAt` in the `platform_settings` row `azureCredit`, which only the live site has, beside each part as it
+was last read; the outbox refuses a second email with the same key (`azure-credit:<the alert>:<staff id>`). A look Azure did not answer is made again
+the next morning, not at the next run.
 
 ## The domain stops answering
 

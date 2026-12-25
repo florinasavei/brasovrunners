@@ -71,7 +71,7 @@ Required:
   (registered 2026-09-16) and edits its DNS; a `.ro` at a ROTLD-accredited registrar a year
   later, both kept (`DECISIONS.md` §55);
 - Cloudflare account for R2 object storage;
-- Neon account, which held both databases until December 2026 and goes to its Free plan (§25);
+- Neon account, which held both databases until December 2026, on its Free plan since (§25);
 - Mailgun account/domain;
 - Cloudflare R2;
 - organization password manager;
@@ -378,7 +378,7 @@ Use separate production boundary, not only schemas in one shared project.
 **Overtaken in December 2026: both databases are on Azure**, a server each (`docs/AZURE.md` Part 2), QA's since the 17th and
 production's since the 24th, and a new environment's is made by `yarn infra` (`infra/README.md`). What follows is how they were
 made on Neon, kept for its checklist. There, production's project is locked and only holds the old data, until it is deleted
-by 2027-01-07; QA's is idle; and the owner puts the account on Free before 2027-01-01.
+by 2027-01-07; QA's is idle; and the account is on its Free plan since 2026-12-24.
 
 ```text
 Neon QA project          exists — AWS Frankfurt (aws-eu-central-1), migrated, seeded (2026-09-04)
@@ -398,9 +398,9 @@ is about $19.08 per project. Storage and restore history are additional. Re-chec
 not a promised vendor contract.
 
 **The December 2026 checkpoint is settled by the move.** The question was whether both projects fit
-Neon's Free plan; no site reads them any more, so nothing has to, and the owner puts the account on
-it. The pages follow by a setting, not by code: «Setări» → «Costuri» → «Planul Neon (baza de date)»
-on Free, on both sites, since neither holds a Neon key (§33). Until then Launch remains the active plan.
+Neon's Free plan; no site reads them any more, so nothing has to, and the account is on it since
+2026-12-24. The pages follow by a setting, not by code: «Setări» → «Costuri» → «Planul Neon (baza de date)»
+on Free, on both sites, since neither holds a Neon key (§33); the live site's is.
 
 **How it was created, for the next environment.** The Neon CLI authenticates through the browser,
 and a login started from an agent's shell prints a link whose callback port is closed by the time
@@ -1612,7 +1612,7 @@ they were. The club's copy of a runner's message keeps its own mark, `[Copie clu
 | `[voluntari]` | an organizers' notice of a volunteer's sign-up |
 | `[legal]` | the Administrators' digest of legal templates that moved |
 | `[livrare]` | the platform's notices about the email roads: a road is down, a message could not be delivered |
-| `[sistem]` | the platform's alerts: the database unreachable, and back |
+| `[sistem]` | the platform's alerts: the database unreachable, and back; the club's Azure credit (§52) |
 | `[magazin]` | the members' shop: the club's notice of an order |
 | `[echipa]` | a colleague's invitation to the backoffice |
 
@@ -2933,7 +2933,7 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
    confidențialitate: numărarea vizitelor» until it is done. The same press on QA, and never `yarn db:seed:legal` there: it would put the sample
    texts in force over the ones approved by hand.
 4. **Who may read them back**: an identity with no password, for the site alone. Step 1 made it, with its one right, and the site on Azure carries it;
-   Vercel's has to be trusted by hand. `TEAM` is the Vercel team's slug (the first part of the project's address on vercel.com) and `PROJECT` the
+   Vercel's has to be trusted by hand, but never by production's identity, which reads the club's Azure billing too (§52). `TEAM` is the Vercel team's slug (the first part of the project's address on vercel.com) and `PROJECT` the
    project's name; both have to match to the letter. In Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
 
    ```bash
@@ -2971,7 +2971,7 @@ is green on its branch (step 5); what Vercel builds from the same commit is the 
 `DECISIONS.md` §1130); they stay here for their reasons. The rest is run in Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
 
 ```bash
-export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners" MSYS_NO_PATHCONV=1; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+export AZURE_CONFIG_DIR="$(cygpath -m "$HOME/.azure-brasovrunners")" MSYS_NO_PATHCONV=1; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
 G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
 ```
 
@@ -3022,3 +3022,49 @@ G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
 
 **To start the copy afresh**, send the release again (Actions → azure-site → «Run workflow»), never `az webapp restart`: the first leaves no gap,
 the second about a minute and a half of one. **To stop paying for it**: delete the apps, then the plan.
+
+## 52. Creditul Azure — what is left of the grant on «Costuri», and the emails about it
+
+Both sites and both databases are paid from the credit Microsoft gives the club each year. Azure warns nobody when that credit ends: from then on it
+charges the card. So the live site reads the credit itself, once a morning and whenever «Setări» → «Costuri» is opened, shows what is left, what the
+month costs, how long it lasts and when it has to be renewed, and writes to every administrator when something needs doing (`DECISIONS.md` §NNN;
+what each email asks for: `docs/RUNBOOKS.md` § An email about the Azure credit). It asks for amounts alone. The live site only: one site watches one
+credit, and QA's page says so. Steps 1 and 2 were done on 2026-12-25, on the owner's word; they are here for the day the site is made again or the
+club's billing account changes. In Git Bash, on the club's own profile (`docs/AZURE.md` § Access), as an owner of the billing profile:
+
+```bash
+export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+ARM=https://management.azure.com; V=api-version=2024-04-01; said() { az "$@" -o tsv | tr -d '\r'; }
+PROFILE=$(said rest --url "$ARM/subscriptions/$AZURE_SUBSCRIPTION_ID/providers/Microsoft.Billing/billingProperty/default?$V" --query properties.billingProfileId)
+WHO=$(said identity show -g rg-brasovrunners-production -n id-brasovrunners-production-visits --query principalId)
+```
+
+1. **The right to read**: the identity of §50 step 4, which the live site carries, becomes a «Billing profile reader». The role can pay, buy and change
+   nothing. It would also open the invoices and the billing contact, which the site never asks for.
+
+   ```bash
+   ROLE="$PROFILE/billingRoleDefinitions/40000000-aaaa-bbbb-cccc-100000000002"; TENANT=$(said account show --query tenantId)
+   az rest --method post --url "$ARM$PROFILE/createBillingRoleAssignment?$V" --headers Content-Type=application/json \
+     --body "{\"principalId\":\"$WHO\",\"principalTenantId\":\"$TENANT\",\"roleDefinitionId\":\"$ROLE\"}"
+   ```
+
+   To take it back, find its name and delete it:
+
+   ```bash
+   NAME=$(said rest --url "$ARM$PROFILE/billingRoleAssignments?$V" --query "value[?properties.principalId=='$WHO'].name | [0]")
+   az rest --method delete --url "$ARM$PROFILE/billingRoleAssignments/$NAME?$V"
+   ```
+2. **Which credit**: `AZURE_BILLING_PROFILE`, the value of `$PROFILE`, among the live app's settings (the app → Settings → «Environment variables»). It is an
+   address and not a password, but it stays out of the repository. The site kept answering while it was added.
+3. **Check it**: «Setări» → «Costuri» on the live site begins with «Azure: mai ai … din credit». A part Azure refused keeps the figure read last, and the
+   card names it with a word:
+   - `unconfigured`: `AZURE_TENANT_ID` or `AZURE_VISITS_READER_CLIENT_ID` is missing (§50, step 4);
+   - `no-identity`: the app carries no identity, which `yarn infra production` says too;
+   - `not-allowed`: step 1 is missing, or minutes old, or the identity was made again and is another one now;
+   - `Azure 429`: too many questions in a short time, the Azure portal's own among them. The next opening of the page asks again;
+   - `AADSTS…`: Microsoft refuses the identity itself; its number says why.
+4. **Every year, the renewal**, from 30 days before the credit's last day, and only by hand: **in 2027 from 5 October to 4 November**. Sign in at
+   nonprofit.microsoft.com with the account that asked for the credit → «Nonprofit grants» → the Azure credit → «Renew Now» → accept. An email from Microsoft confirms it,
+   and the card shows the new last day by the next morning. What is left of the old credit is lost; without a renewal the card pays (`docs/AZURE.md` § The grant).
+
+**To stop reading it**, delete `AZURE_BILLING_PROFILE` from the live app: the card says it is not read here, and no email is sent.

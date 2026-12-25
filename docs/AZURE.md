@@ -17,9 +17,8 @@ carries it out. The facts below were read from the providers' own pages on 2026-
 `docs/PLATFORM.md` disagree, PLATFORM records what runs and this records what is proposed.
 
 The goal is the owner's: **pay less**. On 2026-11-08 the platform cost about $66 a month: Mailgun Foundation at $35,
-one Vercel Pro seat at $20 and Neon Launch at about $11 for both databases. Mailgun is Free since December 2026 and Vercel
-since the 24th, so what is left on the card is Neon's December, until the owner puts it on its Free plan too, before 1 January
-(PLATFORM § Cost). The
+one Vercel Pro seat at $20 and Neon Launch at about $11 for both databases. Mailgun is Free since December 2026, Vercel
+and Neon since the 24th, so what is left on the card is Neon's last bill, for December (PLATFORM § Cost). The
 Microsoft Nonprofits **Azure Grant** gives $2,000 of Azure credit a year (PLATFORM § Nonprofit offers).
 
 ## Access (2026-11-30)
@@ -60,7 +59,7 @@ with «The refresh token has expired due to inactivity»; then `az login` again.
 paragraph said about 90 days, which is wrong for this kind of account. No service principal exists yet. When
 something unattended needs one (a CI job, a migration), it gets the Contributor role on this subscription
 alone, and its secret goes only to `.env.local`, the Vercel project and the GitHub environment. The first one
-planned only reads: the grant's balance (Part 6). Before the first paid resource, the budget alert in Part 2,
+planned was to read the grant's balance: the live site does, with the identity it already had (Part 6). Before the first paid resource, the budget alert in Part 2,
 step 1.
 
 **What exists (2026-11-30).** Three resource groups in Germany West Central, beside the Neon and Vercel
@@ -254,9 +253,9 @@ From Microsoft's renewal page:
   club's team mail is on Google (PLATFORM § Nonprofit offers), so **ask about this when applying**.
 
 So the risk is a bill, not an outage. With this plan's sizing the bill is about $20 to $35 a month for
-the database and about $1 for email. **Mitigation:** the renewal date becomes a dated row on
-`/admin/tasks` the day the grant is taken (PLATFORM already requires that), plus a budget alert on the
-subscription (Part 2, step 1). Email alone on Azure costs about a dollar a month, so a lapse there hardly
+the database and about $1 for email. **Mitigation:** since 2026-12-25 the live site shows
+the credit and the days it can be renewed on «Setări» → «Costuri», and writes to the administrators from the
+first of them (Part 6); beside it, a budget alert on the subscription (Part 2, step 1). Email alone on Azure costs about a dollar a month, so a lapse there hardly
 matters.
 
 ## Gates before any move
@@ -400,7 +399,7 @@ email. That is under a quarter of the grant.
 3. Create the database and an **application role** that is not the admin. The app connects as that role.
 4. Add Azure Monitor alerts on **storage percent above 80** and on **CPU credits remaining**. A Burstable
    server that runs out of CPU credits is slowed, not stopped.
-5. Put the grant's renewal date on `/admin/tasks`.
+5. ~~Put the grant's renewal date on `/admin/tasks`.~~ It is on «Setări» → «Costuri», with emails, since 2026-12-25 (Part 6).
 
 ### The code: one small PR
 
@@ -614,7 +613,7 @@ took 8.6 seconds, while the site changed over. The pages are as quick as before:
 - **What was written since the move is on Azure alone**, so Neon's old address is no way back. The way back is Azure's own restore, any moment of the last
   14 days in a new server (`docs/RUNBOOKS.md` § Restoring production's database).
 - **Neon's production project only holds the old data**, locked, until the owner has it deleted, with the move's dump files, by 7 January 2027: the
-  privacy notice promises that no copy outlives a deletion by more than 14 days. The account goes to its Free plan before 1 January, also the owner's press.
+  privacy notice promises that no copy outlives a deletion by more than 14 days. The account is on its Free plan since that evening.
 - **The spare on Vercel still has the old address** and cannot serve until it is given the new one (Part 3 § The seat).
 
 ## Part 3: the site on Azure App Service, beside Vercel (2026-12-17; QA's copy since 2026-12-22)
@@ -629,8 +628,8 @@ plan, before the seat renews on 2027-01-28** (§ The seat).
 **Where it stands (2026-12-24).** Azure answers every name: QA's since 2026-12-23 at 07:34, the club's `.com` and `www` since
 2026-12-24 at 07:41, both sites checked page by page and every name with a certificate Azure renews by itself. Each reads its own database
 on Azure too, production's since 12:14 that day (Part 2 § Production's move). Vercel answers none of the names: it is the spare, on its free plan since
-the same morning, and has switched both copies off until about 2 January (§ The seat). Left, for the owner: Neon to its Free plan before
-1 January, the old data there deleted by the 7th, and the new database's address on the spare when Vercel answers again.
+the same morning, and has switched both copies off until about 2 January (§ The seat). Neon is on its Free plan since that evening. Left, for
+the owner: the old data there deleted by 7 January, and the new database's address on the spare when Vercel answers again.
 
 **The order, made shorter on the evening of 2026-12-22** («can't we speed up the process?»), each step on the owner's word: QA's domain,
 checked within the hour; production's copy, still reading Neon; production's domain and `www`; «Cancel Pro» before the
@@ -865,12 +864,12 @@ Two budgets on the subscription watch a month's spend, not the balance: `bvr-mon
 - ~~**The account the CLI works as cannot see the balance.**~~ Done 2026-12-17: the owner made the working
   account **owner** of the billing profile, more than the reader the plan asked for. The CLI read the
   balance, the expiry date and the spend by resource group the same evening.
-- **Nobody reads the balance unattended.** The CLI's sign-in lasts 24 hours (§ Access), so each reading
-  waits for the owner to sign in.
+- ~~**Nobody reads the balance unattended.** The CLI's sign-in lasts 24 hours (§ Access), so each reading
+  waits for the owner to sign in.~~ The live site does, since 2026-12-25 (§ Who reads it now).
 - ~~**The credit's expiry date is recorded nowhere.**~~ **2027-11-04.** The grant is renewed only on that date
   or in the 30 days before it (§ The grant): **from 2027-10-05 to 2027-11-04**.
-- **The renewal is not a row on `/admin/tasks`**, although Part 2, step 5 asks for one.
-- **Microsoft's page names no alert for a low balance.**
+- ~~**The renewal is not a row on `/admin/tasks`**, although Part 2, step 5 asks for one.~~ It is on «Costuri», with emails.
+- **Azure has no alert for a low balance**, so the site sends its own.
 
 **What warns and what keeps, since 2026-12-23.** *The alerts*, `ag-brasovrunners`: an email to the subscription's owners when the
 live site or its database stops, fails or fills up (eight figures, `infra/alerts.bicep`), and Microsoft's own notices: an
@@ -879,6 +878,21 @@ month heads above it, passes it, or reaches 90; it warns and stops nothing. *The
 safe copy of the club's keys, which the owner fills with one line and from which they are put back by hand if a site has to be
 made again (`infra/README.md`). Nothing reads it, because a reference Azure cannot resolve hands the site its own words in
 place of the key.
+
+### Who reads it now: the live site, since 2026-12-25
+
+The owner: «la partea de costuri, vreau să văd în Azure exact cât mai am și vreau alerte ca lumea» (`DECISIONS.md` §NNN). The live site
+asks the three addresses above, as the identity it already carries for the visits (Part 7), which the owner made a **Billing profile reader** that
+morning: no password, and no right to pay, buy or change anything. It asks for the balance, the credit with its last day, and what each day of this
+month and the last cost by resource group; never for an invoice, a card, a name or an address, although the role would open them.
+
+- **«Setări» → «Costuri»** begins with the answer, kept for an hour: what is left, this month so far and by its end, how long the credit lasts, and
+  between which days it can be renewed.
+- **Once a day**, at the first run of the maintenance job after 08:00 club time, it asks again, keeps each part as it was last read, and writes to every
+  administrator when something goes to the card; when the renewal is possible, 30, 21, 14, 7, 3 and 1 days before the last day and on it; when less than
+  three months are left; when a month heads above €60, the budget's own figure; and when a part has not been read for three days.
+
+Setting it up, and taking it away: `SETUP.md` §52. What each email asks for: `docs/RUNBOOKS.md` § An email about the Azure credit.
 
 ### The resource groups (2026-12-17)
 
@@ -901,16 +915,12 @@ group gets a row here the day it is made. What the first two hold, and QA's serv
 
 1. ~~**The owner's one click, then the first reading.**~~ Done 2026-12-17: the readings are the rows below and
    the groups above.
-2. **A read-only identity:** a service principal with a reader role on the billing profile and Cost
-   Management Reader on the subscription. It can read and can create or spend nothing. Its secret goes to
-   `.env.local` and the GitHub environment only.
-3. **A read-only script**, beside `yarn db:sizes` and named when written: the balance, the expiry date, the
-   month so far by resource group, the month's forecast and the months the balance lasts at that pace.
-4. **A weekly run of it on GitHub Actions** that fails, so GitHub emails the owner, when the balance covers
-   fewer than three months at the current pace, when the spend forecast to the expiry date passes the
-   balance, or inside the renewal's 30 days.
-5. **The row on `/admin/tasks` → «Costuri»:** the balance, the month's spend and the renewal date, read the
-   way Neon's and Vercel's months are, and overdue inside the renewal's 30 days.
+2. ~~**A read-only identity:** a service principal with a reader role on the billing profile, its secret in `.env.local` and on GitHub.~~
+   Done 2026-12-25 without a secret: the identity the live site already carries (§ Who reads it now).
+3. ~~**A read-only script**, beside `yarn db:sizes`, and~~
+4. ~~**a weekly run of it on GitHub Actions** that fails when the balance, the forecast or the renewal needs a person.~~ Not built: the site looks
+   every morning and writes in plain words, where a failed run would only have said that it failed.
+5. ~~**The row on `/admin/tasks` → «Costuri»**~~ Done 2026-12-25, as the first card of that page.
 6. **Three rules for whoever creates a resource:** it carries the four tags; it has a line in the cost
    table of § The owner's decisions before it exists; a one-off run is a row below the same day.
 
@@ -920,13 +930,15 @@ Each reading is dated and kept, the newest on top.
 
 | Date | Balance | What was spent since the row below | Note |
 | --- | --- | --- | --- |
+| 2026-12-25 | **$1,940.81**, about €1,769.12 | $1.78: December's €1.62 so far, not invoiced yet | both sites and both databases on Azure since the day before; a full day costs €0.79. Read by hand; from the release with §NNN on, the live site reads it itself |
 | 2026-12-22 | **$1,942.59**, unchanged | €0: no charge pending, both budgets at €0 | read before Application Insights was created (Part 7); QA's server has run for five days |
 | 2026-12-17 | **$1,942.59**, about €1,770.74 at December's rate (0.9115) | €0 billed in December | the credit: «Azure non-profit sponsorship credit», €1,795.41 at the start, from 2026-11-04, **expires 2027-11-04**; its balance at the last closed invoice €1,743.88; QA's server, running since that morning, not billed yet |
 | 2026-11-23 | €1,743.88 | €51.54 | one image-model run on Azure AI Foundry, outside the platform; amount due €0.00 |
 | 2026-11-22 | €1,795.41 | — | the credit as first seen; no resources |
 
 **What the plan spends:** about €57 a month once everything in § The owner's decisions (2026-12-17) runs, about €680 a year; about
-€41 a month in the first year, while Azure gives one small database server for nothing. A balance of €1,771 covers that two and a half
+€41 a month in the first year, while Azure gives one small database server for nothing. It gives 750 hours of one each month, which two servers
+use up by the middle of it, so a month's second half costs more than its first, about €1.80 a day against €0.80. A balance of €1,771 covers that two and a half
 times over, so the grant's risk is its renewal date, 2027-11-04, not its size.
 
 ## Part 7: the site's visits, in Application Insights (2026-12-22)
@@ -997,7 +1009,8 @@ az rest --method put --url "https://management.azure.com<the component's id>/Cur
 ### The reader: an identity with no password
 
 A user-assigned managed identity, free, that Azure lets do **one** thing: read this one Application Insights resource (the role `Reader`, on that
-resource and nowhere else). It trusts the statement Vercel signs for the project's production deployment, so there is no secret to keep,
+resource and nowhere else). Production's reads the club's billing too since 2026-12-25 (Part 6), so it must never trust Vercel's statement: that would
+open the invoices to the copy there. QA's trusts the statement Vercel signs for the project's production deployment, so there is no secret to keep,
 leak or renew. Made for QA on 2026-12-22 and for production on 2026-12-23, each on the owner's word. The site on Azure (Part 3) carries its
 identity itself and asks with it, with no statement from Vercel; production's trusts Azure alone, so on Vercel the live site counts nothing;
 on Azure it counts since 2026-12-24 at 07:44. The steps and their values: `SETUP.md` §50.

@@ -67,11 +67,11 @@ One line a row: the thing, then where it starts. Each row's why, the files besid
 | The statistics under the registrations Excel | `src/modules/registrations/statistics.ts`, `registrations/domain/club-runner.ts#isClubRunner` |
 | What «Sunt membru al grupului» means | `src/modules/content/members/member-definition.ts`, `app/[locale]/admin/pages/members/DefinitionCard.tsx` |
 | The members' levels | `src/db/schema/member-tiers.ts`, `src/modules/content/member-tiers/` |
-| The statistics under the registrations Excel | `src/modules/registrations/statistics.ts`, `registrations/domain/club-runner.ts#isClubRunner` |
 | The registrations Excel kept live | `src/modules/registrations/sheet-colours.ts`, `src/theme/brand.ts` |
 | An email | `src/modules/notifications/templates.ts`, `render.ts` |
 | A legal text template | `src/modules/legal-documents/templates/` |
 | A visitor's message | `src/db/schema/email-outbox.ts`, `contact/service.ts` |
+| The club's Azure credit on «Costuri», and its emails | `diagnostics/domain/azure-credit.ts`, `notifications/azure-credit-words.ts` |
 | The tags at the start of every email the club or a colleague receives | `notifications/domain/subject-tags.ts`, `messages/*.json` |
 | Which road a form leaves by | `feedback/domain/branches.ts`, `contact/domain/recipients.ts#contactViaFor` |
 | The race declaration's five clauses | `templates/declaration.ts`, `legal-documents/domain/signature-trace.ts` |

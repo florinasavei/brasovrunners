@@ -20,6 +20,8 @@ import { rsvpAskNextLook, type RsvpAskTiming } from "@/modules/rsvp/domain/ask";
 import { nextFamilyEntryLapse } from "@/modules/registrations/family-entries";
 import { nextInvitationLapse } from "@/modules/registrations/invitation-repository";
 import { DNS_CONFIRM_MS, outageGraceMaxMs } from "@/modules/registrations/domain/outage-grace";
+import { env } from "@/shared/config/env";
+import { nextClubMorning } from "./domain/club-morning";
 import type { JobName } from "./schedule";
 
 /**
@@ -264,6 +266,8 @@ export async function nextMaintenanceWork<T extends Record<string, unknown>>(db:
   const outage = await nextOutageWork(db, now, outageGraceMaxMs(settings));
   // `queueRsvpAsks` (§818): the club's hour on the day N days before each ticked turn-up event (§823) — without it the job would sleep through it.
   const rsvpAsk = await nextRsvpAskWork(db, now, rsvpAskTimingOf(settings));
+  // `watchAzureCredit` (§NNN): the morning's look at the Azure credit, where this site watches one — an idle day would wait for 04:00, before its turn.
+  const azureCredit = env.AZURE_BILLING_PROFILE ? nextClubMorning(now) : null;
 
   return earliest([
     emailLapses,
@@ -278,6 +282,7 @@ export async function nextMaintenanceWork<T extends Record<string, unknown>>(db:
     confirmationRetry,
     outage,
     rsvpAsk,
+    azureCredit,
   ]);
 }
 
