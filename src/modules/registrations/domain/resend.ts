@@ -1,6 +1,5 @@
 import type { EmailMessageType } from "@/db/schema/email-outbox";
 import type { RegistrationStatus } from "@/db/schema/registrations";
-import { type EmailGroup, emailGroupOf } from "@/modules/notifications/domain/email-transport";
 
 /**
  * The reminder may be resent by hand while the registration is confirmed and the event is
@@ -91,12 +90,4 @@ export function familyResendTypes(statuses: readonly RegistrationStatus[]): { ty
   if (declaration) return { type: "COMPLETE_DECLARATION" };
   if (offer) return { type: "WAITLIST_SPOT_OFFER" };
   return statuses.includes("CONFIRMED") ? { type: "REGISTRATION_CONFIRMED" } : null;
-}
-
-/**
- * The road group of the message a resend sends for this state (§841, the dialog's road line): the
- * links' for an address, a declaration or an offer still to act on, the confirmations' for the rest.
- */
-export function resendEmailGroup(status: RegistrationStatus): EmailGroup {
-  return emailGroupOf(deriveAllowedResendMessageType(status) ?? "REGISTRATION_STATE_NOTICE", false);
 }

@@ -17,8 +17,6 @@
  */
 export type PlacesAlertSent = "LOW" | "FULL";
 
-export const PLACES_ALERT_STAGES = ["LOW", "FULL"] as const satisfies readonly PlacesAlertSent[];
-
 export type PlacesAlertStep = {
   /** The email to queue now, or null. */
   send: PlacesAlertSent | null;

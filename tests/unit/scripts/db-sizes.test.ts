@@ -10,8 +10,10 @@ import { createTestDatabase, type TestDatabase } from "../../helpers/db";
 
 /**
  * §803 — `yarn db:sizes`: the same queries as `/devs` → «Baza de date», printed as a table. The
- * report is checked on PGlite's real PostgreSQL (the local database is not needed); the target
- * resolution is `db:migrate:env`'s, and the script never prints a connection string.
+ * report is checked on PGlite's real PostgreSQL (the local database is not needed), and the script
+ * never prints a connection string. §NNN (BR-REQ-090-07) — the target is `DATABASE_URL_<ENV>`, else the
+ * `DATABASE_URL_<ENV>_AZURE` this computer keeps production's address under: a name `db:migrate:env`
+ * cannot read, so the sizes are read from here while production is migrated by the gated workflow alone.
  */
 const NOW = new Date("2026-10-16T12:00:00.000Z");
 
@@ -46,7 +48,7 @@ describe("yarn db:sizes", () => {
     for (const line of lines) expect(line.length).toBeLessThanOrEqual(100);
   });
 
-  it("resolves the target as db:migrate:env does, local by default, and refuses what is not an environment", () => {
+  it("resolves the target by its own names, local by default, and refuses what is not an environment", () => {
     expect(ENVIRONMENTS).toEqual(["local", "qa", "production"]);
     expect(parseEnvironment([])).toBe("local");
     expect(parseEnvironment(["--env", "qa"])).toBe("qa");
@@ -62,6 +64,19 @@ describe("yarn db:sizes", () => {
     expect(resolveUrl("local", { DATABASE_URL_LOCAL: "postgres://l/x", DATABASE_URL: "postgres://a/b" })).toBe("postgres://l/x");
   });
 
+  it("reads a deployed database's address from DATABASE_URL_<ENV>_AZURE when the first name is not set (§NNN)", () => {
+    // Production's address is kept under this name alone (docs/AZURE.md).
+    expect(resolveUrl("production", { DATABASE_URL_PRODUCTION_AZURE: "postgres://az-prod/db" })).toBe("postgres://az-prod/db");
+    expect(resolveUrl("qa", { DATABASE_URL_QA_AZURE: "postgres://az-qa/db" })).toBe("postgres://az-qa/db");
+    // «DATABASE_URL_QA now means the database QA uses»: the first name wins where both are set.
+    expect(resolveUrl("qa", { DATABASE_URL_QA: "postgres://qa/db", DATABASE_URL_QA_AZURE: "postgres://az-qa/db" })).toBe("postgres://qa/db");
+    // The host before is never a target, one environment never reads another's, and production still never reads the local one.
+    expect(resolveUrl("qa", { DATABASE_URL_QA_NEON: "postgres://neon-qa/db", DATABASE_URL_PRODUCTION_AZURE: "postgres://az-prod/db" })).toBeNull();
+    expect(resolveUrl("production", { DATABASE_URL: "postgres://a/b", DATABASE_URL_QA_AZURE: "postgres://az-qa/db" })).toBeNull();
+    // `local` has no such name: its own, or DATABASE_URL.
+    expect(resolveUrl("local", { DATABASE_URL_LOCAL_AZURE: "postgres://x/y" })).toBeNull();
+  });
+
   it("never prints a connection string's password", () => {
     expect(describeTarget("postgres://user:hunter2@ep-example-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require")).toBe("ep-example-pooler.eu-central-1.aws.neon.tech/neondb");
     expect(describeTarget("not a url")).toBe("an unparseable connection string");
@@ -70,20 +85,44 @@ describe("yarn db:sizes", () => {
   it("stops with a plain sentence, not a stack, when the target has no connection string", () => {
     const result = spawnSync(process.execPath, ["--import", "tsx", "scripts/db-sizes.mjs", "--env", "production"], {
       cwd: path.resolve(__dirname, "../../.."),
-      env: { ...process.env, DATABASE_URL: "", DATABASE_URL_PRODUCTION: "" },
+      // All three names blanked: a shell that exports the third would otherwise send this run to that database.
+      env: { ...process.env, DATABASE_URL: "", DATABASE_URL_PRODUCTION: "", DATABASE_URL_PRODUCTION_AZURE: "" },
       encoding: "utf8",
       timeout: 60_000,
     });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('No connection string for "production"');
-    expect(result.stderr).toContain("DATABASE_URL_PRODUCTION");
+    // It names the name it reads, and never tells anybody to write the migrator's name into `.env.local` (§NNN).
+    expect(result.stderr).toContain("DATABASE_URL_PRODUCTION_AZURE");
+    expect(result.stderr).not.toMatch(/DATABASE_URL_PRODUCTION(?!_AZURE)/);
     expect(result.stderr).not.toContain("    at ");
   });
 
-  it("opens every query inside one read-only transaction", () => {
+  it("leaves the migrations where they were: db:migrate:env cannot read the name db:sizes reads (§NNN)", () => {
+    // QA's name, never production's, in an environment of the test's own making: nothing of this shell reaches the migrator, and the
+    // one address it could find is a dead one on this computer's own discard port — were the name ever read, the run would fail to connect.
+    // (`NODE_ENV` is there for the type alone: Next's declarations make it a required key of an environment.)
+    const result = spawnSync(process.execPath, ["scripts/db-migrate.mjs", "qa"], {
+      cwd: path.resolve(__dirname, "../../.."),
+      env: { NODE_ENV: "test", SystemRoot: process.env.SystemRoot, DATABASE_URL_QA_AZURE: "postgres://nobody@127.0.0.1:9/none" },
+      encoding: "utf8",
+      timeout: 60_000,
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('No connection string for "qa"');
+    // It stopped before it had a target to print.
+    expect(result.stdout).not.toContain("target");
+    // And its source names no such variable for any environment: production's address in `.env.local` is one it cannot find.
+    expect(readFileSync(path.resolve(__dirname, "../../../scripts/db-migrate.mjs"), "utf8")).not.toContain("_AZURE");
+  });
+
+  it("opens every query inside one read-only transaction, and says so without a word of a compute to wake", () => {
     const source = readFileSync(path.resolve(__dirname, "../../../scripts/db-sizes.mjs"), "utf8");
     expect(source).toContain('client.query("BEGIN READ ONLY")');
     expect(source).toContain('client.query("ROLLBACK")');
     expect(source).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|TRUNCATE|ALTER)\b/);
+    // Both deployed databases are always on since December 2026 (§NNN): the sentence before the reading is the read-only one alone.
+    expect(source).toContain('console.log("  Read-only: nothing is written.")');
+    expect(source).not.toMatch(/Neon compute|0\.25 CU/);
   });
 });
