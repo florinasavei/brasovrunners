@@ -259,7 +259,7 @@ function length(vw: number, px: number): string {
 /**
  * A listing card on a dense phone (§NNN).
  *
- * Measured on the events list, 360 pixels wide at three device pixels per CSS pixel: two card
+ * Measured on the events list (2026-12-26), 360 pixels wide at three device pixels per CSS pixel: two card
  * pictures were 629 KB of a 1,262 KB first load — the 960 rung for a frame 294 pixels wide, the 1280
  * rung for a cropped picture drawn 375 wide. `sizes` was telling the truth, the crop's magnification
  * was right and no rung was missing: the weight was three device pixels for every CSS pixel, which
@@ -282,10 +282,13 @@ function length(vw: number, px: number): string {
  * parse is ignored, measured in all three engines — and takes the file it takes today, never a
  * heavier one.
  *
- * `asks` is the one dial, and the way back. Two, not 2.45: only 2.45 keeps a Chromium from before
- * December 2024 at two (it took the nearer of two rungs, not the narrowest sufficient one), and it
- * leaves the measured phone's first picture on its 960 rung in every current engine. Three, not
- * 2.5: a 2.625 screen told two thirds would get 1.75.
+ * `asks` is the one dial, and the way back. Two, not 2.45: only 2.45 keeps a Chromium before version
+ * 133 (stable February 2025) at two, and it leaves the measured phone's first picture on its 960 rung
+ * in every current engine. That older Chromium took the nearer of two rungs, not the narrowest
+ * sufficient one: with two it can get about 1.7 of the picture's pixels per CSS pixel on a 3× phone
+ * (1.71 on the measured phone's second picture, the cropped one: its 640 rung drawn 375 wide), under
+ * the 1.79 above, where current engines get at least 2.01. Three, not 2.5: a 2.625 screen told two
+ * thirds would get 1.75.
  */
 const DENSE_PHONE = { column: "card", minDppx: 3, asks: 2 } as const;
 
