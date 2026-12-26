@@ -1,0 +1,13 @@
+{
+  "branch": "claude/nifty-edison-dhhs4l",
+  "decisionsTitle": "The «Vin!» email links the run's declaration",
+  "decisionsSection": "**The owner, 2026-12-26:** «si in mailul de vin, vreau sa vad link la semnarea declaratiei».\n\n**Decision.** The email of an answer typed on a turn-up event's page (`RSVP_CONFIRM`) carries «Semnează declarația» under «Da, vin» and «Nu vin», and under «Nu mai vin» for an address already counted, with one line: «Dacă nu ai semnat-o deja, o poți semna online, înainte de alergare.» It is outlined, so «Da, vin» stays the message's one filled button. It opens the run's public signing page and carries no token.\n\nIt is read at the send, by the page's own rule (§393): the organizer offers the declaration, and its text and the privacy notice are approved and in force in the message's language.\n\n**Refused.** The link on the message that only takes the answer back: that person is not coming.",
+  "changelogLine": "- **The «Vin!» email links the declaration** — «Semnează declarația» stands under «Da, vin», for a run whose declaration can be signed. §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-039-01",
+      "text": "Given a run that takes «Vin!» answers and whose declaration can be signed, when the answer's email is sent, then it carries «Semnează declarația», a link to the run's signing page, under its own buttons, on the shape that asks to confirm and the one already counted, never on the one that takes the answer back; and none while the declaration is not offered or has no approved text in force (2026-12-26, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "batchLine": "the «Vin!» email links the run's declaration"
+}

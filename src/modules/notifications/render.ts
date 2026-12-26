@@ -45,7 +45,8 @@ import { CANNOT_COME_MESSAGES, cannotComeApplies, cannotComeUrlOf, reconfirmAppl
 import { CONFIRMATION_RETRY_LEAST_LEFT_MS, isConfirmationRetry } from "./domain/automatic-sends";
 import { type HoldLapsedNext, holdLapsedNext } from "./domain/hold-lapsed";
 import { registrationState } from "@/modules/events/domain/registration-window";
-import { declarationAsksMinorToSign } from "@/modules/legal-documents/repository";
+import { offeredGroupRunDeclarationKey } from "@/modules/legal-documents/domain/keys";
+import { declarationAsksMinorToSign, findCurrentApprovedDocument } from "@/modules/legal-documents/repository";
 import { missingAnswers } from "@/modules/registrations/missing-answers";
 import {
   organizerQrApplies,
@@ -1354,7 +1355,16 @@ async function renderRow(
       throw new OutboxMessageWithdrawn("the event was cancelled or has started");
     }
     // The tick off, or a registration given to the event since the press: the event no longer takes answers, so nothing to confirm.
-    const [gate] = await db.select({ mode: events.registrationMode, enabled: events.rsvpEnabled }).from(events).where(eq(events.id, answer.eventId)).limit(1);
+    const [gate] = await db
+      .select({
+        mode: events.registrationMode,
+        enabled: events.rsvpEnabled,
+        type: events.type,
+        surface: events.surface,
+        offersGroupRunDeclaration: events.offersGroupRunDeclaration,
+      })
+      .from(events)
+      .where(eq(events.id, answer.eventId)).limit(1);
     if (!gate || gate.mode !== "NONE" || !gate.enabled) throw new OutboxMessageWithdrawn("the event no longer takes «Vin!» answers");
     const stage = payload?.request === "withdraw" ? "withdraw" : answer.confirmedAt ? "counted" : "confirm";
     const links = await mintRsvpLinks(db, { rsvpId: answer.id, startsAt: eventDetails.startsAt, confirm: stage === "confirm", now });
@@ -1371,6 +1381,15 @@ async function renderRow(
       data.rsvpWithdrawUrl = linkUrl("/vin/[token]", links.withdraw);
     } else {
       payloadActionUrl = linkUrl("/vin/[token]", links.withdraw);
+    }
+    // «Semnează declarația» (§NNN): the run's public signing page, by the page's own rule (§393) — offered, and both texts in force in this language.
+    const declarationKey = stage === "withdraw" || !eventDetails.slug ? null : offeredGroupRunDeclarationKey(gate);
+    if (
+      declarationKey &&
+      (await findCurrentApprovedDocument(db, declarationKey, locale, now)) &&
+      (await findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now))
+    ) {
+      data.signDeclarationUrl = `${env.APP_BASE_URL}${getPathname({ locale, href: { pathname: "/events/[slug]/declaration", params: { slug: eventDetails.slug } } })}`;
     }
   }
   /*

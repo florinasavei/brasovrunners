@@ -334,6 +334,29 @@ describe("§811 «Vin!» — the service", () => {
       expect(JSON.stringify(tokens)).not.toContain(withdraw);
     });
 
+    it("§NNN links the run's declaration under «Da, vin» and once counted — only while it can be signed, never on «Nu mai vin»", async () => {
+      const signing = /\/ro\/evenimente\/[a-z0-9-]+\/declaratie/;
+      const event = await seedEvent({ surface: "ASPHALT", offersGroupRunDeclaration: true });
+      const row = await typedAnswer(event);
+      // Offered, but no approved text of its kind: nothing to sign.
+      expect((await renderOutboxMessage(row, db, NOW)).text).not.toMatch(signing);
+
+      const translations: LegalDocumentTranslationInput[] = (["ro", "en"] as const).map((locale) => ({ locale, title: "Declarație", body: { sections: [{ heading: "1", paragraphs: ["Text."] }] } }));
+      await insertLegalDocumentVersion(db, { key: "GROUP_RUN_DECLARATION_ASPHALT", version: 1, effectiveAt: new Date("2026-01-01T00:00:00.000Z"), isApproved: true, contentSha256: computeContentHash(translations), translations, now: NOW });
+      const message = await renderOutboxMessage(row, db, NOW);
+      expect(message.text).toMatch(signing);
+      expect(message.text).toContain("Semnează declarația");
+      expect(message.text).toContain("Sign the declaration");
+      expect(message.html.indexOf("Da, vin</a>")).toBeLessThan(message.html.indexOf('data-email-part="sign-declaration"'));
+
+      await db.update(eventRsvps).set({ confirmedAt: NOW }).where(eq(eventRsvps.eventId, event.id));
+      expect((await renderOutboxMessage(row, db, NOW)).text).toMatch(signing);
+      expect((await renderOutboxMessage({ ...row, payloadJson: { ...(row.payloadJson as object), request: "withdraw" } }, db, NOW)).text).not.toMatch(signing);
+
+      await db.update(events).set({ offersGroupRunDeclaration: false }).where(eq(events.id, event.id));
+      expect((await renderOutboxMessage(row, db, NOW)).text).not.toMatch(signing);
+    });
+
     it("is written in the language of the page the answer was given on", async () => {
       const event = await seedEvent();
       await answerRsvp(db, event.id, typed("ana@example.test", { locale: "en" }), NOW);

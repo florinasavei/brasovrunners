@@ -105,9 +105,10 @@ export type TemplateContent = {
    * «Semnează declarația» / "Sign the declaration" (§947): on an organizer's message whose send ticked «Trimite și linkul
    * pentru semnarea declarației», for a registration that owes its declaration — a full-width filled button in the club's
    * blue above «Vin» and «Nu mai pot ajunge», to the person's own declaration page, and one plain sentence under it
-   * saying why it is there. Never on a club copy (§320).
+   * saying why it is there. Never on a club copy (§320). `outlined` on the «Vin!» message (§NNN), whose own filled button
+   * is «Da, vin»: the run's public signing page, under it.
    */
-  signDeclaration?: { label: string; url: string; note: string };
+  signDeclaration?: { label: string; url: string; note: string; outlined?: boolean };
   /** Further links after the action — the signed declaration as a PDF (§95). */
   links?: { label: string; url: string }[];
   /** Present on the confirmation: the QR the participant shows to pick up their number. */
@@ -587,7 +588,7 @@ export function renderContent(
     ...(content.signDeclaration
       ? [
           `<div data-email-part="sign-declaration" style="margin:20px 0">` +
-            `<a href="${content.signDeclaration.url}" style="display:block;box-sizing:border-box;width:100%;text-align:center;background:${COLOR.blueInk};color:${COLOR.surface};text-decoration:none;font-weight:700;font-size:16px;line-height:20px;padding:14px 16px;border:2px solid ${COLOR.blueInk};border-radius:10px">` +
+            `<a href="${content.signDeclaration.url}" style="display:block;box-sizing:border-box;width:100%;text-align:center;background:${content.signDeclaration.outlined ? COLOR.surface : COLOR.blueInk};color:${content.signDeclaration.outlined ? COLOR.blueInk : COLOR.surface};text-decoration:none;font-weight:700;font-size:16px;line-height:20px;padding:14px 16px;border:2px solid ${COLOR.blueInk};border-radius:10px">` +
             `${escapeHtml(content.signDeclaration.label)}</a>` +
             `<p style="margin:8px 0 0;text-align:center;color:${COLOR.inkMuted};font-size:14px;line-height:1.4">${escapeHtml(content.signDeclaration.note)}</p>` +
             `</div>`,
@@ -1070,7 +1071,8 @@ export type TemplateData = {
    * «Semnează declarația» (§947): the person's own declaration page (`/registrations/declare/<token>`), on a
    * declaration link minted for this send. Set by the renderer only on an organizer's message whose send ticked
    * «Trimite și linkul pentru semnarea declarației», for a registration that owes its declaration as the email leaves;
-   * drawn only there, and never on a club copy (§320).
+   * drawn only there, and never on a club copy (§320). On `RSVP_CONFIRM` (§NNN) it is the run's public signing page, no
+   * token, while the declaration can be signed there.
    */
   signDeclarationUrl?: string;
   /**
@@ -3144,6 +3146,7 @@ const T = {
     signDeclaration: {
       label: "Semnează declarația",
       note: "Încă nu ai semnat declarația pe proprie răspundere: înscrierea ta este completă doar după ce o semnezi.",
+      runNote: "Dacă nu ai semnat-o deja, o poți semna online, înainte de alergare.",
     },
     /**
      * «Atașează traseul (GPX)» (§987), on a send that ticked it: the line under the organizers' words, before the link to
@@ -4078,6 +4081,7 @@ const T = {
     signDeclaration: {
       label: "Sign the declaration",
       note: "You have not signed the declaration of own responsibility yet: your registration is complete only once you sign it.",
+      runNote: "If you have not signed it yet, you can sign it online, before the run.",
     },
     routeGpx: {
       attached: "The route is attached to this email as a GPX file. You can also download it here:",
@@ -5070,7 +5074,10 @@ export function buildTemplateContent(
     signDeclaration:
       !clubCopy && messageType === "ORGANIZER_MESSAGE" && data.signDeclarationUrl
         ? { label: copy.signDeclaration.label, url: data.signDeclarationUrl, note: copy.signDeclaration.note }
-        : undefined,
+        : // «Vin!» (§NNN): the run's own declaration, under «Da, vin» — never on the message that only takes the answer back.
+          !clubCopy && messageType === "RSVP_CONFIRM" && data.rsvpStage !== "withdraw" && data.signDeclarationUrl
+          ? { label: copy.signDeclaration.label, url: data.signDeclarationUrl, note: copy.signDeclaration.runNote, outlined: true }
+          : undefined,
     image: entry.image?.(data),
     // The facts block on the messages that carry it; on a ticked organizers' message, its «Program» row alone (§958).
     eventFacts: factsBlock ?? programmeBlock,
