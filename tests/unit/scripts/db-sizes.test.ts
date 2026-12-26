@@ -98,6 +98,32 @@ describe("yarn db:sizes", () => {
     expect(result.stderr).not.toContain("    at ");
   });
 
+  it("answers from the _AZURE name alone: the target, the read-only line, then a dead address's refusal (§NNN)", () => {
+    // An environment of the test's own making, so nothing of this shell reaches the script, and the one address it can find is a
+    // dead one on this computer's own discard port: the connection is refused at once, never waited for. (`TEMP` and `TMP` are
+    // for `tsx` on Windows, `NODE_ENV` for the type alone.)
+    const result = spawnSync(process.execPath, ["--import", "tsx", "scripts/db-sizes.mjs", "--env", "production"], {
+      cwd: path.resolve(__dirname, "../../.."),
+      env: {
+        NODE_ENV: "test",
+        SystemRoot: process.env.SystemRoot,
+        TEMP: process.env.TEMP,
+        TMP: process.env.TMP,
+        DATABASE_URL_PRODUCTION_AZURE: "postgres://nobody@127.0.0.1:9/none",
+      },
+      encoding: "utf8",
+      timeout: 60_000,
+    });
+    expect(result.status).toBe(1);
+    expect(result.stdout).toMatch(/target\s+production/);
+    expect(result.stdout).toContain("127.0.0.1:9/none");
+    // The sentence before the reading, as a person sees it, and before the failure.
+    expect(result.stdout).toContain("Read-only: nothing is written.");
+    expect(result.stderr).toContain("db:sizes failed");
+    // The address's user is never printed, on either stream.
+    expect(result.stdout + result.stderr).not.toContain("nobody");
+  });
+
   it("leaves the migrations where they were: db:migrate:env cannot read the name db:sizes reads (§NNN)", () => {
     // QA's name, never production's, in an environment of the test's own making: nothing of this shell reaches the migrator, and the
     // one address it could find is a dead one on this computer's own discard port — were the name ever read, the run would fail to connect.
@@ -121,8 +147,8 @@ describe("yarn db:sizes", () => {
     expect(source).toContain('client.query("BEGIN READ ONLY")');
     expect(source).toContain('client.query("ROLLBACK")');
     expect(source).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|TRUNCATE|ALTER)\b/);
-    // Both deployed databases are always on since December 2026 (§NNN): the sentence before the reading is the read-only one alone.
-    expect(source).toContain('console.log("  Read-only: nothing is written.")');
+    // Both deployed databases are always on since December 2026 (§NNN): not a word of a compute to wake. The read-only sentence
+    // itself is read from a run of the script, above.
     expect(source).not.toMatch(/Neon compute|0\.25 CU/);
   });
 });
