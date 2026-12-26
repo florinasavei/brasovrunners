@@ -19,7 +19,8 @@ import { HIGH_WEB_MAX, LOW_WEB_MAX, ORIGINAL_WEB_MAX, WEB_MAX } from "./limits";
  * So a picture is stored at the widths the site actually draws it at, 1× and 2× (3× on a
  * phone): `LADDER_WIDTHS` below every master narrower than 0.9 of it, plus the master itself,
  * and every public `<img>` carries `srcset` and `sizes` so the browser takes the smallest file
- * at least as wide as the picture is drawn. A rung is never wider than the master — nothing is
+ * at least as wide as the picture is drawn (a listing card on a dense phone asks for two thirds of
+ * that: `DENSE_PHONE`, §NNN). A rung is never wider than the master — nothing is
  * enlarged — and the master is `web.webp`, exactly as before, so every address already stored in
  * a body keeps working.
  */
@@ -177,7 +178,8 @@ export function pictureSrcSet(masterSrc: string, masterWidth: number | null | un
  *   from `sm` and 16 below, so 1488 at its widest.
  * - `prose` — a standing page's column, `PROSE_MEASURE` (60rem = 960) inside the same container.
  * - `card` — a listing card's inner width: one card below `md` (900), two to `xl`, three from it,
- *   less the grid's gap and the card's own 16-pixel padding.
+ *   less the grid's gap and the card's own 16-pixel padding. Below `md`, a screen of three or more
+ *   device pixels per CSS pixel is told two thirds of it (`DENSE_PHONE`, §NNN).
  * - `tile` — an album's grid: two tiles below `sm`, three to `md`, four from it.
  * - `cover` — the albums listing: one, two, three per row — and «Echipa»'s tall canvas card, drawn
  *   in the same one, two, three per row (§701).
@@ -255,23 +257,64 @@ function length(vw: number, px: number): string {
 }
 
 /**
+ * A listing card on a dense phone (§NNN).
+ *
+ * Measured on the events list (2026-12-26), 360 pixels wide at three device pixels per CSS pixel: two card
+ * pictures were 629 KB of a 1,262 KB first load — the 960 rung for a frame 294 pixels wide, the 1280
+ * rung for a cropped picture drawn 375 wide. `sizes` was telling the truth, the crop's magnification
+ * was right and no rung was missing: the weight was three device pixels for every CSS pixel, which
+ * every engine pays in full — Chromium, WebKit and Gecko all take the narrowest file at least as
+ * wide as `sizes` times the screen's density (run locally against the two pictures' `srcset`s).
+ *
+ * So below the card grid's first breakpoint a screen of `minDppx` or more is told a width
+ * `asks / minDppx` of the true one — two thirds — and a 3× phone takes the file a 2× phone of the
+ * same width takes: 640 where it took 960. The picture keeps two or more of its own pixels for every
+ * CSS pixel it is drawn on: 2.0 to 3.0 where it had 3.1 to 4.0 (2.01 on a 440-pixel iPhone, 2.07 at
+ * 375 and 430). That is what a card has on a 2× screen, the one the club uses (§176), and its lowest
+ * case is not far above the 1.79 that §414 was decided on: the 640-pixel file across a 390-pixel
+ * phone at the head of this file, the owner's "super pixelated". A card is the illustration of a
+ * page one press away; that page, a standing page, the gallery and the large preview keep every
+ * pixel the screen has (§414).
+ *
+ * One entry, after every `min-width` and before the phone's own, so from 900 pixels up nothing
+ * changes at any density, and under three device pixels nothing changes at any width. An engine that
+ * does not read `resolution` (Safari before 16) skips the entry — an entry whose condition does not
+ * parse is ignored, measured in all three engines — and takes the file it takes today, never a
+ * heavier one.
+ *
+ * `asks` is the one dial, and the way back. Two, not 2.45: only 2.45 keeps a Chromium before version
+ * 133 (stable February 2025) at two, and it leaves the measured phone's first picture on its 960 rung
+ * in every current engine. That older Chromium took the nearer of two rungs, not the narrowest
+ * sufficient one: with two it can get about 1.7 of the picture's pixels per CSS pixel on a 3× phone
+ * (1.71 on the measured phone's second picture, the cropped one: its 640 rung drawn 375 wide), under
+ * the 1.79 above, where current engines get at least 2.01. Three, not 2.5: a 2.625 screen told two
+ * thirds would get 1.75.
+ */
+const DENSE_PHONE = { column: "card", minDppx: 3, asks: 2 } as const;
+
+/**
  * `sizes` for a picture drawn in `column`.
  *
  * `share` is the part of the column the organizer gave it from `sm` up (100, 75, 50, 33 — on a
  * phone every picture is the full width, `image-layout.ts`), and `magnify` is how much wider
  * than its box the image itself is drawn: `1 / crop.w` for a cropped picture (the photograph is
  * laid over its window at that magnification, §241) and the cover factor for a tile that cuts a
- * wide photograph to 4:3. Plain `calc()` and media conditions only — every engine the site
- * supports reads them.
+ * wide photograph to 4:3. Plain `calc()` and width conditions — every engine the site supports
+ * reads them — and, on a card alone, `DENSE_PHONE`'s one `resolution` condition, which an engine
+ * that does not read it skips.
  */
 export function pictureSizes(column: PictureColumn, share = 100, magnify = 1): string {
   const rules: readonly SizeRule[] = COLUMNS[column];
   return rules
-    .map((rule) => {
+    .flatMap((rule) => {
       // The share applies from `sm` up; below it the picture is the full width.
       const factor = magnify * (rule.minWidth !== null && rule.minWidth >= 600 ? share / 100 : 1);
       const value = length(rule.vw * factor, rule.px * factor);
-      return rule.minWidth === null ? value : `(min-width: ${rule.minWidth}px) ${value}`;
+      if (rule.minWidth !== null) return [`(min-width: ${rule.minWidth}px) ${value}`];
+      if (column !== DENSE_PHONE.column) return [value];
+      // One entry before the phone's own (§NNN): after every width, so from `md` up nothing reaches it.
+      const dense = (factor * DENSE_PHONE.asks) / DENSE_PHONE.minDppx;
+      return [`(min-resolution: ${DENSE_PHONE.minDppx}dppx) ${length(rule.vw * dense, rule.px * dense)}`, value];
     })
     .join(", ");
 }

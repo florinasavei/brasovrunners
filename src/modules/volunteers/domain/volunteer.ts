@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import { namesVolunteerGuardian } from "@/modules/legal-documents/domain/merge-fields";
-import type { EventVolunteerSource, EventVolunteerState } from "@/db/schema/event-volunteers";
+import type { EventVolunteerState } from "@/db/schema/event-volunteers";
 import type { RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 import { normalizeTeamText, resolveRichPair, richTextBox } from "@/modules/content/team/fields";
 import { isPhoneNumberShaped } from "@/modules/contact/domain/public-phone";
@@ -23,8 +23,6 @@ import { canonicalizeEmail, isValidEmail } from "@/modules/participants/domain/c
 
 export const VOLUNTEER_STATES = ["REGISTERED", "CONFIRMED", "CANCELLED"] as const satisfies readonly EventVolunteerState[];
 export type VolunteerState = EventVolunteerState;
-
-export const VOLUNTEER_SOURCES = ["STAFF", "PUBLIC"] as const satisfies readonly EventVolunteerSource[];
 
 /** The bounds the database holds too (`event_volunteer_roles` and `event_volunteers` checks). */
 export const VOLUNTEER_ROLE_NAME_MAX = 80;

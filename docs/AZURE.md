@@ -414,7 +414,9 @@ email. That is under a quarter of the grant.
 `/api/health`, and the month's governor in `diagnostics/neon-budget.ts`) is keyed on `NEON_API_KEY`.
 Without the key the governor reads «unknown», which behaves as a green month (`budget-level.ts`). So the
 move removes `NEON_API_KEY` and `NEON_PROJECT_ID` and needs no code for this. Retiring the Neon panels and
-`yarn idle:measure` (Neon-only), and adapting `yarn db:sizes`, comes in a later PR.
+`yarn idle:measure` (Neon-only), and adapting `yarn db:sizes`, comes in a later PR. `yarn db:sizes` is
+adapted (`DECISIONS.md` §NNN): it reads `DATABASE_URL_<ENV>_AZURE` where `DATABASE_URL_<ENV>` is not set,
+and says nothing of a compute to wake.
 
 ### Moving the data, per environment
 
@@ -615,6 +617,10 @@ took 8.6 seconds, while the site changed over. The pages are as quick as before:
 - **Neon's production project only holds the old data**, locked, until the owner has it deleted, with the move's dump files, by 7 January 2027: the
   privacy notice promises that no copy outlives a deletion by more than 14 days. The account is on its Free plan since that evening.
 - **The spare on Vercel still has the old address** and cannot serve until it is given the new one (Part 3 § The seat).
+- **The owner's PC keeps production's address as `DATABASE_URL_PRODUCTION_AZURE`, and under no other name** (`.env.local`; QA's is kept as
+  `DATABASE_URL_QA_AZURE` and as `DATABASE_URL_QA`, above). `yarn db:sizes --env production` reads it, inside its one read-only transaction (`DECISIONS.md` §NNN).
+  `DATABASE_URL_PRODUCTION` is the name `yarn db:migrate:env production` reads, so it is never written there: production is migrated by the
+  gated run of `migrate.yml` on `main` alone (`AGENTS.md` §7.6).
 
 ## Part 3: the site on Azure App Service, beside Vercel (2026-12-17; QA's copy since 2026-12-22)
 

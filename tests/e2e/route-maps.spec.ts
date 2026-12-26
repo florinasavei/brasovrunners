@@ -17,6 +17,11 @@ import { ahead } from "./support/dates";
  * asked of Strava or Garmin before the visitor presses, and that one press loads that one map only.
  * The two services' hosts are answered by the test itself (`page.route`), so the run never reaches
  * them; every id and token is invented. Its own event, so the two projects never share a row.
+ *
+ * Since §739 the maps are open from the start, with no press; since §NNN Strava is asked for its map
+ * only once the reader is within a screen of it, so each test scrolls to the frame before it expects
+ * a request, and one proves that nothing is asked before and that the request comes a screen ahead,
+ * with the map still under the fold.
  */
 
 const STRAVA_ID = "1111222233334444555";
@@ -121,7 +126,7 @@ test.describe.serial("BR-REQ-011-01 «Traseul»'s maps and GPX (§718)", () => {
     await page.waitForURL(/saved=PUBLISHED/);
   });
 
-  test("open from the start (§739): the chosen tab's map loads with the page, the other one only when its tab is chosen", async ({ page }) => {
+  test("open from the start (§739): the chosen tab's map is asked for once the reader reaches it (§NNN), the other one only when its tab is chosen", async ({ page }) => {
     const seen = await watchProviders(page);
     const stravaLoaded = page.waitForRequest((request) => new URL(request.url()).hostname === "strava-embeds.com");
     await page.goto(`/ro/evenimente/${slug}`);
@@ -141,7 +146,8 @@ test.describe.serial("BR-REQ-011-01 «Traseul»'s maps and GPX (§718)", () => {
     await expect(garmin.locator(`a[href="${GARMIN_LINK}"]`)).toContainText("Deschide în Garmin Connect");
     await expect(strava).toContainText("Harta vine de la Strava; Strava vede adresa ta IP.");
 
-    // Strava's map loads with the page, no press; never a script of theirs on ours.
+    // Strava's map is asked for once the reader reaches it (§NNN), no press; never a script of theirs on ours.
+    await strava.getByTestId("route-map-frame-strava").scrollIntoViewIfNeeded();
     const request = await stravaLoaded;
     expect(new URL(request.url()).pathname).toBe(`/route/${STRAVA_ID}`);
     expect(new URL(request.url()).searchParams.get("token")).toBe(TOKEN);
@@ -166,16 +172,69 @@ test.describe.serial("BR-REQ-011-01 «Traseul»'s maps and GPX (§718)", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test("asks Strava for nothing until the reader is within a screen of the map, a hidden tab's included (§NNN)", async ({ page }) => {
+    const seen = await watchProviders(page);
+    const askedStrava = () => seen.filter((made) => new URL(made.url()).hostname === "strava-embeds.com").length;
+    // A short screen, so the map is certainly more than a screen below it on arrival, on the phone and on the desktop.
+    await page.setViewportSize({ width: page.viewportSize()?.width ?? 320, height: 200 });
+    await page.goto(`/ro/evenimente/${slug}`);
+    await hydrated(page);
+    const section = page.locator("section#route");
+    const strava = section.getByTestId("route-map-strava");
+    const frame = strava.getByTestId("route-map-frame-strava");
+    expect(
+      await frame.evaluate((element) => element.getBoundingClientRect().top / window.innerHeight),
+      "this proof needs the map more than a screen below the screen",
+    ).toBeGreaterThan(2);
+
+    // Open as the owner chose (§739) and holding its place (§742), but nothing was asked of Strava, or of Garmin.
+    await expect(strava.locator("details")).toHaveJSProperty("open", true);
+    await expect(frame).toBeVisible();
+    expect(await heightOf(frame)).toBeGreaterThanOrEqual(240);
+    await page.waitForTimeout(500);
+    expect(seen).toHaveLength(0);
+    expect(await frame.getAttribute("src")).toBeNull();
+
+    // A hidden tab's frame is never near, even on screen: Garmin's tab chosen without scrolling, then the tabs scrolled to.
+    // The tabs are pressed by script on purpose: that press scrolls nothing, and a 200-pixel screen under a sticky
+    // header leaves a pointer no room.
+    const tabs = section.getByRole("tab");
+    await tabs.nth(1).evaluate((tab: HTMLElement) => tab.click());
+    await expect(strava).toBeHidden();
+    await section.getByRole("tablist").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    expect(askedStrava()).toBe(0);
+
+    // Strava's tab again, the tabs put back under the fold first: shown and within a screen, still under the fold, so
+    // now, and only now, Strava is asked, once. The frame starts 12 pixels under the tabs, whose bottom edge the scroll
+    // leaves 1.4 screens down: a lead of no screen at all would wait here until the test's time ran out.
+    await section.getByRole("tablist").evaluate((element) => window.scrollBy({ top: element.getBoundingClientRect().bottom - 1.4 * window.innerHeight, behavior: "instant" }));
+    const stravaLoaded = page.waitForRequest((request) => new URL(request.url()).hostname === "strava-embeds.com");
+    await tabs.first().evaluate((tab: HTMLElement) => tab.click());
+    expect(new URL((await stravaLoaded).url()).pathname).toBe(`/route/${STRAVA_ID}`);
+    expect(
+      await frame.evaluate((element) => element.getBoundingClientRect().top / window.innerHeight),
+      "the map was asked for while it was still under the fold: the one-screen lead",
+    ).toBeGreaterThan(1);
+    await page.waitForTimeout(300);
+    expect(askedStrava()).toBe(1);
+  });
+
   test("Strava's frame before any message is a phone-sized fallback that follows its width (§742)", async ({ page }) => {
     // Strava's host answered with a card that never posts: the frame stays what the server gave it.
     // Measured on a real public route (2026-10-12): the card is 303 px tall at 288 wide, 345 at 343,
     // 377 at 382, 495 at 520, 639 at 700, 767 at 860: about 0.81 * width + 69. The fallback sits a few
     // pixels above that line, never the old 760 on a phone.
     await page.route(PROVIDER_ROUTE, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>card</title><p>card</p>" }));
+    const cardLoaded = page.waitForResponse((response) => new URL(response.url()).hostname === "strava-embeds.com");
     await page.goto(`/ro/evenimente/${slug}`);
     await hydrated(page);
     const frame = page.getByTestId("route-map-frame-strava");
     await expect(frame).toBeVisible();
+    // The card is asked for only once the reader is near (§NNN): scrolled to and answered, so this measures the
+    // frame after a card that posted nothing, not a frame nobody asked for.
+    await frame.scrollIntoViewIfNeeded();
+    await cardLoaded;
     const box = await frame.boundingBox();
     const width = box?.width ?? 0;
     const card = 0.811 * width + 69;
@@ -209,6 +268,8 @@ test.describe.serial("BR-REQ-011-01 «Traseul»'s maps and GPX (§718)", () => {
     await hydrated(page);
     const frame = page.getByTestId("route-map-frame-strava");
     await expect(frame).toBeVisible();
+    // The card is asked for only once the reader is near (§NNN).
+    await frame.scrollIntoViewIfNeeded();
     await expect.poll(async () => Math.abs((await heightOf(frame)) - CARD), { timeout: 15_000 }).toBeLessThanOrEqual(2);
     // The card around it ends where the frame ends: no gap under the map.
     const around = await frame.locator("xpath=..").boundingBox();

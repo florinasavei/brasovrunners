@@ -11,9 +11,11 @@
  * script and the page cannot disagree. Read-only twice over: nothing here writes, and every query
  * runs inside one `BEGIN READ ONLY` transaction, so even a mistake cannot.
  *
- * The target is `DATABASE_URL_<ENV>` as `db:migrate:env` resolves it (`scripts/db-migrate.mjs`);
- * `local`, the default, falls back to `DATABASE_URL`. A deployed environment is a Neon project: asking
- * it wakes its compute, about five minutes of 0.25 CU, which the script says before it asks.
+ * The target is `DATABASE_URL_<ENV>`, else `DATABASE_URL_<ENV>_AZURE` (§NNN): the name this computer keeps
+ * production's address under, and one `db:migrate:env` (`scripts/db-migrate.mjs`) cannot read, so reading the
+ * sizes never makes production's migration runnable from here. `local`, the default, falls back to
+ * `DATABASE_URL`. Both deployed databases are on Azure since December 2026 (`docs/AZURE.md` Part 2), always
+ * on: asking costs nothing, and the script says before it asks that it writes nothing.
  * `docs/PLATFORM.md` § Keeping Neon and Vercel light, long term says what the numbers are for.
  */
 
@@ -33,15 +35,16 @@ export function parseEnvironment(args) {
 }
 
 /**
- * `DATABASE_URL_<ENV>`; `local` alone falls back to `DATABASE_URL`, as `db:migrate:env` does.
+ * `DATABASE_URL_<ENV>`, else `DATABASE_URL_<ENV>_AZURE` for a deployed environment (§NNN); `local` alone falls
+ * back to `DATABASE_URL`. `.env.local` holds production's address under the second name only: the first is the
+ * one `db:migrate:env` reads, and production is migrated by the gated workflow alone (`AGENTS.md` §7.6).
  * @param {string} environment
  * @param {Record<string, string | undefined>} [env]
  */
 export function resolveUrl(environment, env = process.env) {
-  const named = env[`DATABASE_URL_${environment.toUpperCase()}`];
-  if (named) return named;
-  if (environment === "local" && env.DATABASE_URL) return env.DATABASE_URL;
-  return null;
+  const name = `DATABASE_URL_${environment.toUpperCase()}`;
+  if (environment === "local") return env[name] || env.DATABASE_URL || null;
+  return env[name] || env[`${name}_AZURE`] || null;
 }
 
 /** Never print a connection string: it carries the password. */
@@ -108,15 +111,17 @@ async function main() {
 
   const url = resolveUrl(environment);
   if (!url) {
+    const name = `DATABASE_URL_${environment.toUpperCase()}`;
     fail(
-      `No connection string for "${environment}". Set DATABASE_URL_${environment.toUpperCase()}` +
-        `${environment === "local" ? " (or DATABASE_URL)" : ""} in .env.local, as yarn db:migrate:env expects.`,
+      environment === "local"
+        ? `No connection string for "local". Set ${name} (or DATABASE_URL) in .env.local.`
+        : `No connection string for "${environment}". Set ${name}_AZURE in .env.local: the name yarn db:sizes reads and yarn db:migrate:env cannot (docs/AZURE.md).`,
     );
   }
 
   console.log(`\n  target      ${environment}`);
   console.log(`  database    ${describeTarget(url)}`);
-  if (environment !== "local") console.log("  Asking wakes the Neon compute: about five minutes at 0.25 CU. Nothing is written.");
+  if (environment !== "local") console.log("  Read-only: nothing is written.");
 
   // One read-only transaction on one connection: a mistake in a query cannot write, on any environment —
   // and it works through Neon's pooler, which refuses a read-only setting sent at connection time.

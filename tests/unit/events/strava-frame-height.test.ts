@@ -1,8 +1,10 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { stravaEmbedSrc, stravaFrameNamespace, type StravaRouteMap } from "@/modules/events/domain/route-maps";
-import { STRAVA_EMBED_ORIGIN, STRAVA_HEIGHT_MAX, STRAVA_HEIGHT_MIN, stravaFrameHeight } from "@/modules/events/domain/strava-frame-height";
+import { STRAVA_EMBED_ORIGIN, STRAVA_HEIGHT_MAX, STRAVA_HEIGHT_MIN, stravaFrameHeight, whenNear } from "@/modules/events/domain/strava-frame-height";
 import RouteMapPanel from "@/modules/events/ui/RouteMapPanel";
 
 /**
@@ -67,5 +69,87 @@ describe("BR-REQ-011-01 the Strava frame carries its namespace (§742)", () => {
   it("draws no namespace on Garmin's frame", () => {
     const html = renderToStaticMarkup(createElement(RouteMapPanel, { map: { provider: "garmin", id: "987654321" }, words, origin: ORIGIN }));
     expect(html).not.toContain("data-strava-ns");
+  });
+});
+
+/** What an `IntersectionObserver` reports about one target, as far as `whenNear` reads it. */
+type NearEntry = { isIntersecting: boolean };
+
+/** The browser's observer, driven by hand: the suite has no browser, so a case calls `callback` as the browser would. */
+class FakeObserver {
+  static made: FakeObserver[] = [];
+  observed: unknown[] = [];
+  disconnects = 0;
+  callback: (entries: readonly NearEntry[]) => void;
+  options: { rootMargin: string };
+
+  constructor(callback: (entries: readonly NearEntry[]) => void, options: { rootMargin: string }) {
+    this.callback = callback;
+    this.options = options;
+    FakeObserver.made.push(this);
+  }
+
+  observe(target: unknown) {
+    this.observed.push(target);
+  }
+
+  disconnect() {
+    this.disconnects += 1;
+  }
+}
+
+describe("BR-REQ-011-01 Strava is asked for its map only when the reader is near (§NNN)", () => {
+  beforeEach(() => {
+    FakeObserver.made = [];
+  });
+
+  it("asks at once where the browser has no IntersectionObserver, as before", () => {
+    const load = vi.fn();
+    const stop = whenNear({}, load, undefined);
+    expect(load).toHaveBeenCalledTimes(1);
+    stop();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits until the frame is within a screen of the one on show, then asks once and stops watching", () => {
+    const load = vi.fn();
+    const frame = {};
+    whenNear(frame, load, FakeObserver);
+    expect(FakeObserver.made).toHaveLength(1);
+    const [observer] = FakeObserver.made;
+    // One screen above and below the one on show, nothing sideways.
+    expect(observer.options).toEqual({ rootMargin: "100% 0px" });
+    expect(observer.observed).toHaveLength(1);
+    expect(observer.observed[0]).toBe(frame);
+    expect(load).not.toHaveBeenCalled();
+    // What every observer says first about a frame that is far, or in a hidden tab: not near.
+    observer.callback([{ isIntersecting: false }]);
+    expect(load).not.toHaveBeenCalled();
+    expect(observer.disconnects).toBe(0);
+    observer.callback([{ isIntersecting: false }, { isIntersecting: true }]);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(observer.disconnects).toBe(1);
+  });
+
+  it("stops watching when the island goes away before the reader came near", () => {
+    const load = vi.fn();
+    const stop = whenNear({}, load, FakeObserver);
+    stop();
+    expect(FakeObserver.made[0].disconnects).toBe(1);
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it("the island listens for the height first, and gives the frame its address only from the wait", () => {
+    const island = readFileSync(path.join(process.cwd(), "src/modules/events/ui/StravaFrameHeight.tsx"), "utf8");
+    const listens = island.indexOf('window.addEventListener("message", onMessage)');
+    const waits = island.indexOf("whenNear(");
+    const addresses = island.indexOf('frame.setAttribute("src"');
+    expect(listens).toBeGreaterThan(-1);
+    expect(waits).toBeGreaterThan(listens);
+    expect(addresses).toBeGreaterThan(waits);
+    // The one place the frame gets its address: inside the function handed to the wait, which is written before the
+    // wait's last argument (the browser's observer, where it has one). An island that gave it on mount fails here.
+    expect(island.match(/setAttribute\("src"/g)).toHaveLength(1);
+    expect(addresses).toBeLessThan(island.indexOf("typeof IntersectionObserver ==="));
   });
 });

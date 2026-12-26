@@ -16,7 +16,8 @@ import { withClientWords } from "../../helpers/client-words";
  * map behind its own press and its link beside it; one service alone with no tabs; the GPX below,
  * with or without a map. The page draws the links and the iframes from the stored ids only, and an
  * iframe sits inside a `<details>` open from the start (the owner, 2026-10-12, §739, replacing the press of
- * §718): the visible tab's map loads with the page, a hidden tab's lazy frame only once chosen.
+ * §718): the visible tab's map loads with the page (Strava's once the reader is within a screen of it,
+ * §NNN), a hidden tab's lazy frame only once chosen.
  */
 const STRAVA_ID = "1111222233334444555";
 const GARMIN_ID = "987654321";

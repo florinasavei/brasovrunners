@@ -142,9 +142,6 @@ export type BibMemberFormValues = {
   markShape: string;
 };
 
-/** The members' fields' prefix inside the panel's (§664): `event.bibDesign.member.*`. */
-export const BIB_MEMBER_FORM_PREFIX = `${BIB_DESIGN_FORM_PREFIX}member.`;
-
 const SWITCHES = [
   "showName",
   "showEventTitle",
