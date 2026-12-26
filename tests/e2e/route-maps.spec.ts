@@ -20,7 +20,8 @@ import { ahead } from "./support/dates";
  *
  * Since §739 the maps are open from the start, with no press; since §NNN Strava is asked for its map
  * only once the reader is within a screen of it, so each test scrolls to the frame before it expects
- * a request, and one proves that nothing is asked before.
+ * a request, and one proves that nothing is asked before and that the request comes a screen ahead,
+ * with the map still under the fold.
  */
 
 const STRAVA_ID = "1111222233334444555";
@@ -204,10 +205,17 @@ test.describe.serial("BR-REQ-011-01 «Traseul»'s maps and GPX (§718)", () => {
     await page.waitForTimeout(500);
     expect(askedStrava()).toBe(0);
 
-    // Strava's tab again: shown and near, so now, and only now, Strava is asked, once.
+    // Strava's tab again, the tabs put back under the fold first: shown and within a screen, still under the fold, so
+    // now, and only now, Strava is asked, once. The frame starts 12 pixels under the tabs, whose bottom edge the scroll
+    // leaves 1.4 screens down: a lead of no screen at all would wait here until the test's time ran out.
+    await section.getByRole("tablist").evaluate((element) => window.scrollBy({ top: element.getBoundingClientRect().bottom - 1.4 * window.innerHeight, behavior: "instant" }));
     const stravaLoaded = page.waitForRequest((request) => new URL(request.url()).hostname === "strava-embeds.com");
     await tabs.first().evaluate((tab: HTMLElement) => tab.click());
     expect(new URL((await stravaLoaded).url()).pathname).toBe(`/route/${STRAVA_ID}`);
+    expect(
+      await frame.evaluate((element) => element.getBoundingClientRect().top / window.innerHeight),
+      "the map was asked for while it was still under the fold: the one-screen lead",
+    ).toBeGreaterThan(1);
     await page.waitForTimeout(300);
     expect(askedStrava()).toBe(1);
   });

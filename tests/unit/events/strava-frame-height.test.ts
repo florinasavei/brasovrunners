@@ -147,8 +147,9 @@ describe("BR-REQ-011-01 Strava is asked for its map only when the reader is near
     expect(listens).toBeGreaterThan(-1);
     expect(waits).toBeGreaterThan(listens);
     expect(addresses).toBeGreaterThan(waits);
-    // The one place the frame gets its address: inside the function handed to the wait.
+    // The one place the frame gets its address: inside the function handed to the wait, which is written before the
+    // wait's last argument (the browser's observer, where it has one). An island that gave it on mount fails here.
     expect(island.match(/setAttribute\("src"/g)).toHaveLength(1);
-    expect(island).toContain('typeof IntersectionObserver === "function" ? IntersectionObserver : undefined');
+    expect(addresses).toBeLessThan(island.indexOf("typeof IntersectionObserver ==="));
   });
 });

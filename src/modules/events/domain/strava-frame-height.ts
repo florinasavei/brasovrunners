@@ -42,9 +42,10 @@ export function stravaFrameHeight(event: StravaHeightMessage, namespace: string,
 /**
  * How near the reader must be before Strava is asked for the map (§NNN): one screen above or below
  * the one on show, nothing sideways. An `IntersectionObserver` margin takes pixels or percent only, and
- * its top and bottom percent are of the viewport's height (checked in Chromium at three window sizes):
- * 100% is one screen on whatever device, about what one swipe or one Page Down moves the page. More
- * lead is this one constant.
+ * its top and bottom percent are of the viewport's height (Chromium measured at three window sizes;
+ * WebKit's and Gecko's sources resolve top and bottom against the height too, though the specification's
+ * text says width): 100% is one screen on whatever device, about what one swipe or one Page Down moves
+ * the page. More lead is this one constant.
  */
 const STRAVA_NEAR_MARGIN = "100% 0px";
 
