@@ -284,6 +284,8 @@ export const routing = defineRouting({
      * in this URL: the form posts it, and it comes back only sealed (`person-data.ts`).
      */
     "/admin/registrations/person": "/admin/registrations/person",
+    /** «Declarații semnate» (§NNN): every signed declaration, the races' and the group runs', with when. */
+    "/admin/registrations/declarations": "/admin/registrations/declarations",
     "/admin/registrations/[id]": "/admin/registrations/[id]",
     /** «Voluntari» (§839): the events' volunteers as one list, and one person's own page, beside «Înscrieri». */
     "/admin/volunteers": "/admin/volunteers",

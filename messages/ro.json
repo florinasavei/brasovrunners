@@ -12048,6 +12048,21 @@
       "historyProgress": "Au plecat {left} · Așteaptă {waiting}",
       "historyFailed": "Nu au plecat {failed}"
     },
+    "signedDeclarations": {
+      "title": "Declarații semnate",
+      "intro": "Toate declarațiile semnate, la curse și la alergările de grup, cele mai noi primele. Deschiderea unui PDF se înregistrează în jurnal.",
+      "name": "Nume",
+      "event": "Eveniment",
+      "signedAt": "Semnată",
+      "version": "Versiunea",
+      "parent": "părinte: {parent}",
+      "paper": "pe hârtie",
+      "series": "toată seria",
+      "pdf": "PDF",
+      "search": "Caută",
+      "empty": "Nicio declarație semnată.",
+      "emptySearch": "Nicio declarație semnată pe numele căutat."
+    },
     "groupRunDeclarations": {
       "title": "Declarații semnate (alergare de grup)",
       "count": "Semnate: {count}",

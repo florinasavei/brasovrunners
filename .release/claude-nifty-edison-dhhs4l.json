@@ -1,13 +1,17 @@
 {
   "branch": "claude/nifty-edison-dhhs4l",
-  "decisionsTitle": "The «Vin!» email links the run's declaration",
-  "decisionsSection": "**The owner, 2026-12-26:** «si in mailul de vin, vreau sa vad link la semnarea declaratiei».\n\n**Decision.** The email of an answer typed on a turn-up event's page (`RSVP_CONFIRM`) carries «Semnează declarația» under «Da, vin» and «Nu vin», and under «Nu mai vin» for an address already counted, with one line: «Dacă nu ai semnat-o deja, o poți semna online, înainte de alergare.» It is outlined, so «Da, vin» stays the message's one filled button. It opens the run's public signing page and carries no token.\n\nIt is read at the send, by the page's own rule (§393): the organizer offers the declaration, and its text and the privacy notice are approved and in force in the message's language.\n\n**Refused.** The link on the message that only takes the answer back: that person is not coming.",
-  "changelogLine": "- **The «Vin!» email links the declaration** — «Semnează declarația» stands under «Da, vin», for a run whose declaration can be signed. §NNN.",
+  "decisionsTitle": "The «Vin!» email links the run's declaration, and «Declarații semnate» lists them all",
+  "decisionsSection": "**The owner, 2026-12-26:** «si in mailul de vin, vreau sa vad link la semnarea declaratiei».\n\n**Decision.** The email of an answer typed on a turn-up event's page (`RSVP_CONFIRM`) carries «Semnează declarația» under «Da, vin» and «Nu vin», and under «Nu mai vin» for an address already counted, with one line: «Dacă nu ai semnat-o deja, o poți semna online, înainte de alergare.» It is outlined, so «Da, vin» stays the message's one filled button. It opens the run's public signing page and carries no token.\n\nIt is read at the send, by the page's own rule (§393): the organizer offers the declaration, and its text and the privacy notice are approved and in force in the message's language.\n\n**Refused.** The link on the message that only takes the answer back: that person is not coming.\n\n**The owner, the same day:** «si in backoffice am nevoie sa vad toate declaratiile semnate si cand au fost semnate».\n\n**Decision.** «Declarații semnate», a page of its own reached from «Înscrieri»: the races' and the group runs' declarations in one list, newest first, each with the name, the event, the day and hour it was signed, the version and its PDF, and a search by name. A registration shows its latest signature, a series' signature is one line, and a test registration's is not listed. It is read-only and for whoever reads the registrations: the event's own panel keeps the erase and the hold.\n\n**Refused.** The address or the identity document in the list: they stay in the PDF, whose opening is written to the trail.",
+  "changelogLine": "- **The «Vin!» email links the declaration, and «Declarații semnate» lists every one signed** — «Semnează declarația» stands under «Da, vin», for a run whose declaration can be signed; «Înscrieri» → «Declarații semnate» shows who signed, for which event and when, races and group runs together. §NNN.",
   "specsCriteria": [
     {
       "requirement": "BR-REQ-039-01",
       "text": "Given a run that takes «Vin!» answers and whose declaration can be signed, when the answer's email is sent, then it carries «Semnează declarația», a link to the run's signing page, under its own buttons, on the shape that asks to confirm and the one already counted, never on the one that takes the answer back; and none while the declaration is not offered or has no approved text in force (2026-12-26, `DECISIONS.md` §NNN)."
+    },
+    {
+      "requirement": "BR-REQ-053-01",
+      "text": "Given signed declarations of registrations and of group runs, when an Organizer or an Administrator opens «Declarații semnate», then they are one list, newest first, each with the name, the event, the moment it was signed, the version and its PDF, searched by name without regard to diacritics, never a test registration's; any other role gets a 404 and the read itself refuses it (2026-12-26, `DECISIONS.md` §NNN)."
     }
   ],
-  "batchLine": "the «Vin!» email links the run's declaration"
+  "batchLine": "the «Vin!» email links the declaration, and «Declarații semnate» lists every one signed"
 }

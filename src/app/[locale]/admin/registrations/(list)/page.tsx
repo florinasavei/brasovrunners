@@ -1602,6 +1602,17 @@ export default async function AdminRegistrationsPage({ params, searchParams }: P
               {t("results.link")}
             </GlyphButton>
           )}
+          {/* Every signed declaration, whatever the event chosen above (§NNN): the races' and the group runs'. */}
+          <GlyphButton
+            icon="declaration"
+            href={getPathname({ locale, href: "/admin/registrations/declarations" })}
+            variant="text"
+            size="small"
+            sx={TAP_TARGET}
+            data-testid="signed-declarations-link"
+          >
+            {t("signedDeclarations.title")}
+          </GlyphButton>
           {/* An access request arrives as an address, and this list searches by name (§322):
               the Administrator's own page for "everything held about this person". */}
           {mayManage && (

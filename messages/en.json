@@ -12048,6 +12048,21 @@
       "historyProgress": "Left {left} · Waiting {waiting}",
       "historyFailed": "Not sent {failed}"
     },
+    "signedDeclarations": {
+      "title": "Signed declarations",
+      "intro": "Every signed declaration, for races and group runs, newest first. Opening a PDF is recorded in the log.",
+      "name": "Name",
+      "event": "Event",
+      "signedAt": "Signed",
+      "version": "Version",
+      "parent": "parent: {parent}",
+      "paper": "on paper",
+      "series": "the whole series",
+      "pdf": "PDF",
+      "search": "Search",
+      "empty": "No signed declaration.",
+      "emptySearch": "No signed declaration under that name."
+    },
     "groupRunDeclarations": {
       "title": "Signed declarations (group run)",
       "count": "Signed: {count}",

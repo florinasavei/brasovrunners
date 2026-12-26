@@ -256,6 +256,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/admin/pr-kit",
       "/admin/registrations",
       "/admin/registrations/[id]",
+      // «Declarații semnate» (§NNN): every signed declaration in one list, read-only, by hand.
+      "/admin/registrations/declarations",
       "/admin/registrations/new",
       // Everything held about one person (§322), for an access request: by hand, like the rest.
       "/admin/registrations/person",
