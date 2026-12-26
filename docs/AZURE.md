@@ -3,7 +3,7 @@
 **Status (2026-12-24): both sites and both databases are on Azure. The sites answer from it since 2026-12-23, QA's, and since
 2026-12-24 at 07:41, the club's own (Part 3); the databases since 2026-12-17, QA's, and since 2026-12-24 at 12:14, production's (Part 2
 § Production's move). Neon's production project is locked and only holds the old data, until it is deleted by 7 January 2027.
-Vercel, on its free plan since the same morning, is the spare, and has switched both copies off until about 2 January
+Vercel, on its free plan since the same morning, is the spare, and has switched both copies off until 23 January 2027
 (Part 3 § The seat).** Decided 2026-12-09 and 2026-12-17: the owner
 chose code and QA resources for three
 pieces: email, the database and member sign-in. The providers of that time were to stay as the backup (§ The owner's decisions,
@@ -628,8 +628,8 @@ plan, before the seat renews on 2027-01-28** (§ The seat).
 **Where it stands (2026-12-24).** Azure answers every name: QA's since 2026-12-23 at 07:34, the club's `.com` and `www` since
 2026-12-24 at 07:41, both sites checked page by page and every name with a certificate Azure renews by itself. Each reads its own database
 on Azure too, production's since 12:14 that day (Part 2 § Production's move). Vercel answers none of the names: it is the spare, on its free plan since
-the same morning, and has switched both copies off until about 2 January (§ The seat). Neon is on its Free plan since that evening. Left, for
-the owner: the old data there deleted by 7 January, and the new database's address on the spare when Vercel answers again.
+the same morning, and has switched both copies off until 23 January 2027 (§ The seat). Neon is on its Free plan since that evening. Left, for
+the owner: the old data there deleted by 7 January. The spare holds the new database's address since 2026-12-26.
 
 **The order, made shorter on the evening of 2026-12-22** («can't we speed up the process?»), each step on the owner's word: QA's domain,
 checked within the hour; production's copy, still reading Neon; production's domain and `www`; «Cancel Pro» before the
@@ -798,13 +798,16 @@ them is.**
 **The seat ended on 2026-12-24, about 10:43**, when the owner pressed «Cancel Pro»: on the spot, not at the period's end, so the $20 of
 29 December are not paid. The thirty days before held 5.36 processor hours against the free 4, and by 11:45 Vercel had switched both
 copies off. Every address of theirs answers 402, `DEPLOYMENT_DISABLED`, and every build fails with «Account is blocked.»: a red line on each pull
-request, which none needs in order to merge. By the same count they answer again about 2 January. Until then the way back to Vercel costs a month of Pro, $20.
+request, which none needs in order to merge. **They open again on 23 January 2027, at 11:01**, thirty days after
+they were closed: Vercel's own date (`softBlock.unpauseAt` of the team, in its API). Its documentation names no earlier way back for free, and
+says a paused free team does not come back by itself: then it is «Resume Project» on each project, or its support. Until then the way back to
+Vercel costs a month of Pro, $20.
 
 **The free Vercel stays, as a spare** (the owner, 2026-12-23: «I wanna use the free vercel as a back-up, you never know»). Both projects
 stay connected to GitHub, so every release is built there too once Vercel builds again. It helps when Azure's web server is down and the
-database is not; both hosts read the same database, so it does not help with the database's own trouble. **When they answer again, production's
-project is first given the new database's address**, with `DATABASE_POOL_MAX=3`, and built once more: the address it holds is Neon's, which is locked. QA's
-project has had the new one since 2026-12-17.
+database is not; both hosts read the same database, so it does not help with the database's own trouble. **Production's project holds the
+new database's address since 2026-12-26**, QA's since 2026-12-17. While a team is switched off Vercel changes a setting it already has, but refuses a new
+one (402, `resource_creation_blocked`) and every build: so `DATABASE_POOL_MAX=3` on production's project, and one build of it, wait for that day.
 
 Its terms allow the free plan for «personal or non-commercial use» (PLATFORM § 3): a waiting copy of a
 non-profit club's site sells nothing.
