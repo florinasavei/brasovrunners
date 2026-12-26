@@ -271,8 +271,8 @@ function length(vw: number, px: number): string {
  * same width takes: 640 where it took 960. The picture keeps two or more of its own pixels for every
  * CSS pixel it is drawn on: 2.0 to 3.0 where it had 3.1 to 4.0 (2.01 on a 440-pixel iPhone, 2.07 at
  * 375 and 430). That is what a card has on a 2× screen, the one the club uses (§176), and its lowest
- * case is not far above the 1.79 that §414 was decided on: the 640-pixel file across a 390-pixel
- * phone at the head of this file, the owner's "super pixelated". A card is the illustration of a
+ * case is not far above the 1.79 the ladder was built against (§414): the 640-pixel file across a
+ * 390-pixel phone at the head of this file, the owner's "super pixelated". A card is the illustration of a
  * page one press away; that page, a standing page, the gallery and the large preview keep every
  * pixel the screen has (§414).
  *
