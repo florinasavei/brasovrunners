@@ -169,7 +169,8 @@ describe("§414 sizes", () => {
   });
 
   it("measures a card, a tile and a cover from their grids", () => {
-    expect(pictureSizes("card")).toBe("(min-width: 1536px) 448px, (min-width: 900px) calc(50vw - 68px), calc(100vw - 64px)");
+    // The entry before the last is a dense phone's (§NNN, below); the three around it are the grid's.
+    expect(pictureSizes("card")).toBe("(min-width: 1536px) 448px, (min-width: 900px) calc(50vw - 68px), (min-resolution: 3dppx) calc(66.67vw - 43px), calc(100vw - 64px)");
     expect(pictureSizes("tile")).toContain("calc(50vw - 20px)");
     expect(pictureSizes("cover")).toMatch(/calc\(100vw - 32px\)$/);
   });
@@ -191,6 +192,95 @@ describe("§414 sizes", () => {
     expect(coverMagnification(1500, 1000, 4 / 3)).toBeCloseTo(1.125);
     expect(coverMagnification(1000, 1500, 4 / 3)).toBe(1);
     expect(coverMagnification(0, 0, 4 / 3)).toBe(1);
+  });
+});
+
+/**
+ * BR-REQ-050-03, beside its criterion 22 (`DECISIONS.md` §NNN) — a listing card's picture on a dense phone.
+ *
+ * On the events list, 360 px wide at three device pixels per CSS pixel, a card's frame 294 px wide took the 960 rung
+ * and a cropped picture drawn 375 px wide the 1280 one. `sizes` told the truth; three device pixels for every CSS pixel
+ * were the weight (`DENSE_PHONE` in `media/ladder.ts` has the measurement). A card now tells a screen of three or more
+ * a width two thirds of the true one, so it takes the file a screen of two takes. These are the strings, and what a
+ * browser makes of them.
+ */
+describe("BR-REQ-050-03 a listing card's picture on a dense phone asks for two device pixels per CSS pixel (§NNN)", () => {
+  /** The live list's cropped picture: its 16∶9 frame is 0.7845 of its width (§454), so it is drawn that much wider than the card. */
+  const MAGNIFY = 1 / 0.7845;
+  /** As the list serves them: a picture drawn whole, and the cropped one. */
+  const WHOLE = pictureSizes("card");
+  const CROPPED = pictureSizes("card", 100, MAGNIFY);
+  /** The same list without the dense phone's entry: what was served before, and what a browser that cannot read the entry still reads. */
+  const before = (sizes: string) => sizes.split(", ").filter((entry) => !entry.includes("resolution")).join(", ");
+
+  /**
+   * The width a browser reads from `sizes` on a screen: the first entry whose condition holds. Only what
+   * `pictureSizes` writes — a `min-width`, a `min-resolution`, pixels, `vw` and a `calc()` of the two.
+   */
+  function declared(sizes: string, viewport: number, density: number): number {
+    for (const entry of sizes.split(", ")) {
+      const condition = /^\((min-width|min-resolution): ([\d.]+)(?:px|dppx)\) /.exec(entry);
+      if (condition && (condition[1] === "min-width" ? viewport : density) < Number(condition[2])) continue;
+      const value = condition ? entry.slice(condition[0].length) : entry;
+      const calc = /^calc\(([\d.]+)vw ([+-]) (\d+)px\)$/.exec(value);
+      if (calc) return (Number(calc[1]) * viewport) / 100 + (calc[2] === "-" ? -1 : 1) * Number(calc[3]);
+      const plain = /^([\d.]+)(px|vw)$/.exec(value);
+      if (plain) return plain[2] === "px" ? Number(plain[1]) : (Number(plain[1]) * viewport) / 100;
+      throw new Error(`an entry this test cannot read: ${entry}`);
+    }
+    throw new Error("no entry held");
+  }
+  /** The file a browser then takes: the narrowest at least that wide in device pixels (Chromium, WebKit and Gecko alike). */
+  const taken = (widths: readonly number[], sizes: string, viewport: number, density: number) =>
+    widths.find((width) => width >= declared(sizes, viewport, density) * density) ?? widths[widths.length - 1];
+  /** The two pictures' files: a 3200-pixel master and a 2124-pixel one, with their rungs. */
+  const FIRST = [...ladderWidths(3200), 3200];
+  const SECOND = [...ladderWidths(2124), 2124];
+
+  it("adds one entry to a card's sizes: three device pixels or more, two thirds of the phone's width, before the phone's own", () => {
+    expect(WHOLE).toBe("(min-width: 1536px) 448px, (min-width: 900px) calc(50vw - 68px), (min-resolution: 3dppx) calc(66.67vw - 43px), calc(100vw - 64px)");
+    expect(CROPPED).toBe("(min-width: 1536px) 571px, (min-width: 900px) calc(63.73vw - 87px), (min-resolution: 3dppx) calc(84.98vw - 54px), calc(127.47vw - 82px)");
+    // The organizer's share is the page's from `sm` up; it never reaches a card's phone, dense or not.
+    expect(pictureSizes("card", 33)).toMatch(/\(min-resolution: 3dppx\) calc\(66\.67vw - 43px\), calc\(100vw - 64px\)$/);
+    // One entry, after every width and right before the last: from 900 px up no screen ever reaches it, and a
+    // browser that cannot read it skips it and reads the three around it, which are the grid's as they were.
+    for (const sizes of [WHOLE, CROPPED]) expect(sizes.split(", ").map((entry) => entry.includes("resolution"))).toEqual([false, false, true, false]);
+  });
+
+  it("asks no other column for less: the page, a standing page, the gallery, the hero, the strip and «Echipa» keep every pixel", () => {
+    for (const column of ["page", "prose", "tile", "cover", "aside", "thumb", "hero", "strip"] as const) {
+      expect(pictureSizes(column), column).not.toContain("resolution");
+      expect(pictureSizes(column, 50, 1.5), column).not.toContain("resolution");
+    }
+  });
+
+  it("gives the measured phone the 640 and 960 rungs where it took 960 and 1280", () => {
+    expect(taken(FIRST, before(WHOLE), 360, 3)).toBe(960);
+    expect(taken(SECOND, before(CROPPED), 360, 3)).toBe(1280);
+    expect(taken(FIRST, WHOLE, 360, 3)).toBe(640);
+    expect(taken(SECOND, CROPPED, 360, 3)).toBe(960);
+  });
+
+  it("gives a screen of three the file a screen of two takes, never under two of the picture's pixels per CSS pixel", () => {
+    // Phone widths sold at three device pixels per CSS pixel, the iPhones' 402, 428 and 440 among them; 440 is the lowest case (2.01).
+    for (const viewport of [320, 360, 375, 390, 393, 402, 412, 414, 428, 430, 440]) {
+      for (const [widths, after, magnify] of [[FIRST, WHOLE, 1], [SECOND, CROPPED, MAGNIFY]] as const) {
+        const file = taken(widths, after, viewport, 3);
+        expect(file, `${viewport}`).toBe(taken(widths, before(after), viewport, 2));
+        expect(file, `${viewport}`).toBeLessThan(taken(widths, before(after), viewport, 3));
+        // The frame is the card's width less its border — 66 px narrower than the screen — and the picture `magnify` times that.
+        expect(file / ((viewport - 66) * magnify), `${viewport}`).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it("is on the card's picture as it is rendered, and on no picture of the page", () => {
+    const body = { type: "doc", content: [{ type: "image", attrs: { src: r2(LADDER_PREFIX), alt: "Startul", width: 2400, height: 1600 } }] };
+    const render = (pictures?: "page" | "card") => renderToStaticMarkup(withClientWords(createElement(RichText, { body, pictures })));
+    const card = render("card");
+    expect(card).toContain(`sizes="${WHOLE}"`);
+    expect(card).toContain("min-resolution");
+    expect(render()).not.toContain("min-resolution");
   });
 });
 
