@@ -863,12 +863,12 @@ spare. So where a page here says Vercel about what visitors see, read Azure: the
 its branch, and «redeploy» is that run once more; a variable is changed among the app's settings, and on the Vercel project too, so
 that the spare keeps up. Never `az webapp restart`: it leaves a gap of a minute and a half (`SETUP.md` §51).
 
-**The way back**, for the day Azure's web server is down and the database answers, on the owner's word. **Until about 2 January 2027 there is
+**The way back**, for the day Azure's web server is down and the database answers, on the owner's word. **Until 23 January 2027 there is
 none for free:** Vercel has switched its copies off (402, `DEPLOYMENT_DISABLED`) and builds nothing («Account is blocked.»), so it takes a month of Pro first,
 $20. Then, or afterwards:
 
-1. **The new database's address on the production project there**, `DATABASE_URL`, with `DATABASE_POOL_MAX=3`: what it holds is Neon's, which is locked.
-   Once is enough, and it is best done as soon as Vercel answers again, not on the day it is needed.
+1. **`DATABASE_POOL_MAX=3` on the production project there**: once is enough, and it is best done as soon as Vercel opens again, not on the day it is needed
+   (while it is switched off it refuses a new setting). The new database's address, `DATABASE_URL`, is there since 2026-12-26.
 2. **Redeploy that project**, because each host keeps its own drawn pages.
 3. **Put the two old records back** at the registrar (`SETUP.md` §26), and the jobs' old addresses on cron-job.org and on GitHub (`SETUP.md` §40); all of
    them stand together in the club's private plan of the move.

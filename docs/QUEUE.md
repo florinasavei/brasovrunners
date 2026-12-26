@@ -16,8 +16,8 @@ This section is the one page a session with none of the conversation reads; `yar
 
 - **2026-12-24: both sites and both databases are on Azure.** The club's own site answers from it since 07:41, QA's since the day before
   (`docs/AZURE.md` Part 3); production's database is there since 12:14, QA's since 17 December (Part 2 § Production's move). A release is live once
-  **azure-site** is green on its branch. Vercel, on its free plan since that morning, is the spare; it has switched both copies off until about
-  2 January, so its red line on a pull request («Account is blocked.») is expected, and none needs it. What is left is the owner's:
+  **azure-site** is green on its branch. Vercel, on its free plan since that morning, is the spare; it has switched both copies off until
+  23 January 2027, so its red line on a pull request («Account is blocked.») is expected, and none needs it. What is left is the owner's:
   `docs/OWNER-TODO.md` item 30. Something wrong with the live site: `docs/RUNBOOKS.md` § The live site on Azure, and the way back; with
   its database: § The database does not answer.
 - **2026-12-01, open: pull request #884** (`ccr-ad8d04f6-iz86dv` → `qa`, the cloud session's assigned branch name —

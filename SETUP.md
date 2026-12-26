@@ -457,7 +457,7 @@ provider-assigned default hostnames; the custom domain is bound at the end of M1
 | Project | Production branch | APP_ENV | Current hostname | Final hostname |
 | --- | --- | --- | --- | --- |
 | `brasov-runners-qa` | `qa` | `qa` | `qa.brasovrunners.com` — `APP_BASE_URL` moved to it on 2026-09-17 by `yarn domain:bind qa`, effective on the next QA deployment; **answered from Azure since 2026-12-23** (§51); `brasov-runners-qa-nu.vercel.app`, the spare's, was until then the address the QA job pings, the backstop and a second health monitor must call (§40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19) — on 2026-10-03 the pings in use called the public name | `qa.brasovrunners.com` |
-| `brasov-runners-production` | `main` | `production` | the final one, **answered from Azure since 2026-12-24** (§51); `brasov-runners-production.vercel.app` (created 2026-09-16), the spare's, which like QA's answers 402 until about 2 January (`docs/AZURE.md` Part 3 § The seat), was until then the address the production job pings, the backstop and a second health monitor must call (§40, since 2026-10-03) — on 2026-10-03 the pings in use called the public name | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
+| `brasov-runners-production` | `main` | `production` | the final one, **answered from Azure since 2026-12-24** (§51); `brasov-runners-production.vercel.app` (created 2026-09-16), the spare's, which like QA's answers 402 until 23 January 2027 (`docs/AZURE.md` Part 3 § The seat), was until then the address the production job pings, the backstop and a second health monitor must call (§40, since 2026-10-03) — on 2026-10-03 the pings in use called the public name | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
 
 The QA project's hostname carries a `-nu` suffix Vercel appended because the plain name was
 taken. It is not cosmetic: `APP_BASE_URL` must match it character for character, or the
@@ -2968,7 +2968,7 @@ Until every step below is done nothing breaks: no page is counted, and «Vizitat
 The site runs on Azure App Service, which answers the club's names since their DNS records were turned to it (`docs/AZURE.md` Part 3,
 `DECISIONS.md` §1127): QA's, made on 2026-12-22, since 2026-12-23, and production's, made on 2026-12-23, since 2026-12-24 at 07:41, both by
 step 7. Each reads its own database on Azure too, production's since 12:14 that day (`docs/AZURE.md` Part 2). So a release is live once **azure-site**
-is green on its branch (step 5); what Vercel builds from the same commit is the spare, and until about 2 January it builds nothing: its red line on a pull request,
+is green on its branch (step 5); what Vercel builds from the same commit is the spare, and until 23 January 2027 it builds nothing: its red line on a pull request,
 «Account is blocked.», is that, and no pull request needs it (`docs/AZURE.md` Part 3 § The seat).
 
 **Steps 1, 2, 4 and 5 are one command, `yarn infra <environment> --apply`**, and what it makes is written in `infra/` (`infra/README.md`,
