@@ -941,6 +941,11 @@ spare. So where a page here says Vercel about what visitors see, read Azure: the
 its branch, and «redeploy» is that run once more; a variable is changed among the app's settings, and on the Vercel project too, so
 that the spare keeps up. Never `az webapp restart`: it leaves a gap of a minute and a half (`SETUP.md` §51).
 
+**One address that never finishes loading, while the others answer** (the race's page, on 2026-12-28, after a release): a kept page is drawn
+once for everybody, and that drawing waits for something that does not come. An event's page opened with `?lista=1` after its address is drawn
+apart; if it answers, the page's data is well. Since §NNN such a wait ends by itself in fifteen seconds. One that lasts is a new fault: «redeploy»
+draws every page anew.
+
 **The way back**, for the day Azure's web server is down and the database answers, on the owner's word. **Until 23 January 2027 there is
 none for free:** Vercel has switched its copies off (402, `DEPLOYMENT_DISABLED`) and builds nothing («Account is blocked.»), so it takes a month of Pro first,
 $20. Then, or afterwards:

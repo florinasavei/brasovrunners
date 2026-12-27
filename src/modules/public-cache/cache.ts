@@ -99,6 +99,22 @@ export function publicTag(content: PublicContent): string {
 export const PUBLIC_CACHE_CEILING_SECONDS = 24 * 60 * 60;
 
 /**
+ * How long a public read waits for the database (§NNN): longer than a statement may run (`db/client.ts`), so a slow one is still refused by
+ * PostgreSQL itself. This is for the answer that never comes, on a connection that died: the operating system gives such a one up after a
+ * quarter of an hour, and Next lets everybody who opens a page wait for the one drawing of it that is under way.
+ */
+export const READ_PATIENCE_MS = 15_000;
+
+/** `answer`, or once the patience is over an error that says the database is away (`isDatabaseAwayError`): the page falls back on its copy. */
+async function inTime<T>(answer: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`connection timeout: no answer to a public read in ${READ_PATIENCE_MS / 1000} s`)), READ_PATIENCE_MS);
+  });
+  return Promise.race([answer, late]).finally(() => clearTimeout(timer));
+}
+
+/**
  * Which keyspace this server writes into.
  *
  * **One deployment, one keyspace.** Vercel's data cache is shared by every instance of a
@@ -194,7 +210,7 @@ export async function publicRead<T>(
   const copyKey = storeOnly || contents.includes("places") || contents.includes("email") ? null : `cache:${key.map(String).join(":")}`;
   const loadAndKeep = async () => {
     // A store-only read is not the database's to count (`how.storeOnly`).
-    const value = storeOnly ? await load() : await throughBreaker(load);
+    const value = storeOnly ? await load() : await throughBreaker(() => inTime(load()));
     if (copyKey) keepCopy(copyKey, value);
     return tagDates(value);
   };
