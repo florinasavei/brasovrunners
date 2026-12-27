@@ -319,7 +319,7 @@ describe("BR-REQ-052-02 criterion 2 SportsEvent", () => {
   });
 });
 
-describe("BR-REQ-052-02 criterion 1 the site's own name (§NNN)", () => {
+describe("BR-REQ-052-02 criterion 1 the site's own name (§1147)", () => {
   it("is the club's, at the domain's root, with the short name and the domain to fall back to", () => {
     const { hostname } = new globalThis.URL(env.APP_BASE_URL);
     expect(parsed(webSiteJsonLd("Brașov Runners"))).toEqual({

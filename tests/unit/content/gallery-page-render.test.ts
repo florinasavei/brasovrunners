@@ -5,7 +5,7 @@ import type { PublicAlbum, PublicAlbumSummary } from "@/modules/content/gallery/
 import { CLUB_NAME } from "@/theme/brand";
 
 /**
- * §NNN — the gallery as a reader with no script gets it, a search engine's crawler above all (BR-REQ-070-03 criterion 1): every
+ * §1147 — the gallery as a reader with no script gets it, a search engine's crawler above all (BR-REQ-070-03 criterion 1): every
  * album is in the page's own words, where the kept page once said «Se încarcă…» and held them in a hidden block for a script to
  * move. And an album's page says in one sentence which album it is, for a search result (BR-REQ-070-02 criterion 1).
  *
@@ -58,7 +58,7 @@ const album = (title: string, overrides: Partial<PublicAlbumSummary> = {}): Publ
   ...overrides,
 });
 
-describe("§NNN the gallery without a script", () => {
+describe("§1147 the gallery without a script", () => {
   beforeEach(() => {
     albums = [];
   });
@@ -79,7 +79,7 @@ describe("§NNN the gallery without a script", () => {
   });
 });
 
-describe("§NNN an album's sentence for a search engine", () => {
+describe("§1147 an album's sentence for a search engine", () => {
   const head = () => albumMetadata({ params: Promise.resolve({ locale: "ro", slug: "crosul" }) });
 
   it("names the album, its day and the club when the club wrote no description", async () => {

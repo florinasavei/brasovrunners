@@ -16,7 +16,7 @@ import { CLUB_NAME } from "@/theme/brand";
  */
 const BASE = "https://example.test";
 const NOW = new Date("2026-09-24T10:00:00.000Z");
-/** The catalogue's sentence (`Legal.searchDescription`), as the pages hand it over: which text, whose, since when (§NNN). */
+/** The catalogue's sentence (`Legal.searchDescription`), as the pages hand it over: which text, whose, since when (§1147). */
 const describeText = ({ title, club, date }: { title: string; club: string; date: string }) => `${title} | ${club} | ${date}`;
 
 describe("BR-REQ-070-02 criterion 1 — legalPageMetadata", () => {

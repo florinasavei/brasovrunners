@@ -48,7 +48,7 @@ export default async function GalleryPage({ params }: Props) {
 
   const t = await getTranslations("Gallery");
   /*
-    Read before anything is drawn (§NNN, amending §166), from the public cache, which publishing an album or adding a photo
+    Read before anything is drawn (§1147, amending §166), from the public cache, which publishing an album or adding a photo
     expires (§333). The page is made once and kept (§549), so nobody waits for the read; behind a `<Suspense>` boundary the kept
     page said «Se încarcă…» and held the albums in a hidden block for a script to move, and a crawler that runs none read a
     gallery with nothing in it (BR-REQ-070-03 criterion 1).

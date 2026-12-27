@@ -11,7 +11,7 @@ import { env } from "@/shared/config/env";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-070-02 criterion 1 (§NNN) — a title and a description of its own on every page a search engine reads: a later date of a
+ * BR-REQ-070-02 criterion 1 (§1147) — a title and a description of its own on every page a search engine reads: a later date of a
  * run that repeats says which day it is, since its words are the run's. And the run's first date, its lasting address (§1122), has
  * a page that links it: the run's shared album. Against PGlite, through the event page's own `generateMetadata`.
  */
@@ -69,7 +69,7 @@ async function mondays() {
 
 const head = (locale: string, slug: string) => eventMetadata({ params: Promise.resolve({ locale, slug }) });
 
-describe("BR-REQ-070-02 criterion 1 a later date of a run that repeats (§NNN)", () => {
+describe("BR-REQ-070-02 criterion 1 a later date of a run that repeats (§1147)", () => {
   beforeEach(async () => {
     await resetTables(db);
   });
@@ -99,7 +99,7 @@ describe("BR-REQ-070-02 criterion 1 a later date of a run that repeats (§NNN)",
   });
 });
 
-describe("BR-REQ-054-01 the album of a run that repeats (§NNN)", () => {
+describe("BR-REQ-054-01 the album of a run that repeats (§1147)", () => {
   beforeEach(async () => {
     await resetTables(db);
   });
@@ -139,7 +139,7 @@ describe("BR-REQ-054-01 the album of a run that repeats (§NNN)", () => {
   });
 });
 
-describe("BR-REQ-052-02 criterion 8 the site's card on a page that writes its own (§NNN)", () => {
+describe("BR-REQ-052-02 criterion 8 the site's card on a page that writes its own (§1147)", () => {
   it.each([
     ["«Despre noi»", aboutMetadata],
     ["«Unelte»", toolsMetadata],

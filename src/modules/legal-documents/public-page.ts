@@ -75,7 +75,7 @@ export async function readLegalDocumentsInForce(key: PublicLegalKey, now: Date):
  * The head of a legal page in `locale`: its own title always (so the two pages never read as
  * one), and then either `noindex` — no text in force here — or a self-canonical with the
  * languages that have a text, and one sentence that says which text it is, whose and since when
- * (BR-REQ-070-02 criterion 1; §NNN).
+ * (BR-REQ-070-02 criterion 1; §1147).
  */
 export function legalPageMetadata({
   baseUrl,

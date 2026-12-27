@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "Gallery" });
   return {
     title: album.title,
-    // The club's words, else what the page shows: which album, from which day, whose (BR-REQ-070-02 criterion 1; §NNN).
+    // The club's words, else what the page shows: which album, from which day, whose (BR-REQ-070-02 criterion 1; §1147).
     description:
       album.description ??
       t("searchDescription", { title: album.title, date: formatCalendarDay(album.takenOn, { locale, style: "long" }), club: CLUB_NAME }),

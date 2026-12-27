@@ -78,7 +78,7 @@ export default function AdConsent({ tagId, privacyHref, words }: { tagId: string
       <Stack spacing={1.5}>
         <Box>
           {/*
-            A block for each line of the text, never one paragraph (§NNN). The note is drawn after the page's scripts, and as one
+            A block for each line of the text, never one paragraph (§1147). The note is drawn after the page's scripts, and as one
             paragraph it was the largest text on a phone's screen: a browser, and Google's speed score with it, then counts the page
             as shown only when the note is, 4 seconds in on a slow phone instead of 0.9.
           */}

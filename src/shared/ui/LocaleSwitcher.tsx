@@ -23,7 +23,7 @@ import { footerGapSx, footerTargetSx, SM_UP } from "./footer-target";
  * to the other language there is the `hreflang` tags in the page metadata.
  *
  * On every other page — the listing, the calendar, the gallery, «Despre noi», the legal texts — the
- * route table fixes the address in both languages, so the link is that address itself (§NNN): no
+ * route table fixes the address in both languages, so the link is that address itself (§1147): no
  * redirect for the reader, and a crawler has a link it may follow from one language's site to the
  * other's, where before it had none (`/api/` is closed to it in `robots.txt`).
  *

@@ -110,7 +110,7 @@ function eventUrl(locale: "ro" | "en", slug: string): string {
 
 /**
  * A later date of a run that repeats says which day it is, in its title and at the start of its description (BR-REQ-070-02
- * criterion 1; §NNN): its words are the run's own, and nine pages in a search engine's list with one title and one description
+ * criterion 1; §1147): its words are the run's own, and nine pages in a search engine's list with one title and one description
  * are one page nine times. The words stay the club's; only the date is added. The title gives up the club's name for it, so the
  * day is not cut off the end. The run's first date is its lasting address (§1122) and keeps the words as they were typed.
  */

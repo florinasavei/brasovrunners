@@ -232,7 +232,7 @@ export async function findPublishedAlbumBySlug<T extends Record<string, unknown>
     const own = linked.find((candidate) => candidate.id === row.eventId);
     /*
       A repeating run's shared album (§1144) hangs on one of its dates, which passes; the link leads to the run's first date, its
-      lasting address (§1122, §NNN), which no other page linked. Not when the date goes by a name of its own: that is another event.
+      lasting address (§1122, §1147), which no other page linked. Not when the date goes by a name of its own: that is another event.
     */
     const first = own && linked.find((candidate) => candidate.id !== own.id && seriesKey(candidate) === seriesKey(own));
     const shown = first ?? own;

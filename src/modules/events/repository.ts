@@ -900,7 +900,7 @@ export type PublicEventPage = Omit<PublicEventPageRow, "announcedDay" | "seriesD
    * this read carries it: a listing row (`PublicEvent`) is dated, and is an event page as it is.
    */
   announcedDay?: string | null;
-  /** A later date of a run that repeats (§122), whose words are the run's own: its head says which day it is (§NNN). As optional. */
+  /** A later date of a run that repeats (§122), whose words are the run's own: its head says which day it is (§1147). As optional. */
   seriesDate?: boolean;
 };
 

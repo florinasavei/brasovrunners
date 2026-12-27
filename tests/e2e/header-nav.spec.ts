@@ -248,7 +248,7 @@ test.describe("§708 the header under «Tema v2»", () => {
  * §724 (amending §722) — under «Tema v2» the language is the footer's own switcher, both
  * languages on the bar at every width: the only «Limbă» navigation (the header's copy is hidden,
  * §722's floating button is gone), Romanian stated as the current one and English a link — straight to
- * the English page where its address is fixed (§NNN), through `/api/locale` on an event's page, whose
+ * the English page where its address is fixed (§1147), through `/api/locale` on an event's page, whose
  * slug differs — the bar's last item at its bottom right, on screen after a scroll to the page's end,
  * each a target of the bar's size (24 pixels below 360, 28 from 360, 44 from `sm`).
  */

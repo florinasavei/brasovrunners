@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { pathsOf, warm } from "../../../scripts/warm.mjs";
 
 /**
- * §NNN — the pages of a release, opened once each by the workflow that sent it (`scripts/warm.mjs`), so that no reader and no
+ * §1147 — the pages of a release, opened once each by the workflow that sent it (`scripts/warm.mjs`), so that no reader and no
  * crawler waits for one to be made. What matters: the copy's own address is asked and never the domain the sitemap names, one page
  * at a time, and a page that fails is said and stops nothing.
  */
@@ -39,7 +39,7 @@ async function site(answer: (url: string) => number = () => 200) {
   return { base: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, asked, most: () => most };
 }
 
-describe("§NNN the pages are opened once after a release", () => {
+describe("§1147 the pages are opened once after a release", () => {
   it("reads the pages' own paths from the sitemap, and not the other language's links beside them", () => {
     expect(pathsOf(SITEMAP)).toEqual(["/ro/evenimente", "/ro/evenimente/tura-pe-tampa", "/en/events"]);
   });

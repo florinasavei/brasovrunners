@@ -229,7 +229,7 @@ export default async function EventsPage({ params, query: asked }: Props) {
         BR-REQ-052-02 criterion 1 asks the homepage to carry one SportsOrganization block, and
         this page is now the homepage — the site root redirects here. Incomplete by design:
         logo and sameAs are absent until the club supplies them. See structured-data.ts.
-        Then the site's own name, which Google reads on the page the root leads to (§NNN).
+        Then the site's own name, which Google reads on the page the root leads to (§1147).
       */}
       <JsonLd data={sportsOrganizationJsonLd(CLUB_NAME,staticRouteUrl(env.APP_BASE_URL, "/events", locale))} />
       <JsonLd data={webSiteJsonLd(CLUB_NAME)} />

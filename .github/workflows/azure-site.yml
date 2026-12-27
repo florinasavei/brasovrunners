@@ -125,7 +125,7 @@ jobs:
           [ "$now" = "${GITHUB_SHA::7}" ] || { echo "::error::ten minutes after it was sent, the copy still answers with ${now:-nothing}"; exit 1; }
           yarn smoke "$COPY" --allow-degraded
 
-      # A release starts with no page kept, and whoever opens each one first waits for it, a search engine's crawler above all (§NNN).
+      # A release starts with no page kept, and whoever opens each one first waits for it, a search engine's crawler above all (§1147).
       # Production's own site alone: QA is closed to crawlers. The site is up by now, so nothing here may turn the run red.
       - name: Open every page once
         if: ${{ !inputs.copy && github.ref_name == 'main' }}

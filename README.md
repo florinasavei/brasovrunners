@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.12-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.13-2026-12-27 -->
 
 # Brașov Runners Platform
 
-**Baseline `BR-V6.12-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.13-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 > **Write code once, run forever, always vibe.**
 
@@ -109,7 +109,7 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`scripts/merge-resolve.mjs`](./scripts/merge-resolve.mjs) | The rules `yarn batch:merge` resolves a conflict by — the journal rebuilt in file order, the catalogues merged by key, a test file as the union with one import per module — kept apart so they are testable (`DECISIONS.md` §535) |
 | [`scripts/wait-for-migration.mjs`](./scripts/wait-for-migration.mjs) | First step of `yarn build`: on a Vercel production deployment, waits until the environment's database has applied the migration the build was compiled against, so new code never goes live against an old schema. Applies nothing (`AGENTS.md` §7.6, `DECISIONS.md` §62). `--ask <address>` asks a running site instead of the database: how `azure-site.yml` waits, with no password |
 | [`scripts/azure-start.sh`](./scripts/azure-start.sh) | What Azure App Service runs to start the copy of the site: opens the packed site on the server's own disk and starts it, its page cache empty (`docs/AZURE.md` Part 3) |
-| [`scripts/warm.mjs`](./scripts/warm.mjs) | Opens every page of the sitemap once on the address it is given, one at a time, so that nobody waits for a page to be made after a release: the last step of `azure-site.yml` for production. Never fails a release (`docs/AZURE.md` Part 3, `DECISIONS.md` §NNN) |
+| [`scripts/warm.mjs`](./scripts/warm.mjs) | Opens every page of the sitemap once on the address it is given, one at a time, so that nobody waits for a page to be made after a release: the last step of `azure-site.yml` for production. Never fails a release (`docs/AZURE.md` Part 3, `DECISIONS.md` §1147) |
 | [`scripts/infra.mjs`](./scripts/infra.mjs) | `yarn infra <environment> [--apply]` — the club's Azure against what `infra/` writes: a dry run says what differs; `--apply` makes it so, and for a new copy of the site also its database, its first settings and GitHub's leave to send it releases (`infra/README.md`, `DECISIONS.md` §1130) |
 | [`scripts/migration-check.mjs`](./scripts/migration-check.mjs) | `yarn migrations:check` — refuses a migration that both expands and contracts, and a contract migration without its `-- contract:` line; a leading `-- expand:` / `-- contract:` note overrides the classification; runs in `yarn check` (`AGENTS.md` §7.6, `DECISIONS.md` §426) |
 | [`.github/workflows/e2e-dev-nightly.yml`](./.github/workflows/e2e-dev-nightly.yml) | Once a night on `qa`: the `next dev` walk of every backoffice and public route (`yarn test:e2e:dev`, §370) — minutes, so it is not on every pull request; a red run emails whoever last changed the schedule (`DECISIONS.md` §426) |

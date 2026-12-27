@@ -69,7 +69,7 @@ export default async function RootPage({ params }: Props) {
   const { props } = await readHomeContent(locale, now, setting);
   return (
     <>
-      {/* BR-REQ-052-02 criterion 1: the home page carries the club's one SportsOrganization block, and the site's own name (§NNN). */}
+      {/* BR-REQ-052-02 criterion 1: the home page carries the club's one SportsOrganization block, and the site's own name (§1147). */}
       <JsonLd data={sportsOrganizationJsonLd(CLUB_NAME, staticRouteUrl(env.APP_BASE_URL, "/", locale))} />
       <JsonLd data={webSiteJsonLd(CLUB_NAME)} />
       <HomePage {...props} />

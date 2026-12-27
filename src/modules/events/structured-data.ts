@@ -61,7 +61,7 @@ export function sportsOrganizationJsonLd(name: string, url: string) {
 }
 
 /**
- * The site's own name, which a search engine prints above every result (BR-REQ-052-02 criterion 1; §NNN): without this block
+ * The site's own name, which a search engine prints above every result (BR-REQ-052-02 criterion 1; §1147): without this block
  * Google wrote the bare domain there. It reads the block on the home page alone, at the domain's root, and follows the root's
  * redirect — so the page the root leads to carries it: the listing, or the home page while «Pagina principală» is on.
  *

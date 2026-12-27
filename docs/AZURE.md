@@ -722,7 +722,7 @@ its site to the process.
    measured in a container). Next loads every page at the start, so memory is steady rather than growing.
 7. **The page cache starts empty at every start**, on purpose: Next forgets at a restart what had expired, and
    a page kept from before would be shown for up to a day. The start script opens the site afresh each time.
-   Since §NNN the workflow's last step opens every page of the sitemap once after a release of production
+   Since §1147 the workflow's last step opens every page of the sitemap once after a release of production
    (`scripts/warm.mjs`): the first reader of each had waited 1.3 seconds at the middle and 4.2 at the most, and
    a kept page takes 0.15 (2026-12-27).
 

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.12-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.13-2026-12-27 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.12-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.13-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -93,6 +93,7 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 17. Given the deployment's smoke check run while the previous build still answers (the migration window), then a root answering a 308 or a 307 to that locale's listing passes, a 308 elsewhere fails, and a 200 passes only with the home page's marker and no `__next_error__` (2026-10-12, `DECISIONS.md` §730, amending §717). Verification: unit `scripts/smoke-root.test.ts`.
 18. Given the custom page that migration 0233 moved into «Despre noi», when its old address is asked for in either language, then the response is a permanent redirect to the standard page in that language; the custom page is archived and its place in «Ordinea meniului» is the standard page's (2026-12-03, `DECISIONS.md` §1063).
 19. Given the language switch, when it redirects, then its `Location` is a path without a host, so it leads to the same address whatever name the server knows itself by (2026-12-22, `DECISIONS.md` §1127).
+20. Amends criteria 6 and 16. Given the language switch on a page whose address the route table fixes in each language, when it renders, then the other language's link is that page's own address and a crawler may follow it; on a page addressed by a slug, an id or a token it goes through the server as before, marked `nofollow`. Verified by unit `i18n/alternate-path.test.ts`, `appearance/footer-language-look.test.ts`; e2e `header-nav.spec.ts` (2026-12-27, `DECISIONS.md` §1147).
 
 **Verification:** unit `i18n/alternate-path.test.ts`; integration `events/locale-switch.test.ts`; e2e `event-pages.spec.ts`
 
@@ -2873,6 +2874,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 35. Given a private album, when it is opened, then each photograph shows its name, pixels and weight, «Copie mică» under 2,048 pixels on its long side, and a download that is the file as it was sent, under its own name; deleting a photograph asks first and takes both its files, deleting the album takes everything in it, and an album without a photograph is no longer listed. Verified by unit `media/private-photos-door.test.ts`, e2e `private-photos.spec.ts` (2026-12-27, `DECISIONS.md` §1145).
 36. Given an environment without `AZURE_PRIVATE_PHOTOS_BASE_URL`, then «Poze private» says that the archive is not set up there and an upload is refused; given an Azure that does not answer, then the page says so in one sentence and the reason is in the log alone. Verified by unit `media/private-photos-door.test.ts` (2026-12-27, `DECISIONS.md` §1145).
 37. Given a private album an Administrator deletes, then the page answers «Albumul privat a fost șters.» and never the gallery's «definitiv», because the storage keeps what was deleted for seven days. Verification: unit `tests/unit/media/private-photos-door.test.ts`, e2e `tests/e2e/private-photos.spec.ts` (2026-12-27, `DECISIONS.md` §1146).
+38. Given a published album linked to a later date of a run that repeats, when its page opens, then the event it names leads to the run's first date while that one is published, open to everybody and of the same type and title, and to the linked date otherwise; an album whose own date is off the site names no event. Verified by integration `seo/page-heads.test.ts` (2026-12-27, `DECISIONS.md` §1147).
 
 **Verification:** unit `media/images.test.ts`; integration `cms/gallery.test.ts`; e2e `gallery.spec.ts`
 
@@ -2986,6 +2988,8 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 21. Amends criterion 8. The event page's share row (the phone's share sheet, Facebook, WhatsApp, Instagram's picture) is the house's small 28-pixel pill with a tap band, not 44-pixel buttons; the addresses it sends are unchanged (2026-10-14, `DECISIONS.md` §767).
 22. The club's organization block carries `alternateName`, and, each while set, `legalName`, `taxID`, `foundingDate`, the `founder` and the president as an `OrganizationRole`, the founder and the president one `Person` by `@id`; it is on the home page, the listing and every standing page with one `@id` (2026-12-02, `DECISIONS.md` §1062).
 23. The club's `SportsOrganization` block names a `logo`: the absolute URL of `src/app/apple-icon.png` under `APP_BASE_URL`, a 180 × 180 PNG without alpha (2026-12-11, `DECISIONS.md` §1104).
+24. Given the page the domain's root leads to — the listing, or the home page while «Pagina principală» is on — when it renders, then it carries one `WebSite` block: the club's name, its short name and the domain as `alternateName`, the bare root as `url`, the club's `@id` as `publisher`. Verified by unit `events/structured-data.test.ts` (2026-12-27, `DECISIONS.md` §1147).
+25. Amends criterion 8. Given a public page that writes an Open Graph block and has no picture of its own, then the block names the site's card, 1200×630, in the page's language. Verified by integration `seo/page-heads.test.ts` (2026-12-27, `DECISIONS.md` §1147).
 
 **Verification:** integration `seo/structured-data.test.ts`; e2e `event-page.spec.ts`
 
@@ -3010,6 +3014,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 10. `/llms.txt` states, in English then Romanian, the club, the association it belongs to, its CIF, founding day, founder and president, and the official channels, each line only while its fact is set; production's `robots.txt` names the same in `#` comments and points to `/llms.txt` (2026-12-02, `DECISIONS.md` §1062).
 11. «Despre noi» → «Rădăcini» and `/llms.txt` list how the club began from `club/legal.json`'s `origins`, oldest first, each step with the public page that shows it and the page's words the club quotes, if any; a step is listed only whole — a day that exists, an `https:` address with no credentials, its words in both languages, its quote in both or none — and the club's own file is held to every step it writes (2026-12-03, `DECISIONS.md` §1063).
 12. «Cum a început» is a section of «Despre noi» the club writes, seeded from `club/legal.json`'s `origins` — oldest first, each step with the page that shows it and its quote, if any — only on a page never saved with sections, and `/llms.txt` no longer lists the steps; this replaces criterion 11's list on the page and in `/llms.txt` (2026-12-04, `DECISIONS.md` §1065).
+13. Given the gallery's HTML read without running a script, then every published album, with its link, is in the page's own content and nothing says it is still loading. Verified by unit `content/gallery-page-render.test.ts` (2026-12-27, `DECISIONS.md` §1147).
 
 **Verification:** integration `seo/machine-readability.test.ts`; e2e `robots.spec.ts`
 
@@ -3796,6 +3801,9 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 20. Given the calendar's old address naming a month inside its two-year window (`/ro/calendar?month=YYYY-MM`, the month derived from the suite's dates helper), when it is requested without following redirects, then it answers 308 to `/ro/calendar/YYYY-MM`, and that period page's canonical is the bare `/ro/calendar`, carrying neither the month nor `month=` (2026-11-01, `DECISIONS.md` §883).
 21. «Statistici» carries `noindex, follow`, its canonical address and its other language's, and is in no sitemap; every day of its chart is in a table too, of three columns (2026-12-24, `DECISIONS.md` §1134).
 22. Given an event whose summary holds words and a picture, and no description for search engines, when it is saved, then the description its page gives search engines and shares is the summary's words alone; a summary that is a picture alone is told by the picture's own description. Verified by integration `cms/workflow.test.ts` (2026-12-27, `DECISIONS.md` §1144).
+23. Amends criterion 1. Given a later date of a run that repeats, when its page renders, then its title ends with the date in words and its description begins with the day and the hour, the club's own words between them as they were typed; the run's first date and an event that repeats nothing carry the words alone. Verified by integration `seo/page-heads.test.ts` (2026-12-27, `DECISIONS.md` §1147).
+24. Amends criterion 1. Given an album the club wrote no description for, then its page's description says its title, its day and the club; given a legal page with a text in force, then its description says which text it is, whose and since when. Verified by unit `content/gallery-page-render.test.ts`, `legal-documents/public-page.test.ts` (2026-12-27, `DECISIONS.md` §1147).
+25. Given the note that asks about the ads' cookies, when it is drawn, then each line of its text is a block of its own, so that the largest content of a phone's screen is the page's and not the note's. Verified by unit `ad-measurement/consent-note-lines.test.ts` (2026-12-27, `DECISIONS.md` §1147).
 
 **Verification:** e2e `seo.spec.ts`; accessibility audit in CI
 
@@ -4103,6 +4111,7 @@ When nothing needs changing, the page says "nothing to change" and no audit row 
 28. A scheduled workflow (`.github/workflows/date-nightly.yml`), outside `docs-check.yml` and not a required check, runs `yarn test:clock` and the whole end-to-end suite every night and on demand, so a failure caused only by the date is found by a night run and not by a release; the jobs that hold `SHIP_TOKEN` or a database URL install with `--mode=skip-build` (2026-11-01, `DECISIONS.md` §878).
 29. Given `yarn ship` and a `qa → main` release PR that GitHub reports `BEHIND`, then it asks GitHub to bring the branch up to date, once, and waits for it and for the checks that follow; it stops with criterion 22's reason when GitHub refuses or when the PR is still `BEHIND` ten readings later. This amends «stops … on `BEHIND`» of criterion 22 (§703). Verification: unit `tests/unit/scripts/pr-merge-gate.test.ts` (2026-12-24, `DECISIONS.md` §1132).
 30. Given the smoke of a deployment (`scripts/smoke.mjs`), when a question gets no answer within its fifteen seconds or the connection fails, then the same question is put again, three times in all, before the site is called out of reach; an answer, whatever its status, is judged as it comes and never asked for again. Verification: unit `tests/unit/scripts/smoke-root.test.ts` (2026-12-24, `DECISIONS.md` §1132).
+31. Given a release of production, when the new build answers, then the workflow opens every page of the sitemap once, one at a time and for four minutes at most; a page that does not answer is named in the log and the run stays green. Verified by unit `scripts/warm.test.ts` (2026-12-27, `DECISIONS.md` §1147).
 
 **Verification:** repository settings audit; CI configuration; `.githooks/pre-commit` and `.github/workflows/docs-check.yml` compared
 

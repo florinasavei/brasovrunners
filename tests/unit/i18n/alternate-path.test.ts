@@ -81,7 +81,7 @@ describe("BR-REQ-040-01 parsing a localized path", () => {
 });
 
 /**
- * §NNN — what the language switch may link directly: a page whose address the route table fixes in both languages. A slug is a
+ * §1147 — what the language switch may link directly: a page whose address the route table fixes in both languages. A slug is a
  * page only the database can pair (criterion 5), so it is never one of these.
  */
 describe("BR-REQ-040-01 a page with one fixed address per language", () => {

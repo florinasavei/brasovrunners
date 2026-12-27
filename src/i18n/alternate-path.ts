@@ -90,7 +90,7 @@ export function parseLocalizedPath(pathname: string): ParsedPath | undefined {
 type FixedRoute = Exclude<InternalRoute, `${string}[${string}`>;
 
 /**
- * The fixed route a path is (§NNN), or `undefined`: a slug's page, an id's, a token's, or no page of ours. The header asks it on
+ * The fixed route a path is (§1147), or `undefined`: a slug's page, an id's, a token's, or no page of ours. The header asks it on
  * every page, so it compares whole addresses and decodes nothing: an odd address is an answer here, never an error.
  */
 export function fixedRouteOf(pathname: string): FixedRoute | undefined {

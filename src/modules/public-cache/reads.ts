@@ -260,7 +260,7 @@ export async function cachedPublishedEventsBetween(locale: Locale, from: Date, t
  * `findPublishedEventBySlug`: the event page, its metadata, its pictures and its `.ics`.
  *
  * The key's last word changes when the row gains a field, so no entry written without it is read by code that asks:
- * `"series-date"` (§NNN), whether the event is a later date of a run that repeats, which the page's head reads.
+ * `"series-date"` (§1147), whether the event is a later date of a run that repeats, which the page's head reads.
  */
 export async function cachedPublishedEventBySlug(locale: Locale, slug: string) {
   return readBySlug(slug, ["events.by-slug", locale, slug, "series-date"], ["events"], () => findPublishedEventBySlug(getDb(), locale, slug));

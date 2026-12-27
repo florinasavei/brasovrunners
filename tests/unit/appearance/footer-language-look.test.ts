@@ -95,7 +95,7 @@ describe("§724 both languages on the footer's bar under «Tema v2»", () => {
     expect(inside.indexOf('aria-label="Limbă"')).toBeGreaterThan(inside.indexOf('data-testid="footer-language-rule"'));
   });
 
-  // A slug's page through the server, which alone knows the other slug; a page with one fixed address per language straight to it (§NNN).
+  // A slug's page through the server, which alone knows the other slug; a page with one fixed address per language straight to it (§1147).
   it.each([
     ["ro", "/ro/evenimente/tura-pe-tampa", "Limbă", "Română", "English", "/api/locale?to=en&amp;from=%2Fro%2Fevenimente%2Ftura-pe-tampa", "nofollow"],
     ["en", "/en/events", "Language", "English", "Română", "/ro/evenimente", null],

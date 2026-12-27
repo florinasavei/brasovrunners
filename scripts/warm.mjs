@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Open every page of the sitemap once, so that nobody waits for it to be made (`docs/AZURE.md` Part 3, `DECISIONS.md` §NNN).
+ * Open every page of the sitemap once, so that nobody waits for it to be made (`docs/AZURE.md` Part 3, `DECISIONS.md` §1147).
  *
  * Usage: node scripts/warm.mjs <base-url>
  *

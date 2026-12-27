@@ -10,7 +10,7 @@ import CardLink from "@/shared/ui/CardLink";
 import { fadeInSoft, liftOnHover, riseIn } from "@/theme/motion";
 
 /**
- * The albums themselves. The page has read them by now (§NNN): the promise is the shape both callers hand over.
+ * The albums themselves. The page has read them by now (§1147): the promise is the shape both callers hand over.
  *
  * A card never names its event (§1144): the event is said above the grid — the gallery's section (`AlbumsByEvent`), the event's own page.
  */

@@ -17,7 +17,7 @@ const { default: AdConsent } = await import("@/modules/ad-measurement/ui/AdConse
  * The note comes after the page's scripts. As one paragraph it was the largest text on a phone's screen, so the page counted as
  * shown only then (`AGENTS.md` §20's 2.5 seconds; 3.8 to 4.6 measured on 2026-12-27, 0.8 to 0.9 with the lines apart).
  */
-describe("§NNN the consent note never counts as the page's largest text", () => {
+describe("§1147 the consent note never counts as the page's largest text", () => {
   it.each([
     ["ro", ro.AdConsent],
     ["en", en.AdConsent],
