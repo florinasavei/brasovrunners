@@ -13,6 +13,7 @@
 | [Legal document version](#legal-document-version) | Whenever an approved privacy, terms, or declaration version changes |
 | [Deploy a release](#deploy-a-release) | Every merge to `qa`, and every promotion to `main` |
 | [Release from the phone](#release-from-the-phone) | A release with the PC off — the owner on holiday, GitHub's app in hand |
+| [A health check, and the small fixes it finds](#a-health-check-and-the-small-fixes-it-finds) | The owner says «health check», or asks for the site to be faster or steadier: one session does all of it and reports once |
 | [Copy an event from production to QA and back](#copy-an-event-from-production-to-qa-and-back) | A change to a live event is to be tried and approved on QA first, then brought back |
 | [The database does not answer](#the-database-does-not-answer) | The deep health or an email from Azure says so; kept pages still show, and whatever is made for one person fails |
 | [Restoring production's database](#restoring-productions-database) | Rows were deleted or changed by mistake, and the audit trail cannot put them back |
@@ -704,6 +705,83 @@ The run's **Summary** says where, in words:
 
 Never push to `qa` or `main` by hand from the phone: the release PR and the production migration
 are the run's to open, merge and approve.
+
+## A health check, and the small fixes it finds
+
+(«Health check».) The owner says it in two words, or asks for the site to be faster or steadier.
+One session does all of it and reports once, at the end: he is not asked which fix to build, nor
+whether to release what is green (`DECISIONS.md` §NNN; the owner, 2026-12-27: «you require too much
+input from my end… this is supposed to be a vibecoded project»).
+
+### What still needs his yes
+
+Only these, each asked in one line while the rest of the work goes on:
+
+- anything that can cost money, and stopping, restarting or resizing anything on Azure;
+- the database's structure, deleting data or a backup;
+- a legal text, and sending an email;
+- a made-up registration or a load test on the live site.
+
+### 1. Check, and change nothing
+
+| What | How |
+| --- | --- |
+| Both sites answer | `yarn smoke` with the site's address, or `/api/health?deep=1`, once each |
+| Failed runs | `gh run list --limit 300 --json workflowName,conclusion,createdAt`, then the red ones' logs |
+| Azure: the alerts, the day's backup, a week of the servers | with the club's own `az` profile (`docs/AZURE.md` § Access), never another: `az monitor metrics alert list`, the alerts that fired, `az postgres flexible-server backup list`, `az monitor metrics list` for the two sites, their plans and the two databases |
+| The database | `yarn db:sizes --env production`: read-only |
+| Security | `yarn npm audit --all --recursive`, and the repository's Dependabot alerts |
+| Dead code | `node scripts/unused-exports.mjs`, and a package no file imports |
+| Speed | the list, the calendar, one event's page and the gallery, in both languages, in the suite's Chromium at 360 × 740 and three device pixels per CSS pixel: the bytes by kind, the requests and their hosts, the largest content and what it is, and the page's width at 320 and at 360 pixels |
+
+Say what could not be checked.
+
+### 2. Measure each candidate on the live page, before building it
+
+A guess about speed is not a finding. Before any design, put the change into the live page in the
+browser and time it: Playwright's `page.route()` on the document, `route.fetch()`, the HTML
+rewritten exactly as the change would write it, `route.fulfill()`; a behaviour is held back by a
+script added with `addInitScript`. Only GETs reach the site, and a browser a program drives is not
+counted in «Vizitatori» (`src/modules/site-visits/domain/view.ts`).
+
+- Two lines, both with the processor four times slower: 1.6 Mbit/s with 150 ms, and 9 Mbit/s with 60 ms.
+- Five to seven loads of each variant, the variants taking turns and the order rotated; the medians
+  and how far the loads differ among themselves.
+- A quiet computer: another project's test run doubles every figure.
+- Time the thing itself (an `elementtiming` attribute on it) beside the largest content, which can be
+  another element from one variant to the next.
+- What a visitor could see change is shown to the owner as it is: the real pictures side by side, at
+  the phone's size and magnified.
+
+The first time (§NNN) this dropped the most obvious candidate, the list's first picture asked for
+eagerly, before a line of it was written.
+
+### 3. Build what measured better, drop the rest
+
+Every candidate that is small, safe and measured better is built: there is no question about which.
+One change, one commit, the smallest that works, no new package; its test fails without it;
+`yarn vitest run --project guards` and the pre-commit hook on every commit, the whole suite once at
+the end; an e2e spec it touches runs on both projects against a production build. What did not
+measure better is dropped, and written into the release entry with its numbers, so that nobody
+builds it again unmeasured.
+
+### 4. One pull request, released when it is green
+
+All of it is one branch, one release entry and one pull request into `qa`: a deployment of
+production is a slow moment for whoever is on the site. When its checks are green, tick **ship**
+(§ Release from the phone), without asking. After the release, measure the live pages again.
+
+### 5. One report
+
+Short and plain, with one small table: what changed, with its before and its after; what was
+dropped, and why; what it costs; whether both sites answer `ok`; and the one next thing worth
+doing. A decision taken for the owner is named there, never asked in the middle of the work.
+
+### What it cost the first time
+
+Four fleets of agents in one evening spent the five-hour usage limit and cut the last one off in
+the middle of its task. Agents are for the critique of a design and the review of the finished
+branch; a round of small corrections is done by hand.
 
 ## A red backstop run (scheduled-jobs)
 
