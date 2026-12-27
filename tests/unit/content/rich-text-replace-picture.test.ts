@@ -79,7 +79,7 @@ describe("§673 the picture's node, replaced", () => {
     const ROOT = path.resolve(__dirname, "../../..");
     const editor = readFileSync(path.join(ROOT, "src/modules/content/rich-text/ui/RichTextEditor.tsx"), "utf8");
     const body = editor.slice(editor.indexOf("const replaceImage = async"), editor.indexOf("const replaceFileInputRef"));
-    expect(body).toContain("uploadPicture(file, setChosen)");
+    expect(body).toContain("uploadPicture(file, setChosen, undefined, storeOfUpload(labels.imageStore))");
     expect(body).toContain("findPictureToReplace(editor.state.doc, selectedAt, oldSrc)");
     expect(body).toContain("replacedPictureAttrs(node.attrs, uploaded)");
     expect(body).not.toMatch(/fetch\(|DELETE|deleteMedia/);

@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/db/client";
 import { MAX_UPLOAD_BYTES } from "@/modules/media/images";
 import { parseImageQuality } from "@/modules/media/ladder";
+import { parsePictureStore } from "@/modules/media/picture-store";
 import { parsePickerScope, parsePictureSource, PICKER_LIMIT, pictureUses, usedHere, visiblePictures } from "@/modules/media/picker";
 import { listMediaAssetsForAdmin } from "@/modules/media/references";
 import { uploadBodyImage } from "@/modules/media/service";
-import { isStorageConfigured } from "@/modules/media/storage";
+import { isAzureStoreReady, isStorageConfigured } from "@/modules/media/storage";
 import { canEditTexts, canManageShop, isEditorial } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { isDomainError } from "@/shared/errors/domain-error";
@@ -53,6 +54,10 @@ export async function POST(request: Request): Promise<Response> {
   // four words (`IMAGE_QUALITIES`) is refused rather than guessed at.
   const quality = parseImageQuality(form.get("quality"));
   if (!quality) return NextResponse.json({ error: "VALIDATION_ERROR", detail: "quality" }, { status: 400 });
+  // Where it is kept (§1142): absent is Cloudflare; Azure only where this environment has its container.
+  const store = parsePictureStore(form.get("store"));
+  if (!store) return NextResponse.json({ error: "VALIDATION_ERROR", detail: "store" }, { status: 400 });
+  if (store === "azure" && !isAzureStoreReady()) return NextResponse.json({ error: "STORAGE_UNCONFIGURED" }, { status: 503 });
 
   try {
     const result = await uploadBodyImage(getDb(), {
@@ -60,6 +65,7 @@ export async function POST(request: Request): Promise<Response> {
       file: Buffer.from(await file.arrayBuffer()),
       originalFilename,
       quality,
+      store,
     });
     return NextResponse.json(result, { status: 201 });
   } catch (error) {

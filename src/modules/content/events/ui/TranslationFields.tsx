@@ -8,6 +8,7 @@ import { richTextEditorLabels } from "@/modules/content/rich-text/ui/labels";
 import { fromPlainText, isRichTextEmpty, readRichText } from "@/modules/content/rich-text/domain/schema";
 import type { Locale } from "@/i18n/routing";
 import type { PickerScope } from "@/modules/media/picker";
+import { pictureStoreLabels } from "@/modules/media/ui/picture-store-labels";
 import { EVENT_TYPES, type EventType, hasProgramme } from "@/modules/events/domain/event-type";
 import { type TranslationFieldName, translationInputConstraints } from "../constraints";
 import type { EditableTranslation } from "../repository";
@@ -27,7 +28,8 @@ function translateButton(translation: { locale: Locale }, name: string) {
  * catalogue's dotted namespace in one place rather than once per box.
  */
 async function editorLabels() {
-  return richTextEditorLabels(await getTranslations("Admin.richText"));
+  // An event's pictures may be kept on Azure (§1142); every other text's go to Cloudflare.
+  return { ...richTextEditorLabels(await getTranslations("Admin.richText")), imageStore: await pictureStoreLabels() };
 }
 
 /**

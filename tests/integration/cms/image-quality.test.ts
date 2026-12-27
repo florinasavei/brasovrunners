@@ -32,7 +32,7 @@ const { POST: uploadAlbumPhoto } = await import("@/app/api/admin/gallery/[id]/ph
 const { createAlbum, deletePhoto } = await import("@/modules/content/gallery/service");
 const { deleteMediaAsset, sweepOrphanAssets } = await import("@/modules/media/references");
 const { assetObjectKeys, objectKey, readLocalObject } = await import("@/modules/media/storage");
-const { isLadderKeyPrefix, LADDER_WIDTHS, ladderWidths } = await import("@/modules/media/ladder");
+const { isAzureKeyPrefix, isLadderKeyPrefix, LADDER_WIDTHS, ladderWidths } = await import("@/modules/media/ladder");
 
 const T0 = new Date("2026-09-25T10:00:00.000Z");
 
@@ -50,11 +50,12 @@ const poster = () =>
     .toBuffer();
 const photo = () => sharp({ create: { width: 2000, height: 1500, channels: 3, background: "#2255ee" } }).jpeg().toBuffer();
 
-function form(file: Buffer, name: string, quality?: string): Request {
+function form(file: Buffer, name: string, quality?: string, extra: Record<string, string> = {}): Request {
   const body = new FormData();
   body.append("file", new File([new Uint8Array(file)], name, { type: "image/png" }));
   body.append("originalFilename", name);
   if (quality !== undefined) body.append("quality", quality);
+  for (const [field, value] of Object.entries(extra)) body.append(field, value);
   return new Request("http://localhost/api/admin/media", { method: "POST", body });
 }
 
@@ -162,6 +163,29 @@ describe("§414 the quality beside the upload, and the ladder it leaves", () => 
 
     await deletePhoto(db, { actor: editor, itemId });
     expect(await objectsOf(asset.keyPrefix)).toEqual([]);
+  });
+
+  it("keeps a picture where its upload said, Cloudflare unless said, and a replacement where the old one was (§1142)", async () => {
+    const prefixOf = async (id: string) => (await db.select().from(mediaAssets).where(eq(mediaAssets.id, id)))[0].keyPrefix;
+    const body = async (extra?: Record<string, string>) => uploadBodyPicture(form(await photo(), "a.jpg", "low", extra));
+    expect(isAzureKeyPrefix(await prefixOf(((await (await body()).json()) as { assetId: string }).assetId))).toBe(false);
+    const onAzure = (await (await body({ store: "azure" })).json()) as { assetId: string; src: string };
+    const prefix = await prefixOf(onAzure.assetId);
+    expect(isAzureKeyPrefix(prefix)).toBe(true);
+    expect(onAzure.src).toContain(prefix);
+    const refused = await body({ store: "elsewhere" });
+    expect(refused.status).toBe(400);
+    expect(await db.select().from(mediaAssets)).toHaveLength(2);
+
+    const words = { slug: "crosul", title: "Crosul", description: "" };
+    const album = await createAlbum(db, { actor: editor, fields: { takenOn: "2026-10-11", eventId: "", translations: { ro: words, en: { ...words, slug: "cross" } } } });
+    const context = { params: Promise.resolve({ id: album.id }) };
+    const added = (await (await uploadAlbumPhoto(form(await photo(), "b.jpg", "low", { store: "azure" }), context)).json()) as { itemId: string; assetId: string };
+    const first = await prefixOf(added.assetId);
+    expect(isAzureKeyPrefix(first)).toBe(true);
+    const replaced = (await (await uploadAlbumPhoto(form(await photo(), "c.jpg", "low", { replaceItemId: added.itemId }), context)).json()) as { assetId: string };
+    expect(isAzureKeyPrefix(await prefixOf(replaced.assetId))).toBe(true);
+    expect(await objectsOf(first), "the old one is gone").toEqual([]);
   });
 
   it("deletes every rung of a picture removed from the list, and of one the sweep takes", async () => {

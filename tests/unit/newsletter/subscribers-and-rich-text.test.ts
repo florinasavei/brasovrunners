@@ -100,11 +100,16 @@ describe("§550 the newsletter's letter in the rich-text editor", () => {
     // The stored key's own shape on another host — the schema takes it, the letter does not.
     const tracker = (src: string) => JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Salut" }] }, { type: "image", attrs: { src, alt: "" } }] });
     const lookalike = "https://tracker.example/news/0f8fad5b-d9cb-869f-a165-70867728950e/web.webp";
-    expect(readPostedNewsletterBody(tracker(lookalike), "https://pub-store.example")).toBe("invalid");
-    expect(readPostedNewsletterBody(tracker(lookalike), null)).toBe("invalid");
-    expect(readPostedNewsletterBody(tracker("https://pub-store.example.tracker.example/news/0f8fad5b-d9cb-869f-a165-70867728950e/web.webp"), "https://pub-store.example")).toBe("invalid");
-    expect(readPostedNewsletterBody(tracker(OLD), "https://pub-store.example/")).not.toBe("invalid");
-    expect(readPostedNewsletterBody(tracker(LADDERED), null)).not.toBe("invalid");
+    expect(readPostedNewsletterBody(tracker(lookalike), ["https://pub-store.example"])).toBe("invalid");
+    expect(readPostedNewsletterBody(tracker(lookalike), [])).toBe("invalid");
+    expect(readPostedNewsletterBody(tracker("https://pub-store.example.tracker.example/news/0f8fad5b-d9cb-869f-a165-70867728950e/web.webp"), ["https://pub-store.example"])).toBe("invalid");
+    expect(readPostedNewsletterBody(tracker(OLD), ["https://pub-store.example/"])).not.toBe("invalid");
+    // Azure's container beside the bucket (§1142): either is the club's own, a third is not.
+    const both = ["https://pub-store.example", "https://blobs.example/pictures"];
+    const onAzure = "https://blobs.example/pictures/news/0f8fad5b-d9cb-a69f-a165-70867728950e/web.webp";
+    expect(readPostedNewsletterBody(tracker(onAzure), both)).not.toBe("invalid");
+    expect(readPostedNewsletterBody(tracker(lookalike), both)).toBe("invalid");
+    expect(readPostedNewsletterBody(tracker(LADDERED), [])).not.toBe("invalid");
     expect(checkNewsletterWords({ subject: { ro: "a", en: "b" }, body: { ro: tracker(lookalike), en: JSON.stringify(LETTER) } }).issues).toEqual([
       { box: "newsletterBodyRo", problem: "unsupported", names: [] },
     ]);

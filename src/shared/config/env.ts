@@ -272,6 +272,12 @@ export const envSchema = z
     R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
     R2_BUCKET: z.string().min(1).optional(),
     R2_PUBLIC_BASE_URL: z.url().optional(),
+    /**
+     * The second place for pictures (§1142; `SETUP.md` §53): the club's own container on Azure, its whole public address. Written to with
+     * no password, as the site's own identity (`AZURE_TENANT_ID`, `AZURE_VISITS_READER_CLIENT_ID`). Without it every upload goes to the
+     * bucket, and «Azure» beside an upload is greyed. A value of the wrong shape counts as unset.
+     */
+    AZURE_PICTURES_BASE_URL: z.string().trim().pipe(z.url({ protocol: /^https$/ })).optional().catch(undefined),
 
     /**
      * Cloudflare Turnstile on the public registration form (`DECISIONS.md` §97). Both or
