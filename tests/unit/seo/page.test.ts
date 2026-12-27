@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import ro from "../../../messages/ro.json";
 import { phoneTables } from "../../helpers/phone-tables";
 
-const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, inspected: [] as string[] }));
+const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, inspected: [] as string[], incompleteFrom: null as string | null }));
 
 vi.mock("next-intl/server", async () => {
   const { intlServerMock } = await import("../../helpers/intl-server");
@@ -39,6 +39,7 @@ vi.mock("@/modules/seo/search-console", async (importOriginal) => ({
       current: { clicks: 30, impressions: 900, ctr: 0.033, position: 8.2 },
       previous: { clicks: 20, impressions: 700, ctr: 0.029, position: 9.1 },
       countries: ["rou", "deu"],
+      incompleteFrom: state.incompleteFrom,
       rows: [
         { key: "https://club.example.org/ro/evenimente", clicks: 20, impressions: 500, ctr: 0.04, position: 6, previousClicks: 10 },
         { key: "https://club.example.org/ro/galerie", clicks: 0, impressions: 0, ctr: 0, position: 0, previousClicks: 9 },
@@ -67,6 +68,10 @@ vi.mock("@/modules/seo/search-console", async (importOriginal) => ({
       },
     };
   },
+  readSeoIdeas: async () => ({
+    ok: true,
+    value: [{ query: "alergare", page: "https://club.example.org/ro/evenimente", clicks: 1, impressions: 60, ctr: 0.016, position: 12, kind: "near" }],
+  }),
   readSeoSitemaps: async () => ({
     ok: true,
     value: [{ path: "https://club.example.org/sitemap.xml", lastSubmitted: "2026-12-01T08:00:00Z", lastDownloaded: "2026-12-02T08:00:00Z", isPending: false, errors: 0, warnings: 0, submitted: 74 }],
@@ -110,6 +115,28 @@ describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () =
     expect(page.match(/<span class="[^"]*MuiTypography-caption[^"]*"[^>]*>[^<]+ – [^<]+<\/span>/g)).toHaveLength(3);
   });
 
+  it("§NNN starts the periods with «Azi» and «Ieri», and compares nothing while Google is still counting", async () => {
+    const whole = await html({});
+    const chips = whole.slice(whole.indexOf('data-testid="seo-periods"'));
+    expect(chips.indexOf(ro.Admin.seo.period.today)).toBeGreaterThan(0);
+    expect(chips.indexOf(ro.Admin.seo.period.yesterday)).toBeLessThan(chips.indexOf(ro.Admin.seo.period["7d"]));
+    expect(whole).toContain('data-verdict="better"');
+    expect(whole).not.toContain("seo-counting");
+    state.incompleteFrom = "2000-01-01";
+    const partial = await html({});
+    state.incompleteFrom = null;
+    expect(partial).toContain('data-testid="seo-counting"');
+    expect(partial).not.toContain("data-verdict");
+  });
+
+  it("§NNN lists what can be improved: the search, its page and what helps", async () => {
+    const page = await html({ q: "altceva" });
+    const ideas = page.slice(page.indexOf('data-testid="seo-ideas"')).split("</table>")[0];
+    expect(ideas).toContain("/ro/admin/seo?by=page&amp;q=alergare&amp;qop=equals");
+    expect(ideas).toContain('href="https://club.example.org/ro/evenimente"');
+    expect(ideas).toContain(ro.Admin.seo.ideas.kinds.near);
+  });
+
   it("checks the address the link asks for and shows Google's verdict in words", async () => {
     state.inspected = [];
     const page = await html({ by: "page", inspect: "https://club.example.org/ro/evenimente" });
@@ -136,9 +163,9 @@ describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () =
   });
 
   it("§1126 cuts no table on a phone: past three columns a row is a block, every figure with its word where they take two lines", async () => {
-    // The totals, the results, the index check's facts and the sitemaps.
+    // The totals, the ideas, the results, the index check's facts and the sitemaps.
     const tables = phoneTables(await drawn({ by: "page", inspect: "https://club.example.org/ro/evenimente" }));
-    expect(tables.map((table) => table.columns).sort()).toEqual([2, 4, 5, 7]);
+    expect(tables.map((table) => table.columns).sort()).toEqual([2, 4, 5, 5, 7]);
     for (const table of tables) expect({ ...table, stacked: table.columns > 3, wordless: 0 }).toEqual(table);
   });
 });

@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import type { Env } from "@/shared/config/env";
-import { type SeoQuery, type SeoRow, type SeoTotals, seoFilterGroups, sortSeoRows } from "./query";
+import { type SeoIdea, type SeoIdeaRow, seoIdeas } from "./ideas";
+import { googleToday, parseSeoQuery, reachesFreshDays, type SeoQuery, type SeoRow, type SeoTotals, seoFilterGroups, sortSeoRows } from "./query";
 
 /**
  * «SEO» (`/admin/seo`): what Google Search Console knows of the club's site, read as the club's Google account, read-only
@@ -11,14 +12,17 @@ import { type SeoQuery, type SeoRow, type SeoTotals, seoFilterGroups, sortSeoRow
  * property (`sc-domain:`) of the host or of a domain it is a subdomain of, else a URL-prefix property of the base — so QA,
  * on a subdomain, reads the club's domain and no hostname is written here (BR-REQ-101-02).
  *
- * Three readers, each kept by `unstable_cache` so the page costs Google a handful of requests per question and the club's
+ * Four readers, each kept by `unstable_cache` so the page costs Google a handful of requests per question and the club's
  * database nothing: the view (a question from `query.ts`: totals, the breakdown's rows, the countries), six hours; one
- * address's place in Google's index (URL Inspection), an hour; the sitemaps Google was given, six hours. None throws: a
+ * address's place in Google's index (URL Inspection), an hour; the sitemaps Google was given and the ideas (`ideas.ts`), six
+ * hours. A view that reaches into the days Google has not settled asks for their figures so far, kept an hour (§NNN). None throws: a
  * missing variable, an account that does not see the site or a refusal is an answer with its reason.
  */
 
 /** How long a view and the sitemaps are kept: Search Console's figures change about once a day. */
 export const SEO_CACHE_SECONDS = 6 * 60 * 60;
+/** How long a view with days still being counted is kept: Google adds to them through the day. */
+export const SEO_FRESH_CACHE_SECONDS = 60 * 60;
 /** How long one address's index check is kept: Google's quota is 2 000 a day per property. */
 export const SEO_INSPECT_CACHE_SECONDS = 60 * 60;
 /** The most rows a breakdown asks for; the page shows the first `SEO_SHOWN_ROWS`, the CSV all of them. */
@@ -35,6 +39,8 @@ export type SeoView = {
   countries: string[];
   /** Both periods by the day, under the same filters, keyed `YYYY-MM-DD`: the line «Evoluția» draws (`trend.ts`). */
   trend: SeoRow[];
+  /** The first day Google is still counting, `YYYY-MM-DD`, or null when every day asked for is whole. */
+  incompleteFrom: string | null;
 };
 
 export type SeoInspection = {
@@ -146,16 +152,21 @@ async function connect(env: Credentials, fetchImpl: typeof fetch) {
   return { headers, property };
 }
 
-async function loadView(env: Credentials, query: SeoQuery, fetchImpl: typeof fetch): Promise<SeoView> {
+async function loadView(env: Credentials, query: SeoQuery, fetchImpl: typeof fetch, now: Date): Promise<SeoView> {
   const { headers, property } = await connect(env, fetchImpl);
+  const fresh = reachesFreshDays(query, now);
+  // Google says from which day its figures are partial on the question asked by the day.
+  let incompleteFrom: string | null = null;
   const ask = async (startDate: string, endDate: string, dimensions: string[], rowLimit: number, groups = seoFilterGroups(query)) => {
     const answer = await fetchImpl(`${API}/sites/${encodeURIComponent(property)}/searchAnalytics/query`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit, dimensionFilterGroups: groups }),
+      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit, dimensionFilterGroups: groups, ...(fresh && { dataState: "all" }) }),
     });
     if (!answer.ok) throw await refusal(answer);
-    return (((await answer.json()) as { rows?: ApiRow[] }).rows ?? []).map(row);
+    const body = (await answer.json()) as { rows?: ApiRow[]; metadata?: { first_incomplete_date?: string; firstIncompleteDate?: string } };
+    incompleteFrom ??= body.metadata?.first_incomplete_date ?? body.metadata?.firstIncompleteDate ?? null;
+    return (body.rows ?? []).map(row);
   };
 
   const compared = query.by !== "date";
@@ -186,6 +197,8 @@ async function loadView(env: Credentials, query: SeoQuery, fetchImpl: typeof fet
     rows: sortSeoRows(merged, query.sort, query.dir),
     countries: countries.map((c) => c.key),
     trend,
+    // Google's current day is partial whether or not the answer says so.
+    incompleteFrom: incompleteFrom ?? (query.to >= googleToday(now) ? googleToday(now) : null),
   };
 }
 
@@ -257,9 +270,28 @@ async function kept<T>(env: Credentials, key: string[], seconds: number, load: (
 }
 
 /** The view a question asks for; the address to inspect is not part of it. */
-export function readSeoView(env: Credentials, query: SeoQuery, fetchImpl: typeof fetch = fetch): Promise<SeoAnswer<SeoView>> {
+export function readSeoView(env: Credentials, query: SeoQuery, fetchImpl: typeof fetch = fetch, now: Date = new Date()): Promise<SeoAnswer<SeoView>> {
   const asked = { ...query, inspect: "" };
-  return kept(env, ["br-seo-view", JSON.stringify(asked)], SEO_CACHE_SECONDS, () => loadView(env, asked, fetchImpl));
+  const fresh = reachesFreshDays(asked, now);
+  return kept(env, [fresh ? "br-seo-view-fresh" : "br-seo-view-2", JSON.stringify(asked)], fresh ? SEO_FRESH_CACHE_SECONDS : SEO_CACHE_SECONDS, () => loadView(env, asked, fetchImpl, now));
+}
+
+async function loadIdeas(env: Credentials, window: { from: string; to: string }, fetchImpl: typeof fetch): Promise<SeoIdea[]> {
+  const { headers, property } = await connect(env, fetchImpl);
+  const answer = await fetchImpl(`${API}/sites/${encodeURIComponent(property)}/searchAnalytics/query`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ startDate: window.from, endDate: window.to, dimensions: ["query", "page"], rowLimit: SEO_ROW_LIMIT }),
+  });
+  if (!answer.ok) throw await refusal(answer);
+  const rows = ((await answer.json()) as { rows?: ApiRow[] }).rows ?? [];
+  return seoIdeas(rows.map((raw): SeoIdeaRow => ({ query: raw.keys?.[0] ?? "", page: raw.keys?.[1] ?? "", clicks: raw.clicks ?? 0, impressions: raw.impressions ?? 0, ctr: raw.ctr ?? 0, position: raw.position ?? 0 })));
+}
+
+/** «Ce poți îmbunătăți» (§NNN): always the last 28 settled days, whatever the page's filters — a day or two has too few searches to judge by. */
+export function readSeoIdeas(env: Credentials, now: Date, fetchImpl: typeof fetch = fetch): Promise<SeoAnswer<SeoIdea[]>> {
+  const { from, to } = parseSeoQuery({}, now);
+  return kept(env, ["br-seo-ideas", from, to], SEO_CACHE_SECONDS, () => loadIdeas(env, { from, to }, fetchImpl));
 }
 
 /** One address's place in Google's index, its messages in `language` (BCP-47). */

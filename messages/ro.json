@@ -11067,12 +11067,25 @@
       "title": "SEO",
       "intro": "Ce știe Google despre site: căutările în care a apărut, clicurile, paginile, țările. Alege perioada, filtrează, sortează după orice coloană și apasă un rând ca să intri în el.",
       "window": "Perioada aleasă, {days, plural, one {# zi} few {# zile} other {# de zile}}: {now}. Comparată cu perioada dinainte, la fel de lungă: {before}.",
-      "source": "Din Google Search Console, proprietatea {property}; fiecare întrebare e citită cel mult o dată la 6 ore.",
+      "source": "Din Google Search Console, proprietatea {property}; fiecare întrebare e citită cel mult o dată la 6 ore, iar cele cu zile din urmă o dată pe oră.",
+      "counting": "Google încă numără de la {from} încoace: cifrele sunt provizorii și mai cresc, deci nu le comparăm încă. La Google ziua începe pe la 10 dimineața, ora României.",
+      "ideas": {
+        "title": "Ce poți îmbunătăți",
+        "intro": "Căutările în care site-ul apare deja și o schimbare mică poate aduce mai mulți oameni; cele mai văzute, primele. Mereu din {period}, orice filtre ai ales sus.",
+        "empty": "Nicio căutare nu cere ceva acum: fie site-ul stă bine, fie apare încă de prea puține ori.",
+        "advice": "Ce ajută",
+        "kinds": {
+          "near": "Apare, dar prea jos. Pune cuvintele căutării în titlul și în textul paginii.",
+          "unpressed": "Apare sus, dar puțini apasă. Scrie un titlu și o descriere pentru căutare mai clare."
+        }
+      },
       "unconfigured": "Contul Google al clubului nu e legat de acest mediu: lipsesc GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET și GSC_OAUTH_REFRESH_TOKEN.",
       "noProperty": "Contul Google legat nu vede site-ul în Search Console.",
       "error": "Google nu a răspuns ({reason}). Pagina întreabă din nou la următoarea deschidere.",
       "period": {
         "label": "Perioada",
+        "today": "Azi",
+        "yesterday": "Ieri",
         "7d": "7 zile",
         "28d": "28 de zile",
         "3m": "3 luni",

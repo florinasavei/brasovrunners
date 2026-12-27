@@ -19,6 +19,7 @@ import {
   dayBefore,
   filtered,
   firstDirection,
+  googleToday,
   parseSeoQuery,
   SEO_DEVICES,
   SEO_DIMENSIONS,
@@ -34,7 +35,7 @@ import {
   seoCalendarPeriods,
   seoSearch,
 } from "@/modules/seo/query";
-import { inspectSeoUrl, keptInstead, readSeoSitemaps, readSeoView, SEO_SHOWN_ROWS } from "@/modules/seo/search-console";
+import { inspectSeoUrl, keptInstead, readSeoIdeas, readSeoSitemaps, readSeoView, SEO_SHOWN_ROWS } from "@/modules/seo/search-console";
 import { seoChange, seoTrend, type SeoTotalKey, type TrendPoint } from "@/modules/seo/trend";
 import { SeoChangeCell } from "@/modules/seo/ui/SeoChangeCell";
 import SeoFilterFields from "@/modules/seo/ui/SeoFilterFields";
@@ -109,10 +110,11 @@ export default async function SeoPage({ params, searchParams }: Props) {
   const path = getPathname({ locale, href: "/admin/seo" });
   const href = (change: Parameters<typeof seoSearch>[1] = {}, anchor = "") => `${path}${seoSearch(query, change)}${anchor}`;
 
-  const [answer, inspection, sitemaps] = await Promise.all([
+  const [answer, inspection, sitemaps, ideas] = await Promise.all([
     readSeoView(env, query),
     query.inspect ? inspectSeoUrl(env, query.inspect, locale === "ro" ? "ro" : "en-US") : Promise.resolve(null),
     readSeoSitemaps(env),
+    readSeoIdeas(env, now),
   ]);
 
   const count = (value: number) => format.number(Math.round(value));
@@ -165,6 +167,8 @@ export default async function SeoPage({ params, searchParams }: Props) {
 
   const view = answer.value;
   const compared = query.by !== "date";
+  /** The period's last days are still being counted (§NNN): set against whole ones they would always read «mai rău». */
+  const counting = view.incompleteFrom && query.to >= view.incompleteFrom ? view.incompleteFrom : "";
   const shown = view.rows.slice(0, SEO_SHOWN_ROWS);
   const exportParams = new URLSearchParams(seoSearch({ ...query, inspect: "" }).slice(1));
   exportParams.set("lang", locale);
@@ -212,7 +216,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
   /** A total's arrow (§1124). For the position a smaller number is the better one, so it points the way the site moved in the page. */
   const changeCell = (key: SeoTotalKey) => (
     <SeoChangeCell
-      change={seoChange(key, view.current[key], view.previous[key])}
+      change={counting ? null : seoChange(key, view.current[key], view.previous[key])}
       amount={(change) =>
         change.unit === "share"
           ? format.number(change.amount, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" })
@@ -253,10 +257,28 @@ export default async function SeoPage({ params, searchParams }: Props) {
     </Panel>
   );
 
+  /** A calendar chip is the reader's own two dates (`seoCalendarPeriods`): chosen while the period is exactly them. */
+  const calendarChip = (period: (typeof calendar)[number]) => {
+    const chosen = query.period === "custom" && query.from === period.from && query.to === period.to;
+    return (
+      <ChipLink
+        key={period.name}
+        href={href({ period: "custom", from: period.from, to: period.to })}
+        label={t(`seo.period.${period.name}`)}
+        active={chosen}
+        current={chosen ? "page" : undefined}
+        keepScroll
+      />
+    );
+  };
+  const oneDay = (period: (typeof calendar)[number]) => period.name === "today" || period.name === "yesterday";
+
   const filters = (
     <Panel glyph="seoFilters" title={t("seo.filters.title")} intro={t("seo.filters.intro")} id="filters" data-testid="seo-filters">
       <Stack spacing={2}>
         <Stack direction="row" sx={CHIPS_SX} role="group" aria-label={t("seo.period.label")} data-testid="seo-periods">
+          {/* The shortest first: «Azi», «Ieri», the rolling periods, then the calendar's weeks and months. */}
+          {calendar.filter(oneDay).map(calendarChip)}
           {SEO_PERIODS.filter((period) => period !== "custom" || (query.period === "custom" && !calendarChosen)).map((period) => (
             <ChipLink
               key={period}
@@ -267,20 +289,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
               keepScroll
             />
           ))}
-          {/* A calendar chip is the reader's own two dates (`seoCalendarPeriods`): chosen while the period is exactly them. */}
-          {calendar.map((period) => {
-            const chosen = query.period === "custom" && query.from === period.from && query.to === period.to;
-            return (
-              <ChipLink
-                key={period.name}
-                href={href({ period: "custom", from: period.from, to: period.to })}
-                label={t(`seo.period.${period.name}`)}
-                active={chosen}
-                current={chosen ? "page" : undefined}
-                keepScroll
-              />
-            );
-          })}
+          {calendar.filter((period) => !oneDay(period)).map(calendarChip)}
         </Stack>
         <Box component="form" method="get" action={path} role="search" aria-label={t("seo.filters.label")} data-testid="seo-filter-form">
           <Carried query={query} drop={["q", "qop", "p", "pop", "country", "device", "from", "to"]} />
@@ -303,8 +312,8 @@ export default async function SeoPage({ params, searchParams }: Props) {
                 value: query.device,
                 options: [{ value: "", label: t("seo.filters.deviceAll") }, ...SEO_DEVICES.map((device) => ({ value: device, label: t(`seo.devices.${device}`) }))],
               }}
-              from={{ label: t("seo.filters.from"), value: query.period === "custom" ? query.from : "", min: dayBefore(now, 486), max: dayBefore(now, 1) }}
-              to={{ label: t("seo.filters.to"), value: query.period === "custom" ? query.to : "", min: dayBefore(now, 486), max: dayBefore(now, 1) }}
+              from={{ label: t("seo.filters.from"), value: query.period === "custom" ? query.from : "", min: dayBefore(now, 486), max: googleToday(now) }}
+              to={{ label: t("seo.filters.to"), value: query.period === "custom" ? query.to : "", min: dayBefore(now, 486), max: googleToday(now) }}
             />
             <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
               <GlyphButton icon="filter" type="submit" variant="contained" sx={TAP_TARGET}>
@@ -321,7 +330,54 @@ export default async function SeoPage({ params, searchParams }: Props) {
         <Typography variant="body2" color="text.secondary" data-testid="seo-window">
           {t("seo.window", { now: span(query.from, query.to, "inline"), before: span(query.previousFrom, query.previousTo, "inline"), days })}
         </Typography>
+        {counting && (
+          <Alert severity="info" data-testid="seo-counting">
+            {t("seo.counting", { from: day(counting) })}
+          </Alert>
+        )}
       </Stack>
+    </Panel>
+  );
+
+  /** «Ce poți îmbunătăți» (§NNN): on its own 28 days, so a filter above never empties it. */
+  const month = parseSeoQuery({}, now);
+  const ideasPanel = ideas.ok && (
+    <Panel glyph="seoIdeas" title={t("seo.ideas.title")} intro={t("seo.ideas.intro", { period: span(month.from, month.to, "inline") })} id="ideas" data-testid="seo-ideas">
+      {ideas.value.length === 0 ? (
+        <Typography variant="body2">{t("seo.ideas.empty")}</Typography>
+      ) : (
+        <SeoFrame name="seo-ideas" label={t("seo.ideas.title")} phoneColumns={3} phoneLabels>
+          <TableHead>
+            <TableRow>
+              <TableCell>{t("seo.by.query")}</TableCell>
+              <TableCell sx={FIGURE_SX}>{t("seo.columns.impressions")}</TableCell>
+              <TableCell sx={FIGURE_SX}>{t("seo.columns.clicks")}</TableCell>
+              <TableCell sx={FIGURE_SX}>{t("seo.columns.position")}</TableCell>
+              <TableCell>{t("seo.ideas.advice")}</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {ideas.value.map((idea) => (
+              <TableRow key={idea.query} data-testid="seo-idea-row" data-kind={idea.kind}>
+                <TableCell sx={{ wordBreak: "break-word", minWidth: 160 }}>
+                  <MuiLink href={`${path}${seoSearch(month, { by: "page", query: { op: "equals", text: idea.query } })}`}>{idea.query}</MuiLink>
+                  <Typography component="span" variant="caption" sx={{ display: "block" }}>
+                    <MuiLink href={idea.page} target="_blank" rel="noopener" color="text.secondary">
+                      {shownPath(idea.page)}
+                    </MuiLink>
+                  </Typography>
+                </TableCell>
+                {figureCell("impressions", count(idea.impressions))}
+                {figureCell("clicks", count(idea.clicks))}
+                {figureCell("position", place(idea.position))}
+                <TableCell data-label={t("seo.ideas.advice")} sx={{ gridColumn: "1 / -1" }}>
+                  {t(`seo.ideas.kinds.${idea.kind}`)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </SeoFrame>
+      )}
     </Panel>
   );
 
@@ -482,6 +538,8 @@ export default async function SeoPage({ params, searchParams }: Props) {
 
       {trendPanel}
 
+      {ideasPanel}
+
       <Panel glyph="seoResults" title={t("seo.results.title")} intro={t("seo.results.intro")} id="results" data-testid="seo-results">
         <Stack spacing={2}>
           <Stack direction="row" sx={CHIPS_SX} role="group" aria-label={t("seo.results.title")} data-testid="seo-breakdowns">
@@ -531,7 +589,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
                     {figureCell("ctr", row.impressions > 0 ? rate(row.ctr) : "–")}
                     {figureCell("position", row.impressions > 0 ? place(row.position) : "–")}
                     {compared && figureCell("previousClicks", count(row.previousClicks ?? 0))}
-                    {compared && figureCell("change", format.number(Math.round(row.clicks - (row.previousClicks ?? 0)), { signDisplay: "exceptZero" }))}
+                    {compared && figureCell("change", counting ? "–" : format.number(Math.round(row.clicks - (row.previousClicks ?? 0)), { signDisplay: "exceptZero" }))}
                   </TableRow>
                 ))}
               </TableBody>
