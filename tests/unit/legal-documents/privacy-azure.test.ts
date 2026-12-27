@@ -21,3 +21,20 @@ describe("§1125 the notice covers the move to Azure", () => {
     expect(t).toContain(backups);
   });
 });
+
+/**
+ * §1145 — «Poze private»: the notice says that the originals are kept, what a camera leaves in them, who sees them, where they are and when a
+ * deleted one is gone — the week `infra/pictures.bicep` keeps it (`scripts/infra.test.ts` holds that one).
+ */
+describe("§1145 the notice describes the club's private archive of photographs", () => {
+  it.each([
+    ["ro", privacyNoticeRo, "într-o arhivă privată", "le văd doar administratorii clubului", "arhiva privată de fotografii a clubului, în Varșovia (secțiunea 4)", "una ștearsă din arhiva privată (secțiunea 4) mai poate fi readusă șapte zile"],
+    ["en", privacyNoticeEn, "in a private archive", "only the club's administrators see them", "the club's private archive of photographs, in Warsaw (section 4)", "one deleted from the private archive (section 4) can be brought back for seven days"],
+  ] as const)("%s: in sections 4, 6 and 7", (_locale, body, kept, seen, where, gone) => {
+    const section = (number: number) => body.sections.find((s) => s.heading?.startsWith(`${number}. `))?.paragraphs.join("\n") ?? "";
+    expect(section(4)).toContain(kept);
+    expect(section(4)).toContain(seen);
+    expect(section(6)).toContain(where);
+    expect(section(7)).toContain(gone);
+  });
+});

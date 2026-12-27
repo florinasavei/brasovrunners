@@ -36,6 +36,9 @@ param visits bool = false
 @description('A place for pictures on Azure beside Cloudflare\'s (SETUP.md § 53). Needs visits: the site writes there as that identity.')
 param pictures bool = false
 
+@description('The club\'s private photographs, the files as they came, for the site\'s Administrators alone (SETUP.md § 54). Needs visits, as above.')
+param privatePhotos bool = false
+
 @description('Names that were given before this file existed. A new copy leaves it empty.')
 param before { deployRight: string?, visitsRight: string?, databaseDoor: string? } = {}
 
@@ -100,6 +103,19 @@ module store 'pictures.bicep' = if (pictures && visits) {
     environment: environment
     location: location
     writerName: names.reader
+    tags: tags
+  }
+}
+
+module archive 'pictures.bicep' = if (privatePhotos && visits) {
+  scope: group
+  dependsOn: [counter]
+  params: {
+    club: club
+    environment: environment
+    location: location
+    writerName: names.reader
+    private: true
     tags: tags
   }
 }

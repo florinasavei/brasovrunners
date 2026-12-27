@@ -7824,6 +7824,31 @@
         "text": "The page's text"
       }
     },
+    "privatePhotos": {
+      "title": "Private photos",
+      "intro": "The original files, at the quality they were taken in. Only administrators see them; nothing here appears on the site.",
+      "introMore": "They are kept on Azure, in Warsaw, with no public access.\n– A deleted photo can be brought back for 7 days.\n– If somebody asks not to appear any more, delete their photos here too.",
+      "notReady": "The archive of private photos is not set up in this environment.",
+      "unread": "Azure did not answer. Reload the page in a minute.",
+      "albumName": "Album name",
+      "albumNameHelp": "For example “Happy Monday, winter”. If the album exists already, the photos are added to it.",
+      "albumNameFirst": "Write the album's name first.",
+      "failed": "Could not upload: {names}. JPG, PNG and WebP are accepted, at most {max} MB each.",
+      "columnAlbum": "Album",
+      "columnSize": "Size",
+      "columnLastAdded": "Last added",
+      "empty": "There is no private album yet.",
+      "albumEmpty": "The album has no photos.",
+      "back": "All private albums",
+      "figures": "Photos: {count} · {size}",
+      "facts": "{width} × {height} px · {size}",
+      "small": "Small copy",
+      "smallHelp": "Under {limit} px on the long side: most likely a reduced copy (WhatsApp, a preview), not the original. It looks soft in a post.",
+      "open": "Open the original: {name}",
+      "download": "Download",
+      "deleteBody": "“{name}” leaves the archive. It can be brought back for 7 days.",
+      "deleteAlbumBody": "“{album}” leaves the archive with everything in it (photos: {count}). It can be brought back for 7 days."
+    },
     "pictures": {
       "title": "Pictures",
       "intro": "Every picture uploaded, with where each one is used. One unused for 7 days deletes itself; one in use cannot be deleted from here.",

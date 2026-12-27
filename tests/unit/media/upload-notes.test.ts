@@ -15,14 +15,15 @@ const read = (...parts: string[]) => readFileSync(path.join(process.cwd(), ...pa
 describe("BR-REQ-054-01 the album uploader's lines describe the same photo (§437)", () => {
   it("clears the stored facts at the start of each file, not once before the loop", () => {
     const uploader = read("src", "modules", "content", "gallery", "ui", "PhotoUploader.tsx");
-    const loop = uploader.indexOf("for (const [index, file] of list.entries()) {");
-    expect(loop).toBeGreaterThan(-1);
-    const clear = uploader.indexOf("setLastStored(null);", loop);
-    const firstTry = uploader.indexOf("try {", loop);
-    expect(clear).toBeGreaterThan(loop);
-    expect(clear).toBeLessThan(firstTry);
-    // And nowhere before the loop: a clear there alone is the defect.
-    expect(uploader.slice(0, loop)).not.toContain("setLastStored(null);");
+    // What is done for each file, handed to the one loop of uploads (`useUploadRun`, §1145).
+    const each = uploader.indexOf("await start(Array.from(files), async (file) => {");
+    expect(each).toBeGreaterThan(-1);
+    const clear = uploader.indexOf("setLastStored(null);", each);
+    const work = uploader.indexOf("const body = new FormData();", each);
+    expect(clear).toBeGreaterThan(each);
+    expect(clear).toBeLessThan(work);
+    // And nowhere before it: a clear there alone is the defect.
+    expect(uploader.slice(0, each)).not.toContain("setLastStored(null);");
   });
 
   it("the upload routes' ceiling note counts «Originală»'s encodes", () => {

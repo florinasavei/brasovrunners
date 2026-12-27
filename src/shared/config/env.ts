@@ -278,6 +278,11 @@ export const envSchema = z
      * bucket, and «Azure» beside an upload is greyed. A value of the wrong shape counts as unset.
      */
     AZURE_PICTURES_BASE_URL: z.string().trim().pipe(z.url({ protocol: /^https$/ })).optional().catch(undefined),
+    /**
+     * «Poze private» (§1145; `SETUP.md` §54): the club's own originals, in a container of another account that is open to nobody but the
+     * site's identity. The container's whole address and no secret. Without it the page says that the archive is not set up here.
+     */
+    AZURE_PRIVATE_PHOTOS_BASE_URL: z.string().trim().pipe(z.url({ protocol: /^https$/ })).optional().catch(undefined),
 
     /**
      * Cloudflare Turnstile on the public registration form (`DECISIONS.md` §97). Both or

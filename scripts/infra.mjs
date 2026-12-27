@@ -93,7 +93,7 @@ const known = (name) => process.env[name] || fail(`${name} is not in .env.local,
 
 /** What Azure gives by itself and reports although the file leaves it alone, the one number it knows only as it runs: whose a right is,
  * and the text of a portal page, which it never gives back (`overview.bicep` carries a mark of it in a tag). */
-const NOT_A_CHANGE = /flexibleServers\S+ {2}properties\.(replica|replicationRole|dataEncryption|storage\.(iops|type))$|siteConfig\.netFrameworkVersion$|roleAssignments\S+ {2}properties\.principalId$|workbooks\S+ {2}properties\.serializedData$/;
+const NOT_A_CHANGE = /flexibleServers\S+ {2}properties\.(replica|replicationRole|dataEncryption|storage\.(iops|type))$|siteConfig\.netFrameworkVersion$|roleAssignments\S+ {2}properties\.principalId$|workbooks\S+ {2}properties\.serializedData$|storageAccounts\S+ {2}properties\.(deleteRetentionPolicy\.allowPermanentDelete|defaultEncryptionScope|denyEncryptionScopeOverride)$/;
 
 /**
  * Azure's answer to «what would change», as lines. The site's configuration it cannot see: `running` is that, read apart. What it cannot
