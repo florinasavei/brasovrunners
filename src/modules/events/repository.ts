@@ -825,7 +825,7 @@ export async function findPublishedEventBySlug<T extends Record<string, unknown>
   audience: EventAudience = "public",
 ) {
   const [row] = await db
-    .select(UNDATED_PUBLIC_COLUMNS)
+    .select({ ...UNDATED_PUBLIC_COLUMNS, seriesDate: sql<boolean>`${events.repeatOf} IS NOT NULL` })
     .from(events)
     .innerJoin(eventTranslations, eq(eventTranslations.eventId, events.id))
     .where(and(audience === "members" ? publishedForMembersIn(locale) : publishedAnyDateIn(locale), eq(eventTranslations.slug, slug)))
@@ -894,12 +894,14 @@ export async function listPublishedEventAddresses(db: Database, locale: Locale) 
 
 /** An event's page as it reads: its date is null while it is to be announced (§533). */
 type PublicEventPageRow = NonNullable<Awaited<ReturnType<typeof findPublishedEventBySlug>>>;
-export type PublicEventPage = Omit<PublicEventPageRow, "announcedDay"> & {
+export type PublicEventPage = Omit<PublicEventPageRow, "announcedDay" | "seriesDate"> & {
   /**
    * The day alone, `YYYY-MM-DD`, when only the time is to be announced (§533). Optional because only
    * this read carries it: a listing row (`PublicEvent`) is dated, and is an event page as it is.
    */
   announcedDay?: string | null;
+  /** A later date of a run that repeats (§122), whose words are the run's own: its head says which day it is (§1147). As optional. */
+  seriesDate?: boolean;
 };
 
 /**

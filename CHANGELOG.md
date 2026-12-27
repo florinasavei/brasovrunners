@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.13-2026-12-27
+
+- **What a search engine reads of the site** — Google is told the club's name instead of showing the bare domain; the Romanian and the English pages link each other directly; every later date of a weekly run says its day in its title; the gallery's albums are in the page itself; albums and legal texts have a description; «Despre noi» and «Unelte» are shared with a picture; a weekly run's album leads to the run's own page; after a release every page is opened once, so no visitor waits for it to be made; and on a phone the note about cookies is three short lines, so a page counts as shown at 0.9 seconds and not at 4. §1147.
 ## BR-V6.12-2026-12-27
 
 - **A deleted private album no longer says «definitiv»** — «Poze private» answers «Albumul privat a fost șters.»: its photographs can be brought back for seven days, so the gallery's sentence was wrong there. §1146.

@@ -61,6 +61,27 @@ export function sportsOrganizationJsonLd(name: string, url: string) {
 }
 
 /**
+ * The site's own name, which a search engine prints above every result (BR-REQ-052-02 criterion 1; §1147): without this block
+ * Google wrote the bare domain there. It reads the block on the home page alone, at the domain's root, and follows the root's
+ * redirect — so the page the root leads to carries it: the listing, or the home page while «Pagina principală» is on.
+ *
+ * `url` is therefore the bare root, as Google asks for a site's name, and not the listing as the club's block above. The other
+ * names are what it may fall back to, in this order: the club's short name, then the domain.
+ */
+export function webSiteJsonLd(name: string) {
+  const root = new URL("/", env.APP_BASE_URL);
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${env.APP_BASE_URL}/#website`,
+    name,
+    alternateName: [CLUB_SHORT_NAME, root.hostname],
+    url: root.href,
+    publisher: { "@id": clubId() },
+  };
+}
+
+/**
  * The association behind the club, as a search engine or an assistant reads it (§1062; the owner, 2026-12-02: «vreau să
  * antrenez AI-ul ca să zică exact despre BVR și asociația sportivă»): its legal name and CIF from the variables the identity
  * line reads (`CLUB_LEGAL_NAME`, `CLUB_REGISTRATION_NUMBER`, §565), the day it was founded, who founded the club and its

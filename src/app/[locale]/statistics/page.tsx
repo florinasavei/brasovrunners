@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { pageAlternates, staticRouteUrl, staticRouteUrls } from "@/modules/seo/alternates";
+import { siteShareImages } from "@/modules/seo/share-image";
 import { shownStatistics } from "@/modules/site-visits/shown-statistics";
 import { statisticsOnSite } from "@/modules/site-visits/statistics-on-site";
 import SiteStatistics from "@/modules/site-visits/ui/SiteStatistics";
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: staticRouteUrl(env.APP_BASE_URL, "/statistics", locale),
       locale: locale === "en" ? "en_GB" : "ro_RO",
       type: "website",
+      images: siteShareImages(env.APP_BASE_URL, locale),
     },
   };
 }
