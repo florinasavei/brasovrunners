@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.11-2026-12-27
+
+- **«Poze private» — the club's original photographs, kept whole** — «Galerie» has a third tab, for the Administrators alone: albums of the files as they came off the phone, up to 25 MB each, given back byte for byte, with a mark on the ones that are only a small copy. They are on Azure, open to nobody else, and a deleted one can be brought back for seven days. The privacy notice's template says so: the club approves it before pictures of people go in. §1145.
 ## BR-V6.10-2026-12-27
 
 - **«Galerie» by event, one album for a whole series, two pictures in a text** — the gallery has a section per event, the race's name once above its albums; an album linked to one Monday is on every Monday's page and on the run's card; a second picture goes after the first instead of taking its place; and Google's description of an event no longer ends with its picture's words. §1144.

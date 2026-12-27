@@ -18,7 +18,7 @@ export type UploadProgressLabels = {
 
 /**
  * Photos sent one after another, a request each, so that one that fails is one that is named and the rest go on: the gallery's uploader
- * and the private archive's (§NNN). `send` answers whether the photo was taken; one that throws was not. The run gives back the names
+ * and the private archive's (§1145). `send` answers whether the photo was taken; one that throws was not. The run gives back the names
  * that failed.
  */
 export function useUploadRun() {

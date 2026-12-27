@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.10-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.11-2026-12-27 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.10-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.11-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33598,3 +33598,23 @@ Baseline `BR-V6.09-2026-12-27`.
 **Refused.** A field of its own for the series, or ticking the dates of an album: the title and type already say it, and every week's new date would have to be ticked by hand. A closed fold per event: with a handful of albums it would hide what the page is for.
 
 Baseline `BR-V6.10-2026-12-27`.
+
+## 1145. The club keeps its original photographs whole, in private albums on Azure that only its Administrators open («Poze private»)
+
+**The owner, 2026-12-27**, of a post that had gone out from 1072-pixel previews, the originals being nowhere at hand: «calitatea pozei pare cam slabă… ce putem face?», and then «de aia vreau să faci acele albume private în blob în Azure, ca să am poze pentru Happy Monday și orice am nevoie»; and, told its price and the sentence it needs in the privacy notice: «Do it».
+
+**What was there.** The gallery keeps what the public is shown: a picture is drawn smaller in the browser, made again by the server, and put where anybody may open it by its address (§66, §414, §1142). The files themselves stayed on phones and in chats, and what came out of those was a preview.
+
+**Decision, what it is.** «Galerie» has a third tab, «Poze private»: albums of the files as they came, JPEG, PNG or WebP, up to 25 MB each, sent and kept byte for byte with what the camera wrote in them. An album is its name: it is there while it has a photograph, and the name of one that exists adds to it. The page draws a 640-pixel copy made at the upload and gives the file back under its own name. A photograph under 2,048 pixels on its long side is marked «Copie mică»: it is what a messenger or a preview hands out, and it comes out blurred in a post. One file sent twice is kept once; two cameras' files of the same name are two.
+
+**Decision, who.** The Administrators alone (`canKeepPrivatePhotos`): an original holds every face whole and often the hour and the place. The tab, the page, the two deletions and the one route that takes and hands out every file each ask it (BR-REQ-060-01); no public page, email or link names a file.
+
+**Decision, where.** A storage account of its own on Azure, in Warsaw beside the site, closed to the public at the account and at the container, with no key: only the site's own identity has a right in it. It is not the container of §1142, so that no setting of the public one can ever open it. A deleted file can be brought back for seven days. About 2 cents a gigabyte a month, from the club's credit. Production's was made on 2026-12-27 from `infra/pictures.bicep`, alone, so that nothing else of the live site changed; QA has none, and its page says so (`SETUP.md` §54).
+
+**Decision, no table.** An album is the first part of its photographs' addresses, and a photograph's pixels are written beside it on Azure, so Azure's own list is the one truth about what is kept: no migration, nothing to keep in step, no sweep.
+
+**Decision, the notice.** The template's section 4 says what is kept, why and who sees it, section 6 that Microsoft keeps it in Warsaw, section 7 when a deleted one is gone. The club approves it before pictures of people go in; no code waits for it, as none does for the gallery's own.
+
+**Refused.** A public container with addresses nobody could guess, as the site's pictures have: a link that was sent on once works for whoever has it, for good. Links of Azure's own that last an hour, for the same reason, and because the page would hand out a new one for every picture it draws. Private albums inside the gallery's own list, one press away from «Publică». Renaming an album, and the whole of one as an archive to download, until somebody misses them.
+
+Baseline `BR-V6.11-2026-12-27`.

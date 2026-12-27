@@ -60,7 +60,7 @@ export const ORIGINAL_WEB_MAX = 6000;
 export const BROWSER_SEND_BYTES = 4 * 1024 * 1024;
 
 /**
- * The heaviest original «Poze private» takes (§NNN): sent and kept as it is, never shrunk. A 50-megapixel camera's JPEG is 15–25 MB, and
+ * The heaviest original «Poze private» takes (§1145): sent and kept as it is, never shrunk. A 50-megapixel camera's JPEG is 15–25 MB, and
  * the site's server holds one whole while its small copy is drawn.
  */
 export const MAX_ORIGINAL_BYTES = 25 * 1024 * 1024;

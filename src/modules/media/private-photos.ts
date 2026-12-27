@@ -8,7 +8,7 @@ import { MAX_ORIGINAL_BYTES } from "./limits";
 import { azureContainer } from "./storage";
 
 /**
- * «Poze private» (§NNN): the club's photographs as they came out of the camera or the phone, in albums only its Administrators open
+ * «Poze private» (§1145): the club's photographs as they came out of the camera or the phone, in albums only its Administrators open
  * (`canKeepPrivatePhotos`), so that a post never again starts from a preview's pixels. The gallery's own pictures are another thing: made
  * light for the public and shown to anybody (`storage.ts`).
  *

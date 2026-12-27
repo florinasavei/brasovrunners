@@ -15,7 +15,7 @@ const read = (...parts: string[]) => readFileSync(path.join(process.cwd(), ...pa
 describe("BR-REQ-054-01 the album uploader's lines describe the same photo (§437)", () => {
   it("clears the stored facts at the start of each file, not once before the loop", () => {
     const uploader = read("src", "modules", "content", "gallery", "ui", "PhotoUploader.tsx");
-    // What is done for each file, handed to the one loop of uploads (`useUploadRun`, §NNN).
+    // What is done for each file, handed to the one loop of uploads (`useUploadRun`, §1145).
     const each = uploader.indexOf("await start(Array.from(files), async (file) => {");
     expect(each).toBeGreaterThan(-1);
     const clear = uploader.indexOf("setLastStored(null);", each);

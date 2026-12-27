@@ -211,7 +211,7 @@ async function encodeLadder(
 }
 
 /**
- * A photograph of the private archive (§NNN): what it is, its pixels the way up it is looked at, and the small copy its album draws. The
+ * A photograph of the private archive (§1145): what it is, its pixels the way up it is looked at, and the small copy its album draws. The
  * file itself is only read: what the archive keeps is the bytes that came.
  */
 export async function describeOriginal(input: Buffer): Promise<{ contentType: string; width: number; height: number; preview: Buffer }> {

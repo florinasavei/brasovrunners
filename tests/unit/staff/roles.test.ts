@@ -708,7 +708,7 @@ describe("BR-REQ-060-01 every capability × every role", () => {
     canWorkTheDesk: /*        */ [false, true, true, true, true, true, true],
     // §1097: «PR Kit» — the Organizer and the Administrators (the owner, 2026-12-09).
     canOpenPrKit: /*          */ [false, false, false, true, false, true, true],
-    // §NNN: «Poze private», the club's originals — the Administrators alone.
+    // §1145: «Poze private», the club's originals — the Administrators alone.
     canKeepPrivatePhotos: /*  */ [false, false, false, false, false, true, true],
     // «SEO»: Search Console's figures — the Organizer and the Administrators, as «PR Kit» (the owner, 2026-12-11).
     canReadSeo: /*            */ [false, false, false, true, false, true, true],

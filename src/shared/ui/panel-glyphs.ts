@@ -301,7 +301,7 @@ export const PANEL_GLYPHS = {
   limits: DataUsageIcon,
   jobs: UpdateIcon,
   pictures: ImageIcon,
-  // «Galerie»' three tabs (§813): the albums, every stored picture above, and the originals nobody else sees (§NNN).
+  // «Galerie»' three tabs (§813): the albums, every stored picture above, and the originals nobody else sees (§1145).
   albums: PhotoAlbumIcon,
   privatePhotos: LockIcon,
   translation: TranslateIcon,

@@ -205,7 +205,7 @@
  * `{{teamPage}}` in section 4 (§459) is the team page's name in the reader's language and the
  * marker `/admin/tasks` reads: a notice that names it describes the page's cards and photographs.
  *
- * **The club's private archive of photographs (§NNN; the owner, 2026-12-27: «vreau să faci acele albume private în blob în Azure, ca să
+ * **The club's private archive of photographs (§1145; the owner, 2026-12-27: «vreau să faci acele albume private în blob în Azure, ca să
  * am poze pentru Happy Monday»).** Section 4 has a paragraph of its own for «Galerie» → «Poze private»: the original files, with what the
  * camera wrote in them, on no page of the site and seen by the Administrators alone, on the legitimate interest of the paragraph above it.
  * Section 6's entry for Microsoft names the archive and its place, section 7 says when a deleted one is gone (the week of

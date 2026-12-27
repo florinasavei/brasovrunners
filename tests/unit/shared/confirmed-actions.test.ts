@@ -197,7 +197,7 @@ export const CONFIRMED_ACTIONS: Readonly<Record<string, readonly string[]>> = {
   deletePhotoAction: [],
   deleteAlbumAction: [],
   deletePictureAction: [],
-  // «Poze private» (§NNN): a photograph and a whole album out of the club's archive.
+  // «Poze private» (§1145): a photograph and a whole album out of the club's archive.
   deletePrivatePhotoAction: [],
   deletePrivateAlbumAction: [],
   transitionPageAction: [],

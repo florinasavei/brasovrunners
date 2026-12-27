@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.10-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.11-2026-12-27 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V6.10-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.11-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -4340,7 +4340,7 @@ One file that is not a picture (§718): the GPX of an event's «Traseul», uploa
 same header in the local and fake modes. It is no `media_assets` row, so the sweep never sees it;
 the event's save deletes it once no event row names its key.
 
-**The club's private photographs** («Galerie» → «Poze private», §NNN) are the one place where the original file is kept, whole and with
+**The club's private photographs** («Galerie» → «Poze private», §1145) are the one place where the original file is kept, whole and with
 what the camera wrote in it: `modules/media/private-photos.ts`, in an Azure container of its own that is open to nobody but the site's
 identity (`infra/pictures.bicep` with `private`), never in the bucket or the container the public pictures are read from. A file leaves it
 only through `/api/admin/private-photos`, which asks `canKeepPrivatePhotos` (the Administrators) on every request; no public page, email or

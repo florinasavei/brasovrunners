@@ -179,7 +179,7 @@ export async function deletePictureAction(_previous: FormOutcome | null, form: F
   return backTo(path, { saved: "deleted" });
 }
 
-/** «Poze private» (§NNN): one photograph out of the archive, and back to the album it was in. */
+/** «Poze private» (§1145): one photograph out of the archive, and back to the album it was in. */
 export async function deletePrivatePhotoAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
   const album = text(form, "album");
   return privateOutcome(form, "photoRemoved", { pathname: "/admin/gallery/private", query: { album } }, async () => {

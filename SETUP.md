@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.10-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.11-2026-12-27 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.10-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.11-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -3097,7 +3097,7 @@ Cloudflare beside an upload is enough. Pictures already stored stay where they a
 ## 54. Poze private — the club's originals on Azure, for its Administrators alone
 
 «Galerie» → «Poze private» keeps photographs as they came off the phone or the camera, album by album, so that a post or a poster starts from all
-their pixels (`DECISIONS.md` §NNN). Nothing there is on the site: the place is open to nobody, and the site hands a file out only to an
+their pixels (`DECISIONS.md` §1145). Nothing there is on the site: the place is open to nobody, and the site hands a file out only to an
 Administrator who is signed in. About 2 cents a gigabyte a month, from the club's credit. **Production has its place since 2026-12-27**; QA has
 none, and its page says so.
 

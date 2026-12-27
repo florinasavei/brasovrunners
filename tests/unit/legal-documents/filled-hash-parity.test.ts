@@ -41,7 +41,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose again (§1138): one paragraph more in section 10, right after the visits' own — the town a visit comes from, for which
   // the reader's address goes to Azure alone and is deleted there (`{{visitPlaces}}`); «Atât.» out of the visits' own, and the address
   // beside Microsoft in section 6.
-  // And on purpose again (§NNN): the club's private archive of photographs — a paragraph in section 4, its place beside Microsoft in
+  // And on purpose again (§1145): the club's private archive of photographs — a paragraph in section 4, its place beside Microsoft in
   // section 6, when a deleted one is gone in section 7.
   PRIVACY_NOTICE: {
     ro: "7b936b3bd72e59ab5b993d708828637135a4003714f74da4fc20fc4357329d1c",

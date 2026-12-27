@@ -1032,7 +1032,7 @@ export function canOpenPrKit(subject: StaffSubject): boolean {
 }
 
 /**
- * **«Poze private» (§NNN)** — the club's originals, the faces whole and the hour and place a camera writes in its files still in them: the
+ * **«Poze private» (§1145)** — the club's originals, the faces whole and the hour and place a camera writes in its files still in them: the
  * Administrators', whoever else works in the gallery. The tab, the page, its two deletions and the route that takes and hands out every
  * file each ask it (BR-REQ-060-01).
  */
@@ -1240,7 +1240,7 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  *                                             volunteers as one list (§839); the verbs ask again
  *     checkin        canWorkTheDesk           `admin/checkin/page.tsx` — every role, on purpose; its
  *                                             «Adaugă pe cineva» asks `canEnterAtDesk` (§1025)
- *     gallery        canReadContent           `admin/gallery/page.tsx`; its «Poze private» asks `canKeepPrivatePhotos` (§NNN)
+ *     gallery        canReadContent           `admin/gallery/page.tsx`; its «Poze private» asks `canKeepPrivatePhotos` (§1145)
  *     pages          isEditorial              `admin/pages/page.tsx`
  *     newsletter     canSendNewsletter        `admin/newsletter/page.tsx` — the subscribers and the
  *                                             composer (§445); withdrawing an address asks

@@ -6,7 +6,7 @@ import { confirmDialog } from "./support/confirm";
 import { hydrated, signIn } from "./support/featured-event";
 
 /**
- * BR-REQ-054-01 (§NNN) — «Poze private» through the browser: the file that comes back is the one that went up, byte for byte, which the
+ * BR-REQ-054-01 (§1145) — «Poze private» through the browser: the file that comes back is the one that went up, byte for byte, which the
  * gallery's own uploader, drawing its copy first, cannot promise. The archive of a test server is its memory, so one test does all of it.
  */
 test("BR-REQ-054-01 a private album: photographs up, one back byte for byte, one deleted, then the album", async ({ page, playwright, baseURL }) => {

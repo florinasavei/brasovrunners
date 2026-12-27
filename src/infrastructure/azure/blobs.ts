@@ -7,7 +7,7 @@ import { azureProof, azureToken } from "./identity";
  * Reading asks for no token: the container's files are public one by one, as the bucket's are, and nobody can list them. So a host that
  * carries no identity of its own (Vercel's spare) still shows every picture, and only cannot take a new one.
  *
- * The club's private photographs (§NNN) are in a container of their own that is open to nobody: `readBlob` and `listBlobs` ask as the site.
+ * The club's private photographs (§1145) are in a container of their own that is open to nobody: `readBlob` and `listBlobs` ask as the site.
  */
 export type BlobContainer = {
   /** `https://<account>.<Azure's host>/<container>`, from `AZURE_PICTURES_BASE_URL` or `AZURE_PRIVATE_PHOTOS_BASE_URL`: no host of Azure's is written here. */
@@ -43,7 +43,7 @@ async function token(container: BlobContainer, what: string, signal: AbortSignal
 
 const withoutSlash = (base: string) => base.replace(/\/+$/, "");
 
-/** Each part of the key as an address writes it: a private photograph keeps the name it came with, spaces and accents included (§NNN). */
+/** Each part of the key as an address writes it: a private photograph keeps the name it came with, spaces and accents included (§1145). */
 export function blobUrl(base: string, key: string): string {
   return `${withoutSlash(base)}/${key.split("/").map(encodeURIComponent).join("/")}`;
 }
@@ -108,7 +108,7 @@ export async function getBlob(base: string, key: string, fetchImpl: typeof fetch
   }
 }
 
-/** A file of a private container, read as the site itself (§NNN); null when there is none. */
+/** A file of a private container, read as the site itself (§1145); null when there is none. */
 export async function readBlob(container: BlobContainer, key: string, fetchImpl: typeof fetch = fetch): Promise<{ body: Buffer; contentType: string } | null> {
   const answer = await signed(container, blobUrl(container.base, key), "give a picture", { method: "GET" }, fetchImpl);
   if (answer.status === 404) return null;
@@ -123,7 +123,7 @@ const ENTITIES: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": '
 const inside = (xml: string, element: string) =>
   (new RegExp(`<${element}>([^<]*)</${element}>`).exec(xml)?.[1] ?? "").replace(/&(lt|gt|quot|apos|amp);/g, (entity) => ENTITIES[entity]);
 
-/** Every file whose key begins so (§NNN), however many they are: Azure names five thousand at a time and says where to go on from. */
+/** Every file whose key begins so (§1145), however many they are: Azure names five thousand at a time and says where to go on from. */
 export async function listBlobs(container: BlobContainer, prefix: string, fetchImpl: typeof fetch = fetch): Promise<ListedBlob[]> {
   const found: ListedBlob[] = [];
   let next = "";

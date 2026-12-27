@@ -8,7 +8,7 @@ import { DomainError } from "@/shared/errors/domain-error";
 import { withClientWords } from "../../helpers/client-words";
 
 /**
- * BR-REQ-060-01, BR-REQ-054-01 (§NNN) — who gets into «Poze private»: an Administrator, asked again by the page, by the route that takes
+ * BR-REQ-060-01, BR-REQ-054-01 (§1145) — who gets into «Poze private»: an Administrator, asked again by the page, by the route that takes
  * and hands out every file, and by the two deletions. The store is the one the tests keep in memory.
  */
 const state = vi.hoisted(() => ({ role: "ADMIN" as string | null, redirected: "" }));
@@ -76,7 +76,7 @@ beforeEach(async () => {
   for (const { album } of await listPrivateAlbums()) await deletePrivateAlbum(album);
 });
 
-describe("the door of «Poze private» (§NNN)", () => {
+describe("the door of «Poze private» (§1145)", () => {
   it("is shut to everybody but an Administrator, wherever it is tried", async () => {
     const [kept] = [await (await send("Happy Monday", "IMG_1.jpg", await photo(300, 200))).json()];
     for (const role of ["MEMBER", "CONTRIBUTOR", "COPYWRITER", "MODERATOR", "DEV", null]) {
@@ -135,7 +135,7 @@ describe("the door of «Poze private» (§NNN)", () => {
   });
 });
 
-describe("the page «Poze private» (§NNN)", () => {
+describe("the page «Poze private» (§1145)", () => {
   it("lists the albums, each a link to its own photographs, and offers a new one", async () => {
     expect(await draw()).toContain(ro.Admin.privatePhotos.empty);
     await send("A & B", "a.jpg", await photo(300, 200));
@@ -177,7 +177,7 @@ describe("the page «Poze private» (§NNN)", () => {
   });
 });
 
-describe("where the archive cannot be read (§NNN)", () => {
+describe("where the archive cannot be read (§1145)", () => {
   const was = { ...env };
   afterEach(() => {
     Object.assign(env, was);

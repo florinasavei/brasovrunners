@@ -151,7 +151,7 @@ describe("infra/: what must never be written there (§1130)", () => {
     expect(code("pictures.bicep"), "how long a deleted private photograph can be brought back").toContain("private ? { enabled: true, days: 7 } : { enabled: false }");
   });
 
-  it("the private photographs are open to nobody, at the account and at the container, and their account is never the public one (§NNN)", () => {
+  it("the private photographs are open to nobody, at the account and at the container, and their account is never the public one (§1145)", () => {
     const place = code("pictures.bicep");
     expect(place).toContain("allowBlobPublicAccess: !private");
     expect(place).toContain("publicAccess: private ? 'None' : 'Blob'");

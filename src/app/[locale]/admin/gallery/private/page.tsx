@@ -40,7 +40,7 @@ type Props = {
 export const dynamic = "force-dynamic";
 
 /**
- * «Poze private» (§NNN; the owner, 2026-12-27, of a post that went out from a preview's pixels: «de aia vreau să faci acele albume private
+ * «Poze private» (§1145; the owner, 2026-12-27, of a post that went out from a preview's pixels: «de aia vreau să faci acele albume private
  * în blob în Azure, ca să am poze pentru Happy Monday și orice am nevoie»): the club's originals, album by album, for its Administrators
  * alone. Without `?album=` the albums; with it, that album's photographs.
  */

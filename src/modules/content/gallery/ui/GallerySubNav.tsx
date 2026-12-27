@@ -6,7 +6,7 @@ import { PANEL_GLYPHS, type PanelGlyphName } from "@/shared/ui/panel-glyphs";
 import SubNav from "@/shared/ui/SubNav";
 
 /**
- * The Galerie tab's halves: the albums, every stored picture and, for whoever may open them, the private originals (§NNN). The shared
+ * The Galerie tab's halves: the albums, every stored picture and, for whoever may open them, the private originals (§1145). The shared
  * `SubNav` (§360); hrefs resolved on the server because `SubNav` takes strings. Each tab wears its picture, drawn here
  * on the server into `SubNav`, a Server Component end to end (§318 as amended, §813).
  */

@@ -23,10 +23,10 @@ describe("§1125 the notice covers the move to Azure", () => {
 });
 
 /**
- * §NNN — «Poze private»: the notice says that the originals are kept, what a camera leaves in them, who sees them, where they are and when a
+ * §1145 — «Poze private»: the notice says that the originals are kept, what a camera leaves in them, who sees them, where they are and when a
  * deleted one is gone — the week `infra/pictures.bicep` keeps it (`scripts/infra.test.ts` holds that one).
  */
-describe("§NNN the notice describes the club's private archive of photographs", () => {
+describe("§1145 the notice describes the club's private archive of photographs", () => {
   it.each([
     ["ro", privacyNoticeRo, "într-o arhivă privată", "le văd doar administratorii clubului", "arhiva privată de fotografii a clubului, în Varșovia (secțiunea 4)", "una ștearsă din arhiva privată (secțiunea 4) mai poate fi readusă șapte zile"],
     ["en", privacyNoticeEn, "in a private archive", "only the club's administrators see them", "the club's private archive of photographs, in Warsaw (section 4)", "one deleted from the private archive (section 4) can be brought back for seven days"],

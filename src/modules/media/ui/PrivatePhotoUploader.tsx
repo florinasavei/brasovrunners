@@ -9,7 +9,7 @@ import GlyphButton from "@/shared/ui/GlyphButton";
 import UploadProgress, { type UploadProgressLabels, useUploadRun } from "./UploadProgress";
 
 /**
- * Photos into «Poze private» (§NNN), each file sent as it is: nothing is drawn smaller first, which is what the gallery's own uploader is
+ * Photos into «Poze private» (§1145), each file sent as it is: nothing is drawn smaller first, which is what the gallery's own uploader is
  * for. On the list the album is typed here — one that exists takes them beside its others — and its page opens once all are in.
  */
 export default function PrivatePhotoUploader({

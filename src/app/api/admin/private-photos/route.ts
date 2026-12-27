@@ -7,7 +7,7 @@ import { isDomainError } from "@/shared/errors/domain-error";
 import { contentDisposition } from "@/shared/http/content-disposition";
 
 /**
- * «Poze private» (§NNN), one photograph at a time: the only door to the club's private container. The role is asked here on every request
+ * «Poze private» (§1145), one photograph at a time: the only door to the club's private container. The role is asked here on every request
  * (BR-REQ-060-01), an `<img>`'s included. `?album=` and `?photo=` name the photograph.
  */
 async function refusal(): Promise<Response | null> {

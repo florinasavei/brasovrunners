@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * BR-REQ-054-01 (§NNN) — «Poze private»: the club's originals, kept byte for byte in a container on Azure that is open to nobody, under
+ * BR-REQ-054-01 (§1145) — «Poze private»: the club's originals, kept byte for byte in a container on Azure that is open to nobody, under
  * addresses made of an album and a file's own name. Azure is stubbed at `fetch`; its list is written here as its REST reference writes it.
  */
 const CONTAINER = "https://account.example/private-photos";
@@ -52,7 +52,7 @@ const upright = () =>
     .toBuffer();
 const markOf = (file: Buffer) => createHash("sha256").update(file).digest("hex").slice(0, 16);
 
-describe("the names an address may carry (§NNN)", () => {
+describe("the names an address may carry (§1145)", () => {
   it("keeps what a person would write and takes out what an address cannot hold", async () => {
     const { albumNameOf } = await archiveWith();
     expect(albumNameOf("  Happy Monday,\tiarna 2026 – ediția #1 ")).toBe("Happy Monday, iarna 2026 – ediția #1");
@@ -88,7 +88,7 @@ describe("the names an address may carry (§NNN)", () => {
   });
 });
 
-describe("a photograph in Azure's private container (§NNN)", () => {
+describe("a photograph in Azure's private container (§1145)", () => {
   it("is kept byte for byte under its own name, its pixels beside it, and a small copy without what the camera wrote in it", async () => {
     const { addPrivatePhoto } = await archiveWith();
     const file = await upright();

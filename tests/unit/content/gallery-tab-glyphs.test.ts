@@ -6,7 +6,7 @@ import en from "../../../messages/en.json";
 /**
  * §318 as amended, §813 — a glyph before each of «Galerie»' tabs (the owner, 2026-10-18:
  * «vreau și la subtaburi să am iconițe»): the album for «Albume», the picture for «Imagini», the lock for «Poze private», which only an
- * Administrator is offered (§NNN). Rendered the way the server sends it, as `settings-tab-glyphs.test.ts` does for «Setări».
+ * Administrator is offered (§1145). Rendered the way the server sends it, as `settings-tab-glyphs.test.ts` does for «Setări».
  */
 const lang = vi.hoisted(() => ({ current: "ro" as "ro" | "en" }));
 vi.mock("next-intl/server", async () => {
@@ -31,7 +31,7 @@ function anchors(html: string): { inner: string; text: string }[] {
 }
 
 describe("§318 / §813 a glyph on every sub-tab of «Galerie»", () => {
-  it("offers «Poze private», under its lock, to an Administrator alone (§NNN)", async () => {
+  it("offers «Poze private», under its lock, to an Administrator alone (§1145)", async () => {
     const tabs = anchors(await row("albums", "ro", "ADMIN"));
     expect(tabs.map((tab) => tab.text)).toEqual(["Albume", "Imagini", "Poze private"]);
     expect(tabs[2].inner).toContain('data-testid="LockIcon"');
