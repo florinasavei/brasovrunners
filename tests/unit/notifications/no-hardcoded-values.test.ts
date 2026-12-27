@@ -229,6 +229,10 @@ describe("§369 the club's name leaves the platform only through the constant", 
           "Admin.registrations.composition.members.few",
           "Admin.registrations.composition.members.one",
           "Admin.registrations.composition.members.other",
+          // What a search engine shows of an album with no words of its own and of a legal text (§NNN): the album's page and
+          // `legalPageMetadata` hand each the constant — `gallery-page-render.test.ts` and `public-page.test.ts` read them filled.
+          "Gallery.searchDescription",
+          "Legal.searchDescription",
         ].sort(),
       );
     }
