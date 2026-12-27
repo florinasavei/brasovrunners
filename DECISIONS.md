@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.11-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.12-2026-12-27 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.11-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.12-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33618,3 +33618,11 @@ Baseline `BR-V6.10-2026-12-27`.
 **Refused.** A public container with addresses nobody could guess, as the site's pictures have: a link that was sent on once works for whoever has it, for good. Links of Azure's own that last an hour, for the same reason, and because the page would hand out a new one for every picture it draws. Private albums inside the gallery's own list, one press away from «Publică». Renaming an album, and the whole of one as an archive to download, until somebody misses them.
 
 Baseline `BR-V6.11-2026-12-27`.
+
+## 1146. A deleted private album no longer says «definitiv»
+
+**What happened, 27 December 2026.** The first private album deleted on the live site was answered with the gallery's own sentence, «Albumul a fost șters definitiv.». That is true of an album of the gallery and false of a private one, whose storage keeps what was deleted for seven days (§1145): somebody who deleted the wrong album would have read that nothing could be done.
+
+**Decision.** «Poze private» has a sentence of its own, «Albumul privat a fost șters.» («The private album was deleted.»). The seven days stay where they are already said, in the question asked before the deletion. The gallery's sentence is unchanged.
+
+Baseline `BR-V6.12-2026-12-27`.

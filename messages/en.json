@@ -16426,6 +16426,7 @@
       "photoRemoved": "The photo was removed.",
       "cover": "The cover was set.",
       "albumDeleted": "The album was deleted.",
+      "privateAlbumDeleted": "The private album was deleted.",
       "pageCreated": "The page was created.",
       "page": "The page was saved.",
       "moved": "The order was changed.",
