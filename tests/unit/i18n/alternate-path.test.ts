@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLocalizedPath } from "@/i18n/alternate-path";
+import { fixedRouteOf, parseLocalizedPath } from "@/i18n/alternate-path";
 
 /**
  * BR-REQ-040-01 criterion 5 — the alternate-locale link points at the corresponding localized
@@ -77,5 +77,30 @@ describe("BR-REQ-040-01 parsing a localized path", () => {
 
   it("ignores a query string", () => {
     expect(parseLocalizedPath("/ro/evenimente?utm_source=facebook")?.route).toBe("/events");
+  });
+});
+
+/**
+ * §1147 — what the language switch may link directly: a page whose address the route table fixes in both languages. A slug is a
+ * page only the database can pair (criterion 5), so it is never one of these.
+ */
+describe("BR-REQ-040-01 a page with one fixed address per language", () => {
+  it("knows the listing, the gallery, a legal text and the root, in either language", () => {
+    expect(fixedRouteOf("/ro/evenimente")).toBe("/events");
+    expect(fixedRouteOf("/en/events")).toBe("/events");
+    expect(fixedRouteOf("/en/gallery")).toBe("/gallery");
+    expect(fixedRouteOf("/ro/confidentialitate")).toBe("/legal/privacy");
+    expect(fixedRouteOf("/ro")).toBe("/");
+    expect(fixedRouteOf("/ro/evenimente?type=RACE")).toBe("/events");
+  });
+
+  it("answers nothing for a slug's page, an id's, a token's, a month of the calendar, or no page of ours", () => {
+    for (const path of ["/ro/evenimente/tura-pe-tampa", "/en/gallery/some-album", "/ro/admin/events/8f0c", "/ro/calendar/2026-12", "/ro/events", "/de/events", "/"]) {
+      expect(fixedRouteOf(path), path).toBeUndefined();
+    }
+  });
+
+  it("answers an address that cannot be decoded instead of failing the header of the page that shows it", () => {
+    expect(fixedRouteOf("/ro/evenimente/%E0%A4%A")).toBeUndefined();
   });
 });

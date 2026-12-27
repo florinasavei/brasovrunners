@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.12-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.13-2026-12-27 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.12-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.13-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33626,3 +33626,31 @@ Baseline `BR-V6.11-2026-12-27`.
 **Decision.** «Poze private» has a sentence of its own, «Albumul privat a fost șters.» («The private album was deleted.»). The seven days stay where they are already said, in the question asked before the deletion. The gallery's sentence is unchanged.
 
 Baseline `BR-V6.12-2026-12-27`.
+
+## 1147. What a search engine reads of the site: its name, a link to the other language, a title for each date, a gallery that is not empty (amending §166)
+
+**The owner, 2026-12-27:** «just make sure my website is crawlable and optimized».
+
+**What was measured first, on the live site.** The 80 addresses of the sitemap and the 128 others the pages link all answer 200; none is blocked or `noindex`, every canonical and `hreflang` is right, every page has one `h1` and no picture without words. Search Console shows no penalty and no security problem, and 63 of the 86 addresses asked about are in Google. The site was crawlable already; what follows is what a search engine read wrong, or not at all.
+
+**Decision, the site's name.** Google wrote the bare domain above every result, for want of a `WebSite` block. It reads that block at the domain's root alone and follows the root's redirect, so the listing carries it, and the home page while «Pagina principală» is on: the club's name, its short name and the domain as what to fall back to, the bare root as the address.
+
+**Decision, the two languages.** The one link between them was the switcher's, through `/api/locale`, which `robots.txt` closes and the link itself marked `nofollow`: only the `hreflang` tags joined the two halves of the site. A page whose address the route table fixes is now linked by that address, and the link may be followed; the reader loses a redirect too. A page addressed by a slug still goes through the server, since only the database knows the pair (BR-REQ-040-01 criterion 5).
+
+**Decision, the dates of a run that repeats.** Their words are the run's own, so nine Mondays were one title and one description nine times. Each later date now adds its day, after the title («… · 28 decembrie 2026») and before the description; the club's words stay as they were typed. The title gives up the club's name, which the site adds to the others, so that the day is not cut off the end. The first date, the run's lasting address (§1122), keeps its words alone, and the share card keeps them on every date: its picture says the day.
+
+**Decision, the gallery.** The kept page (§549) was made with its albums behind a `<Suspense>` boundary (§166): the HTML said «Se încarcă…» and held the albums in a hidden block for a script to move, so a crawler that runs none read an empty gallery. The page now reads its albums before it is drawn. It is made once and kept, so nobody waits for the read; the skeleton went with the last page that drew it.
+
+**Decision, albums and legal texts describe themselves.** Eighteen pages had no description. An album the club wrote none for says its title, its day and whose it is; a legal page says which text it is and since when it is in force.
+
+**Decision, a shared album leads to its run.** The album of a run that repeats (§1144) linked the date it hangs on, which passes. It links the run's first date now, which no page of the site linked and whose Romanian page Google had never met. A date that goes by a name of its own stays the album's own event.
+
+**Decision, the share picture.** «Despre noi», «Unelte», the questions, «Statistici» and the club's own pages write an Open Graph block of their own, and Next hands the site's card only to a page that writes none, so they were shared with no picture. They name the card now (BR-REQ-052-02 criterion 8).
+
+**Decision, no slow first visit after a release.** A release starts with no page kept (`docs/AZURE.md` Part 3), and whoever opened each one first waited for it: 1.3 seconds at the middle and 4.2 at the most, against 0.15 for a kept page. The workflow's last step opens every page of the sitemap once, one at a time with a pause between them, four minutes at most, on production alone. A page that does not answer is named in the log and never fails the release.
+
+**Decision, the consent note.** On a slow phone (360 px, 1.6 Mbit/s, the processor four times slower) the pages themselves are drawn in 0.8 to 0.9 seconds, yet a first visitor's largest content came at 3.8 to 4.6 on the gallery, «Despre noi», «Scrie-ne» and the race's page, where `AGENTS.md` §20 asks for 2.5. It was the note that asks about the ads' cookies (§1111): drawn after the scripts, its text was one paragraph of five rows, the largest on the screen. The same words are now three lines, each a block of its own, and the note is 20 pixels taller. Tried on the live pages before it was written, the largest content became the page's own, at 0.8 to 0.9 seconds. Nobody had waited for the note to read the page; what changes is the time a browser, and Google with it, counts. The note is still drawn in the browser alone.
+
+**Refused.** One canonical for all the dates of a run, or `noindex` on the past ones: §1122 stands, each date is a page of its own. Changing the club's titles, by the site or by a model: §1143 stands, only the day is added. A rule for the three hand-made copies of «Recunoaștere de traseu», which share a title: they are past, and nothing marks them as dates of one run. Letting crawlers into `/api/locale`: a redirect made by the server for every page, where a plain link costs nothing. Opening QA's pages after its releases: it is closed to crawlers.
+
+Baseline `BR-V6.13-2026-12-27`.

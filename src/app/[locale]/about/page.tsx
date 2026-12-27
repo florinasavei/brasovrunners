@@ -18,6 +18,7 @@ import { clubId, sportsOrganizationJsonLd } from "@/modules/events/structured-da
 import { cachedAboutPage, cachedUpcomingEvents } from "@/modules/public-cache/reads";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
 import { pageAlternates, staticRouteUrl, staticRouteUrls } from "@/modules/seo/alternates";
+import { siteShareImages } from "@/modules/seo/share-image";
 import { env } from "@/shared/config/env";
 import { clubSocialLinks } from "@/shared/ui/club-socials";
 import JsonLd from "@/shared/ui/JsonLd";
@@ -67,6 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: staticRouteUrl(env.APP_BASE_URL, "/about", locale),
       locale: locale === "en" ? "en_GB" : "ro_RO",
       type: "website",
+      images: siteShareImages(env.APP_BASE_URL, locale),
     },
   };
 }

@@ -7,7 +7,10 @@ import {
   sportsEventJsonLd,
   sportsOrganizationJsonLd,
   toOffsetIsoString,
+  webSiteJsonLd,
 } from "@/modules/events/structured-data";
+import { env } from "@/shared/config/env";
+import { CLUB_SHORT_NAME } from "@/theme/brand";
 
 /**
  * BR-REQ-052-02 — structured data.
@@ -313,6 +316,28 @@ describe("BR-REQ-052-02 criterion 2 SportsEvent", () => {
   it("omits streetAddress rather than emitting null when there is no address", () => {
     const block = parsed(sportsEventJsonLd(baseEvent({ locationAddress: null }), URL, "Brașov Runners"));
     expect("streetAddress" in block.location.address).toBe(false);
+  });
+});
+
+describe("BR-REQ-052-02 criterion 1 the site's own name (§1147)", () => {
+  it("is the club's, at the domain's root, with the short name and the domain to fall back to", () => {
+    const { hostname } = new globalThis.URL(env.APP_BASE_URL);
+    expect(parsed(webSiteJsonLd("Brașov Runners"))).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": `${env.APP_BASE_URL}/#website`,
+      name: "Brașov Runners",
+      alternateName: [CLUB_SHORT_NAME, hostname],
+      // The root and nothing after it: a search engine takes a site's name from no other address.
+      url: `${new globalThis.URL(env.APP_BASE_URL).origin}/`,
+      publisher: { "@id": clubId() },
+    });
+  });
+
+  it("is on the two pages the root can lead to, the listing and the home page", () => {
+    for (const page of ["events/page.tsx", "page.tsx"]) {
+      expect(readFileSync(path.join("src/app/[locale]", page), "utf8"), page).toContain("<JsonLd data={webSiteJsonLd(CLUB_NAME)} />");
+    }
   });
 });
 

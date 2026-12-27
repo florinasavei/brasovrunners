@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { legalPageMetadata, type LegalInForce } from "@/modules/legal-documents/public-page";
+import { CLUB_NAME } from "@/theme/brand";
 
 /**
  * BR-REQ-070-02 criterion 1 — a legal page's own head: `noindex` with no alternates where this
@@ -15,6 +16,8 @@ import { legalPageMetadata, type LegalInForce } from "@/modules/legal-documents/
  */
 const BASE = "https://example.test";
 const NOW = new Date("2026-09-24T10:00:00.000Z");
+/** The catalogue's sentence (`Legal.searchDescription`), as the pages hand it over: which text, whose, since when (§1147). */
+const describeText = ({ title, club, date }: { title: string; club: string; date: string }) => `${title} | ${club} | ${date}`;
 
 describe("BR-REQ-070-02 criterion 1 — legalPageMetadata", () => {
   it("is noindex, with no alternates, when this locale has no approved text", () => {
@@ -26,6 +29,7 @@ describe("BR-REQ-070-02 criterion 1 — legalPageMetadata", () => {
       locale: "en",
       inForce,
       fallbackTitle: "Terms",
+      describe: describeText,
     });
 
     expect(metadata).toEqual({ title: "Terms", robots: { index: false, follow: true } });
@@ -41,10 +45,12 @@ describe("BR-REQ-070-02 criterion 1 — legalPageMetadata", () => {
       locale: "ro",
       inForce,
       fallbackTitle: "Terms",
+      describe: describeText,
     });
 
     expect(metadata).toEqual({
       title: "Termeni de concurs",
+      description: `Termeni de concurs | ${CLUB_NAME} | 24 septembrie 2026`,
       robots: { index: true, follow: true },
       alternates: {
         canonical: `${BASE}/ro/termeni`,
@@ -62,6 +68,7 @@ describe("BR-REQ-070-02 criterion 1 — legalPageMetadata", () => {
       locale: "ro",
       inForce: null,
       fallbackTitle: "Terms",
+      describe: describeText,
     });
 
     expect(metadata).toEqual({ title: "Terms" });

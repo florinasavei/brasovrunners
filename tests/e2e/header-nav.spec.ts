@@ -247,11 +247,12 @@ test.describe("§708 the header under «Tema v2»", () => {
 /**
  * §724 (amending §722) — under «Tema v2» the language is the footer's own switcher, both
  * languages on the bar at every width: the only «Limbă» navigation (the header's copy is hidden,
- * §722's floating button is gone), Romanian stated as the current one and English a link through
- * `/api/locale`, the bar's last item at its bottom right, on screen after a scroll to the page's end,
+ * §722's floating button is gone), Romanian stated as the current one and English a link — straight to
+ * the English page where its address is fixed (§1147), through `/api/locale` on an event's page, whose
+ * slug differs — the bar's last item at its bottom right, on screen after a scroll to the page's end,
  * each a target of the bar's size (24 pixels below 360, 28 from 360, 44 from `sm`).
  */
-async function expectFooterLanguages(page: Page, width: number, path = "/ro/evenimente"): Promise<void> {
+async function expectFooterLanguages(page: Page, width: number, slugPage?: string): Promise<void> {
   await expect(page.getByTestId("floating-language")).toHaveCount(0);
   const language = page.getByRole("navigation", { name: "Limbă" });
   await expect(language).toHaveCount(1);
@@ -261,7 +262,7 @@ async function expectFooterLanguages(page: Page, width: number, path = "/ro/even
   await expect(romanian).toHaveAttribute("title", "Română");
   const english = language.getByRole("link", { name: "English" });
   await expect(english).toBeVisible();
-  await expect(english).toHaveAttribute("href", new RegExp(`^/api/locale\\?to=en&from=${encodeURIComponent(path).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+  await expect(english).toHaveAttribute("href", slugPage ? `/api/locale?to=en&from=${encodeURIComponent(slugPage)}` : "/en/events");
 
   if (width < 600) {
     // The bar stays one row under the look: «GDPR», the marks, the rule, RO and EN share a centre line.

@@ -10,10 +10,7 @@ import CardLink from "@/shared/ui/CardLink";
 import { fadeInSoft, liftOnHover, riseIn } from "@/theme/motion";
 
 /**
- * The albums themselves, behind a `<Suspense>` boundary (§166).
- *
- * The query is started by the page and awaited here, so the shell is sent while the database
- * is still answering and the wait is a grid of covers rather than a blank page.
+ * The albums themselves. The page has read them by now (§1147): the promise is the shape both callers hand over.
  *
  * A card never names its event (§1144): the event is said above the grid — the gallery's section (`AlbumsByEvent`), the event's own page.
  */

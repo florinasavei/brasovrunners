@@ -50,6 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     inForce: await readLegalDocumentsInForce("TERMS", new Date()),
     fallbackTitle: t("termsTitle"),
+    describe: (text) => t("searchDescription", text),
   });
 }
 

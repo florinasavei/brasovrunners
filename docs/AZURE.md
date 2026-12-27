@@ -698,6 +698,7 @@ its site to the process.
 | `.github/workflows/azure-site.yml` | builds on Linux, sends, waits until this commit answers. Off until `AZURE_SITES` names the branch (`SETUP.md` §51) |
 | `scripts/azure-start.sh` | how the copy starts: the packed site opened on the server's own disk |
 | `scripts/wait-for-migration.mjs --ask <address>` | the workflow waits for the release's migration as Vercel's build does, with no database password: it asks the running copy |
+| `scripts/warm.mjs <address>` | the workflow's last step, for production: every page of the sitemap opened once, so nobody waits for it to be made (below, 7) |
 | The app's settings | the Vercel project's variables, and `AUTH_TRUST_HOST=true`, without which Auth.js trusts no host outside Vercel; not `AUTH_URL`, which would tie the sign-in to one address (`SETUP.md` §51, 3) |
 
 ### What QA's copy taught (2026-12-22)
@@ -721,6 +722,9 @@ its site to the process.
    measured in a container). Next loads every page at the start, so memory is steady rather than growing.
 7. **The page cache starts empty at every start**, on purpose: Next forgets at a restart what had expired, and
    a page kept from before would be shown for up to a day. The start script opens the site afresh each time.
+   Since §1147 the workflow's last step opens every page of the sitemap once after a release of production
+   (`scripts/warm.mjs`): the first reader of each had waited 1.3 seconds at the middle and 4.2 at the most, and
+   a kept page takes 0.15 (2026-12-27).
 
 And on the day its domain was turned (2026-12-23):
 

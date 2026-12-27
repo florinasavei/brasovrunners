@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.12-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.13-2026-12-27 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V6.12-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.13-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -1012,10 +1012,12 @@ Participant action/manage pages are localized but excluded from public navigatio
 Non-human routes are unprefixed:
 
 ```text
-/api/locale                      the language switcher: resolves the current page into the
-                                 other locale and redirects. Server-side because the two
-                                 locales of an event have different slugs and only the
-                                 database knows the pair (BR-REQ-040-01 criterion 5)
+/api/locale                      the language switcher on a page addressed by a slug, an id or
+                                 a token: resolves the current page into the other locale and
+                                 redirects. Server-side because the two locales of an event
+                                 have different slugs and only the database knows the pair
+                                 (BR-REQ-040-01 criterion 5). A page whose address the route
+                                 table fixes is linked directly (§1147)
 /api/auth/...
 /api/webhooks/mailgun
 /api/internal/jobs/email-outbox

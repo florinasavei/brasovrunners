@@ -30,7 +30,7 @@ import { openRoleNames } from "@/modules/volunteers/domain/volunteer";
 import { readVolunteerOffer } from "@/modules/volunteers/offer";
 import { raffleSignUpEndsAt } from "@/modules/volunteers/domain/raffle";
 import { cachedRaffleSignUpOpen } from "@/modules/public-cache/reads";
-import { CLUB_TIME_ZONE } from "@/i18n/dates";
+import { CLUB_TIME_ZONE, formatDateInWords, formatDay } from "@/i18n/dates";
 import { nextWallMidnight } from "@/modules/events/domain/page-clock";
 import { holdPageUntil } from "@/modules/public-cache/page-lifetime";
 import { RETENTION_PERIODS } from "@/modules/jobs/domain/retention-periods";
@@ -108,6 +108,22 @@ function eventUrl(locale: "ro" | "en", slug: string): string {
   return eventPageUrl(env.APP_BASE_URL, locale, slug);
 }
 
+/**
+ * A later date of a run that repeats says which day it is, in its title and at the start of its description (BR-REQ-070-02
+ * criterion 1; §1147): its words are the run's own, and nine pages in a search engine's list with one title and one description
+ * are one page nine times. The words stay the club's; only the date is added. The title gives up the club's name for it, so the
+ * day is not cut off the end. The run's first date is its lasting address (§1122) and keeps the words as they were typed.
+ */
+function datedHead(event: PublishedEvent, locale: string, title: string, description: string | undefined): Pick<Metadata, "title" | "description"> {
+  if (!event.seriesDate || !event.startsAt) return {};
+  const startsAt = new Date(event.startsAt);
+  const when = formatDay(startsAt, { locale, timeZone: event.timezone, style: "long", withTime: true });
+  return {
+    title: { absolute: `${title} · ${formatDateInWords(startsAt, { locale, timeZone: event.timezone })}` },
+    description: description ? `${when}. ${description}` : `${when}.`,
+  };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
@@ -117,9 +133,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await readOrWhileAway(() => cachedPublishedEventBySlug(locale, slug), undefined);
   if (!event) return {};
 
+  const title = event.seoTitle ?? event.title;
+  const description = event.seoDescription ?? event.excerpt ?? undefined;
   return {
-    title: event.seoTitle ?? event.title,
-    description: event.seoDescription ?? event.excerpt ?? undefined,
+    title,
+    description,
+    ...datedHead(event, locale, title, description),
     /*
       Its own canonical, never another date's: a date of a series is its own page, with its own
       places, holds and start list, and it is what the series card's date chips link to (§113,
@@ -133,9 +152,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale,
       slugRouteUrls(env.APP_BASE_URL, "/events/[slug]", await readOrWhileAway(() => cachedPublishedTranslations(event.id), [])),
     ),
+    // The card keeps the club's words: its picture says the day.
     openGraph: {
-      title: event.seoTitle ?? event.title,
-      description: event.seoDescription ?? event.excerpt ?? undefined,
+      title,
+      description,
       url: eventUrl(locale, slug),
       type: "website",
     },

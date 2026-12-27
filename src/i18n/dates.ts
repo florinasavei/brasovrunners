@@ -50,7 +50,8 @@ import { CLUB } from "@/club/config";
  *
  * Kept as they are, on purpose: birth dates (a weekday on a birth date means nothing), a legal
  * text's version line — «Versiunea 6, în vigoare din 28 septembrie 2026», the whole date with the
- * month in words and no weekday (`formatDateInWords`, §534) — the date and time inputs (the
+ * month in words and no weekday (`formatDateInWords`, §534) — the title a search engine prints for one
+ * date of a run that repeats, where the date closes the club's words (`formatDateInWords` too, §1147) — the date and time inputs (the
  * pickers' 30.09.2026 / 19:00, §303), and every machine format —
  * CSV and xlsx exports, JSON, the calendar file's DTSTART/DTEND, the sitemap, URLs and the
  * ISO text of a `<time dateTime>` attribute.
