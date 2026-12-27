@@ -122,7 +122,7 @@ export default async function EventCard({
    */
   comingCount?: number;
   /**
-   * «Album foto» (§1039): the slug of the event's published album in this language, or of its series' (§NNN), its own newest first. The listing
+   * «Album foto» (§1039): the slug of the event's published album in this language, or of its series' (§1144), its own newest first. The listing
    * works it out once for the whole page from the gallery's cached read (`albumSlugsByEvent`); a card never asks the database. Absent:
    * no door.
    */

@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.10-2026-12-27
+
+- **«Galerie» by event, one album for a whole series, two pictures in a text** — the gallery has a section per event, the race's name once above its albums; an album linked to one Monday is on every Monday's page and on the run's card; a second picture goes after the first instead of taking its place; and Google's description of an event no longer ends with its picture's words. §1144.
 ## BR-V6.09-2026-12-27
 
 - **«SEO»: «Azi», «Ieri» and what to improve** — the two days are the first periods, with Google's figures so far and a line saying they are provisional; «Ce poți îmbunătăți» lists up to ten searches where the site appears too far down or is seldom pressed, each with what helps. §1143.

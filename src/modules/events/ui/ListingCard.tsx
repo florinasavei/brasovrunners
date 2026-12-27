@@ -22,7 +22,7 @@ export type ListingCardProps = {
   resultsChip?: boolean;
   /** «N vin» (§815): how many confirmed they come to a single date the page offers the answer to (`EventCard`'s `comingCount`). A series card never wears it: its dates do. */
   comingCount?: number;
-  /** «Album foto» (§1039): the published album of the date the card shows, or of its series (§NNN; `EventCard`'s `albumSlug`). */
+  /** «Album foto» (§1039): the published album of the date the card shows, or of its series (§1144; `EventCard`'s `albumSlug`). */
   albumSlug?: string | null;
   /** «Vin!» (§1094): the card's date — a single date's, or the date a series card shows — offers the answer (`EventCard`'s `offersGoing`). */
   offersGoing?: boolean;

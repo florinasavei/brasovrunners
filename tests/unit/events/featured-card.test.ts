@@ -237,7 +237,7 @@ describe("§1039 the card's doors: «Vezi clasamentul» and «Album foto» besid
     ]);
   });
 
-  it("§NNN shows an album linked to one date on every date of its series, a date's own first", async () => {
+  it("§1144 shows an album linked to one date on every date of its series, a date's own first", async () => {
     const { albumsOfEvent, albumSlugsByEvent } = await import("@/modules/content/gallery/repository");
     const { seriesKey } = await import("@/modules/events/domain/series");
     const monday = (id: string, title = "Happy Monday") => ({ id, type: "GROUP_RUN", title });

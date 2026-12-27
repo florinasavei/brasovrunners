@@ -6,7 +6,7 @@ import ro from "../../../messages/ro.json";
 import type { PublicAlbumSummary } from "@/modules/content/gallery/repository";
 
 /**
- * BR-REQ-054-01, §434, §NNN: the public gallery lists event albums and free albums, one section per
+ * BR-REQ-054-01, §434, §1144: the public gallery lists event albums and free albums, one section per
  * event: the event's title once, above its albums; the free albums last. A card keeps its title, its
  * date and its photo count, and never names the event.
  */
@@ -42,7 +42,7 @@ function album(overrides: Partial<PublicAlbumSummary>): PublicAlbumSummary {
 }
 
 describe("the gallery's album cards (§434)", () => {
-  it("dates and counts an event's album and a free one alike, and names the event on neither (§NNN)", async () => {
+  it("dates and counts an event's album and a free one alike, and names the event on neither (§1144)", async () => {
     const html = renderToStaticMarkup(
       await AlbumGrid({
         albums: Promise.resolve([
@@ -75,7 +75,7 @@ describe("the gallery's album cards (§434)", () => {
   });
 });
 
-describe("§NNN the gallery by event", () => {
+describe("§1144 the gallery by event", () => {
   /** The page's words, a line per element: the sections hold async grids, which only the streaming renderer waits for. */
   const lines = async (albums: PublicAlbumSummary[]) => {
     const stream = await renderToReadableStream(createElement(AlbumsByEvent, { albums: Promise.resolve(albums) }));

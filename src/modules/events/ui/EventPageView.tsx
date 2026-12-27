@@ -222,7 +222,7 @@ export default async function EventPageView({
   /*
     The tabs (§1049): «Clasament» once the published results have a row — the section's own read (`readEventResultsForPage`, the public
     cache, so the section below reads it again for nothing) —, «Galerie foto» with a published album of this event or of another date of
-    its series (§NNN, `albumsOfEvent`: the gallery's own cached list, filtered here). A visit's page only, never a members' event (§552) or the preview before saving (§579); while the
+    its series (§1144, `albumsOfEvent`: the gallery's own cached list, filtered here). A visit's page only, never a members' event (§552) or the preview before saving (§579); while the
     database is away, neither.
   */
   const resultsTab =
@@ -319,7 +319,7 @@ export default async function EventPageView({
       {/*
         «Descriere | Clasament | Galerie foto» (§1049; the owner, 2026-11-22: «aici vreau așa: tab-uri: Descriere, Clasament și Galerie
         Foto»): everything below the title is «Descriere», the tab the page opens on; «Clasament» only once the published results have
-        a row, «Galerie foto» only with a published album of this event or of its series (§NNN) — the album's card, a link to its page. With the description
+        a row, «Galerie foto» only with a published album of this event or of its series (§1144) — the album's card, a link to its page. With the description
         alone there is no row of tabs and the page is as it was.
       */}
       <EventTabs tabs={tabs}>

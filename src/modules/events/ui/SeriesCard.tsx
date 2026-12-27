@@ -58,7 +58,7 @@ export default async function SeriesCard({
    * first recon of the series as the next one, two weeks after it (the owner, 2026-10-27).
    */
   past?: boolean;
-  /** «Album foto» (§NNN): the series has a published album, so the card leads to the «Galerie foto» tab of the date it shows (`EventCard`'s own). */
+  /** «Album foto» (§1144): the series has a published album, so the card leads to the «Galerie foto» tab of the date it shows (`EventCard`'s own). */
   albumSlug?: string | null;
   /** «Vin!» (§1094): the date the card shows offers the answer, so the card leads to that date's `#vin` box (`EventCard`'s own). */
   offersGoing?: boolean;
@@ -168,7 +168,7 @@ export default async function SeriesCard({
         <Box sx={CARD_DOOR_SX}>
           <CardDoor href={pageOf(next.slug)} label={t("series.fullDescription")} />
         </Box>
-        {/* «Vin!» and «Semnează declarația» for the date the card shows (§1094), then «Album foto» (§NNN), as the single-date card wears them. */}
+        {/* «Vin!» and «Semnează declarația» for the date the card shows (§1094), then «Album foto» (§1144), as the single-date card wears them. */}
         {(offersGoing || offersDeclaration || albumSlug) && (
           <Box data-testid="card-buttons" sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
             {offersGoing && <CardDoor href={`${pageOf(next.slug)}#${RSVP_BOX_ID}`} label={t("rsvp.submit")} glyph="going" button />}

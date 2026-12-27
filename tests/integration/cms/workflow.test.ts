@@ -254,7 +254,7 @@ describe("BR-REQ-051-01 editorial workflow", () => {
         expectedVersion: translation.version,
         fields: { ...FIELDS, excerpt: "typed and ignored", excerptBody },
       });
-      // The picture's description is not the summary's (§NNN): it used to end the sentence Google shows.
+      // The picture's description is not the summary's (§1144): it used to end the sentence Google shows.
       expect(saved.excerpt).toBe("Zece kilometri prin Poiana. Vino!");
       expect(JSON.stringify(saved.excerptJson)).toContain("web.webp");
 

@@ -1148,7 +1148,7 @@ async function applyTranslationSave<T extends Record<string, unknown>>(
 
 /**
  * The summary's own words, as the plain `excerpt`: Google's description and a share's. A picture in the summary (§73) adds nothing to
- * them — its description is for whoever cannot see it, and it used to end the sentence Google showed (§NNN). A summary that is a
+ * them — its description is for whoever cannot see it, and it used to end the sentence Google showed (§1144). A summary that is a
  * picture alone is still told by the picture's words, so the publish check reads it as before.
  */
 function excerptWords(doc: RichTextDoc): string | null {

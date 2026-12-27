@@ -35,7 +35,7 @@ function docOf(nodes: Array<[number, ReturnType<typeof image> | typeof paragraph
   };
 }
 
-describe("§NNN a second picture goes after the first, never over it", () => {
+describe("§1144 a second picture goes after the first, never over it", () => {
   /** Tiptap's own editor with no page to draw on: the commands and the selection are the browser's. */
   const editorWith = (content: object[]) => new Editor({ element: null, extensions: [StarterKit, Image], content: { type: "doc", content } });
   const words = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });

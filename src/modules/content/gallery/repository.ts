@@ -57,7 +57,7 @@ export type PublicAlbumSummary = {
 type AlbumsEvent = Pick<SeriesMember, "type" | "title"> & { id: string };
 
 /**
- * The albums an event shows (§NNN): its own first, then those of its series' other dates. A weekly run has one shared album: linked to
+ * The albums an event shows (§1144): its own first, then those of its series' other dates. A weekly run has one shared album: linked to
  * any one Monday, it is on the page of every Monday, the ones to come included. Newest first within each, as `listPublishedAlbums` gives them.
  */
 export function albumsOfEvent<A extends Pick<PublicAlbumSummary, "eventId" | "eventSeries">>(albums: readonly A[], event: AlbumsEvent): A[] {
@@ -81,7 +81,7 @@ export function albumSlugsByEvent(albums: readonly Pick<PublicAlbumSummary, "eve
 export type AlbumGroup<A> = { key: string; title: string | null; albums: A[] };
 
 /**
- * The gallery by event (§NNN; the owner, 2026-12-27: «vreau să organizez pe evenimente mai clar, sunt multe poze de la cros»): one
+ * The gallery by event (§1144; the owner, 2026-12-27: «vreau să organizez pe evenimente mai clar, sunt multe poze de la cros»): one
  * section per event, a series' dates together, in the order of each one's newest album; the free albums (§434) last.
  */
 export function groupAlbumsByEvent<A extends Pick<PublicAlbumSummary, "eventId" | "eventTitle" | "eventSeries">>(albums: readonly A[]): AlbumGroup<A>[] {

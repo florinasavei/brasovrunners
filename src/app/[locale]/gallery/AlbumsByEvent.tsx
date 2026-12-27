@@ -7,7 +7,7 @@ import { DENSITY } from "@/theme/density";
 import AlbumGrid from "./AlbumGrid";
 
 /**
- * The public gallery, one section per event (§NNN): the event's title once, its albums under it, and — when they are all from one day —
+ * The public gallery, one section per event (§1144): the event's title once, its albums under it, and — when they are all from one day —
  * the day once too, beside how many there are. The albums of no event close the page under «Alte albume». With no event to name, the
  * grid alone, as it was; the empty gallery's sentence is the grid's.
  */

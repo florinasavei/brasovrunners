@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.09-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.10-2026-12-27 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.09-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.10-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33580,3 +33580,21 @@ Baseline `BR-V6.08-2026-12-27`.
 **Refused.** Hours of the day: Google gives them, and on a club's few clicks a day they say nothing. Changing titles by itself or by a model: the words on the site are the club's.
 
 Baseline `BR-V6.09-2026-12-27`.
+
+## 1144. The gallery is split by event, a repeating run has one album on all its dates, and a text takes a second picture after the first (amending §434, §1039, §1049)
+
+**The owner, 2026-12-27:** «I wanna be able to have post-event photos, especially for the ones that are recurrent, like a shared album»; then, with a screenshot of «Galerie», «și aici la galerie vreau să organizez pe evenimente mai clar, sunt multe poze de la cros»; and, of the editor, «cumva văd că nu pot pune 2 poze la descriere??».
+
+**What was there.** «Galerie» was one grid of cards, each naming its event in bold: seven albums, six of them the race's, the same line six times. An album was one date's: linked to one Monday, it was missing from every other Monday, and a series' card on the listing never wore «Album foto». In the editor a picture just put in stays selected, and the next one, put in at the selection, took its place. And the plain words of an event's summary, which Google and a share show as the page's description, ended with the words that describe the summary's picture.
+
+**Decision, the gallery.** One section per event: its title once, how many albums it has and, when several albums are all from one day, that day once. The cards under it name no event, and repeat no day said above them. The sections stand in the order of each one's newest album; the albums of no event (§434) close the page under «Alte albume». With no event's album at all the page is the one grid it was. The same card on an event's own page names no event either: the page does.
+
+**Decision, the shared album.** An album linked to any one date of a series is the whole series': it is on the «Galerie foto» tab (§1049) of every date's page, the dates to come and the ones the job has yet to make included, after that date's own albums; and the series' card on the listing wears «Album foto» (§1039), which opens that tab on the date the card shows. A series is told as the listing tells one, by its type and title (`seriesKey`, §113), from the gallery's one cached read: no column, no migration, no query more. With «Link Google Photos» (§1050) the club keeps one album for all its Mondays, and a photo added there needs nothing done here.
+
+**Decision, the editor.** A picture or a film goes after the picture or the film that is selected, never in its place (`rich-text/domain/insertion-point.ts`); «Înlocuiește» (§673) is the one way to replace. Selected words are still replaced, as typing replaces them.
+
+**Decision, the description.** The plain summary leaves its pictures out; a summary that is a picture alone is still told by the picture's words, so publication reads it as before. It is worked out at a save, so an event saved earlier keeps its old description until the next one.
+
+**Refused.** A field of its own for the series, or ticking the dates of an album: the title and type already say it, and every week's new date would have to be ticked by hand. A closed fold per event: with a handful of albums it would hide what the page is for.
+
+Baseline `BR-V6.10-2026-12-27`.

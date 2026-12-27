@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * The albums (BR-REQ-054-01), under their events (§NNN): a cover, a title, a date, a count — each card one link. Only
+ * The albums (BR-REQ-054-01), under their events (§1144): a cover, a title, a date, a count — each card one link. Only
  * published albums, only in a locale that has a translation (BR-REQ-040-02). Light on purpose:
  * one thumbnail per album, lazy, sized on upload, no script.
  */

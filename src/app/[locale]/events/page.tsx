@@ -203,7 +203,7 @@ export default async function EventsPage({ params, query: asked }: Props) {
   const leading = pastRows.filter((event) => withResults.has(event.id) && !events.some((shown) => shown.id === event.id));
   await holdPageUntil(leading.map(resultsLeadEndsAt), now);
   const resultsFirst = leading.filter((event) => now.getTime() < resultsLeadEndsAt(event).getTime());
-  // «Album foto» (§1039): each event's published album or its series' (§NNN), from the gallery's one cached read — the navigation's «Galerie» reads it on every
+  // «Album foto» (§1039): each event's published album or its series' (§1144), from the gallery's one cached read — the navigation's «Galerie» reads it on every
   // page already — and nothing while the database is away.
   const albums = await readOrWhileAway(async () => albumSlugsByEvent(await cachedPublishedAlbums(locale), [...events, ...pastRows]), new Map<string, string>());
   /*

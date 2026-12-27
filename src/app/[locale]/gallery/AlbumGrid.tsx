@@ -15,7 +15,7 @@ import { fadeInSoft, liftOnHover, riseIn } from "@/theme/motion";
  * The query is started by the page and awaited here, so the shell is sent while the database
  * is still answering and the wait is a grid of covers rather than a blank page.
  *
- * A card never names its event (§NNN): the event is said above the grid — the gallery's section (`AlbumsByEvent`), the event's own page.
+ * A card never names its event (§1144): the event is said above the grid — the gallery's section (`AlbumsByEvent`), the event's own page.
  */
 export default async function AlbumGrid({
   albums: pending,

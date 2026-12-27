@@ -173,7 +173,7 @@ describe("BR-REQ-054-01 the photo gallery", () => {
 
     await db.update(events).set({ editorialStatus: "PUBLISHED", publishedAt: new Date() }).where(eq(events.id, event.id));
     const listed = await listPublishedAlbums(db, "en");
-    // Its series is the listing's, by the type and the title in the page's language (§113, §NNN).
+    // Its series is the listing's, by the type and the title in the page's language (§113, §1144).
     expect(listed.map((album) => [album.id, album.eventTitle, album.eventSeries])).toEqual([
       [freeAlbum.id, null, null],
       [eventAlbum.id, "The Poiana cross", seriesKey({ type: "RACE", title: "The Poiana cross" })],
