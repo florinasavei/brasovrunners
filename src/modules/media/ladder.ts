@@ -115,7 +115,21 @@ export function topRungWidth(masterWidth: number): number | null {
  * because a `srcset` naming files that do not exist is a broken picture, not a fallback.
  */
 export function isLadderKeyPrefix(keyPrefix: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(keyPrefix);
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[8a][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(keyPrefix);
+}
+
+/**
+ * Whether a picture is kept on Azure and not on Cloudflare (§NNN), read from its key prefix alone, as the ladder is and for the same
+ * reason: a text carries an address and nothing else. The digit is `a`, which no UUID's version is, so no picture stored before can be
+ * taken for one. It always has its ladder.
+ */
+export function isAzureKeyPrefix(keyPrefix: string): boolean {
+  return isLadderKeyPrefix(keyPrefix) && keyPrefix[14] === "a";
+}
+
+/** A random UUID marked as a picture kept on Azure, with its ladder. */
+export function azureKeyPrefixOf(uuid: string): string {
+  return `${uuid.slice(0, 14)}a${uuid.slice(15)}`;
 }
 
 /** A random UUID (v4) re-labelled version 8: 122 random bits become 122 random bits and a mark. */

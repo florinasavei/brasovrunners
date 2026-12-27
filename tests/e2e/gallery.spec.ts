@@ -54,6 +54,20 @@ test.describe.serial("BR-REQ-054-01 the photo gallery", () => {
     expect((await highLabel.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     await high.check();
 
+    // Where the photos are (§NNN): Cloudflare unless said; «Google Photos» puts the upload aside and leads to the link's field.
+    const store = page.getByTestId("picture-store");
+    await expect(store.getByRole("radio", { name: "Cloudflare (implicit)" })).toBeChecked();
+    await store.getByRole("radio", { name: "Google Photos" }).check();
+    await expect(quality).toBeHidden();
+    await page.getByRole("button", { name: "Pune linkul albumului" }).click();
+    await expect(field("externalUrl")).toBeFocused();
+    await store.getByRole("radio", { name: "Azure" }).check();
+    await expect(quality).toBeVisible();
+    await store.scrollIntoViewIfNeeded();
+    await test.info().attach("where-the-photos-are", { body: await page.screenshot({ path: test.info().outputPath("store.png") }), contentType: "image/png" });
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(wide).toBeLessThanOrEqual(0);
+
     // A 1600×1200 JPEG made here, handed to the file input; the uploader shrinks and posts it.
     const photo = await sharp({ create: { width: 1600, height: 1200, channels: 3, background: "#2255ee" } }).jpeg().toBuffer();
     await page.locator('input[type="file"]').setInputFiles({ name: "IMG_0042.jpg", mimeType: "image/jpeg", buffer: photo });
@@ -70,6 +84,8 @@ test.describe.serial("BR-REQ-054-01 the photo gallery", () => {
     // The page re-rendered with the photo in its grid, served from the local store.
     const thumb = page.locator("main img[src*='/api/media/']").first();
     await expect(thumb).toBeVisible({ timeout: 20_000 });
+    // Kept on Azure, as its address says; the pages below draw it and its ladder like any other.
+    expect(await thumb.getAttribute("src")).toMatch(/\/[0-9a-f]{8}-[0-9a-f]{4}-a[0-9a-f]{3}-[0-9a-f-]{17}\/thumb\.webp$/);
 
     await page.getByRole("button", { name: "Trimite spre verificare" }).click();
     await page.waitForURL(/saved=IN_REVIEW/);

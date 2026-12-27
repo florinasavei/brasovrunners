@@ -4313,6 +4313,7 @@ Rules:
 - serve web-suitable variants;
 - reference check before delete;
 - orphan cleanup;
+- a picture's place, Cloudflare's bucket or Azure's container, is read from its key alone (§NNN);
 - public profile participant upload deferred.
 
 Both built 2026-09-18 (`modules/media/references.ts`, `DECISIONS.md` §73): one SQL predicate

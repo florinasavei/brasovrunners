@@ -33,6 +33,9 @@ param alerts bool = false
 @description('The visit counter behind «SEO» → «Vizitatori», and who may read it.')
 param visits bool = false
 
+@description('A place for pictures on Azure beside Cloudflare\'s (SETUP.md § 53). Needs visits: the site writes there as that identity.')
+param pictures bool = false
+
 @description('Names that were given before this file existed. A new copy leaves it empty.')
 param before { deployRight: string?, visitsRight: string?, databaseDoor: string? } = {}
 
@@ -85,6 +88,18 @@ module counter 'visits.bicep' = if (visits) {
     environment: environment
     readerName: names.reader
     readerRight: before.?visitsRight
+    tags: tags
+  }
+}
+
+module store 'pictures.bicep' = if (pictures && visits) {
+  scope: group
+  dependsOn: [counter]
+  params: {
+    club: club
+    environment: environment
+    location: location
+    writerName: names.reader
     tags: tags
   }
 }

@@ -5,7 +5,8 @@ import type { Database } from "@/db/types";
 import { recordAuditEvent } from "@/modules/audit/repository";
 import { DomainError } from "@/shared/errors/domain-error";
 import { type ImageEncoding, type ProcessedImage, processUploadedImage, storedBytes } from "./images";
-import { type ImageQuality, ladderKeyPrefixOf } from "./ladder";
+import { azureKeyPrefixOf, type ImageQuality, isAzureKeyPrefix, ladderKeyPrefixOf } from "./ladder";
+import type { PictureStore } from "./picture-store";
 import { deleteAssetsNoLongerReferenced } from "./references";
 import { bodyImageSrc, deleteAssetObjects, getStorage, objectKey, type Storage } from "./storage";
 
@@ -43,10 +44,11 @@ export function storedImageFacts(processed: ProcessedImage): StoredImageFacts {
 
 /**
  * A new asset's opaque prefix: a random UUID marked as carrying a ladder (`ladder.ts`
- * `isLadderKeyPrefix`), which is how a body's `<img>` knows it may ask for the smaller files.
+ * `isLadderKeyPrefix`), which is how a body's `<img>` knows it may ask for the smaller files,
+ * and as kept on Azure when its upload chose so (§NNN): Cloudflare unless said.
  */
-export function newAssetKeyPrefix(): string {
-  return ladderKeyPrefixOf(randomUUID());
+export function newAssetKeyPrefix(store: PictureStore = "cloudflare"): string {
+  return store === "azure" ? azureKeyPrefixOf(randomUUID()) : ladderKeyPrefixOf(randomUUID());
 }
 
 /**
@@ -76,12 +78,12 @@ export async function putImageObjects(storage: Storage, keyPrefix: string, proce
  */
 export async function uploadBodyImage<T extends Record<string, unknown>>(
   db: Database<T>,
-  input: { actorId: string; file: Buffer; originalFilename: string; quality?: ImageQuality; now?: Date },
+  input: { actorId: string; file: Buffer; originalFilename: string; quality?: ImageQuality; store?: PictureStore; now?: Date },
 ): Promise<{ assetId: string; src: string; width: number; height: number; stored: StoredImageFacts }> {
   const now = input.now ?? new Date();
   const storage = getStorage();
   const processed = await processUploadedImage(input.file, { quality: input.quality });
-  const keyPrefix = newAssetKeyPrefix();
+  const keyPrefix = newAssetKeyPrefix(input.store);
 
   const [asset] = await db
     .insert(mediaAssets)
@@ -154,7 +156,9 @@ export async function replaceStoredPicture<T extends Record<string, unknown>>(
   const now = input.now ?? new Date();
   const storage = getStorage();
   const { processed } = input;
-  const keyPrefix = newAssetKeyPrefix();
+  // Where the old one is kept (§NNN): replacing a photo is not a word about where the album lives.
+  const [before] = await db.select({ keyPrefix: mediaAssets.keyPrefix }).from(mediaAssets).where(eq(mediaAssets.id, input.oldAssetId)).limit(1);
+  const keyPrefix = newAssetKeyPrefix(before && isAzureKeyPrefix(before.keyPrefix) ? "azure" : "cloudflare");
 
   // Removes what it wrote and throws on a failure: nothing in the database has moved yet.
   await putImageObjects(storage, keyPrefix, processed);

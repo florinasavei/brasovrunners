@@ -1,5 +1,6 @@
 import { prepareImageUpload } from "../browser-shrink";
 import type { ImageQuality } from "../ladder";
+import { DEFAULT_PICTURE_STORE, type PictureStore } from "../picture-store";
 import { readRemembered } from "./ImageQualityChoice";
 import { type ChosenFacts, chosenFactsOf, type StoredFacts } from "./stored-facts";
 
@@ -14,12 +15,14 @@ export type UploadedPicture = { assetId: string; src: string; width: number; hei
  *
  * The choice is read from the store unless the caller hands it over: a paste or a drop in the
  * text editor calls the function Tiptap kept from the first render, whose quality is the default
- * whatever was chosen since.
+ * whatever was chosen since. Where it is kept is Cloudflare unless the caller offers the choice
+ * and says so (§NNN: an event's texts and its cover).
  */
 export async function uploadPicture(
   file: File,
   onChosen: (facts: ChosenFacts) => void,
   quality: ImageQuality = readRemembered(),
+  store: PictureStore = DEFAULT_PICTURE_STORE,
 ): Promise<UploadedPicture> {
   const body = new FormData();
   // The file's own pixels and weight as soon as it is decoded, then what is sent (§437).
@@ -28,6 +31,7 @@ export async function uploadPicture(
   body.append("file", prepared.blob, file.name.replace(/\.[^.]+$/, "") + ".webp");
   body.append("originalFilename", file.name);
   body.append("quality", quality);
+  body.append("store", store);
   const response = await fetch("/api/admin/media", { method: "POST", body });
   if (!response.ok) throw new Error(String(response.status));
   return (await response.json()) as UploadedPicture;

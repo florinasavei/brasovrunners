@@ -63,15 +63,17 @@ export function newsletterDocFromText(text: string): RichTextDoc {
   return { type: "doc", content: paragraphs.map((paragraph) => ({ type: "paragraph", content: [{ type: "text", text: paragraph }] })) };
 }
 
+const pictureBases = () => [env.R2_PUBLIC_BASE_URL, env.AZURE_PICTURES_BASE_URL].filter((base) => base !== undefined);
+
 /**
  * Whether every picture in a letter is one this club stored: the local `/api/media/…` route or the
- * store's public address (`R2_PUBLIC_BASE_URL`). The rich-text schema checks only the key's shape
+ * store's public addresses (the bucket's, and Azure's since §NNN). The rich-text schema checks only the key's shape
  * (`<uuid>/web.webp`) and would take it on any https host; a letter goes to every subscriber, so a
  * crafted post must not put a third party's picture — a tracking pixel — in their inboxes.
  */
-export function newsletterPicturesAreOwn(doc: RichTextDoc, storeBase: string | null | undefined = env.R2_PUBLIC_BASE_URL): boolean {
-  const base = storeBase ? `${storeBase.replace(/\/+$/, "")}/` : null;
-  const own = (src: string) => src.startsWith("/api/media/") || (base !== null && src.startsWith(base));
+export function newsletterPicturesAreOwn(doc: RichTextDoc, storeBases: readonly string[] = pictureBases()): boolean {
+  const bases = storeBases.map((base) => `${base.replace(/\/+$/, "")}/`);
+  const own = (src: string) => src.startsWith("/api/media/") || bases.some((base) => src.startsWith(base));
   const walk = (nodes: RichTextDoc["content"]): boolean =>
     (nodes ?? []).every((node) => {
       if (node.type === "image") return own(node.attrs.src);
@@ -88,7 +90,7 @@ export function newsletterPicturesAreOwn(doc: RichTextDoc, storeBase: string | n
  */
 export function readPostedNewsletterBody(
   value: string | null | undefined,
-  storeBase: string | null | undefined = env.R2_PUBLIC_BASE_URL,
+  storeBases: readonly string[] = pictureBases(),
 ): RichTextDoc | "invalid" {
   const raw = (value ?? "").trim();
   if (raw === "") return { type: "doc", content: [] };
@@ -101,7 +103,7 @@ export function readPostedNewsletterBody(
     return newsletterDocFromText(raw);
   }
   const doc = richTextSchema.safeParse(parsed);
-  return doc.success && newsletterPicturesAreOwn(doc.data, storeBase) ? doc.data : "invalid";
+  return doc.success && newsletterPicturesAreOwn(doc.data, storeBases) ? doc.data : "invalid";
 }
 
 /** A body's words, as the reader reads them: what the ceiling, the emptiness and the braces are counted on. */

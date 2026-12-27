@@ -3073,3 +3073,23 @@ WHO=$(said identity show -g rg-brasovrunners-production -n id-brasovrunners-prod
    and the card shows the new last day by the next morning. What is left of the old credit is lost; without a renewal the card pays (`docs/AZURE.md` § The grant).
 
 **To stop reading it**, delete `AZURE_BILLING_PROFILE` from the live app: the card says it is not read here, and no email is sent.
+
+## 53. Pozele pe Azure — the second place for an event's pictures and the galleries
+
+Every picture goes to Cloudflare, free up to 10 GB. Beside an upload in an event's texts, on its cover and in an album, «Unde se păstrează» also
+offers **Azure**, greyed until the steps below are done (`DECISIONS.md` §NNN). It is paid from the club's credit: about 2 cents a gigabyte a month, and
+the first 100 GB read by visitors each month are free. **Making it is the owner's yes**, once for each environment.
+
+1. **Say so in the file**: `param pictures = true` in `infra/qa.bicepparam`, later in `infra/production.bicepparam`; commit it.
+2. **Make it**: `yarn infra qa` lists what would be made — a storage account, its container `pictures` and one right for the site's identity — then
+   `yarn infra qa --apply`; production wants `--yes` too. Never beside a release (`infra/README.md`).
+3. **Tell the site**: on the portal, the storage account → «Containers» → `pictures` → «Properties» → «URL». That address goes into the site's own
+   settings on App Service as `AZURE_PICTURES_BASE_URL`. No key and no password: the site writes as the identity it reads the visits with (§50), and
+   anybody may open a picture by its address, never list them.
+4. **Look**: upload a picture into an album with «Azure» chosen; the picture's address begins with the one above. `/admin/network` names both hosts.
+
+**Before pictures of people go there**, the club's privacy notice should say that photographs may be kept on Microsoft Azure too: a new version in
+`/admin/legal`, the club's to approve.
+
+**To stop using it**, never delete `AZURE_PICTURES_BASE_URL` while a picture is there: it is where those pictures are read from. Choosing
+Cloudflare beside an upload is enough. Pictures already stored stay where they are, wherever that is.
