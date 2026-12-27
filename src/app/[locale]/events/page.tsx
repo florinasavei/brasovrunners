@@ -203,9 +203,9 @@ export default async function EventsPage({ params, query: asked }: Props) {
   const leading = pastRows.filter((event) => withResults.has(event.id) && !events.some((shown) => shown.id === event.id));
   await holdPageUntil(leading.map(resultsLeadEndsAt), now);
   const resultsFirst = leading.filter((event) => now.getTime() < resultsLeadEndsAt(event).getTime());
-  // «Album foto» (§1039): each event's published album, from the gallery's one cached read — the navigation's «Galerie» reads it on every
+  // «Album foto» (§1039): each event's published album or its series' (§1144), from the gallery's one cached read — the navigation's «Galerie» reads it on every
   // page already — and nothing while the database is away.
-  const albums = await readOrWhileAway(async () => albumSlugsByEvent(await cachedPublishedAlbums(locale)), new Map<string, string>());
+  const albums = await readOrWhileAway(async () => albumSlugsByEvent(await cachedPublishedAlbums(locale), [...events, ...pastRows]), new Map<string, string>());
   /*
     «N vin» (§815): how many confirmed they come, for the events ahead whose page offers the answer — worked out once
     for the page from the cached notice flag and the one cached count read, never per card, and nothing read at all while no event
@@ -470,7 +470,7 @@ async function ListingBody({
   coming: ReadonlyMap<string, number>;
   /** «Semnează declarația» (§1094): the runs ahead whose page draws the signing button now (`readDeclarationDoors`). */
   declarationDoors: ReadonlySet<string>;
-  /** «Album foto» (§1039): each event's published album slug (`albumSlugsByEvent`). */
+  /** «Album foto» (§1039): the slug of each event's published album, or its series' (`albumSlugsByEvent`). */
   albums: ReadonlyMap<string, string>;
 }) {
   const t = await getTranslations("Events");
@@ -543,7 +543,7 @@ async function ListingBody({
           seriesDates={seriesOf(series.members[0])}
           resultsChip={series.members.length === 1 && withResults.has(series.members[0].id)}
           comingCount={series.members.length === 1 ? (coming.get(series.members[0].id) ?? 0) : 0}
-          albumSlug={series.members.length === 1 ? albums.get(series.members[0].id) : undefined}
+          albumSlug={albums.get(series.members[0].id)}
           // «Vin!» and «Semnează declarația» (§1094): for the date the card shows — a series card's first, the one ahead.
           offersGoing={coming.has(series.members[0].id)}
           offersDeclaration={declarationDoors.has(series.members[0].id)}

@@ -12,7 +12,7 @@ import { cachedPublishedAlbums } from "@/modules/public-cache/reads";
 import { pageAlternates, staticRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
 import ContactLink from "@/shared/ui/ContactLink";
-import AlbumGrid from "./AlbumGrid";
+import AlbumsByEvent from "./AlbumsByEvent";
 import { GalleryGridSkeleton } from "@/shared/ui/PublicSkeleton";
 import { PAGE_WIDTH } from "@/theme/brand";
 import { headingRule } from "@/theme/surfaces";
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * The albums (BR-REQ-054-01): a cover, a title, a date, a count — each card one link. Only
+ * The albums (BR-REQ-054-01), under their events (§1144): a cover, a title, a date, a count — each card one link. Only
  * published albums, only in a locale that has a translation (BR-REQ-040-02). Light on purpose:
  * one thumbnail per album, lazy, sized on upload, no script.
  */
@@ -73,7 +73,7 @@ export default async function GalleryPage({ params }: Props) {
       </Suspense>
 
       <Suspense fallback={<GalleryGridSkeleton label={t("loading")} />}>
-        <AlbumGrid albums={albums.then((read) => read.value)} />
+        <AlbumsByEvent albums={albums.then((read) => read.value)} />
       </Suspense>
     </Container>
   );

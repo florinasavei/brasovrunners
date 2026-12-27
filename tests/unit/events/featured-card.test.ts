@@ -221,15 +221,44 @@ describe("§1039 the card's doors: «Vezi clasamentul» and «Album foto» besid
 
   it("picks each event's newest published album, and none for an album the public cannot see linked", async () => {
     const { albumSlugsByEvent } = await import("@/modules/content/gallery/repository");
-    const slugs = albumSlugsByEvent([
-      { eventId: "e1", slug: "newest" },
-      { eventId: null, slug: "free" },
-      { eventId: "e1", slug: "older" },
-      { eventId: "e2", slug: "other" },
-    ]);
+    const event = (id: string, title: string) => ({ id, type: "RACE", title });
+    const slugs = albumSlugsByEvent(
+      [
+        { eventId: "e1", slug: "newest" },
+        { eventId: null, slug: "free" },
+        { eventId: "e1", slug: "older" },
+        { eventId: "e2", slug: "other" },
+      ],
+      [event("e1", "Crosul"), event("e2", "Semimaratonul"), event("e3", "Fără poze")],
+    );
     expect([...slugs]).toEqual([
       ["e1", "newest"],
       ["e2", "other"],
+    ]);
+  });
+
+  it("§1144 shows an album linked to one date on every date of its series, a date's own first", async () => {
+    const { albumsOfEvent, albumSlugsByEvent } = await import("@/modules/content/gallery/repository");
+    const { seriesKey } = await import("@/modules/events/domain/series");
+    const monday = (id: string, title = "Happy Monday") => ({ id, type: "GROUP_RUN", title });
+    const series = seriesKey(monday("m1"));
+    const albums = [
+      { eventId: "m1", eventSeries: series, slug: "comun" },
+      { eventId: "r1", eventSeries: seriesKey({ type: "RACE", title: "Crosul" }), slug: "cros" },
+      { eventId: "m2", eventSeries: series, slug: "al-doilea" },
+      { eventId: null, eventSeries: null, slug: "liber" },
+    ];
+    const slugsOf = (event: ReturnType<typeof monday>) => albumsOfEvent(albums, event).map((album) => album.slug);
+    expect(slugsOf(monday("m1"))).toEqual(["comun", "al-doilea"]);
+    expect(slugsOf(monday("m2"))).toEqual(["al-doilea", "comun"]);
+    // A Monday still to come, with no album of its own; the title's case and spacing do not matter (§113).
+    expect(slugsOf(monday("m3", "happy  Monday "))).toEqual(["comun", "al-doilea"]);
+    // Another run, and a race with the same name, are not the series.
+    expect(slugsOf(monday("w1", "Alergarea de miercuri"))).toEqual([]);
+    expect(albumsOfEvent(albums, { id: "x", type: "RACE", title: "Happy Monday" })).toEqual([]);
+    expect([...albumSlugsByEvent(albums, [monday("m2"), monday("m3"), monday("w1", "Alergarea de miercuri")])]).toEqual([
+      ["m2", "al-doilea"],
+      ["m3", "comun"],
     ]);
   });
 });

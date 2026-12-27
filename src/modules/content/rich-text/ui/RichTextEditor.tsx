@@ -91,6 +91,7 @@ import {
   type TableValign,
 } from "../domain/schema";
 import { CROP_PRESETS, type CropPreset, presetCrop } from "../domain/picture-frame";
+import { insertionPoint } from "../domain/insertion-point";
 import { findPictureToReplace, picturesCarrying, replacedPictureAttrs } from "../domain/replace-picture";
 import { editorLook, sameEditorLook } from "./editor-look";
 import {
@@ -711,7 +712,10 @@ function RichTextEditorIsland({
       editor
         ?.chain()
         .focus()
-        .setImage({ src: uploaded.src, alt: "", caption: "", width: uploaded.width, height: uploaded.height, widthPercent: 100, align: "block", crop, focus: null } as never)
+        .insertContentAt(insertionPoint(editor.state.selection), {
+          type: "image",
+          attrs: { src: uploaded.src, alt: "", caption: "", width: uploaded.width, height: uploaded.height, widthPercent: 100, align: "block", crop, focus: null },
+        })
         .run();
       setImageState("idle");
     } catch {
@@ -862,7 +866,10 @@ function RichTextEditorIsland({
     editor
       ?.chain()
       .focus()
-      .setImage({ src: picture.src, alt: "", caption: "", width: picture.width, height: picture.height, widthPercent: 100, align: "block", crop, focus: null } as never)
+      .insertContentAt(insertionPoint(editor.state.selection), {
+        type: "image",
+        attrs: { src: picture.src, alt: "", caption: "", width: picture.width, height: picture.height, widthPercent: 100, align: "block", crop, focus: null },
+      })
       .run();
     setStored(null);
     setChosen(null);
@@ -905,7 +912,7 @@ function RichTextEditorIsland({
       setYoutubeInvalid(true);
       return;
     }
-    editor?.chain().focus().insertContent({ type: "youtube", attrs: { videoId: id, caption: "" } }).run();
+    editor?.chain().focus().insertContentAt(insertionPoint(editor.state.selection), { type: "youtube", attrs: { videoId: id, caption: "" } }).run();
     setYoutubeDraft(null);
   };
 
