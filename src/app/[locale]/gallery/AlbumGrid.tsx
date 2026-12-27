@@ -14,8 +14,23 @@ import { fadeInSoft, liftOnHover, riseIn } from "@/theme/motion";
  *
  * The query is started by the page and awaited here, so the shell is sent while the database
  * is still answering and the wait is a grid of covers rather than a blank page.
+ *
+ * A card never names its event (§1144): the event is said above the grid — the gallery's section (`AlbumsByEvent`), the event's own page.
  */
-export default async function AlbumGrid({ albums: pending }: { albums: Promise<PublicAlbumSummary[]> }) {
+export default async function AlbumGrid({
+  albums: pending,
+  titleAs = "h2",
+  dated = true,
+  after = 0,
+}: {
+  albums: Promise<PublicAlbumSummary[]>;
+  /** The title's heading level: `h3` under a section's own `h2`. */
+  titleAs?: "h2" | "h3";
+  /** False when the section above says the one day every album here is from. */
+  dated?: boolean;
+  /** How many album cards the page draws before these: only its first covers load at once. */
+  after?: number;
+}) {
   const t = await getTranslations("Gallery");
   const locale = await getLocale();
   const albums = await pending;
@@ -37,7 +52,7 @@ export default async function AlbumGrid({ albums: pending }: { albums: Promise<P
           }}
         >
           {albums.map((album, index) => (
-            <Card key={album.id} component="li" variant="outlined" sx={{ ...liftOnHover, ...riseIn(index) }}>
+            <Card key={album.id} component="li" variant="outlined" sx={{ ...liftOnHover, ...riseIn(after + index) }}>
               <CardLink href={{ pathname: "/gallery/[slug]", params: { slug: album.slug } }}>
                 {album.coverThumbUrl && (
                   // eslint-disable-next-line @next/next/no-img-element -- our own WebP thumbnail, sized on upload
@@ -45,22 +60,17 @@ export default async function AlbumGrid({ albums: pending }: { albums: Promise<P
                     src={album.coverThumbUrl}
                     {...coverWidths(album)}
                     alt=""
-                    loading={index < 3 ? "eager" : "lazy"}
+                    loading={after + index < 3 ? "eager" : "lazy"}
                     style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }}
                   />
                 )}
                 <CardContent>
-                  <Typography variant="h2" sx={{ fontSize: "1.125rem", mb: 0.5 }}>
+                  <Typography variant="h2" component={titleAs} sx={{ fontSize: "1.125rem", mb: 0.5 }}>
                     {album.title}
                   </Typography>
-                  {/* An event's album names the event; a free album is named by its date alone (§434). */}
-                  {album.eventTitle && (
-                    <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.25 }}>
-                      {album.eventTitle}
-                    </Typography>
-                  )}
-                  <Typography variant="body2" color="text.secondary">
-                    {formatCalendarDay(album.takenOn, { locale, style: "long" })} ·{" "}
+                  {/* «pe Google Photos» after the day, «Pe Google Photos» when it opens the line. */}
+                  <Typography variant="body2" color="text.secondary" sx={{ "&::first-letter": { textTransform: "uppercase" } }}>
+                    {dated && `${formatCalendarDay(album.takenOn, { locale, style: "long" })} · `}
                     {album.photoCount > 0 ? t("photoCount", { count: album.photoCount }) : album.externalUrl ? t("onGooglePhotos") : t("comingSoon")}
                   </Typography>
                 </CardContent>

@@ -20,6 +20,7 @@ import {
   setCover,
   transitionAlbum,
 } from "@/modules/content/gallery/service";
+import { seriesKey } from "@/modules/events/domain/series";
 import { getStorage, objectKey, readLocalObject } from "@/modules/media/storage";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
@@ -165,16 +166,17 @@ describe("BR-REQ-054-01 the photo gallery", () => {
 
     // A draft event is never named on the public list, only a published one.
     const draftListed = await listPublishedAlbums(db, "ro");
-    expect(draftListed.map((album) => [album.title, album.eventTitle])).toEqual([
-      ["Poze de grup", null],
-      ["Crosul aniversar 2026", null],
+    expect(draftListed.map((album) => [album.title, album.eventTitle, album.eventSeries])).toEqual([
+      ["Poze de grup", null, null],
+      ["Crosul aniversar 2026", null, null],
     ]);
 
     await db.update(events).set({ editorialStatus: "PUBLISHED", publishedAt: new Date() }).where(eq(events.id, event.id));
     const listed = await listPublishedAlbums(db, "en");
-    expect(listed.map((album) => [album.id, album.eventTitle])).toEqual([
-      [freeAlbum.id, null],
-      [eventAlbum.id, "The Poiana cross"],
+    // Its series is the listing's, by the type and the title in the page's language (§113, §1144).
+    expect(listed.map((album) => [album.id, album.eventTitle, album.eventSeries])).toEqual([
+      [freeAlbum.id, null, null],
+      [eventAlbum.id, "The Poiana cross", seriesKey({ type: "RACE", title: "The Poiana cross" })],
     ]);
 
     // The backoffice sorts both into their groups, a draft event's album included.
