@@ -98,7 +98,7 @@ class FakeObserver {
   }
 }
 
-describe("BR-REQ-011-01 Strava is asked for its map only when the reader is near (§NNN)", () => {
+describe("BR-REQ-011-01 Strava is asked for its map only when the reader is near (§1141)", () => {
   beforeEach(() => {
     FakeObserver.made = [];
   });

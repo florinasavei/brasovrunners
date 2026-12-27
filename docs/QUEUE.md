@@ -157,6 +157,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.07` | a lighter first load on a phone: card pictures at two pixels a point, Strava's map a screen away, `db:sizes` answers for production (§1141) |
 | `BR-V6.06` | the page of a run that has passed leads to the next one (§1140) |
 | `BR-V6.05` | a phone glides down to the runs and to the month (§1139) |
 | `BR-V6.04` | «Vizitatori» names the towns and the countries the visits come from (§1138) |

@@ -169,7 +169,7 @@ describe("§414 sizes", () => {
   });
 
   it("measures a card, a tile and a cover from their grids", () => {
-    // The entry before the last is a dense phone's (§NNN, below); the three around it are the grid's.
+    // The entry before the last is a dense phone's (§1141, below); the three around it are the grid's.
     expect(pictureSizes("card")).toBe("(min-width: 1536px) 448px, (min-width: 900px) calc(50vw - 68px), (min-resolution: 3dppx) calc(66.67vw - 43px), calc(100vw - 64px)");
     expect(pictureSizes("tile")).toContain("calc(50vw - 20px)");
     expect(pictureSizes("cover")).toMatch(/calc\(100vw - 32px\)$/);
@@ -196,7 +196,7 @@ describe("§414 sizes", () => {
 });
 
 /**
- * BR-REQ-050-03, beside its criterion 22 (`DECISIONS.md` §NNN) — a listing card's picture on a dense phone.
+ * BR-REQ-050-03, beside its criterion 22 (`DECISIONS.md` §1141) — a listing card's picture on a dense phone.
  *
  * On the events list, 360 px wide at three device pixels per CSS pixel, a card's frame 294 px wide took the 960 rung
  * and a cropped picture drawn 375 px wide the 1280 one. `sizes` told the truth; three device pixels for every CSS pixel
@@ -204,7 +204,7 @@ describe("§414 sizes", () => {
  * a width two thirds of the true one, so it takes the file a screen of two takes. These are the strings, and what a
  * browser makes of them.
  */
-describe("BR-REQ-050-03 a listing card's picture on a dense phone asks for two device pixels per CSS pixel (§NNN)", () => {
+describe("BR-REQ-050-03 a listing card's picture on a dense phone asks for two device pixels per CSS pixel (§1141)", () => {
   /** The live list's cropped picture: its 16∶9 frame is 0.7845 of its width (§454), so it is drawn that much wider than the card. */
   const MAGNIFY = 1 / 0.7845;
   /** As the list serves them: a picture drawn whole, and the cropped one. */

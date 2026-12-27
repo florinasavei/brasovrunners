@@ -11,7 +11,7 @@ import { createTestDatabase, type TestDatabase } from "../../helpers/db";
 /**
  * §803 — `yarn db:sizes`: the same queries as `/devs` → «Baza de date», printed as a table. The
  * report is checked on PGlite's real PostgreSQL (the local database is not needed), and the script
- * never prints a connection string. §NNN (BR-REQ-090-07) — the target is `DATABASE_URL_<ENV>`, else the
+ * never prints a connection string. §1141 (BR-REQ-090-07) — the target is `DATABASE_URL_<ENV>`, else the
  * `DATABASE_URL_<ENV>_AZURE` this computer keeps production's address under: a name `db:migrate:env`
  * cannot read, so the sizes are read from here while production is migrated by the gated workflow alone.
  */
@@ -64,7 +64,7 @@ describe("yarn db:sizes", () => {
     expect(resolveUrl("local", { DATABASE_URL_LOCAL: "postgres://l/x", DATABASE_URL: "postgres://a/b" })).toBe("postgres://l/x");
   });
 
-  it("reads a deployed database's address from DATABASE_URL_<ENV>_AZURE when the first name is not set (§NNN)", () => {
+  it("reads a deployed database's address from DATABASE_URL_<ENV>_AZURE when the first name is not set (§1141)", () => {
     // Production's address is kept under this name alone (docs/AZURE.md).
     expect(resolveUrl("production", { DATABASE_URL_PRODUCTION_AZURE: "postgres://az-prod/db" })).toBe("postgres://az-prod/db");
     expect(resolveUrl("qa", { DATABASE_URL_QA_AZURE: "postgres://az-qa/db" })).toBe("postgres://az-qa/db");
@@ -92,13 +92,13 @@ describe("yarn db:sizes", () => {
     });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('No connection string for "production"');
-    // It names the name it reads, and never tells anybody to write the migrator's name into `.env.local` (§NNN).
+    // It names the name it reads, and never tells anybody to write the migrator's name into `.env.local` (§1141).
     expect(result.stderr).toContain("DATABASE_URL_PRODUCTION_AZURE");
     expect(result.stderr).not.toMatch(/DATABASE_URL_PRODUCTION(?!_AZURE)/);
     expect(result.stderr).not.toContain("    at ");
   });
 
-  it("answers from the _AZURE name alone: the target, the read-only line, then a dead address's refusal (§NNN)", () => {
+  it("answers from the _AZURE name alone: the target, the read-only line, then a dead address's refusal (§1141)", () => {
     // An environment of the test's own making, so nothing of this shell reaches the script, and the one address it can find is a
     // dead one on this computer's own discard port: the connection is refused at once, never waited for. (`TEMP` and `TMP` are
     // for `tsx` on Windows, `NODE_ENV` for the type alone.)
@@ -124,7 +124,7 @@ describe("yarn db:sizes", () => {
     expect(result.stdout + result.stderr).not.toContain("nobody");
   });
 
-  it("leaves the migrations where they were: db:migrate:env cannot read the name db:sizes reads (§NNN)", () => {
+  it("leaves the migrations where they were: db:migrate:env cannot read the name db:sizes reads (§1141)", () => {
     // QA's name, never production's, in an environment of the test's own making: nothing of this shell reaches the migrator, and the
     // one address it could find is a dead one on this computer's own discard port — were the name ever read, the run would fail to connect.
     // (`NODE_ENV` is there for the type alone: Next's declarations make it a required key of an environment.)
@@ -147,7 +147,7 @@ describe("yarn db:sizes", () => {
     expect(source).toContain('client.query("BEGIN READ ONLY")');
     expect(source).toContain('client.query("ROLLBACK")');
     expect(source).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|TRUNCATE|ALTER)\b/);
-    // Both deployed databases are always on since December 2026 (§NNN): not a word of a compute to wake. The read-only sentence
+    // Both deployed databases are always on since December 2026 (§1141): not a word of a compute to wake. The read-only sentence
     // itself is read from a run of the script, above.
     expect(source).not.toMatch(/Neon compute|0\.25 CU/);
   });

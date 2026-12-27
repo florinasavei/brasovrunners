@@ -8,7 +8,7 @@
  * address is built on the server with a namespace of our own (`stravaEmbedSrc`), and this reads the
  * same message — nothing else.
  *
- * Since §NNN the frame is asked for only once the reader is within a screen of it (`whenNear`, at the
+ * Since §1141 the frame is asked for only once the reader is within a screen of it (`whenNear`, at the
  * end). The observer is handed in, so this module still reads no browser global.
  */
 
@@ -40,7 +40,7 @@ export function stravaFrameHeight(event: StravaHeightMessage, namespace: string,
 }
 
 /**
- * How near the reader must be before Strava is asked for the map (§NNN): one screen above or below
+ * How near the reader must be before Strava is asked for the map (§1141): one screen above or below
  * the one on show, nothing sideways. An `IntersectionObserver` margin takes pixels or percent only, and
  * its top and bottom percent are of the viewport's height (Chromium measured at three window sizes;
  * WebKit's and Gecko's sources resolve top and bottom against the height too, though the specification's
@@ -56,7 +56,7 @@ type NearObserver<T> = new (
 ) => { observe(target: T): void; disconnect(): void };
 
 /**
- * Runs `load` once, when `target` first comes within a screen of the viewport (§NNN) — at once where
+ * Runs `load` once, when `target` first comes within a screen of the viewport (§1141) — at once where
  * the browser has no `IntersectionObserver`, which is what the page did before. A target that is not
  * drawn (a hidden tab's) is never near; it is when its tab is shown. Returns the stop.
  */

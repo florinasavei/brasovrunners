@@ -11,7 +11,7 @@
  * script and the page cannot disagree. Read-only twice over: nothing here writes, and every query
  * runs inside one `BEGIN READ ONLY` transaction, so even a mistake cannot.
  *
- * The target is `DATABASE_URL_<ENV>`, else `DATABASE_URL_<ENV>_AZURE` (§NNN): the name this computer keeps
+ * The target is `DATABASE_URL_<ENV>`, else `DATABASE_URL_<ENV>_AZURE` (§1141): the name this computer keeps
  * production's address under, and one `db:migrate:env` (`scripts/db-migrate.mjs`) cannot read, so reading the
  * sizes never makes production's migration runnable from here. `local`, the default, falls back to
  * `DATABASE_URL`. Both deployed databases are on Azure since December 2026 (`docs/AZURE.md` Part 2), always
@@ -35,7 +35,7 @@ export function parseEnvironment(args) {
 }
 
 /**
- * `DATABASE_URL_<ENV>`, else `DATABASE_URL_<ENV>_AZURE` for a deployed environment (§NNN); `local` alone falls
+ * `DATABASE_URL_<ENV>`, else `DATABASE_URL_<ENV>_AZURE` for a deployed environment (§1141); `local` alone falls
  * back to `DATABASE_URL`. `.env.local` holds production's address under the second name only: the first is the
  * one `db:migrate:env` reads, and production is migrated by the gated workflow alone (`AGENTS.md` §7.6).
  * @param {string} environment

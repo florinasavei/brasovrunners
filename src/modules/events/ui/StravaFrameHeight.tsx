@@ -8,7 +8,7 @@ import { stravaFrameHeight, whenNear } from "../domain/strava-frame-height";
  * (see `strava-frame-height.ts`) and sets the height of the frame beside it. Strava's card posts it
  * once, as soon as its own page is ready, so the listener goes on BEFORE the frame has an address:
  * the server draws the frame with `data-src` only, and this sets `src` after `addEventListener`.
- * Since §NNN not on mount but once the frame is within a screen of the one on show (`whenNear`), so
+ * Since §1141 not on mount but once the frame is within a screen of the one on show (`whenNear`), so
  * a reader who never comes within a screen of the map asks Strava for nothing; a browser with no
  * `IntersectionObserver` sets it on mount, as before.
  * Strings across the boundary only (§370); renders a hidden marker; the frame is found next to it,

@@ -20,7 +20,7 @@ import { HIGH_WEB_MAX, LOW_WEB_MAX, ORIGINAL_WEB_MAX, WEB_MAX } from "./limits";
  * phone): `LADDER_WIDTHS` below every master narrower than 0.9 of it, plus the master itself,
  * and every public `<img>` carries `srcset` and `sizes` so the browser takes the smallest file
  * at least as wide as the picture is drawn (a listing card on a dense phone asks for two thirds of
- * that: `DENSE_PHONE`, §NNN). A rung is never wider than the master — nothing is
+ * that: `DENSE_PHONE`, §1141). A rung is never wider than the master — nothing is
  * enlarged — and the master is `web.webp`, exactly as before, so every address already stored in
  * a body keeps working.
  */
@@ -179,7 +179,7 @@ export function pictureSrcSet(masterSrc: string, masterWidth: number | null | un
  * - `prose` — a standing page's column, `PROSE_MEASURE` (60rem = 960) inside the same container.
  * - `card` — a listing card's inner width: one card below `md` (900), two to `xl`, three from it,
  *   less the grid's gap and the card's own 16-pixel padding. Below `md`, a screen of three or more
- *   device pixels per CSS pixel is told two thirds of it (`DENSE_PHONE`, §NNN).
+ *   device pixels per CSS pixel is told two thirds of it (`DENSE_PHONE`, §1141).
  * - `tile` — an album's grid: two tiles below `sm`, three to `md`, four from it.
  * - `cover` — the albums listing: one, two, three per row — and «Echipa»'s tall canvas card, drawn
  *   in the same one, two, three per row (§701).
@@ -257,7 +257,7 @@ function length(vw: number, px: number): string {
 }
 
 /**
- * A listing card on a dense phone (§NNN).
+ * A listing card on a dense phone (§1141).
  *
  * Measured on the events list (2026-12-26), 360 pixels wide at three device pixels per CSS pixel: two card
  * pictures were 629 KB of a 1,262 KB first load — the 960 rung for a frame 294 pixels wide, the 1280
@@ -312,7 +312,7 @@ export function pictureSizes(column: PictureColumn, share = 100, magnify = 1): s
       const value = length(rule.vw * factor, rule.px * factor);
       if (rule.minWidth !== null) return [`(min-width: ${rule.minWidth}px) ${value}`];
       if (column !== DENSE_PHONE.column) return [value];
-      // One entry before the phone's own (§NNN): after every width, so from `md` up nothing reaches it.
+      // One entry before the phone's own (§1141): after every width, so from `md` up nothing reaches it.
       const dense = (factor * DENSE_PHONE.asks) / DENSE_PHONE.minDppx;
       return [`(min-resolution: ${DENSE_PHONE.minDppx}dppx) ${length(rule.vw * dense, rule.px * dense)}`, value];
     })

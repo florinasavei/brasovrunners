@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V6.06-2026-12-25`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V6.07-2026-12-27`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -710,7 +710,7 @@ are the run's to open, merge and approve.
 
 («Health check».) The owner says it in two words, or asks for the site to be faster or steadier.
 One session does all of it and reports once, at the end: he is not asked which fix to build, nor
-whether to release what is green (`DECISIONS.md` §NNN; the owner, 2026-12-27: «you require too much
+whether to release what is green (`DECISIONS.md` §1141; the owner, 2026-12-27: «you require too much
 input from my end… this is supposed to be a vibecoded project»).
 
 ### What still needs his yes
@@ -753,7 +753,7 @@ counted in «Vizitatori» (`src/modules/site-visits/domain/view.ts`).
 - What a visitor could see change is shown to the owner as it is: the real pictures side by side, at
   the phone's size and magnified.
 
-The first time (§NNN) this dropped the most obvious candidate, the list's first picture asked for
+The first time (§1141) this dropped the most obvious candidate, the list's first picture asked for
 eagerly, before a line of it was written.
 
 ### 3. Build what measured better, drop the rest

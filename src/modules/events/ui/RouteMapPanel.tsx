@@ -26,7 +26,7 @@ export type RouteMapProviderWords = {
  * One service's map in «Traseul» (§718), open from the start (§739), and its link.
  *
  * Since §739 the disclosure is drawn open: the owner chose the map with the page over the press, knowing
- * the service then sees the visitor's address. Since §NNN Strava's frame is asked for only once the reader
+ * the service then sees the visitor's address. Since §1141 Strava's frame is asked for only once the reader
  * is within a screen of it (`StravaFrameHeight`); the fold itself stays open, and Garmin's frame is as it was.
  * Before, the press was the house's facade for a third party (§69, §110, §266, §403): a native `<details>`,
  * rendered here on the server, whose closed state is the line «Arată harta pe …» — and a closed
@@ -96,7 +96,7 @@ export default function RouteMapPanel({
         component="details"
         // Open from the start (the owner, 2026-10-12: «yes I want it always opened», §739), and it stays so.
         // What waits is the request: Strava's frame gets its address once the reader is within a screen of it
-        // (§NNN, `StravaFrameHeight`); a hidden tab's lazy frame waits until its tab is chosen.
+        // (§1141, `StravaFrameHeight`); a hidden tab's lazy frame waits until its tab is chosen.
         open
         sx={{
           "& summary::-webkit-details-marker": { display: "none" },
@@ -136,7 +136,7 @@ export default function RouteMapPanel({
             <>
               {/* Strava posts its height once, when its own page is ready: the island must be listening before
                   the frame can load, so the server draws no `src`; the island sets it after its listener is on
-                  (§742), and only once the reader is within a screen of the map (§NNN). Without scripts the
+                  (§742), and only once the reader is within a screen of the map (§1141). Without scripts the
                   `<noscript>` copy loads the frame as before. */}
               <Box component="iframe" {...frameProps} data-src={routeMapEmbedSrc(map, origin)} data-strava-ns={stravaFrameNamespace(map)} sx={STRAVA_FRAME_SX} />
               <noscript>
