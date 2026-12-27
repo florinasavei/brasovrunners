@@ -242,9 +242,9 @@ function isAzureKey(key: string): boolean {
   return isAzureKeyPrefix(key.split("/")[1] ?? "");
 }
 
-/** The club's container and who may write in it, or null while a variable is missing (`SETUP.md` §53). */
-function azureContainer(): BlobContainer | null {
-  const { AZURE_PICTURES_BASE_URL: base, AZURE_TENANT_ID: tenant, AZURE_VISITS_READER_CLIENT_ID: clientId } = env;
+/** A container of the club's on Azure and who may write in it, or null while a variable is missing: the public pictures' (`SETUP.md` §53) unless another's address is given. */
+export function azureContainer(base = env.AZURE_PICTURES_BASE_URL): BlobContainer | null {
+  const { AZURE_TENANT_ID: tenant, AZURE_VISITS_READER_CLIENT_ID: clientId } = env;
   return base && tenant && clientId ? { base, tenant, clientId } : null;
 }
 

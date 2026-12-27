@@ -93,6 +93,7 @@ test.describe("§353 every island finds its words, and a public page carries onl
       "/ro/admin/gallery",
       "/ro/admin/gallery/new",
       "/ro/admin/gallery/pictures",
+      "/ro/admin/gallery/private",
       "/ro/admin/guide",
       "/ro/devs",
       "/ro/devs/theme",

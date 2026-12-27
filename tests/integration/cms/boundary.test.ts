@@ -221,6 +221,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/admin/gallery/[id]",
       "/admin/gallery/new",
       "/admin/gallery/pictures",
+      // «Poze private» (§1145): the club's originals, read from Azure's list, on one screen by hand.
+      "/admin/gallery/private",
       "/admin/guide",
       "/admin/legal",
       "/admin/legal/[id]",

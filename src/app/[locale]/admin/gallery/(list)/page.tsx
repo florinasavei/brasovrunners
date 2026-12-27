@@ -114,8 +114,8 @@ export default async function AdminGalleryPage({ params, searchParams }: Props) 
         </GlyphButtonLink>
       </Stack>
 
-      {/* The other half of this tab: every stored picture, and where each one is used. */}
-      <GallerySubNav locale={locale} active="albums" />
+      {/* The other halves of this tab: every stored picture and where each one is used, and the private originals. */}
+      <GallerySubNav locale={locale} active="albums" reader={actor.role} />
 
       <Typography variant="body2" color="text.secondary">
         {t("gallery.intro")}

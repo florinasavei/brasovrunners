@@ -231,7 +231,7 @@ export default async function AdminPicturesPage({ params, searchParams }: Props)
         {t("pictures.title")}
       </Typography>
 
-      <GallerySubNav locale={locale} active="pictures" />
+      <GallerySubNav locale={locale} active="pictures" reader={actor.role} />
 
       <Typography variant="body2" color="text.secondary">
         {t("pictures.intro")}

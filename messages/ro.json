@@ -7824,6 +7824,31 @@
         "text": "Textul paginii"
       }
     },
+    "privatePhotos": {
+      "title": "Poze private",
+      "intro": "Fișierele originale, la calitatea la care au fost făcute. Le văd doar administratorii; nimic de aici nu apare pe site.",
+      "introMore": "Stau în Azure, la Varșovia, fără acces public.\n– O poză ștearsă mai poate fi adusă înapoi timp de 7 zile.\n– Dacă cineva cere să nu mai apară, îi ștergi pozele și de aici.",
+      "notReady": "Arhiva de poze private nu e pornită pe acest mediu.",
+      "unread": "Azure nu a răspuns. Reîncarcă pagina peste un minut.",
+      "albumName": "Numele albumului",
+      "albumNameHelp": "De exemplu „Happy Monday, iarna”. Dacă albumul există deja, pozele se adaugă la el.",
+      "albumNameFirst": "Scrie întâi numele albumului.",
+      "failed": "Nu s-au putut încărca: {names}. Merg JPG, PNG și WebP, cel mult {max} MB fiecare.",
+      "columnAlbum": "Album",
+      "columnSize": "Mărime",
+      "columnLastAdded": "Ultima adăugare",
+      "empty": "Nu e niciun album privat încă.",
+      "albumEmpty": "Albumul nu are nicio poză.",
+      "back": "Toate albumele private",
+      "figures": "Fotografii: {count} · {size}",
+      "facts": "{width} × {height} px · {size}",
+      "small": "Copie mică",
+      "smallHelp": "Sub {limit} px pe latura lungă: probabil o copie micșorată (WhatsApp, o previzualizare), nu originalul. Într-o postare iese neclară.",
+      "open": "Deschide originalul: {name}",
+      "download": "Descarcă",
+      "deleteBody": "„{name}” iese din arhivă. Mai poate fi adusă înapoi timp de 7 zile.",
+      "deleteAlbumBody": "„{album}” iese din arhivă cu tot ce are în el (fotografii: {count}). Mai poate fi adus înapoi timp de 7 zile."
+    },
     "pictures": {
       "title": "Imagini",
       "intro": "Toate imaginile încărcate, cu locul unde e folosită fiecare. Una nefolosită 7 zile se șterge singură; una folosită nu se poate șterge de aici.",

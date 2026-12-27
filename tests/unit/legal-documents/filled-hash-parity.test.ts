@@ -41,10 +41,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose again (§1138): one paragraph more in section 10, right after the visits' own — the town a visit comes from, for which
   // the reader's address goes to Azure alone and is deleted there (`{{visitPlaces}}`); «Atât.» out of the visits' own, and the address
   // beside Microsoft in section 6.
+  // And on purpose again (§1145): the club's private archive of photographs — a paragraph in section 4, its place beside Microsoft in
+  // section 6, when a deleted one is gone in section 7.
   PRIVACY_NOTICE: {
-    ro: "b7379828cc84454b6c4407f2db7e4b59f726beb03e954d6d4af657b5ef094c52",
-    en: "605232898911e98ce567551bf1dcc358d05732231b832a954c1eab2c372c53fc",
-    both: "ef0030ed3ee2a9bd74ac2af3256db675d08df8d82564c2091a6003a9c585eb1f",
+    ro: "7b936b3bd72e59ab5b993d708828637135a4003714f74da4fc20fc4357329d1c",
+    en: "145336f9163df003807cde420058f2a3aa5d5a1422c5fa49204ae58879e46466",
+    both: "d2c1608bc643c5ff0c45e45b8160dd8b7871fb33a89cba6e6157106a06874621",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.
