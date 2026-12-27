@@ -39,7 +39,7 @@ import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import { nextWallMidnight } from "@/modules/events/domain/page-clock";
 import { holdPageUntil } from "@/modules/public-cache/page-lifetime";
 import LastGoodNotice from "@/modules/resilience/ui/LastGoodNotice";
-import { sportsOrganizationJsonLd } from "@/modules/events/structured-data";
+import { sportsOrganizationJsonLd, webSiteJsonLd } from "@/modules/events/structured-data";
 import { pageAlternates, staticRouteUrl, staticRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
 import JsonLd from "@/shared/ui/JsonLd";
@@ -229,8 +229,10 @@ export default async function EventsPage({ params, query: asked }: Props) {
         BR-REQ-052-02 criterion 1 asks the homepage to carry one SportsOrganization block, and
         this page is now the homepage — the site root redirects here. Incomplete by design:
         logo and sameAs are absent until the club supplies them. See structured-data.ts.
+        Then the site's own name, which Google reads on the page the root leads to (§NNN).
       */}
       <JsonLd data={sportsOrganizationJsonLd(CLUB_NAME,staticRouteUrl(env.APP_BASE_URL, "/events", locale))} />
+      <JsonLd data={webSiteJsonLd(CLUB_NAME)} />
 
       {/* «Anunț fixat» (§1057): the club's notice first, under its name and before the runs (the owner: «Vreau să fie pe pagina de alergări»). */}
       {notice && <SiteNotice title={notice.title} body={notice.body} open={noticeSetting.open} />}

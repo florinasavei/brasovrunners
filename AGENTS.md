@@ -1012,10 +1012,12 @@ Participant action/manage pages are localized but excluded from public navigatio
 Non-human routes are unprefixed:
 
 ```text
-/api/locale                      the language switcher: resolves the current page into the
-                                 other locale and redirects. Server-side because the two
-                                 locales of an event have different slugs and only the
-                                 database knows the pair (BR-REQ-040-01 criterion 5)
+/api/locale                      the language switcher on a page addressed by a slug, an id or
+                                 a token: resolves the current page into the other locale and
+                                 redirects. Server-side because the two locales of an event
+                                 have different slugs and only the database knows the pair
+                                 (BR-REQ-040-01 criterion 5). A page whose address the route
+                                 table fixes is linked directly (§NNN)
 /api/auth/...
 /api/webhooks/mailgun
 /api/internal/jobs/email-outbox

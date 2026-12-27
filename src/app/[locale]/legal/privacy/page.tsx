@@ -56,6 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     inForce: await readLegalDocumentsInForce("PRIVACY_NOTICE", new Date()),
     fallbackTitle: t("privacyTitle"),
+    describe: (text) => t("searchDescription", text),
   });
 }
 

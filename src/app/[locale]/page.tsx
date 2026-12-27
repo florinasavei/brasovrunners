@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { sportsOrganizationJsonLd } from "@/modules/events/structured-data";
+import { sportsOrganizationJsonLd, webSiteJsonLd } from "@/modules/events/structured-data";
 import { readHomeContent } from "@/modules/home/home-content";
 import HomePage from "@/modules/home/ui/HomePage";
 import { cachedHomePage } from "@/modules/public-cache/reads";
@@ -69,8 +69,9 @@ export default async function RootPage({ params }: Props) {
   const { props } = await readHomeContent(locale, now, setting);
   return (
     <>
-      {/* BR-REQ-052-02 criterion 1: the home page carries the club's one SportsOrganization block. */}
+      {/* BR-REQ-052-02 criterion 1: the home page carries the club's one SportsOrganization block, and the site's own name (§NNN). */}
       <JsonLd data={sportsOrganizationJsonLd(CLUB_NAME, staticRouteUrl(env.APP_BASE_URL, "/", locale))} />
+      <JsonLd data={webSiteJsonLd(CLUB_NAME)} />
       <HomePage {...props} />
     </>
   );

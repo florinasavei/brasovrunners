@@ -163,6 +163,7 @@ describe("§647 the places line's sentence while the event uses the hidden list"
     expect(ro.Event.cta.outsidePlacesNote).toContain("în afara locurilor anunțate");
     expect(en.Event.cta.outsidePlacesNote).toContain("outside the advertised places");
     const reads = readFileSync(path.join(ROOT, "src/modules/public-cache/reads.ts"), "utf8");
-    expect(reads).toContain('["events.by-slug", locale, slug, "hidden-list"]');
+    // The last word moves on whenever the row gains a field (§NNN), so an entry without the switch is never read.
+    expect(reads).toContain('["events.by-slug", locale, slug, "series-date"]');
   });
 });

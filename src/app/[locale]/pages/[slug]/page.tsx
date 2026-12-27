@@ -14,6 +14,7 @@ import { cachedAboutPage, cachedPublishedPageBySlug, cachedPublishedPageTranslat
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { sportsOrganizationJsonLd } from "@/modules/events/structured-data";
 import { pageAlternates, slugRouteUrls, staticRouteUrl } from "@/modules/seo/alternates";
+import { siteShareImages } from "@/modules/seo/share-image";
 import { env } from "@/shared/config/env";
 import ClubIdentity from "@/shared/ui/ClubIdentity";
 import JsonLd from "@/shared/ui/JsonLd";
@@ -59,7 +60,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       slugRouteUrls(env.APP_BASE_URL, "/pages/[slug]", await readOrWhileAway(() => cachedPublishedPageTranslations(page.id), [])),
     ),
     // Shared as an article, with the site's card (`[locale]/opengraph-image.tsx`, §90).
-    openGraph: { title: page.seoTitle ?? page.title, description: page.seoDescription ?? undefined, type: "article" },
+    openGraph: {
+      title: page.seoTitle ?? page.title,
+      description: page.seoDescription ?? undefined,
+      type: "article",
+      images: siteShareImages(env.APP_BASE_URL, locale),
+    },
   };
 }
 

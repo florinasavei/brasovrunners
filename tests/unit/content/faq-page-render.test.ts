@@ -41,7 +41,8 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children, ...rest }: { href: string | { pathname: string }; children: ReactNode }) =>
     createElement("a", { href: `/ro${typeof href === "string" ? href : href.pathname}`, ...rest }, children),
-  getPathname: ({ href }: { href: string }) => `/ro${href}`,
+  // In the language asked for: the footer's language switch links this page's English address (§NNN).
+  getPathname: ({ locale = "ro", href }: { locale?: string; href: string }) => `/${locale}${href}`,
 }));
 vi.mock("@/shared/ui/ContactLink", () => ({ default: ({ children }: { children: ReactNode }) => createElement("a", { href: "/ro/contact" }, children) }));
 

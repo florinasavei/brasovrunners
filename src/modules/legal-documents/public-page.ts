@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
+import { CLUB_TIME_ZONE, formatDateInWords } from "@/i18n/dates";
 import { routing, type Locale } from "@/i18n/routing";
 import { cachedCurrentApprovedDocument } from "@/modules/public-cache/reads";
 import { readWithLastGood } from "@/modules/resilience/last-good";
 import { pageAlternates, staticRouteUrls } from "@/modules/seo/alternates";
+import { CLUB_NAME } from "@/theme/brand";
 import type { CurrentLegalDocument } from "./repository";
 
 /**
@@ -72,7 +74,8 @@ export async function readLegalDocumentsInForce(key: PublicLegalKey, now: Date):
 /**
  * The head of a legal page in `locale`: its own title always (so the two pages never read as
  * one), and then either `noindex` — no text in force here — or a self-canonical with the
- * languages that have a text.
+ * languages that have a text, and one sentence that says which text it is, whose and since when
+ * (BR-REQ-070-02 criterion 1; §NNN).
  */
 export function legalPageMetadata({
   baseUrl,
@@ -80,6 +83,7 @@ export function legalPageMetadata({
   locale,
   inForce,
   fallbackTitle,
+  describe,
 }: {
   baseUrl: string;
   key: PublicLegalKey;
@@ -87,6 +91,8 @@ export function legalPageMetadata({
   inForce: LegalInForce | null;
   /** The document's name from the catalogue, for a page with no approved text to take one from. */
   fallbackTitle: string;
+  /** `Legal.searchDescription` in the page's language. */
+  describe: (text: { title: string; club: string; date: string }) => string;
 }): Metadata {
   if (!inForce) return { title: fallbackTitle };
   const own = inForce[locale];
@@ -94,6 +100,7 @@ export function legalPageMetadata({
   const locales = routing.locales.filter((candidate) => inForce[candidate]);
   return {
     title: own.title,
+    description: describe({ title: own.title, club: CLUB_NAME, date: formatDateInWords(new Date(own.effectiveAt), { locale, timeZone: CLUB_TIME_ZONE }) }),
     robots: { index: true, follow: true },
     alternates: pageAlternates(locale, staticRouteUrls(baseUrl, LEGAL_PAGE_ROUTE[key], locales)),
   };

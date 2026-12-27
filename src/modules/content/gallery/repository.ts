@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { eventTranslations, events } from "@/db/schema/events";
 import {
   galleryAlbumTranslations,
@@ -180,7 +180,7 @@ function publishedEventTitle(locale: Locale) {
 
 export type PublicAlbum = PublicAlbumSummary & {
   photos: PublicPhoto[];
-  /** The event the photos are from, when it is published in this locale. */
+  /** The event the photos are from, when it is published in this locale; for a date of a run that repeats, the run's first date. */
   event: { slug: string; title: string } | null;
 };
 
@@ -217,14 +217,26 @@ export async function findPublishedAlbumBySlug<T extends Record<string, unknown>
 
   let event: PublicAlbum["event"] = null;
   if (row.eventId) {
-    const [linked] = await db
-      .select({ slug: eventTranslations.slug, title: eventTranslations.title })
+    const linked = await db
+      .select({ id: events.id, type: events.type, slug: eventTranslations.slug, title: eventTranslations.title })
       .from(events)
       .innerJoin(eventTranslations, and(eq(eventTranslations.eventId, events.id), eq(eventTranslations.locale, locale)))
-      // Nor a members' event (§552): the public gallery never names or links one.
-      .where(and(eq(events.id, row.eventId), eq(events.editorialStatus, "PUBLISHED"), eq(events.membersOnly, false)))
-      .limit(1);
-    event = linked ?? null;
+      .where(
+        and(
+          or(eq(events.id, row.eventId), sql`${events.id} = (SELECT dated.repeat_of FROM ${events} AS dated WHERE dated.id = ${row.eventId})`),
+          eq(events.editorialStatus, "PUBLISHED"),
+          // Nor a members' event (§552): the public gallery never names or links one.
+          eq(events.membersOnly, false),
+        ),
+      );
+    const own = linked.find((candidate) => candidate.id === row.eventId);
+    /*
+      A repeating run's shared album (§1144) hangs on one of its dates, which passes; the link leads to the run's first date, its
+      lasting address (§1122, §NNN), which no other page linked. Not when the date goes by a name of its own: that is another event.
+    */
+    const first = own && linked.find((candidate) => candidate.id !== own.id && seriesKey(candidate) === seriesKey(own));
+    const shown = first ?? own;
+    event = shown ? { slug: shown.slug, title: shown.title } : null;
   }
 
   return {

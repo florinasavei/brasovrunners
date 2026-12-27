@@ -259,11 +259,11 @@ export async function cachedPublishedEventsBetween(locale: Locale, from: Date, t
 /**
  * `findPublishedEventBySlug`: the event page, its metadata, its pictures and its `.ics`.
  *
- * `"hidden-list"` (§647): the row gained the hidden list's switch, its count tick and «Arată public
- * numărătoarea», which «Cine vine» and the places line's sentence read — so no entry written without them is read by code that asks.
+ * The key's last word changes when the row gains a field, so no entry written without it is read by code that asks:
+ * `"series-date"` (§NNN), whether the event is a later date of a run that repeats, which the page's head reads.
  */
 export async function cachedPublishedEventBySlug(locale: Locale, slug: string) {
-  return readBySlug(slug, ["events.by-slug", locale, slug, "hidden-list"], ["events"], () => findPublishedEventBySlug(getDb(), locale, slug));
+  return readBySlug(slug, ["events.by-slug", locale, slug, "series-date"], ["events"], () => findPublishedEventBySlug(getDb(), locale, slug));
 }
 
 /**

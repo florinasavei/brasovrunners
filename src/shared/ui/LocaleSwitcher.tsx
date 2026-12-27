@@ -6,25 +6,30 @@ import Typography from "@mui/material/Typography";
 import Flag, { LANGUAGE_FLAG } from "./Flag";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
-import { routing } from "@/i18n/routing";
+import { fixedRouteOf } from "@/i18n/alternate-path";
+import { getPathname } from "@/i18n/navigation";
+import { type Locale, routing } from "@/i18n/routing";
 import { footerGapSx, footerTargetSx, SM_UP } from "./footer-target";
 
 /**
  * Romanian or English, from anywhere on the site.
  *
- * Every link points at `/api/locale`, which resolves the switch on the server. That indirection
- * is the whole point: on an event page the two locales have different slugs — `tura-pe-tampa`
- * and `tampa-trail` are one event — so a switcher that swapped the locale prefix would land the
- * visitor on a 404, which is exactly what BR-REQ-040-01 criterion 5 forbids. Only the database
- * knows the pair, and this component renders in the header, above the page that loaded it.
+ * On a page addressed by a slug the link points at `/api/locale`, which resolves the switch on the
+ * server. That indirection is the whole point: on an event page the two locales have different
+ * slugs — `tura-pe-tampa` and `tampa-trail` are one event — so a switcher that swapped the locale
+ * prefix would land the visitor on a 404, which is exactly what BR-REQ-040-01 criterion 5 forbids.
+ * Only the database knows the pair, and this component renders in the header, above the page that
+ * loaded it. Those links are `rel="nofollow"`, because they are not content URLs: a crawler's way
+ * to the other language there is the `hreflang` tags in the page metadata.
+ *
+ * On every other page — the listing, the calendar, the gallery, «Despre noi», the legal texts — the
+ * route table fixes the address in both languages, so the link is that address itself (§NNN): no
+ * redirect for the reader, and a crawler has a link it may follow from one language's site to the
+ * other's, where before it had none (`/api/` is closed to it in `robots.txt`).
  *
  * A Client Component for one reason: it needs the path the visitor is on. `usePathname` runs on
  * the server during the initial render too, so the anchors carry real `href`s in the HTML and
  * the switcher works with JavaScript disabled.
- *
- * `rel="nofollow"` because these are not content URLs. The alternate-locale links a crawler
- * should follow are the `hreflang` tags in the page metadata, which point straight at the real
- * page rather than through a redirect.
  */
 
 /**
@@ -59,9 +64,14 @@ const CODE_SX = {
   [SM_UP]: { position: "static", width: "auto", height: "auto", overflow: "visible", clip: "auto" },
 } as const;
 
-/** The one link to a page in another language: the server finds that page's address (`/api/locale`). */
-export function localeSwitchHref(to: string, pathname: string): string {
-  return `/api/locale?to=${to}&from=${encodeURIComponent(pathname)}`;
+/**
+ * The one link to a page in another language: that page's own address where the route fixes it, otherwise the server's
+ * redirect, which looks the address up. `direct` is what a crawler may follow.
+ */
+function localeSwitchLink(to: Locale, pathname: string): { href: string; direct: boolean } {
+  const route = fixedRouteOf(pathname);
+  if (route) return { href: getPathname({ locale: to, href: route }), direct: true };
+  return { href: `/api/locale?to=${to}&from=${encodeURIComponent(pathname)}`, direct: false };
 }
 
 export default function LocaleSwitcher() {
@@ -103,6 +113,7 @@ export default function LocaleSwitcher() {
       {routing.locales.map((locale) => {
         const isActive = locale === active;
         const name = t(`languageName.${locale}`);
+        const link = localeSwitchLink(locale, pathname);
 
         const content = (
           <>
@@ -152,8 +163,8 @@ export default function LocaleSwitcher() {
         ) : (
           <Link
             key={locale}
-            href={localeSwitchHref(locale, pathname)}
-            rel="nofollow"
+            href={link.href}
+            rel={link.direct ? undefined : "nofollow"}
             aria-label={name}
             title={name}
             sx={{ ...sx, fontWeight: 500 }}

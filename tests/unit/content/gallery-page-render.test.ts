@@ -1,0 +1,97 @@
+import { createElement, type ReactElement, type ReactNode } from "react";
+import { renderToReadableStream } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { PublicAlbum, PublicAlbumSummary } from "@/modules/content/gallery/repository";
+import { CLUB_NAME } from "@/theme/brand";
+
+/**
+ * §NNN — the gallery as a reader with no script gets it, a search engine's crawler above all (BR-REQ-070-03 criterion 1): every
+ * album is in the page's own words, where the kept page once said «Se încarcă…» and held them in a hidden block for a script to
+ * move. And an album's page says in one sentence which album it is, for a search result (BR-REQ-070-02 criterion 1).
+ *
+ * The catalogue is the real Romanian one; the public cache answers late, as a database does, and Next's navigation is stubbed.
+ */
+let albums: PublicAlbumSummary[] = [];
+let one: Partial<PublicAlbum> | undefined;
+const late = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 10));
+vi.mock("@/modules/public-cache/reads", () => ({
+  cachedPublishedAlbums: () => late(albums),
+  cachedPublishedAlbumBySlug: async () => one,
+  cachedPublishedAlbumTranslations: async () => [
+    { locale: "ro", slug: "crosul" },
+    { locale: "en", slug: "the-cross" },
+  ],
+}));
+vi.mock("next-intl/server", async () => {
+  const { createTranslator } = await import("next-intl");
+  const messages = (await import("../../../messages/ro.json")).default;
+  return {
+    getTranslations: async (arg: string | { namespace: string }) =>
+      createTranslator({ locale: "ro", messages, namespace: (typeof arg === "string" ? arg : arg.namespace) as "Gallery" }),
+    setRequestLocale: () => undefined,
+    getLocale: async () => "ro",
+  };
+});
+vi.mock("next/navigation", () => ({ notFound: () => undefined, redirect: () => undefined, unstable_rethrow: () => undefined }));
+vi.mock("@/i18n/navigation", () => ({ Link: ({ children }: { children: ReactNode }) => createElement("a", null, children), getPathname: ({ locale }: { locale: string }) => `/${locale}` }));
+vi.mock("@/shared/ui/CardLink", () => ({ default: ({ children }: { children: ReactNode }) => createElement("a", null, children) }));
+
+const { default: GalleryPage } = await import("@/app/[locale]/gallery/page");
+const { generateMetadata: albumMetadata } = await import("@/app/[locale]/gallery/[slug]/page");
+
+const album = (title: string, overrides: Partial<PublicAlbumSummary> = {}): PublicAlbumSummary => ({
+  id: title,
+  slug: "a",
+  title,
+  description: null,
+  takenOn: new Date("2026-11-21T12:00:00.000Z"),
+  updatedAt: new Date("2026-11-21T12:00:00.000Z"),
+  externalUrl: null,
+  photoCount: 3,
+  coverThumbUrl: null,
+  coverWebUrl: null,
+  coverWidth: null,
+  coverHeight: null,
+  eventTitle: null,
+  eventId: null,
+  eventSeries: null,
+  ...overrides,
+});
+
+describe("§NNN the gallery without a script", () => {
+  beforeEach(() => {
+    albums = [];
+  });
+
+  it("has every album inside the page's own content, with nothing left in a hidden block", async () => {
+    albums = [album("Foto Ana", { eventId: "e", eventTitle: "Crosul Aniversar", eventSeries: "RACE\ncrosul" }), album("Poze de grup")];
+    // Read as it is sent, not once it is whole: what is left for later is what a script would have to move.
+    const stream = await renderToReadableStream((await GalleryPage({ params: Promise.resolve({ locale: "ro" }) })) as ReactElement);
+    const html = await new Response(stream).text();
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    for (const words of ["Crosul Aniversar", "Foto Ana", "Poze de grup"]) expect(main, words).toContain(words);
+    expect(html).not.toMatch(/<template|<div hidden|Se încarcă/);
+  });
+
+  it("says so when there is no album yet", async () => {
+    const stream = await renderToReadableStream((await GalleryPage({ params: Promise.resolve({ locale: "ro" }) })) as ReactElement);
+    expect(await new Response(stream).text()).toContain("Nu există încă albume publicate.");
+  });
+});
+
+describe("§NNN an album's sentence for a search engine", () => {
+  const head = () => albumMetadata({ params: Promise.resolve({ locale: "ro", slug: "crosul" }) });
+
+  it("names the album, its day and the club when the club wrote no description", async () => {
+    one = album("Crosul Aniversar 2026 – foto Ana");
+    expect(await head()).toMatchObject({
+      title: "Crosul Aniversar 2026 – foto Ana",
+      description: `Crosul Aniversar 2026 – foto Ana. Sâmbătă, 21 nov. 2026. Album foto ${CLUB_NAME}, de la alergările, concursurile și întâlnirile clubului.`,
+    });
+  });
+
+  it("is the club's own words when it wrote them", async () => {
+    one = album("Crosul Aniversar 2026", { description: "Pozele de la start." });
+    expect((await head()).description).toBe("Pozele de la start.");
+  });
+});
