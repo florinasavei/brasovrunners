@@ -394,10 +394,6 @@ export async function moveRaffleEntry<T extends Record<string, unknown>>(tx: Dat
 /** A line of the elite list's two raffle ticks: «Participă la tombolă» and «Prezent». */
 export type EliteRaffleTick = "inRaffle" | "present";
 
-export function isEliteRaffleTick(value: unknown): value is EliteRaffleTick {
-  return value === "inRaffle" || value === "present";
-}
-
 /**
  * A line of the elite list's raffle tick (§984), on the «Tombolă» tab (`canTakeRaffleList`): taken out or put back, ticked present
  * or not, at any time. One statement that changes the tick only where it says otherwise; audited by the line's id, never its name.

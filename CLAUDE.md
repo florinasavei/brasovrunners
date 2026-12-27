@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.06-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.07-2026-12-27 -->
 
 # CLAUDE.md — start here if you are an AI coding agent
 
-**Baseline `BR-V6.06-2026-12-25`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
+**Baseline `BR-V6.07-2026-12-27`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
 
 Brașov Runners: a bilingual website and free event-registration platform for a small running
 club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material UI.
@@ -12,17 +12,16 @@ club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material 
 M1 — event pages, the full registration lifecycle, staff sign-in, legal document versioning,
 transactional email, a registrations backoffice, and since 2026-09-18 the race-day desk, a
 photo gallery on R2, recurring events and a rich-text event description — exists and is
-tested. **Production serves the club's `.com`** (first deployment 2026-09-17; it runs the
-baseline above) and **QA serves its `qa.` subdomain** (the same release, plus what merged
+tested. **Production serves the club's `.com`** (first deployment 2026-09-17, the baseline
+above) and **QA serves its `qa.` subdomain** (the same release, plus what merged
 into `qa` since), both on Azure with their databases
 (`docs/AZURE.md`), each with staff sign-in through Zitadel; every environment but
 production carries clearly marked sample legal text (`DECISIONS.md` §29), so the participant
 journey can be walked on QA end to end. What is left is not application code — it is
 `/admin/tasks`, which reads it from the system, summarised in `docs/OWNER-TODO.md`.
 
-[`WEEKEND.md`](./WEEKEND.md) records the narrower pilot this replaced and is now a historical
-scope document rather than the current one. The original ten-pull-request M1 plan is a table in
-`DECISIONS.md` §118; it exists.
+[`WEEKEND.md`](./WEEKEND.md) records the pilot this replaced: history, not the current
+scope. The original ten-pull-request M1 plan is a table in `DECISIONS.md` §118.
 
 ## Commands that exist right now
 
@@ -110,11 +109,8 @@ These carry trust. `AGENTS.md` §1.5 ranks them above every other goal, includin
 
 ## Fast lane — what is relaxed during the pilot, and what is not
 
-Recorded once in `DECISIONS.md` §20 so it does not have to be re-argued. This was a pilot-scope
-allowance; the M1-completion work recorded in `DECISIONS.md` §26–§27 used the full change-type
-matrix and a baseline bump, per the scope it was given, precisely because it changed documented
-rules (the staff auth provider, the capacity guard) rather than adding pilot-scale application
-code underneath unchanged ones.
+Recorded once in `DECISIONS.md` §20 so it does not have to be re-argued. The M1-completion work
+(§26–§27) used the full change-type matrix, because it changed documented rules.
 
 **Relaxed:** application code needs no baseline bump and no six-document edit. Add a
 `CHANGELOG.md` line when something user-visible ships; that is all.
@@ -177,7 +173,7 @@ Open pull requests are listed on GitHub; the convention below says who merges th
 | i18n | `next-intl` 4; `ro` default, `en`; `localePrefix` always; no cross-locale fallback | done; both locales published |
 | Data | PostgreSQL 18 on Azure, a server each: QA's in Dublin, production's in Warsaw; Drizzle over `node-postgres`. Local: `docker compose up -d db` | QA's since 2026-12-17, production's since 2026-12-24 (`docs/AZURE.md` Part 2), 14 days of point-in-time restore. **Production's server is never stopped or resized**: Warsaw may have no room for another. The gated `migrate.yml` run on a push to `main` is the only way production migrates. Neon, the host before, holds only production's old data, locked, to be deleted by 2027-01-07 |
 | Hosting | Azure App Service, one server each (`docs/AZURE.md` Part 3); Vercel, on its free plan: the spare, switched off until 23 January 2027 | QA since 2026-12-23, production since 2026-12-24 (`SETUP.md` §51); a build waits for its migration (`scripts/wait-for-migration.mjs`) |
-| Jobs | No in-process interval — serverless has no process for one. The request that queues an email drains the outbox after its own response (`notifications/drain.ts`); an external HTTP pinger POSTs both endpoints every fifteen minutes by day and hourly at night (Romania time) with each environment's `JOB_SECRET`; `.github/workflows/scheduled-jobs.yml` is the backstop, not the clock | eight monitors, as set 2026-09-24 (`SETUP.md` §40): production jobs every 15 min by day and hourly at night, production health hourly, QA outbox hourly, maintenance every 2 h, health every 6 h; both `/api/health` `ok` |
+| Jobs | No in-process interval — serverless has no process for one. The request that queues an email drains the outbox after its own response (`notifications/drain.ts`); an external HTTP pinger POSTs both endpoints every fifteen minutes by day and hourly at night (Romania time) with each environment's `JOB_SECRET`; `.github/workflows/scheduled-jobs.yml` is the backstop, not the clock | eight monitors, their cadences in `SETUP.md` §40; both `/api/health` `ok` |
 | Auth | staff only. **Decided:** Auth.js with the Zitadel OAuth provider, `staff_users` as the server-side allowlist (`DECISIONS.md` §26, reversing §24). Roles, helpers, backoffice, the development switcher and the provider wiring are all built, and a QA tenant exists | built; live in QA |
 | Email | Mailgun, EU region, on the club's `mail.` subdomain — production with its key, QA with its own (§307); the US sandbox was the first step (§37) and is unused. A `*.vercel.app` domain cannot be verified — its DNS is not ours. Templates, the outbox jobs and the webhook are built | live: production `live`, QA `allowlist` with the star (§163), every QA subject tagged `[QA]`; both share the domain's daily allowance and its webhooks |
 | Storage | Cloudflare R2 behind the four-method adapter in `AGENTS.md` §17; one bucket, per-environment prefixes; public reads on the `r2.dev` address | live: bucket `brasovrunners-media` created 2026-09-18, variables on both sites (`SETUP.md` §32) |
@@ -200,6 +196,11 @@ than any training data can be trusted on. Pin exact versions in `package.json`.
   one place, change it, run the tests of what you touched, commit, push, PR, `ship`, one short line
   when it is live. No audit, no agents, no new guards, no waves, no refactor beside it unless the owner
   asks; anything wider is a one-line question first, never a start.
+- **Ask less: decide, do, `ship`, report.** The owner, 2026-12-27: «you require too much input from my
+  end… a vibecoded project». What a document or a measurement answers is not a question: take the
+  option you would recommend, `ship` when the checks are green, one report at the end. His yes is
+  for money, Azure's resources, the database's structure, deleting data, legal texts and emails
+  (`docs/RUNBOOKS.md` § A health check).
 - **Commit on a feature branch, push it, open the PR into `qa`; never push to `qa` or `main`.**
   The owner merges pull requests and said so on 2026-09-17 ("commit and push for me and create
   PRs"); before that the rule was to stage and hand back a message. A release is the `qa →

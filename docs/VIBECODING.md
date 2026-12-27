@@ -1,8 +1,8 @@
 # Vibecoding this repo — the one page to read before asking an AI to change anything
 
-<!-- PROJECT_BASELINE: BR-V6.06-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.07-2026-12-27 -->
 
-**Baseline `BR-V6.06-2026-12-25`**
+**Baseline `BR-V6.07-2026-12-27`**
 
 The owner's word for how this platform is built: an AI agent writes, the owner reads and
 merges. This page is the short version of everything an agent trips over. `CLAUDE.md` is the
@@ -107,7 +107,6 @@ One line a row: the thing, then where it starts. Each row's why, the files besid
 | The volunteers' page tells the volunteer the steps and that the organizers… | `src/modules/volunteers/ui/VolunteerSteps.tsx`, `ui/VolunteerDone.tsx` |
 | An event's volunteer roles in configurable categories, each with a contact… | `src/db/schema/event-volunteers.ts`, `modules/volunteers/domain/volunteer.ts` |
 | A volunteer role without a number | `domain/volunteer.ts`, `ui/VolunteersCard.tsx` |
-| A volunteer role without a number | `domain/volunteer.ts`, `ui/VolunteersCard.tsx` |
 | The volunteers' public list | `src/modules/volunteers/domain/public-list.ts`, `volunteers/public-list.ts` |
 | Whether the event page shows «Vreau să fiu voluntar» | `src/modules/volunteers/domain/access.ts`, `events/[slug]/page.tsx` |
 | The event editor's roles: one form, one save, a card per category | `ui/VolunteersCard.tsx`, `modules/volunteers/role-rows.ts` |
@@ -158,5 +157,6 @@ One line a row: the thing, then where it starts. Each row's why, the files besid
 ## What "done" means
 
 `yarn check` green, `yarn test:e2e` 140/140 on a production build, the docs updated, one PR
-into `qa` with a description a non-developer can read, and a message to the owner that says
-what changed and what was left out — never "done" for half.
+into `qa` with a description a non-developer can read, `ship` when its checks are green, without
+asking (`CLAUDE.md`: ask less), and one message to the owner that says what changed and what was
+left out — never "done" for half.
