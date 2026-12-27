@@ -64,6 +64,6 @@ test("BR-REQ-054-01 a private album: photographs up, one back byte for byte, one
 
   await page.getByRole("button", { name: "Șterge albumul" }).click();
   await confirmDialog(page, "Ștergi albumul?");
-  await expect(page).toHaveURL(/\/ro\/admin\/gallery\/private\?saved=albumDeleted/);
+  await expect(page).toHaveURL(/\/ro\/admin\/gallery\/private\?saved=privateAlbumDeleted/);
   await expect(page.getByRole("link", { name: album })).toHaveCount(0);
 });

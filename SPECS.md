@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.11-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.12-2026-12-27 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.11-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.12-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -2872,6 +2872,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 34. Given «Galerie» → «Poze private», when an Administrator uploads photographs into an album, named on the list or the one that is open, then each file is kept byte for byte as it was sent, with a small copy for the page that holds nothing the camera wrote; what is no JPEG, PNG or WebP, is cut short or is over 25 MB is refused and named, and the others go up; a file sent twice is kept once, and two files of one name are both kept. Verified by unit `media/private-photos.test.ts`, `media/private-photos-door.test.ts`, e2e `private-photos.spec.ts` (2026-12-27, `DECISIONS.md` §1145).
 35. Given a private album, when it is opened, then each photograph shows its name, pixels and weight, «Copie mică» under 2,048 pixels on its long side, and a download that is the file as it was sent, under its own name; deleting a photograph asks first and takes both its files, deleting the album takes everything in it, and an album without a photograph is no longer listed. Verified by unit `media/private-photos-door.test.ts`, e2e `private-photos.spec.ts` (2026-12-27, `DECISIONS.md` §1145).
 36. Given an environment without `AZURE_PRIVATE_PHOTOS_BASE_URL`, then «Poze private» says that the archive is not set up there and an upload is refused; given an Azure that does not answer, then the page says so in one sentence and the reason is in the log alone. Verified by unit `media/private-photos-door.test.ts` (2026-12-27, `DECISIONS.md` §1145).
+37. Given a private album an Administrator deletes, then the page answers «Albumul privat a fost șters.» and never the gallery's «definitiv», because the storage keeps what was deleted for seven days. Verification: unit `tests/unit/media/private-photos-door.test.ts`, e2e `tests/e2e/private-photos.spec.ts` (2026-12-27, `DECISIONS.md` §1146).
 
 **Verification:** unit `media/images.test.ts`; integration `cms/gallery.test.ts`; e2e `gallery.spec.ts`
 
