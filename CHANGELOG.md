@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.12-2026-12-27
+
+- **A deleted private album no longer says «definitiv»** — «Poze private» answers «Albumul privat a fost șters.»: its photographs can be brought back for seven days, so the gallery's sentence was wrong there. §1146.
 ## BR-V6.11-2026-12-27
 
 - **«Poze private» — the club's original photographs, kept whole** — «Galerie» has a third tab, for the Administrators alone: albums of the files as they came off the phone, up to 25 MB each, given back byte for byte, with a mark on the ones that are only a small copy. They are on Azure, open to nobody else, and a deleted one can be brought back for seven days. The privacy notice's template says so: the club approves it before pictures of people go in. §1145.
