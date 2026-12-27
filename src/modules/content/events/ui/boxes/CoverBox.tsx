@@ -6,6 +6,7 @@ import { richTextEditorLabels } from "@/modules/content/rich-text/ui/labels";
 import TeamPhotoField from "@/modules/content/team/ui/TeamPhotoField";
 import { storedTeamPhotoCrop } from "@/modules/content/team/photo-crop";
 import { isStorageConfigured } from "@/modules/media/storage";
+import { pictureStoreLabels } from "@/modules/media/ui/picture-store-labels";
 import Panel from "@/shared/ui/Panel";
 import { type CoverPicture, findCoverPicture } from "../../repository";
 import { coverPhotoLabels } from "../cover-labels";
@@ -56,7 +57,7 @@ export default async function CoverBox({ event, mayEditSettings, picture: given 
           <TeamPhotoField
             photo={picture ? { id: picture.id, src: picture.webUrl, preview: picture.thumbUrl, width: picture.width, height: picture.height } : null}
             crop={picture ? storedTeamPhotoCrop(event?.coverCrop) : null}
-            labels={coverPhotoLabels(t, richTextEditorLabels(await getTranslations("Admin.richText")))}
+            labels={{ ...coverPhotoLabels(t, richTextEditorLabels(await getTranslations("Admin.richText"))), store: await pictureStoreLabels() }}
             inputId="event-cover"
             fieldPrefix="event.cover"
             shape={COVER_SHAPE}

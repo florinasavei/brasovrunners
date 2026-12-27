@@ -12,6 +12,7 @@ import { routing } from "@/i18n/routing";
 import { processUploadedImage } from "@/modules/media/images";
 import type { ImageQuality } from "@/modules/media/ladder";
 import { deleteAssetsNoLongerReferenced } from "@/modules/media/references";
+import type { PictureStore } from "@/modules/media/picture-store";
 import { newAssetKeyPrefix, putImageObjects, replaceStoredPicture, type StoredImageFacts, storedImageFacts } from "@/modules/media/service";
 import { deleteAssetObjects, getStorage } from "@/modules/media/storage";
 import { revalidatePublicContent } from "@/modules/public-cache/cache";
@@ -197,7 +198,7 @@ export async function transitionAlbum<T extends Record<string, unknown>>(
  */
 export async function addPhoto<T extends Record<string, unknown>>(
   db: Database<T>,
-  input: { actor: Actor; albumId: string; file: Buffer; originalFilename: string; quality?: ImageQuality; now?: Date },
+  input: { actor: Actor; albumId: string; file: Buffer; originalFilename: string; quality?: ImageQuality; store?: PictureStore; now?: Date },
 ): Promise<{ itemId: string; assetId: string; stored: StoredImageFacts }> {
   if (!isEditorial(input.actor.role)) {
     throw new DomainError("FORBIDDEN", `role ${input.actor.role} may not add a photo`);
@@ -205,7 +206,7 @@ export async function addPhoto<T extends Record<string, unknown>>(
   const now = input.now ?? new Date();
   const storage = getStorage();
   const processed = await processUploadedImage(input.file, { quality: input.quality });
-  const keyPrefix = newAssetKeyPrefix();
+  const keyPrefix = newAssetKeyPrefix(input.store);
 
   const rows = await db.transaction(async (tx) => {
     const [album] = await tx.select({ id: galleryAlbums.id, cover: galleryAlbums.coverMediaAssetId }).from(galleryAlbums).where(eq(galleryAlbums.id, input.albumId)).limit(1);

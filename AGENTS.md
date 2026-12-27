@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.07-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.08-2026-12-27 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V6.07-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.08-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -4313,6 +4313,7 @@ Rules:
 - serve web-suitable variants;
 - reference check before delete;
 - orphan cleanup;
+- a picture's place, Cloudflare's bucket or Azure's container, is read from its key alone (§1142);
 - public profile participant upload deferred.
 
 Both built 2026-09-18 (`modules/media/references.ts`, `DECISIONS.md` §73): one SQL predicate
