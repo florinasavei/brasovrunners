@@ -1,4 +1,4 @@
-import { fromWallTimeInput, toWallTimeInput } from "./zoned-time";
+import { toWallTimeInput } from "./zoned-time";
 
 /**
  * A start the organizer left blank while it is to be announced (`DECISIONS.md` §545, amending §533).
@@ -84,10 +84,4 @@ export function readStartBoxes(posted: string): StartBoxes | null {
   const hourOnly = /^T(\d{2}:\d{2})$/.exec(value);
   if (hourOnly) return { date: "", time: hourOnly[1] };
   return null;
-}
-
-/** The instant of a whole, typed start, or null when either box is empty or the value is not one. */
-export function typedStart(boxes: StartBoxes, timeZone: string): Date | null {
-  if (!boxes.date || !boxes.time) return null;
-  return fromWallTimeInput(`${boxes.date}T${boxes.time}`, timeZone);
 }

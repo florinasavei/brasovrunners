@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.07-2026-12-27
+
+- **A lighter first load on a phone** — on a very dense phone (3×) a card's picture on the events list and the home page comes as the lighter file a 2× phone takes: the list's two pictures are 352 KB where they were 629, and on a slow line its largest content shows at 4.5 s where it showed at 5.3; laptops, the event page and the gallery are unchanged. Strava's route map on an event page is asked for only once the reader is within a screen of it, the map still open as before: 898 KB and 25 requests off the race page's first load, measured in Chromium on a phone-sized window. And `yarn db:sizes --env production` answers from the owner's computer again, while `@emotion/server`, which nothing imported, and eight exports nothing used are gone. §1141.
 ## BR-V6.06-2026-12-25
 
 - **The page of a run that has passed leads to the next one** — an old link of a weekly run, its first page that search engines show, or the page of November's race starts with «Următoarea alergare»: the day, the hour, the name and «Vezi alergarea». It is the next date of the same run, or the club's next run when there is none, read from the calendar by itself; a cancelled date is passed over. In both languages. §1140.

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.06-2026-12-25 -->
+<!-- PROJECT_BASELINE: BR-V6.07-2026-12-27 -->
 
 # Brașov Runners — Business Guide
 
-**Baseline `BR-V6.06-2026-12-25`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.07-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Club organizers, event coordinators, content contributors, sponsors, and other non-technical stakeholders.
