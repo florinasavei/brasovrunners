@@ -191,7 +191,7 @@ export async function deletePrivatePhotoAction(_previous: FormOutcome | null, fo
 
 /** A whole private album, with everything in it, and back to the list. */
 export async function deletePrivateAlbumAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
-  return privateOutcome(form, "albumDeleted", { pathname: "/admin/gallery/private" }, async () => {
+  return privateOutcome(form, "privateAlbumDeleted", { pathname: "/admin/gallery/private" }, async () => {
     const album = albumNameOf(text(form, "album"));
     if (!album) throw new DomainError("NOT_FOUND", "no album has that name");
     await deletePrivateAlbum(album);

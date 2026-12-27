@@ -157,6 +157,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.12` | a deleted private album no longer says «definitiv» (§1146) |
 | `BR-V6.11` | «Poze private»: the club's original photographs, kept whole on Azure for its Administrators alone (§1145) |
 | `BR-V6.10` | the gallery by event, one album for a whole series, and a second picture in a text (§1144) |
 | `BR-V6.09` | «SEO»: «Azi», «Ieri» and the searches worth improving (§1143) |

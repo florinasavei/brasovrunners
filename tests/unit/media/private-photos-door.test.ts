@@ -172,7 +172,7 @@ describe("the page «Poze private» (§1145)", () => {
     expect(state.redirected).toBe("/ro/admin/gallery/private?album=Iarn%C4%83+1&saved=photoRemoved#admin-alert");
     expect(await listPrivatePhotos("Iarnă 1")).toHaveLength(1);
     await expect(deletePrivateAlbumAction(null, form({ album: "Iarnă 1", uiLocale: "en" }))).rejects.toThrow("REDIRECT");
-    expect(state.redirected).toBe("/en/admin/gallery/private?saved=albumDeleted#admin-alert");
+    expect(state.redirected).toBe("/en/admin/gallery/private?saved=privateAlbumDeleted#admin-alert");
     expect(await listPrivateAlbums()).toEqual([]);
   });
 });
