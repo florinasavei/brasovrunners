@@ -3,7 +3,8 @@ import { getDb } from "@/db/client";
 import { addPhoto, addStoredPhoto, replacePhoto } from "@/modules/content/gallery/service";
 import { MAX_UPLOAD_BYTES } from "@/modules/media/images";
 import { parseImageQuality } from "@/modules/media/ladder";
-import { isStorageConfigured } from "@/modules/media/storage";
+import { parsePictureStore } from "@/modules/media/picture-store";
+import { isAzureStoreReady, isStorageConfigured } from "@/modules/media/storage";
 import { isEditorial } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { isDomainError } from "@/shared/errors/domain-error";
@@ -73,6 +74,10 @@ export async function POST(
   // The choice beside the upload (§414): absent is "normal", anything else must be one of the two.
   const quality = parseImageQuality(form.get("quality"));
   if (!quality) return NextResponse.json({ error: "VALIDATION_ERROR", detail: "quality" }, { status: 400 });
+  // Where it is kept (§1142): absent is Cloudflare; Azure only where this environment has its container.
+  const store = parsePictureStore(form.get("store"));
+  if (!store) return NextResponse.json({ error: "VALIDATION_ERROR", detail: "store" }, { status: 400 });
+  if (store === "azure" && !isAzureStoreReady()) return NextResponse.json({ error: "STORAGE_UNCONFIGURED" }, { status: 503 });
 
   // «Înlocuiește» (§673): the photo whose place the new one takes, in this album.
   const replaceItemId = form.get("replaceItemId");
@@ -104,6 +109,7 @@ export async function POST(
       file: Buffer.from(await file.arrayBuffer()),
       originalFilename,
       quality,
+      store,
     });
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
