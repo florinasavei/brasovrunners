@@ -11077,7 +11077,7 @@
       "intro": "Ce știe Google despre site: căutările în care a apărut, clicurile, paginile, țările. Alege perioada, filtrează, sortează după orice coloană și apasă un rând ca să intri în el.",
       "window": "Perioada aleasă, {days, plural, one {# zi} few {# zile} other {# de zile}}: {now}. Comparată cu perioada dinainte, la fel de lungă: {before}.",
       "source": "Din Google Search Console, proprietatea {property}; fiecare întrebare e citită cel mult o dată la 6 ore, iar cele cu zile din urmă o dată pe oră.",
-      "counting": "Google încă numără de la {from} încoace: cifrele sunt provizorii și mai cresc, deci nu le comparăm încă. La Google ziua începe pe la 10 dimineața, ora României.",
+      "counting": "Google încă numără de la {from} încoace: cifrele sunt provizorii și mai cresc, deci nu le comparăm încă. La Google ziua începe pe la 10 dimineața, ora noastră.",
       "ideas": {
         "title": "Ce poți îmbunătăți",
         "intro": "Căutările în care site-ul apare deja și o schimbare mică poate aduce mai mulți oameni; cele mai văzute, primele. Mereu din {period}, orice filtre ai ales sus.",

@@ -11077,7 +11077,7 @@
       "intro": "What Google knows about the site: the searches it appeared in, the clicks, the pages, the countries. Pick the period, filter, sort by any column and press a row to go into it.",
       "window": "Chosen period, {days, plural, one {# day} other {# days}}: {now}. Compared with the period just before it, as long: {before}.",
       "source": "From Google Search Console, property {property}; each question is read at most once every 6 hours, and those with recent days once an hour.",
-      "counting": "Google is still counting from {from} on: the figures are provisional and will grow, so they are not compared yet. Google's day starts at about 10 in the morning, Romanian time.",
+      "counting": "Google is still counting from {from} on: the figures are provisional and will grow, so they are not compared yet. Google's day starts at about 10 in the morning, our time.",
       "ideas": {
         "title": "What you can improve",
         "intro": "The searches where the site already appears and a small change can bring more people; the most seen come first. Always from {period}, whatever filters you chose above.",
