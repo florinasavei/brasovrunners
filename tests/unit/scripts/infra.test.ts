@@ -50,6 +50,9 @@ describe("yarn infra: what Azure would change (§1130)", () => {
   it("passes over what Azure gives by itself, and over whose a right is, which it knows only as it runs", () => {
     const given = modify(SERVER, property("properties.storage.iops", 120, null, "Delete"), property("properties.replicationRole", "Primary", null, "Delete"));
     expect(differences(given)).toEqual([]);
+    const files = `${GROUP}/providers/Microsoft.Storage/storageAccounts/stclub/blobServices/default`;
+    expect(differences(modify(files, property("properties.deleteRetentionPolicy.allowPermanentDelete", false, null, "Delete")))).toEqual([]);
+    expect(differences(modify(`${files}/containers/private-photos`, property("properties.publicAccess", "Blob", "None"))), "a door somebody opened by hand").toHaveLength(1);
     const right = `${SITE}/providers/Microsoft.Authorization/roleAssignments/one`;
     expect(differences(modify(right, property("properties.principalId", "a", "[reference('b').principalId]"), property("properties.principalType", null, "x", "NoEffect")))).toEqual([]);
   });
@@ -145,6 +148,16 @@ describe("infra/: what must never be written there (§1130)", () => {
     expect(code("database.bicep"), "a server that exists keeps its password").toContain("administratorLoginPassword: this.exists() || empty(password) ? null : password");
     expect(files.filter((name) => /^param alerts = true/m.test(code(name))), "ten figures are watched for nothing, and these are eight").toEqual(["production.bicepparam"]);
     for (const name of files) expect(code(name), name).not.toMatch(/diagnosticSettings|webtests|hostName(Bindings|SslStates)|Microsoft\.Web\/certificates/i);
+    expect(code("pictures.bicep"), "how long a deleted private photograph can be brought back").toContain("private ? { enabled: true, days: 7 } : { enabled: false }");
+  });
+
+  it("the private photographs are open to nobody, at the account and at the container, and their account is never the public one (§NNN)", () => {
+    const place = code("pictures.bicep");
+    expect(place).toContain("allowBlobPublicAccess: !private");
+    expect(place).toContain("publicAccess: private ? 'None' : 'Blob'");
+    expect(place).toContain("allowSharedKeyAccess: false");
+    expect(place).toContain("st${private ? 'p' : ''}");
+    expect(code("environment.bicep")).toMatch(/module archive 'pictures\.bicep' = if \(privatePhotos && visits\) \{[^}]*?writerName: names\.reader\s+private: true/);
   });
 
   it("no list of the site's settings: Azure would replace the whole one it has, keys and all, with it", () => {

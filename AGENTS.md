@@ -4340,6 +4340,12 @@ One file that is not a picture (§718): the GPX of an event's «Traseul», uploa
 same header in the local and fake modes. It is no `media_assets` row, so the sweep never sees it;
 the event's save deletes it once no event row names its key.
 
+**The club's private photographs** («Galerie» → «Poze private», §NNN) are the one place where the original file is kept, whole and with
+what the camera wrote in it: `modules/media/private-photos.ts`, in an Azure container of its own that is open to nobody but the site's
+identity (`infra/pictures.bicep` with `private`), never in the bucket or the container the public pictures are read from. A file leaves it
+only through `/api/admin/private-photos`, which asks `canKeepPrivatePhotos` (the Administrators) on every request; no public page, email or
+link names one. It has no table and no `media_assets` row, so no reference check and no sweep sees it: Azure's list is what is there.
+
 **«Planul voluntarilor» and its picture** (2026-11-16, `DECISIONS.md` §952; the owner, with a picture of Saturday's
 route and its volunteers' points numbered on it: «trebui sa pot incarca si planul voluntarilor pe traseu in genul
 [pozei] si sa ii pot distribui din aplicatie, sa stie exact unde si cum»). The plan

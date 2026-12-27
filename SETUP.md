@@ -3093,3 +3093,26 @@ the first 100 GB read by visitors each month are free. **Making it is the owner'
 
 **To stop using it**, never delete `AZURE_PICTURES_BASE_URL` while a picture is there: it is where those pictures are read from. Choosing
 Cloudflare beside an upload is enough. Pictures already stored stay where they are, wherever that is.
+
+## 54. Poze private — the club's originals on Azure, for its Administrators alone
+
+«Galerie» → «Poze private» keeps photographs as they came off the phone or the camera, album by album, so that a post or a poster starts from all
+their pixels (`DECISIONS.md` §NNN). Nothing there is on the site: the place is open to nobody, and the site hands a file out only to an
+Administrator who is signed in. About 2 cents a gigabyte a month, from the club's credit. **Production has its place since 2026-12-27**; QA has
+none, and its page says so.
+
+**Before pictures of people go there, approve the privacy notice's new version** in `/admin/legal`: the template now says what is kept, who sees it
+and where it is. The club's to approve, never an AI agent's.
+
+**Another environment**, each the owner's yes:
+
+1. **Say so in the file**, `param privatePhotos = true` in `infra/<name>.bicepparam`, and **make it** as in § 53: `yarn infra <name>` lists a storage
+   account of its own, its container `private-photos` and one right, for the site's identity (§ 50).
+2. **Tell the site**: the container's address («Properties» → «URL») goes into the site's settings on App Service as `AZURE_PRIVATE_PHOTOS_BASE_URL`.
+   It is an address, not a secret: it answers «public access is not permitted» to anybody else, to somebody who guessed a file's name too.
+3. **Look**: `/admin/gallery/private` as an Administrator; upload a picture that shows nobody, download it, delete it.
+
+**One deleted by mistake** can be brought back for seven days, its original and its small copy, each a file of the same name under `originals/` and
+`previews/`. No key opens the account, and an Owner of the subscription manages it without seeing a file, so first give yourself the right for as long
+as it takes: the container → «Access control (IAM)» → «Storage Blob Data Contributor». Then «Show deleted blobs» → the file → «Undelete», and take the
+right back.

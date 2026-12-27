@@ -79,6 +79,7 @@ import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import PhoneIcon from "@mui/icons-material/Phone";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import PhotoAlbumIcon from "@mui/icons-material/PhotoAlbum";
+import LockIcon from "@mui/icons-material/Lock";
 import PlaceIcon from "@mui/icons-material/Place";
 import PlaylistAddCheckIcon from "@mui/icons-material/PlaylistAddCheck";
 import PrintIcon from "@mui/icons-material/Print";
@@ -300,8 +301,9 @@ export const PANEL_GLYPHS = {
   limits: DataUsageIcon,
   jobs: UpdateIcon,
   pictures: ImageIcon,
-  // «Galerie»' two tabs (§813): the albums, and every stored picture above.
+  // «Galerie»' three tabs (§813): the albums, every stored picture above, and the originals nobody else sees (§NNN).
   albums: PhotoAlbumIcon,
+  privatePhotos: LockIcon,
   translation: TranslateIcon,
   // «Ordinea meniului» (§571): the site menu's entries, one under the other, in the club's order.
   menuOrder: ReorderIcon,

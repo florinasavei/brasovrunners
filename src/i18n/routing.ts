@@ -399,6 +399,8 @@ export const routing = defineRouting({
     "/admin/gallery/new": "/admin/gallery/new",
     /** Every stored picture and where it is used (`DECISIONS.md` §73). */
     "/admin/gallery/pictures": "/admin/gallery/pictures",
+    /** The club's private originals, album by album (§NNN). */
+    "/admin/gallery/private": "/admin/gallery/private",
     "/admin/gallery/[id]": "/admin/gallery/[id]",
     /** The staff-only preview of a draft (BR-REQ-051-02). */
     "/preview/events/[id]": { ro: "/previzualizare/evenimente/[id]", en: "/preview/events/[id]" },

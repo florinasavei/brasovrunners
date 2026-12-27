@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import en from "../../../messages/en.json";
 
 /**
- * §318 as amended, §813 — a glyph before each of «Galerie»' two tabs (the owner, 2026-10-18:
- * «vreau și la subtaburi să am iconițe»): the album for «Albume», the picture for «Imagini». Rendered the
- * way the server sends it, as `settings-tab-glyphs.test.ts` does for «Setări».
+ * §318 as amended, §813 — a glyph before each of «Galerie»' tabs (the owner, 2026-10-18:
+ * «vreau și la subtaburi să am iconițe»): the album for «Albume», the picture for «Imagini», the lock for «Poze private», which only an
+ * Administrator is offered (§NNN). Rendered the way the server sends it, as `settings-tab-glyphs.test.ts` does for «Setări».
  */
 const lang = vi.hoisted(() => ({ current: "ro" as "ro" | "en" }));
 vi.mock("next-intl/server", async () => {
@@ -21,16 +21,22 @@ vi.mock("@/i18n/navigation", () => ({ getPathname: ({ href }: { href: string }) 
 
 const { default: GallerySubNav } = await import("@/modules/content/gallery/ui/GallerySubNav");
 
-async function row(active: "albums" | "pictures", locale: "ro" | "en" = "ro"): Promise<string> {
+async function row(active: "albums" | "pictures", locale: "ro" | "en" = "ro", reader: "MODERATOR" | "ADMIN" = "MODERATOR"): Promise<string> {
   lang.current = locale;
-  return renderToStaticMarkup((await GallerySubNav({ locale, active })) as ReactElement).replace(/<style[^>]*>[\s\S]*?<\/style>/g, "");
+  return renderToStaticMarkup((await GallerySubNav({ locale, active, reader })) as ReactElement).replace(/<style[^>]*>[\s\S]*?<\/style>/g, "");
 }
 
 function anchors(html: string): { inner: string; text: string }[] {
   return [...html.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((match) => ({ inner: match[1], text: match[1].replace(/<[^>]+>/g, "") }));
 }
 
-describe("§318 / §813 a glyph on both sub-tabs of «Galerie»", () => {
+describe("§318 / §813 a glyph on every sub-tab of «Galerie»", () => {
+  it("offers «Poze private», under its lock, to an Administrator alone (§NNN)", async () => {
+    const tabs = anchors(await row("albums", "ro", "ADMIN"));
+    expect(tabs.map((tab) => tab.text)).toEqual(["Albume", "Imagini", "Poze private"]);
+    expect(tabs[2].inner).toContain('data-testid="LockIcon"');
+  });
+
   it("draws «Albume» and «Imagini», each with an aria-hidden picture before its words", async () => {
     const tabs = anchors(await row("albums"));
     expect(tabs.map((tab) => tab.text)).toEqual(["Albume", "Imagini"]);

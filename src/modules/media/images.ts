@@ -210,6 +210,27 @@ async function encodeLadder(
   return { thumb, rungs: widths.map((rung, index) => ({ width: rung, body: rungBodies[index] })) };
 }
 
+/**
+ * A photograph of the private archive (§NNN): what it is, its pixels the way up it is looked at, and the small copy its album draws. The
+ * file itself is only read: what the archive keeps is the bytes that came.
+ */
+export async function describeOriginal(input: Buffer): Promise<{ contentType: string; width: number; height: number; preview: Buffer }> {
+  try {
+    const { format, autoOrient } = await sharp(input).metadata();
+    if (format && ACCEPTED.has(format)) {
+      const preview = await sharp(input, { failOn: "error" })
+        .rotate()
+        .resize({ width: THUMB_MAX, height: THUMB_MAX, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: THUMB_QUALITY })
+        .toBuffer();
+      return { contentType: `image/${format}`, width: autoOrient.width, height: autoOrient.height, preview };
+    }
+  } catch {
+    // Not a picture, or one cut short: the refusal below says it.
+  }
+  throw new DomainError("VALIDATION_ERROR", "only whole JPEG, PNG and WebP photos are accepted");
+}
+
 /** What a stored master becomes when it is given its ladder afterwards (§430). */
 export type LadderFromMaster = {
   thumb: Buffer;

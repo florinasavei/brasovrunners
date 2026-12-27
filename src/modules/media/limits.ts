@@ -58,3 +58,12 @@ export const ORIGINAL_WEB_MAX = 6000;
  * a phone's 4000-pixel photograph as it is.
  */
 export const BROWSER_SEND_BYTES = 4 * 1024 * 1024;
+
+/**
+ * The heaviest original «Poze private» takes (§NNN): sent and kept as it is, never shrunk. A 50-megapixel camera's JPEG is 15–25 MB, and
+ * the site's server holds one whole while its small copy is drawn.
+ */
+export const MAX_ORIGINAL_BYTES = 25 * 1024 * 1024;
+
+/** Under this on its long side a photograph is the small copy a chat or a preview gives (WhatsApp 1600), too soft for a post: Facebook draws 2048. */
+export const SHARP_ENOUGH = 2048;
