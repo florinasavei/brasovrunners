@@ -115,7 +115,7 @@ describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () =
     expect(page.match(/<span class="[^"]*MuiTypography-caption[^"]*"[^>]*>[^<]+ – [^<]+<\/span>/g)).toHaveLength(3);
   });
 
-  it("§NNN starts the periods with «Azi» and «Ieri», and compares nothing while Google is still counting", async () => {
+  it("§1143 starts the periods with «Azi» and «Ieri», and compares nothing while Google is still counting", async () => {
     const whole = await html({});
     const chips = whole.slice(whole.indexOf('data-testid="seo-periods"'));
     expect(chips.indexOf(ro.Admin.seo.period.today)).toBeGreaterThan(0);
@@ -129,7 +129,7 @@ describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () =
     expect(partial).not.toContain("data-verdict");
   });
 
-  it("§NNN lists what can be improved: the search, its page and what helps", async () => {
+  it("§1143 lists what can be improved: the search, its page and what helps", async () => {
     const page = await html({ q: "altceva" });
     const ideas = page.slice(page.indexOf('data-testid="seo-ideas"')).split("</table>")[0];
     expect(ideas).toContain("/ro/admin/seo?by=page&amp;q=alergare&amp;qop=equals");

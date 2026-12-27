@@ -3,7 +3,7 @@ import { SEO_IDEAS_SHOWN, seoIdeas, type SeoIdeaRow } from "@/modules/seo/ideas"
 
 const row = (query: string, position: number, impressions: number, clicks = 0, page = "/a"): SeoIdeaRow => ({ query, page, clicks, impressions, ctr: impressions ? clicks / impressions : 0, position });
 
-describe("§NNN «Ce poți îmbunătăți»: the searches a small change can help", () => {
+describe("§1143 «Ce poți îmbunătăți»: the searches a small change can help", () => {
   it("names what is shown too far down and what is shown at the top but not pressed, the most seen first", () => {
     const ideas = seoIdeas([row("alergare", 14, 40), row("cros", 3, 200, 2), row("numele clubului", 1.3, 500, 300)]);
     expect(ideas.map((idea) => [idea.query, idea.kind])).toEqual([["cros", "unpressed"], ["alergare", "near"]]);

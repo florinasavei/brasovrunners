@@ -323,7 +323,7 @@ export const PANEL_GLYPHS = {
   seoTotals: QueryStatsIcon,
   // «Evoluția» (§1124): both periods as one line.
   seoTrend: ShowChartIcon,
-  // «Ce poți îmbunătăți» (§NNN): a light bulb.
+  // «Ce poți îmbunătăți» (§1143): a light bulb.
   seoIdeas: LightbulbOutlinedIcon,
   seoResults: TableRowsIcon,
   seoIndex: ManageSearchIcon,

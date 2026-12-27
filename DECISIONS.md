@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.08-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.09-2026-12-27 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.08-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.09-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33566,3 +33566,17 @@ Baseline `BR-V6.07-2026-12-27`.
 **Refused.** A setting in «Setări»: the choice is about the pictures at hand. A column for the place: a text's picture has only its address, so it would need the mark anyway. Moving stored pictures between the two: their addresses are inside saved texts, and nobody asked. Azure's own library: two requests do not need it. An account key: a password to keep and to turn. Google's API: a link opens an album without it.
 
 Baseline `BR-V6.08-2026-12-27`.
+
+## 1143. «SEO» offers «Azi» and «Ieri», with Google's figures so far, and lists the searches a small change can help
+
+**The owner, 2026-12-27**, with a screenshot of the filters of «SEO»: «la SEO vreau să pun și filtre gen "azi" "ieri" și să pot optimiza și crește SEO-ul cumva».
+
+**What was there.** Every request asked Search Console for its final figures alone, which take about three days, and an address that named today was refused. A chip for yesterday would have shown zeros.
+
+**Decision, the two days.** «Azi» and «Ieri» come first among the periods, each the reader's own two dates like §1113's chips. A period that reaches into the last three days is asked for with `dataState: "all"` — the figures so far — and kept an hour instead of six; settled periods are asked for exactly as before. The days are Google's, California's: a new one starts at about ten in the morning in Romania, so before that «Azi» is still the day before, and the dates under the chips say which. Search Console names the first day it is still counting; while the period reaches it, the page says the figures are provisional and draws no arrow and no difference, since part of a day against a whole one always reads «mai rău».
+
+**Decision, what to improve.** A panel «Ce poți îmbunătăți» (`modules/seo/ideas.ts`): at most ten searches, the most seen first, always out of the last 28 settled days whatever the filters. Two kinds, each with its advice: shown between the 6th and the 20th place at least 10 times — the search's words belong in the page's title and text; and shown among the first five at least 30 times with under 3 presses in a hundred — the title and description for search should say more. A search shown with several pages is judged by the one shown most. One more request to Google every six hours, none to the database, read-only as the rest.
+
+**Refused.** Hours of the day: Google gives them, and on a club's few clicks a day they say nothing. Changing titles by itself or by a model: the words on the site are the club's.
+
+Baseline `BR-V6.09-2026-12-27`.

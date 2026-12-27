@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.09-2026-12-27
+
+- **«SEO»: «Azi», «Ieri» and what to improve** — the two days are the first periods, with Google's figures so far and a line saying they are provisional; «Ce poți îmbunătăți» lists up to ten searches where the site appears too far down or is seldom pressed, each with what helps. §1143.
 ## BR-V6.08-2026-12-27
 
 - **Choose where an event's pictures and a gallery are kept** — beside an upload in an event's texts, on its cover and in an album, «Unde se păstrează» offers Cloudflare, as until now, or Azure, greyed until its place is made (`SETUP.md` § 53). In an album «Google Photos» is a third answer that leads to the link's field. Pictures already uploaded stay where they are. §1142.

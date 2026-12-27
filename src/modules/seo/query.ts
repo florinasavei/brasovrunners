@@ -73,7 +73,7 @@ function iso(ms: number): string {
 
 /**
  * The day it is for Google, at midnight UTC as every day here: Search Console's days are California's, so a new one starts
- * at about ten in the morning in Romania (§NNN). Counted in UTC, «Azi» would ask in the morning for a day Google has not begun.
+ * at about ten in the morning in Romania (§1143). Counted in UTC, «Azi» would ask in the morning for a day Google has not begun.
  */
 function googleDay(now: Date): number {
   return Date.parse(`${new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(now)}T00:00:00Z`);
@@ -84,7 +84,7 @@ export function googleToday(now: Date): string {
   return iso(googleDay(now));
 }
 
-/** Whether the period reaches into days Google has not settled: they are asked for with their figures so far (§NNN). */
+/** Whether the period reaches into days Google has not settled: they are asked for with their figures so far (§1143). */
 export function reachesFreshDays(query: Pick<SeoQuery, "to">, now: Date): boolean {
   return query.to > dayBefore(now, SEO_SETTLE_DAYS);
 }
@@ -102,7 +102,7 @@ export type SeoCalendarPeriod = (typeof SEO_CALENDAR)[number];
  * The calendar periods (the owner, 2026-12-14: «vreau să pot pre-selecta gen ultima săptămână»), each as the reader's own two
  * dates, so a chip is a link to them and the date boxes show what it chose. Whole calendar units, UTC days as every period
  * here: last week's last days and last month's may not have settled yet (`SEO_SETTLE_DAYS`) and are read as Google has them;
- * «Luna aceasta» ends on the last settled day and is left out while this month has none. «Azi» and «Ieri» (§NNN) are Google's days.
+ * «Luna aceasta» ends on the last settled day and is left out while this month has none. «Azi» and «Ieri» (§1143) are Google's days.
  */
 export function seoCalendarPeriods(now: Date): { name: SeoCalendarPeriod; from: string; to: string }[] {
   const today = utcDay(now);

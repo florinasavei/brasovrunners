@@ -36,7 +36,7 @@ describe("«SEO»: the question is the address", () => {
     expect(seoCalendarPeriods(new Date("2027-01-04T06:00:00Z")).map((period) => period.name)).toEqual(["today", "yesterday", "lastWeek", "lastMonth", "thisMonth"]);
   });
 
-  it("§NNN offers Google's current day and the one before, each against the day before it", () => {
+  it("§1143 offers Google's current day and the one before, each against the day before it", () => {
     // 11:00 in Romania, 01:00 in California: the 11th has begun for Google.
     expect(seoCalendarPeriods(NOW).slice(0, 2)).toEqual([
       { name: "today", from: "2026-12-11", to: "2026-12-11" },
@@ -49,7 +49,7 @@ describe("«SEO»: the question is the address", () => {
     expect(googleToday(new Date("2026-07-11T07:00:00Z"))).toBe("2026-07-11");
   });
 
-  it("§NNN asks for the figures so far only where the period reaches past the settled days", () => {
+  it("§1143 asks for the figures so far only where the period reaches past the settled days", () => {
     expect(reachesFreshDays(parseSeoQuery({}, NOW), NOW)).toBe(false);
     expect(reachesFreshDays({ to: "2026-12-08" }, NOW)).toBe(false);
     expect(reachesFreshDays({ to: "2026-12-09" }, NOW)).toBe(true);

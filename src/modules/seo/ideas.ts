@@ -1,7 +1,7 @@
 import type { SeoTotals } from "./query";
 
 /**
- * «Ce poți îmbunătăți» (§NNN; the owner, 2026-12-27: «să pot optimiza și crește SEO-ul cumva»): the searches where a small
+ * «Ce poți îmbunătăți» (§1143; the owner, 2026-12-27: «să pot optimiza și crește SEO-ul cumva»): the searches where a small
  * change can bring more people, out of what Google already shows. Two kinds, each with its own advice:
  *
  * - `near`: the site is shown between the 6th and the 20th place — Google finds the page fitting, few people scroll that far;

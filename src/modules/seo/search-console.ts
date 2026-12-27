@@ -15,7 +15,7 @@ import { googleToday, parseSeoQuery, reachesFreshDays, type SeoQuery, type SeoRo
  * Four readers, each kept by `unstable_cache` so the page costs Google a handful of requests per question and the club's
  * database nothing: the view (a question from `query.ts`: totals, the breakdown's rows, the countries), six hours; one
  * address's place in Google's index (URL Inspection), an hour; the sitemaps Google was given and the ideas (`ideas.ts`), six
- * hours. A view that reaches into the days Google has not settled asks for their figures so far, kept an hour (§NNN). None throws: a
+ * hours. A view that reaches into the days Google has not settled asks for their figures so far, kept an hour (§1143). None throws: a
  * missing variable, an account that does not see the site or a refusal is an answer with its reason.
  */
 
@@ -288,7 +288,7 @@ async function loadIdeas(env: Credentials, window: { from: string; to: string },
   return seoIdeas(rows.map((raw): SeoIdeaRow => ({ query: raw.keys?.[0] ?? "", page: raw.keys?.[1] ?? "", clicks: raw.clicks ?? 0, impressions: raw.impressions ?? 0, ctr: raw.ctr ?? 0, position: raw.position ?? 0 })));
 }
 
-/** «Ce poți îmbunătăți» (§NNN): always the last 28 settled days, whatever the page's filters — a day or two has too few searches to judge by. */
+/** «Ce poți îmbunătăți» (§1143): always the last 28 settled days, whatever the page's filters — a day or two has too few searches to judge by. */
 export function readSeoIdeas(env: Credentials, now: Date, fetchImpl: typeof fetch = fetch): Promise<SeoAnswer<SeoIdea[]>> {
   const { from, to } = parseSeoQuery({}, now);
   return kept(env, ["br-seo-ideas", from, to], SEO_CACHE_SECONDS, () => loadIdeas(env, { from, to }, fetchImpl));

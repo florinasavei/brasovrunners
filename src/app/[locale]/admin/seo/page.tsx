@@ -167,7 +167,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
 
   const view = answer.value;
   const compared = query.by !== "date";
-  /** The period's last days are still being counted (§NNN): set against whole ones they would always read «mai rău». */
+  /** The period's last days are still being counted (§1143): set against whole ones they would always read «mai rău». */
   const counting = view.incompleteFrom && query.to >= view.incompleteFrom ? view.incompleteFrom : "";
   const shown = view.rows.slice(0, SEO_SHOWN_ROWS);
   const exportParams = new URLSearchParams(seoSearch({ ...query, inspect: "" }).slice(1));
@@ -339,7 +339,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
     </Panel>
   );
 
-  /** «Ce poți îmbunătăți» (§NNN): on its own 28 days, so a filter above never empties it. */
+  /** «Ce poți îmbunătăți» (§1143): on its own 28 days, so a filter above never empties it. */
   const month = parseSeoQuery({}, now);
   const ideasPanel = ideas.ok && (
     <Panel glyph="seoIdeas" title={t("seo.ideas.title")} intro={t("seo.ideas.intro", { period: span(month.from, month.to, "inline") })} id="ideas" data-testid="seo-ideas">

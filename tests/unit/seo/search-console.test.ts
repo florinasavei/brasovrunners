@@ -103,7 +103,7 @@ describe("«SEO»: the Search Console reader", () => {
     expect(countryFilters.map((filter) => filter.dimension)).toEqual(["query", "device"]);
   });
 
-  it("§NNN asks for today's figures so far and says from which day they are partial; settled days are asked for as before", async () => {
+  it("§1143 asks for today's figures so far and says from which day they are partial; settled days are asked for as before", async () => {
     const answered = google(["sc-domain:club.example.org"], (_url, { dimensions }) => (dimensions[0] === "date" ? { rows: [], metadata: { first_incomplete_date: "2026-12-10" } } : {}));
     const today = await readSeoView(ENV, parseSeoQuery({ from: "2026-12-11", to: "2026-12-11" }, NOW), answered.fetchImpl, NOW);
     if (!today.ok) throw new Error(today.reason);
@@ -121,7 +121,7 @@ describe("«SEO»: the Search Console reader", () => {
     expect(settled.bodies.some((body) => "dataState" in body)).toBe(false);
   });
 
-  it("§NNN reads the ideas from the last 28 settled days, each search with its page", async () => {
+  it("§1143 reads the ideas from the last 28 settled days, each search with its page", async () => {
     const { fetchImpl, bodies } = google(["sc-domain:club.example.org"], () => ({ rows: [{ keys: ["alergare", page("/ro/evenimente")], clicks: 1, impressions: 60, ctr: 0.016, position: 12 }] }));
     const answer = await readSeoIdeas(ENV, NOW, fetchImpl);
     expect(answer).toMatchObject({ ok: true, value: [{ query: "alergare", page: page("/ro/evenimente"), kind: "near" }] });
