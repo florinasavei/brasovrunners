@@ -157,6 +157,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.09` | «SEO»: «Azi», «Ieri» and the searches worth improving (§1143) |
 | `BR-V6.08` | an event's pictures and galleries on Cloudflare or Azure, by choice (§1142) |
 | `BR-V6.07` | a lighter first load on a phone: card pictures at two pixels a point, Strava's map a screen away, `db:sizes` answers for production (§1141) |
 | `BR-V6.06` | the page of a run that has passed leads to the next one (§1140) |

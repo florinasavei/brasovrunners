@@ -11076,12 +11076,25 @@
       "title": "SEO",
       "intro": "What Google knows about the site: the searches it appeared in, the clicks, the pages, the countries. Pick the period, filter, sort by any column and press a row to go into it.",
       "window": "Chosen period, {days, plural, one {# day} other {# days}}: {now}. Compared with the period just before it, as long: {before}.",
-      "source": "From Google Search Console, property {property}; each question is read at most once every 6 hours.",
+      "source": "From Google Search Console, property {property}; each question is read at most once every 6 hours, and those with recent days once an hour.",
+      "counting": "Google is still counting from {from} on: the figures are provisional and will grow, so they are not compared yet. Google's day starts at about 10 in the morning, our time.",
+      "ideas": {
+        "title": "What you can improve",
+        "intro": "The searches where the site already appears and a small change can bring more people; the most seen come first. Always from {period}, whatever filters you chose above.",
+        "empty": "No search asks for anything now: either the site is doing well, or it appears too few times yet.",
+        "advice": "What helps",
+        "kinds": {
+          "near": "It appears, but too far down. Put the search's words in the page's title and text.",
+          "unpressed": "It appears at the top, but few press it. Write a clearer search title and description."
+        }
+      },
       "unconfigured": "The club's Google account is not linked to this environment: GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET and GSC_OAUTH_REFRESH_TOKEN are missing.",
       "noProperty": "The linked Google account does not see the site in Search Console.",
       "error": "Google did not answer ({reason}). The page asks again the next time it opens.",
       "period": {
         "label": "Period",
+        "today": "Today",
+        "yesterday": "Yesterday",
         "7d": "7 days",
         "28d": "28 days",
         "3m": "3 months",

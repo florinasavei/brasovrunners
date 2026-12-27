@@ -71,20 +71,38 @@ function iso(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+/**
+ * The day it is for Google, at midnight UTC as every day here: Search Console's days are California's, so a new one starts
+ * at about ten in the morning in Romania (§1143). Counted in UTC, «Azi» would ask in the morning for a day Google has not begun.
+ */
+function googleDay(now: Date): number {
+  return Date.parse(`${new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(now)}T00:00:00Z`);
+}
+
+/** Google's current day, `YYYY-MM-DD`: the last one that can be asked for. */
+export function googleToday(now: Date): string {
+  return iso(googleDay(now));
+}
+
+/** Whether the period reaches into days Google has not settled: they are asked for with their figures so far (§1143). */
+export function reachesFreshDays(query: Pick<SeoQuery, "to">, now: Date): boolean {
+  return query.to > dayBefore(now, SEO_SETTLE_DAYS);
+}
+
 /** `YYYY-MM-DD`, `days` before `now`'s UTC day. */
 export function dayBefore(now: Date, days: number): string {
   return iso(utcDay(now) - days * DAY_MS);
 }
 
-/** The calendar chips, in their order: the Monday-to-Sunday week before this one, last month, this month. */
-export const SEO_CALENDAR = ["lastWeek", "lastMonth", "thisMonth"] as const;
+/** The calendar chips, in their order: Google's current day and the one before, the Monday-to-Sunday week before this one, last month, this month. */
+export const SEO_CALENDAR = ["today", "yesterday", "lastWeek", "lastMonth", "thisMonth"] as const;
 export type SeoCalendarPeriod = (typeof SEO_CALENDAR)[number];
 
 /**
  * The calendar periods (the owner, 2026-12-14: «vreau să pot pre-selecta gen ultima săptămână»), each as the reader's own two
  * dates, so a chip is a link to them and the date boxes show what it chose. Whole calendar units, UTC days as every period
  * here: last week's last days and last month's may not have settled yet (`SEO_SETTLE_DAYS`) and are read as Google has them;
- * «Luna aceasta» ends on the last settled day and is left out while this month has none.
+ * «Luna aceasta» ends on the last settled day and is left out while this month has none. «Azi» and «Ieri» (§1143) are Google's days.
  */
 export function seoCalendarPeriods(now: Date): { name: SeoCalendarPeriod; from: string; to: string }[] {
   const today = utcDay(now);
@@ -92,7 +110,10 @@ export function seoCalendarPeriods(now: Date): { name: SeoCalendarPeriod; from: 
   const monday = today - ((date.getUTCDay() + 6) % 7) * DAY_MS;
   const year = date.getUTCFullYear();
   const month = date.getUTCMonth();
+  const current = googleDay(now);
   const periods: { name: SeoCalendarPeriod; from: number; to: number }[] = [
+    { name: "today", from: current, to: current },
+    { name: "yesterday", from: current - DAY_MS, to: current - DAY_MS },
     { name: "lastWeek", from: monday - 7 * DAY_MS, to: monday - DAY_MS },
     { name: "lastMonth", from: Date.UTC(year, month - 1, 1), to: Date.UTC(year, month, 0) },
     { name: "thisMonth", from: Date.UTC(year, month, 1), to: today - SEO_SETTLE_DAYS * DAY_MS },
@@ -158,7 +179,7 @@ export function parseSeoQuery(params: SeoParams, now: Date): SeoQuery {
   // Two good dates are the reader's own period, whatever preset the form carried; a preset otherwise, 28 days by default.
   const fromMs = parseDay(from);
   const toMs = parseDay(to);
-  const latest = utcDay(now) - DAY_MS;
+  const latest = googleDay(now);
   const earliest = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 16, now.getUTCDate());
   const own = fromMs !== null && toMs !== null && fromMs <= toMs && toMs <= latest && fromMs >= earliest;
   const preset = oneOf(SEO_PERIODS, first(params, "period"), "28d");

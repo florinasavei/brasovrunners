@@ -3,14 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/cache", () => ({ unstable_cache: (load: () => unknown) => load }));
 
 import { parseSeoQuery } from "@/modules/seo/query";
-import { inspectSeoUrl, keptInstead, pickProperty, readSeoSitemaps, readSeoView, underProperty } from "@/modules/seo/search-console";
+import { inspectSeoUrl, keptInstead, pickProperty, readSeoIdeas, readSeoSitemaps, readSeoView, underProperty } from "@/modules/seo/search-console";
 
 const KEYS = { GSC_OAUTH_CLIENT_ID: "id", GSC_OAUTH_CLIENT_SECRET: "secret", GSC_OAUTH_REFRESH_TOKEN: "refresh" };
 const ENV = { APP_BASE_URL: "https://club.example.org", ...KEYS };
 const NOW = new Date("2026-12-11T09:00:00Z");
 const page = (path: string) => `https://club.example.org${path}`;
 
-type Body = { startDate: string; dimensions: string[]; dimensionFilterGroups?: { filters: { dimension: string; operator: string; expression: string }[] }[] };
+type Body = { startDate: string; endDate?: string; dataState?: string; dimensions: string[]; dimensionFilterGroups?: { filters: { dimension: string; operator: string; expression: string }[] }[] };
 
 /** A Google that answers the token, the account's sites, and each request by its address and body. */
 function google(sites: string[], answer: (url: string, body: Body) => unknown, token = true) {
@@ -101,6 +101,32 @@ describe("«SEO»: the Search Console reader", () => {
     // The country list ignores the country filter, so another country can be chosen.
     const countryFilters = bodies.find((body) => body.dimensions[0] === "country")?.dimensionFilterGroups?.[0]?.filters ?? [];
     expect(countryFilters.map((filter) => filter.dimension)).toEqual(["query", "device"]);
+  });
+
+  it("§1143 asks for today's figures so far and says from which day they are partial; settled days are asked for as before", async () => {
+    const answered = google(["sc-domain:club.example.org"], (_url, { dimensions }) => (dimensions[0] === "date" ? { rows: [], metadata: { first_incomplete_date: "2026-12-10" } } : {}));
+    const today = await readSeoView(ENV, parseSeoQuery({ from: "2026-12-11", to: "2026-12-11" }, NOW), answered.fetchImpl, NOW);
+    if (!today.ok) throw new Error(today.reason);
+    expect(today.value.incompleteFrom).toBe("2026-12-10");
+    expect(answered.bodies.every((body) => body.dataState === "all")).toBe(true);
+    // Google naming no day: its current one is partial all the same, yesterday is not.
+    const silent = google(["sc-domain:club.example.org"], () => ({}));
+    const partial = async (day: string) => {
+      const answer = await readSeoView(ENV, parseSeoQuery({ from: day, to: day }, NOW), silent.fetchImpl, NOW);
+      return answer.ok ? answer.value.incompleteFrom : answer.reason;
+    };
+    expect([await partial("2026-12-11"), await partial("2026-12-10")]).toEqual(["2026-12-11", null]);
+    const settled = google(["sc-domain:club.example.org"], () => ({}));
+    await readSeoView(ENV, parseSeoQuery({}, NOW), settled.fetchImpl, NOW);
+    expect(settled.bodies.some((body) => "dataState" in body)).toBe(false);
+  });
+
+  it("§1143 reads the ideas from the last 28 settled days, each search with its page", async () => {
+    const { fetchImpl, bodies } = google(["sc-domain:club.example.org"], () => ({ rows: [{ keys: ["alergare", page("/ro/evenimente")], clicks: 1, impressions: 60, ctr: 0.016, position: 12 }] }));
+    const answer = await readSeoIdeas(ENV, NOW, fetchImpl);
+    expect(answer).toMatchObject({ ok: true, value: [{ query: "alergare", page: page("/ro/evenimente"), kind: "near" }] });
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toMatchObject({ startDate: "2026-11-11", endDate: "2026-12-08", dimensions: ["query", "page"] });
   });
 
   it("checks an address in Google's index, and refuses one outside the property without asking", async () => {
