@@ -1147,6 +1147,16 @@ async function applyTranslationSave<T extends Record<string, unknown>>(
 }
 
 /**
+ * The summary's own words, as the plain `excerpt`: Google's description and a share's. A picture in the summary (§73) adds nothing to
+ * them — its description is for whoever cannot see it, and it used to end the sentence Google showed (§NNN). A summary that is a
+ * picture alone is still told by the picture's words, so the publish check reads it as before.
+ */
+function excerptWords(doc: RichTextDoc): string | null {
+  const flat = (part: RichTextDoc) => richTextToPlainText(part).replace(/\s+/g, " ").trim().slice(0, 500);
+  return flat({ ...doc, content: doc.content?.filter((block) => block.type !== "image") }) || flat(doc) || null;
+}
+
+/**
  * The columns of `event_translations` one language's fields write, in one place, so the create
  * and the save cannot drift — `eventColumnsFrom`'s sibling for the words. The create form
  * renders the editor's own language panel now, so what it posts is what a save posts, and
@@ -1164,7 +1174,7 @@ export function translationColumnsFrom(fields: TranslationFields, eventType: Edi
   const excerptJson = hasRichTextContent(excerptBody) ? excerptBody : null;
   return {
     ...columns,
-    excerpt: excerptJson ? richTextToPlainText(excerptJson).replace(/\s+/g, " ").trim().slice(0, 500) || null : columns.excerpt,
+    excerpt: excerptJson ? excerptWords(excerptJson) : columns.excerpt,
     excerptJson,
     bodyJson: body,
     rulesJson: hasRichTextContent(rules) ? rules : null,

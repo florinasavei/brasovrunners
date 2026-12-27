@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { Editor } from "@tiptap/core";
+import Image from "@tiptap/extension-image";
+import StarterKit from "@tiptap/starter-kit";
 import { describe, expect, it } from "vitest";
+import { insertionPoint } from "@/modules/content/rich-text/domain/insertion-point";
 import { findPictureToReplace, picturesCarrying, replacedPictureAttrs, replacePictureInDoc } from "@/modules/content/rich-text/domain/replace-picture";
 import { replacementIsFor } from "@/modules/content/rich-text/ui/fill-event";
 import { parseRichText } from "@/modules/content/rich-text/domain/schema";
@@ -30,6 +34,41 @@ function docOf(nodes: Array<[number, ReturnType<typeof image> | typeof paragraph
     },
   };
 }
+
+describe("§NNN a second picture goes after the first, never over it", () => {
+  /** Tiptap's own editor with no page to draw on: the commands and the selection are the browser's. */
+  const editorWith = (content: object[]) => new Editor({ element: null, extensions: [StarterKit, Image], content: { type: "doc", content } });
+  const words = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
+  const add = (editor: Editor, src: string) => editor.chain().insertContentAt(insertionPoint(editor.state.selection), { type: "image", attrs: { src } }).run();
+  const blocks = (editor: Editor) => editor.getJSON().content?.map((node) => (node.type === "image" ? node.attrs?.src : (node.content?.map((part) => ("text" in part ? part.text : "")).join("") ?? "")));
+
+  it("keeps every picture put in one after the other, in that order", () => {
+    const editor = editorWith([words("Salut")]);
+    editor.commands.setTextSelection(6);
+    for (const src of ["1", "2", "3"]) add(editor, src);
+    expect(blocks(editor)?.filter(Boolean)).toEqual(["Salut", "1", "2", "3"]);
+    // The last one is the selected one, so its panel is the one that opens.
+    expect((editor.state.selection as unknown as { node?: { attrs: { src: string } } }).node?.attrs.src).toBe("3");
+  });
+
+  it("starts an empty text with the picture, and keeps a picture that was pressed before", () => {
+    const empty = editorWith([{ type: "paragraph" }]);
+    add(empty, "1");
+    add(empty, "2");
+    expect(blocks(empty)?.filter(Boolean)).toEqual(["1", "2"]);
+
+    const pressed = editorWith([words("Salut"), { type: "image", attrs: { src: "veche" } }, words("Final")]);
+    pressed.commands.setNodeSelection(7);
+    add(pressed, "nouă");
+    expect(blocks(pressed)).toEqual(["Salut", "veche", "nouă", "Final"]);
+  });
+
+  it("is where the editor puts an upload, a picture from the gallery and a film", () => {
+    const editor = readFileSync(path.resolve(__dirname, "../../../src/modules/content/rich-text/ui/RichTextEditor.tsx"), "utf8");
+    expect(editor.match(/insertContentAt\(insertionPoint\(editor\.state\.selection\), \{/g)).toHaveLength(3);
+    expect(editor).not.toMatch(/\.setImage\(|\.insertContent\(/);
+  });
+});
 
 describe("§673 the picture's node, replaced", () => {
   it("takes the new address and size, keeps the words, the width share and the placement, and clears the crop and the card's centre", () => {

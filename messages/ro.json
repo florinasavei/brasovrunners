@@ -7933,7 +7933,7 @@
       "tableCaption": "Albumele galeriei",
       "takenOnHelp": "Ziua în care au fost făcute fotografiile. După ea se ordonează albumele.",
       "externalUrlHelp": "Opțional. Adresa albumului de pe Google Photos (începe cu https://). Pe site, albumul îl deschide cu un buton.",
-      "eventHelp": "Opțional. Alege evenimentul și pagina albumului va trimite către el. Lasă „Niciunul” pentru un album liber — poze de grup, fără eveniment.",
+      "eventHelp": "Opțional. Alege evenimentul: albumul apare pe pagina lui. La o alergare care se repetă alegi o singură dată, oricare, și albumul apare la toate. Lasă „Niciunul” pentru un album liber, fără eveniment.",
       "noEvent": "Niciunul — album liber",
       "slugHelp": "Litere mici, cifre și cratime. Devine adresa albumului.",
       "slugLocked": "Adresa este fixă după publicare, ca să nu se strice linkurile distribuite.",
@@ -15895,6 +15895,8 @@
     "empty": "Nu există încă albume publicate.",
     "backToGallery": "← Toate albumele",
     "photoCount": "{count} fotografii",
+    "albumCount": "{count, plural, one {# album} few {# albume} other {# de albume}}",
+    "otherAlbums": "Alte albume",
     "comingSoon": "Pozele vin în curând",
     "photoAlt": "Fotografia {n} din {total}: {title}"
   },

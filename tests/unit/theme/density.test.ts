@@ -175,6 +175,9 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   // The asterisk legend's `mb` (gapSm) went with the legend (§546): every box on the form is required.
   // Not the address line's `mt: 3`: it stays 24 at every width, room for its link's reach (§480).
   { file: "src/app/[locale]/gallery/page.tsx", prop: "mb", step: "sectionGap", sm: 4, xsBefore: 4 },
+  // The gallery's sections, one per event (§NNN): born on the scale.
+  { file: "src/app/[locale]/gallery/AlbumsByEvent.tsx", prop: "gap", step: "sectionGapLg", sm: 5, xsBefore: 5 },
+  { file: "src/app/[locale]/gallery/AlbumsByEvent.tsx", prop: "mb", step: "gapSm", sm: 1.5, xsBefore: 1.5 },
   { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mb", step: "gapSm", sm: 2, xsBefore: 2 },
   { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mt", step: "sectionGap", sm: 3, xsBefore: 3 },

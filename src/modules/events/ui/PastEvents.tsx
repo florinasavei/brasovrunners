@@ -92,7 +92,7 @@ export default async function PastEvents({
   carry?: Record<string, string | string[]>;
   /** The events whose «Clasament» is on show (§809, `eventsWithResultsChip`), worked out once for the page: their cards wear the chip. */
   withResults?: ReadonlySet<string>;
-  /** «Album foto» (§1039): each event's published album slug (`albumSlugsByEvent`), read once for the page. */
+  /** «Album foto» (§1039): the slug of each event's published album, or its series' (`albumSlugsByEvent`), read once for the page. */
   albums?: ReadonlyMap<string, string>;
 }) {
   const filtered = activeFilterCount(filter) > 0;
@@ -152,7 +152,7 @@ export default async function PastEvents({
         <Box component="ul" sx={CARD_GRID_SX}>
           {cards.map((series, index) =>
             series.members.length > 1 ? (
-              <SeriesCard key={series.key} members={series.members} index={index} now={now} past />
+              <SeriesCard key={series.key} members={series.members} index={index} now={now} past albumSlug={albums?.get(series.members[0].id)} />
             ) : (
               <EventCard key={series.key} event={series.members[0]} index={index} now={now} seriesDates={seriesOf(series.members[0])} resultsChip={withResults?.has(series.members[0].id) ?? false} albumSlug={albums?.get(series.members[0].id)} />
             ),

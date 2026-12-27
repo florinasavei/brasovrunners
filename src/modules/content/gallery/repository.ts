@@ -9,6 +9,7 @@ import {
 } from "@/db/schema/gallery";
 import type { Database } from "@/db/types";
 import type { Locale } from "@/i18n/routing";
+import { seriesKey, type SeriesMember } from "@/modules/events/domain/series";
 import { getStorage, objectKey } from "@/modules/media/storage";
 
 /**
@@ -43,18 +44,61 @@ export type PublicAlbumSummary = {
   eventTitle: string | null;
   /** That event's id under the same rule as `eventTitle` — null unless its title is shown — for the card's «Album foto» (§1039). */
   eventId: string | null;
+  /**
+   * That event's series as the listing tells one (`seriesKey`, §113), under the same rule: the album is every date's of it
+   * (`albumsOfEvent`). Only the list carries it, and not a saved copy from before the field.
+   */
+  eventSeries?: string | null;
   /** «Link Google Photos» (§1050): where the photos live, or null. */
   externalUrl: string | null;
 };
 
+/** An event as its page and its card know it: enough to tell its series. */
+type AlbumsEvent = Pick<SeriesMember, "type" | "title"> & { id: string };
+
 /**
- * Each event's album, by the event's id (§1039): the newest when it has more than one — `listPublishedAlbums` is newest first, so the
- * first one seen wins. What the listing hands its cards as «Album foto».
+ * The albums an event shows (§NNN): its own first, then those of its series' other dates. A weekly run has one shared album: linked to
+ * any one Monday, it is on the page of every Monday, the ones to come included. Newest first within each, as `listPublishedAlbums` gives them.
  */
-export function albumSlugsByEvent(albums: readonly Pick<PublicAlbumSummary, "eventId" | "slug">[]): Map<string, string> {
+export function albumsOfEvent<A extends Pick<PublicAlbumSummary, "eventId" | "eventSeries">>(albums: readonly A[], event: AlbumsEvent): A[] {
+  const series = seriesKey(event);
+  return [...albums.filter((album) => album.eventId === event.id), ...albums.filter((album) => album.eventId !== event.id && album.eventSeries === series)];
+}
+
+/**
+ * The first album of each event that shows one (`albumsOfEvent`), by the event's id (§1039). What the listing hands its cards as «Album foto».
+ */
+export function albumSlugsByEvent(albums: readonly Pick<PublicAlbumSummary, "eventId" | "eventSeries" | "slug">[], events: readonly AlbumsEvent[]): Map<string, string> {
   const slugs = new Map<string, string>();
-  for (const album of albums) if (album.eventId && !slugs.has(album.eventId)) slugs.set(album.eventId, album.slug);
+  for (const event of events) {
+    const [first] = albumsOfEvent(albums, event);
+    if (first) slugs.set(event.id, first.slug);
+  }
   return slugs;
+}
+
+/** A section of the public gallery: an event's albums under its title, or — untitled — the albums of no event. */
+export type AlbumGroup<A> = { key: string; title: string | null; albums: A[] };
+
+/**
+ * The gallery by event (§NNN; the owner, 2026-12-27: «vreau să organizez pe evenimente mai clar, sunt multe poze de la cros»): one
+ * section per event, a series' dates together, in the order of each one's newest album; the free albums (§434) last.
+ */
+export function groupAlbumsByEvent<A extends Pick<PublicAlbumSummary, "eventId" | "eventTitle" | "eventSeries">>(albums: readonly A[]): AlbumGroup<A>[] {
+  const byEvent = new Map<string, AlbumGroup<A>>();
+  const free: A[] = [];
+  for (const album of albums) {
+    // `eventId` alone for a saved copy from before `eventSeries`.
+    const key = album.eventSeries ?? album.eventId;
+    if (!key || !album.eventTitle) {
+      free.push(album);
+      continue;
+    }
+    const group = byEvent.get(key);
+    if (group) group.albums.push(album);
+    else byEvent.set(key, { key, title: album.eventTitle, albums: [album] });
+  }
+  return [...byEvent.values(), ...(free.length > 0 ? [{ key: "free", title: null, albums: free }] : [])];
 }
 
 function urlsFor(keyPrefix: string) {
@@ -92,6 +136,7 @@ export async function listPublishedAlbums<T extends Record<string, unknown>>(
       coverHeight: cover.height,
       photoCount: sql<number>`(select count(*) from ${galleryItems} where ${galleryItems.albumId} = ${galleryAlbums.id})`,
       eventTitle: publishedEventTitle(locale),
+      eventType: sql<string | null>`(select ${events.type} from ${events} where ${events.id} = ${galleryAlbums.eventId})`,
       eventId: galleryAlbums.eventId,
       externalUrl: galleryAlbums.externalUrl,
     })
@@ -116,6 +161,7 @@ export async function listPublishedAlbums<T extends Record<string, unknown>>(
     ...coverOf(row),
     eventTitle: row.eventTitle ?? null,
     eventId: row.eventTitle ? row.eventId : null,
+    eventSeries: row.eventTitle && row.eventType ? seriesKey({ type: row.eventType, title: row.eventTitle }) : null,
     externalUrl: row.externalUrl,
   }));
 }

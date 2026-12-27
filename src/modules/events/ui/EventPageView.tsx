@@ -68,6 +68,7 @@ import ShareLinks from "./ShareLinks";
 import EventFeedbackButton from "@/modules/feedback/ui/EventFeedbackButton";
 import ResultsSection from "@/modules/results/ui/ResultsSection";
 import { readEventResultsForPage } from "@/modules/results/public-page";
+import { albumsOfEvent } from "@/modules/content/gallery/repository";
 import { cachedPublishedAlbums } from "@/modules/public-cache/reads";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
 import { readDeclarationDoors } from "@/modules/group-run-declarations/doors";
@@ -220,13 +221,13 @@ export default async function EventPageView({
       : null;
   /*
     The tabs (§1049): «Clasament» once the published results have a row — the section's own read (`readEventResultsForPage`, the public
-    cache, so the section below reads it again for nothing) —, «Galerie foto» with a published album of this event (the gallery's own
-    cached list, filtered here). A visit's page only, never a members' event (§552) or the preview before saving (§579); while the
+    cache, so the section below reads it again for nothing) —, «Galerie foto» with a published album of this event or of another date of
+    its series (§NNN, `albumsOfEvent`: the gallery's own cached list, filtered here). A visit's page only, never a members' event (§552) or the preview before saving (§579); while the
     database is away, neither.
   */
   const resultsTab =
     dated && !membersOnly && visit ? ((await readOrWhileAway(() => readEventResultsForPage(dated, now), null))?.rows.length ?? 0) > 0 : false;
-  const albums = visit && !membersOnly ? (await readOrWhileAway(() => cachedPublishedAlbums(locale), [])).filter((album) => album.eventId === event.id) : [];
+  const albums = visit && !membersOnly ? albumsOfEvent(await readOrWhileAway(() => cachedPublishedAlbums(locale), []), event) : [];
   const tabs: EventTabLinks = [
     { key: "descriere", label: t("tabs.descriere") },
     ...(resultsTab ? [{ key: "clasament" as const, label: t("tabs.clasament") }] : []),
@@ -318,7 +319,7 @@ export default async function EventPageView({
       {/*
         «Descriere | Clasament | Galerie foto» (§1049; the owner, 2026-11-22: «aici vreau așa: tab-uri: Descriere, Clasament și Galerie
         Foto»): everything below the title is «Descriere», the tab the page opens on; «Clasament» only once the published results have
-        a row, «Galerie foto» only with a published album of this event — the album's card, a link to its page. With the description
+        a row, «Galerie foto» only with a published album of this event or of its series (§NNN) — the album's card, a link to its page. With the description
         alone there is no row of tabs and the page is as it was.
       */}
       <EventTabs tabs={tabs}>
