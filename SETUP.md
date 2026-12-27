@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.07-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.08-2026-12-27 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.07-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.08-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -3077,7 +3077,7 @@ WHO=$(said identity show -g rg-brasovrunners-production -n id-brasovrunners-prod
 ## 53. Pozele pe Azure — the second place for an event's pictures and the galleries
 
 Every picture goes to Cloudflare, free up to 10 GB. Beside an upload in an event's texts, on its cover and in an album, «Unde se păstrează» also
-offers **Azure**, greyed until the steps below are done (`DECISIONS.md` §NNN). It is paid from the club's credit: about 2 cents a gigabyte a month, and
+offers **Azure**, greyed until the steps below are done (`DECISIONS.md` §1142). It is paid from the club's credit: about 2 cents a gigabyte a month, and
 the first 100 GB read by visitors each month are free. **Making it is the owner's yes**, once for each environment.
 
 1. **Say so in the file**: `param pictures = true` in `infra/qa.bicepparam`, later in `infra/production.bicepparam`; commit it.

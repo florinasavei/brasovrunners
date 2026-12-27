@@ -28,7 +28,7 @@ function translateButton(translation: { locale: Locale }, name: string) {
  * catalogue's dotted namespace in one place rather than once per box.
  */
 async function editorLabels() {
-  // An event's pictures may be kept on Azure (§NNN); every other text's go to Cloudflare.
+  // An event's pictures may be kept on Azure (§1142); every other text's go to Cloudflare.
   return { ...richTextEditorLabels(await getTranslations("Admin.richText")), imageStore: await pictureStoreLabels() };
 }
 

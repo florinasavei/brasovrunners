@@ -67,7 +67,7 @@ const pictureBases = () => [env.R2_PUBLIC_BASE_URL, env.AZURE_PICTURES_BASE_URL]
 
 /**
  * Whether every picture in a letter is one this club stored: the local `/api/media/…` route or the
- * store's public addresses (the bucket's, and Azure's since §NNN). The rich-text schema checks only the key's shape
+ * store's public addresses (the bucket's, and Azure's since §1142). The rich-text schema checks only the key's shape
  * (`<uuid>/web.webp`) and would take it on any https host; a letter goes to every subscriber, so a
  * crafted post must not put a third party's picture — a tracking pixel — in their inboxes.
  */

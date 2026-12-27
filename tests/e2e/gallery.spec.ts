@@ -54,7 +54,7 @@ test.describe.serial("BR-REQ-054-01 the photo gallery", () => {
     expect((await highLabel.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     await high.check();
 
-    // Where the photos are (§NNN): Cloudflare unless said; «Google Photos» puts the upload aside and leads to the link's field.
+    // Where the photos are (§1142): Cloudflare unless said; «Google Photos» puts the upload aside and leads to the link's field.
     const store = page.getByTestId("picture-store");
     await expect(store.getByRole("radio", { name: "Cloudflare (implicit)" })).toBeChecked();
     await store.getByRole("radio", { name: "Google Photos" }).check();

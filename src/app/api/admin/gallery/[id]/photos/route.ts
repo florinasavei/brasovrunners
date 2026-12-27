@@ -74,7 +74,7 @@ export async function POST(
   // The choice beside the upload (§414): absent is "normal", anything else must be one of the two.
   const quality = parseImageQuality(form.get("quality"));
   if (!quality) return NextResponse.json({ error: "VALIDATION_ERROR", detail: "quality" }, { status: 400 });
-  // Where it is kept (§NNN): absent is Cloudflare; Azure only where this environment has its container.
+  // Where it is kept (§1142): absent is Cloudflare; Azure only where this environment has its container.
   const store = parsePictureStore(form.get("store"));
   if (!store) return NextResponse.json({ error: "VALIDATION_ERROR", detail: "store" }, { status: 400 });
   if (store === "azure" && !isAzureStoreReady()) return NextResponse.json({ error: "STORAGE_UNCONFIGURED" }, { status: 503 });

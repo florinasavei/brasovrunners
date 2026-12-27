@@ -312,7 +312,7 @@ const PROVIDER_HOSTS = [
   "login.microsoftonline.com",
   "api.applicationinsights.io",
   // Azure's own address for an account's figures, read by «Costuri» for the club's credit as that same identity (§1136): fixed.
-  // Azure Blob Storage's one audience, the same for every account: what the site's token for its pictures is for (§NNN).
+  // Azure Blob Storage's one audience, the same for every account: what the site's token for its pictures is for (§1142).
   "storage.azure.com",
   "management.azure.com",
   // Google Ads' tag (§1111): its script, loaded in the browser only after the visitor's «Accept» and only while the privacy

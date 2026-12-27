@@ -41,7 +41,7 @@ export default function PhotoUploader({
   uploadUrl: string;
   /** The album (§485): its picker offers «Acest album» beside «Toate». */
   albumId: string;
-  /** The album is a link to Google Photos and holds no photo of its own (§1050, §NNN): it opens on that answer. */
+  /** The album is a link to Google Photos and holds no photo of its own (§1050, §1142): it opens on that answer. */
   onGooglePhotos: boolean;
   labels: {
     choose: string;
@@ -49,7 +49,7 @@ export default function PhotoUploader({
     done: string;
     failed: string;
     quality: ImageQualityLabels;
-    /** «Unde stau pozele» (§NNN): Cloudflare, Azure, or Google Photos. */
+    /** «Unde stau pozele» (§1142): Cloudflare, Azure, or Google Photos. */
     store: PictureStoreLabels;
     google: { label: string; note: string; goToLink: string };
     chosen: ChosenFactsLabels;

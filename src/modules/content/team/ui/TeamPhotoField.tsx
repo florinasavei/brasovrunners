@@ -35,7 +35,7 @@ export type TeamPhotoLabels = {
   help: string;
   /** Quality labels (§414). */
   quality: ImageQualityLabels;
-  /** «Unde se păstrează» (§NNN), where the caller offers it: an event's cover. */
+  /** «Unde se păstrează» (§1142), where the caller offers it: an event's cover. */
   store?: PictureStoreLabels;
   /** «Din galerie» and its picker's words (§485). */
   fromGallery: string;

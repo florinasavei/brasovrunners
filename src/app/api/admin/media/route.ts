@@ -54,7 +54,7 @@ export async function POST(request: Request): Promise<Response> {
   // four words (`IMAGE_QUALITIES`) is refused rather than guessed at.
   const quality = parseImageQuality(form.get("quality"));
   if (!quality) return NextResponse.json({ error: "VALIDATION_ERROR", detail: "quality" }, { status: 400 });
-  // Where it is kept (§NNN): absent is Cloudflare; Azure only where this environment has its container.
+  // Where it is kept (§1142): absent is Cloudflare; Azure only where this environment has its container.
   const store = parsePictureStore(form.get("store"));
   if (!store) return NextResponse.json({ error: "VALIDATION_ERROR", detail: "store" }, { status: 400 });
   if (store === "azure" && !isAzureStoreReady()) return NextResponse.json({ error: "STORAGE_UNCONFIGURED" }, { status: 503 });

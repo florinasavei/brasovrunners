@@ -104,7 +104,7 @@ describe("§550 the newsletter's letter in the rich-text editor", () => {
     expect(readPostedNewsletterBody(tracker(lookalike), [])).toBe("invalid");
     expect(readPostedNewsletterBody(tracker("https://pub-store.example.tracker.example/news/0f8fad5b-d9cb-869f-a165-70867728950e/web.webp"), ["https://pub-store.example"])).toBe("invalid");
     expect(readPostedNewsletterBody(tracker(OLD), ["https://pub-store.example/"])).not.toBe("invalid");
-    // Azure's container beside the bucket (§NNN): either is the club's own, a third is not.
+    // Azure's container beside the bucket (§1142): either is the club's own, a third is not.
     const both = ["https://pub-store.example", "https://blobs.example/pictures"];
     const onAzure = "https://blobs.example/pictures/news/0f8fad5b-d9cb-a69f-a165-70867728950e/web.webp";
     expect(readPostedNewsletterBody(tracker(onAzure), both)).not.toBe("invalid");

@@ -3,7 +3,7 @@ import { azureKeyPrefixOf, formerKeyPrefixOf, isAzureKeyPrefix, isLadderKeyPrefi
 import { parsePictureStore } from "@/modules/media/picture-store";
 
 /**
- * BR-REQ-054-01, BR-REQ-050-03 (§NNN) — a picture kept on Cloudflare or on Azure, by its upload's choice. The address says which, so
+ * BR-REQ-054-01, BR-REQ-050-03 (§1142) — a picture kept on Cloudflare or on Azure, by its upload's choice. The address says which, so
  * every reader, writer and deleter of a picture goes to the right place without being told.
  */
 const UUID = "3f2a1b4c-0000-4abc-8def-000000000001";
@@ -77,7 +77,7 @@ afterEach(() => {
 
 const toAzure = () => asked.filter((one) => one.url.startsWith(CONTAINER));
 
-describe("the mark in a picture's address (§NNN)", () => {
+describe("the mark in a picture's address (§1142)", () => {
   it("is one no picture stored before can carry, and keeps the ladder", () => {
     const azure = azureKeyPrefixOf(UUID);
     expect(isAzureKeyPrefix(azure)).toBe(true);
@@ -91,7 +91,7 @@ describe("the mark in a picture's address (§NNN)", () => {
   });
 });
 
-describe("one store that knows two places (§NNN)", () => {
+describe("one store that knows two places (§1142)", () => {
   it("writes, draws and deletes each picture where its address says", async () => {
     const { deleteAssetObjects, getStorage, objectKey } = await storageWith();
     const here = objectKey(ladderKeyPrefixOf(UUID), "web");

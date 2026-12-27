@@ -3,11 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import PictureStoreChoice, { type PictureStoreLabels, rememberStore, storeOfUpload } from "@/modules/media/ui/PictureStoreChoice";
 
-/** BR-REQ-054-01 (§NNN) — «Unde se păstrează», beside an upload. */
+/** BR-REQ-054-01 (§1142) — «Unde se păstrează», beside an upload. */
 const labels = (azureReady: boolean): PictureStoreLabels => ({ legend: "Unde", cloudflare: "Cloudflare", azure: "Azure", help: "h", azureReady });
 const radios = (html: string) => [...html.matchAll(/<input[^>]*type="radio"[^>]*>/g)].map(([tag]) => tag);
 
-describe("where an upload goes (§NNN)", () => {
+describe("where an upload goes (§1142)", () => {
   it("starts on Cloudflare, with Azure greyed until its place is made", () => {
     const [cloudflare, azure] = radios(renderToStaticMarkup(createElement(PictureStoreChoice, { labels: labels(false) })));
     expect(cloudflare).toContain("checked");

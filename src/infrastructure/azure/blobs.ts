@@ -1,7 +1,7 @@
 import { azureProof, azureToken } from "./identity";
 
 /**
- * Pictures written to and deleted from the club's own Azure Blob Storage (§NNN), with no password and no library: two requests of its
+ * Pictures written to and deleted from the club's own Azure Blob Storage (§1142), with no password and no library: two requests of its
  * REST interface, signed with a token of the site's own identity (`identity.ts`), which may write in this one container and nowhere else.
  *
  * Reading asks for no token: the container's files are public one by one, as the bucket's are, and nobody can list them. So a host that

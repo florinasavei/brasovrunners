@@ -1,6 +1,6 @@
 /**
  * How the site proves who it is to Microsoft, with no password anywhere (§1126, §1127, §1136): a token for one of the club's own
- * identities — it may read the figures and, since §NNN, write pictures in one container — good for an hour and for one address of Azure's (`resource`).
+ * identities — it may read the figures and, since §1142, write pictures in one container — good for an hour and for one address of Azure's (`resource`).
  *
  * On Azure App Service the site carries the identity itself and asks for the token at an address only it can reach. On Vercel the
  * host signs a short statement of who this deployment is (its OIDC token, on every request in `x-vercel-oidc-token`), and Microsoft,

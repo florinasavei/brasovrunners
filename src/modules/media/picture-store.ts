@@ -1,5 +1,5 @@
 /**
- * The two places a new picture may be kept (§NNN; the owner, 2026-12-27: «by default it's claudflare but for events pictures and
+ * The two places a new picture may be kept (§1142; the owner, 2026-12-27: «by default it's claudflare but for events pictures and
  * galleries I want to choose between clodflare and azure blob»). Chosen beside the upload, as its quality is; Cloudflare unless said.
  * Where a stored picture is kept is written in its address (`ladder.ts#isAzureKeyPrefix`), so nothing else has to remember it.
  *

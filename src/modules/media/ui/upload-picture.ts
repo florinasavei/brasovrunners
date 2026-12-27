@@ -16,7 +16,7 @@ export type UploadedPicture = { assetId: string; src: string; width: number; hei
  * The choice is read from the store unless the caller hands it over: a paste or a drop in the
  * text editor calls the function Tiptap kept from the first render, whose quality is the default
  * whatever was chosen since. Where it is kept is Cloudflare unless the caller offers the choice
- * and says so (§NNN: an event's texts and its cover).
+ * and says so (§1142: an event's texts and its cover).
  */
 export async function uploadPicture(
   file: File,

@@ -285,7 +285,7 @@ function RichTextEditorIsland({
     imageFailed: string;
     /** The choice beside the upload and what the picture became (§414). */
     imageQuality: ImageQualityLabels;
-    /** «Unde se păstrează» (§NNN), in an event's texts alone. */
+    /** «Unde se păstrează» (§1142), in an event's texts alone. */
     imageStore?: PictureStoreLabels;
     imageChoose: string;
     imageChosen: ChosenFactsLabels;

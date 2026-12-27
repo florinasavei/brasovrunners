@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.07-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.08-2026-12-27 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.07-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.08-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33544,3 +33544,25 @@ Baseline `BR-V6.06-2026-12-25`.
 **Seen and not done, said to the owner.** The slow statements could not be read: `pg_stat_statements` is not installed on production's server, and adding it is a change to the database nobody asked for; the database is 21.9 MB and its processor averaged 6.5% over the week, of which it has been production's only since 24 December at 12:14. On an event's page the cookie notice is the largest content for a first visit (6.1–6.4 s on the slow line, two loads), because it is drawn after every script: not a small change. Garmin's frame, the migrator's sentence and a read-only database role are in the parts above, each left as it was.
 
 Baseline `BR-V6.07-2026-12-27`.
+
+## 1142. An event's pictures and a gallery's are kept on Cloudflare or on Azure, by choice, and an album can answer «Google Photos»
+
+**The owner, 2026-12-27:** «I want a gallanery for each event that happened», then, told that Cloudflare alone would do, «just enhance so I can choose where to put my ppuctures and the galleries, I want a combination of clodflare plus azure blob, by default it's claudflare but for events pictures and galleries I want to choose between clodflare and azure blob, also I want galaeries as ggle photos (already lind of implemented)».
+
+**Measured that morning.** The bucket holds 41 MB, 0.4% of Cloudflare's free 10 GB; a picture with all its files is 1.14 MB at «Medie». Azure's price in Warsaw is $0.0196 a gigabyte a month, from the club's credit, with 100 GB of reading a month free. Money decides nothing here; the choice is the owner's to have.
+
+**Decision.** «Unde se păstrează: Cloudflare (implicit) / Azure», radios beside the quality of an upload, in an event's texts, on its cover and in an album. It is made where the picture is chosen, as the quality is (§414), and remembered until the tab is closed. Every other upload («Echipa», the pages, the shop, the newsletter, the race numbers, the volunteers' plan) goes to Cloudflare as before and shows no choice. A photo that is replaced stays where the old one was.
+
+**The place is written in the picture's address, with no column and no migration.** A picture's key prefix is a UUID whose version digit already says that it has a ladder (8, §414); `a`, which no UUID's version is, says that it has one and is kept on Azure. A text carries an address and nothing else, so this is the one place every reader sees. One store reads the mark and sends each write, read, deletion and public address to the right place: none of the callers of `getStorage()` changed, and every picture stored before stays exactly where it is.
+
+**Azure with no password and no library.** Two requests of its REST interface, signed with a token of the identity the site already carries for the visits (§1126), given the right to write in one container. The storage account refuses keys altogether. Files are public one by one and cannot be listed, as the bucket's are. A host with no identity of its own, Vercel's spare, shows Azure's pictures and takes none.
+
+**Greyed until it is made.** Without `AZURE_PICTURES_BASE_URL` the second radio is greyed and the line under it says that Azure waits for its place; the steps are in `SETUP.md` §53. The storage account is in `infra/pictures.bicep` behind `param pictures`, false in both environments: creating it is the owner's yes, and nothing was created for this change.
+
+**Google Photos** was a field low in an album's form (§1050). In an album the same radios are «Unde stau pozele», with «Google Photos» as the third answer: the upload buttons step aside for one sentence and a button that goes to the field. An album that is only a link opens on it. Nothing of what is stored changed.
+
+**The privacy notice** names Cloudflare for the photographs and Microsoft Azure for the site and the database. Before photographs of people go to Azure the club should approve a version that says so; no legal template is touched here.
+
+**Refused.** A setting in «Setări»: the choice is about the pictures at hand. A column for the place: a text's picture has only its address, so it would need the mark anyway. Moving stored pictures between the two: their addresses are inside saved texts, and nobody asked. Azure's own library: two requests do not need it. An account key: a password to keep and to turn. Google's API: a link opens an album without it.
+
+Baseline `BR-V6.08-2026-12-27`.

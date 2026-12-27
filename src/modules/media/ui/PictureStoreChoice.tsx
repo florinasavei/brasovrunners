@@ -10,7 +10,7 @@ import { useId, useSyncExternalStore } from "react";
 import { DEFAULT_PICTURE_STORE, PICTURE_STORES, parsePictureStore, type PictureStore } from "../picture-store";
 
 /**
- * «Unde se păstrează: Cloudflare / Azure» beside an event's and an album's uploads (§NNN), the twin of the quality choice next to it
+ * «Unde se păstrează: Cloudflare / Azure» beside an event's and an album's uploads (§1142), the twin of the quality choice next to it
  * (`ImageQualityChoice`): made where the picture is chosen, remembered until the tab is closed, one for every uploader on the page.
  * An album offers a third, «Google Photos», which uploads nothing: the uploader draws it.
  */

@@ -20,7 +20,7 @@ import { formerKeyPrefixOf, isAzureKeyPrefix, isLadderKeyPrefix, LADDER_WIDTHS }
  *   - `r2`: Cloudflare R2 through its S3 API, read back at `R2_PUBLIC_BASE_URL` — Cloudflare
  *     serves the image, never a function, and egress is free.
  *
- * Since §NNN `r2` has a second place beside it, the club's own container on Azure, for the pictures
+ * Since §1142 `r2` has a second place beside it, the club's own container on Azure, for the pictures
  * whose upload chose it: the key says which (`isAzureKeyPrefix`), so whoever reads, writes, deletes
  * or draws a picture asks this one store and never has to know. `local` and `fake` keep both.
  *
@@ -84,7 +84,7 @@ export function assetObjectKeys(keyPrefix: string): string[] {
   const keys = [objectKey(keyPrefix, "web"), objectKey(keyPrefix, "thumb")];
   if (isLadderKeyPrefix(keyPrefix)) {
     keys.push(...LADDER_WIDTHS.map((width) => objectKey(keyPrefix, width)));
-    // A picture on Azure was never anywhere else (§NNN).
+    // A picture on Azure was never anywhere else (§1142).
     if (isAzureKeyPrefix(keyPrefix)) return keys;
     /*
       A picture that got its ladder from the one-off button (§430) kept its two old files at its
@@ -237,7 +237,7 @@ function r2Storage(): Storage {
   };
 }
 
-/** Whether a key is a picture's kept on Azure (§NNN): `<environment>/<prefix>/<file>`. */
+/** Whether a key is a picture's kept on Azure (§1142): `<environment>/<prefix>/<file>`. */
 function isAzureKey(key: string): boolean {
   return isAzureKeyPrefix(key.split("/")[1] ?? "");
 }
@@ -248,7 +248,7 @@ function azureContainer(): BlobContainer | null {
   return base && tenant && clientId ? { base, tenant, clientId } : null;
 }
 
-/** Cloudflare's bucket and, for the keys that say so, Azure's container (§NNN). */
+/** Cloudflare's bucket and, for the keys that say so, Azure's container (§1142). */
 function twoStores(): Storage {
   const r2 = r2Storage();
   const writable = () => {
@@ -270,7 +270,7 @@ function twoStores(): Storage {
 }
 
 /**
- * Whether an upload may choose Azure here (§NNN): the container is known and this host can prove who it is by itself. Vercel's spare
+ * Whether an upload may choose Azure here (§1142): the container is known and this host can prove who it is by itself. Vercel's spare
  * cannot, so it shows Azure's pictures and takes none. A developer's disk and the tests' memory stand in for both places.
  */
 export function isAzureStoreReady(): boolean {
@@ -305,7 +305,7 @@ export function bodyImageSrc(key: string): string {
 /**
  * The host a browser reads pictures from (§436, the network check): the bucket's public address on
  * R2 — Cloudflare serves them, never a function (§66) — with Azure's beside it where the club has a
- * container there (§NNN), and this site in every other mode.
+ * container there (§1142), and this site in every other mode.
  */
 export function publicPictureHost(): string {
   const bases = env.STORAGE_MODE === "r2" ? [env.R2_PUBLIC_BASE_URL, env.AZURE_PICTURES_BASE_URL].filter((base) => base !== undefined) : [];

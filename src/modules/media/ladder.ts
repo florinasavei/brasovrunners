@@ -119,7 +119,7 @@ export function isLadderKeyPrefix(keyPrefix: string): boolean {
 }
 
 /**
- * Whether a picture is kept on Azure and not on Cloudflare (§NNN), read from its key prefix alone, as the ladder is and for the same
+ * Whether a picture is kept on Azure and not on Cloudflare (§1142), read from its key prefix alone, as the ladder is and for the same
  * reason: a text carries an address and nothing else. The digit is `a`, which no UUID's version is, so no picture stored before can be
  * taken for one. It always has its ladder.
  */

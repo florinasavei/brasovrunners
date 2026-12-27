@@ -45,7 +45,7 @@ export function storedImageFacts(processed: ProcessedImage): StoredImageFacts {
 /**
  * A new asset's opaque prefix: a random UUID marked as carrying a ladder (`ladder.ts`
  * `isLadderKeyPrefix`), which is how a body's `<img>` knows it may ask for the smaller files,
- * and as kept on Azure when its upload chose so (§NNN): Cloudflare unless said.
+ * and as kept on Azure when its upload chose so (§1142): Cloudflare unless said.
  */
 export function newAssetKeyPrefix(store: PictureStore = "cloudflare"): string {
   return store === "azure" ? azureKeyPrefixOf(randomUUID()) : ladderKeyPrefixOf(randomUUID());
@@ -156,7 +156,7 @@ export async function replaceStoredPicture<T extends Record<string, unknown>>(
   const now = input.now ?? new Date();
   const storage = getStorage();
   const { processed } = input;
-  // Where the old one is kept (§NNN): replacing a photo is not a word about where the album lives.
+  // Where the old one is kept (§1142): replacing a photo is not a word about where the album lives.
   const [before] = await db.select({ keyPrefix: mediaAssets.keyPrefix }).from(mediaAssets).where(eq(mediaAssets.id, input.oldAssetId)).limit(1);
   const keyPrefix = newAssetKeyPrefix(before && isAzureKeyPrefix(before.keyPrefix) ? "azure" : "cloudflare");
 

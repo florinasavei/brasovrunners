@@ -165,7 +165,7 @@ describe("§414 the quality beside the upload, and the ladder it leaves", () => 
     expect(await objectsOf(asset.keyPrefix)).toEqual([]);
   });
 
-  it("keeps a picture where its upload said, Cloudflare unless said, and a replacement where the old one was (§NNN)", async () => {
+  it("keeps a picture where its upload said, Cloudflare unless said, and a replacement where the old one was (§1142)", async () => {
     const prefixOf = async (id: string) => (await db.select().from(mediaAssets).where(eq(mediaAssets.id, id)))[0].keyPrefix;
     const body = async (extra?: Record<string, string>) => uploadBodyPicture(form(await photo(), "a.jpg", "low", extra));
     expect(isAzureKeyPrefix(await prefixOf(((await (await body()).json()) as { assetId: string }).assetId))).toBe(false);

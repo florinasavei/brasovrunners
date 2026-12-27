@@ -146,7 +146,7 @@ export default async function EditAlbumPage({ params, searchParams }: Props) {
                 albumId={album.id}
                 onGooglePhotos={album.externalUrl !== null && photos.length === 0}
                 labels={{
-                  // Where the photos are: Cloudflare, Azure, or an album on Google Photos (§NNN).
+                  // Where the photos are: Cloudflare, Azure, or an album on Google Photos (§1142).
                   store: { ...(await pictureStoreLabels()), legend: t("gallery.storeAlbumLegend") },
                   google: { label: t("gallery.storeGoogle"), note: t("gallery.storeGoogleNote"), goToLink: t("gallery.storeGoogleGoToLink") },
                   choose: t("gallery.upload"),
