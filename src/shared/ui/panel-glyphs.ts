@@ -55,6 +55,7 @@ import HubIcon from "@mui/icons-material/Hub";
 import ImageIcon from "@mui/icons-material/Image";
 import LabelIcon from "@mui/icons-material/Label";
 import LeaderboardIcon from "@mui/icons-material/Leaderboard";
+import LightbulbOutlinedIcon from "@mui/icons-material/LightbulbOutlined";
 import LinkIcon from "@mui/icons-material/Link";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
@@ -322,6 +323,8 @@ export const PANEL_GLYPHS = {
   seoTotals: QueryStatsIcon,
   // «Evoluția» (§1124): both periods as one line.
   seoTrend: ShowChartIcon,
+  // «Ce poți îmbunătăți» (§1143): a light bulb.
+  seoIdeas: LightbulbOutlinedIcon,
   seoResults: TableRowsIcon,
   seoIndex: ManageSearchIcon,
   // «Vizitatori» (§1126): the globe somebody is looking at for the page itself, a signal for «Acum», the roads that meet for where

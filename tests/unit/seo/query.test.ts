@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSeoCsv } from "@/modules/seo/csv";
-import { parseSeoQuery, type SeoRow, seoCalendarPeriods, seoSearch, seoWindows, sortSeoRows } from "@/modules/seo/query";
+import { googleToday, parseSeoQuery, reachesFreshDays, type SeoRow, seoCalendarPeriods, seoSearch, seoWindows, sortSeoRows } from "@/modules/seo/query";
 
 const NOW = new Date("2026-12-11T09:00:00Z");
 
@@ -18,7 +18,7 @@ describe("«SEO»: the question is the address", () => {
 
   it("offers last week, last month and this month as the reader's own dates, each one a period the address keeps", () => {
     // Friday 11 December 2026: the week before is Monday 30 November to Sunday 6 December.
-    expect(seoCalendarPeriods(NOW)).toEqual([
+    expect(seoCalendarPeriods(NOW).slice(2)).toEqual([
       { name: "lastWeek", from: "2026-11-30", to: "2026-12-06" },
       { name: "lastMonth", from: "2026-11-01", to: "2026-11-30" },
       { name: "thisMonth", from: "2026-12-01", to: "2026-12-08" },
@@ -27,19 +27,38 @@ describe("«SEO»: the question is the address", () => {
       expect(parseSeoQuery({ from: period.from, to: period.to }, NOW), period.name).toMatchObject({ period: "custom", from: period.from, to: period.to });
     }
     // On a Monday the week before ends yesterday; in January last month is December of the year before.
-    expect(seoCalendarPeriods(new Date("2027-01-04T06:00:00Z")).slice(0, 2)).toEqual([
+    expect(seoCalendarPeriods(new Date("2027-01-04T06:00:00Z")).slice(2, 4)).toEqual([
       { name: "lastWeek", from: "2026-12-28", to: "2027-01-03" },
       { name: "lastMonth", from: "2026-12-01", to: "2026-12-31" },
     ]);
     // In a month's first days nothing of it has settled yet: no «Luna aceasta».
-    expect(seoCalendarPeriods(new Date("2027-01-03T06:00:00Z")).map((period) => period.name)).toEqual(["lastWeek", "lastMonth"]);
-    expect(seoCalendarPeriods(new Date("2027-01-04T06:00:00Z")).map((period) => period.name)).toEqual(["lastWeek", "lastMonth", "thisMonth"]);
+    expect(seoCalendarPeriods(new Date("2027-01-03T06:00:00Z")).map((period) => period.name)).toEqual(["today", "yesterday", "lastWeek", "lastMonth"]);
+    expect(seoCalendarPeriods(new Date("2027-01-04T06:00:00Z")).map((period) => period.name)).toEqual(["today", "yesterday", "lastWeek", "lastMonth", "thisMonth"]);
+  });
+
+  it("§1143 offers Google's current day and the one before, each against the day before it", () => {
+    // 11:00 in Romania, 01:00 in California: the 11th has begun for Google.
+    expect(seoCalendarPeriods(NOW).slice(0, 2)).toEqual([
+      { name: "today", from: "2026-12-11", to: "2026-12-11" },
+      { name: "yesterday", from: "2026-12-10", to: "2026-12-10" },
+    ]);
+    expect(parseSeoQuery({ from: "2026-12-11", to: "2026-12-11" }, NOW)).toMatchObject({ period: "custom", from: "2026-12-11", previousFrom: "2026-12-10", previousTo: "2026-12-10" });
+    // 09:00 in Romania: Google is still on the 10th, so «Azi» is not a day it has not begun; in summer the same, an hour of the clock apart.
+    expect(googleToday(new Date("2026-12-11T07:00:00Z"))).toBe("2026-12-10");
+    expect(googleToday(new Date("2026-07-11T06:59:00Z"))).toBe("2026-07-10");
+    expect(googleToday(new Date("2026-07-11T07:00:00Z"))).toBe("2026-07-11");
+  });
+
+  it("§1143 asks for the figures so far only where the period reaches past the settled days", () => {
+    expect(reachesFreshDays(parseSeoQuery({}, NOW), NOW)).toBe(false);
+    expect(reachesFreshDays({ to: "2026-12-08" }, NOW)).toBe(false);
+    expect(reachesFreshDays({ to: "2026-12-09" }, NOW)).toBe(true);
   });
 
   it("takes two good dates as the reader's own period, and falls back to 28 days for bad ones", () => {
     expect(parseSeoQuery({ period: "7d", from: "2026-11-01", to: "2026-11-30" }, NOW)).toMatchObject({ period: "custom", from: "2026-11-01", to: "2026-11-30", previousFrom: "2026-10-02", previousTo: "2026-10-31" });
     expect(parseSeoQuery({ from: "2026-11-30", to: "2026-11-01" }, NOW).period).toBe("28d");
-    expect(parseSeoQuery({ from: "2026-12-10", to: "2026-12-11" }, NOW).period).toBe("28d");
+    expect(parseSeoQuery({ from: "2026-12-10", to: "2026-12-12" }, NOW).period).toBe("28d");
     expect(parseSeoQuery({ from: "2024-01-01", to: "2024-01-31" }, NOW).period).toBe("28d");
     expect(parseSeoQuery({ from: "2026-02-30", to: "2026-03-01" }, NOW).period).toBe("28d");
     expect(parseSeoQuery({ period: "custom" }, NOW).period).toBe("28d");
