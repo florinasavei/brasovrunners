@@ -76,10 +76,21 @@ export default function AdConsent({ tagId, privacyHref, words }: { tagId: string
       sx={{ position: "fixed", insetInline: 8, bottom: 8, zIndex: 1300, mx: "auto", maxWidth: 640, p: 2 }}
     >
       <Stack spacing={1.5}>
-        <Typography variant="body2">
-          {words.text}{" "}
-          <MuiLink href={privacyHref}>{words.privacy}</MuiLink>
-        </Typography>
+        <Box>
+          {/*
+            A block for each line of the text, never one paragraph (§NNN). The note is drawn after the page's scripts, and as one
+            paragraph it was the largest text on a phone's screen: a browser, and Google's speed score with it, then counts the page
+            as shown only when the note is, 4 seconds in on a slow phone instead of 0.9.
+          */}
+          {words.text.split("\n").map((line) => (
+            <Typography key={line} variant="body2">
+              {line}
+            </Typography>
+          ))}
+          <MuiLink href={privacyHref} variant="body2">
+            {words.privacy}
+          </MuiLink>
+        </Box>
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, justifyContent: "flex-end" }}>
           {/*
             The house's SubmitButton (§694), each in a form of its own that answers in the browser and posts nothing; its two

@@ -14577,7 +14577,7 @@
   },
   "AdConsent": {
     "label": "Cookie-uri și reclame",
-    "text": "Clubul face reclame gratuite pe Google pentru alergările lui. Dacă accepți, Google pune cookie-uri ca să ne spună câte înscrieri aduc reclamele: doar numere, fără reclame personalizate.",
+    "text": "Clubul face reclame gratuite pe Google pentru alergările lui.\nDacă accepți, Google pune cookie-uri ca să ne spună câte înscrieri aduc reclamele:\ndoar numere, fără reclame personalizate.",
     "privacy": "Nota de confidențialitate",
     "accept": "Accept",
     "refuse": "Refuz"

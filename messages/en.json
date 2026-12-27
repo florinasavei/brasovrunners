@@ -14577,7 +14577,7 @@
   },
   "AdConsent": {
     "label": "Cookies and ads",
-    "text": "The club runs free Google ads for its runs. If you accept, Google sets cookies so it can tell us how many registrations the ads bring: numbers only, no personalised ads.",
+    "text": "The club runs free Google ads for its runs.\nIf you accept, Google sets cookies so it can tell us how many registrations the ads bring:\nnumbers only, no personalised ads.",
     "privacy": "Privacy notice",
     "accept": "Accept",
     "refuse": "Refuse"
