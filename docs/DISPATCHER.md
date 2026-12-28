@@ -371,8 +371,9 @@ The owner, 2026-12-28, an hour and a half after asking for two things and with n
 yet: «overall this development process i slow and half-baked... i am not enjoying this... yout need
 lessons learned and stuff».
 
-**Slow**, on GitHub's clock over sixteen releases: with the label `ship` on the pull request at its
-opening, a change was live in 28 to 43 minutes; with the label after the first green run, in 45 to 185.
+**Slow**, on GitHub's clock over fifteen releases: with the label `ship` on the pull request at its
+opening, a change was live in 28 to 43 minutes; with the label after the first green run, in 45 to 185
+by day, and in eight or ten hours over a night.
 The release lands a commit and tests that tree whatever happened before, so the first run only added its
 fifteen minutes and the wait until somebody saw it was green. In every run the browser tests ended last:
 twelve shards with equal numbers of tests, and from four to twelve minutes of them
