@@ -10,7 +10,7 @@ import { resultsShownAt } from "./results-open";
 
 /**
  * What «Clasament» says of the tick: off; on and waiting for the start; on and showing, from the start until the public list's period
- * ends; and, after it, on by race number alone or no longer on the site, as the notice in force says (`resultsShownAt`, §NNN).
+ * ends; and, after it, on by race number alone or no longer on the site, as the notice in force says (`resultsShownAt`, §1153).
  */
 export type ResultsPublishState = "off" | "fromStart" | "on" | "byNumber" | "over";
 

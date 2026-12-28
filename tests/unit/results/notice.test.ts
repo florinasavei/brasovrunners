@@ -78,7 +78,7 @@ describe("§808 the platform's notice describes the results", () => {
   });
 });
 
-describe("§NNN the names leave with the list; the ranking stays, by race number", () => {
+describe("§1153 the names leave with the list; the ranking stays, by race number", () => {
   const sectionOf = (body: LegalDocumentBody, number: string) => body.sections.find((section) => section.heading?.startsWith(`${number}.`))!.paragraphs.join("\n");
 
   it("names {{resultsByNumber}} beside {{results}} in both languages, once, so approving the platform's notice is what keeps the ranking on the page", () => {

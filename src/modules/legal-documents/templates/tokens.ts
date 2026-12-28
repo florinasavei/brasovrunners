@@ -229,7 +229,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: RESULTS_NAME_ASK_MERGE_FIELD,
     example: inBoth((locale) => resultsNameAskClause(locale)),
   },
-  // The privacy notice's marker for the ranking that stays without names (§NNN): filled with what stands in a name's place, and — beside
+  // The privacy notice's marker for the ranking that stays without names (§1153): filled with what stands in a name's place, and — beside
   // `{{results}}` — the switch that keeps the ranking on the page after the public list has closed (`describesResultsByNumber`).
   {
     token: `{{${RESULTS_BY_NUMBER_MERGE_FIELD}}}`,

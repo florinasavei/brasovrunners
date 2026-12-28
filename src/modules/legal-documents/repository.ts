@@ -402,7 +402,7 @@ export async function noticeDescribesResults<T extends Record<string, unknown>>(
 }
 
 /**
- * Whether the privacy notice in force says that a race's ranking stays on its page by race number once the names have left (§NNN,
+ * Whether the privacy notice in force says that a race's ranking stays on its page by race number once the names have left (§1153,
  * `describesResultsByNumber`) — in every language. For «Clasament» in the backoffice; the public pages read the cached twin
  * (`cachedResultsByNumberDescribed`).
  */

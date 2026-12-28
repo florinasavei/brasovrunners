@@ -18,7 +18,7 @@ export type ResultsOpenEvent = {
 export type ResultsShown = "named" | "byNumber" | null;
 
 /**
- * What the clock leaves of a published ranking (§NNN; the owner, 2026-12-28, the anniversary run's gone from its page: «de ce ai scos
+ * What the clock leaves of a published ranking (§1153; the owner, 2026-12-28, the anniversary run's gone from its page: «de ce ai scos
  * clasamentul de aici boss??»). Nothing before the race starts. From then to the end of the public list's period (§421) the rows with
  * their names. After it the names are gone and, **only while the notice in force says the ranking stays** (`{{resultsByNumber}}`,
  * `staysByNumber`), the same rows by race number, for as long as the club keeps the results at all: until the day the sweep may take them
@@ -34,7 +34,7 @@ export function resultsShownAt(event: { startsAt: Date; endsAt: Date | null }, n
 }
 
 /**
- * A ranking's rows once the names have left (§NNN): the place, the number, the time and the category stay. Gone with the name are the two
+ * A ranking's rows once the names have left (§1153): the place, the number, the time and the category stay. Gone with the name are the two
  * other things on a row that can say who ran — the Strava link and «Comentariu public», which the club writes in its own words.
  */
 export function withoutNames<Row extends { name: string | null; stravaActivityUrl: string | null; publicNote: string | null }>(rows: readonly Row[]): Row[] {
@@ -73,7 +73,7 @@ export function resultsLeadEndsAt(event: { startsAt: Date; endsAt: Date | null }
 /**
  * The instants at which an event's results page changes by the clock alone — when the race starts (a page made before it
  * would hold no section) and when the public list's period ends (the names go, and the section with them unless the ranking
- * stays by number, §421, §NNN). The page and the listing hold themselves until the first of these still ahead (`holdPageUntil`),
+ * stays by number, §421, §1153). The page and the listing hold themselves until the first of these still ahead (`holdPageUntil`),
  * so a static copy is made again then. The end of the third year is no instant here: a page is never kept longer than a day.
  */
 export function resultsClockInstants(event: Pick<ResultsOpenEvent, "startsAt" | "endsAt">, deadlines: Pick<Deadlines, "publicListDays">): Date[] {

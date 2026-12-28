@@ -27,7 +27,7 @@ import { A_YEAR_AFTER, AFTER_THE_RACE, approvePrivacyNotice, approveResultsTexts
  * - the name rule is the read's, unchanged: an unticked runner and one the club typed are never named;
  * - nothing at all — no heading, no «în curând» — when it is not published, when the notice or the terms do not describe it, after the
  *   period, and for a group run; before the race nothing to see either — only, on a ticked race, the live clock, hidden (§985);
- * - after the period, under a notice that says the ranking stays (§NNN): the same rows with no name, by race number, for three years;
+ * - after the period, under a notice that says the ranking stays (§1153): the same rows with no name, by race number, for three years;
  * - the chip: which of a page's events get one, and what the card draws with it.
  */
 const messages = { ro, en };
@@ -525,7 +525,7 @@ describe("§809 «Clasament» is absent, with no heading and no «în curând»,
   });
 });
 
-describe("§NNN the ranking stays by race number once the names have left with the public list", () => {
+describe("§1153 the ranking stays by race number once the names have left with the public list", () => {
   /** Thirty days after the start (no end saved): the last instant with names. */
   const CLOSES = new Date(RACE_STARTS_AT.getTime() + 30 * 86_400_000);
   const AFTER_CLOSING = new Date(CLOSES.getTime() + 1);
@@ -604,7 +604,7 @@ describe("§809 the listing card's «Clasament» chip", () => {
     expect([...(await eventsWithResultsChip([await rowOf()], AFTER_THE_RACE))]).toEqual([raceId]);
   });
 
-  it("stays on a race after its period while the notice in force keeps the ranking by number (§NNN), until the results themselves end", async () => {
+  it("stays on a race after its period while the notice in force keeps the ranking by number (§1153), until the results themselves end", async () => {
     await publishedRace();
     const published = await rowOf();
     expect([...(await eventsWithResultsChip([published], A_YEAR_AFTER))]).toEqual([raceId]);

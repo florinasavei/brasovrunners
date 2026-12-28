@@ -104,7 +104,7 @@ describe("§985 «Public de la start»", () => {
     expect(resultsPublishState(ticked, STARTS, deadlines, true)).toBe("on");
   });
 
-  it("says, once the public list's period is over (§NNN), that the ranking is there by number alone, or no longer on the site", () => {
+  it("says, once the public list's period is over (§1153), that the ranking is there by number alone, or no longer on the site", () => {
     const closes = new Date(ENDS.getTime() + 30 * 24 * HOUR);
     for (const stays of [true, false]) expect(resultsPublishState(ticked, closes, deadlines, stays)).toBe("on");
     const after = new Date(closes.getTime() + 1);

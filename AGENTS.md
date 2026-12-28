@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.16-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.17-2026-12-28 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V6.16-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.17-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -1623,7 +1623,7 @@ below exists because of that (BR-BUS-039, BR-REQ-039-01).
   says why a line is «Participant #…» from the same input (`domain/public-name-reason.ts`, one rule with
   `publicResultName`);
 - a race's names leave its results with the public list's period, and the ranking stays on the page by
-  race number alone (§NNN, the owner, 2026-12-28): every row «Participant #bib», with no name, no Strava
+  race number alone (§1153, the owner, 2026-12-28): every row «Participant #bib», with no name, no Strava
   link and no «Comentariu public», whatever was ticked and whatever «Toate numele» says, until three
   years from the start — **only while** the privacy notice in force names `{{resultsByNumber}}` beside
   `{{results}}` in every language (`describesResultsByNumber`). Under any other notice the whole ranking

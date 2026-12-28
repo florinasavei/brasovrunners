@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.16-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.17-2026-12-28 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.16-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.17-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -2579,7 +2579,7 @@ enter them; **only the Administrator and the Superadministrator make them public
    «Participant #numărul de concurs» without a name — **and so is anyone who registered under an older notice, which said «Rezultate cu
    nume nu publicăm încă», whatever they ticked** (the §421 rule the public list's states already follow: a tick given then agreed to a list,
    not to a ranking by name) — that the names leave the ranking with the public list, in the same period, while the ranking itself stays on
-   the race's page by race number alone (`{{resultsByNumber}}`, §NNN), and where the data stays (section 7: three years from the race,
+   the race's page by race number alone (`{{resultsByNumber}}`, §1153), and where the data stays (section 7: three years from the race,
    with its registrations). The lawyer reads, first: the legitimate interest for the unticked rows and for the ranking that stays without
    names (art. 6(1)(f)); naming the earlier registrants is **not** a default — it would be the owner's separate decision, asking them by email first.
    **Approve the terms from the template in the same sitting**: the older terms promised «te vom întreba separat» before a named result,
@@ -2631,9 +2631,9 @@ enter them; **only the Administrator and the Superadministrator make them public
    (`#clasament`, open when the page opens) with one row per result: the place, the race number, the name or «Participant #număr», the time (the chip
    time in a line under it, when you typed one) and the category with the place in it; the runners who did not finish come last, with «Abandon»,
    «Neprezentat» or «Descalificat» and no place. A line says when it was published (the start, when it was ticked before it) and another until when the names stay on the page (the day and the hour) — the same period as the public
-   list, counted from the end of the race («Setări» → «Termene»). **After it the ranking stays, without names** (§NNN): every row reads «Participant
+   list, counted from the end of the race («Setări» → «Termene»). **After it the ranking stays, without names** (§1153): every row reads «Participant
    #număr», with no Strava link and no «Comentariu public», until three years from the race — as long as the privacy notice in force names
-   `{{resultsByNumber}}` beside `{{results}}` in both languages. A notice approved before §NNN says that the whole ranking closes with the list,
+   `{{resultsByNumber}}` beside `{{results}}` in both languages. A notice approved before §1153 says that the whole ranking closes with the list,
    so under it the card and the chip leave the site then, and «Clasament» in the backoffice says **«Nu mai e pe site»**: approve the notice from
    the template («Documente legale» → the «GDPR» card → «Regenerează din șablon») and an older race's ranking comes back by itself, by number.
    A visitor can tick a category or type part of a race number to narrow the table

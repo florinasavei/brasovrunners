@@ -486,7 +486,7 @@ describe("§808 the public read: a name only for a registered runner who ticked"
     expect(open?.closesAt.getTime()).toBe(new Date("2026-11-21T07:00:00.000Z").getTime() + 30 * 24 * 60 * 60 * 1000);
   });
 
-  it("shows the same rows with no name once the public list's period has passed, when the notice in force keeps the ranking by number (§NNN)", async () => {
+  it("shows the same rows with no name once the public list's period has passed, when the notice in force keeps the ranking by number (§1153)", async () => {
     await published();
     const open = await readPublicEventResults(db, raceId, { ...options, staysByNumber: true });
     expect(open?.rows.filter((row) => row.name !== null).map((row) => row.bibNumber)).toEqual([102, 101, 105, 104]);

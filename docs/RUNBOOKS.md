@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V6.16-2026-12-28`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V6.17-2026-12-28`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -1263,7 +1263,7 @@ Participant #…» on «Clasament» a sentence says why there is no name. On the
 a registered runner who ticked «Vreau să apar pe lista de participanți & rezultate» under a notice that described
 the results, or a typed runner the staff recorded as agreeing; everyone else «Participant #număr». The names
 leave the page with the public list's period («Setări» → «Termene»); the ranking stays by race number, up to three
-years from the race, while the privacy notice in force names `{{resultsByNumber}}` (§NNN: «Clasament» says «Public,
+years from the race, while the privacy notice in force names `{{resultsByNumber}}` (§1153: «Clasament» says «Public,
 fără nume»). Under an older notice it leaves with them: «Clasament» says «Nu mai e pe site», and approving the notice
 from the template brings it back by itself. Untick at any time; the rows stay.
 

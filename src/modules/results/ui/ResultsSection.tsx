@@ -53,7 +53,7 @@ type ResultsEvent = Pick<PublicEvent, "id" | "type" | "resultsPublished" | "resu
  * & rezultate», made under a notice that described the results (§143, §396, §421, §743) — and every other row is «Participant #număr»
  * (`Event.results.anonymous`, the number written as the event writes it, §735). The section adds no name source and no condition of its own.
  *
- * **After the public list's period** (§NNN), while the notice in force names `{{resultsByNumber}}`, every row is that: the read takes the
+ * **After the public list's period** (§1153), while the notice in force names `{{resultsByNumber}}`, every row is that: the read takes the
  * names off, and the line under the heading says since when — as, before it, it says until when the names stay.
  *
  * ## The shape
@@ -123,7 +123,7 @@ async function resultsSectionOrThrow(event: ResultsEvent, now: Date, live: { fro
   const day = (date: Date, withTime: boolean) => formatDay(date, { locale, timeZone: CLUB_TIME_ZONE, style: "short", position: "inline", withTime });
   // Ticked before the race (§985), the results have been on the page since its start, not since the tick.
   const shownSince = resultsShownSince(results.publishedAt, event.startsAt);
-  // Past the public list's period the ranking is here by number alone (§NNN): nobody on it is named any more.
+  // Past the public list's period the ranking is here by number alone (§1153): nobody on it is named any more.
   const byNumber = now.getTime() > results.closesAt.getTime();
   // When it was published and until when it stays — or, where the ranking stays by number, until when the names do.
   const publishedLine = results.staysByNumber
@@ -396,7 +396,7 @@ async function resultsSectionOrThrow(event: ResultsEvent, now: Date, live: { fro
         {tableOf(rows, TABLE_ID, "result-row")}
 
 
-        {/* The note about the tick (§808) says who is named — untrue while «Toate numele» names everybody (§1036: the owner, «partea asta nu mai are sens») and once nobody is (§NNN), so it is not drawn then. */}
+        {/* The note about the tick (§808) says who is named — untrue while «Toate numele» names everybody (§1036: the owner, «partea asta nu mai are sens») and once nobody is (§1153), so it is not drawn then. */}
         {!results.manualTime && !byNumber && (
           <Typography variant="body2" color="text.secondary" data-testid="results-note" sx={{ mt: 2 }}>
             {t("results.note")}

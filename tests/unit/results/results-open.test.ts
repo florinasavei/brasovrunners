@@ -5,14 +5,14 @@ import { RESULTS_LEAD_DAYS, resultsClockInstants, resultsLeadEndsAt, resultsOnSh
 /**
  * §809, race results part 2 (BR-REQ-039-01) — the cheap half of the rule that puts a race's results on its page and its card: a race,
  * the Administrator's tick, the race has started, the public list's period (§421) is not over — and, passed in, the notice and the
- * terms in force describing them. The listing's chip and the page's section ask this one function. After the period (§NNN) the ranking
+ * terms in force describing them. The listing's chip and the page's section ask this one function. After the period (§1153) the ranking
  * stays by race number, with no name, while the notice in force says so, for as long as the results are kept.
  */
 const STARTS = new Date("2026-11-21T07:00:00.000Z");
 const ENDS = new Date("2026-11-21T12:00:00.000Z");
 const DAY = 24 * 60 * 60_000;
 const deadlines = { publicListDays: 30 };
-/** A notice approved before §NNN: it describes the results and says they close with the public list. */
+/** A notice approved before §1153: it describes the results and says they close with the public list. */
 const gates = { noticeDescribes: true, termsDescribe: true, staysByNumber: false };
 const race = { type: "RACE", resultsPublished: true, startsAt: STARTS, endsAt: ENDS };
 const AFTER = new Date(ENDS.getTime() + DAY);
@@ -58,7 +58,7 @@ describe("resultsOnShow", () => {
   });
 });
 
-describe("§NNN after the public list's period: by race number, while the notice in force says so", () => {
+describe("§1153 after the public list's period: by race number, while the notice in force says so", () => {
   const closes = new Date(ENDS.getTime() + 30 * DAY);
   const justAfter = new Date(closes.getTime() + 1);
 

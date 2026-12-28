@@ -62,7 +62,7 @@
  * that the unticked appear without a name on the legitimate interest of showing how the race went (art. 6(1)(f)); naming the
  * earlier registrants is the owner's separate decision (asking them by email), not a default.
  *
- * `{{resultsByNumber}}` (§NNN; the owner, 2026-12-28, the anniversary run's ranking gone from its page: «de ce ai scos clasamentul de
+ * `{{resultsByNumber}}` (§1153; the owner, 2026-12-28, the anniversary run's ranking gone from its page: «de ce ai scos clasamentul de
  * aici boss??») in the same paragraph is what stands in a name's place, quoted: the names leave with the public list and the ranking
  * stays on the page by number, as long as the results are kept (section 7); section 8 names it among what one may object to. It is also
  * the switch: until a notice naming both is in force in every language, the whole ranking closes with the list, as every earlier notice

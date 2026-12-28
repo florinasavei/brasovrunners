@@ -177,7 +177,7 @@ test.describe("§809 «Clasament» on the race's page", () => {
     await expect(page.getByTestId("event-tab-panel-descriere")).toBeHidden();
     await expect(section.getByRole("heading", { name: "Clasament" })).toBeVisible();
     await expect(section.getByTestId("results-published")).toContainText(/^Publicat .+/);
-    // The sample notice keeps the ranking by number once the names leave (§NNN); one seeded before it closes all of it, on the line above.
+    // The sample notice keeps the ranking by number once the names leave (§1153); one seeded before it closes all of it, on the line above.
     await expect(section).toContainText(/(Numele rămân pe pagină|rămâne pe pagină) până .+/);
     // The finishers by place, the runner who dropped out last.
     await expect(section.getByTestId("result-row")).toHaveCount(4);

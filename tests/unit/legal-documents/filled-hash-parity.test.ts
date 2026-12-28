@@ -43,7 +43,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // beside Microsoft in section 6.
   // And on purpose again (§1145): the club's private archive of photographs — a paragraph in section 4, its place beside Microsoft in
   // section 6, when a deleted one is gone in section 7.
-  // And on purpose again (§NNN): a race's ranking stays on its page by race number once the names have left with the public list
+  // And on purpose again (§1153): a race's ranking stays on its page by race number once the names have left with the public list
   // (`{{resultsByNumber}}`) — the sentences in section 4, its period in section 7, the right to object in section 8.
   PRIVACY_NOTICE: {
     ro: "d1b6b6e787feb99ea93cc31b4108cea0bf8ed81ecc0c0ae2ffdbff018dc508fc",

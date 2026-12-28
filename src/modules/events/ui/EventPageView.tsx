@@ -550,7 +550,7 @@ export default async function EventPageView({
           {/* «Clasament» (§809, race results part 2), under `#clasament`, after the participation rules (the start list is above, since §825): a race's published results, and
               nothing at all — no heading, no «în curând» — unless the Administrator published them, the notice and the terms in force
               describe them, the race has started and the public list's period is not over — or, past it, the notice keeps the ranking by
-              race number (§NNN) — (`readEventResultsForPage`). The same three
+              race number (§1153) — (`readEventResultsForPage`). The same three
               conditions as the list above, and not in the preview before saving (§579): a draft has no results, and the section reads
               the public cache. Nor a members' event (§552): the results are a public disclosure, and this page is not public. */}
           {/* «Clasament» moved up, right under the title (§1031). */}

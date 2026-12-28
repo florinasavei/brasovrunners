@@ -746,7 +746,7 @@ export async function pruneExpiredRows<T extends Record<string, unknown>>(
     typed name and its agreement go together (the two columns are never cleared on their own). A registration an
     Administrator holds (§556) is still there, and its row stays with it until the hold is cleared; the next run takes it. Nothing is
     kept of an old race's ranking, so no other runner's place can move, and the page that showed it by race number stops at this same
-    moment by the clock (`resultsShownAt`, §NNN) — under an older notice it closed with the public list long before (§421) —, so no
+    moment by the clock (`resultsShownAt`, §1153) — under an older notice it closed with the public list long before (§421) —, so no
     cache needs telling.
   */
   await step("event-results", async (tx) => {

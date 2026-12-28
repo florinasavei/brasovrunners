@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.16-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.17-2026-12-28 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.16-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.17-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -940,6 +940,8 @@ coffee is run on nothing.
 81. Given a race with a distance and published results, then each finisher's row says the average pace (gun time over distance, min/km); given an Administrator set a runner's own distance, then that row's pace reads it and says «a parcurs N km», and cleared, the race's distance is back (2026-11-21, `DECISIONS.md` §1034). Verification: integration `results/public-section.test.ts`.
 82. Amends criterion 80. Given a race whose results are on show while «Toate numele în clasament» is on, then the open ranking's heading reads «Clasament open (introdus manual)» and the elites' «Clasament elite (introdus manual)» — in English «Open results (entered by hand)» and «Elite results (entered by hand)» (2026-11-22, `DECISIONS.md` §1040). Verification: integration `results/public-section.test.ts`.
 83. This replaces the name «Confirmă prezența (opțional)» in the criteria above. Given an event the page offers «Vin!» to, when it renders, then the fold `#vin` is named «Confirmă prezența» / "Confirm you're coming", and it ends with «Semnează declarația», a link to the signing page, in every state of the card, only while the declaration can be signed there (2026-12-25, `DECISIONS.md` §1135).
+84. Amends criteria 48, 49, 51 and 78 in what the end of the public list's period closes. Given a race whose results are published, when the period is over and the privacy notice in force names `{{resultsByNumber}}` beside `{{results}}` in both languages, then the public read, the event page's «Clasament» and the listing's chip stay for as long as the results are kept (three years from the race's start, by the clock), with the same rows, places, times and categories, every row «Participant #număr» — no name, no Strava link and no «Comentariu public», whatever the runner ticked and with «Toate numele în clasament» on as well — and the section says since when; an answer cached before the closing loses its names when it is drawn after it; and under a notice that does not name the marker the results close whole with the list, as before (2026-12-28, `DECISIONS.md` §1153). Verification: unit `results/results-open.test.ts`, `results/notice.test.ts`; integration `results/public-section.test.ts`, `results/results.test.ts`.
+85. Given a race whose results an Administrator ticked public and whose public list's period is over, when «Clasament» is opened in the backoffice, then its chip and its publish card read «Public, fără nume» while the notice in force keeps the ranking by number, and otherwise «Nu mai e pe site» with a link to «Documente legale»; each says since when, every line reads «Pe site: Participant #…» with no reason under it, and «Cu nume pe site» counts nobody (2026-12-28, `DECISIONS.md` §1153). Verification: unit `results/live-refresh.test.ts`; integration `results/page-public-names.test.ts`.
 
 **Verification:** integration `privacy/public-surface.test.ts`
 

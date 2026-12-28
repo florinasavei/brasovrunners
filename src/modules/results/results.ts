@@ -2029,7 +2029,7 @@ export type PublicEventResults = {
   publishedAt: Date | null;
   /** When the names leave — and, unless the ranking stays by number, everything else: the public list's period after the event (§421). */
   closesAt: Date;
-  /** The notice in force keeps the ranking after `closesAt`, by race number alone (§NNN). */
+  /** The notice in force keeps the ranking after `closesAt`, by race number alone (§1153). */
   staysByNumber: boolean;
   /** The ages the race's categories start at (§850), so the page says each category's band in words. */
   ageBandStarts: readonly number[];
@@ -2044,7 +2044,7 @@ export type PublicEventResults = {
  * Administrator published them (`events.results_published`), the privacy notice **and** the terms in force describe them
  * (`noticeDescribes`, `termsDescribe`, the cached reads, passed in), the race is a race, **it has started**, and the public list's
  * period has not passed (`resultsShownAt`, §421, checked here at request time because a date passing is no write) — after it, the same
- * rows with no name at all, while the notice in force keeps the ranking by number (`staysByNumber`, §NNN). Then every
+ * rows with no name at all, while the notice in force keeps the ranking by number (`staysByNumber`, §1153). Then every
  * stored row, in the sheet's order, ranked from the live answers, with a name **only** for a runner `publicResultName` names: the
  * public list's own conditions (confirmed, ticked, not a hidden special guest, §743) and a registration made under a notice that
  * described the results (`firstResultsNoticeVersion`, §421's line) — or, made under an older one, whose runner asked since to appear by name
@@ -2061,7 +2061,7 @@ export async function readPublicEventResults<T extends Record<string, unknown>>(
     deadlines: Pick<Deadlines, "publicListDays">;
     noticeDescribes: boolean;
     termsDescribe: boolean;
-    /** The notice in force says the ranking stays by race number after the public list's period (`cachedResultsByNumberDescribed`, §NNN). Absent, it closes whole. */
+    /** The notice in force says the ranking stays by race number after the public list's period (`cachedResultsByNumberDescribed`, §1153). Absent, it closes whole. */
     staysByNumber?: boolean;
     /** The first approved notice that described the results (`cachedFirstResultsNoticeVersion`); null when none did — then nobody is named. Required, so no caller can forget it. */
     firstResultsNoticeVersion: number | null;
@@ -2198,7 +2198,7 @@ export async function readPublicEventResults<T extends Record<string, unknown>>(
   const elites = eliteSource.map((row) =>
     toPublic(row, { positionOverall: overall.get(row.bibNumber) ?? null, positionSex: bySex.get(row.bibNumber) ?? null, positionCategory: null, categoryKey: null }),
   );
-  // Past the public list's period nobody is named, whatever they ticked and whatever the club chose (§NNN).
+  // Past the public list's period nobody is named, whatever they ticked and whatever the club chose (§1153).
   const onPage = (list: PublicResultRow[]) => sheetOrder(shownAs === "byNumber" ? withoutNames(list) : list);
   return {
     rows: onPage(shown),

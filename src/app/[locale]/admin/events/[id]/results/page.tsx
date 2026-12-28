@@ -145,7 +145,7 @@ export default async function EventResultsPage({ params, searchParams }: Props) 
   // tick is refused, and the cards below say why; no sentence says it may be ticked before the race while it cannot.
   const canTick = mayPublish && noticeDescribes && termsDescribe;
   // The tick as the page says it (§985): off, «Public de la start» while ticked before the race — nothing shows until then — or «Public»;
-  // and, once the public list's period is over (§NNN), by race number alone or no longer on the site.
+  // and, once the public list's period is over (§1153), by race number alone or no longer on the site.
   const { deadlines } = await readDeadlines(db);
   const staysByNumber = takes && (await noticeDescribesResultsByNumber(db, now));
   const publishState = resultsPublishState(event, now, deadlines, staysByNumber);
@@ -242,7 +242,7 @@ export default async function EventResultsPage({ params, searchParams }: Props) 
         : t("results.publicLine.anonymous", { label: anonymousLabel });
   // Why a «Participant #…» line shows no name (§985, `publicNameReason`, read with `named`): under the line — or, while no approved
   // notice describes the results (the same reason for every line), once at the top of the page instead; once the names have left the site
-  // (§NNN), on «Pe pagina evenimentului».
+  // (§1153), on «Pe pagina evenimentului».
   const nobodyNamed = [...view.registered, ...view.typed].some((runner) => runner.nameReason === "noResultsNotice");
   const publicReasonOf = (runner: ResultRunner) => (runner.named || runner.outOfRanking || nobodyNamed || namesLeft ? undefined : t(`results.publicWhy.${runner.nameReason}`));
   // «Cu nume pe site: N din M» (§985): M, the lines the published results would show — a stored result, not an elite out of the ranking; N, those named.
@@ -759,7 +759,7 @@ export default async function EventResultsPage({ params, searchParams }: Props) 
               <Link href="/admin/legal">{t("results.publish.gateLink")}</Link>
             </Alert>
           )}
-          {/* Past the public list's period (§NNN): what the site still shows of a ticked ranking, and since when. Past the three years the results are kept too, nothing: no notice brings them back. */}
+          {/* Past the public list's period (§1153): what the site still shows of a ticked ranking, and since when. Past the three years the results are kept too, nothing: no notice brings them back. */}
           {namesLeft && !(publishState === "over" && staysByNumber) && (
             <Alert severity="info" data-testid="results-names-left">
               {t(publishState === "over" ? "results.publish.over" : "results.publish.byNumber", { since: namesLeftOn })}

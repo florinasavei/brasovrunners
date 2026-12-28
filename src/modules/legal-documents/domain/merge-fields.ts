@@ -143,7 +143,7 @@ export const RESULTS_MERGE_FIELD = "results";
 export const RESULTS_NAME_ASK_MERGE_FIELD = "resultsNameAsk";
 
 /**
- * The privacy notice's marker for a ranking that stays on the race's page without names (§NNN; the owner, 2026-12-28, the ranking of the
+ * The privacy notice's marker for a ranking that stays on the race's page without names (§1153; the owner, 2026-12-28, the ranking of the
  * anniversary run gone from its page thirty days after it: «de ce ai scos clasamentul de aici boss??»). Filled, when the notice is shown,
  * with what stands in a name's place, quoted (`results/notice-words.ts`) — „Participant #numărul de concurs” / “Participant #race
  * number” — in the sentence that says the names leave with the public list and the ranking stays, by number, as long as the results do.
@@ -908,7 +908,7 @@ export function describesResultsNameAsk(body: unknown): boolean {
 }
 
 /**
- * Whether a privacy notice says that a race's ranking stays on its page by race number once the names have left it (§NNN): it names
+ * Whether a privacy notice says that a race's ranking stays on its page by race number once the names have left it (§1153): it names
  * `{{resultsByNumber}}` and the results themselves. Pure; the caller asks it of the notice in force, in every language.
  */
 export function describesResultsByNumber(body: unknown): boolean {

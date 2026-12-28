@@ -24,7 +24,7 @@ export function resultsNameAskClause(locale: string): string {
 }
 
 /**
- * What the privacy notice's `{{resultsByNumber}}` becomes (§NNN): what the ranking prints in a name's place, quoted, in that language —
+ * What the privacy notice's `{{resultsByNumber}}` becomes (§1153): what the ranking prints in a name's place, quoted, in that language —
  * „Participant #numărul de concurs” / “Participant #race number” — the page's own label (`Event.results.anonymous`) around the public
  * list's own words for the number.
  */

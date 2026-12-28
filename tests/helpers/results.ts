@@ -97,7 +97,7 @@ let nextVersion = 1;
 /**
  * Puts a privacy notice in force, both languages: the platform's template as it is, or with `{{results}}` taken out (what an older notice
  * reads like). `resultsNameAsk` adds a paragraph naming `{{resultsNameAsk}}` (§879) — what the club's amended text would carry; the
- * platform's template does not name it. `resultsByNumber: false` takes `{{resultsByNumber}}` out (§NNN): a notice approved before it,
+ * platform's template does not name it. `resultsByNumber: false` takes `{{resultsByNumber}}` out (§1153): a notice approved before it,
  * under which the whole ranking closes with the public list.
  */
 export async function approvePrivacyNotice(db: TestDatabase, options: { results: boolean; resultsNameAsk?: boolean; resultsByNumber?: boolean }) {

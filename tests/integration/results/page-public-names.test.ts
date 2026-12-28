@@ -296,7 +296,7 @@ describe("§985 «Public de la start» on the publish card", () => {
   });
 });
 
-describe("§NNN once the public list's period is over", () => {
+describe("§1153 once the public list's period is over", () => {
   it("says «Public, fără nume» and since when, and shows every line as the site does: by number, with no reason under it", async () => {
     await field();
     await approveResultsTexts(db);
