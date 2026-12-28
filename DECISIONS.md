@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.13-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.14-2026-12-28 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.13-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.14-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33654,3 +33654,17 @@ Baseline `BR-V6.12-2026-12-27`.
 **Refused.** One canonical for all the dates of a run, or `noindex` on the past ones: §1122 stands, each date is a page of its own. Changing the club's titles, by the site or by a model: §1143 stands, only the day is added. A rule for the three hand-made copies of «Recunoaștere de traseu», which share a title: they are past, and nothing marks them as dates of one run. Letting crawlers into `/api/locale`: a redirect made by the server for every page, where a plain link costs nothing. Opening QA's pages after its releases: it is closed to crawlers.
 
 Baseline `BR-V6.13-2026-12-27`.
+
+## 1148. A public page waits fifteen seconds at most for one thing it reads
+
+**Found on 2026-12-28, minutes after the release of `BR-V6.13`:** the Romanian page of the 2026 anniversary race answered nobody, while the other 79 pages of the sitemap, the English page of the same race and the database were well. The same page drawn apart (its live twin, `?lista=1`) took 0.7 seconds. It came back by itself after about a quarter of an hour, before anything was done to it.
+
+**What it was.** The release's own last step (§1147) opened the page at 00:03, seconds after the new server had started, and that drawing read something on a connection that had died. Neither the bucket's client nor the database's has a limit on the site's side, so the wait ended only when Linux gave the connection up, after some fifteen minutes. Next draws a kept page once and lets everybody who opens it meanwhile wait for that one drawing: one lost answer closed the address for all. Which of the two connections it was cannot be told afterwards. It is the only page with a route's file, which is read from the bucket; the database is as able to do it, so both have a limit now. It could happen at any start, and after any save.
+
+**Decision.** A public page waits at most 15 seconds for the database and 10 for a file of the bucket. A read that takes longer counts as the database being away (§447): the page is served from its last good copy, kept for a minute, and asked again. A route's file that does not come leaves the profile out (§802), for a minute too. Fifteen seconds are more than PostgreSQL gives a statement, ten, so a slow query is still refused by the database, in its own words.
+
+**Refused.** A limit on the database's pool (`connectionTimeoutMillis`): it counts the wait for a free connection as well, and at a race's opening a registration waiting its turn would be refused instead of served.
+
+**Tested.** `tests/unit/public-cache/cache.test.ts`; `tests/unit/media/bucket-patience.test.ts`, the bucket's real client against a server that never answers and one that stops in the middle of the file.
+
+Baseline `BR-V6.14-2026-12-28`.

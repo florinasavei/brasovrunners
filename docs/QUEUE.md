@@ -157,6 +157,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.14` | a public page waits fifteen seconds at most for one thing it reads (§1148) |
 | `BR-V6.13` | what a search engine reads of the site: its name, a link to the other language, a title for each date, a gallery that is not empty, no slow first visit (§1147) |
 | `BR-V6.12` | a deleted private album no longer says «definitiv» (§1146) |
 | `BR-V6.11` | «Poze private»: the club's original photographs, kept whole on Azure for its Administrators alone (§1145) |
