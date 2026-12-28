@@ -55,7 +55,7 @@ export type MonthCostInputs = {
   /** The Vercel plan the club states on Costuri (`readVercelPlan`, §610): Hobby, or Pro and its seats. */
   vercelPlan: { plan: VercelPlanId; seats: number };
   domain: { planName: string; usdPerYear: number; expiresOn: string | null };
-  /** Does the site run on Azure (§NNN)? Neither Vercel nor Neon is then asked, and neither has a line: the credit pays for both. */
+  /** Does the site run on Azure (§1149)? Neither Vercel nor Neon is then asked, and neither has a line: the credit pays for both. */
   onAzure?: boolean;
 };
 
@@ -81,7 +81,7 @@ async function settle<T>(read: () => Promise<T>): Promise<Read<T>> {
 
 const noReasons = (): Record<MonthCostId, string | null> => ({ neon: null, mailgun: null, vercel: null, domain: null, deepl: null, r2: null });
 
-/** The two hosts the site left, on Azure: not asked, and no line of theirs (§NNN). */
+/** The two hosts the site left, on Azure: not asked, and no line of theirs (§1149). */
 const notAsked = async () => ({ ok: false as const, reason: "azure" });
 const LEFT: readonly MonthCostId[] = ["neon", "vercel"];
 

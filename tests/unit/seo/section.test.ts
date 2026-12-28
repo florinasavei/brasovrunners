@@ -20,7 +20,7 @@ const { default: Loading } = await import("@/app/[locale]/admin/seo/loading");
 
 beforeEach(() => Object.assign(state, { role: "ADMIN", path: "/ro/admin/seo" }));
 
-describe("BR-REQ-060-01 §NNN «SEO»'s two tabs open at once", () => {
+describe("BR-REQ-060-01 §1151 «SEO»'s two tabs open at once", () => {
   it("shows the pressed tab as the current one and says it is loading, before Google or Azure has answered", async () => {
     const current = async (path: string | null) => {
       state.path = path;

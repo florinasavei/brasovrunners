@@ -100,7 +100,7 @@ describe("§360 SubNav as the server renders it", () => {
     const row = emotionClass(/<nav\b[^>]*>/);
     expect(rule(row)).toContain("overflow-x:auto");
     expect(rule(row)).toContain("border-bottom:1px solid");
-    // §NNN: with a mouse the bar is the only way to the entries past the edge, so it is in sight.
+    // §1151: with a mouse the bar is the only way to the entries past the edge, so it is in sight.
     expect(rule(row)).toContain("scrollbar-width:thin");
     const list = emotionClass(/<ul\b[^>]*>/);
     expect(rule(list)).toContain("display:flex");

@@ -1079,7 +1079,7 @@ describe("BR-REQ-090-07 criterion 12 — the database limit row (§335)", () => 
     expect(limitsRow(null)?.text).toBeUndefined();
   });
 
-  it("§NNN is no one's task where the site runs on Azure, and neither are Vercel's figures: the credit pays for both", () => {
+  it("§1149 is no one's task where the site runs on Azure, and neither are Vercel's figures: the credit pays for both", () => {
     const ids = (input: OwnerTaskInputs) => ownerTasks(input).map((task) => task.id);
     // As the live site stands: no key of either, which elsewhere is two rows still owed.
     const owed = { ...LAUNCHED, neonQuota: null, vercelUsageConfigured: false };

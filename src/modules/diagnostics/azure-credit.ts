@@ -178,7 +178,7 @@ export type AzureCreditForPage = AzureAnswer & { alerts: AzureAlert[] };
 
 /**
  * Whether this very server is Azure's: App Service names the site in its process, and nothing else does. There the hosting and
- * the database are the credit's, and the pages about money and configuration say nothing of Neon or Vercel (§NNN); the spare copy on
+ * the database are the credit's, and the pages about money and configuration say nothing of Neon or Vercel (§1149); the spare copy on
  * Vercel, a laptop and CI keep those cards.
  */
 export function runsOnAzure(): boolean {

@@ -608,7 +608,7 @@ export type OwnerTaskInputs = {
    */
   neonQuota: { quotaCuHours: number | null; usedCuHours: number } | null;
   /**
-   * Does the site run on Azure (§NNN)? Vercel's figures and Neon's limits are then nobody's to set up: the hosting and the database are
+   * Does the site run on Azure (§1149)? Vercel's figures and Neon's limits are then nobody's to set up: the hosting and the database are
    * the credit's, on «Setări» → «Costuri», and the two rows are not on the list.
    */
   onAzure?: boolean;

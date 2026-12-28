@@ -8,7 +8,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * §NNN — «Setări» → «Costuri» and «Configurație» as the server draws them, from a real database, for the Superadministrator. Where the
+ * §1149 — «Setări» → «Costuri» and «Configurație» as the server draws them, from a real database, for the Superadministrator. Where the
  * site runs on Azure the hosting and the database are the credit's, and neither page names Vercel or Neon. A server anywhere else — the
  * spare on Vercel, a laptop, CI — keeps their cards.
  */
@@ -101,7 +101,7 @@ const PAGES: [string, PageOf, Record<string, string>][] = [
   ["«Configurație · Emailuri»", ConfigurationPage as unknown as PageOf, { panel: "email" }],
 ];
 
-describe("BR-REQ-090-07 §NNN the money and the configuration of a site on Azure", () => {
+describe("BR-REQ-090-07 §1149 the money and the configuration of a site on Azure", () => {
   beforeEach(() => {
     vi.stubEnv("WEBSITE_SITE_NAME", "app-club-production");
     vi.stubEnv("REGION_NAME", "Poland Central");
@@ -136,7 +136,7 @@ describe("BR-REQ-090-07 §NNN the money and the configuration of a site on Azure
   });
 });
 
-describe("BR-REQ-090-07 §NNN anywhere else the two providers keep their cards", () => {
+describe("BR-REQ-090-07 §1149 anywhere else the two providers keep their cards", () => {
   beforeEach(() => vi.stubEnv("WEBSITE_SITE_NAME", ""));
 
   it("«Costuri» has the database's card and Vercel's plan, and «Configurație» both months", async () => {

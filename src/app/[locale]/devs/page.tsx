@@ -137,7 +137,7 @@ export default async function DevsPage({ params, searchParams }: Props) {
   const t = await getTranslations("Devs");
   const format = await getFormatter();
   const now = new Date();
-  // On Azure (§NNN) neither Neon nor Vercel carries the site, so neither is asked and neither is drawn.
+  // On Azure (§1149) neither Neon nor Vercel carries the site, so neither is asked and neither is drawn.
   const onAzure = runsOnAzure();
   const neon = onAzure ? NOT_ASKED : await readNeonConsumption(env);
   // This month's deployments and build minutes (§101): the two Hobby ceilings a token can read.
@@ -562,7 +562,7 @@ export default async function DevsPage({ params, searchParams }: Props) {
       )}
 
       {/*
-        Where the site runs on Azure (§NNN): which server and where, the way to what it costs, and the database's size. The credit pays
+        Where the site runs on Azure (§1149): which server and where, the way to what it costs, and the database's size. The credit pays
         for the hosting and the database together, so there is no month, no plan and no brake of either to show here.
       */}
       {panel === "status" && onAzure && (

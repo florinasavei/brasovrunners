@@ -110,7 +110,7 @@ describe("§1136 the three questions", () => {
   });
 });
 
-describe("§NNN which host this is", () => {
+describe("§1149 which host this is", () => {
   it("is Azure's where App Service names the site, and only there: a billing profile alone is a laptop that can read the credit", () => {
     expect([runsOnAzure(), hasAzure({})]).toEqual([true, true]);
     vi.stubEnv("WEBSITE_SITE_NAME", "");

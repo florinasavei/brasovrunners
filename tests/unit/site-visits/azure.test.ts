@@ -348,7 +348,7 @@ describe("§1126 reading the visits with no password", () => {
     expect(performance.now() - began).toBeLessThan(5_000);
   });
 
-  it("§NNN keeps an answer two minutes and joins a question still on its way, a period at a time, and never keeps a refusal", async () => {
+  it("§1151 keeps an answer two minutes and joins a question still on its way, a period at a time, and never keeps a refusal", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
       const answer = () => Response.json({ tables: [table([["clock", "2026-12-22", "", null, null, null]])] });

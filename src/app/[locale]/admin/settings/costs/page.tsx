@@ -128,7 +128,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
  * services one by one — are the house's row folds (`diagnostics/ui/cost-rows.ts`), so the page reads
  * as a list of facts before anything is opened.
  *
- * Where the site runs on Azure (§NNN) the hosting and the database are the credit's, so nothing here speaks of Neon or Vercel: not
+ * Where the site runs on Azure (§1149) the hosting and the database are the credit's, so nothing here speaks of Neon or Vercel: not
  * their plans, the month's budget, the brakes, nor their lines and rows. The jobs' interval, a setting of the site's own, stays.
  */
 export default async function AdminCostsPage({ params, searchParams }: Props) {
@@ -455,7 +455,7 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
         limit and the interval on its four — and opened by its own save. A form in a shut box is no
         longer a silent Save: `ActionForm` opens the folds around a box the browser refuses. The ids
         are the addresses «Sarcini»'s rows link to (§336, §516); `OpenFoldFromHash` opens the folds
-        around them. On Azure only the jobs' interval is left of it (§NNN).
+        around them. On Azure only the jobs' interval is left of it (§1149).
       */}
       {onAzure ? jobCadencePanel(2) : (
       <Panel

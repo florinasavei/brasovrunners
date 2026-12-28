@@ -107,7 +107,7 @@ describe("BR-REQ-090-05 criterion 1 the free-tier verdict", () => {
   });
 });
 
-describe("BR-REQ-090-05 §NNN where the site runs on Azure", () => {
+describe("BR-REQ-090-05 §1149 where the site runs on Azure", () => {
   const AZURE: PlatformFacts = { ...BASE, clubDomainBound: true, onAzure: true };
 
   it("prices neither Vercel nor Neon, which the credit replaced, and every other service as before", () => {

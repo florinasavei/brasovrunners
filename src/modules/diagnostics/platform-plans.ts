@@ -287,7 +287,7 @@ export type PlatformFacts = {
   /** Are the scheduled jobs reporting healthy right now? */
   jobsHealthy: boolean;
   /**
-   * Does the site run on Azure, with its database beside it (§NNN)? The credit then pays for both, on its own card at the top of
+   * Does the site run on Azure, with its database beside it (§1149)? The credit then pays for both, on its own card at the top of
    * Costuri, and Vercel's row and Neon's would price what nobody uses: they are left out. Absent, the page of the other hosts.
    */
   onAzure?: boolean;
@@ -705,7 +705,7 @@ export const OPERATIONAL_LIMITS: readonly OperationalLimit[] = [
  * Vercel Pro's seats — where `paysForUsage`'s «the domain and the database, the rest free» would be
  * false. Its sentence is built from the paying rows (`payingRows`), never fixed.
  *
- * `azureCredit` (§NNN) is `freeExceptDomain` where the site runs on Azure: the hosting and the database are not free, the credit pays them.
+ * `azureCredit` (§1149) is `freeExceptDomain` where the site runs on Azure: the hosting and the database are not free, the credit pays them.
  */
 export type FreeTierVerdict = "freeExceptDomain" | "freeButAtALimit" | "notFree" | "paysForUsage" | "paysForPlans" | "azureCredit";
 

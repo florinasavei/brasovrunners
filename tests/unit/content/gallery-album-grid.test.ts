@@ -9,7 +9,7 @@ import type { PublicAlbumSummary } from "@/modules/content/gallery/repository";
  * BR-REQ-054-01, §434, §1144: the public gallery lists event albums and free albums, one section per
  * event: the event's title once, above its albums; the free albums last. A card keeps its title, its
  * date and its photo count, and never names the event; one whose photos live on Google Photos opens
- * them itself (§NNN).
+ * them itself (§1150).
  */
 vi.mock("next-intl/server", () => ({
   getTranslations: async (namespace: string) =>
@@ -79,7 +79,7 @@ describe("the gallery's album cards (§434)", () => {
     expect(html).not.toContain("<img");
   });
 
-  it("§NNN opens an album's Google Photos from its card, in a new tab, beside the card's own link and never inside it", async () => {
+  it("§1150 opens an album's Google Photos from its card, in a new tab, beside the card's own link and never inside it", async () => {
     const html = renderToStaticMarkup(
       await AlbumGrid({
         albums: Promise.resolve([

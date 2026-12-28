@@ -84,7 +84,7 @@ describe("BR-REQ-090-07 «Luna aceasta» assembled from its readers", () => {
     expect(Object.values(reading.reasons.current).every((reason) => reason === null)).toBe(true);
   });
 
-  it("§NNN on Azure asks neither Vercel nor Neon, has no line for either, and its total misses nothing for want of them", async () => {
+  it("§1149 on Azure asks neither Vercel nor Neon, has no line for either, and its total misses nothing for want of them", async () => {
     const fakes = readers();
     const reading = await readMonthCosts(inputs({ onAzure: true, neon: { ok: false, reason: "unconfigured" }, vercelPlan: { plan: "PRO", seats: 3 } }), fakes);
     for (const reader of [fakes.vercelMonth, fakes.vercelUsage, fakes.neonPreviousPeriod]) expect(reader).not.toHaveBeenCalled();

@@ -7,7 +7,7 @@
  * Plain strings only, so it crosses from a Server Component into `ScrollRow` (§370). The colours
  * are MUI's own palette variables (`text.secondary` and `divider`, light and dark alike); no
  * literal lives here (§694). Spread it, then add the row's own layout (`display`, `gap`, snap).
- * `SubNav` wears it too (§NNN).
+ * `SubNav` wears it too (§1151).
  */
 const FADE_PX = 28;
 

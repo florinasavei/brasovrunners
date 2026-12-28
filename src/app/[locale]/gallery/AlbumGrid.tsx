@@ -15,7 +15,7 @@ import GooglePhotosButton from "./GooglePhotosButton";
  *
  * A card never names its event (§1144): the event is said above the grid — the gallery's section (`AlbumsByEvent`), the event's own page.
  *
- * An album that lives on Google Photos opens there from its card (§NNN), beside the card's own link to the album's page: one press from
+ * An album that lives on Google Photos opens there from its card (§1150), beside the card's own link to the album's page: one press from
  * the gallery and from an event's «Galerie foto» tab.
  */
 export default async function AlbumGrid({

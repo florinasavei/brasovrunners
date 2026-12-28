@@ -97,7 +97,7 @@ describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () =
     state.role = "ADMIN";
   });
 
-  it("§NNN asks for the other tab's figures behind itself, the period that tab opens on, and does not wait for them", async () => {
+  it("§1151 asks for the other tab's figures behind itself, the period that tab opens on, and does not wait for them", async () => {
     state.behind = [];
     await html({ by: "page" });
     expect(state.visitsAsked).toEqual([]);

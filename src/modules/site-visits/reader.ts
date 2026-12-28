@@ -77,7 +77,7 @@ const KEPT_MS = 2 * 60_000;
 const kept = new Map<number, { answer: Promise<VisitsAnswer>; until: number }>();
 
 /**
- * «Vizitatori»'s own reading (§NNN): one question for all who ask within two minutes, one still on its way among them. The «Google» tab
+ * «Vizitatori»'s own reading (§1151): one question for all who ask within two minutes, one still on its way among them. The «Google» tab
  * asks it behind itself, so a press on the second tab finds the answer or joins the question instead of starting another.
  *
  * In this server's memory and never older: after the two minutes it is asked again and waited for. A refusal is not kept.

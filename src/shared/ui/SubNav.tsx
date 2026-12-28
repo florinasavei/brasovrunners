@@ -23,7 +23,7 @@ export type SubNavItem = { href: string; label: string; active?: boolean; glyph?
  *
  * A row wider than the screen scrolls its current entry into view once hydrated (`SubNavCurrent`,
  * §731): «Setări» and «Pagini» are longer than 320 px by design, and a current entry past the edge
- * is the defect §79 named. Its scrollbar is the chips' own, thin and in sight (`SCROLL_ROW_SX`, §NNN): it used to be hidden, and
+ * is the defect §79 named. Its scrollbar is the chips' own, thin and in sight (`SCROLL_ROW_SX`, §1151): it used to be hidden, and
  * with a mouse nothing else moves the row, so «Setări»'s last entries could not be reached. `overflow-y` is
  * stated because `overflow-x: auto` alone turns the other axis to `auto` as well, and a stray
  * pixel of the underline would then make the row scroll up and down.

@@ -104,7 +104,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
   const actor = await requireStaff();
   if (!canReadSeo(actor.role)) notFound();
 
-  // «Vizitatori» waits for Azure, a second or more: asked for behind this page, its figures are here by the time that tab is pressed (§NNN).
+  // «Vizitatori» waits for Azure, a second or more: asked for behind this page, its figures are here by the time that tab is pressed (§1151).
   after(() => readVisitsKept(env, VISIT_PERIOD_DAYS[visitPeriod(undefined)], null));
 
   const now = new Date();

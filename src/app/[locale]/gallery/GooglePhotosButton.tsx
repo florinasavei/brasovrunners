@@ -14,7 +14,7 @@ type Props = {
   album?: string;
 } & Pick<ButtonProps, "variant" | "size" | "fullWidth">;
 
-/** An album's photos where they live, in a new tab (§1050): on the album's own page and, since §NNN, on its card. */
+/** An album's photos where they live, in a new tab (§1050): on the album's own page and, since §1150, on its card. */
 export default function GooglePhotosButton({ href, words, album, ...look }: Props) {
   return (
     <ButtonLink
