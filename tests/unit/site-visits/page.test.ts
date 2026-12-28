@@ -142,7 +142,7 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
     expect(heading(await html())).toContain("16 dec. 2026 – mar., 22 dec. 2026");
   });
 
-  it("§NNN offers yesterday right after today: asked for alone, dated as one day against the day before it", async () => {
+  it("§1152 offers yesterday right after today: asked for alone, dated as one day against the day before it", async () => {
     state.answer = read({ from: "2026-12-21", to: "2026-12-21", beforeFrom: "2026-12-20" });
     const page = await html({ period: "yesterday" });
     expect(state.asked).toEqual([{ days: "yesterday", hostToken: "host-statement" }]);

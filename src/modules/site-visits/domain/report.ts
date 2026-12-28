@@ -9,7 +9,7 @@ import { VISIT_SOURCES, type VisitSource } from "./source";
 export const VISIT_PERIODS = ["today", "yesterday", "7d", "28d", "90d"] as const;
 export type VisitPeriod = (typeof VISIT_PERIODS)[number];
 
-/** So many days up to now, today among them; or yesterday alone, from midnight to midnight (§NNN). */
+/** So many days up to now, today among them; or yesterday alone, from midnight to midnight (§1152). */
 export type VisitDays = number | "yesterday";
 
 /** Each period in days. Ninety is as far back as Azure keeps for free. */

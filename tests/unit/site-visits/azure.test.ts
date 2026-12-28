@@ -144,7 +144,7 @@ describe("§1126 the question and its answer", () => {
     expect(week.match(new RegExp(`take ${VISIT_ROWS}\\b`, "g"))).toHaveLength(4);
   });
 
-  it("§NNN asks for yesterday from midnight to midnight, and every figure of the period stops there", () => {
+  it("§1152 asks for yesterday from midnight to midnight, and every figure of the period stops there", () => {
     const yesterday = visitsQuery("yesterday");
     expect(yesterday).toContain("let periodEnd = clubToday + 0d;");
     expect(yesterday).toContain("let periodStart = periodEnd - 1d;");
@@ -263,7 +263,7 @@ describe("§1126 the question and its answer", () => {
     expect(asked("", 7)).toBeNull();
   });
 
-  it("§NNN dates yesterday as one day, the day before the reading, and what it is compared with as the one before that", () => {
+  it("§1152 dates yesterday as one day, the day before the reading, and what it is compared with as the one before that", () => {
     const report = (days: VisitDays) => visitsReport(table([["clock", "2027-01-01", "2026-11-01", null, null, null]]), days);
     expect(report("yesterday")).toMatchObject({ readOn: "2027-01-01", from: "2026-12-31", to: "2026-12-31", beforeFrom: "2026-12-30" });
     expect(report(1)).toMatchObject({ readOn: "2027-01-01", from: "2027-01-01", to: "2027-01-01", beforeFrom: "2026-12-31" });
