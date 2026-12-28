@@ -96,6 +96,7 @@ import { readEmailPlan } from "@/modules/notifications/email-plan";
 import { aRaceHasRun, readRaceDaySettings } from "@/modules/diagnostics/race-day-settings";
 import { TASK_TARGETS } from "@/modules/diagnostics/domain/task-targets";
 import TaskTargetLink from "@/modules/diagnostics/ui/TaskTargetLink";
+import { runsOnAzure } from "@/modules/diagnostics/azure-credit";
 import { readNeonConsumption } from "@/modules/diagnostics/neon";
 import { domainRenewal } from "@/modules/diagnostics/domain/domain-renewal";
 import { readNeonBudget } from "@/modules/diagnostics/neon-budget";
@@ -642,6 +643,7 @@ export default async function AdminTasksPage({ params, searchParams }: Props) {
       // The same reading the Costuri panel shows, never a second request (§335): null when
       // Neon could not be read at all, so "no quota" and "we could not check" both read `open`.
       neonQuota: neon.ok ? { quotaCuHours: neon.consumption.quotaCuHours, usedCuHours: neon.consumption.cuHours } : null,
+      onAzure: runsOnAzure(),
       clubMailboxRefusals: clubMailboxesToFix(clubMailboxes),
       clubMailboxesRemoved: clubMailboxes.length - clubMailboxesToFix(clubMailboxes),
       deliveryEvidence,

@@ -107,6 +107,43 @@ describe("BR-REQ-090-05 criterion 1 the free-tier verdict", () => {
   });
 });
 
+describe("BR-REQ-090-05 §NNN where the site runs on Azure", () => {
+  const AZURE: PlatformFacts = { ...BASE, clubDomainBound: true, onAzure: true };
+
+  it("prices neither Vercel nor Neon, which the credit replaced, and every other service as before", () => {
+    const ids = platformServices(AZURE).map((row) => row.id);
+    expect(ids).toEqual(platformServices({ ...AZURE, onAzure: false }).map((row) => row.id).filter((id) => id !== "vercel" && id !== "neon"));
+    // Whatever the club once stated about the two plans changes nothing.
+    expect(platformServices({ ...AZURE, neonPlan: "LAUNCH", vercelPlan: "PRO", vercelSeats: 3 }).map((row) => row.id)).toEqual(ids);
+    expect(annualCostToday(platformServices({ ...AZURE, neonPlan: "LAUNCH", vercelPlan: "PRO" }))).toEqual(annualCostToday(platformServices(AZURE)));
+  });
+
+  it("says the credit pays for the hosting and the database, where the other hosts say «free»", () => {
+    expect(freeTierVerdict({ ...AZURE, onAzure: false })).toBe("freeExceptDomain");
+    expect(freeTierVerdict(AZURE)).toBe("azureCredit");
+    expect(freeTierVerdict({ ...AZURE, neonPlan: "LAUNCH" })).toBe("azureCredit");
+  });
+
+  it("keeps the two verdicts that are true on any host, and not the one that is Vercel's terms", () => {
+    expect(freeTierVerdict({ ...AZURE, emailSentToday: 100 })).toBe("freeButAtALimit");
+    expect(freeTierVerdict({ ...AZURE, emailPlanName: "Basic", emailPlanUsdPerMonth: 15 })).toBe("paysForPlans");
+    // A fee takes the site out of Vercel's free terms; Azure has no such term.
+    expect(freeTierVerdict({ ...AZURE, hasPaidEvent: true })).toBe("azureCredit");
+  });
+
+  it("never names one of the two as the next thing to cost money, and has its own sentences in both languages", () => {
+    for (const facts of [AZURE, { ...AZURE, emailPlanName: "Basic", emailPlanUsdPerMonth: 15 }]) {
+      expect(["vercel", "neon"]).not.toContain(nextSpend(platformServices(facts))?.id);
+    }
+    for (const [locale, messages] of LOCALES) {
+      for (const key of ["freeVerdict.azureCredit", "servicesIntroAzure", "nextSpend.none", "month.azureApart"]) {
+        expect(messageAt(messages, key), `${locale} ${key}`).toBeTruthy();
+        expect(messageAt(messages, key), `${locale} ${key}`).not.toMatch(/vercel|neon/i);
+      }
+    }
+  });
+});
+
 describe("BR-REQ-090-05 criterion 1 the money question, answered with a number", () => {
   it("totals the domain in the registry's own currency, on every hostname", () => {
     // Bought on 2026-09-16 (`DECISIONS.md` §55). QA and a laptop are not on the club's domain
@@ -341,15 +378,17 @@ describe("BR-REQ-090-05 nothing renders as an untranslated key, in either langua
 
   it("§880 states §803's rule for Vercel's way back to Hobby — two months under 3 Active CPU-hours — and never «after the race»", () => {
     for (const [locale, messages] of LOCALES) {
-      for (const key of ["nextSpend.none", "nextSpend.vercelMore"]) {
+      for (const key of ["nextSpend.noneVercel", "nextSpend.vercelMore"]) {
         const sentence = messageAt(messages, key);
         expect(sentence, `${locale} ${key}`).toMatch(/3/);
         expect(sentence, `${locale} ${key}`).toMatch(locale === "ro" ? /două luni/ : /two months/);
         expect(sentence, `${locale} ${key}`).not.toMatch(/after the race|după cursă/i);
       }
-      // The two-months rule is Vercel's alone: Mailgun goes back to Free by its own guide's step, so this sentence
-      // says nothing of it rather than «what is paid stays», which would contradict that guide.
-      expect(messageAt(messages, "nextSpend.none"), locale).not.toMatch(/Mailgun|plătit rămâne|paid stays/i);
+      // The two-months rule is Vercel's alone: Mailgun goes back to Free by its own guide's step, so these sentences
+      // say nothing of it rather than «what is paid stays», which would contradict that guide.
+      for (const key of ["nextSpend.none", "nextSpend.noneVercel"]) {
+        expect(messageAt(messages, key), `${locale} ${key}`).not.toMatch(/Mailgun|plătit rămâne|paid stays/i);
+      }
     }
   });
 

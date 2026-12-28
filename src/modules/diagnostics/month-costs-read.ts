@@ -55,6 +55,8 @@ export type MonthCostInputs = {
   /** The Vercel plan the club states on Costuri (`readVercelPlan`, §610): Hobby, or Pro and its seats. */
   vercelPlan: { plan: VercelPlanId; seats: number };
   domain: { planName: string; usdPerYear: number; expiresOn: string | null };
+  /** Does the site run on Azure (§NNN)? Neither Vercel nor Neon is then asked, and neither has a line: the credit pays for both. */
+  onAzure?: boolean;
 };
 
 /** Why each line has no reading (or no last month), keyed by line; null where it read. */
@@ -79,7 +81,12 @@ async function settle<T>(read: () => Promise<T>): Promise<Read<T>> {
 
 const noReasons = (): Record<MonthCostId, string | null> => ({ neon: null, mailgun: null, vercel: null, domain: null, deepl: null, r2: null });
 
-export async function readMonthCosts(inputs: MonthCostInputs, readers: MonthCostReaders): Promise<MonthCostsReading> {
+/** The two hosts the site left, on Azure: not asked, and no line of theirs (§NNN). */
+const notAsked = async () => ({ ok: false as const, reason: "azure" });
+const LEFT: readonly MonthCostId[] = ["neon", "vercel"];
+
+export async function readMonthCosts(inputs: MonthCostInputs, given: MonthCostReaders): Promise<MonthCostsReading> {
+  const readers = inputs.onAzure ? { ...given, vercelMonth: notAsked, vercelUsage: notAsked, neonPreviousPeriod: notAsked } : given;
   const month = utcMonth(inputs.now);
   const before = previousMonth(month);
   const neonPeriodStart = inputs.neon.ok ? inputs.neon.meter.periodStart : month.start;
@@ -138,7 +145,7 @@ export async function readMonthCosts(inputs: MonthCostInputs, readers: MonthCost
       mailgunSent: lastMailgun.ok ? lastMailgun.value : null,
     },
   };
-  const lines = monthCosts(facts);
+  const lines = monthCosts(facts).filter((line) => !(inputs.onAzure && LEFT.includes(line.id)));
 
   const current = noReasons();
   if (!inputs.neon.ok) current.neon = inputs.neon.reason;

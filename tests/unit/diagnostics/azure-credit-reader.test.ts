@@ -11,7 +11,7 @@ import { AZURE_ENV, AZURE_IDENTITY, AZURE_PROFILE, balanceAnswer, costsAnswer, f
 vi.mock("next/cache", async () => (await import("../../helpers/next-cache")).fakeNextCache.module);
 
 const { fakeNextCache } = await import("../../helpers/next-cache");
-const { azureCreditForCosts, readAzureCredit } = await import("@/modules/diagnostics/azure-credit");
+const { azureCreditForCosts, hasAzure, readAzureCredit, runsOnAzure } = await import("@/modules/diagnostics/azure-credit");
 
 const NOW = new Date("2026-12-25T08:05:00.000Z");
 const HOUR = 3_600_000;
@@ -107,6 +107,14 @@ describe("§1136 the three questions", () => {
     for (const other of ["", "AAAA-BBBB-CCC-DDD", AZURE_PROFILE.slice(1), `${AZURE_PROFILE}/invoices`, `${AZURE_PROFILE}/`, `${AZURE_PROFILE}?x=1`, `https://example.test${AZURE_PROFILE}`, AZURE_PROFILE.replace("billingProfiles", "invoiceSections")]) {
       expect(read(other), other).toBeUndefined();
     }
+  });
+});
+
+describe("§NNN which host this is", () => {
+  it("is Azure's where App Service names the site, and only there: a billing profile alone is a laptop that can read the credit", () => {
+    expect([runsOnAzure(), hasAzure({})]).toEqual([true, true]);
+    vi.stubEnv("WEBSITE_SITE_NAME", "");
+    expect([runsOnAzure(), hasAzure({}), hasAzure(AZURE_ENV)]).toEqual([false, false, true]);
   });
 });
 

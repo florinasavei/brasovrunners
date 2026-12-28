@@ -1521,7 +1521,8 @@ CIF, seat and contact email as the deployment holds them (`CLUB_LEGAL_NAME`,
 "Aprobă cele trei texte acum": version 1 of the privacy notice, the terms and the declaration
 is created from the platform's text with those facts written in and approved in your name.
 A document that already has an approved version is not touched. A missing variable shows in
-red and the button is withheld — set it in Vercel, redeploy, come back.
+red and the button is withheld — set it in the Azure portal → the app → Settings → «Environment variables» (saving
+restarts the site on its own) and come back.
 
 ### The same facts on the site (2026-09-29, `DECISIONS.md` §565)
 

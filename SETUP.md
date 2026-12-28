@@ -1044,7 +1044,7 @@ Operations/privacy:
 - [ ] Retention/deletion policy — erasure exists (BR-REQ-037-06) and the 04:00 sweep deletes on the
       windows the privacy notice states (§322); whether to shorten any of them is the club's decision,
       with the numbers on `/devs` → «Baza de date» (`yarn db:sizes`) and the proposal table in
-      `docs/PLATFORM.md` § Keeping Neon and Vercel light, long term.
+      `docs/PLATFORM.md` § Keeping the database light, long term.
 - [ ] Participant/profile/photo support process — the club.
 - [ ] Backups and restore test — Azure's own restore, 14 days, not rehearsed (§25). The steps: `docs/RUNBOOKS.md` § Restoring production's database.
 - [ ] Monitoring/alerts — `/api/health` and `yarn smoke` exist; Azure emails the owner when the live
@@ -1378,9 +1378,9 @@ it "Add" creates the account too and Zitadel sends the password link.
    expiry field here, and the token it makes does not expire — so it is a secret that has to be
    revoked by hand when it is no longer wanted, on the same screen. Copy it — shown once —
    into the password manager, and note there that it has no end date.
-4. Vercel → the production project → Settings → Environment Variables:
-   `ZITADEL_MANAGEMENT_PAT` = the token (Production). The same on the QA project. Redeploy
-   both.
+4. The Azure portal → the production app → Settings → Environment variables:
+   `ZITADEL_MANAGEMENT_PAT` = the token; **Apply** in the dialog, then **Apply** on the page, and the
+   site restarts on its own. The same on the QA app.
 5. Check: Echipa → add yourself with a second address → the alert says two emails are on their
    way, Zitadel's now and ours a minute and a half later, and two mails arrive in that order:
    Zitadel's from `noreply@mail.<club domain>` (Zitadel's SMTP, §35), subject «Invitație la …»
@@ -1469,15 +1469,15 @@ club names — which is why a colleague's Yahoo can be on the list.
    passwords only to accounts with it.
 2. Still under Security → **App passwords** → create one named "Brașov Runners site" → copy
    the 16 characters (shown once) into the password manager.
-3. Vercel → the production project → Settings → Environment Variables (Production):
+3. The Azure portal → the production app → Settings → Environment variables:
    `CONTACT_SMTP_USER` = the club's Gmail address; `CONTACT_SMTP_PASSWORD` = the 16
-   characters (spaces or not, both work). The same on the QA project (a QA message reaches only an address
+   characters (spaces or not, both work). The same on the QA app (a QA message reaches only an address
    `EMAIL_ALLOWLIST` names — since §778 the same rule as for Mailgun — its subject starting with `[QA] ` so it is
    never mistaken for a real question; put a test address there if even that is unwelcome).
    `CONTACT_FORM_TO` is **optional since `DECISIONS.md` §164**: it is the fallback list, read
    only while the club has named nobody in the app, and there is no `CONTACT_CC` variable at
    all. Set it if you want the form to work before anybody opens the backoffice.
-4. Redeploy both projects.
+4. **Apply** in the dialog, then **Apply** on the page, on both apps: each site restarts on its own.
 5. In the app — the part the club owns, and the part that changes without a developer:
    «Pagini» → «Contact» (`/admin/pages/contact#contact-recipients`) → **"Cine primește mesajele de contact"** → **Către** = the mailboxes that
    receive each message, comma-separated; **Copie (Cc)** = anybody who should get a copy and
