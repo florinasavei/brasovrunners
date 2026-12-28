@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.18-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.19-2026-12-28 -->
 
 # CLAUDE.md — start here if you are an AI coding agent
 
-**Baseline `BR-V6.18-2026-12-28`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
+**Baseline `BR-V6.19-2026-12-28`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
 
 Brașov Runners: a bilingual website and free event-registration platform for a small running
 club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material UI.
@@ -183,9 +183,9 @@ than any training data can be trusted on. Pin exact versions in `package.json`.
 
 ## Working conventions
 
-- **Fast, clean, easy to work on — the owner's standing instruction, and it applies to every
-  change.** Prefer nothing over a dependency, the platform over a library, and what is already
-  installed over something new. Server Components by default; a client island has to earn it.
+- **Fast, clean, easy to work on — the owner's standing instruction, for every change.**
+  The platform first, then what is installed, then a maintained free package; by hand last
+  («Don't re-invent the wheel», 2026-12-28). Server Components by default; a client island has to earn it.
   The header and the landing page are what every visitor pays for. `AGENTS.md` §1.5.
 - **A small bug is a small fix — no rabbit holes.** The owner, 2026-10-22: «Ar trebui să poți fixa
   astfel de bug-uri ușor, rapid și cu puțini tokens consumați… nu mai intra în rabbit-hole.» Find the
@@ -207,7 +207,7 @@ than any training data can be trusted on. Pin exact versions in `package.json`.
   main` PR the owner merges; approving the production migration run and redeploying after it
   are authorised ("approve / deploy prod for me").
 - Branch from `qa` with `--no-track`, PR into `qa`. `main` is production. **A branch is named for
-  all it carries** (the owner, 2026-11-19, §988), never a generated `claude/quirky-ramanujan-…`.
+  all it carries** (§988), never a generated `claude/quirky-ramanujan-…`.
   `SETUP.md` § Contributing.
 - Windows PC, Linux CI: paths and line endings, test both. Owner's commands: PowerShell (§1089).
 - The owner also works from a phone through Claude Code on the web. A cloud session prepares

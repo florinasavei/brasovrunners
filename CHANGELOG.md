@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.19-2026-12-28
+
+- **«Vizitatori» draws where the visits come from, and a weekly run's new dates copy the run as it is now** — in «Orașe și țări», a map of Romania by county with the number of visits on each, beside the towns, and one of the world under «Pe țări», stronger in colour where more visits come from. The dates the site adds to a weekly run by itself are copies of the latest ones, with their words, cover, place and hour, no longer of the first; a date changed on its own is not copied. §1155.
 ## BR-V6.18-2026-12-28
 
 - **All the signed declarations on one page** — «Documente legale» → «Declarații semnate» lists every declaration signed for the club's races and group runs: who, for which run, when and which text, with a search by name, each one's PDF and, once a run is chosen, all of its declarations in one PDF; for the Organizer and the Administrators. The pictures on the events' cards are sharp on a wide screen too: a laptop was given a file half as wide as the card. §1154.

@@ -8,7 +8,7 @@ everything they share is in `environment.bicep` and the pieces it puts together.
 | `qa.bicepparam`, `production.bicepparam` | the two environments: only where they differ from the ordinary |
 | `environment.bicep` | one whole environment: its resource group and all below |
 | `server.bicep` | the small Linux server, about €12 a month |
-| `site.bicep` | the site on it, and GitHub's way to send it a release: an identity with no password and one right |
+| `site.bicep` | the site on it, the live one's console kept for a day, and GitHub's way to send it a release: an identity with no password and one right |
 | `database.bicep` | the PostgreSQL server, about €17 a month |
 | `alerts.bicep` | the emails when the site or its database stops, fails or fills up; free |
 | `visits.bicep` | the visit counter behind «SEO» → «Vizitatori»; free, and capped so |

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.18-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.19-2026-12-28 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.18-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.19-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33771,3 +33771,27 @@ Baseline `BR-V6.17-2026-12-28`.
 **Refused.** The identity document on the page, even masked: as on the race-day list, it is in the PDF, each download on the trail. One PDF of every run at once: a file with everybody the club ever wrote down, where whoever checks asks for a run. A predicate of its own: one question, one predicate (§953). The volunteers' agreements on the same list: they are contracts, and stay at «Voluntari». One table for the two kinds: each keeps its own rows and its own retention.
 
 Baseline `BR-V6.18-2026-12-28`.
+
+## 1155. «Orașe și țări» has a map, a weekly run's new dates are copies of the run as it is now, and the live site's errors are kept a day
+
+**The owner, over the card «Orașe și țări» (2026-12-27):** «aici ar fi fain să am o hartă gen heatmap, să văd de unde vin oamenii pe site». The other two were found by the way and put to them; the answer to all, on 2026-12-28: «Yeah man! Do it all», and, while the map was drawn: «You can use packages man! Don't re-invent the wheel».
+
+**The map.** The card opens with Romania by county, the more visits a county has the stronger its blue, with the number written on it; the fold «Pe țări» opens with the world, drawn the same way, its figures in the table beside it. On a computer a map stands next to its table, on a phone over it. Both draw the chosen period's totals the card already had (§1138): nothing new is asked about a reader, the notice in force already names the card, and no public page has a map.
+
+- **Steps, not a slope.** Nearly all of a club's visits are from its own town. The colour goes up in at most five steps, each reaching several times further than the one before, so a county with one visit is still seen beside one with hundreds; the key under the map says what each step stands for, and the most visits always have the full colour.
+- **One colour**, the site's own, by day and after dark, and every number is readable on its shade (a test measures it). A long number on a small county reaches over its neighbours on a phone, so the colour it stands on goes round it.
+- **The counties are added up by Azure**, in the same one question: the list of towns stops at a hundred rows, and a sum made from it would leave out the villages at its end.
+- **What is not on the map is said**: visits from other countries and those whose county Azure did not know, in one line under it.
+- **București and Ilfov are one place** on the map. The city is a few pixels wide on a phone and lies inside the county; the towns' table still has each on its own.
+- **The outlines** are two small files of the site's own, 11 and 22 KB, made once from Natural Earth, which is in the public domain. Borders two places share were thinned once and used by both, so no gap opens between neighbours. Crimea is drawn with Ukraine, where that source follows who holds it today. A country too small to be drawn is a dot, as wide on a phone as on a computer.
+- **The packages looked at**: `@svg-maps/romania` states no licence, `@mui/x-charts-premium` is paid for, `@react-map/romania` and `react-simple-maps` draw in the browser and would leave the numbers, the steps, the key and the counties' file to us. What is left of ours is one Server Component and no script. From now on the package is looked for first (AGENTS.md §1.5).
+
+In the same tables, a change of a thousand percent or more goes under its arrow on a phone, where its last letter was cut.
+
+**A weekly run's new dates.** The site makes them by itself, eight weeks ahead (§122, §377), and it copied the series' first date. «Această dată și următoarele», the ordinary choice since §350, never reaches a date that has passed, so everything changed since — the summary, the cover, the declaration's button, the hour — was missing from each new date. Now a new date is a copy of **the newest date that is the same as the one before it**. A date changed on its own is unlike its neighbours and is copied to none, even as the last of the series, where the editor already says «Doar această dată»; when no two are the same, the newest is copied. A run on several days of the week keeps each day's own. The first date still gives the days, the address and whether the dates go live. Where they do, a draft is never copied, nor a date whose start is held back (§533). No migration.
+
+**The live site's errors.** Azure kept nothing of what the site writes to its console, so an error was gone before anybody asked why. It is kept now, on the server's own disk and free, for **one day**: a failed query can print what somebody typed, and the privacy notice in force says that the hosting's log is kept a day at most. A test holds the two together; longer needs a new notice first.
+
+**Refused.** A map service (its script, its terms and a request to somebody else for an administrator's page). Numbers on the world's map, where half of Europe would write over the other half on a phone. A note on the series of which date to copy: a change to what is stored, for something the dates themselves say. Copying simply the last date: one Monday with a guest would have become every Monday.
+
+Baseline `BR-V6.19-2026-12-28`.

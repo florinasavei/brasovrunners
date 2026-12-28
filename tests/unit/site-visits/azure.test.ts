@@ -141,7 +141,7 @@ describe("§1126 the question and its answer", () => {
     // The last half hour is the world's: the club's clock has one hour twice in autumn and one missing in spring.
     expect(week).toContain("where timestamp > now() - 30m");
     // Anybody may post a page's address: every list stops where it is made.
-    expect(week.match(new RegExp(`take ${VISIT_ROWS}\\b`, "g"))).toHaveLength(4);
+    expect(week.match(new RegExp(`take ${VISIT_ROWS}\\b`, "g"))).toHaveLength(5);
   });
 
   it("§1152 asks for yesterday from midnight to midnight, and every figure of the period stops there", () => {
@@ -150,9 +150,9 @@ describe("§1126 the question and its answer", () => {
     expect(yesterday).toContain("let periodStart = periodEnd - 1d;");
     // Beyond that midnight it is the same question as today's.
     expect(yesterday.replace("clubToday + 0d", "clubToday + 1d")).toBe(visitsQuery(1));
-    // The period, its sources, its pages and its towns: none is asked for without its end.
-    expect(yesterday.match(/where[^\n]*at >= periodStart\b/g)).toHaveLength(4);
-    expect(yesterday.match(/at >= periodStart and at < periodEnd/g)).toHaveLength(4);
+    // The period, its sources, its pages, its towns and its counties: none is asked for without its end.
+    expect(yesterday.match(/where[^\n]*at >= periodStart\b/g)).toHaveLength(5);
+    expect(yesterday.match(/at >= periodStart and at < periodEnd/g)).toHaveLength(5);
   });
 
   it("§1138 asks for the towns on their own, by the message's name, and never for an address or beside a page", () => {
@@ -163,6 +163,7 @@ describe("§1126 the question and its answer", () => {
     expect(week).not.toMatch(/client_IP/i);
     expect(week).not.toMatch(/\bjoin\b/);
     expect(week.slice(0, week.indexOf("let placed ="))).not.toMatch(/client_/);
+    expect(week).toContain('placed | where at >= periodStart and at < periodEnd and country == "Romania" and isnotempty(county) | summarize begun = sum(begun) by name = county');
   });
 
   it("reads the figures whatever order the rows come in, most first", () => {
@@ -221,6 +222,8 @@ describe("§1126 the question and its answer", () => {
       ["town", "Bucuresti", "Bucuresti", null, 14, 3, "Romania"],
       ["country", "", "", null, 1, 0, "Germany"],
       ["country", "", "", null, 32, 17, "Romania"],
+      ["county", "Bucuresti", "", null, 14, null, ""],
+      ["county", "Brasov", "", null, 18, null, ""],
     ];
     const places = visitsReport(table(rows("2026-12-01")), 7)?.places;
     expect(places).toEqual({
@@ -229,6 +232,11 @@ describe("§1126 the question and its answer", () => {
       countries: [
         { country: "Romania", visits: 32, before: 17 },
         { country: "Germany", visits: 1, before: 0 },
+      ],
+      // Of the country that has a map, counted by Azure and not here: the towns' list may stop before its end (§1155).
+      counties: [
+        { county: "Brasov", visits: 18 },
+        { county: "Bucuresti", visits: 14 },
       ],
       towns: [
         { town: "Bucuresti", county: "Bucuresti", country: "Romania", visits: 14, before: 3 },
