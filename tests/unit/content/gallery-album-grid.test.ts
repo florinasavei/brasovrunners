@@ -8,7 +8,8 @@ import type { PublicAlbumSummary } from "@/modules/content/gallery/repository";
 /**
  * BR-REQ-054-01, §434, §1144: the public gallery lists event albums and free albums, one section per
  * event: the event's title once, above its albums; the free albums last. A card keeps its title, its
- * date and its photo count, and never names the event.
+ * date and its photo count, and never names the event; one whose photos live on Google Photos opens
+ * them itself (§NNN).
  */
 vi.mock("next-intl/server", () => ({
   getTranslations: async (namespace: string) =>
@@ -17,6 +18,10 @@ vi.mock("next-intl/server", () => ({
 }));
 // The card's link needs the router's locale context; the words are what is under test.
 vi.mock("@/shared/ui/CardLink", () => ({ default: ({ children }: { children: ReactNode }) => createElement("a", null, children) }));
+vi.mock("@/shared/ui/ButtonLink", () => ({
+  default: ({ href, target, rel, children, "aria-label": label }: { href: string; target?: string; rel?: string; children: ReactNode; "aria-label"?: string }) =>
+    createElement("a", { href, target, rel, "aria-label": label }, children),
+}));
 
 const { default: AlbumGrid } = await import("@/app/[locale]/gallery/AlbumGrid");
 const { default: AlbumsByEvent } = await import("@/app/[locale]/gallery/AlbumsByEvent");
@@ -73,6 +78,26 @@ describe("the gallery's album cards (§434)", () => {
     expect(html).not.toContain("0 fotografii");
     expect(html).not.toContain("<img");
   });
+
+  it("§NNN opens an album's Google Photos from its card, in a new tab, beside the card's own link and never inside it", async () => {
+    const html = renderToStaticMarkup(
+      await AlbumGrid({
+        albums: Promise.resolve([
+          album({ id: "g", title: "Foto Ana", photoCount: 0, externalUrl: "https://photos.example.test/1" }),
+          album({ id: "b", title: "Foto Dan", photoCount: 4, externalUrl: "https://photos.example.test/2" }),
+          album({ id: "h", title: "Aici", photoCount: 4 }),
+        ]),
+      }),
+    );
+    const [google, both, here] = html.split("<li").slice(1);
+    // The card's link closes before the button opens; the label says which album, for a page with several.
+    expect(google).toMatch(/<\/a>.*<a href="https:\/\/photos\.example\.test\/1" target="_blank" rel="noopener noreferrer" aria-label="Vezi pozele pe Google Photos: Foto Ana">.*Vezi pozele pe Google Photos<\/a>/);
+    // Said once: the line keeps the day, the button says where the photos are.
+    expect(google.match(/<p [^>]*>([^<]*)</)?.[1]).toBe("Sâmbătă, 12 sept. 2026");
+    expect(both).toContain("4 fotografii");
+    expect(both).toContain('href="https://photos.example.test/2"');
+    expect(here).not.toContain("Google Photos");
+  });
 });
 
 describe("§1144 the gallery by event", () => {
@@ -106,9 +131,7 @@ describe("§1144 the gallery by event", () => {
       "h2 Crosul Aniversar",
       "p Sâmbătă, 21 nov. 2026 · 2 albume",
       "h3 Foto Ana",
-      "p pe Google Photos",
       "h3 Foto Dan",
-      "p pe Google Photos",
       "h2 Alte albume",
       "p 1 album",
       "h3 Poze de grup",

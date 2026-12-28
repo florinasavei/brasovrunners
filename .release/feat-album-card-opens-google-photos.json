@@ -1,0 +1,13 @@
+{
+  "branch": "feat/album-card-opens-google-photos",
+  "decisionsTitle": "An album kept on Google Photos opens there from its card (amending §1050)",
+  "decisionsSection": "**The owner, 2026-12-28,** over an event's «Galerie foto» tab: «aici în galerie am de făcut prea multe click-uri, ar trebui să am un buton și aici de deschidere direct, nu să dau 3 click-uri și să navighez».\n\n**What was there.** An album with «Link Google Photos» (§1050) holds no photo of its own as a rule. Its card opened the album's page, and that page had one thing to press: the button that opens Google Photos. The tab, the card, the button.\n\n**Decision.** The same button, «Vezi pozele pe Google Photos», stands on the card, under the title, wherever the card is drawn: an event's «Galerie foto» tab and «Galerie». It opens the album in a new tab. One component draws it in both places (`GooglePhotosButton`); on a card it also tells a screen reader which album it is of. The line under the title keeps the day and the number of photos on the site, and no longer says «pe Google Photos»: the button says it. The rest of the card still opens the album's page, which has the club's words about the album, the way to its event and how to have a photo taken down.\n\n**Refused.** The whole card opening Google Photos: a press on a picture would leave the site without a word, and the album's page, which is what a search engine reads, would lose the link that leads to it.",
+  "changelogLine": "- **One press to an album's photos** — the card of an album kept on Google Photos has its own button, «Vezi pozele pe Google Photos», on «Galerie» and on the event's «Galerie foto» tab, so nobody passes through the album's page to get there. §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-054-01",
+      "text": "Given an album with «Link Google Photos», when its card is drawn on «Galerie» or on an event's «Galerie foto» tab, then beside the card's own link to the album's page, and never inside it, stands the button «Vezi pozele pe Google Photos», which opens the album there in a new tab and whose accessible name ends with the album's title; the line under the title gives the day and the number of photos on the site, if any. Verification: unit `content/gallery-album-grid.test.ts`, `content/gallery-page-render.test.ts` (2026-12-28, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "batchLine": "an album's card opens Google Photos"
+}
