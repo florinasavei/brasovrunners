@@ -1,9 +1,3 @@
-import ButtonLink from "@/shared/ui/ButtonLink";
-import { GLYPHS } from "@/modules/events/ui/glyphs";
-import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
-import { TAP_TARGET } from "@/shared/ui/tap-target";
-
-const AlbumIcon = GLYPHS.album;
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
@@ -25,6 +19,7 @@ import { CLUB_NAME, PAGE_WIDTH } from "@/theme/brand";
 import { riseIn } from "@/theme/motion";
 import { DENSITY } from "@/theme/density";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
+import GooglePhotosButton from "../GooglePhotosButton";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -117,10 +112,7 @@ export default async function AlbumPage({ params }: Props) {
       {/* «Link Google Photos» (§1050): the photos where they live, one big button, in a new tab. */}
       {album.externalUrl && (
         <Box sx={{ mb: 3 }}>
-          <ButtonLink href={album.externalUrl as never} target="_blank" rel="noopener noreferrer" variant="contained" size="large" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }} data-testid="album-external-link">
-            <AlbumIcon aria-hidden="true" sx={glyphSx("medium")} />
-            {t("openExternal")}
-          </ButtonLink>
+          <GooglePhotosButton href={album.externalUrl} words={t("openExternal")} variant="contained" size="large" />
         </Box>
       )}
 

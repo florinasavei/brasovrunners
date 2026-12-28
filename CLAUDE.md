@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.14-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.15-2026-12-28 -->
 
 # CLAUDE.md — start here if you are an AI coding agent
 
-**Baseline `BR-V6.14-2026-12-28`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
+**Baseline `BR-V6.15-2026-12-28`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
 
 Brașov Runners: a bilingual website and free event-registration platform for a small running
 club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material UI.
@@ -79,9 +79,8 @@ process. Concurrency tests must not use it; see `docs/DEVELOPMENT.md`.
 
 ## Read order
 
-−1. **Taking over from a session that stopped**? Run
-   `yarn handoff` first, then `docs/QUEUE.md` § «Where things stand» and `docs/DISPATCHER.md`
-   § When a session stops.
+−1. **Taking over**, or told «continuă coada»? `.private/COADA.md` if it is there, `yarn handoff`,
+   `docs/QUEUE.md` § «Where things stand», `docs/DISPATCHER.md` § When a session stops.
 0. [`docs/VIBECODING.md`](./docs/VIBECODING.md) — one page: the loop, where things live, the rules that bite.
 1. This file.
 2. `AGENTS.md` §1.5 (priority order) and the one §10 subsection for the rule you are touching.

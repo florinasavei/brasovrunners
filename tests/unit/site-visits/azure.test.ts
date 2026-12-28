@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { envelopeOf, insightsOf, placeEnvelopeOf, sendPlace, sendView } from "@/modules/site-visits/application-insights";
 import { type AnswerTable, dayFrom, VISIT_PERIOD_DAYS, VISIT_ROWS, visitPeriod, visitsQuery, visitsReport } from "@/modules/site-visits/domain/report";
-import { readsVisitsByItself, readVisits } from "@/modules/site-visits/reader";
+import { readsVisitsByItself, readVisits, readVisitsKept } from "@/modules/site-visits/reader";
 
 /**
  * §1126 — the club's Application Insights: the one message a counted page sends, and the visits read back from it. No request leaves
@@ -346,6 +346,33 @@ describe("§1126 reading the visits with no password", () => {
     const began = performance.now();
     expect(await readVisits(env, 28, "host-statement", never, 30)).toEqual({ ok: false, reason: "TimeoutError" });
     expect(performance.now() - began).toBeLessThan(5_000);
+  });
+
+  it("§1151 keeps an answer two minutes and joins a question still on its way, a period at a time, and never keeps a refusal", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const answer = () => Response.json({ tables: [table([["clock", "2026-12-22", "", null, null, null]])] });
+      const first = answers(signedIn(), answer());
+      const both = [readVisitsKept(env, 28, "host-statement", first.fake), readVisitsKept(env, 28, "host-statement", first.fake)];
+      expect(await Promise.all(both)).toMatchObject([{ ok: true }, { ok: true }]);
+      vi.advanceTimersByTime(119_000);
+      expect(await readVisitsKept(env, 28, "host-statement", first.fake)).toMatchObject({ ok: true });
+      // The token and the question, once.
+      expect(first.asked).toHaveLength(2);
+
+      const week = answers(signedIn(), answer());
+      expect(await readVisitsKept(env, 7, "host-statement", week.fake)).toMatchObject({ ok: true, value: { from: "2026-12-16" } });
+      expect(week.asked).toHaveLength(2);
+
+      vi.advanceTimersByTime(1_000);
+      const later = answers(signedIn(), Response.json({ error: { code: "InsufficientAccessError" } }, { status: 403 }));
+      expect(await readVisitsKept(env, 28, "host-statement", later.fake)).toEqual({ ok: false, reason: "not-allowed" });
+      const again = answers(signedIn(), answer());
+      expect(await readVisitsKept(env, 28, "host-statement", again.fake)).toMatchObject({ ok: true });
+      expect(again.asked).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("§1134 knows whether the host can ask with nothing from a request: its own identity and all three settings", () => {

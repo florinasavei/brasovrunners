@@ -84,6 +84,17 @@ describe("BR-REQ-090-07 «Luna aceasta» assembled from its readers", () => {
     expect(Object.values(reading.reasons.current).every((reason) => reason === null)).toBe(true);
   });
 
+  it("§1149 on Azure asks neither Vercel nor Neon, has no line for either, and its total misses nothing for want of them", async () => {
+    const fakes = readers();
+    const reading = await readMonthCosts(inputs({ onAzure: true, neon: { ok: false, reason: "unconfigured" }, vercelPlan: { plan: "PRO", seats: 3 } }), fakes);
+    for (const reader of [fakes.vercelMonth, fakes.vercelUsage, fakes.neonPreviousPeriod]) expect(reader).not.toHaveBeenCalled();
+    expect(reading.lines.map((found) => found.id)).toEqual(["domain", "mailgun", "deepl", "r2"]);
+    expect(reading.totals).toMatchObject({ incomplete: false, lastMonthMissing: [] });
+
+    // The same answers on any other host: Neon's missing month is said, as before.
+    expect((await readMonthCosts(inputs({ neon: { ok: false, reason: "unconfigured" } }), readers())).totals.incomplete).toBe(true);
+  });
+
   it("§610 prices the Vercel plan the club states from the one catalogue: Hobby free, Pro the seats' month", async () => {
     expect(line(await readMonthCosts(inputs(), readers()), "vercel")).toMatchObject({ plan: "Hobby", billing: "free", soFarUsd: 0 });
     const pro = await readMonthCosts(inputs({ vercelPlan: { plan: "PRO", seats: 3 } }), readers());

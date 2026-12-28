@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import ro from "../../../messages/ro.json";
 import { phoneTables } from "../../helpers/phone-tables";
 
-const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, inspected: [] as string[], incompleteFrom: null as string | null }));
+const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, inspected: [] as string[], incompleteFrom: null as string | null, behind: [] as (() => unknown)[], visitsAsked: [] as number[] }));
 
 vi.mock("next-intl/server", async () => {
   const { intlServerMock } = await import("../../helpers/intl-server");
@@ -26,6 +26,8 @@ vi.mock("next/navigation", async (importOriginal) => ({
   },
 }));
 vi.mock("@/modules/staff-identity/session", () => ({ requireStaff: async () => ({ id: "staff-1", role: state.role }) }));
+vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/server")>()), after: (task: () => unknown) => void state.behind.push(task) }));
+vi.mock("@/modules/site-visits/reader", () => ({ readVisitsKept: async (_env: unknown, days: number) => void state.visitsAsked.push(days) }));
 vi.mock("@/shared/config/env", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/shared/config/env")>();
   return { ...actual, env: new Proxy(actual.env, { get: (target, key) => (key === "APP_BASE_URL" ? "https://club.example.org" : Reflect.get(target, key)) }) };
@@ -91,7 +93,16 @@ describe("BR-REQ-060-01 «SEO»: query, sort, drill down, check the index", () =
   it("is a 404 for a role without it", async () => {
     state.role = "DEV";
     await expect(SeoPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve({}) })).rejects.toThrow("NOT_FOUND");
+    expect(state.behind).toHaveLength(0);
     state.role = "ADMIN";
+  });
+
+  it("§1151 asks for the other tab's figures behind itself, the period that tab opens on, and does not wait for them", async () => {
+    state.behind = [];
+    await html({ by: "page" });
+    expect(state.visitsAsked).toEqual([]);
+    for (const task of state.behind) await task();
+    expect(state.visitsAsked).toEqual([7]);
   });
 
   it("draws the pages breakdown: sortable columns, each page a link into its searches and to its index check, the CSV of the same question", async () => {

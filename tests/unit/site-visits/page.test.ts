@@ -35,7 +35,7 @@ vi.mock("@/modules/legal-documents/repository", async (importOriginal) => ({
   noticeDescribesVisitPlaces: async () => state.placesDescribed,
 }));
 vi.mock("@/modules/site-visits/reader", () => ({
-  readVisits: async (_env: unknown, days: number, hostToken: string | null) => {
+  readVisitsKept: async (_env: unknown, days: number, hostToken: string | null) => {
     state.asked.push({ days, hostToken });
     return state.answer;
   },

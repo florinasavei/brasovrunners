@@ -118,6 +118,7 @@ const WRITES: Record<string, Expected> = {
   "src/modules/content/about/page-settings.ts#saveAboutPage": ["pages"],
   // «Statistici» (§1134): read by its page and by the footer of every other.
   "src/modules/site-visits/statistics-settings.ts#setStatisticsPagePublished": ["pages"],
+  "src/modules/site-visits/reader.ts#readVisitsKept": { nothingPublic: "writes no row: it lets go of an answer kept in this server's memory" },
   // The members' discount codes (§552): read only in the members' zone, behind the account and per request
   // (§524, §549's per-request list), never through the public cache — so no public page shows one.
   "src/modules/content/member-codes/service.ts#createDiscountCode": MEMBERS_ZONE_ONLY,

@@ -64,12 +64,12 @@ describe("§1147 the gallery without a script", () => {
   });
 
   it("has every album inside the page's own content, with nothing left in a hidden block", async () => {
-    albums = [album("Foto Ana", { eventId: "e", eventTitle: "Crosul Aniversar", eventSeries: "RACE\ncrosul" }), album("Poze de grup")];
+    albums = [album("Foto Ana", { eventId: "e", eventTitle: "Crosul Aniversar", eventSeries: "RACE\ncrosul", externalUrl: "https://photos.example.test/1" }), album("Poze de grup")];
     // Read as it is sent, not once it is whole: what is left for later is what a script would have to move.
     const stream = await renderToReadableStream((await GalleryPage({ params: Promise.resolve({ locale: "ro" }) })) as ReactElement);
     const html = await new Response(stream).text();
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
-    for (const words of ["Crosul Aniversar", "Foto Ana", "Poze de grup"]) expect(main, words).toContain(words);
+    for (const words of ["Crosul Aniversar", "Foto Ana", "Vezi pozele pe Google Photos", "Poze de grup"]) expect(main, words).toContain(words);
     expect(html).not.toMatch(/<template|<div hidden|Se încarcă/);
   });
 

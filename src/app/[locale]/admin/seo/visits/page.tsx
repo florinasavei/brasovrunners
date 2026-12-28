@@ -24,7 +24,7 @@ import SeoTabs from "@/modules/seo/ui/SeoTabs";
 import { SeoTrendChart, SeoTrendKey } from "@/modules/seo/ui/SeoTrendChart";
 import { countryIn, placeName } from "@/modules/site-visits/domain/places";
 import { type Counted, dayFrom, VISIT_PERIOD_DAYS, VISIT_PERIODS, visitPeriod } from "@/modules/site-visits/domain/report";
-import { readVisits } from "@/modules/site-visits/reader";
+import { readVisitsKept } from "@/modules/site-visits/reader";
 import { canReadSeo } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
@@ -45,7 +45,7 @@ type Origin = { key: string; name: ReactNode; visits: number; before: number };
 /**
  * «Vizitatori» (§1126; the owner, 2026-12-22: «cum să fac să văd și de unde vin vizitatorii, ce surse de trafic avem și câți am
  * acum pe site?», «să văd și pe site ca admin», «vreau să văd și grafic … dacă a crescut sau scăzut»): the visits this site had,
- * read from the club's own Application Insights as the page opens (`site-visits/reader.ts`). «SEO»'s other half and for the same
+ * read from the club's own Application Insights, two minutes old at most (`site-visits/reader.ts`). «SEO»'s other half and for the same
  * readers, the Organizer and the Administrators (`canReadSeo`), asserted here (BR-REQ-060-01). Nothing on it writes.
  *
  * What is counted is visits, never people: no cookie, no number, nothing by which two visits could be told to be one reader's
@@ -64,14 +64,13 @@ export default async function VisitsPage({ params, searchParams }: Props) {
   if (!canReadSeo(actor.role)) notFound();
 
   const chosen = visitPeriod((await searchParams).period);
-  const [t, format, hostToken, described, placesDescribed] = await Promise.all([
+  const [t, format, described, placesDescribed, answer] = await Promise.all([
     getTranslations("Admin"),
     getFormatter(),
-    headers().then((all) => all.get("x-vercel-oidc-token")),
     noticeDescribesSiteVisits(getDb(), new Date()),
     noticeDescribesVisitPlaces(getDb(), new Date()),
+    headers().then((all) => readVisitsKept(env, VISIT_PERIOD_DAYS[chosen], all.get("x-vercel-oidc-token"))),
   ]);
-  const answer = await readVisits(env, VISIT_PERIOD_DAYS[chosen], hostToken);
 
   const path = getPathname({ locale, href: "/admin/seo/visits" });
   const count = (value: number) => format.number(value);

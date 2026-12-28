@@ -12,6 +12,7 @@ import Typography from "@mui/material/Typography";
 import { hasLocale } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { CLUB_TIME_ZONE, formatCalendarDay, formatDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -42,6 +43,8 @@ import SeoFilterFields from "@/modules/seo/ui/SeoFilterFields";
 import { CHIPS_SX, FIGURE_SX, SeoFrame } from "@/modules/seo/ui/SeoFrame";
 import SeoTabs from "@/modules/seo/ui/SeoTabs";
 import { SeoTrendChart, SeoTrendKey } from "@/modules/seo/ui/SeoTrendChart";
+import { VISIT_PERIOD_DAYS, visitPeriod } from "@/modules/site-visits/domain/report";
+import { readVisitsKept } from "@/modules/site-visits/reader";
 import { canReadSeo } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
@@ -100,6 +103,9 @@ export default async function SeoPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const actor = await requireStaff();
   if (!canReadSeo(actor.role)) notFound();
+
+  // «Vizitatori» waits for Azure, a second or more: asked for behind this page, its figures are here by the time that tab is pressed (§1151).
+  after(() => readVisitsKept(env, VISIT_PERIOD_DAYS[visitPeriod(undefined)], null));
 
   const now = new Date();
   const query = parseSeoQuery(await searchParams, now);

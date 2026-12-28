@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.14-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.15-2026-12-28 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.14-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.15-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33668,3 +33668,52 @@ Baseline `BR-V6.13-2026-12-27`.
 **Tested.** `tests/unit/public-cache/cache.test.ts`; `tests/unit/media/bucket-patience.test.ts`, the bucket's real client against a server that never answers and one that stops in the middle of the file.
 
 Baseline `BR-V6.14-2026-12-28`.
+
+## 1149. Where the site runs on Azure, «Costuri», «Configurație» and «Sarcini» say nothing of Neon or Vercel, and every step leads to the Azure portal
+
+**The owner, 2026-12-28,** over «Configurația acestui mediu»: «partea asta pare un pic deprecated, sunt chei neconfigurate și multe chestii legate de old setup, gen Neon și Vercel, când noi am trecut pe Azure acuma»; over «Limitele bazei de date», which read «fără cheie Neon»: «și nu am cheia de Neon»; over «Găzduire — Vercel», marked «de rezolvat»: «și aici am de rezolvat, cică, dar noi am trecut pe Azure».
+
+**What was there.** Both sites and both databases have been Azure's since 24 December, and Azure's credit has its own card since §1136. The pages went on speaking of the two hosts before it: a card for each one's plan, the month's budget and the brakes of a database nobody uses, two lines of «Luna aceasta» that read «nu se măsoară» and left its total incomplete, two rows of «Sarcini» asking for keys the club will never make, and some twenty steps that sent the reader to Vercel for a setting that lives in Azure now.
+
+**Decision.** The process knows where it runs: App Service names the site in it (`runsOnAzure`). There:
+
+- **«Costuri»** has no plan, no budget and no brakes of either provider, no line of theirs in «Luna aceasta» and no row among the services, so the month's total is complete. How often the scheduled work looks at the database, a setting of the site's own that stood inside the database's card, is a card of its own. The verdict says the hosting and the database are paid from the credit (`azureCredit`). An event that charges entry no longer says that the free hosting ends: that was Vercel's term.
+- **«Configurație»** says which server answers and in which region, links to «Costuri», and keeps the database's size. Neither provider is asked anything.
+- **«Sarcini»** has neither «Consumul Vercel în cifre» nor the database's limits, and the guide lost the two tasks that set them.
+- **Every step that sets a key**, on «Sarcini», in the guide and in `SETUP.md`, says where it is set now: the app in the Azure portal, «Environment variables», «Apply» in the window and again on the page. The app starts again by itself; there is no redeploy to remember.
+
+Anywhere else, the spare on Vercel, a laptop, CI, the pages are what they were.
+
+**Refused.** Deleting the cards and the code that reads the two providers: the spare can be switched on again after 23 January 2027, and there the brakes are what keeps it free. They go when the spare goes. A setting that says which host this is: the process says it, and a box somebody must remember is one more thing to be wrong.
+
+Baseline `BR-V6.15-2026-12-28`.
+
+## 1150. An album kept on Google Photos opens there from its card (amending §1050)
+
+**The owner, 2026-12-28,** over an event's «Galerie foto» tab: «aici în galerie am de făcut prea multe click-uri, ar trebui să am un buton și aici de deschidere direct, nu să dau 3 click-uri și să navighez».
+
+**What was there.** An album with «Link Google Photos» (§1050) holds no photo of its own as a rule. Its card opened the album's page, and that page had one thing to press: the button that opens Google Photos. The tab, the card, the button.
+
+**Decision.** The same button, «Vezi pozele pe Google Photos», stands on the card, under the title, wherever the card is drawn: an event's «Galerie foto» tab and «Galerie». It opens the album in a new tab. One component draws it in both places (`GooglePhotosButton`); on a card it also tells a screen reader which album it is of. The line under the title keeps the day and the number of photos on the site, and no longer says «pe Google Photos»: the button says it. The rest of the card still opens the album's page, which has the club's words about the album, the way to its event and how to have a photo taken down.
+
+**Refused.** The whole card opening Google Photos: a press on a picture would leave the site without a word, and the album's page, which is what a search engine reads, would lose the link that leads to it.
+
+Baseline `BR-V6.15-2026-12-28`.
+
+## 1151. «SEO»'s two tabs open at once, and a row of sub-tabs wider than the page can be scrolled with a mouse
+
+**The owner, 2026-12-28,** over «Google» and «Vizitatori»: «durează foarte mult când schimb aceste 2 tabs»; the same morning, over «Setări»: «sub-taburile astea nu sunt scrolabile».
+
+**Measured on the live site, signed in.** «Vizitatori» answered after 3.6 s the first time and after 0.35 to 1.3 s when asked again: it waits for a token and for Azure's answer, and kept nothing (§1126). «Google» answered in 0.4 s from what it keeps and in 1.1 to 2.2 s for a question it had not asked in six hours. All that time the old page stood there unchanged, as if the press had been missed: «SEO» was the one slow section with no loading sign.
+
+**Decision.** Three small things.
+
+- **The tab answers the press.** `admin/seo/loading.tsx` draws the row with the pressed tab already the current one and the runner under it, until the figures come; which of the two was pressed is read from the address (`REQUEST_PATH_HEADER`). The role gate moves above it, into a `layout.tsx`, so another role still gets a real 404 (§54); each page asserts the same again.
+- **Azure's answer is kept two minutes** (`readVisitsKept`), in the server's memory and never longer: after that it is asked again and waited for. A question still on its way is joined, not asked twice, and a refusal is not kept. This amends §1126's «nothing kept»: a page opened reaches Azure's figures some minutes later whatever the site does, so two more hide nothing.
+- **«Google» asks for the visits behind itself**, after its own answer has left, so by the time «Vizitatori» is pressed its figures are here. One free question an opening at most, and one every two minutes.
+
+**The row of sub-tabs** (`SubNav`, §360) hid its scrollbar. A finger drags the row; a mouse had nothing to hold, so «Setări»'s last entries could not be reached. It wears the chips' own thin bar now (`SCROLL_ROW_SX`, §720), only while the row is wider than the page. A phone looks as it did.
+
+**Refused.** Keeping the visits longer, or handing back an old answer while a new one is fetched, as «Google» does: «Ultima jumătate de oră» would be of yesterday. Wrapping the sub-tabs on two lines: one line, never two (§360).
+
+Baseline `BR-V6.15-2026-12-28`.

@@ -4544,7 +4544,7 @@
         },
         "contactFactMissing": "EMAIL_REPLY_TO, or the club's Gmail under «Contact address shown», on Pages → Contact",
         "missing": "not set",
-        "blocked": "Not yet possible: the variables {variables} are missing from the project's settings (Vercel → Settings → Environment Variables). Set them, redeploy, and the button appears here.",
+        "blocked": "Not yet possible: the variables {variables} are missing. They go in the Azure portal → the app → Settings → Environment variables; the site restarts on its own and the button appears here.",
         "consequence": "Pressing it, you approve these texts for the club: they take effect on the site, and a correction is a new version. You can read them first, below.",
         "button": "Approve the missing texts now ({count} of {total})",
         "pending": "Approving…"
@@ -5125,13 +5125,13 @@
             "Still in Mailgun: Sending → API keys → a sending key (MAILGUN_API_KEY).",
             "Sending → Webhooks → copy the “HTTP webhook signing key” (MAILGUN_WEBHOOK_SIGNING_KEY) and add the webhook {webhookUrl} for “Permanent Failure” and “Spam Complaints”.",
             "The two the application acts on (a rejected address shows at the desk and on the registration). “Delivered” is optional.",
-            "In Vercel, the production project → Settings → Environment Variables (or `vercel env add NAME production`): MAILGUN_DOMAIN={mailDomain}, MAILGUN_API_KEY, MAILGUN_WEBHOOK_SIGNING_KEY.",
-            "In the same place: MAILGUN_API_BASE_URL=https://api.eu.mailgun.net/v3 and EMAIL_REPLY_TO=a mailbox the club reads.",
+            "In the Azure portal → the production app → Settings → Environment variables: MAILGUN_DOMAIN={mailDomain}, MAILGUN_API_KEY, MAILGUN_WEBHOOK_SIGNING_KEY.",
+            "In the same place: MAILGUN_API_BASE_URL=https://api.eu.mailgun.net/v3 and EMAIL_REPLY_TO=a mailbox the club reads. Apply in the dialog, then Apply on the page.",
             "If no such mailbox exists yet, leave EMAIL_REPLY_TO unset: an empty one is refused at startup.",
             "The sender is “{senderName}” <noreply@{mailDomain}> with no further setting — the name in EMAIL_FROM_NAME, the club’s own name by default.",
             "Rehearse on QA, not on production: production refuses registrations until the legal texts are approved.",
-            "On the QA Vercel project set the same MAILGUN_DOMAIN, MAILGUN_API_KEY, MAILGUN_API_BASE_URL (the mode stays allowlist, EMAIL_ALLOWLIST=your address), redeploy, register on QA.",
-            "The email comes from noreply@{mailDomain}. When it does: on production EMAIL_DELIVERY_MODE=live, redeploy. This row turns green."
+            "On the QA app in Azure set the same MAILGUN_DOMAIN, MAILGUN_API_KEY, MAILGUN_API_BASE_URL (the mode stays allowlist, EMAIL_ALLOWLIST=your address), then register on QA.",
+            "The email comes from noreply@{mailDomain}. When it does: on the production app EMAIL_DELIVERY_MODE=live. The site restarts on its own and this row turns green."
           ]
         },
         "scheduler": {
@@ -5141,12 +5141,11 @@
           "how": [
             "On cron-job.org (free account): Settings → Time zone = {timeZone}. Then “Create cronjob”, four times for production: two per address (one for the day, one for the night).",
             "The addresses: {outboxUrl} and {maintenanceUrl}.",
-            "On all of them: Request method POST, and under Headers: Authorization = Bearer followed by this environment's JOB_SECRET (the value in Vercel → Settings → Environment Variables; it is not shown here).",
+            "On all of them: Request method POST, and under Headers: Authorization = Bearer followed by this environment's JOB_SECRET, from the Azure portal → the app → Settings → Environment variables.",
             "Day: Execution schedule → Custom → every day, hours 7–22, minutes 0, 15, 30, 45 (crontab */15 7-22 * * *).",
             "Night: Custom → every day, hours 23 and 0–6, minute 0 (0 0-6,23 * * *); the maintenance night job may skip 02:00 and 03:00 (0 0-1,4-6,23 * * *).",
-            "Turn on email notification on failure, so a dead monitor tells you. This row turns green on the first run; /devs shows each job with its last run, and the database's consumption.",
-            "At night the site answers its first request more slowly — that is intended.",
-            "On QA: the outbox every hour (0 * * * *) and maintenance every 2 hours (0 */2 * * *), and on Settings → Costs “How often the site checks” = 2 hours: QA pays for its own database's awake hours too.",
+            "Turn on email notification on failure, so a dead monitor tells you. This row turns green on the first run; /devs shows each job with its last run.",
+            "On QA: the outbox every hour (0 * * * *) and maintenance every 2 hours (0 */2 * * *), and on Settings → Costs “How often the site checks” = 2 hours.",
             "The third monitor, the one that tells you when the site stops answering: “Create cronjob” with the address {baseUrl}/api/health, Request method GET, no header.",
             "Production once an hour at minute 2 (2 0-1,4-23 * * *), QA every 6 hours (2 */6 * * *). Under Notifications tick “on failure” and “when the job gets disabled”.",
             "The fourth, the full check, which tells you when emails stop going out: the address {baseUrl}/api/health?deep=1, daily at 04:02 (2 4 * * *), the same notifications."
@@ -5159,7 +5158,8 @@
           "how": [
             "Open /devs: the registration-maintenance row says “failing” and its last error names the steps that failed (for example “retention:registrations-after-event”).",
             "The step names live in the retention jobs code.",
-            "In the function logs on Vercel, look for “[retention] sweep step failed”: next to the step's name is the database's error code (for example 57014, a timeout), never the values.",
+            "In the Azure portal → the app → Monitoring → App Service logs, set Application logging to File System, then wait for the next run.",
+            "In Monitoring → Log stream look for “[retention] sweep step failed”: next to the step's name is the database's error code (for example 57014, a timeout), never the values.",
             "Fix the cause, then wait for the next run (at most 15 minutes by day, an hour at night). The row goes by itself after the first run without errors, and /api/health?deep=1 answers ok again."
           ]
         },
@@ -5170,7 +5170,7 @@
           "how": [
             "Open /admin/staff, type the person's email address and pick the role: Organizer (the registrations and race day) or Administrator (runs the club: the events, the registrations, the team).",
             "Superadministrator adds the technical settings; only another Superadministrator can give this role.",
-            "“Add” emails them the club's invitation. With the invitation key set (ZITADEL_MANAGEMENT_PAT on both Vercel projects), it also creates their Zitadel account, with a password link.",
+            "“Add” emails them the club's invitation. With the invitation key set (ZITADEL_MANAGEMENT_PAT on both apps in Azure), it also creates their Zitadel account, with a password link.",
             "They open {baseUrl}/admin, sign in through Zitadel, done. “Access Denied” means an unverified email or a different address from the invited one."
           ]
         },
@@ -5188,20 +5188,20 @@
             "On the service account → Personal Access Tokens → New.",
             "The console offers no expiry here and the token does not expire — it is a secret that has to be revoked by hand, on the same screen, when it is no longer wanted.",
             "Copy it (shown once) into the password manager and note there that it has no end date.",
-            "Vercel → the production project → Settings → Environment Variables: ZITADEL_MANAGEMENT_PAT = the token (Production). The same on the QA project. Redeploy both.",
-            "Check: reload this page after the redeploy — the row turns green when the key finds your account, without inviting anybody.",
+            "In the Azure portal → the production app → Settings → Environment variables: ZITADEL_MANAGEMENT_PAT = the token. Apply in the dialog, then Apply on the page. The same on the QA app.",
+            "Check: the site restarts on its own; reload this page after a minute — the row turns green when the key finds your account, without inviting anybody.",
             "Then, on Echipa, “Add” creates the account and Zitadel sends the password link; whoever has not signed in yet has “Resend the invitation” on their row."
           ],
           "howBroken": [
             "Zitadel console → Organization → Managers → + New: the key's service account (“{slug}-invites”), role Org User Manager. The dialog is called “Add an Administrator”.",
             "Not “Role Assignments”: that page grants roles inside a project and does not help create users.",
-            "If Zitadel answered 401 or the token was revoked: on the service account → Personal Access Tokens → New, then the new token as ZITADEL_MANAGEMENT_PAT on both Vercel projects and redeploy.",
+            "If Zitadel answered 401 or the token was revoked: on the service account → Personal Access Tokens → New, then the new token as ZITADEL_MANAGEMENT_PAT on both apps in Azure.",
             "Check: reload this page; the row turns green when the key finds your account.",
             "Then, on Echipa, for every colleague marked “No sign-in account”: open their row → “Revoke access”, then “Add” again with the same address."
           ],
           "howUnreachable": [
             "Reload the page in a few minutes: the check runs on every open, with one search in Zitadel.",
-            "If it stays so, open the Zitadel console. If it does not open, the provider has a problem; if it does, check ZITADEL_MANAGEMENT_PAT and AUTH_ZITADEL_ISSUER on Vercel."
+            "If it stays so, open the Zitadel console. If it does not open, the provider has a problem; if it does, check ZITADEL_MANAGEMENT_PAT and AUTH_ZITADEL_ISSUER in Azure."
           ],
           "capped": "The organization has more accounts than the check reads: at most 2000, 200 to a page. The key may well work, but Echipa can no longer say which row has no sign-in account.",
           "howCapped": [
@@ -5220,7 +5220,7 @@
             "Then, in the bucket's settings, enable “Public access” through the r2.dev subdomain (or a custom domain) and copy the public address — that is R2_PUBLIC_BASE_URL.",
             "R2 → “Manage R2 API Tokens” → Create API token → name “{slug}-site”, permission “Object Read & Write”, this bucket only.",
             "Copy the Access Key ID, the Secret Access Key and the S3 endpoint (shown once).",
-            "In Vercel → the production project (and QA) → Settings → Environment Variables: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET={bucket}, R2_PUBLIC_BASE_URL. Redeploy.",
+            "In the Azure portal → the app (and QA) → Settings → Environment variables: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET={bucket}, R2_PUBLIC_BASE_URL. Apply in the dialog and on the page.",
             "This row turns green and the album page gets its upload button."
           ]
         },
@@ -5273,19 +5273,19 @@
         },
         "botCheck": {
           "title": "The anti-bot check on registration (Cloudflare Turnstile)",
-          "todo": "The widget “{slug}-site” exists and both keys are on both Vercel projects; this row turns green on the next deployment. Turnstile stops the bots the form's trap field does not catch.",
+          "todo": "The widget “{slug}-site” exists in Cloudflare; with its two keys set on the app in Azure, this row turns green. Turnstile stops the bots the form's trap field does not catch.",
           "done": "The registration form has the anti-bot check on.",
           "misconfigured": "Both keys are set, but Cloudflare says the secret key is wrong. Nobody is refused because of it, but the bot defence is weaker until you fix the key below.",
           "how": [
             "✓ Cloudflare (the same account as for the photos) → left menu → Turnstile → Add widget.",
             "✓ Name “{slug}-site”; hostnames: the club's domain and the qa subdomain; Widget mode “Managed”. Save: you get a Site key and a Secret key.",
-            "✓ In Vercel → the production project (and QA, same keys) → Settings → Environment Variables: TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY. Redeploy.",
+            "✓ In the Azure portal → the production app (and QA, same keys) → Settings → Environment variables: TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY. Apply in the dialog, then Apply on the page.",
             "✓ Open the registration form: the “Verify you are human” box appears under the fields; a test registration goes through. This row turns green."
           ],
           "howMisconfigured": [
             "Cloudflare → Turnstile → the “{slug}-site” widget → copy the Secret key again; if it may have leaked, press Rotate Secret Key.",
-            "Vercel → the production project → Settings → Environment Variables: replace TURNSTILE_SECRET_KEY, then Redeploy. The same on QA, if it has its own key.",
-            "Reload this page after the deployment: the row turns green once Cloudflare accepts the secret again. A test registration is not required — this row is checked without one."
+            "In the Azure portal → the production app → Settings → Environment variables: replace TURNSTILE_SECRET_KEY. Apply in the dialog, then Apply on the page. The same on QA, if it has its own key.",
+            "The site restarts on its own; reload this page after a minute: the row turns green once Cloudflare accepts the secret again. A test registration is not required — this row is checked without one."
           ]
         },
         "declarationArchiveMail": {
@@ -5293,7 +5293,7 @@
           "todo": "When DECLARATIONS_ARCHIVE_TO is set, every signed declaration, online or on paper, also reaches the club's mailbox as an attachment. One more message per registration on the 100 a day.",
           "done": "Every signed declaration also reaches the club's archive mailbox automatically.",
           "how": [
-            "In Vercel → the production project → Settings → Environment Variables: DECLARATIONS_ARCHIVE_TO = the club's mailbox. Redeploy.",
+            "In the Azure portal → the production app → Settings → Environment variables: DECLARATIONS_ARCHIVE_TO = the club's mailbox. Apply in the dialog, then Apply on the page.",
             "On QA, the same variable only if you want to see the message in a rehearsal — otherwise leave it empty; QA sends only to the test list.",
             "Check: sign a declaration (or confirm one on paper at the desk) — the mailbox receives “Signed declaration: <name> — <event>” with the PDF. The row turns green. Test registrations send no copy."
           ]
@@ -5318,7 +5318,7 @@
           "how": [
             "Renew for several years at the registrar; then update DOMAIN_RENEWAL_YEARS.",
             "DOMAIN_RENEWAL_YEARS is the total number of years paid since registration: the first year plus a 3-year renewal is 4.",
-            "In Vercel → the production project (and QA) → Settings → Environment Variables; beside it DOMAIN_REGISTERED_ON = the day {apex} was registered, YYYY-MM-DD. Redeploy.",
+            "In the Azure portal → the app (and QA) → Settings → Environment variables; beside it DOMAIN_REGISTERED_ON = the day {apex} was registered, YYYY-MM-DD. Apply in the dialog, then Apply on the page.",
             "Check: this row shows the new expiry date and turns green when more than 90 days are left."
           ]
         },
@@ -5345,12 +5345,12 @@
           "how": [
             "The club's Google account → Security → 2-Step Verification: on (without it Google gives no app passwords).",
             "Still under Security → App passwords → create one named “{club} site” → copy the 16 characters (shown once).",
-            "Vercel → the production project (and QA) → Settings → Environment Variables: CONTACT_SMTP_USER = the club's Gmail address; CONTACT_SMTP_PASSWORD = the 16 characters.",
+            "In the Azure portal → the production app (and QA) → Settings → Environment variables: CONTACT_SMTP_USER = the club's Gmail address; CONTACT_SMTP_PASSWORD = the 16 characters.",
             "(CONTACT_FORM_TO is no longer required — it is only the fallback for the recipients.)",
-            "Redeploy both projects.",
+            "Apply in the dialog, then Apply on the page. The site restarts on its own.",
             "In the app: «Pages» → «Contact» → «Who receives the contact messages» → write the addresses under «To» and, if you like, under «CC» (they show in the email).",
             "A copy nobody on the message sees goes under «BCC» → «Save the recipients».",
-            "Changed here at any time, with no redeploy.",
+            "Changed here at any time, without restarting the site.",
             "Open {baseUrl}/en/contact and send a test message: “Your message is on its way.” on the page and the email in the mailbox, with “Reply” addressed to whoever wrote. This row turns green."
           ]
         },
@@ -5476,8 +5476,8 @@
             "Create a DeepL API account (the \"DeepL API\" page on DeepL's site): one key, with a one-time credit of 1,000,000 characters that does not renew monthly.",
             "DeepL may ask for a card for verification only; the credit is not charged, and a paid plan is chosen only with the club's explicit yes.",
             "In the DeepL account → API Keys: copy the key (a free one ends in \":fx\").",
-            "In Vercel → the production project (and QA, with the same key or its own) → Settings → Environment Variables: DEEPL_API_KEY = the key. TRANSLATE_PROVIDER need not be set: it defaults to deepl.",
-            "Redeploy.",
+            "In the Azure portal → the production app (and QA, with the same key or its own) → Settings → Environment variables: DEEPL_API_KEY = the key. TRANSLATE_PROVIDER need not be set: it defaults to deepl.",
+            "Apply in the dialog, then Apply on the page. The site restarts on its own.",
             "Open an event: at the top, \"Copy and translate everything: RO → EN\" is no longer grey, and \"Translate from Romanian\" shows under the English boxes. This row turns green.",
             "The daily budget is chosen under Settings → Costs."
           ],
@@ -5489,7 +5489,7 @@
           "howCredit": [
             "Sign in to the DeepL account, on the \"DeepL API\" page of DeepL's site → Usage: see what is left of the credit — the same figure as under Settings → Costs.",
             "Choose: a new key, with its one-time credit of 1,000,000 characters that does not renew — or a paid plan, only with the club's explicit yes, since the club uses free plans.",
-            "In Vercel → the production project (and QA) → Settings → Environment Variables: DEEPL_API_KEY = the new key. Redeploy.",
+            "In the Azure portal → the production app (and QA) → Settings → Environment variables: DEEPL_API_KEY = the new key. Apply in the dialog, then Apply on the page.",
             "Within an hour (or at the first translation), Settings → Costs shows the new credit, and this row turns green."
           ]
         },
@@ -5586,7 +5586,7 @@
             "«Settings» → «Emails» → «How emails leave» → «Gmail takes over when Mailgun stops»: Yes → «Save the routes». While Mailgun is paused or out of allowance, Gmail carries every group.",
             "If Gmail has reached its limit: in the same place, «Gmail limit per day» above it (500 at most, and the club's people also send by hand from that account).",
             "The failed emails: «Settings» → «Emails» → «The sending queue» → «Retry the failed emails». It puts them back in the queue, from the first attempt.",
-            "An email refused for now (5xx, 404) is retried on its own every hour; its reason is on its row in the queue. A 404 that does not pass: check MAILGUN_API_BASE_URL and MAILGUN_DOMAIN on Vercel.",
+            "An email refused for now (5xx, 404) is retried on its own every hour; its reason is on its row in the queue. A 404 that does not pass: check MAILGUN_API_BASE_URL and MAILGUN_DOMAIN in Azure.",
             "If Mailgun asked for the pause for the pace (the probation): «Settings» → «Emails» → the Mailgun plan → «Hourly limit» — 90 while the probation lasts.",
             "The queue's header says until when Mailgun is stopped and who takes over."
           ]
@@ -5728,8 +5728,8 @@
           "done": "Both ways carry messages. If one is down, messages leave by the other.",
           "how": [
             "«Settings» → «Emails» → «Messages from the site»: see what the way answered, the last message it carried and since when it has not.",
-            "Gmail: the app password was revoked or the account asks for a check. Create a new one in the club's Google account, put it in CONTACT_SMTP_PASSWORD on Vercel and redeploy.",
-            "Mailgun: the key, the domain or the plan. Check MAILGUN_API_KEY, MAILGUN_DOMAIN and MAILGUN_API_BASE_URL on Vercel and Mailgun's status page.",
+            "Gmail: the app password was revoked or the account asks for a check. Create a new one in the club's Google account and put it in CONTACT_SMTP_PASSWORD, in the app's settings in Azure.",
+            "Mailgun: the key, the domain or the plan. Check MAILGUN_API_KEY, MAILGUN_DOMAIN and MAILGUN_API_BASE_URL in the app's settings in Azure, and Mailgun's status page.",
             "The row turns green when the way carries a message again."
           ]
         },
@@ -5758,7 +5758,7 @@
           "done": "The retention periods are decided.",
           "how": [
             "Open Settings → Configuration: the «Database size» card shows what each table takes and how much it grew in 30 days.",
-            "On that card, open «The plan for keeping data and the proposed periods»: the section «Keeping Neon and Vercel light, long term» has the table of proposed periods.",
+            "On that card, open «The plan for keeping data and the proposed periods»: the section «Keeping the database light, long term» has the table of proposed periods.",
             "Decide the periods; for the personal data of past events, ask a lawyer first. Until then nothing changes."
           ]
         },
@@ -5863,6 +5863,7 @@
         "freeExceptDomain": "Yes, apart from the domain: every service is on a free plan and nothing is paid monthly.",
         "paysForUsage": "Almost: the domain and the database are paid for (Neon Launch, by usage), and every other service is on a free plan.",
         "paysForPlans": "Paid for: {services}; every other service is on a free plan.",
+        "azureCredit": "Yes, apart from the domain: the hosting and the database are paid from the Azure credit, and the rest is free.",
         "freeButAtALimit": "Yes, but today's free emails are used up, and the rest go out after midnight.",
         "notFree": "Careful: a published event charges a fee, and the free plans do not care that we are a non-profit.",
         "paysForUsageMore": "Launch has no subscription.",
@@ -5913,7 +5914,8 @@
       "nextSpend": {
         "mailgun": "The next thing to cost money: one month of Mailgun Basic, {cost}.",
         "vercel": "The next thing to cost money: Vercel Pro, {cost}.",
-        "none": "No new spend is coming. Vercel goes back to Hobby only after two months in a row under 3 Active CPU-hours, never on a date.",
+        "none": "No new spend is coming.",
+        "noneVercel": "Vercel goes back to Hobby only after two months in a row under 3 Active CPU-hours, never on a date.",
         "mailgunMore": "Bought for a single race, when a day is expected to bring more entries than the free emails cover.",
         "vercelMore": "It arrives if the site asks for money to take part, if its code moves to the club's account, or if Active CPU nears Hobby's 4 hours a month. It goes back to Hobby after two months under 3 hours."
       },
@@ -5925,6 +5927,7 @@
       },
       "servicesTitle": "The services, one at a time",
       "servicesIntro": "One row for each service the site depends on.",
+      "servicesIntroAzure": "One row for each service the site depends on. Azure has its own card, above.",
       "severity": {
         "ok": "fine",
         "unknown": "we don't know",
@@ -6034,7 +6037,7 @@
       "decisions": {
         "entryContribution": {
           "question": "Will the club ever ask for money to take part?",
-          "open": "A published event charges a fee. Decide whether it is a donation or a compulsory fee before it takes entries: free hosting depends on it.",
+          "open": "A published event charges a fee. Decide whether it is a donation or a compulsory fee before it takes entries.",
           "answered": "No. The club sells nothing and takes no money. If that changes: a donation is allowed on the free plan, a compulsory fee is not."
         },
         "mailgunBeforeRace": {
@@ -6075,7 +6078,7 @@
       },
       "jobCadence": {
         "title": "How often the site checks",
-        "intro": "How often the two scheduled jobs may wake the database.",
+        "intro": "How often the two scheduled jobs look in the database.",
         "inForce": {
           "onDemand": "In force: on demand (default) — only when something is due, and in any case once a day, at {time}.",
           "every": "In force: at most once every {minutes} min, for each job."
@@ -6110,9 +6113,9 @@
           "immediateMore": "The scheduled queue only picks up what is left: a retry, or a message deferred until the daily allowance resets.",
           "scheduledMore": "The club's sending setting is on “scheduled”; the delay is up to as many minutes as the interval."
         },
-        "introMore": "The jobs are registration maintenance and the email outbox. With nothing to do they do not wake the database; every wake-up costs at least 5 minutes of compute.",
+        "introMore": "The jobs are registration maintenance and the email outbox. With nothing to do they do not even ask the database.",
         "safeMore": "Every reading of the places counts the deadlines at that moment, whether or not the job has run. Your setting wins.",
-        "onTheHourMore": "A day with nothing to do costs one wake of the database, at {time}. A deadline (a held place, a reminder) keeps its own time. With an interval chosen, some may be up to a quarter of an hour late.",
+        "onTheHourMore": "On a day with nothing to do the database is asked once, at {time}. A deadline (a held place, a reminder) keeps its own time. With an interval chosen, some may be up to a quarter of an hour late.",
         "fieldHelpMore": "A ping inside the interval answers from the cache, without the database, exactly like one with nothing to do.",
         "aside": {
           "onDemand": "on demand",
@@ -10684,7 +10687,7 @@
                 "Press «Save the plan» and confirm. The figures on «Costs», the «Sent in the last hour:» line and the «Send now» button follow it.",
                 "Further down, «How emails leave: Mailgun or the club's Gmail»: for each group of emails choose «Mailgun» or «The club's Gmail». Gmail costs nothing, but Google blocks bulk sending: under each group it says what is recommended.",
                 "«Gmail limit per day (recipients)» and «Pause between two Gmail messages (seconds)» say how much leaves through Gmail, and how slowly. Press «Save the routes» and confirm.",
-                "«Settings» → «Costs» → «What it costs»: each service per month and per year, with the totals. Took Vercel Pro for the race? On the same page, under «The Vercel plan» pick Pro, then «Save the Vercel plan» and confirm; the day you drop it, Hobby.",
+                "«Settings» → «Costs» → «What it costs»: each service per month and per year, with the totals.",
                 "After the race: cancel in Mailgun, then put Free back here and «Save the plan». Under «Hourly limit» keep what Mailgun asks of you."
               ]
             },
@@ -10823,23 +10826,7 @@
               "steps": [
                 "Role needed: Superadministrator. An Administrator sees the current figures but does not change the interval.",
                 "«Settings» → «Costs» → «How often the site checks».",
-                "“On demand” is the default — the site wakes the database only when it has something to do. A longer interval lowers the Neon bill, but delays every hand-over of a waiting-list place and every email the jobs send."
-              ]
-            },
-            {
-              "title": "The database's limits",
-              "steps": [
-                "Role needed: Superadministrator. A wrong limit can stop the site; an Administrator sees it but does not change it.",
-                "«Settings» → «Costs» → «The database's limits».",
-                "The brakes on the Neon bill, set in Neon itself, on each environment. The maximum size bounds a spike of load — the usual bill is the time the database is awake. A monthly CU-hour limit stops the database when it is reached, until the next period, and the whole site with it; the recommendation is a limit with room on every environment, with Neon's spending notification beside it, and on production a new or changed limit needs a ticked box."
-              ]
-            },
-            {
-              "title": "This month's budget thresholds",
-              "steps": [
-                "Role needed: Superadministrator. An Administrator sees the budget and what the site is doing, but does not change the thresholds.",
-                "«Settings» → «Costs» → «This month's budget» → «Save the thresholds».",
-                "The thresholds say at what share of the monthly limit the site turns amber and red and brakes itself. One set too low brakes it for nothing; one set too high lets it reach the limit, and then Neon stops the database."
+                "“On demand” is the default — the site looks in the database only when it has something to do. A longer interval delays every hand-over of a waiting-list place and every email the jobs send."
               ]
             },
             {
@@ -11489,7 +11476,7 @@
         "title": "YouTube poster",
         "intro": "An A4 poster with a QR code to the club's YouTube channel.",
         "codeTo": "The code leads to {address}.",
-        "unset": "The club's YouTube address is not set: it goes in CLUB_YOUTUBE_URL, in the Vercel project's variables, then redeploy.",
+        "unset": "The club's YouTube address is not set: it goes in CLUB_YOUTUBE_URL, in the Azure portal → the app → Settings → Environment variables.",
         "download": "Download the poster (PDF)",
         "kicker": "We're on",
         "brand": "YouTube",
@@ -15695,7 +15682,7 @@
       "EMAIL_DELIVERY_MODE": {
         "what": "How far a message actually goes once the outbox renders it. This is the guard between a test system and a stranger's inbox, and startup refuses any combination that would cross it.",
         "values": {
-          "capture": "Nothing is transmitted. Messages are held in memory — which on a deployed serverless host means they reach nobody at all, so registration looks broken to anyone but a developer.",
+          "capture": "Nothing is transmitted. Messages are held in the server's memory, so on a deployed site they reach nobody at all and registration looks broken to anyone but a developer.",
           "allowlist": "Real delivery, but only to the addresses in EMAIL_ALLOWLIST; everything else is captured. This is what a Mailgun sandbox domain is, and it is how a small closed group tests the whole journey safely.",
           "live": "Real delivery to whoever registered. Permitted only when APP_ENV is production; stating it anywhere else fails at startup."
         }
@@ -15722,11 +15709,11 @@
       },
       "captureOnServerless": {
         "title": "Capture mode delivers nothing on a deployed environment",
-        "body": "On serverless, messages held in memory vanish with the process, so anyone not on the allowlist registers and hears nothing. Only allowlist with a real provider completes a registration."
+        "body": "Messages held in memory vanish when the server restarts, so anyone not on the allowlist registers and hears nothing. Only allowlist with a real provider completes a registration."
       },
       "schedulerFloor": {
         "title": "The cadence of the scheduled jobs",
-        "body": "Vercel Hobby runs once a day, so the jobs start from GitHub Actions and an external pinger, with JOB_SECRET. A late run delays a message but never overbooks an event."
+        "body": "The site does not start its own jobs: an external pinger calls them and GitHub Actions is the backstop, both with JOB_SECRET. A late run delays a message but never overbooks an event."
       },
       "hobbyCapPause": {
         "title": "Exceeding a Hobby cap pauses the feature for 30 days",
@@ -15738,7 +15725,7 @@
       },
       "statementTimeout": {
         "title": "statement_timeout 10s and idle_in_transaction_session_timeout 30s",
-        "body": "Set by this application on the pool, not by Neon: no unbounded query can hold a Vercel function for 300 seconds. The connection has no timeout, so the database has time to wake."
+        "body": "Set by this application on its own connections: no unbounded query can keep the server and the database busy. Opening the connection has no timeout, so the database has time to start."
       }
     },
     "docs": {
@@ -15769,6 +15756,10 @@
       "unavailable": "Not configured: set VERCEL_API_TOKEN and VERCEL_PROJECT_ID in the project's variables. The steps are on /admin/tasks.",
       "failed": "Vercel did not answer: {reason}.",
       "builds": "Builds this month, on this project: {builds} ({branches})."
+    },
+    "hosting": {
+      "title": "Hosting and the database",
+      "costsLink": "What is left of the Azure credit: Settings → Costs."
     },
     "neon": {
       "title": "Database (Neon)",
