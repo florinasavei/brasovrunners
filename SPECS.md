@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.13-2026-12-27 -->
+<!-- PROJECT_BASELINE: BR-V6.14-2026-12-28 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.13-2026-12-27`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.14-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -4170,6 +4170,7 @@ When nothing needs changing, the page says "nothing to change" and no audit row 
 44. Given a build with `BUILD_STANDALONE=1`, then Next packs its own server, every answer carries `Strict-Transport-Security` for two years, an answer at any host but `APP_BASE_URL`'s also carries `X-Robots-Tag: noindex, nofollow`, and a build that is not told `APP_BASE_URL` is refused; given a build without it, then nothing of this is there (2026-12-22, `DECISIONS.md` §1127).
 45. Given an event's square picture (`/share-image`), when it is asked twice, then the second answer is the kept copy, as for the Open Graph one, and a save of the event expires it. Given several pictures asked for at once, the event's two, race numbers or badges, then one is drawn at a time over the whole server: one that fails keeps nobody waiting, and one that hangs holds its turn for thirty seconds at most (2026-12-23, `DECISIONS.md` §1129).
 46. Given a site on Azure App Service with `AUTH_TRUST_HOST=true` and no `AUTH_URL`, when a staff member signs in at the site's public address or at the server's own (`WEBSITE_HOSTNAME`), then the provider is told, and sends them back to, the address they opened; a request that names any other host is taken for the public address, and nothing else in it changes; with `AUTH_URL` set, or on any other host, everything is as before. Verification: unit `tests/unit/staff/sign-in-address.test.ts`, `tests/unit/scripts/infra.test.ts` (2026-12-24, `DECISIONS.md` §1133).
+47. Given a public page whose read of the database gets neither an answer nor an error, when fifteen seconds have passed, then the database counts as away and the page is served as criterion 8 says; given a file of the bucket that does not come, or stops in the middle, when ten seconds have passed, then it reads as a file that is not there and the page is drawn without it. Verified by `tests/unit/public-cache/cache.test.ts` and `tests/unit/media/bucket-patience.test.ts` (2026-12-28, `DECISIONS.md` §1148).
 
 **Verification:** integration `hosting/portability.test.ts`; deployment checklist
 

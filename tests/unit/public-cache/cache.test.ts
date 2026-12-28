@@ -48,10 +48,11 @@ vi.mock("next/server", () => ({
 }));
 
 const { revalidateTag, unstable_cache } = await import("next/cache");
-const { publicRead, revalidatePublicContent, PUBLIC_CACHE_CEILING_SECONDS, SECOND_EXPIRY, SECOND_EXPIRY_DELAY_MS } = await import("@/modules/public-cache/cache");
+const { publicRead, READ_PATIENCE_MS, revalidatePublicContent, PUBLIC_CACHE_CEILING_SECONDS, SECOND_EXPIRY, SECOND_EXPIRY_DELAY_MS } = await import("@/modules/public-cache/cache");
 const { forgetLastGood, readWithLastGood } = await import("@/modules/resilience/last-good");
 const { forgetMissRefreshes, pendingMissRefreshes, READ_AFTER_WRITE_MS } = await import("@/modules/public-cache/miss-refresh");
-const { ColdMissError } = await import("@/modules/resilience/breaker");
+const { ColdMissError, resetBreaker } = await import("@/modules/resilience/breaker");
+const { isDatabaseAwayError } = await import("@/modules/resilience/domain/database-away");
 
 /**
  * Run what `after()` was handed, as Next does once the response is out — on a fake clock, so a
@@ -178,6 +179,32 @@ describe("§333 publicRead", () => {
       const load = vi.fn().mockRejectedValueOnce(new Error("neon is asleep")).mockResolvedValueOnce("rows");
       await expect(publicRead(["x"], ["events"], load)).rejects.toThrow("neon is asleep");
       expect(await publicRead(["x"], ["events"], load)).toBe("rows");
+    });
+
+    /*
+      BR-REQ-101-01 criterion 8 (§1148): a query on a connection that died has neither an answer nor an error. Everybody who opens a page
+      waits for its one drawing, so without an end of its own the wait was theirs too: a quarter of an hour, on 2026-12-28.
+    */
+    it("gives up on an answer that never comes, and the page falls back as when the database is away", async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      try {
+        await readWithLastGood("event:ro:crosul", async () => "the saved page");
+        const page = readWithLastGood("event:ro:crosul", () => publicRead(["events.by-slug", "ro", "crosul"], ["events"], () => new Promise<string>(() => undefined)));
+        await vi.advanceTimersByTimeAsync(READ_PATIENCE_MS);
+        expect(await page).toMatchObject({ value: "the saved page", freshness: "stale" });
+
+        resetBreaker();
+        const said = expect(publicRead(["other"], ["events"], () => new Promise(() => undefined))).rejects.toSatisfy(isDatabaseAwayError);
+        await vi.advanceTimersByTimeAsync(READ_PATIENCE_MS);
+        await said;
+
+        resetBreaker();
+        await publicRead(["quick"], ["events"], async () => "rows");
+        expect(vi.getTimerCount(), "an answer in time leaves no clock running").toBe(0);
+      } finally {
+        vi.useRealTimers();
+        resetBreaker();
+      }
     });
   });
 });

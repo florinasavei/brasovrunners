@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.14-2026-12-28
+
+- **No page loads for ever** — a public page waits at most fifteen seconds for the database and ten for a file, then shows its last good copy and asks again a minute later. After the release of 28 December one page had answered nobody for a quarter of an hour. §1148.
 ## BR-V6.13-2026-12-27
 
 - **What a search engine reads of the site** — Google is told the club's name instead of showing the bare domain; the Romanian and the English pages link each other directly; every later date of a weekly run says its day in its title; the gallery's albums are in the page itself; albums and legal texts have a description; «Despre noi» and «Unelte» are shared with a picture; a weekly run's album leads to the run's own page; after a release every page is opened once, so no visitor waits for it to be made; and on a phone the note about cookies is three short lines, so a page counts as shown at 0.9 seconds and not at 4. §1147.
