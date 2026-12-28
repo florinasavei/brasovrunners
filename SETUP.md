@@ -2578,9 +2578,10 @@ enter them; **only the Administrator and the Superadministrator make them public
    the list and the results, withdrawn the same way, and the name then leaves the ranking too), that everyone else is
    «Participant #numărul de concurs» without a name — **and so is anyone who registered under an older notice, which said «Rezultate cu
    nume nu publicăm încă», whatever they ticked** (the §421 rule the public list's states already follow: a tick given then agreed to a list,
-   not to a ranking by name) — that the ranking closes with the public list in the same period, and where the data stays (section 7:
-   three years from the race, with its registrations). The lawyer reads, first: the legitimate interest for the unticked rows
-   (art. 6(1)(f)); naming the earlier registrants is **not** a default — it would be the owner's separate decision, asking them by email first.
+   not to a ranking by name) — that the names leave the ranking with the public list, in the same period, while the ranking itself stays on
+   the race's page by race number alone (`{{resultsByNumber}}`, §NNN), and where the data stays (section 7: three years from the race,
+   with its registrations). The lawyer reads, first: the legitimate interest for the unticked rows and for the ranking that stays without
+   names (art. 6(1)(f)); naming the earlier registrants is **not** a default — it would be the owner's separate decision, asking them by email first.
    **Approve the terms from the template in the same sitting**: the older terms promised «te vom întreba separat» before a named result,
    and their sentence now says the ranking is published only after the race and only on the notice's terms, naming `{{results}}` too.
    Until a notice **and** terms naming `{{results}}` are in force in **both** languages, ticking «Clasamentul e public pe pagina
@@ -2629,11 +2630,17 @@ enter them; **only the Administrator and the Superadministrator make them public
    the staff's record of their agreement stands (step 3), and otherwise appears as «Participant #număr». **What the event's page shows, and when.** Under «Cine vine» a card **«Clasament»**
    (`#clasament`, open when the page opens) with one row per result: the place, the race number, the name or «Participant #număr», the time (the chip
    time in a line under it, when you typed one) and the category with the place in it; the runners who did not finish come last, with «Abandon»,
-   «Neprezentat» or «Descalificat» and no place. A line says when it was published (the start, when it was ticked before it) and until when it stays on the page (the day and the hour) — the same period as the public
-   list, counted from the end of the race («Setări» → «Termene»). A visitor can tick a category or type part of a race number to narrow the table
+   «Neprezentat» or «Descalificat» and no place. A line says when it was published (the start, when it was ticked before it) and another until when the names stay on the page (the day and the hour) — the same period as the public
+   list, counted from the end of the race («Setări» → «Termene»). **After it the ranking stays, without names** (§NNN): every row reads «Participant
+   #număr», with no Strava link and no «Comentariu public», until three years from the race — as long as the privacy notice in force names
+   `{{resultsByNumber}}` beside `{{results}}` in both languages. A notice approved before §NNN says that the whole ranking closes with the list,
+   so under it the card and the chip leave the site then, and «Clasament» in the backoffice says **«Nu mai e pe site»**: approve the notice from
+   the template («Documente legale» → the «GDPR» card → «Regenerează din șablon») and an older race's ranking comes back by itself, by number.
+   A visitor can tick a category or type part of a race number to narrow the table
    (the table shows every row without a script). The card appears **only while all of these hold** — the tick is on, the race has started, the notice and
    the terms in force name `{{results}}` in both languages, **the race's start hour was announced** (a race still saved with «Ora se anunță» has no
-   start for the public pages, so it shows no «Clasament» and no chip, whatever the tick says), **at least one result is saved** and the period has not passed —
+   start for the public pages, so it shows no «Clasament» and no chip, whatever the tick says), **at least one result is saved** and the period has not passed
+   (or the notice in force keeps the ranking by number) —
    and otherwise the page has no heading and no sentence about it at all. On the events listing, a finished race's card wears a **«Clasament»** chip that leads to it. Taking the tick off removes both at once.
    Not built, to be decided later: an email to each runner with their result, result columns in the registrations Excel, and a timing provider.
    **The race's editor reminds you:** once the race is over and the results are not public, its «De făcut pentru pagina evenimentului» lists

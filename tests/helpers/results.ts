@@ -97,13 +97,15 @@ let nextVersion = 1;
 /**
  * Puts a privacy notice in force, both languages: the platform's template as it is, or with `{{results}}` taken out (what an older notice
  * reads like). `resultsNameAsk` adds a paragraph naming `{{resultsNameAsk}}` (§879) — what the club's amended text would carry; the
- * platform's template does not name it.
+ * platform's template does not name it. `resultsByNumber: false` takes `{{resultsByNumber}}` out (§NNN): a notice approved before it,
+ * under which the whole ranking closes with the public list.
  */
-export async function approvePrivacyNotice(db: TestDatabase, options: { results: boolean; resultsNameAsk?: boolean }) {
-  const strip = (body: LegalDocumentBody) => JSON.parse(JSON.stringify(body).split("{{results}}").join("")) as LegalDocumentBody;
+export async function approvePrivacyNotice(db: TestDatabase, options: { results: boolean; resultsNameAsk?: boolean; resultsByNumber?: boolean }) {
+  const strip = (body: LegalDocumentBody, field: string) => JSON.parse(JSON.stringify(body).split(field).join("")) as LegalDocumentBody;
   const ask = (body: LegalDocumentBody): LegalDocumentBody =>
     options.resultsNameAsk ? { ...body, sections: [...body.sections, { heading: "Clasament", paragraphs: ["{{resultsNameAsk}}"] }] } : body;
-  const base = options.results ? { ro: privacyNoticeRo, en: privacyNoticeEn } : { ro: strip(privacyNoticeRo), en: strip(privacyNoticeEn) };
+  const older = [...(options.results ? [] : ["{{results}}"]), ...(options.resultsByNumber === false ? ["{{resultsByNumber}}"] : [])];
+  const base = { ro: older.reduce(strip, privacyNoticeRo), en: older.reduce(strip, privacyNoticeEn) };
   const bodies = { ro: ask(base.ro), en: ask(base.en) };
   const translations = [
     { locale: "ro" as const, title: "Nota de confidențialitate", body: bodies.ro },
@@ -146,8 +148,8 @@ export async function approveTerms(db: TestDatabase, options: { results: boolean
 }
 
 /** What the club must have approved before an Administrator can publish: the notice and the terms, both naming the results. */
-export async function approveResultsTexts(db: TestDatabase) {
-  await approvePrivacyNotice(db, { results: true });
+export async function approveResultsTexts(db: TestDatabase, options: { resultsByNumber?: boolean } = {}) {
+  await approvePrivacyNotice(db, { results: true, ...options });
   await approveTerms(db, { results: true });
 }
 

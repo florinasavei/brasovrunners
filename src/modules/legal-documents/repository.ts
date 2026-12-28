@@ -45,6 +45,7 @@ import {
   describesSiteVisits,
   describesVisitPlaces,
   describesResults,
+  describesResultsByNumber,
   describesResultsNameAsk,
   describesRsvp,
   describesRsvpAsk,
@@ -398,6 +399,16 @@ export async function noticeDescribesVolunteers<T extends Record<string, unknown
 export async function noticeDescribesResults<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesResults(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force says that a race's ranking stays on its page by race number once the names have left (§NNN,
+ * `describesResultsByNumber`) — in every language. For «Clasament» in the backoffice; the public pages read the cached twin
+ * (`cachedResultsByNumberDescribed`).
+ */
+export async function noticeDescribesResultsByNumber<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesResultsByNumber(notice.body));
 }
 
 /**

@@ -91,6 +91,7 @@ import {
   describesPromotionalMaterialsShared,
   describesRaffle,
   describesResults,
+  describesResultsByNumber,
   describesResultsNameAsk,
   describesRsvp,
   describesRsvpAsk,
@@ -621,7 +622,7 @@ export async function cachedFirstResultsNameAskNoticeVersion(): Promise<number |
  * The key carries every input that decides the answer — the event, the club's period, the two notices' verdicts, the version
  * below which nobody is named and the one below which a yes asked since names nobody (§879) — so an approval or a change of "Termene" reads a new entry, never an old one. The clock is **not**
  * in it: the entry is made at a request, and the page checks `closesAt` against its own `now` again (a date passing is no write),
- * holding itself until then (`resultsClockInstants`).
+ * holding itself until then (`resultsClockInstants`) and taking the names off an entry made before it (§NNN).
  */
 export async function cachedPublicEventResults(
   eventId: string,
@@ -629,6 +630,7 @@ export async function cachedPublicEventResults(
     deadlines: Pick<Deadlines, "publicListDays">;
     noticeDescribes: boolean;
     termsDescribe: boolean;
+    staysByNumber: boolean;
     firstResultsNoticeVersion: number | null;
     firstResultsNameAskNoticeVersion: number | null;
   },
@@ -640,6 +642,7 @@ export async function cachedPublicEventResults(
       gates.deadlines.publicListDays,
       gates.noticeDescribes ? "notice" : "no-notice",
       gates.termsDescribe ? "terms" : "no-terms",
+      gates.staysByNumber ? "stays-by-number" : "closes",
       gates.firstResultsNoticeVersion ?? "none",
       gates.firstResultsNameAskNoticeVersion ?? "none",
     ],
@@ -831,6 +834,16 @@ export async function cachedVolunteersDescribed(now: Date): Promise<boolean> {
 export async function cachedResultsDescribed(now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesResults(notice.body));
+}
+
+/**
+ * Whether a race's ranking stays on its page by race number once the names have left with the public list (§NNN): the notice in force says
+ * so (`describesResultsByNumber`), in every language, so an approval brings an older race's ranking back and a newer notice without it
+ * closes it again. `noticeDescribesResultsByNumber` is the uncached twin «Clasament» asks.
+ */
+export async function cachedResultsByNumberDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesResultsByNumber(notice.body));
 }
 
 /**

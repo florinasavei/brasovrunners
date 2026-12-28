@@ -1622,6 +1622,14 @@ below exists because of that (BR-BUS-039, BR-REQ-039-01).
   named does not change; «Clasament»
   says why a line is «Participant #…» from the same input (`domain/public-name-reason.ts`, one rule with
   `publicResultName`);
+- a race's names leave its results with the public list's period, and the ranking stays on the page by
+  race number alone (§NNN, the owner, 2026-12-28): every row «Participant #bib», with no name, no Strava
+  link and no «Comentariu public», whatever was ticked and whatever «Toate numele» says, until three
+  years from the start — **only while** the privacy notice in force names `{{resultsByNumber}}` beside
+  `{{results}}` in every language (`describesResultsByNumber`). Under any other notice the whole ranking
+  closes with the list, as that notice says. One function decides it for the section, the chip, the read
+  and the backoffice (`results/domain/results-open.ts#resultsShownAt`), and an answer cached before the
+  closing loses its names when it is drawn after it (`withoutNames`);
 - a race's elite runners (§910, the owner, 2026-11-04: per elite, «Apare în clasament» and «Apare pe
   site»): a registration marked «Elită» (§897) is named by its own tick and nothing else — the
   Administrator's «Apare pe site» on it only hides. Unticked (`registrations.elite_hidden_from_site`,

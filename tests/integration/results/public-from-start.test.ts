@@ -204,7 +204,7 @@ describe("§985 from the start, every stored row — and live while the race run
     const html = await section(new Date(RACE_STARTS_AT.getTime() + 3_600_000));
     const published = /data-testid="results-published"[^>]*>([^<]*)</.exec(html)![1];
     // 21 November 2026, 09:00 in Brașov — the start — and never the 19th, the day of the tick.
-    expect(published).toMatch(/^Publicat .*21 nov\. 2026, la 09:00 · rămâne pe pagină până /);
+    expect(published).toMatch(/^Publicat .*21 nov\. 2026, la 09:00$/);
     expect(published).not.toContain("19 nov.");
   });
 

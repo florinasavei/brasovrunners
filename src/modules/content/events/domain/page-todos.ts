@@ -144,7 +144,8 @@ function isOver(event: PageTodoEvent, now: Date): boolean {
  * «Cursa s-a terminat și clasamentul nu e publicat» (§809): the one row an event that is over still has. A race — the only type that
  * takes results — that was published on the site, is not cancelled or archived, whose date and time are announced, whose end has
  * passed (a race saved without an end is over a day after it starts: the start is the meeting time, not the finish), whose results are
- * not on the page, and whose period has not closed (after it `readPublicEventResults` shows nothing, so publishing would change nothing).
+ * not on the page, and whose period has not closed (after it the names are gone and the page shows the ranking by race number at most,
+ * §NNN: nobody is waiting for it any more).
  * It is high: the people who ran are waiting for it. It links to the results page, not to a card (`page-results`).
  */
 function resultsOverdue(event: PageTodoEvent, context: PageTodoContext): boolean {

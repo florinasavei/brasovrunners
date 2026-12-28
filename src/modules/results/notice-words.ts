@@ -23,7 +23,18 @@ export function resultsNameAskClause(locale: string): string {
   return locale === "en" ? `“${en.Registrations.resultsName.label}”` : `„${ro.Registrations.resultsName.label}”`;
 }
 
+/**
+ * What the privacy notice's `{{resultsByNumber}}` becomes (§NNN): what the ranking prints in a name's place, quoted, in that language —
+ * „Participant #numărul de concurs” / “Participant #race number” — the page's own label (`Event.results.anonymous`) around the public
+ * list's own words for the number.
+ */
+export function resultsByNumberClause(locale: string): string {
+  const { results, startList } = (locale === "en" ? en : ro).Event;
+  const label = results.anonymous.replace("{bib}", startList.columnNumberFull);
+  return locale === "en" ? `“${label}”` : `„${label}”`;
+}
+
 /** The notice's merge values, beside the other features' on the legal pages. */
-export function resultsMergeValues(locale: string): { results: string; resultsNameAsk: string } {
-  return { results: resultsClause(locale), resultsNameAsk: resultsNameAskClause(locale) };
+export function resultsMergeValues(locale: string): { results: string; resultsNameAsk: string; resultsByNumber: string } {
+  return { results: resultsClause(locale), resultsNameAsk: resultsNameAskClause(locale), resultsByNumber: resultsByNumberClause(locale) };
 }

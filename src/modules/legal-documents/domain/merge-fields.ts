@@ -143,6 +143,18 @@ export const RESULTS_MERGE_FIELD = "results";
 export const RESULTS_NAME_ASK_MERGE_FIELD = "resultsNameAsk";
 
 /**
+ * The privacy notice's marker for a ranking that stays on the race's page without names (§NNN; the owner, 2026-12-28, the ranking of the
+ * anniversary run gone from its page thirty days after it: «de ce ai scos clasamentul de aici boss??»). Filled, when the notice is shown,
+ * with what stands in a name's place, quoted (`results/notice-words.ts`) — „Participant #numărul de concurs” / “Participant #race
+ * number” — in the sentence that says the names leave with the public list and the ranking stays, by number, as long as the results do.
+ *
+ * A marker of its own and not `{{results}}`, for the gate's sake (§823): every notice approved before it says that the whole ranking
+ * closes with the public list, so it goes on closing until the notice in force names both in every language
+ * (`describesResultsByNumber`).
+ */
+export const RESULTS_BY_NUMBER_MERGE_FIELD = "resultsByNumber";
+
+/**
  * The privacy notice's marker for the answer «Vin!» on a turn-up event (§811, «Vin!» part 1; the owner, 2026-10-18:
  * «how do I mark myself as "Going"?»). The same two-in-one as the results above: filled, when the notice is shown, with
  * the answer's own name, quoted (`rsvp/notice-words.ts`) — «Vin!» / “I'm coming!” — in the paragraph that says what the
@@ -687,6 +699,7 @@ export const MERGE_FIELDS = [
   LIST_NUMBERS_MERGE_FIELD,
   RESULTS_MERGE_FIELD,
   RESULTS_NAME_ASK_MERGE_FIELD,
+  RESULTS_BY_NUMBER_MERGE_FIELD,
   RSVP_MERGE_FIELD,
   RSVP_ASK_MERGE_FIELD,
   RSVP_ASK_ANSWERERS_MERGE_FIELD,
@@ -892,6 +905,15 @@ export function describesResults(body: unknown): boolean {
  */
 export function describesResultsNameAsk(body: unknown): boolean {
   return mergeFieldsIn(body).has(RESULTS_NAME_ASK_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice says that a race's ranking stays on its page by race number once the names have left it (§NNN): it names
+ * `{{resultsByNumber}}` and the results themselves. Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesResultsByNumber(body: unknown): boolean {
+  const fields = mergeFieldsIn(body);
+  return fields.has(RESULTS_MERGE_FIELD) && fields.has(RESULTS_BY_NUMBER_MERGE_FIELD);
 }
 
 /**

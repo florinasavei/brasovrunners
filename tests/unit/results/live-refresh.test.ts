@@ -94,11 +94,25 @@ describe("§985 the island from the event's row alone: the tick as saved, a race
 });
 
 describe("§985 «Public de la start»", () => {
+  const ticked = { resultsPublished: true, startsAt: STARTS, endsAt: ENDS };
+  const deadlines = { publicListDays: 30 };
+
   it("says the tick is off, on and waiting for the start, or on and showing", () => {
-    expect(resultsPublishState({ resultsPublished: false, startsAt: STARTS }, new Date(STARTS.getTime() - HOUR))).toBe("off");
-    expect(resultsPublishState({ resultsPublished: false, startsAt: STARTS }, ENDS)).toBe("off");
-    expect(resultsPublishState({ resultsPublished: true, startsAt: STARTS }, new Date(STARTS.getTime() - 1))).toBe("fromStart");
-    expect(resultsPublishState({ resultsPublished: true, startsAt: STARTS }, STARTS)).toBe("on");
+    expect(resultsPublishState({ ...ticked, resultsPublished: false }, new Date(STARTS.getTime() - HOUR), deadlines, true)).toBe("off");
+    expect(resultsPublishState({ ...ticked, resultsPublished: false }, ENDS, deadlines, true)).toBe("off");
+    expect(resultsPublishState(ticked, new Date(STARTS.getTime() - 1), deadlines, true)).toBe("fromStart");
+    expect(resultsPublishState(ticked, STARTS, deadlines, true)).toBe("on");
+  });
+
+  it("says, once the public list's period is over (§NNN), that the ranking is there by number alone, or no longer on the site", () => {
+    const closes = new Date(ENDS.getTime() + 30 * 24 * HOUR);
+    for (const stays of [true, false]) expect(resultsPublishState(ticked, closes, deadlines, stays)).toBe("on");
+    const after = new Date(closes.getTime() + 1);
+    expect(resultsPublishState(ticked, after, deadlines, true)).toBe("byNumber");
+    expect(resultsPublishState(ticked, after, deadlines, false)).toBe("over");
+    expect(resultsPublishState({ ...ticked, resultsPublished: false }, after, deadlines, true)).toBe("off");
+    // Three years from the start the results themselves end, under any notice.
+    expect(resultsPublishState(ticked, new Date("2029-11-21T07:00:00.000Z"), deadlines, true)).toBe("over");
   });
 
   it("names the start as the moment the results have been on the page since, when the tick came before it", () => {

@@ -43,10 +43,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // beside Microsoft in section 6.
   // And on purpose again (§1145): the club's private archive of photographs — a paragraph in section 4, its place beside Microsoft in
   // section 6, when a deleted one is gone in section 7.
+  // And on purpose again (§NNN): a race's ranking stays on its page by race number once the names have left with the public list
+  // (`{{resultsByNumber}}`) — the sentences in section 4, its period in section 7, the right to object in section 8.
   PRIVACY_NOTICE: {
-    ro: "7b936b3bd72e59ab5b993d708828637135a4003714f74da4fc20fc4357329d1c",
-    en: "145336f9163df003807cde420058f2a3aa5d5a1422c5fa49204ae58879e46466",
-    both: "d2c1608bc643c5ff0c45e45b8160dd8b7871fb33a89cba6e6157106a06874621",
+    ro: "d1b6b6e787feb99ea93cc31b4108cea0bf8ed81ecc0c0ae2ffdbff018dc508fc",
+    en: "3dc3c10f6fffee935650191f9beaa10ddcc120daf024bf0580109cbfccc19013",
+    both: "1e4b285422323f2e2524c7bccb139bd619534884aee6e8b2a3a89345840d5b51",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

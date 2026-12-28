@@ -1,3 +1,6 @@
+import type { Deadlines } from "@/modules/deadlines/domain/deadlines";
+import { resultsShownAt } from "./results-open";
+
 /**
  * «Public de la start» (§985; the owner, 2026-11-18, choosing «public from the start»): the Administrator may tick «Clasamentul e public
  * pe pagina evenimentului» before the race, and the site shows nothing until the race starts — the section, the listing's chip, the
@@ -5,12 +8,22 @@
  * is saved. Pure, so «Clasament» and the public section say the same about it.
  */
 
-/** What «Clasament» says of the tick: off, on and waiting for the start, or on and showing (from the start until the period ends). */
-export type ResultsPublishState = "off" | "fromStart" | "on";
+/**
+ * What «Clasament» says of the tick: off; on and waiting for the start; on and showing, from the start until the public list's period
+ * ends; and, after it, on by race number alone or no longer on the site, as the notice in force says (`resultsShownAt`, §NNN).
+ */
+export type ResultsPublishState = "off" | "fromStart" | "on" | "byNumber" | "over";
 
-export function resultsPublishState(event: { resultsPublished: boolean; startsAt: Date }, now: Date): ResultsPublishState {
+export function resultsPublishState(
+  event: { resultsPublished: boolean; startsAt: Date; endsAt: Date | null },
+  now: Date,
+  deadlines: Pick<Deadlines, "publicListDays">,
+  staysByNumber: boolean,
+): ResultsPublishState {
   if (!event.resultsPublished) return "off";
-  return now.getTime() < event.startsAt.getTime() ? "fromStart" : "on";
+  if (now.getTime() < event.startsAt.getTime()) return "fromStart";
+  const shown = resultsShownAt(event, now, deadlines, staysByNumber);
+  return shown === "named" ? "on" : (shown ?? "over");
 }
 
 /**

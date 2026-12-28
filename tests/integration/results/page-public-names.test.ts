@@ -11,7 +11,7 @@ import type { PostedResultRow } from "@/modules/results/rows";
 import { withClientWords } from "../../helpers/client-words";
 import { atTheClock } from "../../helpers/clock";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
-import { AFTER_THE_RACE, approvePrivacyNotice, approveResultsTexts, createRace, person, RACE_STARTS_AT, registerRunner, resetNoticeCounter } from "../../helpers/results";
+import { A_YEAR_AFTER, AFTER_THE_RACE, approvePrivacyNotice, approveResultsTexts, createRace, person, RACE_STARTS_AT, registerRunner, resetNoticeCounter } from "../../helpers/results";
 
 /**
  * §985 — «Clasament» says why a line is «Participant #…», how many the site names, what «Loc» is, and «Public de la start»
@@ -293,6 +293,59 @@ describe("§985 «Public de la start» on the publish card", () => {
     expect(html).toContain('data-testid="results-publish-not-started"');
     expect(html).not.toContain('data-testid="results-from-start-chip"');
     expect(text(html)).toContain("Poți bifa de pe acum: pe site, clasamentul apare de la start, sâm., 21 nov. 2026, la 09:00, pe măsură ce sosesc alergătorii.");
+  });
+});
+
+describe("§NNN once the public list's period is over", () => {
+  it("says «Public, fără nume» and since when, and shows every line as the site does: by number, with no reason under it", async () => {
+    await field();
+    await approveResultsTexts(db);
+    await setResultsPublished(db, admin, raceId, true, AFTER_THE_RACE);
+    // Inside the period: as before, and nothing said about names leaving.
+    const open = await render();
+    expect(chipText(open, "results-published-chip")).toBe("Public");
+    expect(open).not.toContain('data-testid="results-names-left"');
+    const html = await render(A_YEAR_AFTER);
+    expect(chipText(html, "results-published-chip")).toBe("Public, fără nume");
+    const card = html.slice(html.indexOf('data-testid="results-publish"'));
+    expect(text(card)).toMatch(/Din lun\., 21 dec\. 2026, pe site fiecare alergător apare doar cu numărul de concurs, fără nume\./);
+    for (const bib of [101, 102, 103, 104, 105, 106]) {
+      expect(lineText(html, bib), String(bib)).toContain(`Pe site: Participant #${bib}`);
+      expect(reasonOf(html, bib), String(bib)).toBeNull();
+    }
+    expect(typedReasons(html)).toEqual([]);
+    expect(chipText(html, "results-named-count")).toBe("Cu nume pe site: 0 din 8");
+  });
+
+  it("says «Nu mai e pe site» under a notice that closes the ranking with the list, how it comes back, and where", async () => {
+    await field();
+    await approveResultsTexts(db, { resultsByNumber: false });
+    await setResultsPublished(db, admin, raceId, true, AFTER_THE_RACE);
+    const html = await render(A_YEAR_AFTER);
+    expect(chipText(html, "results-published-chip")).toBe("Nu mai e pe site");
+    const alert = html.slice(html.indexOf('data-testid="results-names-left"'), html.indexOf('data-testid="results-publish-form"'));
+    expect(text(alert)).toMatch(/Din lun\., 21 dec\. 2026, clasamentul nu mai e pe site: s-a încheiat perioada listei publice\. Revine cu numere de concurs în loc de nume, când clubul aprobă nota de confidențialitate nouă, din șablon\./);
+    expect(alert).toMatch(/href="[^"]*\/admin\/legal"/);
+    const en = await render(A_YEAR_AFTER, "en");
+    expect(chipText(en, "results-published-chip")).toBe("No longer on the site");
+    expect(text(en)).toContain("the public list's period is over. They come back by race number, without names, once the club approves the new privacy notice from the template.");
+  });
+
+  it("promises nothing back past the three years the results are kept: «Nu mai e pe site», and no sentence about a notice", async () => {
+    await field();
+    await approveResultsTexts(db);
+    await setResultsPublished(db, admin, raceId, true, AFTER_THE_RACE);
+    const html = await render(new Date("2029-11-21T07:00:00.000Z"));
+    expect(chipText(html, "results-published-chip")).toBe("Nu mai e pe site");
+    expect(html).not.toContain('data-testid="results-names-left"');
+  });
+
+  it("says «Nepublic» as before for a ranking nobody ticked, whatever the calendar says", async () => {
+    await field();
+    await approveResultsTexts(db);
+    const html = await render(A_YEAR_AFTER);
+    expect(chipText(html, "results-published-chip")).toBe("Nepublic");
+    expect(html).not.toContain('data-testid="results-names-left"');
   });
 });
 

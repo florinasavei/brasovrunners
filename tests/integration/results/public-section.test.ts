@@ -22,10 +22,12 @@ import { A_YEAR_AFTER, AFTER_THE_RACE, approvePrivacyNotice, approveResultsTexts
  * listing's card wears, from a real database (PGlite) through the public cache's read-through outside a Next server:
  *
  * - the section in Romanian and in English: named and «Participant #bib» rows, the chip time under the time, the three who did not
- *   finish at the end with their words and no place, the «Publicat la … până la …» line, the stacked phone shape's words (`data-label`);
+ *   finish at the end with their words and no place, the «Publicat …» line and the one about the names, the stacked phone shape's words
+ *   (`data-label`);
  * - the name rule is the read's, unchanged: an unticked runner and one the club typed are never named;
  * - nothing at all — no heading, no «în curând» — when it is not published, when the notice or the terms do not describe it, after the
  *   period, and for a group run; before the race nothing to see either — only, on a ticked race, the live clock, hidden (§985);
+ * - after the period, under a notice that says the ranking stays (§NNN): the same rows with no name, by race number, for three years;
  * - the chip: which of a page's events get one, and what the card draws with it.
  */
 const messages = { ro, en };
@@ -85,7 +87,7 @@ vi.mock("@/i18n/navigation", () => {
 
 const { default: ResultsSection } = await import("@/modules/results/ui/ResultsSection");
 const { default: EventCard } = await import("@/modules/events/ui/EventCard");
-const { eventsWithResultsChip } = await import("@/modules/results/public-page");
+const { eventsWithResultsChip, readEventResultsForPage } = await import("@/modules/results/public-page");
 const { anonymousResultLabel } = await import("@/modules/results/domain/public-name");
 const { saveEventResults, setResultDistance, setResultPublicNote, setResultsAllNames, setResultsPublished } = await import("@/modules/results/results");
 
@@ -118,7 +120,7 @@ const typed = (index: number, over: Partial<PostedResultRow> = {}): PostedResult
  * club typed by hand 42:00, and Eli (ticked, DNF), Fost (ticked, DNS), Gigi (ticked, DSQ). The texts approved and the results published
  * the day after the race.
  */
-async function publishedRace(over: { texts?: boolean } = {}) {
+async function publishedRace(over: { texts?: boolean; resultsByNumber?: boolean } = {}) {
   await registerRunner(db, raceId, { name: "Ana Popescu", bibNumber: 101, sex: "FEMALE", birthDate: "1996-05-01" });
   await registerRunner(db, raceId, { name: "Bia Marin", bibNumber: 102, sex: "FEMALE", birthDate: "1985-03-10", ticked: false });
   await registerRunner(db, raceId, { name: "Dan Ionescu", bibNumber: 103, sex: "MALE", birthDate: "1996-11-21", ticked: false });
@@ -143,7 +145,7 @@ async function publishedRace(over: { texts?: boolean } = {}) {
     AFTER_THE_RACE,
   );
   if (over.texts !== false) {
-    await approveResultsTexts(db);
+    await approveResultsTexts(db, { resultsByNumber: over.resultsByNumber });
     await setResultsPublished(db, admin, raceId, true, AFTER_THE_RACE);
   }
 }
@@ -174,6 +176,9 @@ async function markup(node: ReactNode): Promise<string> {
   await stream.allReady;
   return withoutStyles(await new Response(stream).text());
 }
+
+/** The words of one of the section's lines, by its test id; null when it is not drawn. */
+const lineOf = (html: string, testId: string) => new RegExp(`data-testid="${testId}"[^>]*>([^<]*)<`).exec(html)?.[1] ?? null;
 
 /** The table's rows as the page drew them: number, place cell, name cell, time cell, category cell. */
 function rowsOf(html: string) {
@@ -250,17 +255,24 @@ describe("§809 «Clasament» on the event page — in Romanian", () => {
     expect(rows.find((row) => row.bib === 104)?.categoryText).toBe("Masculin, 30-39 ani");
   });
 
-  it("says when it was published and how long it stays, in the club's zone, and ends with the note about the tick", async () => {
+  it("says when it was published and until when the names stay, in the club's zone, and ends with the note about the tick", async () => {
     await publishedRace();
     const html = await section();
-    const line = /data-testid="results-published"[^>]*>([^<]*)</.exec(html)![1];
-    expect(line).toMatch(/^Publicat .+, la 12:00 · rămâne pe pagină până .+, la \d{2}:\d{2}$/);
     // 23 November 2026 at 12:00 in Brașov (UTC+2), and thirty days after the end of the race (the start, with no end saved).
-    expect(line).toContain("23 nov. 2026");
-    expect(line).toContain("12:00");
-    expect(line).toContain("21 dec. 2026");
+    expect(lineOf(html, "results-published")).toMatch(/^Publicat .*23 nov\. 2026, la 12:00$/);
+    expect(lineOf(html, "results-names-line")).toMatch(/^Numele rămân pe pagină până .*21 dec\. 2026, la 09:00; apoi fiecare alergător apare doar cu numărul de concurs\.$/);
     expect(html).toContain("Vreau să apar pe lista de participanți &amp; rezultate");
     expect(html).toContain("Participant #număr");
+  });
+
+  it("says, under a notice that closes the ranking with the list, how long all of it stays", async () => {
+    await publishedRace({ resultsByNumber: false });
+    const html = await section();
+    const line = lineOf(html, "results-published");
+    expect(line).toMatch(/^Publicat .+, la 12:00 · rămâne pe pagină până .+, la 09:00$/);
+    expect(line).toContain("23 nov. 2026");
+    expect(line).toContain("21 dec. 2026");
+    expect(lineOf(html, "results-names-line")).toBeNull();
   });
 
   it("has a column header for every cell, a stacked shape's word before the number and the time, and no caption for the eye", async () => {
@@ -331,7 +343,8 @@ describe("§809 «Clasament» on the event page — in English", () => {
     expect(rows.find((row) => row.bib === 101)?.time).toBe("0:50:00 Chip time: 0:49:58");
     expect(rows.find((row) => row.bib === 101)?.categoryText).toBe("Female, 30-39 · place 1");
     expect(rows.find((row) => row.bib === 900)?.categoryText).toBe("Men");
-    expect(/data-testid="results-published"[^>]*>([^<]*)</.exec(html)![1]).toMatch(/^Published .+ · on this page until .+/);
+    expect(lineOf(html, "results-published")).toMatch(/^Published .+ 2026/);
+    expect(lineOf(html, "results-names-line")).toMatch(/^The names stay on this page until .+; after that every runner appears only by race number\.$/);
     expect(html).toContain("I want to appear on the participants &amp; results list");
     expect(html).toContain("Search by number");
     for (const word of ["Place", "BIB", "Name", "Time", "Category"]) expect(html).toContain(`>${word}<`);
@@ -490,8 +503,8 @@ describe("§809 «Clasament» is absent, with no heading and no «în curând»,
     expect(await section()).toBe("");
   });
 
-  it("draws nothing to see before the race has started, and nothing once the public list's period is over", async () => {
-    await publishedRace();
+  it("draws nothing to see before the race has started, and nothing once the public list's period is over, under a notice that closes it with the list", async () => {
+    await publishedRace({ resultsByNumber: false });
     // Before the start: no heading, no row — only the live clock, hidden and armed to the start (§985).
     expect(await section(new Date(RACE_STARTS_AT.getTime() - 3_600_000))).toBe('<span hidden="" data-testid="results-live-quiet"></span>');
     expect(await section(A_YEAR_AFTER)).toBe("");
@@ -512,6 +525,74 @@ describe("§809 «Clasament» is absent, with no heading and no «în curând»,
   });
 });
 
+describe("§NNN the ranking stays by race number once the names have left with the public list", () => {
+  /** Thirty days after the start (no end saved): the last instant with names. */
+  const CLOSES = new Date(RACE_STARTS_AT.getTime() + 30 * 86_400_000);
+  const AFTER_CLOSING = new Date(CLOSES.getTime() + 1);
+  const NAMES = ["Ana Popescu", "Bia Marin", "Dan Ionescu", "Eli Vasile", "Fost Inscris", "Gigi Stan", "Ion Tastat"];
+  /** Everything of a row but its name. */
+  const unnamed = (html: string) => rowsOf(html).map((row) => [row.bib, row.status, row.category, row.place, row.time, row.categoryText]);
+
+  it("draws the same rows, every one «Participant #număr», and none of what could say who ran", async () => {
+    await publishedRace();
+    await db.update(registrations).set({ stravaActivityUrl: "https://www.strava.com/activities/123456" }).where(eq(registrations.bibNumber, 101));
+    await setResultPublicNote(db, admin, { eventId: raceId, bibNumber: 101, note: "campioana noastră" }, AFTER_THE_RACE);
+    const before = await section(CLOSES);
+    for (const shown of ["Ana Popescu", "strava.com/activities/123456", "campioana noastră"]) expect(before, shown).toContain(shown);
+    for (const at of [AFTER_CLOSING, A_YEAR_AFTER]) {
+      const after = await section(at);
+      expect(rowsOf(after).map((row) => row.name)).toEqual(rowsOf(after).map((row) => `Participant #${row.bib}`));
+      expect(unnamed(after)).toEqual(unnamed(before));
+      for (const gone of [...NAMES, "strava.com", "campioana noastră"]) expect(after, gone).not.toContain(gone);
+    }
+  });
+
+  it("says since when, still says when it was published, and no longer says that a tick shows a name", async () => {
+    await publishedRace();
+    const html = await section(A_YEAR_AFTER);
+    expect(lineOf(html, "results-published")).toMatch(/^Publicat .*23 nov\. 2026, la 12:00$/);
+    expect(lineOf(html, "results-names-line")).toMatch(/^Din .*21 dec\. 2026, fiecare alergător apare doar cu numărul de concurs, fără nume\.$/);
+    expect(html).not.toContain('data-testid="results-note"');
+    language = "en";
+    expect(lineOf(await section(A_YEAR_AFTER), "results-names-line")).toMatch(/^Since .+ 2026, every runner appears only by race number, with no name\.$/);
+  });
+
+  it("names nobody with «Toate numele» on either, in the open table and in the elites' own", async () => {
+    await publishedRace();
+    await db.update(registrations).set({ elite: true }).where(eq(registrations.bibNumber, 101));
+    await setResultsAllNames(db, admin, raceId, true, AFTER_THE_RACE);
+    const elites = (html: string) => html.slice(html.indexOf('data-testid="results-elite-section"'), html.indexOf("Clasament open (introdus manual)"));
+    expect(elites(await section(CLOSES))).toContain("Ana Popescu");
+    const html = await section(AFTER_CLOSING);
+    expect(elites(html)).toContain("Participant #101");
+    expect(rowsOf(html).map((row) => row.bib)).toEqual([103, 900, 102, 104, 106, 105]);
+    for (const name of NAMES) expect(html, name).not.toContain(name);
+  });
+
+  it("ends with the results themselves, three years from the start, and at once under a newer notice that closes it with the list", async () => {
+    await publishedRace();
+    const threeYears = new Date("2029-11-21T07:00:00.000Z");
+    expect(await section(new Date(threeYears.getTime() - 1))).toContain("Participant #101");
+    expect(await section(threeYears)).toBe("");
+    await approvePrivacyNotice(db, { results: true, resultsByNumber: false });
+    expect(await section(AFTER_CLOSING)).toBe("");
+    expect(await section(CLOSES)).toContain("Ana Popescu");
+  });
+
+  it("takes the names off an answer kept from before the closing: a date passing makes no new one", async () => {
+    await publishedRace();
+    const event = await eventRow();
+    // The read behind the page asks the clock; the page asks the moment of the request. The first is a second old, the second past the closing.
+    const kept = await atTheClock(CLOSES, () => readEventResultsForPage(event, CLOSES));
+    expect(kept?.rows.some((row) => row.name === "Ana Popescu")).toBe(true);
+    const after = await atTheClock(CLOSES, () => readEventResultsForPage(event, AFTER_CLOSING));
+    expect(after?.rows.map((row) => row.bibNumber)).toEqual(kept?.rows.map((row) => row.bibNumber));
+    expect(after?.rows.every((row) => row.name === null)).toBe(true);
+    await approvePrivacyNotice(db, { results: true, resultsByNumber: false });
+    expect(await atTheClock(CLOSES, () => readEventResultsForPage(event, AFTER_CLOSING))).toBeNull();
+  });
+});
+
 describe("§809 the listing card's «Clasament» chip", () => {
   const rowOf = async (over: Partial<typeof events.$inferSelect> = {}) => {
     const [row] = await db.select().from(events).where(eq(events.id, raceId));
@@ -523,8 +604,15 @@ describe("§809 the listing card's «Clasament» chip", () => {
     expect([...(await eventsWithResultsChip([await rowOf()], AFTER_THE_RACE))]).toEqual([raceId]);
   });
 
-  it("is for none of: an unpublished race, a race to come, a race after its period, a group run, an undated race", async () => {
+  it("stays on a race after its period while the notice in force keeps the ranking by number (§NNN), until the results themselves end", async () => {
     await publishedRace();
+    const published = await rowOf();
+    expect([...(await eventsWithResultsChip([published], A_YEAR_AFTER))]).toEqual([raceId]);
+    expect([...(await eventsWithResultsChip([published], new Date("2029-11-21T07:00:00.000Z")))]).toEqual([]);
+  });
+
+  it("is for none of: an unpublished race, a race to come, a race after its period under a notice that closes it, a group run, an undated race", async () => {
+    await publishedRace({ resultsByNumber: false });
     const published = await rowOf();
     const ids = async (row: Awaited<ReturnType<typeof rowOf>>, at: Date = AFTER_THE_RACE) => [...(await eventsWithResultsChip([row], at))];
     expect(await ids({ ...published, resultsPublished: false })).toEqual([]);
