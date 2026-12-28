@@ -102,8 +102,8 @@ test.describe("legal documents: the next version starts from the current one", (
     // The first version in the list. `/admin/legal/new` and the back link do not match the
     // trailing slash plus an id, so only version rows do — and only the visible copy: below
     // `md` the table is hidden and each row is a labelled block (BR-REQ-041-01).
-    // …and not the "start from the platform's text" links either (`?template=`, §95).
-    await page.locator('a[href*="/admin/legal/"]:not([href$="/new"]):not([href*="template="]):visible').first().click();
+    // …and not the "start from the platform's text" links either (`?template=`, §95), nor the sub-tab «Declarații semnate» (§1154).
+    await page.locator('a[href*="/admin/legal/"]:not([href$="/new"]):not([href*="template="]):not([href$="/declaratii"]):visible').first().click();
     await expect(page).toHaveURL(/\/admin\/legal\/[0-9a-f-]{36}$/);
 
     await page.getByRole("link", { name: "Pornește versiunea următoare din aceasta" }).click();
@@ -128,7 +128,7 @@ test.describe("legal documents: the next version starts from the current one", (
   test("the Romanian text takes the room it needs before the editor mounts, so what is under it does not move", async ({ page }) => {
     await signIn(page, "Dev Superadministrator");
     await page.goto("/ro/admin/legal?state=inForce");
-    await page.locator('a[href*="/admin/legal/"]:not([href$="/new"]):not([href*="template="]):visible').first().click();
+    await page.locator('a[href*="/admin/legal/"]:not([href$="/new"]):not([href*="template="]):not([href$="/declaratii"]):visible').first().click();
     await page.getByRole("link", { name: "Pornește versiunea următoare din aceasta" }).click();
     await expect(page).toHaveURL(/\/admin\/legal\/new\?from=[0-9a-f-]{36}$/);
     const address = page.url();
@@ -171,7 +171,7 @@ test.describe("legal documents: a version downloads as a PDF", () => {
   test("offers one download per language on the version page, and the file is a PDF", async ({ page }) => {
     await signIn(page, "Dev Administrator");
     await page.goto("/ro/admin/legal?state=inForce");
-    await page.locator('a[href*="/admin/legal/"]:not([href$="/new"]):not([href*="template="]):visible').first().click();
+    await page.locator('a[href*="/admin/legal/"]:not([href$="/new"]):not([href*="template="]):not([href$="/declaratii"]):visible').first().click();
     await expect(page).toHaveURL(/\/admin\/legal\/[0-9a-f-]{36}$/);
 
     const download = page.waitForEvent("download");

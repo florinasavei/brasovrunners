@@ -230,6 +230,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       // number goes with it, and the phrase to type — a screen, like the event erase one,
       // written here by hand.
       "/admin/legal/[id]/delete",
+      // «Declarații semnate» (§1154): what people signed for the club's races and group runs, one list by hand.
+      "/admin/legal/declaratii",
       // The ticked versions deleted in one press (§532): the same guarded service, by hand.
       "/admin/legal/delete",
       "/admin/legal/new",

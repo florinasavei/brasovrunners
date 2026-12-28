@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.18-2026-12-28
+
+- **All the signed declarations on one page** — «Documente legale» → «Declarații semnate» lists every declaration signed for the club's races and group runs: who, for which run, when and which text, with a search by name, each one's PDF and, once a run is chosen, all of its declarations in one PDF; for the Organizer and the Administrators. The pictures on the events' cards are sharp on a wide screen too: a laptop was given a file half as wide as the card. §1154.
 ## BR-V6.17-2026-12-28
 
 - **A race's results stay on its page without names** — once the public list closes, the names leave and every runner appears by race number, with place, time and category, for as long as the results are kept; the «Clasament» button on the race's card stays too. It starts when the club approves the new privacy notice; until then «Clasament» in the backoffice says the results are no longer on the site, and why. §1153.

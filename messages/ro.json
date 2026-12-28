@@ -10080,7 +10080,8 @@
                 "Pe fiecare rând: numărul, numele, când a semnat, semnătura (la un minor, a lui și a părintelui), versiunea și amprenta. „pe hârtie, înregistrată de …” spune cine a înregistrat la masă o declarație pe hârtie.",
                 "Cauți pe cineva? La «Nume sau număr» scrie o parte din nume (merge și numele părintelui care a semnat pentru un minor) sau numărul de concurs și apasă «Caută».",
                 "«Declarația (PDF)» deschide declarația semnată; fiecare descărcare rămâne în istoricul înscrierii, cu numele tău. «Pagina înscrierii» duce la înscriere.",
-                "Actul de identitate nu e pe pagină, ca să nu-l vadă cine stă în fața mesei: e doar în PDF și pe pagina înscrierii."
+                "Actul de identitate nu e pe pagină, ca să nu-l vadă cine stă în fața mesei: e doar în PDF și pe pagina înscrierii.",
+                "Pentru declarațiile de la toate alergările, apasă «Toate declarațiile clubului», sub titlu."
               ]
             },
             {
@@ -10352,7 +10353,8 @@
             {
               "title": "Declarațiile semnate",
               "steps": [
-                "Toate ale unui eveniment: «Alergări» → «Deschide» → «Înscrierile primite» → «Declarațiile semnate (PDF)».",
+                "Toate, de la curse și de la alergările de grup: «Documente legale» → «Declarații semnate». Alege alergarea la «Eveniment» sau scrie un nume la «Caută după nume», apoi apasă «Caută».",
+                "Toate ale unei alergări într-un singur fișier: alege alergarea, apasă «Caută», apoi «Toate declarațiile (PDF)».",
                 "A unei singure persoane: deschide înscrierea → «Declarația semnată (PDF)».",
                 "Conțin acte de identitate: păstrează-le doar în arhiva clubului."
               ]
@@ -12120,6 +12122,19 @@
         "few": "{count} declarații semnate au fost șterse. În jurnal rămân numele tău și motivul.",
         "other": "{count} de declarații semnate au fost șterse. În jurnal rămân numele tău și motivul."
       }
+    },
+    "signedDeclarations": {
+      "title": "Declarații semnate",
+      "textsTab": "Textele clubului",
+      "intro": "Toate declarațiile semnate pentru cursele și alergările de grup ale clubului: cine, pentru ce alergare, când și ce text.",
+      "help": "Înscrierile de test nu apar. Actul de identitate e doar în PDF, iar fiecare descărcare rămâne în istoric, cu numele tău. Contractele voluntarilor sunt la «Voluntari».",
+      "eventHelp": "Alege o alergare ca să-i descarci toate declarațiile într-un singur PDF.",
+      "columnSigned": "Semnată",
+      "columnText": "Textul semnat",
+      "seriesHint": "„serie” înseamnă că semnătura acoperă toate datele alergării, nu doar pe cea scrisă.",
+      "bundle": "Toate declarațiile (PDF)",
+      "tableCaption": "Declarațiile semnate: cine, pentru ce alergare, când și ce text",
+      "fromRaceDay": "Toate declarațiile clubului"
     },
     "newsletter": {
       "title": "Cifre și trimiteri",
