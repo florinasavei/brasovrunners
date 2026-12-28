@@ -182,7 +182,7 @@ describe("§333 publicRead", () => {
     });
 
     /*
-      BR-REQ-101-01 criterion 8 (§NNN): a query on a connection that died has neither an answer nor an error. Everybody who opens a page
+      BR-REQ-101-01 criterion 8 (§1148): a query on a connection that died has neither an answer nor an error. Everybody who opens a page
       waits for its one drawing, so without an end of its own the wait was theirs too: a quarter of an hour, on 2026-12-28.
     */
     it("gives up on an answer that never comes, and the page falls back as when the database is away", async () => {

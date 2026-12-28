@@ -191,7 +191,7 @@ export async function readLocalObject(key: string): Promise<{ body: Buffer; cont
 const FOR_GOOD = "public, max-age=31536000, immutable";
 
 /**
- * How long a file of the bucket is waited for (§NNN). The client has no limit of its own, and pages wait for two of these files, a route's
+ * How long a file of the bucket is waited for (§1148). The client has no limit of its own, and pages wait for two of these files, a route's
  * profile (§802) and a saved copy (§281): on a connection that died, the wait lasted a quarter of an hour, for everybody at that address.
  */
 const R2_READ_PATIENCE_MS = 10_000;

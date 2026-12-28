@@ -99,7 +99,7 @@ export function publicTag(content: PublicContent): string {
 export const PUBLIC_CACHE_CEILING_SECONDS = 24 * 60 * 60;
 
 /**
- * How long a public read waits for the database (§NNN): longer than a statement may run (`db/client.ts`), so a slow one is still refused by
+ * How long a public read waits for the database (§1148): longer than a statement may run (`db/client.ts`), so a slow one is still refused by
  * PostgreSQL itself. This is for the answer that never comes, on a connection that died: the operating system gives such a one up after a
  * quarter of an hour, and Next lets everybody who opens a page wait for the one drawing of it that is under way.
  */

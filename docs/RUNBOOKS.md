@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V6.13-2026-12-27`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V6.14-2026-12-28`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -943,7 +943,7 @@ that the spare keeps up. Never `az webapp restart`: it leaves a gap of a minute 
 
 **One address that never finishes loading, while the others answer** (the race's page, on 2026-12-28, after a release): a kept page is drawn
 once for everybody, and that drawing waits for something that does not come. An event's page opened with `?lista=1` after its address is drawn
-apart; if it answers, the page's data is well. Since §NNN such a wait ends by itself in fifteen seconds. One that lasts is a new fault: «redeploy»
+apart; if it answers, the page's data is well. Since §1148 such a wait ends by itself in fifteen seconds. One that lasts is a new fault: «redeploy»
 draws every page anew.
 
 **The way back**, for the day Azure's web server is down and the database answers, on the owner's word. **Until 23 January 2027 there is

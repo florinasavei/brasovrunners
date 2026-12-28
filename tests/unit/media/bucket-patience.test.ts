@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**
- * BR-REQ-101-01 criterion 8 (§NNN) — a page waits for two files of the bucket, a route's profile (§802) and a saved copy (§281). The bucket's client
+ * BR-REQ-101-01 criterion 8 (§1148) — a page waits for two files of the bucket, a route's profile (§802) and a saved copy (§281). The bucket's client
  * has no limit of its own, so the read brings one: asked here of the real client, against a server that never gives the file.
  */
 const env = vi.hoisted(() => ({
@@ -41,7 +41,7 @@ async function readFrom(answer: (response: ServerResponse) => void) {
   return { file: await getStorage().get("production/route-gpx/a/traseu.gpx"), limits };
 }
 
-describe("§NNN a file the bucket never gives", () => {
+describe("§1148 a file the bucket never gives", () => {
   it("is given up when no answer comes, and reads as one that is not there", async () => {
     const { file, limits } = await readFrom(() => undefined);
     expect(file).toBeNull();
