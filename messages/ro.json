@@ -11306,13 +11306,14 @@
       },
       "totals": {
         "title": "A crescut sau a scăzut",
-        "intro": "Perioada aleasă, cu azi cu tot, față de tot atâtea zile dinainte, până la aceeași oră. Săgeata verde: mai mult; cea roșie: mai puțin.",
+        "intro": "Perioada aleasă, față de tot atâtea zile dinainte. Dacă se termină azi, se compară până la aceeași oră. Săgeata verde: mai mult; cea roșie: mai puțin.",
         "notCompared": "Încă nu se poate compara: vizitele din perioada dinainte nu au fost numărate toate.",
         "notKept": "Pe 90 de zile nu există comparație: vizitele mai vechi se șterg."
       },
       "period": {
         "label": "Perioada",
         "today": "Azi",
+        "yesterday": "Ieri",
         "7d": "7 zile",
         "28d": "28 de zile",
         "90d": "90 de zile"

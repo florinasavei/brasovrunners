@@ -11306,13 +11306,14 @@
       },
       "totals": {
         "title": "Up or down",
-        "intro": "The chosen period, today included, against as many days before it, up to the same hour. A green arrow: more; a red one: fewer.",
+        "intro": "The chosen period, against as many days before it. When it ends today, up to the same hour. A green arrow: more; a red one: fewer.",
         "notCompared": "Not comparable yet: the period before was not counted whole.",
         "notKept": "90 days have nothing to be compared with: older visits are deleted."
       },
       "period": {
         "label": "Period",
         "today": "Today",
+        "yesterday": "Yesterday",
         "7d": "7 days",
         "28d": "28 days",
         "90d": "90 days"

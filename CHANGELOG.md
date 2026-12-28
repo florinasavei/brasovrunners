@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.16-2026-12-28
+
+- **«Vizitatori» has «Ieri» too** — right after «Azi»: yesterday's visits, where they came from, from which towns and to which pages, the whole day against the whole day before it. §1152.
 ## BR-V6.15-2026-12-28
 
 - **«Costuri», «Configurație» and «Sarcini» speak of Azure, where the site runs** — on both sites the cards, the lines and the «de rezolvat» of Neon and Vercel are gone, the month's total no longer waits for two providers nobody uses, and every step that sets a key says where that is done now, in the Azure portal. §1149.

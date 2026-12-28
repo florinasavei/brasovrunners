@@ -1,7 +1,7 @@
 import { azureProof, azureToken } from "@/infrastructure/azure/identity";
 import type { Env } from "@/shared/config/env";
 import { insightsOf } from "./application-insights";
-import { type AnswerTable, visitsQuery, type VisitsReport, visitsReport } from "./domain/report";
+import { type AnswerTable, type VisitDays, visitsQuery, type VisitsReport, visitsReport } from "./domain/report";
 
 /**
  * Reads the visits back for «Vizitatori» (§1126) and for the site's own page «Statistici» (§1134), read-only, from the club's own
@@ -40,7 +40,7 @@ export function readsVisitsByItself(env: Reader): boolean {
 
 export async function readVisits(
   env: Reader,
-  days: number,
+  days: VisitDays,
   hostToken: string | null,
   fetchImpl: typeof fetch = fetch,
   patienceMs: number = PATIENCE_MS,
@@ -74,7 +74,7 @@ export async function readVisits(
 
 /** A page opened reaches Azure's figures some minutes later whatever the site does, so two more hide nothing. */
 const KEPT_MS = 2 * 60_000;
-const kept = new Map<number, { answer: Promise<VisitsAnswer>; until: number }>();
+const kept = new Map<VisitDays, { answer: Promise<VisitsAnswer>; until: number }>();
 
 /**
  * «Vizitatori»'s own reading (§1151): one question for all who ask within two minutes, one still on its way among them. The «Google» tab
@@ -82,7 +82,7 @@ const kept = new Map<number, { answer: Promise<VisitsAnswer>; until: number }>()
  *
  * In this server's memory and never older: after the two minutes it is asked again and waited for. A refusal is not kept.
  */
-export function readVisitsKept(env: Reader, days: number, hostToken: string | null, fetchImpl: typeof fetch = fetch): Promise<VisitsAnswer> {
+export function readVisitsKept(env: Reader, days: VisitDays, hostToken: string | null, fetchImpl: typeof fetch = fetch): Promise<VisitsAnswer> {
   const had = kept.get(days);
   if (had && Date.now() < had.until) return had.answer;
   const answer = readVisits(env, days, hostToken, fetchImpl);

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.15-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.16-2026-12-28 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.15-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.16-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33717,3 +33717,17 @@ Baseline `BR-V6.15-2026-12-28`.
 **Refused.** Keeping the visits longer, or handing back an old answer while a new one is fetched, as «Google» does: «Ultima jumătate de oră» would be of yesterday. Wrapping the sub-tabs on two lines: one line, never two (§360).
 
 Baseline `BR-V6.15-2026-12-28`.
+
+## 1152. «Vizitatori» has «Ieri» too: one finished day, against the whole day before it
+
+**The owner, 2026-12-28,** with a screenshot of the periods of «SEO» → «Vizitatori»: «aici vreau să am și opțiunea de "ieri"».
+
+**What was there.** «Azi», 7, 28 and 90 days, each of them up to now (§1126). Yesterday had its two totals in the card «Acum» and nothing else: where its visits came from, from which towns and to which pages could only be guessed out of the seven days.
+
+**Decision.** «Ieri» stands right after «Azi», in the order «Google» has them (§1143). It is the one period that is over: from midnight to midnight in the club's time, against the whole of the day before, not up to the same hour. The question to Azure gets an end (`periodEnd`); for every other period that is tonight's midnight, so their figures are what they were. Tried on the live resource the same day, read-only: the old and the new question answered with the same rows for today, 7 and 28 days, and yesterday's own total was the one the card «Acum» gives.
+
+A single day has no line to draw, so «Evoluția vizitelor» is left out, as it was on «Azi». The towns are compared, as they are not on «Azi»: their messages carry the hour alone (§1138), which is all a whole day needs. The sentence over the totals no longer says that every period holds today: «Dacă se termină azi, se compară până la aceeași oră».
+
+**Refused.** The reader's own two dates, as «Google» has them: not asked for.
+
+Baseline `BR-V6.16-2026-12-28`.
