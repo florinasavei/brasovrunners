@@ -10,7 +10,7 @@ import { type AnswerTable, visitsQuery, type VisitsReport, visitsReport } from "
  * **No password anywhere**: the site proves who it is by its host's own word (`infrastructure/azure/identity.ts`) and asks as an
  * identity of the club's (`AZURE_VISITS_READER_CLIENT_ID`) that may read and change nothing.
  *
- * «Vizitatori» asks each time it is opened and keeps nothing: «now» is worth something only while it is true, the questions are
+ * «Vizitatori» keeps an answer for two minutes (`readVisitsKept`): «now» is worth something only while it is true, the questions are
  * free and its readers are a handful. «Statistici», which anybody may open, asks once an hour at most and keeps the answer
  * (`cachedSiteVisits`). So no request here names a `cache` mode, as the weather's does not (§549): nothing keeps them either way,
  * and one that forbade it could not be in a static page. Never throws: a missing variable or a refusal is an answer with its reason.
@@ -70,4 +70,25 @@ export async function readVisits(
   } catch (error) {
     return { ok: false, reason: error instanceof Error ? error.name : "no answer" };
   }
+}
+
+/** A page opened reaches Azure's figures some minutes later whatever the site does, so two more hide nothing. */
+const KEPT_MS = 2 * 60_000;
+const kept = new Map<number, { answer: Promise<VisitsAnswer>; until: number }>();
+
+/**
+ * «Vizitatori»'s own reading (§NNN): one question for all who ask within two minutes, one still on its way among them. The «Google» tab
+ * asks it behind itself, so a press on the second tab finds the answer or joins the question instead of starting another.
+ *
+ * In this server's memory and never older: after the two minutes it is asked again and waited for. A refusal is not kept.
+ */
+export function readVisitsKept(env: Reader, days: number, hostToken: string | null, fetchImpl: typeof fetch = fetch): Promise<VisitsAnswer> {
+  const had = kept.get(days);
+  if (had && Date.now() < had.until) return had.answer;
+  const answer = readVisits(env, days, hostToken, fetchImpl);
+  kept.set(days, { answer, until: Date.now() + KEPT_MS });
+  void answer.then(({ ok }) => {
+    if (!ok && kept.get(days)?.answer === answer) kept.delete(days);
+  });
+  return answer;
 }

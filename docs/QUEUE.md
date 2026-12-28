@@ -9,38 +9,24 @@ Legend: **building** — a change is being implemented, reviewed and fixed on it
 **ready** — reviewed, waiting for the next small release · **waiting on the owner** — a
 decision or a click only the club can make · **released** — on production, with its baseline.
 
-## Where things stand — 2026-12-01, written for the next session (laptop or phone)
+## Where things stand — 2026-12-28, for whichever session takes over
 
-The owner, 2026-10-10: «Soon I need to start a new session from the laptop … You need to save and document everything».
-This section is the one page a session with none of the conversation reads; `yarn handoff` checks it against GitHub.
+The owner works from several Claude accounts and changes them when one reaches its limit (2026-12-28: «avem nevoie de un queue ca să
+meargă multi-account»). So no open work lives in a conversation alone:
 
+- **On the owner's computer the live queue is `.private/COADA.md`** (never committed): what is in work and on which branch, what comes
+  next in the owner's words, what waits for them. A session there reads it before anything else, writes a new request into it as it is
+  made, takes the row in work first and then the first of the next ones, and pushes after every commit. The owner's whole prompt is
+  «continuă coada».
+- **Anywhere else** (a phone, the web) that file is not there: `yarn handoff` lists the open pull requests and the branches with
+  unfinished work, and each branch says what it is for in `.release/<branch>.json`.
 - **2026-12-24: both sites and both databases are on Azure.** The club's own site answers from it since 07:41, QA's since the day before
   (`docs/AZURE.md` Part 3); production's database is there since 12:14, QA's since 17 December (Part 2 § Production's move). A release is live once
   **azure-site** is green on its branch. Vercel, on its free plan since that morning, is the spare; it has switched both copies off until
   23 January 2027, so its red line on a pull request («Account is blocked.») is expected, and none needs it. What is left is the owner's:
   `docs/OWNER-TODO.md` item 30. Something wrong with the live site: `docs/RUNBOOKS.md` § The live site on Azure, and the way back; with
   its database: § The database does not answer.
-- **2026-12-01, open: pull request #884** (`ccr-ad8d04f6-iz86dv` → `qa`, the cloud session's assigned branch name —
-  rename on landing if the batch wants one named for its work). It carries the association's identity and copyright: the
-  president, Enescu Ardeleanu Amalia Florentina, in `club/legal.json` (`president`), named in the terms' §1 and as the
-  identity line's fallback when the box on «Pagini» → «Contact» is empty; the terms' §7 drops the logo and the name from
-  the copyright sentence (the logo's authorship is disputed; the club will draw another) and adds `identity` (the club's
-  name, «BVR» and signs are the association's); «© <year> <club>» in the footer's fold; production's `robots.txt`
-  naming no AI crawler — training allowed (the owner, the same day: «why not?»); `LICENSE` and `README.md` § Ownership naming the association, its CIF, its seat (README) and the president. Its release entry is `.release/ccr-ad8d04f6-iz86dv.json`.
-  `check:static`, `test:fork` and the pre-commit's 48 files pass; CI had not reported when this was written. No migration.
-  **After shipping, the club's:** approve the new terms in `/admin/legal`; check
-  `CLUB_LEGAL_NAME` and `CLUB_REGISTRATION_NUMBER` on the production Vercel project; the trademark at OSIM or EUIPO, a
-  lawyer's reading of §7's identity clause, the new logo.
-- **Production and QA, as of 2026-11-18: `BR-V4.65`** (since then up to `BR-V5.26`, § Released) (2026-11-18: a question that may email the person ends in «… și trimite emailul» /
-  «… fără email»; a scrollbar at the top of a wide table; «Poze și hărți» and «Fără punct» on the volunteers' plan; «Ziua
-  cursei» in three tabs with «Lucruri de adus» and the walk-in's spare numbers; migrations `0213`, `0214`). `BR-V4.64` before
-  it: «Eticheta pe BIB» (`0212`). The club's anniversary cross is on Saturday 21 November 2026.
-- **Shipping (2026-11-18), one batch on the session's branch:** `feat/one-bib-download` (one person's bib as a PDF from the
-  registration's page, the desk and the list's «⋮»), `feat/volunteers-member-and-plan-notes` («Membru BVR» on the volunteers'
-  list; the race-day decision and the internal notes beside each person on the plan, the notes never printed) and
-  `feat/registrations-members-and-partners-count` («Cine s-a înscris» counts the confirmed by member and partner). No migration.
-- **Building:** nothing. Next, queued: `events.volunteer_plan_media_asset_id` leaves the schema (the contract after `0213`,
-  once `BR-V4.65` is the rollback floor).
+- **Next, from before:** `events.volunteer_plan_media_asset_id` leaves the schema (the contract after `0213`; its rollback floor, `BR-V4.65`, has long passed).
 - **Waiting on the owner:** the rows of § Waiting on the owner below (last reviewed 2026-10-10). Three small word fixes from
   2026-11-17 are done only when asked: the member tick's confirmations on an elite registration, the order of the volunteers'
   plan's summary, and `docs/WHERE-THINGS-LIVE.md`'s §949 row.
