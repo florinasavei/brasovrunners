@@ -608,6 +608,11 @@ export type OwnerTaskInputs = {
    */
   neonQuota: { quotaCuHours: number | null; usedCuHours: number } | null;
   /**
+   * Does the site run on Azure (§NNN)? Vercel's figures and Neon's limits are then nobody's to set up: the hosting and the database are
+   * the credit's, on «Setări» → «Costuri», and the two rows are not on the list.
+   */
+  onAzure?: boolean;
+  /**
    * How many of the club's own mailboxes refused its emails in the last thirty days and still ask for
    * something (§671, `clubMailboxesToFix`): red while any does. Absent where the page did not read it.
    */
@@ -1205,8 +1210,8 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
     state: input.declarationArchiveConfigured ? "done" : "open",
   });
 
-  // Built (§101), as far as Vercel's API allows; open until the token exists, never blocking.
-  push("vercelUsage", {
+  // Built (§101), as far as Vercel's API allows; open until the token exists, never blocking. Not where the site runs on Azure.
+  if (!input.onAzure) push("vercelUsage", {
     owner: "club",
     state: input.vercelUsageConfigured ? "done" : "open",
   });
@@ -1302,7 +1307,7 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
     ...(input.unreachableWindow === "clear" ? {} : { text: input.unreachableWindow }),
   });
 
-  push("neonLimits", {
+  if (!input.onAzure) push("neonLimits", {
     owner: "club",
     state: quota === null ? "open" : nearLimit ? "broken" : "done",
     // `broken` needs its own sentence — the default "todo"/"done" pair cannot say "this is
@@ -1315,7 +1320,7 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
     baza de date light long term»). Informational for now and says so: nothing in the system knows a period
     was chosen, so the row stays `open` until the lane that adds the setting turns it off. Never blocking,
     never red — the sweep already deletes on the windows the privacy notice states; what is open is
-    whether to shorten them (`docs/PLATFORM.md` § Keeping Neon and Vercel light, long term).
+    whether to shorten them (`docs/PLATFORM.md` § Keeping the database light, long term).
   */
   push("retentionPeriods", { owner: "club", state: input.retentionPeriodsDecided ? "done" : "open" });
 

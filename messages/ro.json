@@ -4544,7 +4544,7 @@
         },
         "contactFactMissing": "EMAIL_REPLY_TO, sau Gmail-ul clubului în «Adresa de contact afișată», pe Pagini → Contact",
         "missing": "nesetat",
-        "blocked": "Nu se poate încă: lipsesc variabilele {variables} din setările proiectului (Vercel → Settings → Environment Variables). După ce le pui și faci redeploy, butonul apare aici.",
+        "blocked": "Nu se poate încă: lipsesc variabilele {variables}. Se pun în portalul Azure → aplicația → Settings → Environment variables; site-ul repornește singur și butonul apare aici.",
         "consequence": "Apăsând, aprobi aceste texte în numele clubului: intră în vigoare pe site, iar o corectare e o versiune nouă. Le poți citi înainte, mai jos.",
         "button": "Aprobă acum textele care lipsesc ({count} din {total})",
         "pending": "Se aprobă…"
@@ -5125,13 +5125,13 @@
             "Tot în Mailgun: Sending → API keys → o cheie de trimitere (MAILGUN_API_KEY).",
             "Sending → Webhooks → copiază „HTTP webhook signing key” (MAILGUN_WEBHOOK_SIGNING_KEY) și adaugă webhook-ul {webhookUrl} pentru „Permanent Failure” și „Spam Complaints”.",
             "Cele două pe care aplicația le folosește (o adresă respinsă apare la masă și pe înscriere). „Delivered” e opțional.",
-            "În Vercel, proiectul de producție → Settings → Environment Variables (sau `vercel env add NUME production`): MAILGUN_DOMAIN={mailDomain}, MAILGUN_API_KEY, MAILGUN_WEBHOOK_SIGNING_KEY.",
-            "Tot acolo: MAILGUN_API_BASE_URL=https://api.eu.mailgun.net/v3 și EMAIL_REPLY_TO=o adresă pe care clubul o citește.",
+            "În portalul Azure → aplicația de producție → Settings → Environment variables: MAILGUN_DOMAIN={mailDomain}, MAILGUN_API_KEY, MAILGUN_WEBHOOK_SIGNING_KEY.",
+            "Tot acolo: MAILGUN_API_BASE_URL=https://api.eu.mailgun.net/v3 și EMAIL_REPLY_TO=o adresă pe care clubul o citește. Apply în fereastră, apoi Apply pe pagină.",
             "Dacă adresa nu există încă, nu seta EMAIL_REPLY_TO deloc: goală, pornirea o refuză.",
             "Expeditorul e „{senderName}” <noreply@{mailDomain}> fără altă setare — numele din EMAIL_FROM_NAME, implicit numele clubului.",
             "Probă pe QA, nu pe producție: producția refuză înscrierile până sunt aprobate textele legale.",
-            "Pe proiectul QA din Vercel pune aceleași MAILGUN_DOMAIN, MAILGUN_API_KEY, MAILGUN_API_BASE_URL (modul rămâne allowlist, EMAIL_ALLOWLIST=adresa ta), redeploy, înscrie-te pe QA.",
-            "Emailul vine de la noreply@{mailDomain}. Când merge: pe producție EMAIL_DELIVERY_MODE=live, redeploy. Rândul acesta devine verde."
+            "Pe aplicația QA din Azure pune aceleași MAILGUN_DOMAIN, MAILGUN_API_KEY, MAILGUN_API_BASE_URL (modul rămâne allowlist, EMAIL_ALLOWLIST=adresa ta), apoi înscrie-te pe QA.",
+            "Emailul vine de la noreply@{mailDomain}. Când merge: pe aplicația de producție EMAIL_DELIVERY_MODE=live. Site-ul repornește singur, iar rândul acesta devine verde."
           ]
         },
         "scheduler": {
@@ -5141,12 +5141,11 @@
           "how": [
             "Pe cron-job.org (cont gratuit): Settings → Time zone = {timeZone}. Apoi „Create cronjob”, de patru ori pentru producție: câte două pe fiecare adresă (una de zi, una de noapte).",
             "Adresele: {outboxUrl} și {maintenanceUrl}.",
-            "La toate: Request method POST, iar la Headers: Authorization = Bearer urmat de JOB_SECRET-ul acestui mediu (valoarea din Vercel → Settings → Environment Variables; nu apare aici).",
+            "La toate: Request method POST, iar la Headers: Authorization = Bearer urmat de JOB_SECRET-ul acestui mediu, din portalul Azure → aplicația → Settings → Environment variables.",
             "Zi: Execution schedule → Custom → toate zilele, orele 7–22, minutele 0, 15, 30, 45 (crontab */15 7-22 * * *).",
             "Noapte: Custom → toate zilele, orele 23 și 0–6, minutul 0 (0 0-6,23 * * *); monitorul de noapte pentru mentenanță poate sări peste 02:00 și 03:00 (0 0-1,4-6,23 * * *).",
-            "Bifează notificarea prin email la eșec, ca să afli când un monitor moare. La prima rulare rândul acesta devine verde; /devs arată fiecare sarcină cu ora ultimei rulări și consumul bazei de date.",
-            "Noaptea site-ul răspunde mai încet la prima cerere — e voit.",
-            "Pe QA: outbox-ul o dată pe oră (0 * * * *) și mentenanța la 2 ore (0 */2 * * *), iar pe Setări → Costuri „Cât de des verifică site-ul” = 2 ore: și QA plătește orele în care baza lui de date e trează.",
+            "Bifează notificarea prin email la eșec, ca să afli când un monitor moare. La prima rulare rândul acesta devine verde; /devs arată fiecare sarcină cu ora ultimei rulări.",
+            "Pe QA: outbox-ul o dată pe oră (0 * * * *) și mentenanța la 2 ore (0 */2 * * *), iar pe Setări → Costuri „Cât de des verifică site-ul” = 2 ore.",
             "Al treilea monitor, cel care te anunță când site-ul nu mai răspunde: „Create cronjob” cu adresa {baseUrl}/api/health, Request method GET, fără header.",
             "Pe producție o dată pe oră, la minutul 2 (2 0-1,4-23 * * *), pe QA la 6 ore (2 */6 * * *). La Notifications bifează „on failure” și „when the job gets disabled”.",
             "Al patrulea, verificarea completă, care te anunță când emailurile nu mai pleacă: adresa {baseUrl}/api/health?deep=1, zilnic la 04:02 (2 4 * * *), aceleași notificări."
@@ -5159,7 +5158,8 @@
           "how": [
             "Deschide /devs: rândul sarcinii registration-maintenance arată „eșuează” și, în ultima eroare, pașii care au eșuat (de exemplu „retention:registrations-after-event”).",
             "Numele pașilor sunt în codul sarcinilor de retenție.",
-            "În jurnalele funcției din Vercel caută „[retention] sweep step failed”: lângă numele pasului apare codul erorii bazei de date (de exemplu 57014, timp depășit), niciodată valorile.",
+            "În portalul Azure → aplicația → Monitoring → App Service logs, pune Application logging pe File System, apoi așteaptă următoarea rulare.",
+            "În Monitoring → Log stream caută „[retention] sweep step failed”: lângă numele pasului apare codul erorii bazei de date (de exemplu 57014, timp depășit), niciodată valorile.",
             "Repară cauza, apoi așteaptă următoarea rulare (cel mult 15 minute ziua, o oră noaptea). Rândul dispare singur după prima rulare fără erori, iar /api/health?deep=1 răspunde din nou ok."
           ]
         },
@@ -5170,7 +5170,7 @@
           "how": [
             "Deschide /admin/staff, scrie adresa de email a persoanei și alege rolul: Organizator (înscrierile și ziua cursei) sau Administrator (conduce clubul: evenimentele, înscrierile, echipa).",
             "Superadministrator înseamnă și setările tehnice; rolul îl dă doar alt Superadministrator.",
-            "„Adaugă” îi trimite pe email invitația clubului. Cu cheia de invitații pusă (ZITADEL_MANAGEMENT_PAT pe ambele proiecte Vercel), îi creează și contul Zitadel, cu link pentru parolă.",
+            "„Adaugă” îi trimite pe email invitația clubului. Cu cheia de invitații pusă (ZITADEL_MANAGEMENT_PAT pe ambele aplicații din Azure), îi creează și contul Zitadel, cu link pentru parolă.",
             "Intră pe {baseUrl}/admin, se autentifică prin Zitadel și gata. „Access Denied” înseamnă email neverificat sau altă adresă decât cea invitată."
           ]
         },
@@ -5188,20 +5188,20 @@
             "Pe service account → Personal Access Tokens → New.",
             "Consola nu oferă expirare aici și tokenul nu expiră — este un secret care se revocă de mână, pe același ecran, când nu mai e dorit.",
             "Copiază-l (se arată o singură dată) în managerul de parole și notează că nu are dată de sfârșit.",
-            "Vercel → proiectul de producție → Settings → Environment Variables: ZITADEL_MANAGEMENT_PAT = tokenul (Production). La fel pe proiectul QA. Redeploy pe ambele.",
-            "Verificare: reîncarcă această pagină după redeploy — rândul se face verde când cheia găsește contul tău, fără să inviți pe nimeni.",
+            "În portalul Azure → aplicația de producție → Settings → Environment variables: ZITADEL_MANAGEMENT_PAT = tokenul. Apply în fereastră, apoi Apply pe pagină. La fel pe aplicația QA.",
+            "Verificare: site-ul repornește singur; reîncarcă această pagină după un minut — rândul se face verde când cheia găsește contul tău, fără să inviți pe nimeni.",
             "Apoi, pe Echipa, „Adaugă” creează contul și Zitadel trimite linkul pentru parolă; cine nu s-a autentificat încă are „Retrimite invitația” pe rând."
           ],
           "howBroken": [
             "Consola Zitadel → Organization → Managers → + New: service account-ul cheii („{slug}-invites”), rolul Org User Manager. Dialogul se numește „Add an Administrator”.",
             "Nu „Role Assignments”: acea pagină dă roluri într-un proiect și nu ajută la crearea utilizatorilor.",
-            "Dacă Zitadel a răspuns 401 sau tokenul a fost revocat: pe service account → Personal Access Tokens → New, apoi noul token ca ZITADEL_MANAGEMENT_PAT pe ambele proiecte Vercel și redeploy.",
+            "Dacă Zitadel a răspuns 401 sau tokenul a fost revocat: pe service account → Personal Access Tokens → New, apoi noul token ca ZITADEL_MANAGEMENT_PAT pe ambele aplicații din Azure.",
             "Verificare: reîncarcă pagina; rândul se face verde când cheia găsește contul tău.",
             "Apoi, pe Echipa, pentru fiecare coleg marcat „Fără cont de autentificare”: deschide-i rândul → „Retrage accesul”, apoi „Adaugă” din nou cu aceeași adresă."
           ],
           "howUnreachable": [
             "Reîncarcă pagina peste câteva minute: verificarea se face la fiecare deschidere, cu o căutare în Zitadel.",
-            "Dacă rămâne așa, deschide consola Zitadel. Dacă nu se deschide, e o problemă a furnizorului; dacă se deschide, verifică pe Vercel ZITADEL_MANAGEMENT_PAT și AUTH_ZITADEL_ISSUER."
+            "Dacă rămâne așa, deschide consola Zitadel. Dacă nu se deschide, e o problemă a furnizorului; dacă se deschide, verifică în Azure ZITADEL_MANAGEMENT_PAT și AUTH_ZITADEL_ISSUER."
           ],
           "capped": "Organizația are mai multe conturi decât citește verificarea: cel mult 2000, câte 200 pe pagină. Cheia poate funcționa, dar Echipa nu mai poate spune ce rând nu are cont de autentificare.",
           "howCapped": [
@@ -5220,7 +5220,7 @@
             "Apoi, în setările bucket-ului, activează „Public access” prin subdomeniul r2.dev (sau un domeniu propriu) și copiază adresa publică — este R2_PUBLIC_BASE_URL.",
             "R2 → „Manage R2 API Tokens” → Create API token → nume „{slug}-site”, permisiune „Object Read & Write”, doar pe acest bucket.",
             "Copiază Access Key ID, Secret Access Key și endpoint-ul S3 (apar o singură dată).",
-            "În Vercel → proiectul de producție (și cel de QA) → Settings → Environment Variables: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET={bucket}, R2_PUBLIC_BASE_URL. Redeploy.",
+            "În portalul Azure → aplicația (și QA) → Settings → Environment variables: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET={bucket}, R2_PUBLIC_BASE_URL. Apply în fereastră și pe pagină.",
             "Rândul acesta devine verde și pagina albumului primește butonul de încărcare."
           ]
         },
@@ -5273,19 +5273,19 @@
         },
         "botCheck": {
           "title": "Verificarea anti-bot la înscriere (Cloudflare Turnstile)",
-          "todo": "Widgetul „{slug}-site” există și ambele chei sunt pe ambele proiecte Vercel; rândul devine verde la următoarea publicare. Turnstile oprește roboții pe care capcana formularului nu îi prinde.",
+          "todo": "Widgetul „{slug}-site” există în Cloudflare; cu cele două chei puse pe aplicația din Azure, rândul devine verde. Turnstile oprește roboții pe care capcana formularului nu îi prinde.",
           "done": "Formularul de înscriere are verificarea anti-bot pornită.",
           "misconfigured": "Ambele chei sunt puse, dar Cloudflare spune că cheia secretă e greșită. Nimeni nu e refuzat din cauza asta, dar protecția anti-bot e slăbită până o corectezi mai jos.",
           "how": [
             "✓ Cloudflare (același cont ca pentru fotografii) → meniul din stânga → Turnstile → Add widget.",
             "✓ Nume „{slug}-site”; hostname-uri: domeniul clubului și subdomeniul qa; Widget mode „Managed”. Salvează: primești un Site key și un Secret key.",
-            "✓ În Vercel → proiectul de producție (și QA, cu aceleași chei) → Settings → Environment Variables: TURNSTILE_SITE_KEY și TURNSTILE_SECRET_KEY. Redeploy.",
+            "✓ În portalul Azure → aplicația de producție (și QA, cu aceleași chei) → Settings → Environment variables: TURNSTILE_SITE_KEY și TURNSTILE_SECRET_KEY. Apply în fereastră, apoi Apply pe pagină.",
             "✓ Deschide formularul de înscriere: sub câmpuri apare căsuța „Verify you are human”; o înscriere de test trece. Rândul acesta devine verde."
           ],
           "howMisconfigured": [
             "Cloudflare → Turnstile → widgetul „{slug}-site” → copiază din nou Secret key; dacă a putut fi expus, apasă Rotate Secret Key.",
-            "Vercel → proiectul de producție → Settings → Environment Variables: înlocuiește TURNSTILE_SECRET_KEY, apoi Redeploy. La fel pe QA, dacă are cheia lui.",
-            "Reîncarcă această pagină după deploy: rândul devine verde imediat ce Cloudflare acceptă din nou secretul. Nu e nevoie de o înscriere de test — rândul se verifică fără una."
+            "În portalul Azure → aplicația de producție → Settings → Environment variables: înlocuiește TURNSTILE_SECRET_KEY. Apply în fereastră, apoi Apply pe pagină. La fel pe QA, dacă are cheia lui.",
+            "Site-ul repornește singur; reîncarcă această pagină după un minut: rândul devine verde imediat ce Cloudflare acceptă din nou secretul. Nu e nevoie de o înscriere de test — rândul se verifică fără una."
           ]
         },
         "declarationArchiveMail": {
@@ -5293,7 +5293,7 @@
           "todo": "Când DECLARATIONS_ARCHIVE_TO e setată, fiecare declarație semnată, online sau pe hârtie, ajunge automat și în căsuța clubului, ca atașament. Costă un mesaj în plus pe înscriere din cele 100 pe zi.",
           "done": "Fiecare declarație semnată ajunge automat și în căsuța de arhivă a clubului.",
           "how": [
-            "În Vercel → proiectul de producție → Settings → Environment Variables: DECLARATIONS_ARCHIVE_TO = căsuța clubului. Redeploy.",
+            "În portalul Azure → aplicația de producție → Settings → Environment variables: DECLARATIONS_ARCHIVE_TO = căsuța clubului. Apply în fereastră, apoi Apply pe pagină.",
             "Pe QA, aceeași variabilă doar dacă vrei să vezi mesajul în teste — altfel lasă-l gol; QA trimite doar către adresele din lista de test.",
             "Verifică: semnează o declarație (sau confirmă una pe hârtie la masă) — în căsuță apare „Declarație semnată: <nume> — <eveniment>” cu PDF-ul. Rândul devine verde. Înscrierile de test nu trimit copia."
           ]
@@ -5318,7 +5318,7 @@
           "how": [
             "Reînnoiește pe mai mulți ani la registrar; apoi actualizează DOMAIN_RENEWAL_YEARS.",
             "DOMAIN_RENEWAL_YEARS e numărul total de ani plătiți de la înregistrare: după primul an plus o reînnoire pe 3 ani, e 4.",
-            "În Vercel → proiectul de producție (și QA) → Settings → Environment Variables; lângă ea DOMAIN_REGISTERED_ON = ziua înregistrării domeniului {apex}, AAAA-LL-ZZ. Redeploy.",
+            "În portalul Azure → aplicația (și QA) → Settings → Environment variables; lângă ea DOMAIN_REGISTERED_ON = ziua înregistrării domeniului {apex}, AAAA-LL-ZZ. Apply în fereastră, apoi Apply pe pagină.",
             "Verifică: rândul acesta arată noua dată de expirare și devine verde când mai sunt peste 90 de zile."
           ]
         },
@@ -5345,12 +5345,12 @@
           "how": [
             "Contul Google al clubului → Security → 2-Step Verification: pornită (fără ea Google nu dă parole de aplicație).",
             "Tot în Security → App passwords → creează una cu numele „{club} site” → copiază cele 16 caractere (se arată o singură dată).",
-            "Vercel → proiectul de producție (și QA) → Settings → Environment Variables: CONTACT_SMTP_USER = adresa Gmail a clubului; CONTACT_SMTP_PASSWORD = cele 16 caractere.",
+            "În portalul Azure → aplicația de producție (și QA) → Settings → Environment variables: CONTACT_SMTP_USER = adresa Gmail a clubului; CONTACT_SMTP_PASSWORD = cele 16 caractere.",
             "(CONTACT_FORM_TO nu mai e obligatorie — e doar rezerva pentru destinatari.)",
-            "Redeploy pe ambele proiecte.",
+            "Apply în fereastră, apoi Apply pe pagină. Site-ul repornește singur.",
             "În aplicație: «Pagini» → «Contact» → «Cine primește mesajele de contact» → scrie adresele la «Către» și, dacă vrei, la «CC» (se văd în email).",
             "O copie pe care nimeni din mesaj nu o vede merge la «BCC» → «Salvează destinatarii».",
-            "De aici se schimbă oricând, fără redeploy.",
+            "De aici se schimbă oricând, fără să repornească site-ul.",
             "Deschide {baseUrl}/ro/contact și trimite un mesaj de probă: „Mesajul a plecat.” pe pagină și e-mailul în căsuță, cu „Reply” către cine a scris. Rândul acesta devine verde."
           ]
         },
@@ -5476,8 +5476,8 @@
             "Fă-ți un cont DeepL API (pagina „DeepL API” de pe site-ul DeepL): o singură cheie, cu un credit dat o singură dată de 1.000.000 de caractere, care nu se reînnoiește lunar.",
             "DeepL poate cere un card doar pentru verificare; creditul nu se taxează, iar un plan plătit se alege doar cu acordul explicit al clubului.",
             "În contul DeepL → API Keys: copiază cheia (una gratuită se termină cu „:fx”).",
-            "În Vercel → proiectul de producție (și QA, cu aceeași cheie sau cu una proprie) → Settings → Environment Variables: DEEPL_API_KEY = cheia. TRANSLATE_PROVIDER nu trebuie pus: implicit e deepl.",
-            "Redeploy.",
+            "În portalul Azure → aplicația de producție (și QA, cu aceeași cheie sau cu una proprie) → Settings → Environment variables: DEEPL_API_KEY = cheia. TRANSLATE_PROVIDER nu trebuie pus: implicit e deepl.",
+            "Apply în fereastră, apoi Apply pe pagină. Site-ul repornește singur.",
             "Deschide un eveniment: sus, „Copiază și tradu tot: RO → EN” nu mai e gri, iar sub câmpurile în engleză apare „Tradu din română”. Rândul acesta devine verde.",
             "Bugetul pe zi se alege la Setări → Costuri."
           ],
@@ -5489,7 +5489,7 @@
           "howCredit": [
             "Intră în contul DeepL, pe pagina „DeepL API” de pe site-ul DeepL → Usage: vezi cât a rămas din credit — aceeași cifră ca în Setări → Costuri.",
             "Alege: o cheie nouă, cu creditul ei dat o singură dată de 1.000.000 de caractere, care nu se reînnoiește — sau un plan plătit, doar cu acordul explicit al clubului, care folosește planuri gratuite.",
-            "În Vercel → proiectul de producție (și QA) → Settings → Environment Variables: DEEPL_API_KEY = cheia nouă. Redeploy.",
+            "În portalul Azure → aplicația de producție (și QA) → Settings → Environment variables: DEEPL_API_KEY = cheia nouă. Apply în fereastră, apoi Apply pe pagină.",
             "În cel mult o oră (sau la prima traducere), Setări → Costuri arată noul credit, iar rândul acesta devine verde."
           ]
         },
@@ -5586,7 +5586,7 @@
             "«Setări» → «Emailuri» → «Prin ce pleacă emailurile» → «Gmail preia când Mailgun se oprește»: Da → «Salvează drumurile». Cât timp Mailgun e în pauză sau fără cotă, Gmail duce toate grupurile.",
             "Dacă Gmail și-a atins limita: tot acolo, «Limita Gmail pe zi» mai sus (cel mult 500, din care oamenii clubului mai trimit și de mână).",
             "Emailurile eșuate: «Setări» → «Emailuri» → «Coada de trimitere» → «Reîncearcă emailurile eșuate». Le pune înapoi în coadă, de la prima încercare.",
-            "Un email refuzat temporar (5xx, 404) se reîncearcă singur în fiecare oră; motivul e pe rândul lui din coadă. Un 404 care nu trece: verifică MAILGUN_API_BASE_URL și MAILGUN_DOMAIN pe Vercel.",
+            "Un email refuzat temporar (5xx, 404) se reîncearcă singur în fiecare oră; motivul e pe rândul lui din coadă. Un 404 care nu trece: verifică MAILGUN_API_BASE_URL și MAILGUN_DOMAIN în Azure.",
             "Dacă Mailgun a cerut pauza pentru ritm (proba): «Setări» → «Emailuri» → planul Mailgun → «Limita pe oră» — 90 cât ține proba.",
             "Antetul cozii spune până când e Mailgun oprit și cine preia."
           ]
@@ -5728,8 +5728,8 @@
           "done": "Ambele căi duc mesajele. Dacă una pică, mesajele pleacă prin cealaltă.",
           "how": [
             "«Setări» → «Emailuri» → «Mesaje de pe site»: vezi ce a răspuns calea, ultimul mesaj dus și de când nu mai duce.",
-            "Gmail: parola de aplicație a fost revocată sau contul cere o verificare. Creează una nouă în contul Google al clubului, pune-o în CONTACT_SMTP_PASSWORD pe Vercel și redeploy.",
-            "Mailgun: cheia, domeniul sau planul. Verifică MAILGUN_API_KEY, MAILGUN_DOMAIN și MAILGUN_API_BASE_URL pe Vercel și pagina de stare a Mailgun.",
+            "Gmail: parola de aplicație a fost revocată sau contul cere o verificare. Creează una nouă în contul Google al clubului și pune-o în CONTACT_SMTP_PASSWORD, în setările aplicației din Azure.",
+            "Mailgun: cheia, domeniul sau planul. Verifică MAILGUN_API_KEY, MAILGUN_DOMAIN și MAILGUN_API_BASE_URL în setările aplicației din Azure și pagina de stare a Mailgun.",
             "Rândul se face verde când calea duce din nou un mesaj."
           ]
         },
@@ -5758,7 +5758,7 @@
           "done": "Perioadele de păstrare sunt hotărâte.",
           "how": [
             "Deschide Setări → Configurație: cardul «Mărimea bazei de date» arată cât ocupă fiecare tabel și cât a crescut în 30 de zile.",
-            "Pe același card, deschide «Planul de păstrare a datelor și perioadele propuse»: secțiunea «Keeping Neon and Vercel light, long term» are tabelul cu perioadele propuse.",
+            "Pe același card, deschide «Planul de păstrare a datelor și perioadele propuse»: secțiunea «Keeping the database light, long term» are tabelul cu perioadele propuse.",
             "Hotărăște perioadele; pentru datele personale ale celor de la evenimentele trecute, cere întâi părerea unui avocat. Până atunci nimic nu se schimbă."
           ]
         },
@@ -5863,6 +5863,7 @@
         "freeExceptDomain": "Da, în afară de domeniu: toate serviciile sunt pe planuri gratuite și nu se plătește nimic lunar.",
         "paysForUsage": "Aproape: se plătesc domeniul și baza de date (Neon Launch, la consum), iar restul serviciilor sunt pe planuri gratuite.",
         "paysForPlans": "Se plătesc: {services}; restul serviciilor sunt pe planuri gratuite.",
+        "azureCredit": "Da, în afară de domeniu: găzduirea și baza de date se plătesc din creditul Azure, iar restul e gratuit.",
         "freeButAtALimit": "Da, dar e-mailurile gratuite de azi s-au terminat, iar cele rămase pleacă după miezul nopții.",
         "notFree": "Atenție: e publicat un eveniment cu taxă, iar planurile gratuite nu țin cont că suntem ONG.",
         "paysForUsageMore": "Launch e fără abonament.",
@@ -5913,7 +5914,8 @@
       "nextSpend": {
         "mailgun": "Prima cheltuială care urmează: o lună de Mailgun Basic, {cost}.",
         "vercel": "Prima cheltuială care urmează: Vercel Pro, {cost}.",
-        "none": "Nu urmează nicio cheltuială nouă. Vercel revine la Hobby doar după două luni la rând sub 3 ore de CPU activ, nu la o dată anume.",
+        "none": "Nu urmează nicio cheltuială nouă.",
+        "noneVercel": "Vercel revine la Hobby doar după două luni la rând sub 3 ore de CPU activ, nu la o dată anume.",
         "mailgunMore": "Se cumpără pentru o singură cursă, atunci când într-o zi se așteaptă mai multe înscrieri decât acoperă e-mailurile gratuite.",
         "vercelMore": "Apare dacă site-ul cere bani pentru participare, dacă codul se mută pe contul clubului sau dacă CPU-ul activ se apropie de cele 4 ore pe lună ale lui Hobby. Revine la Hobby după două luni sub 3 ore."
       },
@@ -5925,6 +5927,7 @@
       },
       "servicesTitle": "Serviciile, pe rând",
       "servicesIntro": "Câte un rând pentru fiecare serviciu de care depinde site-ul.",
+      "servicesIntroAzure": "Câte un rând pentru fiecare serviciu de care depinde site-ul. Azure are cardul lui, mai sus.",
       "severity": {
         "ok": "în regulă",
         "unknown": "nu știm",
@@ -6034,7 +6037,7 @@
       "decisions": {
         "entryContribution": {
           "question": "Va cere clubul vreodată bani pentru participare?",
-          "open": "Un eveniment publicat are taxă. Hotărâți dacă e donație sau taxă obligatorie, înainte să primească înscrieri: de asta depinde găzduirea gratuită.",
+          "open": "Un eveniment publicat are taxă. Hotărâți dacă e donație sau taxă obligatorie, înainte să primească înscrieri.",
           "answered": "Nu. Clubul nu vinde nimic și nu încasează bani. Dacă se schimbă: o donație e permisă pe planul gratuit, o taxă obligatorie nu."
         },
         "mailgunBeforeRace": {
@@ -6075,7 +6078,7 @@
       },
       "jobCadence": {
         "title": "Cât de des verifică site-ul",
-        "intro": "Cât de des au voie cele două lucrări programate să trezească baza de date.",
+        "intro": "Cât de des se uită cele două lucrări programate în baza de date.",
         "inForce": {
           "onDemand": "Setarea în vigoare: la nevoie (implicit) — doar când e ceva de făcut, și oricum o dată pe zi, la {time}.",
           "every": "Setarea în vigoare: cel mult o dată la {minutes} min, pentru fiecare lucrare."
@@ -6110,9 +6113,9 @@
           "immediateMore": "Coada programată le reia doar pe cele rămase: o nouă încercare, sau un mesaj amânat până se reface limita zilnică.",
           "scheduledMore": "Setarea clubului pentru trimitere e pe „programat”; întârzierea e de până la atâtea minute cât are intervalul."
         },
-        "introMore": "Lucrările sunt mentenanța înscrierilor și coada de emailuri. Când nu au nimic de făcut, nu trezesc baza; fiecare trezire costă cel puțin 5 minute de calcul.",
+        "introMore": "Lucrările sunt mentenanța înscrierilor și coada de emailuri. Când nu au nimic de făcut, nici nu întreabă baza de date.",
         "safeMore": "Fiecare citire a locurilor socotește termenele în clipa aceea, cu sau fără lucrarea programată. Setarea ta are întâietate.",
-        "onTheHourMore": "O zi fără nimic de făcut costă o trezire a bazei, la {time}. Un termen (o rezervare, o reamintire) își păstrează ora. Cu un interval ales, unele pot întârzia cu până la un sfert de oră.",
+        "onTheHourMore": "Într-o zi fără nimic de făcut, baza de date e întrebată o singură dată, la {time}. Un termen (o rezervare, o reamintire) își păstrează ora. Cu un interval ales, unele pot întârzia până la un sfert de oră.",
         "fieldHelpMore": "Un ping în interval răspunde din memorie, fără bază de date, exact ca unul care nu are nimic de făcut.",
         "aside": {
           "onDemand": "la nevoie",
@@ -10684,7 +10687,7 @@
                 "Apasă «Salvează planul» și confirmă. Cifrele din «Costuri», linia «Trimise în ultima oră:» și butonul «Trimite acum» se iau după el.",
                 "Mai jos, «Prin ce pleacă emailurile: Mailgun sau Gmail-ul clubului»: pentru fiecare grup de emailuri alegi «Mailgun» sau «Gmail-ul clubului». Gmail-ul nu costă nimic, dar Google blochează trimiterile în masă: sub fiecare grup scrie ce e recomandat.",
                 "«Limita Gmail pe zi (destinatari)» și «Pauza între două mesaje Gmail (secunde)» spun cât și cât de rar pleacă prin Gmail. Apasă «Salvează drumurile» și confirmă.",
-                "«Setări» → «Costuri» → «Cât costă»: fiecare serviciu pe lună și pe an, cu totalurile. Ați luat Vercel Pro pentru cursă? Tot acolo, la «Planul Vercel» alege Pro, apoi «Salvează planul Vercel» și confirmă; în ziua în care renunțați, Hobby.",
+                "«Setări» → «Costuri» → «Cât costă»: fiecare serviciu pe lună și pe an, cu totalurile.",
                 "După cursă: anulezi în Mailgun, apoi aici pui Free la loc și «Salvează planul». La «Limita pe oră» lasă cât îți cere Mailgun."
               ]
             },
@@ -10823,23 +10826,7 @@
               "steps": [
                 "Rol necesar: Superadministrator. Un Administrator vede cifrele la zi, dar nu schimbă intervalul.",
                 "«Setări» → «Costuri» → «Cât de des verifică site-ul».",
-                "„La nevoie” e implicit — site-ul trezește baza de date doar când are ceva de făcut. Un interval mai lung scade factura Neon, dar întârzie fiecare predare a unui loc de pe lista de așteptare și fiecare email trimis de joburi."
-              ]
-            },
-            {
-              "title": "Limitele bazei de date",
-              "steps": [
-                "Rol necesar: Superadministrator. O limită greșită poate opri site-ul; un Administrator o vede, dar nu o schimbă.",
-                "«Setări» → «Costuri» → «Limitele bazei de date».",
-                "Frânele facturii Neon, puse direct în Neon, pe fiecare mediu. Mărimea maximă mărginește un vârf de încărcare — factura obișnuită o dă timpul cât baza e trează. Limita lunară de ore-CU oprește baza de date când e atinsă, până la perioada următoare, și cu ea tot site-ul; recomandarea e o limită cu rezervă pe fiecare mediu, cu notificarea de cheltuieli din Neon alături, iar pe producție o limită nouă sau schimbată cere o bifă."
-              ]
-            },
-            {
-              "title": "Pragurile bugetului lunii",
-              "steps": [
-                "Rol necesar: Superadministrator. Un Administrator vede bugetul și ce face site-ul, dar nu schimbă pragurile.",
-                "«Setări» → «Costuri» → «Bugetul lunii» → «Salvează pragurile».",
-                "Pragurile spun de la ce parte din limita lunară site-ul trece pe galben și pe roșu și se frânează singur. Unul prea jos îl frânează degeaba; unul prea sus îl lasă să ajungă la limită, iar atunci Neon oprește baza de date."
+                "„La nevoie” e implicit — site-ul se uită în baza de date doar când are ceva de făcut. Un interval mai lung întârzie fiecare predare a unui loc de pe lista de așteptare și fiecare email trimis de joburi."
               ]
             },
             {
@@ -11489,7 +11476,7 @@
         "title": "Afiș YouTube",
         "intro": "Un afiș A4 cu codul QR spre canalul de YouTube al clubului.",
         "codeTo": "Codul duce la {address}.",
-        "unset": "Adresa canalului de YouTube al clubului nu e setată: se pune în CLUB_YOUTUBE_URL, în variabilele proiectului Vercel, apoi refă deploy-ul.",
+        "unset": "Adresa canalului de YouTube al clubului nu e setată: se pune în CLUB_YOUTUBE_URL, în portalul Azure → aplicația → Settings → Environment variables.",
         "download": "Descarcă afișul (PDF)",
         "kicker": "Suntem pe",
         "brand": "YouTube",
@@ -15695,7 +15682,7 @@
       "EMAIL_DELIVERY_MODE": {
         "what": "Cât de departe ajunge efectiv un mesaj după ce este compus. Aceasta este bariera dintre un sistem de test și căsuța poștală a unui necunoscut, iar pornirea refuză orice combinație care ar trece-o.",
         "values": {
-          "capture": "Nu se transmite nimic. Mesajele sunt păstrate în memorie — ceea ce pe o găzduire serverless înseamnă că nu ajung la nimeni, deci înscrierea pare stricată pentru oricine altcineva decât un dezvoltator.",
+          "capture": "Nu se transmite nimic. Mesajele sunt păstrate în memoria serverului, așa că pe un site publicat nu ajung la nimeni: înscrierea pare stricată pentru oricine altcineva decât un dezvoltator.",
           "allowlist": "Livrare reală, dar numai către adresele din EMAIL_ALLOWLIST; restul sunt reținute. Asta este un domeniu sandbox Mailgun și așa testează un grup restrâns tot parcursul, în siguranță.",
           "live": "Livrare reală către cine s-a înscris. Permisă doar când APP_ENV este production; declarată altundeva, pornirea eșuează."
         }
@@ -15722,11 +15709,11 @@
       },
       "captureOnServerless": {
         "title": "Modul „capture” nu livrează nimic pe un mediu publicat",
-        "body": "Pe serverless, mesajele ținute în memorie dispar cu procesul, deci cine nu e în allowlist se înscrie și nu primește nimic. Doar allowlist cu un furnizor real duce o înscriere la capăt."
+        "body": "Mesajele ținute în memorie dispar când serverul repornește, deci cine nu e în allowlist se înscrie și nu primește nimic. Doar allowlist cu un furnizor real duce o înscriere la capăt."
       },
       "schedulerFloor": {
         "title": "Cadența sarcinilor programate",
-        "body": "Vercel Hobby rulează o dată pe zi, deci joburile pornesc din GitHub Actions și un pinger extern, cu JOB_SECRET. O rulare târzie întârzie un mesaj, dar nu suprarezervă niciodată un eveniment."
+        "body": "Site-ul nu își pornește singur joburile: le cheamă un pinger extern, iar GitHub Actions e rezerva, ambele cu JOB_SECRET. O rulare târzie întârzie un mesaj, dar nu suprarezervă niciodată un eveniment."
       },
       "hobbyCapPause": {
         "title": "Depășirea unei limite Hobby oprește funcția 30 de zile",
@@ -15738,7 +15725,7 @@
       },
       "statementTimeout": {
         "title": "statement_timeout 10s și idle_in_transaction_session_timeout 30s",
-        "body": "Puse de aplicație pe pool, nu de Neon: nicio interogare nemărginită nu ține o funcție Vercel 300 de secunde. Conexiunea nu are timeout, ca baza să aibă timp să pornească."
+        "body": "Puse de aplicație pe conexiunile ei: nicio interogare nemărginită nu ține ocupate serverul și baza de date. Deschiderea conexiunii nu are timeout, ca baza să aibă timp să pornească."
       }
     },
     "docs": {
@@ -15769,6 +15756,10 @@
       "unavailable": "Nu este configurat: pune VERCEL_API_TOKEN și VERCEL_PROJECT_ID în variabilele proiectului. Pașii sunt pe /admin/tasks.",
       "failed": "Vercel nu a răspuns: {reason}.",
       "builds": "Build-uri luna aceasta, pe acest proiect: {builds} ({branches})."
+    },
+    "hosting": {
+      "title": "Găzduirea și baza de date",
+      "costsLink": "Cât a mai rămas din creditul Azure: Setări → Costuri."
     },
     "neon": {
       "title": "Baza de date (Neon)",

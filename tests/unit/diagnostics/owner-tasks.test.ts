@@ -1079,6 +1079,14 @@ describe("BR-REQ-090-07 criterion 12 — the database limit row (§335)", () => 
     expect(limitsRow(null)?.text).toBeUndefined();
   });
 
+  it("§NNN is no one's task where the site runs on Azure, and neither are Vercel's figures: the credit pays for both", () => {
+    const ids = (input: OwnerTaskInputs) => ownerTasks(input).map((task) => task.id);
+    // As the live site stands: no key of either, which elsewhere is two rows still owed.
+    const owed = { ...LAUNCHED, neonQuota: null, vercelUsageConfigured: false };
+    expect(ids(owed)).toEqual(expect.arrayContaining(["neonLimits", "vercelUsage"]));
+    expect(ids({ ...owed, onAzure: true })).toEqual(ids(owed).filter((id) => id !== "neonLimits" && id !== "vercelUsage"));
+  });
+
   it("never blocks a registration, whatever the spend", () => {
     for (const neonQuota of [null, { quotaCuHours: null, usedCuHours: 0 }, { quotaCuHours: 100, usedCuHours: 100 }]) {
       expect(ownerTasks({ ...LAUNCHED, neonQuota }).some((task) => task.state === "blocking")).toBe(false);

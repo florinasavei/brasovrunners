@@ -35,7 +35,7 @@ import {
   type ServiceId,
   type ServiceRow,
 } from "@/modules/diagnostics/platform-plans";
-import { azureCreditForCosts, hasAzure } from "@/modules/diagnostics/azure-credit";
+import { azureCreditForCosts, hasAzure, runsOnAzure } from "@/modules/diagnostics/azure-credit";
 import { readDatabaseSizeBytes } from "@/modules/diagnostics/database-size";
 import { readNeonConsumption, readNeonLimits, readNeonPreviousPeriod } from "@/modules/diagnostics/neon";
 import { readNeonPlan } from "@/modules/diagnostics/neon-plan";
@@ -127,6 +127,9 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
  * closed on arrival with its value on its line, and the two lists — the providers' month and the
  * services one by one — are the house's row folds (`diagnostics/ui/cost-rows.ts`), so the page reads
  * as a list of facts before anything is opened.
+ *
+ * Where the site runs on Azure (§NNN) the hosting and the database are the credit's, so nothing here speaks of Neon or Vercel: not
+ * their plans, the month's budget, the brakes, nor their lines and rows. The jobs' interval, a setting of the site's own, stays.
  */
 export default async function AdminCostsPage({ params, searchParams }: Props) {
   const { locale } = await params;
@@ -148,6 +151,7 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
 
   const db = getDb();
   const now = new Date();
+  const onAzure = runsOnAzure();
 
   // The month's budget as the governor reads it (§447) — Neon's API through the shared reading,
   // never the database — for the jobs' thresholds and the "Bugetul lunii" card.
@@ -238,6 +242,7 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
       vercelActiveCpuHoursPerMonth: VERCEL_HOBBY_ACTIVE_CPU_HOURS_PER_MONTH,
       vercelPlan: { plan: vercelPlan.plan, seats: vercelPlan.seats },
       domain: { planName: ".com", usdPerYear: DOMAIN_PRICE_USD_PER_YEAR, expiresOn: domain.status === "unknown" ? null : domain.expiresOn },
+      onAzure,
     },
     {
       vercelMonth: () => readVercelMonthForCosts(env, now),
@@ -269,6 +274,7 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
     hasPaidEvent,
     clubDomainBound,
     jobsHealthy,
+    onAzure,
   };
   const services = platformServices(facts);
   const verdict = freeTierVerdict(facts);
@@ -388,6 +394,20 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
   const registrationsLeftMore =
     volume.period === "day" ? t("registrationsLeft.dayMore") : volume.period === "month" ? t("registrationsLeft.monthMore") : null;
 
+  /* How often the scheduled work may look at the database (§334) — the throttle the owner asked for. The
+     Superadministrator's since §450; an Administrator reads the figures and no form. */
+  const jobCadencePanel = (level: 2 | 3) => (
+    <JobCadencePanel
+      level={level}
+      locale={locale}
+      cadence={jobCadence}
+      jobs={jobOverviews}
+      mayEdit={canManagePlatform(actor.role)}
+      emailTiming={deliveryTiming.timing}
+      openWhen={{ saved: query.saved === "jobCadence" }}
+    />
+  );
+
   return (
     <Stack spacing={3}>
       <SettingsSubNav locale={locale} role={actor.role} active="costs" />
@@ -435,8 +455,9 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
         limit and the interval on its four — and opened by its own save. A form in a shut box is no
         longer a silent Save: `ActionForm` opens the folds around a box the browser refuses. The ids
         are the addresses «Sarcini»'s rows link to (§336, §516); `OpenFoldFromHash` opens the folds
-        around them.
+        around them. On Azure only the jobs' interval is left of it (§NNN).
       */}
+      {onAzure ? jobCadencePanel(2) : (
       <Panel
         glyph="database"
         collapsible
@@ -481,23 +502,13 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
             openWhen={{ saved: query.saved === "neonLimits" || query.saved === "neonLimitsSame" }}
           />
 
-          {/* How often the platform may wake the database for its scheduled work (§334) — the
-              throttle the owner asked for, beside the plan that bills each wake. The
-              Superadministrator's since §450; an Administrator reads the figures and no form. */}
-          <JobCadencePanel
-            level={3}
-            locale={locale}
-            cadence={jobCadence}
-            jobs={jobOverviews}
-            mayEdit={canManagePlatform(actor.role)}
-            emailTiming={deliveryTiming.timing}
-            openWhen={{ saved: query.saved === "jobCadence" }}
-          />
+          {jobCadencePanel(3)}
         </Stack>
       </Panel>
+      )}
 
       {/* Which Vercel plan the club is on (§610), after the database's and before «Cât costă», which prices it. */}
-      <VercelPlanPanel locale={locale} plan={vercelPlan} mayEdit={canManageClubSettings(actor.role)} openWhen={{ saved: query.saved === "vercelPlan" }} />
+      {!onAzure && <VercelPlanPanel locale={locale} plan={vercelPlan} mayEdit={canManageClubSettings(actor.role)} openWhen={{ saved: query.saved === "vercelPlan" }} />}
 
       {/* «Tradu din română»'s daily allowance (§464): what DeepL Free may spend a day, and today's spend. */}
       <TranslationBudgetPanel
@@ -526,7 +537,7 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
       >
         {/* Green while nothing is paid monthly; blue for a plan the club chose to pay by the hour; amber for a limit met. */}
         <Alert
-          severity={verdict === "freeExceptDomain" ? "success" : verdict === "paysForUsage" || verdict === "paysForPlans" ? "info" : "warning"}
+          severity={verdict === "freeExceptDomain" || verdict === "azureCredit" ? "success" : verdict === "paysForUsage" || verdict === "paysForPlans" ? "info" : "warning"}
           sx={{ mb: 2 }}
         >
           {/* Per month and per year, in one sentence (§610): «circa» only when a figure in it is an estimate. */}
@@ -553,6 +564,7 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
           ) : (
             <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="next-spend">
               {t("nextSpend.none")}
+              {!onAzure && ` ${t("nextSpend.noneVercel")}`}
             </Typography>
           )}
         </Alert>
@@ -577,6 +589,12 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
             names: shortNames,
           }}
         />
+        {/* Said once: the verdict under it names the credit itself while nothing but the domain is paid. */}
+        {onAzure && verdict !== "azureCredit" && (
+          <Typography variant="body2" sx={{ mb: 1 }} data-testid="cost-azure-apart">
+            {t("month.azureApart")}
+          </Typography>
+        )}
 
         {/* The verdict on the free plans, and the one figure that turns this page from reading
             into acting: how many more people can register today before the free allowance stops
@@ -627,7 +645,7 @@ export default async function AdminCostsPage({ params, searchParams }: Props) {
             ? t("servicesAside.none")
             : t(`servicesAside.${countForm(servicesToWatch, locale)}`, { count: servicesToWatch })
         }
-        intro={t("servicesIntro")}
+        intro={t(onAzure ? "servicesIntroAzure" : "servicesIntro")}
         introMore={t("servicesIntroMore")}
         openWhen={{ attention: services.some((row) => row.severity === "act") }}
         data-testid="services"

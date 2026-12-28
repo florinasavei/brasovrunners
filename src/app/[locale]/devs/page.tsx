@@ -28,6 +28,7 @@ import { DAILY_WINDOW_LABEL, type JobName } from "@/modules/jobs/schedule";
 import { readLastNameReading, readUnreachableWindows } from "@/modules/jobs/unreachable-windows";
 import { minutesPhrase } from "@/modules/deadlines/domain/duration-words";
 import { countMediaAssets, ORPHAN_ASSET_DAYS } from "@/modules/media/references";
+import { runsOnAzure } from "@/modules/diagnostics/azure-credit";
 import { readDatabaseSizeBytes } from "@/modules/diagnostics/database-size";
 import { REPO_DOCS } from "@/modules/diagnostics/repo-docs";
 import { ROADS } from "@/modules/notifications/domain/road-failover";
@@ -95,6 +96,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
+/** A provider this host has nothing to do with: read like one with no key, and asked nothing. */
+const NOT_ASKED = { ok: false, reason: "unconfigured" } as const;
+
 /**
  * `/devs` — what this deployment is configured to do (BR-REQ-090-04).
  *
@@ -132,9 +136,11 @@ export default async function DevsPage({ params, searchParams }: Props) {
   const t = await getTranslations("Devs");
   const format = await getFormatter();
   const now = new Date();
-  const neon = await readNeonConsumption(env);
+  // On Azure (§NNN) neither Neon nor Vercel carries the site, so neither is asked and neither is drawn.
+  const onAzure = runsOnAzure();
+  const neon = onAzure ? NOT_ASKED : await readNeonConsumption(env);
   // This month's deployments and build minutes (§101): the two Hobby ceilings a token can read.
-  const vercel = await readVercelMonth(env, now);
+  const vercel = onAzure ? NOT_ASKED : await readVercelMonth(env, now);
 
   /**
    * The whole of the secret handling on this page: presence, computed here, values discarded.
@@ -214,7 +220,11 @@ export default async function DevsPage({ params, searchParams }: Props) {
   */
   const [dbSizes, vercelUsage, vercelPlanStated] =
     panel === "status"
-      ? await Promise.all([readDatabaseSizesForPage(db, now), readVercelUsageCached(env, now), readVercelPlan(db).catch(() => null)])
+      ? await Promise.all([
+          readDatabaseSizesForPage(db, now),
+          onAzure ? null : readVercelUsageCached(env, now),
+          onAzure ? null : readVercelPlan(db).catch(() => null),
+        ])
       : [null, null, null];
   // The weather forecast's service and its last answer (§402): the cached entry the pages read, so no extra request inside the hour.
   const weather = await readWeatherStatus();
@@ -550,7 +560,28 @@ export default async function DevsPage({ params, searchParams }: Props) {
         </>
       )}
 
-      {panel === "status" && (
+      {/*
+        Where the site runs on Azure (§NNN): which server and where, the way to what it costs, and the database's size. The credit pays
+        for the hosting and the database together, so there is no month, no plan and no brake of either to show here.
+      */}
+      {panel === "status" && onAzure && (
+        <Box component="section" data-testid="azure-block">
+          <Typography variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
+            {t("hosting.title")}
+          </Typography>
+          <Typography variant="body2" sx={{ mb: 1 }}>
+            {t("vercel.onAzure", { site: process.env.WEBSITE_SITE_NAME ?? "?", region: process.env.REGION_NAME ?? "?" })}
+          </Typography>
+          {canOpenSettingsTab(actor.role, "costs") && (
+            <Typography variant="body2" sx={{ mb: 2 }}>
+              <Link href="/admin/settings/costs">{t("hosting.costsLink")}</Link>
+            </Typography>
+          )}
+          <DatabaseSizesPanel sizes={dbSizes} />
+        </Box>
+      )}
+
+      {panel === "status" && !onAzure && (
         <>
         {/*
           The database's month, from Neon itself (BR-REQ-090-07), read against the plan the club
@@ -679,9 +710,7 @@ export default async function DevsPage({ params, searchParams }: Props) {
             </Stack>
           ) : (
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-              {process.env.WEBSITE_SITE_NAME
-                ? t("vercel.onAzure", { site: process.env.WEBSITE_SITE_NAME, region: process.env.REGION_NAME ?? "?" })
-                : t("vercel.notOnVercel")}
+              {t("vercel.notOnVercel")}
             </Typography>
           )}
           {vercel.ok ? (
@@ -710,7 +739,14 @@ export default async function DevsPage({ params, searchParams }: Props) {
               />
             </Box>
           )}
-          <Typography variant="body2" sx={{ mt: 2 }}>
+        </Box>
+        </>
+      )}
+
+      {panel === "status" && (
+        <>
+        <Box component="section">
+          <Typography variant="body2">
             <Link href="/devs/theme">{t("theme.link")}</Link>
           </Typography>
           {/* The repository's documents, readable here (§88): the runbook, the setup, the decisions. */}
@@ -742,7 +778,7 @@ export default async function DevsPage({ params, searchParams }: Props) {
             {t("operationalIntro")}
           </Typography>
           <Stack spacing={2} component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
-            {OPERATIONAL_LIMITS.map((limit) => (
+            {OPERATIONAL_LIMITS.filter((limit) => !(onAzure && limit.id === "hobbyCapPause")).map((limit) => (
               <Box
                 component="li"
                 key={limit.id}

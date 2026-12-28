@@ -286,6 +286,11 @@ export type PlatformFacts = {
   clubDomainBound: boolean;
   /** Are the scheduled jobs reporting healthy right now? */
   jobsHealthy: boolean;
+  /**
+   * Does the site run on Azure, with its database beside it (§NNN)? The credit then pays for both, on its own card at the top of
+   * Costuri, and Vercel's row and Neon's would price what nobody uses: they are left out. Absent, the page of the other hosts.
+   */
+  onAzure?: boolean;
 };
 
 /**
@@ -363,8 +368,7 @@ export function platformServices(input: PlatformFacts): ServiceRow[] {
       nextCost: input.emailNextPlan === undefined ? "$15/mo" : input.emailNextPlan ? `$${input.emailNextPlan.usdPerMonth}/mo` : null,
       bump: "temporary",
     },
-    vercelRow(input),
-    neonRow(input),
+    ...(input.onAzure ? [] : [vercelRow(input), neonRow(input)]),
     {
       id: "zitadel",
       planToday: "Free",
@@ -700,14 +704,17 @@ export const OPERATIONAL_LIMITS: readonly OperationalLimit[] = [
  * `paysForPlans` (§610) is the club paying a plan's price besides the domain's — Mailgun's month,
  * Vercel Pro's seats — where `paysForUsage`'s «the domain and the database, the rest free» would be
  * false. Its sentence is built from the paying rows (`payingRows`), never fixed.
+ *
+ * `azureCredit` (§NNN) is `freeExceptDomain` where the site runs on Azure: the hosting and the database are not free, the credit pays them.
  */
-export type FreeTierVerdict = "freeExceptDomain" | "freeButAtALimit" | "notFree" | "paysForUsage" | "paysForPlans";
+export type FreeTierVerdict = "freeExceptDomain" | "freeButAtALimit" | "notFree" | "paysForUsage" | "paysForPlans" | "azureCredit";
 
 export function freeTierVerdict(input: PlatformFacts): FreeTierVerdict {
   // Charging entry is the one that ends it outright rather than pressing on a ceiling: the
-  // deployment is then outside Vercel's fair-use terms, not merely close to a cap.
-  if (input.hasPaidEvent) return "notFree";
+  // deployment is then outside Vercel's fair-use terms, not merely close to a cap. Azure has no such term.
+  if (input.hasPaidEvent && !input.onAzure) return "notFree";
   if (registrationsLeftToday(input) === 0) return "freeButAtALimit";
   if (platformServices(input).some((row) => row.id !== "domain" && row.costToday.kind === "paid")) return "paysForPlans";
+  if (input.onAzure) return "azureCredit";
   return (input.neonPlan ?? "FREE") === "FREE" ? "freeExceptDomain" : "paysForUsage";
 }

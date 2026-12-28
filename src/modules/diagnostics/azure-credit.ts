@@ -176,9 +176,18 @@ async function writeRow<T extends Record<string, unknown>>(db: Database<T>, valu
 
 export type AzureCreditForPage = AzureAnswer & { alerts: AzureAlert[] };
 
+/**
+ * Whether this very server is Azure's: App Service names the site in its process, and nothing else does. There the hosting and
+ * the database are the credit's, and the pages about money and configuration say nothing of Neon or Vercel (§NNN); the spare copy on
+ * Vercel, a laptop and CI keep those cards.
+ */
+export function runsOnAzure(): boolean {
+  return Boolean(process.env.WEBSITE_SITE_NAME);
+}
+
 /** Whether this site has an Azure to speak of: it was told which billing profile is the club's, or it runs there. */
 export function hasAzure(env: Reader = siteEnv): boolean {
-  return Boolean(env.AZURE_BILLING_PROFILE || process.env.WEBSITE_SITE_NAME);
+  return Boolean(env.AZURE_BILLING_PROFILE) || runsOnAzure();
 }
 
 /**

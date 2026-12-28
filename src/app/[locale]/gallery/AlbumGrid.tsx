@@ -8,11 +8,15 @@ import type { PublicAlbumSummary } from "@/modules/content/gallery/repository";
 import { coverMagnification, pictureSizes, pictureSrcSet } from "@/modules/media/ladder";
 import CardLink from "@/shared/ui/CardLink";
 import { fadeInSoft, liftOnHover, riseIn } from "@/theme/motion";
+import GooglePhotosButton from "./GooglePhotosButton";
 
 /**
  * The albums themselves. The page has read them by now (§1147): the promise is the shape both callers hand over.
  *
  * A card never names its event (§1144): the event is said above the grid — the gallery's section (`AlbumsByEvent`), the event's own page.
+ *
+ * An album that lives on Google Photos opens there from its card (§NNN), beside the card's own link to the album's page: one press from
+ * the gallery and from an event's «Galerie foto» tab.
  */
 export default async function AlbumGrid({
   albums: pending,
@@ -31,6 +35,11 @@ export default async function AlbumGrid({
   const t = await getTranslations("Gallery");
   const locale = await getLocale();
   const albums = await pending;
+  // The line under the title: the album's day and how many photos are here. That the rest are on Google Photos is the button's to say.
+  const cards = albums.map((album) => {
+    const count = album.photoCount > 0 ? t("photoCount", { count: album.photoCount }) : album.externalUrl ? null : t("comingSoon");
+    return { album, line: [dated ? formatCalendarDay(album.takenOn, { locale, style: "long" }) : null, count].filter(Boolean).join(" · ") };
+  });
 
   return (
     <Box sx={fadeInSoft}>
@@ -48,8 +57,8 @@ export default async function AlbumGrid({
             gap: 2,
           }}
         >
-          {albums.map((album, index) => (
-            <Card key={album.id} component="li" variant="outlined" sx={{ ...liftOnHover, ...riseIn(after + index) }}>
+          {cards.map(({ album, line }, index) => (
+            <Card key={album.id} component="li" variant="outlined" sx={{ display: "flex", flexDirection: "column", ...liftOnHover, ...riseIn(after + index) }}>
               <CardLink href={{ pathname: "/gallery/[slug]", params: { slug: album.slug } }}>
                 {album.coverThumbUrl && (
                   // eslint-disable-next-line @next/next/no-img-element -- our own WebP thumbnail, sized on upload
@@ -65,13 +74,19 @@ export default async function AlbumGrid({
                   <Typography variant="h2" component={titleAs} sx={{ fontSize: "1.125rem", mb: 0.5 }}>
                     {album.title}
                   </Typography>
-                  {/* «pe Google Photos» after the day, «Pe Google Photos» when it opens the line. */}
-                  <Typography variant="body2" color="text.secondary" sx={{ "&::first-letter": { textTransform: "uppercase" } }}>
-                    {dated && `${formatCalendarDay(album.takenOn, { locale, style: "long" })} · `}
-                    {album.photoCount > 0 ? t("photoCount", { count: album.photoCount }) : album.externalUrl ? t("onGooglePhotos") : t("comingSoon")}
-                  </Typography>
+                  {line && (
+                    <Typography variant="body2" color="text.secondary">
+                      {line}
+                    </Typography>
+                  )}
                 </CardContent>
               </CardLink>
+              {/* Beside the card's link, never inside it; at the foot, so a row of cards keeps its buttons on one line. */}
+              {album.externalUrl && (
+                <CardContent sx={{ pt: 0, mt: "auto" }}>
+                  <GooglePhotosButton href={album.externalUrl} words={t("openExternal")} album={album.title} variant="outlined" size="small" fullWidth />
+                </CardContent>
+              )}
             </Card>
           ))}
         </Box>
