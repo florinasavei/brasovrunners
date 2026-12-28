@@ -2908,8 +2908,9 @@ registrations, so the site measures one thing — «Înscriere trimisă» — an
 1. **The conversion, in Google Ads.** «Goals» → «Conversions» → «New conversion action» → «Website» → set it up by hand:
    category «Submit lead form», name «Înscriere trimisă», value «Don't use a value», count «One». «Use Google tag» then shows
    the tag (`AW-` and digits) and the conversion's label.
-2. **The two variables, on the production Vercel project** (never QA: a test registration must not count):
-   `GOOGLE_ADS_TAG_ID` and `GOOGLE_ADS_CONVERSION_LABEL`, then a redeploy. A value of the wrong shape counts as unset.
+2. **The two variables, on the production app** (never QA: a test registration must not count): the Azure portal → the production
+   app → Settings → Environment variables: `GOOGLE_ADS_TAG_ID` and `GOOGLE_ADS_CONVERSION_LABEL`; **Apply** in the dialog, then
+   **Apply** on the page, and the site restarts on its own. A value of the wrong shape counts as unset.
    With the tag set, `/admin/tasks` shows «Nota de confidențialitate: reclamele Google» until step 3.
 3. **The privacy notice, approved by the club.** `/admin/legal` → the «GDPR» card → «Regenerează din șablon»: section 10
    gains the paragraph on Google Ads (`{{adMeasurement}}`), and its first sentence no longer says «fără reclame». A lawyer

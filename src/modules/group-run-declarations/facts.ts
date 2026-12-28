@@ -57,12 +57,16 @@ export async function groupRunMergeValues<T extends Record<string, unknown>>(
  * says (§57). A row from before §523 kept none, and reads the event as it is. The PDF's and the
  * signing's one reading of them (§556), so the fingerprint taken at the press is over the text the
  * PDF prints.
+ *
+ * `readEvent` is for a run's bundle (§NNN), which asks the same few dates once for the whole file
+ * rather than once per signature.
  */
 export async function groupRunSignedFacts<T extends Record<string, unknown>>(
   db: Database<T>,
   signed: { eventId: string; locale: Locale; body: unknown; signedFacts: unknown },
+  readEvent: (eventId: string, locale: Locale) => ReturnType<typeof eventMergeValues> = (eventId, locale) => eventMergeValues(db, eventId, locale),
 ): Promise<{ values: MergeValues; title: string; timezone: string } | undefined> {
-  const current = await eventMergeValues(db, signed.eventId, signed.locale);
+  const current = await readEvent(signed.eventId, signed.locale);
   if (!current) return undefined;
   const kept = readSignedFacts(signed.signedFacts);
   return {
