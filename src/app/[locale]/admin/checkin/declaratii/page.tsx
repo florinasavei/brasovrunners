@@ -224,7 +224,7 @@ export default async function RaceDayDeclarationsPage({ params, searchParams }: 
       <Typography variant="body2" color="text.secondary">
         {t("raceDay.declarations.intro")}
       </Typography>
-      {/* One event's here; the club's, whatever the event, under «Documente legale» (§NNN), for the same readers. */}
+      {/* One event's here; the club's, whatever the event, under «Documente legale» (§1154), for the same readers. */}
       <Box>
         <GlyphButton icon="goTo" href={getPathname({ locale, href: "/admin/legal/declaratii" })} variant="text" size="small" sx={TAP_TARGET} data-testid="race-day-declarations-all">
           {t("signedDeclarations.fromRaceDay")}

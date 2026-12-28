@@ -65,7 +65,7 @@ export async function renderGroupRunDeclarationPdf<T extends Record<string, unkn
 }
 
 /**
- * Every declaration signed for a group run, all its dates, in one PDF, oldest first (§NNN) — what a
+ * Every declaration signed for a group run, all its dates, in one PDF, oldest first (§1154) — what a
  * race has had since §95 (`renderEventDeclarationsPdf`), drawn the same way: the labels in the
  * reader's language, each declaration in the one it was signed in, whole, with the footer that says
  * when to delete the file while an old text's identity document is still in it (§320, §418).

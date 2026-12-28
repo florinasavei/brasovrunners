@@ -264,7 +264,7 @@ export type SignedGroupRunDeclaration = NonNullable<Awaited<ReturnType<typeof fi
 
 /**
  * Every declaration of the run an event belongs to (§523) — all its dates', as its fold lists them
- * (`listGroupRunDeclarations`) — whole, in the order they were signed: the run's one PDF (§NNN). One
+ * (`listGroupRunDeclarations`) — whole, in the order they were signed: the run's one PDF (§1154). One
  * query for the lot, after the run's dates.
  */
 export async function listSignedGroupRunDeclarations<T extends Record<string, unknown>>(db: Database<T>, eventId: string): Promise<SignedGroupRunDeclaration[]> {

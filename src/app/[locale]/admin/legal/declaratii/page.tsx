@@ -51,7 +51,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * «Documente legale» → «Declarații semnate» (§NNN; the owner, 2026-12-28: «vreau pe site ceva sectiune unde sa vad toate declaratiile
+ * «Documente legale» → «Declarații semnate» (§1154; the owner, 2026-12-28: «vreau pe site ceva sectiune unde sa vad toate declaratiile
  * semnate, in caz ca am ceva control!»): every declaration signed for the club's races and group runs on one list — who, for which run,
  * when, which text — with its PDF one press away, and a run's all in one PDF once the run is chosen.
  *

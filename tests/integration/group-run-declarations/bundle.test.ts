@@ -18,7 +18,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 import { statementsOf } from "../../helpers/statements";
 
 /**
- * §NNN, BR-REQ-060-01, BR-REQ-053-01 — every declaration of a group run in one PDF, through the route «Declarații semnate» links:
+ * §1154, BR-REQ-060-01, BR-REQ-053-01 — every declaration of a group run in one PDF, through the route «Declarații semnate» links:
  *
  * - the run's, whichever of its dates the address names (§523), oldest first, each exactly as its own PDF draws it and in the language
  *   it was signed in; another run's is not in it;
@@ -132,7 +132,7 @@ const get = (eventId: string, query = "?locale=ro") => GET(new Request(`https://
 const drawn = () => watched.pdfInputs.at(-1) as DeclarationPdfInput;
 const trail = () => db.select().from(auditLogs).where(eq(auditLogs.action, "event.declarations_downloaded"));
 
-describe("§NNN a group run's declarations in one PDF", () => {
+describe("§1154 a group run's declarations in one PDF", () => {
   it("holds the run's, whichever of its dates the address names, oldest first, each as its own PDF draws it; another run's is not in it", async () => {
     const first = await date("2026-10-07T16:00:00.000Z");
     const second = await date("2026-10-14T16:00:00.000Z");

@@ -362,7 +362,7 @@ export const routing = defineRouting({
     "/admin/checkin/[code]": "/admin/checkin/[code]",
     "/admin/legal": "/admin/legal",
     /**
-     * «Declarații semnate» (§NNN): every signed declaration of the club, the races' and the group runs' — the organizers'. One
+     * «Declarații semnate» (§1154): every signed declaration of the club, the races' and the group runs' — the organizers'. One
      * spelling in both locales, like `/admin/checkin/declaratii`; a static segment, so it wins over `[id]` (a version's id is a uuid).
      */
     "/admin/legal/declaratii": "/admin/legal/declaratii",

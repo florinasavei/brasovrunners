@@ -11,7 +11,7 @@ import {
 } from "@/modules/signed-declarations/domain/declarations";
 
 /**
- * §NNN, BR-REQ-060-01 — «Documente legale» → «Declarații semnate», the pure half: the run a declaration is counted under — a race by its
+ * §1154, BR-REQ-060-01 — «Documente legale» → «Declarații semnate», the pure half: the run a declaration is counted under — a race by its
  * event, a weekly run by its series (§523) —, the runs in the order of their newest signature, the search blind to case and diacritics
  * over the runner's name and the parent's, and the order of the list. And, read from the source, that no identity document is selected.
  */
@@ -43,7 +43,7 @@ function row(more: Partial<SignedDeclarationRow> = {}): SignedDeclarationRow {
 const signedOnRun = (event: SignedDeclarationRow["event"], more: Partial<SignedDeclarationRow> = {}) =>
   row({ source: "groupRun", status: null, documentKey: "GROUP_RUN_DECLARATION_ASPHALT", series: true, event, ...more });
 
-describe("§NNN the run a declaration is counted under", () => {
+describe("§1154 the run a declaration is counted under", () => {
   it("is the event for a race, whatever another edition is called, and the series for a weekly run's dates", () => {
     expect(runKeyOf(row())).toBe(runKeyOf(row()));
     // Next year's race under the same title is another race: its declarations are its own.
@@ -84,7 +84,7 @@ describe("§NNN the run a declaration is counted under", () => {
   });
 });
 
-describe("§NNN the search and the order", () => {
+describe("§1154 the search and the order", () => {
   it("finds a part of the runner's name or of the parent's, blind to case and diacritics; nothing typed is everybody", () => {
     const stefan = row({ name: "Ștefan Tănase", guardian: "Maria Dinu" });
     for (const typed of ["stefan", "TANASE", "ștefan tă", " maria ", "dinu", "", "  "]) expect(matchesName(stefan, typed), typed).toBe(true);
@@ -112,7 +112,7 @@ describe("§NNN the search and the order", () => {
   });
 });
 
-describe("§NNN what the page never reads", () => {
+describe("§1154 what the page never reads", () => {
   it("selects no identity document, address or IP, and the page names none", () => {
     for (const file of ["src/modules/signed-declarations/declarations.ts", "src/modules/signed-declarations/domain/declarations.ts", "src/app/[locale]/admin/legal/declaratii/page.tsx"]) {
       // The code alone: the comments say why they are not here, and may name them.

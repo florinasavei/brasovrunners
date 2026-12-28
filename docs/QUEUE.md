@@ -143,6 +143,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.18` | every signed declaration of the club on one page, and sharp card pictures on a wide screen (§1154) |
 | `BR-V6.17` | a race's ranking stays on its page by race number once the names have left (§1153) |
 | `BR-V6.16` | «Ieri» among the periods of «Vizitatori» (§1152) |
 | `BR-V6.15` | the money and configuration pages speak of Azure, not of Neon and Vercel (§1149) · an album's card opens Google Photos (§1150) · «SEO»'s tabs open at once; sub-tabs scroll with a mouse (§1151) |

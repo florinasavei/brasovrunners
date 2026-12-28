@@ -190,7 +190,7 @@ describe("§414 sizes", () => {
     expect(pictureSizes("strip", 100, coverMagnification(2400, 1600, 1))).toBe("(min-width: 2040px) 483px, (min-width: 900px) calc(25.01vw - 27px), (min-width: 600px) calc(60vw - 28px), calc(108vw - 34px)");
   });
 
-  it("starts every column's widest rule where the page stops growing: the theme's `xl`, at the width its own grid gives there (§NNN)", () => {
+  it("starts every column's widest rule where the page stops growing: the theme's `xl`, at the width its own grid gives there (§1154)", () => {
     /*
       The page grew from 1536 to 2040 pixels (§252) and these rules stayed at 1536: a laptop of 1920 was told 448 for a card's
       picture drawn 896 wide, and took the 640-pixel file. So the widths below are worked out from the theme and the grids.
@@ -278,7 +278,7 @@ describe("BR-REQ-050-03 a listing card's picture on a dense phone asks for two d
     }
   });
 
-  it("gives a laptop of 1920 a file as wide as the card draws, where it took the 640 one (§NNN)", () => {
+  it("gives a laptop of 1920 a file as wide as the card draws, where it took the 640 one (§1154)", () => {
     // «Happy Monday», the picture the owner called pixelated: 1072 pixels wide, its 16∶9 frame 0.809 of it, in a card drawn 896 wide.
     const evening = [...ladderWidths(1072), 1072];
     const sizes = pictureSizes("card", 100, 1 / 0.809);

@@ -102,7 +102,7 @@ test.describe("legal documents: the next version starts from the current one", (
     // The first version in the list. `/admin/legal/new` and the back link do not match the
     // trailing slash plus an id, so only version rows do — and only the visible copy: below
     // `md` the table is hidden and each row is a labelled block (BR-REQ-041-01).
-    // …and not the "start from the platform's text" links either (`?template=`, §95), nor the sub-tab «Declarații semnate» (§NNN).
+    // …and not the "start from the platform's text" links either (`?template=`, §95), nor the sub-tab «Declarații semnate» (§1154).
     await page.locator('a[href*="/admin/legal/"]:not([href$="/new"]):not([href*="template="]):not([href$="/declaratii"]):visible').first().click();
     await expect(page).toHaveURL(/\/admin\/legal\/[0-9a-f-]{36}$/);
 

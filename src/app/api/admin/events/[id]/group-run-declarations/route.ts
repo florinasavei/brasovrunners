@@ -11,7 +11,7 @@ import { isDomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
 
 /**
- * Every declaration signed for one group run in one PDF, oldest first (§NNN): for a run what
+ * Every declaration signed for one group run in one PDF, oldest first (§1154): for a run what
  * `…/declarations` is for a race (§95), so an organizer who must show them all hands over one file.
  * The address may name any date of a weekly run: one signature covers them all (§523), so the file
  * is the run's. Whoever may read the registrations (§289), asserted here and not by hiding the

@@ -886,7 +886,7 @@ export default async function LegalDocumentsPage({ params, searchParams }: Props
         <Typography variant="h2" sx={{ fontSize: "1.25rem" }}>
           {t("legal.title")}
         </Typography>
-        {/* The section's other half (§NNN): what people signed, for whoever reads the registrations. */}
+        {/* The section's other half (§1154): what people signed, for whoever reads the registrations. */}
         <LegalSubNav locale={locale} active="texts" reader={actor.role} />
         <Typography variant="body2" color="text.secondary">
           {/* Every text of the catalogue, the team's undertaking (§1006) among them — not the one press's, which leaves it out. */}

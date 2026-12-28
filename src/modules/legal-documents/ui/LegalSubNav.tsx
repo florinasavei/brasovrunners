@@ -6,7 +6,7 @@ import { PANEL_GLYPHS } from "@/shared/ui/panel-glyphs";
 import SubNav from "@/shared/ui/SubNav";
 
 /**
- * «Documente legale»'s two halves (§NNN): the club's texts, and what people signed — «Declarații semnate», the organizers'. The shared
+ * «Documente legale»'s two halves (§1154): the club's texts, and what people signed — «Declarații semnate», the organizers'. The shared
  * `SubNav` (§360), hrefs resolved on the server because it takes strings, each tab with its picture (§813), as «Galerie» draws its own.
  *
  * Whoever may not read the registrations (§289) — the Redactor, Tehnic — reads the texts alone, and a row of one tab is no row: nothing

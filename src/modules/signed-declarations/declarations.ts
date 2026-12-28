@@ -13,7 +13,7 @@ import { DomainError } from "@/shared/errors/domain-error";
 import type { SignedDeclarationRow } from "./domain/declarations";
 
 /*
-  «Documente legale» → «Declarații semnate» (§NNN), the read: every signed declaration the club holds — each registration's newest
+  «Documente legale» → «Declarații semnate» (§1154), the read: every signed declaration the club holds — each registration's newest
   acceptance (the one its PDF prints, `registrations/signed-declaration.ts#findSignedDeclaration`) and every group run's — for whoever
   reads the registrations (§289, asserted here as on the page, BR-REQ-060-01).
 

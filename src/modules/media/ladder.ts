@@ -211,7 +211,7 @@ type SizeRule = { minWidth: number | null; vw: number; px: number };
 
 /**
  * Where the page stops growing: the theme's `xl`, 2040 pixels since §252. The widest rule of every column that follows the page starts
- * here (§NNN). Until then it started at 1536, the width before §252, so a screen between the two was told half of what it drew: a
+ * here (§1154). Until then it started at 1536, the width before §252, so a screen between the two was told half of what it drew: a
  * listing card's picture 896 pixels wide took the 640-pixel file and looked «foarte pixelată». `tests/unit/media/ladder.test.ts` holds
  * it, and each column's widest width, to the theme and the grids.
  */

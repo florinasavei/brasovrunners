@@ -23,7 +23,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 import { statementsOf } from "../../helpers/statements";
 
 /**
- * §NNN, BR-REQ-060-01, BR-REQ-053-01 — «Documente legale» → «Declarații semnate», read from a real database through the page:
+ * §1154, BR-REQ-060-01, BR-REQ-053-01 — «Documente legale» → «Declarații semnate», read from a real database through the page:
  *
  * - the Organizer, the Administrator and the Superadministrator open it and are drawn the section's two tabs; every other role meets a
  *   404 and no tab, and the read refuses them;
@@ -269,7 +269,7 @@ const when = (instant: Date, locale: "ro" | "en" = "ro") => formatDay(instant, {
 const day = (instant: Date, locale: "ro" | "en" = "ro") => formatDay(instant, { locale, timeZone: TIME_ZONE, style: "short" });
 const REFUSED = ["MEMBER", "CONTRIBUTOR", "COPYWRITER", "DEV"] as const;
 
-describe("§NNN «Declarații semnate» — who may read it", () => {
+describe("§1154 «Declarații semnate» — who may read it", () => {
   it("opens for the Organizer, the Administrator and the Superadministrator, is a 404 for every other role, and the read refuses them", async () => {
     await signatures();
     for (const role of ["MODERATOR", "ADMIN", "SUPERADMIN"] as const) {
@@ -296,7 +296,7 @@ describe("§NNN «Declarații semnate» — who may read it", () => {
   });
 });
 
-describe("§NNN «Declarații semnate» — the list", () => {
+describe("§1154 «Declarații semnate» — the list", () => {
   it("holds the races' declarations and the group runs' together, the newest first: one a person, a test registration left out", async () => {
     await signatures();
     const markup = await page();
@@ -363,7 +363,7 @@ describe("§NNN «Declarații semnate» — the list", () => {
   });
 });
 
-describe("§NNN «Declarații semnate» — one run, one name, one page", () => {
+describe("§1154 «Declarații semnate» — one run, one name, one page", () => {
   it("offers every run somebody signed for, once each, the one signed last first, with how many", async () => {
     await signatures();
     expect(optionsOf(await page())).toEqual([
@@ -436,7 +436,7 @@ describe("§NNN «Declarații semnate» — one run, one name, one page", () => 
   });
 });
 
-describe("§NNN «Declarații semnate» — in English", () => {
+describe("§1154 «Declarații semnate» — in English", () => {
   it("speaks English on the English page, the runs under their English titles", async () => {
     await signatures();
     state.locale = "en";

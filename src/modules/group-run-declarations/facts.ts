@@ -58,7 +58,7 @@ export async function groupRunMergeValues<T extends Record<string, unknown>>(
  * signing's one reading of them (§556), so the fingerprint taken at the press is over the text the
  * PDF prints.
  *
- * `readEvent` is for a run's bundle (§NNN), which asks the same few dates once for the whole file
+ * `readEvent` is for a run's bundle (§1154), which asks the same few dates once for the whole file
  * rather than once per signature.
  */
 export async function groupRunSignedFacts<T extends Record<string, unknown>>(

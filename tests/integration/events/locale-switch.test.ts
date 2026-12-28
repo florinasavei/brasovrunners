@@ -124,7 +124,7 @@ describe("BR-REQ-040-01 where a language switch lands", () => {
     // The organizers' log is a page of its own, not a code: it carries no mark — and nor do the race's declarations (§1018).
     expect(await resolveLocaleSwitch(db, "/ro/admin/checkin/jurnal", "en")).toBe("/en/admin/checkin/jurnal");
     expect(await resolveLocaleSwitch(db, "/ro/admin/checkin/declaratii", "en")).toBe("/en/admin/checkin/declaratii");
-    // «Declarații semnate» (§NNN) is a page of its own too, not a version of a text.
+    // «Declarații semnate» (§1154) is a page of its own too, not a version of a text.
     expect(await resolveLocaleSwitch(db, "/ro/admin/legal/declaratii", "en")).toBe("/en/admin/legal/declaratii");
   });
 
