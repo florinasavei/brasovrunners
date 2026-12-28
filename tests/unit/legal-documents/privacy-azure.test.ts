@@ -22,6 +22,16 @@ describe("§1125 the notice covers the move to Azure", () => {
   });
 });
 
+/** §1155 — the live site's console is kept on its server for as long as the notice says, a day (`scripts/infra.test.ts` holds the file to it). */
+describe("§1155 the notice says how long the hosting's log is kept", () => {
+  it.each([
+    ["ro", privacyNoticeRo, "jurnalul ei se păstrează cel mult o zi"],
+    ["en", privacyNoticeEn, "its log is kept at most one day"],
+  ] as const)("%s: a day at most", (_locale, body, kept) => {
+    expect(text(body)).toContain(kept);
+  });
+});
+
 /**
  * §1145 — «Poze private»: the notice says that the originals are kept, what a camera leaves in them, who sees them, where they are and when a
  * deleted one is gone — the week `infra/pictures.bicep` keeps it (`scripts/infra.test.ts` holds that one).

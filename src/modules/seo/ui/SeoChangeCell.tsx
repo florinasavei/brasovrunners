@@ -24,7 +24,8 @@ export function SeoChangeCell({ change, amount, word, "data-testid": testId }: P
   const Arrow = change.better === null ? ACTION_ICONS.trendLevel : change.better ? ACTION_ICONS.trendBetter : ACTION_ICONS.trendWorse;
   return (
     <TableCell sx={FIGURE_SX} data-testid={testId} data-verdict={verdict}>
-      <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}>
+      {/* On a phone a change of a thousand percent goes under its arrow: beside it, its last letter was cut. */}
+      <Box component="span" sx={{ display: "inline-flex", flexWrap: { xs: "wrap", sm: "nowrap" }, alignItems: "center", columnGap: 0.5 }}>
         <Arrow fontSize="small" aria-hidden sx={{ color: change.better === null ? "text.secondary" : change.better ? "success.main" : "error.main" }} />
         {amount(change)}
         <Box component="span" sx={SR_ONLY_SX}>

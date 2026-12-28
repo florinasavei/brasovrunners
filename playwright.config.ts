@@ -134,7 +134,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // The HTML report is what the failure artifact uploads; "github" alone writes nothing to
   // disk, which is why the first failing runs had "no valid artifacts" and no trace to read.
-  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  // "list" prints each test and its time as it ends: where a run that hangs is standing, and what the
+  // shards' weights are measured from (`PWTEST_SHARD_WEIGHTS`, .github/workflows/docs-check.yml).
+  reporter: process.env.CI ? [["list"], ["github"], ["html", { open: "never" }]] : "list",
 
   use: {
     baseURL,

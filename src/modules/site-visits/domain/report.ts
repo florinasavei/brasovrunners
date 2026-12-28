@@ -1,4 +1,4 @@
-import { PLACE_EVENT } from "./places";
+import { MAPPED_COUNTRY, PLACE_EVENT } from "./places";
 import { VISIT_SOURCES, type VisitSource } from "./source";
 
 /**
@@ -35,6 +35,8 @@ export type VisitPlaces = {
    */
   compared: boolean;
   countries: ({ country: string } & Begun)[];
+  /** The chosen period's visits from each county of the country that has a map (§1155), counted whole: the towns' list stops. */
+  counties: { county: string; visits: number }[];
   /** `town` is "" where Azure knew the county or the country alone. */
   towns: ({ town: string; county: string; country: string } & Begun)[];
 };
@@ -120,6 +122,8 @@ union
   (placed | summarize since = min(at) | project part = "placed", name = iff(isnull(since), "", format_datetime(since, "yyyy-MM-dd"))),
   (placedAsked | summarize begun = sumif(begun, at >= periodStart), begunBefore = sumif(begun, at < periodStart) by country
     | order by begun desc, begunBefore desc | take ${VISIT_ROWS} | extend part = "country"),
+  (placed | where at >= periodStart and at < periodEnd and country == "${MAPPED_COUNTRY}" and isnotempty(county) | summarize begun = sum(begun) by name = county
+    | order by begun desc | take ${VISIT_ROWS} | extend part = "county"),
   (placedAsked | summarize begun = sumif(begun, at >= periodStart), begunBefore = sumif(begun, at < periodStart) by name = town, more = county, country
     | order by begun desc, begunBefore desc | take ${VISIT_ROWS} | extend part = "town")
 | project part, name, more, country, opened, begun, begunBefore`.trim();
@@ -195,6 +199,9 @@ export function visitsReport(table: AnswerTable, asked: VisitDays): VisitsReport
           countries: all("country")
             .map(({ country, visits, visitsBefore }) => ({ country, visits, before: visitsBefore }))
             .sort(mostFirst),
+          counties: all("county")
+            .map(({ name, visits }) => ({ county: name, visits }))
+            .sort((a, b) => b.visits - a.visits),
           towns: all("town")
             .map(({ name, more, country, visits, visitsBefore }) => ({ town: name, county: more, country, visits, before: visitsBefore }))
             .sort(mostFirst),

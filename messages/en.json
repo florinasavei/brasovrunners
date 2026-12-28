@@ -3718,7 +3718,7 @@
       "repeatPublishOffHelp": "Off: new dates are created as drafts; you publish them from the events list.",
       "repeatPublishDraftSource": "While the event is a draft, new dates are drafts too.",
       "repeatNextDates": "Next dates",
-      "repeatRenewal": "The site always keeps the next {horizon} created; the last one created: {date}.",
+      "repeatRenewal": "The site always keeps the next {horizon} created; the last one created: {date}. New dates copy the latest ones, not the first; one changed on its own is not copied.",
       "repeatPublishSave": "Save this setting",
       "repeatAdminOnly": "Only an administrator can start or stop the recurrence.",
       "repeatAllInList": "All the dates ({count}) in the events list",
@@ -11367,6 +11367,12 @@
         "town": "Town",
         "unknownTown": "Unknown town",
         "byCountry": "By country",
+        "map": {
+          "counties": "Romania, by county",
+          "tip": "{place}: {visits, plural, one {# visit} other {# visits}}",
+          "none": "No visits",
+          "rest": "{shown} of {placed} are on the map. The other visits are from other countries or have no known county."
+        },
         "country": "Country",
         "share": "Share",
         "known": "The share is of the visits with a known place: {known} of {visits} in the chosen period. Oldest day with towns: {since}.",

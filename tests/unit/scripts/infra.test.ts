@@ -144,6 +144,7 @@ describe("infra/: what must never be written there (§1130)", () => {
 
   it("what the privacy notice promises, what is free only once, what Azure would bill, and what is bound by hand", () => {
     expect(code("site.bicep"), "no cookie of Azure's").toContain("clientAffinityEnabled: false");
+    expect(code("site.bicep"), "how long the site's console is kept (§1155)").toContain("httpLogs: { fileSystem: { enabled: true, retentionInDays: 1,");
     expect(code("database.bicep"), "how long a copy outlives a deletion").toContain("backupRetentionDays: 14");
     expect(code("database.bicep"), "a server that exists keeps its password").toContain("administratorLoginPassword: this.exists() || empty(password) ? null : password");
     expect(files.filter((name) => /^param alerts = true/m.test(code(name))), "ten figures are watched for nothing, and these are eight").toEqual(["production.bicepparam"]);

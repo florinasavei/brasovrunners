@@ -3718,7 +3718,7 @@
       "repeatPublishOffHelp": "Oprit: datele noi se creează ca ciorne; le publici tu din lista de evenimente.",
       "repeatPublishDraftSource": "Cât timp evenimentul e ciornă, și datele noi sunt ciorne.",
       "repeatNextDates": "Datele următoare",
-      "repeatRenewal": "Site-ul ține mereu create următoarele {horizon}; ultima creată: {date}.",
+      "repeatRenewal": "Site-ul ține mereu create următoarele {horizon}; ultima creată: {date}. Datele noi se copiază după ultimele, nu după prima; una schimbată separat nu se copiază.",
       "repeatPublishSave": "Salvează setarea",
       "repeatAdminOnly": "Doar un administrator poate porni sau opri recurența.",
       "repeatAllInList": "Toate datele ({count}) în lista de evenimente",
@@ -11367,6 +11367,12 @@
         "town": "Orașul",
         "unknownTown": "Oraș necunoscut",
         "byCountry": "Pe țări",
+        "map": {
+          "counties": "România, pe județe",
+          "tip": "{place}: {visits, plural, one {# vizită} few {# vizite} other {# de vizite}}",
+          "none": "Nicio vizită",
+          "rest": "Pe hartă sunt {shown} din {placed}. Celelalte vizite sunt din alte țări sau nu au județul cunoscut."
+        },
         "country": "Țara",
         "share": "Pondere",
         "known": "Ponderea e din vizitele cu loc cunoscut: {known} din {visits} în perioada aleasă. Cea mai veche zi cu orașe: {since}.",

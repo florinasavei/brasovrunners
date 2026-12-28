@@ -365,6 +365,38 @@ page. What the dispatcher keeps from it:
     no job ran for seven hours. `SETUP.md` §40 moves both to the address no registrar can hold and
     adds the second health monitor; the dispatcher checks `/devs` → Stare after any name incident.
 
+## Slow and half-baked — the lessons of 2026-12-28
+
+The owner, 2026-12-28, an hour and a half after asking for two things and with nothing on their screen
+yet: «overall this development process i slow and half-baked... i am not enjoying this... yout need
+lessons learned and stuff».
+
+**Slow**, on GitHub's clock over fifteen releases: with the label `ship` on the pull request at its
+opening, a change was live in 28 to 43 minutes; with the label after the first green run, in 45 to 185
+by day, and in eight or ten hours over a night.
+The release lands a commit and tests that tree whatever happened before, so the first run only added its
+fifteen minutes and the wait until somebody saw it was green. In every run the browser tests ended last:
+twelve shards with equal numbers of tests, and from four to twelve minutes of them
+(`PWTEST_SHARD_WEIGHTS` in `docs-check.yml` evens them since).
+
+**Half-baked**, by what the owner found on the live site themselves in three days: a card's picture that
+was a blur on a laptop, because it had been measured on phones; sub-tabs that did not scroll; four
+screens still about the old hosts, four days after the site had left them; a race's ranking gone on its
+own while the editor said «Public»; three clicks to an album; a request made twice.
+
+1. **A picture first.** For anything with a screen, the drawn page goes to the owner within twenty
+   minutes or so, before the tests and the documents, while a correction is cheap.
+2. **The label at the opening.** Local checks, pull request, label. A red check stops the release by itself.
+3. **The whole page as they open it**, before «done»: signed in, with the real data, at a laptop's width
+   (1536 to 1920 px) and on a phone. What is visibly wrong beside the change is fixed with it when it is
+   as small, and otherwise said.
+4. **A move or a rename ends when no screen says the old name**: search both catalogues, the guide and
+   «Sarcini» for it.
+5. **Nothing closes in silence.** What expires, hides or stops by itself says so in the backoffice
+   beforehand, with the day.
+6. **Their words, twice.** In the queue the minute they arrive, and read again before «done»: each
+   sentence is live, or a row that says why it is not.
+
 ## When a session stops — credits, a usage limit, a closed laptop (§688)
 
 On 2026-10-10 the owner moved between a phone session and a laptop session on another account,

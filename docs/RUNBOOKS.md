@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V6.18-2026-12-28`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V6.19-2026-12-28`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -604,12 +604,14 @@ carries a newer baseline than `qa`'s) ships as it is.
 
 ### Every release: the label
 
-1. GitHub app → the pull request → **Labels** → tick **ship**.
+1. GitHub app → the pull request → **Labels** → tick **ship**, as soon as the pull request is open: the
+   release runs every check itself, on the tree it lands, and stops on a red one.
 2. The run starts (**Actions** → **release**). It merges `qa` in, lands the entry as one commit
    pushed to the branch, then runs `yarn ship`: the pull request's checks on the landed tree, the
    merge into `qa`, `qa`'s run, the `qa → main` release PR (merged when GitHub's required checks and the house's four
    are green; a Vercel status is never waited on, §703), the production migration approved,
-   and production's `/api/health` reporting the new baseline. About an hour.
+   and production's `/api/health` reporting the new baseline. About half an hour (23 to 43 minutes,
+   fifteen releases of December 2026).
 3. It ends with a comment on the pull request: "Released BR-V2.NN…" or "The release stopped",
    followed, when ship itself stopped, by ship's reason. The run's **Summary** page says, in a
    table, each step's outcome and ship's minutes. The comment and the label's removal are made

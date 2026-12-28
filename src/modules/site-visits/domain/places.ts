@@ -2,6 +2,7 @@ import { CLUB_COUNTY, CLUB_LOCALITY } from "@/modules/events/domain/place";
 import { COUNTRY_CODES } from "@/modules/registrations/countries";
 import { foldForSearch } from "@/modules/registrations/country-search";
 import { countryName } from "@/modules/registrations/names";
+import type { PlacedVisits } from "./map";
 
 /**
  * The places visits come from (§1138; the owner, 2026-12-25: «aș vrea să văd și din ce orașe sunt și ce locații»), by the names Azure gives
@@ -32,6 +33,9 @@ const AS_WRITTEN = new Map(ROMANIAN_NAMES.map((name) => [foldForSearch(name), na
 /** Where they are the names of such places: «Arges» is a town in Spain too, and «Mures» one in France. */
 const NAMED_IN_ROMANIAN: ReadonlySet<string> = new Set(["Romania", "Moldova"]);
 
+/** The country whose counties have a map of their own (§1155), as Azure names it. */
+export const MAPPED_COUNTRY = "Romania";
+
 /** A town's or a county's name, a Romanian one with its own letters; the country as Azure names it. */
 export function placeName(name: string, country: string): string {
   return (NAMED_IN_ROMANIAN.has(country) && AS_WRITTEN.get(foldForSearch(name))) || name;
@@ -45,9 +49,20 @@ const OTHER_NAMES: readonly (readonly [string, string])[] = [["turkey", "TR"], [
 
 let codes: ReadonlyMap<string, string> | undefined;
 
-/** A country in the reader's language, out of the English name Azure gives it; one the platform does not know stays as it came. */
-export function countryIn(locale: "ro" | "en", english: string): string {
+/** A country's code, out of the English name Azure gives it. */
+function countryCodeOf(english: string): string | undefined {
   codes ??= new Map([...COUNTRY_CODES.map((code) => [sameCountry(countryName(code, "en")), code] as const), ...OTHER_NAMES]);
-  const code = codes.get(sameCountry(english));
+  return codes.get(sameCountry(english));
+}
+
+/** The counties and the countries as the maps' outlines know them (`site-visits/maps/`), each with its name as the club reads it. */
+export const onCounties = (rows: readonly { county: string; visits: number }[]): PlacedVisits[] =>
+  rows.map(({ county, visits }) => ({ key: foldForSearch(county), name: placeName(county, MAPPED_COUNTRY), visits }));
+export const onCountries = (locale: "ro" | "en", rows: readonly { country: string; visits: number }[]): PlacedVisits[] =>
+  rows.map(({ country, visits }) => ({ key: countryCodeOf(country) ?? "", name: countryIn(locale, country), visits }));
+
+/** A country in the reader's language; one the platform does not know stays as it came. */
+export function countryIn(locale: "ro" | "en", english: string): string {
+  const code = countryCodeOf(english);
   return code ? countryName(code, locale) : english;
 }
