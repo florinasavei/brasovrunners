@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { eventTranslations, events, type PublicListClub } from "@/db/schema/events";
 import { DEFAULT_PUBLIC_LIST_CLUB } from "@/modules/registrations/domain/public-list-club";
@@ -4139,9 +4139,10 @@ export type RepeatEventInput = {
  *
  * The rule is written on the source, and the occurrences inside the club's series horizon (§377)
  * are created at once; from then on the maintenance job creates each week as it comes into the horizon
- * (`materializeStandingRepeats`). Each occurrence is the source shifted on the wall clock in
- * its own zone (`addWallClockInterval`), everything with a time moving with it, the slug
- * carrying the date (`alergare-de-duminica-2026-10-04`), and names the source in `repeat_of`.
+ * (`materializeStandingRepeats`). Each occurrence is the source — once dates follow it, the date
+ * `seriesPattern` picks — shifted on the wall clock in its own zone (`addWallClockInterval`),
+ * everything with a time moving with it, the slug carrying the date
+ * (`alergare-de-duminica-2026-10-04`), and names the source in `repeat_of`.
  *
  * Occurrences are drafts unless `publish` is asked for **and** the source is published: a
  * published source has both languages complete (`transitionEvent` asserted that), so its copies
@@ -4211,6 +4212,64 @@ export async function repeatEvent<T extends Record<string, unknown>>(
   return { created, published: publish };
 }
 
+/** How many of a series' newest dates are compared, for each of its days of the week. */
+const SERIES_COMPARED = 4;
+
+type SeriesPattern = { row: EventRow; translations: TranslationRow[] };
+
+/**
+ * All a series edit carries (§130), as text: two dates of one series are the same when it is. A time is its hour and its distance in days from the
+ * date's own day. Never the status, which no new date inherits (§483).
+ */
+function seriesContent({ row, translations }: SeriesPattern): string {
+  const zone = row.timezone;
+  const days = (date: Date) => wallDay(date, zone) / 86_400_000;
+  return JSON.stringify([
+    SERIES_COLUMNS.map((column) => (column === "eventStatus" ? null : column === "coHosts" ? readCoHosts(row) : row[column])),
+    SERIES_TIME_COLUMNS.map((column) => row[column]).map((date) => date && [days(date) - days(row.startsAt), toWallTimeInput(date, zone).slice(11)]),
+    shiftScheduleItems(readScheduleItems(row.scheduleItems), zone, { days: -days(row.startsAt) }),
+    placesShown(row, translations),
+    translations.map((words) => [words.locale, words.locationShort, ...SERIES_TRANSLATION_COLUMNS.map((column) => words[column])]),
+  ]);
+}
+
+/**
+ * Which date of a series a new one is copied from (§NNN): the newest that is the same as the one before it, or the newest when no two are. What was
+ * saved «Această dată și următoarele» is so on every date made afterwards: it used to be the series' first date that was copied, and no such save
+ * reaches that one once it has passed. A date changed on its own is unlike its neighbours, and stays the only one of its kind.
+ *
+ * A series on several days of the week keeps each day's own. Where new dates go live by themselves only a published one is copied, its two languages
+ * having been checked; one whose start is held back (§533) never is, as `repeatEvent` refuses such a source.
+ */
+async function seriesPattern<T extends Record<string, unknown>>(
+  db: Database<T>,
+  source: EventRow,
+  rule: RepeatRule,
+  publish: boolean,
+): Promise<(startsAt: Date) => SeriesPattern | undefined> {
+  const severalDays = rule.cadence !== "MONTHLY" && rule.weekdays.length > 1;
+  const rows = await db
+    .select()
+    .from(events)
+    .where(and(or(eq(events.id, source.id), eq(events.repeatOf, source.id)), publish ? eq(events.editorialStatus, "PUBLISHED") : undefined))
+    .orderBy(desc(events.startsAt))
+    .limit(SERIES_COMPARED * (severalDays ? rule.weekdays.length : 1));
+  const words = await db
+    .select()
+    .from(eventTranslations)
+    .where(inArray(eventTranslations.eventId, rows.map((row) => row.id)))
+    .orderBy(asc(eventTranslations.locale));
+  const dates = rows
+    .filter((row) => !startHeldBack(row))
+    .map((row) => ({ row, translations: words.filter((translation) => translation.eventId === row.id) }))
+    .map((date) => ({ ...date, content: seriesContent(date) }));
+  return (startsAt) => {
+    const sameDay = severalDays ? dates.filter(({ row }) => wallClockWeekday(row.startsAt, row.timezone) === wallClockWeekday(startsAt, source.timezone)) : [];
+    const compared = sameDay.length > 0 ? sameDay : dates;
+    return compared.find(({ content }, at) => compared[at + 1]?.content === content) ?? compared[0];
+  };
+}
+
 /**
  * The occurrences a source's rule still owes inside the club's horizon (§377) — from the latest
  * one that exists (or the source itself) up to `horizonEnd` — created in one transaction. A horizon
@@ -4219,6 +4278,9 @@ export async function repeatEvent<T extends Record<string, unknown>>(
  * every occurrence is a whole number of periods from the source, and a date whose address
  * already exists is skipped, never duplicated. Two indexed reads and usually no write, which
  * is what lets the job run it every quarter hour.
+ *
+ * The source gives the days, the addresses and whether the dates go live; what is on them is the
+ * series' as it is now (`seriesPattern`, §NNN).
  */
 async function materializeSeries<T extends Record<string, unknown>>(
   db: Database<T>,
@@ -4244,72 +4306,69 @@ async function materializeSeries<T extends Record<string, unknown>>(
   // date exists — made by hand, or by a series stopped and started again — and is skipped.
   const occurrences = dates.map((startsAt) => ({
     startsAt,
-    step: { days: Math.round((startsAt.getTime() - source.startsAt.getTime()) / 86_400_000) },
     slugs: new Map(
       sourceTranslations.map((translation) => [
-        translation.id,
+        translation.locale,
         `${translation.slug.replace(/-\d{4}-\d{2}-\d{2}$/, "")}-${startsAt.toISOString().slice(0, 10)}`,
       ]),
     ),
   }));
   const taken = new Set<string>();
-  for (const translation of sourceTranslations) {
-    const wanted = occurrences.map((occurrence) => occurrence.slugs.get(translation.id) as string);
-    for (const slug of await findTakenSlugs(db, translation.locale, wanted)) taken.add(`${translation.locale}:${slug}`);
+  for (const { locale } of sourceTranslations) {
+    const wanted = occurrences.map((occurrence) => occurrence.slugs.get(locale) as string);
+    for (const slug of await findTakenSlugs(db, locale, wanted)) taken.add(`${locale}:${slug}`);
   }
-  const fresh = occurrences.filter(
-    (occurrence) => !sourceTranslations.some((translation) => taken.has(`${translation.locale}:${occurrence.slugs.get(translation.id)}`)),
-  );
-  if (fresh.length === 0) return 0;
-  // A source whose hidden list no longer fits its places (§647, §642) makes no date until it is saved right.
-  assertCopiedHiddenList(source, fresh[0].startsAt, source.timezone);
+  const free = occurrences.filter((occurrence) => !sourceTranslations.some(({ locale }) => taken.has(`${locale}:${occurrence.slugs.get(locale)}`)));
+  if (free.length === 0) return 0;
+  const patternOf = await seriesPattern(db, source, rule, publish);
+  const fresh = free.map((occurrence) => ({ ...occurrence, pattern: patternOf(occurrence.startsAt) ?? { row: source, translations: sourceTranslations } }));
+  // A date whose hidden list no longer fits its places (§647, §642) is copied to none until it is saved right.
+  for (const { pattern, startsAt } of fresh) assertCopiedHiddenList(pattern.row, startsAt, pattern.row.timezone);
 
-  // The shift is on the wall clock: the same interval the start moved by, applied to every
-  // other time the source carries (§64), so an occurrence four weeks on keeps its 08:00 across
-  // the clock change even though the instants differ by 27 days and 23 hours.
-  const shift = (date: Date | null, occurrence: (typeof fresh)[number]) => {
-    if (date === null) return null;
-    const wallDays = occurrence.step.days;
-    return addWallClockInterval(date, source.timezone, { days: wallDays });
-  };
   const by = actor?.id ?? source.createdByStaffUserId;
 
   await db.transaction(async (tx) => {
-    for (const occurrence of fresh) {
+    for (const { startsAt: ruled, slugs, pattern } of fresh) {
+      const { row, translations } = pattern;
+      // The shift is on the wall clock: the same number of days for the start and for every other
+      // time the date carries (§64), so an occurrence four weeks on keeps its 08:00 across the
+      // clock change even though the instants differ by 27 days and 23 hours. The day is the
+      // rule's, the hour the series' own as it is now.
+      const days = (wallDay(ruled, source.timezone) - wallDay(row.startsAt, row.timezone)) / 86_400_000;
+      const shift = (date: Date | null) => date && addWallClockInterval(date, row.timezone, { days });
+      const startsAt = addWallClockInterval(row.startsAt, row.timezone, { days });
       const [copy] = await tx
         .insert(events)
         .values({
-          ...copiedEventValues(source, { id: by ?? source.updatedByStaffUserId ?? "", role: "MODERATOR" }, now),
-          // A series inherits the source's event pages (§300): a recurring Strava club event and
-          // a Facebook event with several dates keep one address for every occurrence, so the
-          // address on the source is the address of this date. A duplicate does not get them.
-          stravaEventUrl: source.stravaEventUrl,
-          facebookEventUrl: source.facebookEventUrl,
+          ...copiedEventValues(row, { id: by ?? source.updatedByStaffUserId ?? "", role: "MODERATOR" }, now),
+          // A series inherits its event pages (§300): a recurring Strava club event and a Facebook
+          // event with several dates keep one address for every occurrence, so the address on the
+          // others is the address of this date. A duplicate does not get them.
+          stravaEventUrl: row.stravaEventUrl,
+          facebookEventUrl: row.facebookEventUrl,
           createdByStaffUserId: by,
           updatedByStaffUserId: by,
           repeatOf: source.id,
-          startsAt: occurrence.startsAt,
+          startsAt,
           // The date's own status, never the source's cancellation or completion (§483).
-          eventStatus: seriesDateStatus(source.eventStatus, occurrence.startsAt, now),
-          endsAt: shift(source.endsAt, occurrence),
-          raceStartsAt: shift(source.raceStartsAt, occurrence),
-          scheduleItems: source.scheduleItems
-            ? shiftScheduleItems(readScheduleItems(source.scheduleItems), source.timezone, { days: occurrence.step.days })
-            : null,
-          registrationOpensAt: shift(source.registrationOpensAt, occurrence),
-          registrationClosesAt: shift(source.registrationClosesAt, occurrence),
+          eventStatus: seriesDateStatus(source.eventStatus, startsAt, now),
+          endsAt: shift(row.endsAt),
+          raceStartsAt: shift(row.raceStartsAt),
+          scheduleItems: row.scheduleItems ? shiftScheduleItems(readScheduleItems(row.scheduleItems), row.timezone, { days }) : null,
+          registrationOpensAt: shift(row.registrationOpensAt),
+          registrationClosesAt: shift(row.registrationClosesAt),
           ...(publish ? { editorialStatus: "PUBLISHED" as const, publishedAt: now } : {}),
         })
         .returning();
 
       await tx.insert(eventTranslations).values(
-        sourceTranslations.map((translation) => ({
-          ...copiedTranslationValues(translation, copy.id, occurrence.slugs.get(translation.id) as string, { id: by ?? "", role: "MODERATOR" }, now),
+        translations.map((translation) => ({
+          ...copiedTranslationValues(translation, copy.id, slugs.get(translation.locale) as string, { id: by ?? "", role: "MODERATOR" }, now),
           authorStaffUserId: by,
         })),
       );
-      // A new date carries the source's checkpoints (§757), like its route: the limits are minutes from the start.
-      await copyCheckpoints(tx, source.id, copy.id, now);
+      // A new date carries the checkpoints (§757), like the route: the limits are minutes from the start.
+      await copyCheckpoints(tx, row.id, copy.id, now);
       // «Istoric capacitate» (§914): the date's places, made by the series — by nobody when the job made it.
       await auditPlacesChange(tx, { actorStaffUserId: actor?.id ?? null, before: null, after: copy, via: "series_generated", occupied: 0, offered: 0, now });
     }

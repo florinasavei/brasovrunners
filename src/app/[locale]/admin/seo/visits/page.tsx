@@ -22,9 +22,13 @@ import { SeoChangeCell } from "@/modules/seo/ui/SeoChangeCell";
 import { CHIPS_SX, FIGURE_SX, SeoFrame } from "@/modules/seo/ui/SeoFrame";
 import SeoTabs from "@/modules/seo/ui/SeoTabs";
 import { SeoTrendChart, SeoTrendKey } from "@/modules/seo/ui/SeoTrendChart";
-import { countryIn, placeName } from "@/modules/site-visits/domain/places";
+import { type Drawn, drawnOn } from "@/modules/site-visits/domain/map";
+import { countryIn, onCounties, onCountries, placeName } from "@/modules/site-visits/domain/places";
 import { type Counted, dayFrom, VISIT_PERIOD_DAYS, VISIT_PERIODS, visitPeriod } from "@/modules/site-visits/domain/report";
+import COUNTRIES from "@/modules/site-visits/maps/countries.json";
+import COUNTIES from "@/modules/site-visits/maps/counties.json";
 import { readVisitsKept } from "@/modules/site-visits/reader";
+import VisitMap from "@/modules/site-visits/ui/VisitMap";
 import { canReadSeo } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
@@ -52,7 +56,8 @@ type Origin = { key: string; name: ReactNode; visits: number; before: number };
  * (`site-visits/domain/view.ts`). The page says so once and names every figure for what it is.
  *
  * «Orașe și țări» (§1138; the owner, 2026-12-25: «aș vrea să văd și din ce orașe sunt și ce locații») is what Azure makes of a visit's
- * internet address before it deletes it. It waits for a privacy notice that says so, and is on no public page.
+ * internet address before it deletes it. It waits for a privacy notice that says so, and is on no public page. The same totals are drawn on two
+ * maps (§NNN), Romania's counties over the towns and the world over the countries.
  *
  * The totals, the arrows and the lines are «SEO»'s own (§1124), so the two halves read alike.
  */
@@ -216,6 +221,24 @@ export default async function VisitsPage({ params, searchParams }: Props) {
   const towns = places?.towns.filter((row) => row.visits > 0 || placesCompared) ?? [];
   const countries = places?.countries.filter((row) => row.visits > 0 || placesCompared) ?? [];
   const placed = countries.reduce((sum, row) => sum + row.visits, 0);
+  const byCounty = drawnOn(COUNTIES, onCounties(places?.counties ?? []));
+  const byCountry = drawnOn(COUNTRIES, onCountries(locale, countries));
+  const onMap = byCounty.drawn.reduce((sum, { visits }) => sum + visits, 0);
+  const mapWords = {
+    tip: ({ name, visits }: Drawn) => t("visits.places.map.tip", { place: name, visits }),
+    figure: count,
+    words: { visits: t("visits.columns.visits"), none: t("visits.places.map.none") },
+  };
+  /** A map over its table, and on a computer beside it: the backoffice is as wide as the window. */
+  const beside = (map: ReactNode, table: ReactNode) =>
+    map ? (
+      <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "repeat(2, minmax(0, 1fr))" }, alignItems: "start" }}>
+        {map}
+        {table}
+      </Box>
+    ) : (
+      table
+    );
   /** A town with its county and its country under it; a county of the same name says nothing more. */
   const townCell = ({ town, county, country }: { town: string; county: string; country: string }) => (
     <>
@@ -355,17 +378,37 @@ export default async function VisitsPage({ params, searchParams }: Props) {
           )}
           {places && towns.length > 0 ? (
             <>
-              {originsTable(
-                towns.map((row) => ({ key: `${row.country}:${row.county}:${row.town}`, name: townCell(row), visits: row.visits, before: row.before })),
-                { id: "town", label: t("visits.places.title"), heading: t("visits.places.town"), whole: placed, shareWord: t("visits.places.share"), compared: placesCompared },
+              {beside(
+                onMap > 0 && (
+                  <Stack spacing={1}>
+                    <Typography variant="subtitle2" component="h3">
+                      {t("visits.places.map.counties")}
+                    </Typography>
+                    <VisitMap size={COUNTIES} {...byCounty} {...mapWords} label={t("visits.places.map.counties")} numbers maxWidth={720} data-testid="visits-map-counties" />
+                    {onMap < placed && (
+                      <Typography variant="caption" color="text.secondary" data-testid="visits-map-rest">
+                        {t("visits.places.map.rest", { shown: count(onMap), placed: count(placed) })}
+                      </Typography>
+                    )}
+                  </Stack>
+                ),
+                originsTable(
+                  towns.map((row) => ({ key: `${row.country}:${row.county}:${row.town}`, name: townCell(row), visits: row.visits, before: row.before })),
+                  { id: "town", label: t("visits.places.title"), heading: t("visits.places.town"), whole: placed, shareWord: t("visits.places.share"), compared: placesCompared },
+                ),
               )}
               <Typography variant="caption" color="text.secondary" data-testid="visits-places-known">
                 {t("visits.places.known", { known: count(placed), visits: count(report.period.visits), since: day(places.since) })}
               </Typography>
               <Panel glyph="visitCountries" title={t("visits.places.byCountry")} level={3} collapsible data-testid="visits-countries">
-                {originsTable(
-                  countries.map((row) => ({ key: row.country, name: countryIn(locale, row.country), visits: row.visits, before: row.before })),
-                  { id: "country", label: t("visits.places.byCountry"), heading: t("visits.places.country"), whole: placed, shareWord: t("visits.places.share"), compared: placesCompared },
+                {beside(
+                  byCountry.drawn.length > 0 && (
+                    <VisitMap size={COUNTRIES} {...byCountry} {...mapWords} label={t("visits.places.byCountry")} maxWidth={900} data-testid="visits-map-countries" />
+                  ),
+                  originsTable(
+                    countries.map((row) => ({ key: row.country, name: countryIn(locale, row.country), visits: row.visits, before: row.before })),
+                    { id: "country", label: t("visits.places.byCountry"), heading: t("visits.places.country"), whole: placed, shareWord: t("visits.places.share"), compared: placesCompared },
+                  ),
                 )}
               </Panel>
             </>

@@ -4,7 +4,8 @@ import { eventTranslations, events } from "@/db/schema/events";
 import { participants } from "@/db/schema/participants";
 import { registrations } from "@/db/schema/registrations";
 import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
-import { repeatEvent, saveEventAndTranslations, type SeriesEditScope } from "@/modules/content/events/service";
+import { materializeStandingRepeats, repeatEvent, saveEventAndTranslations, type SeriesEditScope } from "@/modules/content/events/service";
+import { DEFAULT_DEADLINES } from "@/modules/deadlines/domain/deadlines";
 import { toWallTimeInput } from "@/modules/events/domain/zoned-time";
 import { computeContentHash } from "@/modules/legal-documents/domain/content-hash";
 import { insertLegalDocumentVersion } from "@/modules/legal-documents/repository";
@@ -52,7 +53,7 @@ describe("BR-REQ-050-02 criterion 15 editing one date, the following ones or the
   const ZONE = "Europe/Bucharest";
 
   /** A Sunday run on 11 Oct 08:00, repeated every Sunday until 8 Nov — across the clock change on 25 Oct. */
-  async function seedSeries(extra: Partial<typeof events.$inferInsert> = {}) {
+  async function seedSeries(extra: Partial<typeof events.$inferInsert> = {}, rule: { weekdays?: (3 | 7)[]; until?: string | null; publish?: boolean } = {}) {
     const [source] = await db
       .insert(events)
       .values({
@@ -74,9 +75,10 @@ describe("BR-REQ-050-02 criterion 15 editing one date, the following ones or the
       { eventId: source.id, locale: "ro", slug: "alergare-de-duminica", title: "Alergare de duminică", excerpt: "Relaxat." },
       { eventId: source.id, locale: "en", slug: "sunday-run", title: "Sunday run", excerpt: "Easy." },
     ]);
-    await repeatEvent(db, { actor: editor, eventId: source.id, rule: { cadence: "WEEKLY", weekdays: [], until: "2026-11-08", publish: false }, now: NOW });
+    await repeatEvent(db, { actor: editor, eventId: source.id, rule: { cadence: "WEEKLY", weekdays: [], until: "2026-11-08", publish: false, ...rule }, now: NOW });
     const dates = await db.select().from(events).where(eq(events.repeatOf, source.id)).orderBy(asc(events.startsAt));
-    expect(dates.map((row) => toWallTimeInput(row.startsAt, ZONE).slice(0, 10))).toEqual(["2026-10-18", "2026-10-25", "2026-11-01", "2026-11-08"]);
+    const sundays = dates.filter((row) => row.startsAt.getUTCDay() === 0);
+    expect(sundays.map((row) => toWallTimeInput(row.startsAt, ZONE).slice(0, 10))).toEqual(["2026-10-18", "2026-10-25", "2026-11-01", "2026-11-08"]);
     return { source, dates };
   }
 
@@ -365,6 +367,70 @@ describe("BR-REQ-050-02 criterion 15 editing one date, the following ones or the
     // Back to "as usual" — the club's lead — for the whole series.
     expect((await save(await reload(source.id), "all", { fields: { reminderHoursBefore: "" } })).appliedTo).toBe(4);
     for (const date of [source, ...dates]) expect((await reload(date.id)).reminderHoursBefore).toBeNull();
+  });
+
+  describe("§NNN the dates the job makes afterwards", () => {
+    /** A month later, the first dates over: the horizon reaches 15 December. */
+    const LATER = new Date("2026-10-20T10:00:00.000Z");
+    async function madeLater(sourceId: string) {
+      const before = new Set((await db.select({ id: events.id }).from(events)).map(({ id }) => id));
+      await materializeStandingRepeats(db, LATER, DEFAULT_DEADLINES);
+      const rows = await db.select().from(events).where(eq(events.repeatOf, sourceId)).orderBy(asc(events.startsAt));
+      const words = await db.select().from(eventTranslations).where(eq(eventTranslations.locale, "ro"));
+      return rows
+        .filter(({ id }) => !before.has(id))
+        .map((row) => ({ row, at: toWallTimeInput(row.startsAt, ZONE), title: words.find(({ eventId }) => eventId === row.id)!.title }));
+    }
+
+    it("are copies of the series as it is now, not of its first date, which no «from this date on» reaches", async () => {
+      const { source, dates } = await seedSeries({}, { until: null });
+      await save(dates[1], "following", {
+        fields: { startsAtWallTime: "2026-10-25T08:50", endsAtWallTime: "2026-10-25T10:20", capacity: "40", locationName: "Poiana Brașov" },
+        ro: { title: "Alergare de duminică 🏃" },
+      });
+
+      const made = await madeLater(source.id);
+      expect(made.map(({ at }) => at)).toEqual(["2026-11-15T08:50", "2026-11-22T08:50", "2026-11-29T08:50", "2026-12-06T08:50", "2026-12-13T08:50"]);
+      for (const { row, title, at } of made) {
+        const day = at.slice(0, 10);
+        expect([title, row.capacity, row.locationName, row.repeatOf, row.version]).toEqual(["Alergare de duminică 🏃", 40, "Poiana Brașov", source.id, 1]);
+        expect([row.endsAt, row.registrationClosesAt].map((date) => toWallTimeInput(date, ZONE))).toEqual([`${day}T10:20`, `${day}T07:00`]);
+        // The address is still the first date's, with this one's day.
+        expect((await translationOf(row.id, "ro")).slug).toBe(`alergare-de-duminica-${day}`);
+      }
+      // The first date is what the people who ran it were told.
+      expect([(await reload(source.id)).capacity, (await translationOf(source.id, "ro")).title]).toEqual([30, "Alergare de duminică"]);
+      // And nothing is made twice, though the hour is no longer the first date's.
+      expect(await madeLater(source.id)).toEqual([]);
+    });
+
+    it("leave a date changed on its own the only one of its kind, the last one too", async () => {
+      const { source, dates } = await seedSeries({}, { until: null });
+      await save(dates[3], "this", { fields: { locationName: "Poiana Brașov", startsAtWallTime: "2026-11-08T10:00", endsAtWallTime: "2026-11-08T11:30" }, ro: { title: "Ediție specială" } });
+      const made = await madeLater(source.id);
+      expect(made).toHaveLength(5);
+      for (const { row, title, at } of made) expect([title, row.locationName, at.slice(11)]).toEqual(["Alergare de duminică", "Parcul Tractorul", "08:00"]);
+    });
+
+    it("keep each day of the week's own, in a series on several", async () => {
+      const { source, dates } = await seedSeries({}, { until: null, weekdays: [3, 7] });
+      const wednesdays = dates.filter((row) => row.startsAt.getUTCDay() === 3);
+      await save(wednesdays[1], { ids: wednesdays.slice(2).map(({ id }) => id) }, { fields: { locationName: "Tâmpa" } });
+      const made = await madeLater(source.id);
+      expect(made.map(({ row }) => [row.startsAt.getUTCDay(), row.locationName])).toEqual(
+        made.map(({ row }) => (row.startsAt.getUTCDay() === 3 ? [3, "Tâmpa"] : [0, "Parcul Tractorul"])),
+      );
+      expect(made.filter(({ row }) => row.startsAt.getUTCDay() === 3).length).toBeGreaterThan(3);
+    });
+
+    it("are never copies of a draft where they go live by themselves, nor of dates whose start is held back", async () => {
+      const { source, dates } = await seedSeries({ editorialStatus: "PUBLISHED", publishedAt: NOW }, { until: null, publish: true });
+      await db.update(events).set({ editorialStatus: "DRAFT", capacity: 5 }).where(inArray(events.id, [dates[2].id, dates[3].id]));
+      await db.update(events).set({ dateToBeAnnounced: true, capacity: 6 }).where(inArray(events.id, [dates[0].id, dates[1].id]));
+      const made = await madeLater(source.id);
+      expect(made).toHaveLength(5);
+      for (const { row } of made) expect([row.editorialStatus, row.dateToBeAnnounced, row.capacity]).toEqual(["PUBLISHED", false, 30]);
+    });
   });
 
   it("is ignored on an event that is not part of a series", async () => {

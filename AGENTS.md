@@ -137,8 +137,11 @@ When two goals conflict, the higher one wins:
 stays fast, small and easy for the next person to work on.** Read it as a constraint on what
 may be added, not as a note to optimize later. Concretely, and enforceable in review:
 
-- a dependency is a cost. Prefer nothing, then the platform, then what is already installed. A
-  library added for one screen must be argued for in the pull request;
+- nobody re-invents the wheel (the owner, 2026-12-28: «You can use packages man! Don't re-invent the
+  wheel»). The platform first, then what is already installed, then a package that is maintained and
+  free to use; what is generic — a map, a chart, a mask, a parser — is written by hand last, and the
+  pull request says in a line which packages were looked at and why none fits. A dependency is still a
+  cost: a library for one screen of the backoffice never reaches the header or the landing page;
 - Server Components by default and client islands kept to what genuinely needs interactivity.
   A page that works with JavaScript disabled is the target, not the exception;
 - no build-time cleverness, no code generation, no abstraction whose payoff is a future feature.

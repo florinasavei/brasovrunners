@@ -757,6 +757,14 @@ And on the day the club's own domain was turned (2026-12-24, both records saved 
     361–421 MB. The processor stood at 89% during the start and at 12–37% after.
 17. **A kept page is no slower than before:** 50–72 ms, against 56–101 from Vercel.
 
+And on 28 December 2026:
+
+18. **The live site's console is kept for a day** (§NNN). Until then nothing of it was: an error was gone before anybody asked. It is the app's own
+    file log, free (`infra/site.bicep`, `console`). One day because the privacy notice says the hosting's log is kept that long at most, and a failed
+    query can print what somebody typed; to keep it longer, the notice changes first. To read it (§ Access for the account):
+    `az webapp log download -g rg-brasovrunners-production -n app-brasovrunners-production --log-file site-log.zip`; the site's own words are in
+    `LogFiles/*_default_docker.log`. The file can hold personal data: read it, then delete it.
+
 ### Still to settle on QA
 
 1. ~~**An email leaves from the copy** as it does from Vercel.~~ Done: three left from it on 2026-12-23.
@@ -981,6 +989,12 @@ a town until the notice in force names `{{visitPlaces}}`. Azure notes by itself 
 town could still be matched to a page. Tried on QA on 2026-12-25 with the addresses of public institutions in some twenty towns: every address was
 deleted, and the names come without diacritics and the countries in English, which `site-visits/domain/places.ts` puts right. The place is where the
 connection is registered: a server's is its data centre's, and a phone's can be another town.
+
+**The two maps on that card** (§NNN), Romania by county over the towns and the world by country in the fold «Pe țări», draw the same totals. The site draws
+them itself, with no script and no map service: the outlines are two small files, `site-visits/maps/counties.json` and `site-visits/maps/countries.json`,
+made once from Natural Earth (public domain: its 1:10m first-level divisions and its 1:50m countries) with fewer corners. București and Ilfov are one
+place on the map, the city alone being too small on a phone to hold a number, and Crimea is drawn with Ukraine, where that source follows who holds it
+today. Azure adds up the counties, because the list of towns stops at a hundred rows.
 
 **Azure's own «Sessions»** (the resource → Usage → Sessions) counts visits too, since §1133. The message that begins a visit carries a random
 number the server draws as it sends it and uses once, kept nowhere but in Azure, with that one message, for the 90 days. The reader's browser is

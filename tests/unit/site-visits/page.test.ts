@@ -75,6 +75,10 @@ const REPORT: VisitsReport = {
       { country: "Germany", visits: 10, before: 0 },
       { country: "Hungary", visits: 0, before: 5 },
     ],
+    counties: [
+      { county: "Brasov", visits: 138 },
+      { county: "Constanta", visits: 9 },
+    ],
     towns: [
       { town: "Brasov", county: "Brasov", country: "Romania", visits: 120, before: 60 },
       { town: "Fagaras", county: "Brasov", country: "Romania", visits: 30, before: 20 },
@@ -254,6 +258,36 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
     expect(rows(places(page), "visits-country-row").map((row) => row.split(/\s\d/)[0])).toEqual(["România", "Germania", "Ungaria"]);
   });
 
+  const drawing = (page: string, id: string) => page.slice(page.indexOf(`data-testid="${id}"`)).split("</svg>")[0];
+  const tips = (svg: string) => [...svg.matchAll(/<title>([^<]*)<\/title>/g)].map(([, tip]) => tip.replace(/ /g, " "));
+
+  it("§NNN draws the counties the visits came from, each with its number, over the towns, and says how many are not on the map", async () => {
+    const page = await html();
+    const card = places(page);
+    expect(card.indexOf('data-testid="visits-map-counties"')).toBeLessThan(card.indexOf('data-testid="visits-town-row"'));
+    const map = drawing(card, "visits-map-counties");
+    expect(tips(map)).toEqual(["Brașov: 138 de vizite", "Constanța: 9 vizite"]);
+    // All a screen reader is told: what the map is of, and every place on it.
+    expect(map.replace(/ /g, " ")).toContain('aria-label="România, pe județe: Brașov: 138 de vizite; Constanța: 9 vizite"');
+    // The most visits in the full colour, the next ones paler; the numbers over the drawing, each in the ink its colour asks for, and the key under it.
+    expect([...map.matchAll(/fill-opacity:([\d.]+)/g)].map(([, share]) => Number(share))).toEqual([1, 0.58]);
+    const numbers = [...card.matchAll(/color:var\(--mui-palette-([\w-]+)\);text-shadow:0 0 1px var\(--mui-palette-([\w-]+)\)[^"]*">(\d+)</g)];
+    expect(numbers.map(([, ink, around, visits]) => [visits, ink, around])).toEqual([["138", "primary-contrastText", "primary-main"], ["9", "text-primary", "background-paper"]]);
+    const under = words(card.split(map)[1].split('data-testid="visits-map-rest"')[0]);
+    expect(under).toMatch(/^ 138 9 Vizite: 1–2 3–7 8–19 20–51 52–138 Nicio vizită/);
+    expect(words(card)).toContain("Pe hartă sunt 147 din 160.");
+  });
+
+  it("§NNN draws the countries in their own fold, and no county when nobody came from one", async () => {
+    const map = drawing(places(await html()), "visits-map-countries");
+    expect(tips(map)).toEqual(["România: 150 de vizite", "Germania: 10 vizite"]);
+    state.answer = read({ places: { ...REPORT.places!, counties: [] } });
+    const card = places(await html());
+    expect(card).not.toContain("visits-map-counties");
+    expect(card).not.toContain("visits-map-rest");
+    expect(card).toContain("visits-map-countries");
+  });
+
   it("§1138 compares nothing until the days before had their towns looked up, and leaves out a town only they had", async () => {
     state.answer = read({ places: { ...REPORT.places!, compared: false } });
     const card = places(await html());
@@ -276,7 +310,7 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
     expect(rows(await said({}), "visits-town-row")).toHaveLength(4);
     state.placesDescribed = true;
     expect(await said({ places: null })).toContain(ro.Admin.visits.places.soon);
-    expect(await said({ places: { since: "2026-11-05", compared: false, countries: [], towns: [] } })).toContain(ro.Admin.visits.places.none);
+    expect(await said({ places: { since: "2026-11-05", compared: false, countries: [], counties: [], towns: [] } })).toContain(ro.Admin.visits.places.none);
   });
 
   it("cuts no table on a phone: past three columns a row is a block there", async () => {

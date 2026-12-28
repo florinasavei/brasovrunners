@@ -35,6 +35,14 @@ resource site 'Microsoft.Web/sites@2025-03-01' = {
   // No password can send files to it.
   resource scm 'basicPublishingCredentialsPolicies' = { name: 'scm', properties: { allow: false } }
   resource ftp 'basicPublishingCredentialsPolicies' = { name: 'ftp', dependsOn: [scm], properties: { allow: false } } // Azure refuses two changes of one site at once
+
+  // What the live site writes to its console, on its own disk and free, so that an error can be read the day after (§NNN). One day and no
+  // longer: a failed query can print what somebody typed, and the privacy notice says the hosting's log is kept a day at most.
+  resource console 'config' = if (environment == 'production') {
+    name: 'logs'
+    dependsOn: [ftp]
+    properties: { httpLogs: { fileSystem: { enabled: true, retentionInDays: 1, retentionInMb: 35 } } }
+  }
 }
 
 resource deployer 'Microsoft.ManagedIdentity/userAssignedIdentities@2024-11-30' = {
