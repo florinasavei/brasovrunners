@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import type { ReactNode } from "react";
+import { SCROLL_ROW_SX } from "./scroll-row";
 import SubNavCurrent from "./SubNavCurrent";
 
 /**
@@ -22,19 +23,17 @@ export type SubNavItem = { href: string; label: string; active?: boolean; glyph?
  *
  * A row wider than the screen scrolls its current entry into view once hydrated (`SubNavCurrent`,
  * §731): «Setări» and «Pagini» are longer than 320 px by design, and a current entry past the edge
- * is the defect §79 named. The scrollbar is hidden, as MUI hides the main tab bar's: the entry cut off at the edge is what
- * says there is more, and a focused entry is scrolled into view by the browser. `overflow-y` is
+ * is the defect §79 named. Its scrollbar is the chips' own, thin and in sight (`SCROLL_ROW_SX`, §1151): it used to be hidden, and
+ * with a mouse nothing else moves the row, so «Setări»'s last entries could not be reached. `overflow-y` is
  * stated because `overflow-x: auto` alone turns the other axis to `auto` as well, and a stray
  * pixel of the underline would then make the row scroll up and down.
  */
 const ROW_SX = {
+  ...SCROLL_ROW_SX,
+  pb: 0,
   borderBottom: 1,
   borderColor: "divider",
-  overflowX: "auto",
   overflowY: "hidden",
-  overscrollBehaviorX: "contain",
-  scrollbarWidth: "none",
-  "&::-webkit-scrollbar": { display: "none" },
 } as const;
 
 /** The list inside it: one line, never two, whatever the width. */

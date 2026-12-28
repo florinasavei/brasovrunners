@@ -672,7 +672,7 @@ visitor waits on asks the name.
 if a monitor calls the deployment's own address. Whatever the monitors call, the deadlines are moved
 at the first real run after the name is back.
 
-## Keeping Neon and Vercel light, long term (2026-10-16)
+## Keeping the database light, long term (2026-10-16)
 
 (Overtaken in December 2026 by the move to Azure, where neither the hours awake nor the processor hours below cost anything. Kept for
 its numbers, and for (b) 2 and 3, the retention and the past events' data, which still wait for the owner's decision.)

@@ -16,7 +16,7 @@
  * sizes never makes production's migration runnable from here. `local`, the default, falls back to
  * `DATABASE_URL`. Both deployed databases are on Azure since December 2026 (`docs/AZURE.md` Part 2), always
  * on: asking costs nothing, and the script says before it asks that it writes nothing.
- * `docs/PLATFORM.md` § Keeping Neon and Vercel light, long term says what the numbers are for.
+ * `docs/PLATFORM.md` § Keeping the database light, long term says what the numbers are for.
  */
 
 import process from "node:process";

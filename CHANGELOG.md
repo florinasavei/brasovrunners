@@ -8,6 +8,11 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.15-2026-12-28
+
+- **«Costuri», «Configurație» and «Sarcini» speak of Azure, where the site runs** — on both sites the cards, the lines and the «de rezolvat» of Neon and Vercel are gone, the month's total no longer waits for two providers nobody uses, and every step that sets a key says where that is done now, in the Azure portal. §1149.
+- **One press to an album's photos** — the card of an album kept on Google Photos has its own button, «Vezi pozele pe Google Photos», on «Galerie» and on the event's «Galerie foto» tab, so nobody passes through the album's page to get there. §1150.
+- **«SEO»'s tabs open at once, and «Setări»'s sub-tabs scroll with a mouse** — a press on «Google» or «Vizitatori» shows the tab and a loading sign immediately, and the visitors' figures are usually there already: they are asked for while «Google» is open and kept two minutes. A row of sub-tabs wider than the page has a visible scrollbar. §1151.
 ## BR-V6.14-2026-12-28
 
 - **No page loads for ever** — a public page waits at most fifteen seconds for the database and ten for a file, then shows its last good copy and asks again a minute later. After the release of 28 December one page had answered nobody for a quarter of an hour. §1148.
