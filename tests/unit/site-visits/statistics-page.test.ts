@@ -107,6 +107,7 @@ const { default: AdminStatisticsPage } = await import("@/app/[locale]/admin/page
 
 const REPORT: VisitsReport = {
   since: "2026-11-20",
+  readOn: "2026-12-22",
   from: "2026-11-25",
   to: "2026-12-22",
   beforeFrom: "2026-10-28",

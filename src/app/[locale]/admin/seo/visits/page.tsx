@@ -206,10 +206,10 @@ export default async function VisitsPage({ params, searchParams }: Props) {
   const moments: { key: "last30" | "today" | "yesterday"; counted: Counted | null }[] = [
     { key: "last30", counted: report.now },
     { key: "today", counted: report.today },
-    { key: "yesterday", counted: report.since < dayFrom(report.to, -1) ? report.yesterday : null },
+    { key: "yesterday", counted: report.since < dayFrom(report.readOn, -1) ? report.yesterday : null },
   ];
-  /** The chosen period's first day, or the counting's own where that is later. */
-  const firstDay = report.since > report.from ? report.since : report.from;
+  /** The chosen period's first day, or the counting's own where that is one of its later days. */
+  const firstDay = report.since > report.from && report.since <= report.to ? report.since : report.from;
   const sources = report.sources.filter((row) => row.visits > 0 || before !== null);
   const { places } = report;
   const placesCompared = places?.compared ?? false;
@@ -287,7 +287,7 @@ export default async function VisitsPage({ params, searchParams }: Props) {
         </Stack>
       </Panel>
 
-      {chosen !== "today" && (
+      {report.from !== report.to && (
         <Panel glyph="seoTrend" title={t("visits.trend.title")} intro={t("visits.trend.intro")} id="trend" data-testid="visits-trend">
           {trend.points.length > 1 ? (
             <Stack spacing={2.5}>

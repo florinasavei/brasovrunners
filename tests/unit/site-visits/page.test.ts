@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ro from "../../../messages/ro.json";
-import type { VisitsReport } from "@/modules/site-visits/domain/report";
+import type { VisitDays, VisitsReport } from "@/modules/site-visits/domain/report";
 import type { VisitsAnswer } from "@/modules/site-visits/reader";
 import { phoneTables } from "../../helpers/phone-tables";
 
-const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, described: true, placesDescribed: true, hostToken: "host-statement" as string | null, asked: [] as { days: number; hostToken: string | null }[], answer: null as unknown }));
+const state = vi.hoisted(() => ({ locale: "ro" as "ro" | "en", role: "ADMIN" as string, described: true, placesDescribed: true, hostToken: "host-statement" as string | null, asked: [] as { days: VisitDays; hostToken: string | null }[], answer: null as unknown }));
 
 vi.mock("next-intl/server", async () => {
   const { intlServerMock } = await import("../../helpers/intl-server");
@@ -35,7 +35,7 @@ vi.mock("@/modules/legal-documents/repository", async (importOriginal) => ({
   noticeDescribesVisitPlaces: async () => state.placesDescribed,
 }));
 vi.mock("@/modules/site-visits/reader", () => ({
-  readVisitsKept: async (_env: unknown, days: number, hostToken: string | null) => {
+  readVisitsKept: async (_env: unknown, days: VisitDays, hostToken: string | null) => {
     state.asked.push({ days, hostToken });
     return state.answer;
   },
@@ -45,6 +45,7 @@ const { default: VisitsPage } = await import("@/app/[locale]/admin/seo/visits/pa
 
 const REPORT: VisitsReport = {
   since: "2026-11-01",
+  readOn: "2026-12-22",
   from: "2026-12-16",
   to: "2026-12-22",
   beforeFrom: "2026-12-09",
@@ -139,6 +140,31 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
     expect(yesterday(await html())).toBe("Ieri, toată ziua 31 90");
     state.answer = read();
     expect(heading(await html())).toContain("16 dec. 2026 – mar., 22 dec. 2026");
+  });
+
+  it("§NNN offers yesterday right after today: asked for alone, dated as one day against the day before it", async () => {
+    state.answer = read({ from: "2026-12-21", to: "2026-12-21", beforeFrom: "2026-12-20" });
+    const page = await html({ period: "yesterday" });
+    expect(state.asked).toEqual([{ days: "yesterday", hostToken: "host-statement" }]);
+    const chips = page.slice(page.indexOf('data-testid="visits-periods"')).split("</a>").slice(0, 5);
+    expect(chips.map((chip) => words(chip.replace(/^[^>]*>/, "")).trim())).toEqual(["Azi", "Ieri", "7 zile", "28 de zile", "90 de zile"]);
+    expect(chips.filter((chip) => chip.includes('aria-current="page"'))).toEqual([expect.stringContaining("?period=yesterday")]);
+
+    const heading = (drawnPage: string) => words(drawnPage.slice(drawnPage.indexOf('data-testid="visits-totals"')).split("</thead>")[0]);
+    expect(heading(page)).toMatch(/Perioada aleasă Lun\., 21 dec\. 2026 Perioada dinainte Dum\., 20 dec\. 2026 Schimbare/);
+    // «Acum» above the choice says its own three moments whatever is chosen.
+    expect(words(page.slice(page.indexOf('data-testid="visits-yesterday"')).split("</tr>")[0])).toContain("Ieri, toată ziua 31 90");
+    // Counted from today on: yesterday had nothing, and its one day is still named as itself.
+    state.answer = read({ since: "2026-12-22", from: "2026-12-21", to: "2026-12-21", beforeFrom: "2026-12-20", before: null });
+    expect(heading(await html({ period: "yesterday" }))).toMatch(/Perioada aleasă Lun\., 21 dec\. 2026 *$/);
+  });
+
+  it("draws no line over a single day, today or yesterday", async () => {
+    expect(await html()).toContain('data-testid="visits-trend"');
+    for (const [period, day] of [["today", "2026-12-22"], ["yesterday", "2026-12-21"]]) {
+      state.answer = read({ from: day, to: day });
+      expect(await html({ period }), period).not.toContain('data-testid="visits-trend"');
+    }
   });
 
   it("points an arrow up for more and down for fewer, with the change and its word", async () => {

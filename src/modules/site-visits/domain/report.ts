@@ -6,11 +6,14 @@ import { VISIT_SOURCES, type VisitSource } from "./source";
  * before (the owner, 2026-12-22: «vreau să văd și grafic … dacă a crescut sau scăzut»). One question to Application Insights and
  * one table back, so every figure on the page is of the same moment.
  */
-export const VISIT_PERIODS = ["today", "7d", "28d", "90d"] as const;
+export const VISIT_PERIODS = ["today", "yesterday", "7d", "28d", "90d"] as const;
 export type VisitPeriod = (typeof VISIT_PERIODS)[number];
 
-/** Each period in days, today among them. Ninety is as far back as Azure keeps for free. */
-export const VISIT_PERIOD_DAYS: Record<VisitPeriod, number> = { today: 1, "7d": 7, "28d": 28, "90d": 90 };
+/** So many days up to now, today among them; or yesterday alone, from midnight to midnight (§NNN). */
+export type VisitDays = number | "yesterday";
+
+/** Each period in days. Ninety is as far back as Azure keeps for free. */
+export const VISIT_PERIOD_DAYS: Record<VisitPeriod, VisitDays> = { today: 1, yesterday: "yesterday", "7d": 7, "28d": 28, "90d": 90 };
 
 export function visitPeriod(asked: string | string[] | undefined): VisitPeriod {
   return VISIT_PERIODS.find((period) => period === asked) ?? "7d";
@@ -28,7 +31,7 @@ export type VisitPlaces = {
   since: string;
   /**
    * Whether the days before the period had their towns looked up too, all of them: only then is there something to compare with. Never for
-   * one day, which is compared up to the same minute: these messages carry their hour alone (`placeEnvelopeOf`).
+   * today, which is compared up to the same minute: these messages carry their hour alone (`placeEnvelopeOf`).
    */
   compared: boolean;
   countries: ({ country: string } & Begun)[];
@@ -39,7 +42,9 @@ export type VisitPlaces = {
 export type VisitsReport = {
   /** The first day a page was counted on, among the days Azure still keeps; null when none was. */
   since: string | null;
-  /** The chosen period's first and last day, `YYYY-MM-DD` in the club's time; the last is today. */
+  /** The day of the reading, in the club's time. */
+  readOn: string;
+  /** The chosen period's first and last day, `YYYY-MM-DD` in the club's time. */
   from: string;
   to: string;
   /** The same number of days before it. */
@@ -75,18 +80,23 @@ export function dayFrom(day: string, days: number): string {
 }
 
 /**
- * The question, in Azure's query language, over the page views `application-insights.ts` sends. Its only variable is the number of
- * days; every day in it is the club's, and the last half hour the world's, which has no hour twice in autumn. One row per figure, in the same columns whatever it counts, told apart by `part`: `opened` the
- * pages, `begun` the visits. (`views` is a word of the language and cannot be a column.) The towns are in messages of their own, which
- * say no page (`placeEnvelopeOf`), so nothing here can put one beside the other.
+ * The question, in Azure's query language, over the page views `application-insights.ts` sends. Its only variables are the number of
+ * days and the midnight they end at, tonight's or the last one; every day in it is the club's, and the last half hour the world's, which
+ * has no hour twice in autumn. The days before are asked for as far as the period itself has got.
+ *
+ * One row per figure, in the same columns whatever it counts, told apart by `part`: `opened` the pages, `begun` the visits. (`views` is a
+ * word of the language and cannot be a column.) The towns are in messages of their own, which say no page (`placeEnvelopeOf`), so
+ * nothing here can put one beside the other.
  */
-export function visitsQuery(days: number): string {
+export function visitsQuery(asked: VisitDays): string {
+  const days = asked === "yesterday" ? 1 : asked;
   return `
 let clubNow = datetime_utc_to_local(now(), "Europe/Bucharest");
 let clubToday = startofday(clubNow);
-let periodStart = clubToday - ${days - 1}d;
+let periodEnd = clubToday + ${asked === "yesterday" ? 0 : 1}d;
+let periodStart = periodEnd - ${days}d;
 let beforeStart = periodStart - ${days}d;
-let beforeEnd = clubNow - ${days}d;
+let beforeEnd = min_of(clubNow, periodEnd) - ${days}d;
 let counted = pageViews
   | extend page = tostring(customDimensions.page), source = tostring(customDimensions.source), site = tostring(customDimensions.site)
   | where isnotempty(page)
@@ -94,19 +104,19 @@ let counted = pageViews
 let placed = customEvents
   | where name == "${PLACE_EVENT}" and isnotempty(client_CountryOrRegion)
   | project at = datetime_utc_to_local(timestamp, "Europe/Bucharest"), town = client_City, county = client_StateOrProvince, country = client_CountryOrRegion, begun = tolong(itemCount);
-let placedAsked = placed | where at >= periodStart or (at >= beforeStart and at < beforeEnd);
+let placedAsked = placed | where (at >= periodStart and at < periodEnd) or (at >= beforeStart and at < beforeEnd);
 union
   (counted | summarize since = min(at) | project part = "clock", name = format_datetime(clubNow, "yyyy-MM-dd"), more = iff(isnull(since), "", format_datetime(since, "yyyy-MM-dd"))),
   (counted | where timestamp > now() - 30m | summarize opened = sum(opened), begun = sum(begun) | extend part = "now"),
   (counted | where at >= clubToday | summarize opened = sum(opened), begun = sum(begun) | extend part = "today"),
   (counted | where at >= clubToday - 1d and at < clubToday | summarize opened = sum(opened), begun = sum(begun) | extend part = "yesterday"),
-  (counted | where at >= periodStart | summarize opened = sum(opened), begun = sum(begun) | extend part = "period"),
+  (counted | where at >= periodStart and at < periodEnd | summarize opened = sum(opened), begun = sum(begun) | extend part = "period"),
   (counted | where at >= beforeStart and at < beforeEnd | summarize opened = sum(opened), begun = sum(begun) | extend part = "before"),
   (counted | where at >= beforeStart and at < clubToday | summarize opened = sum(opened), begun = sum(begun) by name = format_datetime(at, "yyyy-MM-dd") | extend part = "day"),
-  (counted | where isnotempty(source) and (at >= periodStart or (at >= beforeStart and at < beforeEnd))
+  (counted | where isnotempty(source) and ((at >= periodStart and at < periodEnd) or (at >= beforeStart and at < beforeEnd))
     | summarize begun = sumif(begun, at >= periodStart), begunBefore = sumif(begun, at < periodStart) by name = source, more = site
     | order by begun desc, begunBefore desc | take ${VISIT_ROWS} | extend part = "source"),
-  (counted | where at >= periodStart | summarize opened = sum(opened), begun = sum(begun) by name = page | order by opened desc, begun desc | take ${VISIT_ROWS} | extend part = "page"),
+  (counted | where at >= periodStart and at < periodEnd | summarize opened = sum(opened), begun = sum(begun) by name = page | order by opened desc, begun desc | take ${VISIT_ROWS} | extend part = "page"),
   (placed | summarize since = min(at) | project part = "placed", name = iff(isnull(since), "", format_datetime(since, "yyyy-MM-dd"))),
   (placedAsked | summarize begun = sumif(begun, at >= periodStart), begunBefore = sumif(begun, at < periodStart) by country
     | order by begun desc, begunBefore desc | take ${VISIT_ROWS} | extend part = "country"),
@@ -143,7 +153,7 @@ function isSource(name: string): name is VisitSource {
 const mostFirst = (a: Begun, b: Begun) => b.visits - a.visits || b.before - a.before;
 
 /** The report a period's answer holds, or null when the answer is not one of ours. */
-export function visitsReport(table: AnswerTable, days: number): VisitsReport | null {
+export function visitsReport(table: AnswerTable, asked: VisitDays): VisitsReport | null {
   const rows = rowsOf(table);
   const clock = rows.find((row) => row.part === "clock");
   if (!clock || !/^\d{4}-\d{2}-\d{2}$/.test(clock.name)) return null;
@@ -153,13 +163,15 @@ export function visitsReport(table: AnswerTable, days: number): VisitsReport | n
   };
   const all = (part: string) => rows.filter((row) => row.part === part);
   const since = clock.more || null;
-  const from = dayFrom(clock.name, 1 - days);
+  const [days, to] = asked === "yesterday" ? [1, dayFrom(clock.name, -1)] : [asked, clock.name];
+  const from = dayFrom(to, 1 - days);
   const beforeFrom = dayFrom(from, -days);
   const placedSince = all("placed")[0]?.name || null;
   return {
     since,
+    readOn: clock.name,
     from,
-    to: clock.name,
+    to,
     beforeFrom,
     now: one("now"),
     today: one("today"),
@@ -179,7 +191,7 @@ export function visitsReport(table: AnswerTable, days: number): VisitsReport | n
     places: placedSince
       ? {
           since: placedSince,
-          compared: days > 1 && placedSince < beforeFrom,
+          compared: asked !== 1 && placedSince < beforeFrom,
           countries: all("country")
             .map(({ country, visits, visitsBefore }) => ({ country, visits, before: visitsBefore }))
             .sort(mostFirst),
