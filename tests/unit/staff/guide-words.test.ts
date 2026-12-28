@@ -160,7 +160,8 @@ describe("BR-REQ-060-01 criterion 38 the guide quotes the screen's own words", (
     A job only a Superadministrator can do — the platform settings that can stop the service
     (`canManagePlatform`, §450: the jobs' interval, the database's limits, the month's budget
     thresholds, the anti-bot check) — says so in its first line, so an Administrator knows to ask
-    before walking the steps into a missing button. The legal texts (`canWriteLegalTexts`) and
+    before walking the steps into a missing button. The guide walks the first and the last: a site on
+    Azure draws no card for the other two. The legal texts (`canWriteLegalTexts`) and
     «Echipa» (`canManageStaff`) are the Administrator's since §450, so their jobs carry no such line.
   */
   it("a job that needs a Superadministrator says so in its first line, and only such a job", () => {
@@ -174,7 +175,7 @@ describe("BR-REQ-060-01 criterion 38 the guide quotes the screen's own words", (
     for (const [locale, catalogue] of Object.entries(locales) as ["ro" | "en", Catalogue][]) {
       const tasks = guideOf(catalogue).sections.flatMap((section) => section.tasks);
       const platformJobs = tasks.filter((task) => task.steps.some((step) => platform[locale].some((mark) => step.startsWith(mark))));
-      expect(platformJobs.length, locale).toBeGreaterThanOrEqual(4);
+      expect(platformJobs.length, locale).toBeGreaterThanOrEqual(2);
       for (const job of platformJobs) expect(job.steps[0].startsWith(lead[locale]), `${locale}: ${job.title}`).toBe(true);
       const clubJobs = tasks.filter((task) => task.steps.some((step) => club[locale].some((mark) => step.includes(mark))));
       expect(clubJobs.length, locale).toBeGreaterThanOrEqual(2);

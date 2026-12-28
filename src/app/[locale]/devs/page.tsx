@@ -1,5 +1,6 @@
 import NotesIcon from "@mui/icons-material/Subject";
 import { FOLD_GLYPH_INLINE_SX } from "@/shared/ui/disclosure";
+import { HEADING_SX } from "@/shared/ui/heading-scale";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
@@ -566,7 +567,7 @@ export default async function DevsPage({ params, searchParams }: Props) {
       */}
       {panel === "status" && onAzure && (
         <Box component="section" data-testid="azure-block">
-          <Typography variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
+          <Typography variant="h2" sx={{ ...HEADING_SX.title, mb: 1 }}>
             {t("hosting.title")}
           </Typography>
           <Typography variant="body2" sx={{ mb: 1 }}>

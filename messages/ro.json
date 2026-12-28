@@ -6115,7 +6115,7 @@
         },
         "introMore": "Lucrările sunt mentenanța înscrierilor și coada de emailuri. Când nu au nimic de făcut, nici nu întreabă baza de date.",
         "safeMore": "Fiecare citire a locurilor socotește termenele în clipa aceea, cu sau fără lucrarea programată. Setarea ta are întâietate.",
-        "onTheHourMore": "Într-o zi fără nimic de făcut, baza de date e întrebată o singură dată, la {time}. Un termen (o rezervare, o reamintire) își păstrează ora. Cu un interval ales, unele pot întârzia până la un sfert de oră.",
+        "onTheHourMore": "Într-o zi fără nimic de făcut, baza e întrebată o singură dată, la {time}. Un termen (o rezervare, o reamintire) își păstrează ora. Cu un interval ales, unele pot întârzia cu până la un sfert de oră.",
         "fieldHelpMore": "Un ping în interval răspunde din memorie, fără bază de date, exact ca unul care nu are nimic de făcut.",
         "aside": {
           "onDemand": "la nevoie",
