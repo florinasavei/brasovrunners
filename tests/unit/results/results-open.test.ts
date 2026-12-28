@@ -1,16 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { RESULTS_LEAD_DAYS, resultsClockInstants, resultsLeadEndsAt, resultsOnShow } from "@/modules/results/domain/results-open";
+import { RETENTION_PERIODS } from "@/modules/jobs/domain/retention-periods";
+import { RESULTS_LEAD_DAYS, resultsClockInstants, resultsLeadEndsAt, resultsOnShow, resultsShownAt, withoutNames } from "@/modules/results/domain/results-open";
 
 /**
  * §809, race results part 2 (BR-REQ-039-01) — the cheap half of the rule that puts a race's results on its page and its card: a race,
  * the Administrator's tick, the race has started, the public list's period (§421) is not over — and, passed in, the notice and the
- * terms in force describing them. The listing's chip and the page's section ask this one function.
+ * terms in force describing them. The listing's chip and the page's section ask this one function. After the period (§1153) the ranking
+ * stays by race number, with no name, while the notice in force says so, for as long as the results are kept.
  */
 const STARTS = new Date("2026-11-21T07:00:00.000Z");
 const ENDS = new Date("2026-11-21T12:00:00.000Z");
 const DAY = 24 * 60 * 60_000;
 const deadlines = { publicListDays: 30 };
-const gates = { noticeDescribes: true, termsDescribe: true };
+/** A notice approved before §1153: it describes the results and says they close with the public list. */
+const gates = { noticeDescribes: true, termsDescribe: true, staysByNumber: false };
 const race = { type: "RACE", resultsPublished: true, startsAt: STARTS, endsAt: ENDS };
 const AFTER = new Date(ENDS.getTime() + DAY);
 
@@ -52,6 +55,44 @@ describe("resultsOnShow", () => {
 
   it("is off for an event whose date is still to be announced: it has no start", () => {
     expect(resultsOnShow({ ...race, startsAt: null, endsAt: null }, AFTER, deadlines, gates)).toBe(false);
+  });
+});
+
+describe("§1153 after the public list's period: by race number, while the notice in force says so", () => {
+  const closes = new Date(ENDS.getTime() + 30 * DAY);
+  const justAfter = new Date(closes.getTime() + 1);
+
+  it("shows the names from the start to the last instant of the period, then the numbers alone — or nothing, under an older notice", () => {
+    for (const stays of [true, false]) {
+      expect(resultsShownAt(race, new Date(STARTS.getTime() - 1), deadlines, stays)).toBeNull();
+      expect(resultsShownAt(race, STARTS, deadlines, stays)).toBe("named");
+      expect(resultsShownAt(race, closes, deadlines, stays)).toBe("named");
+    }
+    expect(resultsShownAt(race, justAfter, deadlines, true)).toBe("byNumber");
+    expect(resultsShownAt(race, justAfter, deadlines, false)).toBeNull();
+  });
+
+  it("stops at the results' own end, three years from the start, whether the sweep has run or not", () => {
+    expect(RETENTION_PERIODS.registrationsYearsAfterEvent).toBe(3);
+    const threeYears = new Date("2029-11-21T07:00:00.000Z");
+    expect(resultsShownAt(race, new Date(threeYears.getTime() - 1), deadlines, true)).toBe("byNumber");
+    expect(resultsShownAt(race, threeYears, deadlines, true)).toBeNull();
+  });
+
+  it("keeps the section and the chip on, under every other condition as before", () => {
+    const stays = { ...gates, staysByNumber: true };
+    expect(resultsOnShow(race, justAfter, deadlines, stays)).toBe(true);
+    expect(resultsOnShow({ ...race, resultsPublished: false }, justAfter, deadlines, stays)).toBe(false);
+    expect(resultsOnShow({ ...race, type: "GROUP_RUN" }, justAfter, deadlines, stays)).toBe(false);
+    expect(resultsOnShow(race, justAfter, deadlines, { ...stays, noticeDescribes: false })).toBe(false);
+    expect(resultsOnShow(race, justAfter, deadlines, { ...stays, termsDescribe: false })).toBe(false);
+  });
+
+  it("takes off a row its name and the two other things that can say who ran, and nothing else", () => {
+    const row = { bibNumber: 101, name: "Ana Popescu", stravaActivityUrl: "https://www.strava.com/activities/1", publicNote: "a doua oară pe podium", positionOverall: 1, gunTimeMs: 3_000_000 };
+    expect(withoutNames([row])).toEqual([{ ...row, name: null, stravaActivityUrl: null, publicNote: null }]);
+    // The row read stays as it was: the cached answer is shared by the requests that still show the names.
+    expect(row.name).toBe("Ana Popescu");
   });
 });
 

@@ -31,6 +31,7 @@ import {
   DEADLINE_MERGE_FIELDS,
   deadlineMergeValues,
   LIST_NUMBERS_MERGE_FIELD,
+  RESULTS_BY_NUMBER_MERGE_FIELD,
   RESULTS_MERGE_FIELD,
   RESULTS_NAME_ASK_MERGE_FIELD,
   RSVP_ASK_ANSWERERS_MERGE_FIELD,
@@ -59,7 +60,7 @@ import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause
 import { EVERY_RAFFLE_GROUP, raffleClause, raffleGroupsPhrase } from "@/modules/volunteers/raffle-words";
 import { adGroupRunDeclarationClause, adMeasurementClause } from "@/modules/ad-measurement/notice-words";
 import { siteStatisticsClause, siteVisitsClause, visitPlacesClause } from "@/modules/site-visits/notice-words";
-import { resultsClause, resultsNameAskClause } from "@/modules/results/notice-words";
+import { resultsByNumberClause, resultsClause, resultsNameAskClause } from "@/modules/results/notice-words";
 import { rsvpAskAnswerersClause, rsvpAskClause, rsvpClause, rsvpMemberClause } from "@/modules/rsvp/notice-words";
 
 /**
@@ -227,6 +228,13 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${RESULTS_NAME_ASK_MERGE_FIELD}}}`,
     messageKey: RESULTS_NAME_ASK_MERGE_FIELD,
     example: inBoth((locale) => resultsNameAskClause(locale)),
+  },
+  // The privacy notice's marker for the ranking that stays without names (§1153): filled with what stands in a name's place, and — beside
+  // `{{results}}` — the switch that keeps the ranking on the page after the public list has closed (`describesResultsByNumber`).
+  {
+    token: `{{${RESULTS_BY_NUMBER_MERGE_FIELD}}}`,
+    messageKey: RESULTS_BY_NUMBER_MERGE_FIELD,
+    example: inBoth((locale) => resultsByNumberClause(locale)),
   },
   // The privacy notice's marker for the answer «Vin!» (§811): filled with the button's own name, and the switch that
   // lets the event page offer it and the service take it (`describesRsvp`).

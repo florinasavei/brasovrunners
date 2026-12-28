@@ -39,8 +39,8 @@ type ResultsEvent = Pick<PublicEvent, "id" | "type" | "resultsPublished" | "resu
  * ## When there is nothing at all
  *
  * `readEventResultsForPage` answers `null` — not published, the privacy notice or the terms in force not describing the results, the
- * race not started, the public list's period over (§421) — and then this draws **nothing** to see: no heading, no «în curând» (on a
- * ticked race before its window's end, the silent clock alone — below). The page is
+ * race not started, the public list's period over (§421) under a notice that does not keep the ranking — and then this draws
+ * **nothing** to see: no heading, no «în curând» (on a ticked race before its window's end, the silent clock alone — below). The page is
  * held until the race starts and until the period ends (`holdPageUntil`), so a static copy is made again then. While the database is
  * away the section is left out and the page stands, as the start list is (`readOrWhileAway`); like it, it is never served from a saved
  * copy: a stale ranking is a wrong place.
@@ -52,6 +52,9 @@ type ResultsEvent = Pick<PublicEvent, "id" | "type" | "resultsPublished" | "resu
  * names a runner only by the public list's own rule — a confirmed registration whose owner ticked «Vreau să apar pe lista de participanți
  * & rezultate», made under a notice that described the results (§143, §396, §421, §743) — and every other row is «Participant #număr»
  * (`Event.results.anonymous`, the number written as the event writes it, §735). The section adds no name source and no condition of its own.
+ *
+ * **After the public list's period** (§1153), while the notice in force names `{{resultsByNumber}}`, every row is that: the read takes the
+ * names off, and the line under the heading says since when — as, before it, it says until when the names stay.
  *
  * ## The shape
  *
@@ -120,9 +123,17 @@ async function resultsSectionOrThrow(event: ResultsEvent, now: Date, live: { fro
   const day = (date: Date, withTime: boolean) => formatDay(date, { locale, timeZone: CLUB_TIME_ZONE, style: "short", position: "inline", withTime });
   // Ticked before the race (§985), the results have been on the page since its start, not since the tick.
   const shownSince = resultsShownSince(results.publishedAt, event.startsAt);
-  const line = shownSince
-    ? t("results.published", { published: day(shownSince, true), until: day(results.closesAt, true) })
-    : t("results.until", { until: day(results.closesAt, true) });
+  // Past the public list's period the ranking is here by number alone (§1153): nobody on it is named any more.
+  const byNumber = now.getTime() > results.closesAt.getTime();
+  // When it was published and until when it stays — or, where the ranking stays by number, until when the names do.
+  const publishedLine = results.staysByNumber
+    ? shownSince && t("results.publishedOn", { published: day(shownSince, true) })
+    : shownSince
+      ? t("results.published", { published: day(shownSince, true), until: day(results.closesAt, true) })
+      : t("results.until", { until: day(results.closesAt, true) });
+  const namesLine =
+    results.staysByNumber &&
+    (byNumber ? t("results.byNumber", { since: day(results.closesAt, false) }) : t("results.namesUntil", { until: day(results.closesAt, true) }));
   const numberOf = (bibNumber: number) => formatRaceNumber(bibNumber, event.raceNumberFormat);
 
   // «Clasament elite» has no «Loc» column (the owner, 2026-11-22: «nu mai afișa coloana de „Loc” pentru elite»): `withPlace` false.
@@ -347,9 +358,16 @@ async function resultsSectionOrThrow(event: ResultsEvent, now: Date, live: { fro
           </Typography>
         </Box>
 
-        <Typography variant="body2" color="text.secondary" data-testid="results-published" sx={{ pb: 1 }}>
-          {line}
-        </Typography>
+        {publishedLine && (
+          <Typography variant="body2" color="text.secondary" data-testid="results-published" sx={{ pb: 1 }}>
+            {publishedLine}
+          </Typography>
+        )}
+        {namesLine && (
+          <Typography variant="body2" color="text.secondary" data-testid="results-names-line" sx={{ pb: 1 }}>
+            {namesLine}
+          </Typography>
+        )}
 
         {results.manualTime && (
           <Typography variant="body2" color="text.secondary" data-testid="results-manual-time" sx={{ pb: 1 }}>
@@ -378,8 +396,8 @@ async function resultsSectionOrThrow(event: ResultsEvent, now: Date, live: { fro
         {tableOf(rows, TABLE_ID, "result-row")}
 
 
-        {/* The note about the tick (§808) says who is named — untrue while «Toate numele» names everybody, so it is not drawn then (§1036: the owner, «partea asta nu mai are sens»). */}
-        {!results.manualTime && (
+        {/* The note about the tick (§808) says who is named — untrue while «Toate numele» names everybody (§1036: the owner, «partea asta nu mai are sens») and once nobody is (§1153), so it is not drawn then. */}
+        {!results.manualTime && !byNumber && (
           <Typography variant="body2" color="text.secondary" data-testid="results-note" sx={{ mt: 2 }}>
             {t("results.note")}
           </Typography>

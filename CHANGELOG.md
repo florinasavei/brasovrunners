@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.17-2026-12-28
+
+- **A race's results stay on its page without names** — once the public list closes, the names leave and every runner appears by race number, with place, time and category, for as long as the results are kept; the «Clasament» button on the race's card stays too. It starts when the club approves the new privacy notice; until then «Clasament» in the backoffice says the results are no longer on the site, and why. §1153.
 ## BR-V6.16-2026-12-28
 
 - **«Vizitatori» has «Ieri» too** — right after «Azi»: yesterday's visits, where they came from, from which towns and to which pages, the whole day against the whole day before it. §1152.
