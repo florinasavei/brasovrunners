@@ -304,7 +304,7 @@ export type AuditAction =
    */
   | "registration.declaration_hold_set"
   | "registration.declaration_hold_cleared"
-  /** Every signed declaration of one event downloaded as one PDF (§324): the event and how many, never who. */
+  /** Every signed declaration of one event — or of a group run, all its dates (§1154) — downloaded as one PDF (§324): the event and how many, never who. */
   | "event.declarations_downloaded"
   /**
    * One group run's optional self-declaration downloaded as a PDF from the backoffice (§393, as

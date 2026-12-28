@@ -10080,7 +10080,8 @@
                 "On each row: the number, the name, when they signed, the signature (for a minor, theirs and the parent's), the version and the fingerprint. “on paper, recorded by …” says who recorded a paper declaration at the desk.",
                 "Looking for someone? Under «Name or number» type part of the name (the parent who signed for a minor works too) or the race number and press «Search».",
                 "«Declaration (PDF)» opens the signed declaration; every download stays in the registration's history, with your name. «Registration page» leads to the registration.",
-                "The identity document is not on the page, so nobody standing in front of the table sees it: it is only in the PDF and on the registration's page."
+                "The identity document is not on the page, so nobody standing in front of the table sees it: it is only in the PDF and on the registration's page.",
+                "For the declarations of every run, press «All the club's declarations», under the title."
               ]
             },
             {
@@ -10352,7 +10353,8 @@
             {
               "title": "The signed declarations",
               "steps": [
-                "All of an event's: «Events» → «Open» → «Registrations received» → «Signed declarations (PDF)».",
+                "All of them, from the races and the group runs: «Legal documents» → «Signed declarations». Choose the run under «Event» or type a name under «Search by name», then press «Search».",
+                "All of one run's in a single file: choose the run, press «Search», then «All the declarations (PDF)».",
                 "One person's: open the registration → «Signed declaration (PDF)».",
                 "They carry identity documents: keep them only in the club's archive."
               ]
@@ -12120,6 +12122,19 @@
         "few": "{count} signed declarations were erased. The log keeps your name and the reason.",
         "other": "{count} signed declarations were erased. The log keeps your name and the reason."
       }
+    },
+    "signedDeclarations": {
+      "title": "Signed declarations",
+      "textsTab": "The club's texts",
+      "intro": "Every declaration signed for the club's races and group runs: who, for which run, when and which text.",
+      "help": "Test registrations are left out. The identity document is only in the PDF, and every download stays in the history, with your name. The volunteers' agreements are under «Volunteers».",
+      "eventHelp": "Choose a run to download all its declarations in one PDF.",
+      "columnSigned": "Signed",
+      "columnText": "Text signed",
+      "seriesHint": "“series” means that the signature covers every date of the run, not only the one written.",
+      "bundle": "All the declarations (PDF)",
+      "tableCaption": "The signed declarations: who, for which run, when and which text",
+      "fromRaceDay": "All the club's declarations"
     },
     "newsletter": {
       "title": "Numbers and sends",

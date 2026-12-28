@@ -758,7 +758,7 @@ export const HEADER_CLEARANCE_PX = { xs: 72, sm: 76 } as const;
 /**
  * How wide the page is. One value, used by the header, the footer, the environment notice and
  * every public page (the backoffice's main column is `BACKOFFICE_WIDTH`, below), so "allow a wider screen" (the owner, twice on 2026-09-17:
- * `md` → `lg` → `xl`) is this line. MUI's `xl` is 1536px; `false` would make the page fluid
+ * `md` → `lg` → `xl`) is this line. `xl` is 2040px in this theme (§252), 1536 in MUI's own; `false` would make the page fluid
  * with only the gutters. Prose keeps `PROSE_MEASURE` inside it whatever this says.
  */
 export const PAGE_WIDTH = "xl" as const;

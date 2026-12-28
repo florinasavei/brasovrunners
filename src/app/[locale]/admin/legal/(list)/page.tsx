@@ -82,6 +82,7 @@ import {
   withdrawLegalVersionAction,
 } from "../actions";
 import { LEGAL_DOCUMENT_KEYS, PLATFORM_APPROVAL_KEYS } from "@/modules/legal-documents/domain/keys";
+import LegalSubNav from "@/modules/legal-documents/ui/LegalSubNav";
 
 /** The form the rows' ticks belong to (`form=`), a GET to `/admin/legal/delete` (§532). */
 const BATCH_DELETE_FORM = "legal-batch-delete";
@@ -885,6 +886,8 @@ export default async function LegalDocumentsPage({ params, searchParams }: Props
         <Typography variant="h2" sx={{ fontSize: "1.25rem" }}>
           {t("legal.title")}
         </Typography>
+        {/* The section's other half (§1154): what people signed, for whoever reads the registrations. */}
+        <LegalSubNav locale={locale} active="texts" reader={actor.role} />
         <Typography variant="body2" color="text.secondary">
           {/* Every text of the catalogue, the team's undertaking (§1006) among them — not the one press's, which leaves it out. */}
           {t("legal.intro", { count: LEGAL_DOCUMENT_KEYS.length })}

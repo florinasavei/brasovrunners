@@ -80,7 +80,7 @@ describe("§485 the page draws the part the club chose", () => {
     expect(html).toContain("left:-100%");
     expect(html).toContain("top:-100%");
     // The widths offered are what a box twice the column's width needs.
-    expect(html).toContain('sizes="(min-width: 1536px) 2976px');
+    expect(html).toContain('sizes="(min-width: 2040px) 3984px');
   });
 
   it("covers the box, centred, without a crop — or without the poster's size to shape one from", async () => {

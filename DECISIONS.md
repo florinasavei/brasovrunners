@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.17-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.18-2026-12-28 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.17-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.18-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33749,3 +33749,25 @@ Baseline `BR-V6.16-2026-12-28`.
 **Refused.** Keeping the names (it is the promise the runners ticked under). A longer period for the public list (it would keep the start list's names up too). A setting of its own beside the notice (two switches for one promise). Taking the number off as well: a runner looks for their own row by it, and the rows would be a list of times nobody can use. Amends §421, §808, §809 and §1029 in what the end of the period closes.
 
 Baseline `BR-V6.17-2026-12-28`.
+
+## 1154. Every signed declaration of the club on one page, in «Documente legale», and card pictures as wide as a wide screen draws them
+
+**The owner, 2026-12-28:** «și ți-am mai zis că vreau pe site ceva secțiune unde să văd toate declarațiile semnate, în caz că am ceva control!», and, with the listing's «Happy Monday» card: «și poza asta de aici e foarte pixelată și neclară».
+
+**What was there.** A race's declarations stood on «Ziua cursei» → «Declarații», one race at a time (§1018), and a weekly run's in a fold of its own event page (§393), one PDF a person. Nothing listed them all: whoever was asked to show them had to know which events had any.
+
+**The page.**
+
+1. **«Documente legale» gets two sub-tabs**: «Textele clubului», the page as it was, and «Declarații semnate», `/admin/legal/declaratii` in both languages. They stand together because whoever checks asks for both: what the text said, and who signed it. The sub-tabs are drawn for whoever reads the registrations (`canReadRegistrations`, §289): the Organizer, the Administrator, the Superadministrator. For everybody else none is drawn, the page is the 404 an unknown page gets and the read refuses (BR-REQ-060-01).
+2. **What it lists**: every real registration's newest acceptance — the one its PDF prints — and every group run's declaration, the one signed last first, whatever became of the registration since; one that is over wears its state. A row says who, the parent for a minor, the event and its day («serie» when one signature covers every date, §523), when it was signed, which version — a link to its very text —, who recorded a paper one, the fingerprint (§556), and opens the PDF. A test registration is left out (§30).
+3. **«Eveniment» and «Caută după nume»**, a GET form: only the runs somebody signed for, the one signed last first, a weekly run once with all its dates, each with how many it holds; the name is the runner's or the parent's, blind to case and diacritics (§312).
+4. **One PDF for a run.** With a run chosen, «Toate declarațiile (PDF)». A race has had it since §95; a group run gets the same, every date of the run in one file, oldest first, by the same renderer and with the same line on the trail: the event and how many, never who.
+5. «Ziua cursei» → «Declarații» keeps its numbers and its folds by state and links the new page under its title.
+
+**The pictures.** A picture's `sizes` stopped growing at 1536 pixels, while the page has grown to 2040 since §252. A screen between the two was told that a card's picture is 448 pixels wide where it is drawn up to twice that, took the 640-pixel file and stretched it. The widest rule of every column that follows the page now starts at 2040, at the width the column's own grid gives there, and a test computes both from the theme and the grids, so the two cannot part again. A phone is told what it was told before. A photo stored smaller than its card is wide still looks soft there: only a larger original mends that.
+
+**Nothing changes** in who may read a declaration, in what a signer is asked or in how long a declaration is kept: a race's goes with its registration, three years after the event; a group run's stays until its signer asks. No migration.
+
+**Refused.** The identity document on the page, even masked: as on the race-day list, it is in the PDF, each download on the trail. One PDF of every run at once: a file with everybody the club ever wrote down, where whoever checks asks for a run. A predicate of its own: one question, one predicate (§953). The volunteers' agreements on the same list: they are contracts, and stay at «Voluntari». One table for the two kinds: each keeps its own rows and its own retention.
+
+Baseline `BR-V6.18-2026-12-28`.
