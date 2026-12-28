@@ -6,6 +6,7 @@ import { parseStatisticsPageStatus } from "@/modules/site-visits/statistics-sett
 /** §1134 — «Statistici»: what the public page says out of the backoffice's report, and what it leaves out. */
 const REPORT: VisitsReport = {
   since: "2026-11-01",
+  readOn: "2026-12-22",
   from: "2026-12-16",
   to: "2026-12-22",
   beforeFrom: "2026-12-09",

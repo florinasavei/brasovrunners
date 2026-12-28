@@ -143,6 +143,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.16` | «Ieri» among the periods of «Vizitatori» (§1152) |
 | `BR-V6.15` | the money and configuration pages speak of Azure, not of Neon and Vercel (§1149) · an album's card opens Google Photos (§1150) · «SEO»'s tabs open at once; sub-tabs scroll with a mouse (§1151) |
 | `BR-V6.14` | a public page waits fifteen seconds at most for one thing it reads (§1148) |
 | `BR-V6.13` | what a search engine reads of the site: its name, a link to the other language, a title for each date, a gallery that is not empty, no slow first visit (§1147) |

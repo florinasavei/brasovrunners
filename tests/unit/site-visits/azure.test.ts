@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { envelopeOf, insightsOf, placeEnvelopeOf, sendPlace, sendView } from "@/modules/site-visits/application-insights";
-import { type AnswerTable, dayFrom, VISIT_PERIOD_DAYS, VISIT_ROWS, visitPeriod, visitsQuery, visitsReport } from "@/modules/site-visits/domain/report";
+import { type AnswerTable, dayFrom, VISIT_PERIOD_DAYS, VISIT_ROWS, type VisitDays, visitPeriod, visitsQuery, visitsReport } from "@/modules/site-visits/domain/report";
 import { readsVisitsByItself, readVisits, readVisitsKept } from "@/modules/site-visits/reader";
 
 /**
@@ -133,14 +133,26 @@ describe("§1126 the question and its answer", () => {
   it("asks for whole days of the club's time, today among them, and as many before up to the same hour", () => {
     const week = visitsQuery(7);
     expect(week).toContain('datetime_utc_to_local(now(), "Europe/Bucharest")');
-    expect(week).toContain("let periodStart = clubToday - 6d;");
+    expect(week).toContain("let periodEnd = clubToday + 1d;");
+    expect(week).toContain("let periodStart = periodEnd - 7d;");
     expect(week).toContain("let beforeStart = periodStart - 7d;");
-    expect(week).toContain("let beforeEnd = clubNow - 7d;");
-    expect(visitsQuery(1)).toContain("let periodStart = clubToday - 0d;");
+    expect(week).toContain("let beforeEnd = min_of(clubNow, periodEnd) - 7d;");
+    expect(visitsQuery(1)).toContain("let periodStart = periodEnd - 1d;");
     // The last half hour is the world's: the club's clock has one hour twice in autumn and one missing in spring.
     expect(week).toContain("where timestamp > now() - 30m");
     // Anybody may post a page's address: every list stops where it is made.
     expect(week.match(new RegExp(`take ${VISIT_ROWS}\\b`, "g"))).toHaveLength(4);
+  });
+
+  it("§1152 asks for yesterday from midnight to midnight, and every figure of the period stops there", () => {
+    const yesterday = visitsQuery("yesterday");
+    expect(yesterday).toContain("let periodEnd = clubToday + 0d;");
+    expect(yesterday).toContain("let periodStart = periodEnd - 1d;");
+    // Beyond that midnight it is the same question as today's.
+    expect(yesterday.replace("clubToday + 0d", "clubToday + 1d")).toBe(visitsQuery(1));
+    // The period, its sources, its pages and its towns: none is asked for without its end.
+    expect(yesterday.match(/where[^\n]*at >= periodStart\b/g)).toHaveLength(4);
+    expect(yesterday.match(/at >= periodStart and at < periodEnd/g)).toHaveLength(4);
   });
 
   it("§1138 asks for the towns on their own, by the message's name, and never for an address or beside a page", () => {
@@ -174,6 +186,7 @@ describe("§1126 the question and its answer", () => {
     );
     expect(report).toEqual({
       since: "2026-11-01",
+      readOn: "2026-12-22",
       from: "2026-12-16",
       to: "2026-12-22",
       beforeFrom: "2026-12-09",
@@ -227,22 +240,33 @@ describe("§1126 the question and its answer", () => {
     // The towns began later than the counting: the days before are compared only once every one of them had its towns looked up.
     expect(visitsReport(table(rows("2026-12-08")), 7)?.places?.compared).toBe(true);
     expect(visitsReport(table(rows("2026-12-09")), 7)?.places?.compared).toBe(false);
-    // One day is compared up to the same minute, and a town's message says only its hour: yesterday's would hold visits today has not had yet.
+    // Today is compared up to the same minute, and a town's message says only its hour: yesterday's would hold visits today has not had yet.
     expect(visitsReport(table(rows("2026-12-01")), 1)?.places?.compared).toBe(false);
+    // Yesterday is over: the whole of it against the whole of the day before.
+    expect(visitsReport(table(rows("2026-12-19")), "yesterday")?.places?.compared).toBe(true);
+    expect(visitsReport(table(rows("2026-12-20")), "yesterday")?.places?.compared).toBe(false);
     // Nobody's town was ever looked up.
     expect(visitsReport(table([["clock", "2026-12-22", "2026-11-01", null, null, null, ""], ["placed", "", "", null, null, null, ""]]), 7)?.places).toBeNull();
   });
 
   it("compares with the days before only once all of them were counted", () => {
-    const asked = (since: string, days: number) => visitsReport(table([["clock", "2026-12-22", since, null, null, null], ["before", "", "", 4, 2, null]]), days)?.before;
+    const asked = (since: string, days: VisitDays) => visitsReport(table([["clock", "2026-12-22", since, null, null, null], ["before", "", "", 4, 2, null]]), days)?.before;
     expect(asked("2026-12-08", 7)).toEqual({ views: 4, visits: 2 });
     // The counting began on the first of those days, at some hour of it.
     expect(asked("2026-12-09", 7)).toBeNull();
     expect(asked("2026-12-20", 1)).toEqual({ views: 4, visits: 2 });
     expect(asked("2026-12-21", 1)).toBeNull();
+    expect(asked("2026-12-19", "yesterday")).toEqual({ views: 4, visits: 2 });
+    expect(asked("2026-12-20", "yesterday")).toBeNull();
     // Azure keeps ninety days: the ninety before them are never whole.
     expect(asked("2026-09-24", VISIT_PERIOD_DAYS["90d"])).toBeNull();
     expect(asked("", 7)).toBeNull();
+  });
+
+  it("§1152 dates yesterday as one day, the day before the reading, and what it is compared with as the one before that", () => {
+    const report = (days: VisitDays) => visitsReport(table([["clock", "2027-01-01", "2026-11-01", null, null, null]]), days);
+    expect(report("yesterday")).toMatchObject({ readOn: "2027-01-01", from: "2026-12-31", to: "2026-12-31", beforeFrom: "2026-12-30" });
+    expect(report(1)).toMatchObject({ readOn: "2027-01-01", from: "2027-01-01", to: "2027-01-01", beforeFrom: "2026-12-31" });
   });
 
   it("is no report without the answer's own clock", () => {
@@ -253,6 +277,7 @@ describe("§1126 the question and its answer", () => {
   it("opens on seven days whatever the address says", () => {
     expect(visitPeriod(undefined)).toBe("7d");
     expect(visitPeriod("28d")).toBe("28d");
+    expect(visitPeriod("yesterday")).toBe("yesterday");
     expect(visitPeriod("1000d")).toBe("7d");
     expect(visitPeriod(["28d", "90d"])).toBe("7d");
     expect(dayFrom("2026-03-01", -1)).toBe("2026-02-28");
@@ -363,6 +388,9 @@ describe("§1126 reading the visits with no password", () => {
       const week = answers(signedIn(), answer());
       expect(await readVisitsKept(env, 7, "host-statement", week.fake)).toMatchObject({ ok: true, value: { from: "2026-12-16" } });
       expect(week.asked).toHaveLength(2);
+      // Today and yesterday are one day each, and two questions.
+      expect(await readVisitsKept(env, 1, "host-statement", answers(signedIn(), answer()).fake)).toMatchObject({ value: { from: "2026-12-22", to: "2026-12-22" } });
+      expect(await readVisitsKept(env, "yesterday", "host-statement", answers(signedIn(), answer()).fake)).toMatchObject({ value: { from: "2026-12-21", to: "2026-12-21" } });
 
       vi.advanceTimersByTime(1_000);
       const later = answers(signedIn(), Response.json({ error: { code: "InsufficientAccessError" } }, { status: 403 }));
