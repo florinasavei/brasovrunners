@@ -188,12 +188,12 @@ export function pictureSrcSet(masterSrc: string, masterWidth: number | null | un
  * Where a picture is drawn, as the widths `sizes` needs: for each breakpoint from the widest
  * down, `vw` per cent of the viewport plus `px` pixels. Measured from the layouts, not guessed:
  *
- * - `page` — the event page's column: `Container maxWidth="xl"` (1536) with 24-pixel gutters
- *   from `sm` and 16 below, so 1488 at its widest.
+ * - `page` — the event page's column: `Container maxWidth="xl"` (`PAGE_MAX`) with 24-pixel gutters
+ *   from `sm` and 16 below, so 1992 at its widest.
  * - `prose` — a standing page's column, `PROSE_MEASURE` (60rem = 960) inside the same container.
  * - `card` — a listing card's inner width: one card below `md` (900), two to `xl`, three from it,
- *   less the grid's gap and the card's own 16-pixel padding. Below `md`, a screen of three or more
- *   device pixels per CSS pixel is told two thirds of it (`DENSE_PHONE`, §1141).
+ *   less the grid's 12-pixel gap, the card's border and its own 16-pixel padding. Below `md`, a screen
+ *   of three or more device pixels per CSS pixel is told two thirds of it (`DENSE_PHONE`, §1141).
  * - `tile` — an album's grid: two tiles below `sm`, three to `md`, four from it.
  * - `cover` — the albums listing: one, two, three per row — and «Echipa»'s tall canvas card, drawn
  *   in the same one, two, three per row (§701).
@@ -201,17 +201,25 @@ export function pictureSrcSet(masterSrc: string, masterWidth: number | null | un
  *   240 from `sm`, the whole card on a phone, where it stacks (§701).
  * - `thumb` — a small canvas card's photo: 104 pixels from `sm`, 88 below (§701).
  * - `hero` — the home page's hero photograph (§714): half the page's column from `md` (two columns,
- *   a 32-pixel gap), 728 at its widest; the whole column below. The home page's run sections draw
+ *   a 32-pixel gap), 980 at its widest; the whole column below. The home page's run sections draw
  *   the listing's own cards since §726, so they have no column of their own here.
  * - `strip` — the home page's photo strip (§714), a sideways row of square tiles in the page's
- *   column with 12-pixel gaps: six to the row from `md` (238 pixels at the widest), two and a half
+ *   column with 12-pixel gaps: six to the row from `md` (322 pixels at the widest), two and a half
  *   from `sm`, and on a phone a tile of 72 per cent with the next one peeking in.
  */
 type SizeRule = { minWidth: number | null; vw: number; px: number };
 
+/**
+ * Where the page stops growing: the theme's `xl`, 2040 pixels since §252. The widest rule of every column that follows the page starts
+ * here (§NNN). Until then it started at 1536, the width before §252, so a screen between the two was told half of what it drew: a
+ * listing card's picture 896 pixels wide took the 640-pixel file and looked «foarte pixelată». `tests/unit/media/ladder.test.ts` holds
+ * it, and each column's widest width, to the theme and the grids.
+ */
+const PAGE_MAX = 2040;
+
 const COLUMNS = {
   page: [
-    { minWidth: 1536, vw: 0, px: 1488 },
+    { minWidth: PAGE_MAX, vw: 0, px: 1992 },
     { minWidth: 600, vw: 100, px: -48 },
     { minWidth: null, vw: 100, px: -32 },
   ],
@@ -221,18 +229,18 @@ const COLUMNS = {
     { minWidth: null, vw: 100, px: -32 },
   ],
   card: [
-    { minWidth: 1536, vw: 0, px: 448 },
-    { minWidth: 900, vw: 50, px: -68 },
+    { minWidth: PAGE_MAX, vw: 0, px: 622 },
+    { minWidth: 900, vw: 50, px: -64 },
     { minWidth: null, vw: 100, px: -64 },
   ],
   tile: [
-    { minWidth: 1536, vw: 0, px: 363 },
+    { minWidth: PAGE_MAX, vw: 0, px: 489 },
     { minWidth: 900, vw: 25, px: -21 },
     { minWidth: 600, vw: 33.33, px: -24 },
     { minWidth: null, vw: 50, px: -20 },
   ],
   cover: [
-    { minWidth: 1536, vw: 0, px: 485 },
+    { minWidth: PAGE_MAX, vw: 0, px: 653 },
     { minWidth: 900, vw: 33.33, px: -27 },
     { minWidth: 600, vw: 50, px: -32 },
     { minWidth: null, vw: 100, px: -32 },
@@ -247,13 +255,13 @@ const COLUMNS = {
     { minWidth: null, vw: 0, px: 88 },
   ],
   hero: [
-    { minWidth: 1536, vw: 0, px: 728 },
+    { minWidth: PAGE_MAX, vw: 0, px: 980 },
     { minWidth: 900, vw: 50, px: -40 },
     { minWidth: 600, vw: 100, px: -48 },
     { minWidth: null, vw: 100, px: -32 },
   ],
   strip: [
-    { minWidth: 1536, vw: 0, px: 238 },
+    { minWidth: PAGE_MAX, vw: 0, px: 322 },
     { minWidth: 900, vw: 16.67, px: -18 },
     { minWidth: 600, vw: 40, px: -19 },
     { minWidth: null, vw: 72, px: -23 },

@@ -221,7 +221,7 @@ describe("§414 the poster's widths", () => {
     expect(html).toContain("/2400w.webp 2400w");
     expect(html).toContain(`${LADDER_POSTER} 3200w`);
     // The event page's column by default; a 16∶9 poster covers the 16∶9 box at its own width.
-    expect(html).toContain('sizes="(min-width: 1536px) 1488px, (min-width: 600px) calc(100vw - 48px), calc(100vw - 32px)"');
+    expect(html).toContain('sizes="(min-width: 2040px) 1992px, (min-width: 600px) calc(100vw - 48px), calc(100vw - 32px)"');
   });
 
   it("takes the film's share of the column and a standing page's measure", async () => {

@@ -20,6 +20,8 @@ import {
 import { assetObjectKeys } from "@/modules/media/storage";
 import { chosenFactsOf, describeChosenImage, describeStoredImage, formatBytes } from "@/modules/media/ui/stored-facts";
 import { HIGH_WEB_MAX, LOW_WEB_MAX, ORIGINAL_WEB_MAX, WEB_MAX } from "@/modules/media/limits";
+import { CARD_BODY_SX, CARD_GRID_SX } from "@/modules/events/ui/card-layout";
+import { theme } from "@/theme/theme";
 import { withClientWords } from "../../helpers/client-words";
 
 /**
@@ -158,19 +160,19 @@ describe("§414 srcset", () => {
 
 describe("§414 sizes", () => {
   it("says the event column's width, the share from sm up, and the full phone below it", () => {
-    expect(pictureSizes("page")).toBe("(min-width: 1536px) 1488px, (min-width: 600px) calc(100vw - 48px), calc(100vw - 32px)");
-    expect(pictureSizes("page", 50)).toBe("(min-width: 1536px) 744px, (min-width: 600px) calc(50vw - 24px), calc(100vw - 32px)");
+    expect(pictureSizes("page")).toBe("(min-width: 2040px) 1992px, (min-width: 600px) calc(100vw - 48px), calc(100vw - 32px)");
+    expect(pictureSizes("page", 50)).toBe("(min-width: 2040px) 996px, (min-width: 600px) calc(50vw - 24px), calc(100vw - 32px)");
     expect(pictureSizes("prose", 33)).toBe("(min-width: 1008px) 317px, (min-width: 600px) calc(33vw - 16px), calc(100vw - 32px)");
   });
 
   it("magnifies a cropped picture everywhere, a phone included", () => {
     // Half the photograph's width is shown, so the photograph is drawn twice its window.
-    expect(pictureSizes("page", 100, 2)).toBe("(min-width: 1536px) 2976px, (min-width: 600px) calc(200vw - 96px), calc(200vw - 64px)");
+    expect(pictureSizes("page", 100, 2)).toBe("(min-width: 2040px) 3984px, (min-width: 600px) calc(200vw - 96px), calc(200vw - 64px)");
   });
 
   it("measures a card, a tile and a cover from their grids", () => {
     // The entry before the last is a dense phone's (§1141, below); the three around it are the grid's.
-    expect(pictureSizes("card")).toBe("(min-width: 1536px) 448px, (min-width: 900px) calc(50vw - 68px), (min-resolution: 3dppx) calc(66.67vw - 43px), calc(100vw - 64px)");
+    expect(pictureSizes("card")).toBe("(min-width: 2040px) 622px, (min-width: 900px) calc(50vw - 64px), (min-resolution: 3dppx) calc(66.67vw - 43px), calc(100vw - 64px)");
     expect(pictureSizes("tile")).toContain("calc(50vw - 20px)");
     expect(pictureSizes("cover")).toMatch(/calc\(100vw - 32px\)$/);
   });
@@ -183,9 +185,31 @@ describe("§414 sizes", () => {
   });
 
   it("measures the home page's photo strip (§714): six square tiles from md, two and a half from sm, one and a bit on a phone", () => {
-    expect(pictureSizes("strip")).toBe("(min-width: 1536px) 238px, (min-width: 900px) calc(16.67vw - 18px), (min-width: 600px) calc(40vw - 19px), calc(72vw - 23px)");
+    expect(pictureSizes("strip")).toBe("(min-width: 2040px) 322px, (min-width: 900px) calc(16.67vw - 18px), (min-width: 600px) calc(40vw - 19px), calc(72vw - 23px)");
     // A 3:2 photograph cut to the square tile is drawn 1.5 times the tile's width.
-    expect(pictureSizes("strip", 100, coverMagnification(2400, 1600, 1))).toBe("(min-width: 1536px) 357px, (min-width: 900px) calc(25.01vw - 27px), (min-width: 600px) calc(60vw - 28px), calc(108vw - 34px)");
+    expect(pictureSizes("strip", 100, coverMagnification(2400, 1600, 1))).toBe("(min-width: 2040px) 483px, (min-width: 900px) calc(25.01vw - 27px), (min-width: 600px) calc(60vw - 28px), calc(108vw - 34px)");
+  });
+
+  it("starts every column's widest rule where the page stops growing: the theme's `xl`, at the width its own grid gives there (§NNN)", () => {
+    /*
+      The page grew from 1536 to 2040 pixels (§252) and these rules stayed at 1536: a laptop of 1920 was told 448 for a card's
+      picture drawn 896 wide, and took the 640-pixel file. So the widths below are worked out from the theme and the grids.
+    */
+    const xl = theme.breakpoints.values.xl;
+    // The container's own gutters from `sm` up, 24 pixels a side.
+    const column = xl - 2 * 24;
+    const widest = (name: Parameters<typeof pictureSizes>[0]) => pictureSizes(name).split(", ")[0];
+    const at = (width: number) => `(min-width: ${xl}px) ${Math.round(width)}px`;
+    expect(widest("page")).toBe(at(column));
+    // Three cards and two gaps; inside a card, its border and its padding on both sides.
+    expect(widest("card")).toBe(at((column - 2 * 8 * CARD_GRID_SX.gap.sm) / 3 - 2 * (1 + 8 * CARD_BODY_SX.px)));
+    // The album page's four tiles, the albums' three cards, the hero's two halves and the strip's six tiles.
+    expect(widest("tile")).toBe(at((column - 3 * 12) / 4));
+    expect(widest("cover")).toBe(at((column - 2 * 16) / 3));
+    expect(widest("hero")).toBe(at((column - 32) / 2));
+    expect(widest("strip")).toBe(at((column - 5 * 12) / 6));
+    // One pixel before it the card's rule is still the two-column one, so it never says less than is drawn.
+    expect(pictureSizes("card").split(", ")[1]).toBe(`(min-width: ${theme.breakpoints.values.md}px) calc(50vw - ${24 + (8 * CARD_GRID_SX.gap.sm) / 2 + 1 * 2 + 2 * 8 * CARD_BODY_SX.px}px)`);
   });
 
   it("widens a tile for a photograph wider than 4:3, and never for a taller one", () => {
@@ -238,8 +262,8 @@ describe("BR-REQ-050-03 a listing card's picture on a dense phone asks for two d
   const SECOND = [...ladderWidths(2124), 2124];
 
   it("adds one entry to a card's sizes: three device pixels or more, two thirds of the phone's width, before the phone's own", () => {
-    expect(WHOLE).toBe("(min-width: 1536px) 448px, (min-width: 900px) calc(50vw - 68px), (min-resolution: 3dppx) calc(66.67vw - 43px), calc(100vw - 64px)");
-    expect(CROPPED).toBe("(min-width: 1536px) 571px, (min-width: 900px) calc(63.73vw - 87px), (min-resolution: 3dppx) calc(84.98vw - 54px), calc(127.47vw - 82px)");
+    expect(WHOLE).toBe("(min-width: 2040px) 622px, (min-width: 900px) calc(50vw - 64px), (min-resolution: 3dppx) calc(66.67vw - 43px), calc(100vw - 64px)");
+    expect(CROPPED).toBe("(min-width: 2040px) 793px, (min-width: 900px) calc(63.73vw - 82px), (min-resolution: 3dppx) calc(84.98vw - 54px), calc(127.47vw - 82px)");
     // The organizer's share is the page's from `sm` up; it never reaches a card's phone, dense or not.
     expect(pictureSizes("card", 33)).toMatch(/\(min-resolution: 3dppx\) calc\(66\.67vw - 43px\), calc\(100vw - 64px\)$/);
     // One entry, after every width and right before the last: from 900 px up no screen ever reaches it, and a
@@ -252,6 +276,16 @@ describe("BR-REQ-050-03 a listing card's picture on a dense phone asks for two d
       expect(pictureSizes(column), column).not.toContain("resolution");
       expect(pictureSizes(column, 50, 1.5), column).not.toContain("resolution");
     }
+  });
+
+  it("gives a laptop of 1920 a file as wide as the card draws, where it took the 640 one (§NNN)", () => {
+    // «Happy Monday», the picture the owner called pixelated: 1072 pixels wide, its 16∶9 frame 0.809 of it, in a card drawn 896 wide.
+    const evening = [...ladderWidths(1072), 1072];
+    const sizes = pictureSizes("card", 100, 1 / 0.809);
+    expect(declared(sizes, 1920, 1)).toBeCloseTo(896 / 0.809, 0);
+    expect(taken(evening, sizes, 1920, 1)).toBe(1072);
+    // A photograph with every rung gives the narrowest that covers the card, at one device pixel and at two.
+    expect([taken(FIRST, WHOLE, 1920, 1), taken(FIRST, WHOLE, 1920, 2), taken(FIRST, WHOLE, 2560, 1)]).toEqual([960, 1920, 640]);
   });
 
   it("gives the measured phone the 640 and 960 rungs where it took 960 and 1280", () => {
@@ -296,18 +330,18 @@ describe("§414 the body renderer", () => {
     const html = render(doc(r2(LADDER_PREFIX)));
     expect(html).toContain(`src="${r2(LADDER_PREFIX)}"`);
     expect(html).toContain(`${LADDER_PREFIX}/1920w.webp 1920w`);
-    expect(html).toContain('sizes="(min-width: 1536px) 1488px');
+    expect(html).toContain('sizes="(min-width: 2040px) 1992px');
   });
 
   it("uses the standing page's measure, a card's width and the organizer's share", () => {
     expect(render(doc(r2(LADDER_PREFIX), { widthPercent: 50 }), "prose")).toContain('sizes="(min-width: 1008px) 480px');
     // A card's picture is the card's width whatever share the page gives it.
-    expect(render(doc(r2(LADDER_PREFIX), { widthPercent: 33 }), "card")).toContain('sizes="(min-width: 1536px) 448px');
+    expect(render(doc(r2(LADDER_PREFIX), { widthPercent: 33 }), "card")).toContain('sizes="(min-width: 2040px) 622px');
   });
 
   it("asks a cropped picture for the magnified width", () => {
     const html = render(doc(r2(LADDER_PREFIX), { crop: { x: 0.25, y: 0, w: 0.5, h: 1 } }));
-    expect(html).toContain("(min-width: 1536px) 2976px");
+    expect(html).toContain("(min-width: 2040px) 3984px");
   });
 
   it("renders a picture written before the upload stored its size exactly as before", () => {
