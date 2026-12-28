@@ -233,7 +233,7 @@ describe("§1126 the question and its answer", () => {
         { country: "Romania", visits: 32, before: 17 },
         { country: "Germany", visits: 1, before: 0 },
       ],
-      // Of the country that has a map, counted by Azure and not here: the towns' list may stop before its end (§NNN).
+      // Of the country that has a map, counted by Azure and not here: the towns' list may stop before its end (§1155).
       counties: [
         { county: "Brasov", visits: 18 },
         { county: "Bucuresti", visits: 14 },

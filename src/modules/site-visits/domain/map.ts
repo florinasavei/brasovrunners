@@ -1,5 +1,5 @@
 /**
- * The two maps of «Orașe și țări» (§NNN; the owner, 2026-12-27: «ar fi fain să am o hartă gen heatmap, să văd de unde vin oamenii pe site»):
+ * The two maps of «Orașe și țări» (§1155; the owner, 2026-12-27: «ar fi fain să am o hartă gen heatmap, să văd de unde vin oamenii pe site»):
  * which outline a place's visits fall on, and how strong its colour is. Pure.
  */
 

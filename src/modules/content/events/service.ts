@@ -4234,7 +4234,7 @@ function seriesContent({ row, translations }: SeriesPattern): string {
 }
 
 /**
- * Which date of a series a new one is copied from (§NNN): the newest that is the same as the one before it, or the newest when no two are. What was
+ * Which date of a series a new one is copied from (§1155): the newest that is the same as the one before it, or the newest when no two are. What was
  * saved «Această dată și următoarele» is so on every date made afterwards: it used to be the series' first date that was copied, and no such save
  * reaches that one once it has passed. A date changed on its own is unlike its neighbours, and stays the only one of its kind.
  *
@@ -4280,7 +4280,7 @@ async function seriesPattern<T extends Record<string, unknown>>(
  * is what lets the job run it every quarter hour.
  *
  * The source gives the days, the addresses and whether the dates go live; what is on them is the
- * series' as it is now (`seriesPattern`, §NNN).
+ * series' as it is now (`seriesPattern`, §1155).
  */
 async function materializeSeries<T extends Record<string, unknown>>(
   db: Database<T>,

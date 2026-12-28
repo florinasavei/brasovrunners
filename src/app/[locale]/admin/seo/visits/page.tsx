@@ -57,7 +57,7 @@ type Origin = { key: string; name: ReactNode; visits: number; before: number };
  *
  * «Orașe și țări» (§1138; the owner, 2026-12-25: «aș vrea să văd și din ce orașe sunt și ce locații») is what Azure makes of a visit's
  * internet address before it deletes it. It waits for a privacy notice that says so, and is on no public page. The same totals are drawn on two
- * maps (§NNN), Romania's counties over the towns and the world over the countries.
+ * maps (§1155), Romania's counties over the towns and the world over the countries.
  *
  * The totals, the arrows and the lines are «SEO»'s own (§1124), so the two halves read alike.
  */

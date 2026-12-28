@@ -22,8 +22,8 @@ describe("§1125 the notice covers the move to Azure", () => {
   });
 });
 
-/** §NNN — the live site's console is kept on its server for as long as the notice says, a day (`scripts/infra.test.ts` holds the file to it). */
-describe("§NNN the notice says how long the hosting's log is kept", () => {
+/** §1155 — the live site's console is kept on its server for as long as the notice says, a day (`scripts/infra.test.ts` holds the file to it). */
+describe("§1155 the notice says how long the hosting's log is kept", () => {
   it.each([
     ["ro", privacyNoticeRo, "jurnalul ei se păstrează cel mult o zi"],
     ["en", privacyNoticeEn, "its log is kept at most one day"],

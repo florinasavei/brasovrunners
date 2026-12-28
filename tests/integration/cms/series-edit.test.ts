@@ -369,7 +369,7 @@ describe("BR-REQ-050-02 criterion 15 editing one date, the following ones or the
     for (const date of [source, ...dates]) expect((await reload(date.id)).reminderHoursBefore).toBeNull();
   });
 
-  describe("§NNN the dates the job makes afterwards", () => {
+  describe("§1155 the dates the job makes afterwards", () => {
     /** A month later, the first dates over: the horizon reaches 15 December. */
     const LATER = new Date("2026-10-20T10:00:00.000Z");
     async function madeLater(sourceId: string) {

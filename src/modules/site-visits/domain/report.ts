@@ -35,7 +35,7 @@ export type VisitPlaces = {
    */
   compared: boolean;
   countries: ({ country: string } & Begun)[];
-  /** The chosen period's visits from each county of the country that has a map (§NNN), counted whole: the towns' list stops. */
+  /** The chosen period's visits from each county of the country that has a map (§1155), counted whole: the towns' list stops. */
   counties: { county: string; visits: number }[];
   /** `town` is "" where Azure knew the county or the country alone. */
   towns: ({ town: string; county: string; country: string } & Begun)[];

@@ -10,8 +10,8 @@ import COUNTRIES from "@/modules/site-visits/maps/countries.json";
 import { COLOR, COLOR_DARK, mix } from "@/theme/brand";
 import { svgPathPoints } from "../../helpers/svg-path-points";
 
-/** §NNN — the maps of «Orașe și țări»: which outline a visit falls on, how strong its colour is, and the outlines themselves. */
-describe("§NNN how strong a place's colour is", () => {
+/** §1155 — the maps of «Orașe și țări»: which outline a visit falls on, how strong its colour is, and the outlines themselves. */
+describe("§1155 how strong a place's colour is", () => {
   const spans = (most: number) => heatSteps(most).map(({ from, to }) => (from === to ? `${to}` : `${from}-${to}`));
 
   it("steps up several times at a time, so a town with one visit is seen beside one with hundreds", () => {
@@ -43,7 +43,7 @@ describe("§NNN how strong a place's colour is", () => {
   });
 });
 
-describe("§NNN the outline a visit falls on", () => {
+describe("§1155 the outline a visit falls on", () => {
   it("finds a county by the name Azure gives it, and has the capital and the county around it as one place", () => {
     const { drawn, empty } = drawnOn(
       COUNTIES,
@@ -65,7 +65,7 @@ describe("§NNN the outline a visit falls on", () => {
   });
 });
 
-describe("§NNN the outlines", () => {
+describe("§1155 the outlines", () => {
   const maps: [string, Outlines & { source: string }, number][] = [["counties", COUNTIES, 20], ["countries", COUNTRIES, 60]];
 
   it("are Natural Earth's, which anybody may use, and light enough to be in the page", () => {

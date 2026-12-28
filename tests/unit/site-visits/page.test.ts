@@ -261,7 +261,7 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
   const drawing = (page: string, id: string) => page.slice(page.indexOf(`data-testid="${id}"`)).split("</svg>")[0];
   const tips = (svg: string) => [...svg.matchAll(/<title>([^<]*)<\/title>/g)].map(([, tip]) => tip.replace(/ /g, " "));
 
-  it("§NNN draws the counties the visits came from, each with its number, over the towns, and says how many are not on the map", async () => {
+  it("§1155 draws the counties the visits came from, each with its number, over the towns, and says how many are not on the map", async () => {
     const page = await html();
     const card = places(page);
     expect(card.indexOf('data-testid="visits-map-counties"')).toBeLessThan(card.indexOf('data-testid="visits-town-row"'));
@@ -278,7 +278,7 @@ describe("BR-REQ-060-01 §1126 «Vizitatori»: how many visits, where from, to w
     expect(words(card)).toContain("Pe hartă sunt 147 din 160.");
   });
 
-  it("§NNN draws the countries in their own fold, and no county when nobody came from one", async () => {
+  it("§1155 draws the countries in their own fold, and no county when nobody came from one", async () => {
     const map = drawing(places(await html()), "visits-map-countries");
     expect(tips(map)).toEqual(["România: 150 de vizite", "Germania: 10 vizite"]);
     state.answer = read({ places: { ...REPORT.places!, counties: [] } });

@@ -33,7 +33,7 @@ const AS_WRITTEN = new Map(ROMANIAN_NAMES.map((name) => [foldForSearch(name), na
 /** Where they are the names of such places: «Arges» is a town in Spain too, and «Mures» one in France. */
 const NAMED_IN_ROMANIAN: ReadonlySet<string> = new Set(["Romania", "Moldova"]);
 
-/** The country whose counties have a map of their own (§NNN), as Azure names it. */
+/** The country whose counties have a map of their own (§1155), as Azure names it. */
 export const MAPPED_COUNTRY = "Romania";
 
 /** A town's or a county's name, a Romanian one with its own letters; the country as Azure names it. */

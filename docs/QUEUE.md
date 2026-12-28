@@ -143,6 +143,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.19` | A map of where the visits come from; a weekly run's new dates copy the run as it is now; the live site's errors kept a day (§1155) |
 | `BR-V6.18` | every signed declaration of the club on one page, and sharp card pictures on a wide screen (§1154) |
 | `BR-V6.17` | a race's ranking stays on its page by race number once the names have left (§1153) |
 | `BR-V6.16` | «Ieri» among the periods of «Vizitatori» (§1152) |

@@ -4,7 +4,7 @@ import { HOVER_OK } from "@/theme/motion";
 import { type Drawn, HEAT_SHADES, heatSteps, inkOn, type Outline } from "../domain/map";
 
 /**
- * A map of where visits came from (§NNN), the more of them the stronger the colour: Romania by county, the world by country. Drawn on the server
+ * A map of where visits came from (§1155), the more of them the stronger the colour: Romania by county, the world by country. Drawn on the server
  * from the outlines of `site-visits/maps/`, no script and no library, like «Evoluția» (`SeoTrendChart`). A place says its name and its visits
  * under a mouse; with `numbers` its visits are written on it, in HTML over the drawing so that a phone's are as large as a computer's. The
  * table beside it has the same figures for whoever sees no map.
