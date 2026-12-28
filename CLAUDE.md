@@ -21,7 +21,7 @@ journey can be walked on QA end to end. What is left is not application code —
 `/admin/tasks`, which reads it from the system, summarised in `docs/OWNER-TODO.md`.
 
 [`WEEKEND.md`](./WEEKEND.md) records the pilot this replaced: history, not the current
-scope. The original ten-pull-request M1 plan is a table in `DECISIONS.md` §118.
+scope.
 
 ## Commands that exist right now
 
@@ -108,8 +108,7 @@ These carry trust. `AGENTS.md` §1.5 ranks them above every other goal, includin
 
 ## Fast lane — what is relaxed during the pilot, and what is not
 
-Recorded once in `DECISIONS.md` §20 so it does not have to be re-argued. The M1-completion work
-(§26–§27) used the full change-type matrix, because it changed documented rules.
+Recorded once in `DECISIONS.md` §20 so it does not have to be re-argued.
 
 **Relaxed:** application code needs no baseline bump and no six-document edit. Add a
 `CHANGELOG.md` line when something user-visible ships; that is all.
@@ -161,8 +160,6 @@ club's own work — is `/admin/tasks` on each environment (read from the live sy
 [`docs/OWNER-TODO.md`](./docs/OWNER-TODO.md) (the summary with its history). None of it is an AI agent's to do; the
 values behind it live in `.env.local` and in each site's settings on Azure, never in this public repository.
 
-Open pull requests are listed on GitHub; the convention below says who merges them.
-
 ## Stack and providers, as decided
 
 | Layer | Decision | Status |
@@ -197,12 +194,16 @@ than any training data can be trusted on. Pin exact versions in `package.json`.
   asks; anything wider is a one-line question first, never a start.
 - **Ask less: decide, do, `ship`, report.** The owner, 2026-12-27: «you require too much input from my
   end… a vibecoded project». What a document or a measurement answers is not a question: take the
-  option you would recommend, `ship` when the checks are green, one report at the end. His yes is
+  option you would recommend, label `ship` as soon as the PR is open, one report at the end. His yes is
   for money, Azure's resources, the database's structure, deleting data, legal texts and emails
   (`docs/RUNBOOKS.md` § A health check).
+- **Not slow, not half-baked** (the owner, 2026-12-28: «i am not enjoying this»). A picture of the
+  screen to them within twenty minutes, before tests and documents; before «done», the whole page
+  as they open it, on a laptop and a phone, and their words read again (`docs/DISPATCHER.md` § Slow
+  and half-baked).
 - **Commit on a feature branch, push it, open the PR into `qa`; never push to `qa` or `main`.**
   The owner merges pull requests and said so on 2026-09-17 ("commit and push for me and create
-  PRs"); before that the rule was to stage and hand back a message. A release is the `qa →
+  PRs"). A release is the `qa →
   main` PR the owner merges; approving the production migration run and redeploying after it
   are authorised ("approve / deploy prod for me").
 - Branch from `qa` with `--no-track`, PR into `qa`. `main` is production. **A branch is named for

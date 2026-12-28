@@ -13,14 +13,14 @@ long one; `AGENTS.md` is the law.
 ```text
 git checkout qa && git pull                       start from qa, never from main
 git checkout -b feat/<what> --no-track            one branch per unit of work
-…change…                                          keep going until the ask is done, not half
+…change…                                          until the ask is done, not half; a picture of it to the owner within 20 minutes
 yarn test:fast                                    the quick tests: trust (the rules that cannot be broken), guards, logic
-yarn check                                        docs + migrations + types + lint + 18 000 tests in six categories (yarn test:categories)
+yarn check                                        docs + migrations + types + lint + 25 000 tests in six categories (yarn test:categories)
 docker compose up -d db && yarn db:reset:local    local Postgres with the sample data
 yarn build && yarn start --port 4783              a production build, like Vercel's
-yarn test:e2e                                     140 Playwright runs, phone + desktop (~35 s)
+yarn test:e2e tests/e2e/<yours>.spec.ts           the spec you touched; all 1 338 are CI's
 git commit                                        the hook: check:static + the staged files' tests in the yarn test:fast categories
-git push -u origin feat/<what> && gh pr create --base qa   the owner merges; a release is qa → main
+git push -u origin feat/<what> && gh pr create --base qa   then the label `ship` at once; a release is qa → main
 ```
 
 Document as you go, in the same commit: a `DECISIONS.md` § for a rule that changed (why, and
@@ -30,11 +30,9 @@ literal, or a hex colour outside `src/theme/brand.ts`.
 
 **In a Claude Code on the web session** (the owner on a phone, the PC off) the database is
 already up, migrated and seeded when you start: the SessionStart hook ran
-`scripts/cloud-setup.sh`. Skip the `docker compose` line — there is no Docker there. To start
-over, drop the database (`su postgres -c "dropdb brasov_runners"`) and run
-`bash scripts/cloud-setup.sh` again; `yarn db:reset:local` needs PostgreSQL 17 and the session
-has 16. There is no `gh` either: open the pull request through the GitHub tools. Never write a
-QA or production value anywhere; the session is local-only by design.
+`scripts/cloud-setup.sh`. Skip the `docker compose` line — there is no Docker there. There is
+no `gh` either: open the pull request through the GitHub tools. Never write a QA or production
+value anywhere; the session is local-only by design.
 [`DEVELOPMENT.md` § Coding from the phone](./DEVELOPMENT.md#coding-from-the-phone-claude-code-on-the-web).
 
 **To release from there**, the branch carries its own release facts: in place of editing
@@ -156,7 +154,8 @@ One line a row: the thing, then where it starts. Each row's why, the files besid
 
 ## What "done" means
 
-`yarn check` green, `yarn test:e2e` 140/140 on a production build, the docs updated, one PR
-into `qa` with a description a non-developer can read, `ship` when its checks are green, without
-asking (`CLAUDE.md`: ask less), and one message to the owner that says what changed and what was
-left out — never "done" for half.
+`yarn check` green, the docs updated, one PR into `qa` with a description a non-developer can read,
+and the label `ship` as soon as it is open, without asking. Then the whole
+page as the owner opens it, signed in, on a laptop and on a phone, and their own words read again:
+each sentence is live, or named as left out ([`DISPATCHER.md` § Slow and half-baked](./DISPATCHER.md)).
+One message to the owner says what changed and what was left out — never "done" for half.

@@ -113,6 +113,8 @@ describe("§504 docs-check: one tree, tested once", () => {
     expect(shards).toContain("shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]");
     expect(shards).toContain("name: e2e ${{ matrix.shard }}/12");
     expect(shards).toContain("run: yarn test:e2e --shard=${{ matrix.shard }}/$SHARD_TOTAL");
+    // One weight a shard, or Playwright refuses to run: they make the shards equal in minutes, not in tests.
+    expect(shards.match(/PWTEST_SHARD_WEIGHTS: "([\d:]+)"/)?.[1].split(":")).toHaveLength(12);
     expect(shards).not.toContain("--project");
     expect(shards).not.toContain("github.event_name");
     expect(shards).toMatch(/- run: yarn test:concurrency\n\s+if: matrix\.shard == 1\n/);
