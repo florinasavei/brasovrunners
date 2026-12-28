@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.16-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.17-2026-12-28 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.16-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.17-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33731,3 +33731,21 @@ A single day has no line to draw, so «Evoluția vizitelor» is left out, as it 
 **Refused.** The reader's own two dates, as «Google» has them: not asked for.
 
 Baseline `BR-V6.16-2026-12-28`.
+
+## 1153. A race's ranking stays on its page by race number once the names have left
+
+**The owner, 2026-12-28,** with the address of the anniversary run: «de ce ai scos clasamentul de aici boss??», and, with its card on the events listing: «aici îmi apărea și butonul de clasament».
+
+**What happened.** Nobody took it off. The ranking closes with the public list, thirty days after the race («Setări» → «Termene» → «După eveniment», §421, §808): the run of 21 November closed on 21 December, the section, the tab and the listing's chip together. That is what the privacy notice in force promises its runners — «Clasamentul se închide singur odată cu lista publică, în același termen» — so showing it again as it was, with everybody's name (§1029), would have broken the club's own text. The backoffice still said «Public», which was no longer true.
+
+**Decision.** The names leave with the public list, as promised. The ranking stays: the same rows, places, times and categories, every runner as «Participant #număr». Gone with the name are the two other things on a row that can say who ran, the Strava link and «Comentariu public», which the club writes in its own words. Neither a runner's tick nor «Toate numele» brings a name back after the closing. It stays as long as the results are kept, three years from the start, checked by the clock too, so a row that a held registration keeps longer (§556) is never left alone on the page.
+
+**Only the notice opens it.** A new marker, `{{resultsByNumber}}`, stands in section 4 of the platform's template beside `{{results}}`, with its period in section 7 and the right to object in section 8. Until the notice in force names both in both languages, the whole ranking closes with the list, as every notice approved before says; the day the club approves the new one, an older race's ranking and its chip come back by themselves, and a later notice without the marker closes them again. A marker of its own, for the reason §823 gives: the texts in force already name `{{results}}` and promise the closing. The terms are unchanged, since they send the reader to the notice. No email to registrants is due: section 11 asks one only for events not yet held.
+
+**What is said where.** The section has a line for the publication and one for the names: until when they stay, then since when every runner appears by number alone; the note about the tick is not drawn any more by then. «Clasament» in the backoffice says «Public, fără nume» or «Nu mai e pe site», since when, and, for the second, where the notice is approved; its lines read «Pe site: Participant #…» with no reason under each, and «Cu nume pe site» counts nobody.
+
+**Open for counsel.** Three years of a place, a time and a category by race number rest on the legitimate interest of showing how the race went, for runners who were told until now that the ranking closes with the list. The club approves the text; nothing changes on the site before that.
+
+**Refused.** Keeping the names (it is the promise the runners ticked under). A longer period for the public list (it would keep the start list's names up too). A setting of its own beside the notice (two switches for one promise). Taking the number off as well: a runner looks for their own row by it, and the rows would be a list of times nobody can use. Amends §421, §808, §809 and §1029 in what the end of the period closes.
+
+Baseline `BR-V6.17-2026-12-28`.
