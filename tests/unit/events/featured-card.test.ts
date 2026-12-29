@@ -212,13 +212,13 @@ describe("§1039 the card's doors: «Vezi clasamentul» and «Album foto» besid
     expect(doors(await doorCard({ resultsChip: true, albumSlug: "crosul-2026" }))).toEqual([
       "Descrierea completă a evenimentului → /ro/evenimente/crosul-aniversar",
       "Vezi clasamentul → /ro/evenimente/crosul-aniversar#clasament",
-      "Album foto → /ro/evenimente/crosul-aniversar#galerie",
+      "Album foto — se deschide într-o filă nouă → /ro/evenimente/crosul-aniversar#galerie",
     ]);
     currentLocale = "en";
     expect(doors(await doorCard({ resultsChip: true, albumSlug: "crosul-2026" }))).toEqual([
       "Full event description → /en/evenimente/crosul-aniversar",
       "See the results → /en/evenimente/crosul-aniversar#clasament",
-      "Photo album → /en/evenimente/crosul-aniversar#galerie",
+      "Photo album — opens in a new tab → /en/evenimente/crosul-aniversar#galerie",
     ]);
   });
 
@@ -263,6 +263,38 @@ describe("§1039 the card's doors: «Vezi clasamentul» and «Album foto» besid
       ["m2", "al-doilea"],
       ["m3", "comun"],
     ]);
+  });
+
+  it("§1158 shows a run's album on a date of its repetition that goes by another title, after the albums of its own title", async () => {
+    const { albumsOfEvent, albumSlugsByEvent } = await import("@/modules/content/gallery/repository");
+    const { seriesKey } = await import("@/modules/events/domain/series");
+    const wednesday = (id: string, title = "Running Up That Hilly Tâmpa") => ({ id, type: "GROUP_RUN", title });
+    const dates = ["w1", "w2", "w3", "w4"];
+    const albums = [
+      { eventId: "w4", eventSeries: seriesKey(wednesday("w4", "Running Up That Hilly (Cetate)")), eventDates: dates, slug: "cetate" },
+      { eventId: "w1", eventSeries: seriesKey(wednesday("w1")), eventDates: dates, slug: "tampa" },
+      // A saved copy from before the field, and an album of no event.
+      { eventId: "r1", eventSeries: "RACE\ncrosul", slug: "cros" },
+      { eventId: null, eventSeries: null, eventDates: null, slug: "liber" },
+    ];
+    const slugsOf = (event: ReturnType<typeof wednesday>) => albumsOfEvent(albums, event).map((album) => album.slug);
+    expect(slugsOf(wednesday("w3", "Ediția de iarnă"))).toEqual(["cetate", "tampa"]);
+    expect(slugsOf(wednesday("w4", "Running Up That Hilly (Cetate)"))).toEqual(["cetate", "tampa"]);
+    // Its own title's album stays first, and is the one the card's button stands for.
+    expect(slugsOf(wednesday("w2"))).toEqual(["tampa", "cetate"]);
+    expect(albumSlugsByEvent(albums, [wednesday("w2")]).get("w2")).toBe("tampa");
+    // An event outside the repetition shows neither.
+    expect(slugsOf(wednesday("x", "Alt eveniment"))).toEqual([]);
+  });
+
+  it("§1158 opens «Album foto» in a new tab and says so, and the card's other doors in the same one", async () => {
+    const anchors = [...(await doorCard({ resultsChip: true, albumSlug: "crosul-2026" })).matchAll(/<a\b[^>]*>/g)].map(([tag]) => tag);
+    const album = anchors.filter((tag) => tag.includes("#galerie"));
+    expect(album).toHaveLength(1);
+    expect(album[0]).toContain('target="_blank"');
+    expect(album[0]).toContain('rel="noopener"');
+    expect(album[0]).toContain('aria-label="Album foto — se deschide într-o filă nouă"');
+    expect(anchors.filter((tag) => tag.includes("#clasament"))[0]).not.toContain("target=");
   });
 });
 

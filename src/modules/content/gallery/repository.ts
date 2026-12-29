@@ -49,6 +49,11 @@ export type PublicAlbumSummary = {
    * (`albumsOfEvent`). Only the list carries it, and not a saved copy from before the field.
    */
   eventSeries?: string | null;
+  /**
+   * The ids of every date of that event's repetition (`repeat_of`), its own included, under the same rule: a Wednesday given another title
+   * and another place is still one of the run's (§1158). Only the list carries it, and not a saved copy from before the field.
+   */
+  eventDates?: string[] | null;
   /** «Link Google Photos» (§1050): where the photos live, or null. */
   externalUrl: string | null;
 };
@@ -58,17 +63,26 @@ type AlbumsEvent = Pick<SeriesMember, "type" | "title"> & { id: string };
 
 /**
  * The albums an event shows (§1144): its own first, then those of its series' other dates. A weekly run has one shared album: linked to
- * any one Monday, it is on the page of every Monday, the ones to come included. Newest first within each, as `listPublishedAlbums` gives them.
+ * any one Monday, it is on the page of every Monday, the ones to come included. Last, those of its repetition's dates that go by another
+ * title (§1158): the week the run moved to the Citadel. Newest first within each, as `listPublishedAlbums` gives them.
  */
-export function albumsOfEvent<A extends Pick<PublicAlbumSummary, "eventId" | "eventSeries">>(albums: readonly A[], event: AlbumsEvent): A[] {
+export function albumsOfEvent<A extends Pick<PublicAlbumSummary, "eventId" | "eventSeries" | "eventDates">>(albums: readonly A[], event: AlbumsEvent): A[] {
   const series = seriesKey(event);
-  return [...albums.filter((album) => album.eventId === event.id), ...albums.filter((album) => album.eventId !== event.id && album.eventSeries === series)];
+  const own: A[] = [];
+  const sameTitle: A[] = [];
+  const sameRun: A[] = [];
+  for (const album of albums) {
+    if (album.eventId === event.id) own.push(album);
+    else if (album.eventSeries === series) sameTitle.push(album);
+    else if (album.eventDates?.includes(event.id)) sameRun.push(album);
+  }
+  return [...own, ...sameTitle, ...sameRun];
 }
 
 /**
  * The first album of each event that shows one (`albumsOfEvent`), by the event's id (§1039). What the listing hands its cards as «Album foto».
  */
-export function albumSlugsByEvent(albums: readonly Pick<PublicAlbumSummary, "eventId" | "eventSeries" | "slug">[], events: readonly AlbumsEvent[]): Map<string, string> {
+export function albumSlugsByEvent(albums: readonly Pick<PublicAlbumSummary, "eventId" | "eventSeries" | "eventDates" | "slug">[], events: readonly AlbumsEvent[]): Map<string, string> {
   const slugs = new Map<string, string>();
   for (const event of events) {
     const [first] = albumsOfEvent(albums, event);
@@ -137,6 +151,10 @@ export async function listPublishedAlbums<T extends Record<string, unknown>>(
       photoCount: sql<number>`(select count(*) from ${galleryItems} where ${galleryItems.albumId} = ${galleryAlbums.id})`,
       eventTitle: publishedEventTitle(locale),
       eventType: sql<string | null>`(select ${events.type} from ${events} where ${events.id} = ${galleryAlbums.eventId})`,
+      eventDates: sql<string[] | null>`(
+        select json_agg(dated.id) from ${events} as linked
+        inner join ${events} as dated on coalesce(dated.repeat_of, dated.id) = coalesce(linked.repeat_of, linked.id)
+        where linked.id = ${galleryAlbums.eventId})`,
       eventId: galleryAlbums.eventId,
       externalUrl: galleryAlbums.externalUrl,
     })
@@ -162,6 +180,7 @@ export async function listPublishedAlbums<T extends Record<string, unknown>>(
     eventTitle: row.eventTitle ?? null,
     eventId: row.eventTitle ? row.eventId : null,
     eventSeries: row.eventTitle && row.eventType ? seriesKey({ type: row.eventType, title: row.eventTitle }) : null,
+    eventDates: row.eventTitle ? row.eventDates : null,
     externalUrl: row.externalUrl,
   }));
 }

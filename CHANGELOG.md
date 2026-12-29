@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.22-2026-12-29
+
+- **A run's photo album is on all its dates** — a week with another title and another place shows «Album foto» too, and the button opens in a new tab. §1158.
 ## BR-V6.21-2026-12-29
 
 - **«Declarații» is in the backoffice's menu** — every signed declaration, right after «Înscrieri», one tap away on a phone too; until now the list stood behind a sub-tab of «Documente legale». §1157.

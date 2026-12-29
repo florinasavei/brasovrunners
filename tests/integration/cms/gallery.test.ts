@@ -179,6 +179,22 @@ describe("BR-REQ-054-01 the photo gallery", () => {
       [eventAlbum.id, "The Poiana cross", seriesKey({ type: "RACE", title: "The Poiana cross" })],
     ]);
 
+    // The dates of its repetition, one that goes by another title included (§1158); a free album has none.
+    const [moved] = await db
+      .insert(events)
+      .values({ type: "RACE", startsAt: new Date("2026-10-18T06:00:00Z"), locationName: "Cetate", repeatOf: event.id })
+      .returning();
+    const dated = await listPublishedAlbums(db, "ro");
+    expect(dated[0].eventDates).toBeNull();
+    expect([...(dated[1].eventDates ?? [])].sort()).toEqual([event.id, moved.id].sort());
+    // The same from an album linked to a later date.
+    await db.update(eventTranslations).set({ eventId: moved.id }).where(eq(eventTranslations.eventId, event.id));
+    await db.update(events).set({ editorialStatus: "PUBLISHED", publishedAt: new Date() }).where(eq(events.id, moved.id));
+    await db.update(galleryAlbums).set({ eventId: moved.id }).where(eq(galleryAlbums.id, eventAlbum.id));
+    expect([...((await listPublishedAlbums(db, "ro"))[1].eventDates ?? [])].sort()).toEqual([event.id, moved.id].sort());
+    await db.update(galleryAlbums).set({ eventId: event.id }).where(eq(galleryAlbums.id, eventAlbum.id));
+    await db.update(eventTranslations).set({ eventId: event.id }).where(eq(eventTranslations.eventId, moved.id));
+
     // The backoffice sorts both into their groups, a draft event's album included.
     const admin = await listAlbumsForAdmin(db, "ro");
     expect(admin.map((row) => [row.title, albumKind(row), row.eventTitle])).toEqual([
