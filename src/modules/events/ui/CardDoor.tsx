@@ -48,13 +48,15 @@ const DRAWN_BUTTON_SX = {
  * A Server Component: the glyph is rendered here, never passed as a prop to a client component
  * (the hydration defect `shared/ui/action-icons.ts` documents), and the anchor needs no island.
  */
-export default function CardDoor({ href, label, short, glyph = "page", button = false }: {
+export default function CardDoor({ href, label, short, glyph = "page", button = false, newTabLabel }: {
   href: string;
   label: string;
   /** What a phone shows of a button's words when several share its row (§1156); the link's name stays the whole `label`. */
   short?: string;
   glyph?: keyof typeof GLYPHS;
   button?: boolean;
+  /** «se deschide într-o filă nouă», for a button that opens beside the page it is on (§NNN): a screen reader hears it after the label. */
+  newTabLabel?: string;
 }) {
   const Glyph = GLYPHS[glyph];
   // «Vezi clasamentul», «Album foto», «Vin!» and «Semnează declarația» as real buttons (§1043 — the owner: «nu trebuie să fie pill-uri, ci butoane», on a row of their own).
@@ -63,7 +65,8 @@ export default function CardDoor({ href, label, short, glyph = "page", button = 
       <Box
         component="a"
         href={href}
-        aria-label={short ? label : undefined}
+        {...(newTabLabel ? { target: "_blank", rel: "noopener" } : {})}
+        aria-label={newTabLabel ? `${label} — ${newTabLabel}` : short ? label : undefined}
         sx={{
           ...TAP_TARGET,
           minWidth: 44,

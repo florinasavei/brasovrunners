@@ -794,7 +794,7 @@ describe("BR-REQ-041-01 the weather on a listing card (§416)", () => {
 describe("§1144 «Album foto» on a series' card", () => {
   it("leads to the «Galerie foto» tab of the date the card shows, ahead and in the past, and is not there without an album", async () => {
     const album = async (props: { past?: boolean; albumSlug?: string | null }) =>
-      anchors(await markup(createElement(SeriesCard, { members: series(), index: 0, now: NOW, ...props }))).filter((anchor) => anchor.attributes.includes('aria-label="Album foto"')).map((anchor) => anchor.href);
+      anchors(await markup(createElement(SeriesCard, { members: series(), index: 0, now: NOW, ...props }))).filter((anchor) => anchor.attributes.includes('aria-label="Album foto — se deschide într-o filă nouă"')).map((anchor) => anchor.href);
     expect(await album({ albumSlug: "happy-monday" })).toEqual(["/ro/evenimente/happy-monday-0#galerie"]);
     expect(await album({ albumSlug: "happy-monday", past: true })).toEqual(["/ro/evenimente/happy-monday-2#galerie"]);
     expect(await album({})).toEqual([]);

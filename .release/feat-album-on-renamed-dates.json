@@ -1,0 +1,17 @@
+{
+  "branch": "feat/album-on-renamed-dates",
+  "decisionsTitle": "A run's album is on every date of its repetition, a renamed one included, and opens in a new tab",
+  "decisionsSection": "**The owner, looking at the listing on 2026-12-29:** «dar primul de ce nu are album? doar pt ca e diferit?», then «el e tot in serie doar ca are alt titlu si alta locatie cumva» and «Si albumul foto ar trebui deschis intr-un nou tab».\n\n**What was wrong.** A run's shared album (§1144) showed on the dates that carry the same title (§113). The Wednesday that moved from Tâmpa to the Citadel has a title of its own, so its card had no «Album foto» and its page no «Galerie foto», though it is a date of the same repetition.\n\n**Decision, the repetition counts too.** An event shows its own albums first, then those of the dates with its title, then those of any other date of its repetition (`repeat_of`). It works both ways: an album hung on the renamed date is on the run's other dates as well, after theirs. Nothing is recorded: the list of albums reads the dates of the linked event's repetition beside its title.\n\n**Decision, only the albums.** The listing still gives a renamed date a card of its own (§113), a signature still covers the dates of one title, and the gallery still groups by title.\n\n**Decision, a new tab.** «Album foto» on a card opens the event's «Galerie foto» in a new tab, so the list stays where it was; a screen reader hears that it does. The card's other buttons open in the same tab.",
+  "changelogLine": "- **A run's photo album is on all its dates** — a week with another title and another place shows «Album foto» too, and the button opens in a new tab. §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-041-01",
+      "text": "Amends criterion 267. Given a card with «Album foto», when the button is pressed, then the event's «Galerie foto» opens in a new tab and the link's name says so; the card's other buttons open in the same tab. Verified by unit `events/featured-card.test.ts`, `events/listing-card.test.ts` (2026-12-29, `DECISIONS.md` §NNN)."
+    },
+    {
+      "requirement": "BR-REQ-054-01",
+      "text": "Amends criterion 33. Given a published album linked to one date of a repetition, when the page or the card of another date of that repetition is drawn, then it shows the album even when the date goes by another title, after its own albums and those of its title; an event outside the repetition, with another title, does not. Verified by unit `events/featured-card.test.ts`, integration `cms/gallery.test.ts` (2026-12-29, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "batchLine": "a run's album on every date of its repetition, in a new tab"
+}

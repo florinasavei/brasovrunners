@@ -119,7 +119,7 @@ describe("§1094 «Vin!» and «Semnează declarația» on a card", () => {
       const html = await markup(createElement(ListingCard, { members, index: 0, now: NOW, offersGoing: true, offersDeclaration: true, albumSlug: "album" }));
       const row = buttonsOf(withoutStyles(html));
       for (const [whole, short] of [[sign, signShort], [album, albumShort]]) {
-        const link = row.match(new RegExp(`<a[^>]*aria-label="${whole}"[^>]*>[\\s\\S]*?</a>`))?.[0] ?? "";
+        const link = row.match(new RegExp(`<a[^>]*aria-label="${whole}[^"]*"[^>]*>[\\s\\S]*?</a>`))?.[0] ?? "";
         expect(link, whole).toContain(`>${whole}</span>`);
         expect(link, whole).toContain(`>${short}</span>`);
       }
