@@ -55,7 +55,7 @@ export default function CardDoor({ href, label, short, glyph = "page", button = 
   short?: string;
   glyph?: keyof typeof GLYPHS;
   button?: boolean;
-  /** «se deschide într-o filă nouă», for a button that opens beside the page it is on (§NNN): a screen reader hears it after the label. */
+  /** «se deschide într-o filă nouă», for a button that opens beside the page it is on (§1158): a screen reader hears it after the label. */
   newTabLabel?: string;
 }) {
   const Glyph = GLYPHS[glyph];

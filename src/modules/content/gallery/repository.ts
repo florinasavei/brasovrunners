@@ -51,7 +51,7 @@ export type PublicAlbumSummary = {
   eventSeries?: string | null;
   /**
    * The ids of every date of that event's repetition (`repeat_of`), its own included, under the same rule: a Wednesday given another title
-   * and another place is still one of the run's (§NNN). Only the list carries it, and not a saved copy from before the field.
+   * and another place is still one of the run's (§1158). Only the list carries it, and not a saved copy from before the field.
    */
   eventDates?: string[] | null;
   /** «Link Google Photos» (§1050): where the photos live, or null. */
@@ -64,7 +64,7 @@ type AlbumsEvent = Pick<SeriesMember, "type" | "title"> & { id: string };
 /**
  * The albums an event shows (§1144): its own first, then those of its series' other dates. A weekly run has one shared album: linked to
  * any one Monday, it is on the page of every Monday, the ones to come included. Last, those of its repetition's dates that go by another
- * title (§NNN): the week the run moved to the Citadel. Newest first within each, as `listPublishedAlbums` gives them.
+ * title (§1158): the week the run moved to the Citadel. Newest first within each, as `listPublishedAlbums` gives them.
  */
 export function albumsOfEvent<A extends Pick<PublicAlbumSummary, "eventId" | "eventSeries" | "eventDates">>(albums: readonly A[], event: AlbumsEvent): A[] {
   const series = seriesKey(event);

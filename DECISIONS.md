@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.21-2026-12-29 -->
+<!-- PROJECT_BASELINE: BR-V6.22-2026-12-29 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.21-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.22-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33823,3 +33823,17 @@ Every section's tab has 12 pixels at each side, where it had 16. So a 360-pixel 
 **Refused.** A button on «Înscrieri»: one more step, on a page no group run ever appears on. The sub-tab kept beside the section: one page with two ways in, as with «Configurație» before §520. A number on the tab: a read on every page of the backoffice, for a figure nobody acts on.
 
 Baseline `BR-V6.21-2026-12-29`.
+
+## 1158. A run's album is on every date of its repetition, a renamed one included, and opens in a new tab
+
+**The owner, looking at the listing on 2026-12-29:** «dar primul de ce nu are album? doar pt ca e diferit?», then «el e tot in serie doar ca are alt titlu si alta locatie cumva» and «Si albumul foto ar trebui deschis intr-un nou tab».
+
+**What was wrong.** A run's shared album (§1144) showed on the dates that carry the same title (§113). The Wednesday that moved from Tâmpa to the Citadel has a title of its own, so its card had no «Album foto» and its page no «Galerie foto», though it is a date of the same repetition.
+
+**Decision, the repetition counts too.** An event shows its own albums first, then those of the dates with its title, then those of any other date of its repetition (`repeat_of`). It works both ways: an album hung on the renamed date is on the run's other dates as well, after theirs. Nothing is recorded: the list of albums reads the dates of the linked event's repetition beside its title.
+
+**Decision, only the albums.** The listing still gives a renamed date a card of its own (§113), a signature still covers the dates of one title, and the gallery still groups by title.
+
+**Decision, a new tab.** «Album foto» on a card opens the event's «Galerie foto» in a new tab, so the list stays where it was; a screen reader hears that it does. The card's other buttons open in the same tab.
+
+Baseline `BR-V6.22-2026-12-29`.

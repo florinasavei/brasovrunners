@@ -265,7 +265,7 @@ describe("§1039 the card's doors: «Vezi clasamentul» and «Album foto» besid
     ]);
   });
 
-  it("§NNN shows a run's album on a date of its repetition that goes by another title, after the albums of its own title", async () => {
+  it("§1158 shows a run's album on a date of its repetition that goes by another title, after the albums of its own title", async () => {
     const { albumsOfEvent, albumSlugsByEvent } = await import("@/modules/content/gallery/repository");
     const { seriesKey } = await import("@/modules/events/domain/series");
     const wednesday = (id: string, title = "Running Up That Hilly Tâmpa") => ({ id, type: "GROUP_RUN", title });
@@ -287,7 +287,7 @@ describe("§1039 the card's doors: «Vezi clasamentul» and «Album foto» besid
     expect(slugsOf(wednesday("x", "Alt eveniment"))).toEqual([]);
   });
 
-  it("§NNN opens «Album foto» in a new tab and says so, and the card's other doors in the same one", async () => {
+  it("§1158 opens «Album foto» in a new tab and says so, and the card's other doors in the same one", async () => {
     const anchors = [...(await doorCard({ resultsChip: true, albumSlug: "crosul-2026" })).matchAll(/<a\b[^>]*>/g)].map(([tag]) => tag);
     const album = anchors.filter((tag) => tag.includes("#galerie"));
     expect(album).toHaveLength(1);

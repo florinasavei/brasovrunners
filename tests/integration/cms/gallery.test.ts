@@ -179,7 +179,7 @@ describe("BR-REQ-054-01 the photo gallery", () => {
       [eventAlbum.id, "The Poiana cross", seriesKey({ type: "RACE", title: "The Poiana cross" })],
     ]);
 
-    // The dates of its repetition, one that goes by another title included (§NNN); a free album has none.
+    // The dates of its repetition, one that goes by another title included (§1158); a free album has none.
     const [moved] = await db
       .insert(events)
       .values({ type: "RACE", startsAt: new Date("2026-10-18T06:00:00Z"), locationName: "Cetate", repeatOf: event.id })
