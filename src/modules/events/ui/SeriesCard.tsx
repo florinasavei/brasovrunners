@@ -10,7 +10,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { formatDay } from "@/i18n/dates";
 import { getPathname, Link } from "@/i18n/navigation";
 import CardDoor from "./CardDoor";
-import { CARD_BODY_SX, CARD_CHIPS_SX, CARD_DOOR_SX, CARD_FOLD_SX, CARD_TAP_SX, CARD_TITLE_SX, LINE_GAP } from "./card-layout";
+import { CARD_BODY_SX, CARD_BUTTONS_SX, CARD_CHIPS_SX, CARD_DOOR_SX, CARD_FOLD_SX, CARD_TAP_SX, CARD_TITLE_SX, LINE_GAP } from "./card-layout";
 import type { Locale } from "@/i18n/routing";
 import { DENSITY } from "@/theme/density";
 import { riseIn } from "@/theme/motion";
@@ -170,17 +170,18 @@ export default async function SeriesCard({
         </Box>
         {/* «Vin!» and «Semnează declarația» for the date the card shows (§1094), then «Album foto» (§1144), as the single-date card wears them. */}
         {(offersGoing || offersDeclaration || albumSlug) && (
-          <Box data-testid="card-buttons" sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
+          <Box data-testid="card-buttons" sx={CARD_BUTTONS_SX}>
             {offersGoing && <CardDoor href={`${pageOf(next.slug)}#${RSVP_BOX_ID}`} label={t("rsvp.submit")} glyph="going" button />}
             {offersDeclaration && (
               <CardDoor
                 href={getPathname({ locale, href: { pathname: "/events/[slug]/declaration", params: { slug: next.slug } } })}
                 label={t("groupRunDeclaration.button")}
+                short={t("groupRunDeclaration.buttonShort")}
                 glyph="declaration"
                 button
               />
             )}
-            {albumSlug && <CardDoor href={`${pageOf(next.slug)}#galerie`} label={t("series.photoAlbum")} glyph="album" button />}
+            {albumSlug && <CardDoor href={`${pageOf(next.slug)}#galerie`} label={t("series.photoAlbum")} short={t("series.photoAlbumShort")} glyph="album" button />}
           </Box>
         )}
       </Box>

@@ -19,7 +19,7 @@ export default async function JoinButtons({ slug, locale, going, declaration }: 
   const t = await getTranslations("Event");
   const signing = getPathname({ locale, href: { pathname: "/events/[slug]/declaration", params: { slug } } });
   return (
-    <Box data-testid="join-buttons" sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: { xs: DENSITY.gapSm, sm: 2 } }}>
+    <Box data-testid="join-buttons" sx={{ display: "flex", flexWrap: "wrap", columnGap: 1, mt: { xs: DENSITY.gapSm, sm: 2 } }}>
       {going && <CardDoor href={`#${RSVP_BOX_ID}`} label={t("rsvp.submit")} glyph="going" button />}
       {declaration && <CardDoor href={signing} label={t("groupRunDeclaration.button")} glyph="declaration" button />}
     </Box>

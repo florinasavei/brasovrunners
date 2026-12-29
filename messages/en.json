@@ -626,7 +626,8 @@
       "pastDatesCount": "The dates ({count})",
       "fullDescription": "Full event description",
       "seeResults": "See the results",
-      "photoAlbum": "Photo album"
+      "photoAlbum": "Photo album",
+      "photoAlbumShort": "Album"
     },
     "route": "Route",
     "routeSection": "The route",
@@ -846,6 +847,7 @@
     "groupRunDeclaration": {
       "heading": "Self-declaration",
       "button": "Sign the declaration",
+      "buttonShort": "Sign",
       "line": "Sign the self-declaration: you get it by email. For a run that repeats you sign it once, for the whole {event} series; the club keeps it as long as it is needed for the runs it applies to and stops using it when you ask for its withdrawal.",
       "lineOneDate": "Sign the self-declaration for this run: you get it by email; the club keeps it as long as it is needed for the runs it applies to and stops using it when you ask for its withdrawal.",
       "signedSeries": "You have already signed the declaration for these runs (v. {version}, signed {when}). It is valid for every run of the series: you need not sign it again.",
