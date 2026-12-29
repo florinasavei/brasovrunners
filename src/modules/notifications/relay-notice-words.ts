@@ -1,6 +1,7 @@
 import type { EmailLocale } from "@/infrastructure/email/adapter";
 import type { Road } from "./domain/road-failover";
-import { SUBJECT_TAGS_OF, tagSubject } from "./domain/subject-tags";
+import { SUBJECT_TAGS_OF } from "./domain/subject-tags";
+import { type NoticeWords, plainNotice } from "./plain-notice";
 
 /**
  * The words of the platform's two notices to the Administrators about the visitors' messages (§778, amending §622):
@@ -36,7 +37,7 @@ export type RelayNoticeFacts = {
   pageUrl: string;
 };
 
-export function relayNoticeWords(kind: RelayNoticeKind, locale: EmailLocale, facts: RelayNoticeFacts): { subject: string; paragraphs: string[] } {
+export function relayNoticeWords(kind: RelayNoticeKind, locale: EmailLocale, facts: RelayNoticeFacts): NoticeWords {
   const road = ROAD_NAMES[locale];
   const errorLine = (errors: RelayNoticeFacts["errors"]) =>
     (["gmail", "mailgun"] as const)
@@ -93,18 +94,11 @@ export function relayNoticeWords(kind: RelayNoticeKind, locale: EmailLocale, fac
       };
 }
 
-/** The notice as a plain message: the paragraphs as text, and as escaped HTML. */
+/** The notice as a plain message, `[livrare] Mailgun nu a trimis…` (§786): the club's own mail, so its subject starts with its tag. */
 export function relayNoticeContent(
   kind: RelayNoticeKind,
   locale: EmailLocale,
   facts: RelayNoticeFacts,
 ): { subject: string; text: string; html: string } {
-  const { subject, paragraphs } = relayNoticeWords(kind, locale, facts);
-  const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  return {
-    // `[livrare] Mailgun nu a trimis…` (§786): the notice is the club's own mail, so its subject starts with its tag.
-    subject: tagSubject(SUBJECT_TAGS_OF.RELAY_NOTICE, subject),
-    text: paragraphs.join("\n\n"),
-    html: paragraphs.map((paragraph) => `<p>${escape(paragraph)}</p>`).join(""),
-  };
+  return plainNotice(SUBJECT_TAGS_OF.RELAY_NOTICE, relayNoticeWords(kind, locale, facts));
 }

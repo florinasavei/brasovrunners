@@ -2,7 +2,7 @@ import { CLUB_NAME, PALETTE, PR_KIT_COLOURS } from "@/theme/brand";
 import { type StickerSheetKey, shownAddress } from "./domain/kit";
 import { type Box, CUT_LINE_MM, STICKER_SHEETS, codeStickerLayout, logoStickerLayout, mm, sheetCells, sheetGrid, stickerCount } from "./domain/sheets";
 import { codeMatrix, drawCode, drawLogo, fittedSize, kitDocument, textLine } from "./draw";
-import { readLogoVector } from "./logo-vector";
+import { kitLogoForPrint } from "./logo-vector";
 
 /**
  * «Autocolante» (§1015): one A4 sheet of stickers as a PDF, drawn on request — the owner's approved sheets of 2026-11-20,
@@ -16,22 +16,26 @@ import { readLogoVector } from "./logo-vector";
 export async function renderStickerSheet(input: { sheet: StickerSheetKey; siteUrl: string; generatedAt: Date }): Promise<Buffer> {
   const sheet = STICKER_SHEETS[input.sheet];
   const onPrimary = sheet.ground === "primary";
-  const vector = await readLogoVector("lockup", onPrimary ? "white" : "primary");
+  // The kit's whole logo (`kitLogoForPrint`): on the primary its white-on-primary file, whose own accents keep their colour (§1098).
+  const logo = await kitLogoForPrint();
+  const vector = onPrimary ? logo.onGround : logo.onPaper;
+  const logoInk = logo.ink;
+  const groundFill = logo.ground;
   const { doc, finished } = await kitDocument({ title: `${CLUB_NAME} — stickers, ${stickerCount(sheet)} per sheet`, generatedAt: input.generatedAt });
   const cells = sheetCells(sheet);
   const grid = sheetGrid();
 
-  if (onPrimary) doc.rect(mm(grid.x), mm(grid.y), mm(grid.width), mm(grid.height)).fill(PR_KIT_COLOURS.ink.primary);
+  if (onPrimary) doc.rect(mm(grid.x), mm(grid.y), mm(grid.width), mm(grid.height)).fill(groundFill);
 
   if (sheet.layout === "logo") {
-    const ink = onPrimary ? PR_KIT_COLOURS.ink.white : PR_KIT_COLOURS.ink.primary;
+    const ink = onPrimary ? PR_KIT_COLOURS.ink.white : logoInk;
     for (const cell of cells) drawLogo(doc, vector, logoStickerLayout(sheet, cell, vector.aspect), ink);
   } else {
     const matrix = codeMatrix(input.siteUrl, "M");
     const address = shownAddress(input.siteUrl);
     for (const cell of cells) {
       const layout = codeStickerLayout(sheet, cell, vector.aspect);
-      drawLogo(doc, vector, layout.logo, PR_KIT_COLOURS.ink.primary);
+      drawLogo(doc, vector, layout.logo, logoInk);
       drawCode(doc, matrix, layout.code, PR_KIT_COLOURS.code);
       // As large as the sticker was drawn for, smaller only for an address longer than its line.
       const size = fittedSize(doc, address, "bold", layout.address.size, layout.address.width);

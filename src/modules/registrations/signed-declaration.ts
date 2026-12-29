@@ -20,6 +20,8 @@ import { listStatesMergeValues } from "./list-state-words";
 import { listSocialsMergeValues } from "./list-socials-words";
 import { listNumbersMergeValues } from "./list-number-words";
 import { promotionalMaterialsMergeValues } from "./promo-consent-words";
+import { adMeasurementMergeValues } from "@/modules/ad-measurement/notice-words";
+import { siteVisitsMergeValues } from "@/modules/site-visits/notice-words";
 import { gmailFallbackMergeValues } from "@/modules/notifications/fallback-notice-words";
 import { eventInvitationsMergeValues } from "@/modules/registrations/invitation-words";
 import { feedbackFormsMergeValues } from "@/modules/feedback/notice-words";
@@ -230,6 +232,8 @@ export async function eventMergeValues<T extends Record<string, unknown>>(
       // it, so a declaration that names it is filled here too rather than signed with a blank.
       ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale),
       ...newsletterMergeValues(locale),
+      ...adMeasurementMergeValues(locale),
+      ...siteVisitsMergeValues(locale),
     },
     title: event.title,
     timezone: event.timezone,

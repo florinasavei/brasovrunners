@@ -143,6 +143,18 @@ export const RESULTS_MERGE_FIELD = "results";
 export const RESULTS_NAME_ASK_MERGE_FIELD = "resultsNameAsk";
 
 /**
+ * The privacy notice's marker for a ranking that stays on the race's page without names (§1153; the owner, 2026-12-28, the ranking of the
+ * anniversary run gone from its page thirty days after it: «de ce ai scos clasamentul de aici boss??»). Filled, when the notice is shown,
+ * with what stands in a name's place, quoted (`results/notice-words.ts`) — „Participant #numărul de concurs” / “Participant #race
+ * number” — in the sentence that says the names leave with the public list and the ranking stays, by number, as long as the results do.
+ *
+ * A marker of its own and not `{{results}}`, for the gate's sake (§823): every notice approved before it says that the whole ranking
+ * closes with the public list, so it goes on closing until the notice in force names both in every language
+ * (`describesResultsByNumber`).
+ */
+export const RESULTS_BY_NUMBER_MERGE_FIELD = "resultsByNumber";
+
+/**
  * The privacy notice's marker for the answer «Vin!» on a turn-up event (§811, «Vin!» part 1; the owner, 2026-10-18:
  * «how do I mark myself as "Going"?»). The same two-in-one as the results above: filled, when the notice is shown, with
  * the answer's own name, quoted (`rsvp/notice-words.ts`) — «Vin!» / “I'm coming!” — in the paragraph that says what the
@@ -468,6 +480,56 @@ export const RAFFLE_GROUPS_MERGE_FIELD = "raffleGroups";
  */
 export const RAFFLE_MERGE_FIELD = "raffle";
 
+/**
+ * The privacy notice's marker for the club's Google Ads measurement (§1111): filled, when the notice is shown, with the
+ * footer's own words where a visitor changes their answer, quoted (`ad-measurement/notice-words.ts#adMeasurementClause`) —
+ * „Cookie-uri și reclame” / “Cookies and ads” — in section 10's paragraph that says what Google receives once the visitor
+ * presses «Accept», why, on which pages it never loads, and how to change the answer. The switch, `{{newsletterTopics}}`'
+ * pattern (§445): the consent banner is drawn, and the Google Ads tag can load, only while the notice in force names it in
+ * every language (`describesAdMeasurement`) and `GOOGLE_ADS_TAG_ID` is set. `/admin/tasks` carries `adMeasurementNotice`
+ * while the tag is set and the notice is silent.
+ */
+export const AD_MEASUREMENT_MERGE_FIELD = "adMeasurement";
+
+/**
+ * The privacy notice's marker for the group run's declaration as a Google Ads conversion (§1117): filled, when the notice is
+ * shown, with the button that opens the signing page, quoted (`ad-measurement/notice-words.ts#adGroupRunDeclarationClause`) —
+ * „Semnează declarația” / “Sign the declaration” — in the same paragraph as `{{adMeasurement}}`, which then says that Google
+ * also learns that a declaration was signed, and nothing in it. The switch: the signing page's «done» screen sends the one
+ * «Înscriere trimisă» only while the notice in force names it AND `{{adMeasurement}}` in every language
+ * (`describesAdGroupRunDeclaration`); a notice approved before the marker existed is silent, and sends nothing.
+ */
+export const AD_GROUP_RUN_DECLARATION_MERGE_FIELD = "adGroupRunDeclaration";
+
+/**
+ * The privacy notice's marker for the site's visits, counted (§1126): filled, when the notice is shown, with the backoffice page
+ * where the club reads the figures, quoted (`site-visits/notice-words.ts#siteVisitsClause`) — „Vizitatori” / “Visitors” — in
+ * section 10's paragraph that says what a page tells the site as it opens, what is never kept, where the figures are, for how
+ * long and how not to be counted. The switch, `{{adMeasurement}}`'s pattern (§1111): no page is counted until the notice in
+ * force names it in every language (`describesSiteVisits`). `/admin/tasks` carries `siteVisitsNotice` while the club's
+ * Application Insights is set and the notice is silent.
+ */
+export const SITE_VISITS_MERGE_FIELD = "siteVisits";
+
+/**
+ * The privacy notice's marker for the visits' totals shown on the site itself (§1134): filled, when the notice is shown, with the public
+ * page's title, quoted (`site-visits/notice-words.ts#siteStatisticsClause`) — „Statistici” / “Statistics” — in the same paragraph as
+ * `{{siteVisits}}`, which then says that anyone may see some of the totals, and which. A marker of its own and not a sentence under that
+ * one, for the gate's sake (§823): every notice approved since §1126 names `{{siteVisits}}` and says that the organizers and the
+ * administrators see the figures, so the page would have opened on a text that says the opposite. It is on the site only while the
+ * notice in force names both in every language (`describesSiteStatistics`), and only if the club publishes it.
+ */
+export const SITE_STATISTICS_MERGE_FIELD = "siteStatistics";
+
+/**
+ * The privacy notice's marker for the town a visit comes from, looked up in the reader's internet address (§1138): filled, when the notice
+ * is shown, with the name of the card that shows the totals, quoted (`site-visits/notice-words.ts#visitPlacesClause`) — „Orașe și țări” /
+ * “Towns and countries” — in a paragraph of its own under `{{siteVisits}}`'s, which goes on saying that the page's message leaves without
+ * the address. A marker of its own for the gate's sake (§823): every notice approved before it says only that a visit goes on without the address.
+ * None is looked up until the notice in force names both in every language (`describesVisitPlaces`).
+ */
+export const VISIT_PLACES_MERGE_FIELD = "visitPlaces";
+
 /** The fields whose "" drops the paragraph that names them (see `MINIMUM_AGE_MERGE_FIELD`, `SERIES_MERGE_FIELDS`, `VOLUNTEER_MERGE_FIELDS`). */
 export const PARAGRAPH_MERGE_FIELDS: ReadonlySet<string> = new Set([
   MINIMUM_AGE_MERGE_FIELD,
@@ -645,6 +707,7 @@ export const MERGE_FIELDS = [
   LIST_NUMBERS_MERGE_FIELD,
   RESULTS_MERGE_FIELD,
   RESULTS_NAME_ASK_MERGE_FIELD,
+  RESULTS_BY_NUMBER_MERGE_FIELD,
   RSVP_MERGE_FIELD,
   RSVP_ASK_MERGE_FIELD,
   RSVP_ASK_ANSWERERS_MERGE_FIELD,
@@ -668,6 +731,11 @@ export const MERGE_FIELDS = [
   VOLUNTEER_MINORS_NOTICE_MERGE_FIELD,
   VOLUNTEERS_LIST_NOTICE_MERGE_FIELD,
   RAFFLE_MERGE_FIELD,
+  AD_MEASUREMENT_MERGE_FIELD,
+  AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
+  SITE_VISITS_MERGE_FIELD,
+  SITE_STATISTICS_MERGE_FIELD,
+  VISIT_PLACES_MERGE_FIELD,
 ] as const;
 
 /**
@@ -846,6 +914,15 @@ export function describesResults(body: unknown): boolean {
  */
 export function describesResultsNameAsk(body: unknown): boolean {
   return mergeFieldsIn(body).has(RESULTS_NAME_ASK_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice says that a race's ranking stays on its page by race number once the names have left it (§1153): it names
+ * `{{resultsByNumber}}` and the results themselves. Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesResultsByNumber(body: unknown): boolean {
+  const fields = mergeFieldsIn(body);
+  return fields.has(RESULTS_MERGE_FIELD) && fields.has(RESULTS_BY_NUMBER_MERGE_FIELD);
 }
 
 /**
@@ -1062,6 +1139,51 @@ export function describesPromotionalMaterialsShared(body: unknown): boolean {
  */
 export function describesGmailFallback(body: unknown): boolean {
   return mergeFieldsIn(body).has(GMAIL_FALLBACK_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice describes the club's Google Ads measurement (§1111): it names `{{adMeasurement}}`. The gate for the
+ * consent banner and the tag behind its «Accept» — the club's approval of such a text is the switch, as for the newsletter
+ * (§445). Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesAdMeasurement(body: unknown): boolean {
+  return mergeFieldsIn(body).has(AD_MEASUREMENT_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice describes the group run's declaration as a Google Ads conversion (§1117): it names
+ * `{{adGroupRunDeclaration}}` and the measurement itself (`describesAdMeasurement`), because the conversion rides on the tag.
+ * Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesAdGroupRunDeclaration(body: unknown): boolean {
+  const fields = mergeFieldsIn(body);
+  return fields.has(AD_MEASUREMENT_MERGE_FIELD) && fields.has(AD_GROUP_RUN_DECLARATION_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice describes the counting of the site's visits (§1126): it names `{{siteVisits}}`. The gate for the
+ * counter on every public page. Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesSiteVisits(body: unknown): boolean {
+  return mergeFieldsIn(body).has(SITE_VISITS_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice says that some of the visits' totals are shown to anyone (§1134): it names `{{siteStatistics}}` and the counting
+ * itself (`describesSiteVisits`). The gate for «Statistici». Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesSiteStatistics(body: unknown): boolean {
+  const fields = mergeFieldsIn(body);
+  return fields.has(SITE_VISITS_MERGE_FIELD) && fields.has(SITE_STATISTICS_MERGE_FIELD);
+}
+
+/**
+ * Whether a privacy notice says that a visit's town is looked up in the reader's address (§1138): it names `{{visitPlaces}}` and the counting
+ * itself (`describesSiteVisits`). Pure; the caller asks it of the notice in force, in every language.
+ */
+export function describesVisitPlaces(body: unknown): boolean {
+  const fields = mergeFieldsIn(body);
+  return fields.has(SITE_VISITS_MERGE_FIELD) && fields.has(VISIT_PLACES_MERGE_FIELD);
 }
 
 export function isMergeField(name: string): name is MergeField {

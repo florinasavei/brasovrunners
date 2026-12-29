@@ -289,8 +289,15 @@ export type RegistrationListFilters = {
  * - «present»: checked in at the desk, or a result line that is not DNS (somebody who ran came, checked in or not);
  * - «finished»: a FINISHED result line;
  * - «dns»: confirmed, never checked in and no result line but DNS — registered, never came, never cancelled.
+ *
+ * And the kit (§1088 — the owner, 2026-11-28: «I need to see exactly how many people were present and picked up
+ * their kit… everything that finished the race should be marked as picked up»):
+ * - «kit»: checked in at the desk (where the number and the kit are handed over), or a FINISHED result line — a
+ *   finisher ran with a number, so they had the kit whether or not anybody pressed check-in;
+ * - «kitNoFinish»: checked in and no FINISHED line — took the kit and did not finish (DNF, DNS, DSQ or no result).
+ * Read, never written: no check-in is set on anybody's row by a result.
  */
-export const RACE_DAY_FILTERS = ["present", "finished", "dns"] as const;
+export const RACE_DAY_FILTERS = ["present", "finished", "dns", "kit", "kitNoFinish"] as const;
 export type RaceDayFilter = (typeof RACE_DAY_FILTERS)[number];
 
 export function isRaceDayFilter(value: unknown): value is RaceDayFilter {
@@ -299,8 +306,12 @@ export function isRaceDayFilter(value: unknown): value is RaceDayFilter {
 
 const ranOrStarted = sql`exists (select 1 from ${eventResults} er where er."registration_id" = ${registrations}."id" and er."status" <> 'DNS')`;
 
+const finishedLine = sql`exists (select 1 from ${eventResults} er where er."registration_id" = ${registrations}."id" and er."status" = 'FINISHED')`;
+
 export function raceDayCondition(filter: RaceDayFilter): SQL {
-  if (filter === "finished") return sql`exists (select 1 from ${eventResults} er where er."registration_id" = ${registrations}."id" and er."status" = 'FINISHED')`;
+  if (filter === "finished") return finishedLine;
+  if (filter === "kit") return sql`(${registrations.checkedInAt} is not null or ${finishedLine})`;
+  if (filter === "kitNoFinish") return sql`(${registrations.checkedInAt} is not null and not ${finishedLine})`;
   if (filter === "present") return sql`(${registrations.checkedInAt} is not null or ${ranOrStarted})`;
   return sql`(${registrations.status} = 'CONFIRMED' and ${registrations.checkedInAt} is null and not ${ranOrStarted})`;
 }
@@ -413,7 +424,7 @@ const latestReconfirmedAt = sql<Date | null>`(
  * An allowlist rather than a mapping built from the request: `?sort=` arrives from a URL anybody
  * can type, and the one thing that must not be possible is for it to name a column.
  */
-export const REGISTRATION_SORT_KEYS = ["name", "status", "event", "submitted", "bib", "untilWhen", "city", "age", "partner"] as const;
+export const REGISTRATION_SORT_KEYS = ["name", "status", "event", "submitted", "bib", "untilWhen", "city", "age", "partner", "raceTime"] as const;
 export type RegistrationSortKey = (typeof REGISTRATION_SORT_KEYS)[number];
 
 /**
@@ -620,6 +631,13 @@ function registrationOrderBy(sort: RegistrationSortKey, dir: "asc" | "desc", now
     */
     case "partner":
       return dir === "asc" ? sql`lower(${registrations.partnerName}) asc nulls last` : sql`lower(${registrations.partnerName}) desc nulls last`;
+    /*
+      «Timp» (§1088 — the owner, 2026-11-30: «I also wanna be able to sort by the time»): the finishers by the time the cell shows,
+      fastest first (slowest first the other way), then a result that is not a finish (DNF, DNS, DSQ), then a check-in with no
+      result, then everybody else — those groups in that order whichever way the time runs; ties keep the list's tie-breakers.
+    */
+    case "raceTime":
+      return sql`(case when ${resultStatusOfRow} = 'FINISHED' and ${resultTimeOfRow} is not null then 0 when ${resultStatusOfRow} is not null then 1 when ${registrations.checkedInAt} is not null then 2 else 3 end) asc, (case when ${resultStatusOfRow} = 'FINISHED' then ${resultTimeOfRow} end) ${sql.raw(dir === "asc" ? "asc" : "desc")} nulls last`;
   }
 }
 

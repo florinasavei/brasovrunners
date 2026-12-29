@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
-import { canWorkTheDesk } from "@/modules/staff-identity/domain/roles";
+import { canOpenPrKit } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { contentDisposition } from "@/shared/http/content-disposition";
 
 /**
- * The «PR Kit»'s door (§1015), asked by every one of its routes on the server whatever the page drew (BR-REQ-060-01): a staff
- * session that works the desk (`canWorkTheDesk`) — every backoffice role, the volunteers included, never a club member. No
- * session is `UNAUTHENTICATED` (401); a role that may not, or a colleague who still owes the team's undertaking (§1006), is
- * `FORBIDDEN` (403). `null` lets the request through.
+ * The «PR Kit»'s door (§1015), asked by every one of its routes on the server whatever the page drew (BR-REQ-060-01): the
+ * Organizer or an Administrator (`canOpenPrKit`, since §1097; the volunteers had it before), never a club member. No session is
+ * `UNAUTHENTICATED` (401); a role that may not, or a colleague who still owes the team's undertaking (§1006), is `FORBIDDEN`
+ * (403). `null` lets the request through.
  */
 export async function refusePrKit(): Promise<Response | null> {
   try {
     const actor = await requireStaff();
-    return canWorkTheDesk(actor.role) ? null : NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+    return canOpenPrKit(actor.role) ? null : NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   } catch (error) {
     if (isDomainError(error)) return NextResponse.json({ error: error.code }, { status: error.code === "FORBIDDEN" ? 403 : 401 });
     throw error;
@@ -33,6 +33,7 @@ export function kitDownload(body: Buffer | string, contentType: string, fileName
       "Content-Disposition": contentDisposition("attachment", fileName, "pr-kit"),
       "Content-Length": String(bytes.byteLength),
       "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
       "X-Robots-Tag": "noindex",
     },
   });

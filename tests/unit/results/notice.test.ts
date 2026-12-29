@@ -2,11 +2,19 @@ import { describe, expect, it } from "vitest";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 import type { LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
-import { describesResults, MERGE_FIELDS, mergeFieldsIn, mergeText, RESULTS_MERGE_FIELD } from "@/modules/legal-documents/domain/merge-fields";
+import {
+  describesResults,
+  describesResultsByNumber,
+  MERGE_FIELDS,
+  mergeFieldsIn,
+  mergeText,
+  RESULTS_BY_NUMBER_MERGE_FIELD,
+  RESULTS_MERGE_FIELD,
+} from "@/modules/legal-documents/domain/merge-fields";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
 import { termsEn, termsRo } from "@/modules/legal-documents/templates/terms";
 import { DECLARATION_TOKENS } from "@/modules/legal-documents/templates/tokens";
-import { resultsClause, resultsMergeValues } from "@/modules/results/notice-words";
+import { resultsByNumberClause, resultsClause, resultsMergeValues } from "@/modules/results/notice-words";
 import { ownerTasks } from "@/modules/diagnostics/owner-tasks";
 
 /**
@@ -67,6 +75,50 @@ describe("§808 the platform's notice describes the results", () => {
     expect(mergeText("Ranking ({{results}})", resultsMergeValues("en"))).toBe("Ranking (“Results”)");
     expect(resultsClause("ro")).toBe(`„${ro.Event.results.title}”`);
     expect(resultsClause("en")).toBe(`“${en.Event.results.title}”`);
+  });
+});
+
+describe("§1153 the names leave with the list; the ranking stays, by race number", () => {
+  const sectionOf = (body: LegalDocumentBody, number: string) => body.sections.find((section) => section.heading?.startsWith(`${number}.`))!.paragraphs.join("\n");
+
+  it("names {{resultsByNumber}} beside {{results}} in both languages, once, so approving the platform's notice is what keeps the ranking on the page", () => {
+    for (const body of [privacyNoticeRo, privacyNoticeEn]) {
+      expect(describesResultsByNumber(body)).toBe(true);
+      expect(text(body).split("{{resultsByNumber}}")).toHaveLength(2);
+      expect(sectionOf(body, "4")).toContain("{{resultsByNumber}}");
+    }
+    // The terms send the reader to the notice: they never carry the second marker.
+    for (const body of [termsRo, termsEn]) expect(mergeFieldsIn(body).has(RESULTS_BY_NUMBER_MERGE_FIELD)).toBe(false);
+  });
+
+  it("needs both markers: a notice naming one alone closes the whole ranking with the list, as every notice approved before did", () => {
+    for (const marker of ["{{results}}", "{{resultsByNumber}}"]) {
+      expect(describesResultsByNumber(JSON.parse(JSON.stringify(privacyNoticeRo).split(marker).join(""))), marker).toBe(false);
+    }
+    // Taking the new one out leaves the older gate as it was: the results are still described.
+    expect(describesResults(JSON.parse(JSON.stringify(privacyNoticeRo).split("{{resultsByNumber}}").join("")))).toBe(true);
+    expect(describesResultsByNumber(null)).toBe(false);
+  });
+
+  it("says that no name stays, on which ground, for how long, and that the person may object — in both languages", () => {
+    expect(sectionOf(privacyNoticeRo, "4")).toContain("Numele dispar singure din clasament odată cu lista publică, în același termen.");
+    expect(sectionOf(privacyNoticeRo, "4")).toContain("fără niciun nume: fiecare alergător apare doar ca {{resultsByNumber}}, cu loc, timp și categorie (interes legitim, art. 6(1)(f) GDPR");
+    expect(sectionOf(privacyNoticeRo, "7")).toContain("clasamentul fără nume rămâne acolo până la aceeași ștergere");
+    expect(sectionOf(privacyNoticeRo, "8")).toContain("clasamentul fără nume");
+    expect(sectionOf(privacyNoticeEn, "4")).toContain("The names leave the results by themselves with the public list, within the same period.");
+    expect(sectionOf(privacyNoticeEn, "4")).toContain("with no name at all: every runner appears only as {{resultsByNumber}}, with place, time and category (legitimate interest, art. 6(1)(f) GDPR");
+    expect(sectionOf(privacyNoticeEn, "7")).toContain("the results without names stay there until the same deletion");
+    expect(sectionOf(privacyNoticeEn, "8")).toContain("results without names");
+  });
+
+  it("fills the field with what the page prints in a name's place, and explains it in the legal editor's legend", () => {
+    expect(resultsByNumberClause("ro")).toBe("„Participant #numărul de concurs”");
+    expect(resultsByNumberClause("en")).toBe("“Participant #race number”");
+    expect(mergeText("ca {{resultsByNumber}}", resultsMergeValues("ro"))).toBe("ca „Participant #numărul de concurs”");
+    expect(MERGE_FIELDS).toContain(RESULTS_BY_NUMBER_MERGE_FIELD);
+    const entry = DECLARATION_TOKENS.find((token) => token.token === "{{resultsByNumber}}");
+    expect(entry?.example).toEqual({ ro: resultsByNumberClause("ro"), en: resultsByNumberClause("en") });
+    for (const catalogue of [ro, en]) expect(catalogue.Admin.legal.tokens.resultsByNumber.length).toBeGreaterThan(20);
   });
 });
 

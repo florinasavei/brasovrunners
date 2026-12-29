@@ -52,17 +52,17 @@ describe("DECISIONS.md §281 the last good copy of a public read", () => {
     expect(outage.takenAt).toEqual(NOW);
   });
 
-  it("throws when there is no copy at all, so the error page says the site is having trouble", async () => {
+  it("sends the reader to the resting page when there is no copy at all, instead of a bare error (§1088)", async () => {
     // Its own key: a page this instance has never served successfully, and that nothing has
     // written to the store either — which is what a first request after a deployment meets.
     await expect(
       readWithLastGood("events:never-served", async () => {
         throw DOWN;
       }, NOW),
-    ).rejects.toThrow(DOWN);
+    ).rejects.toThrow("NEXT_REDIRECT");
   });
 
-  it("refuses a copy older than the honesty window, rather than advertising a cancelled race", async () => {
+  it("refuses a copy older than the honesty window, rather than advertising a cancelled race — the resting page instead (§1088)", async () => {
     await readWithLastGood("events:ro", async () => ["something"], NOW);
     const tooLate = new Date(NOW.getTime() + (SNAPSHOT_MAX_AGE_HOURS + 1) * 3_600_000);
 
@@ -70,7 +70,7 @@ describe("DECISIONS.md §281 the last good copy of a public read", () => {
       readWithLastGood("events:ro", async () => {
         throw DOWN;
       }, tooLate),
-    ).rejects.toThrow(DOWN);
+    ).rejects.toThrow("NEXT_REDIRECT");
   });
 
   it("puts a 404 back rather than answering it with last week's page", async () => {
@@ -88,6 +88,15 @@ describe("DECISIONS.md §281 the last good copy of a public read", () => {
     ).rejects.toBe(notFound);
   });
 
+  it("still throws a failure that is not the database being away, so the error page says so", async () => {
+    const wrong = new Error("column does not exist");
+    await expect(
+      readWithLastGood("events:never-served", async () => {
+        throw wrong;
+      }, NOW),
+    ).rejects.toThrow(wrong);
+  });
+
   it("keeps one key's copy out of another's", async () => {
     await readWithLastGood("events:ro", async () => "romanian", NOW);
 
@@ -95,7 +104,7 @@ describe("DECISIONS.md §281 the last good copy of a public read", () => {
       readWithLastGood("events:en", async () => {
         throw DOWN;
       }, NOW),
-    ).rejects.toThrow(DOWN);
+    ).rejects.toThrow("NEXT_REDIRECT");
   });
 });
 

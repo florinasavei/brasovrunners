@@ -1,4 +1,12 @@
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import ManageSearchIcon from "@mui/icons-material/ManageSearch";
+import QueryStatsIcon from "@mui/icons-material/QueryStats";
+import SensorsIcon from "@mui/icons-material/Sensors";
+import AltRouteIcon from "@mui/icons-material/AltRoute";
+import WebIcon from "@mui/icons-material/Web";
+import TravelExploreIcon from "@mui/icons-material/TravelExplore";
+import ShowChartIcon from "@mui/icons-material/ShowChart";
+import TableRowsIcon from "@mui/icons-material/TableRows";
 import AddIcon from "@mui/icons-material/Add";
 import AlternateEmailIcon from "@mui/icons-material/AlternateEmail";
 import AnnouncementIcon from "@mui/icons-material/Announcement";
@@ -14,6 +22,7 @@ import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CategoryIcon from "@mui/icons-material/Category";
 import CheckroomIcon from "@mui/icons-material/Checkroom";
 import ChecklistIcon from "@mui/icons-material/Checklist";
+import CloudIcon from "@mui/icons-material/Cloud";
 import CloudOffIcon from "@mui/icons-material/CloudOff";
 import ConfirmationNumberIcon from "@mui/icons-material/ConfirmationNumber";
 import ContactMailIcon from "@mui/icons-material/ContactMail";
@@ -46,6 +55,7 @@ import HubIcon from "@mui/icons-material/Hub";
 import ImageIcon from "@mui/icons-material/Image";
 import LabelIcon from "@mui/icons-material/Label";
 import LeaderboardIcon from "@mui/icons-material/Leaderboard";
+import LightbulbOutlinedIcon from "@mui/icons-material/LightbulbOutlined";
 import LinkIcon from "@mui/icons-material/Link";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
@@ -69,6 +79,7 @@ import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import PhoneIcon from "@mui/icons-material/Phone";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import PhotoAlbumIcon from "@mui/icons-material/PhotoAlbum";
+import LockIcon from "@mui/icons-material/Lock";
 import PlaceIcon from "@mui/icons-material/Place";
 import PlaylistAddCheckIcon from "@mui/icons-material/PlaylistAddCheck";
 import PrintIcon from "@mui/icons-material/Print";
@@ -283,13 +294,16 @@ export const PANEL_GLYPHS = {
   home: HomeIcon,
   textSize: FormatSizeIcon,
   costs: PaidIcon,
+  // «Azure» on «Costuri» (§1136): the credit the site runs on.
+  azureCredit: CloudIcon,
   database: StorageIcon,
   budget: SpeedIcon,
   limits: DataUsageIcon,
   jobs: UpdateIcon,
   pictures: ImageIcon,
-  // «Galerie»' two tabs (§813): the albums, and every stored picture above.
+  // «Galerie»' three tabs (§813): the albums, every stored picture above, and the originals nobody else sees (§1145).
   albums: PhotoAlbumIcon,
+  privatePhotos: LockIcon,
   translation: TranslateIcon,
   // «Ordinea meniului» (§571): the site menu's entries, one under the other, in the club's order.
   menuOrder: ReorderIcon,
@@ -306,6 +320,25 @@ export const PANEL_GLYPHS = {
   prStickers: ContentCutIcon,
   prPoster: SmartDisplayIcon,
   prColours: PaletteIcon,
+  // «SEO»: the filters' funnel, the totals as a chart under a magnifier, the breakdown's rows, and the magnifier over a list for Google's index.
+  seoFilters: FilterAltIcon,
+  seoTotals: QueryStatsIcon,
+  // «Evoluția» (§1124): both periods as one line.
+  seoTrend: ShowChartIcon,
+  // «Ce poți îmbunătăți» (§1143): a light bulb.
+  seoIdeas: LightbulbOutlinedIcon,
+  seoResults: TableRowsIcon,
+  seoIndex: ManageSearchIcon,
+  // «Vizitatori» (§1126): the globe somebody is looking at for the page itself, a signal for «Acum», the roads that meet for where
+  // the visits come from, a map's pin for their towns and the globe for their countries (§1138), a page for the pages opened. Its totals
+  // and its line wear «SEO»'s own two.
+  visits: TravelExploreIcon,
+  visitsNow: SensorsIcon,
+  visitDays: DateRangeIcon,
+  visitSources: AltRouteIcon,
+  visitPlaces: PlaceIcon,
+  visitCountries: PublicIcon,
+  visitPages: WebIcon,
 } satisfies Record<string, ComponentType<SvgIconProps>>;
 
 export type PanelGlyphName = keyof typeof PANEL_GLYPHS;

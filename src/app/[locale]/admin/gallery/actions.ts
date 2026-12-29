@@ -14,9 +14,11 @@ import {
   setCover,
   transitionAlbum,
 } from "@/modules/content/gallery/service";
+import { albumNameOf, deletePrivateAlbum, deletePrivatePhoto, photoAddressOf } from "@/modules/media/private-photos";
 import { deleteMediaAsset } from "@/modules/media/references";
-import { requireStaff } from "@/modules/staff-identity/session";
-import { isDomainError } from "@/shared/errors/domain-error";
+import { canKeepPrivatePhotos } from "@/modules/staff-identity/domain/roles";
+import { requireStaff, requireStaffCapability } from "@/modules/staff-identity/session";
+import { DomainError, isDomainError } from "@/shared/errors/domain-error";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
 
 /**
@@ -41,8 +43,8 @@ function outcomeOf(error: unknown): { error: string } {
 
 async function backTo(path: string, outcome: { error?: string; saved?: string }): Promise<never> {
   await flashOutcome(outcome);
-  const query = outcome.error ? `?error=${outcome.error}` : `?saved=${outcome.saved ?? "1"}`;
-  redirect(`${path}${query}#admin-alert`);
+  const query = outcome.error ? `error=${outcome.error}` : `saved=${outcome.saved ?? "1"}`;
+  redirect(`${path}${path.includes("?") ? "&" : "?"}${query}#admin-alert`);
 }
 
 function albumPath(locale: Locale, id: string): string {
@@ -177,3 +179,39 @@ export async function deletePictureAction(_previous: FormOutcome | null, form: F
   return backTo(path, { saved: "deleted" });
 }
 
+/** «Poze private» (§1145): one photograph out of the archive, and back to the album it was in. */
+export async function deletePrivatePhotoAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
+  const album = text(form, "album");
+  return privateOutcome(form, "photoRemoved", { pathname: "/admin/gallery/private", query: { album } }, async () => {
+    const address = photoAddressOf(album, text(form, "photo"));
+    if (!address) throw new DomainError("NOT_FOUND", "no photograph has that address");
+    await deletePrivatePhoto(address);
+  });
+}
+
+/** A whole private album, with everything in it, and back to the list. */
+export async function deletePrivateAlbumAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
+  return privateOutcome(form, "privateAlbumDeleted", { pathname: "/admin/gallery/private" }, async () => {
+    const album = albumNameOf(text(form, "album"));
+    if (!album) throw new DomainError("NOT_FOUND", "no album has that name");
+    await deletePrivateAlbum(album);
+  });
+}
+
+/** Both of them: the Administrators' alone, and a refusal of Azure's in the log, for the page has no words for its reasons. */
+async function privateOutcome(
+  form: FormData,
+  saved: string,
+  href: { pathname: "/admin/gallery/private"; query?: { album: string } },
+  press: () => Promise<void>,
+): Promise<never> {
+  let outcome: { error?: string; saved?: string } = { saved };
+  try {
+    await requireStaffCapability(canKeepPrivatePhotos);
+    await press();
+  } catch (error) {
+    if (!isDomainError(error)) console.error("[private-photos] a deletion did not go through", error);
+    outcome = outcomeOf(error);
+  }
+  return backTo(getPathname({ locale: toLocale(form.get("uiLocale")), href }), outcome);
+}

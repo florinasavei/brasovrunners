@@ -42,9 +42,9 @@ describe("BR-REQ-101-01: the brand rasters are built from today's sources (§885
     from a slug that changed, fails here as a source changed without a rebuild does.
   */
   it("locks every file of the PR kit, named from the club's slug, and nothing else", () => {
-    const slug = (JSON.parse(readFileSync(path.join(ROOT, "club/club.json"), "utf8")) as { slug: string }).slug;
-    expect(Object.keys(committed.kit).sort()).toEqual(kitFiles(slug).map(({ name }: { name: string }) => `${KIT_DIR}/${name}`).sort());
-    expect(readdirSync(path.join(ROOT, KIT_DIR)).sort()).toEqual(kitFiles(slug).map(({ name }: { name: string }) => name).sort());
+    const { slug, logo } = JSON.parse(readFileSync(path.join(ROOT, "club/club.json"), "utf8")) as { slug: string; logo: { parts?: unknown[] } };
+    expect(Object.keys(committed.kit).sort()).toEqual(kitFiles(slug, logo.parts).map(({ name }: { name: string }) => `${KIT_DIR}/${name}`).sort());
+    expect(readdirSync(path.join(ROOT, KIT_DIR)).sort()).toEqual(kitFiles(slug, logo.parts).map(({ name }: { name: string }) => name).sort());
   });
 
   it("every file of the PR kit is the one the script wrote", () => {

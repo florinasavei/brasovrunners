@@ -15,7 +15,7 @@ const contactParagraph = (body: typeof privacyNoticeRo, marker: string) => {
 describe("§782 the notice's «Scrie-ne» paragraph", () => {
   it("ro: names both roads as the club's choice and no longer makes Mailgun a Gmail-only failover", () => {
     const p = contactParagraph(privacyNoticeRo, "Formularul de contact („Scrie-ne”)");
-    expect(p).toMatch(/prin Gmail-ul clubului sau prin serviciul de e-mail al clubului \(Mailgun, regiunea UE\), după cum alege clubul/);
+    expect(p).toMatch(/prin Gmail-ul clubului sau prin serviciul de e-mail al clubului \(Mailgun sau Microsoft Azure, în UE\), după cum alege clubul/);
     expect(p).toMatch(/iar dacă drumul ales nu merge, prin celălalt/);
     expect(p).not.toMatch(/dacă Gmail nu merge/);
     expect(p).toContain("{{relayQueue}}");
@@ -23,7 +23,7 @@ describe("§782 the notice's «Scrie-ne» paragraph", () => {
 
   it("en: names both roads as the club's choice and no longer makes Mailgun a Gmail-only failover", () => {
     const p = contactParagraph(privacyNoticeEn, "The contact form (\"Write to us\")");
-    expect(p).toMatch(/through the club's Gmail or through the club's email service \(Mailgun, EU region\), as the club chooses/);
+    expect(p).toMatch(/through the club's Gmail or through the club's email service \(Mailgun or Microsoft Azure, in the EU\), as the club chooses/);
     expect(p).toMatch(/and through the other if the chosen one is down/);
     expect(p).not.toMatch(/if Gmail is down/);
     expect(p).toContain("{{relayQueue}}");

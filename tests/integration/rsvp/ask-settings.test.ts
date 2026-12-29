@@ -430,7 +430,7 @@ describe("§823 the «Vii?» question's settings", () => {
       const { message, current } = await askedOfAnswerer();
       expect(message.text).toContain("Nu mă mai întreba la seria aceasta");
       expect(message.text).toContain("Don't ask me again for this series");
-      expect(message.text).toContain("ai răspuns „Vin!” la un eveniment anterior din aceeași serie");
+      expect(message.text).toContain("ai răspuns „Vin și eu!” la un eveniment anterior din aceeași serie");
       expect(await purposesOf(message.text)).toEqual(["RSVP_CONFIRM", "RSVP_REFUSE", "RSVP_WITHDRAW"]);
       // The answer row the question made, unconfirmed, at THIS date.
       expect(await rowsOf(current.id)).toEqual([expect.objectContaining({ canonicalEmail: "ana@example.test", confirmedAt: null, displayName: null })]);

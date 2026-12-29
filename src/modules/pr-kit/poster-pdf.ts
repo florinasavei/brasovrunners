@@ -3,7 +3,7 @@ import { shownAddress } from "./domain/kit";
 import { POSTER, POSTER_COLUMN, POSTER_FRAME, posterLayout } from "./domain/poster";
 import { A4_MM, mm } from "./domain/sheets";
 import { codeMatrix, drawCode, drawLogo, fittedSize, kitDocument, textLine, textWidth } from "./draw";
-import { readLogoVector } from "./logo-vector";
+import { kitLogoForPrint } from "./logo-vector";
 
 /** The poster's words, in its language, from the catalogue (`Admin.prKit.poster.*`). */
 export type PosterWords = { kicker: string; brand: string; lead: string; tab: string; scan: string };
@@ -20,7 +20,10 @@ const SPACING = { kicker: -0.3, brand: -0.6 } as const;
  */
 export async function renderYoutubePoster(input: { url: string; words: PosterWords; hashtags: readonly string[]; generatedAt: Date }): Promise<Buffer> {
   const { words } = input;
-  const vector = await readLogoVector("lockup", "primary");
+  // The kit's whole logo on paper (`kitLogoForPrint`), and the club's primary for the lines beside it.
+  const logo = await kitLogoForPrint();
+  const vector = logo.onPaper;
+  const logoInk = logo.ink;
   const { doc, finished } = await kitDocument({ title: `${CLUB_NAME} — YouTube`, generatedAt: input.generatedAt });
   const matrix = codeMatrix(input.url, "Q");
   const centre = A4_MM.width / 2;
@@ -43,7 +46,7 @@ export async function renderYoutubePoster(input: { url: string; words: PosterWor
     .lineWidth(mm(POSTER_FRAME.stroke))
     .stroke(PALETTE.primary);
 
-  drawLogo(doc, vector, layout.logo, PALETTE.primary);
+  drawLogo(doc, vector, layout.logo, logoInk);
   textLine(doc, words.kicker, { font: "bold", size: layout.kicker.size, baseline: layout.kicker.baseline, colour: PALETTE.kit.deep, centre, characterSpacing: SPACING.kicker });
 
   // YouTube's play button, in YouTube's own colours.

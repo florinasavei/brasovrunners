@@ -18,13 +18,34 @@ export type ClubWords = { readonly ro: string; readonly en: string };
 /** The one country the platform's laws, languages and currency are written for. */
 export type HomeCountry = "RO";
 
+/**
+ * A piece of the lockup on its own (§1119; the owner, 2026-12-17: «download just the runners, individual and combined and just the
+ * mountains»): the lockup's files without the elements whose ids `hides` names, framed by `viewBox`. `key` is the word its files carry.
+ */
+export type ClubLogoPart = { readonly key: string; readonly name: ClubWords; readonly hides: readonly string[]; readonly viewBox: string };
+
 /** One of the logo's two drawings: its files under `public/` and its intrinsic proportions. */
 export type ClubLogoFile = {
   readonly src: string;
   readonly onDark: string;
+  /** The white drawing on the primary, as the club approved it (its own accents kept): the «PR Kit»'s file on colour (§1098). Without it the kit lays `onDark` on the primary. */
+  readonly onPrimary?: string;
   readonly viewBox: string;
   readonly width: number;
   readonly height: number;
+  /**
+   * Where the drawing's ink lies inside `viewBox`, as a `viewBox` writes it: the file without the clear space it keeps
+   * around the drawing. The site header shows this much (`brand.ts#HEADER_LOGO_FRAME`, §1103); every file and every other
+   * place keeps the clear space. Left out, the header shows the whole file.
+   */
+  readonly ink?: string;
+  /**
+   * The small icons' drawing — the browser tab's `icon.svg` and `favicon.ico`, the phone's `apple-icon.png`, written by
+   * `yarn brand:assets` (`scripts/brand-kit.mjs#iconSvg`): the file without the groups whose ids `hides` names, framed by
+   * the square `viewBox`. Detail that is noise at 16 pixels: the owner, 2026-12-11, «just the runners and the mountain».
+   * Left out, the icons are the whole drawing.
+   */
+  readonly icon?: { readonly hides: readonly string[]; readonly viewBox: string };
 };
 
 export type ClubPlace = {
@@ -113,7 +134,14 @@ export type ClubConfig = {
   /** The club's confidential safety form's name in both languages. */
   readonly safetyProgramme: ClubWords;
   readonly palette: ClubPalette;
-  readonly logo: { readonly lockup: ClubLogoFile; readonly mark: ClubLogoFile };
+  readonly logo: {
+    readonly lockup: ClubLogoFile;
+    readonly mark: ClubLogoFile;
+    /** Where the «PR Kit» files of the club's logo before this one lie, frozen, under `public/` — folded on «PR Kit» as «V1» (§1098). */
+    readonly previousKit?: string;
+    /** Pieces of the lockup the «PR Kit» also hands out on their own (§1119): `scripts/brand-kit.mjs#partSvg`. Left out, none. */
+    readonly parts?: readonly ClubLogoPart[];
+  };
 };
 
 /**

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import messages from "@/../messages/ro.json";
 import en from "@/../messages/en.json";
 import { CLUB } from "@/club/config";
+import { iconSvg } from "../../../scripts/brand-kit.mjs";
 import { contrastRatio, MAX_CARD_STEP, relativeLuminance } from "@/modules/appearance/domain/tint-contrast";
 import {
   CALENDAR_IMAGE_THEMES,
@@ -38,13 +39,16 @@ import {
 import { cmapHas, sfntCmap } from "../../helpers/font-cmap";
 
 /**
- * The colour the club's logo file fills its drawing with (§885): `public/brand/logo.svg` states it once, as the
- * group's `fill:#rrggbb`. The palette's `primary` is held to it rather than to a pinned hex, so a club that
- * replaces both keeps this test, and a club that replaces one fails it.
+ * The colour the club's logo file draws with (§885): `public/brand/logo.svg` states one, as its fills and its lines
+ * (`fill="#rrggbb"`, `stroke="#rrggbb"`, or the same in a `style`). The palette's `primary` is held to it rather than to
+ * a pinned hex, so a club that replaces both keeps this test, and a club that replaces one fails it.
  */
 const LOGO_FILL = (() => {
-  const fills = new Set([...readFileSync(join(process.cwd(), "public", LOGO.lockup.src), "utf8").matchAll(/fill:(#[0-9a-fA-F]{6})/g)].map((match) => match[1].toLowerCase()));
-  expect(fills.size, "logo.svg states one fill colour").toBe(1);
+  const text = readFileSync(join(process.cwd(), "public", LOGO.lockup.src), "utf8");
+  const fills = new Set([...text.matchAll(/(?:fill|stroke)(?:="|\s*:\s*)(#[0-9a-fA-F]{6})/g)].map((match) => match[1].toLowerCase()));
+  // Black is the trail's, its waypoints' and the altitude's (the owner, 2026-12-17); the one other colour is the club's.
+  fills.delete("#000000");
+  expect(fills.size, "logo.svg states one colour besides the trail's black").toBe(1);
   return [...fills][0];
 })();
 
@@ -506,14 +510,18 @@ describe("the brand assets the theme points at exist", () => {
     });
   }
 
-  it("keeps the browser-tab icon identical to the lockup", () => {
-    // `src/app/icon.svg` is a Next file convention: nothing imports it, so a new lockup in
+  it("keeps the browser-tab icon the emblem's icon drawing (§1098)", () => {
+    // `src/app/icon.svg` is a Next file convention: nothing imports it, so a new logo in
     // public/brand/ leaves the old one in the tab and no compiler notices. This is the only
-    // thing that does.
-    const lockup = readFileSync(join(process.cwd(), "public", LOGO.lockup.src), "utf8");
-    const icon = readFileSync(join(process.cwd(), "src", "app", "icon.svg"), "utf8");
+    // thing that does. The emblem, not the whole logo: a tab is square, the lockup 3.4:1 —
+    // and only what `logo.mark.icon` keeps, in its square (the owner, 2026-12-11: «just the
+    // runners and the mountain»).
+    // Line endings aside: a Windows checkout writes either file with CRLF (`text=auto`), the script writes LF.
+    const emblem = readFileSync(join(process.cwd(), "public", LOGO.mark.src), "utf8").replace(/\r\n/g, "\n");
+    const icon = readFileSync(join(process.cwd(), "src", "app", "icon.svg"), "utf8").replace(/\r\n/g, "\n");
 
-    expect(icon).toBe(lockup);
+    expect(icon).toBe(iconSvg(emblem, LOGO.mark.icon));
+    for (const id of LOGO.mark.icon?.hides ?? []) expect(icon).not.toContain(`id="${id}"`);
   });
 
   it("names a fallback stack, so a missing webfont does not fall back to Times", () => {

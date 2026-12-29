@@ -1,6 +1,4 @@
-import type { Blob } from "node:buffer";
-import type { Stream } from "node:stream";
-import writeExcelFile, { type CellObject, type Feature, type SheetData } from "write-excel-file/node";
+import writeExcelFile, { type CellObject, type Feature, type FileContent, type SheetData } from "write-excel-file/node";
 import { columnLetters, type ColourRule } from "@/modules/registrations/sheet-colours";
 import { onClubClock, STAMP_FORMAT } from "@/modules/registrations/workbook";
 import { SHEET_FRAME, SHEET_TINT } from "@/theme/brand";
@@ -182,7 +180,7 @@ function rolesSheet(events: readonly VolunteerSheetEvent[], words: VolunteerShee
  * printed page — the two defined names Excel keeps for them. On «Pe roluri»: printed one page wide, its seven columns being
  * a report somebody hands round. The sheet's name is quoted as a formula quotes it, and escaped for the XML around it.
  */
-function sheetFeature(sheet: string, lastColumn: number, rowCount: number): Feature<Stream | Buffer | Blob> {
+function sheetFeature(sheet: string, lastColumn: number, rowCount: number): Feature<FileContent | string> {
   const quotedSheet = `'${sheet.replace(/'/g, "''").replace(/&/g, "&amp;").replace(/</g, "&lt;")}'`;
   const names =
     `<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">${quotedSheet}!$A$1:$${columnLetters(lastColumn)}$${rowCount + 1}</definedName>` +

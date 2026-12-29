@@ -38,6 +38,7 @@ const WALKED_DIRECTORIES = [
   "src/modules/contact",
   "src/modules/appearance",
   "src/modules/deadlines",
+  "src/modules/site-visits",
 ] as const;
 
 /** The server actions whose verbs are not services of their own: the events list's bulk bar. */
@@ -112,6 +113,12 @@ const WRITES: Record<string, Expected> = {
   "src/modules/content/faq/page-settings.ts#setFaqPagePublished": ["pages"],
   "src/modules/content/members/page-settings.ts#saveMembersText": ["pages"],
   "src/modules/content/members/page-settings.ts#setMembersPagePublished": ["pages"],
+  // «Despre noi» (§1063): read by its page, the menu, the sitemap and the old address's redirect, all under `pages`.
+  "src/modules/content/about/page-settings.ts#setAboutPagePublished": ["pages"],
+  "src/modules/content/about/page-settings.ts#saveAboutPage": ["pages"],
+  // «Statistici» (§1134): read by its page and by the footer of every other.
+  "src/modules/site-visits/statistics-settings.ts#setStatisticsPagePublished": ["pages"],
+  "src/modules/site-visits/reader.ts#readVisitsKept": { nothingPublic: "writes no row: it lets go of an answer kept in this server's memory" },
   // The members' discount codes (§552): read only in the members' zone, behind the account and per request
   // (§524, §549's per-request list), never through the public cache — so no public page shows one.
   "src/modules/content/member-codes/service.ts#createDiscountCode": MEMBERS_ZONE_ONLY,
@@ -194,6 +201,8 @@ const WRITES: Record<string, Expected> = {
   "src/modules/appearance/site-tint.ts#updateSiteTint": ["settings"],
   "src/modules/appearance/site-font-size.ts#updateSiteFontSize": ["settings"],
   "src/modules/appearance/site-look.ts#updateSiteLook": ["settings"],
+  // «Anunț fixat» (§1057): the notice at the top of «Alergări».
+  "src/modules/appearance/site-notice.ts#updateSiteNotice": ["settings"],
   // «Pagina principală» (§714): the root and every header (the logo's address).
   "src/modules/appearance/home-page.ts#updateHomePage": ["settings"],
   "src/modules/appearance/home-page.ts#changeStripPicture": ["settings"],

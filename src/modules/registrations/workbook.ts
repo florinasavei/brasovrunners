@@ -1,6 +1,4 @@
-import type { Blob } from "node:buffer";
-import type { Stream } from "node:stream";
-import writeExcelFile, { type Feature } from "write-excel-file/node";
+import writeExcelFile, { type Feature, type FileContent } from "write-excel-file/node";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import { toWallTimeInput } from "@/modules/events/domain/zoned-time";
 import type { RegistrationCsvRow } from "./csv";
@@ -234,7 +232,7 @@ function dataValidation(list: ListColumn, rowCount: number): string {
  *   goes before the first of those that is there and else at the end — `CT_Worksheet`'s order, which Excel repairs a
  *   file for when it is broken.
  */
-function sheetExtras(cached: ReadonlyMap<string, number>, list: ListColumn | undefined, rowCount: number): Feature<Stream | Buffer | Blob> {
+function sheetExtras(cached: ReadonlyMap<string, number>, list: ListColumn | undefined, rowCount: number): Feature<FileContent | string> {
   const validations = list && rowCount > 0 ? dataValidation(list, rowCount) : "";
   return {
     files: {

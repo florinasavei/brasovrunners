@@ -191,7 +191,7 @@ describe("§822 the event page's add-to-calendar links say «Vin!»", () => {
     for (const url of [links.google, links.outlook, links.outlookWork]) {
       expect(url).toBeDefined();
       const description = links.text(url!);
-      expectDoor(description, "Vin!", "/ro/events/alergarea-de-joi");
+      expectDoor(description, "Vin și eu!", "/ro/events/alergarea-de-joi");
       expect(description).toContain("2 vin până acum");
     }
     // The box says the same number, and the answers were read once for the whole page — the links' count and the card's share it.
@@ -217,7 +217,7 @@ describe("§822 the event page's add-to-calendar links say «Vin!»", () => {
     for (const url of [links.google, links.outlook, links.outlookWork]) {
       expect(url).toBeDefined();
       const description = links.text(url!);
-      expect(description).not.toContain("Vin!");
+      expect(description).not.toContain("Vin și eu!");
       expect(description).not.toContain("#vin");
       expect(description).not.toContain("vin până acum");
     }

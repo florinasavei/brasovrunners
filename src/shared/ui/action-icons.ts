@@ -41,6 +41,7 @@ import HourglassTopIcon from "@mui/icons-material/HourglassTop";
 import SpeedIcon from "@mui/icons-material/Speed";
 import HowToRegIcon from "@mui/icons-material/HowToReg";
 import ImageIcon from "@mui/icons-material/Image";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import LeaderboardIcon from "@mui/icons-material/Leaderboard";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import LockIcon from "@mui/icons-material/Lock";
@@ -75,16 +76,21 @@ import ScheduleIcon from "@mui/icons-material/Schedule";
 import ScreenRotationAltIcon from "@mui/icons-material/ScreenRotationAlt";
 import SearchIcon from "@mui/icons-material/Search";
 import SendIcon from "@mui/icons-material/Send";
+import ShowChartIcon from "@mui/icons-material/ShowChart";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import StarIcon from "@mui/icons-material/Star";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import StraightenIcon from "@mui/icons-material/Straighten";
 import StyleIcon from "@mui/icons-material/Style";
+import QueryStatsIcon from "@mui/icons-material/QueryStats";
 import SubjectIcon from "@mui/icons-material/Subject";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import TextRotationNoneIcon from "@mui/icons-material/TextRotationNone";
 import TimerIcon from "@mui/icons-material/Timer";
 import TranslateIcon from "@mui/icons-material/Translate";
+import TrendingDownIcon from "@mui/icons-material/TrendingDown";
+import TrendingFlatIcon from "@mui/icons-material/TrendingFlat";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import UndoIcon from "@mui/icons-material/Undo";
 import UploadIcon from "@mui/icons-material/Upload";
 import VerifiedIcon from "@mui/icons-material/Verified";
@@ -289,6 +295,10 @@ export type ActionIconName =
   | "volunteers"
   // «Unelte» (§926): the speed dial its public page wears, on its «Pagini» row and its «Ordinea meniului» entry.
   | "tools"
+  // «Despre noi» (§1063): the «i» of the page that says who the club is, on its «Pagini» tab and card and its «Ordinea meniului» entry.
+  | "about"
+  // «Statistici» (§1134): the line of the visits a day, as «Evoluția vizitelor» wears it, on its «Pagini» tab and card.
+  | "statistics"
   // «Cronometrare» (§986): «Start» — the flag an organizer drops at the gun — and «⏱ Finish», the stopwatch that keeps one
   // moment for the next number pressed when runners arrive in a bunch.
   | "raceStart"
@@ -298,7 +308,14 @@ export type ActionIconName =
   | "pickTime"
   // «PR Kit» (§1015): the tab's glyph — a brand's swatches and its brush, the club's look to take away; never the loudspeaker of
   // «Trimite un mesaj participanților», which is a message, nor the palette of «Aspect», which is the site's own settings.
-  | "prKit";
+  | "prKit"
+  // «SEO»: the tab's glyph — a chart under a magnifier, what Google's searches did with the site.
+  | "seo"
+  // «Schimbare» on «Site-ul în Google» (§1124): a total better than the period before, worse, or level — a trend's arrow
+  // rising, falling or flat, coloured by the page; never the plain arrows of «Mută mai sus / mai jos».
+  | "trendBetter"
+  | "trendWorse"
+  | "trendLevel";
 // No runner here: the public send buttons wear it through `SubmitButton`'s own `runner` flag,
 // because this table must never reach a public page (above).
 
@@ -396,6 +413,9 @@ export const ACTION_ICONS: Record<ActionIconName, ComponentType<SvgIconProps>> =
   signOut: LogoutIcon,
   moveUp: ArrowUpwardIcon,
   moveDown: ArrowDownwardIcon,
+  trendBetter: TrendingUpIcon,
+  trendWorse: TrendingDownIcon,
+  trendLevel: TrendingFlatIcon,
   goTo: ArrowOutwardIcon,
   guide: MenuBookIcon,
   boxes: ViewAgendaIcon,
@@ -410,8 +430,11 @@ export const ACTION_ICONS: Record<ActionIconName, ComponentType<SvgIconProps>> =
   // «Voluntari» (§839): the heart in the hand the event card's «Voluntari» box wears, so the tab and the box read as one subject.
   volunteers: VolunteerActivismIcon,
   tools: SpeedIcon,
+  about: InfoOutlinedIcon,
+  statistics: ShowChartIcon,
   raceStart: FlagIcon,
   keepTime: TimerIcon,
   pickTime: ScheduleIcon,
   prKit: StyleIcon,
+  seo: QueryStatsIcon,
 };

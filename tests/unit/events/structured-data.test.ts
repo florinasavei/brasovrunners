@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { PublicEvent } from "@/modules/events/repository";
 import {
@@ -5,7 +7,10 @@ import {
   sportsEventJsonLd,
   sportsOrganizationJsonLd,
   toOffsetIsoString,
+  webSiteJsonLd,
 } from "@/modules/events/structured-data";
+import { env } from "@/shared/config/env";
+import { CLUB_SHORT_NAME } from "@/theme/brand";
 
 /**
  * BR-REQ-052-02 — structured data.
@@ -268,10 +273,35 @@ describe("BR-REQ-052-02 criterion 2 SportsEvent", () => {
     expect(block.organizer["@id"]).toBe(parsed(sportsOrganizationJsonLd("Brașov Runners", LISTING))["@id"]);
   });
 
+  /*
+    Search Console, 2026-12-13, on the race's page: a valid Events result with two warnings, «Missing field "url"» (the
+    organizer's) and «Missing field "performer"». The club's entry names its listing in the page's language, and the club is the
+    performer — its own entry, never a participant (criterion 6).
+  */
+  it("names the club's listing as the organizer's url and the club as the performer, in the page's language", () => {
+    const ro = parsed(sportsEventJsonLd(baseEvent(), URL, "Brașov Runners", [], "ro"));
+    expect(ro.organizer.url).toBe(`${clubId().replace(/\/#organization$/, "")}/ro/evenimente`);
+    expect(ro.performer).toEqual(ro.organizer);
+    expect(ro.performer["@id"]).toBe(clubId());
+    const en = parsed(sportsEventJsonLd(baseEvent(), URL, "Brașov Runners", [], "en"));
+    expect(en.organizer.url).toBe(`${clubId().replace(/\/#organization$/, "")}/en/events`);
+    // Without the page's language, no address is guessed for it.
+    expect(parsed(sportsEventJsonLd(baseEvent(), URL, "Brașov Runners")).organizer.url).toBeUndefined();
+  });
+
   it("names the listing as the club's url, never the bare base that redirects (§342)", () => {
     const block = parsed(sportsOrganizationJsonLd("Brașov Runners", LISTING));
     expect(block.url).toBe(LISTING);
     expect(block.url).not.toBe(clubId().replace(/\/#organization$/, ""));
+  });
+
+  it("names the club's logo: the 180-pixel apple-icon, opaque, under APP_BASE_URL (BR-REQ-052-02, BR-REQ-101-02)", () => {
+    const block = parsed(sportsOrganizationJsonLd("Brașov Runners", LISTING));
+    expect(block.logo).toBe(`${clubId().replace(/\/#organization$/, "")}/apple-icon.png`);
+    // The file Next serves at that address (`yarn brand:assets`): a PNG's IHDR holds the width, the height and the
+    // colour type — 2, RGB without alpha, since iOS paints a transparent corner black.
+    const png = readFileSync(path.join(process.cwd(), "src/app/apple-icon.png"));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20), png[25]]).toEqual([180, 180, 2]);
   });
 
   it("includes a postal address on the location", () => {
@@ -286,6 +316,28 @@ describe("BR-REQ-052-02 criterion 2 SportsEvent", () => {
   it("omits streetAddress rather than emitting null when there is no address", () => {
     const block = parsed(sportsEventJsonLd(baseEvent({ locationAddress: null }), URL, "Brașov Runners"));
     expect("streetAddress" in block.location.address).toBe(false);
+  });
+});
+
+describe("BR-REQ-052-02 criterion 1 the site's own name (§1147)", () => {
+  it("is the club's, at the domain's root, with the short name and the domain to fall back to", () => {
+    const { hostname } = new globalThis.URL(env.APP_BASE_URL);
+    expect(parsed(webSiteJsonLd("Brașov Runners"))).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": `${env.APP_BASE_URL}/#website`,
+      name: "Brașov Runners",
+      alternateName: [CLUB_SHORT_NAME, hostname],
+      // The root and nothing after it: a search engine takes a site's name from no other address.
+      url: `${new globalThis.URL(env.APP_BASE_URL).origin}/`,
+      publisher: { "@id": clubId() },
+    });
+  });
+
+  it("is on the two pages the root can lead to, the listing and the home page", () => {
+    for (const page of ["events/page.tsx", "page.tsx"]) {
+      expect(readFileSync(path.join("src/app/[locale]", page), "utf8"), page).toContain("<JsonLd data={webSiteJsonLd(CLUB_NAME)} />");
+    }
   });
 });
 

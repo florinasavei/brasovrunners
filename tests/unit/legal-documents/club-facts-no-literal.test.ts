@@ -10,6 +10,7 @@ import {
   CLUB_FACT_VARIABLES,
   clubFactValuesFromEnvFile,
   knownClubFactValues,
+  mayCarryClubFact,
 } from "../../../scripts/club-facts-values.mjs";
 
 /**
@@ -92,11 +93,20 @@ describe("§565 no legal fact of the club's is a literal in the repository", () 
     const found: string[] = [];
     for (const [name, value] of knownValues()) {
       for (const file of files) {
+        if (mayCarryClubFact(path.relative(ROOT, file), name)) continue;
         if (readFileSync(file, "utf8").includes(value)) found.push(`${path.relative(ROOT, file)} carries ${name}`);
       }
     }
     // The variable's name, never its value: this output is read in a public CI log.
     expect(found).toEqual([]);
+  });
+
+  it("lets only README.md and LICENSE name the association and its CIF, never its registered address", () => {
+    expect(mayCarryClubFact("README.md", "CLUB_LEGAL_NAME")).toBe(true);
+    expect(mayCarryClubFact("LICENSE", "CLUB_REGISTRATION_NUMBER")).toBe(true);
+    expect(mayCarryClubFact("README.md", "CLUB_REGISTERED_ADDRESS")).toBe(false);
+    expect(mayCarryClubFact("docs/DEVELOPMENT.md", "CLUB_LEGAL_NAME")).toBe(false);
+    expect(mayCarryClubFact("src/shared/ui/ClubIdentity.tsx", "CLUB_REGISTRATION_NUMBER")).toBe(false);
   });
 
   it("composes the identity from the variables and the site's one name, never from a typed value", () => {

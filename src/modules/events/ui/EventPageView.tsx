@@ -61,13 +61,17 @@ import GlyphChip from "./GlyphChip";
 import { SURFACE_GLYPH, TYPE_GLYPH } from "./glyphs";
 import PartnerOverline from "./PartnerOverline";
 import RegistrationCta from "./RegistrationCta";
+import JoinButtons from "./JoinButtons";
+import NextRunCallout, { type NextRun } from "./NextRunCallout";
 import type { PreviewDoor } from "./registration-door";
 import ShareLinks from "./ShareLinks";
 import EventFeedbackButton from "@/modules/feedback/ui/EventFeedbackButton";
 import ResultsSection from "@/modules/results/ui/ResultsSection";
 import { readEventResultsForPage } from "@/modules/results/public-page";
+import { albumsOfEvent } from "@/modules/content/gallery/repository";
 import { cachedPublishedAlbums } from "@/modules/public-cache/reads";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
+import { readDeclarationDoors } from "@/modules/group-run-declarations/doors";
 import AlbumGrid from "@/app/[locale]/gallery/AlbumGrid";
 import EventTabs, { type EventTabLinks, EventTabPanel } from "./EventTabs";
 import StartList from "./StartList";
@@ -84,7 +88,7 @@ export type EventPageVisit = {
   /** When the render a corrected address is timed from was made (§146). */
   interestRenderedAt: Date;
   /**
-   * «Confirmă prezența (opțional)» (§811, «Vin!» part 1): whether the page offers the answer — `rsvpOffered`, decided by the page from the one rule — and
+   * «Confirmă prezența» (§811, «Vin!» part 1): whether the page offers the answer — `rsvpOffered`, decided by the page from the one rule — and
    * how the typed form answered (`?vin=`). Absent in the preview before saving (§579): it takes an address and reads the public cache.
    */
   rsvpBox?: boolean;
@@ -106,6 +110,8 @@ export type EventPageVisit = {
   volunteersList?: { offerOpen: boolean } | null;
   /** The raffle's sign-up is open (§984): one calm link to its own page. A visit's page only, like the volunteers' callout. */
   raffle?: boolean;
+  /** «Următoarea alergare» (§1140): what a passed event's page leads to, decided by the page (`nextAfter`); null while it has not passed or nothing is ahead. */
+  nextRun?: NextRun | null;
 };
 
 /**
@@ -174,6 +180,7 @@ export default async function EventPageView({
 }) {
   const previewDoor = preview?.door;
   const t = await getTranslations("Event");
+  const replacedBySlug = event.replacedBySlug;
   // Each kind of link's own word in this language (§332), for the route section and "Linkuri și fișiere" alike.
   const linkKindLabels = Object.fromEntries(EVENT_LINK_KINDS.map((kind) => [kind, t(`links.kinds.${kind}`)])) as Record<EventLinkKind, string>;
   const dated = datedOrNull(event);
@@ -186,6 +193,14 @@ export default async function EventPageView({
     links, which read the same entry, say the same thing.
   */
   const rsvpsRead = visit?.rsvpBox && !membersOnly ? await readRsvpsOf(event.id) : undefined;
+  // «Vin!» and «Semnează declarația» at the top (§1094): the box's own condition, and the declaration offer's (none while away). Not
+  // for a visit from the signer's own link (§523): the offer below says what that link's declaration is, and whether to sign again.
+  const joinGoing = Boolean(visit?.rsvpBox && !membersOnly);
+  const joinDeclaration =
+    dated !== null &&
+    visit !== undefined &&
+    !visit.declaratie &&
+    (await readOrWhileAway(() => readDeclarationDoors([dated], locale, now), new Set<string>())).has(dated.id);
   const coming = rsvpsRead ? new Map([[event.id, rsvpsRead.count]]) : undefined;
   const calendarEntry = dated ? toCalendarEvent(dated, locale, now, coming ? { coming } : {}) : null;
   /*
@@ -206,13 +221,13 @@ export default async function EventPageView({
       : null;
   /*
     The tabs (§1049): «Clasament» once the published results have a row — the section's own read (`readEventResultsForPage`, the public
-    cache, so the section below reads it again for nothing) —, «Galerie foto» with a published album of this event (the gallery's own
-    cached list, filtered here). A visit's page only, never a members' event (§552) or the preview before saving (§579); while the
+    cache, so the section below reads it again for nothing) —, «Galerie foto» with a published album of this event or of another date of
+    its series (§1144, `albumsOfEvent`: the gallery's own cached list, filtered here). A visit's page only, never a members' event (§552) or the preview before saving (§579); while the
     database is away, neither.
   */
   const resultsTab =
     dated && !membersOnly && visit ? ((await readOrWhileAway(() => readEventResultsForPage(dated, now), null))?.rows.length ?? 0) > 0 : false;
-  const albums = visit && !membersOnly ? (await readOrWhileAway(() => cachedPublishedAlbums(locale), [])).filter((album) => album.eventId === event.id) : [];
+  const albums = visit && !membersOnly ? albumsOfEvent(await readOrWhileAway(() => cachedPublishedAlbums(locale), []), event) : [];
   const tabs: EventTabLinks = [
     { key: "descriere", label: t("tabs.descriere") },
     ...(resultsTab ? [{ key: "clasament" as const, label: t("tabs.clasament") }] : []),
@@ -240,6 +255,16 @@ export default async function EventPageView({
       {event.eventStatus === "CANCELLED" && (
         <Alert severity="error" sx={{ mb: { xs: DENSITY.gapSm, sm: 3 } }}>
           {t("cancelledNotice")}
+          {/* «Înlocuit de» (§1094): the event held in its place, one press away — published in this language, or not said. */}
+          {replacedBySlug && event.replacedByTitle && (
+            <>
+              {" "}
+              {t.rich("replacedNotice", {
+                title: event.replacedByTitle,
+                link: (chunks) => <Link href={{ pathname: "/events/[slug]", params: { slug: replacedBySlug } }}>{chunks}</Link>,
+              })}
+            </>
+          )}
         </Alert>
       )}
       {/* The race is over (§82): said in words, and registration hides itself below. */}
@@ -248,6 +273,8 @@ export default async function EventPageView({
           {t("completedNotice")}
         </Alert>
       )}
+      {/* «Următoarea alergare» (§1140): on a passed event's page, first: the reader came too late for this one. */}
+      {visit?.nextRun && <NextRunCallout event={visit.nextRun} locale={locale} />}
       {/* «Spune-ne cum a fost» once it is over (§676), under the line that says so; a visit's page only —
           the preview before saving reads no public cache. Never on a members' event (§552): the form's
           picker and title are public, so it would open on «Altceva» and the club would lose the event. */}
@@ -292,7 +319,7 @@ export default async function EventPageView({
       {/*
         «Descriere | Clasament | Galerie foto» (§1049; the owner, 2026-11-22: «aici vreau așa: tab-uri: Descriere, Clasament și Galerie
         Foto»): everything below the title is «Descriere», the tab the page opens on; «Clasament» only once the published results have
-        a row, «Galerie foto» only with a published album of this event — the album's card, a link to its page. With the description
+        a row, «Galerie foto» only with a published album of this event or of its series (§1144) — the album's card, a link to its page. With the description
         alone there is no row of tabs and the page is as it was.
       */}
       <EventTabs tabs={tabs}>
@@ -313,6 +340,8 @@ export default async function EventPageView({
           {/* The way in to the registration lifecycle, or the sentence saying why there is none. */}
           {/* In the preview before saving (§579) the draft's door, its button disabled. */}
           <RegistrationCta event={event} now={now} previewDoor={previewDoor} />
+          {/* «Vin!» and «Semnează declarația» where a race's «Înscrie-te» stands (§1094): a run with no registration offers them here. */}
+          <JoinButtons slug={slug} locale={locale} going={joinGoing} declaration={joinDeclaration} />
 
           {/* «Cine vine (N)» of a race (§32, §250; moved up by §825 — the owner, 2026-10-19: «am citit în „zig-zag" și am sărit peste secțiune»): the public
               list, right under the registration card — it was under «Condiții de participare», near the bottom. (A turn-up event's two bars are the last thing on the page, since 2026-10-20.)
@@ -520,12 +549,13 @@ export default async function EventPageView({
 
           {/* «Clasament» (§809, race results part 2), under `#clasament`, after the participation rules (the start list is above, since §825): a race's published results, and
               nothing at all — no heading, no «în curând» — unless the Administrator published them, the notice and the terms in force
-              describe them, the race has started and the public list's period is not over (`readEventResultsForPage`). The same three
+              describe them, the race has started and the public list's period is not over — or, past it, the notice keeps the ranking by
+              race number (§1153) — (`readEventResultsForPage`). The same three
               conditions as the list above, and not in the preview before saving (§579): a draft has no results, and the section reads
               the public cache. Nor a members' event (§552): the results are a public disclosure, and this page is not public. */}
           {/* «Clasament» moved up, right under the title (§1031). */}
 
-          {/* «Confirmă prezența (opțional)» (§811) and «Cine vine (N)» — `#vin` and `#cine-vine`, two closed bars together, the LAST thing on the
+          {/* «Confirmă prezența» (§811) and «Cine vine (N)» — `#vin` and `#cine-vine`, two closed bars together, the LAST thing on the
               event page (§825 amended; the owner, 2026-10-20: «adică trebuie să fie ultima chestie de pe site»): after the route, the checkpoints,
               the links, the programme, the volunteers, «Condiții de participare» and the results, whatever the event fills in — just before the
               footer. Only while the page decided the answer is offered (`rsvpOffered`), and never in the preview before saving (§579) or on a
@@ -533,7 +563,7 @@ export default async function EventPageView({
               their anchors, wherever they stand. */}
           {visit?.rsvpBox && !membersOnly && (
             <>
-              <RsvpBox locale={locale} slug={slug} eventId={event.id} renderedAt={visit.rsvpRenderedAt ?? now} outcome={visit.rsvpOutcome ?? null} rsvps={rsvpsRead} />
+              <RsvpBox locale={locale} slug={slug} eventId={event.id} renderedAt={visit.rsvpRenderedAt ?? now} outcome={visit.rsvpOutcome ?? null} rsvps={rsvpsRead} declaration={joinDeclaration} />
               <RsvpCount eventId={event.id} rsvps={rsvpsRead} />
             </>
           )}

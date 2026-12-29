@@ -8,6 +8,8 @@ import { hasLocale } from "next-intl";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import EventCard from "@/modules/events/ui/EventCard";
+import ArrivalScroll from "@/shared/ui/ArrivalScroll";
+import { RUNS_ID } from "@/shared/ui/arrival-scroll";
 import ListingCard from "@/modules/events/ui/ListingCard";
 import { forecastsForEvents } from "@/modules/weather/source";
 import { groupSeries, seriesLookup } from "@/modules/events/domain/series";
@@ -29,19 +31,22 @@ import { readRegistrationDoors } from "@/modules/events/ui/registration-door";
 import ListingFilterPanel from "@/modules/events/ui/ListingFilterPanel";
 import { readWithLastGood } from "@/modules/resilience/last-good";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
+import { resultsLeadEndsAt } from "@/modules/results/domain/results-open";
 import { eventsWithResultsChip } from "@/modules/results/public-page";
 import { readPublicComing } from "@/modules/rsvp/public-page";
+import { readDeclarationDoors } from "@/modules/group-run-declarations/doors";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import { nextWallMidnight } from "@/modules/events/domain/page-clock";
 import { holdPageUntil } from "@/modules/public-cache/page-lifetime";
 import LastGoodNotice from "@/modules/resilience/ui/LastGoodNotice";
-import { sportsOrganizationJsonLd } from "@/modules/events/structured-data";
+import { sportsOrganizationJsonLd, webSiteJsonLd } from "@/modules/events/structured-data";
 import { pageAlternates, staticRouteUrl, staticRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
 import JsonLd from "@/shared/ui/JsonLd";
-import Wordmark from "@/shared/ui/Wordmark";
 import type { listUpcomingEvents, PublicEvent, PublicEventPage } from "@/modules/events/repository";
-import { cachedDeadlines, cachedLatestPastEvent, cachedPastEvents, cachedPublishedAlbums, cachedUndatedEvents, cachedUpcomingEvents } from "@/modules/public-cache/reads";
+import { cachedDeadlines, cachedLatestPastEvent, cachedPastEvents, cachedPublishedAlbums, cachedSiteNotice, cachedUndatedEvents, cachedUpcomingEvents } from "@/modules/public-cache/reads";
+import { noticeIn } from "@/modules/appearance/domain/site-notice";
+import SiteNotice from "@/shared/ui/SiteNotice";
 import { albumSlugsByEvent } from "@/modules/content/gallery/repository";
 
 import type { CalendarLayout } from "@/modules/events/ui/EventCalendar";
@@ -111,8 +116,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Events" });
   return {
-    title: t("title"),
-    description: t("intro"),
+    // What a search result says, apart from the page's own heading and intro: the club's front page in effect while the home
+    // page is off, so it names the city and the words people search for (club/messages, Search Console 2026-12-13).
+    title: t("searchResult.title"),
+    description: t("searchResult.description"),
     alternates: pageAlternates(locale, staticRouteUrls(env.APP_BASE_URL, "/events")),
   };
 }
@@ -192,10 +199,13 @@ export default async function EventsPage({ params, query: asked }: Props) {
   // «Clasament» (§809, race results part 2): which of these races have results on show, worked out once for the page from the cached
   // gates and the rows' own columns — no query per card — and nothing at all while the database is away.
   const withResults = await readOrWhileAway(() => eventsWithResultsChip([...events, ...pastRows], now), new Set<string>());
-  const resultsFirst = pastRows.filter((event) => withResults.has(event.id) && !events.some((shown) => shown.id === event.id));
-  // «Album foto» (§1039): each event's published album, from the gallery's one cached read — the navigation's «Galerie» reads it on every
+  // It leads for a week after the race (§1092), then it is in «Alergări trecute» with its chip: the page is made again when the week ends.
+  const leading = pastRows.filter((event) => withResults.has(event.id) && !events.some((shown) => shown.id === event.id));
+  await holdPageUntil(leading.map(resultsLeadEndsAt), now);
+  const resultsFirst = leading.filter((event) => now.getTime() < resultsLeadEndsAt(event).getTime());
+  // «Album foto» (§1039): each event's published album or its series' (§1144), from the gallery's one cached read — the navigation's «Galerie» reads it on every
   // page already — and nothing while the database is away.
-  const albums = await readOrWhileAway(async () => albumSlugsByEvent(await cachedPublishedAlbums(locale)), new Map<string, string>());
+  const albums = await readOrWhileAway(async () => albumSlugsByEvent(await cachedPublishedAlbums(locale), [...events, ...pastRows]), new Map<string, string>());
   /*
     «N vin» (§815): how many confirmed they come, for the events ahead whose page offers the answer — worked out once
     for the page from the cached notice flag and the one cached count read, never per card, and nothing read at all while no event
@@ -204,9 +214,14 @@ export default async function EventsPage({ params, query: asked }: Props) {
     Nothing while the database is away: a chip is not worth a page.
   */
   const coming = await readOrWhileAway(() => readPublicComing(events, now), new Map<string, number>());
+  // «Semnează declarația» on the cards (§1094): the runs whose page draws the signing button, once for the page; none while away.
+  const declarationDoors = await readOrWhileAway(() => readDeclarationDoors(events, locale, now), new Set<string>());
   // The undated section under the cards, narrowed by the same filters: when it shows something, a
   // filter that empties the dated cards is not "nothing to show".
   const undatedShown = undatedRows.filter((event) => matchesListingFilter(event, filter, facts));
+  // «Anunț fixat» (§1057): the club's notice in this page's language, from the public cache — nothing while it is off.
+  const noticeSetting = await cachedSiteNotice();
+  const notice = noticeIn(noticeSetting, locale);
 
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
@@ -214,12 +229,13 @@ export default async function EventsPage({ params, query: asked }: Props) {
         BR-REQ-052-02 criterion 1 asks the homepage to carry one SportsOrganization block, and
         this page is now the homepage — the site root redirects here. Incomplete by design:
         logo and sameAs are absent until the club supplies them. See structured-data.ts.
+        Then the site's own name, which Google reads on the page the root leads to (§1147).
       */}
       <JsonLd data={sportsOrganizationJsonLd(CLUB_NAME,staticRouteUrl(env.APP_BASE_URL, "/events", locale))} />
+      <JsonLd data={webSiteJsonLd(CLUB_NAME)} />
 
-      {/* The kit-face wordmark — moved here out of the header (`BR-V1.32`), and since 2026-09-22
-          also at the head of the calendar and the contact page (`DECISIONS.md` §292). `shared/ui/Wordmark` says where it may appear. */}
-      <Wordmark />
+      {/* «Anunț fixat» (§1057): the club's notice first, under its name and before the runs (the owner: «Vreau să fie pe pagina de alergări»). */}
+      {notice && <SiteNotice title={notice.title} body={notice.body} open={noticeSetting.open} />}
 
       {/* Says so when what follows is the last copy rather than today's (§281). */}
       <LastGoodNotice read={read} />
@@ -251,7 +267,7 @@ export default async function EventsPage({ params, query: asked }: Props) {
 
       {/* «Clasament» first (§1031): a past race whose results are on show leads the page — in the cards' own grid, the first card of its
           row (§1045 — the owner: «să rămână primul … dar pe același rând ca și celelalte»), never a grid of its own pressed against it. */}
-      <ListingBody leading={resultsFirst} events={events} hasUpcoming={hasUpcoming} filter={filter} facts={facts} now={now} undatedBelow={undatedShown.length > 0} withResults={withResults} coming={coming} albums={albums} />
+      <ListingBody leading={resultsFirst} events={events} hasUpcoming={hasUpcoming} filter={filter} facts={facts} now={now} undatedBelow={undatedShown.length > 0} withResults={withResults} coming={coming} declarationDoors={declarationDoors} albums={albums} />
 
       {/* The events whose date is to be announced (§533): under the dated ones, never in a month. */}
       <UndatedEvents rows={undatedShown} now={now} />
@@ -274,6 +290,9 @@ export default async function EventsPage({ params, query: asked }: Props) {
           Nonprofits refused to tie the association to the domain while the listing showed them only in the
           closed footer fold. */}
       <ClubIdentity place="home" />
+
+      {/* A phone glides down to the first card (§1139); the notice, the title and «Filtre» are one swipe up. */}
+      <ArrivalScroll target={RUNS_ID} on={activeFilterCount(filter) + activeFilterCount(pastFilter) === 0} />
     </Container>
   );
 }
@@ -436,6 +455,7 @@ async function ListingBody({
   undatedBelow = false,
   withResults,
   coming,
+  declarationDoors,
   albums,
 }: Listing & {
   /** Past races whose results are on show (§1031): the first cards of the grid, each wearing «Vezi clasamentul». */
@@ -448,9 +468,11 @@ async function ListingBody({
   undatedBelow?: boolean;
   /** The races whose «Clasament» is on show (§809): between seasons the last race is an ordinary card, and wears the chip. */
   withResults: ReadonlySet<string>;
-  /** «N vin» (§815): the events ahead whose page offers «Confirmă prezența (opțional)», with how many confirmed they come. */
+  /** «N vin» (§815): the events ahead whose page offers «Confirmă prezența», with how many confirmed they come. */
   coming: ReadonlyMap<string, number>;
-  /** «Album foto» (§1039): each event's published album slug (`albumSlugsByEvent`). */
+  /** «Semnează declarația» (§1094): the runs ahead whose page draws the signing button now (`readDeclarationDoors`). */
+  declarationDoors: ReadonlySet<string>;
+  /** «Album foto» (§1039): the slug of each event's published album, or its series' (`albumSlugsByEvent`). */
   albums: ReadonlyMap<string, string>;
 }) {
   const t = await getTranslations("Events");
@@ -494,7 +516,7 @@ async function ListingBody({
   const offset = (featured ? 1 : 0) + leading.length;
 
   return (
-    <Box component="ul" sx={CARD_GRID_SX} data-testid="listing-cards">
+    <Box component="ul" sx={CARD_GRID_SX} data-testid="listing-cards" id={RUNS_ID}>
       {leading.map((event, index) => (
         <EventCard key={event.id} event={event} index={index} now={now} resultsChip albumSlug={albums.get(event.id)} />
       ))}
@@ -508,6 +530,8 @@ async function ListingBody({
           seriesDates={seriesOf(featured)}
           comingCount={coming.get(featured.id) ?? 0}
           albumSlug={albums.get(featured.id)}
+          offersGoing={coming.has(featured.id)}
+          offersDeclaration={declarationDoors.has(featured.id)}
         />
       )}
       {/* A series is the series card, a single date the event's (§113, §366): one component, the one the home page draws (§726). */}
@@ -521,7 +545,10 @@ async function ListingBody({
           seriesDates={seriesOf(series.members[0])}
           resultsChip={series.members.length === 1 && withResults.has(series.members[0].id)}
           comingCount={series.members.length === 1 ? (coming.get(series.members[0].id) ?? 0) : 0}
-          albumSlug={series.members.length === 1 ? albums.get(series.members[0].id) : undefined}
+          albumSlug={albums.get(series.members[0].id)}
+          // «Vin!» and «Semnează declarația» (§1094): for the date the card shows — a series card's first, the one ahead.
+          offersGoing={coming.has(series.members[0].id)}
+          offersDeclaration={declarationDoors.has(series.members[0].id)}
         />
       ))}
     </Box>

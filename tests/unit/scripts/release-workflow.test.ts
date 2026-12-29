@@ -80,7 +80,7 @@ describe("§535 release.yml — the token and what a person typed", () => {
     // Contents stay read: every push, merge and approval goes through SHIP_TOKEN (§658).
     expect(workflow).not.toMatch(/contents: write|actions: write|deployments: write/);
     expect(workflow).toContain("GH_TOKEN: ${{ secrets.SHIP_TOKEN }}");
-    expect(workflow).toMatch(/uses: actions\/checkout@v4\n {8}with:\n(?: {10}.*\n)*? {10}token: \$\{\{ secrets\.SHIP_TOKEN \}\}\n/);
+    expect(workflow).toMatch(/uses: actions\/checkout@v7\n {8}with:\n(?: {10}.*\n)*? {10}token: \$\{\{ secrets\.SHIP_TOKEN \}\}\n/);
     expect(steps).toContain('[ -n "$GH_TOKEN" ] || missing="$missing the secret SHIP_TOKEN;"');
     expect(workflow).toContain("SHIP_PRODUCTION_URL: ${{ vars.SHIP_PRODUCTION_URL }}");
   });

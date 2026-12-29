@@ -94,6 +94,8 @@ const ICONS: Record<AdminSection, ComponentType<SvgIconProps>> = {
   // The list, not the person with the tick: that is checking a runner in, a verb the desk and
   // the registration's "⋮" wear, and a tab must not look like one of its own verbs (§318).
   registrations: ListAltIcon,
+  // «Declarații» (§1157): the pen of «Ziua cursei» → «Declarații», asked of the registry by name (§318).
+  declarations: ACTION_ICONS.declaration,
   // «Voluntari» (§839): the heart in the hand the event card's «Voluntari» box wears, asked of the registry by name (§318) — the panel table is the server's alone.
   volunteers: ACTION_ICONS.volunteers,
   tasks: ChecklistIcon,
@@ -107,6 +109,8 @@ const ICONS: Record<AdminSection, ComponentType<SvgIconProps>> = {
   staff: GroupIcon,
   // «PR Kit» (§1015): the swatches and the brush of a brand's kit, asked of the registry by name (§318).
   prKit: ACTION_ICONS.prKit,
+  // «SEO»: a chart under a magnifier, asked of the registry by name (§318).
+  seo: ACTION_ICONS.seo,
 };
 
 /**
@@ -224,7 +228,8 @@ export default function AdminTabs({ items }: { items: readonly AdminTab[] }) {
             iconPosition="start"
             component="a"
             href={item.href}
-            sx={{ minHeight: 44, textTransform: "none" }}
+            // 12 px a side, not MUI's 16 (§1157): sixteen sections fit a laptop's window as fifteen did, and a 360 px phone draws the first three.
+            sx={{ minHeight: 44, px: 1.5, textTransform: "none" }}
           />
         );
       })}

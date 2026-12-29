@@ -26,9 +26,11 @@ const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * The choices the upstream club's `legal.json` makes, as its sentences say them — matched as written, case and all:
- * the platform's own example of a masked address («an…@gmail.com») is not the club's mailbox.
+ * the platform's own example of a masked address («an…@gmail.com») is not the club's mailbox. «Gmail» is the choice of the
+ * club's mailbox, never «Google Ireland» alone: since §1111 the platform's own paragraph on the Google Ads tag names
+ * Google Ireland Ltd. as who receives it, in every fork's notice, as Turnstile's names Cloudflare.
  */
-const UPSTREAM_CHOICES = ["Gmail", "Google Ireland", "Facebook, Instagram", "premii în bani", "prize money", "responsabil cu protecția datelor", "data protection officer"];
+const UPSTREAM_CHOICES = ["Gmail", "Facebook, Instagram", "premii în bani", "prize money", "responsabil cu protecția datelor", "data protection officer"];
 
 /**
  * The upstream words a text says: its identity as whole words (folded), its choices as written. A merge field's name

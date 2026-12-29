@@ -10,8 +10,8 @@ import { useState } from "react";
 import GlyphButton from "@/shared/ui/GlyphButton";
 import { CHECKBOX_TAP_TARGET } from "@/shared/ui/tap-target";
 
-/** One download under a tile: its address, its button's word, and the whole name a screen reader hears. */
-export type LogoDownload = { format: "svg" | "png" | "pdf"; href: string; text: string; label: string };
+/** One download under a tile: its address, its button's word, the whole name a screen reader hears, and the name a static file is saved under. */
+export type LogoDownload = { format: "svg" | "png" | "pdf"; href: string; text: string; label: string; download?: string };
 
 /** What a tile shows on one ground: its name, the picture, the colour behind the picture (null: the checkerboard), the files. */
 export type LogoTileFace = { name: string; preview: string; ground: string | null; downloads: LogoDownload[] };
@@ -46,6 +46,7 @@ export default function LogoTile({
   ink,
   face,
   onPrimary,
+  mono,
   startOnPrimary = false,
 }: {
   shape: string;
@@ -53,13 +54,28 @@ export default function LogoTile({
   face: LogoTileFace;
   /** The same tile on the club's colour, and the tick's words: the white ink only. */
   onPrimary?: { face: LogoTileFace; tick: string };
-  /** The tick's state on arrival: unticked on the page; a test draws the ticked tile with it. */
+  /**
+   * The same tile in one colour (§1120; the owner, 2026-12-18: «for each logo I must be able to choose between monochrome and these
+   * colors variations») — on its own ground and, for the white, on the club's colour — and the tick's words. Unticked on arrival:
+   * the logo as the club drew it. Every ink but the black, which is one colour already.
+   */
+  mono?: { face: LogoTileFace; onPrimary?: LogoTileFace; tick: string };
+  /** The tick's state on arrival: unticked unless asked; «PR Kit» asks, ticked on arrival (§1100). */
   startOnPrimary?: boolean;
 }) {
   const [ticked, setTicked] = useState(startOnPrimary && onPrimary !== undefined);
-  const shown = ticked && onPrimary ? onPrimary.face : face;
+  const [inOneColour, setInOneColour] = useState(false);
+  const onGround = ticked && onPrimary !== undefined;
+  const shown = inOneColour && mono ? (onGround ? (mono.onPrimary ?? mono.face) : mono.face) : onGround ? onPrimary.face : face;
   return (
-    <Box data-testid="pr-kit-logo-tile" data-shape={shape} data-ink={ink} data-ground={ticked ? "primary" : "none"} sx={{ minWidth: 0 }}>
+    <Box
+      data-testid="pr-kit-logo-tile"
+      data-shape={shape}
+      data-ink={ink}
+      data-ground={ticked ? "primary" : "none"}
+      data-style={inOneColour ? "mono" : "colour"}
+      sx={{ minWidth: 0 }}
+    >
       <Box
         sx={[
           shown.ground === null ? CHECKERBOARD_SX : { bgcolor: shown.ground },
@@ -94,12 +110,27 @@ export default function LogoTile({
           label={<Typography variant="body2">{onPrimary.tick}</Typography>}
         />
       )}
+      {mono && (
+        <FormControlLabel
+          sx={{ mt: 0.25, display: "flex" }}
+          control={
+            <Checkbox
+              checked={inOneColour}
+              onChange={(event) => setInOneColour(event.target.checked)}
+              sx={CHECKBOX_TAP_TARGET}
+              slotProps={{ input: { "data-testid": "pr-kit-logo-mono" } as Record<string, string> }}
+            />
+          }
+          label={<Typography variant="body2">{mono.tick}</Typography>}
+        />
+      )}
       <Stack direction="row" sx={{ mt: 0.5, flexWrap: "wrap", gap: 1 }}>
         {shown.downloads.map((download) => (
           <GlyphButton
             key={download.format}
             icon={FORMAT_ICON[download.format]}
             href={download.href}
+            download={download.download}
             variant="outlined"
             size="small"
             sx={TARGET_SX}

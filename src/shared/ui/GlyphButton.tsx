@@ -24,6 +24,8 @@ type Props = Omit<ButtonProps, "startIcon" | "endIcon" | "component" | "href" | 
    */
   target?: "_blank";
   rel?: string;
+  /** With `href` only: the name a static file is saved under instead of opened — the «PR Kit»'s «V1» files (§1098). */
+  download?: string;
 };
 
 /**
@@ -46,7 +48,7 @@ type Props = Omit<ButtonProps, "startIcon" | "endIcon" | "component" | "href" | 
  * never MUI's `Button` with its own `startIcon` import: the design guards (`tests/unit/design/`,
  * §694) refuse both a bare MUI `Button` and a direct `@mui/icons-material` import.
  */
-export default function GlyphButton({ icon, href, htmlFor, target, rel, children, ...props }: Props) {
+export default function GlyphButton({ icon, href, htmlFor, target, rel, download, children, ...props }: Props) {
   const Icon = ACTION_ICONS[icon];
   const startIcon = <Icon fontSize="small" />;
   // With an `href`, MUI's ButtonBase renders its link component, a plain `<a>` — the element
@@ -63,7 +65,7 @@ export default function GlyphButton({ icon, href, htmlFor, target, rel, children
       {children}
     </Button>
   ) : (
-    <Button href={href} startIcon={startIcon} {...(target ? { target, rel } : {})} {...props}>
+    <Button href={href} startIcon={startIcon} {...(target ? { target, rel } : {})} {...(download ? { download } : {})} {...props}>
       {children}
     </Button>
   );

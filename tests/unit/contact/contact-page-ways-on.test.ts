@@ -50,7 +50,6 @@ vi.mock("@/modules/public-cache/reads", () => ({
 vi.mock("@/modules/content/faq/on-site", () => ({ faqOnSite: async () => false }));
 vi.mock("@/modules/registrations/form-draft", () => ({ readFormDraft: async () => null }));
 vi.mock("@/app/[locale]/contact/actions", () => ({ submitContactAction: async () => undefined }));
-vi.mock("@/shared/ui/Wordmark", () => ({ default: () => null }));
 vi.mock("@/shared/feedback/PublicFlash", () => ({ default: () => null }));
 
 const { NextIntlClientProvider } = await import("next-intl");

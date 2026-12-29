@@ -13,7 +13,7 @@ import { CLUB_HASHTAGS } from "@/theme/brand";
  * code to the club's channel, `CLUB_YOUTUBE_URL`, its words in `locale`'s language, the club's hashtags at its foot. While the
  * variable is not set there is no poster: not found here, and one line on the page saying where it is set.
  *
- * Every backoffice role, the volunteers included (`refusePrKit`); a GET that writes nothing.
+ * The Organizer and the Administrators (`refusePrKit`); a GET that writes nothing.
  */
 export async function GET(request: Request): Promise<Response> {
   const refused = await refusePrKit();

@@ -96,6 +96,38 @@ function readDeploymentIdentity(): string {
   return createHash("sha256").update(`${commitSha}\n${deployment}`).digest("hex").slice(0, 12);
 }
 
+/**
+ * The copy of the site on Azure App Service (§1127, `docs/AZURE.md` Part 3) runs Next's own small server, with only the packages it
+ * uses. Asked for by its build alone (`.github/workflows/azure-site.yml`): Vercel packs the functions itself and never sets this.
+ */
+const STANDALONE = process.env.BUILD_STANDALONE === "1";
+
+/**
+ * What the copy's own build adds to every answer (§1127). The browser's promise to come back over HTTPS alone, for the two years Vercel's
+ * front sends by itself. And at any address but the club's — the one Azure gave the copy, where it waits for the domain — a word to
+ * the search engines to keep nothing: the same pages a second time. The address is the build's, as `robots.txt` and `llms.txt` are.
+ */
+function standaloneHeaders() {
+  const { club } = standaloneAddress();
+  return [
+    { source: "/:path*", headers: [{ key: "Strict-Transport-Security", value: "max-age=63072000" }] },
+    { source: "/:path*", missing: [{ type: "host" as const, value: `(?:www\\.)?${club}` }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+  ];
+}
+
+/** «www.» before the club's address leads to the address itself, for good, as Vercel's own setting does (§1128): Azure has none, and there it would be a second site. */
+function standaloneRedirects() {
+  const { club, origin } = standaloneAddress();
+  return [{ source: "/:path*", has: [{ type: "host" as const, value: `www\\.${club}` }], destination: `${origin}/:path*`, permanent: true }];
+}
+
+/** The address the copy answers for: whole, and its name as a pattern, which is how Next compares a host. */
+function standaloneAddress() {
+  if (!process.env.APP_BASE_URL) throw new Error("BUILD_STANDALONE=1 needs APP_BASE_URL, the address the copy answers for");
+  const { origin, hostname } = new URL(process.env.APP_BASE_URL);
+  return { origin, club: hostname.replaceAll(".", "\\.") };
+}
+
 const nextConfig: NextConfig = {
   /**
    * Inlined at build time and read by `src/shared/config/build-info.ts`. Not secrets: a
@@ -141,7 +173,10 @@ const nextConfig: NextConfig = {
    * other public response is static, and its lifetime is Next's own (`public-cache/page-lifetime.ts`).
    */
   async headers() {
-    return [{ source: "/sitemap.xml", headers: [{ key: "Cache-Control", value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" }] }];
+    return [
+      { source: "/sitemap.xml", headers: [{ key: "Cache-Control", value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" }] },
+      ...(STANDALONE ? standaloneHeaders() : []),
+    ];
   },
 
   // `next dev` otherwise appends a block to AGENTS.md and re-adds it on every run.
@@ -150,6 +185,8 @@ const nextConfig: NextConfig = {
   // on every dev run produces permanent uncommitted churn in a governed file. The advice in
   // that block is worth keeping, so it lives in CLAUDE.md, which is the agent entry point.
   agentRules: false,
+
+  ...(STANDALONE ? { output: "standalone" as const, redirects: async () => standaloneRedirects() } : {}),
 };
 
 // Looks for src/i18n/request.ts by default.

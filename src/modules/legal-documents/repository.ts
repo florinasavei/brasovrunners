@@ -40,7 +40,12 @@ import {
   describesNewsletter,
   describesPromotionalMaterials,
   describesPromotionalMaterialsShared,
+  describesAdGroupRunDeclaration,
+  describesSiteStatistics,
+  describesSiteVisits,
+  describesVisitPlaces,
   describesResults,
+  describesResultsByNumber,
   describesResultsNameAsk,
   describesRsvp,
   describesRsvpAsk,
@@ -395,6 +400,55 @@ export async function noticeDescribesVolunteers<T extends Record<string, unknown
 export async function noticeDescribesResults<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesResults(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force says that a race's ranking stays on its page by race number once the names have left (§1153,
+ * `describesResultsByNumber`) — in every language. For «Clasament» in the backoffice; the public pages read the cached twin
+ * (`cachedResultsByNumberDescribed`).
+ */
+export async function noticeDescribesResultsByNumber<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesResultsByNumber(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force describes the group run's declaration as a Google Ads conversion (§1117,
+ * `describesAdGroupRunDeclaration`) — in every language, the measurement (§1111) with it, like `noticeDescribesResults`. For
+ * `/admin/tasks`, whose Google Ads row is done only then; the public pages read the cached twins (`cachedAdMeasurementDescribed`,
+ * `cachedAdGroupRunDeclarationDescribed`).
+ */
+export async function noticeDescribesAdGroupRunDeclaration<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesAdGroupRunDeclaration(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force describes the counting of the site's visits (§1126, `describesSiteVisits`) — in every
+ * language, like `noticeDescribesResults`. For `/admin/tasks` and «Vizitatori»; the public pages read the cached twin
+ * (`cachedSiteVisitsDescribed`).
+ */
+export async function noticeDescribesSiteVisits<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesSiteVisits(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force says that some of the visits' totals are shown to anyone (§1134, `describesSiteStatistics`) — in
+ * every language. For «Statistici»'s backoffice screen; the page and the footer read the cached twin (`cachedSiteStatisticsDescribed`).
+ */
+export async function noticeDescribesSiteStatistics<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesSiteStatistics(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force says that a visit's town is looked up (§1138, `describesVisitPlaces`) — in every language. For the card
+ * on «Vizitatori»; the public pages read the cached twin (`cachedVisitPlacesDescribed`).
+ */
+export async function noticeDescribesVisitPlaces<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesVisitPlaces(notice.body));
 }
 
 /**

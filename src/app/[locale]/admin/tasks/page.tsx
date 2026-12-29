@@ -29,6 +29,8 @@ import {
   noticeDescribesRsvpMember,
   noticeDescribesListSocials,
   noticeDescribesGmailFallback,
+  noticeDescribesAdGroupRunDeclaration,
+  noticeDescribesSiteVisits,
   noticeDescribesPromotionalMaterials,
   noticeDescribesPromotionalMaterialsShared,
   noticeDescribesListStates,
@@ -61,6 +63,7 @@ import { countVisibleProducts } from "@/modules/content/shop/repository";
 import { readRsvpAskAudienceSetting } from "@/modules/rsvp/ask-audience";
 import { asksAnswerers } from "@/modules/rsvp/domain/ask-audience";
 import { countRsvpEvents } from "@/modules/rsvp/rsvp";
+import { insightsOf } from "@/modules/site-visits/application-insights";
 import { countVolunteersListEvents } from "@/modules/volunteers/public-list";
 import { countVolunteeringEvents } from "@/modules/volunteers/volunteers";
 import { countRaffleSignUpEvents } from "@/modules/volunteers/raffle-roster";
@@ -93,6 +96,7 @@ import { readEmailPlan } from "@/modules/notifications/email-plan";
 import { aRaceHasRun, readRaceDaySettings } from "@/modules/diagnostics/race-day-settings";
 import { TASK_TARGETS } from "@/modules/diagnostics/domain/task-targets";
 import TaskTargetLink from "@/modules/diagnostics/ui/TaskTargetLink";
+import { runsOnAzure } from "@/modules/diagnostics/azure-credit";
 import { readNeonConsumption } from "@/modules/diagnostics/neon";
 import { domainRenewal } from "@/modules/diagnostics/domain/domain-renewal";
 import { readNeonBudget } from "@/modules/diagnostics/neon-budget";
@@ -577,6 +581,13 @@ export default async function AdminTasksPage({ params, searchParams }: Props) {
       volunteersListDescribed: await noticeDescribesVolunteersList(db, now),
       volunteersListEvents: await countVolunteersListEvents(db, now),
       gmailFallbackDescribed: await noticeDescribesGmailFallback(db, now),
+      // §1111: the club's Google Ads tag, and the notice in force describing its measurement (`{{adMeasurement}}`), in every language —
+      // since §1117 with the group run's declaration as a conversion (`{{adGroupRunDeclaration}}`): done only once it names both.
+      adTagConfigured: Boolean(env.GOOGLE_ADS_TAG_ID),
+      adMeasurementDescribed: await noticeDescribesAdGroupRunDeclaration(db, now),
+      // §1126: the club's Application Insights, and the notice in force describing the counting of visits (`{{siteVisits}}`), in every language.
+      siteVisitsConfigured: insightsOf(env.APPLICATIONINSIGHTS_CONNECTION_STRING) !== null,
+      siteVisitsDescribed: await noticeDescribesSiteVisits(db, now),
       // §636: the terms in force carry the club's right to refuse a registration, in every language.
       refusalDescribed: await termsDescribeRefusal(db, now),
       // §459: the team page's names and photographs, described by the notice in force.
@@ -632,6 +643,7 @@ export default async function AdminTasksPage({ params, searchParams }: Props) {
       // The same reading the Costuri panel shows, never a second request (§335): null when
       // Neon could not be read at all, so "no quota" and "we could not check" both read `open`.
       neonQuota: neon.ok ? { quotaCuHours: neon.consumption.quotaCuHours, usedCuHours: neon.consumption.cuHours } : null,
+      onAzure: runsOnAzure(),
       clubMailboxRefusals: clubMailboxesToFix(clubMailboxes),
       clubMailboxesRemoved: clubMailboxes.length - clubMailboxesToFix(clubMailboxes),
       deliveryEvidence,

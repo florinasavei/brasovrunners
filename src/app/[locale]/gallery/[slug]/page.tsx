@@ -1,9 +1,3 @@
-import ButtonLink from "@/shared/ui/ButtonLink";
-import { GLYPHS } from "@/modules/events/ui/glyphs";
-import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
-import { TAP_TARGET } from "@/shared/ui/tap-target";
-
-const AlbumIcon = GLYPHS.album;
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
@@ -21,10 +15,11 @@ import { pageAlternates, slugRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
 import ContactLink from "@/shared/ui/ContactLink";
 import { cachedPublishedAlbumBySlug, cachedPublishedAlbumTranslations } from "@/modules/public-cache/reads";
-import { PAGE_WIDTH } from "@/theme/brand";
+import { CLUB_NAME, PAGE_WIDTH } from "@/theme/brand";
 import { riseIn } from "@/theme/motion";
 import { DENSITY } from "@/theme/density";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
+import GooglePhotosButton from "../GooglePhotosButton";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -47,9 +42,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // body's own read decides between its last good copy and the resting page.
   const album = await readOrWhileAway(() => cachedPublishedAlbumBySlug(locale, slug), undefined);
   if (!album) return {};
+  const t = await getTranslations({ locale, namespace: "Gallery" });
   return {
     title: album.title,
-    description: album.description ?? undefined,
+    // The club's words, else what the page shows: which album, from which day, whose (BR-REQ-070-02 criterion 1; §1147).
+    description:
+      album.description ??
+      t("searchDescription", { title: album.title, date: formatCalendarDay(album.takenOn, { locale, style: "long" }), club: CLUB_NAME }),
     robots: { index: true, follow: true },
     /*
       Its own canonical, never the other locale's slug (BR-REQ-040-01 criterion 5) — an album
@@ -113,10 +112,7 @@ export default async function AlbumPage({ params }: Props) {
       {/* «Link Google Photos» (§1050): the photos where they live, one big button, in a new tab. */}
       {album.externalUrl && (
         <Box sx={{ mb: 3 }}>
-          <ButtonLink href={album.externalUrl as never} target="_blank" rel="noopener noreferrer" variant="contained" size="large" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }} data-testid="album-external-link">
-            <AlbumIcon aria-hidden="true" sx={glyphSx("medium")} />
-            {t("openExternal")}
-          </ButtonLink>
+          <GooglePhotosButton href={album.externalUrl} words={t("openExternal")} variant="contained" size="large" />
         </Box>
       )}
 

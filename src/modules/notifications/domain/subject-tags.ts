@@ -68,7 +68,7 @@ type StaffBound = {
  * | `[voluntari]` | the organizers' notice of a volunteer's sign-up (§754) |
  * | `[legal]` | the Administrators' digest of moved legal templates (§639, §775) |
  * | `[livrare]` | the platform's notice about the email roads: a road is down, a message could not be delivered (§778) |
- * | `[sistem]` | the platform's alerts: the database unreachable and back (§657) |
+ * | `[sistem]` | the platform's alerts: the database unreachable and back (§657), the Azure credit (`ALERT_TAGS`, §1136) |
  * | `[magazin]` | the members' shop: the club's notice of an order (§683); a member's own receipts are not tagged |
  * | `[echipa]` | a colleague's invitation to the backoffice (§141); a member's invitation is not tagged |
  *
@@ -90,6 +90,12 @@ export const SUBJECT_TAGS_OF: Readonly<Record<StaffBound, readonly SubjectTag[]>
   SHOP_ORDER_CLUB_NOTICE: ["magazin"],
   STAFF_INVITATION: ["echipa"],
 };
+
+/**
+ * The platform's alerts that are no message type of their own: the Azure credit's (§1136) leave as a `RELAY_NOTICE`, the notice to the
+ * administrators, but are about money and not about a road.
+ */
+export const ALERT_TAGS: readonly SubjectTag[] = ["sistem"];
 
 /**
  * The four «Spune-ne ceva» forms' own tag, keyed by the branch (`FeedbackBranch`, §676). Stable on its own: the address

@@ -587,6 +587,28 @@ export function canPublishToolsPage(subject: StaffSubject): boolean {
   return atLeast(role, "ADMIN");
 }
 
+/** «Statistici» on the site or off it (§1134): crossing public view, the Administrator's — «Unelte»'s threshold (§201). */
+export function canPublishStatisticsPage(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return atLeast(role, "ADMIN");
+}
+
+/**
+ * **«Despre noi» — the about page's two texts (§1063).** The club's words about itself and its «Rădăcini»: the Redactor's
+ * and the Administrator's, as a standing page's text is. The facts «Rădăcini» opens with are the association's records,
+ * never typed here.
+ */
+export function canEditAboutPage(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return canEditTexts(role);
+}
+
+/** «Despre noi» on the site or off it: crossing public view, the Administrator's — «Întrebări frecvente»'s threshold (§201). */
+export function canPublishAboutPage(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return atLeast(role, "ADMIN");
+}
+
 /**
  * Deleting is the one editorial action that destroys rather than moves, so it starts at ADMIN.
  * Archiving is what an event that happened gets; deletion is for a row that should never have
@@ -997,6 +1019,41 @@ export function canWorkTheDesk(subject: StaffSubject): boolean {
 }
 
 /**
+ * **«PR Kit» (§1015, narrowed by §1097)** — the club's logo files, the sticker sheets and the YouTube poster: the Organizer and the
+ * Administrators. The owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and organizers» — said
+ * as the kit came to hold the club's new logo, which stays private while its trademark is examined. So not the desk Volunteer, the
+ * Redactor or the Tehnic, who had it since §1015 («even the volunteers can do that»): a set, not a threshold, since the Tehnic sits
+ * between the Organizer and the Administrator on the ladder. The page, the tab and every route of the kit ask it
+ * (`admin/pr-kit/page.tsx`, `modules/pr-kit/http.ts`), never a hidden link alone (BR-REQ-060-01).
+ */
+export function canOpenPrKit(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return role === "MODERATOR" || atLeast(role, "ADMIN");
+}
+
+/**
+ * **«Poze private» (§1145)** — the club's originals, the faces whole and the hour and place a camera writes in its files still in them: the
+ * Administrators', whoever else works in the gallery. The tab, the page, its two deletions and the route that takes and hands out every
+ * file each ask it (BR-REQ-060-01).
+ */
+export function canKeepPrivatePhotos(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return atLeast(role, "ADMIN");
+}
+
+/**
+ * **«SEO» (`/admin/seo`)** — what Google Search Console knows of the club's site: the searches it was shown for, the clicks,
+ * the position and the pages, read-only (the owner, 2026-12-11: «under admin I wanna have SEO»); and «Vizitatori»
+ * (`/admin/seo/visits`, §1126), how many visits the site had, read-only as well. The Organizer and the
+ * Administrators, as «PR Kit»: the people who speak for the club outside it. Not the platform's helper: what the public
+ * searches is the club's to read.
+ */
+export function canReadSeo(subject: StaffSubject): boolean {
+  const role = roleOf(subject);
+  return role === "MODERATOR" || atLeast(role, "ADMIN");
+}
+
+/**
  * **Recording a runner's spoken wish to appear by name, at the desk (§1017, amending §143, §910, §1004)** — the desk row's eye
  * pressed: «Anonim» → «Cu nume» when the person standing at the table says they want their name on the public list and in the
  * results, and «Cu nume» → «Anonim» when they ask to be taken off. The owner, 2026-11-20: «dacă cineva are semnul ăsta de
@@ -1179,11 +1236,13 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  *     events         everyone with a staff session — the backoffice's front door
  *     registrations  canReadRegistrations     `admin/registrations/page.tsx` — the verbs on it
  *                                             ask `canManageRegistrations` one by one (§289)
+ *     declarations   canReadRegistrations     `admin/legal/declaratii/page.tsx` — «Declarații»: every
+ *                                             declaration people signed (§1154), a section since §1157
  *     volunteers     canManageVolunteers      `admin/volunteers/(list)/layout.tsx` — the events'
  *                                             volunteers as one list (§839); the verbs ask again
  *     checkin        canWorkTheDesk           `admin/checkin/page.tsx` — every role, on purpose; its
  *                                             «Adaugă pe cineva» asks `canEnterAtDesk` (§1025)
- *     gallery        canReadContent           `admin/gallery/page.tsx`
+ *     gallery        canReadContent           `admin/gallery/page.tsx`; its «Poze private» asks `canKeepPrivatePhotos` (§1145)
  *     pages          isEditorial              `admin/pages/page.tsx`
  *     newsletter     canSendNewsletter        `admin/newsletter/page.tsx` — the subscribers and the
  *                                             composer (§445); withdrawing an address asks
@@ -1203,8 +1262,12 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  *                                             §450; a Superadministrator's row is not (canManageMember)
  *     legal          canReadContent           `admin/legal/page.tsx` — writing asks
  *                                             `canWriteLegalTexts` (§450)
- *     prKit          canWorkTheDesk           `admin/pr-kit/page.tsx` — «PR Kit» (§1015): the logo files, the
- *                                             sticker sheets and the YouTube poster, every role; its routes ask again
+ *     seo            canReadSeo               `admin/seo/page.tsx` — «SEO»: Google Search Console's searches,
+ *                                             clicks and pages, read-only; the Organizer and the Administrators.
+ *                                             `admin/seo/visits/page.tsx` — «Vizitatori» (§1126), the same people
+ *     prKit          canOpenPrKit             `admin/pr-kit/page.tsx` — «PR Kit» (§1015): the logo files, the
+ *                                             sticker sheets and the YouTube poster; the Organizer and the
+ *                                             Administrators since §1097; its routes ask again
  *     guide          every staff session      `admin/guide/page.tsx`
  *
  * **`/devs` («Configurație») is not a section of this bar (§520).** It is the last tab of «Setări»'s
@@ -1214,10 +1277,10 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  * from the Redactor up is offered; the bar lights «Setări» on `/devs` (`BackofficeShell`).
  *
  * **In the order the club opens them (§516)**, which is the array's order and the bar's: the
- * events, who signed up, the race-day desk, the pictures, the pages, the newsletter, the shop
+ * events, who signed up, what they signed (§1157), the race-day desk, the pictures, the pages, the newsletter, the shop
  * (§687), then the settings, what is owed, the team, the legal texts, the «PR Kit» (§1015) and the
  * guide. A role is offered the same order with its own gaps — the volunteer's bar is «Ziua cursei»,
- * «PR Kit», «Ghid», and «Ziua cursei», «Magazin», «PR Kit», «Ghid» for a volunteer who runs the shop.
+ * «Ghid», and «Ziua cursei», «Magazin», «Ghid» for a volunteer who runs the shop.
  *
  * The hierarchy makes one property testable and worth stating: a higher role is offered every
  * section a lower one is. `tests/unit/staff/roles.test.ts` asserts it across every pair, which
@@ -1226,6 +1289,7 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
 export const ADMIN_SECTIONS = [
   "events",
   "registrations",
+  "declarations",
   "volunteers",
   "checkin",
   "gallery",
@@ -1236,6 +1300,7 @@ export const ADMIN_SECTIONS = [
   "tasks",
   "staff",
   "legal",
+  "seo",
   "prKit",
   "guide",
 ] as const;
@@ -1311,6 +1376,9 @@ export function visibleAdminSections(subject: StaffSubject): AdminSection[] {
     // Who signed up, for the roles that may read it (§289). Every verb on that screen asks
     // `canManageRegistrations` for itself, so an Organizer arrives at a list and no buttons.
     registrations: canReadRegistrations(role),
+    // «Declarații» (§1157): what people signed, beside who signed up and for the same readers. It was a sub-tab of «Documente legale»
+    // (§1154), the twelfth tab of the bar, and the owner asked for it again a day after it shipped.
+    declarations: canReadRegistrations(role),
     // «Voluntari» (§839): the people who help at the events, across events, for whoever may manage them — the same
     // three roles as the registrations list (§754's card gate). Every verb on that screen asks the service again.
     volunteers: canManageVolunteers(role),
@@ -1353,12 +1421,13 @@ export function visibleAdminSections(subject: StaffSubject): AdminSection[] {
     // the Administrator writes one (§46, §181, §203).
     legal: canReadContent(role),
     /*
-      «PR Kit» (§1015; the owner, 2026-11-20: «so we can download it at any time, even the volunteers can do that»): the
-      club's logo files, the sticker sheets and the YouTube poster, for every backoffice role — the volunteer's bar is
-      «Ziua cursei», «PR Kit», «Ghid». The page and its routes ask the same gate again (`admin/pr-kit/page.tsx`,
-      `modules/pr-kit/http.ts`).
+      «PR Kit» (§1015): the club's logo files, the sticker sheets and the YouTube poster — since §1097 for the Organizer and the
+      Administrators alone (the owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and
+      organizers»), so the volunteer's bar is «Ziua cursei», «Ghid». The page and its routes ask the same gate again
+      (`admin/pr-kit/page.tsx`, `modules/pr-kit/http.ts`).
     */
-    prKit: canWorkTheDesk(role),
+    prKit: canOpenPrKit(role),
+    seo: canReadSeo(role),
     guide: canWorkTheDesk(role),
   };
   return ADMIN_SECTIONS.filter((section) => offered[section]);

@@ -96,9 +96,9 @@ describe("§1049 showTabsAround: the tab that holds the fragment's target comes 
 describe("§1049 the event page decides its tabs", () => {
   const page = readFileSync("src/modules/events/ui/EventPageView.tsx", "utf8").replace(/\r\n/g, "\n");
 
-  it("draws «Clasament» only once the published results have a row, and «Galerie foto» only with a published album of this event", () => {
+  it("draws «Clasament» only once the published results have a row, and «Galerie foto» only with a published album of this event or its series (§1144)", () => {
     expect(page).toContain("((await readOrWhileAway(() => readEventResultsForPage(dated, now), null))?.rows.length ?? 0) > 0");
-    expect(page).toContain(".filter((album) => album.eventId === event.id)");
+    expect(page).toContain("albumsOfEvent(await readOrWhileAway(() => cachedPublishedAlbums(locale), []), event)");
     expect(page).toContain('<EventTabPanel tab="clasament" tabs={tabs} label={t("tabs.label")}>\n            <ResultsSection event={dated} inTab />');
     expect(page).toContain("<AlbumGrid albums={Promise.resolve(albums)} />");
     // Not on a members' event, not in the preview before saving: a visit's page alone.

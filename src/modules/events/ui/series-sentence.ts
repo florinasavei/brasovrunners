@@ -119,6 +119,8 @@ export async function editionNote(difference: EditionDifference): Promise<Editio
   if (!difference) return null;
   const t = await getTranslations("Event");
   if (difference.kind === "cancelled") return { kind: "cancelled", text: t("series.cancelledMark") };
+  // «Înlocuită de City Lights» (§1094): the cancelled date names the event held in its place.
+  if (difference.kind === "replaced") return { kind: "replaced", text: t("series.replacedMark", { title: difference.title }) };
   // A special edition among the ordinary dates (§169): the one mark the organizer stated.
   if (difference.kind === "special") return { kind: "special", text: t("series.specialMark") };
   if (difference.kind === "moved") return { kind: "moved", text: t("series.movedMark", { place: difference.place }) };

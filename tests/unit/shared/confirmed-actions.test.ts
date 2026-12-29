@@ -197,6 +197,9 @@ export const CONFIRMED_ACTIONS: Readonly<Record<string, readonly string[]>> = {
   deletePhotoAction: [],
   deleteAlbumAction: [],
   deletePictureAction: [],
+  // «Poze private» (§1145): a photograph and a whole album out of the club's archive.
+  deletePrivatePhotoAction: [],
+  deletePrivateAlbumAction: [],
   transitionPageAction: [],
   // «Ordinea meniului» (§571): every visitor's menu and footer change from the next page view.
   saveMenuOrderAction: [],
@@ -234,8 +237,14 @@ export const CONFIRMED_ACTIONS: Readonly<Record<string, readonly string[]>> = {
   // «Unelte» (§926): the page's own switch, and its tools' «Pe site» — each asks before a tool goes on or off the page.
   setToolsPagePublishedAction: [],
   saveShownToolsAction: [],
+  // «Statistici» (§1134): the visits' totals on the site for anybody, or off it.
+  setStatisticsPagePublishedAction: [],
   // «Beneficiile membrilor» on the site or off it (§524).
   setMembersPagePublishedAction: [],
+  // «Despre noi» (§1063): the page's own switch, and the save of its sections (§1065) — which asks on a deletion, a section put on
+  // the site or taken off it, a new one shown, and on any save while the page is on the site.
+  setAboutPagePublishedAction: [],
+  saveAboutPageAction: [],
   // The team.
   inviteStaffAction: [],
   // «Adaugă mai mulți membri» (§524): several accounts and invitations in one press.
@@ -265,6 +274,8 @@ export const CONFIRMED_ACTIONS: Readonly<Record<string, readonly string[]>> = {
   updateSiteFontSizeAction: [],
   // «Tema v2» (§708): every visitor sees the chosen look from the next page view.
   updateSiteLookAction: [],
+  // «Anunț fixat» (§1057): every visitor of «Alergări» sees the notice as saved, or none, from the next page view.
+  updateSiteNoticeAction: [],
   // «Pagina principală» (§714): the site's address opens the home page or the listing, for every visitor, from the next visit.
   updateHomePageAction: [],
   removeStripPictureAction: [],

@@ -24,6 +24,11 @@ const allowlist = z
       .filter((entry) => entry !== ""),
   );
 
+/** How Azure writes the id of a directory or of an identity. */
+const AZURE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+/** …and of a billing profile, the whole path: nothing after it, so no other address can be built from the variable. */
+const AZURE_BILLING_PROFILE_ID = /^\/providers\/Microsoft\.Billing\/billingAccounts\/[\w:.-]+\/billingProfiles\/[\w-]+$/i;
+
 export const envSchema = z
   .object({
     APP_ENV: z.enum(APP_ENVIRONMENTS).default("local"),
@@ -51,6 +56,13 @@ export const envSchema = z
       .transform((value) => value.replace(/\/+$/, "")),
     // Optional only until WEEKEND.md step 2 lands the first table; then it is required.
     DATABASE_URL: z.url().optional(),
+    /**
+     * How many connections one function instance's pool holds (`src/db/client.ts`, `docs/AZURE.md`
+     * Part 2). Ten by default, which is what Neon's pooled host has always had. A server with no
+     * pooler in front of it — Azure Database for PostgreSQL on Burstable, where PgBouncer does not
+     * run and B1ms takes 35 user connections — sets 3, so that warm instances times 3 stays under it.
+     */
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
 
     /**
      * How a member of staff proves who they are (AGENTS.md §8, §13.1).
@@ -176,6 +188,18 @@ export const envSchema = z
     VERCEL_TEAM_ID: z.string().min(1).optional(),
 
     /**
+     * «SEO» (`/admin/seo`): Google Search Console read as the club's Google account, read-only
+     * (`webmasters.readonly`) — an OAuth client of the club's Google Cloud project and the refresh
+     * token its one consent gave (the owner, 2026-12-11). A service account was the first try;
+     * Search Console refused to add a new one («email not found», Google's own bug since May 2026).
+     * All three or the page says it is not set up. The property is `sc-domain:` and
+     * `APP_BASE_URL`'s host, never a literal.
+     */
+    GSC_OAUTH_CLIENT_ID: z.string().min(1).optional(),
+    GSC_OAUTH_CLIENT_SECRET: z.string().min(1).optional(),
+    GSC_OAUTH_REFRESH_TOKEN: z.string().min(1).optional(),
+
+    /**
      * The club's domain's renewal reminder (§435): the day it was registered, `YYYY-MM-DD`, and
      * how many years have been paid from that day **in total** — renewing for three more years
      * after the first is `4`. Their sum is the expiry `/admin/tasks` counts down to (amber at 90
@@ -256,6 +280,17 @@ export const envSchema = z
     R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
     R2_BUCKET: z.string().min(1).optional(),
     R2_PUBLIC_BASE_URL: z.url().optional(),
+    /**
+     * The second place for pictures (§1142; `SETUP.md` §53): the club's own container on Azure, its whole public address. Written to with
+     * no password, as the site's own identity (`AZURE_TENANT_ID`, `AZURE_VISITS_READER_CLIENT_ID`). Without it every upload goes to the
+     * bucket, and «Azure» beside an upload is greyed. A value of the wrong shape counts as unset.
+     */
+    AZURE_PICTURES_BASE_URL: z.string().trim().pipe(z.url({ protocol: /^https$/ })).optional().catch(undefined),
+    /**
+     * «Poze private» (§1145; `SETUP.md` §54): the club's own originals, in a container of another account that is open to nobody but the
+     * site's identity. The container's whole address and no secret. Without it the page says that the archive is not set up here.
+     */
+    AZURE_PRIVATE_PHOTOS_BASE_URL: z.string().trim().pipe(z.url({ protocol: /^https$/ })).optional().catch(undefined),
 
     /**
      * Cloudflare Turnstile on the public registration form (`DECISIONS.md` §97). Both or
@@ -264,6 +299,39 @@ export const envSchema = z
      */
     TURNSTILE_SITE_KEY: z.string().min(1).optional(),
     TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+
+    /**
+     * The club's Google Ads measurement (§1111; Google Ad Grants, free for the ONG). `GOOGLE_ADS_TAG_ID` is the account's
+     * tag, `AW-` and digits; `GOOGLE_ADS_CONVERSION_LABEL` is the label of the conversion «Înscriere trimisă» that
+     * Google Ads gives beside it. Both public — the page itself sends them to Google. Without the tag nothing is drawn;
+     * with it, the consent banner shows only while the privacy notice in force names `{{adMeasurement}}`, and Google's
+     * script loads only after the visitor's «Accept». Without the label the tag loads and no conversion is sent. A value
+     * of the wrong shape counts as unset (`.catch`), so a typo on the host turns the measurement off, never the site.
+     */
+    GOOGLE_ADS_TAG_ID: z.string().trim().regex(/^AW-\d{6,}$/).optional().catch(undefined),
+    GOOGLE_ADS_CONVERSION_LABEL: z.string().trim().regex(/^[A-Za-z0-9_-]{4,}$/).optional().catch(undefined),
+
+    /**
+     * The site's visits (§1126): counted in this environment's own Azure Application Insights and read back on «SEO» →
+     * «Vizitatori» (`docs/AZURE.md` Part 7). `APPLICATIONINSIGHTS_CONNECTION_STRING` is the resource's own, from its page in the
+     * portal: it says where a page view goes and can read nothing. Without it nothing is counted; with it, only while the privacy
+     * notice in force names `{{siteVisits}}`. The other two let the backoffice read the figures back with no password: the club's
+     * Azure directory and the read-only identity that trusts this deployment. A value of the wrong shape counts as unset.
+     *
+     * `AZURE_BILLING_PROFILE` (§1136) is where the club's Azure credit is kept, for «Costuri» and its alerts: the billing profile's id,
+     * read by that same identity once it is made a reader of it (`SETUP.md` §52). On the live site only; without it nothing is asked.
+     */
+    APPLICATIONINSIGHTS_CONNECTION_STRING: z.string().trim().min(1).optional().catch(undefined),
+    AZURE_TENANT_ID: z.string().trim().regex(AZURE_ID).optional().catch(undefined),
+    AZURE_VISITS_READER_CLIENT_ID: z.string().trim().regex(AZURE_ID).optional().catch(undefined),
+    AZURE_BILLING_PROFILE: z.string().trim().regex(AZURE_BILLING_PROFILE_ID).optional().catch(undefined),
+
+    /**
+     * Bing Webmaster Tools' proof that the site is the club's: the `content` of its `msvalidate.01` meta tag, 32 hexadecimal
+     * characters, written into every page's head while set. Public — every page shows it. On the host and never in the code, so
+     * a fork does not claim this club's site; a value of the wrong shape counts as unset.
+     */
+    BING_SITE_VERIFICATION: z.string().trim().regex(/^[A-Fa-f0-9]{32}$/).optional().catch(undefined),
 
     /**
      * «Tradu din română» (`DECISIONS.md` §464): which engine fills an English box from the

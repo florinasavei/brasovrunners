@@ -178,9 +178,9 @@ describe("§823 the tick says what it does, in the club's own numbers", () => {
 
   it("says who by the club's choice in «Emailuri»: the subscribers, the earlier answerers, or both", async () => {
     const both = helpOf(await render(RUN, "ro", { daysBefore: 1, hour: 8, audience: "BOTH" }));
-    expect(both).toContain("abonații newsletterului și cei care au spus „Vin!” la o dată anterioară a seriei primesc");
+    expect(both).toContain("abonații newsletterului și cei care au spus „Vin și eu!” la o dată anterioară a seriei primesc");
     const answerers = helpOf(await render(RUN, "ro", { daysBefore: 1, hour: 8, audience: "ANSWERERS" }));
-    expect(answerers).toContain("Cu bifa, cei care au spus „Vin!” la o dată anterioară a seriei primesc");
+    expect(answerers).toContain("Cu bifa, cei care au spus „Vin și eu!” la o dată anterioară a seriei primesc");
     expect(answerers).not.toContain("newsletter");
     expect(answerers).not.toContain("Abonații sunt");
     expect(helpOf(await render(RUN, "en", { daysBefore: 1, hour: 8, audience: "BOTH" }))).toContain("and those who said “I'm coming!” earlier in the series get");

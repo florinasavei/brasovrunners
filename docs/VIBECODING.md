@@ -1,8 +1,8 @@
 # Vibecoding this repo — the one page to read before asking an AI to change anything
 
-<!-- PROJECT_BASELINE: BR-V5.23-2026-11-24 -->
+<!-- PROJECT_BASELINE: BR-V6.22-2026-12-29 -->
 
-**Baseline `BR-V5.23-2026-11-24`**
+**Baseline `BR-V6.22-2026-12-29`**
 
 The owner's word for how this platform is built: an AI agent writes, the owner reads and
 merges. This page is the short version of everything an agent trips over. `CLAUDE.md` is the
@@ -13,14 +13,14 @@ long one; `AGENTS.md` is the law.
 ```text
 git checkout qa && git pull                       start from qa, never from main
 git checkout -b feat/<what> --no-track            one branch per unit of work
-…change…                                          keep going until the ask is done, not half
+…change…                                          until the ask is done, not half; a picture of it to the owner within 20 minutes
 yarn test:fast                                    the quick tests: trust (the rules that cannot be broken), guards, logic
-yarn check                                        docs + migrations + types + lint + 18 000 tests in six categories (yarn test:categories)
+yarn check                                        docs + migrations + types + lint + 25 000 tests in six categories (yarn test:categories)
 docker compose up -d db && yarn db:reset:local    local Postgres with the sample data
 yarn build && yarn start --port 4783              a production build, like Vercel's
-yarn test:e2e                                     140 Playwright runs, phone + desktop (~35 s)
+yarn test:e2e tests/e2e/<yours>.spec.ts           the spec you touched; all 1 338 are CI's
 git commit                                        the hook: check:static + the staged files' tests in the yarn test:fast categories
-git push -u origin feat/<what> && gh pr create --base qa   the owner merges; a release is qa → main
+git push -u origin feat/<what> && gh pr create --base qa   then the label `ship` at once; a release is qa → main
 ```
 
 Document as you go, in the same commit: a `DECISIONS.md` § for a rule that changed (why, and
@@ -30,11 +30,9 @@ literal, or a hex colour outside `src/theme/brand.ts`.
 
 **In a Claude Code on the web session** (the owner on a phone, the PC off) the database is
 already up, migrated and seeded when you start: the SessionStart hook ran
-`scripts/cloud-setup.sh`. Skip the `docker compose` line — there is no Docker there. To start
-over, drop the database (`su postgres -c "dropdb brasov_runners"`) and run
-`bash scripts/cloud-setup.sh` again; `yarn db:reset:local` needs PostgreSQL 17 and the session
-has 16. There is no `gh` either: open the pull request through the GitHub tools. Never write a
-QA or production value anywhere; the session is local-only by design.
+`scripts/cloud-setup.sh`. Skip the `docker compose` line — there is no Docker there. There is
+no `gh` either: open the pull request through the GitHub tools. Never write a QA or production
+value anywhere; the session is local-only by design.
 [`DEVELOPMENT.md` § Coding from the phone](./DEVELOPMENT.md#coding-from-the-phone-claude-code-on-the-web).
 
 **To release from there**, the branch carries its own release facts: in place of editing
@@ -67,11 +65,11 @@ One line a row: the thing, then where it starts. Each row's why, the files besid
 | The statistics under the registrations Excel | `src/modules/registrations/statistics.ts`, `registrations/domain/club-runner.ts#isClubRunner` |
 | What «Sunt membru al grupului» means | `src/modules/content/members/member-definition.ts`, `app/[locale]/admin/pages/members/DefinitionCard.tsx` |
 | The members' levels | `src/db/schema/member-tiers.ts`, `src/modules/content/member-tiers/` |
-| The statistics under the registrations Excel | `src/modules/registrations/statistics.ts`, `registrations/domain/club-runner.ts#isClubRunner` |
 | The registrations Excel kept live | `src/modules/registrations/sheet-colours.ts`, `src/theme/brand.ts` |
 | An email | `src/modules/notifications/templates.ts`, `render.ts` |
 | A legal text template | `src/modules/legal-documents/templates/` |
 | A visitor's message | `src/db/schema/email-outbox.ts`, `contact/service.ts` |
+| The club's Azure credit on «Costuri», and its emails | `diagnostics/domain/azure-credit.ts`, `notifications/azure-credit-words.ts` |
 | The tags at the start of every email the club or a colleague receives | `notifications/domain/subject-tags.ts`, `messages/*.json` |
 | Which road a form leaves by | `feedback/domain/branches.ts`, `contact/domain/recipients.ts#contactViaFor` |
 | The race declaration's five clauses | `templates/declaration.ts`, `legal-documents/domain/signature-trace.ts` |
@@ -106,7 +104,6 @@ One line a row: the thing, then where it starts. Each row's why, the files besid
 | The volunteers' page's roles as calm cards and chips | `src/modules/volunteers/ui/VolunteerCategoryCard.tsx`, `VolunteerContactLine.tsx` |
 | The volunteers' page tells the volunteer the steps and that the organizers… | `src/modules/volunteers/ui/VolunteerSteps.tsx`, `ui/VolunteerDone.tsx` |
 | An event's volunteer roles in configurable categories, each with a contact… | `src/db/schema/event-volunteers.ts`, `modules/volunteers/domain/volunteer.ts` |
-| A volunteer role without a number | `domain/volunteer.ts`, `ui/VolunteersCard.tsx` |
 | A volunteer role without a number | `domain/volunteer.ts`, `ui/VolunteersCard.tsx` |
 | The volunteers' public list | `src/modules/volunteers/domain/public-list.ts`, `volunteers/public-list.ts` |
 | Whether the event page shows «Vreau să fiu voluntar» | `src/modules/volunteers/domain/access.ts`, `events/[slug]/page.tsx` |
@@ -157,6 +154,8 @@ One line a row: the thing, then where it starts. Each row's why, the files besid
 
 ## What "done" means
 
-`yarn check` green, `yarn test:e2e` 140/140 on a production build, the docs updated, one PR
-into `qa` with a description a non-developer can read, and a message to the owner that says
-what changed and what was left out — never "done" for half.
+`yarn check` green, the docs updated, one PR into `qa` with a description a non-developer can read,
+and the label `ship` as soon as it is open, without asking. Then the whole
+page as the owner opens it, signed in, on a laptop and on a phone, and their own words read again:
+each sentence is live, or named as left out ([`DISPATCHER.md` § Slow and half-baked](./DISPATCHER.md)).
+One message to the owner says what changed and what was left out — never "done" for half.

@@ -1,9 +1,11 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { type BlobContainer, blobUrl, deleteBlob, getBlob, putBlob } from "@/infrastructure/azure/blobs";
+import { azureProof } from "@/infrastructure/azure/identity";
 import { isRouteGpxKey, routeGpxHeaders } from "@/modules/events/domain/route-gpx";
 import { env } from "@/shared/config/env";
-import { formerKeyPrefixOf, isLadderKeyPrefix, LADDER_WIDTHS } from "./ladder";
+import { formerKeyPrefixOf, isAzureKeyPrefix, isLadderKeyPrefix, LADDER_WIDTHS } from "./ladder";
 
 /**
  * Where a photo's bytes live, behind the four-method adapter of AGENTS.md §17 — three of
@@ -17,6 +19,10 @@ import { formerKeyPrefixOf, isLadderKeyPrefix, LADDER_WIDTHS } from "./ladder";
  *   - `fake`: a Map in this process, served by the same route — the test suites need no disk;
  *   - `r2`: Cloudflare R2 through its S3 API, read back at `R2_PUBLIC_BASE_URL` — Cloudflare
  *     serves the image, never a function, and egress is free.
+ *
+ * Since §1142 `r2` has a second place beside it, the club's own container on Azure, for the pictures
+ * whose upload chose it: the key says which (`isAzureKeyPrefix`), so whoever reads, writes, deletes
+ * or draws a picture asks this one store and never has to know. `local` and `fake` keep both.
  *
  * `unconfigured` is the fourth state and not an implementation: a deployed environment whose
  * five `R2_*` variables are not all set has no storage, and asking for one is refused with the
@@ -78,6 +84,8 @@ export function assetObjectKeys(keyPrefix: string): string[] {
   const keys = [objectKey(keyPrefix, "web"), objectKey(keyPrefix, "thumb")];
   if (isLadderKeyPrefix(keyPrefix)) {
     keys.push(...LADDER_WIDTHS.map((width) => objectKey(keyPrefix, width)));
+    // A picture on Azure was never anywhere else (§1142).
+    if (isAzureKeyPrefix(keyPrefix)) return keys;
     /*
       A picture that got its ladder from the one-off button (§430) kept its two old files at its
       old address, because an address may have been copied out of the site; they go when the
@@ -179,6 +187,15 @@ export async function readLocalObject(key: string): Promise<{ body: Buffer; cont
   return null;
 }
 
+/** A year, immutable: the key never changes meaning, and a replaced photo is a new key. */
+const FOR_GOOD = "public, max-age=31536000, immutable";
+
+/**
+ * How long a file of the bucket is waited for (§1148). The client has no limit of its own, and pages wait for two of these files, a route's
+ * profile (§802) and a saved copy (§281): on a connection that died, the wait lasted a quarter of an hour, for everybody at that address.
+ */
+const R2_READ_PATIENCE_MS = 10_000;
+
 let r2Client: S3Client | undefined;
 
 function r2Storage(): Storage {
@@ -201,14 +218,13 @@ function r2Storage(): Storage {
           ContentType: contentType,
           // A GPX downloads under its own name rather than opening as text (§718).
           ...(options?.contentDisposition ? { ContentDisposition: options.contentDisposition } : {}),
-          // A year, immutable: the key never changes meaning, and a replaced photo is a new key.
-          CacheControl: "public, max-age=31536000, immutable",
+          CacheControl: FOR_GOOD,
         }),
       );
     },
     async get(key) {
       try {
-        const answer = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+        const answer = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }), { abortSignal: AbortSignal.timeout(R2_READ_PATIENCE_MS) });
         const bytes = await answer.Body?.transformToByteArray();
         return bytes ? Buffer.from(bytes) : null;
       } catch {
@@ -227,6 +243,47 @@ function r2Storage(): Storage {
   };
 }
 
+/** Whether a key is a picture's kept on Azure (§1142): `<environment>/<prefix>/<file>`. */
+function isAzureKey(key: string): boolean {
+  return isAzureKeyPrefix(key.split("/")[1] ?? "");
+}
+
+/** A container of the club's on Azure and who may write in it, or null while a variable is missing: the public pictures' (`SETUP.md` §53) unless another's address is given. */
+export function azureContainer(base = env.AZURE_PICTURES_BASE_URL): BlobContainer | null {
+  const { AZURE_TENANT_ID: tenant, AZURE_VISITS_READER_CLIENT_ID: clientId } = env;
+  return base && tenant && clientId ? { base, tenant, clientId } : null;
+}
+
+/** Cloudflare's bucket and, for the keys that say so, Azure's container (§1142). */
+function twoStores(): Storage {
+  const r2 = r2Storage();
+  const writable = () => {
+    const container = azureContainer();
+    if (!container) throw new StorageUnavailableError();
+    return container;
+  };
+  return {
+    put: async (key, body, contentType, options) =>
+      isAzureKey(key) ? putBlob(writable(), key, body, contentType, FOR_GOOD) : r2.put(key, body, contentType, options),
+    get: async (key) => {
+      if (!isAzureKey(key)) return r2.get(key);
+      return env.AZURE_PICTURES_BASE_URL ? getBlob(env.AZURE_PICTURES_BASE_URL, key) : null;
+    },
+    delete: async (key) => (isAzureKey(key) ? deleteBlob(writable(), key) : r2.delete(key)),
+    // With the variable gone, an address that answers «no such file» and never a page that throws.
+    publicUrl: (key) => (isAzureKey(key) && env.AZURE_PICTURES_BASE_URL ? blobUrl(env.AZURE_PICTURES_BASE_URL, key) : r2.publicUrl(key)),
+  };
+}
+
+/**
+ * Whether an upload may choose Azure here (§1142): the container is known and this host can prove who it is by itself. Vercel's spare
+ * cannot, so it shows Azure's pictures and takes none. A developer's disk and the tests' memory stand in for both places.
+ */
+export function isAzureStoreReady(): boolean {
+  if (env.STORAGE_MODE === "local" || env.STORAGE_MODE === "fake") return true;
+  return env.STORAGE_MODE === "r2" && azureContainer() !== null && azureProof(null) !== null;
+}
+
 export function getStorage(): Storage {
   switch (env.STORAGE_MODE) {
     case "local":
@@ -234,7 +291,7 @@ export function getStorage(): Storage {
     case "fake":
       return fakeStorage;
     case "r2":
-      return r2Storage();
+      return twoStores();
     case "unconfigured":
       throw new StorageUnavailableError();
   }
@@ -253,10 +310,12 @@ export function bodyImageSrc(key: string): string {
 
 /**
  * The host a browser reads pictures from (§436, the network check): the bucket's public address on
- * R2 — Cloudflare serves them, never a function (§66) — and this site in every other mode.
+ * R2 — Cloudflare serves them, never a function (§66) — with Azure's beside it where the club has a
+ * container there (§1142), and this site in every other mode.
  */
 export function publicPictureHost(): string {
-  return new URL(env.STORAGE_MODE === "r2" && env.R2_PUBLIC_BASE_URL ? env.R2_PUBLIC_BASE_URL : env.APP_BASE_URL).host;
+  const bases = env.STORAGE_MODE === "r2" ? [env.R2_PUBLIC_BASE_URL, env.AZURE_PICTURES_BASE_URL].filter((base) => base !== undefined) : [];
+  return (bases.length > 0 ? bases : [env.APP_BASE_URL]).map((base) => new URL(base).host).join(", ");
 }
 
 /** For the task board and the uploader's empty state: can this environment take a photo? */

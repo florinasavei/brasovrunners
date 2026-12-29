@@ -8,6 +8,306 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.22-2026-12-29
+
+- **A run's photo album is on all its dates** — a week with another title and another place shows «Album foto» too, and the button opens in a new tab. §1158.
+## BR-V6.21-2026-12-29
+
+- **«Declarații» is in the backoffice's menu** — every signed declaration, right after «Înscrieri», one tap away on a phone too; until now the list stood behind a sub-tab of «Documente legale». §1157.
+## BR-V6.20-2026-12-29
+
+- **The buttons on an event's card are smaller and fit on one row of a phone** — «Vin și eu!», «Semnează» and «Album» stand side by side at the foot of the card; on a wider screen they keep their whole words. The place a finger presses is as tall as before. §1156.
+## BR-V6.19-2026-12-28
+
+- **«Vizitatori» draws where the visits come from, and a weekly run's new dates copy the run as it is now** — in «Orașe și țări», a map of Romania by county with the number of visits on each, beside the towns, and one of the world under «Pe țări», stronger in colour where more visits come from. The dates the site adds to a weekly run by itself are copies of the latest ones, with their words, cover, place and hour, no longer of the first; a date changed on its own is not copied. §1155.
+## BR-V6.18-2026-12-28
+
+- **All the signed declarations on one page** — «Documente legale» → «Declarații semnate» lists every declaration signed for the club's races and group runs: who, for which run, when and which text, with a search by name, each one's PDF and, once a run is chosen, all of its declarations in one PDF; for the Organizer and the Administrators. The pictures on the events' cards are sharp on a wide screen too: a laptop was given a file half as wide as the card. §1154.
+## BR-V6.17-2026-12-28
+
+- **A race's results stay on its page without names** — once the public list closes, the names leave and every runner appears by race number, with place, time and category, for as long as the results are kept; the «Clasament» button on the race's card stays too. It starts when the club approves the new privacy notice; until then «Clasament» in the backoffice says the results are no longer on the site, and why. §1153.
+## BR-V6.16-2026-12-28
+
+- **«Vizitatori» has «Ieri» too** — right after «Azi»: yesterday's visits, where they came from, from which towns and to which pages, the whole day against the whole day before it. §1152.
+## BR-V6.15-2026-12-28
+
+- **«Costuri», «Configurație» and «Sarcini» speak of Azure, where the site runs** — on both sites the cards, the lines and the «de rezolvat» of Neon and Vercel are gone, the month's total no longer waits for two providers nobody uses, and every step that sets a key says where that is done now, in the Azure portal. §1149.
+- **One press to an album's photos** — the card of an album kept on Google Photos has its own button, «Vezi pozele pe Google Photos», on «Galerie» and on the event's «Galerie foto» tab, so nobody passes through the album's page to get there. §1150.
+- **«SEO»'s tabs open at once, and «Setări»'s sub-tabs scroll with a mouse** — a press on «Google» or «Vizitatori» shows the tab and a loading sign immediately, and the visitors' figures are usually there already: they are asked for while «Google» is open and kept two minutes. A row of sub-tabs wider than the page has a visible scrollbar. §1151.
+## BR-V6.14-2026-12-28
+
+- **No page loads for ever** — a public page waits at most fifteen seconds for the database and ten for a file, then shows its last good copy and asks again a minute later. After the release of 28 December one page had answered nobody for a quarter of an hour. §1148.
+## BR-V6.13-2026-12-27
+
+- **What a search engine reads of the site** — Google is told the club's name instead of showing the bare domain; the Romanian and the English pages link each other directly; every later date of a weekly run says its day in its title; the gallery's albums are in the page itself; albums and legal texts have a description; «Despre noi» and «Unelte» are shared with a picture; a weekly run's album leads to the run's own page; after a release every page is opened once, so no visitor waits for it to be made; and on a phone the note about cookies is three short lines, so a page counts as shown at 0.9 seconds and not at 4. §1147.
+## BR-V6.12-2026-12-27
+
+- **A deleted private album no longer says «definitiv»** — «Poze private» answers «Albumul privat a fost șters.»: its photographs can be brought back for seven days, so the gallery's sentence was wrong there. §1146.
+## BR-V6.11-2026-12-27
+
+- **«Poze private» — the club's original photographs, kept whole** — «Galerie» has a third tab, for the Administrators alone: albums of the files as they came off the phone, up to 25 MB each, given back byte for byte, with a mark on the ones that are only a small copy. They are on Azure, open to nobody else, and a deleted one can be brought back for seven days. The privacy notice's template says so: the club approves it before pictures of people go in. §1145.
+## BR-V6.10-2026-12-27
+
+- **«Galerie» by event, one album for a whole series, two pictures in a text** — the gallery has a section per event, the race's name once above its albums; an album linked to one Monday is on every Monday's page and on the run's card; a second picture goes after the first instead of taking its place; and Google's description of an event no longer ends with its picture's words. §1144.
+## BR-V6.09-2026-12-27
+
+- **«SEO»: «Azi», «Ieri» and what to improve** — the two days are the first periods, with Google's figures so far and a line saying they are provisional; «Ce poți îmbunătăți» lists up to ten searches where the site appears too far down or is seldom pressed, each with what helps. §1143.
+## BR-V6.08-2026-12-27
+
+- **Choose where an event's pictures and a gallery are kept** — beside an upload in an event's texts, on its cover and in an album, «Unde se păstrează» offers Cloudflare, as until now, or Azure, greyed until its place is made (`SETUP.md` § 53). In an album «Google Photos» is a third answer that leads to the link's field. Pictures already uploaded stay where they are. §1142.
+## BR-V6.07-2026-12-27
+
+- **A lighter first load on a phone** — on a very dense phone (3×) a card's picture on the events list and the home page comes as the lighter file a 2× phone takes: the list's two pictures are 352 KB where they were 629, and on a slow line its largest content shows at 4.5 s where it showed at 5.3; laptops, the event page and the gallery are unchanged. Strava's route map on an event page is asked for only once the reader is within a screen of it, the map still open as before: 898 KB and 25 requests off the race page's first load, measured in Chromium on a phone-sized window. And `yarn db:sizes --env production` answers from the owner's computer again, while `@emotion/server`, which nothing imported, and eight exports nothing used are gone. §1141.
+## BR-V6.06-2026-12-25
+
+- **The page of a run that has passed leads to the next one** — an old link of a weekly run, its first page that search engines show, or the page of November's race starts with «Următoarea alergare»: the day, the hour, the name and «Vezi alergarea». It is the next date of the same run, or the club's next run when there is none, read from the calendar by itself; a cancelled date is passed over. In both languages. §1140.
+## BR-V6.05-2026-12-25
+
+- **On a phone, «Alergări» and «Calendar» glide down to the runs and to the month** — slowly, a moment after they open; a touch stops it, and the pinned notice, the title and the filters are one swipe up. Nothing changes on a tablet or a desktop. §1139.
+## BR-V6.04-2026-12-25
+
+- **«Vizitatori» says which towns and countries the visits come from** — «SEO» → «Vizitatori» has a new card, «Orașe și țări»: each town with its county and country, how many visits came from it and whether that grew, and the countries in a fold under them. Azure finds the town from the reader's internet address and then deletes the address; the site never keeps it. It starts once the club approves the new privacy notice, which has one paragraph more, and it is on no public page. §1138.
+## BR-V6.03-2026-12-25
+
+- **The Azure card waits as long as Azure needs** — right after the release that brought it, its first opening gave up before Azure answered; it now gives Azure twenty seconds, and nothing else on the page waits with it. Beside it: the links to «Documente legale» say that page's own name, and the visits' page says where the server's identity is given in Azure too. §1137.
+## BR-V6.02-2026-12-25
+
+- **«Costuri» begins with the club's Azure credit, and writes before the card pays** — how much is left, what the month has cost and will come to, how long it lasts and between which days it can be renewed, read from Azure by the live site itself with a right that can only read; an email to the administrators when something goes to the card, when the renewal opens and until it is made, when less than three months are left, when a month heads above €60, and when the credit cannot be read. Beside it: saving a plan on «Costuri» no longer paints the scheduled jobs red until their next run. §1136.
+## BR-V6.01-2026-12-25
+
+- **«Confirmă prezența» no longer says «(opțional)», and links the declaration** — the card on a run's page now ends with «Semnează declarația», wherever the declaration can be signed. §1135.
+## BR-V6.00-2026-12-24
+
+- **«Statistici», how much the site is read, for anyone to see** — the visits and the opened pages of the last four weeks, day by day, the most opened pages, where readers come from and whether there was a long stretch without a successful check of the site, in both languages; on the site only once the club approves the new privacy notice and publishes the page. And one page in Azure, «The site at a glance», for whoever runs the site; it collects nothing new and costs nothing. §1134.
+## BR-V5.99-2026-12-24
+
+- **The charts of «SEO» name every day, the team can sign in at the server's own address, and Azure's «Sessions» counts visits** — under each point of «Evoluția» and of «Vizitatori»'s lines stands its date, written as long as the width allows, fourteen days on a phone too; on Azure the sign-in works at the club's address and at the server's own, once the site's setting is changed (`SETUP.md` §51); a visit's first message carries a one-time number that the browser never sees, and the figures of «Vizitatori» are as they were. §1133.
+## BR-V5.98-2026-12-24
+
+- **A good release no longer ends in a false alarm** — on Azure the jobs' silence is counted from the server's start, so the deep health is `ok` from the first minute after a release; the smoke puts an unanswered question three times before it calls a site down; `yarn ship` brings the release pull request up to date by itself instead of stopping there. §1132.
+## BR-V5.97-2026-12-24
+
+- **The club's Azure is written as code** — `infra/`, in Bicep: `yarn infra qa` says in half a minute what differs between the files and Azure and changes nothing, `--apply` makes it so, and a whole new copy of the site, with its own server, database and releases, is one small file and one command (`infra/README.md`). A release can be sent to such a copy by name, and a new one's first release no longer ends red though it answers. The club's site answers from Azure since 24 December 2026, with Vercel as the spare, and since that morning it has its own visit counter, on «SEO» → «Vizitatori». `yarn db:seed` refuses a database with registrations before it writes anything. §1130.
+- **«Despre noi» tells Google what the club is** — its description says «o comunitate de alergători din Brașov», with the free group runs and how to join, in both languages; and the «WHOIS» link in «Cronologie» opens the club's domain. §1131.
+## BR-V5.96-2026-12-23
+
+- **An event's picture for Instagram downloads at once** — it is drawn once and kept until the event is saved again, where on the new server it took about ten seconds each time. Race numbers and badges in the backoffice are drawn one after another, so a page full of them no longer fills the server's memory. §1129.
+## BR-V5.95-2026-12-22
+
+- **«www» can be answered from Azure** — the copy's own build sends it to the club's address with the page asked for, as Vercel does, so the club's old links keep working after Vercel's paid plan ends. Nothing changes on the site today. §1128.
+## BR-V5.94-2026-12-22
+
+- **The site can run on Azure as well as on Vercel** — QA's copy answers from Warsaw, sent as a complete server of its own, and a release replaces the previous one there without a gap. Production's follows, then the domain, then Vercel's free plan. The privacy notice's template names the move and the place, so the club approves it once. «Vizitatori» no longer lists the team's own sign-in among the sources. Vercel's build is unchanged. §1127.
+## BR-V5.93-2026-12-22
+
+- **«SEO» → «Vizitatori»: how many visits the site has, where they come from and which pages they open** — now, today, yesterday, and over 7, 28 or 90 days with an arrow against the period before. Counted without cookies, in the club's own Azure Application Insights, and only once the club approves the privacy notice that says so. «SEO» itself now fits a phone, and its index check says when an address only forwards to another page. §1126.
+## BR-V5.92-2026-12-22
+
+- **The privacy notice's template names Microsoft Azure** — the database, email and a standby copy of the site, beside today's providers, true before and after the move; database backups are kept at most 14 days. The club regenerates and approves it in `/admin/legal`. §1125.
+## BR-V5.91-2026-12-22
+
+- **«SEO» shows whether the site got better** — an arrow up or down beside each total against the period before, and «Evoluția»: clicks and impressions day by day (by the week for long periods), the period before in grey. §1124.
+## BR-V5.90-2026-12-21
+
+- **«Nu mai vreau emailurile „Vii?”» right under the question's buttons** — one press on the page it opens stops the «Vii?» email and keeps the other newsletter topics. §1123.
+## BR-V5.89-2026-12-21
+
+- **The sitemap leaves out the weekly runs' past dates** — Search Console reported them as duplicates of one another; the series' pages, the coming dates and every race stay listed, and the past pages still open. §1122.
+## BR-V5.88-2026-12-19
+
+- **The site notice's title is smaller** — bold at the text's own size, in a lower bar, so a title in capitals no longer fills a phone's screen. §1121.
+## BR-V5.87-2026-12-18
+
+- **«PR Kit»: «Monocrom» on every logo tile** — each logo and part, in the club's colour or white, as the club drew it (black trail, waypoints and «960») or in one colour; SVG, PNG and PDF follow the tick. §1120.
+## BR-V5.86-2026-12-18
+
+- **«PR Kit» → «Părți din logo»: the runners together or each alone, the mountain with its trail, and the lettering** — each in the three colours, as SVG, PNG or PDF. §1119.
+## BR-V5.85-2026-12-17
+
+- **The logo in the club's colour draws the trail, the B/V/R waypoints and «960» in black**, as the white logo on the club's colour already did — on the site, in emails and in «PR Kit». §1118.
+## BR-V5.84-2026-12-17
+
+- **A signed group-run declaration counts for the club's Google ads** — once the club approves the regenerated privacy notice, the «done» screen after «Semnează declarația» sends the same «Înscriere trimisă» as a race's register form, only after «Accept» and with nothing of the declaration; `/admin/tasks` asks for the approval. §1117.
+## BR-V5.83-2026-12-17
+
+- **The database pool's size is a setting, and the Azure plan is complete** — `DATABASE_POOL_MAX` (ten when unset, so nothing changes on Neon; three on Azure's small server, which has no pooler). `docs/AZURE.md` gains the dates of the database's move, a second copy of the site on Azure App Service beside Vercel, and a kept record of the grant's balance; QA's Azure database exists and holds a compared copy of QA's data, while QA still reads Neon. §1116.
+## BR-V5.82-2026-12-17
+
+- **«PR Kit»: the logo folds, and «Watermark pe fotografii» puts the club's logo on a photo** — corner, size and opacity, saved as a JPEG; the photo never leaves the browser. §1115.
+## BR-V5.81-2026-12-16
+
+- **«Cine vine»: «și încă N, fără nume»** — the people who come but chose not to appear by name are said to be unnamed, so the line no longer reads as a list cut short. §1114.
+## BR-V5.80-2026-12-14
+
+- «SEO»: the filters offer «Săptămâna trecută», «Luna trecută» and «Luna aceasta» beside the rolling periods; each fills «De la» and «Până la» with its own dates. §1113.
+## BR-V5.79-2026-12-14
+
+- Bing Webmaster Tools can verify the site: `BING_SITE_VERIFICATION` on the host writes its `msvalidate.01` meta tag into every page. §1112.
+## BR-V5.78-2026-12-14
+
+- **Free Google ads, measured with consent** — with the club's Google Ads tag set and the privacy notice approved, the site asks «Accept» / «Refuz» once; only after «Accept» does Google's tag load, and a sent registration counts for the ads, with no name or address. Never on email-link pages, the backoffice or the members' zone; «Cookie-uri și reclame» in the footer changes the answer. §1111.
+## BR-V5.77-2026-12-14
+
+- **«(WHOIS)» in «Cronologie» opens whois.com's page for the club's domain**, with more details than ICANN's lookup. §1110.
+## BR-V5.76-2026-12-13
+
+- **Better Google results** — the events page now tells Google it is the free running club in Brașov (title and description), and every event's data names the club as organizer, with its address, and as performer, which Google had flagged as missing. §1109.
+## BR-V5.75-2026-12-13
+
+- **«PR Kit» → Facebook cover with your own margin** — a slider sets the room left and right of the logo, the preview follows, «PNG» downloads exactly what you see. §1108.
+## BR-V5.74-2026-12-11
+
+- **«SEO» answers questions** — pick the period (up to 16 months, or your own dates), filter by search, page, country and device, break down by searches, pages, countries, devices or days, sort by any column, press a row to go into it, download the view as CSV, and check whether Google has a page in its index and which sitemaps it reads. §1107.
+## BR-V5.73-2026-12-11
+
+- **«PR Kit» → Facebook cover** — a 1640 × 624 PNG with the logo in the middle and room around it, so Facebook no longer cuts the ends off on a phone or a computer. §1106.
+## BR-V5.72-2026-12-11
+
+- **«SEO» in the backoffice** — the Organizer and the Administrators see what Google knows about the site: the last 28 days' clicks, impressions, click rate and position against the 28 before, the searches the site appeared in, its pages, and the pages that lost clicks; read from Search Console as the club's Google account. §1105.
+## BR-V5.71-2026-12-11
+
+- **The runners and the mountain in the browser tab, on an iPhone and in Google's results** — the tab's icon is the emblem without the trail and its markers, framed square; an iPhone that saves the site to its home screen shows it on white instead of a screenshot; and the club's structured data names the same picture as its `logo`. §1104.
+## BR-V5.70-2026-12-10
+
+- **A bigger logo in the same header** — the header shows the logo's drawing without its file's margin, and the gap under it is gone: 67 pixels of drawing where 53 were, centred in the bar, which stays 76; a phone's logo keeps its width. §1103.
+## BR-V5.69-2026-12-10
+
+- **«Cronologie» follows the club's file by itself** — «Textul vine din fișierul clubului», a tick that stays, replaces the one-off «Ia textul din fișierul clubului la salvare»; migration 0236 switches it on for the live page, so the 22 May 2023 landmark and the new logo show without anybody saving. And «gratuite» / "free" no longer says «întotdeauna» / "always" on «Alergări» and the home page. §1102.
+## BR-V5.68-2026-12-10
+
+- **22 May 2023 marked as the day Brașov Runners was born** — a landmark with a flag in «Cronologie», «Prima alergare» in «Rădăcini» and a sentence in the club's statement; «Informală» gone from the anniversary run; the new official logo noted on 10 December 2026. §1101.
+## BR-V5.67-2026-12-10
+
+- **«PR Kit»: the white logo arrives on the club's colour** — «Cu fundal în culoarea clubului» starts ticked, in today's logo and in V1's fold; untick it for the transparent files. §1100.
+## BR-V5.66-2026-12-10
+
+- **A bigger logo, no Facón wordmark, the newsletter first on «Contact»** — the header's logo up to 60px on a desktop (was 40); the «BRASOV RUNNERS» lettering above the listing's, the calendar's and the contact page's title gone, the logo «V2» carrying it; the newsletter's box the contact page's first section. §1099.
+## BR-V5.65-2026-12-10
+
+- **The new logo everywhere, in the club's new blue** — the runners over Tâmpa in the header, the browser tab, the emails, the PDFs, the bibs and «PR Kit» (the old logo folded there as «Logo V1 — învechit»); the site's blue is the logo's `#0039CA`; the header's logo no longer opens as an image in a new tab. §1098.
+## BR-V5.64-2026-12-09
+
+- **«PR Kit» is private: the Organizer and the Administrators only, with the new logo** — volunteers, the Redactor and Tehnic no longer see it; an Administrator uploads the designer's archive, kept in the database and downloaded only from the signed-in kit as «Logo V2», the old logo folded as «Logo V1 — învechit», and the stickers and the poster drawn from it. §1097.
+## BR-V5.63-2026-12-09
+
+- **«Arată sigla clubului» in the calendar picture** — untick it and the picture's band has no logo, its month centred. §1096.
+## BR-V5.62-2026-12-09
+
+- **«Vin și eu!», the address said private, and no cancelled date in the calendar picture** — the answer's button says «Vin și eu!» wherever Romanian names it; under the address, «Nu se afișează pe site și rămâne privată.»; the picture made to post leaves cancelled dates out. §1095.
+## BR-V5.61-2026-12-09
+
+- **«Înlocuit de» on a cancelled date, and «Vin!» and «Semnează declarația» first on a run** — under «Anulat» the editor chooses the event held in a date's place, and the site writes «Înlocuită de …» with its link; a run's card and page lead with «Vin!» and «Semnează declarația». §1094.
+## BR-V5.60-2026-12-09
+
+- **Node 26 LTS and current dependencies** — Next 16.5, React 19.3, MUI 9.6, TypeScript 6.0, Vitest 5, Yarn 4.19 and the GitHub actions' current majors; CI installs Corepack, which Node 26 no longer bundles. §1093.
+## BR-V5.59-2026-12-09
+
+- **An ended race leads the site for a week** — the listing's first card and the home page's «Vezi clasamentul» for seven days after the race, then it is in «Alergări trecute» with its «Clasament»; the results stay public. §1092.
+## BR-V5.58-2026-12-09
+
+- **Security update** — Next 16.4.6 closes three critical remote code execution advisories (`next/og`, image optimization, `use cache`); sharp 0.35.5, zod 4.6.6 and the test and lint tools on their fixed releases. §1091.
+## BR-V5.57-2026-12-08
+
+- **The newsletter's confirmation link confirms by itself** — opening it from the email confirms the subscription, as the registration's link does; the button stays for when nothing happens. §1090.
+## BR-V5.56-2026-12-08
+
+- **A command for the owner's computer is one PowerShell line** — an agent hands the owner PowerShell, never bash: `grep` and `xargs` are not in their Windows terminal. §1089.
+## BR-V5.55-2026-12-08
+
+- **Sort the registrations by «Timp»; one calendar entry per event; «Au ridicat kitul» and «Kit ridicat, n-au terminat»; a page not opened yet rests while the database is away** — finishers fastest first (or slowest), then DNF/DNS/DSQ, then checked in, then the rest; the programme in the event's one calendar entry; «Pagina se reîncarcă» instead of an error. §1088.
+## BR-V5.54-2026-12-08
+
+- **«Despre noi»: «Ia textul din fișierul clubului la salvare»** — on «Cronologie» and «În presă» in the admin: the section's text, in both languages, the club file's again, with what was added there since; the title stays, and the save asks first. §1087.
+## BR-V5.53-2026-12-08
+
+- **«Cronologie»: Wings for Life by its editions** — «Wings for Life World Run (ediția 1)» and «(ediția 2)» by each run's day, as the anniversary run. §1086.
+## BR-V5.52-2026-12-07
+
+- **«Cronologie»: the anniversary run by its editions** — «Crosul aniversar (ediția 1)» and «(ediția 2)» by each run's day, under the one filter; an edition written in parentheses after an event's name keeps its step under that event's filter. §1085.
+## BR-V5.51-2026-12-07
+
+- **«Despre noi»: the podcast's video and «Her Trail, Her Horizons»** — «În presă» gains the «Start Now!» podcast's video on YouTube beside G4Media's article; «Cronologie» gains The Woman's article of 2 March 2026 on «Her Trail, Her Horizons», which names the club's founder among its guests. §1084.
+## BR-V5.50-2026-12-07
+
+- **«Cronologie» with the events, filtered** — Wings for Life, the shoe tests and the anniversary runs (informal) stand at their days among the club's own steps, each named by its event, with the filters «Toate», «Clubul» and one per event; «Evenimente importante» is no longer a section of its own. §1083.
+## BR-V5.49-2026-12-07
+
+- **«În presă»: «Her Trail, Her Horizons»** — The Woman's article of 2 March 2026, which names the club's founder among the event's guests. §1082.
+## BR-V5.48-2026-12-07
+
+- **«Cronologie» is a timeline.** On «Despre noi», each year and each step is a point on a line. Each year says how long ago it was, and the line ends at «Azi» with today's date. It stays a text the club edits like any section. §1081.
+## BR-V5.47-2026-12-07
+
+- **A folded «Anunț fixat» stays folded.** A visitor who folds the pinned notice on «Alergări» finds it folded next time too, in the same browser, until the club changes the notice. Its title stays in sight. §1080.
+## BR-V5.46-2026-12-07
+
+- **«Cronologie» ties the names together.** The page «Alergător cu jumătate de normă», now RunningPedia, announces the first «Brasov Runners» group run. The RunningPedia site and blog name Amalia Ardeleanu, her projects and the group. The association is named after the page and the group. The domain is bought for the association, with a link to its WHOIS. §1079.
+## BR-V5.45-2026-12-06
+
+- **«Despre noi», cleaner** — «Cronologie» by year in short lines, each link on the page's own title, no quotes and no site names; «În presă» one list, each event over its sources (the publication and its day), iuhuu Brașov out and Red Bull România's recap in Playtech's place; and on top, «Când și unde alergăm» from the calendar and «Contact și rețele». §1078.
+## BR-V5.44-2026-12-06
+
+- **«Cronologie»: GitHub and the domain** — the day the site's code started in public on GitHub (22 August 2026) and the day the site's domain was bought, the site going live the next day (16 September 2026). §1077.
+## BR-V5.43-2026-12-05
+
+- **«În presă»: G4Media once** — the podcast with the club's founder keeps its episode page; the article retelling the same episode is gone. §1076.
+## BR-V5.42-2026-12-05
+
+- **«În presă» by event** — each event a heading with its articles under it: the Monday group run, the group's two Wings for Life runs, G4Media's podcast with the club's founder and the anniversary run's second edition. §1075.
+## BR-V5.41-2026-12-05
+
+- **«În presă»: four more** — iuhuu Brașov on the group's first Wings for Life run (May 2025) and on the anniversary run's second edition (November 2026), Playtech's Wings for Life 2026 piece with the App Run in Parcul Tractorul, and G4Media's story of the club's founder after its podcast. §1074.
+## BR-V5.40-2026-12-04
+
+- **«Evenimente importante»: «Testări și colaborări»** — the category once «Testări de pantofi», renamed in both languages. §1073.
+## BR-V5.39-2026-12-04
+
+- **«În presă»: G4Media's «Start Now!» podcast with the club's founder** — the article of 16 April 2026, its own title as the link and the sentence that names the club quoted under it. §1072.
+## BR-V5.38-2026-12-04
+
+- **«Despre noi»: everything editable** — a title of the club's own for the page and its browser tab (the menu keeps «Despre noi»); «Transformă în text la salvare» turns the facts' card into a text section the club writes; «În presă» names each publication — Biz Brașov, Știri din Brașov, NewsBV — with two articles on the anniversary run. §1071.
+## BR-V5.37-2026-12-04
+
+- **«Despre noi»: «Cronologie», «Evenimente importante» by category, «În presă»** — the group's events in a section of their own, a heading per category; the link on the page's own title, not the whole line; the steps further apart; a quote under its step on its own line. §1070.
+## BR-V5.36-2026-12-04
+
+- **«Cronologie»: the association's founding as a landmark, and the group's events** — the founding bold from its day to its end; the two Wings for Life World Runs, the Hoka and Dynafit shoe tests and both anniversary runs on their days, each linked to its Facebook event; and «În presă», the group's press a section of its own, after it, opening with its 2023 article. §1069.
+## BR-V5.35-2026-12-04
+
+- **«Cronologie»** — «Despre noi»'s section «Cum a început» is titled «Cronologie» («Timeline»), and its founding step names the association and its CIF, from the environment, never the public files. §1068.
+## BR-V5.34-2026-12-04
+
+- **«Cum a început» as a clear timeline** — every step its day and what happened, oldest first: the Facebook page «Alergător cu jumătate de normă» opened, the first group run, the RunningPedia site's page, the first post of the group's Instagram account and the blog post, the page renamed «RunningPedia», the association founded, the club's «Brasov Runners» page and its first event. §1067.
+## BR-V5.33-2026-12-04
+
+- **«Cum a început» with the Facebook page's own history** — the page «Alergător cu jumătate de normă», created on 1 March 2023 and renamed RunningPedia on 23 May 2024, as Facebook's «Page transparency» records them; the first group run on the page under the name it had then, and the association's paragraph spelling the name as the page did. §1066.
+## BR-V5.32-2026-12-04
+
+- **«Despre noi» in sections** — the page is now sections the club writes, adds, deletes, moves and hides in `/admin/pages/about`, each an optional title over a rich text, in both languages; «Cum a început» becomes one of them, starting from today's steps, so any step can be rewritten or deleted, and the association's facts are a section of their own that the site writes and the club can name, move or hide; `/llms.txt` no longer lists the steps. The association's paragraph now says it is an NGO, a non-profit sports association working in sport, running, that the community is free, and where its name comes from; «Cum a început» starts without the WhatsApp group's step, the first group run on Amalia's Facebook page under the name it had then. §1065.
+## BR-V5.31-2026-12-04
+
+- **«Cum a început» names both Facebook pages** — the first group run as an event of the RunningPedia page, which the founder runs, and a new step, 27 May 2026: the first event of the club's own «Brasov Runners» page, linked. §1064.
+## BR-V5.30-2026-12-03
+
+- **«Despre noi» is a standard page, with «Rădăcini»** — at `/ro/despre-noi` and `/en/about`: the club's text, then the association's facts the site states by itself (the name, the CIF, the founding day, the founder, the president), «Cum a început» — how the club began, each step linked to the public page that shows it, from the first group run in May 2023, RunningPedia's «Brașov Runners» quoted — a link to the club on Strava and who runs it, and a text of the club's own, both in both languages or neither; the same steps in `/llms.txt`; the custom page «Despre Noi» moved into it by migration 0233 and archived, its old address a permanent redirect, its place in the menu kept. §1063.
+## BR-V5.29-2026-12-02
+
+- **Who the club is, for search engines and assistants: the structured data names the association, its CIF, founding day, founder and president, «BVR», on «Despre noi» too; `/llms.txt` says it in English and Romanian with the official channels; `robots.txt` says it in comments.** §1062.
+## BR-V5.28-2026-12-02
+
+- **The footer's copyright names the association by its legal name, «Brașov Runners» in brackets; the identity line says when the association was founded.** §1061.
+## BR-V5.27-2026-12-01
+
+- **The association's president named in the terms, the footer, `LICENSE` and the README; the club's name and «BVR» protected in the terms; «© year» in the footer; AI training crawlers allowed, as the search engines are.** §1060.
+## BR-V5.26-2026-12-01
+
+- **«Anunț fixat» in the rich-text editor** — a plain title, always in sight, and the text under it written with bold, italic, headings, lists and links, in both languages with «Tradu cardul», the card the width of the page; the notice saved before keeps showing, though two lines of one paragraph, like its signature, become two paragraphs. §1059.
+## BR-V5.25-2026-12-01
+
+- **«Anunț fixat» easier to read** — the text at the body size with space between paragraphs and inside the card, the title ruled off, the card at most 960 px wide. §1058.
+## BR-V5.24-2026-12-01
+
+- **«Anunț fixat»** — a notice the club writes under «Setări» → «Aspect», in both languages, shown first on the «Alergări» page until it is unticked; folded under its first line, or open. §1057.
 ## BR-V5.23-2026-11-24
 
 - **«Ce arată site-ul despre asociație»: rândul «Președinte asociație: …» sub denumire, scris și bifat de Administrator.** §1056.

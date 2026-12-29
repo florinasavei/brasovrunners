@@ -691,6 +691,12 @@ export const eventFieldsSchema = z
     // that (`DECISIONS.md` §61).
     surface: optionalEnum(EVENT_SURFACES),
     eventStatus: z.enum(["SCHEDULED", "CANCELLED", "COMPLETED"]),
+    /**
+     * «Înlocuit de» (§1094): on a cancelled event, the event held in its place, chosen from the editor's list; "" for none.
+     * Absent means this caller is not editing it (the kit's discipline, §554). Kept only while the event is cancelled
+     * (`service.ts#eventColumnsFrom`).
+     */
+    replacedByEventId: optionalUuid.optional(),
     timezone,
     /**
      * The start, as `YYYY-MM-DDTHH:mm` — or, from the editor, the date alone, `THH:mm` for an hour

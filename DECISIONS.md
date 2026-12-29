@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.23-2026-11-24 -->
+<!-- PROJECT_BASELINE: BR-V6.22-2026-12-29 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V5.23-2026-11-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.22-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -32219,3 +32219,1621 @@ Baseline `BR-V5.22-2026-11-23`.
 **Refused.** The name in the repository or the environment: the repository is public, and §890's rule is that what the site prints about the association is the club's to type and tick. No migration (the same `platform_settings` row), no dependency.
 
 Baseline `BR-V5.23-2026-11-24`.
+
+## 1057. «Anunț fixat»: a notice at the top of «Alergări»
+
+**The owner, 2026-11-27:** «trebuie să pună acest mesaj pinned pe site, să fie prima chestie care apare», then «fa ship la pinned notice asap!»; **2026-12-01**, of where it stands: «Vreau să fie pe pagina de alergări». The club has an official statement that a visitor must see first, for as long as the club decides.
+
+**Decision.** «Setări» → «Aspect» gets «Anunț fixat pe pagina «Alergări»», first among the tab's cards: two ticks — «Arată anunțul pe pagina «Alergări»» and «Arată textul întreg, deschis» — and the text in both languages, a language a tab with «Tradu cardul». Both languages or neither (§352), and words in both before it can be on. One `platform_settings` row (`siteNotice`), no migration; the Administrator's (§450), asked first (§384), audited with the words it set, so the trail says what the site said from when. The «Alergări» page — the site's first page while «Pagina principală» is off — draws it first: under the club's wordmark, before the page's title and the runs, as one of the page's boxed folds («Condiții de participare»'s shape) with the club's colour down its left edge. On that page only: the other pages and the backoffice are as they were. Read through the public cache like the settings beside it (§333) — no page view wakes the database for it — and a save expires it.
+
+The text is plain and drawn by four rules: its first line is the title, always in sight with a pin; an empty line starts a paragraph; a line starting with «* », «- » or «• » is a list item; an `https://`, `http://` or `www.` address is a link, opening beside the page. Never HTML or Markdown, so nothing typed becomes markup. Folded under its title by default — a native `<details>`, no script — and open on arrival with «deschis». A one-line notice is its title alone. The card shows the saved notice as the page draws it.
+
+**Refused.** A band above the header of every public page — the first build — which the owner moved to the runs page the same day. **Not in this change.** A dismiss button (it stays until the club unticks it), dates it starts and ends on, several notices at once, rich text, and the notice on other pages, in emails or in PDFs.
+
+Baseline `BR-V5.24-2026-12-01`.
+
+## 1058. «Anunț fixat» gets room to read
+
+**The owner, 2026-12-01, of the first statement on production:** «nu îmi place deloc cum arată această comunicare, nu e spațiată, arată ca naiba», then «trebuie un pic de padding sus și jos la acest container».
+
+**Decision.** The notice's card (§1057) is drawn at the reading size: the text at the body size on a 1.7 line, a gap between paragraphs, list items apart, the title larger and ruled off from the text while open, more room inside the card above the title, under the last line and at the sides from a tablet up, and more space under the card before «Alergări». The card is no wider than 960 pixels, so a line holds about a hundred characters on a laptop instead of two hundred; on a phone it keeps the whole width. Nothing else changes: the same text rules, the same fold, the same setting and the same backoffice preview, which draws the same card.
+
+**Refused.** A narrow text column inside a full-width card: tried on the live page first, it left half the card empty.
+
+Baseline `BR-V5.25-2026-12-01`.
+
+## 1059. «Anunț fixat»: a title and the rich-text editor (amending §1057)
+
+**The owner, 2026-12-01, of the notice's plain text box under «Setări» → «Aspect»:** «asta aș vrea să fie rich text editor», and of the two shapes offered, «Titlu + editor».
+
+**Decision.** The notice (§1057) is, in each language, a short plain «Titlu» — the line with the pin, always in sight, never a link — and under it a text written in the site's rich-text editor, the one «Despre Noi» uses: bold, italic, headings, lists and links. No picture, film or table: none is on the editor's bar here, and the save refuses one that a paste brings in, as the other boxes of words do. «Tradu cardul: RO → EN» translates both. The title is one line of at most 200 characters; the text may be empty, and the notice is then its title alone. Both languages or neither, the title and the text each (§352), a title in both before it can be on, and the text at most 5000 characters in its words. The editor's document is checked against the editor's own allowlist at the save and drawn by the site's own renderer, so nothing typed becomes markup the site did not agree to draw; the card keeps §1058's reading size, set on the renderer's output, and is the width of the page's column like the runs under it (the owner, the same day: «vreau ca acest card să fie cât e domeniul»), no longer at most 960 pixels. The setting becomes `{ on, open, title, body }` in the same `platform_settings` row, with no migration: a notice saved in the first shape is read as the new one — its first line the title, each line of a paragraph a paragraph (the editor has no line break inside one), a list a bullet list, every address a link — so the statement on production keeps showing until the club saves it again, and that save writes the new shape. Nothing that reads is dropped: the first shape had no title length, so a longer first line is cut at a word beside the pin, with «…», and kept whole as the text's first paragraph; an address longer than a link may be stays words. On production this changes one thing: the signature's two lines become two paragraphs. A line break inside a paragraph would change the editor's allowlist (`AGENTS.md` §11.3) on every page, and is not made here.
+
+**Refused.** «Doar editorul», the editor alone with its first block taken as the title: a title the club cannot see as one, and a fold toggle that could carry a link. Keeping the plain box and its typed rules: the owner asked for the editor.
+
+Baseline `BR-V5.26-2026-12-01`.
+
+## 1060. The club's identity and copyright, the president named, and the training crawlers allowed
+
+**The owner, 2026-12-01:** «Trebuie să ne pregătim să facem și ceva SEO și copyright», then «Fă toate, și vezi să fie și Amalia menționată și în cod și în TOS să nu ne fure cineva identitatea BVR», and «Practic "Președinte asociație: Enescu Ardeleanu Amalia Florentina" trebuie să apară peste tot! Cineva încerca să ne fure identitatea». And of the logo: it was made in the past by someone, from elements found online, and that person now says it is theirs; the club will draw another.
+
+**Decision.** The president is named in the club's own file, `club/legal.json` (`president`), which the platform's templates already read for the club's choices (§884): the terms' section 1 says the association is «reprezentată de președintele ei, <PREȘEDINTELE ASOCIAȚIEI>», and the identity line's «Președinte asociație: …» (§1056) falls back to it when the box on «Pagini» → «Contact» is empty, so the name shows wherever the line is ticked — every place by default. `LICENSE` and `README.md` § Ownership name her as the association's representative and say that the name, «BVR» and the club's signs are the association's, and that nobody may present themselves as the club. The terms' section 7 drops the logo and the name from the copyright sentence — a name is not a work under Law no. 8/1996, and the logo's authorship is disputed — and adds the club's clause `identity` from `club/legal.json`: the club's name, «BVR» and its signs are the association's, and nobody else may speak, organise, collect registrations or money, or open accounts and pages in the club's name without its written agreement. Approved texts are not rewritten: the change reaches the club's terms as a new version it approves in `/admin/legal`. The footer's fold gets «© <year> <the club's name>. Toate drepturile rezervate.» under the identity. BUSINESS.md §9's open question, answered by the owner the same day, «Aș vrea să permit AI, training, why not?»: AI training crawlers are allowed. Production's `robots.txt` names no AI user-agent, so the crawlers that train models read the site under the same rules as search engines and the assistants' search fetchers — the club becomes known to the models, its real association, CIF and president among what they learn, and a refusal would not stop anybody copying the site by hand.
+
+`README.md` § Ownership also names the association's legal name, its CIF and its seat as the site prints it (street and number, town, county — never the building, staircase and flat of `CLUB_REGISTERED_ADDRESS`), and `LICENSE` the legal name and the CIF: `mayCarryClubFact` in `scripts/club-facts-values.mjs` lets `secrets:check` and the §565 no-literal test pass those two values in those two files and nowhere else, so a machine whose `.env.local` holds the real values still commits (taken from pull request #877).
+
+**Amends** §1056's refusal of the name in the repository, and §565's «no legal fact in any tracked file» for `README.md` and `LICENSE` alone: the owner asked for it there, on purpose, as proof of who owns and represents the club. The code still composes the site's identity from the environment, so another club's deployment shows its own.
+
+**Refused.** `club/ORGANISATION.md` from pull request #872: it carries the registered seat with its building, staircase and flat, which no tracked file may.
+
+**Refused.** Refusing the training crawlers, which a first commit of this branch did: it protects nothing a person copying by hand cannot take, and costs the club being known.
+
+**Not in this change, and the club's:** registering the name and a new logo as a trademark (OSIM, or EUIPO for the EU), a lawyer's reading of the identity clause, and the new logo itself. The current logo stays on the site until it is replaced.
+
+Baseline `BR-V5.27-2026-12-01`.
+
+## 1061. The copyright line names the association by its legal name, and the identity says when it was founded
+
+**The owner, 2026-12-02, of the footer's «© 2026 Brașov Runners. Toate drepturile rezervate.» (§1060):** «aici cred că trebuie să scrie altfel, ca să fie valid: © 2026 Asociația Sportivă … Brașov Runners».
+
+**Decision.** The copyright line names the holder the law knows: «© <year> <legal name> (<site name>). Toate drepturile rezervate.», the legal name from `CLUB_LEGAL_NAME` — the variable the identity line and the legal texts already read (§132, §565) — and the site's name in brackets, as the identity line writes it. While the variable is unset (CI, a fresh checkout, a fork) the line names the site alone, as before. The message's placeholder becomes `{holder}`. Nothing else in the footer changes.
+
+**The owner, the same day:** «scrie pe site și când a fost înființată asociația» — the day being the one the club's fiscal registration certificate gives its CIF, 23 July 2025, on the line with the name and the CIF. **Decision.** `club/legal.json` gains `foundedOn` (`YYYY-MM-DD`), read as `CLUB_FOUNDED_ON`; the identity line's name and CIF end «· înființată pe 23 iulie 2025» («· founded on 23 July 2025»), wherever the name is ticked — the listing, «Contact», the club's pages and the footer's fold. A club whose file names no day shows the line as before.
+
+Baseline `BR-V5.28-2026-12-02`.
+
+## 1062. Who the club is, for search engines and assistants: the association in the structured data, `/llms.txt`, and robots.txt's comments
+
+**The owner, 2026-12-02:** «vreau să antrenez AI-ul ca să zică exact despre BVR și asociația sportivă, să punem în „Despre noi”» — after a former member began using the club's image on social networks, and with the training crawlers allowed (§1060).
+
+**Decision.** The club's `SportsOrganization` JSON-LD (BR-REQ-052-02) names the association behind it: `alternateName` the short name («BVR», `club/club.json`), `legalName` and `taxID` from `CLUB_LEGAL_NAME` and `CLUB_REGISTRATION_NUMBER` (the bare CIF, as the identity line writes it, §565), `foundingDate` and the president — a `member` in an `OrganizationRole` named «President», schema.org's way of giving a role a person — from `club/legal.json` (§1060). Each only while set: a fork, CI or a fresh checkout claims none. The block, until now on the home page and the listing, is also on every standing page — «Despre noi» first, where a reader asks who the club is — with the same `@id`, so the three are one organization. What a person reads there is unchanged: the club's own text, then the identity line (the name, the CIF, the founding day, the president).
+
+**The owner, the same day:** «și despre Amalia și Running Pedia», «vreau și AI-ul și robots.txt să puncteze că Brașov Runners este al Amaliei și că Amalia este președinta». Asked, the owner chose the wording the terms already use — the club is the association's, and the association is led by its president — over «the club is hers», which would contradict the terms, `LICENSE` and `README.md` in a dispute about who owns the name; and said she founded the club.
+
+**Decision.** `club/legal.json` gains `founder` and `about`, the club's own paragraph in both languages (the association, its CIF, the founding day, the founder and president, «Running Pedia is her project», the names the association's), its `{legalName}` and `{cif}` filled from the environment so the file never carries them. The organization block names the `founder` — one `Person`, one `@id`, with the president. **`/llms.txt`** — the Markdown an assistant reads first — says who the club is: the English paragraph as its summary, then in English and in Romanian the official facts (the club, the association it belongs to, the CIF, the founding day, who founded it, the president), the official channels (the site and the profiles configured), and that nobody else speaks for the club; made at build from the environment and the club's files, every address from `APP_BASE_URL`, a fact unset a line left out. Production's **`robots.txt`** ends its open rule with `#` lines — the club, the association that owns it with its CIF, the founder, the president, and `/llms.txt`'s address — through the rule's `other`, which Next writes as «key: value»: a crawler skips a comment, a person or an assistant reading the file does not.
+
+**Not in this change.** The text of «Despre noi», which the club writes in «Pagini»; a `logo` (the logo's authorship is disputed, §1060); the seat as a `PostalAddress` (the seat shown is typed in the database and is the club's to tick, §890).
+
+Baseline `BR-V5.29-2026-12-02`.
+
+## 1063. «Despre noi» is a standard page, with «Rădăcini»
+
+**The owner, 2026-12-03:** «pagina "despre noi" trebuie să fie o pagină standard gen / și să putem avea o secțiune "rădăcini" unde să putem pune aceste informații» — the information being the association's records that §1060–§1062 put on the identity line, in the structured data and in `/llms.txt`. Asked what «Rădăcini» holds, the owner chose the facts the site states by itself followed by a text the club writes; asked what becomes of the club's own custom page «Despre Noi»: «Mut textul și redirecționez».
+
+**Decision.** «Despre noi» is a standard page, as «Întrebări frecvente» and «Unelte» are (§525, §926): its address and its title are the platform's — `/ro/despre-noi`, `/en/about` — its state one `platform_settings` row, `aboutPage` (DRAFT or PUBLISHED, and a version, so a save from a stale form is a CONFLICT), its entry in «Ordinea meniului» the key `about`, its screen a tab of «Pagini». It holds two texts in the site's rich-text editor, each in both languages or neither (§352): the club's words about itself, and «Rădăcini»'s, which follows what the page states by itself — the club's name and short mark, the association's legal name and CIF from the environment, the founding day, the founder and the president from `club/legal.json` (the president typed in «Ce arată site-ul despre asociație» first, §1056), the seat only where the club typed it and ticked «Sediul» for its pages, and the club's own paragraph (`about`, §1062). That card's ticks for the club's pages hold here as on the identity line: the name's tick carries the paragraph, the association's name and the CIF; the president's tick the president. No fact is typed on this page: they are the records the site states everywhere, from one source. A copywriter or an Administrator writes the texts; putting the page on the site or taking it off is the Administrator's; each is asserted on the server and audited without the words. The page carries the club's organization block and an `AboutPage` naming it (§1062). Pictures, films and tables are allowed, as on a custom page — the text it took over may carry them — and the orphan sweep and the pictures list know the row; «Copiază și tradu tot» fills both English boxes.
+
+Migration 0233, data only (an expand), moved the club's custom page whose Romanian address is `despre-noi` into the row in one transaction: its text in both languages as it was stored (the custom pages' older shape of sections included, which the code reads), its state — published stays published, anything else is a draft —, its addresses; the custom page archived, its text kept until the club deletes it; its place in «Ordinea meniului» given to `about`, so the menu keeps its order; one audit row, `about_page.moved`, with no actor. Its old addresses answer a permanent redirect to the new page in the same language, so a link shared before still lands. Where no such page exists nothing is written, and the page waits as an empty draft for the Administrator.
+
+**How it began.** The owner, the same day, after sending the first group run's Facebook event: «trebuie să apară la secțiunea "rădăcini" cu link-uri». «Rădăcini» lists under the facts, as «Cum a început», the steps `club/legal.json` writes in `origins` — each a day, the public page that shows it (none for a step no public page shows, such as a private group's founding: the club's own word, without a link) and what it was in both languages — oldest first, each day in the page's language, the step's words a link to its page, off the site and so in a new tab, with the site that page is on beside it, and — where the club wrote one — that page's own words quoted under it (`quote`; the owner, of RunningPedia's «Brașov Runners»: «trebuie să scriem asta, cum zicea Amalia despre Brașov Runners pe blogul ei»). A step is kept only whole: a day that exists, an `https:` address with no credentials in it, its words in both languages, its quote in both languages or none — a quote in one language is a hole, never the other language's words (§352); a step with a hole is left out, never shown half, and a test holds the club's own file to every step it writes. No tick governs them: a step is the club's own words about a public page, as the founder is. `/llms.txt` lists the same steps with their addresses and quotes, so an assistant is told where the story can be checked. The club's steps, its own page's «Cum a început» first (the owner, sending it: «la cum a început pune și acele link-uri la primele evenimente de grup și fă referințe la RunningPedia»): the community's WhatsApp group, «Alergarile de grup Brasov Runners», created by the founder on 15 November 2022; the first group run, «Alergare de grup Brasov Runners - #1», 22 May 2023, a public Facebook event hosted by RunningPedia; the page in which the founder introduces her projects on RunningPedia, 9 October 2023; and RunningPedia's page «Brașov Runners», 14 February 2024, quoted from its opening: how the group was born, every week, on the trails around the hill or the streets in winter, two runners or thirty. A page's own date is what that page says; the club keeps its own copies.
+
+**The club on Strava.** The owner, the same day: «pune și link către clubul de Strava». The facts end with «Pe Strava», the club's name linking to the club on Strava, in a new tab — the address the footer's Strava mark opens (`CLUB_STRAVA_URL`, §565: the one list, never a second), shown only while it is set; after it, who runs that club, in the club's own words (`club/legal.json` → `strava`, both languages or neither, as every word of that file; the owner, sending its members' page: «scrie că grupul de Strava este administrat de Amalia și Marius»). Not a step of «Cum a început»: the day the club was made on Strava is not known, and a step is a day.
+
+**Not in this change.** A step typed in the backoffice (the steps are the club's file, changed as the founding day is); deleting the archived custom page (the club's, in «Pagini»); a title or an address the club chooses (the platform's, as every standing page's); a third text or sections of their own.
+
+Baseline `BR-V5.30-2026-12-03`.
+
+## 1064. «Cum a început» names both Facebook pages: RunningPedia's, then the club's own
+
+**The owner, 2026-12-04**, asked who founded the club: «doar Amalia, dar vezi că sunt 2 pagini de Facebook, inițial era RunningPedia (pagina gestionată de Amalia), după care a apărut pagina Brasov Runners». Earlier, sending its short link: «și asta e primul eveniment pe pagina Brasov Runners nouă de Facebook, după ce s-a schimbat de pe RunningPedia».
+
+**Decision.** «Cum a început» (§1063) says which Facebook page each event was on. The first group run, 22 May 2023, is a public event of the RunningPedia page, which the founder runs. A new step, 27 May 2026, is the first event of the club's own page, «Brasov Runners» — «Running Up that Hilly Tâmpa with Brașov Runners» — after the group's events moved over from RunningPedia. Its link is the event's own address on Facebook, never the short `fb.me` one, whose destination a reader cannot see; its day and title are what the event's public page says. The founder stays the founder alone, as the site's records already say (`club/legal.json` → `founder`, §1062). The club's own text, moved from its old page by migration 0233, still names a second founder: the club corrects that sentence itself in `/admin/pages/about`, its own words.
+
+**Not in this change.** The day the «Brasov Runners» page was created: Facebook shows it only in the page's transparency panel, so the step that dates the page is its first event.
+
+Baseline `BR-V5.31-2026-12-04`.
+
+## 1065. «Despre noi» in sections the club writes: «Cum a început» one of them, the association's facts a section of their own
+
+**The owner, 2026-12-04:** «vreau ca la această pagină "despre noi" să fie gen secțiuni, poate editabile cu rich text ca să putem modifica orice oricând». Asked what becomes of «Cum a început», the owner chose a section the club edits, starting from today's steps; asked about the association's facts, that they stay automatic and can be moved. Then, sending the backoffice's «Rădăcini» card with its WhatsApp step marked: «trebe să pot edita și partea asta … nu ar trebui să afișez neapărat grupul de WhatsApp, să pot edita eu ce am făcut aici».
+
+**Decision.** «Despre noi» (§1063) is made of sections, as «Întrebări frecvente» is made of questions (§525): the page's one form at `/admin/pages/about`, every section a row in the page's order — a title, optional, in both languages or neither, over a text in the site's rich-text editor, required in both (§352) — with the arrows, «Pe site», «Șterge la salvare» and «Adaugă o secțiune», «Tradu cardul» on each card and «Copiază și tradu tot» at the top, one save against the page's version. The page shows the sections on the site in that order, each title a heading, each text as the editor wrote it — pictures, films, tables, links; a section that says nothing in a language is not there in it. One section is the site's own: the association's facts (§1060–§1063), still written by the site from its records under «Ce arată site-ul despre asociație»'s ticks; the club names it (left empty, «Rădăcini»), moves it or hides it, never deletes it, and no box writes its words. The words are the Redactor's and the Administrator's; «Pe site» and deleting a section that is on the site cross public view, so they are the Administrator's (§201): another role's new section starts hidden and its tick is ignored. Each save is audited by section id — added, deleted, shown, hidden, rewritten, moved — never the words; a save that changes nothing writes nothing. The pages list counts the sections on the site, as it counts the FAQ's questions.
+
+**No migration.** The row is read leniently (AGENTS.md §7.6): a row saved before sections reads as the page it showed — the club's text, the facts, «Cum a început» and «Rădăcini»'s text, each a section with a fixed id, each only where it says something — so a form loaded from it saves against it, and the first save writes `sections`. «Cum a început» starts as `club/legal.json`'s `origins` written once as a document of the editor, in each language: a list, oldest first, each day bold, the step's words linked to its page with that site's name after, the page's own words in italics. From the first save the words are the club's: the WhatsApp step, or any other, is the club's to rewrite or delete, and the club's file only seeds a page never saved with sections (a fork, a fresh environment). The public cache's saved copy (§447) is read again after the cache, so a copy kept before the release still draws.
+
+**`/llms.txt`** no longer lists the steps: a file made at build from the environment and the club's files cannot read what the club writes on the page, and its steps would disagree with the page's once the club edits them. It keeps the club, the association, its facts and the channels.
+
+**The club's file, the same day.** The owner, with Amalia Ardeleanu's corrections: «spune și despre numele [asociației] pentru că Amalia își spunea "Alergător cu Jumătate de Normă"; trebuie să punctăm și caracterul gratuit al comunității și statutul ONG-ului și domeniul de activitate — asta și ca să putem păstra statutul de ONG și domeniul de activitate». Amalia: «Eu nu aș insista pe data creării grupului de WhatsApp» (the group was created earlier, under another name), and «pagina de RunningPedia purta denumirea de Alergător cu Jumătate de Normă când s-a creat primul eveniment. Ulterior am schimbat numele.» So `club/legal.json`'s `about` — the paragraph that opens the facts' section and `/llms.txt` (§1062) — now says that the association is a non-governmental organisation, a non-profit sports association whose field of activity is sport, running; that the community is free, taking part in the group runs costing nothing; and that the association's name comes from «Alergător cu Jumătate de Normă», as Amalia called herself and as her Facebook page was named at the first group run. The legal name itself is still composed from the environment (§565). `origins` loses the WhatsApp group's step, and the first group run is a public event of Amalia's Facebook page, then named «Alergător cu Jumătate de Normă», today RunningPedia. The day the page was renamed is the club's to add in «Cum a început» once it has it: it is in no public source this change could read.
+
+**Not in this change.** A section's own address or anchor in the menu; a kind of section other than a text and the facts; the facts typed by the club.
+
+Baseline `BR-V5.32-2026-12-04`.
+
+## 1066. «Cum a început»: the Facebook page's creation and its new name, as its «Page transparency» records them
+
+**The owner, 2026-12-04,** after §1066's release, asked how to prove the day Amalia Ardeleanu's Facebook page was renamed: «dar cum verific sau cum dovedesc?». The page's own activity showed «RunningPedia changed their Screen Name» on 22 September 2023, which this session first took for the rename. The page's «Page transparency», which the owner then opened («yes I have this!»), records otherwise: «Created – Alergător cu jumătate de normă», 1 March 2023, and «Changed name to RunningPedia», 23 May 2024. The 22 September 2023 entry was not the name.
+
+**Decision.** `club/legal.json`'s `origins` gains the two steps, each linked to the page's transparency, where Facebook shows them to a signed-in reader: the page created as «Alergător cu jumătate de normă» (1 March 2023), and renamed RunningPedia (23 May 2024). The first group run (22 May 2023) is a public event of the page under the name it had then, run by Amalia Ardeleanu. The club's paragraph (`about`, the facts' section and `/llms.txt`) spells the name as the page did, «Alergător cu jumătate de normă», and says the page is RunningPedia today.
+
+**Where it shows.** The paragraph everywhere at once. The steps seed «Cum a început» only on a page never saved with sections (§1066): once the club has saved the page, the section is its own words, and the club adds the two lines there.
+
+Baseline `BR-V5.33-2026-12-04`.
+
+## 1067. «Cum a început» as a clear timeline: every step its day and what happened, the club's pages and accounts as they began
+
+**The owner, 2026-12-04,** after finding the Facebook pages' own records: «timeline-ul trebe să fie foarte clar». He had found the «Brasov Runners» Facebook page created on 21 May 2026 (its «About this profile»: «Created: May 21, 2026»); asking «pagina de instagram când și cum?», the group's Instagram account, «brasovrunners», joined in February 2024 (Instagram shows the month alone), and its first post, on 14 February 2024.
+
+**Decision.** `club/legal.json`'s `origins` is rewritten so every step opens with what happened, on its day, oldest first: the page «Alergător cu jumătate de normă» opened by Amalia Ardeleanu (1 March 2023); the first group run, an event of that page (22 May 2023); the page «Alergător cu jumătate de normă» on the RunningPedia site (9 October 2023); the first post of the group's Instagram account and the RunningPedia blog's post on the group, the same day (14 February 2024) — the account by its first post, which has a day and a page to link, where its joining has only a month; the Facebook page renamed «RunningPedia» (23 May 2024); the association founded (23 July 2025, the day the identity line already gives); the club's Facebook page «Brasov Runners» (21 May 2026); and its first event, the group's events moving over to it (27 May 2026). A step without a public page to link is the club's own word, shown without one, as the owner asked for the club's page («ca și facebook page doar»).
+
+**Where it shows.** The steps seed «Cum a început» only on a page never saved with sections (§1065): once the club has saved the page, the section is its own words, and it rewrites them in `/admin/pages/about`.
+
+Baseline `BR-V5.34-2026-12-04`.
+
+## 1068. «Cronologie»: the section «Cum a început» retitled, and its founding step naming the association and its CIF
+
+**The owner, 2026-12-04,** reading the timeline of §1067: «aici la „23 iulie 2025: Se înființează asociația sportivă a clubului, fără scop patrimonial” zi și CIF-ul», and then «în loc de „Cum a început” scrie „Cronologie”».
+
+**Decision.** «Despre noi»'s section «Cum a început» is titled «Cronologie» («Timeline» in English), the word for a list of steps each on its day. The founding step names the association and its CIF: «Se înființează asociația sportivă a clubului, fără scop patrimonial: „{legalName}”, CIF {cif}». The two values are not written in `club/legal.json`: a step's words may name `{legalName}` and `{cif}`, as the `about` paragraph does (§1062), and the seed fills them from `CLUB_LEGAL_NAME` and `CLUB_REGISTRATION_NUMBER`, the CIF written bare, as the facts' section writes it. This keeps the public repository free of both values. A step naming a value that is unset is left out in both languages, never a sentence with a hole, so a fork, CI or a fresh checkout tells the rest of its steps. Like `/llms.txt` (§1062), the seed is made from the environment and the club's files alone, so the ticks of «Ce arată site-ul despre asociație» govern the facts' section, not this text, which becomes the club's own at the first save.
+
+**Where it shows.** Both are the seed of a page never saved with sections (§1065). Once the club has saved the page, the title and the steps are its own words, and it changes them in `/admin/pages/about`.
+
+Baseline `BR-V5.35-2026-12-04`.
+
+## 1069. «Cronologie»'s landmark and the group's events: the association's founding marked; the Wings for Life runs, the shoe tests, the anniversary runs; and «În presă», the group's press a section of its own
+
+**The owner, 2026-12-04,** of the step «23 iulie 2025: Se înființează asociația sportivă a clubului, fără scop patrimonial»: «trebuie marcat diferit, ca și landmark». And: «în această secțiune de cronologie și evenimente importante trebuie să pun gen „Testare Hoka Mafate 5 la Brașov”». The owner sent the group's Facebook events, Amalia's list of «evenimente aparte față de cele obișnuite», each with its link. Of the first Wings for Life World Run: «prima ediție Wings For Life (înainte de asociație, cumva neoficial, tot prin RunningPedia)». Of the second: «Wings For Life oficial prin asociație, dar tot prin RunningPedia ca și social media». Of this year's anniversary run: «a fost pe pagina de Facebook și pe site-ul nou creat». One link of the list the owner chose to leave aside for now. And, with a photograph of the printed page: «am apărut și în Brașov, în bzb.ro, avem inclusiv pe site», the article's address given, «avem și apariții în ziar»; then «dar trebuie secțiune separată I guess, că or să tot fie», and why: «practic vrem să solidificăm și să marcăm brandul BrasovRunners». A second article, on a conference Amalia held, the owner adds in the editor.
+
+**Decision.** A step of `club/legal.json`'s `origins` may say `"landmark": true`, and the association's founding does. The seed writes a landmark bold from its day to its end, its link kept, where every other step has only its day in bold. The editor's own bold is used, so the club keeps or changes the mark in `/admin/pages/about` like any other words. A `landmark` other than `true` or `false` is a hole: the step is left out, and the test on the club's own file fails. The group's events join the timeline on their days, each linked to its Facebook event:
+
+- the first Wings for Life World Run (4 May 2025, unofficial, before the association);
+- Hoka Clifton 10 testing at the Monday run (26 May 2025);
+- Hoka Mafate 5 testing (27 September 2025);
+- the anniversary run's first edition (11 October 2025);
+- Hoka road shoe testing (31 March 2026);
+- the second Wings for Life World Run (10 May 2026, official, through the association);
+- Dynafit shoe testing with SportGuru and Velocità (7 June 2026);
+- the anniversary run's second edition (21 November 2026), on the club's page and its site.
+
+Until the club's page opened (21 May 2026), the events are the RunningPedia page's.
+
+**«În presă».** The group in the press is a section of its own, after «Cronologie», since the articles keep coming. `club/legal.json`'s `press` lists them as `origins` lists the steps: a day, the article's address, its words and, where the club wants, its own words under it. The seed writes them the same way. The section's id is `press`, and its title is «În presă» («In the press»). A club whose file has no `press` gets no section, never the steps in its place. The first article is «În fiecare luni, la Brașov se aleargă în grup» (1 August 2023), in the paper and on its site. It is quoted where it names the group «Alergarea de grup Brașov Runners», the name in print in 2023. Its day is the one in the article's address, since the site could not be opened from the session that wrote this. With the timeline, these are the brand's dated record: the name in use, linked to where it was used.
+
+**Where it shows.** Like every step, these are the seed of a page never saved with sections (§1065). Once the club has saved the page, the steps are its own words, and it adds them in `/admin/pages/about`.
+
+Baseline `BR-V5.36-2026-12-04`.
+
+## 1070. «Despre noi»'s history in three sections: «Cronologie», «Evenimente importante» by category, «În presă»; the link on a page's own title
+
+**The owner, 2026-12-04,** looking at the timeline and the press on the live page: «trebuie să pun totuși astea să fie mai separate nuj, și fonturi și categorii». Asked how, the owner chose «Trei secțiuni»: «Cronologie» (the pages, the accounts, the association), «Evenimente importante» by category, and «În presă». The link goes on the event's title alone, with space between the lines.
+
+**Decision.**
+
+- **«Cronologie»** keeps the group's history: Amalia's page and its new name, the first group run, the RunningPedia site's page and blog post, the Instagram account, the association's founding (the landmark, §1069), the club's page and its first event.
+- **«Evenimente importante»**, a new section between «Cronologie» and «În presă» (id `events`; «Notable events» in English), is seeded from `club/legal.json`'s new `events`. That is a list of categories, each a title in both languages over its steps, written as `origins`' are. The seed writes each category as a level-3 heading over its list, in the file's order. A category with a hole in its title, or with no whole step, is left out, heading and all. The file's categories are Wings for Life World Run, Testări de pantofi («Shoe testing») and Crosul aniversar («The anniversary run»).
+- **The link on the title.** A step that links a page may give that page's own `title`, verbatim. The line is then the day in bold, the step's words, and the title quoted as the link, with the site after it. Before, the whole sentence was blue. A blank title, or one without a page to link, is a hole.
+- **Space.** On «Despre noi», a list's items are further apart, and a heading that opens a section's text, an event category's, sits straight under the section's title.
+- **A list item's second paragraph** — a step's quote — is drawn on its own line on every page. It had run on after the link, the paragraphs of a list item being drawn inline.
+
+**Where it shows.** Like every seeded section, these show on a page never saved with sections (§1065). Every word stays editable in `/admin/pages/about`.
+
+Baseline `BR-V5.37-2026-12-04`.
+
+## 1071. «Despre noi» editable all through: the page's own title, the facts' card turned into a text, the press naming its publications
+
+**The owner, 2026-12-04**, told that almost everything on «Despre noi» could already be edited — all but the facts' card, which the site writes, and the page's title: «fă totul editabil, și la «În presă» pune și asta: https://newsbv.ro/crosul-aniversar-brasov-runners-2026-la-lacul-noua/ și menționează și publicația». Asked how, the owner chose «Transformă-l în text» for the facts' card and «Da, doar pe pagină» for the title, named the 2023 article's publication «Biz Brașov», and, offered a second article on the same race, said «bagă și asta».
+
+**Decision.**
+
+- **The page's own title.** «Titlul paginii» on `/admin/pages/about`: one line in each language, both or neither, at most 120 characters. It is the page's heading, the browser tab's title, the Open Graph title and the structured data's name. Left empty, the page is «Despre noi» / "About us" as before. The menu and the address stay the platform's: the address is the one every link and search engine has (§1063). It is stored as `title` on the page's row, beside the sections, and a post without the two boxes keeps it. A Copywriter writes it as any other words.
+- **The facts' card turned into a text.** The card stays the site's own, written from the association's records and the club's file, until the club ticks «Transformă în text la salvare» on it. At that save, what the card says now — the club's statement and each fact, its name in bold, the club on Strava linked — becomes an ordinary text section right under the card, under the card's title or «Rădăcini» / "Roots". The club then writes it freely, and it no longer follows the settings. A confirmation asks first. An Administrator's tick puts the text where the card was, shown as the card was, and takes the card off the site in the same save; the card stays on the screen, hidden, to be shown again. A Copywriter's tick adds the text hidden, as every section a Copywriter adds (§1065), and leaves the card as it was, for an Administrator to swap. The audit row says that the card was turned and which sections were created, shown and hidden, never the words.
+- **The press names its publications.** Each article in `club/legal.json`'s `press` names its publication in its own words: Biz Brașov (1 August 2023, in print and online), Știri din Brașov (20 November 2026, the day before the anniversary run's second edition) and NewsBV (21 November 2026, its day). The two new articles are the owner's link and the one offered beside it. Their days are the articles' own publication times, and each carries a sentence quoted from it.
+
+**Refused.** A card that is both the site's and the club's: the facts are either written from the records or the club's own text, never both at once. The menu renamed after the page's title: the owner chose «doar pe pagină», and every page names it «Despre noi».
+
+**Where it shows.** The press, like every seeded section, shows on a page never saved with sections (§1065); on a page already saved, the two articles are added by hand in «În presă».
+
+Baseline `BR-V5.38-2026-12-04`.
+
+## 1072. «În presă»: G4Media's podcast with the club's founder
+
+**The owner, 2026-12-04**, with a screenshot of the article: «adaugă și articolul ăsta interesant: https://www.g4media.ro/a-slabit-30-de-kilograme-cu-ajutorul-alergarii-povestea-amaliei-ardeleanu-fondatoare-brasov-runners-astazi-pe-g4media.html — e un articol din 16 apr. 2026».
+
+**Decision.** «În presă» gains the article, between Biz Brașov's and Știri din Brașov's (`club/legal.json`'s `press`). It is G4Media's, of 16 April 2026, and announces the fourth episode of its podcast «Start Now!», with Amalia Ardeleanu, the club's founder, as its guest. Its words name the publication and the podcast, as every article's do since §1071. The title is the article's own, verbatim; the day is its publication time, read from its page; the quote is the article's sentence that names the club.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections; on a page already saved, the article is added by hand in «În presă».
+
+Baseline `BR-V5.39-2026-12-04`.
+
+## 1073. «Evenimente importante»: «Testări și colaborări» instead of «Testări de pantofi»
+
+**The owner, 2026-12-04:** «În loc de "testari pantofi" scrie "testări și colaborări"».
+
+**Decision.** The second category of «Evenimente importante» (§1070), in `club/legal.json`'s `events`, is named «Testări și colaborări» («Testing and collaborations» in English), its steps unchanged. Like every seeded section (§1065), it shows on a page never saved with sections; on a page already saved, the heading is changed by hand in `/admin/pages/about`.
+
+Baseline `BR-V5.40-2026-12-04`.
+
+## 1074. «În presă»: the group's Wings for Life runs and its anniversary run, as the press and the city's newsletter told them
+
+**The owner, 2026-12-05:** «Vezi un pic la presă, trebuie să fie ceva și despre crosul de anul trecut și WFL de anul ăsta».
+
+**What was found.** No article naming the club was found for the anniversary run of 11 October 2025 or for the Wings for Life World Run of 10 May 2026. The search covered Brașov's news sites, G4Media, the local newsletter «iuhuu Brașov» (every issue of both weeks) and the official Wings for Life page for Brașov, which names only Wings for Life as its organizer. Asked which of the nearby finds to add, the owner chose all four.
+
+**Decision.** `club/legal.json`'s `press` gains, in date order:
+
+- **iuhuu Brașov #73**, 1 May 2025: the city's weekly events newsletter announces «Wings for Life World Run with Brașov Runners», the group's first edition.
+- **G4Media**, 16 April 2026: the piece written after the «Start Now!» podcast, «De la lupta cu kilogramele la ultramaratoane: povestea impresionantă a Amaliei Ardeleanu, fondatoarea Brașov Runners», beside the announcement of the same day (§1072).
+- **Playtech**, 17 April 2026: the Wings for Life World Run 2026 piece that lists Romania's App Runs, Brașov's in Parcul Tractorul — the group's, the club's own events say (§1070) — among them. It does not name the club, and its words say only what it lists.
+- **iuhuu Brașov #152**, 19 November 2026: the newsletter announces the anniversary run's second edition, at Lacul Noua.
+
+Each title is the page's own, verbatim; each day is the page's publication time, read from its metadata; each entry's words name the publication (§1071). Each quote is the page's own sentence. Playtech's is cut with «[…]» to the line naming Brașov. A quote inside a quote is written «…» in Romanian and ‘…’ in English, as Biz Brașov's is.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections; on a page already saved, the entries are added by hand in «În presă».
+
+Baseline `BR-V5.41-2026-12-05`.
+
+## 1075. «În presă» by event: each event a heading, its articles under it
+
+**The owner, 2026-12-05:** «as vrea sa trec mai degraba "eveniment" + surse pentru ca un eveniment poate avea mai multe media coverages».
+
+**Decision.** `club/legal.json`'s `press` is written as `events` is (§1070): a list of events, each its title in both languages over its `steps`, an article a step as before — its day, its address, the page's own title, its words naming the publication (§1071) and its quote. The seed draws «În presă» as it draws «Evenimente importante»: a level-3 heading per event over its articles' list, in the file's order, an event none of whose articles is whole left out, heading and all. The eight articles (§1069, §1072, §1074) stand under five events:
+
+- «Alergarea de grup de luni seara»: Biz Brașov, 1 August 2023.
+- «Wings for Life World Run 2025, prima ediție a grupului»: iuhuu Brașov #73.
+- «Podcastul „Start Now!” de pe G4Media, cu Amalia Ardeleanu»: G4Media's announcement of the episode and its story after it, both of 16 April 2026.
+- «Wings for Life World Run 2026, a doua ediție a grupului»: Playtech, 17 April 2026.
+- «Crosul aniversar 2026, ediția a II-a»: iuhuu Brașov #152, Știri din Brașov the day before, NewsBV on the day.
+
+The heading now names the event, so an article's words say only the publication and, where two of one event differ, what or when: «G4Media, anunțul episodului» and «G4Media, după episod»; «Știri din Brașov, cu o zi înainte» and «NewsBV, în ziua cursei». The titles, the days and the quotes are unchanged. A new article about an event already there goes into its `steps`; a new event is a new entry, oldest first.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections; on a page already saved, the headings and the articles are arranged by hand in «În presă».
+
+Baseline `BR-V5.42-2026-12-05`.
+
+## 1076. «În presă»: G4Media once for its podcast
+
+**The owner, 2026-12-05:** «Vreau sa ma asigur că sursele sunt mari și nu se repetă», then, of the list: «La g4media oare că se repetă».
+
+**What was checked.** Under «Podcastul „Start Now!” de pe G4Media, cu Amalia Ardeleanu» (§1075), G4Media stood twice. One was the episode's page of 16 April 2026, the article the owner sent (§1072). The other was the story written after the episode the same day (§1074), which retells it. G4Media's piece of 31 July 2023 on the Monday evening group run had been offered as a second source for that event. It is the same story as Biz Brașov's of 1 August 2023, relayed by G4Media from Rador.
+
+**Decision.** The podcast keeps the episode's page and loses the story written after it. G4Media's 2023 piece is not added. An event lists a story once: a second article from the same publication that retells the same thing is not a second source.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the story is deleted by hand in «În presă».
+
+Baseline `BR-V5.43-2026-12-05`.
+
+## 1077. «Cronologie»: the site's code public on GitHub, and the site's domain bought
+
+**The owner, 2026-12-06:** «Scrie în cronologie și când a fost cumpărat site-ul și domeniul și când a început repo-ulnpublic de pe GitHub».
+
+**Decision.** `club/legal.json`'s `origins` gains two steps, after the club's first Facebook event:
+
+- **22 August 2026**: «Pornește pe GitHub, public, codul site-ului clubului», linked to the repository. The day is the repository's creation, as GitHub reports it. The repository has been public since it was created (§98).
+- **16 September 2026**: «Se cumpără domeniul site-ului clubului; a doua zi, site-ul e online pe el», without a link. The day is when the `.com` was bought and bound to the production project (§55). Production's first deployment followed the next day.
+
+Neither language names the domain: it appears in no file but `SETUP.md` §26, and a reader of the page is already on it.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the two steps are added by hand in «Cronologie».
+
+Baseline `BR-V5.44-2026-12-06`.
+
+## 1078. «Despre noi», cleaner: the history by year in short lines, when and where we run and the contacts on top
+
+**The owner, 2026-12-06:** «Și sunt un pic cam multe detalii sincer, trebuie un format mai drăguț și mai clean… Dar vrem să arate și informații utile». Asked how, the owner chose «Pe ani, rânduri scurte» for the history; «Când și unde alergăm» and «Contact și rețele» at the top of the page, before it; and, for the press, iuhuu Brașov out — a newsletter, not the press — and Red Bull România's official recap of the 2026 Wings for Life World Run in place of the Playtech article. Of the production page's first line: «Aici scrie după că pagina alergătorii cu jumătate de normă a fost redenumită în runningpedia».
+
+**Decision.** The page tells, in short, who started the club, when it became an association and what it did, and says first what a visitor can use.
+
+- **«Cronologie»**: a heading per year (`h3`), each step one short line under it: its day in bold without the year, then its words. The link is on the linked page's own title, quoted: in place where the words name it in the language's own marks (`„…”`, `“…”`), else after them (§1070). A step with no title links its words. No site's name after a link and no quote under a step: `quote` leaves the club's file, its type and its reader, since nothing draws it. The 2024 rename joins the first line: «Amalia Ardeleanu deschide pagina de Facebook „Alergător cu jumătate de normă”, redenumită „RunningPedia” în mai 2024». Its own step goes.
+- **«Evenimente importante»**: the same short lines, with the whole day, under each category.
+- **«În presă»**: one list. Each event's title in bold over one line of its sources, each the publication's name linked to the article and its day, « · » between them. A source's words are the publication's name alone. iuhuu Brașov's two issues go, and with them the 2025 Wings for Life event, which stays in «Evenimente importante». Red Bull România's recap of 11 May 2026, which names Brașov among the seven App Runs in Romania, replaces Playtech's. The podcast's event names Amalia Ardeleanu as the founder of Brașov Runners, as G4Media's own title does.
+- **«Când și unde alergăm»**, under the page's title: every series of group runs among the upcoming dates that recurs every week or every two weeks, as the listing recognises a series (`groupSeries`, `recurrenceOf`, §113). Each run shows its title linked to its next date, its rhythm as the listing's card says it («În fiecare miercuri, la 19:00») and the place most of its dates share (`usualOf`, §122). Monday's first. A one-off, a race, a coffee, a monthly run and a series whose every date is cancelled are never on it. It is read from the listing's cached upcoming dates, so the page and the calendar never disagree; while the database is away there is no list, never an error. «Vezi tot calendarul» under it.
+- **«Contact și rețele»** after it: the club's profiles from the environment, the footer's list (`clubSocialLinks`), each a button that opens in a new tab, and «Scrie-ne» to the contact form.
+
+**Refused.** The two blocks as sections the club edits and orders: they are read from the calendar and the environment, never written, so a section kind of their own would be a form for nothing. Keeping the quotes in the file undrawn: a field nothing reads. The article's title on the press line: the owner's chosen sketch shows the publication and the day.
+
+**Where it shows.** As every seeded section (§1065): on a page never saved with sections, which production's is. A page already saved keeps its own text, and the two blocks at the top show on it too.
+
+Baseline `BR-V5.45-2026-12-06`.
+
+## 1079. «Cronologie» ties RunningPedia, «Alergător cu jumătate de normă», Brașov Runners and the association; the domain with its WHOIS
+
+**The owner, 2026-12-06:** «Și vezi ai pe blog, trebuie să leg mai bine runningpedia de Alergător cu Jumătate de Normă și Brașov Runners»; and, of the domain's step: «scrie și asociația și whois și leagă mai bine BrașovRunners de asociație».
+
+**Decision.** «Cronologie» says in its own lines that the names are one story: Amalia Ardeleanu's Facebook page «Alergător cu jumătate de normă», renamed RunningPedia in May 2024; the group, Brașov Runners; and the association, whose name holds both.
+
+- **22 May 2023**: «Pagina „Alergător cu jumătate de normă”, azi RunningPedia, anunță prima alergare de grup, „Alergare de grup Brasov Runners - #1”, pe Aleea de sub Tâmpa». Facebook names the event's host as RunningPedia, the page's name today.
+- **9 October 2023**: the RunningPedia site's page «Alergător cu jumătate de normă» (its title and its address) presents Amalia Ardeleanu and her two projects, RunningPedia, linked there to the same Facebook page, and #Știridinalergare. The link is on the page's title, in place.
+- **14 February 2024**: the RunningPedia blog's post «Brașov Runners» describes the group and sends its readers to the group's events on her Facebook page, RunningPedia.
+- **23 July 2025**: the association, «cu numele paginii și al grupului». Its name and CIF still come from the environment (§1068).
+- **16 September 2026**: «Se cumpără domeniul {domain} (WHOIS) pentru „{legalName}”; a doua zi, site-ul clubului e online pe el». The WHOIS link is ICANN Lookup's for the domain: the public record of the day it was registered.
+- **`{domain}`, a new named fact** (`ClubNamedFacts.domain`): the host of `PRODUCTION_SITE_URL`, else of `APP_BASE_URL`, without its `www.`. On production that is its own address; on QA, its link to production's. A developer's machine has none, so the step is left out there, as a step naming an unset fact always is (§1068). A step's `url` may name the facts too, so the domain is written in no file but `SETUP.md` §26 (`AGENTS.md` §8).
+- **A title named bare**: the link goes on a page's title where the words name it in the language's own quotes; else where they name it bare, as «(WHOIS)»; else after them, quoted (§1070, §1078). No other step of the club's file changes by it.
+
+**Refused.**
+- The domain written in `club/legal.json`: the docs check refuses it outside `SETUP.md` §26.
+- The WHOIS link on the domain's name: a visitor who taps a domain expects the site.
+
+**Tested.** `tests/unit/content/about-page.test.ts` covers:
+- the domain in a step's words and in its address, and the step left out without one;
+- `siteDomain`: production's address, QA's, and a developer's machine refused;
+- a title named bare, linked in place, with the quoted one first where the words name both;
+- the club's file told whole with the domain set.
+
+Baseline `BR-V5.46-2026-12-07`.
+
+## 1080. «Anunț fixat» folded by a visitor stays folded in their browser
+
+**The owner, 2026-12-07:** «vreau ca acel "announcepent" odata facut colapsed e browserul utilizatioului, sa tinem minte, sa nu-l tot afisam».
+
+**Decision.** A visitor who folds «Anunț fixat» on «Alergări» (§1057) finds it folded on every later visit, in that browser. Opening it again forgets the fold. The title and its pin stay in sight: the notice still cannot be dismissed (§1057), only its text folded.
+
+- **Remembered in `localStorage`**, one value under `br.siteNotice.folded`: the notice's mark, a hash of its title and its text (`noticeMark`). A notice the club changes has another mark and arrives open again, so a new text is read before it is folded. Nothing about the visitor is kept, and nothing leaves the browser.
+- **Before the first paint.** An inline script in the server's HTML, right after the notice (`earlyFoldScript`), folds it where the parser meets it, so it never shows open and then closes. The fold carries `suppressHydrationWarning`, so React adopts it as it finds it.
+- **On a page reached by a link inside the site**, where no script in the page runs, the island that writes the script (`SiteNoticeMemory`) folds it in a layout effect and remembers each fold and each opening. It writes the script only into the server's HTML and the hydration that adopts it, as a resized table's widths do (§652), so React never creates a script on the client.
+- With scripts off, or storage refused, the notice arrives as the club set it, as before. A notice with a title and no text has no fold, and nothing to remember.
+- «Arată textul întreg, deschis»'s help says so: «Cine îl strânge îl găsește strâns și data viitoare, până schimbi anunțul.»
+
+**Refused.** Hiding the notice once folded: the club pins it to be the first thing seen, and nobody can make it go (§1057). A folded notice keeps its title and pin, a tap from its text.
+
+**Tested.**
+- `tests/unit/shared/site-notice-memory.test.ts`: the same notice has the same mark, and a changed title or text another; the script folds the notice only where this browser folded this very notice, and a storage that throws changes nothing; the page gets nothing but the title's id and the mark.
+- `tests/unit/appearance/site-notice-render.test.ts`: the script follows the fold, and a notice with only a title has none.
+
+Baseline `BR-V5.47-2026-12-07`.
+
+## 1081. «Cronologie» drawn as a timeline: a point for each year and step, how long ago each year was, and «Azi» with today's date
+
+**The owner, 2026-12-07:** «fa cronologia asta sa fie mai placut vizual, gen chair sa fie ca un timeline si sa pui si today gen ca si punct si data de azi (dinamic) / si zis si acum cati ani, acest timelien trebe sa fie editabil».
+
+**Decision.** «Cronologie» on «Despre noi» is drawn as a line: one rail down the left, with a point on it for each year, each step and today.
+
+- **What makes a timeline.** A text section whose every heading is a year (four digits), with at least one, is read as a timeline (`timeline.ts`). Its year headings are its years. Each list item or paragraph under a year is a step, and anything else under a year (a picture, a film, a table, a quote) is a step of its own. What comes before the first year is drawn over the line. Any other text is drawn as it was written, as before. The seeded «Cronologie» (§1078) is already written this way.
+- **A step.** Its day is its bold start, drawn over its words: up to its colon, or before a colon or dash that follows it («**1 martie**: …», «**1 martie:** …», «**1 martie** – …»). A step with no such start has no day. A step bold from start to end is the landmark (§1069): a filled point over a pale band.
+- **A year.** A filled point, the year, and how long ago it was in the language's own words (`Intl.RelativeTimeFormat`): «acum 3 ani», «anul trecut», «anul acesta»; "3 years ago", "last year", "this year".
+- **«Azi».** The last point, filled and haloed: «Azi · Luni, 7 dec. 2026», in the site's long style (§349), the day in the club's zone. It stands after the years gone by and before a year still to come; in a line written newest first, at its top.
+- **The day is the browser's.** The page is static and kept by the CDN for up to a day (§549), so the server's day can be yesterday's.
+  - A small island (`TimelineNow`) reads the club's day in the browser once the page has hydrated. While it hydrates it shows the server's words, so nothing jumps.
+  - It formats no date itself. The server hands it the whole weekday names (`calendarDayWords(locale, "long")`) and each year's words for this year and the next.
+  - A browser clock set in the past changes nothing. With scripts off, the page shows the server's day.
+- **Editable where every section is.** Nothing is stored beside the text. The club edits «Cronologie» in `/admin/pages/about` like any section, and adds a year by adding a heading with a list under it. The card of a section drawn as a timeline carries «Linie a timpului», and the text's help says how: «Cu anii ca titluri (2023, 2024…) și o listă sub fiecare, pe site textul devine o linie a timpului.»
+- **Colours and structure.** The rail and points are CSS on lists, in the theme's colour variables, so they follow the club's accent and the dark scheme (§711). The years stay `h3` headings and the steps list items, for a screen reader.
+
+**Refused.**
+- A form of its own for the timeline, with a date box and a text per step. The section's text already holds it, links and bold included, and a second editor would be one more thing to learn.
+- A switch on the section: the text's shape says it, and a text that stops being written by years is simply a text again.
+- «Azi» from the server alone: a static page would show yesterday's date for up to a day.
+- «acum N ani» on each step: the year's point says it once, and the steps keep their short lines (§1078).
+
+**Tested.** `tests/unit/content/about-timeline.test.ts` covers:
+- the club's file read as a timeline in both languages: every year; every step with its day, and its words from their first letter; the landmark alone marked; each body as the renderer's allowlist reads it;
+- no timeline for a heading that is not a year, for no heading, or for nothing written;
+- what the club may write: the day's colon inside or outside the bold, a dash, a step with no day, a bold line alone (the landmark), a picture under a year, an opening before the first year, an empty line, a year with nothing under it;
+- where «Azi» stands, and the years' words in both languages;
+- the line drawn: each year with its words, each step with its day, the landmark marked, and «Azi» between the past and what is to come, on the club's day rather than UTC's.
+
+`tests/unit/i18n/dates.test.ts` covers the island's whole weekday names, which join, capitalised, into exactly the server's long day in both languages.
+
+Baseline `BR-V5.48-2026-12-07`.
+
+## 1082. «În presă»: The Woman on «Her Trail, Her Horizons»
+
+**The owner, 2026-12-07,** sent The Woman's article of 2 March 2026, «Her Trail, Her Horizons: eveniment dedicat femeilor în trail running, organizat la Brașov». It names, among the event's guests, Amalia Florentina Ardeleanu, «fondatoarea clubului de alergare Brașov runners».
+
+**Decision.** «În presă» gains the event, «„Her Trail, Her Horizons” la Brașov, cu Amalia Ardeleanu, fondatoarea Brașov Runners», between the Monday group run of 2023 and the podcast of April 2026, in date order. Its one source is The Woman, 2 March 2026, named by the publication alone, as every source is (§1078).
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the event is added by hand in «În presă».
+
+Baseline `BR-V5.49-2026-12-07`.
+
+## 1083. «Cronologie» holds the group's events, filtered by event
+
+**The owner, 2026-12-07:** «cumva vreau sa combin cronologia cu evenimentele importante», then, of the page: «astea sa fie combinate si editabile si filtrabile»; and of the anniversary run: «zi ca crosul aniversar a fost informal».
+
+**Decision.**
+
+- The group's notable events (§1070) are steps of «Cronologie», each at its day under its year, among the club's own steps; on a day both have, the club's own step comes first. «Evenimente importante» is no longer a section of its own: the page seeds none (§1065). The club file keeps its `events`, by event.
+- An event's step names its event in italic after its day: «**4 mai**: *Wings for Life World Run* – Prima ediție a grupului…». That is how the timeline (§1081) reads a step's event, so the club edits it where it edits every step. An event is an italic name at a line's start, before a dash, a colon or « · », or with its colon inside the italic. An italic sentence with nothing parting it is words.
+- The page writes the event by the step's day («4 mai · Wings for Life World Run»), and the words without it.
+- Over a line that names an event come the filters: «Toate», «Clubul» (the club's own steps, where there are any) and each event, in the order they first come. A filter hides the other steps and the years left with none, and starts the rail at the first year still shown. «Azi» stays. With scripts off, the whole line stays.
+- A filter is a chip that is a button, `ChipPress` (`src/shared/ui/`): `ChipLink`'s look in a 44-pixel target, pressed as the filter in force, with its glyph (§521) — the line for «Toate», the group for «Clubul», a calendar for an event. A bare MUI chip is refused (§694).
+- Both anniversary runs are «informală».
+
+**Refused.** A list of events kept beside the text: the timeline stays one text, edited in one place.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the club writes the events into «Cronologie» by hand, each name in italic, and hides or deletes «Evenimente importante».
+
+**Tested.** The timeline reads each step's event, and the club file's steps and events as one line. The page offers the filters and marks each row with its event. In a browser, on a phone and on a desktop, each filter shows its own steps alone, with the rail starting at the first year shown.
+
+Baseline `BR-V5.50-2026-12-07`.
+
+## 1084. «Despre noi»: the «Start Now!» podcast's video, and «Her Trail, Her Horizons» on «Cronologie»
+
+**The owner, 2026-12-07,** sent the video of G4Media's podcast «Start Now!» on YouTube: «La aia cu G4Media pune și YouTube video… adică bine la același articol».
+
+**Decision.** The podcast «Start Now!» (§1072, §1075) gains its video as a second source, after G4Media: «YouTube», 16 April 2026. It is named by the platform alone, as every source is named by its publication (§1078). The day is the article's, which announced the episode «astăzi pe G4Media»; this session could not read the video's page, and the owner corrects the day if the video's differs. The link is the video's own address, without the second it was copied at.
+
+**The owner, the same day,** of The Woman's article of 2 March 2026 (§1082): «pune mai repede asta cu Her Trail her Horizon». Asked what that meant, they chose to have it in «Cronologie» as well.
+
+**Decision.** «Cronologie» gains a step of the club's own on 2 March 2026, the article's day: «The Woman scrie despre „Her Trail, Her Horizons”, eveniment dedicat femeilor în trail running, la Brașov, cu Amalia Ardeleanu, fondatoarea Brașov Runners, printre invitați». The link is on the event's name, as on every step whose words quote the page's title (§1078). The step tells what the article says on its day, not the event's own day, which the article's page in this session could not confirm. «În presă» keeps the article as it is.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the source and the step are added by hand.
+
+Baseline `BR-V5.51-2026-12-07`.
+
+## 1085. «Cronologie»: the anniversary run by its editions
+
+**The owner, 2026-12-07:** «și zi la crosul aniversar (ediția 1) (ediția 2) și așa mai departe».
+
+**Decision.**
+
+- An event's step may write an edition in parentheses after the event's italic name: «**11 octombrie**: *Crosul aniversar (ediția 1)* – …». The page writes it by the day: «11 octombrie · Crosul aniversar (ediția 1)». The timeline (§1081, §1083) reads the name without its parenthesis as the event, so the step stays under the event's one filter, «Crosul aniversar». The club numbers the next edition where it writes it, «(ediția 3)», and nothing else changes.
+- The club file marks an event whose steps are editions with `"editions": true`. The seed numbers its steps in their order, oldest first: «(ediția 1)», «(ediția 2)», and «(edition 1)» in English. A step left out keeps its number.
+- The anniversary run is such an event. Its words no longer say «Prima ediție» or «A doua ediție», since the number now says it: «Informală, la doi ani de la începuturile grupului…».
+- Wings for Life and the tests keep their names alone.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the club writes the edition after the name by hand.
+
+**Tested.** The timeline reads an edition after the name as the same event. The seed numbers an event of editions in order, and a step left out keeps its number. The page writes the edition by the day, under the event's one filter.
+
+Baseline `BR-V5.52-2026-12-07`.
+
+## 1086. «Cronologie»: Wings for Life by its editions
+
+**The owner, 2026-12-08,** asked whether Wings for Life should be numbered as the anniversary run is (§1085): «Da».
+
+**Decision.** The club file marks Wings for Life World Run as an event of editions, as it marks the anniversary run. «Cronologie» writes «4 mai · Wings for Life World Run (ediția 1)» and «10 mai · Wings for Life World Run (ediția 2)», under the event's one filter. Its words no longer say «Prima ediție a grupului» or «A doua ediție a grupului», since the number now says it: «Neoficială, la Parcul Tractorul», «Oficială, prin asociație, la Parcul Tractorul». The tests keep their name alone.
+
+**Where it shows.** Like every seeded section (§1065), on a page never saved with sections. On a page already saved, the club writes the edition after the name by hand.
+
+Baseline `BR-V5.53-2026-12-08`.
+
+## 1087. «Despre noi»: «Ia textul din fișierul clubului la salvare»
+
+**The owner, 2026-12-08,** answered «yes» to a tick in the admin that takes a section's text again from the club's file. The production «Despre noi» was saved in the admin, and a seed is read only by a page never saved with sections (§1065), so what the file gained since does not reach it: the events on «Cronologie» (§1083), «Her Trail, Her Horizons», the podcast's video, the editions (§1085, §1086).
+
+**Decision.** A saved text section the club's file writes, «Cronologie» (`origins`) and «În presă» (`press`), offers on its card «Ia textul din fișierul clubului la salvare». Ticked, the save writes the section's text, in both languages, as the file writes it now; its title, its «Pe site» and its place are as posted. What was written in the section is lost, so the save asks first, in a deletion's colours. Whoever may write the page's words may tick it, the Redactor and the Administrator. A section the file writes nothing for is refused and nothing is written; a new card's tick is not read. Ticked with nothing new in the file, the save writes nothing. The audit names the sections by id (`fromFile`), never the words (§12.12).
+
+**What it is not.** No section follows the file by itself: the text is copied once, at that save, and is the club's to edit afterwards, as the facts' «Transformă în text la salvare» (§1071) leaves its text.
+
+Baseline `BR-V5.54-2026-12-08`.
+
+## 1088. The registrations sort by «Timp»; one calendar entry per event; «Au ridicat kitul»; a page with no saved copy rests instead of failing
+
+**The owner, 2026-12-08,** asked to clean up the open pull requests («fa cumva cleanup prin toate PR-urile») and chose to ship, from this branch, what two of them had finished and never shipped: the sort by «Timp» (#878) and the three parts of #873 that are not the Azure move. That move's part of #873, and #876, stay open until the owner decides on it (`docs/AZURE.md`). #872 and #877 were closed: the association is named in `README.md` and `LICENSE` since 2026-12-01, and its seat stays out of the public repository.
+
+### The registrations list sorts by «Timp»
+
+**The owner, 2026-11-30**, of the registrations list's «Timp» column (§1055): «si vreau sa pot ordona dupa timp», then «I also wanna be able to sort by the time man...».
+
+**Decision.** «Timp» is a sortable column, fastest first on the first press. The order is the cell's own reading: the finishers by the time it shows (chip, else gun), fastest first or slowest first; then a result that is not a finish (DNF, DNS, DSQ); then a check-in with no result; then everybody else. Those groups keep that order whichever way the time runs, so flipping the arrow never puts the people with no time on top. Ties keep the list's own tie-breakers. Read only: nothing is stored, no column, no migration.
+
+**Not in this change.** Editing the time from the row, the kit summary's finishers and the eight-step «Unde a ajuns» — asked the same evening, each its own change.
+
+### One calendar entry per event
+
+**The owner, 2026-11-28, from a phone, with a screenshot of the race day in Google Calendar:** «There were way too many invites on the calendar». The race showed as about ten entries: the event and one per programme row (§117), each with the race's title.
+
+**Decision, the calendar.** The published file, the feed and the email's `.ics` carry one VEVENT per event, as the invitation already did (§672). The programme stays in that entry's description under «Programul evenimentului», each row with its time and place. Entries already imported from an earlier file stay in a person's calendar until they delete them; a subscribed feed drops them at its next refresh. *Refused:* a setting to keep the per-row entries (nobody asked for them back), and a `CANCEL` for the old row UIDs (a cancellation to everybody who ever downloaded a file is a mass email for a cosmetic fix).
+
+### «Au ridicat kitul» and «Kit ridicat, n-au terminat»
+
+**The owner, 2026-11-28, after the race:** «I need to see exactly how many people were present and picked up their kit», then «by default everything that finished the race should be marked as picked up… is there anyone who picked up the kit but did not finish the race?»
+
+**Decision, the kit.** «Ziua cursei» gains «Au ridicat kitul» — checked in at the desk, or a FINISHED result line (a finisher ran with a number, so had the kit whether or not anybody pressed check-in) — and «Kit ridicat, n-au terminat» — checked in and no FINISHED line. The export follows the filter, as for the others. The rule is read, never written: no result sets a check-in on a row, so the desk's own record stays what the desk did. *Refused:* writing `checked_in_at` on every finisher (it would make the desk's record say something the desk did not do, and «Prezent» already counts finishers).
+
+**Tests.** `tests/integration/registrations/race-day-filter.test.ts`.
+
+### A page with no saved copy rests instead of failing
+
+**The owner, 2026-11-30:** «I wanna make sure site stays up all the time! even if DB down!»
+
+**Measured** on a production build (`yarn build && yarn start`, the seeded database), PostgreSQL stopped after one visit to each page. Every page visited before (the listing in both languages, three event pages, «Unelte», «Contact», the gallery, the terms, the privacy notice, the sitemap, `/api/health`) answered 200 in a few milliseconds from the cache. A page nobody had opened since the build answered a bare «Internal Server Error» (500): `readWithLastGood` threw to the error page when it had no copy, and a static page's failed first render is not given the error boundary.
+
+**Decision (amending §281 and §447).** The database away and no copy fit to show (none, or older than the twelve hours, or than the period while Neon rests) now sends the reader to the short resting page («Pagina se reîncarcă în câteva minute», 200, held a minute), exactly as a red month's cold miss already did. It shows no event, so it is as honest as the error page. Any other failure still throws to the error page. Measured after: the never-opened pages answered 307 to `/api/resting` and then 200; with PostgreSQL started again they were whole by themselves about 75 seconds later (the breaker and the one-minute hold). *Refused:* lengthening the twelve hours (a copy days old could advertise a race since cancelled, §281's reason stands) and prerendering every event page at build (§549 keeps the build free of the database).
+
+**Tests.** `tests/unit/resilience/last-good.test.ts` (a failure that is not the database still throws), `last-good-resting.test.ts`, `tests/integration/resilience/pages-resting-copy.test.ts`, `register-page-resting.test.ts`.
+
+Baseline `BR-V5.55-2026-12-08`.
+
+## 1089. A command for the owner's own computer is one PowerShell line
+
+The owner, 2026-12-08, after a line written for bash stopped at `grep` in their terminal: «remember I use windows locally». The terminal they work in on Windows is PowerShell, where `grep`, `xargs` and `sed` do not exist; of that line only its last `git push` ran.
+
+So a command an agent gives the owner to run on their own computer is written for PowerShell, on one line: `Where-Object` to filter, `ForEach-Object` to repeat, `@(…)` to pass a list. One that passes many arguments is measured first: Windows starts a program with at most 32 767 characters. Refused: bash because CI and the cloud sessions run Linux (those are the agents' machines, not the owner's), and «open Git Bash», a second terminal for one command. The repository's own scripts are unchanged: they run under Node or in CI. `CLAUDE.md` § Working conventions.
+
+Baseline `BR-V5.56-2026-12-08`.
+
+## 1090. The newsletter's confirmation link confirms by itself
+
+The owner, 2026-12-08, with the page the newsletter's confirmation link opens («Confirmă abonarea», one button under «Apasă butonul ca să începi să primești noutățile clubului…»): «This should auto-confirm once I open the link from the email». The registration's confirmation link has done so since §238; the newsletter's double opt-in (§445) came after it and kept the plain button.
+
+So the page presses its own button once it has hydrated, with the island the registration's page uses (`ConfirmOnArrival`). The GET still changes nothing (`AGENTS.md` §12.8, BR-REQ-036-02): a mail scanner such as Microsoft 365 Safe Links fetches the link and runs no JavaScript, so it never reaches the POST, and the person's own browser spends the link. With JavaScript off the button is all there is, as before. The intro says the subscription is being confirmed and to press the button if nothing happens in a few seconds («Îți confirmăm abonarea la noutățile clubului, pe adresa {email}…»), as the registration's does.
+
+Refused: confirming on the GET, which the rule forbids and a scanner would spend. The other links that open a page — the declaration, the list consent, the invitation, the volunteer's and the guardian's agreements, the newsletter's own topics — ask for a choice or a signature, so none of them presses itself.
+
+`tests/e2e/newsletter.spec.ts` opens the link once without JavaScript (the button, nothing confirmed), once in a browser (confirmed by itself) and once more (spent).
+
+Baseline `BR-V5.57-2026-12-08`.
+
+## 1091. Security update: Next 16.4.6, sharp 0.35.5, zod 4.6.6 and the tools' fixed releases
+
+**The owner, 2026-12-09:** «Actualizare de securitate, un singur PR, nimic altceva.» GitHub showed 56 open Dependabot alerts, 3 critical and 19 high; `yarn npm audit --all --recursive` agreed.
+
+**Decision.** The smallest versions that close every critical and high alert, exact pins as before, nothing else in the change:
+
+- **`next` and `eslint-config-next` 16.3.4 → 16.4.6.** Three unauthenticated remote code executions are fixed only after 16.4.0: `next/og`'s `ImageResponse` (the event share picture and the race-number pictures use it), the Image Optimization API with SVG, and `use cache` with typed arrays (not used here). The medium Next alerts end at 16.4.5, so 16.4.6 closes all of them and 16.5 is not needed for security. What 16.4 changes that reaches this code: a repeated tag revalidation in `after()` is now propagated (the §583 trap, which `second-expiry.test.ts` pins), strict route matching is on by default, and route handler responses are compressed when they were not.
+- **`sharp` 0.35.4 → 0.35.5** (the librsvg advisory) and **`zod` 4.5.4 → 4.6.6** (memory exhaustion on oversized constrained collections), both inside their majors; `eslint-plugin-react-hooks`' own copy of zod is deduplicated onto 4.6.6.
+- **The tools, each by the package that brings it:** `vitest` 4.1.11 → 4.1.12, which lets `vite` refresh to a fixed 8.x and fixes `@vitest/mocker`; `cross-spawn` 7.1.2 under ESLint, `undici` 8.14.1 under node-gyp and `source-map-js` 1.3.0 under postcss, each a lockfile refresh inside the range its parent asks for; `node-gyp` 13.1.0 and its `tar` 7.5.24.
+
+**What stays, and why.** The node-tar advisories fixed only in tar 8 (high): tar 8 is a rewrite whose `extract()` without a file returns a promise instead of a stream, and node-gyp, still on `tar ^7` in its latest release, pipes Node's header tarball through it, so a `resolutions` entry forcing tar 8 would break node-gyp. node-gyp is Yarn's builder for a native module that has no prebuilt binary; nothing here compiles one (`fsevents` is macOS-only and optional, `@parcel/watcher` ships prebuilt binaries), and what it would extract is Node's own headers. They close when node-gyp moves to tar 8. Medium, left for a change of their own: nodemailer's address-parser advisories (fixed in 10.1.4), `@smithy/core` under the S3 client, minimatch under typescript-eslint, `@esbuild-kit` under drizzle-kit, `po-parser`, and ESLint 9.39.5 marked unsupported.
+
+*Refused:* a `resolutions` entry for tar (it breaks node-gyp); Next 16.5 in this change (not needed for any alert; it ships with the Node 26 upgrade); the medium alerts in a change the owner scoped to critical and high.
+
+Baseline `BR-V5.58-2026-12-09`.
+
+## 1092. An ended race leads the site for a week, then it is a past race (amending §1031)
+
+The owner, 2026-12-09, with «Alergări» open and the anniversary run of 21 November still its first card 18 days after it: «trebuie să pot pune crosul aniversar mai jos, ca deja îl avem de 2 săptămâni pe site, deja trebe să fie la alergări trecute», then «modifică să nu mai fie asta primul». §1031 (race day: «să fie primul pe site!») put an ended race whose results are on show first — the listing's first card and the home page's «Vezi clasamentul» — for as long as its results are public, which is the public list's period, 30 days by default.
+
+**Decision.** It leads for a week from its end (`RESULTS_LEAD_DAYS`, `resultsLeadEndsAt` in `results/domain/results-open.ts`): the listing's first card (`events/page.tsx`) and the home page's button (`home-content.ts`) read the same instant, and both pages are made again when it passes (`holdPageUntil`). After it the race is in «Alergări trecute» with its «Clasament» chip and its buttons, and its results stay public for the whole period, unchanged.
+
+**Refused.** A shorter period in «Termene», which would hide the results and every public list with them. A tick per event, for now: the owner's wider ask — any event kept up after it ends, or not — is its own change.
+
+**Tests.** `tests/unit/results/results-open.test.ts`.
+
+Baseline `BR-V5.59-2026-12-09`.
+
+## 1093. Node 26 LTS and every dependency on its current release; the Azure plan keeps today's providers as the backup
+
+**The owner, 2026-12-09,** before the Azure move: «before this i need to upgrade all packages and libraries to be on LTS, including Node version», then «all this migration must work like a charm!».
+
+**Decision (amending §125).** Node is **26**, the active LTS since October 2026 and Vercel's default; 24 and 22 are maintenance lines. `.nvmrc` says `26`, `engines.node` says `26.x`, and `engines.node` overrides each Vercel project's own setting, so both projects build and run on 26 from their next deployment. Every dependency is on its current release, exact pins as before, with four held on purpose:
+
+- **TypeScript 6.0.3, not 7.** `typescript-eslint`, which `eslint-config-next` brings, accepts `<6.1`. TypeScript 6 lists global types only when asked, so `tsconfig.json` names `"types": ["node"]`.
+- **ESLint 9.39.5, not 10.** It is ESLint's maintenance line; the React, import and accessibility plugins `eslint-config-next` uses do not declare ESLint 10.
+- **PGlite 0.5.17, not 0.6.** 0.5.17 runs PostgreSQL 18.7, production's major; 0.6 runs PostgreSQL 19, which no environment of ours runs, and a test database newer than production hides what production refuses.
+- **pdfkit 0.20.2, not 0.21.** 0.21 changes how text wraps (kerning across words, trailing spaces left off a wrapped line) and moves to fontkit 3, so the signed declaration and the volunteer agreement would draw differently: their golden tests (§991, §966) fail. On 0.20.2 both are byte for byte what they were, on Node 26. It moves in a change of its own, once a person has compared the two files.
+
+**What moved with it.** Yarn 4.19.0. Node 25 and later no longer bundle Corepack, so every workflow installs a pinned one (`corepack@0.37.0`) before and after `actions/setup-node`, and `scripts/cloud-setup.sh` installs the same one when the image's Node has none; on Vercel, `ENABLE_EXPERIMENTAL_COREPACK=1` stays the route (SETUP). Vitest 5 asks for Vite as a peer instead of bringing it, so `vite` is a direct development dependency. The GitHub actions are on their current majors (`checkout` 7, `setup-node` 7, `cache` 6, `upload-artifact` 7). `write-excel-file` 4.1.9 types a feature by the library's own `FileContent`, which the two workbooks now use.
+
+**Two things the upgrade broke, fixed with it.** Playwright 1.65 brings Chrome 159, which chooses a picture's `sizes` in `vw` against the emulated *screen*: the phone project kept the Pixel 5's 393-pixel screen behind its 320-pixel viewport, so the gallery's tile took the 640w rung where 480w fills it (`gallery.spec.ts`). The phone project's screen is now 320 pixels too, as a real phone's is as wide as its viewport; the site is unchanged. And Node 26's `npx` on Windows ran drizzle-kit's `.bin` shim from the wrong folder, so `yarn db:reset:local` stopped at its migration; the script runs drizzle-kit's own entry with `node`, without a shell.
+
+**The second-expiry trap (§583)** closed in Next 16.4 (§1091); `second-expiry.test.ts` now names the installed 16.5.1, and `SECOND_EXPIRY`'s distinct profile stays.
+
+**The audit.** Rebased onto the security update (§1091), whose pins this change raises (Next 16.5.1, sharp 0.35.6, zod 4.6.7, Vitest 5). node-gyp 13.2.0 takes `tar ^8.0.2`, so the node-tar advisories §1091 had to leave open close here without a `resolutions` entry: `yarn npm audit --all --recursive` reports no critical and no high.
+
+**Checked, nothing to change.** On Node 26, `fetch` negotiates HTTP/2, whose responses have an empty `statusText`; no code reads it.
+
+**The Azure plan, amended in the same change.** The owner, the same day, before this upgrade: «prepare the azure migration», code and QA resources for email (Azure Communication Services), the database (Azure Database for PostgreSQL) and member sign-in (Microsoft Entra External ID, PR #876); then «I wanna keep using the current resources in parallel as a backup» and «I need to know the cost of it all». `docs/AZURE.md` § The owner's decisions (2026-12-09) records it: Neon stays as a standby on its Free plan with a nightly copy from Azure, instead of being deleted after 14 days (logical replication refused: it keeps Neon awake past Free's hours); Mailgun stays as a fallback road on its Free plan, its DNS records kept; Vercel and Zitadel unchanged; the cost table, read from Microsoft's Retail Prices API (about €35 a month from the grant for two B1ms servers, email under €1, Entra External ID €0 under 50,000 monthly users; about $20 a month by card instead of about $64); and a Part 5 for member sign-in. `docs/OWNER-TODO.md` item 30 lists the owner's part: sign in to Azure again, each DNS record, Mailgun on Free, the privacy notice before production.
+
+*Refused:* pdfkit 0.21 in this change, before somebody has compared the two PDFs; TypeScript 7 and ESLint 10 until `typescript-eslint` and `eslint-config-next` take them; PGlite 0.6 until production runs PostgreSQL 19; a Yarn binary checked into the repository instead of Corepack.
+
+Baseline `BR-V5.60-2026-12-09`.
+
+## 1094. «Înlocuit de» on a cancelled date; «Vin!» and «Semnează declarația» first on a run's card and page
+
+The owner, 2026-12-09, with «Alergări» open on «Running Up That Hilly» and its Wednesday of 16 December struck through as «Anulat» — the club runs City Lights that evening instead: «…un status de înlocuit, pt că așa știm că această serie este de fapt înlocuită de alta», then «bagă faza aia cu eveniment înlocuit cum am zis»: in the editor a field «Înlocuit de» where the other event is chosen, and on the site the date reading «Înlocuită de City Lights…» with its link, not only struck through.
+
+**Decision.** «Starea evenimentului» shows «Înlocuit de» while «Anulat» is chosen (`StatusBox.tsx`, under `OnlyForType`): a select of the events within a week of the date (`listReplacementChoices`, `REPLACEMENT_WINDOW_DAYS`), titled in the editor's language — never the date itself, a date of its own series, a cancelled event or one for the members alone, and always the one already chosen. The choice is the event row's `replaced_by_event_id` (migration `0234`, expand only, `ON DELETE SET NULL`). The save keeps it only while the event stays cancelled — any other status clears it — and refuses the event itself or one that does not exist by the select's name (`assertReplacement`); it is no series column, since it names one date's stand-in. The public read names it (`replacedByTitle`, `replacedBySlug` in `PUBLIC_COLUMNS`) only while the date is cancelled and the event named is published, in that language, for everybody. A series' date then wears «Înlocuită de City Lights…» with two arrows, struck through like a cancelled one, and its chip opens the event held in its place; the cards' chip says «Înlocuit»; the date's page adds «În locul lui: City Lights…», with its link, after «Acest eveniment a fost anulat.». Without one, all of it says «Anulat», as before.
+
+**Refused.** A fourth status beside «Anulat»: the registrations, the emails and the allocator read «Anulat», and a replaced date is a cancelled one. Carrying the choice to the following dates of the series.
+
+**The run's first buttons.** The owner, the same day: «Also on the event card I need to make it more obvious to register and sign the declaration, and mark you as "going" in general I want to make it more obvious to "Join" and sign the declaration». A race's card and page already lead with «Înscrie-te» (`CardRegistration`, `RegistrationCta`), the declaration inside its form; a run with no registration had «Vin!» only as its page's last fold (§836) and «Semnează declarația» only inside the closed «Condiții de participare» (§498), and its card said neither (§393). Now a card whose page offers the answer wears «Vin!» as its first button, to the page's `#vin`, and one whose page draws the signing button wears «Semnează declarația», to the signing page — a series card for the date it shows (`EventCard`, `SeriesCard`, `CardDoor`'s `going` and `declaration` glyphs). The listing and the home page decide once for the page: `readPublicComing` for «Vin!», and for the declaration `readDeclarationDoors` (`group-run-declarations/doors.ts`) — the offer's own rule through the cached reads it uses. On the run's page the same two stand where a race's «Înscrie-te» does (`JoinButtons`), the declaration's left out for a visit from the signer's own link (§523), which the offer below answers. The box and the offer stay where they are: the buttons lead to them.
+
+**Refused.** Moving «Vii?» and the offer up the page, which §836 and §498 placed on the owner's word.
+
+**Tests.** `tests/unit/events/series.test.ts`, `tests/integration/events/replaced-by.test.ts`, `tests/integration/events/join-buttons.test.ts`, `tests/unit/group-run-declarations/doors.test.ts`.
+
+Baseline `BR-V5.61-2026-12-09`.
+
+## 1095. «Vin și eu!» on the answer's button, the address said private under it, and no cancelled date in the calendar picture
+
+**The owner, 2026-12-09:** "In loc de "Vin!" scrie "Vin si eu!" pe buton"; of the «Confirmă prezența» box: "Si oamenii trebuie sa stie ca adresa lor de mail nus e afiseaza si ramane privata"; of «Calendarul lunii ca imagine», with the 16 December date marked «Anulat»: "deci vreau sa nu apara evenimentele anulate in poza asta pt social media".
+
+**Decision.**
+- **«Vin și eu!».** The answer's button (§811) says «Vin și eu!» in Romanian. It is one message, `Event.rsvp.submit`, so the «Vii?» box, the members' zone, the run's card and page (§1094) and the privacy notice's `{{rsvp}}` all name it alike; the calendar's line (§815) says it too. Every Romanian text that quotes the button by name says „Vin și eu!”: the pages' notes, the three emails that say why they came, the backoffice and «Sarcini». The English stays “I'm coming!”.
+- **The address, said private.** Under «Adresa ta de email» in the box: «Nu se afișează pe site și rămâne privată.» (“It is not shown on the site and stays private.”). True as written: no public page shows an address; a name shows only when its own tick asks.
+- **No cancelled date in the picture** (§855). `calendarImageRows` leaves a cancelled date out: no «Anulat» in its cell, and a cancelled one-off not among the specials. The series are still told from every date, so a weekly run that lost one date stays a series; one whose every date in the month is cancelled is not drawn. The calendar page itself still says «Anulat».
+
+**Not changed.** The privacy notice's template still writes „Vin!” in four paragraphs beside `{{rsvp}}`. It is a legal text: it changes only when the club approves a new version in `/admin/legal`. The notice in force names the button through `{{rsvp}}`, which already reads the new words. «Semnează declarația» on an asphalt run needs no code: it shows once the club has an approved asphalt declaration and the run's «Declarație opțională pe propria răspundere» is ticked.
+
+**Tests.** The label's assertions in the RSVP, calendar and card tests and in `tests/e2e/rsvp.spec.ts`, the negative ones looking for the new words; the box's note in `tests/unit/rsvp/render.test.ts`; the picture's rows in `tests/unit/events/calendar-image.test.ts`.
+
+Baseline `BR-V5.62-2026-12-09`.
+
+## 1096. «Arată sigla clubului»: the calendar picture with or without the club's logo
+
+**The owner, 2026-12-09,** of «Calendarul lunii ca imagine»: "aici trebe sa pot ascunde logo: mai ales ca urmeaza sa schimbam".
+
+**Decision.** One more tick in the picture's dialog, «Arată sigla clubului» (“Show the club's logo”), ticked to begin with, for the month and the week alike. Unticked, the band (§855) draws no logo — neither the image nor, while it loads, the mountains and the club's name in its place — and «EVENIMENTE» and the period stand centred in the band, with its whole width for room. The rest of the picture is drawn as before; the club's name is still in its tag in the foot. Like every choice in the dialog it is not remembered: the picture begins with the logo each time.
+
+**Not changed.** The logo itself, which comes from the club's file (`CLUB.logo`): a new one is drawn here once it replaces the old.
+
+**Tests.** `tests/unit/events/calendar-image.test.ts`: unticked, no image, no mountains and no name in the band, and the two lines centred; ticked, the logo, or the mountains until it loads.
+
+Baseline `BR-V5.63-2026-12-09`.
+
+## 1097. «PR Kit» for the Organizer and the Administrators, and the new logo kept private in it
+
+**The owner, 2026-12-09:** «So we are allowed to use the new logo, first of all let's put it on the website under PR KIT … We need to mark the old one as V1 (deprecated) and start using V2», then: «Volunteers should not be able to see the PR kit, just the admins and organizers», «we must keep this private and protected for now», «we can't show it on the website yet but we can have it under the private PR KIT». Chosen on the same day: the whole kit moves at once — the tiles, the six sticker sheets, the YouTube poster and the PDFs; the files exactly as the designer exported them, the blue and the black trail on the blue ground included; the files kept in the database.
+
+**Decision — who opens the kit.** «PR Kit» (§1015) is the Organizer's and the Administrators' (`canOpenPrKit`: MODERATOR, ADMIN, SUPERADMIN), asserted by the page (404 otherwise) and by every route (403); the desk's Voluntar, the Redactor and Tehnic lose the tab, the page and every file. Tehnic is a fourth cell of the ladder's one deliberate hole (§289, §445, §687): the platform's helper gets none of the club's private material. The Organizer downloads; only an Administrator uploads (`canUploadPrKitLogo`). This amends §1015's «for every role, the volunteers included».
+
+**Decision — where the new logo lives.** The repository is public and the bucket's reads are public, so the new logo is in neither: an Administrator uploads the designer's zip once on «PR Kit» and its sixteen files (the full logo and the runners-and-mountain mark; blue, white, white on blue, black; SVG and PNG) are kept as they are in `pr_kit_logo_files`, bytea, as the signed contracts are (§998), one migration that only adds a table. The archive is read on the server with Node's own inflater — no dependency — and refused whole, with nothing written, when it is not a zip, is larger than 4 MB (a file larger than 3 MB), lacks one of the sixteen or has two versions (`PR_KIT_ARCHIVE_INCOMPLETE`), or carries anything that runs or reaches out — a script, an event handler, an external link, a DOCTYPE — or an SVG the PDFs cannot draw faithfully (a transform, an opacity, a clip, a shape other than paths and rectangles, a colour other than hex: `PR_KIT_ARCHIVE_UNSAFE`). The same version uploaded again replaces its files in one transaction; one audit row says which (`pr_kit.logo_uploaded` / `pr_kit.logo_replaced`, the version, the count, the bytes — never a file).
+
+**Decision — what the page and the prints show.** Once uploaded, «Logo V2» leads the page: six tiles (the two shapes in blue, white — with its white-on-blue tick — and black), each previewed and downloaded through the signed-in logo route by its kept name (`private, no-store`, `nosniff`, an attachment), its PDF drawn from the kept SVG with each path in its own colour and line, dashed trails included; a line says it is private and not for the site or social media yet; the club's public logo folds below as «Logo V1 — învechit»; «Culori» adds the new logo's blue for the print shop. The sticker sheets and the poster draw the uploaded logo (`kitLogoForPrint`) — its blue for the ink and the coloured sheet's ground, its own white-on-blue file whose trail stays black — and the public one while nothing is uploaded, so a new environment and the tests are as before. The public site, the emails and the brand assets are unchanged: the new logo appears nowhere a visitor can reach.
+
+**Refused.** Committing the files under `public/brand/` (public), the media bucket (public reads), a private bucket or a second storage provider (a new account for sixteen files), redrawing or recolouring the approved artwork, and a real logo in the tests: they use a made-up archive (`tests/helpers/pr-kit-archive.ts`).
+
+Baseline `BR-V5.64-2026-12-09`.
+
+## 1098. The new logo «V2» everywhere, and its blue the club's colour
+
+**The owner, 2026-12-10:** «we can use it now, just put the V2 everywhere, repo, everywhere!», then «i do not wanna share the entire history of the logo...just the logo itself, and use the new club color», and «on the website it would be best to not be able to "open image in new tab"». This reverses §1097's «where the new logo lives»: the logo is no longer kept private.
+
+**Decision — the files.** The repository carries the drawing alone: six SVGs in `public/brand/` — `logo.svg`, `logo-white.svg`, `logo-on-primary.svg` (the whole logo) and `logo-mark.svg`, `logo-mark-white.svg`, `logo-mark-on-primary.svg` (the runners and the mountain) — the approved drawing with everything but the drawing left out, pixel for pixel the same. None of the work behind it (drafts, references, notes) enters the repository. `club/club.json`'s `logo` points at them, with their frames (1669.9 × 493 and 599 × 493) and a new optional `onPrimary`: the white drawing on the blue as the club approved it, its trail and stops black.
+
+**Decision — the colour.** The club's primary is the logo's blue, `#0039ca` (was `#0000ff`, the first logo's): buttons, links, bands, the PR Kit's colour, the emails. Its tints that were mixed from the old blue (`faint`, `light`, `hero`, `rule`, `sheet`) are the same mixes of the new one, written out; the ink, the dark-scheme blues and the hand-picked rest stay. Its contrast is the old one's (8.61 : 1 on white).
+
+**Decision — everywhere.** `yarn brand:assets` rebuilds from the new sources: the PDFs' and the emails' rasters, the square avatars (the whole logo, and the emblem where the mountains alone were), the «PR Kit»'s files, and now the browser tab's icon — `src/app/icon.svg` and `favicon.ico` are the emblem, since a tab is square and the whole logo 3.4 : 1. The kit no longer measures and re-frames a one-colour drawing: each file is the club's own (the black is `src` with every colour made black), the designer's frame kept, 200 mm wide; its shapes are the whole logo and the emblem. Every size computed from the logo's proportion — the header, the bib's band, the badge, the two PDFs, the bib designer's swatch — follows the wider logo by itself. On the default 90 × 35 badge the watermark is 30.3 mm wide at the same height (a third of the width, a quarter before); the race declaration's and the volunteer agreement's PDFs and the badges' drawings, which their tests hold byte for byte, were written again with the new logo and nothing else changed in them. Where the wider logo would have crowded something it is held: a badge's header logo is never wider than half its band, so a tall badge keeps the race's title whole (the two strips' logos are under that and draw as they drew); the two email rasters that delivered emails still size 180 × 74 keep that frame, 720 × 297, the logo fitted inside it; and the bibs' and the badges' drawing versions are raised (11 and 6), so no stamped picture of the old logo is served from a cache.
+
+**Decision — «PR Kit».** Today's logo leads the page as «Logo»; the first logo folds below as «Logo V1 — învechit», its sixteen files frozen in `public/brand/kit-v1/` (`club.json`'s new `logo.previousKit`, so a fork has no fold) and saved straight from there as «<slug>-v1-…» — half the names they lie by are today's logo's — their blue called the old one, never the club's (no PDF any more). The stickers and the poster draw the kit's own files, the sheet on colour from the white-on-blue file with its black accents. The upload of §1097 is gone — route, form, archive reader, the role `canUploadPrKitLogo` and its messages; `pr_kit_logo_files` is read by nothing and waits for a contraction (AGENTS.md §7.6).
+
+**Decision — the header.** The site's logo is the background of its box, not an `<img>`: a right click offers the link, never «open image in new tab». A deterrent, not a lock — the file is public. It prints with the page all the same (`print-color-adjust: exact`): a browser leaves backgrounds off paper unless the element asks.
+
+**Refused.** Publishing the logo's history or its owner metadata; recolouring the approved artwork; dropping the table in the same release as the code that stops reading it; hiding the logo behind scripts (`contextmenu` blocking) — the background is enough for what was asked.
+
+Baseline `BR-V5.65-2026-12-10`.
+
+## 1099. The header's logo bigger, no Facón wordmark, and the newsletter first on «Contact»
+
+**The owner, 2026-12-10, after §1098 went live:** «e prea mic logo-ul aici. voiam sa se vada mai mare...» (on a desktop), «Si scrisul ala Facon nu mai are rost... practic avem acel scris custom noi», and «si daca tot modifici pagina and stuff, pune acest newsletter sus pe pagina de contact».
+
+**Decision — the header's logo.** `HEADER_MARK_HEIGHT` is `clamp(30px, 9vw, 60px)` (was `clamp(30px, 8vw, 40px)`): 60px tall and ~203px wide from a 667px window, the header ~68px, still inside `HEADER_CLEARANCE_PX` (72 / 76), so no other number moves. A 320px phone keeps the 30px floor and the navigation the room §1098 measured; between the two the logo grows with the window, and the navigation folds into «☰» what no longer fits, as it always has.
+
+**Decision — the wordmark.** The kit-face «BRASOV RUNNERS» above the title of the listing, the calendar and «Contact» (§292, §569) is drawn nowhere: the logo «V2» carries the club's own lettering, and two club names one above the other said it twice. `shared/ui/Wordmark` and `WORDMARK_SIZE` are gone; `WORDMARK` stays as one of the club's words the guards read, and the Facón face stays loaded — the calendar picture draws with it (`calendar-image-fonts.ts`). Each page keeps its one `<h1>` and its spacing.
+
+**Decision — the newsletter.** On `/contact` the newsletter's box is the first section, right under the title and its intro, with no rule above it; «Spune-ne ceva» (when offered), the form and «Contact direct» follow, each opening with the rule, and the club's identity line stays the page's last line. This reverses §679 («the newsletter must be all the way to the bottom») and makes §746's «first» the first after the newsletter; without the newsletter (a notice that does not describe it) the page is as before.
+
+**Refused.** A smaller logo on a phone to make room (it keeps its floor); dropping the Facón face (the calendar picture uses it); the newsletter above the page's title (the title stays the page's head).
+
+Baseline `BR-V5.66-2026-12-10`.
+
+## 1100. «PR Kit»: the white tiles arrive ticked, on the club's colour
+
+**The owner, 2026-12-10, on «PR Kit»'s «Logo» panel:** «Aici in PR kit vreau sa fie bifat cu fundal».
+
+**Decision.** The tick under the white tiles (§1046) arrives ticked: «Cu fundal în culoarea clubului» draws today's logo and its emblem white on the club's colour and hands out their `-on-primary` SVG, PNG and PDF; unticked, the transparent files on the checkerboard, as before. The «Logo V1 — învechit» fold does the same with its «Cu fundal în albastrul vechi», so the page behaves one way. Only the state on arrival changes — the server draws the ticked tile, so nothing flips once the page has loaded; the files, their names and §1046's rule (what a tile shows is what it hands out) stay.
+
+**Refused.** Remembering the tick between visits (a stored preference for one box); dropping the transparent files (unticking still gives them).
+
+Baseline `BR-V5.67-2026-12-10`.
+
+## 1101. 22 May 2023, the club's first run, marked as the day Brașov Runners was born; «Informală» gone from «Cronologie»
+
+**The owner, 2026-12-10:** of «Data înființării clubului» on «Pagina principală»: "vreau sa fie mai fizivil ca BVR e infintatt pe 22 Mai 2023 cand a avut loc prima alergare"; of the step of 22 May 2023 in «Cronologie»: "trebuie sa fie mai clar ca asta e data in care a luat oficial nastere Brasov Runners, eventual si ceva icon aici"; "si la radacini si la despre noi trebuie sa marcam aceasta prima alergare"; of the two «Crosul aniversar» lines: "nu vreau sa scrie "Informala" aici".
+
+**Decision.**
+- **«Cronologie».** The step of 22 May 2023 says the club is born that day, with its first group run, and is a landmark (§1069) — bold, on the pale band — as the association's founding is. A landmark's day now stands after a flag, the one glyph the line draws, so both foundings read at a glance.
+- **«Rădăcini».** A fact after the club, «Prima alergare»: the day, linked to the run's public page, then «ziua în care a luat naștere clubul». The day and the page are the club's file's (`club/legal.json` → `firstRun`); a file without them states nothing. The association's day is now named «Înființarea asociației» (“Association founded on”), so the two dates are not read as one.
+- **The club's statement** (`about`, read by «Rădăcini» and `/llms.txt`) says it in a sentence after the association's: «Clubul a luat naștere oficial pe 22 mai 2023, cu prima alergare de grup, pe Aleea de sub Tâmpa.»
+- **«Crosul aniversar».** Its two editions are told without «Informală», in both languages.
+- **The new logo** (the owner, 2026-12-10: "si mai noteaza cu data de azi 10-Dec-2026 ca Brasov Runners are un nou logo oficial"): a step of its own on that day, «Brașov Runners are un nou logo oficial», with no link: the site's header itself wears the logo.
+
+**Where it shows.** «Rădăcini» and the statement are read live, unless the club turned the facts into a text (§1071). «Cronologie» is the club's saved text: the file only seeds it (§1083), so the page changes when the club saves the section with «Ia textul din fișierul clubului la salvare», or writes the line bold by hand — any line bold from its day to its end is a landmark, flag included. The page's own text at the top is the club's, as ever.
+
+**Tests.** `tests/unit/content/about-page.test.ts`: the fact, its link and its note, in both languages and in the editor's text; `tests/unit/content/about-timeline.test.ts`: the landmark's flag.
+
+Baseline `BR-V5.68-2026-12-10`.
+
+## 1102. «Cronologie» follows the club's file by itself: «Textul vine din fișierul clubului», a tick that stays; «gratuite» without «întotdeauna»
+
+**The owner, 2026-12-10**, of the step the release of §1101 left them — tick «Ia textul din fișierul clubului la salvare» (§1087) on «Cronologie» and save, so the live page took the club's file's new steps: "fa tu asta pt mine… tine minte!" Do it for them, and keep doing it: a text the club's file writes should reach the page without anybody saving.
+
+**Decision.**
+
+- **The tick stays.** On «Cronologie» and «În presă» — the sections whose text the club's file writes — «Ia textul din fișierul clubului la salvare» becomes «Textul vine din fișierul clubului», a tick kept on the section (`followsFile` in the `aboutPage` row). While it is on, every read takes the section's text from the club's file as the running release carries it, so a release that changes the file changes the page; the title stays the club's. Unticked at a save, the posted words are the club's from then on, as before.
+- **A page nobody saved since sections (§1065) follows the file from the start:** its «Cronologie» and «În presă» arrive ticked.
+- **Ticking it on a text the club wrote still asks first** (§1087's question), since what was written goes; a section that follows already is not asked about at every save.
+- **Migration 0236 does the owner's step on the live page.** The saved «Cronologie» is marked to follow, its stored text left in the row; the page's version moves by one, so a form loaded before the release saves into a CONFLICT rather than over the change; one audit row, `about_page.follows_file`, with no actor, names the section by id.
+- **«În presă» is not marked by the migration.** Whether the club wrote in it by hand is not known here, and marking it would put the file's text over theirs; its tick, once, makes it follow.
+- **The save's audit row** names a section in `fromFile` once, when it starts to follow, and in `leftFile` when it stops — never the words (§12.12).
+- **Remembered** in `AGENTS.md` §1.5, beside the owner's first standing instruction: nothing is handed to the owner that a release can do itself.
+
+**Refused.**
+
+- A migration writing «Cronologie»'s new text into the row: the text is the club's words, which a SQL migration never carries, and it would be stale again at the file's next change.
+- Guessing from the posted text whether the club edited the section: the editor's document can differ from the file's in form while saying the same, so saving another section could silently end the following. The tick says it plainly.
+
+**Where it shows.** Pagini → Despre noi: «Cronologie»'s card has «Textul vine din fișierul clubului» ticked. From this release on, the public «Cronologie» shows the club's file's steps — 22 May 2023 with its flag, no «Informală», the new logo of 10 December 2026 — and every later change to them.
+
+**Tests.** `tests/unit/content/about-page.test.ts`: a ticked section reads the file's text whatever the row kept; only `true` is the tick; a section the file tells nothing for keeps its words; the cache's copy reads as itself. `tests/integration/cms/about-page.test.ts`: saved as the screen posts it, nothing is written; unticked and written, the words stay and the audit names `leftFile`; §1087's test writes by hand on an unticked card. `tests/integration/db/about-follows-file-migration.test.ts`: 0236 on PGlite marks the section and moves the version by one, every other word as it was, with one audit row; a second run changes nothing; a row without sections or without «Cronologie» is left alone; the file only expands.
+
+**And, the same day,** of the line under «Alergări»'s title, «Alergări, ture pe munte și antrenamente organizate de club — întotdeauna gratuite.»: "Aici nu mai zi „intodeauna grauite” ci doar „gratuite”". **Decision:** the club's catalogue (`club/messages/*.json`) says «gratuite» / "free" without «întotdeauna» / "always" in all three places it said it — that line, the line under the home page's headline and the home page's description for search engines — so no page promises what the owner no longer says.
+
+Baseline `BR-V5.69-2026-12-10`.
+
+## 1103. The header's logo fills its bar: the drawing without its file's margin, and no gap under it
+
+**The owner, 2026-12-10, on a desktop, after §1099 went live:** «I need less padding on the logo, especially on the Y axis, cuz I can't see the details there».
+
+**What stood around the drawing.** Measured on production at 1280 pixels: the bar 76 pixels, the logo's box 60, its drawing 53. Three gaps: the file's own clear space, 30 units on every side of `logo.svg` (3.7 pixels at 60); under the logo only, the letters' descent of the line the link sat on — `LogoLink` is inline-flex inside a plain box, so a line box held it on its baseline, about 7 pixels below (hence «especially on the Y axis»: 8 pixels above the drawing, 15 under it); and the bar's 4-pixel padding.
+
+**Decision.** The box that holds the link is a flex box, so no line and no descent. The header shows the drawing's ink alone: `club.json`'s `logo.lockup` gains an optional `ink`, written like a `viewBox` (`37 82 1609.9 433` here), and `brand.ts#logoFrame` turns it into the box's proportions and the file's size and place as its background — percentages, so the frame holds at every height; left out (a fork's club), the header shows the whole file as before. `HEADER_MARK_HEIGHT` is the drawing's height now, `clamp(27px, 8.2vw, 67px)`: 67 is the bar's 76 (`HEADER_CLEARANCE_PX.sm`, unchanged) less its 4-pixel padding twice and its 1-pixel rule, so the bar does not grow and the logo is centred in it, 4 pixels above and below; the drawing is 67 pixels where it was 53, ~249 wide where the box was 203. On a phone the logo is exactly as wide as before (8.2vw of the drawing is 9vw of the whole file, 119 pixels at 390) and the 27-pixel floor is 100 wide at 320 (101.6 before), so «Alergări» keeps its place on the row. A test renders both files and checks `ink` against their pixels, so a redrawn file cannot leave a stale box.
+
+**Refused.** Cutting the clear space out of the files themselves: the «PR Kit», the emails, the PDFs, the race numbers and the badges size by the file and keep its margin. A taller bar: the toasts and the scrolled-to anchors clear 76 pixels. No padding at all: the drawing would touch the bar's rule.
+
+Baseline `BR-V5.70-2026-12-10`.
+
+## 1104. The small icons are the runners and the mountain; an apple-touch-icon, and the club's logo in its structured data
+
+**The owner, 2026-12-11, asking how to improve the site's SEO and replace «this default vercel icon»:** «can you fix these 2 in the meantime?» — the two gaps found while checking production — and then «I need that icon and favicon to be the new logo (just the runners and the mountain».
+
+**What was there.** The favicon was Next's default triangle until §1098 (2026-09-03 to 2026-12-10); production now serves the club's emblem, and Google's copy follows at its next crawl. But the emblem whole — the runners, the mountain, the trail from B to V to R and the altitude «960» — is noise at 16 pixels, and its 599 × 493 frame left the tab's square half empty. Two gaps besides: no `apple-touch-icon` — an iPhone asked for `/apple-touch-icon.png` and got a 404, then used a screenshot on its home screen — and no `logo` in the club's `SportsOrganization` block, which `structured-data.ts` left out until the club had a raster approved for it.
+
+**Decision.** `club.json`'s `logo.mark` gains an optional `icon`: the ids of the groups the small icons leave out (`trail`, the three waypoints, `altitude-960`) and the square `viewBox` that frames what is left (`26 7 561 561`, the runners and the mountain with a 2 % margin). `scripts/brand-kit.mjs#iconSvg` makes the drawing — a hidden id the file no longer has throws, so a redrawn emblem must say again what to hide — and `yarn brand:assets` writes from it `src/app/icon.svg`, `src/app/favicon.ico` (16, 32, 48) and, new, `src/app/apple-icon.png`: on white, 140 pixels inside a 180-pixel square, opaque — iOS paints a transparent corner black and rounds the corners itself. Next's file convention serves it at the root and writes the `<link rel="apple-touch-icon">`. The same file is the block's `logo`, `${APP_BASE_URL}/apple-icon.png` (BR-REQ-101-02): a search engine wants a bitmap of at least 112 pixels that reads on white, never the SVG. The owner's call, asked for in words, is the approval the old comment waited for. A fork's club without `icon` keeps its whole emblem in the tab, as before. The emblem everywhere else — the kit, the PDFs, the page — is unchanged.
+
+On the way: `docs:check` measured `CLAUDE.md` and `docs/VIBECODING.md` with a Windows checkout's CRLF, a character a line, and failed the pre-commit hook on files CI passes; it measures them as git stores them now.
+
+**Refused.** A web manifest and a second, larger logo file: nothing asks for them, and each is one more file to keep in step with the palette. A thicker mountain line for 16 pixels: a redrawing, the club's, not a script's.
+
+Baseline `BR-V5.71-2026-12-11`.
+
+## 1105. «SEO» in the backoffice: Google Search Console's searches, clicks and pages, read as the club's Google account
+
+**The owner, 2026-12-11:** «I wanna see page vizits and searches inside the <domain> backoffice» — and, pointing at the admin bar, «under admin I wanna have SEO».
+
+**What was there.** Search Console's figures for the club's domain lived in a personal Google account; the club's Google account was added as an owner the same day. Nothing in the backoffice said what people search for, which pages Google sends them to, or which pages are losing them.
+
+**Decision.** A tab «SEO» (`/admin/seo`, the chart-under-a-magnifier glyph) just before «PR Kit», for the same people: the Organizer and the Administrators (`canReadSeo`), asserted on the page (BR-REQ-060-01); not Tehnic — what the public searches is the club's to read. The page reads Search Console's API (`modules/seo/search-console.ts`) as the club's Google account, read-only (`webmasters.readonly`), through a refresh token: `GSC_OAUTH_CLIENT_ID`, `GSC_OAUTH_CLIENT_SECRET`, `GSC_OAUTH_REFRESH_TOKEN`, from a Desktop OAuth client in the club's own Google Cloud project, published so the token does not expire after seven days. A service account was the first try and is not used: Search Console refuses to add a new one as a user («email not found», Google's open fault since May 2026). The property is not configured: it is the account's domain property holding `APP_BASE_URL`'s host or a domain it is a subdomain of, else its URL-prefix property — QA reads the club's domain, and no hostname is written (BR-REQ-101-02). The window is the last 28 days Search Console has settled (it ends three days back) against the 28 before: the totals (clicks, impressions, click rate, average position) side by side, the top 25 searches, the top 25 pages with their clicks before, and the ten pages that lost the most clicks. One answer per window is kept six hours (`unstable_cache`): five requests to Google a few times a day, none to the database. Without the variables the page says which are missing; a refusal is one line with Google's reason, never an error page.
+
+**Refused for now.** Visits: Google Analytics is a third-party script with cookies, which the club's privacy notice does not describe and `AGENTS.md` keeps off the token pages. Vercel Web Analytics, cookieless, is the candidate for a second change, after the club approves its line in the notice in «Legal». A chart of the days: the table says it, and a chart is one more thing to draw well.
+
+Baseline `BR-V5.72-2026-12-11`.
+
+## 1106. «PR Kit» hands out a Facebook cover: the logo in the middle, with room for every crop
+
+**The owner, 2026-12-11, with a screenshot of a cover made from the white logo on the club's colour, both ends of «BRAȘOV RUNNERS» cut off:** «on the PR kit I need to be able to download facebook cover size cuze othersse it looks cropped» and «basicaly it needs more padding so it does not crop».
+
+**Decision.** One more file in the kit, written by `yarn brand:assets` beside the logo's (`scripts/brand-kit.mjs`'s `KIT_COVER`, locked in `club/assets.lock.json` like the rest): `<slug>-facebook-cover-1640x624.png` — twice Facebook's 820 × 312, the club's colour filling it and the kit's own white-on-colour logo (`kitSvg`, nothing re-drawn) 960 pixels wide in its middle. A computer shows the whole frame; a phone shows its middle at about 16:9 — 1 109 pixels of the 1 640 — and the logo lies inside that with room on both sides and well above the corner the profile picture covers. «Logo» on the «PR Kit» page shows it under the tiles with one «PNG» button, through the logo route (`refusePrKit`, BR-REQ-060-01), as an attachment under its slug name.
+
+**Refused.** A JPG beside it (Facebook's «fastest» format): a logo on one flat colour is sharper and as small as a PNG. A cover on white or in the other inks: the screenshot was the white on the colour, and one file is the one the club uses.
+
+Baseline `BR-V5.73-2026-12-11`.
+
+## 1107. «SEO» answers questions: a period, filters, breakdowns that open into each other, any column's order, a CSV and Google's index
+
+**The owner, 2026-12-11, on the «SEO» page that had just shipped:** «I need more details on the SEO dashboard, so I can query» and «I should also be able to sort and filter»; asked which tools, he chose all four offered — filters with a period, breakdowns with drill-down, the index check, the CSV.
+
+**Decision.** The whole question is the page's address, parsed in one place (`modules/seo/query.ts`) by the page and the CSV route alike, every unknown value its default: the period (7 or 28 days, 3, 12 or 16 months — all Search Console keeps — or two dates of the reader's own, which win over a preset; a preset ends three days back, where the figures have settled), always against as many days just before; the filters, which add up — a search and a page, each «conține», «nu conține», «este exact» or a regex in Search Console's RE2, a country (the period's own countries under the other filters, as Search Console's three-letter codes) and a device; the breakdown — searches, pages, countries, devices, days; the order — any column, either way, and «Diferența», the clicks gained or lost, so the pages that lost the most come first. A row is a link into itself: a search opens its pages, a page its searches, a country, a device or a day the searches from there, the other filters kept. A plain GET form and links (`SeoFilterFields`, the newsletter list's shape, §550): it works with JavaScript off, and a link to a view is the view. A key that had clicks in the period before and not one impression now is a row with zeros, so a page that vanished from Google is in the list. Up to 1 000 rows are read, 250 drawn; «Descarcă CSV» (`/api/admin/seo/export`, the page's gate asserted again, BR-REQ-060-01) is every row, through the registrations' `csvCell`, with a BOM. «Indexare în Google» checks one address of the property through Search Console's URL Inspection API — the verdict, Google's own words for the state, the last visit, robots.txt, the fetch, the canonical Google chose against the page's, the sitemaps, rich results — and lists the sitemaps Google was given; an address outside the property is refused before Google is asked. Each answer is kept by `unstable_cache`: a view and the sitemaps six hours, an index check an hour (Google allows 2 000 a day). The scope stays `webmasters.readonly`: nothing on the page writes, to Google or to the database.
+
+**Refused.** Submitting a sitemap or asking Google to index a page: both write, and would need a wider scope for a click Search Console already has. Country names: Search Console gives ISO alpha-3 codes, which the platform's `Intl` cannot name, and a 250-line table to translate them is more than «ROU» needs.
+
+Baseline `BR-V5.74-2026-12-11`.
+
+## 1108. «PR Kit»'s Facebook cover takes the margin the reader sets, drawn in the browser
+
+**The owner, 2026-12-11, the fixed cover of §1106 in use:** «so the facebook cover still looks cropped, I need to be able to set extra padding».
+
+**Decision.** Amends §1106. The cover is no longer a file `yarn brand:assets` writes: «Copertă Facebook» on the «PR Kit» page draws it on a canvas in the browser (`CoverMaker`), at the same 1640 × 624, the kit's own white-on-colour logo (`/brand/kit/<slug>-logo-white-on-primary.svg`, drawn as a vector at the size it lands at) in the middle of the club's colour. A slider sets the margin left and right of the logo, 120 to 640 pixels of the cover in steps of 20, starting at 440 — wider than §1106's 340 — and the picture follows at once; «PNG» saves the canvas as it is, through the calendar picture's own way of saving a canvas (§855), now one helper both use (`shared/ui/canvas-png.ts`). Nothing is stored and no route serves it: the logo it draws is the public kit file, and the page around it keeps its gate (`canOpenPrKit`, BR-REQ-060-01). The static PNG, its lock entry and the logo route's case for it are gone.
+
+**Refused.** A saved margin setting: the right margin is whatever Facebook shows on the reader's phone today, found by trying, and a setting would only remember one try. Guides drawn over the preview for a phone's crop: Facebook's own figures differ between pages, profiles and apps, and a wrong guide is worse than none.
+
+Baseline `BR-V5.75-2026-12-13`.
+
+## 1109. The listing's search result names the city and what people search for; every event names the club as organizer with its address and as performer
+
+**The owner, 2026-12-13:** «continue with the seo stuff» and «do seo magic in the meantime». Search Console, read through the club's account the same day: of 575 clicks in 28 days, the club's name brings nearly all — «brasov runners» at position 1.3 — while what a runner new to the club types stands far down: «alergare brasov» at 36, «cross brasov» 28, «cros brasov» 24, «comunitate alergători» 22, «concurs alergare» 35. The home page is off in production, so `/ro` redirects to the listing, and the listing's result read «Alergări · Brașov Runners» over its on-page intro. URL Inspection of the race's page: a valid Events result with two warnings, «Missing field url» and «Missing field performer».
+
+**Decision.** The listing's title and description are their own catalogue words, `Events.searchResult`, apart from the page's heading and intro: the platform's neutral, the club's in `club/messages` (§882) — «Alergări de grup gratuite în Brașov» / «Free group runs in Brașov», and a description that says «clubul de alergare din Brașov», weekly free group runs, mountain outings, cross-country races and competitions, and free sign-up. Every event's structured data names the club's entry with its `url` — the listing in the page's language, the address its own block names (§342) — and the same entry as `performer`: the club's runners are the people on the line, and no participant is named (BR-REQ-052-02 criterion 6).
+
+**Not code, left to the club:** a Google Business Profile; links to the site from the sponsors, race calendars and the club's social profiles; and the event titles typed in the admin — the 2025 race's slug still reads «crosul-aniversal…» from a typo in its title.
+
+Baseline `BR-V5.76-2026-12-13`.
+
+## 1110. «Cronologie»: the domain's «(WHOIS)» links whois.com
+
+**The owner, 2026-12-14**, of the link on «(WHOIS)» in the domain's step of «Cronologie» (§1079): "PT whois pune acest link pt ca da mai multe detalii" — whois.com's page for the club's domain.
+
+**Decision.** The step's address in the club's file (`club/legal.json`) is `https://www.whois.com/whois/{domain}` instead of ICANN's lookup, the domain filled from the site's own address as before, so no file names it. «Cronologie» follows the club's file (§1102), so the live page shows the new link with this release, nobody saving.
+
+**Tests.** The content, club and about-page tests, unchanged: they build the step from a made-up lookup address, and none pins ICANN's.
+
+Baseline `BR-V5.77-2026-12-14`.
+
+## 1111. Google Ad Grants: a consent banner, Google's tag only after «Accept», one «Înscriere trimisă» per form sent — all behind the privacy notice
+
+**The owner, 2026-12-13/14:** «we have google goodstack», then, after the club's Gmail showed Ad Grants activated on 2026-11-03 and an account that never bills («We don't bill you»): «make sure it is free», «make sure i never get charged man» and «do it al». Google for Nonprofits verified the association through Goodstack; Ad Grants gives it free search ads, which is what reaches the searches the club ranks far down on («alergare brasov» at 36, «cros brasov» 24, §1109). Ad Grants requires accurate conversion tracking — at least one recorded conversion a month — and §1105's refusal of Google Analytics stands: it was refused because the privacy notice did not describe it and a third party's script has no place on a token page.
+
+**Decision.** One measurement, of one thing, under consent. `GOOGLE_ADS_TAG_ID` (`AW-…`) and `GOOGLE_ADS_CONVERSION_LABEL` on the production project; a value of the wrong shape counts as unset, so a typo turns the measurement off and never the site. With the tag set, the layout draws a consent banner (`ad-measurement/ui/AdConsent.tsx`) only while the privacy notice in force names `{{adMeasurement}}` in every language (`describesAdMeasurement`, the newsletter's pattern, §445) — the club's approval is the switch. «Refuz» and «Accept» side by side, the same size; the answer in `localStorage`, never sent; nothing loads from Google before «Accept». Under «Accept» Google's tag loads with ads storage and the conversion's data granted, personalisation, analytics and Google signals off. The register form's screen after a form just posted (its facts cookie, never a typed `?submitted=1`) sends one conversion, once per screen per tab, with no name, address or event data. The tag never loads on a page an email's link opens or what follows from one (every internal route under `/registrations`, `/newsletter`, `/vin`, `/volunteers/agreement`, `/volunteers/guardian`, any `[token]` route — `AGENTS.md` §12.8), nor in the backoffice, the members' zone or the sign-in. «Cookie-uri și reclame» in the footer's fold opens the banner again; «Refuz» after «Accept» tells Google at once and drops its `_gcl` cookies. The platform's privacy notice gains one paragraph in section 10 — what Google Ireland Ltd. receives after «Accept», never a name, an address or a form's answer, Google as an independent controller, the transfer under the EU-US Data Privacy Framework, the pages it never loads on, the basis (consent, art. 6(1)(a) GDPR and art. 4(5) of Legea 506/2004) — and the section's first sentence no longer says «no advertising». `/admin/tasks` carries «Nota de confidențialitate: reclamele Google» while the tag is set and the notice is silent. `SETUP.md` §49 has the steps: the conversion in Google Ads, the two variables, the approval, the campaigns.
+
+**Free, and kept free.** The Ad Grants account has no payment method and Google never asks for one; the two unfinished «Setup in progress» accounts the same sign-in lists are ordinary paid ones and stay unfinished. The repository names no account number.
+
+**Refused.** Google Analytics, remarketing and personalised ads: more data than one count needs. Enhanced conversions: they hash the address and send it. A banner drawn on the server: it would flash at everybody who already answered. QA's variables: a test registration must never count.
+
+Baseline `BR-V5.78-2026-12-14`.
+
+## 1112. Bing Webmaster Tools: the site's proof as a meta tag from the host
+
+**The owner, 2026-12-14**, after Bing's results still showed Vercel's triangle beside the club's pages — the old icon Bing had kept from before §1104 — and Bing Webmaster Tools asked to verify the site: «add this meta tag: `<meta name="msvalidate.01" …>`».
+
+**Decision.** `BING_SITE_VERIFICATION`, the tag's 32 hexadecimal characters, on the production project; while it is set the locale layout's metadata writes `msvalidate.01` into every page's head (`verification.other`, Next's own field). A value of the wrong shape counts as unset, as `GOOGLE_ADS_TAG_ID`'s (§1111). Once verified, Bing re-reads the pages on request, the icon with them.
+
+**Refused.** The token in the code: the repository is public and forked (§882), and a fork would claim this club's site in Bing. An XML file or a DNS record: the file is the same token in the code, and DNS is the owner's, outside the repository.
+
+Baseline `BR-V5.79-2026-12-14`.
+
+## 1113. «SEO»: «Săptămâna trecută», «Luna trecută» and «Luna aceasta» beside the rolling periods
+
+**The owner, 2026-12-14**, on the filters of «SEO» (§1107): «Aici vreau să pot pre-selecta gen ultima săptămână» — asked whether that was the rolling «7 zile» already there, the answer was calendar weeks and months.
+
+**Decision.** Three more chips after the rolling ones: the Monday-to-Sunday week before this one, last month, this month up to its last settled day (`seoCalendarPeriods` in `seo/query.ts`). Each is the reader's own two dates, so the chip is a link to `?from=…&to=…`, the date boxes show what it chose, and the address keeps exactly that view; a chip is lit while the period is exactly its dates, and the «Datele tale» chip is not drawn then. Whole calendar units in UTC days, as every period on the page: last week's last days and last month's may not have settled yet (`SEO_SETTLE_DAYS`) and are read as Google has them; «Luna aceasta» is left out in a month's first days, while nothing of it has settled. The comparison stays the same number of days just before.
+
+**Refused.** New `period` values parsed from the address: a calendar period is two dates, and the dates already are the reader's own period — one more name for them would be a second way to say the same view. Filling the date boxes for the rolling chips too: the «16 luni» window starts before the boxes' earliest day, so the form would refuse its own preset.
+
+Baseline `BR-V5.80-2026-12-14`.
+
+## 1114. «Cine vine»: those not named read «și încă N, fără nume»
+
+**The owner, from the phone, 2026-12-15**, of a screenshot of «Cine vine (12)» on a run's page — nine names, then «și încă 3»: «Why this? Are they hidden?»; offered «și încă N, fără nume», they answered «Dap».
+
+**Decision.** The line after the names reads «și încă N, fără nume» (English «and N more, unnamed») wherever «Cine vine» is drawn: the event page's fold and the members' zone card (`rsvp/ui/RsvpCount.tsx`, `Event.rsvp.countOthers`). Nothing else changes. Those N confirmed «Da, vin» and did not tick «Vreau să apar cu numele», or gave no name, so they are counted and never named (§143, §396, `rsvp/domain/public-name.ts`); the list shows up to 60 names (`RSVP_NAMES_SHOWN`), and past the sixtieth the rest join the same line, shown without a name as well. Who they are stays in the backoffice, in the event's «Răspunsuri „Vin și eu!” (N)».
+
+**Refused.** Anything that would show them: a name is the person's own disclosure. A plural form: «fără nume» and «unnamed» need none.
+
+Baseline `BR-V5.81-2026-12-16`.
+
+## 1115. «PR Kit»: the logo folds, and a photo watermark made in the browser's memory
+
+**The owner, 2026-12-17:** "Basically I need to collapse this logo section, and also I want a tool where I can watermark any photo, but I don't wanna take storage, basically I want a tool to watermark stuff but in memory, later this will be done as an azure function."
+
+**Decision.** The «Logo» panel of «PR Kit» folds and is closed on arrival, the Facebook cover inside it. A new panel, «Watermark pe fotografii», takes a photo from the reader's own device, lays one of the kit's six logos on it (the white one first) at a corner or the middle, with a size measured against the photo's shorter side and an opacity, and saves it back as a JPEG at the photo's own resolution. All of it runs on a `<canvas>` in the browser: the photo is never uploaded, nothing is written to R2 or the database, and the object URL is revoked once the photo is decoded. Where the logo lands is a pure function, `watermarkLayout` in `modules/pr-kit/domain/watermark.ts`, with no canvas, file or request in it, so the server function the owner plans can reuse it unchanged.
+
+**Refused.** A server route that watermarks now: it would carry the photo through Vercel for nothing the browser cannot do, and the owner asked for no storage. Several photos at once: one is what was asked; the layout already serves a batch when the function comes.
+
+Baseline `BR-V5.82-2026-12-17`.
+
+## 1116. The database pool's size is a variable, and the Azure plan gains its dates, a second host and the grant's record
+
+**The owner, 2026-12-17:** «when can I move the DB to azure in order to decrease costs?», then «what do we do about vercel? I mean I wanna keep both vercel and azure stuff, like azure functions, app services, create the docs and plans for azure migration, also we need to keep good track of usage credits».
+
+**Decision.** One piece of code was missing for the database's move and it lands here, switched off: `DATABASE_POOL_MAX` sets how many connections one function instance's pool holds. Unset it is ten, so nothing changes on Neon, whose pooled host stands in front of the database. Azure's Burstable B1ms has no pooler and takes 35 user connections, so it is set to 3 there. The rest is the plan, `docs/AZURE.md`: the database's steps with who does each and the earliest day; Vercel stays the host and Azure App Service holds a second copy of the site that takes the domain by one DNS record (Part 3, rewritten); the grant's balance is read, recorded and warned about (Part 6).
+
+**What was done the same day, on QA only.** QA's Azure Database for PostgreSQL server was created and QA's data copied into it and compared, table by table. QA's site still reads Neon: its variables change only once this variable is deployed there. The server is in North Europe, because Germany West Central and West Europe refuse the club's subscription and three nearer regions refused the small server; production's region is the owner's decision and the plan lists its three answers.
+
+**Refused.** `max: 1`: Vercel's own guidance says it does not reduce total connections and destroys concurrency within an instance (`src/db/client.ts`). Moving hosting off Vercel: the owner keeps both. Azure Functions for the application's jobs: they are HTTP endpoints an outside clock calls, and nothing needs a function. A reading of the grant's balance by the working account: it has no role on the billing profile, which is the owner's one click.
+
+**Corrected.** The plan said the command line's sign-in lasts about 90 days. A guest's one-time-code session lasts 24 hours, and the CLI refused twice to prove it.
+
+Baseline `BR-V5.83-2026-12-17`.
+
+## 1117. A group run's signed declaration counts as the Google Ads conversion
+
+**The owner, 2026-12-17:** «can you track and optimize this?», then «YES MAN!» and «DO ALL FOR ME! I HAVE ADHD». Google Ads showed the campaign «Eligible (Limited)» with 0 impressions since 2026-12-14: «Conversion tracking setup is incomplete», and the conversion «Înscriere trimisă» «has never received data». Ad Grants wants at least one recorded conversion a month (accounts created after 2019-04-22), and §1111 counts only a race's register form — between races the listing has only the weekly group runs, whose «Vin și eu!» and «Semnează declarația» counted nothing. Google lists sign-ups among the meaningful conversions; homepage visits and time on site it refuses.
+
+**Decision.** The same «Înscriere trimisă», sent once more from one more screen: the «done» screen of a group run's signing page (`/events/[slug]/declaration?done=1`, no token in the address), under the visitor's «Accept», once a session (`sendAdConversion`). Google learns that a declaration was signed and nothing in it. The switch is the club's approval again: a new marker `{{adGroupRunDeclaration}}`, filled with the signing button's own words, quoted — „Semnează declarația” / “Sign the declaration” — in section 10's sentence on what Google receives («dacă trimiți formularul de înscriere sau semnezi declarația unei alergări de grup din butonul {{adGroupRunDeclaration}}, doar faptul că s-a trimis o înscriere sau o declarație»). The screen sends it only while the notice in force names it and `{{adMeasurement}}` in every language (`describesAdGroupRunDeclaration`, `adGroupRunDeclarationTagOnSite`); a notice approved before the marker existed sends nothing. `/admin/tasks`'s row «Nota de confidențialitate: reclamele Google» is done only once the notice names both, so it reopens on production until the club regenerates section 10 and approves it; its words say why (one conversion a month).
+
+**Refused.** «Vin!» as the conversion: the notice describes the answer as the event page's count, and telling Google who is coming is a disclosure no text names. A page view of the listing or of an event page: Google does not count a visit as a meaningful action, and the account could lose the grant over it. The Google tag in every page before consent (Google's «Test connection» asks for it): the notice in force promises that nothing loads from Google before «Accept».
+
+Baseline `BR-V5.84-2026-12-17`.
+
+## 1118. The logo in the club's colour draws its trail, waypoints and altitude in black
+
+**The owner, 2026-12-17**, on «PR Kit»'s logo in the club's colour: "the logo should be with black dots and letters code BVR and elevation".
+
+**Decision.** `public/brand/logo.svg` and `logo-mark.svg` draw the dotted trail, the B, V and R waypoints and «960» in black, as the white-on-colour files already did; the runners, the mountain and the wordmark stay in the club's colour. `yarn brand:assets` rebuilt the kit, the email logos, the PDF logo and the lock. The site's header, the share pictures and the kit's files in the club's colour change with it; the white and the black files do not. The palette test now allows black as the one colour beside the club's.
+
+Baseline `BR-V5.85-2026-12-17`.
+
+## 1119. «PR Kit» hands out the lockup's parts on their own: the runners together and alone, the mountain, the lettering
+
+**The owner, 2026-12-17:** "this page should be more versatile, I should be able to download just the runners, individual and combined and just the mountains and so on"; asked which pieces, he chose all four offered: both runners, each runner alone, the mountain with its trail, the lettering alone.
+
+**Decision.** `club.json`'s `logo.parts` lists five parts of the lockup — `runners`, `runner-man`, `runner-woman`, `mountains`, `wordmark` — each with its name in both languages, the ids it leaves out and its frame. `scripts/brand-kit.mjs#partSvg` cuts each from the lockup's own three files (the club's colour, white, white on the club's colour), so a part is drawn exactly as the lockup draws it, and `yarn brand:assets` writes them as the shapes are written: three inks, the white also on the club's colour, SVG and a 4000-pixel PNG; the PDF is drawn on request by the logo route like the others. «PR Kit» shows them in a folded panel, «Părți din logo», under the logo. For the two runners to come apart, the lockup's sources name each speed line by its runner (`speed-line-man-N`, `speed-line-woman-N`; the man's own trailing lines are part of his outline) and split the shoe lugs into `runner-man-lugs` and `runner-woman-lugs`; the picture is the same, a few anti-aliased edge pixels aside, which moved the PDFs' golden digests. The «V1» mountains files keep their old names under `kit-v1/` and still download as «…-v1-…».
+
+**Refused.** Drawing the parts in the browser instead of committing their files: the PDF and the print shop need the same vector, and the files are what the lock already guards. A part's frame measured at build time: the designer's clear space is a choice, so each part's `viewBox` is written down.
+
+Baseline `BR-V5.86-2026-12-18`.
+
+## 1120. «PR Kit»: every logo as the club drew it or in one colour — «Monocrom»
+
+**The owner, 2026-12-18:** "For each logo I must be able to choose between monochrome and these colors variations."
+
+**Decision.** Every logo file of «PR Kit» — the lockup, the emblem and the lockup's parts — now comes in two styles. `colour` is the logo as the club drew it: the trail, its waypoints and the altitude in black. `mono` puts every line in the ink's one colour, and its files carry `-mono` in their name. The club's colour as the club drew it is `logo.svg`; in one colour it is that file recoloured. The white as the club drew it is `logo-on-primary.svg`'s drawing, its black accents kept: on nothing it is lifted off its `<rect id="background"/>`, on the club's colour it is the file as it is. The white in one colour is `logo-white.svg`, and on the club's colour that file with the colour behind it. The black is one colour already and has no `-mono`. Each tile but the black gets a «Monocrom» tick beside «Cu fundal», unticked on arrival. The tick changes the picture and all three files together. The white files on nothing now carry the black accents unless «Monocrom» is ticked, which changes what the old `…-white.svg` name holds. The watermark tool keeps the one-colour white, as it drew before. `yarn brand:assets` writes the new files: 98, about 13 MB.
+
+**Refused.** A separate set of tiles for the one-colour files: the tile already says what it hands out, and a second tick keeps the page as long as it was.
+
+Baseline `BR-V5.87-2026-12-18`.
+
+## 1121. The site notice's title at the body's size
+
+**The owner, 2026-12-19**, of «COMUNICARE OFICIALĂ — BRAȘOV RUNNERS» on «Alergări», a title typed in capitals, on a phone: "Scrisul ăsta de la comunicarea oficială e prea mare."
+
+**Decision.** The notice's title is bold at the body's size, 1 rem instead of 1.125 rem, and its bar is shorter: the summary's and the one-line card's padding goes from 2.5 to 1.5 above and below. The pin and the fold stay as they were.
+
+Baseline `BR-V5.88-2026-12-19`.
+
+## 1122. The sitemap leaves out a weekly series' dates that have passed
+
+**The owner, 2026-12-21:** «DO IT!», to «Should I remove past weekly-run dates from the sitemap?». Search Console emailed «Duplicate, Google chose different canonical than user» on 2026-12-18: three past Happy Monday dates (2026-10-12, 10-19, 10-26). The same report showed 40 pages «Crawled - currently not indexed» and 25 «Discovered - currently not indexed», with 126 addresses in the sitemap, about 90 of them dates of the two weekly runs: the series' text again with another date.
+
+**Decision.** `sitemap.ts` skips an event that is a date of a series (`repeat_of` set) once its start has passed. The series' own page, its coming dates and every event that is not a date of a series (a race with its results above all) stay. The page itself is unchanged and keeps its own canonical (§342): a link to it still works, the sitemap only stops asking a crawler to read it. Decided per request in `sitemap.ts`, not in the cached read (`cachedSitemapEvents`), which no write expires when a date passes; the read now carries the start and whether the row is a date of a series.
+
+**Refused.** A canonical from each date to the series' page: §342 keeps a date its own page, with its own places and start list, and the series card's date chips link to it. A `noindex` on past dates: a change to every page for what one file can say.
+
+Baseline `BR-V5.89-2026-12-21`.
+
+## 1123. «Nu mai vreau emailurile „Vii?”» under the question's buttons
+
+**The owner, 2026-12-21, with a screenshot of «Vii mâine la Happy Monday?»:** "I need to be able to unsubscribe from these email more easaly." Asked how, the owner chose a one-tap link over the mail clients' List-Unsubscribe button.
+
+**Decision.** The question a subscriber gets (§818) carries a plain link right under «Vin» / «Nu vin»: «Nu mai vreau emailurile „Vii?”» / “Stop the “Coming?” emails”, to the subscriber's own page with `?stop=ask`. The page (GET changes nothing, AGENTS.md §12.8) shows one box with one button; its POST (`stopRsvpAsk`) spends the link, takes `RSVP_ASK` off and deletes the question's unanswered rows, keeps every other topic — «Toate noutățile» becomes every topic a message is written for — and lands on the successor link with «Gata». A subscriber who had chosen the question alone is unsubscribed, as «Dezabonează-mă de la tot» does. An earlier answerer's question keeps «Nu mă mai întreba la seria aceasta» (§823) as before; the link to choose topics or unsubscribe stays at the foot of every newsletter message.
+
+**Refused for now.** `List-Unsubscribe` / `List-Unsubscribe-Post` headers: they touch the three mail adapters and need a one-click endpoint — a change of its own if the owner asks.
+
+Baseline `BR-V5.90-2026-12-21`.
+
+## 1124. «SEO» says whether the site got better: an arrow per total and «Evoluția», both periods as one line
+
+**The owner, 2026-12-22:** «vreau să văd și grafic cum am îmbunătățit site-ul și dacă a crescut sau scăzut», then, with a screenshot of «Site-ul în Google»: «vreau și săgețile sus jos să văd dacă chiar s-a îmbunătățit ceva». §1105 had refused a chart («the table says it»); the owner asked for one.
+
+**Decision.** «Site-ul în Google» gains a column «Schimbare»: an arrow up and green when a total got better than in the period before, down and red when worse, a dash when level, with the change beside it — a share of the period before for clicks, impressions and the click rate, places for the position, where a smaller number is the better one, so its arrow points the way the site moved in the page. The word («mai bine», «mai rău», «la fel») is there for a screen reader; nothing is said by colour alone. Under it a panel «Evoluția» draws the two periods as one line a measure — clicks, then impressions, never on one chart with two scales — by the day, or by the week past 120 days, the period before in grey and the chosen one in the club's blue, a dashed line where one becomes the other. A day Google has no row for counts as nothing; the line starts no earlier than the oldest day Search Console keeps (486 days). Drawn on the server as an SVG, no script and no library; hovering a point shows its figures through the point's `<title>`, and the breakdown «Zile» is its table. One more Search Console question per view: both periods by the date (`search-console.ts`); the arithmetic is `modules/seo/trend.ts`.
+
+**Refused.** A chart library: one line is a path. Clicks and impressions on one chart with two scales. Visitors in the same chart: Search Console counts searches, not visits; visitors come with the Azure Application Insights change, after the club approves its line in the privacy notice.
+
+Baseline `BR-V5.91-2026-12-22`.
+
+## 1125. The privacy notice names Microsoft Azure before anything of production's moves there
+
+**The owner, 2026-12-22,** on `/admin/legal`, after hearing that the Azure move waits for a privacy notice naming Microsoft: «I do not see any document regen».
+
+**Decision.** The template changes first, so `/admin/legal` offers the regeneration. One text covers the database, email and the second copy of the site (`docs/AZURE.md` § Gates, 2), worded to be true before, during and after each move: today's providers stay named, with the standby role each takes once its service has moved. The database backups' period goes from seven days to 14, because Azure's server keeps 14 (`docs/AZURE.md` Part 2).
+
+**Refused.** A text that says the data is already in Dublin: approved before the move, it would be untrue. A second notice per move: the club would approve three times. Members' sign-in at Microsoft Entra is not in it: that change brings its own marker.
+
+**Nothing in effect changes** until the club approves the new version, and approving it moves nothing by itself.
+
+Baseline `BR-V5.92-2026-12-22`.
+
+## 1126. The site counts its visits in the club's own Application Insights, without cookies; «SEO» → «Vizitatori» shows them
+
+**The owner, 2026-12-22:** «cum să fac să văd și de unde vin vizitatorii, ce surse de trafic avem și câți am acum pe site?» Told that Vercel Web Analytics was the candidate §1105 had named: «lasă Vercel … oricum ne ducem în Azure, deci acolo avem Azure Analytics», then «da, bagă! și să văd și pe site ca admin», and «hai mai întâi din QA» — with nothing ever to be charged for it.
+
+**Decision.** A public page, as it opens, tells the site its address and, on a visit's first page, where the reader came from (`modules/site-visits/`): Google's search or its ads, another search engine, Facebook, Instagram, YouTube, Strava, WhatsApp, an AI assistant, an email, another site by its name, or «Direct» when the browser does not say. `/api/visits` believes nothing it is sent — only an address the routing table knows as a public page, only our own names for a source — and passes the rest on to the club's Azure Application Insights after it has answered, without the reader's IP address, their browser or any number for them; it opens no database and no cache, so a page view wakes nothing. No cookie, nothing kept in the browser, no library of Microsoft's. A visit is a page reached from outside; a reload, the back button and a page opened from another of ours go on with it, so these are visits and never people. Never counted: a personal page an email's link opens (its secret in the address or after the «?»), a person's registrations, the members' zone, the sign-in and the backoffice (the ads tag's own list, §1111), a program, and a browser with «Global Privacy Control» or «Do Not Track» on.
+
+«SEO» gets two tabs, «Google» and «Vizitatori» (`/admin/seo/visits`), for the same people as before: the last thirty minutes, today and yesterday; the chosen period — today, 7, 28 or 90 days — against as many days before it up to the same hour, with §1124's arrows; both periods as one line, finished days only; the sources; the pages. One question to Azure each time the page is opened and nothing kept, because «now» is worth something only while it is true. It is asked as an Azure identity that has no password: Azure trusts the statement Vercel signs for this one project, and the identity may read this one resource and nothing else (`reader.ts`).
+
+**«SEO» on a phone, and an address that only forwards.** The owner, the same day, from a phone, over the index check: “Why is my page excluded?? Also this SEO page looks terrible in mobile”. The check filled in the site's root by itself, and the root only forwards to the events' page, so Google answered «Exclusă», «Pagină cu redirecționare» about an address nobody needs in Google, while the page it leads to was in it. The field now starts with the events' page; and where Google keeps another page in place of the one checked because the site itself sends it there, the answer says so first, with a link that checks that page (`keptInstead`). One that Google replaced against what the page declares is not called fine. On a phone no table of either half is cut or scrolled sideways: up to three columns stay a table, a wider one puts a row's name on a line of its own and its figures under it (`SeoFrame`, `phoneColumns`); of a chart's three dates the middle one stands a line lower, where they ran into one another; and the words that only a screen reader hears no longer make the page wider than the phone.
+
+**The club's approval is the switch**, as for the ads. The platform's notice says in section 10 what is counted and how to object (`{{siteVisits}}`), in section 6 who keeps it, in section 8 that one may object; no page carries the counter until a notice naming it is in force in every language, and `/admin/tasks` carries «Nota de confidențialitate: numărarea vizitelor» until then. The basis is the club's legitimate interest, and the objection is a setting of the browser; that an older browser may have neither of the two, the notice says and the lawyer is asked. Whether reading a page's own address and referrer needs the consent of art. 4(5) of Legea nr. 506/2004 is left open for the club's lawyer, in the template's comment.
+
+**Free, and held there twice.** The first 5 GB a month cost nothing and a page view measured 353 bytes. QA's workspace stops taking data in at 0.023 GB a day, the least Azure accepts, and production's is to stop at 0.05: both full on every day of a month are under half of the free amount. Azure's stop is not exact and what passes it is billed, so the site holds a flood itself, before anything is sent: one running copy of the server passes on at most 300 pages a minute (`docs/AZURE.md` Part 7, `SETUP.md` §50). No alert rule, no web test and no paid tier exists.
+
+**Refused.** Google Analytics (§1105). Vercel Web Analytics: the owner's no, on the host the club is leaving. Microsoft's own browser library: it writes cookies and gives each reader a number. A table of our own: every page view would keep the database awake. A consent banner for this: nothing is stored and nobody is recognised. The number of readers shown on the public site: the club asked to see it, not to show it.
+
+Baseline `BR-V5.93-2026-12-22`.
+
+## 1127. The site runs a second time on Azure App Service, QA's copy first, so that Vercel's seat can end by 28 January
+
+**The owner, 2026-12-22,** over Vercel's bill: «this is my current vercel ost, when can I move to free?» Told that the site first has to answer from Azure and that a month with both hosts was planned: «why so long?????» Asked whether to start, with a small server at about €12 a month from the nonprofit credit: «yas man! wtf are you waiting for???»
+
+**Decision.** The month with both hosts is dropped. The site is built a second time as a complete server of its own and runs on Azure App Service: QA's copy since 2026-12-22, production's next. When both answer their domains, Vercel goes to its free plan, before its seat renews on 2027-01-28, and stays the way back (`docs/AZURE.md` Part 3, `SETUP.md` §51).
+
+**Vercel's build does not change.** `BUILD_STANDALONE=1` asks for the packed server, and what Vercel's front does by itself is answered in one place each. The copy's build adds two years of HTTPS, and `noindex` at any address but the club's. The visitor's address is the one Azure saw: Azure keeps what the visitor wrote in `x-forwarded-for` and adds its own word last, with the port, while the first entry is what a signature keeps (§771) and the bot check sends. The language switch sends a path without a host, because a server of our own knows itself as `0.0.0.0`. `AUTH_URL` is set, or Auth.js trusts no host there. Azure's own cookie, `ARRAffinity`, is off: the privacy notice promises none like it.
+
+**Each release reaches the copy by itself, once the owner allows it.** `.github/workflows/azure-site.yml` builds the same commit, waits for the release's migration by asking the copy that is running, sends it and waits until it answers. It is off until a repository variable names the branch, holds no password, and until a domain is turned nothing waits for it: a red run leaves the site and the copy as they were. A release leaves no gap: asked every second while one replaced another, none of 146 questions failed.
+
+**In Warsaw.** Azure refuses this subscription a small server in North Europe, beside QA's database, and refused the request for one. Warsaw costs the same and is nearer to Brașov. One round trip from there to a database in Dublin takes 38 ms, and a registration makes several while it holds the event's lock, so production's database is to live beside the site (`docs/AZURE.md` Part 2, amended). The privacy notice's template therefore names Warsaw beside Dublin, and the site among what moves to Microsoft, with Vercel as its standby: one approval still covers every move (§1125). It also says the hosting's log is kept at most one day: the hour it said was the free plan's, and the paid one keeps a day.
+
+**Beside it, «Vizitatori» (§1126)** no longer calls the team's own sign-in a source: from the backoffice, the first public page still named it.
+
+**Refused.** The free tier: it cannot answer on the club's domain. Container Apps: billed by use, and it needs an image registry. Two servers, or a staging slot: a release already leaves no gap. A container of our own: Azure runs Node itself. Asking GitHub to keep the built site between two jobs: the repository is public, and the build carries the key that seals the forms' actions.
+
+**Not proved yet:** an email leaving from the copy, and staff sign-in there, which returns to the club's domain and so waits for QA's own record to point at Azure.
+
+Baseline `BR-V5.94-2026-12-22`.
+
+## 1128. «www» is answered by the copy on Azure too, so nothing the club needs is left on Vercel when its seat ends
+
+**The owner, 2026-12-22:** «can't we speed up the process?», «Basically I wanna prepare so that everything is smooth when we move» and «I want to not pay anything man». The process is the site's move from Vercel to Azure (§1127, `docs/AZURE.md` Part 3).
+
+**What was believed, and is not so.** §1127 left `www` on Vercel: its redirect to the club's address is a setting there, and Azure App Service has none. And it said Vercel's projects would fit the free plan with room once the copies answered. Vercel's forum says the free plan counts the thirty days before it, whatever the plan was then; the two projects used 7.5 processor hours in November and 4.1 by 2026-12-22, against 4 allowed; and a team over the limit is paused, every address of it, usually for thirty days. No page of Vercel's says whether a redirect goes on answering then. So `www` is treated as lost on the day the seat ends, unless it has left before.
+
+**Decision.** The copy's own build (`BUILD_STANDALONE=1`, `next.config.ts`) sends `www.` before the club's address to the address itself, for good (308), with the page and the question it carried, as Vercel's setting does. The name is derived from `APP_BASE_URL`, so no hostname is written in the code. `www.` also stops being told `noindex`, which was meant for the address Azure gave the copy: a search engine that follows the redirect is not to be told to forget it. Vercel's build is unchanged. When production's domain is turned, `www` is turned with it, its name and certificate on the app first.
+
+**Also recorded, in `docs/AZURE.md`.** Production's copy gets a small server of its own: with QA's copy alone the memory stands at 80%. The DNS records already live 30 seconds, so there is no day of waiting before a turn. And the week of watching QA is replaced by checks, each named with what it showed.
+
+**Refused.** A forward at the registrar for `www`: every browser that visited was told to use HTTPS alone for two years, so the forward would need a certificate of its own, and whether the registrar gives one is unknown. A redirect in `src/proxy.ts`: it would run on Vercel too, on every request, for a name Vercel already answers.
+
+Baseline `BR-V5.95-2026-12-22`.
+
+## 1129. The event's square picture is drawn once and kept, and pictures are drawn one at a time, because nothing stands in front of the server on Azure
+
+**The owner, 2026-12-23:** «there was a lot of work to put vercel up so I want a stable website mate». QA's domain was turned to Azure that morning (§1127, `docs/AZURE.md` Part 3), and what the small server does was measured before production follows.
+
+**What was found.** Vercel's network keeps an answer for as long as its header says; on Azure every question reaches the server. One public answer leaned on that network: the event's square picture, the one somebody saves for Instagram, drawn per request with an hour's `s-maxage` (§549, point 5). On Azure it took 8 to 11 seconds every time, and other visitors waited up to a second beside it. And pictures are what fills the server's memory: `next/og` draws outside Node's own heap, and six asked for at once took the process from about 300 MB to 780, on a server with little over a gigabyte for everything. The backoffice asks for race numbers by the dozen.
+
+**Decision, amending §549.**
+
+1. The square picture is `force-static` with the public pages' day, as the Open Graph one is: drawn on its first request, kept by the site itself, and expired by the event's save through the row's tag. `?shape=og` is gone: nothing linked to it, and that picture has its own address.
+2. `drawnInTurn` (`src/shared/drawn-in-turn.ts`): one picture is drawn at a time over the whole server. The event's two, the race numbers and the volunteers' badges in the backoffice go through it. A drawing that fails keeps nobody waiting; one that hangs holds its turn for thirty seconds. The turn is on `globalThis`, because a production build gives each route its own instance of a module. On one processor the pictures take as long in all as they did side by side.
+3. `scripts/azure-start.sh` sets `MALLOC_ARENA_MAX=2`: the allocator keeps two pools instead of eight for each processor, so what one picture was drawn in is given back to the next. Measured in a container of the server's size, six pictures asked for at once: a peak of 784 MB before, 550 with this alone, 442 with the turn alone, 396 with both.
+
+**Refused.** A content network in front of the server: one more paid service, for one route. A limit on Node's heap: tried at 320 MB, and the peak was 753, because the memory is not Node's. A bigger server for this alone: it would hide the drawing made again for every download, not cure it; the server's size is the owner's decision, on what the live site shows.
+
+**Also recorded, in `docs/AZURE.md` and `SETUP.md` §26, §40 and §51.** QA's turn as it was done, with its certificate; what its first hours taught; Warsaw's refusal of production's database that morning; the free Vercel kept as a spare, the owner's wish; and the domain's expiry, which is 2028-09-16 (read from the registry), so `DOMAIN_RENEWAL_YEARS` is 2.
+
+Baseline `BR-V5.96-2026-12-23`.
+
+## 1130. The club's Azure is written as code, and a whole new copy of the site is one command
+
+**The owner, 23 December 2026:** «we should USE IAC», «so we can easaly replicate stuff».
+
+**Decision.** What runs on Azure is written in `infra/`, in Bicep: the server, the site on it, its database, GitHub's way to send it a release, its
+alerts and its visit counter. What the environments share is one description; each environment is a small file that says only where it differs. `yarn
+infra <environment>` asks Azure what the files would change and changes nothing; `--apply` makes it so. Both environments were made by hand in the
+two days before, and the files were written until Azure itself had nothing to change in either but the label that says who keeps them.
+
+**A whole new copy is one file and one command.** Bicep cannot make all of a site, so the command goes on where it stops: the database with its role
+and its tables, GitHub's environment and, last, a first set of settings, so a run cut short is run again. Those settings are the copy's own
+address, database and keys and nobody else's: no provider's key is copied, so a copy sends no email, holds no picture and lets nobody sign in, and
+cannot do harm by existing. Nor can it become the club's real site: only `production` is built as one.
+
+**Proved the same day on a practice copy**, made, checked and deleted, all of it. The first time Azure had no room for its database in Warsaw, twice, and the
+run was cut four times on the way: each time the next one went on from there, with the database in Dublin. Then its site and GitHub's identity were
+deleted alone, and the same command made them again in three minutes beside the database, which kept what it held. After two reviewers had read the
+command and it was corrected, the whole copy was made once more in one uncut run: eight and a half minutes for the command, seven minutes for the release.
+Both real environments read the same before and after.
+
+**The same afternoon production got its visit counter** (§1126) from the same description, on the owner's «YES»: the store, its reader and that reader's one right,
+made from `infra/visits.bicep` alone, so nothing else of the live copy was written to. `infra/production.bicepparam` says so now, and Azure is again as written.
+
+**The next morning, on 24 December at 07:41, the club's own site was turned to it** (§1127), on the owner's word. Both records were saved together, the
+three public resolvers asked gave Azure within half a minute, and of the 546 questions put to the site meanwhile none failed. The jobs, GitHub's
+addresses and Azure's free certificates followed in the same quarter of an hour. Its database stays on Neon until a night of its own, and Vercel, still
+built at every release, is the spare; the documents that named the live host say so now.
+
+**What the practice taught.** Azure's own watch over a start calls a new site's first release a failure after ten minutes although the site answers, as it
+had with the live copy that morning: the workflow's own step decides instead, which asks for this very commit. And the live database's server is
+never stopped and never resized, because Warsaw might not have the room to start it again (`docs/AZURE.md` Part 2).
+
+**What the command cannot do to `qa` and `production`:** fill their database, because their tables come with their data or by the gated workflow, and a
+backup goes only into an empty one; change the password of a role that exists, which the site, GitHub and the spare on Vercel use; take GitHub's
+silence for «there is no environment» and write over the address and the key it holds, after which the next release would have told the
+search engines to forget the club's site.
+
+**What stops an `--apply`:** another subscription than the club's; a name that means something already, or a file copied from another environment that
+still says its name; anything somebody added by hand and Azure would take away; an answer Azure calls incomplete; and on production the
+lack of a second word, `--yes`, as for its migrations.
+
+**What may never be in these files**, and a test refuses it: the site's settings, because Azure takes a list of them as the whole list, so a file that
+named one would delete the other forty-eight; the club's address and its certificate, because a mistake there takes HTTPS off the site, and they are
+bound once; a log of requests or a web test, which Azure bills. A password is sent only for a server that does not exist, by two locks: the
+command gives none otherwise, and the template drops it.
+
+**Refused.** Terraform and Pulumi: another tool, and a state file to keep somewhere, with the secrets in it; to Bicep, Azure itself is the state.
+Deployment stacks: they delete what is dropped from a file. Applying at each push: GitHub's identity has one right, on one site, and would need every right
+on everything.
+
+Baseline `BR-V5.97-2026-12-24`.
+
+## 1131. «Despre noi» says in Google what the club is, and its WHOIS link opens the club's own domain
+
+**The owner, 23 December 2026, over the live «SEO» → «Google» table:** «I would like to be rated higher for "comunitate alergatori"».
+
+**What the table said.** In 28 days the search «comunitate alergători» showed the site 21 times, at place 26 on average, with no click, and the page Google chose for it was «Despre noi»: titled only «Despre noi», and described as «Cine e Brașov Runners: clubul de alergare, asociația care îl ține și rădăcinile lui».
+
+**Decision.** The page keeps its address, its place in the menu and its history. Its title, its first sentence and a part on how to join are the club's own words, saved in the admin that day on the owner's yes. Its description is written by the code, so it goes into the club's words over the platform's (`club/messages/`), in both languages: «{club} este o comunitate de alergători din Brașov: alergări de grup gratuite, pe asfalt și pe Tâmpa, pentru orice ritm. Vezi cum ni te alături.» A club that takes the platform keeps the neutral sentence. **Refused:** a second page made for the search alone, which would stand against the first one for the same words, and the searched words repeated through the text.
+
+**Found on the same page:** the step of 16 September 2026, the day the domain was bought, linked its «WHOIS» to an address ending in `%7Bdomain%7D`. The club's file writes that address with `{domain}` in it, filled from the environment at every read (§1079), and the parser that reads the address first writes the braces of a *path* as `%7B` and `%7D`, though it leaves those of a *query*. The test had only an address with a query, and the check on the club's own file looked for braces alone, so both passed. The reader of the club's addresses (`httpsAddress`, `src/modules/legal-documents/templates/club-facts.ts`) now gives the named fact back as `{domain}`, a step that names a fact nobody set is still left out, and the check refuses an unfilled fact in either writing. «Cronologie» follows the club's file (§1102), so the release alone mends it.
+
+Baseline `BR-V5.97-2026-12-24`.
+
+## 1132. A good release no longer ends in a false alarm
+
+**What happened, 24 December 2026.** The morning's release went live on Azure without one failed question, and three runs ended red over it, each of which GitHub mails to the
+owner: the release run stopped at its last pull request, the test site's run failed its last check, and the four-times-a-day watch said «the pinger may be dead» of a pinger that was
+calling on time. An alarm that cries over good news is an alarm people learn to ignore.
+
+**Decision.** Each of the three is told apart from a real failure at the place that judges it, and nothing that is really wrong is quieter than before.
+
+- **The jobs' silence is counted from the server's start, on a server of its own.** Whether the pinger still calls is read from the cache of the last pings (§334). On Vercel
+  that cache outlives a release; on Azure it is the server's own and starts empty with it, so for up to a quarter of an hour, an hour at night, the deep health answered «stale» and
+  503. A server that has just started has not been left alone, it has only not heard anyone yet. A pinger that has died still shows, one threshold after the start, and the day's
+  real run is asked for as before. On any other host nothing changes.
+- **The smoke puts a question three times when nobody answers it in time.** A small server works at full for about three minutes after a release, and one page slower than fifteen
+  seconds in those minutes was read as a site that is down. The same check guards every migration. An answer, whatever it says, is never asked for twice.
+- **The release pull request is brought up to date instead of stopping the release.** Each release leaves `main` one merge ahead of `qa`, and `main` takes an up-to-date branch
+  only. Ten releases stopped there between 17 November and 24 December, five of them in the last three days, and each was finished by hand with one press. `yarn ship` now makes
+  that press itself, once, and waits for the checks after it, so anything `main` alone had is tested before it goes on; if GitHub refuses, or the branch is still behind five
+  minutes later, it stops with the same words as before.
+
+**Refused.** Calling the jobs at the end of every release, so that the new server hears them at once: it would need the jobs' secret in one more place and would not help after a
+plain restart. Loosening `main`'s rule about up-to-date branches: it is what makes the tree that was tested the tree that goes live.
+
+Baseline `BR-V5.98-2026-12-24`.
+
+## 1133. The charts of «SEO» name every day, the team signs in at the server's own address too, and Azure's «Sessions» counts visits
+
+**The owner, 24 December 2026,** three things within the hour: over a picture of «Evoluția», fourteen days with three dates under them, «here on the chart I should see all days»; that the sign-in «should also work for» the server's own address on Azure, «not just for the default domain»; and over Azure's own «Sessions», which said «1 sessions», «basically I wanna monitore more using app insinghts».
+
+**Decision: the dates under the line.** On «Google» and on «Vizitatori» every point has a small mark and its date under it, written as long as the width allows: «mar., 8 dec.», then «8 dec.», then the number alone, with the month under the line's first day, under each first of a month and under the chosen period's first day, which is bold. Fourteen days are all there on a phone. Where not even the numbers fit, one day in so many is written, counted from the chosen period's first day, so that this one always is. Past 120 days the line is by the week and a date is the week's first day; a line that passes from one year to the next says each year once. The server does not know the width, so it writes every way of saying the dates that a screen may need, and the page's CSS shows the longest that fits (container queries): no script and no library, as §1124 decided. Hovering, the names and the figures are as they were. Measured in a browser every ten pixels from 320 to 2670, in both languages and with letters up to half as large again: no two dates touch and none leaves its card (`modules/seo/trend-axis.ts`).
+
+**Decision: the sign-in at the server's own address.** That address still answers when the club's name does not, and now the team can sign in there too. It takes this code first and then a setting, on each site: `AUTH_TRUST_HOST=true` in place of `AUTH_URL`, which ties the sign-in to one address (the order: `SETUP.md` §51, 3). The setting alone would have locked everybody out at both addresses: a server of our own knows itself as `0.0.0.0` (§1127), and there Auth.js would send whoever comes back from Zitadel. So Auth.js is told where the visitor is (`staff-identity/sign-in-address.ts`): at the server's own address when the request names it, and at the site's public address for any other name. While `AUTH_URL` is still set, nothing changes; who may sign in is decided as before, by the list of the staff. On 24 December a whole sign-in and sign-out was walked at both addresses, with these lines and without them, through a made-up issuer on the development machine. `yarn infra` gives a new copy of the site the new setting.
+
+**Decision: Azure's «Sessions».** The message that begins a visit carries a random number, drawn by the server as it sends the message, used once, and kept nowhere but in Azure, with that one message, for 90 days. The browser is told nothing and keeps nothing, and two visits of one person have two numbers with nothing between them. So the privacy notice's words stay as they are and stay true: the site still cannot know whether two visits are the same person's. «Vizitatori» counts as before. A page opened inside a visit has no number, because nothing here knows which visit it goes on with: Azure counts «no number» as one session more, and its «Users» goes on saying 1 (`docs/AZURE.md` Part 7).
+
+**Done the same day: the live site's data moved to Azure**, at 12:14, two days before the earliest night §1126 to §1129 had planned, on the owner's word. Both sites and both databases are there now; the production data left at Neon is locked and goes by 7 January 2027, as the privacy notice promises. How it was done, what was measured and what must never be done to that server: `docs/AZURE.md` Part 2 § Production's move, 24 December 2026.
+
+**Refused.** Slanted dates, a chart that scrolls sideways, a year on every date, a script or a library for the axis. `AUTH_TRUST_HOST` without the code beside it, and believing whatever address a request names: a header is anybody's to write. A cookie, Microsoft's own browser library or a number for the reader, which would make «Sessions» and «Users» exact: the site counts visits and knows nobody (§1126).
+
+Baseline `BR-V5.99-2026-12-24`.
+
+## 1134. «Statistici»: anyone may see how much the site is read, once the club approves the notice and publishes the page; one page in Azure shows the site at a glance
+
+**The owner, 2026-12-24,** over the monitoring page made in Azure the same day (at the end): “can this be embedded or can we create a public dashboard?” Offered a page on the club's own site with the visits a day, the most opened pages, where people come from and whether the site is up, the errors, the memory and the database staying private: “yes”.
+
+**Decision, reversing the last of §1126's refusals** (“The number of readers shown on the public site: the club asked to see it, not to show it”). «Statistici» (`/ro/statistici`, `/en/statistics`) is a standard page like «Unelte» (§926): its address and its words are the platform's, its figures the site's own, and the club only puts it on the site or takes it off, on «Pagini» → «Statistici». It looks back 28 days and shows how many visits there were and how many pages were opened; the visits a day as one line, finished days only, with the figures in a fold under it; the ten most opened pages; where the visits came from; whether there was a long stretch when no check of the site got through (§657); and how a visit is counted. The footer's fold leads to it and no menu does; it is `noindex` and in no sitemap, because it answers no search about the club.
+
+**Three yeses before anyone sees it.** The privacy notice in force names the page in every language (`{{siteStatistics}}`, beside `{{siteVisits}}`): every notice approved since §1126 says that the organizers and the administrators see these figures, so no switch can stand in for the club's approval of one that says otherwise. An Administrator publishes the page. And the host can ask Azure by itself, which the site on Azure can and a copy on Vercel cannot. Until then the address is a 404 and the footer says nothing, while the backoffice's screen says what it waits for and shows the page as it will look to whoever reads «Vizitatori» already: the notice in force names nobody else. The page is optional, so `/admin/tasks` carries no row for it.
+
+**A stranger's words never reach it.** Anybody can send the counter an address of the right shape or the name of a site of their own, and «Vizitatori» shows both as they came. Here a page is written by the title the site itself gives it, the published events, pages and albums among them, both languages of one together, or it is left out; and every site with no name of its own is in one row, «Alte site-uri».
+
+**Nor what is not for showing.** A page the club has taken off the site loses its row at once, however often it was opened before. «Spune-ne ceva» is never named: its form is anonymous (§676), and a figure that rises by one each time somebody opens it is something its readers were not told of. A row needs at least five: one that said «1» would tell whoever sent that one link that it was opened. And a silence of the monitors is called what it is, a stretch without a successful check, because from here it looks the same whether the site was away or the monitors were.
+
+**Kept for an hour.** The page is static like every public page (§549), so nothing on it says «now» or «today»: it names its days and the moment its figures were read. Azure is asked at most once an hour however many open the page, and the first of them waits six seconds at most; a refusal is not kept, and the page then says that the figures cannot be read just now and is made again a minute later. Azure's bad minute and the database's stay apart: without the database the page keeps its figures and leaves out the names. Nothing new is collected and nothing new is billed.
+
+**What changes in the notice.** Section 10's paragraph on the visits says that the page exists, which totals it shows and that none of them is about any one reader, and its last words that the figures are for showing too. The days counted under the older notice stay inside the page's 28 until four weeks after the approval: they are totals of pages and never were anybody's, and publishing four weeks later leaves none of them on it. Whether section 11 announces such a change by email is left to the club's lawyer, in the template's comment.
+
+**One page in Azure for whoever runs the site.** The owner, the same day: “I wanna monitore more using app insinghts”, then “yes” to one free page with the visits, the speed, the errors, the memory and the database. It is an Azure workbook, «The site at a glance», written as code (`infra/overview.bicep`, `infra/overview.workbook.json`) and made wherever visits are counted. It draws only what exists already, the page views and Azure's own figures for the server and the database, so nothing is added to what is collected or billed. Azure never gives a workbook's text back, so `yarn infra` would have called it changed every time: the text is passed over, and a tag carries a mark of it that differs when the file does.
+
+**Refused.** Azure's own page embedded in the site or opened to anyone: it opens only for somebody with an account in the club's directory, and it shows the errors and the database beside the visits. How many are on the site this minute: kept for an hour it would be untrue, and asked each time it would be a question to Azure for every passer-by. A comparison with the weeks before: that is for who runs the site, on «Vizitatori». Application Insights' agent for the server: it would send every request, with the reader's address, fill the free 5 GB and take memory the small server does not have. The monitoring page as a chart in `/admin`: when the site is down, that is where nobody could look.
+
+Baseline `BR-V6.00-2026-12-24`.
+
+## 1135. «Confirmă prezența» without «(opțional)», and the declaration is signed from it too
+
+**The owner, 2026-12-25, over a picture of the card:** «aici, nu mai zi "(optional)" si pune si linkla semnarea declaratiei acolo».
+
+**Decision.** The fold at `#vin` is named «Confirmă prezența» / "Confirm you're coming"; its first line still says that it is not a registration. This replaces the name §825 gave it. At its foot, under every state of the card — the typed form, the one tap of a remembered browser, «Tu vii ✓» and the answer just sent — stands «Semnează declarația», a plain link to the run's signing page.
+
+It is drawn by the one condition of the button at the top of the page (§1094): the organizer offers the declaration, the run can still be signed for, and its text and the privacy notice are in force. It is not drawn for a visit from the signer's own link (§523), where the section in «Condiții de participare» says what was signed.
+
+**Refused.** Making the signature part of the answer: coming and signing stay two separate acts, and neither asks for the other.
+
+Baseline `BR-V6.01-2026-12-25`.
+
+## 1136. «Costuri» begins with the club's Azure credit: how much is left, how long it lasts, and an email before the card pays
+
+**The owner, 2026-12-25,** over a picture of «Setări» → «Costuri», the day after the live site moved to Azure: «la partea de costuri, vreau să văd în Azure exact cât mai am și vreau alerte ca lumea». Shown what it would take, they chose «Yes, read-only billing».
+
+**Why it matters.** Both sites and both databases are paid from the credit Microsoft gives a nonprofit, 2,000 dollars a year. When that credit is spent, or expires with nobody having renewed it, nothing stops: Azure charges the card, with no outage to announce it, and Azure itself has no alert for either (`docs/AZURE.md` Part 6, which had recorded both gaps since 2026-12-17). The page said nothing of Azure at all.
+
+**Decision.** The first card of «Costuri» says «Azure: mai ai … din credit», in the currency Azure bills in and as Azure itself counts it, with the credit's own dollars and a bar under it. Then four facts: this month so far; what it will come to by its end; how long the credit lasts; and between which days it can be renewed. Where the money went (the live site, the test site, anything else), when an email comes and how a renewal is made are in a fold. Every administrator gets an email when something goes to the card; when the credit can be renewed, on the first day of the 30 in which Microsoft accepts it and then 21, 14, 7, 3 and 1 days before the last one, and on it; when less than three months are left; when a month heads above €60, the figure the budget in Azure warns at; and when the credit has not been read for three days, because an alert that can go blind in silence is worse than none. The card shows the email's own words for as long as they are true.
+
+**Once a day, after 08:00.** The look is a step of the maintenance job, on the legal digest's own clock (§775), which is now one small module both use: the first run of the day at or after 08:00 club time asks, and no other. What it read is kept part by part in one `platform_settings` row, so a part Azure refused shows yesterday's figure and says so, and one email per person per alert is held by the outbox's key. Azure allows a few of these questions a minute and refuses the next with a 429, so the page keeps each answer for an hour; and the site asks under a name of its own, because Azure counts whoever gives none together with every other customer who gives none, and refused the first question we asked that day. Past the hour the card waits for the new answer, a few seconds, with the rest of the page already there; left to itself, Next would show the old figure and tell a refusal to the server's log alone.
+
+**What a month will come to is told from its own last three whole days, the middle one,** and not before three have passed. Azure fills yesterday in during the morning, and one dear day, as the pictures through an image model were in November, is a day and not a pace. Never from the month before: the two databases share one server's free hours, so each month's second half costs more than the first half of the next. Something going to the card is believed only from the second morning in a row, because Azure's balance and its costs are filled in at different hours and one morning's gap closes by itself; a morning Azure did not answer counts for neither. In a month's first four days last month is held against the credit too, until its invoice closes, or a charge made on a month's last two days would never be told; it is told under that month, so one told in January is not told again on 1 February.
+
+**Read by the identity the live site already has.** It reads the visits (§1127), carries no password, and the owner made it a «Billing profile reader» that morning. The role would also open the invoices and the billing contact; the site asks three addresses, for the balance, the credit and each day's cost, and keeps amounts and dates alone. The test site does not read it, on purpose: two sites watching one credit would send every alert twice.
+
+**The month's total stays what it was**, the money that leaves the club's account, and says that Azure is not in it. The names of the two old providers on the page lost the word that called them the site's host and its database, which they no longer are.
+
+**Found beside it.** Saving a plan on «Costuri» expired the page's path, which also threw away what the page keeps of the providers: right after a press the scheduled jobs' row read «de rezolvat» with nothing wrong. Three of the four expiries are gone, because the redirect already draws the page anew. The database's limits keep theirs: Neon's own answer is kept for a quarter of an hour, and nothing else would drop it.
+
+**Refused.** An amount typed by hand, like the plans: it is out of date the next day, and the reason to look is the day it moves by itself. A service principal with a secret, a script and a weekly run on GitHub, the plan of 2026-12-17: one more key to renew, for a message that would only have said that a run failed. A new kind of email: that is a migration, and the platform's own notices already have one that skips no one. Switching anything off by itself when the credit ends: the club would rather pay a few euro than lose the site. A row on `/admin/tasks`: the card, its colour and the emails say it already, and the renewal is ten months away.
+
+Baseline `BR-V6.02-2026-12-25`.
+
+## 1137. The Azure card gives Azure twenty seconds, and the links to «Documente legale» say its name
+
+**Found on 2026-12-25, on the live site, minutes after §1136 went out.** The first opening of «Costuri» said «Azure: nu știm încă cât credit mai ai», with a time-out for each of the three figures; the second showed them, after five seconds. The server had only just started, and the sign-in comes out of the same eight seconds as the questions; which of the two was slow was not measured.
+
+**Decision.** Twenty seconds for the page, as for the morning's look. The eight were chosen while the whole page waited for Azure; since §1136 only the card does, behind its own boundary, so a longer wait holds nothing else up, and a figure a few seconds late is better than none.
+
+**Beside it, words that named what is no longer there.** Four sentences and links sent an administrator to «Texte legale», a page the menu calls «Documente legale»; and what the visits' page says when the server has no identity to read them with named Vercel alone, where the site no longer runs.
+
+**Refused.** The morning's figures shown at once and replaced when Azure answers: two versions of one card within five seconds, and a fold that shuts while it is being read, to spare a wait that comes once an hour.
+
+Baseline `BR-V6.03-2026-12-25`.
+
+## 1138. «Vizitatori» says which towns and countries the visits come from, and the address they are found from is deleted
+
+**The owner, 2026-12-25:** «pe partea de vizitatori aș vrea să văd și din ce orașe sunt și ce locații». Until now nobody could: the site hands every page view to Azure with `0.0.0.0` in place of the reader's address (§1126), and the notice in force promises exactly that, «fără adresa ta IP».
+
+**Decision.** The card «Orașe și țări» on «SEO» → «Vizitatori», under «De unde vin»: each town with its county and its country, how many visits, their share, and what the days before had; the countries in a closed fold. For the Organizer and the Administrators, like the rest of the page. «Statistici», the public page (§1134), shows none of it.
+
+**How a town is found.** Azure Application Insights looks it up in the address a message carries, keeps the town, the county and the country, and writes `0.0.0.0` over the address: free, and tried on QA the same day with the addresses of public institutions in some twenty towns. The message that says which page was opened stays as it was, without the address. A visit's first page has the server send a second one, `visit-place`, with the address and nothing else: no page, no source, no number, and its time cut to the hour, so that the page never reads a town beside what somebody opened. Azure notes by itself when each message arrived, so in its own portal the two could still be matched: the notice says that the moment stays too.
+
+**What it waits for.** The notice's new marker, `{{visitPlaces}}`, in every language, beside `{{siteVisits}}`: a paragraph of its own in section 10 that says what is sent, who deletes it, what stays and for how long, who sees it, what for, and how to object; section 6 names the address beside Microsoft, and «Atât.» leaves the counting's own paragraph. Until the club approves it no page of the site asks for a town, and the card says which approval it waits for. A browser that asks not to be counted has no town looked up, nor has one too old to say whose page is asking.
+
+**Refused.** The address in the page's own message, which is one line less: Azure would then keep a town beside every page a visit began on, and the approved text would have to take back «fără adresa ta IP». A table of addresses and towns kept by the site itself: tens of megabytes to renew every month, for what Azure gives free. The browser's own location, which asks the reader for a permission and says where they stand, not where they come from. Towns on «Statistici»: in a small village «3 vizite» is nearly somebody's name.
+
+**What it cannot say.** The place is where the internet connection is registered: a phone on mobile data can show in another town, and somebody on a company's network or a VPN shows where that network is. The card says that it is approximate, and how many of the period's visits have a known place. Over one day it shows no change: these messages carry only their hour, too coarse to compare «up to now».
+
+**The page waits longer for Azure**, twenty seconds instead of twelve: on QA, minutes after the release of the same day, its first opening said `TimeoutError` and the next one had the figures, which is what the credit's card had done (§1137).
+
+Baseline `BR-V6.04-2026-12-25`.
+
+## 1139. A phone glides down to the runs, and to the month
+
+**The owner, 2026-12-25, with a screenshot of the first card under the header:** “On mobile, I want the page to scroll down a bit so I can see the runs first”, then «Dar vreau gen slow scroll» and, with the month under the header, «Și pe calendar la fel».
+
+**Decision.** On a phone (below `sm`) «Alergări» and «Calendar» open at their top, stand still for 0.7 seconds, then glide down in 1.6 seconds, to the first card and to the month's grid, just under the sticky header. «Anunț fixat» (§1057), the title and the filters stay where they are, one swipe up. This amends §1057 on a phone: the notice is still first on the page and seen on arrival, and then slides out of sight.
+
+- **On every arrival**, the first page opened or one reached from the menu (`ArrivalScroll`).
+- **The reader wins.** The first touch, wheel, press or key stops it, before it starts or on the way.
+- **Not** on a reload or on Back, where the browser puts the reader where they were; not when the address names a place (`#…`), a filter or another month; not when a filter is cleared or the arrows come back to this month.
+- **Less motion asked of the device:** the same place, at once, with no glide.
+- With scripts off, on a tablet and on a desktop, the pages are as they were. Focus never moves.
+
+**Refused.** Moving the notice under the runs on a phone: the club asked for it first (§1057). The browser's own smooth scroll: its speed is the browser's, and too quick to follow.
+
+**Tested.** `tests/unit/shared/arrival-scroll.test.ts`, `tests/e2e/arrival-scroll.spec.ts`.
+
+Baseline `BR-V6.05-2026-12-25`.
+
+## 1140. The page of a run that has passed leads to the next one: «Următoarea alergare»
+
+**The owner, 2026-12-25:** «I still have usage and IDK what else to develope». Of four ideas, each with its drawing, this one was chosen: «Old runs show the next one».
+
+The weekly runs' lasting addresses, the ones people keep, share and find in a search engine, belong to their first dates, of 21 and 23 September. Three months later each page still said that date, and nothing on it led to a later one: only the menu and «Înapoi la alergări». The same for every shared link of a past Monday or Wednesday, and for the page of November's race.
+
+**Decision.** The page of an event that has passed starts with a small box: «Următoarea alergare», the day and the hour, the name, and «Vezi alergarea». It leads to the next date of the same run, recognised as the listing recognises a series (the same type and title, §113); when the series has no date ahead, or the event was held once, to the club's next run, a group run or a race, as the home page reads it (§717). Only a date still going ahead and not started: a cancelled one is passed over. An event that is no run, a coffee with a next coffee, says «Următorul eveniment» and «Vezi evenimentul».
+
+**Passed** means marked completed, or its end is behind; with no end typed, the midnight after its day in its own time zone, so somebody late for tonight's run is not sent to next week's. A cancelled date passes as well: its page says that it was cancelled, then where the next one is. An event whose date or hour is still to be announced passes only once it is marked completed: its page has no date to be late for. Nothing to switch on and nothing to keep up: the calendar decides, and the page is made again when the run it names starts.
+
+**How.** `hasPassed` and `nextAfter` beside `nextCalendarEvent` (`events/domain/next-event.ts`), `NextRunCallout` in the frame of the calendar's next-event panel, asked by the event's page from the listing's own cached list (`cachedUpcomingEvents`), so a visitor costs the database nothing more. Never in the editor's preview, nor on a members' event, whose zone has its own next run (§830).
+
+**Refused.** The weekly run's first page speaking for the whole series, with the next date in place of its own: it is the event of its first date, with the declarations signed for it, and §342 and §1122 keep every date its own page. The calendar's whole panel, with the place, the route and the weather: on a phone it would push the page's own title off the first screen. A date typed by hand: it would be old again in a week.
+
+Baseline `BR-V6.06-2026-12-25`.
+
+## 1141. A lighter first load on a phone: a card's picture at two pixels a point, Strava's map a screen away, three leftovers, and a session that asks less
+
+**The owner, 2026-12-26:** «Check the health of the Brașov Runners website and make it faster and more stable, in small safe steps», «Measure, don't guess.» Both sites answered `ok`, no alert had fired in thirty days and the day's backup was there. Five candidates came back in one table, each with its proof and its risk, and he answered «do them all man». His rules for the doing: «One fix at a time, the smallest change that works. No redesigns, no new packages», and «Measure again and show me before and after. If it isn't better, drop it.» Three were built and are the three parts below, one was measured and dropped, and one is the way all of it ships: one pull request, one release.
+
+**A card's picture on a very dense phone. This part amends §414 for the card column alone.**
+
+**Measured.** The live events list in Chromium, 360 px wide at three device pixels per CSS pixel, no throttling, first load: 1,262 KB on the wire, 629 KB of it the two card pictures. The first, drawn whole in a frame 294 px wide, came as its 960 rung (183 KB); the second, cropped and so drawn 375 px wide behind the same frame, as its 1280 rung (446 KB). The home page draws the same cards when «Pagina principală» is on; on production it was off that day, and the site's root answered with the redirect to this list.
+
+**What was found.** The page was asking for the right thing. `sizes` says 296 px where the frame is 294, the crop's magnification is right, and no rung is missing: three device pixels need 888 and 1,131, and the ladder's next files are 960 and 1280. The weight is the screen's three device pixels for every CSS pixel, and every current engine pays it in full: Chromium 159, WebKit 27.2 and Firefox 159, run locally against the two pictures' `srcset`s, each take the narrowest file at least `sizes` times the density wide. Also true, and left as it is: both are 4∶3 files behind the card's 16∶9 frame, so the card shows 75% of the first file's pixels and 46% of the second's (§454's one stored file), and the first has a 3,200-px master, so it was uploaded at «Mare» or «Originală», whose rungs are heavier than «Medie»'s.
+
+**Decision.** A listing card's `sizes` gains one entry, written by `pictureSizes` for the `card` column alone: `(min-resolution: 3dppx)` with two thirds of the phone's width, after every `min-width` entry and before the phone's own (`DENSE_PHONE`, `src/modules/media/ladder.ts`). A phone of three device pixels per CSS pixel then takes the file a 2× phone of the same width takes: the 640 and 960 rungs on the measured phone. It holds wherever a card is drawn (the events list, the home page's runs, the past fold, the members' zone), for a film's club poster on a card as for a picture.
+
+**Measured with the change, before the release.** The live list with the two `sizes` strings this writes put into its HTML in the browser — a what-if on the real pictures, in the same phone-sized Chromium, on a slow line (1.6 Mbit/s down, 150 ms, the processor four times slower), the variants taking turns, medians of five and of seven loads: the two pictures are 352 KB where they were 629 (the 640 rung at 89 KB, the 960 rung at 263 KB), drawn at the same 294 × 221 and 375 × 281 CSS px, and the page's largest content shows at 4.5 s where it showed at 5.3 (5.31 → 4.51 s, then 5.30 → 4.58 s). On a faster line (9 Mbit/s down, 60 ms, the processor still four times slower; medians of seven loads, twice) the time moves by less than the loads differ among themselves (1.56 and 1.64 s with the change, 1.72 and 1.54 s without): there the gain is the 277 KB alone. The two pictures were put side by side for the owner before the release, today's and the change's, at the phone's size and magnified three times: alike at the phone's size, softer magnified.
+
+**What a 3× phone gives up: sharpness on the card.** A card's picture there has 2.0 to 3.0 of its own pixels for every CSS pixel it is drawn on, where it had 3.1 to 4.0: 2.01 on a 440-px iPhone, 2.07 at 375 and 430 px, 2.18 and 2.56 on the measured phone. That is what a card has on a 2× screen, the one §176 says the club uses, and `next/image` stops at 2× for a fixed-size picture too. It is also not far above 1.79, the case §414's ladder was built against, as the head of `ladder.ts` records it: an album cover across a 390-px phone at 3×, a 640-px file drawn 358 CSS px wide, which that comment gives as the owner's "super pixelated" (his words in §176 are «super pixelate»). Small lettering inside a picture is where the difference can show. The way back is one number, `DENSE_PHONE.asks`: 2.45 keeps every phone at 2.45 or more and leaves the measured phone's first picture on today's file; 3 is §414 again. A desktop window narrower than 900 px, zoomed until it has three device pixels per CSS pixel or more, matches the entry too: its cards keep two of the picture's pixels per CSS pixel or more, and no longer one per device pixel.
+
+**What does not change.** Every window from 900 px up; every screen under three device pixels per CSS pixel, so a 412-px Android at 2.625 still loads the 960 and 1280 rungs, and Lighthouse's mobile run (412 px at 1.75) already took the 640 and 960 ones and will show nothing; the event page, one press away, with its large preview; the standing pages, the gallery, the home page's hero and strip, «Echipa». Storage, the ladder and the qualities stay as §414, §437 and §176 left them, and §454's frame is untouched. An engine that does not read `resolution` (Safari before 16) skips the entry and takes today's file, never a heavier one. No picture moves on the page: every card picture, whole, cropped or a film's poster, is drawn at a width CSS gives it, never at its natural one.
+
+**Refused.** Asking for 2.45 from the start: it keeps even a Chromium before version 133 (stable February 2025) at two — that one took the nearer of two rungs and not the narrowest sufficient one, so with two it can get about 1.7 on a 3× phone (1.71 on the measured phone's cropped picture, its 640 rung drawn 375 px wide), under the 1.79 above, where current engines get at least 2.01 — but only the measured phone's second picture would step down. A threshold at 2.5 with the same two thirds, to cover the Pixels at 2.625: such a screen would get 1.75, under the figure §414 refused. `-webkit-min-device-pixel-ratio`, for Safari before 16: a legacy spelling for phones whose fallback is already today's file. The same cap on the event page, the gallery or any column where a picture is looked into: §414 exists because of it. A lower rung quality, a rung between 640 and 960, a 16∶9 file per card: every stored picture encoded again, and §454 chose one stored file for the page and the card. Client Hints or a choice by device on the server: the list's HTML is one cached copy for every device. A new e2e at density 3: the browser's choice is arithmetic on one attribute, which the unit test reads, and CI's phone is 2.75.
+
+**Tested.** `tests/unit/media/ladder.test.ts`, under BR-REQ-050-03.
+
+**Strava's route map is asked for when the reader is a screen away** (amends §739, §742 and the sentence §741 put in `AGENTS.md` §18.3).
+
+**Measured, 2026-12-26.** The race's page on production, first load with no scroll, in a phone-sized Chromium (360 x 740, three device pixels per CSS pixel): 1,793 KB on the wire, and 899 KB of it, in 11 requests to three hosts, was Strava's map — the frame's document 68 KB, three scripts 310 KB (1,134 KB unpacked), three fetches 341 KB, two map pictures 162 KB, two tile lists 18 KB — although the frame starts 3,098 px down the page, 2,358 px below the screen. `loading="lazy"` did not hold it back: Chromium's own distance for a lazy iframe, measured in the suite's Chromium 159 with a frame 12,000 px down, is 3,960 to 3,980 px below the screen, on a phone-sized window and on a desktop one — 5.4 screens of that phone. It holds back a hidden tab's frame and nothing else, and since §742 the island gave the frame its address the moment it hydrated, wherever the frame was.
+
+**Decision.** The fold stays open, as the owner chose («yes I want it always opened», §739), and the frame keeps its place at its fallback height (§742). What waits is the request: the island (`StravaFrameHeight`) puts its height listener on first, as before, and gives the frame its address only once the frame is within one screen of the one on show — `whenNear` in `domain/strava-frame-height.ts`, an `IntersectionObserver` with a margin of 100% of the viewport's height above and below, nothing sideways. The observer is handed in, the house's pattern (`watchScrollRow`), so each branch has a unit test without a browser.
+
+- **A hidden tab's frame** is not drawn, so it is never near; it is the moment its tab is shown. The tabs and the island pass each other nothing, and the page's own tabs hide their panels the same way.
+- **No `IntersectionObserver`:** the address on mount, as before. **Scripts off:** the `<noscript>` copy, as before.
+- **`loading="lazy"` stays**, so two distances apply and the later one wins: no browser asks for the frame earlier than it did.
+- **The markup is untouched:** `<details open>`, `data-src` and no `src`, the `<noscript>` copy. Garmin's frame is as it was.
+- **The staff preview** draws the same component and behaves the same.
+
+**Why one screen, and in percent.** A margin takes pixels or percent only, and percent of the viewport's height is screens: about how far one swipe or one Page Down moves the page on that device. 1,250 px, Chromium's distance for a lazy picture on 4G, would be 1.7 screens of the measured phone and 0.6 of a 2,160-px desktop window. Checked at 360 x 740, 360 x 500 and 1280 x 720: the frame got its address exactly one screen below the bottom edge, once. Two screens would put the map back into the first load of every page whose map starts within three screens of the top. More lead is one constant, `STRAVA_NEAR_MARGIN`.
+
+**Measured after, in the suite** (no third party: the test answers Strava's host itself). On a 200 px screen with the map more than a screen below it: with the address given on mount, as before, one request to Strava on arrival, on the 320 px phone and on the desktop; with the change none — the fold open, the frame visible at its height, no address — none with Strava's tab hidden and the tabs on screen, and exactly one once its tab is shown again. On a local stand-in with the live page's geometry the old logic asked on arrival and the new one asked nothing on arrival and once, when the frame was exactly one screen below the screen; the height message was still taken, so the listener was on first; a hidden tab's frame, on screen for 1.5 seconds, was asked for only after it was shown, about 20 ms later. On the live page itself, with the same rule put in by hand in the browser before the release (Strava's frame held until it is one screen away; four loads each way, no throttling, not scrolled): 42 requests where there were 67 — eleven of the 25 went to Strava's three hosts, the rest were the frame's own inline data, which weighs nothing on the wire — 801 KB on the wire besides the page's own HTML where there were 1,699, 317 KB of JavaScript where there were 627, no request to Strava's three hosts, and one other host contacted where there were four. The live page is measured again once the release is out.
+
+**What it costs.**
+
+- A reader who reaches the map before Strava's card is ready — a fling, the «Despre traseu» jump to `#route`, a slow line, a short landscape screen where one screen is about 360 px — sees the frame's box, in its place and at its size, fill in. The correction from the fallback height to the card's own can then happen in view, and its size depends on the route's options (§742: the elevation profile on or off); before, in Chromium, it happened at page load, far below the screen. On the race's page, at 360 px, the fallback is 168 px short of the card's own height (343 against 511 px): carried straight to the map on a fast line, the reader had the frame about a third of a second after arriving and saw it grow once, a layout shift of 0.06 where the same jump had none before.
+- Printing or saving the page without having scrolled to the map leaves its box empty in Chromium, where before the map was usually loaded.
+- A page whose map starts less than two screens from the top gains nothing: it is asked for on arrival, as before.
+- §742's cost of listening first now covers the observer too: a script error that stops hydration leaves the map unloaded.
+- Checked in Chromium only, the suite's browser. Firefox and WebKit have the same API and were not run; if one read the percent against the screen's width, a portrait phone would get about half a screen of lead: later, never broken; their sources resolve it against the height, as Chromium does. The saving was measured in Chromium alone: how far ahead Firefox and WebKit ask for a lazy frame was not measured, so they may have been holding the map back already; in every engine it is asked for no earlier than before.
+
+**The privacy notice is not touched** (§741). Its template says an event's route map loads with the page; Strava's map now loads no earlier than that, and not at all for a reader who never reaches it, and Strava still sees the address only the moment its map loads, as the notice's next sentence says. `AGENTS.md` §18.3 gains the clause, and `docs/WHERE-THINGS-LIVE.md` names where the request is decided.
+
+**Refused.** A press, or the fold closed again (§718's facade): the owner chose open (§739) and §741 refused going back. A picture standing in for the map until it is near: a new asset per route or a request to the provider, and §718 refused a thumbnail. A distance in pixels; two screens; no margin at all, where the reader would always watch the map load. Removing `loading="lazy"` so ours is the only distance: a markup change that gives up «never earlier than before». The same wait for Garmin's frame: unmeasured, the hidden tab whenever both maps exist, and alone it would need `data-src`, a `<noscript>` copy and an island on a frame that today works without hydration — a Garmin-only event is measured first, if one is ever published. Telling the island about the tabs: an undrawn frame is never near, so nothing needs saying. A scroll listener, which hand-rolls the observer and runs on every scroll. Loading the map once the page is idle: every visitor would still download it. Rewording the notice's template: a new version for the club to approve, for a change that only makes the disclosed thing happen later or not at all.
+
+**Tested.** `tests/unit/events/strava-frame-height.test.ts`: with no observer the address at once; with one, the margin, a first report that is not near, one load and the disconnect; the stop; and, read from the island's source, the listener before the wait and the one `setAttribute("src")` inside it. `tests/e2e/route-maps.spec.ts`: the proof above, on the phone and on the desktop; its three tests that expect a request scroll to the frame first, and the new one proves a lead as well: the request comes while the map is still under the fold, which a margin of nothing would never give it (the margin's exact value is the unit test's to hold).
+
+**The leftovers: a terminal command that did not answer, a package nothing imported, eight exports nothing used.** None of the three changes what a phone downloads. Measured on 2026-12-26 in the branch's own clone, in an emptied environment, with no `.env.local` opened.
+
+- **`yarn db:sizes --env production` stopped before it asked.** The command `CLAUDE.md` lists answered «No connection string for "production". Set DATABASE_URL_PRODUCTION in .env.local, as yarn db:migrate:env expects.», exit 1. That name is absent on purpose: `SETUP.md` §25 keeps it off the computer because it is the one `yarn db:migrate:env production --yes` reads, and production is migrated by the gated run of `migrate.yml` alone (`AGENTS.md` §7.6). Since the move the computer keeps production's address as `DATABASE_URL_PRODUCTION_AZURE`, a name no script read and no document named. And the line the script printed before reading, «Asking wakes the Neon compute: about five minutes at 0.25 CU. Nothing is written.», was true of neither database any more (`docs/AZURE.md` Part 2). **Decision:** the script reads `DATABASE_URL_<ENV>` and, where that is not set, `DATABASE_URL_<ENV>_AZURE`. The first name wins where both are set («`DATABASE_URL_QA` now means the database QA uses»), a deployed environment never falls back to `DATABASE_URL`, one environment never reads another's name, and `local` has no second name. The line before the reading is «Read-only: nothing is written.», true of every host; with no address the script names the `_AZURE` variable and never asks for the migrator's. `scripts/db-migrate.mjs` and `migrate.yml` are byte-identical, which is the proof that nothing about migrating changed: the migrator takes its environment as an argument of two to ten lowercase letters, so it cannot be asked for an `_AZURE` name, and with that name alone set it stops at «No connection string». A test holds it there, with QA's name in an environment of its own making, and reads that the migrator's source holds no `_AZURE`, so a later «one resolver for both» is red. The tests were written first: against the unchanged script three of the file's seven were red (the fallback, the no-address sentence, the read-only line) and four green. An eighth, added at review, runs the script with the `_AZURE` name alone against a dead address on the computer's own discard port and reads the target, the read-only sentence and the refusal from what it prints. Its «no connection string» case blanks `DATABASE_URL_PRODUCTION_AZURE` as well, so no run of the suite can open a connection from a shell that exports it. `docs/AZURE.md` names the variable and its rule (Part 2, «What holds from now on») and cites §1141, as the script's header does. Amends §803, whose fourth bullet said the target is «resolved as `db:migrate:env` does»; the rest of §803 stands, the same queries inside one `BEGIN READ ONLY` transaction, which is still what keeps a role that can write from writing. Proven before the release on the owner's computer, with its own variables and none of them printed: the old script answered «No connection string for "production"» and stopped, the new one said «Read-only: nothing is written.» and printed production's sizes, 21.9 MB. On the branch, against a dead address under the `_AZURE` name alone, the script printed its target, the host and the read-only line, then was refused the connection.
+- **`@emotion/server` was installed and imported nowhere.** In `package.json` since the first toolchain commit (2026-09-03), and found by `git grep` in `package.json` and `yarn.lock` alone. It is an optional peer of `@mui/material-nextjs`, and in the whole of `node_modules` only that package's Pages Router document helper imports it; the site imports `@mui/material-nextjs/v16-appRouter`, which reads `@emotion/cache` and `@emotion/react`, and has no `pages/`. MUI's own guide says the same: `@emotion/cache` for the App Router, `@emotion/server` for the Pages Router's documented setup. **Decision:** removed with `yarn remove`. One line of `package.json`; in `yarn.lock` 187 lines out and 3 in, three entry heads with one range fewer, 9,247 → 9,063 lines and 874 → 854 packages: the package and the nineteen only it brought. The two lines of the lockfile that still name it are `@mui/material-nextjs`'s own optional peer. `yarn install --immutable` prints the same three warnings before and after (nodemailer, `@mui/system`, `@tiptap/core`), Yarn marks the peer satisfied, and `yarn build` is green. The gain is said as it is: twenty packages fewer at every install and one dependency fewer to watch; no page gets lighter, the package was in no bundle.
+- **Eight exports nothing used.** `node scripts/unused-exports.mjs` (§489) listed eight, and a whole-word search of every tracked file found each name once, at its declaration: `typedStart` (§545), `BIB_MEMBER_FORM_PREFIX` (§664), `VOLUNTEER_SOURCES` (§754), `resendEmailGroup` (§841), `PLACES_ALERT_STAGES` (§906), and `isRaffleKind`, `isEliteRaffleTick` and `raffleGateClosed` (§984). Seven never had a caller since the commit that wrote them; `resendEmailGroup` lost its last ones on 2026-11-04, when the dialogs began to name the email themselves. **Decision:** deleted, as §489 did with its ten, with the two import names and the one import line only they used: 38 lines out and 2 in, in eight files, and the sweep reads «0 export(s) nothing uses.». No rule leaned on one. What a staff resend may send is still `deriveAllowedResendMessageType` (`AGENTS.md` §15.8); the Organizer's raffle ticks are held by `canTakeRaffleList` inside `setEliteLineRaffleTick`, with its FORBIDDEN test; every door of the raffle asks `raffleSignUpClosedFor` itself; the capacity formula and the allocator name none of the eight. With `--types` the sweep lists 71 where it listed 78: the eight gone and one type newly listed, the schema's `EventVolunteerSource`, left where every enum's type is exported by habit.
+
+**Refused, of the leftovers.** `DATABASE_URL_PRODUCTION` in `.env.local`, which is what the script's own sentence asked for: it would make `yarn db:migrate:env production --yes` runnable from a laptop. One resolver shared with the migrator, or teaching the migrator the `_AZURE` name: its empty diff is the proof. Reading `_AZURE` before `DATABASE_URL_<ENV>`: the first name stays the truth and the second only fills its absence. A read-only database role with an address of its own, for now: a role and a password on production's server need the owner's yes. Fetching the address from Azure at each run: a sign-in that lasts a day and a second moving part for one terminal command. Keeping the Neon sentence for a Neon host: nothing the script can resolve is on Neon, and a sentence keyed on a provider is how this one went stale. Rewording the migrator's own refusal, which still says to set `DATABASE_URL_PRODUCTION` in `.env.local` for a one-off: that script is not touched here. Editing `package.json` and `yarn.lock` by hand: `yarn remove` writes both, and CI installs with `--immutable`. Dropping only the word `export`: each of the eight would stay as a function or a list nothing reads, and ESLint warns that it is never used. A line in the sweep's allowlist for any of them: the allowlist is for records kept for a reader, the `*_CHECKED_ON` dates. Deleting the schema's `EventVolunteerSource`, or sweeping the unused types: not asked. Making the sweep a gate now that it reads 0: §489 decided it is a list of candidates.
+
+**Measured and dropped: the list's first picture asked for at once.** The table's first row. On the slow line the list's largest content, the first card's picture, showed at 5.2–5.9 s, long after the first paint at 1.1–1.8 s, and that picture is `loading="lazy"`. The change was designed — one boolean from the list's grid down to the card's `<img>`, `loading="eager"` with `fetchPriority="high"`, React writing the preload itself from that `<img>` — and then tried on the live page's own HTML in the browser, before a line of it was committed. Alone it moved the largest content from 5.31 to 5.15 s on the slow line (5.30 → 5.18 s in a second series); on the faster line it was later in one series and earlier in the other (1.72 → 1.85 s, 1.54 → 1.42 s), the one reading in its favour, and inside what the loads differ by among themselves. With the card's lighter picture in, it moved nothing on the slow line (4.51 → 4.50 s, then 4.58 → 4.64 s), and on the faster line it was later in both series (1.56 → 1.82 s, 1.64 → 2.01 s). Eager with no priority word, the lighter picture in: 4.54 s on the slow line, 1.76 s against 1.64 s on the faster one. The picture is not late because the browser finds it late: on a slow line it shares the line with the scripts and the next card's picture, and on a fast one it waits for the scripts' work on the processor whichever way it was asked for. «If it isn't better, drop it»: dropped, and written here so that nobody builds it again without measuring first.
+
+**One release, not one for each change.** The table's fifth row needed no code. In the week to 26 December 2026, by Azure's hourly figures, each of production's eleven deployments, all on 23, 24 and 25 December (one, four and six), fell in an hour whose slowest answer took 12.6–15.8 s; 16 of the week's 168 hours held an answer of over 10 s, every one of them on those three days, and the week had 35 server errors in 26,070 requests. Those are also the days of the move: the club's site answers from Azure only since 24 December at 07:41 and its database since 12:14 that day (`docs/AZURE.md`), so the figures cannot tell a deployment's slow answer from the move's. So the three changes ride in one pull request and are one release.
+
+**Asking less.** With the pull request open and its checks green, the owner was asked whether to release it, and answered: «do it, and update the docs man, cuz i feel like you require too much input from my end...», then «and this is supposed to be a vibecoded project». He had been asked twice — which of five candidates that the table had already ranked, and whether to release what was green — and twice had to write himself: «done?», and «continue» after a usage limit had cut the work off. **Decision.** What a document or a measurement answers is not a question. A session takes the option it would recommend, releases when the checks are green and says what it chose in one report at the end. His yes stays for money, Azure's resources, the database's structure, deleting data, legal texts and emails. `CLAUDE.md` § Working conventions carries the rule, `docs/VIBECODING.md` § What "done" means the release, and `docs/RUNBOOKS.md` § A health check, and the small fixes it finds holds this whole section as a procedure — the check, the measurement on the live page before any design, the build, the one pull request, the one report — so the next one starts from two words. To stay under the two first-read documents' limits (§869), `CLAUDE.md` gave up a sentence of the pilot's history and the monitors' cadences, which `SETUP.md` §40 holds, and `docs/VIBECODING.md` a row it had twice. **Refused.** Asking anyway, to be safe: that is the input he named. A standing prompt of his to paste: the runbook is the prompt.
+
+**Seen and not done, said to the owner.** The slow statements could not be read: `pg_stat_statements` is not installed on production's server, and adding it is a change to the database nobody asked for; the database is 21.9 MB and its processor averaged 6.5% over the week, of which it has been production's only since 24 December at 12:14. On an event's page the cookie notice is the largest content for a first visit (6.1–6.4 s on the slow line, two loads), because it is drawn after every script: not a small change. Garmin's frame, the migrator's sentence and a read-only database role are in the parts above, each left as it was.
+
+Baseline `BR-V6.07-2026-12-27`.
+
+## 1142. An event's pictures and a gallery's are kept on Cloudflare or on Azure, by choice, and an album can answer «Google Photos»
+
+**The owner, 2026-12-27:** «I want a gallanery for each event that happened», then, told that Cloudflare alone would do, «just enhance so I can choose where to put my ppuctures and the galleries, I want a combination of clodflare plus azure blob, by default it's claudflare but for events pictures and galleries I want to choose between clodflare and azure blob, also I want galaeries as ggle photos (already lind of implemented)».
+
+**Measured that morning.** The bucket holds 41 MB, 0.4% of Cloudflare's free 10 GB; a picture with all its files is 1.14 MB at «Medie». Azure's price in Warsaw is $0.0196 a gigabyte a month, from the club's credit, with 100 GB of reading a month free. Money decides nothing here; the choice is the owner's to have.
+
+**Decision.** «Unde se păstrează: Cloudflare (implicit) / Azure», radios beside the quality of an upload, in an event's texts, on its cover and in an album. It is made where the picture is chosen, as the quality is (§414), and remembered until the tab is closed. Every other upload («Echipa», the pages, the shop, the newsletter, the race numbers, the volunteers' plan) goes to Cloudflare as before and shows no choice. A photo that is replaced stays where the old one was.
+
+**The place is written in the picture's address, with no column and no migration.** A picture's key prefix is a UUID whose version digit already says that it has a ladder (8, §414); `a`, which no UUID's version is, says that it has one and is kept on Azure. A text carries an address and nothing else, so this is the one place every reader sees. One store reads the mark and sends each write, read, deletion and public address to the right place: none of the callers of `getStorage()` changed, and every picture stored before stays exactly where it is.
+
+**Azure with no password and no library.** Two requests of its REST interface, signed with a token of the identity the site already carries for the visits (§1126), given the right to write in one container. The storage account refuses keys altogether. Files are public one by one and cannot be listed, as the bucket's are. A host with no identity of its own, Vercel's spare, shows Azure's pictures and takes none.
+
+**Greyed until it is made.** Without `AZURE_PICTURES_BASE_URL` the second radio is greyed and the line under it says that Azure waits for its place; the steps are in `SETUP.md` §53. The storage account is in `infra/pictures.bicep` behind `param pictures`, false in both environments: creating it is the owner's yes, and nothing was created for this change.
+
+**Google Photos** was a field low in an album's form (§1050). In an album the same radios are «Unde stau pozele», with «Google Photos» as the third answer: the upload buttons step aside for one sentence and a button that goes to the field. An album that is only a link opens on it. Nothing of what is stored changed.
+
+**The privacy notice** names Cloudflare for the photographs and Microsoft Azure for the site and the database. Before photographs of people go to Azure the club should approve a version that says so; no legal template is touched here.
+
+**Refused.** A setting in «Setări»: the choice is about the pictures at hand. A column for the place: a text's picture has only its address, so it would need the mark anyway. Moving stored pictures between the two: their addresses are inside saved texts, and nobody asked. Azure's own library: two requests do not need it. An account key: a password to keep and to turn. Google's API: a link opens an album without it.
+
+Baseline `BR-V6.08-2026-12-27`.
+
+## 1143. «SEO» offers «Azi» and «Ieri», with Google's figures so far, and lists the searches a small change can help
+
+**The owner, 2026-12-27**, with a screenshot of the filters of «SEO»: «la SEO vreau să pun și filtre gen "azi" "ieri" și să pot optimiza și crește SEO-ul cumva».
+
+**What was there.** Every request asked Search Console for its final figures alone, which take about three days, and an address that named today was refused. A chip for yesterday would have shown zeros.
+
+**Decision, the two days.** «Azi» and «Ieri» come first among the periods, each the reader's own two dates like §1113's chips. A period that reaches into the last three days is asked for with `dataState: "all"` — the figures so far — and kept an hour instead of six; settled periods are asked for exactly as before. The days are Google's, California's: a new one starts at about ten in the morning in Romania, so before that «Azi» is still the day before, and the dates under the chips say which. Search Console names the first day it is still counting; while the period reaches it, the page says the figures are provisional and draws no arrow and no difference, since part of a day against a whole one always reads «mai rău».
+
+**Decision, what to improve.** A panel «Ce poți îmbunătăți» (`modules/seo/ideas.ts`): at most ten searches, the most seen first, always out of the last 28 settled days whatever the filters. Two kinds, each with its advice: shown between the 6th and the 20th place at least 10 times — the search's words belong in the page's title and text; and shown among the first five at least 30 times with under 3 presses in a hundred — the title and description for search should say more. A search shown with several pages is judged by the one shown most. One more request to Google every six hours, none to the database, read-only as the rest.
+
+**Refused.** Hours of the day: Google gives them, and on a club's few clicks a day they say nothing. Changing titles by itself or by a model: the words on the site are the club's.
+
+Baseline `BR-V6.09-2026-12-27`.
+
+## 1144. The gallery is split by event, a repeating run has one album on all its dates, and a text takes a second picture after the first (amending §434, §1039, §1049)
+
+**The owner, 2026-12-27:** «I wanna be able to have post-event photos, especially for the ones that are recurrent, like a shared album»; then, with a screenshot of «Galerie», «și aici la galerie vreau să organizez pe evenimente mai clar, sunt multe poze de la cros»; and, of the editor, «cumva văd că nu pot pune 2 poze la descriere??».
+
+**What was there.** «Galerie» was one grid of cards, each naming its event in bold: seven albums, six of them the race's, the same line six times. An album was one date's: linked to one Monday, it was missing from every other Monday, and a series' card on the listing never wore «Album foto». In the editor a picture just put in stays selected, and the next one, put in at the selection, took its place. And the plain words of an event's summary, which Google and a share show as the page's description, ended with the words that describe the summary's picture.
+
+**Decision, the gallery.** One section per event: its title once, how many albums it has and, when several albums are all from one day, that day once. The cards under it name no event, and repeat no day said above them. The sections stand in the order of each one's newest album; the albums of no event (§434) close the page under «Alte albume». With no event's album at all the page is the one grid it was. The same card on an event's own page names no event either: the page does.
+
+**Decision, the shared album.** An album linked to any one date of a series is the whole series': it is on the «Galerie foto» tab (§1049) of every date's page, the dates to come and the ones the job has yet to make included, after that date's own albums; and the series' card on the listing wears «Album foto» (§1039), which opens that tab on the date the card shows. A series is told as the listing tells one, by its type and title (`seriesKey`, §113), from the gallery's one cached read: no column, no migration, no query more. With «Link Google Photos» (§1050) the club keeps one album for all its Mondays, and a photo added there needs nothing done here.
+
+**Decision, the editor.** A picture or a film goes after the picture or the film that is selected, never in its place (`rich-text/domain/insertion-point.ts`); «Înlocuiește» (§673) is the one way to replace. Selected words are still replaced, as typing replaces them.
+
+**Decision, the description.** The plain summary leaves its pictures out; a summary that is a picture alone is still told by the picture's words, so publication reads it as before. It is worked out at a save, so an event saved earlier keeps its old description until the next one.
+
+**Refused.** A field of its own for the series, or ticking the dates of an album: the title and type already say it, and every week's new date would have to be ticked by hand. A closed fold per event: with a handful of albums it would hide what the page is for.
+
+Baseline `BR-V6.10-2026-12-27`.
+
+## 1145. The club keeps its original photographs whole, in private albums on Azure that only its Administrators open («Poze private»)
+
+**The owner, 2026-12-27**, of a post that had gone out from 1072-pixel previews, the originals being nowhere at hand: «calitatea pozei pare cam slabă… ce putem face?», and then «de aia vreau să faci acele albume private în blob în Azure, ca să am poze pentru Happy Monday și orice am nevoie»; and, told its price and the sentence it needs in the privacy notice: «Do it».
+
+**What was there.** The gallery keeps what the public is shown: a picture is drawn smaller in the browser, made again by the server, and put where anybody may open it by its address (§66, §414, §1142). The files themselves stayed on phones and in chats, and what came out of those was a preview.
+
+**Decision, what it is.** «Galerie» has a third tab, «Poze private»: albums of the files as they came, JPEG, PNG or WebP, up to 25 MB each, sent and kept byte for byte with what the camera wrote in them. An album is its name: it is there while it has a photograph, and the name of one that exists adds to it. The page draws a 640-pixel copy made at the upload and gives the file back under its own name. A photograph under 2,048 pixels on its long side is marked «Copie mică»: it is what a messenger or a preview hands out, and it comes out blurred in a post. One file sent twice is kept once; two cameras' files of the same name are two.
+
+**Decision, who.** The Administrators alone (`canKeepPrivatePhotos`): an original holds every face whole and often the hour and the place. The tab, the page, the two deletions and the one route that takes and hands out every file each ask it (BR-REQ-060-01); no public page, email or link names a file.
+
+**Decision, where.** A storage account of its own on Azure, in Warsaw beside the site, closed to the public at the account and at the container, with no key: only the site's own identity has a right in it. It is not the container of §1142, so that no setting of the public one can ever open it. A deleted file can be brought back for seven days. About 2 cents a gigabyte a month, from the club's credit. Production's was made on 2026-12-27 from `infra/pictures.bicep`, alone, so that nothing else of the live site changed; QA has none, and its page says so (`SETUP.md` §54).
+
+**Decision, no table.** An album is the first part of its photographs' addresses, and a photograph's pixels are written beside it on Azure, so Azure's own list is the one truth about what is kept: no migration, nothing to keep in step, no sweep.
+
+**Decision, the notice.** The template's section 4 says what is kept, why and who sees it, section 6 that Microsoft keeps it in Warsaw, section 7 when a deleted one is gone. The club approves it before pictures of people go in; no code waits for it, as none does for the gallery's own.
+
+**Refused.** A public container with addresses nobody could guess, as the site's pictures have: a link that was sent on once works for whoever has it, for good. Links of Azure's own that last an hour, for the same reason, and because the page would hand out a new one for every picture it draws. Private albums inside the gallery's own list, one press away from «Publică». Renaming an album, and the whole of one as an archive to download, until somebody misses them.
+
+Baseline `BR-V6.11-2026-12-27`.
+
+## 1146. A deleted private album no longer says «definitiv»
+
+**What happened, 27 December 2026.** The first private album deleted on the live site was answered with the gallery's own sentence, «Albumul a fost șters definitiv.». That is true of an album of the gallery and false of a private one, whose storage keeps what was deleted for seven days (§1145): somebody who deleted the wrong album would have read that nothing could be done.
+
+**Decision.** «Poze private» has a sentence of its own, «Albumul privat a fost șters.» («The private album was deleted.»). The seven days stay where they are already said, in the question asked before the deletion. The gallery's sentence is unchanged.
+
+Baseline `BR-V6.12-2026-12-27`.
+
+## 1147. What a search engine reads of the site: its name, a link to the other language, a title for each date, a gallery that is not empty (amending §166)
+
+**The owner, 2026-12-27:** «just make sure my website is crawlable and optimized».
+
+**What was measured first, on the live site.** The 80 addresses of the sitemap and the 128 others the pages link all answer 200; none is blocked or `noindex`, every canonical and `hreflang` is right, every page has one `h1` and no picture without words. Search Console shows no penalty and no security problem, and 63 of the 86 addresses asked about are in Google. The site was crawlable already; what follows is what a search engine read wrong, or not at all.
+
+**Decision, the site's name.** Google wrote the bare domain above every result, for want of a `WebSite` block. It reads that block at the domain's root alone and follows the root's redirect, so the listing carries it, and the home page while «Pagina principală» is on: the club's name, its short name and the domain as what to fall back to, the bare root as the address.
+
+**Decision, the two languages.** The one link between them was the switcher's, through `/api/locale`, which `robots.txt` closes and the link itself marked `nofollow`: only the `hreflang` tags joined the two halves of the site. A page whose address the route table fixes is now linked by that address, and the link may be followed; the reader loses a redirect too. A page addressed by a slug still goes through the server, since only the database knows the pair (BR-REQ-040-01 criterion 5).
+
+**Decision, the dates of a run that repeats.** Their words are the run's own, so nine Mondays were one title and one description nine times. Each later date now adds its day, after the title («… · 28 decembrie 2026») and before the description; the club's words stay as they were typed. The title gives up the club's name, which the site adds to the others, so that the day is not cut off the end. The first date, the run's lasting address (§1122), keeps its words alone, and the share card keeps them on every date: its picture says the day.
+
+**Decision, the gallery.** The kept page (§549) was made with its albums behind a `<Suspense>` boundary (§166): the HTML said «Se încarcă…» and held the albums in a hidden block for a script to move, so a crawler that runs none read an empty gallery. The page now reads its albums before it is drawn. It is made once and kept, so nobody waits for the read; the skeleton went with the last page that drew it.
+
+**Decision, albums and legal texts describe themselves.** Eighteen pages had no description. An album the club wrote none for says its title, its day and whose it is; a legal page says which text it is and since when it is in force.
+
+**Decision, a shared album leads to its run.** The album of a run that repeats (§1144) linked the date it hangs on, which passes. It links the run's first date now, which no page of the site linked and whose Romanian page Google had never met. A date that goes by a name of its own stays the album's own event.
+
+**Decision, the share picture.** «Despre noi», «Unelte», the questions, «Statistici» and the club's own pages write an Open Graph block of their own, and Next hands the site's card only to a page that writes none, so they were shared with no picture. They name the card now (BR-REQ-052-02 criterion 8).
+
+**Decision, no slow first visit after a release.** A release starts with no page kept (`docs/AZURE.md` Part 3), and whoever opened each one first waited for it: 1.3 seconds at the middle and 4.2 at the most, against 0.15 for a kept page. The workflow's last step opens every page of the sitemap once, one at a time with a pause between them, four minutes at most, on production alone. A page that does not answer is named in the log and never fails the release.
+
+**Decision, the consent note.** On a slow phone (360 px, 1.6 Mbit/s, the processor four times slower) the pages themselves are drawn in 0.8 to 0.9 seconds, yet a first visitor's largest content came at 3.8 to 4.6 on the gallery, «Despre noi», «Scrie-ne» and the race's page, where `AGENTS.md` §20 asks for 2.5. It was the note that asks about the ads' cookies (§1111): drawn after the scripts, its text was one paragraph of five rows, the largest on the screen. The same words are now three lines, each a block of its own, and the note is 20 pixels taller. Tried on the live pages before it was written, the largest content became the page's own, at 0.8 to 0.9 seconds. Nobody had waited for the note to read the page; what changes is the time a browser, and Google with it, counts. The note is still drawn in the browser alone.
+
+**Refused.** One canonical for all the dates of a run, or `noindex` on the past ones: §1122 stands, each date is a page of its own. Changing the club's titles, by the site or by a model: §1143 stands, only the day is added. A rule for the three hand-made copies of «Recunoaștere de traseu», which share a title: they are past, and nothing marks them as dates of one run. Letting crawlers into `/api/locale`: a redirect made by the server for every page, where a plain link costs nothing. Opening QA's pages after its releases: it is closed to crawlers.
+
+Baseline `BR-V6.13-2026-12-27`.
+
+## 1148. A public page waits fifteen seconds at most for one thing it reads
+
+**Found on 2026-12-28, minutes after the release of `BR-V6.13`:** the Romanian page of the 2026 anniversary race answered nobody, while the other 79 pages of the sitemap, the English page of the same race and the database were well. The same page drawn apart (its live twin, `?lista=1`) took 0.7 seconds. It came back by itself after about a quarter of an hour, before anything was done to it.
+
+**What it was.** The release's own last step (§1147) opened the page at 00:03, seconds after the new server had started, and that drawing read something on a connection that had died. Neither the bucket's client nor the database's has a limit on the site's side, so the wait ended only when Linux gave the connection up, after some fifteen minutes. Next draws a kept page once and lets everybody who opens it meanwhile wait for that one drawing: one lost answer closed the address for all. Which of the two connections it was cannot be told afterwards. It is the only page with a route's file, which is read from the bucket; the database is as able to do it, so both have a limit now. It could happen at any start, and after any save.
+
+**Decision.** A public page waits at most 15 seconds for the database and 10 for a file of the bucket. A read that takes longer counts as the database being away (§447): the page is served from its last good copy, kept for a minute, and asked again. A route's file that does not come leaves the profile out (§802), for a minute too. Fifteen seconds are more than PostgreSQL gives a statement, ten, so a slow query is still refused by the database, in its own words.
+
+**Refused.** A limit on the database's pool (`connectionTimeoutMillis`): it counts the wait for a free connection as well, and at a race's opening a registration waiting its turn would be refused instead of served.
+
+**Tested.** `tests/unit/public-cache/cache.test.ts`; `tests/unit/media/bucket-patience.test.ts`, the bucket's real client against a server that never answers and one that stops in the middle of the file.
+
+Baseline `BR-V6.14-2026-12-28`.
+
+## 1149. Where the site runs on Azure, «Costuri», «Configurație» and «Sarcini» say nothing of Neon or Vercel, and every step leads to the Azure portal
+
+**The owner, 2026-12-28,** over «Configurația acestui mediu»: «partea asta pare un pic deprecated, sunt chei neconfigurate și multe chestii legate de old setup, gen Neon și Vercel, când noi am trecut pe Azure acuma»; over «Limitele bazei de date», which read «fără cheie Neon»: «și nu am cheia de Neon»; over «Găzduire — Vercel», marked «de rezolvat»: «și aici am de rezolvat, cică, dar noi am trecut pe Azure».
+
+**What was there.** Both sites and both databases have been Azure's since 24 December, and Azure's credit has its own card since §1136. The pages went on speaking of the two hosts before it: a card for each one's plan, the month's budget and the brakes of a database nobody uses, two lines of «Luna aceasta» that read «nu se măsoară» and left its total incomplete, two rows of «Sarcini» asking for keys the club will never make, and some twenty steps that sent the reader to Vercel for a setting that lives in Azure now.
+
+**Decision.** The process knows where it runs: App Service names the site in it (`runsOnAzure`). There:
+
+- **«Costuri»** has no plan, no budget and no brakes of either provider, no line of theirs in «Luna aceasta» and no row among the services, so the month's total is complete. How often the scheduled work looks at the database, a setting of the site's own that stood inside the database's card, is a card of its own. The verdict says the hosting and the database are paid from the credit (`azureCredit`). An event that charges entry no longer says that the free hosting ends: that was Vercel's term.
+- **«Configurație»** says which server answers and in which region, links to «Costuri», and keeps the database's size. Neither provider is asked anything.
+- **«Sarcini»** has neither «Consumul Vercel în cifre» nor the database's limits, and the guide lost the two tasks that set them.
+- **Every step that sets a key**, on «Sarcini», in the guide and in `SETUP.md`, says where it is set now: the app in the Azure portal, «Environment variables», «Apply» in the window and again on the page. The app starts again by itself; there is no redeploy to remember.
+
+Anywhere else, the spare on Vercel, a laptop, CI, the pages are what they were.
+
+**Refused.** Deleting the cards and the code that reads the two providers: the spare can be switched on again after 23 January 2027, and there the brakes are what keeps it free. They go when the spare goes. A setting that says which host this is: the process says it, and a box somebody must remember is one more thing to be wrong.
+
+Baseline `BR-V6.15-2026-12-28`.
+
+## 1150. An album kept on Google Photos opens there from its card (amending §1050)
+
+**The owner, 2026-12-28,** over an event's «Galerie foto» tab: «aici în galerie am de făcut prea multe click-uri, ar trebui să am un buton și aici de deschidere direct, nu să dau 3 click-uri și să navighez».
+
+**What was there.** An album with «Link Google Photos» (§1050) holds no photo of its own as a rule. Its card opened the album's page, and that page had one thing to press: the button that opens Google Photos. The tab, the card, the button.
+
+**Decision.** The same button, «Vezi pozele pe Google Photos», stands on the card, under the title, wherever the card is drawn: an event's «Galerie foto» tab and «Galerie». It opens the album in a new tab. One component draws it in both places (`GooglePhotosButton`); on a card it also tells a screen reader which album it is of. The line under the title keeps the day and the number of photos on the site, and no longer says «pe Google Photos»: the button says it. The rest of the card still opens the album's page, which has the club's words about the album, the way to its event and how to have a photo taken down.
+
+**Refused.** The whole card opening Google Photos: a press on a picture would leave the site without a word, and the album's page, which is what a search engine reads, would lose the link that leads to it.
+
+Baseline `BR-V6.15-2026-12-28`.
+
+## 1151. «SEO»'s two tabs open at once, and a row of sub-tabs wider than the page can be scrolled with a mouse
+
+**The owner, 2026-12-28,** over «Google» and «Vizitatori»: «durează foarte mult când schimb aceste 2 tabs»; the same morning, over «Setări»: «sub-taburile astea nu sunt scrolabile».
+
+**Measured on the live site, signed in.** «Vizitatori» answered after 3.6 s the first time and after 0.35 to 1.3 s when asked again: it waits for a token and for Azure's answer, and kept nothing (§1126). «Google» answered in 0.4 s from what it keeps and in 1.1 to 2.2 s for a question it had not asked in six hours. All that time the old page stood there unchanged, as if the press had been missed: «SEO» was the one slow section with no loading sign.
+
+**Decision.** Three small things.
+
+- **The tab answers the press.** `admin/seo/loading.tsx` draws the row with the pressed tab already the current one and the runner under it, until the figures come; which of the two was pressed is read from the address (`REQUEST_PATH_HEADER`). The role gate moves above it, into a `layout.tsx`, so another role still gets a real 404 (§54); each page asserts the same again.
+- **Azure's answer is kept two minutes** (`readVisitsKept`), in the server's memory and never longer: after that it is asked again and waited for. A question still on its way is joined, not asked twice, and a refusal is not kept. This amends §1126's «nothing kept»: a page opened reaches Azure's figures some minutes later whatever the site does, so two more hide nothing.
+- **«Google» asks for the visits behind itself**, after its own answer has left, so by the time «Vizitatori» is pressed its figures are here. One free question an opening at most, and one every two minutes.
+
+**The row of sub-tabs** (`SubNav`, §360) hid its scrollbar. A finger drags the row; a mouse had nothing to hold, so «Setări»'s last entries could not be reached. It wears the chips' own thin bar now (`SCROLL_ROW_SX`, §720), only while the row is wider than the page. A phone looks as it did.
+
+**Refused.** Keeping the visits longer, or handing back an old answer while a new one is fetched, as «Google» does: «Ultima jumătate de oră» would be of yesterday. Wrapping the sub-tabs on two lines: one line, never two (§360).
+
+Baseline `BR-V6.15-2026-12-28`.
+
+## 1152. «Vizitatori» has «Ieri» too: one finished day, against the whole day before it
+
+**The owner, 2026-12-28,** with a screenshot of the periods of «SEO» → «Vizitatori»: «aici vreau să am și opțiunea de "ieri"».
+
+**What was there.** «Azi», 7, 28 and 90 days, each of them up to now (§1126). Yesterday had its two totals in the card «Acum» and nothing else: where its visits came from, from which towns and to which pages could only be guessed out of the seven days.
+
+**Decision.** «Ieri» stands right after «Azi», in the order «Google» has them (§1143). It is the one period that is over: from midnight to midnight in the club's time, against the whole of the day before, not up to the same hour. The question to Azure gets an end (`periodEnd`); for every other period that is tonight's midnight, so their figures are what they were. Tried on the live resource the same day, read-only: the old and the new question answered with the same rows for today, 7 and 28 days, and yesterday's own total was the one the card «Acum» gives.
+
+A single day has no line to draw, so «Evoluția vizitelor» is left out, as it was on «Azi». The towns are compared, as they are not on «Azi»: their messages carry the hour alone (§1138), which is all a whole day needs. The sentence over the totals no longer says that every period holds today: «Dacă se termină azi, se compară până la aceeași oră».
+
+**Refused.** The reader's own two dates, as «Google» has them: not asked for.
+
+Baseline `BR-V6.16-2026-12-28`.
+
+## 1153. A race's ranking stays on its page by race number once the names have left
+
+**The owner, 2026-12-28,** with the address of the anniversary run: «de ce ai scos clasamentul de aici boss??», and, with its card on the events listing: «aici îmi apărea și butonul de clasament».
+
+**What happened.** Nobody took it off. The ranking closes with the public list, thirty days after the race («Setări» → «Termene» → «După eveniment», §421, §808): the run of 21 November closed on 21 December, the section, the tab and the listing's chip together. That is what the privacy notice in force promises its runners — «Clasamentul se închide singur odată cu lista publică, în același termen» — so showing it again as it was, with everybody's name (§1029), would have broken the club's own text. The backoffice still said «Public», which was no longer true.
+
+**Decision.** The names leave with the public list, as promised. The ranking stays: the same rows, places, times and categories, every runner as «Participant #număr». Gone with the name are the two other things on a row that can say who ran, the Strava link and «Comentariu public», which the club writes in its own words. Neither a runner's tick nor «Toate numele» brings a name back after the closing. It stays as long as the results are kept, three years from the start, checked by the clock too, so a row that a held registration keeps longer (§556) is never left alone on the page.
+
+**Only the notice opens it.** A new marker, `{{resultsByNumber}}`, stands in section 4 of the platform's template beside `{{results}}`, with its period in section 7 and the right to object in section 8. Until the notice in force names both in both languages, the whole ranking closes with the list, as every notice approved before says; the day the club approves the new one, an older race's ranking and its chip come back by themselves, and a later notice without the marker closes them again. A marker of its own, for the reason §823 gives: the texts in force already name `{{results}}` and promise the closing. The terms are unchanged, since they send the reader to the notice. No email to registrants is due: section 11 asks one only for events not yet held.
+
+**What is said where.** The section has a line for the publication and one for the names: until when they stay, then since when every runner appears by number alone; the note about the tick is not drawn any more by then. «Clasament» in the backoffice says «Public, fără nume» or «Nu mai e pe site», since when, and, for the second, where the notice is approved; its lines read «Pe site: Participant #…» with no reason under each, and «Cu nume pe site» counts nobody.
+
+**Open for counsel.** Three years of a place, a time and a category by race number rest on the legitimate interest of showing how the race went, for runners who were told until now that the ranking closes with the list. The club approves the text; nothing changes on the site before that.
+
+**Refused.** Keeping the names (it is the promise the runners ticked under). A longer period for the public list (it would keep the start list's names up too). A setting of its own beside the notice (two switches for one promise). Taking the number off as well: a runner looks for their own row by it, and the rows would be a list of times nobody can use. Amends §421, §808, §809 and §1029 in what the end of the period closes.
+
+Baseline `BR-V6.17-2026-12-28`.
+
+## 1154. Every signed declaration of the club on one page, in «Documente legale», and card pictures as wide as a wide screen draws them
+
+**The owner, 2026-12-28:** «și ți-am mai zis că vreau pe site ceva secțiune unde să văd toate declarațiile semnate, în caz că am ceva control!», and, with the listing's «Happy Monday» card: «și poza asta de aici e foarte pixelată și neclară».
+
+**What was there.** A race's declarations stood on «Ziua cursei» → «Declarații», one race at a time (§1018), and a weekly run's in a fold of its own event page (§393), one PDF a person. Nothing listed them all: whoever was asked to show them had to know which events had any.
+
+**The page.**
+
+1. **«Documente legale» gets two sub-tabs**: «Textele clubului», the page as it was, and «Declarații semnate», `/admin/legal/declaratii` in both languages. They stand together because whoever checks asks for both: what the text said, and who signed it. The sub-tabs are drawn for whoever reads the registrations (`canReadRegistrations`, §289): the Organizer, the Administrator, the Superadministrator. For everybody else none is drawn, the page is the 404 an unknown page gets and the read refuses (BR-REQ-060-01).
+2. **What it lists**: every real registration's newest acceptance — the one its PDF prints — and every group run's declaration, the one signed last first, whatever became of the registration since; one that is over wears its state. A row says who, the parent for a minor, the event and its day («serie» when one signature covers every date, §523), when it was signed, which version — a link to its very text —, who recorded a paper one, the fingerprint (§556), and opens the PDF. A test registration is left out (§30).
+3. **«Eveniment» and «Caută după nume»**, a GET form: only the runs somebody signed for, the one signed last first, a weekly run once with all its dates, each with how many it holds; the name is the runner's or the parent's, blind to case and diacritics (§312).
+4. **One PDF for a run.** With a run chosen, «Toate declarațiile (PDF)». A race has had it since §95; a group run gets the same, every date of the run in one file, oldest first, by the same renderer and with the same line on the trail: the event and how many, never who.
+5. «Ziua cursei» → «Declarații» keeps its numbers and its folds by state and links the new page under its title.
+
+**The pictures.** A picture's `sizes` stopped growing at 1536 pixels, while the page has grown to 2040 since §252. A screen between the two was told that a card's picture is 448 pixels wide where it is drawn up to twice that, took the 640-pixel file and stretched it. The widest rule of every column that follows the page now starts at 2040, at the width the column's own grid gives there, and a test computes both from the theme and the grids, so the two cannot part again. A phone is told what it was told before. A photo stored smaller than its card is wide still looks soft there: only a larger original mends that.
+
+**Nothing changes** in who may read a declaration, in what a signer is asked or in how long a declaration is kept: a race's goes with its registration, three years after the event; a group run's stays until its signer asks. No migration.
+
+**Refused.** The identity document on the page, even masked: as on the race-day list, it is in the PDF, each download on the trail. One PDF of every run at once: a file with everybody the club ever wrote down, where whoever checks asks for a run. A predicate of its own: one question, one predicate (§953). The volunteers' agreements on the same list: they are contracts, and stay at «Voluntari». One table for the two kinds: each keeps its own rows and its own retention.
+
+Baseline `BR-V6.18-2026-12-28`.
+
+## 1155. «Orașe și țări» has a map, a weekly run's new dates are copies of the run as it is now, and the live site's errors are kept a day
+
+**The owner, over the card «Orașe și țări» (2026-12-27):** «aici ar fi fain să am o hartă gen heatmap, să văd de unde vin oamenii pe site». The other two were found by the way and put to them; the answer to all, on 2026-12-28: «Yeah man! Do it all», and, while the map was drawn: «You can use packages man! Don't re-invent the wheel».
+
+**The map.** The card opens with Romania by county, the more visits a county has the stronger its blue, with the number written on it; the fold «Pe țări» opens with the world, drawn the same way, its figures in the table beside it. On a computer a map stands next to its table, on a phone over it. Both draw the chosen period's totals the card already had (§1138): nothing new is asked about a reader, the notice in force already names the card, and no public page has a map.
+
+- **Steps, not a slope.** Nearly all of a club's visits are from its own town. The colour goes up in at most five steps, each reaching several times further than the one before, so a county with one visit is still seen beside one with hundreds; the key under the map says what each step stands for, and the most visits always have the full colour.
+- **One colour**, the site's own, by day and after dark, and every number is readable on its shade (a test measures it). A long number on a small county reaches over its neighbours on a phone, so the colour it stands on goes round it.
+- **The counties are added up by Azure**, in the same one question: the list of towns stops at a hundred rows, and a sum made from it would leave out the villages at its end.
+- **What is not on the map is said**: visits from other countries and those whose county Azure did not know, in one line under it.
+- **București and Ilfov are one place** on the map. The city is a few pixels wide on a phone and lies inside the county; the towns' table still has each on its own.
+- **The outlines** are two small files of the site's own, 11 and 22 KB, made once from Natural Earth, which is in the public domain. Borders two places share were thinned once and used by both, so no gap opens between neighbours. Crimea is drawn with Ukraine, where that source follows who holds it today. A country too small to be drawn is a dot, as wide on a phone as on a computer.
+- **The packages looked at**: `@svg-maps/romania` states no licence, `@mui/x-charts-premium` is paid for, `@react-map/romania` and `react-simple-maps` draw in the browser and would leave the numbers, the steps, the key and the counties' file to us. What is left of ours is one Server Component and no script. From now on the package is looked for first (AGENTS.md §1.5).
+
+In the same tables, a change of a thousand percent or more goes under its arrow on a phone, where its last letter was cut.
+
+**A weekly run's new dates.** The site makes them by itself, eight weeks ahead (§122, §377), and it copied the series' first date. «Această dată și următoarele», the ordinary choice since §350, never reaches a date that has passed, so everything changed since — the summary, the cover, the declaration's button, the hour — was missing from each new date. Now a new date is a copy of **the newest date that is the same as the one before it**. A date changed on its own is unlike its neighbours and is copied to none, even as the last of the series, where the editor already says «Doar această dată»; when no two are the same, the newest is copied. A run on several days of the week keeps each day's own. The first date still gives the days, the address and whether the dates go live. Where they do, a draft is never copied, nor a date whose start is held back (§533). No migration.
+
+**The live site's errors.** Azure kept nothing of what the site writes to its console, so an error was gone before anybody asked why. It is kept now, on the server's own disk and free, for **one day**: a failed query can print what somebody typed, and the privacy notice in force says that the hosting's log is kept a day at most. A test holds the two together; longer needs a new notice first.
+
+**Refused.** A map service (its script, its terms and a request to somebody else for an administrator's page). Numbers on the world's map, where half of Europe would write over the other half on a phone. A note on the series of which date to copy: a change to what is stored, for something the dates themselves say. Copying simply the last date: one Monday with a guest would have become every Monday.
+
+Baseline `BR-V6.19-2026-12-28`.
+
+## 1156. The card's buttons are smaller and stand on one row of a phone (amending §1043, §1094)
+
+**The owner, with a screenshot of the Happy Monday card on their phone (2026-12-29):** «On mobile, these buttons are way to big, I need them to fit on 1 row», then: «in general these buttons are too big».
+
+**What was wrong.** «Vin și eu!», «Semnează declarația» and «Album foto» were each drawn as tall as the 44 pixels a thumb is owed, with wide sides, so on a 360-pixel phone they stood one under another: 148 pixels of blue at the foot of the card. The third came with the album of a repeated run (§1144).
+
+**Decision.** The button that is seen and the place that is pressed are two things, as they already are for the chips on the same card (§809, §815). The button is 34 pixels tall, with the type and the sides of a small button; the link around it keeps its 44 pixels (BR-REQ-041-01 criterion 36), and the row gives up the margin those empty pixels now make. One size at every width, on the listing's cards and at the top of an event's page.
+
+On a phone a card's button says «Semnează» and «Album» — «Sign» and «Album» in English —, its glyph beside it, and the link's name for a screen reader stays the whole «Semnează declarația» and «Album foto». From 600 pixels the whole words are drawn. Measured with the site's own Roboto: three take 272 of the 294 pixels a card has on a 360-pixel phone in Romanian, 251 in English. Under 340 pixels the glyphs go and the words stay, 212 of 254.
+
+**Refused.** The whole «Semnează declarația» on a phone: with the two others it needs 333 pixels, and a card has 324 on a phone 390 wide. A row that scrolls sideways: the third button would be hidden. A glyph over each word, as in an app's bar: twice as tall, and too big is what was asked to go.
+
+Baseline `BR-V6.20-2026-12-29`.
+
+## 1157. «Declarații» is a section of the backoffice's menu, right after «Înscrieri» (amending §1154)
+
+**The owner, 2026-12-29, a day after the page shipped:** «am zis ca vreau sa vad declaratile in app, in caz de ceva control».
+
+**What was wrong.** The page was there and complete, behind a sub-tab of «Documente legale», the twelfth of the menu's fifteen sections. On a phone the menu draws two and a half of them, and nothing on «Înscrieri» or on a run's row said where its declarations are. A section a person cannot see is one they conclude does not exist.
+
+**Decision.** «Declarații» is a section of its own, right after «Înscrieri», for the same three roles as before (`canReadRegistrations`): the Organizer, the Administrator and the Superadministrator. The page, its address and what it reads are unchanged; the menu lights the tab with the longer address. «Documente legale» loses its row of two sub-tabs and is the club's texts again.
+
+Every section's tab has 12 pixels at each side, where it had 16. So a 360-pixel phone draws the first three, and the window of a laptop that held fifteen sections holds sixteen.
+
+**Refused.** A button on «Înscrieri»: one more step, on a page no group run ever appears on. The sub-tab kept beside the section: one page with two ways in, as with «Configurație» before §520. A number on the tab: a read on every page of the backoffice, for a figure nobody acts on.
+
+Baseline `BR-V6.21-2026-12-29`.
+
+## 1158. A run's album is on every date of its repetition, a renamed one included, and opens in a new tab
+
+**The owner, looking at the listing on 2026-12-29:** «dar primul de ce nu are album? doar pt ca e diferit?», then «el e tot in serie doar ca are alt titlu si alta locatie cumva» and «Si albumul foto ar trebui deschis intr-un nou tab».
+
+**What was wrong.** A run's shared album (§1144) showed on the dates that carry the same title (§113). The Wednesday that moved from Tâmpa to the Citadel has a title of its own, so its card had no «Album foto» and its page no «Galerie foto», though it is a date of the same repetition.
+
+**Decision, the repetition counts too.** An event shows its own albums first, then those of the dates with its title, then those of any other date of its repetition (`repeat_of`). It works both ways: an album hung on the renamed date is on the run's other dates as well, after theirs. Nothing is recorded: the list of albums reads the dates of the linked event's repetition beside its title.
+
+**Decision, only the albums.** The listing still gives a renamed date a card of its own (§113), a signature still covers the dates of one title, and the gallery still groups by title.
+
+**Decision, a new tab.** «Album foto» on a card opens the event's «Galerie foto» in a new tab, so the list stays where it was; a screen reader hears that it does. The card's other buttons open in the same tab.
+
+Baseline `BR-V6.22-2026-12-29`.

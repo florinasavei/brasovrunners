@@ -23,6 +23,8 @@ const eslintConfig = defineConfig([
     */
     "playwright-report/**",
     "test-results/**",
+    // The owner's local working folder (`.gitignore`): drafts and one-off tools that never ship, so the hook never reads them.
+    ".private/**",
   ]),
 ]);
 

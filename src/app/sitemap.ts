@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { LEGAL_PAGE_ROUTE, legalDocumentsInForce } from "@/modules/legal-documents/public-page";
-import { cachedFaqPage, cachedHomePage, cachedMembersPage, cachedSitemapAlbums, cachedSitemapEvents, cachedSitemapPages, cachedTeamPage, cachedToolsPage } from "@/modules/public-cache/reads";
+import { cachedAboutPage, cachedFaqPage, cachedHomePage, cachedMembersPage, cachedSitemapAlbums, cachedSitemapEvents, cachedSitemapPages, cachedTeamPage, cachedToolsPage } from "@/modules/public-cache/reads";
+import { aboutPageOnSite } from "@/modules/content/about/page-settings";
 import { readWithLastGood } from "@/modules/resilience/last-good";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
 import { faqPageOnSite } from "@/modules/content/faq/repository";
@@ -91,6 +92,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     for (const event of events) {
+      /*
+        A date of a weekly series that has passed stays out (§1122): it is the series' text again with
+        an earlier date, and Search Console reported such dates as «Duplicate, Google chose different
+        canonical than user» and «Crawled - currently not indexed». The page stays and keeps its own
+        canonical (§342) — a link to it still works; the sitemap only stops asking a crawler to read
+        it. The series' own page and its coming dates stay, and so does every event that is not a
+        date of a series, a race with its results above all. Decided here, per request, rather than
+        in the cached read, which no write expires when a date passes.
+      */
+      if (event.isSeriesDate && event.startsAt && new Date(event.startsAt).getTime() < now.getTime()) continue;
       const urls = slugRouteUrls(env.APP_BASE_URL, "/events/[slug]", event.translations);
       const url = urls[locale];
       if (!url) continue; // Just read as published in this locale; never advertise otherwise.
@@ -167,6 +178,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: staticRouteUrl(env.APP_BASE_URL, "/tools", locale),
         alternates: { languages: hreflangLanguages(staticRouteUrls(env.APP_BASE_URL, "/tools")) },
         changeFrequency: "monthly",
+        priority: 0.4,
+      });
+    }
+  }
+
+  // «Despre noi» (§1063), once per locale, while it is published — the standing pages' rule above: read once, yearly, below an event.
+  if ((await readWithLastGood("sitemap:about", async () => aboutPageOnSite(await cachedAboutPage()), now)).value) {
+    for (const locale of routing.locales) {
+      entries.push({
+        url: staticRouteUrl(env.APP_BASE_URL, "/about", locale),
+        alternates: { languages: hreflangLanguages(staticRouteUrls(env.APP_BASE_URL, "/about")) },
+        changeFrequency: "yearly",
         priority: 0.4,
       });
     }

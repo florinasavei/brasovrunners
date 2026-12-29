@@ -85,3 +85,18 @@ export function parseLocalizedPath(pathname: string): ParsedPath | undefined {
 
   return undefined;
 }
+
+/** A route with no slug, id or token in it, so its address in every language is in the table and nobody has to be asked. */
+type FixedRoute = Exclude<InternalRoute, `${string}[${string}`>;
+
+/**
+ * The fixed route a path is (§1147), or `undefined`: a slug's page, an id's, a token's, or no page of ours. The header asks it on
+ * every page, so it compares whole addresses and decodes nothing: an odd address is an answer here, never an error.
+ */
+export function fixedRouteOf(pathname: string): FixedRoute | undefined {
+  const [locale, ...rest] = pathname.split("?")[0].split("/").filter(Boolean);
+  if (!isLocale(locale)) return undefined;
+  const path = `/${rest.join("/")}`;
+  const fixed = (route: InternalRoute): route is FixedRoute => !route.includes("[");
+  return (Object.keys(routing.pathnames) as InternalRoute[]).filter(fixed).find((route) => templateFor(route, locale) === path);
+}

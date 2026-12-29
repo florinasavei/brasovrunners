@@ -52,6 +52,10 @@ const STATIC_PAGES = [
   "src/app/[locale]/faq/page.tsx",
   "src/app/[locale]/team/page.tsx",
   "src/app/[locale]/tools/page.tsx",
+  // «Despre noi» (§1063): a standard page, its row from the public cache.
+  "src/app/[locale]/about/page.tsx",
+  // «Statistici» (§1134): the visits' totals, from the public cache; a 404 while it is off the site.
+  "src/app/[locale]/statistics/page.tsx",
   "src/app/[locale]/gallery/page.tsx",
   "src/app/[locale]/gallery/[slug]/page.tsx",
   "src/app/[locale]/pages/[slug]/page.tsx",
@@ -66,6 +70,8 @@ const STATIC_HANDLERS = [
   "src/app/[locale]/events/calendar.ics/route.ts",
   "src/app/[locale]/events/[slug]/calendar.ics/route.ts",
   "src/app/[locale]/events/[slug]/opengraph-image.tsx",
+  // The square picture somebody saves (§1129): drawn once and kept, where it was drawn per request behind a CDN Azure does not have.
+  "src/app/[locale]/events/[slug]/share-image/route.ts",
   "src/app/[locale]/opengraph-image.tsx",
 ] as const;
 
@@ -118,7 +124,6 @@ const PER_REQUEST: Record<string, string> = {
   // The «Vin!» message's two buttons (§811): «Da, vin» and «Nu mai vin» share one page, which reads the link to know which.
   "src/app/[locale]/vin/[token]/page.tsx": TOKEN_PAGE,
   "src/app/[locale]/live/events/[slug]/calendar.ics/route.ts": "a members' event's .ics: it asks the account and reads the event live, private, no-store (§552)",
-  "src/app/[locale]/events/[slug]/share-image/route.ts": "?shape= — a shared cache keeps it an hour instead",
   "src/app/sitemap.ts": "at the app's root there is no parameter to defer, so a static one would be made at build, with no database in CI",
 };
 
@@ -199,7 +204,6 @@ describe("§549 the public routes' segment config", () => {
   });
 
   it("gives the one per-request file whose shared-cache lifetime the CDN keeps an explicit public, s-maxage header", () => {
-    expect(source("src/app/[locale]/events/[slug]/share-image/route.ts")).toMatch(/"public, max-age=\d+, s-maxage=\d+, stale-while-revalidate=\d+"/);
     expect(readFileSync(path.join(ROOT, "next.config.ts"), "utf8")).toMatch(/source: "\/sitemap\.xml", headers: \[\{ key: "Cache-Control", value: "public, max-age=0, s-maxage=\d+, stale-while-revalidate=\d+" \}\]/);
   });
 });

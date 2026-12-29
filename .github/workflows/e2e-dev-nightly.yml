@@ -54,21 +54,23 @@ jobs:
       APP_ENV: test
       DATABASE_URL: postgres://brasov_runners:local_only_not_a_secret@localhost:5432/brasov_runners
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: qa
-      - run: corepack enable
-      - uses: actions/setup-node@v4
+      - run: npm install --global corepack@0.37.0 && corepack enable
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: yarn
+      # Node 25 and later ship without Corepack: install the pinned one into the Node selected above.
+      - run: npm install --global corepack@0.37.0 && corepack enable
       - run: yarn install --immutable
 
       # The same Chromium cache as docs-check's e2e job (§276).
       - name: Playwright's version, for the cache key
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: pw-cache
         with:
           path: ~/.cache/ms-playwright
@@ -88,7 +90,7 @@ jobs:
       - run: yarn test:e2e:dev --retries=0
 
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-dev-report
           path: |

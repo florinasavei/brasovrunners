@@ -4,20 +4,23 @@ import PDFDocument from "pdfkit";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { LOGO_FORMATS, logoFileName, logoFiles, logoVariants, posterFileName, STICKER_SHEET_KEYS, stickerFileName } from "@/modules/pr-kit/domain/kit";
+import { LOGO_FORMATS, logoFileName, logoFiles, logoGrounds, logoVariants, partVariants, posterFileName, STICKER_SHEET_KEYS, stickerFileName, V1_LOGO_FILES } from "@/modules/pr-kit/domain/kit";
 import type { StaffRole } from "@/modules/staff-identity/domain/roles";
 import type { AdminTab } from "@/modules/staff-identity/ui/AdminTabs";
-import { CLUB_HASHTAGS, CLUB_SLUG } from "@/theme/brand";
+import { CLUB_HASHTAGS, CLUB_SLUG, LOGO_PARTS, PALETTE } from "@/theme/brand";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
  * BR-REQ-060-01, §1015 — «PR Kit» (the owner, 2026-11-20: «also put them in the backoffice website and call it "PR Kit" so we
- * can download it at any time, even the volunteers can do that»), through the real page, the real shell and the real routes:
+ * can download it at any time»), through the real page, the real shell and the real routes — since §1097 the Organizer's and
+ * the Administrators' alone (the owner, 2026-12-09: «Volunteers should not be able to see the PR kit, just the admins and
+ * organizers»), and since §1098 the club's new logo in the open, the one before it folded as «V1»:
  *
- * - «PR Kit» stands in the top bar of every backoffice role — the «Voluntar» too — just before «Ghid», wearing its glyph;
- * - the page lists the kit for a «Voluntar» and for an Administrator alike: six logo tiles with an SVG, a PNG and a PDF each,
+ * - «PR Kit» stands in the top bar of the Organizer and the Administrators just before «Ghid», wearing its glyph; the
+ *   «Voluntar», the «Redactor» and «Tehnic» have no such tab, no page and no file;
+ * - the page lists the kit for the Organizer and for an Administrator alike: six logo tiles with an SVG, a PNG and a PDF each,
  *   the six sticker sheets, the YouTube poster — or, with no `CLUB_YOUTUBE_URL`, the one line saying where it is set — and
  *   the club's colour as hex and RGB; a club member (no staff role) is not found;
  * - every route refuses on the server: no session is `UNAUTHENTICATED` (401), a role that may not or a colleague who owes the
@@ -25,7 +28,9 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
  * - every file is an attachment named from the club's slug, `private, no-store`; each PDF is a pdfkit file of one page; the
  *   SVGs and PNGs are the kit's committed files byte for byte; the code stickers print the site's address from
  *   `APP_BASE_URL` without its scheme; the poster's words are the catalogue's in the asked language, and there is no poster
- *   while the club's YouTube address is not set.
+ *   while the club's YouTube address is not set;
+ * - the logo before it folds below as «Logo V1 — învechit», its files saved as they lie; the stickers and the poster draw today's
+ *   logo with its own lines, the white one on the club's colour keeping the accents the club approved.
  */
 const state = vi.hoisted(() => ({
   db: undefined as unknown,
@@ -89,7 +94,9 @@ const { default: BackofficeShell } = await import("@/modules/staff-identity/ui/B
 const { default: AdminTabs } = await import("@/modules/staff-identity/ui/AdminTabs");
 
 const ROOT = path.resolve(__dirname, "../../..");
-const BACKOFFICE_ROLES: StaffRole[] = ["CONTRIBUTOR", "COPYWRITER", "MODERATOR", "DEV", "ADMIN", "SUPERADMIN"];
+/** The roles that open «PR Kit» (§1097), and the backoffice roles that do not. */
+const KIT_ROLES: StaffRole[] = ["MODERATOR", "ADMIN", "SUPERADMIN"];
+const NOT_KIT_ROLES: StaffRole[] = ["CONTRIBUTOR", "COPYWRITER", "DEV"];
 const CHANNEL = "https://www.youtube.com/@example-club";
 
 let db: TestDatabase;
@@ -102,7 +109,7 @@ beforeAll(async () => {
 afterAll(async () => close());
 beforeEach(async () => {
   await resetTables(db);
-  state.actor = actor("CONTRIBUTOR");
+  state.actor = actor("MODERATOR");
   state.refusal = null;
   state.youtube = undefined;
   state.locale = "ro";
@@ -174,8 +181,8 @@ async function pageHtml(locale: "ro" | "en" = "ro"): Promise<string> {
   return renderToStaticMarkup(tree).replace(/<style\b[\s\S]*?<\/style>/g, "");
 }
 
-describe("BR-REQ-060-01 §1015 «PR Kit» in the top bar, for every backoffice role", () => {
-  for (const role of BACKOFFICE_ROLES) {
+describe("BR-REQ-060-01 §1015 «PR Kit» in the top bar, for the Organizer and the Administrators (§1097)", () => {
+  for (const role of KIT_ROLES) {
     it(`${role}: «PR Kit» just before «Ghid», to /admin/pr-kit`, async () => {
       const tabs = await tabsFor(role);
       const sections = tabs.map((tab) => tab.section);
@@ -184,9 +191,15 @@ describe("BR-REQ-060-01 §1015 «PR Kit» in the top bar, for every backoffice r
     });
   }
 
-  it("a «Voluntar»'s bar is the desk, the PR Kit and the guide, and the tab wears its glyph", async () => {
-    const tabs = await tabsFor("CONTRIBUTOR");
-    expect(tabs.map((tab) => tab.label)).toEqual([ro.Admin.nav.checkin, ro.Admin.nav.prKit, ro.Admin.nav.guide]);
+  for (const role of NOT_KIT_ROLES) {
+    it(`${role}: no «PR Kit» in the bar`, async () => {
+      expect((await tabsFor(role)).map((tab) => tab.section)).not.toContain("prKit");
+    });
+  }
+
+  it("a «Voluntar»'s bar is the desk and the guide; the Organizer's tab wears its glyph", async () => {
+    expect((await tabsFor("CONTRIBUTOR")).map((tab) => tab.label)).toEqual([ro.Admin.nav.checkin, ro.Admin.nav.guide]);
+    const tabs = await tabsFor("MODERATOR");
     const html = renderToStaticMarkup(createElement(AdminTabs, { items: tabs.filter((tab) => tab.section === "prKit") }));
     expect(html).toContain('href="/ro/admin/pr-kit"');
     expect(html).toContain('data-testid="StyleIcon"');
@@ -199,22 +212,36 @@ describe("BR-REQ-060-01 §1015 «PR Kit» in the top bar, for every backoffice r
 });
 
 describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
-  for (const role of ["CONTRIBUTOR", "ADMIN"] as const) {
+  for (const role of ["MODERATOR", "ADMIN"] as const) {
     it(`${role}: lists the logo in two shapes and three inks, the six sheets, the poster and the colour`, async () => {
       state.actor = actor(role);
       state.youtube = CHANNEL;
       const html = await pageHtml();
-      expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(6);
-      for (const { shape, ink } of logoVariants()) {
-        expect(html).toContain(`src="/brand/kit/${logoFileName(shape, ink, "svg")}"`);
-        for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format)}"`);
+      // Six of today's logo, six of the one before it in the fold (§1098), and the lockup's parts in three inks each (§1119).
+      expect(html.match(/data-testid="pr-kit-logo-tile"/g)).toHaveLength(12 + 3 * LOGO_PARTS.length);
+      expect(LOGO_PARTS.map(({ key }) => key)).toEqual(["runners", "runner-man", "runner-woman", "mountains", "wordmark"]);
+      for (const { shape, ink } of partVariants()) {
+        const ground = logoGrounds(ink).includes("primary") ? "primary" : "none";
+        for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format, undefined, ground)}"`);
       }
-      // §1046: the two white tiles carry the tick, unticked on arrival — transparent files, the picture on the checkerboard.
-      expect(html.match(/data-testid="pr-kit-logo-ground"/g)).toHaveLength(2);
-      expect(html.match(/data-ink="white" data-ground="none"/g)).toHaveLength(2);
+      for (const { shape, ink } of logoVariants()) {
+        // Each tile as it arrives: a tile with the tick on the club's colour (§1100), its `-on-primary` picture and files.
+        const ground = logoGrounds(ink).includes("primary") ? "primary" : "none";
+        expect(html).toContain(`src="/brand/kit/${logoFileName(shape, ink, "svg", undefined, ground)}"`);
+        for (const format of LOGO_FORMATS) expect(html).toContain(`href="/api/admin/pr-kit/logo/${logoFileName(shape, ink, format, undefined, ground)}"`);
+      }
+      // §1046: the two white tiles carry the tick — ticked on arrival since §1100 (the owner, 2026-12-10: «vreau sa fie bifat cu
+      // fundal»), today's logo, its parts (§1119) and V1's alike: the picture and the files on the colour; unticked, the transparent ones.
+      expect(html.match(/data-testid="pr-kit-logo-ground"/g)).toHaveLength(4 + LOGO_PARTS.length);
+      // §1120: every tile of today's logo and its parts but the black's has «Monocrom», unticked on arrival — V1's none.
+      expect(html.match(/data-testid="pr-kit-logo-mono"/g)).toHaveLength(2 * (2 + LOGO_PARTS.length));
+      expect(html).not.toContain('data-style="mono"');
+      expect(html).toContain(ro.Admin.prKit.logo.mono);
+      expect(html.match(/data-ink="white" data-ground="primary"/g)).toHaveLength(4 + LOGO_PARTS.length);
+      expect(html).not.toContain('data-ink="white" data-ground="none"');
+      expect(html.match(/<input(?=[^>]*data-testid="pr-kit-logo-ground")(?=[^>]*\schecked="")[^>]*>/g)).toHaveLength(4 + LOGO_PARTS.length);
       expect(html.match(/<label\b/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
       expect(html).toContain(ro.Admin.prKit.logo.onPrimary);
-      expect(html).not.toContain("-on-primary");
       expect(html.match(/data-testid="pr-kit-sheet"/g)).toHaveLength(6);
       for (const sheet of STICKER_SHEET_KEYS) expect(html).toContain(`href="/api/admin/pr-kit/stickers/${sheet}"`);
       for (const words of Object.values(ro.Admin.prKit.stickers.sheet)) expect(html).toContain(words);
@@ -222,12 +249,17 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
       expect(html).toContain('href="/api/admin/pr-kit/poster?locale=ro"');
       expect(html).toContain(ro.Admin.prKit.poster.codeTo.replace("{address}", "youtube.com/@example-club"));
       expect(html).not.toContain('data-testid="pr-kit-poster-unset"');
-      expect(html).toContain("HEX #0000FF");
-      expect(html).toContain("RGB 0, 0, 255");
+      expect(html).toContain("HEX #0039CA");
+      expect(html).toContain("RGB 0, 57, 202");
       expect(html).toContain(ro.Admin.prKit.colours.paper);
+      // The Facebook cover: drawn in the browser at its full size, with the margin's slider and its PNG button (no route).
+      expect(html).toContain('data-testid="pr-kit-cover-maker"');
+      expect(html).toMatch(/<canvas[^>]*width="1640"[^>]*height="624"/);
+      expect(html).toContain(ro.Admin.prKit.cover.title);
+      expect(html).toContain(ro.Admin.prKit.cover.margin);
       // Every download is a link a thumb can hit.
       const links = html.match(/<a\b[^>]*href="\/api\/admin\/pr-kit\/[^"]+"[^>]*>/g) ?? [];
-      expect(links).toHaveLength(6 * 3 + 6 + 1);
+      expect(links).toHaveLength(6 * 3 + 6 + 1 + LOGO_PARTS.length * 3 * 3);
     });
   }
 
@@ -241,20 +273,49 @@ describe("BR-REQ-060-01 §1015 the «PR Kit» page", () => {
   it("speaks English on the English page", async () => {
     state.youtube = CHANNEL;
     const html = await pageHtml("en");
-    expect(html).toContain(en.Admin.prKit.logo.shape.mountains);
+    expect(html).toContain(en.Admin.prKit.logo.shape.emblem);
+    expect(html).toContain(en.Admin.prKit.logo.v1Title);
     expect(html).toContain('href="/api/admin/pr-kit/poster?locale=en"');
   });
 
-  it("is not found for a club member, and asks for a staff session before anything", async () => {
-    state.actor = actor("MEMBER");
-    await expect(pageHtml()).rejects.toThrow("NOT_FOUND");
+  it("§1098 folds the logo before it as «Logo V1 — învechit»: its SVG and PNG saved as «…-v1-…», no PDF, no upload", async () => {
+    state.actor = actor("ADMIN");
+    const html = await pageHtml();
+    expect(html).toContain('data-testid="pr-kit-logo-v1"');
+    expect(html).toContain(ro.Admin.prKit.logo.v1Title);
+    for (const file of V1_LOGO_FILES) {
+      for (const format of ["svg", "png"] as const) expect(readFileSync(path.join(ROOT, "public/brand/kit-v1", file[format])).length, file[format]).toBeGreaterThan(0);
+    }
+    // Each tile as it arrives: a white one ticked, on its own colour (§1100).
+    const arriving = V1_LOGO_FILES.filter(({ ground }) => ground === "none").map(
+      (file) => V1_LOGO_FILES.find((other) => other.word === file.word && other.ink === file.ink && other.ground === "primary") ?? file,
+    );
+    expect(arriving.filter(({ ground }) => ground === "primary")).toHaveLength(2);
+    for (const file of arriving) {
+      expect(html).toContain(`src="/brand/kit-v1/${file.svg}"`);
+      for (const format of ["svg", "png"] as const) {
+        const [name, saved] = [file[format], file.saveAs[format]];
+        expect(html).toMatch(new RegExp(`href="/brand/kit-v1/${name}"[^>]*download="${saved}"|download="${saved}"[^>]*href="/brand/kit-v1/${name}"`));
+      }
+    }
+    expect(html).not.toContain("logo-archive");
+    // The one file input is the watermark's (§1115), read in the browser and never sent; nothing uploads a logo.
+    expect(html.match(/type="file"/g)).toHaveLength(1);
+    expect(html).toMatch(/<input[^>]*type="file"[^>]*data-testid="pr-kit-watermark-file"/);
+  });
+
+  it("is not found for a club member, the «Voluntar», the «Redactor» and «Tehnic», and asks for a staff session before anything", async () => {
+    for (const role of ["MEMBER", ...NOT_KIT_ROLES] as const) {
+      state.actor = actor(role);
+      await expect(pageHtml(), role).rejects.toThrow("NOT_FOUND");
+    }
     state.actor = undefined;
     await expect(pageHtml()).rejects.toThrow("no staff session");
   });
 });
 
 describe("BR-REQ-060-01 §1015 the routes refuse on the server", () => {
-  const every = () => [logo(logoFileName("lockup", "primary", "svg")), logo(logoFileName("mountains", "white", "pdf")), stickers("qr-12"), poster()];
+  const every = () => [logo(logoFileName("lockup", "primary", "svg")), logo(logoFileName("emblem", "white", "pdf")), stickers("qr-12"), poster()];
 
   it("without a staff session: UNAUTHENTICATED, 401", async () => {
     state.actor = undefined;
@@ -272,12 +333,23 @@ describe("BR-REQ-060-01 §1015 the routes refuse on the server", () => {
       expect(response.status).toBe(403);
       expect(await response.json()).toEqual({ error: "FORBIDDEN" });
     }
-    state.actor = actor("CONTRIBUTOR");
+    state.actor = actor("MODERATOR");
     state.refusal = "FORBIDDEN";
     for (const response of await Promise.all(every())) expect(response.status).toBe(403);
   });
 
-  for (const role of BACKOFFICE_ROLES) {
+  for (const role of NOT_KIT_ROLES) {
+    it(`refuses a ${role} every file: FORBIDDEN, 403 (§1097)`, async () => {
+      state.actor = actor(role);
+      state.youtube = CHANNEL;
+      for (const response of await Promise.all(every())) {
+        expect(response.status).toBe(403);
+        expect(await response.json()).toEqual({ error: "FORBIDDEN" });
+      }
+    });
+  }
+
+  for (const role of KIT_ROLES) {
     it(`lets a ${role} download`, async () => {
       state.actor = actor(role);
       expect((await stickers("logo-24")).status).toBe(200);
@@ -290,7 +362,10 @@ describe("BR-REQ-060-01 §1015 the routes refuse on the server", () => {
   });
 
   it("finds nothing under any other name", async () => {
-    for (const name of ["logo.svg", "..%2F..%2Fclub%2Fclub.json", `${CLUB_SLUG}-logo-red.svg`]) expect((await logo(name)).status).toBe(404);
+    // The «V1» files are public files, never this route's (§1098).
+    for (const name of ["logo.svg", "..%2F..%2Fclub%2Fclub.json", `${CLUB_SLUG}-logo-red.svg`, `${CLUB_SLUG}-mountains-red.svg`, `${CLUB_SLUG}-hills-primary.svg`, `${CLUB_SLUG}-v1-logo-primary.svg`]) {
+      expect((await logo(name)).status).toBe(404);
+    }
     for (const sheet of ["qr-99", "", "__proto__"]) expect((await stickers(sheet)).status).toBe(404);
   });
 });
@@ -381,5 +456,28 @@ describe("§1015 the files", () => {
   it("refuses a language the site does not speak", async () => {
     state.youtube = CHANNEL;
     expect((await poster("fr")).status).toBe(400);
+  });
+});
+
+describe("§1098 the stickers and the poster draw today's logo, its own lines", () => {
+  it("fills the sheet on colour with the club's primary and keeps the white logo's own black accents; the paper sheets and the poster in its blue", async () => {
+    state.youtube = CHANNEL;
+    const fills = vi.spyOn(PDFDocument.prototype, "fill");
+    const strokes = vi.spyOn(PDFDocument.prototype, "stroke");
+    try {
+      await (await stickers("logo-12-primary")).arrayBuffer();
+      expect(fills.mock.calls[0]?.[0]).toBe(PALETTE.primary);
+      expect(fills.mock.calls.map((call) => call[0])).toContain("#ffffff");
+      expect(strokes.mock.calls.map((call) => call[0])).toContain("#000000");
+      fills.mockClear();
+      await (await stickers("qr-12")).arrayBuffer();
+      expect(fills.mock.calls.map((call) => call[0])).toContain(PALETTE.primary);
+      fills.mockClear();
+      await (await poster()).arrayBuffer();
+      expect(fills.mock.calls.map((call) => call[0])).toContain(PALETTE.primary);
+    } finally {
+      fills.mockRestore();
+      strokes.mockRestore();
+    }
   });
 });

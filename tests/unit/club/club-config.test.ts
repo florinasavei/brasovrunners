@@ -6,7 +6,7 @@ import { CLUB } from "@/club/config";
 import type { ClubConfig, ClubGuardWords, ClubWords } from "@/club/schema";
 import { CLUB_COUNTY, CLUB_COUNTY_CODE, CLUB_LOCALITY, HOME_COUNTRY, HOME_COUNTRY_NAME, ID_DOCUMENT_EXAMPLE } from "@/modules/events/domain/place";
 import { CLUB_TIME_ZONE, ZONE_WORDS } from "@/i18n/dates";
-import { CLUB_HASHTAGS, CLUB_NAME, CLUB_SHORT_FORMS, CLUB_SHORT_NAME, CLUB_SLUG, LOGO, SAFETY_PROGRAMME, WORDMARK } from "@/theme/brand";
+import { CLUB_HASHTAGS, CLUB_NAME, CLUB_SHORT_FORMS, CLUB_SHORT_NAME, CLUB_SLUG, LOGO, PREVIOUS_LOGO_KIT, SAFETY_PROGRAMME, WORDMARK } from "@/theme/brand";
 
 /**
  * BR-REQ-101-01 (§882): `club/club.json` is validated here rather than by a schema in the application.
@@ -128,7 +128,9 @@ describe("BR-REQ-101-01: club/club.json is a club the platform can run (§882)",
       SAFETY_PROGRAMME: CLUB.safetyProgramme,
     });
     expect(CLUB_SHORT_FORMS).toEqual({ city: "bv", nicknames: ["bvr"] });
-    expect(LOGO).toEqual(CLUB.logo);
+    // The two drawings; the folder of the logo before them (§1098) is its own constant, null for a club that never had one.
+    expect(LOGO).toEqual({ lockup: CLUB.logo.lockup, mark: CLUB.logo.mark });
+    expect(PREVIOUS_LOGO_KIT).toBe(CLUB.logo.previousKit ?? null);
     expect({ CLUB_LOCALITY, CLUB_COUNTY, CLUB_COUNTY_CODE, HOME_COUNTRY, HOME_COUNTRY_NAME, ID_DOCUMENT_EXAMPLE }).toEqual({
       CLUB_LOCALITY: "Brașov",
       CLUB_COUNTY: "Brașov",

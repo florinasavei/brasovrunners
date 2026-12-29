@@ -84,6 +84,8 @@ export type TaskId =
   | "raffleNotice"
   | "teamAgreement"
   | "gmailFallbackNotice"
+  | "adMeasurementNotice"
+  | "siteVisitsNotice"
   | "refusalTerms"
   | "teamPageNotice"
   | "raceDeclarations"
@@ -150,6 +152,8 @@ export const TASK_KIND: Record<TaskId, TaskKind> = {
   raffleNotice: "text",
   teamAgreement: "text",
   gmailFallbackNotice: "text",
+  adMeasurementNotice: "text",
+  siteVisitsNotice: "text",
   refusalTerms: "text",
   teamPageNotice: "text",
   raceDeclarations: "text",
@@ -422,6 +426,20 @@ export type OwnerTaskInputs = {
    */
   gmailFallbackDescribed: boolean;
   /**
+   * Is the club's Google Ads tag set on this deployment (§1111, `GOOGLE_ADS_TAG_ID`), and does the notice in force, in every
+   * language, describe its measurement and, since §1117, the group run's declaration as a conversion
+   * (`noticeDescribesAdGroupRunDeclaration`)? Until the measurement is described the consent banner is not drawn and the ads count
+   * no registration; until the declaration is, a signed declaration counts nothing.
+   */
+  adTagConfigured: boolean;
+  adMeasurementDescribed: boolean;
+  /**
+   * Is this deployment's Application Insights set (§1126, `APPLICATIONINSIGHTS_CONNECTION_STRING`), and does the notice in force, in
+   * every language, describe the counting of the site's visits (`noticeDescribesSiteVisits`)? Until it does no page is counted.
+   */
+  siteVisitsConfigured: boolean;
+  siteVisitsDescribed: boolean;
+  /**
    * Do the terms in force, in every language, carry the club's right to refuse a registration on
    * objective grounds (§636, §618, `termsDescribeRefusal`)? Until they do, the form's express box and
    * the fold «Cum funcționează înscrierea» say nothing of a refusal.
@@ -589,6 +607,11 @@ export type OwnerTaskInputs = {
    * step either way — set a limit, or find out why it could not be checked — so both are `open`.
    */
   neonQuota: { quotaCuHours: number | null; usedCuHours: number } | null;
+  /**
+   * Does the site run on Azure (§1149)? Vercel's figures and Neon's limits are then nobody's to set up: the hosting and the database are
+   * the credit's, on «Setări» → «Costuri», and the two rows are not on the list.
+   */
+  onAzure?: boolean;
   /**
    * How many of the club's own mailboxes refused its emails in the last thirty days and still ask for
    * something (§671, `clubMailboxesToFix`): red while any does. Absent where the page did not read it.
@@ -886,6 +909,27 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
       owner: "club",
       state: input.gmailFallbackDescribed ? "done" : "open",
     });
+    /*
+      The club's Google Ads measurement (§1111), the same shape: open while the tag is set and the notice in force is silent —
+      the banner is not drawn and nothing loads from Google, so nothing is refused and nobody is tracked —, done by itself the
+      day a notice naming `{{adMeasurement}}` takes effect, and absent while there is no tag and no such notice.
+    */
+    if (input.adTagConfigured || input.adMeasurementDescribed) {
+      push("adMeasurementNotice", {
+        owner: "club",
+        state: input.adMeasurementDescribed ? "done" : "open",
+      });
+    }
+    /*
+      The site's visits (§1126), the same shape again: open while the resource is set and the notice in force is silent — no page is
+      counted meanwhile —, done by itself the day a notice naming `{{siteVisits}}` takes effect, and absent without either.
+    */
+    if (input.siteVisitsConfigured || input.siteVisitsDescribed) {
+      push("siteVisitsNotice", {
+        owner: "club",
+        state: input.siteVisitsDescribed ? "done" : "open",
+      });
+    }
   }
 
   /*
@@ -1166,8 +1210,8 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
     state: input.declarationArchiveConfigured ? "done" : "open",
   });
 
-  // Built (§101), as far as Vercel's API allows; open until the token exists, never blocking.
-  push("vercelUsage", {
+  // Built (§101), as far as Vercel's API allows; open until the token exists, never blocking. Not where the site runs on Azure.
+  if (!input.onAzure) push("vercelUsage", {
     owner: "club",
     state: input.vercelUsageConfigured ? "done" : "open",
   });
@@ -1263,7 +1307,7 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
     ...(input.unreachableWindow === "clear" ? {} : { text: input.unreachableWindow }),
   });
 
-  push("neonLimits", {
+  if (!input.onAzure) push("neonLimits", {
     owner: "club",
     state: quota === null ? "open" : nearLimit ? "broken" : "done",
     // `broken` needs its own sentence — the default "todo"/"done" pair cannot say "this is
@@ -1276,7 +1320,7 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
     baza de date light long term»). Informational for now and says so: nothing in the system knows a period
     was chosen, so the row stays `open` until the lane that adds the setting turns it off. Never blocking,
     never red — the sweep already deletes on the windows the privacy notice states; what is open is
-    whether to shorten them (`docs/PLATFORM.md` § Keeping Neon and Vercel light, long term).
+    whether to shorten them (`docs/PLATFORM.md` § Keeping the database light, long term).
   */
   push("retentionPeriods", { owner: "club", state: input.retentionPeriodsDecided ? "done" : "open" });
 

@@ -3,11 +3,11 @@
   "Home": {
     "meta": {
       "title": "{club} — group runs in Brașov",
-      "description": "The club's group runs, mountain outings and special events, with the next run and the weather at the start. Always free."
+      "description": "The club's group runs, mountain outings and special events, with the next run and the weather at the start. Free."
     },
     "hero": {
       "headline": "We run together in Brașov",
-      "subline": "Group runs, mountain outings and special events organised by the club — always free. Come to your first run; we'll be waiting."
+      "subline": "Group runs, mountain outings and special events organised by the club — free. Come to your first run; we'll be waiting."
     },
     "special": {
       "intro": "Races, mountain outings and everything that does not repeat every week."
@@ -24,7 +24,11 @@
     }
   },
   "Events": {
-    "intro": "Runs, trail outings and training sessions organised by the club — always free.",
+    "intro": "Runs, trail outings and training sessions organised by the club — free.",
+    "searchResult": {
+      "title": "Free group runs in Brașov",
+      "description": "The running club of Brașov: free group runs every week, mountain outings, cross-country races and competitions. See the calendar and sign up for free."
+    },
     "calendar": {
       "look": {
         "mottoRest": "together in Brașov."
@@ -35,6 +39,9 @@
     "safetyRules": {
       "wildlife": "Animals and weather: follow the organiser's general safety instructions."
     }
+  },
+  "About": {
+    "description": "{club} is a running community in Brașov, Romania: free group runs on road and up Tâmpa, for any pace. See how to join us."
   },
   "Newsletter": {
     "topicHints": {

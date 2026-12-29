@@ -177,6 +177,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
     // this list still has to be edited by a person for a new one to exist.
     expect(Object.keys(routing.pathnames).sort()).toEqual([
       "/",
+      // «Despre noi» (§1063): a platform page with the club's two texts, never one the CMS makes.
+      "/about",
       "/admin",
       // The team's undertaking, where a colleague below the Administrator accepts it (§1006), by hand.
       "/admin/acord",
@@ -219,6 +221,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/admin/gallery/[id]",
       "/admin/gallery/new",
       "/admin/gallery/pictures",
+      // «Poze private» (§1145): the club's originals, read from Azure's list, on one screen by hand.
+      "/admin/gallery/private",
       "/admin/guide",
       "/admin/legal",
       "/admin/legal/[id]",
@@ -226,6 +230,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       // number goes with it, and the phrase to type — a screen, like the event erase one,
       // written here by hand.
       "/admin/legal/[id]/delete",
+      // «Declarații semnate» (§1154): what people signed for the club's races and group runs, one list by hand.
+      "/admin/legal/declaratii",
       // The ticked versions deleted in one press (§532): the same guarded service, by hand.
       "/admin/legal/delete",
       "/admin/legal/new",
@@ -235,6 +241,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/admin/newsletter",
       "/admin/pages",
       "/admin/pages/[id]",
+      // «Despre noi» (§1063): the page's switch and its two texts, one screen by hand.
+      "/admin/pages/about",
       // «Contact» (§442): who reads «Scrie-ne» and the shown address, a standard page since 2026-09-28.
       "/admin/pages/contact",
       // «Întrebări frecvente»'s questions (§525): one screen, written here by hand, like «Echipa»'s.
@@ -242,6 +250,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       // The members' pages (§524): one screen for both texts, by hand.
       "/admin/pages/members",
       "/admin/pages/new",
+      // «Statistici» (§1134): the page's switch and how it looks, one screen by hand.
+      "/admin/pages/statistics",
       // «Echipa»'s cards (§459): one screen, written here by hand.
       "/admin/pages/team",
       // «Unelte» (§926): the page's switch and its tools' ticks, one screen by hand.
@@ -253,6 +263,10 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/admin/registrations/new",
       // Everything held about one person (§322), for an access request: by hand, like the rest.
       "/admin/registrations/person",
+      // «SEO»: Search Console's searches, clicks and pages, read-only.
+      "/admin/seo",
+      // «Vizitatori» (§1126): the visits read back from Application Insights, read-only.
+      "/admin/seo/visits",
       // «Setări» (§516): the club's settings as one row of tabs, each written here by hand — the
       // email page and «Aspect» (§488) moved in, and answer 308 from their old addresses.
       "/admin/settings",
@@ -326,6 +340,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/registrations/mine/[token]",
       "/registrations/resend",
       "/sign-in",
+      // «Statistici» (§1134): the visits' totals for anybody, a platform page with nothing from the CMS.
+      "/statistics",
       // «Echipa» (§459): a platform page like the contact form, never one the CMS makes.
       "/team",
       // «Unelte»: a platform page with nothing from the club, never one the CMS makes.

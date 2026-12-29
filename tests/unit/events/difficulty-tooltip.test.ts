@@ -252,10 +252,11 @@ describe("§528, §563 the editor's «?» explains the whole scale", () => {
   });
 
   it("«Ghid» points to the «?» and never repeats the examples in words of its own", () => {
-    // The Tâmpa example is said once in each catalogue, by the scale's own key.
-    expect(JSON.stringify(ro).match(/Tâmpa/g)?.length).toBe(JSON.stringify(ro).match(/de pe Tâmpa/g)?.length);
-    expect(JSON.stringify(ro).match(/alergarea de pe Tâmpa/g)).toHaveLength(1);
-    expect(JSON.stringify(en).match(/the run up Tâmpa/g)).toHaveLength(1);
+    // The Tâmpa example is said once in the backoffice, by the scale's own key. The public pages may name the hill (§1130).
+    expect(JSON.stringify(ro.Admin).match(/Tâmpa/g)).toHaveLength(1);
+    expect(JSON.stringify(ro.Admin).match(/alergarea de pe Tâmpa/g)).toHaveLength(1);
+    expect(JSON.stringify(en.Admin).match(/Tâmpa/g)).toHaveLength(1);
+    expect(JSON.stringify(en.Admin).match(/the run up Tâmpa/g)).toHaveLength(1);
   });
 
   it("«Ghid» says the same ladder as the pill's tooltip", () => {

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.23-2026-11-24 -->
+<!-- PROJECT_BASELINE: BR-V6.22-2026-12-29 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V5.23-2026-11-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.22-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -59,17 +59,19 @@ Do not create a separate CMS, participant identity provider, backend API, Redis 
 
 ## 2. Ownership and prerequisite accounts
 
-Create resources under Brașov Runners-controlled ownership, not a freelancer's personal account. The domain and DNS live with the club's registrar; hosting is a Brașov Runners-owned Vercel account; R2 remains in Cloudflare.
+Create resources under Brașov Runners-controlled ownership, not a freelancer's personal account. The domain and DNS live with the club's registrar; hosting and the databases are in the club's own Azure, with a Brașov Runners-owned Vercel account as the spare; R2 remains in Cloudflare.
 
 Required:
 
 - GitHub organization or organization-controlled repository;
-- Vercel account (Hobby) with two projects, QA and production;
+- the club's own Azure tenant and subscription, paid from the nonprofit grant: both sites and both
+  databases since December 2026 (§51, `docs/AZURE.md`);
+- Vercel account (Hobby) with two projects, QA and production, the spare since then;
 - a registrar account for the club's domain and its DNS — **ROMARG** holds the `.com`
   (registered 2026-09-16) and edits its DNS; a `.ro` at a ROTLD-accredited registrar a year
   later, both kept (`DECISIONS.md` §55);
 - Cloudflare account for R2 object storage;
-- Neon account, on the Launch usage-based plan since 2026-09-22;
+- Neon account, which held both databases until December 2026, on its Free plan since (§25);
 - Mailgun account/domain;
 - Cloudflare R2;
 - organization password manager;
@@ -97,6 +99,7 @@ Create password-manager records grouped by environment/provider:
 ```text
 Brașov Runners / GitHub
 Brașov Runners / Registrar Domain & DNS
+Brașov Runners / Azure
 Brașov Runners / Vercel QA
 Brașov Runners / Vercel Production
 Brașov Runners / Cloudflare R2
@@ -372,6 +375,11 @@ See §6–8 above for why. What each section asked for, and where it is:
 
 Use separate production boundary, not only schemas in one shared project.
 
+**Overtaken in December 2026: both databases are on Azure**, a server each (`docs/AZURE.md` Part 2), QA's since the 17th and
+production's since the 24th, and a new environment's is made by `yarn infra` (`infra/README.md`). What follows is how they were
+made on Neon, kept for its checklist. There, production's project is locked and only holds the old data, until it is deleted
+by 2027-01-07; QA's is idle; and the account is on its Free plan since 2026-12-24.
+
 ```text
 Neon QA project          exists — AWS Frankfurt (aws-eu-central-1), migrated, seeded (2026-09-04)
 Neon production project  exists — brasov-runners-production (lively-haze-50960748), aws-eu-central-1,
@@ -389,12 +397,10 @@ is about $19.08 per project. Storage and restore history are additional. Re-chec
 [official pricing](https://neon.com/pricing) before budgeting; these figures are observations,
 not a promised vendor contract.
 
-**December 2026 checkpoint, not an automatic change.** The owner may return the account to Free
-after reviewing the Launch invoices and real QA/production usage. Before changing the plan,
-re-check Neon's then-current Free limits and confirm both projects' compute, storage, branches,
-restore needs and production expectations fit them. If the owner chooses Free, update
-BR-REQ-090-07, the diagnostics constants and labels, this section and `docs/PLATFORM.md` in the
-same change; until then Launch remains the active plan.
+**The December 2026 checkpoint is settled by the move.** The question was whether both projects fit
+Neon's Free plan; no site reads them any more, so nothing has to, and the account is on it since
+2026-12-24. The pages follow by a setting, not by code: «Setări» → «Costuri» → «Planul Neon (baza de date)»
+on Free, on both sites, since neither holds a Neon key (§33); the live site's is.
 
 **How it was created, for the next environment.** The Neon CLI authenticates through the browser,
 and a login started from an agent's shell prints a link whose callback port is closed by the time
@@ -431,11 +437,11 @@ Checklist, walked 2026-09-16:
       `APP_BASE_URL`, which the post-migration smoke check reads. `production` has a required
       reviewer and a `main`-only deployment branch policy since 2026-09-16; `qa` has neither, by
       design.
-- [ ] Backup/restore capability documented and tested before launch — Neon's own restore exists;
-      nothing has been rehearsed, and the configured Launch retention window is not recorded here.
-      The steps are `docs/RUNBOOKS.md` § Restoring production from Neon's history; tick this once someone has rehearsed them.
+- [ ] Backup/restore capability documented and tested before launch — since December 2026 Azure
+      brings back any moment of the last 14 days, in a new server; nothing has been rehearsed.
+      The steps are `docs/RUNBOOKS.md` § Restoring production's database; tick this once someone has rehearsed them.
 - [x] No production clone into QA — nothing to clone yet, and no procedure does it.
-- [ ] PostgreSQL majors match — QA and production are both PostgreSQL 18 on Neon; the local
+- [ ] PostgreSQL majors match — QA and production are both PostgreSQL 18, on Azure as on Neon before; the local
       `docker-compose.yml` image is `postgres:17.6-alpine` and PGlite runs its own. Nothing has
       broken on the gap, and it is named so a migration proven only on 17 is not a surprise on 18.
 
@@ -450,8 +456,8 @@ provider-assigned default hostnames; the custom domain is bound at the end of M1
 
 | Project | Production branch | APP_ENV | Current hostname | Final hostname |
 | --- | --- | --- | --- | --- |
-| `brasov-runners-qa` | `qa` | `qa` | `qa.brasovrunners.com` — `APP_BASE_URL` moved to it on 2026-09-17 by `yarn domain:bind qa`, effective on the next QA deployment; `brasov-runners-qa-nu.vercel.app` still serves and is the address the QA job pings, the backstop and a second health monitor must call (§40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19) — on 2026-10-03 the pings in use called the public name | `qa.brasovrunners.com` |
-| `brasov-runners-production` | `main` | `production` | `brasov-runners-production.vercel.app` (created 2026-09-16; stays reachable, and is the address the production job pings, the backstop and a second health monitor must call — §40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19 — on 2026-10-03 the pings in use called the public name) | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
+| `brasov-runners-qa` | `qa` | `qa` | `qa.brasovrunners.com` — `APP_BASE_URL` moved to it on 2026-09-17 by `yarn domain:bind qa`, effective on the next QA deployment; **answered from Azure since 2026-12-23** (§51); `brasov-runners-qa-nu.vercel.app`, the spare's, was until then the address the QA job pings, the backstop and a second health monitor must call (§40, since 2026-10-03; `CLAUDE.md` «Still owed» item 19) — on 2026-10-03 the pings in use called the public name | `qa.brasovrunners.com` |
+| `brasov-runners-production` | `main` | `production` | the final one, **answered from Azure since 2026-12-24** (§51); `brasov-runners-production.vercel.app` (created 2026-09-16), the spare's, which like QA's answers 402 until 23 January 2027 (`docs/AZURE.md` Part 3 § The seat), was until then the address the production job pings, the backstop and a second health monitor must call (§40, since 2026-10-03) — on 2026-10-03 the pings in use called the public name | `brasovrunners.com`, with `www.brasovrunners.com` redirecting to it — bought and bound 2026-09-16, DNS at the registrar since 2026-09-17 (its contact address must stay verified: the 2026-10-03 hold, §40); a year later `brasovrunners.ro` and its `www`, redirecting too, until the club decides otherwise (`DECISIONS.md` §55) |
 
 The QA project's hostname carries a `-nu` suffix Vercel appended because the plain name was
 taken. It is not cosmetic: `APP_BASE_URL` must match it character for character, or the
@@ -459,20 +465,24 @@ sitemap, the canonical tags and every email action link name a host that is not 
 first deployment got this wrong and the sitemap proved it within a minute.
 
 **Registrar and DNS, as they are (2026-09-16) — CURRENT.** Registrar **ROMARG** (registry
-authority OpenSRS), registered 2026-09-16 for one year, renews 2027-09-16. Nameservers
-`ns1`–`ns4.romarg.com`; records are edited in ROMARG's cPanel Zone Editor. Every record the zone
-holds:
+authority OpenSRS), registered 2026-09-16, paid until 2028-09-16 (read there 2026-12-23). Nameservers
+`ns1`–`ns4.romarg.com`; records are edited in ROMARG's cPanel Zone Editor: **Domenii** → **Detalii** →
+**Creare/Administrare zona DNS** → **Administreaza Zona DNS**, never «Sterge zona DNS» beside it → **Zone
+Editor**. The records that say who answers. **Since 2026-12-24 the first two hold other values than the table's:** the `A`
+the address Azure gives for the production app (`az webapp config hostname get-external-ip`, §51, 7) and `www` that app's own
+name. What the table shows for them is Vercel's, the way back (`docs/RUNBOOKS.md` § The live site on Azure, and the way back):
 
 | Name | TTL | Type | Value |
 | --- | ---: | --- | --- |
 | `brasovrunners.com.` | 30 | A | `216.198.79.1` |
 | `www.brasovrunners.com.` | 30 | CNAME | `0b1d9745f650b685.vercel-dns-017.com` |
-| `qa.brasovrunners.com.` | 30 | CNAME | `c3b032cf9c2dea0e.vercel-dns-017.com` |
+| `qa.brasovrunners.com.` | 30 | CNAME | `app-brasovrunners-qa.azurewebsites.net` since 2026-12-23; the way back is `c3b032cf9c2dea0e.vercel-dns-017.com` |
+| `asuid`, `asuid.www`, `asuid.qa` | 30 | TXT | Azure's proof that the names are the club's (§51, 7); they stay |
 
 ROMARG's default records — an FTP host, a `mail` CNAME and an MX — were removed on purpose:
 there is **no MX and no `mail.` record today**, so nothing on the domain receives mail yet. HTTPS
-is issued and renewed by Vercel; nothing is bought or installed at the registrar. FTP is not used.
-Vercel reports both production hostnames configured (`A` and `CNAME`), and `www` answers 308 to
+is issued and renewed by whoever answers the name, Vercel or Azure; nothing is bought or installed at the registrar. FTP is not used.
+Azure holds a certificate of its own for each of the three names since 2026-12-24, and `www` answers 308 to
 the apex.
 
 **The registrant contact and the renewal — since 2026-10-03 (`DECISIONS.md` §659).** On
@@ -494,15 +504,15 @@ control panel and in the contact mailbox, once and after every change:
   Spam** and **Star it**; and one filter per sender — ROMARG's address and the verification
   service's, as they appear on their first email — with the same two ticks. A message that names
   the domain then never lands in spam, whoever sends it.
-- **Auto-renew is on, with a card valid past the renewal date** (2027-09-16). Check the card's
+- **Auto-renew is on, with a card valid past the renewal date** (2028-09-16). Check the card's
   expiry each summer; a refused card at renewal is an expired domain.
-- **The renewal date on both Vercel projects:** `DOMAIN_REGISTERED_ON=2026-09-16` and
-  `DOMAIN_RENEWAL_YEARS=1` (the years paid from registration in total; 2 after the first yearly
-  renewal), in the Production environment, then a redeploy. What the code does with them
+- **The renewal date wherever the site runs** (both Vercel projects and both apps on Azure): `DOMAIN_REGISTERED_ON=2026-09-16` and
+  `DOMAIN_RENEWAL_YEARS=2` (the years paid from registration in total; it was 1 until the domain was paid
+  to 2028), in the Production environment, then a redeploy. What the code does with them
   (`src/modules/diagnostics/domain/domain-renewal.ts`, from configuration and the clock only, never
-  a WHOIS query): the expiry is the registration day plus the years paid — 2027-09-16;
+  a WHOIS query): the expiry is the registration day plus the years paid — 2028-09-16;
   «Sarcini» (`/admin/tasks`) shows the row «Reînnoirea domeniului .com» green until 90 days before,
-  amber from 2027-06-18, red from 2027-08-17 (30 days) and past the day; from that same red day
+  amber from 2028-06-18, red from 2028-08-17 (30 days) and past the day; from that same red day
   `/api/health` — shallow and `?deep=1` alike — answers `degraded` with a 503, so the hourly
   health monitor emails a month before the expiry; «Setări» → «Costuri» shows the expiry with the
   month's costs. Unset, the row says the date is not known and nothing else changes, so nothing
@@ -533,7 +543,9 @@ configuration (`DECISIONS.md` §56). Until a sending domain is verified, product
 
 Two projects rather than one project with preview deployments, so each environment has its
 own environment variables and its own stable hostname. Set the function region to `fra1` on
-both. Verify the exact setting names in the Vercel dashboard when creating them.
+both. Verify the exact setting names in the Vercel dashboard when creating them. **Since 2026-12-17 QA's
+is `dub1`, Dublin**, beside its database on Azure. Production's is still `fra1`: its database went to Warsaw instead, with the
+site itself (`docs/AZURE.md` Part 2 § Production's region), and what is left on Vercel is the spare.
 
 Fill the current hostname column when each application is created, and replace this table
 with the final values once binding is complete.
@@ -548,11 +560,12 @@ copy in memory and never rewrites the file, and the REST API answers 403 to the 
 ```bash
 TEAM=$(node -p "require('./.vercel/project.json').orgId")
 npx vercel api "/v9/projects/brasov-runners-qa?teamId=$TEAM" --raw      # read serverlessFunctionRegion, nodeVersion
-echo '{"serverlessFunctionRegion":"fra1","nodeVersion":"22.x"}' | npx vercel api "/v9/projects/brasov-runners-qa?teamId=$TEAM" -X PATCH --input -
+echo '{"serverlessFunctionRegion":"fra1","nodeVersion":"26.x"}' | npx vercel api "/v9/projects/brasov-runners-qa?teamId=$TEAM" -X PATCH --input -
 ```
 
 It takes effect on the next deployment. The production project was created with `fra1` and Node
-`22.x` from the start, and with an *ignored build step* — `if [ "$VERCEL_ENV" = "production" ];
+`22.x` from the start (`engines.node` in `package.json` overrides the project's Node setting, and says `26.x`
+since 2026-12-09), and with an *ignored build step* — `if [ "$VERCEL_ENV" = "production" ];
 then exit 1; else exit 0; fi` — so it builds `main` and nothing else: a pull-request branch never
 produces a preview deployment on the production project, where it would run with no environment
 variables and therefore `APP_ENV`'s local defaults. On Git Bash, prefix any `vercel api` call with
@@ -595,10 +608,10 @@ Runtime checklist:
 - [ ] Application honors `process.env.PORT`.
 - [ ] Repository pins a Node.js version the host currently supports, verified on the day.
       `.nvmrc` pins the exact patch for developers and CI; `engines.node` states the major
-      only (`22.x`), because a host selects a major and refuses to install when asked for a
+      only (`26.x`), because a host selects a major and refuses to install when asked for a
       patch it does not ship.
 - [ ] `ENABLE_EXPERIMENTAL_COREPACK=1` set in each Vercel project, so `packageManager` is
-      honored and the build uses Yarn 4.18.0 rather than the image's bundled Yarn 1, which
+      honored and the build uses Yarn 4.19.0 rather than the image's bundled Yarn 1, which
       cannot read this repository's lockfile.
 - [ ] No production dependency on Docker.
 - [ ] No durable uploads written to the app filesystem.
@@ -998,9 +1011,9 @@ Providers:
 
 - [x] Separate QA/production Vercel projects — both exist, `fra1`, separate variables, separate
       secrets, separate Git production branches (2026-09-16).
-- [x] Separate QA/production Neon projects — both exist in `aws-eu-central-1`, both migrated
-      by the gated workflow (§25), under Launch since 2026-09-22. The §26 monitor cadences keep
-      usage-based compute cost down; there is no longer a 100-CU-hour suspension.
+- [x] Separate QA/production databases — a server each on Azure since December 2026
+      (`docs/AZURE.md` Part 2), both migrated by the gated workflow; two Neon projects until then
+      (§25). Paid by the hour from the grant, with no ceiling of hours and no suspension.
 - [x] R2 resources — bucket `brasovrunners-media`, one account token, the five variables on
       both Vercel projects (§32, 2026-09-18).
 - [x] Mailgun production domain verified — `mail.brasovrunners.com`, EU region, DKIM 2048,
@@ -1031,11 +1044,11 @@ Operations/privacy:
 - [ ] Retention/deletion policy — erasure exists (BR-REQ-037-06) and the 04:00 sweep deletes on the
       windows the privacy notice states (§322); whether to shorten any of them is the club's decision,
       with the numbers on `/devs` → «Baza de date» (`yarn db:sizes`) and the proposal table in
-      `docs/PLATFORM.md` § Keeping Neon and Vercel light, long term.
+      `docs/PLATFORM.md` § Keeping the database light, long term.
 - [ ] Participant/profile/photo support process — the club.
-- [ ] Backups and restore test — Neon's own restore, not rehearsed (§25). The steps: `docs/RUNBOOKS.md` § Restoring production from Neon's history.
-- [ ] Monitoring/alerts — `/api/health` and `yarn smoke` exist; `/devs` shows the database's
-      CU-hours once `NEON_API_KEY` is set (§33); failure alerting from the pinger to a real
+- [ ] Backups and restore test — Azure's own restore, 14 days, not rehearsed (§25). The steps: `docs/RUNBOOKS.md` § Restoring production's database.
+- [ ] Monitoring/alerts — `/api/health` and `yarn smoke` exist; Azure emails the owner when the live
+      site or its database stops, fails or fills up (`docs/AZURE.md` Part 6); failure alerting from the pinger to a real
       inbox is not confirmed.
 - [x] Production staff sign-in — the "Brasov Runners Production" Zitadel application
       (2026-09-17), `STAFF_AUTH_MODE=provider`, the owner's SUPERADMIN row; verified by the owner
@@ -1043,8 +1056,8 @@ Operations/privacy:
 - [ ] Volunteer accounts for race day — §34; and a rehearsal on QA with test registrations.
 - [ ] Ownership/recovery/handover documented — §2 and §31 exist; the repository, Vercel, Neon,
       Mailgun and Zitadel accounts are the maintainer's personal ones (BR-BUS-101).
-- [x] Domain renewal date and owner recorded — the `.com` at ROMARG, registered 2026-09-16 for
-      one year, renews 2027-09-16, DNS in ROMARG's Zone Editor (§26). The registrar's invoice
+- [x] Domain renewal date and owner recorded — the `.com` at ROMARG, registered 2026-09-16,
+      paid until 2028-09-16, DNS in ROMARG's Zone Editor (§26). The registrar's invoice
       amount is still to be recorded in `docs/PLATFORM.md` § Cost.
 
 ## 31. Freelancer onboarding and offboarding
@@ -1107,6 +1120,10 @@ a custom domain for the bucket (`media.brasovrunners.com` would be the name) —
 only worth it once the `r2.dev` address in the gallery's image URLs bothers somebody.
 
 ## 33. Let `/devs` read the database's consumption from Neon
+
+**Since 2026-12-24 neither site reads Neon** (`docs/AZURE.md` Part 2), and neither has the two variables below, on purpose: with them a
+site would show the month of a database it has left, and slow its jobs by it. This is for a deployment whose database is on Neon;
+the part about Vercel, at the end, is as it was.
 
 Two minutes, optional, read-only (BR-REQ-090-07). Launch bills CU-hours instead of suspending the
 project at Free's former 100-hour allowance, and the figure lives in Neon's console, which no
@@ -1361,9 +1378,9 @@ it "Add" creates the account too and Zitadel sends the password link.
    expiry field here, and the token it makes does not expire — so it is a secret that has to be
    revoked by hand when it is no longer wanted, on the same screen. Copy it — shown once —
    into the password manager, and note there that it has no end date.
-4. Vercel → the production project → Settings → Environment Variables:
-   `ZITADEL_MANAGEMENT_PAT` = the token (Production). The same on the QA project. Redeploy
-   both.
+4. The Azure portal → the production app → Settings → Environment variables:
+   `ZITADEL_MANAGEMENT_PAT` = the token; **Apply** in the dialog, then **Apply** on the page, and the
+   site restarts on its own. The same on the QA app.
 5. Check: Echipa → add yourself with a second address → the alert says two emails are on their
    way, Zitadel's now and ours a minute and a half later, and two mails arrive in that order:
    Zitadel's from `noreply@mail.<club domain>` (Zitadel's SMTP, §35), subject «Invitație la …»
@@ -1452,15 +1469,15 @@ club names — which is why a colleague's Yahoo can be on the list.
    passwords only to accounts with it.
 2. Still under Security → **App passwords** → create one named "Brașov Runners site" → copy
    the 16 characters (shown once) into the password manager.
-3. Vercel → the production project → Settings → Environment Variables (Production):
+3. The Azure portal → the production app → Settings → Environment variables:
    `CONTACT_SMTP_USER` = the club's Gmail address; `CONTACT_SMTP_PASSWORD` = the 16
-   characters (spaces or not, both work). The same on the QA project (a QA message reaches only an address
+   characters (spaces or not, both work). The same on the QA app (a QA message reaches only an address
    `EMAIL_ALLOWLIST` names — since §778 the same rule as for Mailgun — its subject starting with `[QA] ` so it is
    never mistaken for a real question; put a test address there if even that is unwelcome).
    `CONTACT_FORM_TO` is **optional since `DECISIONS.md` §164**: it is the fallback list, read
    only while the club has named nobody in the app, and there is no `CONTACT_CC` variable at
    all. Set it if you want the form to work before anybody opens the backoffice.
-4. Redeploy both projects.
+4. **Apply** in the dialog, then **Apply** on the page, on both apps: each site restarts on its own.
 5. In the app — the part the club owns, and the part that changes without a developer:
    «Pagini» → «Contact» (`/admin/pages/contact#contact-recipients`) → **"Cine primește mesajele de contact"** → **Către** = the mailboxes that
    receive each message, comma-separated; **Copie (Cc)** = anybody who should get a copy and
@@ -1595,7 +1612,7 @@ they were. The club's copy of a runner's message keeps its own mark, `[Copie clu
 | `[voluntari]` | an organizers' notice of a volunteer's sign-up |
 | `[legal]` | the Administrators' digest of legal templates that moved |
 | `[livrare]` | the platform's notices about the email roads: a road is down, a message could not be delivered |
-| `[sistem]` | the platform's alerts: the database unreachable, and back |
+| `[sistem]` | the platform's alerts: the database unreachable, and back; the club's Azure credit (§52) |
 | `[magazin]` | the members' shop: the club's notice of an order |
 | `[echipa]` | a colleague's invitation to the backoffice |
 
@@ -1849,6 +1866,10 @@ nothing here needs a developer.
 
 ## 40. Neon's limits and the monitors' cadence — set 2026-09-23
 
+**Since 2026-12-24 neither site reads Neon** (`docs/AZURE.md` Part 2), so a limit reached there stops nothing of the club's, and Azure's servers
+have none. A database that does not answer: `docs/RUNBOOKS.md` § The database does not answer. **What stays in force here is the monitors'
+table and all that follows it**; the reasons before it are Neon's.
+
 **Why.** The owner, with Neon's billing page open: "$1 in two days — I need to throttle", then
 "QA cheaper, and production capped, not unlimited". Measured the same night from Neon's
 operations log: the bill is **time awake**, not size. Both computes averaged 0.26 CU while awake,
@@ -1884,10 +1905,10 @@ The size ceiling is `PATCH …/projects/<id>/endpoints/<endpoint id>` with
 `default_endpoint_settings` so a recreated compute inherits them.
 
 **The monitors on cron-job.org, as set — read back from the owner's screenshots on
-2026-09-24.** Account time zone `Europe/Bucharest`. The job addresses are each Vercel project's
-own `vercel.app` address (§26's table), on purpose — on 2026-10-03 the pings in use were not, so
-read them back (below); the health monitors call the club's hosts, and since 2026-10-03 a second
-pair calls the `vercel.app` addresses.
+2026-09-24, and in the account on 2026-12-24: the first eight of the table, and no others.** Account time
+zone `Europe/Bucharest`. The job addresses are each site's own address on the host that answers it, Azure
+since December 2026 (below), on purpose — on 2026-10-03 the pings in use were not, so
+read them back; the health monitors call the club's hosts.
 Every job POST carries `Authorization: Bearer <that environment's JOB_SECRET>` (the job's
 *Advanced* tab); the health GETs carry nothing.
 
@@ -1895,7 +1916,7 @@ Every job POST carries `Authorization: Bearer <that environment's JOB_SECRET>` (
 cron-job.org title          request                                          crontab               when
 prod outbox day             POST production …/api/internal/jobs/email-outbox  */15 7-22 * * *       every 15 min, 07:00–22:45
 prod outbox night           POST production …/api/internal/jobs/email-outbox  0 0-6,23 * * *        hourly, 23:00–06:00
-prod maintenance day        POST production …/jobs/registration-maintenance   0,15,30 7-22 * * *    :00 :15 :30, 07:00–22:30 — see below
+prod maintenance day        POST production …/jobs/registration-maintenance   */15 7-22 * * *       every 15 min, 07:00–22:45
 prod maintenance night      POST production …/jobs/registration-maintenance   0 0-1,4-6,23 * * *    hourly, 23:00–06:00, not 02:00 or 03:00
 brasovrunners PROD health   GET  the .com /api/health                         2 0-1,4-23 * * *      hourly at :02, not 02:02 or 03:02
 qa outbox                   POST QA …/api/internal/jobs/email-outbox          0 * * * *             hourly
@@ -1906,7 +1927,8 @@ brasovrunners QA deep       GET  qa. /api/health?deep=1                       2 
 ```
 
 All of them: *notify on failure* after 1 failure, *notify when disabled for too many failures* on,
-responses not saved.
+responses not saved. The two health monitors also write 21 days before the certificate they meet ends
+(set 2026-12-23): Azure renews its own by itself, and this is how the club hears if it did not.
 
 **A long real run is not a failure (`DECISIONS.md` §667).** cron-job.org gives up on a request
 after 30 seconds and reports «Timeout». A job ping that runs for real answers within twenty
@@ -1938,13 +1960,20 @@ brasovrunners PROD origin    GET  https://brasov-runners-production.vercel.app/a
 brasovrunners QA origin      GET  https://brasov-runners-qa-nu.vercel.app/api/health        2 */6 * * *        every six hours, as QA health
 ```
 
+**Since 2026-12-23 QA is answered from Azure, and since 2026-12-24 production, and their addresses went with them**
+(`docs/AZURE.md` Part 3 § Turning a domain, 5): the two QA jobs and GitHub's `QA_APP_BASE_URL` name
+`https://app-brasovrunners-qa.azurewebsites.net` in place of the `vercel.app` address above, and the four production jobs and
+`PRODUCTION_APP_BASE_URL` the same with `app-brasovrunners-production` for the app, with the same paths and the same header. An
+environment's jobs always call the host that answers its domain, at that host's own address. The two «origin» monitors above were
+never made: if they are, they take these addresses too.
+
 1. **The job pings** — every job of the table above, six in all, two endpoints per environment:
    cron-job.org → the job → **Common** → **URL** → the address above; the *Advanced* tab's
    `Authorization: Bearer <that environment's JOB_SECRET>` stays as it is. **Save**, then **Test
    run**: 200. While the name is gone the jobs keep running, and the outage grace — its own
    decision in this release — needs exactly that: its `dns` signal is the maintenance job finding
    the public name gone, which it can only do if something reaches the job by another address.
-2. **The two new health monitors** — *Create cronjob* → the address above, *GET*, no header,
+2. **The two new health monitors** (not made, 2026-12-24) — *Create cronjob* → the address above, *GET*, no header,
    *Custom* schedule as in the table, *notify on failure* after 1 failure and *when disabled*, the
    same as the others. Each is the shallow `/api/health` (§577): it wakes no database and costs one
    function call an hour. **The monitors on the public names stay**: they are the ones that say the
@@ -1954,13 +1983,13 @@ brasovrunners QA origin      GET  https://brasov-runners-qa-nu.vercel.app/api/he
    (once `DOMAIN_REGISTERED_ON` is set) the shallow health answers 503 on every host, and that pair
    is the renewal (§26), not the site.
 3. **The backstop's secrets.** GitHub → the repository → **Settings** → **Secrets and variables**
-   → **Actions** → **Secrets**: `PRODUCTION_APP_BASE_URL` = `https://brasov-runners-production.vercel.app`
-   and `QA_APP_BASE_URL` = `https://brasov-runners-qa-nu.vercel.app`, no trailing slash, beside
-   `PRODUCTION_JOB_SECRET` and `QA_JOB_SECRET` (each that project's `JOB_SECRET`, character for
-   character). **Both base URLs are set; the missing value is `PRODUCTION_JOB_SECRET`**: it is empty,
-   so the production steps print "production is not configured" and poke nothing (run 41206544730
-   printed `JOB_SECRET:` empty). Copy it character for character from the production Vercel
-   project's **Settings** → **Environment Variables** → `JOB_SECRET` (the value the pinger's
+   → **Actions** → **Secrets**: `PRODUCTION_APP_BASE_URL` and `QA_APP_BASE_URL`, each site's own address on
+   Azure (above), no trailing slash, beside
+   `PRODUCTION_JOB_SECRET` and `QA_JOB_SECRET` (each that site's `JOB_SECRET`, character for
+   character). **All four are set**: the run of 2026-12-24 (51520185021) was green for both sites and printed
+   both production jobs' JSON. An empty `PRODUCTION_JOB_SECRET`, as on 2026-11-01, makes the production steps
+   print "production is not configured" and poke nothing (run 41206544730): copy it character for character
+   from the production site's own settings, `JOB_SECRET` (the value the pinger's
    `Authorization: Bearer` carries), never into a file or a message. Verify with **Actions** →
    **scheduled-jobs** → **Run workflow**: the production steps print the two jobs' JSON, and the
    last step, «Verdict», prints the database, the Neon budget and no error. Since §874 the run reads
@@ -2030,14 +2059,9 @@ queued email leaves; `/admin/tasks` → the monitors row says this environment's
 **The setting is per environment:** each database keeps its own, so switching it on QA changes
 nothing on production, and the reverse.
 
-**Two things still open, both the owner's:**
-
-1. **prod maintenance day** reads `0,15,30` — the :45 run is missing (probably a click). It
-   passes the health check (a 30-minute gap against 35), but by day a hold or a waiting-list offer
-   is then released up to 30 minutes late instead of 15, at no saving: tick minute **45** too, so
-   it reads `*/15 7-22 * * *` like the outbox.
-2. On QA, «Setări» → «Costuri» (`/admin/settings/costs#job-cadence`, §516) → „Cât de des verifică site-ul" → **2 ore** (the card is
-   live since BR-V1.70); production stays on „La nevoie".
+**The two things that were still open are done** (read 2026-12-24): **prod maintenance day** has its minute 45, so by day a
+hold or a waiting-list offer is released within 15 minutes, and on QA «Setări» → «Costuri»
+(`/admin/settings/costs#job-cadence`, §516) → „Cât de des verifică site-ul" is on **2 ore**; production stays on „La nevoie".
 
 ## 41. Release from the phone — the token, the variable and the label (once, before a holiday)
 
@@ -2095,7 +2119,7 @@ quota before the 21 November race — an Administrator opens **«Setări» → �
 environment, finds the card **«Planul Vercel (găzduirea)»** under the database's card, chooses
 **Pro**, types the number of **developer seats** (the people who deploy; view-only seats are
 free), writes a note (why, until when) and saves. The day the club drops Pro, the same card goes
-back to **Hobby**. A deployment that never set it reads Hobby, which is what the page said before
+back to **Hobby**: that day was 2026-12-24, so both sites' cards are to say Hobby. A deployment that never set it reads Hobby, which is what the page said before
 the card existed. Each save is audited (`vercel_plan.changed`, with the seats before and after).
 
 Three places read it: the «Cât costă» sentence (per month and per year), the table under it
@@ -2554,9 +2578,10 @@ enter them; **only the Administrator and the Superadministrator make them public
    the list and the results, withdrawn the same way, and the name then leaves the ranking too), that everyone else is
    «Participant #numărul de concurs» without a name — **and so is anyone who registered under an older notice, which said «Rezultate cu
    nume nu publicăm încă», whatever they ticked** (the §421 rule the public list's states already follow: a tick given then agreed to a list,
-   not to a ranking by name) — that the ranking closes with the public list in the same period, and where the data stays (section 7:
-   three years from the race, with its registrations). The lawyer reads, first: the legitimate interest for the unticked rows
-   (art. 6(1)(f)); naming the earlier registrants is **not** a default — it would be the owner's separate decision, asking them by email first.
+   not to a ranking by name) — that the names leave the ranking with the public list, in the same period, while the ranking itself stays on
+   the race's page by race number alone (`{{resultsByNumber}}`, §1153), and where the data stays (section 7: three years from the race,
+   with its registrations). The lawyer reads, first: the legitimate interest for the unticked rows and for the ranking that stays without
+   names (art. 6(1)(f)); naming the earlier registrants is **not** a default — it would be the owner's separate decision, asking them by email first.
    **Approve the terms from the template in the same sitting**: the older terms promised «te vom întreba separat» before a named result,
    and their sentence now says the ranking is published only after the race and only on the notice's terms, naming `{{results}}` too.
    Until a notice **and** terms naming `{{results}}` are in force in **both** languages, ticking «Clasamentul e public pe pagina
@@ -2605,11 +2630,17 @@ enter them; **only the Administrator and the Superadministrator make them public
    the staff's record of their agreement stands (step 3), and otherwise appears as «Participant #număr». **What the event's page shows, and when.** Under «Cine vine» a card **«Clasament»**
    (`#clasament`, open when the page opens) with one row per result: the place, the race number, the name or «Participant #număr», the time (the chip
    time in a line under it, when you typed one) and the category with the place in it; the runners who did not finish come last, with «Abandon»,
-   «Neprezentat» or «Descalificat» and no place. A line says when it was published (the start, when it was ticked before it) and until when it stays on the page (the day and the hour) — the same period as the public
-   list, counted from the end of the race («Setări» → «Termene»). A visitor can tick a category or type part of a race number to narrow the table
+   «Neprezentat» or «Descalificat» and no place. A line says when it was published (the start, when it was ticked before it) and another until when the names stay on the page (the day and the hour) — the same period as the public
+   list, counted from the end of the race («Setări» → «Termene»). **After it the ranking stays, without names** (§1153): every row reads «Participant
+   #număr», with no Strava link and no «Comentariu public», until three years from the race — as long as the privacy notice in force names
+   `{{resultsByNumber}}` beside `{{results}}` in both languages. A notice approved before §1153 says that the whole ranking closes with the list,
+   so under it the card and the chip leave the site then, and «Clasament» in the backoffice says **«Nu mai e pe site»**: approve the notice from
+   the template («Documente legale» → the «GDPR» card → «Regenerează din șablon») and an older race's ranking comes back by itself, by number.
+   A visitor can tick a category or type part of a race number to narrow the table
    (the table shows every row without a script). The card appears **only while all of these hold** — the tick is on, the race has started, the notice and
    the terms in force name `{{results}}` in both languages, **the race's start hour was announced** (a race still saved with «Ora se anunță» has no
-   start for the public pages, so it shows no «Clasament» and no chip, whatever the tick says), **at least one result is saved** and the period has not passed —
+   start for the public pages, so it shows no «Clasament» and no chip, whatever the tick says), **at least one result is saved** and the period has not passed
+   (or the notice in force keeps the ranking by number) —
    and otherwise the page has no heading and no sentence about it at all. On the events listing, a finished race's card wears a **«Clasament»** chip that leads to it. Taking the tick off removes both at once.
    Not built, to be decided later: an email to each runner with their result, result columns in the registrations Excel, and a timing provider.
    **The race's editor reminds you:** once the race is over and the results are not public, its «De făcut pentru pagina evenimentului» lists
@@ -2703,7 +2734,7 @@ turns on event by event. Three steps are the club's: the notice (1), the tick (2
    any other mode writes it off. A weekly run's tick travels with the series (a «de acum încolo» save carries it to the later dates, a new
    date copies it), «Duplică» keeps it, and the event's JSON file writes it **only when it is on** (a file without it reads «off», and an older
    release still reads every file that has it off). **The answers themselves are never carried** by a duplicate, a repeat or a file.
-3. **What a visitor sees.** On the event's page, where the registration card would stand, a fold **«Confirmă prezența (opțional)»** (`#vin`; named «Vii?» before §825, and «Vii?» is still the name of the day-before email question, step 7), closed like «Condiții de participare» with «Confirmă prezența (opțional) · N vin» (or «… · Tu vii ✓ · N vin», «… · Fii primul care confirmă» at zero) on its line; opened, it holds the sentence «Nu e o înscriere: ne ajută să știm câți venim.», the address, an optional
+3. **What a visitor sees.** On the event's page, where the registration card would stand, a fold **«Confirmă prezența»** (`#vin`; named «Vii?» before §825, and «Vii?» is still the name of the day-before email question, step 7), closed like «Condiții de participare» with «Confirmă prezența · N vin» (or «… · Tu vii ✓ · N vin», «… · Fii primul care confirmă» at zero) on its line; opened, it holds the sentence «Nu e o înscriere: ne ajută să știm câți venim.», the address, an optional
    name, the tick «Vreau să apar cu numele» and the button **«Vin!»** (the same honeypot, timing check and Turnstile as the «Anunță-mă» box). The
    page says one sentence whatever the address meant — «Ți-am trimis un email: apasă „Da, vin” ca să te numărăm.» — and the email brings the event's
    facts, the day as a calendar file, **«Da, vin»** and, under it, **«Nu vin»**. The buttons open `/vin/<link>` (`/en/coming/<link>`), whose GET only
@@ -2716,7 +2747,7 @@ turns on event by event. Three steps are the club's: the notice (1), the tick (2
    **The name, any time (§827).** Once counted, a person shows or hides their name from the tick **«Numele meu apare la „Cine vine”»** — on «Tu vii ✓» in that remembered browser, in the members' zone's row, or on the page of the «Nu mai vin» link in the email (a POST that does not spend the link, so «Nu mai vin» still works from it); the notice's paragraph says so, and approving it again from the template (step 7's click) carries the sentence. **A lawyer reads that paragraph's «Debifat, numele rămâne în răspuns» first**: unticking hides the name but keeps it stored in the answer (so ticking again brings it back), until «Nu mai vin» deletes the answer or the 30-day sweep does — whether a name may be kept after the consent to show it is withdrawn (GDPR art. 17(1)(b)) is the lawyer's question, not decided here; approve the notice from the new template before relying on it. Every door shows the name the tick would publish (the box is prefilled and editable), so a name typed on the page with the tick off is never made public unseen.
    **From a calendar (§815).** For an event that offers the answer, the club's calendar feed, the event's `.ics` file and the file attached to the
    emails say **«Vin! → <the event's page>#vin»** and under it **«N vin până acum»** (nobody yet: «Fii primul care spune că vine.»). Google and Apple make
-   the link tappable, and it lands on the «Confirmă prezența (opțional)» card — one more tap in a remembered browser, an email once in any other. A calendar cannot take the
+   the link tappable, and it lands on the «Confirmă prezența» card — one more tap in a remembered browser, an email once in any other. A calendar cannot take the
    answer itself (a feed subscribed from an address is read-only in Google), so the link is all of it. The feed is made again with every confirmation or
    withdrawal, never at each poll; a file saved earlier keeps the day's number and a link that stays true. On the listing, a single date wears
    **«N vin»** (the people glyph), a 44-pixel link to the same card, once at least one person has confirmed; a series card never does, its dates do.
@@ -2864,3 +2895,232 @@ production. So the club's steps are:
    prima intrare»: `/admin/legal` then shows the template changed and the daily email «Șabloanele textelor legale s-au
    schimbat» names the undertaking — «Regenerează din șablon» on its card, read the draft, «Aprobă și publică» on its own
    page, a lawyer first, as in step 2. Until then the text in force keeps its words while the platform asks at every sign-in.
+
+## 49. Reclamele Google — Google Ad Grants, the consent banner and «Înscriere trimisă»
+
+The club is a verified ONG on Google for Nonprofits (Goodstack), and **Google Ad Grants** gives it free search ads: the account
+never bills — its «Billing» page reads «We don't bill you» — and never asks for a card; a page that asks for one is the wrong
+account. Use only the Ad Grants account (its Customer ID is in the club's own notes, never here); the other accounts the
+same sign-in lists, «Setup in progress», are ordinary paid ones and stay unfinished. Ad Grants requires that the ads count
+registrations, so the site measures one thing — «Înscriere trimisă» — and only for visitors who press «Accept»
+(`DECISIONS.md` §1111). The steps:
+
+1. **The conversion, in Google Ads.** «Goals» → «Conversions» → «New conversion action» → «Website» → set it up by hand:
+   category «Submit lead form», name «Înscriere trimisă», value «Don't use a value», count «One». «Use Google tag» then shows
+   the tag (`AW-` and digits) and the conversion's label.
+2. **The two variables, on the production app** (never QA: a test registration must not count): the Azure portal → the production
+   app → Settings → Environment variables: `GOOGLE_ADS_TAG_ID` and `GOOGLE_ADS_CONVERSION_LABEL`; **Apply** in the dialog, then
+   **Apply** on the page, and the site restarts on its own. A value of the wrong shape counts as unset.
+   With the tag set, `/admin/tasks` shows «Nota de confidențialitate: reclamele Google» until step 3.
+3. **The privacy notice, approved by the club.** `/admin/legal` → the «GDPR» card → «Regenerează din șablon»: section 10
+   gains the paragraph on Google Ads (`{{adMeasurement}}`), and its first sentence no longer says «fără reclame». A lawyer
+   reads it; «Aprobă și publică» in both languages. From that moment the banner appears to every visitor, on every page but
+   the ones an email's link opens, the backoffice and the members' zone; Google's script loads only after «Accept»;
+   «Cookie-uri și reclame» in the footer's fold opens the banner again.
+4. **The campaigns.** Two ad groups at least, two ads each, sitelinks, keywords a runner new to the club types («alergare
+   brasov», «alergare de grup brasov», «cros brasov», «concurs alergare brasov»). Ad Grants caps a click at about $2 unless the
+   bidding is «Maximize conversions», which step 1 makes possible, and keeps an account only while its ads are clicked by at
+   least 5% of those who see them.
+
+## 50. Vizitatorii site-ului — Azure Application Insights, and what «SEO» → «Vizitatori» reads
+
+The site counts its own visits, without cookies and without a number for the reader, and «SEO» → «Vizitatori» shows them: how many now,
+today and yesterday, whether they grew, where they come from and which pages are opened (`DECISIONS.md` §1126). The figures are kept 90
+days in the club's Azure Application Insights, **free, and capped so that it stays free** (`docs/AZURE.md` Part 7, with the commands).
+Until every step below is done nothing breaks: no page is counted, and «Vizitatori» says what is missing. Per environment, QA first:
+
+1. **The two resources**, the workspace with its daily cap and Application Insights over it: `param visits = true` in the environment's file,
+   `yarn infra <environment> --apply` (`infra/README.md`), and the second cap of `docs/AZURE.md` Part 7 § What exists. Once per subscription, and
+   free: `az provider register -n Microsoft.ManagedIdentity`. Then the resource group's list has those two, the identity of step 4 and, within
+   the hour, the action group Azure adds by itself (the same section).
+2. **Where the pages are sent.** Azure Portal → `appi-brasovrunners-qa` → «Overview» → «Connection String», into
+   `APPLICATIONINSIGHTS_CONNECTION_STRING` among the settings of the environment's site on Azure, or on its Vercel project (Production), then a redeploy. It is not a password — it can only
+   add a page view, never read one — but it stays out of the repository like every other value.
+3. **The privacy notice**, the switch: `/admin/legal` → the «GDPR» card → «Regenerează din șablon» → read it → «Aprobă și publică», both
+   languages. Section 10 then says what is counted (`{{siteVisits}}`), and the counting starts by itself. `/admin/tasks` carries «Nota de
+   confidențialitate: numărarea vizitelor» until it is done. The same press on QA, and never `yarn db:seed:legal` there: it would put the sample
+   texts in force over the ones approved by hand.
+4. **Who may read them back**: an identity with no password, for the site alone. Step 1 made it, with its one right, and the site on Azure carries it;
+   Vercel's has to be trusted by hand, but never by production's identity, which reads the club's Azure billing too (§52). `TEAM` is the Vercel team's slug (the first part of the project's address on vercel.com) and `PROJECT` the
+   project's name; both have to match to the letter. In Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
+
+   ```bash
+   export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+   TEAM=<the team's slug>; PROJECT=<the project's name>
+   az identity federated-credential create -g rg-brasovrunners-qa --identity-name id-brasovrunners-qa-visits -n vercel \
+     --issuer "https://oidc.vercel.com/$TEAM" --audiences "https://vercel.com/$TEAM" \
+     --subject "owner:$TEAM:project:$PROJECT:environment:production"
+   ```
+
+   Then `AZURE_TENANT_ID` (the directory's id) and `AZURE_VISITS_READER_CLIENT_ID` (the identity's `clientId`) on the same Vercel project, and a
+   redeploy. The project needs Settings → Security → «OIDC Federation» on, with the team's own issuer; it is on for both.
+5. **Check it.** Open a public page, wait about four minutes, open «SEO» → «Vizitatori». If it says instead:
+   - «Lipsește cel puțin una: APPLICATIONINSIGHTS_CONNECTION_STRING…» — step 2 or 4, or no redeploy since;
+   - «Vizitele nu se numără încă» — step 3;
+   - «Azure nu lasă încă site-ul să citească» — the role is minutes old, or it was given on another resource;
+   - «Azure nu a răspuns (AADSTS700213)» or another `AADSTS` number — the issuer, the subject or the audience of step 4 differs by a letter.
+6. **«Statistici»**, if the club wants to show some of the totals to anyone (`/ro/statistici`, `DECISIONS.md` §1134). A notice approved before it says
+   that only the organizers and the administrators see the figures, so step 3 once more: the regenerated text names the page (`{{siteStatistics}}`).
+   Then «Pagini» → «Statistici» → «Publică pagina». That screen shows the page before anyone else sees it and says what it still waits for;
+   «Retrage de pe site», there too, takes it off. It reads with step 4's identity carried by the site itself, so only the site on Azure has the page.
+7. **«Orașe și țări»**, the towns and the countries the visits come from (`DECISIONS.md` §1138). A notice approved before it says only that a visit
+   goes on without the reader's address, so step 3 once more: the regenerated text has one paragraph more, «Din ce orașe vin vizitele» (`{{visitPlaces}}`),
+   and names the address beside Microsoft. The looking up starts by itself with the next visit; the first town shows about four minutes later. Azure deletes the address once it has found the place, for as long
+   as «IP masking» stays on: `DisableIpMasking` is `false` in `infra/visits.bicep` and stays so.
+
+**To stop counting**, clear `APPLICATIONINSIGHTS_CONNECTION_STRING` and redeploy: no page sends anything any more, and «Statistici» leaves the site. **What one reader can do**: turn on
+«Global Privacy Control» or «Do Not Track» in the browser, and none of their pages is counted.
+
+## 51. The site's copy on Azure — App Service, and how a release reaches it
+
+The site runs on Azure App Service, which answers the club's names since their DNS records were turned to it (`docs/AZURE.md` Part 3,
+`DECISIONS.md` §1127): QA's, made on 2026-12-22, since 2026-12-23, and production's, made on 2026-12-23, since 2026-12-24 at 07:41, both by
+step 7. Each reads its own database on Azure too, production's since 12:14 that day (`docs/AZURE.md` Part 2). So a release is live once **azure-site**
+is green on its branch (step 5); what Vercel builds from the same commit is the spare, and until 23 January 2027 it builds nothing: its red line on a pull request,
+«Account is blocked.», is that, and no pull request needs it (`docs/AZURE.md` Part 3 § The seat).
+
+**Steps 1, 2, 4 and 5 are one command, `yarn infra <environment> --apply`**, and what it makes is written in `infra/` (`infra/README.md`,
+`DECISIONS.md` §1130); they stay here for their reasons. The rest is run in Git Bash, on the club's own profile (`docs/AZURE.md` § Access):
+
+```bash
+export AZURE_CONFIG_DIR="$(cygpath -m "$HOME/.azure-brasovrunners")" MSYS_NO_PATHCONV=1; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+G=rg-brasovrunners-qa; APP=app-brasovrunners-qa
+```
+
+1. **The server, one for each environment: about €12 a month each from the grant**, from the hour it exists, because one small server's
+   memory does not hold two sites. In Warsaw: this subscription is refused a small one nearer (`docs/AZURE.md` Part 3 § What Azure gives).
+   Once per subscription, and free: `az provider register -n Microsoft.Web`.
+2. **The site on it**: HTTPS alone, always awake, no cookie of Azure's, and no password that could send files to it. Azure asks
+   `/api/build-id` whether it lives, not `/api/health`, which says no for reasons a new server cures nothing of (the domain's renewal, a
+   missing setting), and Azure replaces a server that says no for an hour. Request logs stay off, as Azure leaves them
+   (`az monitor diagnostic-settings list --resource <the site's id>` answers `[]`): the privacy notice says how long the hosting keeps an address.
+3. **Its settings are the environment's Vercel variables** (Production), and one more: `AUTH_TRUST_HOST=true`, or nobody can sign in. With it
+   the team signs in at the club's address and at the server's own, `https://<the app>.azurewebsites.net`, which still answers when the
+   club's name does not (`DECISIONS.md` §1133); Zitadel must know both (`docs/RUNBOOKS.md` § Staff sign-in). **Not `AUTH_URL`**, which the two
+   sites were made with: while it is there, only the address it names can sign anybody in. To change a site over, in this order: a
+   release with §1133 is on it; the server's own address is on the application's two lists in Zitadel; `AUTH_TRUST_HOST=true` is added and `AUTH_URL`
+   deleted; `<each address>/api/auth/providers` names that same address. **QA first**, proved there with a real sign-in at both addresses, and only then
+   production. On a release before §1133 the same change would lock everybody out.
+   The settings are the club's secrets, so the owner sends them: from `.env.local` with the line a session prepares under `.private/`, or
+   in the portal, on the app → Settings → «Environment variables». Never add `ApplicationInsightsAgent_EXTENSION_VERSION`: it starts
+   Microsoft's own monitoring, which is billed. Nor `WEBSITE_RUN_FROM_PACKAGE`. Keep `WEBSITES_CONTAINER_START_TIME_LIMIT=600`, which the command put
+   there: a first start takes up to four minutes, and Azure by itself waits 230 seconds.
+4. **«Vizitatori» there** reads with the identity of §50, carried by the site itself (`param visits`).
+5. **How each release gets there: an identity for GitHub, made only on the owner's word.** It has no password and one right, to change this one
+   app. GitHub signs for it from an environment of its own, `azure-qa`, open to the branch `qa` alone and with no reviewer; production's is
+   `azure-production`, open to `main` alone. The command makes both sides, and a key of the copy's own that seals the forms' actions.
+   Then **the switch**: Settings → Secrets and variables → Actions → Variables → `AZURE_SITES` = `qa`, later `qa main`. From then on each
+   push sends its release (`.github/workflows/azure-site.yml`). **The first one is sent by hand**, once its migration has run: Actions →
+   azure-site → «Run workflow», on the environment's branch, with the tick on, because there is no copy yet to ask which migration the
+   database has. The same tick sends a repair to a copy that does not answer; cancel first a run that is still waiting for it, or the
+   repair stands behind it. A copy that is neither `qa` nor `production` is sent its releases only so, with its name in «copy», its tables first
+   (`infra/README.md`).
+6. **Check it**: `yarn smoke https://<the app>.azurewebsites.net --allow-degraded`; the first start takes two to four minutes.
+7. **The club's name on it, the certificate first** (`docs/AZURE.md` Part 3 § Turning a domain): Vercel told every browser to use HTTPS
+   alone for two years, so a name turned to a server without its certificate is a site nobody can open.
+   - At the registrar, a TXT record `asuid` for the domain itself, `asuid.www`, `asuid.qa`, each with the app's proof:
+     `az webapp show -g $G -n $APP --query customDomainVerificationId -o tsv`.
+   - A certificate proved by DNS, before the turn: Let's Encrypt through `acme.sh` in a container, whose terms the owner accepts. It
+     shows one TXT record `_acme-challenge` for each name. The three names' one is good until 2027-03-23 and nothing renews it: since
+     2026-12-24 none of them shows it any more, each has Azure's own (below).
+   - On the app: `az webapp config hostname add`, `az webapp config ssl upload`, `az webapp config ssl bind --ssl-type SNI`. Then ask Azure's own
+     address for the name (`curl --resolve <name>:443:<Azure's address>`): the club's certificate must answer, about five minutes later.
+   - **GitHub's `azure-<environment>` holds the address too**, and the build tells the search engines to keep nothing at any other. So before the turn:
+     `gh secret set APP_BASE_URL --env azure-<environment>`, the club's address, then the release sent again.
+   - The turn, at the registrar: the CNAME to `<the app>.azurewebsites.net`; for the domain itself, which may not be a CNAME, the A record to
+     the address `az webapp config hostname get-external-ip` gives.
+   - The same day, Azure's free certificate, which it renews by itself: `az webapp config ssl create --hostname <name>`, then `ssl bind` with the new
+     thumbprint. Never `unbind` first. It is issued only to a name that already points at Azure.
+
+**To start the copy afresh**, send the release again (Actions → azure-site → «Run workflow»), never `az webapp restart`: the first leaves no gap,
+the second about a minute and a half of one. **To stop paying for it**: delete the apps, then the plan.
+
+## 52. Creditul Azure — what is left of the grant on «Costuri», and the emails about it
+
+Both sites and both databases are paid from the credit Microsoft gives the club each year. Azure warns nobody when that credit ends: from then on it
+charges the card. So the live site reads the credit itself, once a morning and whenever «Setări» → «Costuri» is opened, shows what is left, what the
+month costs, how long it lasts and when it has to be renewed, and writes to every administrator when something needs doing (`DECISIONS.md` §1136;
+what each email asks for: `docs/RUNBOOKS.md` § An email about the Azure credit). It asks for amounts alone. The live site only: one site watches one
+credit, and QA's page says so. Steps 1 and 2 were done on 2026-12-25, on the owner's word; they are here for the day the site is made again or the
+club's billing account changes. In Git Bash, on the club's own profile (`docs/AZURE.md` § Access), as an owner of the billing profile:
+
+```bash
+export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+ARM=https://management.azure.com; V=api-version=2024-04-01; said() { az "$@" -o tsv | tr -d '\r'; }
+PROFILE=$(said rest --url "$ARM/subscriptions/$AZURE_SUBSCRIPTION_ID/providers/Microsoft.Billing/billingProperty/default?$V" --query properties.billingProfileId)
+WHO=$(said identity show -g rg-brasovrunners-production -n id-brasovrunners-production-visits --query principalId)
+```
+
+1. **The right to read**: the identity of §50 step 4, which the live site carries, becomes a «Billing profile reader». The role can pay, buy and change
+   nothing. It would also open the invoices and the billing contact, which the site never asks for.
+
+   ```bash
+   ROLE="$PROFILE/billingRoleDefinitions/40000000-aaaa-bbbb-cccc-100000000002"; TENANT=$(said account show --query tenantId)
+   az rest --method post --url "$ARM$PROFILE/createBillingRoleAssignment?$V" --headers Content-Type=application/json \
+     --body "{\"principalId\":\"$WHO\",\"principalTenantId\":\"$TENANT\",\"roleDefinitionId\":\"$ROLE\"}"
+   ```
+
+   To take it back, find its name and delete it:
+
+   ```bash
+   NAME=$(said rest --url "$ARM$PROFILE/billingRoleAssignments?$V" --query "value[?properties.principalId=='$WHO'].name | [0]")
+   az rest --method delete --url "$ARM$PROFILE/billingRoleAssignments/$NAME?$V"
+   ```
+2. **Which credit**: `AZURE_BILLING_PROFILE`, the value of `$PROFILE`, among the live app's settings (the app → Settings → «Environment variables»). It is an
+   address and not a password, but it stays out of the repository. The site kept answering while it was added.
+3. **Check it**: «Setări» → «Costuri» on the live site begins with «Azure: mai ai … din credit». A part Azure refused keeps the figure read last, and the
+   card names it with a word:
+   - `unconfigured`: `AZURE_TENANT_ID` or `AZURE_VISITS_READER_CLIENT_ID` is missing (§50, step 4);
+   - `no-identity`: the app carries no identity, which `yarn infra production` says too;
+   - `not-allowed`: step 1 is missing, or minutes old, or the identity was made again and is another one now;
+   - `Azure 429`: too many questions in a short time, the Azure portal's own among them. The next opening of the page asks again;
+   - `TimeoutError`: Azure did not answer within twenty seconds. The next opening asks again;
+   - `AADSTS…`: Microsoft refuses the identity itself; its number says why.
+4. **Every year, the renewal**, from 30 days before the credit's last day, and only by hand: **in 2027 from 5 October to 4 November**. Sign in at
+   nonprofit.microsoft.com with the account that asked for the credit → «Nonprofit grants» → the Azure credit → «Renew Now» → accept. An email from Microsoft confirms it,
+   and the card shows the new last day by the next morning. What is left of the old credit is lost; without a renewal the card pays (`docs/AZURE.md` § The grant).
+
+**To stop reading it**, delete `AZURE_BILLING_PROFILE` from the live app: the card says it is not read here, and no email is sent.
+
+## 53. Pozele pe Azure — the second place for an event's pictures and the galleries
+
+Every picture goes to Cloudflare, free up to 10 GB. Beside an upload in an event's texts, on its cover and in an album, «Unde se păstrează» also
+offers **Azure**, greyed until the steps below are done (`DECISIONS.md` §1142). It is paid from the club's credit: about 2 cents a gigabyte a month, and
+the first 100 GB read by visitors each month are free. **Making it is the owner's yes**, once for each environment.
+
+1. **Say so in the file**: `param pictures = true` in `infra/qa.bicepparam`, later in `infra/production.bicepparam`; commit it.
+2. **Make it**: `yarn infra qa` lists what would be made — a storage account, its container `pictures` and one right for the site's identity — then
+   `yarn infra qa --apply`; production wants `--yes` too. Never beside a release (`infra/README.md`).
+3. **Tell the site**: on the portal, the storage account → «Containers» → `pictures` → «Properties» → «URL». That address goes into the site's own
+   settings on App Service as `AZURE_PICTURES_BASE_URL`. No key and no password: the site writes as the identity it reads the visits with (§50), and
+   anybody may open a picture by its address, never list them.
+4. **Look**: upload a picture into an album with «Azure» chosen; the picture's address begins with the one above. `/admin/network` names both hosts.
+
+**Before pictures of people go there**, the club's privacy notice should say that photographs may be kept on Microsoft Azure too: a new version in
+`/admin/legal`, the club's to approve.
+
+**To stop using it**, never delete `AZURE_PICTURES_BASE_URL` while a picture is there: it is where those pictures are read from. Choosing
+Cloudflare beside an upload is enough. Pictures already stored stay where they are, wherever that is.
+
+## 54. Poze private — the club's originals on Azure, for its Administrators alone
+
+«Galerie» → «Poze private» keeps photographs as they came off the phone or the camera, album by album, so that a post or a poster starts from all
+their pixels (`DECISIONS.md` §1145). Nothing there is on the site: the place is open to nobody, and the site hands a file out only to an
+Administrator who is signed in. About 2 cents a gigabyte a month, from the club's credit. **Production has its place since 2026-12-27**; QA has
+none, and its page says so.
+
+**Before pictures of people go there, approve the privacy notice's new version** in `/admin/legal`: the template now says what is kept, who sees it
+and where it is. The club's to approve, never an AI agent's.
+
+**Another environment**, each the owner's yes:
+
+1. **Say so in the file**, `param privatePhotos = true` in `infra/<name>.bicepparam`, and **make it** as in § 53: `yarn infra <name>` lists a storage
+   account of its own, its container `private-photos` and one right, for the site's identity (§ 50).
+2. **Tell the site**: the container's address («Properties» → «URL») goes into the site's settings on App Service as `AZURE_PRIVATE_PHOTOS_BASE_URL`.
+   It is an address, not a secret: it answers «public access is not permitted» to anybody else, to somebody who guessed a file's name too.
+3. **Look**: `/admin/gallery/private` as an Administrator; upload a picture that shows nobody, download it, delete it.
+
+**One deleted by mistake** can be brought back for seven days, its original and its small copy, each a file of the same name under `originals/` and
+`previews/`. No key opens the account, and an Owner of the subscription manages it without seeing a file, so first give yourself the right for as long
+as it takes: the container → «Access control (IAM)» → «Storage Blob Data Contributor». Then «Show deleted blobs» → the file → «Undelete», and take the
+right back.

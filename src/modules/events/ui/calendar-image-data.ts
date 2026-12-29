@@ -85,6 +85,7 @@ export async function calendarImageProps(
     periods: { month: t("periods.month"), week: t("periods.week") },
     week: t("week"),
     legend: t("legend"),
+    logo: t("logo"),
     download: t("download"),
     share: t("share"),
     close: t("close"),

@@ -12,8 +12,10 @@ import { CLUB_TIME_ZONE, formatDay, formatTime, formatTimeWithSeconds } from "@/
 import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { findEventTitle } from "@/modules/content/events/repository";
+import { readDeadlines } from "@/modules/deadlines/deadlines";
+import { publicListClosesAt } from "@/modules/deadlines/domain/deadlines";
 import { startHeldBack } from "@/modules/events/domain/dated";
-import { noticeDescribesResults, termsDescribeResults } from "@/modules/legal-documents/repository";
+import { noticeDescribesResults, noticeDescribesResultsByNumber, termsDescribeResults } from "@/modules/legal-documents/repository";
 import { bandWordsFrom, categoryLabelOf } from "@/modules/results/category-words";
 import { bandKeysOf, bandLabelOf, formatAgeBandStarts } from "@/modules/results/domain/age-bands";
 import { awardsOf } from "@/modules/results/domain/awards";
@@ -142,8 +144,13 @@ export default async function EventResultsPage({ params, searchParams }: Props) 
   // Whether the tick could be set now (§985): an Administrator, and the notice and the terms in force describing the results — else the
   // tick is refused, and the cards below say why; no sentence says it may be ticked before the race while it cannot.
   const canTick = mayPublish && noticeDescribes && termsDescribe;
-  // The tick as the page says it (§985): off, «Public de la start» while ticked before the race — nothing shows until then — or «Public».
-  const publishState = resultsPublishState(event, now);
+  // The tick as the page says it (§985): off, «Public de la start» while ticked before the race — nothing shows until then — or «Public»;
+  // and, once the public list's period is over (§1153), by race number alone or no longer on the site.
+  const { deadlines } = await readDeadlines(db);
+  const staysByNumber = takes && (await noticeDescribesResultsByNumber(db, now));
+  const publishState = resultsPublishState(event, now, deadlines, staysByNumber);
+  const namesLeft = publishState === "byNumber" || publishState === "over";
+  const namesLeftOn = formatDay(publicListClosesAt(event, deadlines), { locale, timeZone: event.timezone, style: "short", position: "inline" });
   // The start's day and hour, as the site will show them — none while the date or the hour is to be announced (§533): the public read
   // has no start then, so nothing shows until it is announced, and the card says that instead of the hour stored.
   const startWords = startHeldBack(event) ? null : formatDay(event.startsAt, { locale, timeZone: event.timezone, style: "short", position: "inline", withTime: true });
@@ -230,20 +237,21 @@ export default async function EventResultsPage({ params, searchParams }: Props) 
   const publicLineOf = (runner: ResultRunner, anonymousLabel: string) =>
     runner.outOfRanking
       ? t(runner.ambassador && !runner.elite ? "results.publicLine.outOfRankingAmbassador" : "results.publicLine.outOfRanking")
-      : runner.named
+      : runner.named && !namesLeft
         ? t("results.publicLine.named")
         : t("results.publicLine.anonymous", { label: anonymousLabel });
   // Why a «Participant #…» line shows no name (§985, `publicNameReason`, read with `named`): under the line — or, while no approved
-  // notice describes the results (the same reason for every line), once at the top of the page instead.
+  // notice describes the results (the same reason for every line), once at the top of the page instead; once the names have left the site
+  // (§1153), on «Pe pagina evenimentului».
   const nobodyNamed = [...view.registered, ...view.typed].some((runner) => runner.nameReason === "noResultsNotice");
-  const publicReasonOf = (runner: ResultRunner) => (runner.named || runner.outOfRanking || nobodyNamed ? undefined : t(`results.publicWhy.${runner.nameReason}`));
+  const publicReasonOf = (runner: ResultRunner) => (runner.named || runner.outOfRanking || nobodyNamed || namesLeft ? undefined : t(`results.publicWhy.${runner.nameReason}`));
   // «Cu nume pe site: N din M» (§985): M, the lines the published results would show — a stored result, not an elite out of the ranking; N, those named.
   // «Comentariu public» (§1031): the lines written so far, by number, so the Administrator sees what the site prints.
   // «Distanța parcursă» (§1034): the runners' own distances so far, by number.
   const distances = [...view.registered, ...view.typed].flatMap((runner) => (runner.result?.distanceMeters ? [`#${runner.bibNumber}: ${runner.result.distanceMeters / 1000} km`] : []));
   const publicNotes = [...view.registered, ...view.typed].flatMap((runner) => (runner.result?.publicNote ? [`#${runner.bibNumber}: ${runner.result.publicNote}`] : []));
   const onSite = [...view.registered, ...view.typed].filter((runner) => runner.result !== null && !runner.outOfRanking);
-  const namedOnSite = onSite.filter((runner) => runner.named).length;
+  const namedOnSite = namesLeft ? 0 : onSite.filter((runner) => runner.named).length;
   const valuesOf = (runner: ResultRunner) => ({
     time: formatResultTime(runner.result?.gunTimeMs),
     // A runner with no result yet shows the blank status; one with a result shows it — the line is saved exactly as drawn.
@@ -473,6 +481,19 @@ export default async function EventResultsPage({ params, searchParams }: Props) 
     t("results.reset.confirmPhones"),
   ].join(" ");
 
+  const publishStateLabel = t(
+    (
+      {
+        off: "results.publish.stateOff",
+        fromStart: "results.publish.stateFromStart",
+        on: "results.publish.stateOn",
+        byNumber: "results.publish.stateByNumber",
+        over: "results.publish.stateOver",
+      } as const
+    )[publishState],
+  );
+  const onTheSite = publishState === "on" || publishState === "byNumber";
+
   return (
     <Stack spacing={2}>
       {head}
@@ -486,9 +507,9 @@ export default async function EventResultsPage({ params, searchParams }: Props) 
         ))}
         <StatusChip glyph="wantsList" variant="outlined" label={t("results.namedCount", { named: String(namedOnSite), shown: String(onSite.length) })} testId="results-named-count" />
         <StatusChip
-          glyph={publishState === "on" ? "visible" : publishState === "fromStart" ? "planned" : "hidden"}
-          color={publishState === "on" ? "success" : publishState === "fromStart" ? "primary" : "default"}
-          label={t(publishState === "on" ? "results.publish.stateOn" : publishState === "fromStart" ? "results.publish.stateFromStart" : "results.publish.stateOff")}
+          glyph={onTheSite ? "visible" : publishState === "fromStart" ? "planned" : "hidden"}
+          color={onTheSite ? "success" : publishState === "fromStart" ? "primary" : "default"}
+          label={publishStateLabel}
           testId="results-published-chip"
         />
       </Stack>
@@ -721,7 +742,7 @@ export default async function EventResultsPage({ params, searchParams }: Props) 
         </Stack>
       </Panel>
 
-      <Panel glyph="publication" level={3} title={t("results.publish.title")} aside={t(publishState === "on" ? "results.publish.stateOn" : publishState === "fromStart" ? "results.publish.stateFromStart" : "results.publish.stateOff")} id="box-results-publish" data-testid="results-publish">
+      <Panel glyph="publication" level={3} title={t("results.publish.title")} aside={publishStateLabel} id="box-results-publish" data-testid="results-publish">
         <Stack spacing={1.5}>
           <Typography variant="body2" color="text.secondary">
             {t("results.publish.help")}
@@ -736,6 +757,18 @@ export default async function EventResultsPage({ params, searchParams }: Props) 
             <Alert severity="info" data-testid="results-terms-missing">
               {t("results.publish.gateTerms")}{" "}
               <Link href="/admin/legal">{t("results.publish.gateLink")}</Link>
+            </Alert>
+          )}
+          {/* Past the public list's period (§1153): what the site still shows of a ticked ranking, and since when. Past the three years the results are kept too, nothing: no notice brings them back. */}
+          {namesLeft && !(publishState === "over" && staysByNumber) && (
+            <Alert severity="info" data-testid="results-names-left">
+              {t(publishState === "over" ? "results.publish.over" : "results.publish.byNumber", { since: namesLeftOn })}
+              {publishState === "over" && (
+                <>
+                  {" "}
+                  <Link href="/admin/legal">{t("results.publish.gateLink")}</Link>
+                </>
+              )}
             </Alert>
           )}
           {/* Before the race (§985) the tick may be set: ticked, it says so with the start's day and hour; unticked, that it may be. Nothing shows before the start either way. */}

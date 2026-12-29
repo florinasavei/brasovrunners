@@ -24,6 +24,8 @@ export const PREFETCHED_PATHNAMES: ReadonlySet<string> = new Set([
   "/faq",
   "/team",
   "/tools",
+  "/about",
+  "/statistics",
   "/gallery",
   "/gallery/[slug]",
   "/pages/[slug]",

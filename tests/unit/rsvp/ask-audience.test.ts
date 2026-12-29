@@ -198,7 +198,7 @@ describe("§823 the question's email: the refusal link is an earlier answerer's 
     const message = build("ro", { rsvpAskAnswerer: true, rsvpRefuseUrl: "https://example.test/ro/vin/refuse-token" });
     expect(message.text).toContain("Nu mă mai întreba la seria aceasta");
     expect(message.text).toContain("https://example.test/ro/vin/refuse-token");
-    expect(message.text).toContain("ai răspuns „Vin!” la un eveniment anterior din aceeași serie");
+    expect(message.text).toContain("ai răspuns „Vin și eu!” la un eveniment anterior din aceeași serie");
     expect(message.html).toContain("https://example.test/ro/vin/refuse-token");
     expect(message.subject).toContain("Vii peste 3 zile la Alergarea de duminică?");
     const english = build("en", { rsvpAskAnswerer: true, rsvpRefuseUrl: "https://example.test/en/vin/refuse-token", rsvpAskDay: "in 3 days" });
@@ -210,10 +210,21 @@ describe("§823 the question's email: the refusal link is an earlier answerer's 
     for (const message of [build("ro"), build("ro", { rsvpAskAnswerer: true }), build("ro", { rsvpRefuseUrl: "https://example.test/ro/vin/refuse-token" })]) {
       expect(message.text).not.toContain("Nu mă mai întreba la seria aceasta");
       expect(message.text).not.toContain("refuse-token");
-      expect(message.text).not.toContain("ai răspuns „Vin!” la un eveniment anterior");
+      expect(message.text).not.toContain("ai răspuns „Vin și eu!” la un eveniment anterior");
     }
     // The subscriber's way out is the topics page, as before.
     expect(build("ro").text).toContain("https://example.test/ro/newsletter/manage");
+  });
+
+  it("puts a subscriber's one-press way out right under the two buttons: «Nu mai vreau emailurile „Vii?”», to their page's ?stop=ask", () => {
+    const message = build("ro");
+    expect(message.text).toContain("Nu mai vreau emailurile „Vii?”: https://example.test/ro/newsletter/manage?stop=ask");
+    expect(message.html).toContain('href="https://example.test/ro/newsletter/manage?stop=ask"');
+    // Under the buttons: after «Nu vin», before the event's page and the topics link at the foot.
+    expect(message.html.indexOf("?stop=ask")).toBeGreaterThan(message.html.indexOf("withdraw-token"));
+    expect(build("en").text).toContain("Stop the “Coming?” emails: https://example.test/ro/newsletter/manage?stop=ask");
+    // An earlier answerer keeps «Nu mă mai întreba la seria aceasta» instead.
+    expect(build("ro", { rsvpAskAnswerer: true, rsvpRefuseUrl: "https://example.test/ro/vin/refuse-token" }).text).not.toContain("?stop=ask");
   });
 
   it("fills the club's own words with the day in each half's language: {rsvpAskDay} is a field, so a saved text never freezes «mâine»", () => {

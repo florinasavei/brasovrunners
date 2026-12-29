@@ -196,8 +196,11 @@ describe("§470 the featured event is a card like the others", () => {
 });
 
 describe("§1039 the card's doors: «Vezi clasamentul» and «Album foto» beside the full description", () => {
+  // A button's words sit in a box inside its link, and a phone's short ones beside them: the link's own name is its `aria-label` then (§1156).
   const doors = (html: string) =>
-    [...withoutStyles(html).matchAll(/<a\b[^>]*href="([^"]*)"[^>]*><svg\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>([^<]*)<\/a>/g)].map(([, href, label]) => `${label} → ${href}`);
+    [...withoutStyles(html).matchAll(/<a\b([^>]*)>(?:<span\b[^>]*>)?<svg\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>([\s\S]*?)<\/a>/g)].map(
+      ([, attributes, words]) => `${/aria-label="([^"]*)"/.exec(attributes)?.[1] ?? words.replace(/<[^>]*>/g, "")} → ${/href="([^"]*)"/.exec(attributes)?.[1]}`,
+    );
   const doorCard = (props: { resultsChip?: boolean; albumSlug?: string | null }) =>
     markup(createElement(EventCard, { event: race({ featured: false }), index: 0, now: NOW, ...props }));
 
@@ -209,28 +212,89 @@ describe("§1039 the card's doors: «Vezi clasamentul» and «Album foto» besid
     expect(doors(await doorCard({ resultsChip: true, albumSlug: "crosul-2026" }))).toEqual([
       "Descrierea completă a evenimentului → /ro/evenimente/crosul-aniversar",
       "Vezi clasamentul → /ro/evenimente/crosul-aniversar#clasament",
-      "Album foto → /ro/evenimente/crosul-aniversar#galerie",
+      "Album foto — se deschide într-o filă nouă → /ro/evenimente/crosul-aniversar#galerie",
     ]);
     currentLocale = "en";
     expect(doors(await doorCard({ resultsChip: true, albumSlug: "crosul-2026" }))).toEqual([
       "Full event description → /en/evenimente/crosul-aniversar",
       "See the results → /en/evenimente/crosul-aniversar#clasament",
-      "Photo album → /en/evenimente/crosul-aniversar#galerie",
+      "Photo album — opens in a new tab → /en/evenimente/crosul-aniversar#galerie",
     ]);
   });
 
   it("picks each event's newest published album, and none for an album the public cannot see linked", async () => {
     const { albumSlugsByEvent } = await import("@/modules/content/gallery/repository");
-    const slugs = albumSlugsByEvent([
-      { eventId: "e1", slug: "newest" },
-      { eventId: null, slug: "free" },
-      { eventId: "e1", slug: "older" },
-      { eventId: "e2", slug: "other" },
-    ]);
+    const event = (id: string, title: string) => ({ id, type: "RACE", title });
+    const slugs = albumSlugsByEvent(
+      [
+        { eventId: "e1", slug: "newest" },
+        { eventId: null, slug: "free" },
+        { eventId: "e1", slug: "older" },
+        { eventId: "e2", slug: "other" },
+      ],
+      [event("e1", "Crosul"), event("e2", "Semimaratonul"), event("e3", "Fără poze")],
+    );
     expect([...slugs]).toEqual([
       ["e1", "newest"],
       ["e2", "other"],
     ]);
+  });
+
+  it("§1144 shows an album linked to one date on every date of its series, a date's own first", async () => {
+    const { albumsOfEvent, albumSlugsByEvent } = await import("@/modules/content/gallery/repository");
+    const { seriesKey } = await import("@/modules/events/domain/series");
+    const monday = (id: string, title = "Happy Monday") => ({ id, type: "GROUP_RUN", title });
+    const series = seriesKey(monday("m1"));
+    const albums = [
+      { eventId: "m1", eventSeries: series, slug: "comun" },
+      { eventId: "r1", eventSeries: seriesKey({ type: "RACE", title: "Crosul" }), slug: "cros" },
+      { eventId: "m2", eventSeries: series, slug: "al-doilea" },
+      { eventId: null, eventSeries: null, slug: "liber" },
+    ];
+    const slugsOf = (event: ReturnType<typeof monday>) => albumsOfEvent(albums, event).map((album) => album.slug);
+    expect(slugsOf(monday("m1"))).toEqual(["comun", "al-doilea"]);
+    expect(slugsOf(monday("m2"))).toEqual(["al-doilea", "comun"]);
+    // A Monday still to come, with no album of its own; the title's case and spacing do not matter (§113).
+    expect(slugsOf(monday("m3", "happy  Monday "))).toEqual(["comun", "al-doilea"]);
+    // Another run, and a race with the same name, are not the series.
+    expect(slugsOf(monday("w1", "Alergarea de miercuri"))).toEqual([]);
+    expect(albumsOfEvent(albums, { id: "x", type: "RACE", title: "Happy Monday" })).toEqual([]);
+    expect([...albumSlugsByEvent(albums, [monday("m2"), monday("m3"), monday("w1", "Alergarea de miercuri")])]).toEqual([
+      ["m2", "al-doilea"],
+      ["m3", "comun"],
+    ]);
+  });
+
+  it("§1158 shows a run's album on a date of its repetition that goes by another title, after the albums of its own title", async () => {
+    const { albumsOfEvent, albumSlugsByEvent } = await import("@/modules/content/gallery/repository");
+    const { seriesKey } = await import("@/modules/events/domain/series");
+    const wednesday = (id: string, title = "Running Up That Hilly Tâmpa") => ({ id, type: "GROUP_RUN", title });
+    const dates = ["w1", "w2", "w3", "w4"];
+    const albums = [
+      { eventId: "w4", eventSeries: seriesKey(wednesday("w4", "Running Up That Hilly (Cetate)")), eventDates: dates, slug: "cetate" },
+      { eventId: "w1", eventSeries: seriesKey(wednesday("w1")), eventDates: dates, slug: "tampa" },
+      // A saved copy from before the field, and an album of no event.
+      { eventId: "r1", eventSeries: "RACE\ncrosul", slug: "cros" },
+      { eventId: null, eventSeries: null, eventDates: null, slug: "liber" },
+    ];
+    const slugsOf = (event: ReturnType<typeof wednesday>) => albumsOfEvent(albums, event).map((album) => album.slug);
+    expect(slugsOf(wednesday("w3", "Ediția de iarnă"))).toEqual(["cetate", "tampa"]);
+    expect(slugsOf(wednesday("w4", "Running Up That Hilly (Cetate)"))).toEqual(["cetate", "tampa"]);
+    // Its own title's album stays first, and is the one the card's button stands for.
+    expect(slugsOf(wednesday("w2"))).toEqual(["tampa", "cetate"]);
+    expect(albumSlugsByEvent(albums, [wednesday("w2")]).get("w2")).toBe("tampa");
+    // An event outside the repetition shows neither.
+    expect(slugsOf(wednesday("x", "Alt eveniment"))).toEqual([]);
+  });
+
+  it("§1158 opens «Album foto» in a new tab and says so, and the card's other doors in the same one", async () => {
+    const anchors = [...(await doorCard({ resultsChip: true, albumSlug: "crosul-2026" })).matchAll(/<a\b[^>]*>/g)].map(([tag]) => tag);
+    const album = anchors.filter((tag) => tag.includes("#galerie"));
+    expect(album).toHaveLength(1);
+    expect(album[0]).toContain('target="_blank"');
+    expect(album[0]).toContain('rel="noopener"');
+    expect(album[0]).toContain('aria-label="Album foto — se deschide într-o filă nouă"');
+    expect(anchors.filter((tag) => tag.includes("#clasament"))[0]).not.toContain("target=");
   });
 });
 

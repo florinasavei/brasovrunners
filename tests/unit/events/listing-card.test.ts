@@ -791,6 +791,21 @@ describe("BR-REQ-041-01 the weather on a listing card (§416)", () => {
   });
 });
 
+describe("§1144 «Album foto» on a series' card", () => {
+  it("leads to the «Galerie foto» tab of the date the card shows, ahead and in the past, and is not there without an album", async () => {
+    const album = async (props: { past?: boolean; albumSlug?: string | null }) =>
+      anchors(await markup(createElement(SeriesCard, { members: series(), index: 0, now: NOW, ...props }))).filter((anchor) => anchor.attributes.includes('aria-label="Album foto — se deschide într-o filă nouă"')).map((anchor) => anchor.href);
+    expect(await album({ albumSlug: "happy-monday" })).toEqual(["/ro/evenimente/happy-monday-0#galerie"]);
+    expect(await album({ albumSlug: "happy-monday", past: true })).toEqual(["/ro/evenimente/happy-monday-2#galerie"]);
+    expect(await album({})).toEqual([]);
+  });
+
+  it("is handed to the card by the listing and by «Alergări trecute»", () => {
+    expect(readFileSync("src/app/[locale]/events/page.tsx", "utf8")).toContain("albumSlug={albums.get(series.members[0].id)}");
+    expect(readFileSync("src/modules/events/ui/PastEvents.tsx", "utf8")).toContain("past albumSlug={albums?.get(series.members[0].id)}");
+  });
+});
+
 describe("a series in «Alergări trecute» shows its last date, not a next one (the owner, 2026-10-27)", () => {
   it("leads with the last date held, says «Ultima:» and folds «Datele», never «Următoarea» or «Următoarele date»", async () => {
     const after = new Date("2026-10-20T09:00:00.000Z");

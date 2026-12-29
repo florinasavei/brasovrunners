@@ -386,8 +386,15 @@ test.describe("§372 §378 §385 one row on a phone, in both languages, fold clo
               const faqOwnLine = (await faq.count()) > 0 && (await boxOf(faq, "the FAQ link")).y - boxes[0]!.y > 1;
               const identity = panelContent(fold).getByTestId("footer-club-identity");
               const identityLine = (await identity.count()) > 0 ? (await boxOf(identity, "the identity line")).height : 0;
-              const bound = (width >= 360 ? 100 : wrappedChip ? 112 : 104) + (faqOwnLine ? 24 + phoneGapAt(width) : 0) + identityLine;
-              expect(panel.height, `the compact panel's height at ${width}px${wrappedChip ? ", its chip on two lines" : ""}${faqOwnLine ? ", the FAQ on a line of its own" : ""}${identityLine ? ", the club's identity line" : ""}`).toBeLessThanOrEqual(bound);
+              // The copyright line sits right above the last line: what it adds is the distance from its top
+              // to that line's top, its own one or two lines on a phone and whatever gap follows them.
+              const copyright = panelContent(fold).getByTestId("footer-copyright");
+              const copyrightLine =
+                (await copyright.count()) > 0
+                  ? (await boxOf(panelContent(fold).getByTestId("footer-panel-meta"), "the panel's last line")).y - (await boxOf(copyright, "the copyright line")).y
+                  : 0;
+              const bound = (width >= 360 ? 100 : wrappedChip ? 112 : 104) + (faqOwnLine ? 24 + phoneGapAt(width) : 0) + identityLine + copyrightLine;
+              expect(panel.height, `the compact panel's height at ${width}px${wrappedChip ? ", its chip on two lines" : ""}${faqOwnLine ? ", the FAQ on a line of its own" : ""}${identityLine ? ", the club's identity line" : ""}${copyrightLine ? ", the copyright line" : ""}`).toBeLessThanOrEqual(bound);
             } else {
               // From `sm` §385's one wrapping row, unchanged by the phone's lines (§480): 92px at
               // 768 on qa before this pass and after it, two 44-pixel lines and the 4 under them.

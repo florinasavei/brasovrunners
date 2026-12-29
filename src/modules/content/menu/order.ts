@@ -20,8 +20,10 @@
  * The platform's own sections, in today's default order (§251, the header's «Evenimente · Calendar · Contact …»).
  * «Membri» left the list with §591: the members' zone is a link in the footer's fold, not an entry of the
  * menu, so a stored order that still names `members` simply loses that key (the merge rule's deleted page).
+ * «Despre noi» (`about`, §1063) is last: a fresh site's order ends with it; migration 0233 gave it the place the club's own
+ * page «Despre Noi» had in a stored order.
  */
-export const MENU_SECTION_KEYS = ["events", "calendar", "contact", "gallery", "team", "faq", "tools"] as const;
+export const MENU_SECTION_KEYS = ["events", "calendar", "contact", "gallery", "team", "faq", "tools", "about"] as const;
 export type MenuSectionKey = (typeof MENU_SECTION_KEYS)[number];
 
 /** A custom page's key: its id, never its address, which differs per language and may change. */

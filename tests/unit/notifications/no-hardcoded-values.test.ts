@@ -189,6 +189,10 @@ describe("§369 the club's name leaves the platform only through the constant", 
           // A group run's safety rules (§556): the first line names the club's run, by surface.
           "Event.safetyRules.intro",
           "Event.safetyRules.introMountain",
+          // `/llms.txt`'s «Clubul: <club> (<short>)» (§1062), filled with the constant by its route.
+          "Llms.club",
+          // «Despre noi» (§1063): the page's description, filled with the constant by its route.
+          "About.description",
           // The club's legal identity (§565): «<legal name> (<site name>) · CIF …», filled with the
           // environment's facts and the constant — `club-identity-render.test.ts` reads it filled.
           "Identity.line",
@@ -225,6 +229,10 @@ describe("§369 the club's name leaves the platform only through the constant", 
           "Admin.registrations.composition.members.few",
           "Admin.registrations.composition.members.one",
           "Admin.registrations.composition.members.other",
+          // What a search engine shows of an album with no words of its own and of a legal text (§1147): the album's page and
+          // `legalPageMetadata` hand each the constant — `gallery-page-render.test.ts` and `public-page.test.ts` read them filled.
+          "Gallery.searchDescription",
+          "Legal.searchDescription",
         ].sort(),
       );
     }
@@ -345,6 +353,8 @@ describe("§887 the club's short mark, card example, safety form, slug, bucket a
         "Admin.tasks.items.rsvpMemberNotice.how.0",
         // a different value under the same name: an email's short name on a registration's row (§626)
         "Admin.registrations.rejected.line.missing",
+        // `/llms.txt`'s «Clubul: <club> (<short>)» (§1062), the short mark from the constant
+        "Llms.club",
       ].sort(),
     );
     expect(asking("idExample")).toEqual(

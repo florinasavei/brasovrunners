@@ -25,11 +25,11 @@ import { DENSITY } from "@/theme/density";
 const ROOT = join(__dirname, "..", "..", "..");
 
 /**
- * The public pages and the event components they are built from, and «Echipa»'s canvas (§701),
- * whose phone spacing left `page.tsx` for `content/team/ui`; the backoffice is not public (the
- * editor's rows in that folder set no phone spacing).
+ * The public pages and the event components they are built from, «Echipa»'s canvas (§701),
+ * whose phone spacing left `page.tsx` for `content/team/ui`, and «Statistici»'s cards; the
+ * backoffice is not public (the editor's rows in that folder set no phone spacing).
  */
-const TARGET_DIRS = ["src/app/[locale]", "src/modules/events/ui", "src/modules/content/team/ui"];
+const TARGET_DIRS = ["src/app/[locale]", "src/modules/events/ui", "src/modules/content/team/ui", "src/modules/content/about/ui", "src/modules/site-visits/ui"];
 const EXCLUDED_DIRS = ["src/app/[locale]/admin", "src/app/[locale]/devs"];
 
 const posix = (path: string) => relative(ROOT, path).split(sep).join("/");
@@ -175,6 +175,9 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   // The asterisk legend's `mb` (gapSm) went with the legend (§546): every box on the form is required.
   // Not the address line's `mt: 3`: it stays 24 at every width, room for its link's reach (§480).
   { file: "src/app/[locale]/gallery/page.tsx", prop: "mb", step: "sectionGap", sm: 4, xsBefore: 4 },
+  // The gallery's sections, one per event (§1144): born on the scale.
+  { file: "src/app/[locale]/gallery/AlbumsByEvent.tsx", prop: "gap", step: "sectionGapLg", sm: 5, xsBefore: 5 },
+  { file: "src/app/[locale]/gallery/AlbumsByEvent.tsx", prop: "mb", step: "gapSm", sm: 1.5, xsBefore: 1.5 },
   { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mb", step: "gapSm", sm: 2, xsBefore: 2 },
   { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mt", step: "sectionGap", sm: 3, xsBefore: 3 },
@@ -191,6 +194,15 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/tools/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2 },
   { file: "src/app/[locale]/tools/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/tools/page.tsx", prop: "p", step: "sectionGap", sm: 3, xsBefore: 3 },
+  // «Statistici» (§1134), born on the scale: «Unelte»'s container and lead. New, so xsBefore is sm.
+  { file: "src/app/[locale]/statistics/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 3 },
+  { file: "src/app/[locale]/statistics/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
+  { file: "src/modules/site-visits/ui/SiteStatistics.tsx", prop: "p", step: "sectionGap", sm: 3, xsBefore: 3 },
+  // «Despre noi» (§1063), born on the scale: «Unelte»'s container, each section after the first as the FAQ's closing break
+  // (§1065: the club's sections, «Rădăcini» one of them), and the facts' card as the members' sign-in card. New, so xsBefore is sm.
+  { file: "src/app/[locale]/about/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 3 },
+  { file: "src/modules/content/about/ui/AboutUseful.tsx", prop: "mt", step: "sectionGapLg", sm: 4, xsBefore: 4 }, // every section's gap but the first (§1078)
+  { file: "src/app/[locale]/about/page.tsx", prop: "p", step: "cardPadTop", sm: 2, xsBefore: 2 },
   // The members' pages (§524), born on the scale — «Echipa»'s spacing: the page, the lead or the
   // club's words, the sign-in card; the zone's greeting, its words or the sentence in their place.
   { file: "src/app/[locale]/members/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2 },
@@ -292,6 +304,8 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   // The event page's tabs (§NNN): the gap above a panel and under its row of tabs, the page's own one step.
   { file: "src/modules/events/ui/EventTabs.tsx", prop: "mt", step: "gapSm", sm: 2, xsBefore: 2 },
   { file: "src/modules/events/ui/EventTabs.tsx", prop: "mb", step: "gapSm", sm: 2, xsBefore: 2 },
+  { file: "src/modules/events/ui/JoinButtons.tsx", prop: "mt", step: "gapSm", sm: 2, xsBefore: 2 }, // §1094: «Vin!» and «Semnează declarația» under a run's facts
+  { file: "src/modules/events/ui/NextRunCallout.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 }, // §1140: «Următoarea alergare» over a passed event's title
   { file: "src/modules/events/ui/EventPageView.tsx", prop: "mt", step: "sectionGap", sm: 4, xsBefore: 4 }, // §480: one step tighter on a phone, the event page
   { file: "src/modules/events/ui/EventFacts.tsx", prop: "mb", step: "gapXs", sm: 0, xsBefore: 1 },
   { file: "src/modules/events/ui/EventFacts.tsx", prop: "rowGap", step: "gapXs", sm: 1.5, xsBefore: 1.5 }, // §480: one step tighter on a phone, the event page

@@ -190,6 +190,12 @@ export const BADGE_LAYOUT = {
   /** The logo's height, of the header's; its width at the lockup's own proportion (`LOGO_RATIO`, §885). */
   logoShare: 0.68,
   logoRatio: LOGO_RATIO,
+  /**
+   * The logo's widest, of the band between the pads (§1098): a tall badge's header is tall, and the lockup «V2» is 3.4 times as
+   * wide as tall — past this the logo is as wide as this and shorter, and the race's title keeps the other half. The two strips'
+   * logos are under it, and draw as they drew.
+   */
+  logoMaxShare: 0.5,
   /** The room inside the content's sides and between the logo and the title, of the header's height. */
   padShare: 0.18,
   /** The title's largest size, of the header's height, and the least it shrinks to before it is cut. */
@@ -600,9 +606,11 @@ export function badgeLayout(choice: BadgeLayoutChoice, words: BadgeLayoutWords, 
   const roleMin = least(L.roleMinSize);
 
   const logoShown = choice.showLogo && !choice.headerPicture;
-  const logoHeight = header.height * L.logoShare;
+  const logoWidest = Math.max(0, content.width - 2 * pad) * L.logoMaxShare;
+  const logoCapped = header.height * L.logoShare * L.logoRatio > logoWidest;
+  const logoHeight = logoCapped ? logoWidest / L.logoRatio : header.height * L.logoShare;
   const logo = logoShown
-    ? { left: content.left + pad, top: header.top + (header.height - logoHeight) / 2, width: logoHeight * L.logoRatio, height: logoHeight }
+    ? { left: content.left + pad, top: header.top + (header.height - logoHeight) / 2, width: logoCapped ? logoWidest : logoHeight * L.logoRatio, height: logoHeight }
     : null;
   const titleLeft = logo ? logo.left + logo.width + pad : content.left + pad;
   const titleRight = content.left + content.width - pad;

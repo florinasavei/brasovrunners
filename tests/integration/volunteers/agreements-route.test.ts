@@ -340,12 +340,12 @@ describe("§966 the one-person agreement's file is what it was before every agre
     Association's column on the right of every signature block (§991) was one: captured again from the code that draws it.
   */
   const GOLDEN = {
-    acceptedAdult: "fb9afb5627bc36c8957d98aabfc7b6b507c21f7cde3d7025f6b7dc92f6c245cf",
-    notAcceptedAdult: "0da738e2cb42f48e982e0b08a62fd4b706877472e6ef2bd8b3fc70fb821285e5",
-    minorNotAccepted: "57e94a94ff01afe00dde25b1c27a78282e469bc6ff8d14a5e98f017da5cdfb0f",
-    minorGuardianPending: "6b560c72476b0d2fb93db4b8d532a81d43a2b0b61656b97bb0be82299217585a",
-    minorGuardianSheet: "a0046e37f2e68aa333908fad9c630f93fbebcb8b120f54b5747e02c52e348d20",
-    minorBothAccepted: "1d44eca3e5932b622907a9bb206c2d2cb5584db5581001d6d905856d68c85ffd",
+    acceptedAdult: "76dc80bde0ed57dfc5d3c9f8f6ce14630c7b05f3904164e5776e4f90687526cf",
+    notAcceptedAdult: "a1c782d461970363ddb0333d0df109a7f68296881d0d4963ca59cb0a9e6d955e",
+    minorNotAccepted: "8a4e21f0b7dfd792b9d26efdef6d0acb3d558aa7adc14515a1780623cbdbe844",
+    minorGuardianPending: "231e73c72c7f8912cbf898072233a4963a6f1aba9038ff32df5be3212e973bdb",
+    minorGuardianSheet: "2a4f453f7f7de76c19294158048de81eb0e42cfb69ff8269ba70dcb63109da57",
+    minorBothAccepted: "1fdfcd4666998937bae7b73890e6e6baffae5d6d6030b79fcaf846173dec32de",
   };
 
   it("is byte for byte the same file for an accepted adult, an adult who has not accepted, and a minor in each of the parent's states", async () => {

@@ -20,6 +20,22 @@ function fail(message) {
   process.exit(1);
 }
 
+/**
+ * One question, put again when nothing answers it in time: a small server is busy for about three minutes after a
+ * release, and one page slower than the limit in those minutes is not a site that is down (2026-12-24: a good release
+ * of the test site ended red over it). An answer is never asked for twice, whatever it says; a site that never answers
+ * still fails, after the third.
+ */
+export async function ask(url, options = {}, tries = 3) {
+  try {
+    return await fetch(url, { ...options, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (error) {
+    if (tries <= 1) throw error;
+    console.log(`  ${new URL(url).pathname}: ${error.message}; asked again`);
+    return ask(url, options, tries - 1);
+  }
+}
+
 /** The listing's path in each language, as `src/i18n/routing.ts` maps `/events` (its unit test holds the two equal). */
 export const LISTING_PATH = { ro: "/evenimente", en: "/events" };
 
@@ -50,7 +66,7 @@ async function checkRoots(baseUrl) {
   for (const locale of ["ro", "en"]) {
     const url = new URL(`/${locale}`, baseUrl);
     for (const attempt of [1, 2]) {
-      const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS) }).catch((error) =>
+      const response = await ask(url, { redirect: "manual" }).catch((error) =>
         fail(`Could not reach ${url.host}: ${error.message}`),
       );
       const location = response.headers.get("location") ?? "";
@@ -80,10 +96,9 @@ async function main() {
     fail(`Not a URL: ${baseUrl}`);
   }
 
-  const response = await fetch(url, {
-    headers: { accept: "application/json" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  }).catch((error) => fail(`Could not reach ${url.host}: ${error.message}`));
+  const response = await ask(url, { headers: { accept: "application/json" } }).catch((error) =>
+    fail(`Could not reach ${url.host}: ${error.message}`),
+  );
 
   const body = await response.json().catch(() => null);
   if (!body) {

@@ -27,10 +27,18 @@ vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useRouter: () => ({ push: () => undefined }),
 }));
-vi.mock("@/i18n/navigation", () => ({
-  Link: ({ href, children, ...rest }: { href: string; children: ReactElement }) => createElement("a", { href: `/ro${href}`, ...rest }, children),
-  getPathname: ({ href }: { href: string }) => `/ro${href}`,
-}));
+vi.mock("@/i18n/navigation", async () => {
+  const { routing } = await import("@/i18n/routing");
+  const paths: Record<string, string | Record<string, string>> = routing.pathnames;
+  return {
+    Link: ({ href, children, ...rest }: { href: string; children: ReactElement }) => createElement("a", { href: `/ro${href}`, ...rest }, children),
+    // The route table's own address in the language asked for: what the switch links to on a page with a fixed address.
+    getPathname: ({ locale: to = "ro", href }: { locale?: string; href: string }) => {
+      const entry = paths[href] ?? href;
+      return `/${to}${typeof entry === "string" ? entry : entry[to]}`;
+    },
+  };
+});
 vi.mock("@/modules/public-cache/reads", () => ({
   cachedShownContactAddresses: async () => [],
   cachedPublicPhone: async () => null,
@@ -87,10 +95,12 @@ describe("§724 both languages on the footer's bar under «Tema v2»", () => {
     expect(inside.indexOf('aria-label="Limbă"')).toBeGreaterThan(inside.indexOf('data-testid="footer-language-rule"'));
   });
 
+  // A slug's page through the server, which alone knows the other slug; a page with one fixed address per language straight to it (§1147).
   it.each([
-    ["ro", "/ro/evenimente/tura-pe-tampa", "Limbă", "Română", "en", "English", "%2Fro%2Fevenimente%2Ftura-pe-tampa"],
-    ["en", "/en/events", "Language", "English", "ro", "Română", "%2Fen%2Fevents"],
-  ] as const)("shows both languages on a %s page: the current one stated, the other a link through /api/locale", async (language, path_, nav, current, other, otherName, from) => {
+    ["ro", "/ro/evenimente/tura-pe-tampa", "Limbă", "Română", "English", "/api/locale?to=en&amp;from=%2Fro%2Fevenimente%2Ftura-pe-tampa", "nofollow"],
+    ["en", "/en/events", "Language", "English", "Română", "/ro/evenimente", null],
+    ["ro", "/ro/galerie", "Limbă", "Română", "English", "/en/gallery", null],
+  ] as const)("shows both languages on a %s page, %s: the current one stated, the other a link", async (language, path_, nav, current, otherName, href, rel) => {
     pathname = path_;
     const markup = markupOnly(await footer(language));
     const at = markup.indexOf(`aria-label="${nav}"`);
@@ -102,8 +112,11 @@ describe("§724 both languages on the footer's bar under «Tema v2»", () => {
     expect(switcher).toMatch(/>RO</);
     expect(switcher).toMatch(/>EN</);
     expect(switcher).toMatch(new RegExp(`<span[^>]*(aria-current="true"[^>]*title="${current}"|title="${current}"[^>]*aria-current="true")`));
-    expect(switcher).toContain(`href="/api/locale?to=${other}&amp;from=${from}"`);
-    expect(switcher).toContain(`aria-label="${otherName}"`);
+    const link = /<a\b[^>]*>/.exec(switcher)?.[0] ?? "";
+    expect(link).toContain(`href="${href}"`);
+    expect(link).toContain(`aria-label="${otherName}"`);
+    // A crawler may follow the page's own address, never the redirect `robots.txt` closes.
+    expect(/\brel="([^"]*)"/.exec(link)?.[1] ?? null).toBe(rel);
     // §722's floating button is gone: one «Limbă» navigation in the footer.
     expect(markup).not.toContain('data-testid="floating-language"');
     expect(markup.match(new RegExp(`aria-label="${nav}"`, "g"))).toHaveLength(1);

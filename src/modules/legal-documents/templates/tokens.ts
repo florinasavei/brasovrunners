@@ -18,6 +18,11 @@ import {
   RELAY_QUEUE_MERGE_FIELD,
   RAFFLE_GROUPS_MERGE_FIELD,
   RAFFLE_MERGE_FIELD,
+  AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
+  AD_MEASUREMENT_MERGE_FIELD,
+  SITE_STATISTICS_MERGE_FIELD,
+  SITE_VISITS_MERGE_FIELD,
+  VISIT_PLACES_MERGE_FIELD,
   MEMBERS_SHOP_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -27,6 +32,7 @@ import {
   DEADLINE_MERGE_FIELDS,
   deadlineMergeValues,
   LIST_NUMBERS_MERGE_FIELD,
+  RESULTS_BY_NUMBER_MERGE_FIELD,
   RESULTS_MERGE_FIELD,
   RESULTS_NAME_ASK_MERGE_FIELD,
   RSVP_ASK_ANSWERERS_MERGE_FIELD,
@@ -54,7 +60,9 @@ import { feedbackFormsClause, feedbackFormsNamedClause, feedbackSafetyGmailClaus
 import { membersShopClause } from "@/modules/content/shop/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
 import { EVERY_RAFFLE_GROUP, raffleClause, raffleGroupsPhrase } from "@/modules/volunteers/raffle-words";
-import { resultsClause, resultsNameAskClause } from "@/modules/results/notice-words";
+import { adGroupRunDeclarationClause, adMeasurementClause } from "@/modules/ad-measurement/notice-words";
+import { siteStatisticsClause, siteVisitsClause, visitPlacesClause } from "@/modules/site-visits/notice-words";
+import { resultsByNumberClause, resultsClause, resultsNameAskClause } from "@/modules/results/notice-words";
 import { rsvpAskAnswerersClause, rsvpAskClause, rsvpClause, rsvpMemberClause } from "@/modules/rsvp/notice-words";
 
 /**
@@ -223,6 +231,13 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: RESULTS_NAME_ASK_MERGE_FIELD,
     example: inBoth((locale) => resultsNameAskClause(locale)),
   },
+  // The privacy notice's marker for the ranking that stays without names (§1153): filled with what stands in a name's place, and — beside
+  // `{{results}}` — the switch that keeps the ranking on the page after the public list has closed (`describesResultsByNumber`).
+  {
+    token: `{{${RESULTS_BY_NUMBER_MERGE_FIELD}}}`,
+    messageKey: RESULTS_BY_NUMBER_MERGE_FIELD,
+    example: inBoth((locale) => resultsByNumberClause(locale)),
+  },
   // The privacy notice's marker for the answer «Vin!» (§811): filled with the button's own name, and the switch that
   // lets the event page offer it and the service take it (`describesRsvp`).
   {
@@ -382,6 +397,41 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${RAFFLE_MERGE_FIELD}}}`,
     messageKey: RAFFLE_MERGE_FIELD,
     example: inBoth((locale) => raffleClause(locale)),
+  },
+  // The privacy notice's marker for the club's Google Ads measurement (§1111): the footer's link where a visitor changes their
+  // answer, and the switch — the consent banner, and the tag behind its «Accept», wait for a notice naming it (`describesAdMeasurement`).
+  {
+    token: `{{${AD_MEASUREMENT_MERGE_FIELD}}}`,
+    messageKey: AD_MEASUREMENT_MERGE_FIELD,
+    example: inBoth((locale) => adMeasurementClause(locale)),
+  },
+  // The privacy notice's marker for the group run's declaration as a Google Ads conversion (§1117): the button that opens the
+  // signing page, and the switch — its «done» screen sends «Înscriere trimisă» only under a notice naming it (`describesAdGroupRunDeclaration`).
+  {
+    token: `{{${AD_GROUP_RUN_DECLARATION_MERGE_FIELD}}}`,
+    messageKey: AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
+    example: inBoth((locale) => adGroupRunDeclarationClause(locale)),
+  },
+  // The privacy notice's marker for the site's visits, counted (§1126): the backoffice page with the figures, and the switch — no
+  // page is counted until the notice in force names it (`describesSiteVisits`).
+  {
+    token: `{{${SITE_VISITS_MERGE_FIELD}}}`,
+    messageKey: SITE_VISITS_MERGE_FIELD,
+    example: inBoth((locale) => siteVisitsClause(locale)),
+  },
+  // …and for some of those totals shown to anyone (§1134): the public page with them, and the switch beside the club's own — the page is
+  // not on the site until the notice in force names it (`describesSiteStatistics`).
+  {
+    token: `{{${SITE_STATISTICS_MERGE_FIELD}}}`,
+    messageKey: SITE_STATISTICS_MERGE_FIELD,
+    example: inBoth((locale) => siteStatisticsClause(locale)),
+  },
+  // …and for the town a visit comes from (§1138): the card with the totals, and the switch — no reader's address is looked up until the
+  // notice in force names it (`describesVisitPlaces`).
+  {
+    token: `{{${VISIT_PLACES_MERGE_FIELD}}}`,
+    messageKey: VISIT_PLACES_MERGE_FIELD,
+    example: inBoth((locale) => visitPlacesClause(locale)),
   },
 ];
 

@@ -16,7 +16,7 @@ describe("§426 the nightly next-dev walk on qa", () => {
   });
 
   it("checks out qa, not the branch the schedule runs from", () => {
-    expect(workflow).toMatch(/- uses: actions\/checkout@v4\n\s+with:\n\s+ref: qa\n/);
+    expect(workflow).toMatch(/- uses: actions\/checkout@v7\n\s+with:\n\s+ref: qa\n/);
   });
 
   it("migrates and seeds before the walk, and the walk is the package's own command", () => {

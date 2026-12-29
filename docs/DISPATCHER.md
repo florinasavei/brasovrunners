@@ -9,7 +9,7 @@ documentation, ships one batch at a time, and watches the usage while doing it (
 
 The repository is public. Nothing on this page, in a card, a brief, a commit or a PR names a
 secret, a key, a token, a database URL, a personal address, an account id or a local path;
-values live in `.env.local` and on the Vercel projects, and the club's domain only in `SETUP.md`
+values live in `.env.local` and in each site's settings on Azure, and the club's domain only in `SETUP.md`
 §26.
 
 ## The prompt
@@ -201,7 +201,7 @@ did, so a finding the dispatcher can decide in the brief is cheaper than one a r
   answers on the first reading and then every two minutes (§658): «no answer for N min: <the fetch
   error>» → the site does not answer at all, `docs/RUNBOOKS.md` § The domain stops answering;
   «production answers with <baseline>; waiting for <baseline>» → another build is live, check
-  Vercel's production deployment; «production answers but its body carries no baseline» → a page
+  the **azure-site** run on `main`; «production answers but its body carries no baseline» → a page
   that is not the application, treat it as no answer. The STOP names the case in the same words,
   and so do the times file's `outcome`, the summary page and the release workflow's comment. After
   step 1's STOP («never reported», nothing merged yet) run `yarn ship` again with the same
@@ -213,8 +213,8 @@ did, so a finding the dispatcher can decide in the brief is cheaper than one a r
   run, and stops again. The times record lists the step «migration», which ship opens right after
   that merge, and the release workflow's comment says «The release is already in main». The
   migration: fix it, or approve and re-run `migrate.yml` on `main` by hand, then redeploy
-  production if its build gave up waiting. Production: the domain triage, or fix or redeploy
-  Vercel's production deployment. The release is done once `/api/health` reports the new
+  production if its build gave up waiting. Production: the domain triage, or fix or run again
+  the **azure-site** run on `main`. The release is done once `/api/health` reports the new
   baseline.
 
 ### Cloud loop
@@ -294,7 +294,7 @@ did, so a finding the dispatcher can decide in the brief is cheaper than one a r
   reviewer all read (lessons 6, 7).
 - The load is read before each launch; a result from a run the machine rule forbids is not relied
   on (lesson 8). `src/db/migrations/meta` is backed up before any generate (lesson 9).
-- After a name incident, `/devs` → Stare: the jobs ran, by the `vercel.app` address (lesson 10).
+- After a name incident, `/devs` → Stare: the jobs ran, by the host's own address (lesson 10).
 
 ## Keeping branches mergeable — the lessons of 2026-09-29
 
@@ -320,7 +320,7 @@ page. What the dispatcher keeps from it:
    for it; the dispatcher read that as the world's answer, then doubted it when the owner saw the
    site, and was right after all — the owner's phone had the delegation cached. The rule: judge a
    dead name from outside — a GitHub runner's log, dnschecker.org, a phone on mobile data, the
-   `vercel.app` address's `/api/health` — never from inside the container, and say which vantage
+   `/api/health` of the host's own address (`SETUP.md` §40) — never from inside the container, and say which vantage
    point a claim rests on.
 2. **A registrar hold has a shape.** NXDOMAIN at the `.com` registry's own servers; the site still
    visible to anyone whose resolver cached the delegation (up to two days); up to fifteen minutes of
@@ -364,6 +364,38 @@ page. What the dispatcher keeps from it:
     and the GitHub backstop called nothing (its base-URL secrets were unset, so it skipped green), so
     no job ran for seven hours. `SETUP.md` §40 moves both to the address no registrar can hold and
     adds the second health monitor; the dispatcher checks `/devs` → Stare after any name incident.
+
+## Slow and half-baked — the lessons of 2026-12-28
+
+The owner, 2026-12-28, an hour and a half after asking for two things and with nothing on their screen
+yet: «overall this development process i slow and half-baked... i am not enjoying this... yout need
+lessons learned and stuff».
+
+**Slow**, on GitHub's clock over fifteen releases: with the label `ship` on the pull request at its
+opening, a change was live in 28 to 43 minutes; with the label after the first green run, in 45 to 185
+by day, and in eight or ten hours over a night.
+The release lands a commit and tests that tree whatever happened before, so the first run only added its
+fifteen minutes and the wait until somebody saw it was green. In every run the browser tests ended last:
+twelve shards with equal numbers of tests, and from four to twelve minutes of them
+(`PWTEST_SHARD_WEIGHTS` in `docs-check.yml` evens them since).
+
+**Half-baked**, by what the owner found on the live site themselves in three days: a card's picture that
+was a blur on a laptop, because it had been measured on phones; sub-tabs that did not scroll; four
+screens still about the old hosts, four days after the site had left them; a race's ranking gone on its
+own while the editor said «Public»; three clicks to an album; a request made twice.
+
+1. **A picture first.** For anything with a screen, the drawn page goes to the owner within twenty
+   minutes or so, before the tests and the documents, while a correction is cheap.
+2. **The label at the opening.** Local checks, pull request, label. A red check stops the release by itself.
+3. **The whole page as they open it**, before «done»: signed in, with the real data, at a laptop's width
+   (1536 to 1920 px) and on a phone. What is visibly wrong beside the change is fixed with it when it is
+   as small, and otherwise said.
+4. **A move or a rename ends when no screen says the old name**: search both catalogues, the guide and
+   «Sarcini» for it.
+5. **Nothing closes in silence.** What expires, hides or stops by itself says so in the backoffice
+   beforehand, with the day.
+6. **Their words, twice.** In the queue the minute they arrive, and read again before «done»: each
+   sentence is live, or a row that says why it is not.
 
 ## When a session stops — credits, a usage limit, a closed laptop (§688)
 

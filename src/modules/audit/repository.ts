@@ -304,7 +304,7 @@ export type AuditAction =
    */
   | "registration.declaration_hold_set"
   | "registration.declaration_hold_cleared"
-  /** Every signed declaration of one event downloaded as one PDF (§324): the event and how many, never who. */
+  /** Every signed declaration of one event — or of a group run, all its dates (§1154) — downloaded as one PDF (§324): the event and how many, never who. */
   | "event.declarations_downloaded"
   /**
    * One group run's optional self-declaration downloaded as a PDF from the backoffice (§393, as
@@ -618,6 +618,8 @@ export type AuditAction =
   | "site_font_size.changed"
   /** «Aspectul nou»: the facelift's look on the public pages switched on or off (§708). */
   | "site_look.changed"
+  /** «Anunț fixat»: the notice at the top of «Alergări», on or off, open or folded, and the words it set (§1057). */
+  | "site_notice.changed"
   /** «Pagina principală»: the home page at the site's root on or off, its hero picture and its two lines (§714). */
   | "home_page.changed"
   /** «Ordinea meniului»: the site menu's one order, every entry's key from first to last (§571). */
@@ -1009,6 +1011,20 @@ export type AuditAction =
   | "tools_page.published"
   | "tools_page.unpublished"
   | "tools_page.tools_changed"
+  /** «Statistici» (§1134): the page published or taken off the site. */
+  | "statistics_page.published"
+  | "statistics_page.unpublished"
+  /**
+   * «Despre noi» (§1063): the page on the site or off it, and its two texts saved — which changed and whether each is
+   * written, never the words (§12.12). `about_page.moved` is migration 0233's own row, with no actor: the club's custom
+   * page «Despre Noi» became this page, its addresses kept for the redirect. `about_page.follows_file` is migration 0236's, with
+   * no actor too: «Cronologie» set to follow the club's file (§1102), the section by id.
+   */
+  | "about_page.published"
+  | "about_page.unpublished"
+  | "about_page.saved"
+  | "about_page.moved"
+  | "about_page.follows_file"
   /**
    * The members' pages (§524): «Beneficiile membrilor» on or off the site, and either of its two
    * texts saved — which text, and whether it is written; never the words.
@@ -1098,7 +1114,14 @@ export type AuditAction =
    * translation budget sums these rows' `characters` since the club's midnight.
    */
   | "content.translated"
-  | "translationBudget.changed";
+  | "translationBudget.changed"
+  /**
+   * «PR Kit»'s private logo (§1097), entity `pr_kit_logo` with no row id: an Administrator uploaded the designer's archive
+   * (`uploaded`), or uploaded the same version again in place of the files kept (`replaced`). The metadata is the version, how
+   * many files and their bytes in all — never a byte of them.
+   */
+  | "pr_kit.logo_uploaded"
+  | "pr_kit.logo_replaced";
 
 export type RecordAuditInput = {
   actorStaffUserId: string | null;
@@ -1132,7 +1155,9 @@ export type RecordAuditInput = {
     | "team_page_box"
     // `shop_product` and `shop_order` for the members' shop (§683).
     | "shop_product"
-    | "shop_order";
+    | "shop_order"
+    // `pr_kit_logo` for «PR Kit»'s private logo (§1097): a whole set of files, so no single row id.
+    | "pr_kit_logo";
   /** Null only for an act about no single row — an export of every event's registrations (§322). */
   entityId: string | null;
   /**

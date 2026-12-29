@@ -64,8 +64,8 @@ it is the authority, this is the summary):
     later recounts the saved results' category places (`docs/RUNBOOKS.md` § Race results).
 13. ~~**The monitors' cadence, for Neon's bill**~~ — set 2026-09-24, the eight jobs recorded in
     `SETUP.md` §40: production health hourly at :02 (not 02:02 or 03:02), QA's every six hours;
-    the job monitors frequent, because an idle ping wakes nothing. **Two small things left:** tick
-    minute 45 on "prod maintenance day", and QA's „Cât de des verifică platforma" → 2 ore. The
+    the job monitors frequent, because an idle ping wakes nothing. The two small things left then, minute 45
+    on "prod maintenance day" and QA's „Cât de des verifică platforma" → 2 ore, are done too (read 2026-12-24). The
     Neon limits themselves are set (production 100 CU-hours a month, QA 30).
 
 14. **The privacy notice, once more** — the template now says a person may register someone else on their own address, entering Since `BR-V2.03` (§445) the template also describes the newsletter and its topics — approve the notice after this release, once, to cover everything.
@@ -103,6 +103,7 @@ it is the authority, this is the summary):
     Since §761 a volunteer ticks every role they would do and the organizers give one (or several, since §837): the agreement template names the roles offered for in its own sentence (`{{volunteerRoleChoices}}`, «Ce presupune fiecare rol») — approve the agreement from the new template, a lawyer reading the two new sentences first; until then a sign-up accepts «în rolul Masă, Traseu» and `/admin/tasks` carries the row `volunteerRoleChoicesAgreement`. The notice's volunteers paragraph now names the roles ticked, the role given and the short email naming it — approve the notice from the new template too.
     Since §771 the two race declarations carry five more clauses (insurance or the medical costs, the marked route and the volunteers' instructions, disqualification on objective grounds, litter, no vehicle) and the typed-name signature sentence, and the notice says an electronic signature keeps the IP address and browser — approve both on production from the new templates, the notice first, a lawyer reading the disqualification clause, the signature sentence and the notice's IP paragraph and section 10 first (`docs/RUNBOOKS.md`).
     Since §985 a race's results may be ticked public before it and show on its page from its start, every finish as it is saved, the page refreshing itself every 30 seconds while the race runs: the notice's template still says «Clasamentul unei curse … apare doar după cursă» and the terms' «îl publicăm doar după cursă» — no template was edited (the texts are the club's, §29) — so the club and its lawyer may want both to say «de la startul cursei, pe măsură ce sosesc alergătorii» before approving them again.
+    Since §1153 the notice's template also says that a race's ranking stays on its page without names once the public list has closed (`{{resultsByNumber}}`), and since §1145 it describes the club's private archive of photographs: approve the notice from the new template on production, a lawyer reading section 4's sentence on the ranking first, and the anniversary run's ranking and its «Clasament» chip come back by themselves, by race number; until then «Clasament» in the backoffice says «Nu mai e pe site».
     **What approving opens, and the order (added 2026-11-01).** Approving the new privacy notice and the new terms is what
     opens the race's results: `setResultsPublished` refuses with `RESULTS_NOTICE` while the notice in force does not describe
     them and `RESULTS_TERMS` while the terms do not (`/admin/tasks` carries a row for each). **The notice in force on production
@@ -121,18 +122,14 @@ it is the authority, this is the summary):
     write «Pagini» → «Pagini standard» → «Membri» and «Întrebări frecvente» (§525) in both languages, then publish them;
     add the partners' codes in «Membri» → «Coduri de reducere» → «Adaugă un cod».
 19. **Keep the jobs and a monitor off the public name, and the domain's contact read** — from the
-    registrar hold of 2026-10-03 (`docs/RUNBOOKS.md` § The domain stops answering). On cron-job.org: the job pings (two
-    endpoints per environment, six jobs) moved to each project's `vercel.app` address, and two new health monitors on those
-    addresses, production hourly and QA six-hourly, beside the ones on the public name (`SETUP.md` §40, with the addresses).
-    On GitHub: the backstop's secrets `PRODUCTION_APP_BASE_URL` and `QA_APP_BASE_URL` set to the same addresses — unset,
-    `scheduled-jobs.yml` skips green in zero seconds and guards nothing. At the registrar: the registrant and admin contact
+    registrar hold of 2026-10-03 (`docs/RUNBOOKS.md` § The domain stops answering). **Done:** the six job pings of cron-job.org and
+    the backstop's `PRODUCTION_APP_BASE_URL` and `QA_APP_BASE_URL` on GitHub call each site's own address, on Azure since
+    2026-12-23 (QA) and 2026-12-24 (production), and `PRODUCTION_JOB_SECRET`, missing on 2026-11-01, is set: the run of
+    2026-12-24 was green for both sites and printed both production jobs' JSON. **Never made:** the two health monitors on those same
+    addresses, production hourly and QA six-hourly, beside the ones on the public name (`SETUP.md` §40, step 2). **Left, at the
+    registrar:** the registrant and admin contact
     a mailbox outside the domain, read daily; the registrar's and its verification service's senders whitelisted there;
-    auto-renew on with a valid card; `DOMAIN_REGISTERED_ON` and `DOMAIN_RENEWAL_YEARS` on both Vercel projects (`SETUP.md` §26).
-    **Still missing (checked 2026-11-01): the GitHub secret `PRODUCTION_JOB_SECRET`.** The base URL is set, but run
-    41206544730 of `scheduled-jobs` printed the secret empty and «production is not configured; skipping», so the production
-    backstop guards nothing. Copy the production Vercel project's `JOB_SECRET` character for character into GitHub →
-    Settings → Secrets and variables → Actions → `PRODUCTION_JOB_SECRET`, then Actions → scheduled-jobs → Run workflow once:
-    each production step must take a second or two and print the job's JSON, not «skipping» (`SETUP.md` §40, «The backstop's secrets»).
+    auto-renew on with a valid card; `DOMAIN_REGISTERED_ON` and `DOMAIN_RENEWAL_YEARS` wherever each site runs (`SETUP.md` §26).
 20. **Open the members' shop** — approve a privacy notice from the template (section 5 names the shop,
     `{{membersShop}}`; a lawyer reads the accounting-records period first), then in the top bar's «Magazin»
     write how to pay and who receives the orders, and add the products. Payment is never on the site.
@@ -146,21 +143,21 @@ it is the authority, this is the summary):
     release reaches production, open each upcoming race in `/admin/events` → «Când și unde» and confirm
     «Timp limită» — the 21 November race first.
 
-22. **Rehearse restoring production from Neon's history** — never done; the box in `SETUP.md` §25 and §30 stays open until
-    someone does it once. The steps are `docs/RUNBOOKS.md` § Restoring production from Neon's history: a restore to a new
-    branch, a read-only count, then delete the branch. Do it on a quiet day before 21 November, not on the day it is needed.
+22. **Rehearse restoring production's database** — never done; the box in `SETUP.md` §25 and §30 stays open until
+    someone does it once. Since 2026-12-24 the data is on Azure, which brings back any moment of the last 14 days, in a new
+    server. The steps are `docs/RUNBOOKS.md` § Restoring production's database: the new server, a read-only count, then delete
+    that server the same day. Do it on a quiet day, not on the day it is needed; an hour of it costs about two cents, from the grant.
 23. **A second person who can recover the platform** (`BR-BUS-101`, `BUSINESS.md`): today one person holds every account.
-    The cheap first step: a second member in the Neon organisation, and a sealed note, kept by someone else, of where each
-    account's two-factor recovery codes are kept (never the codes in this repository). Then the same for Vercel, GitHub,
-    the registrar, Cloudflare and Mailgun. On Zitadel the free tier allows one administrator (`docs/PLATFORM.md`), so a second
+    The cheap first step: a second person on the club's Azure, where both sites and both databases are since December 2026, and a
+    sealed note, kept by someone else, of where each
+    account's two-factor recovery codes are kept (never the codes in this repository). Then the same for GitHub,
+    the registrar, Cloudflare, Mailgun and Vercel. On Zitadel the free tier allows one administrator (`docs/PLATFORM.md`), so a second
     person there needs the paid tier, or a recovery route that does not need one (the sealed note of recovery codes).
-24. **Mailgun's two dates.** On 1 November move Mailgun to Basic and set «Planul Mailgun» on «Setări» → «Emailuri» to Basic
-    the same day (the platform's daily brake follows the setting, `src/modules/notifications/domain/email-plan.ts`; Basic counts only once the probation is lifted); on 30
-    November move it to Free and set it to Free the same day.
-25. **Vercel in December.** The team is on Pro for the race. Back to Hobby is not automatic after 21 November: the rule is
-    `docs/PLATFORM.md` § (c) Vercel after December, «The fit» — only if two consecutive months show under 3 Active CPU-hours (`/devs` → «Vercel: consumul
-    lunii»); otherwise stay on Pro, because October paced 6.9 hours against Hobby's 4 and passing it pauses the site for
-    about 30 days.
+24. ~~**Mailgun's two dates.**~~ — done: Mailgun is Free, $0, since December 2026, and «Planul Mailgun» on «Setări» → «Emailuri» says
+    Free on both sites since 2026-12-23. The platform's daily brake follows that setting
+    (`src/modules/notifications/domain/email-plan.ts`): a hundred emails a day, for both sites together. Nothing to pay, nothing to press.
+25. ~~**Vercel in December.**~~ — done 2026-12-24: Azure answers both sites, so the owner pressed «Cancel Pro» that morning and the seat
+    ended on the spot. Vercel is on its free plan, as the spare (item 30).
 26. **Approve the team's undertaking — before the next race day** (§1006; the owner, 2026-11-19: «Voluntarii trebuie să
     semneze acordul GDPR când intră în platformă»). A ninth text, «Angajament de confidențialitate și protecția datelor
     pentru echipă»: a lawyer reads the template first (its questions are at the top of
@@ -194,8 +191,21 @@ it is the authority, this is the summary):
     (legitimate interest, with the right to object?) and the sentence in the notice, then approve it again
     (`SETUP.md` §47). A runner who objects cannot be hidden one by one yet: untick «Toate numele» and every runner is back
     to their own tick.
+30. **The Azure move (2026-12-09), the owner's part** (`docs/AZURE.md` § The owner's decisions). Sign in to the club's
+    Azure again — `az login --tenant` with the club's own profile, as `AZURE_ADMIN_USER_2` (§ Access); the sign-in had
+    expired. Say yes or no to each DNS record before it is added (the email domain's verification, SPF and DKIM; Mailgun's
+    stay). Mailgun is on Free (item 24) and stays as the fallback road, not closed. Before the emails move on
+    production: the club approves a privacy notice naming Microsoft as email provider, database host and members' sign-in.
+    **The sites and the databases moved: both sites answer from Azure since 2026-12-24 at 07:41, and production's database is there since
+    12:14 the same day, QA's since 2026-12-17** (`docs/AZURE.md` Part 3, and Part 2 § Production's move). Done with it: both sites' settings, GitHub's
+    identities, the privacy notice on production, which covers the visits, the database and the site, the DNS records, the jobs,
+    «Cancel Pro» on Vercel, Neon on its Free plan, both plans named on «Setări» → «Costuri» of the live site (the last two on 2026-12-24, late), and
+    the new database's address on the spare at Vercel (2026-12-26; its last two steps, after 23 January 2027, need nothing from the owner:
+    `docs/AZURE.md` Part 3 § The seat).
+    **Left, the owner's own:** (a) by 7 January 2027, a yes to delete the old data on Neon and the move's dump files, as the privacy notice
+    promises; (b) every year, the Azure credit renewed, or the card pays: in 2027 from 5 October to 4 November (`SETUP.md` §52, step 4). The live site writes when it is time.
 
-**The values behind items 10 and 11 are in `.env.local` and on both Vercel projects**, never in
+**The values behind items 10 and 11 are in `.env.local` and in each site's settings on Azure**, never in
 this repository — it is public, and `yarn secrets:check` blocks a commit that carries one. The
 club's four legal facts live the same way (`SETUP.md` §30), which is why the approved texts on
 production read with the club's real name and CIF while the templates in `legal-documents/` show

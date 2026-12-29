@@ -51,7 +51,7 @@ function qaMarked(value: string): string {
  * start of the long one, the times and the facts in one line each, where registration stands
  * and the link to it, the page, the rules, the programme, the route, the film, the Strava and
  * Facebook events, the programme's rows and text, what to bring and the co-host — and, for an
- * event the page offers «Confirmă prezența (opțional)» to, «Vin! → <page>#vin» with how many come (§815) — as plain
+ * event the page offers «Confirmă prezența» to, «Vin! → <page>#vin» with how many come (§815) — as plain
  * text in `DESCRIPTION`, where Apple and Google make the bare addresses tappable (which is
  * why the plain twin writes `words — address`), and the same as minimal HTML in `X-ALT-DESC`,
  * which Outlook renders with the words as the links.
@@ -104,7 +104,7 @@ export type CalendarEvent = {
   scheduleJson: unknown;
   /** The rules (§96), as a rich-text document or null; only their presence matters here — the line links `#rules`. */
   rulesJson?: unknown;
-  /** The programme's rows (§117), in the calendar's language: one VEVENT each, and lines in the description. */
+  /** The programme's rows (§117), in the calendar's language: lines in the entry's description (one VEVENT each until 2026-11-28). */
   programme?: readonly ProgrammeRow[];
   /** The event's own zone, for the programme lines' clock. */
   timezone?: string;
@@ -545,7 +545,7 @@ function descriptionGroups(event: CalendarEvent, labels: CalendarLabels): Line[]
     // pack, read on the morning of a dark evening's run, not one more word lost among the route's.
     [times, facts, nightLine].filter((text) => text.length > 0).map((text) => ({ text })),
     registration ? [registration] : [],
-    // «Vin!» (§815): the link into the page's «Confirmă prezența (opțional)» card and how many come — right under the times and the registration line,
+    // «Vin!» (§815): the link into the page's «Confirmă prezența» card and how many come — right under the times and the registration line,
     // where a reader of the entry looks for what to do about it. The link is the address Google and Apple make tappable.
     comingLines(event, labels),
     links,
@@ -668,7 +668,6 @@ function rsvpLines(rsvp: CalendarRsvp): string[] {
 
 export function buildVEvent(event: CalendarEvent, baseUrl: string, labels: CalendarLabels, options: { rsvp?: CalendarRsvp } = {}): string[] {
   const stamp = event.updatedAt ?? event.startsAt;
-  const rows = event.programme ?? [];
   const place = calendarPlace(event, labels);
   const { rsvp } = options;
   // RFC 5545 §3.8.1.11: a cancelled event says so; Google, Apple and Outlook all strike it through.
@@ -697,32 +696,12 @@ export function buildVEvent(event: CalendarEvent, baseUrl: string, labels: Calen
   ];
   if (place.location) lines.push(`LOCATION:${icalText(place.location)}`);
   lines.push("END:VEVENT");
-  // An invitation is one entry (§672): each further VEVENT would be one more invitation to answer.
-  // Its programme is already in the description, under «Programul evenimentului».
-  if (rsvp) return lines;
-
-  /**
-   * One entry per programme row (§117): "Crosul aniversar — Kit pickup", at the row's own
-   * time and place, so the phone rings for the briefing and not only for the start. The UID
-   * carries the row's index after the event's id, stable across edits like the event's own.
-   */
-  rows.forEach((row, index) => {
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:${event.id}-${index + 1}@${uidHost(baseUrl)}`,
-      `DTSTAMP:${icalUtc(stamp)}`,
-      `LAST-MODIFIED:${icalUtc(stamp)}`,
-      `DTSTART:${icalUtc(row.startsAt)}`,
-      `DTEND:${icalUtc(row.endsAt ?? row.startsAt)}`,
-      ...status,
-      `SUMMARY:${icalText(qaMarked(`${event.title} — ${row.label}`))}`,
-      `DESCRIPTION:${icalText(event.url)}`,
-      `URL:${event.url}`,
-    );
-    const rowPlace = row.place ?? place.location;
-    if (rowPlace) lines.push(`LOCATION:${icalText(rowPlace)}`);
-    lines.push("END:VEVENT");
-  });
+  /*
+    One entry per event, file and invitation alike. Until 2026-11-28 the file and the feed added one
+    more entry per programme row (§117, amended by §1088); a race with eight rows filled the runner's day with nine
+    copies of its title (the owner, from a phone: «There were way too many invites on the calendar»).
+    The programme is in the description, under «Programul evenimentului», with each row's time and place.
+  */
   return lines;
 }
 

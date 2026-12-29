@@ -27,17 +27,37 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // «sportivii de top», as every text a participant reads names them (§917).
   // And on purpose again (§1017): one sentence in section 4's public-list paragraph — the wish to appear by name may also be told to
   // the organizers at the race-number desk, who record it (who and when kept), the person emailed at once the link to withdraw it.
+  // And on purpose again (§1111): section 10's paragraph on the club's Google Ads measurement (`{{adMeasurement}}`), and the
+  // section's first sentence making room for it — «Fără analiză de trafic sau urmărire», the ads asked for below.
+  // And on purpose again (§1117): that paragraph's sentence on what Google receives also names a group run's declaration signed from
+  // `{{adGroupRunDeclaration}}` — only the fact that one was signed.
+  // And on purpose again (§1125): Microsoft Azure named beside Neon and Mailgun, true before and after the move; the backups' 14 days.
+  // And on purpose again (§1126): the counting of the site's visits, without cookies — section 10's paragraph (`{{siteVisits}}`) and its
+  // first words, Microsoft's entry in section 6, how long in section 7 and the right to object in section 8.
+  // And on purpose again (§1127): section 6, the site's own move to Microsoft, and Warsaw beside Dublin and Frankfurt; the hosting's
+  // log is kept a day, not an hour.
+  // And on purpose again (§1134): section 10's paragraph on the visits names the page of the site that shows anybody some of the totals
+  // (`{{siteStatistics}}`), which totals, and that the figures are for showing too.
+  // And on purpose again (§1138): one paragraph more in section 10, right after the visits' own — the town a visit comes from, for which
+  // the reader's address goes to Azure alone and is deleted there (`{{visitPlaces}}`); «Atât.» out of the visits' own, and the address
+  // beside Microsoft in section 6.
+  // And on purpose again (§1145): the club's private archive of photographs — a paragraph in section 4, its place beside Microsoft in
+  // section 6, when a deleted one is gone in section 7.
+  // And on purpose again (§1153): a race's ranking stays on its page by race number once the names have left with the public list
+  // (`{{resultsByNumber}}`) — the sentences in section 4, its period in section 7, the right to object in section 8.
   // And on purpose (§NNN): who holds the members' sign-in accounts is {{membersSignIn}} — Zitadel, or Microsoft Entra External ID
   // where the site signs its members in there — in section 12 and the processors' line; Zitadel keeps the team's.
   PRIVACY_NOTICE: {
-    ro: "054d94162a4079a651795f4a85d6a07c2f9f296363711d8a4d9b440f00360f88",
-    en: "9b691ab73acb4fd1fe9329ef01d8e1319cc65983be5974128baf124b31bcbb7c",
-    both: "ae6c76522ce39dcbaa4c1ad89618f8d66a69d81d3f6161f3d5feaa988bb12380",
+    ro: "e95afe9898ea5196a6b0dfd063110858631cb2646a72ed104fae4444ebbfc09c",
+    en: "26da8f2d64657c9a7bd0eaf1b14de861a1c3d72d87bcbb553891b75e9ef56bc9",
+    both: "eb2a6c4529b84995eaa9b200e6a577ab96d9490c9e373c3d895903359d20801f",
   },
+  // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
+  // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.
   TERMS: {
-    ro: "d4f30d2e01521edb464620af19d13fc0af7f3179c40ee2c7cb57b2290162e05c",
-    en: "caad1396449f473aefd7d5f8476c8780fff8265539027a513ca5c76b83819c38",
-    both: "4354c626ce190197b1508520fa25bbfabff99e847e391e5a12f78b3d4a6e4d3a",
+    ro: "1c72d26cacee1dcbbdc2994e4fdd324bd64f2a69a5c4f0f8016ea5bb074b81e4",
+    en: "a2d5c107496f5e5045927d4d47a4e67b7448d7c0568e6a96b8eb83788ef4d3f5",
+    both: "ed7abb9aababb187d76cda7fba70bcc1e5005d46fee36d40dfbe36f2dadc3c47",
   },
   EVENT_DECLARATION: {
     ro: "63c45e16d2b21d6ff4af207718cd2c422b5c29bdf54188cf29e9283ca58d2b09",

@@ -226,6 +226,13 @@ export const CARD_FOLD_SX = {
 export const CARD_DOOR_SX = { mt: 0.5 } as const;
 
 /**
+ * The card's buttons under the door — «Vin și eu!», «Semnează declarația», «Vezi clasamentul», «Album foto» — on one row (§1156).
+ * No gap between two lines, should they ever wrap: each link's own 44 pixels already keep five empty ones above and below the button
+ * drawn in it, which is also why the row stands no further from the door than the door from the facts.
+ */
+export const CARD_BUTTONS_SX = { display: "flex", flexWrap: "wrap", columnGap: 0.75, mt: 0.5 } as const;
+
+/**
  * The listing's one grid of cards (§470): one column on a phone, two from `md`, three from `xl` —
  * every card the same width, the featured one included (the owner, 2026-09-26: "nu neaparat mai lat
  * pe desktop, e ok sa afisam 2 sau 3 carduri, dar toate cardurile trebuie sa aiba aceeasi latime").

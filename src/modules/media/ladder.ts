@@ -19,7 +19,8 @@ import { HIGH_WEB_MAX, LOW_WEB_MAX, ORIGINAL_WEB_MAX, WEB_MAX } from "./limits";
  * So a picture is stored at the widths the site actually draws it at, 1× and 2× (3× on a
  * phone): `LADDER_WIDTHS` below every master narrower than 0.9 of it, plus the master itself,
  * and every public `<img>` carries `srcset` and `sizes` so the browser takes the smallest file
- * at least as wide as the picture is drawn. A rung is never wider than the master — nothing is
+ * at least as wide as the picture is drawn (a listing card on a dense phone asks for two thirds of
+ * that: `DENSE_PHONE`, §1141). A rung is never wider than the master — nothing is
  * enlarged — and the master is `web.webp`, exactly as before, so every address already stored in
  * a body keeps working.
  */
@@ -114,7 +115,21 @@ export function topRungWidth(masterWidth: number): number | null {
  * because a `srcset` naming files that do not exist is a broken picture, not a fallback.
  */
 export function isLadderKeyPrefix(keyPrefix: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(keyPrefix);
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[8a][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(keyPrefix);
+}
+
+/**
+ * Whether a picture is kept on Azure and not on Cloudflare (§1142), read from its key prefix alone, as the ladder is and for the same
+ * reason: a text carries an address and nothing else. The digit is `a`, which no UUID's version is, so no picture stored before can be
+ * taken for one. It always has its ladder.
+ */
+export function isAzureKeyPrefix(keyPrefix: string): boolean {
+  return isLadderKeyPrefix(keyPrefix) && keyPrefix[14] === "a";
+}
+
+/** A random UUID marked as a picture kept on Azure, with its ladder. */
+export function azureKeyPrefixOf(uuid: string): string {
+  return `${uuid.slice(0, 14)}a${uuid.slice(15)}`;
 }
 
 /** A random UUID (v4) re-labelled version 8: 122 random bits become 122 random bits and a mark. */
@@ -173,11 +188,12 @@ export function pictureSrcSet(masterSrc: string, masterWidth: number | null | un
  * Where a picture is drawn, as the widths `sizes` needs: for each breakpoint from the widest
  * down, `vw` per cent of the viewport plus `px` pixels. Measured from the layouts, not guessed:
  *
- * - `page` — the event page's column: `Container maxWidth="xl"` (1536) with 24-pixel gutters
- *   from `sm` and 16 below, so 1488 at its widest.
+ * - `page` — the event page's column: `Container maxWidth="xl"` (`PAGE_MAX`) with 24-pixel gutters
+ *   from `sm` and 16 below, so 1992 at its widest.
  * - `prose` — a standing page's column, `PROSE_MEASURE` (60rem = 960) inside the same container.
  * - `card` — a listing card's inner width: one card below `md` (900), two to `xl`, three from it,
- *   less the grid's gap and the card's own 16-pixel padding.
+ *   less the grid's 12-pixel gap, the card's border and its own 16-pixel padding. Below `md`, a screen
+ *   of three or more device pixels per CSS pixel is told two thirds of it (`DENSE_PHONE`, §1141).
  * - `tile` — an album's grid: two tiles below `sm`, three to `md`, four from it.
  * - `cover` — the albums listing: one, two, three per row — and «Echipa»'s tall canvas card, drawn
  *   in the same one, two, three per row (§701).
@@ -185,17 +201,25 @@ export function pictureSrcSet(masterSrc: string, masterWidth: number | null | un
  *   240 from `sm`, the whole card on a phone, where it stacks (§701).
  * - `thumb` — a small canvas card's photo: 104 pixels from `sm`, 88 below (§701).
  * - `hero` — the home page's hero photograph (§714): half the page's column from `md` (two columns,
- *   a 32-pixel gap), 728 at its widest; the whole column below. The home page's run sections draw
+ *   a 32-pixel gap), 980 at its widest; the whole column below. The home page's run sections draw
  *   the listing's own cards since §726, so they have no column of their own here.
  * - `strip` — the home page's photo strip (§714), a sideways row of square tiles in the page's
- *   column with 12-pixel gaps: six to the row from `md` (238 pixels at the widest), two and a half
+ *   column with 12-pixel gaps: six to the row from `md` (322 pixels at the widest), two and a half
  *   from `sm`, and on a phone a tile of 72 per cent with the next one peeking in.
  */
 type SizeRule = { minWidth: number | null; vw: number; px: number };
 
+/**
+ * Where the page stops growing: the theme's `xl`, 2040 pixels since §252. The widest rule of every column that follows the page starts
+ * here (§1154). Until then it started at 1536, the width before §252, so a screen between the two was told half of what it drew: a
+ * listing card's picture 896 pixels wide took the 640-pixel file and looked «foarte pixelată». `tests/unit/media/ladder.test.ts` holds
+ * it, and each column's widest width, to the theme and the grids.
+ */
+const PAGE_MAX = 2040;
+
 const COLUMNS = {
   page: [
-    { minWidth: 1536, vw: 0, px: 1488 },
+    { minWidth: PAGE_MAX, vw: 0, px: 1992 },
     { minWidth: 600, vw: 100, px: -48 },
     { minWidth: null, vw: 100, px: -32 },
   ],
@@ -205,18 +229,18 @@ const COLUMNS = {
     { minWidth: null, vw: 100, px: -32 },
   ],
   card: [
-    { minWidth: 1536, vw: 0, px: 448 },
-    { minWidth: 900, vw: 50, px: -68 },
+    { minWidth: PAGE_MAX, vw: 0, px: 622 },
+    { minWidth: 900, vw: 50, px: -64 },
     { minWidth: null, vw: 100, px: -64 },
   ],
   tile: [
-    { minWidth: 1536, vw: 0, px: 363 },
+    { minWidth: PAGE_MAX, vw: 0, px: 489 },
     { minWidth: 900, vw: 25, px: -21 },
     { minWidth: 600, vw: 33.33, px: -24 },
     { minWidth: null, vw: 50, px: -20 },
   ],
   cover: [
-    { minWidth: 1536, vw: 0, px: 485 },
+    { minWidth: PAGE_MAX, vw: 0, px: 653 },
     { minWidth: 900, vw: 33.33, px: -27 },
     { minWidth: 600, vw: 50, px: -32 },
     { minWidth: null, vw: 100, px: -32 },
@@ -231,13 +255,13 @@ const COLUMNS = {
     { minWidth: null, vw: 0, px: 88 },
   ],
   hero: [
-    { minWidth: 1536, vw: 0, px: 728 },
+    { minWidth: PAGE_MAX, vw: 0, px: 980 },
     { minWidth: 900, vw: 50, px: -40 },
     { minWidth: 600, vw: 100, px: -48 },
     { minWidth: null, vw: 100, px: -32 },
   ],
   strip: [
-    { minWidth: 1536, vw: 0, px: 238 },
+    { minWidth: PAGE_MAX, vw: 0, px: 322 },
     { minWidth: 900, vw: 16.67, px: -18 },
     { minWidth: 600, vw: 40, px: -19 },
     { minWidth: null, vw: 72, px: -23 },
@@ -255,23 +279,64 @@ function length(vw: number, px: number): string {
 }
 
 /**
+ * A listing card on a dense phone (§1141).
+ *
+ * Measured on the events list (2026-12-26), 360 pixels wide at three device pixels per CSS pixel: two card
+ * pictures were 629 KB of a 1,262 KB first load — the 960 rung for a frame 294 pixels wide, the 1280
+ * rung for a cropped picture drawn 375 wide. `sizes` was telling the truth, the crop's magnification
+ * was right and no rung was missing: the weight was three device pixels for every CSS pixel, which
+ * every engine pays in full — Chromium, WebKit and Gecko all take the narrowest file at least as
+ * wide as `sizes` times the screen's density (run locally against the two pictures' `srcset`s).
+ *
+ * So below the card grid's first breakpoint a screen of `minDppx` or more is told a width
+ * `asks / minDppx` of the true one — two thirds — and a 3× phone takes the file a 2× phone of the
+ * same width takes: 640 where it took 960. The picture keeps two or more of its own pixels for every
+ * CSS pixel it is drawn on: 2.0 to 3.0 where it had 3.1 to 4.0 (2.01 on a 440-pixel iPhone, 2.07 at
+ * 375 and 430). That is what a card has on a 2× screen, the one the club uses (§176), and its lowest
+ * case is not far above the 1.79 the ladder was built against (§414): the 640-pixel file across a
+ * 390-pixel phone at the head of this file, the owner's "super pixelated". A card is the illustration of a
+ * page one press away; that page, a standing page, the gallery and the large preview keep every
+ * pixel the screen has (§414).
+ *
+ * One entry, after every `min-width` and before the phone's own, so from 900 pixels up nothing
+ * changes at any density, and under three device pixels nothing changes at any width. An engine that
+ * does not read `resolution` (Safari before 16) skips the entry — an entry whose condition does not
+ * parse is ignored, measured in all three engines — and takes the file it takes today, never a
+ * heavier one.
+ *
+ * `asks` is the one dial, and the way back. Two, not 2.45: only 2.45 keeps a Chromium before version
+ * 133 (stable February 2025) at two, and it leaves the measured phone's first picture on its 960 rung
+ * in every current engine. That older Chromium took the nearer of two rungs, not the narrowest
+ * sufficient one: with two it can get about 1.7 of the picture's pixels per CSS pixel on a 3× phone
+ * (1.71 on the measured phone's second picture, the cropped one: its 640 rung drawn 375 wide), under
+ * the 1.79 above, where current engines get at least 2.01. Three, not 2.5: a 2.625 screen told two
+ * thirds would get 1.75.
+ */
+const DENSE_PHONE = { column: "card", minDppx: 3, asks: 2 } as const;
+
+/**
  * `sizes` for a picture drawn in `column`.
  *
  * `share` is the part of the column the organizer gave it from `sm` up (100, 75, 50, 33 — on a
  * phone every picture is the full width, `image-layout.ts`), and `magnify` is how much wider
  * than its box the image itself is drawn: `1 / crop.w` for a cropped picture (the photograph is
  * laid over its window at that magnification, §241) and the cover factor for a tile that cuts a
- * wide photograph to 4:3. Plain `calc()` and media conditions only — every engine the site
- * supports reads them.
+ * wide photograph to 4:3. Plain `calc()` and width conditions — every engine the site supports
+ * reads them — and, on a card alone, `DENSE_PHONE`'s one `resolution` condition, which an engine
+ * that does not read it skips.
  */
 export function pictureSizes(column: PictureColumn, share = 100, magnify = 1): string {
   const rules: readonly SizeRule[] = COLUMNS[column];
   return rules
-    .map((rule) => {
+    .flatMap((rule) => {
       // The share applies from `sm` up; below it the picture is the full width.
       const factor = magnify * (rule.minWidth !== null && rule.minWidth >= 600 ? share / 100 : 1);
       const value = length(rule.vw * factor, rule.px * factor);
-      return rule.minWidth === null ? value : `(min-width: ${rule.minWidth}px) ${value}`;
+      if (rule.minWidth !== null) return [`(min-width: ${rule.minWidth}px) ${value}`];
+      if (column !== DENSE_PHONE.column) return [value];
+      // One entry before the phone's own (§1141): after every width, so from `md` up nothing reaches it.
+      const dense = (factor * DENSE_PHONE.asks) / DENSE_PHONE.minDppx;
+      return [`(min-resolution: ${DENSE_PHONE.minDppx}dppx) ${length(rule.vw * dense, rule.px * dense)}`, value];
     })
     .join(", ");
 }

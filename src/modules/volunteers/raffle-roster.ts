@@ -128,12 +128,6 @@ export async function readRaffleGateFacts<T extends Record<string, unknown>>(
   return { settings: found.settings, event: found.event, rulesInForce, noticeDescribesRaffle: noticeDescribes, numberFormat: found.numberFormat };
 }
 
-/** Why the gate is shut for `kind` (or for every kind, asked without one), or null while it is open. An event that is not there is shut. */
-export async function raffleGateClosed<T extends Record<string, unknown>>(db: Database<T>, eventId: string, now: Date, kind?: RaffleKind | readonly RaffleKind[]): Promise<RaffleGateClosed | null> {
-  const facts = await readRaffleGateFacts(db, eventId, now);
-  return facts ? raffleSignUpClosedFor(facts, now, kind) : "noRaffle";
-}
-
 // ---------------------------------------------------------------------------------------------
 // The rules
 // ---------------------------------------------------------------------------------------------

@@ -9,21 +9,24 @@ Legend: **building** — a change is being implemented, reviewed and fixed on it
 **ready** — reviewed, waiting for the next small release · **waiting on the owner** — a
 decision or a click only the club can make · **released** — on production, with its baseline.
 
-## Where things stand — 2026-11-18, written for the next session (laptop or phone)
+## Where things stand — 2026-12-28, for whichever session takes over
 
-The owner, 2026-10-10: «Soon I need to start a new session from the laptop … You need to save and document everything».
-This section is the one page a session with none of the conversation reads; `yarn handoff` checks it against GitHub.
+The owner works from several Claude accounts and changes them when one reaches its limit (2026-12-28: «avem nevoie de un queue ca să
+meargă multi-account»). So no open work lives in a conversation alone:
 
-- **Production and QA: `BR-V4.65`** (2026-11-18: a question that may email the person ends in «… și trimite emailul» /
-  «… fără email»; a scrollbar at the top of a wide table; «Poze și hărți» and «Fără punct» on the volunteers' plan; «Ziua
-  cursei» in three tabs with «Lucruri de adus» and the walk-in's spare numbers; migrations `0213`, `0214`). `BR-V4.64` before
-  it: «Eticheta pe BIB» (`0212`). The club's anniversary cross is on Saturday 21 November 2026.
-- **Shipping (2026-11-18), one batch on the session's branch:** `feat/one-bib-download` (one person's bib as a PDF from the
-  registration's page, the desk and the list's «⋮»), `feat/volunteers-member-and-plan-notes` («Membru BVR» on the volunteers'
-  list; the race-day decision and the internal notes beside each person on the plan, the notes never printed) and
-  `feat/registrations-members-and-partners-count` («Cine s-a înscris» counts the confirmed by member and partner). No migration.
-- **Building:** nothing. Next, queued: `events.volunteer_plan_media_asset_id` leaves the schema (the contract after `0213`,
-  once `BR-V4.65` is the rollback floor).
+- **On the owner's computer the live queue is `.private/COADA.md`** (never committed): what is in work and on which branch, what comes
+  next in the owner's words, what waits for them. A session there reads it before anything else, writes a new request into it as it is
+  made, takes the row in work first and then the first of the next ones, and pushes after every commit. The owner's whole prompt is
+  «continuă coada».
+- **Anywhere else** (a phone, the web) that file is not there: `yarn handoff` lists the open pull requests and the branches with
+  unfinished work, and each branch says what it is for in `.release/<branch>.json`.
+- **2026-12-24: both sites and both databases are on Azure.** The club's own site answers from it since 07:41, QA's since the day before
+  (`docs/AZURE.md` Part 3); production's database is there since 12:14, QA's since 17 December (Part 2 § Production's move). A release is live once
+  **azure-site** is green on its branch. Vercel, on its free plan since that morning, is the spare; it has switched both copies off until
+  23 January 2027, so its red line on a pull request («Account is blocked.») is expected, and none needs it. What is left is the owner's:
+  `docs/OWNER-TODO.md` item 30. Something wrong with the live site: `docs/RUNBOOKS.md` § The live site on Azure, and the way back; with
+  its database: § The database does not answer.
+- **Next, from before:** `events.volunteer_plan_media_asset_id` leaves the schema (the contract after `0213`; its rollback floor, `BR-V4.65`, has long passed).
 - **Waiting on the owner:** the rows of § Waiting on the owner below (last reviewed 2026-10-10). Three small word fixes from
   2026-11-17 are done only when asked: the member tick's confirmations on an elite registration, the order of the volunteers'
   plan's summary, and `docs/WHERE-THINGS-LIVE.md`'s §949 row.
@@ -106,7 +109,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Item | What is needed |
 | --- | --- |
-| A DeepL API Free key | deepl.com → API → Free (a card for verification, never charged) → `DEEPL_API_KEY` on both Vercel projects; until then the translate buttons are greyed and link the steps |
+| A DeepL API Free key | deepl.com → API → Free (a card for verification, never charged) → `DEEPL_API_KEY` in both sites' settings on Azure; until then the translate buttons are greyed and link the steps |
 | The legal texts on QA, then on production | `/admin/legal`: «Aprobă acum textele care lipsesc…» approves, in one press, every text with no approved version; a text already in force whose template changed is «Versiune nouă» → «Pornește de la șablon», one at a time. Since `BR-V2.13`–`BR-V2.15` the templates carry the trail and road race declarations (§515), the series group-run declarations (§523) and a privacy notice that describes the members' zone, the newsletter's topics and the series declaration (§523, §524) — **a Romanian lawyer should read the declarations first** (Civil Code art. 1355: informed acceptance of risk, never a waiver of liability for bodily harm) |
 | The events' difficulty | every event was moved to its band's middle step by migration `0104` (§526); re-grade each one on the fifteen-step scale in the editor |
 | The members' zone | approve its address, `/ro/zona-membri` outside the backoffice (§524 departs from the brief there); add the first members on «Echipa» → «Adaugă mai mulți membri»; write «Pagini» → «Pagini standard» → «Membri» and «Întrebări frecvente», then publish them |
@@ -117,10 +120,8 @@ way into the backoffice, not even to a colleague (§684).
 | The English "Happy Monday" description | its English box holds the Romanian text — replace it in the editor, or press «Copiază și tradu tot: RO → EN» once the DeepL key is set |
 | The 21 November race on production | `SETUP.md` §39, field by field; the club decides the places and the confirmation window |
 | Volunteer accounts for race day | «Echipa» → «Adaugă o persoană», and a rehearsal on QA |
-| QA's Neon cap | 30 CU-hours may run out late in a month of heavy testing (QA only); raise it if that matters |
 | Two daily deep health monitors (§577) | cron-job.org: `GET /api/health?deep=1` on production and on QA at 04:02, notifications on failure — the hourly health check is shallow now and no longer sees a stalled outbox; the steps are on `/admin/tasks` |
 | The privacy notice from the new template, on production | `/admin/legal` → the notice → «Versiune nouă» → «Pornește de la șablon» → approve: until then «Descarcă lista pentru sponsori» refuses (§570), and the newsletter and the members' zone are not described |
-| Vercel for December | before the Pro renewal around 28 November, by `docs/PLATFORM.md`'s rule: Hobby only after two consecutive months under 3 Active CPU-hours (October paced 6.9 against Hobby's 4, and going over on Hobby pauses the site for about 30 days); production has been on Pro since 2026-09-30 (§877) |
 | Open the members' shop on production (§683) | approve a privacy notice from the template in `/admin/legal` (section 5 names the shop, `{{membersShop}}`; a lawyer reads the accounting-records retention first), then the top bar's «Magazin»: «Cum se plătește», «Cine primește comenzile», the products — `SETUP.md` §43; `/admin/tasks` shows `shopNotice` until then |
 | The members' race-number design | the owner, 2026-10-09: «I want different BIB design for BVR members». A members' own design exists since §664 (its own header colour or picture and a label, chosen in the event's bib card) and members print on their own pages since §681 — say what else should differ (a colour band, the club's logo, a «Membru» stripe, the number's colour) |
 | The club's own Google calendar | proposed, not built: the site would keep a Google calendar of the club's events in step (Calendar API through a service account the club creates in its Google account, its key on both Vercel projects). Needs the owner's yes and the account; the public `.ics` feed and the calendar page already exist (§107, §672, §674) |
@@ -142,6 +143,105 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.22` | a run's album on every date of its repetition, in a new tab (§1158) |
+| `BR-V6.21` | «Declarații», every signed declaration, is in the backoffice's menu (§1157) |
+| `BR-V6.20` | The buttons on an event's card are smaller and stand on one row of a phone (§1156) |
+| `BR-V6.19` | A map of where the visits come from; a weekly run's new dates copy the run as it is now; the live site's errors kept a day (§1155) |
+| `BR-V6.18` | every signed declaration of the club on one page, and sharp card pictures on a wide screen (§1154) |
+| `BR-V6.17` | a race's ranking stays on its page by race number once the names have left (§1153) |
+| `BR-V6.16` | «Ieri» among the periods of «Vizitatori» (§1152) |
+| `BR-V6.15` | the money and configuration pages speak of Azure, not of Neon and Vercel (§1149) · an album's card opens Google Photos (§1150) · «SEO»'s tabs open at once; sub-tabs scroll with a mouse (§1151) |
+| `BR-V6.14` | a public page waits fifteen seconds at most for one thing it reads (§1148) |
+| `BR-V6.13` | what a search engine reads of the site: its name, a link to the other language, a title for each date, a gallery that is not empty, no slow first visit (§1147) |
+| `BR-V6.12` | a deleted private album no longer says «definitiv» (§1146) |
+| `BR-V6.11` | «Poze private»: the club's original photographs, kept whole on Azure for its Administrators alone (§1145) |
+| `BR-V6.10` | the gallery by event, one album for a whole series, and a second picture in a text (§1144) |
+| `BR-V6.09` | «SEO»: «Azi», «Ieri» and the searches worth improving (§1143) |
+| `BR-V6.08` | an event's pictures and galleries on Cloudflare or Azure, by choice (§1142) |
+| `BR-V6.07` | a lighter first load on a phone: card pictures at two pixels a point, Strava's map a screen away, `db:sizes` answers for production (§1141) |
+| `BR-V6.06` | the page of a run that has passed leads to the next one (§1140) |
+| `BR-V6.05` | a phone glides down to the runs and to the month (§1139) |
+| `BR-V6.04` | «Vizitatori» names the towns and the countries the visits come from (§1138) |
+| `BR-V6.03` | the Azure card gives Azure twenty seconds (§1137) |
+| `BR-V6.02` | «Costuri» begins with the club's Azure credit and writes to the administrators before the card pays (§1136) |
+| `BR-V6.01` | «Confirmă prezența» without «(opțional)», with the declaration's link in it (§1135) |
+| `BR-V6.00` | «Statistici»: how much the site is read, for anyone, once the club approves and publishes it; one page in Azure shows the site at a glance (§1134) |
+| `BR-V5.99` | «SEO»'s charts name every day, the sign-in works at the server's own address too, Azure's «Sessions» counts visits (§1133) |
+| `BR-V5.98` | a good release no longer ends in a false alarm (§1132) |
+| `BR-V5.97` | the club's Azure is written as code, and a new copy of the site is one command (§1130) · «Despre noi» says in Google what the club is; its WHOIS link opens the club's own domain (§1131) |
+| `BR-V5.96` | an event's square picture is drawn once and kept, and pictures are drawn one at a time (§1129) |
+| `BR-V5.95` | «www» is answered by the copy on Azure too (§1128) |
+| `BR-V5.94` | the site can run on Azure App Service; QA's copy answers from Warsaw (§1127) |
+| `BR-V5.93` | «SEO» → «Vizitatori»: the site's visits, without cookies, in the club's own Application Insights (§1126) |
+| `BR-V5.92` | the privacy notice's template names Microsoft Azure ahead of the move (§1125) |
+| `BR-V5.91` | «SEO»: an arrow per total and «Evoluția», both periods as one line (§1124) |
+| `BR-V5.90` | a one-press way out of the «Vii?» email under its buttons (§1123) |
+| `BR-V5.89` | the sitemap leaves out a weekly series' dates that have passed (§1122) |
+| `BR-V5.88` | the site notice's title at the body's size (§1121) |
+| `BR-V5.87` | «PR Kit»: «Monocrom» on every logo (§1120) |
+| `BR-V5.86` | «PR Kit»: the logo's parts on their own (§1119) |
+| `BR-V5.85` | the logo's trail, waypoints and altitude in black (§1118) |
+| `BR-V5.84` | a signed group-run declaration counts as the Google Ads conversion (§1117) |
+| `BR-V5.83` | the pool's size is a variable; the Azure plan's dates, second host and credit record (§1116) |
+| `BR-V5.82` | «PR Kit»: the logo folds; a photo watermark in the browser (§1115) |
+| `BR-V5.81` | «Cine vine» says «și încă N, fără nume» (§1114) |
+| `BR-V5.80` | «SEO»: «Săptămâna trecută», «Luna trecută» and «Luna aceasta» beside the rolling periods (§1113) |
+| `BR-V5.79` | Bing Webmaster Tools: the site's proof as a meta tag from the host (§1112) |
+| `BR-V5.78` | Google Ad Grants: a consent banner, Google's tag only after «Accept», one «Înscriere trimisă» per form sent — all behind the privacy notice (§1111) |
+| `BR-V5.77` | «(WHOIS)» links whois.com (§1110) |
+| `BR-V5.76` | The listing's search result names the city and what people search for; every event names the club as organizer with its address and as performer (§1109) |
+| `BR-V5.75` | «PR Kit»'s Facebook cover takes the margin the reader sets, drawn in the browser (§1108) |
+| `BR-V5.74` | «SEO» answers questions: a period, filters, breakdowns that open into each other, any column's order, a CSV and Google's index (§1107) |
+| `BR-V5.73` | «PR Kit» hands out a Facebook cover: the logo in the middle, with room for every crop (§1106) |
+| `BR-V5.72` | «SEO» in the backoffice: Google Search Console's searches, clicks and pages, read as the club's Google account (§1105) |
+| `BR-V5.71` | The small icons are the runners and the mountain; an apple-touch-icon, and the club's logo in its structured data (§1104) |
+| `BR-V5.70` | the header's logo fills its bar (§1103) |
+| `BR-V5.69` | «Cronologie» follows the club's file by itself; «gratuite» without «întotdeauna» (§1102) |
+| `BR-V5.68` | 22 May 2023 marked as the club's birth; «Informală» gone from «Cronologie» (§1101) |
+| `BR-V5.67` | «PR Kit»'s white tiles arrive ticked, on the club's colour (§1100) |
+| `BR-V5.66` | a bigger header logo, no Facón wordmark, the newsletter first on «Contact» (§1099) |
+| `BR-V5.65` | the new logo «V2» everywhere, in the club's new blue (§1098) |
+| `BR-V5.64` | «PR Kit» for the Organizer and the Administrators, with the new logo uploaded privately (§1097) |
+| `BR-V5.63` | the calendar picture can hide the club's logo (§1096) |
+| `BR-V5.62` | «Vin și eu!»; the address said private; no cancelled date in the calendar picture (§1095) |
+| `BR-V5.61` | a cancelled date names its replacement; «Vin!» and «Semnează declarația» first on a run (§1094) |
+| `BR-V5.60` | Node 26 LTS and every dependency on its current release; the Azure plan keeps today's providers as the backup (§1093) |
+| `BR-V5.59` | an ended race leads the site for a week (§1092) |
+| `BR-V5.58` | security update: Next 16.4.6, sharp 0.35.5, zod 4.6.6 (§1091) |
+| `BR-V5.57` | the newsletter's confirmation link confirms by itself (§1090) |
+| `BR-V5.56` | commands for the owner's computer are PowerShell (§1089) |
+| `BR-V5.55` | the registrations sort by «Timp»; one calendar entry per event; the kit filters; resting instead of failing (§1088) |
+| `BR-V5.54` | «Despre noi»: a section's text taken again from the club's file (§1087) |
+| `BR-V5.53` | «Cronologie»: Wings for Life by its editions (§1086) |
+| `BR-V5.52` | «Cronologie»: the anniversary run by its editions (§1085) |
+| `BR-V5.51` | «Despre noi»: the podcast's video, and «Her Trail, Her Horizons» on «Cronologie» (§1084) |
+| `BR-V5.50` | «Cronologie» holds the group's events, filtered by event (§1083) |
+| `BR-V5.49` | «În presă»: The Woman on «Her Trail, Her Horizons» (§1082) |
+| `BR-V5.48` | «Cronologie» drawn as a timeline, with «acum N ani» and «Azi» (§1081) |
+| `BR-V5.47` | «Anunț fixat» folded by a visitor stays folded in their browser (§1080) |
+| `BR-V5.46` | «Cronologie» ties RunningPedia, «Alergător cu jumătate de normă», Brașov Runners and the association, with the domain and its WHOIS (§1079) |
+| `BR-V5.45` | «Despre noi» cleaner, with when and where the club runs and its contacts on top (§1078) |
+| `BR-V5.44` | «Cronologie»: the site's code on GitHub and its domain (§1077) |
+| `BR-V5.43` | «În presă»: G4Media once for its podcast (§1076) |
+| `BR-V5.42` | «În presă» by event, its articles under each (§1075) |
+| `BR-V5.41` | «În presă»: iuhuu Brașov twice, Playtech on Wings for Life 2026, G4Media's story of the founder (§1074) |
+| `BR-V5.40` | «Testări și colaborări» instead of «Testări de pantofi» (§1073) |
+| `BR-V5.39` | «În presă»: G4Media's podcast with the club's founder (§1072) |
+| `BR-V5.38` | «Despre noi» editable all through: the page's title, the facts' card as a text, the press naming its publications (§1071) |
+| `BR-V5.37` | «Despre noi»'s history in three sections, «Evenimente importante» by category, the link on the title (§1070) |
+| `BR-V5.36` | «Cronologie»: the association's founding a landmark; the group's Wings for Life runs, shoe tests and anniversary runs; «În presă» a section of its own (§1069) |
+| `BR-V5.35` | «Cronologie»: the section retitled, its founding step naming the association and its CIF (§1068) |
+| `BR-V5.34` | «Cum a început» as a clear timeline, the club's pages and accounts as they began (§1067) |
+| `BR-V5.33` | «Cum a început»: the Facebook page's creation and new name, from its transparency (§1066) |
+| `BR-V5.32` | «Despre noi» in sections the club writes; «Cum a început» one of them, the association's facts movable; the association an NGO, the community free, its name explained (§1065) |
+| `BR-V5.31` | «Cum a început» names both Facebook pages and the club page's first event (§1064) |
+| `BR-V5.30` | «Despre noi» a standard page with «Rădăcini» and «Cum a început»; the custom page moved into it and its address redirected (§1063) |
+| `BR-V5.29` | who the club is, for search engines and assistants: structured data, /llms.txt, robots.txt (§1062) |
+| `BR-V5.28` | the copyright names the association by its legal name; the identity says when it was founded (§1061) |
+| `BR-V5.27` | the president named, the club's identity in the terms, AI training crawlers allowed (§1060) |
+| `BR-V5.26` | «Anunț fixat»: a title and the rich-text editor (§1059) |
+| `BR-V5.25` | «Anunț fixat» easier to read (§1058) |
+| `BR-V5.24` | a notice pinned at the top of «Alergări» (§1057) |
 | `BR-V5.23` | the association's president under its name (§1056) |
 | `BR-V5.22` | Present and no-show message groups; the «Timp» column (§1055) |
 | `BR-V5.21` | Enter never sends the participant message; the after-race thank-you template (§1054) |

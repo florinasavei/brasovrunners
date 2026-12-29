@@ -156,17 +156,19 @@ jobs:
           echo "PR #$PR ($state): $head → $base"
           echo "- PR #$PR is $state: \`$head\` → \`$base\`." >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.pr.outputs.ref }}
           fetch-depth: 0
           token: ${{ secrets.SHIP_TOKEN }}
 
-      - run: corepack enable
-      - uses: actions/setup-node@v4
+      - run: npm install --global corepack@0.37.0 && corepack enable
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: yarn
+      # Node 25 and later ship without Corepack: install the pinned one into the Node selected above.
+      - run: npm install --global corepack@0.37.0 && corepack enable
       # The branch's dependencies; the merge below installs again when qa changed package.json or yarn.lock.
       # --mode=skip-build: this job holds SHIP_TOKEN, and a compromised package's install script would read it (§878).
       - run: yarn install --immutable --mode=skip-build
@@ -395,7 +397,7 @@ jobs:
               late=$(tail -n 1 "$TIMES" | jq -r 'if any(.steps[]?; .name == "migration") then "yes" else "" end' 2> /dev/null || true)
             fi
             if [ "$late" = "yes" ]; then
-              next="The release is already in main: do not add the label ship again. If the migration stopped, fix it, or approve and re-run migrate.yml on main by hand, then redeploy production if its build gave up waiting. If production did not answer, follow docs/RUNBOOKS.md § The domain stops answering; if it answers with another build, check Vercel's production deployment. The release is done once /api/health reports the new baseline."
+              next="The release is already in main: do not add the label ship again. If the migration stopped, fix it, or approve and re-run migrate.yml on main by hand, then redeploy production if its build gave up waiting. If production did not answer, follow docs/RUNBOOKS.md § The domain stops answering; if it answers with another build, check production's deployment: Vercel's, or Actions, azure-site once Azure answers the domain. The release is done once /api/health reports the new baseline."
             elif [ "$OUTCOME" = "cancelled" ] || [ ! -s "$TIMES" ]; then
               # Ship appends its times record only when it ends (measured()), so a cancelled run leaves
               # none and may have merged the release before it was stopped: the reader checks main first.

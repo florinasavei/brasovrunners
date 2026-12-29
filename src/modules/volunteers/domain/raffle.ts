@@ -25,10 +25,6 @@ import { formatVolunteerNumber } from "./volunteer-number";
 export const RAFFLE_KINDS = ["RUNNER", "ELITE", "VOLUNTEER"] as const;
 export type RaffleKind = (typeof RAFFLE_KINDS)[number];
 
-export function isRaffleKind(value: unknown): value is RaffleKind {
-  return typeof value === "string" && (RAFFLE_KINDS as readonly string[]).includes(value);
-}
-
 /** «Cine poate participa»: each group ticked or not. */
 export type RaffleGroups = Readonly<Record<RaffleKind, boolean>>;
 

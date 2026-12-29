@@ -5,15 +5,20 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { permanentRedirect } from "@/i18n/navigation";
+import { isMovedAboutAddress } from "@/modules/content/about/page-settings";
 import { readWithLastGood } from "@/modules/resilience/last-good";
 import LastGoodNotice from "@/modules/resilience/ui/LastGoodNotice";
 import { routing } from "@/i18n/routing";
-import { cachedPublishedPageBySlug, cachedPublishedPageTranslations } from "@/modules/public-cache/reads";
+import { cachedAboutPage, cachedPublishedPageBySlug, cachedPublishedPageTranslations } from "@/modules/public-cache/reads";
 import RichText from "@/modules/content/rich-text/ui/RichText";
-import { pageAlternates, slugRouteUrls } from "@/modules/seo/alternates";
+import { sportsOrganizationJsonLd } from "@/modules/events/structured-data";
+import { pageAlternates, slugRouteUrls, staticRouteUrl } from "@/modules/seo/alternates";
+import { siteShareImages } from "@/modules/seo/share-image";
 import { env } from "@/shared/config/env";
 import ClubIdentity from "@/shared/ui/ClubIdentity";
-import { PAGE_WIDTH, PROSE_MEASURE } from "@/theme/brand";
+import JsonLd from "@/shared/ui/JsonLd";
+import { CLUB_NAME, PAGE_WIDTH, PROSE_MEASURE } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
 
@@ -55,7 +60,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       slugRouteUrls(env.APP_BASE_URL, "/pages/[slug]", await readOrWhileAway(() => cachedPublishedPageTranslations(page.id), [])),
     ),
     // Shared as an article, with the site's card (`[locale]/opengraph-image.tsx`, §90).
-    openGraph: { title: page.seoTitle ?? page.title, description: page.seoDescription ?? undefined, type: "article" },
+    openGraph: {
+      title: page.seoTitle ?? page.title,
+      description: page.seoDescription ?? undefined,
+      type: "article",
+      images: siteShareImages(env.APP_BASE_URL, locale),
+    },
   };
 }
 
@@ -79,7 +89,13 @@ export default async function StandingPage({ params }: Props) {
   // The last copy behind it (§281); `notFound()` on the result, never inside the loader.
   const read = await readWithLastGood(`page:${locale}:${slug}`, () => cachedPublishedPageBySlug(locale, slug));
   const page = read.value;
-  if (!page) notFound();
+  if (!page) {
+    // The club's own «Despre Noi» became the standard page (§1063, migration 0233): its old address leads there, for good, so a
+    // link shared before still lands. Only an address no published page answers — a page the club writes there later wins.
+    const about = await readOrWhileAway(() => cachedAboutPage(), null);
+    if (about && isMovedAboutAddress(about, locale, slug)) permanentRedirect({ locale, href: "/about" });
+    notFound();
+  }
 
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
@@ -95,6 +111,9 @@ export default async function StandingPage({ params }: Props) {
             club talking about itself; nothing while the facts are unset. */}
         <ClubIdentity place="pages" />
       </Box>
+      {/* The club as an organization (§1062): a standing page — «Despre noi» first — is where a search engine or an
+          assistant reads who the club is; the same block, the same `@id`, as the listing's. */}
+      <JsonLd data={sportsOrganizationJsonLd(CLUB_NAME, staticRouteUrl(env.APP_BASE_URL, "/events", locale))} />
     </Container>
   );
 }

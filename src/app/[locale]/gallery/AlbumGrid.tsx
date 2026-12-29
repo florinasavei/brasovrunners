@@ -8,17 +8,38 @@ import type { PublicAlbumSummary } from "@/modules/content/gallery/repository";
 import { coverMagnification, pictureSizes, pictureSrcSet } from "@/modules/media/ladder";
 import CardLink from "@/shared/ui/CardLink";
 import { fadeInSoft, liftOnHover, riseIn } from "@/theme/motion";
+import GooglePhotosButton from "./GooglePhotosButton";
 
 /**
- * The albums themselves, behind a `<Suspense>` boundary (§166).
+ * The albums themselves. The page has read them by now (§1147): the promise is the shape both callers hand over.
  *
- * The query is started by the page and awaited here, so the shell is sent while the database
- * is still answering and the wait is a grid of covers rather than a blank page.
+ * A card never names its event (§1144): the event is said above the grid — the gallery's section (`AlbumsByEvent`), the event's own page.
+ *
+ * An album that lives on Google Photos opens there from its card (§1150), beside the card's own link to the album's page: one press from
+ * the gallery and from an event's «Galerie foto» tab.
  */
-export default async function AlbumGrid({ albums: pending }: { albums: Promise<PublicAlbumSummary[]> }) {
+export default async function AlbumGrid({
+  albums: pending,
+  titleAs = "h2",
+  dated = true,
+  after = 0,
+}: {
+  albums: Promise<PublicAlbumSummary[]>;
+  /** The title's heading level: `h3` under a section's own `h2`. */
+  titleAs?: "h2" | "h3";
+  /** False when the section above says the one day every album here is from. */
+  dated?: boolean;
+  /** How many album cards the page draws before these: only its first covers load at once. */
+  after?: number;
+}) {
   const t = await getTranslations("Gallery");
   const locale = await getLocale();
   const albums = await pending;
+  // The line under the title: the album's day and how many photos are here. That the rest are on Google Photos is the button's to say.
+  const cards = albums.map((album) => {
+    const count = album.photoCount > 0 ? t("photoCount", { count: album.photoCount }) : album.externalUrl ? null : t("comingSoon");
+    return { album, line: [dated ? formatCalendarDay(album.takenOn, { locale, style: "long" }) : null, count].filter(Boolean).join(" · ") };
+  });
 
   return (
     <Box sx={fadeInSoft}>
@@ -36,8 +57,8 @@ export default async function AlbumGrid({ albums: pending }: { albums: Promise<P
             gap: 2,
           }}
         >
-          {albums.map((album, index) => (
-            <Card key={album.id} component="li" variant="outlined" sx={{ ...liftOnHover, ...riseIn(index) }}>
+          {cards.map(({ album, line }, index) => (
+            <Card key={album.id} component="li" variant="outlined" sx={{ display: "flex", flexDirection: "column", ...liftOnHover, ...riseIn(after + index) }}>
               <CardLink href={{ pathname: "/gallery/[slug]", params: { slug: album.slug } }}>
                 {album.coverThumbUrl && (
                   // eslint-disable-next-line @next/next/no-img-element -- our own WebP thumbnail, sized on upload
@@ -45,26 +66,27 @@ export default async function AlbumGrid({ albums: pending }: { albums: Promise<P
                     src={album.coverThumbUrl}
                     {...coverWidths(album)}
                     alt=""
-                    loading={index < 3 ? "eager" : "lazy"}
+                    loading={after + index < 3 ? "eager" : "lazy"}
                     style={{ display: "block", width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }}
                   />
                 )}
                 <CardContent>
-                  <Typography variant="h2" sx={{ fontSize: "1.125rem", mb: 0.5 }}>
+                  <Typography variant="h2" component={titleAs} sx={{ fontSize: "1.125rem", mb: 0.5 }}>
                     {album.title}
                   </Typography>
-                  {/* An event's album names the event; a free album is named by its date alone (§434). */}
-                  {album.eventTitle && (
-                    <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.25 }}>
-                      {album.eventTitle}
+                  {line && (
+                    <Typography variant="body2" color="text.secondary">
+                      {line}
                     </Typography>
                   )}
-                  <Typography variant="body2" color="text.secondary">
-                    {formatCalendarDay(album.takenOn, { locale, style: "long" })} ·{" "}
-                    {album.photoCount > 0 ? t("photoCount", { count: album.photoCount }) : album.externalUrl ? t("onGooglePhotos") : t("comingSoon")}
-                  </Typography>
                 </CardContent>
               </CardLink>
+              {/* Beside the card's link, never inside it; at the foot, so a row of cards keeps its buttons on one line. */}
+              {album.externalUrl && (
+                <CardContent sx={{ pt: 0, mt: "auto" }}>
+                  <GooglePhotosButton href={album.externalUrl} words={t("openExternal")} album={album.title} variant="outlined" size="small" fullWidth />
+                </CardContent>
+              )}
             </Card>
           ))}
         </Box>

@@ -400,8 +400,8 @@ describe("§827 the name tick's doors", () => {
 
     it("says only the sentences it knows for ?nume=, and nothing for anything else", async () => {
       const { withdraw } = await links();
-      expect(await page(withdraw, { nume: "closed" })).toContain("nu mai primește răspunsuri „Vin!”");
-      expect(await page(withdraw, { nume: "none" })).toContain("Nu găsim un răspuns „Vin!” de-al tău aici.");
+      expect(await page(withdraw, { nume: "closed" })).toContain("nu mai primește răspunsuri „Vin și eu!”");
+      expect(await page(withdraw, { nume: "none" })).toContain("Nu găsim un răspuns „Vin și eu!” de-al tău aici.");
       const unknown = await page(withdraw, { nume: "<b>x</b>" });
       expect(unknown).not.toContain('data-testid="rsvp-name-note"');
       expect(unknown).not.toContain("<b>x</b>");

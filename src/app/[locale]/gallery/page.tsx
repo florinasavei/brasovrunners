@@ -1,19 +1,17 @@
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { readWithLastGood, type Resilient } from "@/modules/resilience/last-good";
+import { readWithLastGood } from "@/modules/resilience/last-good";
 import LastGoodNotice from "@/modules/resilience/ui/LastGoodNotice";
 import { routing } from "@/i18n/routing";
 import { cachedPublishedAlbums } from "@/modules/public-cache/reads";
 import { pageAlternates, staticRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
 import ContactLink from "@/shared/ui/ContactLink";
-import AlbumGrid from "./AlbumGrid";
-import { GalleryGridSkeleton } from "@/shared/ui/PublicSkeleton";
+import AlbumsByEvent from "./AlbumsByEvent";
 import { PAGE_WIDTH } from "@/theme/brand";
 import { headingRule } from "@/theme/surfaces";
 import { DENSITY } from "@/theme/density";
@@ -39,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * The albums (BR-REQ-054-01): a cover, a title, a date, a count — each card one link. Only
+ * The albums (BR-REQ-054-01), under their events (§1144): a cover, a title, a date, a count — each card one link. Only
  * published albums, only in a locale that has a translation (BR-REQ-040-02). Light on purpose:
  * one thumbnail per album, lazy, sized on upload, no script.
  */
@@ -49,10 +47,13 @@ export default async function GalleryPage({ params }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations("Gallery");
-  // Started, not awaited (§166): the heading and the intro reach the browser at once, and
-  // the covers fill a grid of their own size when the query answers — from the public cache,
-  // which publishing an album or adding a photo expires (§333).
-  const albums = readWithLastGood(`gallery:${locale}`, () => cachedPublishedAlbums(locale));
+  /*
+    Read before anything is drawn (§1147, amending §166), from the public cache, which publishing an album or adding a photo
+    expires (§333). The page is made once and kept (§549), so nobody waits for the read; behind a `<Suspense>` boundary the kept
+    page said «Se încarcă…» and held the albums in a hidden block for a script to move, and a crawler that runs none read a
+    gallery with nothing in it (BR-REQ-070-03 criterion 1).
+  */
+  const read = await readWithLastGood(`gallery:${locale}`, () => cachedPublishedAlbums(locale));
 
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
@@ -68,18 +69,10 @@ export default async function GalleryPage({ params }: Props) {
         {t.rich("photosNotice", { contact: (chunks) => <ContactLink>{chunks}</ContactLink> })}
       </Typography>
 
-      <Suspense fallback={null}>
-        <GalleryStaleNotice albums={albums} />
-      </Suspense>
+      {/* Says so when what follows is the last copy rather than today's (§281). */}
+      <LastGoodNotice read={read} />
 
-      <Suspense fallback={<GalleryGridSkeleton label={t("loading")} />}>
-        <AlbumGrid albums={albums.then((read) => read.value)} />
-      </Suspense>
+      <AlbumsByEvent albums={Promise.resolve(read.value)} />
     </Container>
   );
-}
-
-/** The "last copy" line for the albums, once the query has settled (§281). */
-async function GalleryStaleNotice({ albums }: { albums: Promise<Resilient<unknown>> }) {
-  return <LastGoodNotice read={await albums} />;
 }

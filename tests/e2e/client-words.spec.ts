@@ -85,6 +85,7 @@ test.describe("§353 every island finds its words, and a public page carries onl
       "/ro/admin/tasks",
       "/ro/admin/staff",
       "/ro/admin/legal",
+      "/ro/admin/legal/declaratii",
       "/ro/admin/legal/new",
       "/ro/admin/pages",
       // «Pagini» → «Contact»: the two cards that were «Setări» → «Contact», with their islands.
@@ -93,6 +94,7 @@ test.describe("§353 every island finds its words, and a public page carries onl
       "/ro/admin/gallery",
       "/ro/admin/gallery/new",
       "/ro/admin/gallery/pictures",
+      "/ro/admin/gallery/private",
       "/ro/admin/guide",
       "/ro/devs",
       "/ro/devs/theme",

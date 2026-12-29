@@ -44,10 +44,10 @@ const withComing = (count: number): CalendarEvent => ({ ...event, coming: { coun
 describe("§815 the calendar's «Vin!» lines", () => {
   it("says the link to the page's #vin and how many come, in Romanian, from the event's own address", () => {
     const text = calendarDescription(withComing(5), labelsRo);
-    expect(text).toContain(`Vin! → ${event.url}#${RSVP_BOX_ID}`);
+    expect(text).toContain(`Vin și eu! → ${event.url}#${RSVP_BOX_ID}`);
     expect(text).toContain("5 vin până acum");
     // The two lines are one paragraph, the link first: a reader of the entry meets the action, then the number.
-    expect(text).toContain(`Vin! → ${event.url}#vin\n5 vin până acum`);
+    expect(text).toContain(`Vin și eu! → ${event.url}#vin\n5 vin până acum`);
   });
 
   it("says the same in English, with its own words", () => {
@@ -75,7 +75,7 @@ describe("§815 the calendar's «Vin!» lines", () => {
   it("says nothing of «Vin!» for an event given no `coming`: the description is what it was", () => {
     for (const absent of [event, { ...event, coming: null }]) {
       const text = calendarDescription(absent, labelsRo);
-      expect(text).not.toContain("Vin!");
+      expect(text).not.toContain("Vin și eu!");
       expect(text).not.toContain("#vin");
       expect(text).not.toContain("vin până acum");
     }
@@ -84,24 +84,24 @@ describe("§815 the calendar's «Vin!» lines", () => {
 
   it("makes the words the link in the HTML twin Outlook renders, and keeps the count a plain line", () => {
     const html = calendarDescriptionHtml(withComing(3), labelsRo);
-    expect(html).toContain(`<a href="${event.url}#vin">Vin!</a><br>3 vin până acum`);
+    expect(html).toContain(`<a href="${event.url}#vin">Vin și eu!</a><br>3 vin până acum`);
   });
 
   it("is in the file as DESCRIPTION and X-ALT-DESC, the link unfolded in the text a calendar app reads", () => {
     const ics = buildCalendar({ events: [withComing(2)], baseUrl: "https://example.test", name: "Brașov Runners", labels: labelsRo });
     const unfolded = ics.replace(/\r\n /g, "");
-    expect(unfolded).toMatch(/DESCRIPTION:[^\r]*Vin! → https:\/\/example\.test\/ro\/evenimente\/alergarea-de-joi#vin\\n2 vin până acum/);
-    expect(unfolded).toMatch(/X-ALT-DESC;FMTTYPE=text\/html:[^\r]*<a href="https:\/\/example\.test\/ro\/evenimente\/alergarea-de-joi#vin">Vin!<\/a>/);
+    expect(unfolded).toMatch(/DESCRIPTION:[^\r]*Vin și eu! → https:\/\/example\.test\/ro\/evenimente\/alergarea-de-joi#vin\\n2 vin până acum/);
+    expect(unfolded).toMatch(/X-ALT-DESC;FMTTYPE=text\/html:[^\r]*<a href="https:\/\/example\.test\/ro\/evenimente\/alergarea-de-joi#vin">Vin și eu!<\/a>/);
   });
 
   it("is in Google's add-event details too when an event is given the count, and absent when it is not", () => {
-    expect(googleCalendarDetails(withComing(2), labelsRo)).toContain(`<a href="${event.url}#vin">Vin!</a>`);
+    expect(googleCalendarDetails(withComing(2), labelsRo)).toContain(`<a href="${event.url}#vin">Vin și eu!</a>`);
     expect(googleCalendarDetails(event, labelsRo)).not.toContain("#vin");
   });
 
   it("writes the link from the event's address, never a host of its own: another address, another link", () => {
     const text = calendarDescription({ ...withComing(2), url: "https://elsewhere.test/ro/evenimente/x" }, labelsRo);
-    expect(text).toContain("Vin! → https://elsewhere.test/ro/evenimente/x#vin");
+    expect(text).toContain("Vin și eu! → https://elsewhere.test/ro/evenimente/x#vin");
     expect(text).not.toContain("example.test");
   });
 });

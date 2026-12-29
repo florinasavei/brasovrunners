@@ -107,9 +107,10 @@ describe("BR-REQ-060-01 «Setări»: who opens which tab", () => {
 });
 
 describe("§516 the main bar, in the order the club opens things", () => {
-  it("is events, registrations, volunteers, the desk, gallery, pages, newsletter, shop, settings, tasks, team, legal, guide", () => {
-    // «Voluntari» (§839) stands beside «Înscrieri»: the two lists of the people who come to an event.
-    expect([...ADMIN_SECTIONS]).toEqual(["events", "registrations", "volunteers", "checkin", "gallery", "pages", "newsletter", "shop", "settings", "tasks", "staff", "legal", "prKit", "guide"]);
+  it("is events, registrations, declarations, volunteers, the desk, gallery, pages, newsletter, shop, settings, tasks, team, legal, guide", () => {
+    // «Voluntari» (§839) stands beside «Înscrieri»: the two lists of the people who come to an event — and between them «Declarații»
+    // (§1157), what they signed, where a phone still draws it.
+    expect([...ADMIN_SECTIONS]).toEqual(["events", "registrations", "declarations", "volunteers", "checkin", "gallery", "pages", "newsletter", "shop", "settings", "tasks", "staff", "legal", "seo", "prKit", "guide"]);
     expect(ADMIN_SECTIONS).not.toContain("emails");
   });
 
@@ -118,7 +119,7 @@ describe("§516 the main bar, in the order the club opens things", () => {
       const offered = visibleAdminSections(role);
       expect(offered, role).toEqual(ADMIN_SECTIONS.filter((section) => offered.includes(section)));
     }
-    expect(visibleAdminSections("CONTRIBUTOR")).toEqual(["checkin", "prKit", "guide"]);
+    expect(visibleAdminSections("CONTRIBUTOR")).toEqual(["checkin", "guide"]);
   });
 
   it("names every section in both languages, «Setări» / «Settings» included", () => {

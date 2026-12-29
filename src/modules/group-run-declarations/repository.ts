@@ -211,11 +211,11 @@ export async function rehomeGroupRunDeclarationsOfEvent<T extends Record<string,
 }
 
 /**
- * One signed declaration with the text it was signed against: the version by id, in the language
+ * A signed declaration with the text it was signed against: the version by id, in the language
  * it was signed in — what the PDF is drawn from. The hash is the row's own copy (§57).
  */
-export async function findSignedGroupRunDeclaration<T extends Record<string, unknown>>(db: Database<T>, id: string) {
-  const [row] = await db
+function signedGroupRunDeclarationQuery<T extends Record<string, unknown>>(db: Database<T>) {
+  return db
     .select({
       id: groupRunDeclarations.id,
       eventId: groupRunDeclarations.eventId,
@@ -251,12 +251,29 @@ export async function findSignedGroupRunDeclaration<T extends Record<string, unk
         eq(legalDocumentTranslations.locale, groupRunDeclarations.locale),
       ),
     )
-    .where(eq(groupRunDeclarations.id, id))
-    .limit(1);
+    .$dynamic();
+}
+
+/** One signed declaration, by its id. */
+export async function findSignedGroupRunDeclaration<T extends Record<string, unknown>>(db: Database<T>, id: string) {
+  const [row] = await signedGroupRunDeclarationQuery(db).where(eq(groupRunDeclarations.id, id)).limit(1);
   return row;
 }
 
 export type SignedGroupRunDeclaration = NonNullable<Awaited<ReturnType<typeof findSignedGroupRunDeclaration>>>;
+
+/**
+ * Every declaration of the run an event belongs to (§523) — all its dates', as its fold lists them
+ * (`listGroupRunDeclarations`) — whole, in the order they were signed: the run's one PDF (§1154). One
+ * query for the lot, after the run's dates.
+ */
+export async function listSignedGroupRunDeclarations<T extends Record<string, unknown>>(db: Database<T>, eventId: string): Promise<SignedGroupRunDeclaration[]> {
+  const dates = (await listSeriesDatesOf(db, eventId)).map((date) => date.id);
+  if (dates.length === 0) return [];
+  return signedGroupRunDeclarationQuery(db)
+    .where(inArray(groupRunDeclarations.eventId, dates))
+    .orderBy(asc(groupRunDeclarations.acceptedAt), asc(groupRunDeclarations.typedName), asc(groupRunDeclarations.id));
+}
 
 /**
  * The signer's own link (§523): the hash of the secret their copy carries, set when that copy is sent

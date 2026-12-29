@@ -220,7 +220,8 @@ export default function ReadAndAgree({
           <Box component="span" sx={CONSENT_DENSITY.labelSx}>
             <MenuBookIcon aria-hidden data-testid="consent-glyph" />
             {plainLabel}{" "}
-            <a href={href} target="_blank" rel="noreferrer">
+            {/* The site's name and no page's, as `LegalLink` says. */}
+            <a href={href} target="_blank" rel="noopener" referrerPolicy="origin">
               {openLabel}
             </a>
             <span aria-hidden="true" className="MuiFormControlLabel-asterisk">

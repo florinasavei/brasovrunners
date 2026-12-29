@@ -399,7 +399,7 @@ describe("§804 the drawing version, and the numbers printed so far", () => {
     // emergency line's new form (§947), 7 the name an elite registration's bib prints, 8 the room between the profile's row
     // and the phone line (§959), 9 the elite bib's one word and no number (§963) and 10 the strip's altitudes in the band's
     // colour (§968).
-    expect(BIB_DRAWING_VERSION).toBe(10);
+    expect(BIB_DRAWING_VERSION).toBe(11);
     const stamp = (place: (typeof BIB_PROFILE_FIGURES_PLACES)[number]) => bibPictureStamp([withPlace(place)]);
     expect(new Set(BIB_PROFILE_FIGURES_PLACES.map(stamp)).size).toBe(3);
   });

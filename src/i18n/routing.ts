@@ -185,6 +185,14 @@ export const routing = defineRouting({
     /** «Unelte» / "Tools": small helpers for a runner — the pace calculator first. A platform page, static, nothing from the database. */
     "/tools": { ro: "/unelte", en: "/tools" },
     /**
+     * «Despre noi» / "About us" (§1063): who the club is — its text, and «Rădăcini», the association's facts with the club's
+     * words under them. A platform page like «Echipa», so the address is the platform's; the club's own page that had it under
+     * `/pagini/` (migration 0233) answers a permanent redirect here.
+     */
+    "/about": { ro: "/despre-noi", en: "/about" },
+    /** «Statistici» / "Statistics" (§1134): how much the site is read, for anyone to see, while the club publishes it. A platform page, static; its figures are Azure's. */
+    "/statistics": { ro: "/statistici", en: "/statistics" },
+    /**
      * The members' pages (§524): «Beneficiile membrilor», public, with the sign-in button; and the
      * members' zone behind the sign-in, at an address of its own rather than under `/membri/`, so
      * its first segment can be private (`shared/security/private-paths.ts`: never indexed, never
@@ -286,6 +294,9 @@ export const routing = defineRouting({
     "/admin/guide": "/admin/guide",
     /** «PR Kit» (§1015): the club's logo files, the sticker sheets and the YouTube poster, for every backoffice role. */
     "/admin/pr-kit": "/admin/pr-kit",
+    /** «SEO»: Google Search Console's searches, clicks and pages, read-only, for the Organizer and the Administrators. */
+    "/admin/seo": "/admin/seo",
+    "/admin/seo/visits": "/admin/seo/visits",
     /**
      * The team's undertaking (§1006): where a colleague below the Administrator reads and accepts it before the backoffice opens
      * to them. One spelling in both locales, like every backoffice path.
@@ -350,6 +361,11 @@ export const routing = defineRouting({
     "/admin/checkin/declaratii": "/admin/checkin/declaratii",
     "/admin/checkin/[code]": "/admin/checkin/[code]",
     "/admin/legal": "/admin/legal",
+    /**
+     * «Declarații» in the backoffice's menu (§1154): every signed declaration of the club, the races' and the group runs' — the organizers'. One
+     * spelling in both locales, like `/admin/checkin/declaratii`; a static segment, so it wins over `[id]` (a version's id is a uuid).
+     */
+    "/admin/legal/declaratii": "/admin/legal/declaratii",
     "/admin/legal/new": "/admin/legal/new",
     "/admin/legal/[id]": "/admin/legal/[id]",
     /**
@@ -377,6 +393,10 @@ export const routing = defineRouting({
     /** The questions of «Întrebări frecvente» (§525): a standard page, beside «Echipa». */
     "/admin/pages/faq": "/admin/pages/faq",
     "/admin/pages/tools": "/admin/pages/tools",
+    /** «Despre noi» (§1063): a standard page, beside «Unelte». */
+    "/admin/pages/about": "/admin/pages/about",
+    /** «Statistici» (§1134): the switch of the site's public figures, and how the page looks. */
+    "/admin/pages/statistics": "/admin/pages/statistics",
     /** The members' pages (§524): the public benefits and the member-only words, beside «Echipa». */
     "/admin/pages/members": "/admin/pages/members",
     "/admin/pages/[id]": "/admin/pages/[id]",
@@ -384,6 +404,8 @@ export const routing = defineRouting({
     "/admin/gallery/new": "/admin/gallery/new",
     /** Every stored picture and where it is used (`DECISIONS.md` §73). */
     "/admin/gallery/pictures": "/admin/gallery/pictures",
+    /** The club's private originals, album by album (§1145). */
+    "/admin/gallery/private": "/admin/gallery/private",
     "/admin/gallery/[id]": "/admin/gallery/[id]",
     /** The staff-only preview of a draft (BR-REQ-051-02). */
     "/preview/events/[id]": { ro: "/previzualizare/evenimente/[id]", en: "/preview/events/[id]" },

@@ -28,8 +28,10 @@ import type { ComponentProps } from "react";
  * accessible name carries the same fact in words — `aria-label` rather than a `title`, because a
  * title attribute is invisible on a touch screen, which is most of this form's traffic.
  *
- * `rel="noreferrer"` covers `noopener` as well in every browser this site supports, and keeps the
- * new tab from reaching back into this one through `window.opener`.
+ * `rel="noopener"` keeps the new tab from reaching back into this one through `window.opener`.
+ * `referrerPolicy="origin"` tells it only that it was opened from this site, never from which page —
+ * that one's address may hold an email's secret. It was `noreferrer`, which told it nothing, and the
+ * text was counted as a new visit from nowhere (§1126).
  */
 export default function LegalLink({
   href,
@@ -48,7 +50,8 @@ export default function LegalLink({
       href={href}
       prefetch={prefetchFor(href)}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener"
+      referrerPolicy="origin"
       aria-label={`${typeof children === "string" ? children : ""} — ${newTabLabel}`.trim()}
       style={{ display: "inline-flex", alignItems: "center", gap: 4, ...style }}
     >

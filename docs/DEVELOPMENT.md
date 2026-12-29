@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.23-2026-11-24 -->
+<!-- PROJECT_BASELINE: BR-V6.22-2026-12-29 -->
 
 # Running this locally
 
-**Baseline `BR-V5.23-2026-11-24`** · [agent entry point](../CLAUDE.md) · [pilot scope](../WEEKEND.md)
+**Baseline `BR-V6.22-2026-12-29`** · [agent entry point](../CLAUDE.md) · [pilot scope](../WEEKEND.md)
 
 Everything here is a command that exists today. If a command is in this file it is in
 `package.json`; if it is not, it has not been built yet.
@@ -11,13 +11,14 @@ Everything here is a command that exists today. If a command is in this file it 
 
 | | |
 | --- | --- |
-| **Node** | `22` — the major, from `.nvmrc`; CI reads that same file (§125). `engines.node` says `22.x`, because a host selects a Node *major* and refuses to install when an exact patch it cannot supply is demanded. |
-| **Yarn** | 4.18.0, via Corepack. It ships with Node — you do not install yarn yourself. |
+| **Node** | `26` — the major, from `.nvmrc`; CI reads that same file (§125). `engines.node` says `26.x`, because a host selects a Node *major* and refuses to install when an exact patch it cannot supply is demanded. |
+| **Yarn** | 4.19.0, via Corepack. Node 25 and later no longer ship Corepack: install it once per Node (`npm install --global corepack@0.37.0`), the same pin CI and `scripts/cloud-setup.sh` use. |
 | **A database** | Only for event pages: `docker compose up -d db`. The home page and the whole test suite need none. |
 
 ```bash
-node --version        # must print v22.something
-corepack enable       # once per machine; makes `yarn` resolve to 4.18.0
+node --version        # must print v26.something
+npm install --global corepack@0.37.0   # once per Node version; Node 25+ no longer bundles it
+corepack enable       # once per machine; makes `yarn` resolve to 4.19.0
 ```
 
 If `node --version` disagrees, use a version manager (`nvm use`, `fnm use`) — `.nvmrc` is there
@@ -100,10 +101,11 @@ yarn test:clock          the suite with the real clock moved to +1 month, +1 yea
 yarn test:watch          re-run on change
 yarn test:e2e            browser tests, mobile and desktop; needs the database running
 yarn db:seed:legal       the sample legal documents alone; never deletes, safe on a live database
-yarn db:migrate:env      apply migrations to one named environment (local|qa|production)
+yarn db:migrate:env      apply migrations to one named environment (local|qa|production, or a copy's name: infra/README.md)
 yarn smoke               ask a deployment's /api/health?deep=1 whether it actually works
 yarn idle:measure        Neon's wakes (and, with --vercel-project, the last hour of requests) while nobody visited; docs/PLATFORM.md § Idle cost
-yarn db:sizes            the database's size, the eight largest tables, 30-day growth and registrations by event age; --env qa|production (asks Neon, read-only); docs/PLATFORM.md § Keeping Neon and Vercel light
+yarn db:sizes            the database's size, the eight largest tables, 30-day growth and registrations by event age; --env qa|production (asks that environment's own database, read-only); docs/PLATFORM.md § Keeping the database light
+yarn infra               what differs between infra/ and the club's Azure, by environment; --apply makes it so, a whole new copy too (infra/README.md)
 yarn test:e2e:ui         the same, in Playwright's UI mode
 yarn test:e2e:dev        every backoffice and public route against `next dev` (E2E_DEV=1; port 4784, or a running `yarn dev` via E2E_PORT); minutes; not on the docs-check CI a pull request waits on — `.github/workflows/e2e-dev-nightly.yml` runs it once a night at 01:37 UTC on `qa` instead (§370, §426)
 yarn typecheck           tsc --noEmit
@@ -130,10 +132,11 @@ yarn calendar:preview    «Salvează ca imagine» drawn without a server: five s
                          is drawn also without the legend and without the details, and fails on a month's race missing from the picture
 yarn brand:assets        the logo's rasters — the PDFs' lockup, the emails' letterhead, the «Nu mai pot ajunge» glyph — from
                          public/brand/*.svg in the colours of club/club.json's palette (the email band `tints.emailBand`, or
-                         the primary when it is left out, and the primary's ink); the «PR Kit»'s logo files in public/brand/kit/
-                         — the lockup and its mountains in the primary, white and black, each an SVG framed 4 % outside the
-                         drawing as measured from its path data, 200 mm wide, and a 4000-pixel PNG, named from the slug
-                         (scripts/brand-kit.mjs); then
+                         the primary when it is left out, and the primary's ink); the square avatars, public/brand/square/
+                         emptied and written again; the browser tab's src/app/icon.svg and favicon.ico, from the emblem; the
+                         «PR Kit»'s logo files in public/brand/kit/ — the club's own drawings, the whole logo and the emblem,
+                         in the primary, white (also on the primary) and black, 200 mm wide in the designer's frame, and a
+                         4000-pixel PNG, named from the slug (scripts/brand-kit.mjs); then
                          club/assets.lock.json: each source's sha256 (LF line endings), those colours and each kit file's sha256. Run it after changing
                          an SVG or the palette and commit what it writes; tests/unit/theme/brand-assets-lock.test.ts fails with
                          «run yarn brand:assets» until you do. --lock-only rewrites the lock alone (§885)

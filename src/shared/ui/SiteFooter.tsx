@@ -12,6 +12,12 @@ import { OPEN_METEO_SITE } from "@/modules/weather/domain/credit";
 import { weatherListWords } from "@/modules/weather/words";
 import { telHref } from "@/modules/contact/domain/public-phone";
 import { cachedPublicPhone, cachedShownContactAddresses } from "@/modules/public-cache/reads";
+import { clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
+import { adTagOnSite } from "@/modules/ad-measurement/on-site";
+import AdChoiceLink from "@/modules/ad-measurement/ui/AdChoiceLink";
+import { statisticsOnSite } from "@/modules/site-visits/statistics-on-site";
+import { env } from "@/shared/config/env";
+import { CLUB_NAME } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
 import { UNDER_LOOK } from "@/theme/look";
 import BuildBadge from "./BuildBadge";
@@ -192,9 +198,16 @@ const FOURTH_MARK_FROM = 400;
  * in it. Off, and in the backoffice (outside the look's scope), the bar is what it was: the flags on a
  * phone only, the header's copy from `sm`. CSS alone, so the footer reads no setting.
  */
+/** Who the copyright line names (§1061): «<legal name> (<site name>)», or the site's name while the legal name is unset. */
+function copyrightHolder(): string {
+  const legalName = clubFactsFromEnv(env).legalName;
+  return legalName ? `${legalName} (${CLUB_NAME})` : CLUB_NAME;
+}
+
 export default async function SiteFooter() {
   const legal = await getTranslations("Legal");
   const footer = await getTranslations("Footer");
+  const statistics = await getTranslations("Statistics");
   const locale = (await getLocale()) as "ro" | "en";
   const weatherCredit = weatherListWords(locale).credit;
   const contacts = await cachedShownContactAddresses();
@@ -202,6 +215,8 @@ export default async function SiteFooter() {
   const showFaq = await faqOnSite(locale);
   // «Zona membrilor» in the fold (§591, moved from the header's menu): while «Beneficiile membrilor» is published with its words (§524).
   const showMembers = await membersOnSite(locale);
+  // «Statistici» (§1134), in the fold alone and never in the header's menu: while the club has it on the site. The page's own question.
+  const showStatistics = await statisticsOnSite();
   /*
     The menu's entries the fold carries — «Întrebări frecvente» and «Contact» — in the club's one
     order (§571), the header's. «Întrebări frecvente» stays on the first line after the terms and
@@ -213,6 +228,9 @@ export default async function SiteFooter() {
   const social = await clubSocialLinks();
   // «Telefon public» (§565): beside «Scrie-ne» in the fold while one is set, never a column of its own (§582).
   const phone = await cachedPublicPhone();
+  // «Cookie-uri și reclame» (§1111): the consent banner's way back, while the banner may be asked at all.
+  const adTag = await adTagOnSite();
+  const adConsent = await getTranslations("AdConsent");
 
   return (
     <Box
@@ -400,6 +418,7 @@ export default async function SiteFooter() {
                 {/* "My registrations" (BR-REQ-036-04): the one place a runner finds it without an email. A form rendered per request: never prefetched (§549). */}
                 <Link href="/registrations/mine" prefetch={false}>{footer("myRegistrations")}</Link>
                 {showFaq && !faqAfterContact && <Link href="/faq" data-testid="footer-faq">{footer("faq")}</Link>}
+                {adTag && <AdChoiceLink label={adConsent("label")} />}
                 {/* The members' zone (§591): the header's «Membri» moved here, after the standing links, with its glyph (§498);
                     rendered per request (the sign-in), so never prefetched (§549). */}
                 {showMembers && (
@@ -408,6 +427,7 @@ export default async function SiteFooter() {
                     {footer("membersZone")}
                   </Link>
                 )}
+                {showStatistics && <Link href="/statistics" data-testid="footer-statistics">{statistics("title")}</Link>}
               </Box>
               {/* "Scrie-ne" once (BR-REQ-070-04; the form is rendered per request, so never prefetched, §549): the form, and — when the club's mailbox is
                   configured (§8; nothing here invents an address) — the address beside it as the
@@ -446,6 +466,11 @@ export default async function SiteFooter() {
               {/* The club's legal name and CIF (§565), inside the fold after its links (§582, amending §565): one
                   line of the panel, nothing while the legal name is unset. */}
               <ClubIdentity place="footer" />
+              {/* The copyright line (§1060): the holder and this year, its own line of the panel — the association by its
+                  legal name with the site's name in brackets while `CLUB_LEGAL_NAME` is set (§1061), else the site's name. */}
+              <Box component="span" data-testid="footer-copyright">
+                {footer("copyright", { year: new Date().getFullYear(), holder: copyrightHolder() })}
+              </Box>
               {/* The last line (§480, amending §385): Open-Meteo's credit and the stamp, side by side
                   from `sm` and one under the other on a phone, at the panel's 14 pixels. */}
               <Box

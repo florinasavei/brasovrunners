@@ -254,7 +254,8 @@ describe("BR-REQ-051-01 editorial workflow", () => {
         expectedVersion: translation.version,
         fields: { ...FIELDS, excerpt: "typed and ignored", excerptBody },
       });
-      expect(saved.excerpt).toBe("Zece kilometri prin Poiana. Vino! Poiana");
+      // The picture's description is not the summary's (§1144): it used to end the sentence Google shows.
+      expect(saved.excerpt).toBe("Zece kilometri prin Poiana. Vino!");
       expect(JSON.stringify(saved.excerptJson)).toContain("web.webp");
 
       // An empty rich excerpt leaves the typed plain text as it was.
@@ -266,6 +267,11 @@ describe("BR-REQ-051-01 editorial workflow", () => {
       });
       expect(plain.excerpt).toBe("Doar text.");
       expect(plain.excerptJson).toBeNull();
+
+      // A summary that is a picture alone is told by the picture's words, so publication still finds one.
+      const picture = JSON.stringify({ type: "doc", content: [JSON.parse(excerptBody).content[1]] });
+      const alone = await saveEventTranslation(db, { actor: author, translationId: translation.id, expectedVersion: plain.version, fields: { ...FIELDS, excerptBody: picture } });
+      expect(alone.excerpt).toBe("Poiana");
     });
 
     it("lets an Author submit their own draft for review", async () => {

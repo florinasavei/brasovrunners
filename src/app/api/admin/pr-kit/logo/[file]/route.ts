@@ -7,14 +7,12 @@ import { kitFilePath } from "@/modules/pr-kit/logo-vector";
 
 /**
  * «PR Kit» → «Logo» (§1015): one logo file, by its own name — `GET /api/admin/pr-kit/logo/<slug>-logo-primary.svg`, `…-4000px.png`
- * or `….pdf`, the lockup or the mountains, in the primary, white or black — the white also `-on-primary` (§1046). The SVG and the PNG are the files `yarn brand:assets`
- * wrote (`public/brand/kit/`), handed out as they are; the PDF is drawn here from the same SVG's paths (`logo-pdf.ts`). Any other
- * name is not found — the name is matched whole against the kit's list, so it never reaches the disk as a path.
+ * or `….pdf`, the whole logo or its emblem (§1098), in the primary, white or black, the white also `-on-primary` (§1046). The SVG
+ * and the PNG are the files `yarn brand:assets` wrote (`public/brand/kit/`), public files all the same, handed out here as an
+ * attachment under their slug name; the PDF is drawn here from the SVG.
  *
- * Every backoffice role, the volunteers included (`refusePrKit`); a GET that writes nothing. **The SVG and the PNG are public
- * files all the same** — the club's public logo, which the page's tiles read straight from `/brand/kit/` and anybody can fetch
- * without signing in — so for them this route only makes the download an attachment under its slug name; what the role guards
- * is the PDF drawn on request.
+ * Any other name is not found: it is matched whole against the kit's list, never reaching a disk as a path. The Organizer and
+ * the Administrators (`refusePrKit`); a GET that writes nothing.
  */
 export async function GET(_request: Request, context: { params: Promise<{ file: string }> }): Promise<Response> {
   const refused = await refusePrKit();
@@ -22,6 +20,6 @@ export async function GET(_request: Request, context: { params: Promise<{ file: 
   const { file } = await context.params;
   const named = parseLogoFile(file);
   if (!named) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
-  if (named.format === "pdf") return kitDownload(await renderLogoPdf({ shape: named.shape, ink: named.ink, ground: named.ground, generatedAt: new Date() }), "application/pdf", file);
+  if (named.format === "pdf") return kitDownload(await renderLogoPdf({ shape: named.shape, ink: named.ink, ground: named.ground, style: named.style, generatedAt: new Date() }), "application/pdf", file);
   return kitDownload(await readFile(kitFilePath(file)), named.format === "svg" ? "image/svg+xml" : "image/png", file);
 }

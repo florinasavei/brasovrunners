@@ -36,6 +36,7 @@
       "team": "Echipa",
       "faq": "Întrebări",
       "tools": "Unelte",
+      "about": "Despre noi",
       "more": "Meniu",
       "contact": "Contact"
     },
@@ -49,6 +50,10 @@
     "undatedTitle": "Data sau ora se anunță",
     "title": "Alergări",
     "intro": "Alergări și antrenamente organizate de club.",
+    "searchResult": {
+      "title": "Alergări",
+      "description": "Alergări și antrenamente organizate de club."
+    },
     "empty": "Nu sunt alergări publicate momentan. Revino în curând.",
     "noUpcoming": "Nu sunt alergări viitoare programate. Cea mai recentă alergare a clubului:",
     "featured": "Alergarea principală",
@@ -232,6 +237,7 @@
         },
         "week": "Săptămâna",
         "legend": "Arată evenimentele recurente și speciale",
+        "logo": "Arată sigla clubului",
         "download": "Descarcă PNG",
         "share": "Distribuie",
         "close": "Închide",
@@ -365,9 +371,21 @@
     "cost": "Cost",
     "registration": "Înscriere",
     "cancelled": "Anulat",
+    "replaced": "Înlocuit",
     "completed": "S-a încheiat",
     "completedNotice": "Evenimentul s-a încheiat. Mulțumim tuturor celor care au venit.",
     "cancelledNotice": "Acest eveniment a fost anulat.",
+    "replacedNotice": "În locul lui: <link>{title}</link>.",
+    "next": {
+      "run": {
+        "title": "Următoarea alergare",
+        "open": "Vezi alergarea"
+      },
+      "event": {
+        "title": "Următorul eveniment",
+        "open": "Vezi evenimentul"
+      }
+    },
     "type": {
       "GROUP_RUN": "Alergare de grup",
       "RACE": "Concurs",
@@ -587,6 +605,7 @@
       "fortnightly": "O dată la două săptămâni, {days}",
       "monthly": "Lunar, pe {day}",
       "cancelledMark": "Anulată",
+      "replacedMark": "Înlocuită de {title}",
       "specialMark": "Ediție specială",
       "movedMark": "Nu în locul obișnuit: {place}",
       "retimedMark": "Nu la ora obișnuită: {time}",
@@ -607,7 +626,8 @@
       "pastDatesCount": "Datele ({count})",
       "fullDescription": "Descrierea completă a evenimentului",
       "seeResults": "Vezi clasamentul",
-      "photoAlbum": "Album foto"
+      "photoAlbum": "Album foto",
+      "photoAlbumShort": "Album"
     },
     "route": "Traseu",
     "routeSection": "Traseul",
@@ -827,6 +847,7 @@
     "groupRunDeclaration": {
       "heading": "Declarație pe propria răspundere",
       "button": "Semnează declarația",
+      "buttonShort": "Semnează",
       "line": "Semnează declarația pe propria răspundere: o primești pe email. La o alergare care se repetă o semnezi o singură dată, pentru toată seria {event}; clubul o păstrează cât timp este necesară pentru alergările la care se aplică și nu o mai folosește dacă ceri retragerea ei.",
       "lineOneDate": "Semnează declarația pe propria răspundere pentru această alergare: o primești pe email; clubul o păstrează cât timp este necesară pentru alergările la care se aplică și nu o mai folosește dacă ceri retragerea ei.",
       "signedSeries": "Ai semnat deja declarația pentru aceste alergări (v. {version}, semnată {when}). Este valabilă pentru toate alergările seriei: nu o mai semnezi.",
@@ -926,6 +947,9 @@
       "anonymous": "Participant #{bib}",
       "published": "Publicat {published} · rămâne pe pagină până {until}",
       "until": "Rămâne pe pagină până {until}",
+      "publishedOn": "Publicat {published}",
+      "namesUntil": "Numele rămân pe pagină până {until}; apoi fiecare alergător apare doar cu numărul de concurs.",
+      "byNumber": "Din {since}, fiecare alergător apare doar cu numărul de concurs, fără nume.",
       "manualTime": "Timpul a fost notat manual. Cronometrarea s-a făcut orientativ, ca să putem premia primii alergători; pot exista erori, mai ales la grupurile care au sosit împreună.",
       "live": "Se actualizează singur la 30 de secunde.",
       "caption": "Clasamentul cursei: întâi cei care au terminat, în ordinea sosirii, apoi cei care nu au terminat.",
@@ -975,12 +999,13 @@
       }
     },
     "rsvp": {
-      "heading": "Confirmă prezența (opțional)",
+      "heading": "Confirmă prezența",
       "intro": "Nu e o înscriere: ne ajută să știm câți venim.",
       "email": "Adresa ta de email",
+      "emailPrivate": "Nu se afișează pe site și rămâne privată.",
       "name": "Numele tău (opțional)",
       "showName": "Vreau să apar cu numele",
-      "submit": "Vin!",
+      "submit": "Vin și eu!",
       "submitting": "Se trimite…",
       "note": "Îți trimitem un email cu un buton de confirmare, ca să te numărăm.",
       "privacy": "Detalii în nota de confidențialitate.",
@@ -995,7 +1020,7 @@
       "summaryEmpty": "Fii primul care confirmă",
       "whoEmpty": "Încă nu a confirmat nimeni.",
       "countEmpty": "Fii primul care spune că vine.",
-      "countOthers": "și încă {count}",
+      "countOthers": "și încă {count}, fără nume",
       "rememberedAs": "Răspunzi ca {who}",
       "going": "Tu vii",
       "cancel": "Nu mai vin",
@@ -1011,8 +1036,8 @@
         "shown": "Gata: numele tău apare la „Cine vine”.",
         "hidden": "Gata: numele tău nu mai apare; ești doar numărat.",
         "name": "Scrie numele cu care vrei să apari.",
-        "none": "Nu găsim un răspuns „Vin!” de-al tău aici.",
-        "closed": "Evenimentul nu mai primește răspunsuri „Vin!”, așa că numele nu se mai poate arăta.",
+        "none": "Nu găsim un răspuns „Vin și eu!” de-al tău aici.",
+        "closed": "Evenimentul nu mai primește răspunsuri „Vin și eu!”, așa că numele nu se mai poate arăta.",
         "wait": "Prea multe schimbări într-o oră. Încearcă mai târziu; „Nu mai vin” merge oricând."
       },
       "memberMark": "{short}",
@@ -1032,7 +1057,7 @@
       },
       "whoMembers": "Dintre ei: {members}.",
       "calendar": {
-        "link": "Vin!",
+        "link": "Vin și eu!",
         "count": {
           "one": "{count} vine până acum",
           "few": "{count} vin până acum",
@@ -1151,6 +1176,7 @@
     "nav": {
       "events": "Alergări",
       "registrations": "Înscrieri",
+      "declarations": "Declarații",
       "volunteers": "Voluntari",
       "volunteersHint": "Voluntari la evenimentele care urmează, fără anulați: {active} · de confirmat sau de repartizat: {toAct}",
       "volunteersToActLabel": "{count} de confirmat sau de repartizat",
@@ -1179,7 +1205,8 @@
       "registeredMoreEvents": "+{count} altele",
       "newsletter": "Newsletter",
       "shop": "Magazin",
-      "prKit": "PR Kit"
+      "prKit": "PR Kit",
+      "seo": "SEO"
     },
     "outbox": {
       "status": {
@@ -2603,6 +2630,8 @@
       "siteFontSizeBody": "Fiecare pagină publică a site-ului se deschide de acum cu textul la mărimea aleasă, pentru toți vizitatorii, în ambele variante. Backoffice-ul rămâne cum e. Poți reveni oricând la «Normal».",
       "siteLookTitle": "Schimbi tema site-ului?",
       "siteLookBody": "Fiecare pagină publică se deschide de acum în tema aleasă, pentru toți vizitatorii. Backoffice-ul, emailurile și PDF-urile rămân cum sunt. Poți reveni oricând la «Tema v1».",
+      "siteNoticeTitle": "Schimbi anunțul fixat?",
+      "siteNoticeBody": "Pagina «Alergări» arată de acum anunțul așa cum l-ai salvat — sau niciunul, dacă e debifat — pentru toți vizitatorii.",
       "homePageTitle": "Salvezi pagina principală?",
       "homePageBody": "Adresa site-ului deschide de acum ce ai ales, pentru toți vizitatorii: pagina principală sau lista de alergări. Poți reveni oricând.",
       "translationBudgetTitle": "Salvezi bugetul de traduceri?",
@@ -2654,7 +2683,7 @@
       "noteDeleteTitle": "Ștergi nota?",
       "noteDeleteBody": "Nota se șterge definitiv, împreună cu textul ei. În jurnal rămân doar cine a șters-o și când.",
       "rsvpAskAudienceTitle": "Schimbi cui îi trimitem „Vii?”",
-      "rsvpAskAudienceBody": "De la salvare, întrebarea de dinaintea evenimentelor merge celor alese. Cine a răspuns „Vin!” e întrebat doar sub o notă care descrie asta și poate refuza, pe serie.",
+      "rsvpAskAudienceBody": "De la salvare, întrebarea de dinaintea evenimentelor merge celor alese. Cine a răspuns „Vin și eu!” e întrebat doar sub o notă care descrie asta și poate refuza, pe serie.",
       "road": {
         "leaves": "Pleacă prin {road}.",
         "legend": "Prin ce pleacă emailul",
@@ -3106,6 +3135,9 @@
       "typeHelp": "O alergare de grup nu are înscriere; o cursă are înscriere și program; la un eveniment extern înscrierea e pe pagina organizatorului.",
       "surface": "Suprafață",
       "eventStatus": "Starea evenimentului",
+      "replacedBy": "Înlocuit de",
+      "replacedByHelp": "Evenimentul ținut în locul acestei date. Pe site, data scrie «Înlocuită de …», cu link, cât evenimentul ales e publicat.",
+      "replacedByNone": "Niciunul",
       "timezone": "Fus orar",
       "endsAt": "Sfârșitul evenimentului",
       "distanceMeters": "Distanță",
@@ -3689,7 +3721,7 @@
       "repeatPublishOffHelp": "Oprit: datele noi se creează ca ciorne; le publici tu din lista de evenimente.",
       "repeatPublishDraftSource": "Cât timp evenimentul e ciornă, și datele noi sunt ciorne.",
       "repeatNextDates": "Datele următoare",
-      "repeatRenewal": "Site-ul ține mereu create următoarele {horizon}; ultima creată: {date}.",
+      "repeatRenewal": "Site-ul ține mereu create următoarele {horizon}; ultima creată: {date}. Datele noi se copiază după ultimele, nu după prima; una schimbată separat nu se copiază.",
       "repeatPublishSave": "Salvează setarea",
       "repeatAdminOnly": "Doar un administrator poate porni sau opri recurența.",
       "repeatAllInList": "Toate datele ({count}) în lista de evenimente",
@@ -4159,8 +4191,8 @@
       "durationRaceHelp": "Cât au alergătorii de la start până se închide sosirea — de exemplu 2 ore și 30 de minute. Lasă gol dacă nu există.",
       "durationOther": "Cât durează evenimentul",
       "durationOtherHelp": "De la start până la final — de exemplu 1 oră și 45 de minute. Sfârșitul se calculează singur. Lasă gol dacă nu s-a anunțat.",
-      "rsvpEnabled": "Acceptă răspunsuri „Vin!” din pagină, calendar și email",
-      "rsvpEnabledHelp": "Oricine își lasă adresa și spune că vine; vezi câți vin aici și pe pagină, și, dacă bifezi mai jos, un email înainte. Nota de confidențialitate trebuie să descrie „Vin!” — vezi Sarcini.",
+      "rsvpEnabled": "Acceptă răspunsuri „Vin și eu!” din pagină, calendar și email",
+      "rsvpEnabledHelp": "Oricine își lasă adresa și spune că vine; vezi câți vin aici și pe pagină, și, dacă bifezi mai jos, un email înainte. Nota de confidențialitate trebuie să descrie „Vin și eu!” — vezi Sarcini.",
       "rsvpAskEnabled": "Trimite emailul „Vii?” înainte de această dată",
       "rsvpAskEnabledHelp": "Cu bifa, {who} primesc cu {days} înainte, de la {hour}, emailul „Vii {day} la …?” cu „Vin” și „Nu vin”.",
       "rsvpAskEnabledHelpTopics": "Abonații sunt cei care au ales „{topic}” sau „{all}”.",
@@ -4172,11 +4204,11 @@
       "rsvpAskEmailsLink": "Emailuri (cui)",
       "rsvpAskWho": {
         "SUBSCRIBERS": "abonații newsletterului",
-        "ANSWERERS": "cei care au spus „Vin!” la o dată anterioară a seriei",
-        "BOTH": "abonații newsletterului și cei care au spus „Vin!” la o dată anterioară a seriei"
+        "ANSWERERS": "cei care au spus „Vin și eu!” la o dată anterioară a seriei",
+        "BOTH": "abonații newsletterului și cei care au spus „Vin și eu!” la o dată anterioară a seriei"
       },
       "rsvpAnswers": {
-        "title": "Răspunsuri „Vin!” ({count})",
+        "title": "Răspunsuri „Vin și eu!” ({count})",
         "summary": "{confirmed} confirmate, {unconfirmed} neconfirmate",
         "email": "Email",
         "name": "Nume",
@@ -4191,7 +4223,7 @@
         "countOnly": "Adresele le văd Administratorul și Organizatorul; tu vezi doar câți au răspuns.",
         "countLine": "{confirmed} confirmate, {unconfirmed} neconfirmate.",
         "member": "Membru",
-        "memberDeclaredHint": "A bifat la „Vin!”; clubul nu a verificat.",
+        "memberDeclaredHint": "A bifat la „Vin și eu!”; clubul nu a verificat.",
         "memberAccountHint": "A răspuns din zona membrilor, cu contul lui.",
         "members": {
           "one": "{count} membru confirmat",
@@ -4270,11 +4302,11 @@
       "deactivateAccountBody": "Contul lui {name} se oprește la furnizor: nu se mai poate autentica nicăieri. Rândul din Echipa rămâne.",
       "revokeTitle": "Retragi accesul?",
       "revokeBody": "{name} nu mai intră în backoffice. Contul de la furnizor rămâne — dezactivează-l separat dacă pleacă din club.",
-      "roleHelp": "Fiecare rol poate ce poate cel de sub el, plus ce scrie aici. Voluntarii văd ziua cursei (masa de ridicare și «Cronometrare») și «PR Kit».",
+      "roleHelp": "Fiecare rol poate ce poate cel de sub el, plus ce scrie aici. Voluntarii văd ziua cursei (masa de ridicare și «Cronometrare»).",
       "roles": {
-        "CONTRIBUTOR": "masa de ridicare: scanează, marchează prezența, confirmă pe hârtie, dă un loc liber, scrie numărul, înscrie la tombolă; «Cronometrare»: trece sosirile, își anulează apăsarea; descarcă «PR Kit». Atât.",
+        "CONTRIBUTOR": "masa de ridicare: scanează, marchează prezența, confirmă pe hârtie, dă un loc liber, scrie numărul, înscrie la tombolă; «Cronometrare»: trece sosirile, își anulează apăsarea. Atât.",
         "COPYWRITER": "textele: descrierea, regulamentul, programul și paginile site-ului, în ambele limbi. Fără setări, fără publicare.",
-        "MODERATOR": "înscrierile și ziua cursei: citește evenimentele, înscrierile, exportul și numerele, scrie participanților, lucrează la masă, ține galeria. Nu creează, nu setează, nu publică un eveniment.",
+        "MODERATOR": "înscrierile și ziua cursei: citește evenimentele, înscrierile, exportul și numerele, scrie participanților, lucrează la masă, ține galeria și «PR Kit». Nu creează, nu setează, nu publică un eveniment.",
         "DEV": "pagina tehnică /devs, ca să depaneze. Nu creează și nu setează evenimente; nu vede datele participanților.",
         "ADMIN": "conduce clubul: creează, setează, publică și anulează evenimentele; plus înscrierile, exportul, textele legale, emailurile, sarcinile, planurile și echipa.",
         "SUPERADMIN": "plus setările tehnice care pot opri serviciul — cât de des verifică site-ul, limitele bazei de date, verificarea anti-robot — și numirea altui Superadministrator.",
@@ -4521,7 +4553,7 @@
         },
         "contactFactMissing": "EMAIL_REPLY_TO, sau Gmail-ul clubului în «Adresa de contact afișată», pe Pagini → Contact",
         "missing": "nesetat",
-        "blocked": "Nu se poate încă: lipsesc variabilele {variables} din setările proiectului (Vercel → Settings → Environment Variables). După ce le pui și faci redeploy, butonul apare aici.",
+        "blocked": "Nu se poate încă: lipsesc variabilele {variables}. Se pun în portalul Azure → aplicația → Settings → Environment variables; site-ul repornește singur și butonul apare aici.",
         "consequence": "Apăsând, aprobi aceste texte în numele clubului: intră în vigoare pe site, iar o corectare e o versiune nouă. Le poți citi înainte, mai jos.",
         "button": "Aprobă acum textele care lipsesc ({count} din {total})",
         "pending": "Se aprobă…"
@@ -4595,12 +4627,18 @@
         "volunteersList": "Doar în nota de confidențialitate: bifa „Vreau să apar pe lista publică a voluntarilor”, între ghilimele. Cu ea în nota în vigoare, lista publică poate arăta nume",
         "results": "Numele secțiunii „Clasament”, între ghilimele, în nota de confidențialitate și în termeni. Cu el în ambele texte în vigoare, un administrator poate publica clasamentul, iar pagina cursei îl arată",
         "resultsNameAsk": "Doar în nota de confidențialitate: bifa „Vreau să apar cu numele în clasament”, între ghilimele. Cu ea și „Clasament” în nota în vigoare, cine s-a înscris înainte o vede pe pagina înscrierii",
-        "rsvp": "Doar în nota de confidențialitate: numele butonului „Vin!”, între ghilimele. Cu el în nota în vigoare, paginile evenimentelor bifate primesc răspunsuri „Vin!” și arată câți vin",
+        "resultsByNumber": "Doar în nota de confidențialitate: „Participant #numărul de concurs”, între ghilimele. Cu el și „Clasament” în nota în vigoare, clasamentul rămâne pe pagină, fără nume, și după ce se închide lista",
+        "rsvp": "Doar în nota de confidențialitate: numele butonului „Vin și eu!”, între ghilimele. Cu el în nota în vigoare, paginile evenimentelor bifate primesc răspunsuri „Vin și eu!” și arată câți vin",
         "rsvpAsk": "Doar în nota de confidențialitate: numele temei „Întrebarea «Vii?» înaintea alergărilor”, între ghilimele. Cu ea în nota în vigoare, abonații temei primesc întrebarea „Vii?” înainte de eveniment",
-        "rsvpAskAnswerers": "Doar în nota de confidențialitate: numele butonului „Nu mă mai întreba la seria aceasta”, între ghilimele. Cu el în nota în vigoare, se întreabă „Vii?” și cei care au mai răspuns „Vin!”",
-        "rsvpMember": "Doar în nota de confidențialitate: semnul „{short}”, între ghilimele. Cu el în nota în vigoare, „Vin!” are bifa „Sunt membru al grupului …”, iar „Cine vine” arată semnul lângă numele afișate ale membrilor",
+        "rsvpAskAnswerers": "Doar în nota de confidențialitate: numele butonului „Nu mă mai întreba la seria aceasta”, între ghilimele. Cu el în nota în vigoare, se întreabă „Vii?” și cei care au mai răspuns „Vin și eu!”",
+        "rsvpMember": "Doar în nota de confidențialitate: semnul „{short}”, între ghilimele. Cu el în nota în vigoare, „Vin și eu!” are bifa „Sunt membru al grupului …”, iar „Cine vine” arată semnul lângă numele membrilor",
         "raffleGroups": "Doar în Regulamentul tombolei: cine poate participa, după bifele evenimentului de la „Cine poate participa la tombolă”",
-        "raffle": "Doar în nota de confidențialitate: numele formularului tombolei, între ghilimele. Cu el în nota în vigoare, înscrierea la tombolă se poate deschide"
+        "raffle": "Doar în nota de confidențialitate: numele formularului tombolei, între ghilimele. Cu el în nota în vigoare, înscrierea la tombolă se poate deschide",
+        "adMeasurement": "Doar în nota de confidențialitate: legătura din subsol „Cookie-uri și reclame”, între ghilimele. Cu el în nota în vigoare și eticheta Google Ads setată, apare bannerul de acord",
+        "adGroupRunDeclaration": "Doar în nota de confidențialitate: butonul „Semnează declarația”, între ghilimele. Cu el în notă, o declarație semnată la o alergare de grup se numără la reclamele Google",
+        "siteVisits": "Doar în nota de confidențialitate: pagina „Vizitatori” din backoffice, între ghilimele. Cu ea în nota în vigoare și Application Insights setat, site-ul își numără vizitele",
+        "siteStatistics": "Doar în nota de confidențialitate: pagina publică „Statistici”, între ghilimele. Cu ea și cu „Vizitatori” în nota în vigoare, pagina poate fi pe site",
+        "visitPlaces": "Doar în nota de confidențialitate: cardul „Orașe și țări” de pe pagina „Vizitatori”, între ghilimele. Cu el și cu „Vizitatori” în nota în vigoare, site-ul află din ce oraș vine o vizită"
       },
       "removeBlockedReferenced": "Nu se poate nici retrage, nici șterge definitiv: {signatures}, {events} și {acknowledgements} depind de ea. «Șterge» de pe rândul ei o scoate din listă.",
       "removeBlockedCurrent": "În vigoare acum — nu se poate nici retrage, nici șterge. Aprobă întâi versiunea următoare; apoi aceasta se poate scoate.",
@@ -4824,7 +4862,7 @@
       },
       "resultsMissing": "Nota în vigoare nu descrie încă clasamentul curselor, deci niciun clasament nu poate fi publicat. Aprobă o notă nouă din șablon.",
       "resultsTermsMissing": "Termenii în vigoare nu descriu încă clasamentul curselor, deci niciun clasament nu poate fi publicat. Aprobă termeni noi din șablon.",
-      "rsvpMissing": "Nota în vigoare nu descrie încă răspunsurile „Vin!”, deci pagina unui eveniment bifat nu le primește. Aprobă o notă nouă din șablon.",
+      "rsvpMissing": "Nota în vigoare nu descrie încă răspunsurile „Vin și eu!”, deci pagina unui eveniment bifat nu le primește. Aprobă o notă nouă din șablon.",
       "notices": {
         "title": "Înainte să aprobi",
         "count": {
@@ -4842,7 +4880,7 @@
           "listSocials": "Strava și Instagram nu apar pe lista publică",
           "listNumbers": "Lista publică nu arată numerele de concurs",
           "results": "Niciun clasament nu poate fi publicat",
-          "rsvp": "Răspunsurile „Vin!” sunt oprite",
+          "rsvp": "Răspunsurile „Vin și eu!” sunt oprite",
           "resultsTerms": "Niciun clasament nu poate fi publicat",
           "promo": "Formularul nu oferă bifa pentru oferte și beneficii",
           "sponsor": "Lista pentru sponsori e oprită",
@@ -5098,13 +5136,13 @@
             "Tot în Mailgun: Sending → API keys → o cheie de trimitere (MAILGUN_API_KEY).",
             "Sending → Webhooks → copiază „HTTP webhook signing key” (MAILGUN_WEBHOOK_SIGNING_KEY) și adaugă webhook-ul {webhookUrl} pentru „Permanent Failure” și „Spam Complaints”.",
             "Cele două pe care aplicația le folosește (o adresă respinsă apare la masă și pe înscriere). „Delivered” e opțional.",
-            "În Vercel, proiectul de producție → Settings → Environment Variables (sau `vercel env add NUME production`): MAILGUN_DOMAIN={mailDomain}, MAILGUN_API_KEY, MAILGUN_WEBHOOK_SIGNING_KEY.",
-            "Tot acolo: MAILGUN_API_BASE_URL=https://api.eu.mailgun.net/v3 și EMAIL_REPLY_TO=o adresă pe care clubul o citește.",
+            "În portalul Azure → aplicația de producție → Settings → Environment variables: MAILGUN_DOMAIN={mailDomain}, MAILGUN_API_KEY, MAILGUN_WEBHOOK_SIGNING_KEY.",
+            "Tot acolo: MAILGUN_API_BASE_URL=https://api.eu.mailgun.net/v3 și EMAIL_REPLY_TO=o adresă pe care clubul o citește. Apply în fereastră, apoi Apply pe pagină.",
             "Dacă adresa nu există încă, nu seta EMAIL_REPLY_TO deloc: goală, pornirea o refuză.",
             "Expeditorul e „{senderName}” <noreply@{mailDomain}> fără altă setare — numele din EMAIL_FROM_NAME, implicit numele clubului.",
             "Probă pe QA, nu pe producție: producția refuză înscrierile până sunt aprobate textele legale.",
-            "Pe proiectul QA din Vercel pune aceleași MAILGUN_DOMAIN, MAILGUN_API_KEY, MAILGUN_API_BASE_URL (modul rămâne allowlist, EMAIL_ALLOWLIST=adresa ta), redeploy, înscrie-te pe QA.",
-            "Emailul vine de la noreply@{mailDomain}. Când merge: pe producție EMAIL_DELIVERY_MODE=live, redeploy. Rândul acesta devine verde."
+            "Pe aplicația QA din Azure pune aceleași MAILGUN_DOMAIN, MAILGUN_API_KEY, MAILGUN_API_BASE_URL (modul rămâne allowlist, EMAIL_ALLOWLIST=adresa ta), apoi înscrie-te pe QA.",
+            "Emailul vine de la noreply@{mailDomain}. Când merge: pe aplicația de producție EMAIL_DELIVERY_MODE=live. Site-ul repornește singur, iar rândul acesta devine verde."
           ]
         },
         "scheduler": {
@@ -5114,12 +5152,11 @@
           "how": [
             "Pe cron-job.org (cont gratuit): Settings → Time zone = {timeZone}. Apoi „Create cronjob”, de patru ori pentru producție: câte două pe fiecare adresă (una de zi, una de noapte).",
             "Adresele: {outboxUrl} și {maintenanceUrl}.",
-            "La toate: Request method POST, iar la Headers: Authorization = Bearer urmat de JOB_SECRET-ul acestui mediu (valoarea din Vercel → Settings → Environment Variables; nu apare aici).",
+            "La toate: Request method POST, iar la Headers: Authorization = Bearer urmat de JOB_SECRET-ul acestui mediu, din portalul Azure → aplicația → Settings → Environment variables.",
             "Zi: Execution schedule → Custom → toate zilele, orele 7–22, minutele 0, 15, 30, 45 (crontab */15 7-22 * * *).",
             "Noapte: Custom → toate zilele, orele 23 și 0–6, minutul 0 (0 0-6,23 * * *); monitorul de noapte pentru mentenanță poate sări peste 02:00 și 03:00 (0 0-1,4-6,23 * * *).",
-            "Bifează notificarea prin email la eșec, ca să afli când un monitor moare. La prima rulare rândul acesta devine verde; /devs arată fiecare sarcină cu ora ultimei rulări și consumul bazei de date.",
-            "Noaptea site-ul răspunde mai încet la prima cerere — e voit.",
-            "Pe QA: outbox-ul o dată pe oră (0 * * * *) și mentenanța la 2 ore (0 */2 * * *), iar pe Setări → Costuri „Cât de des verifică site-ul” = 2 ore: și QA plătește orele în care baza lui de date e trează.",
+            "Bifează notificarea prin email la eșec, ca să afli când un monitor moare. La prima rulare rândul acesta devine verde; /devs arată fiecare sarcină cu ora ultimei rulări.",
+            "Pe QA: outbox-ul o dată pe oră (0 * * * *) și mentenanța la 2 ore (0 */2 * * *), iar pe Setări → Costuri „Cât de des verifică site-ul” = 2 ore.",
             "Al treilea monitor, cel care te anunță când site-ul nu mai răspunde: „Create cronjob” cu adresa {baseUrl}/api/health, Request method GET, fără header.",
             "Pe producție o dată pe oră, la minutul 2 (2 0-1,4-23 * * *), pe QA la 6 ore (2 */6 * * *). La Notifications bifează „on failure” și „when the job gets disabled”.",
             "Al patrulea, verificarea completă, care te anunță când emailurile nu mai pleacă: adresa {baseUrl}/api/health?deep=1, zilnic la 04:02 (2 4 * * *), aceleași notificări."
@@ -5132,7 +5169,8 @@
           "how": [
             "Deschide /devs: rândul sarcinii registration-maintenance arată „eșuează” și, în ultima eroare, pașii care au eșuat (de exemplu „retention:registrations-after-event”).",
             "Numele pașilor sunt în codul sarcinilor de retenție.",
-            "În jurnalele funcției din Vercel caută „[retention] sweep step failed”: lângă numele pasului apare codul erorii bazei de date (de exemplu 57014, timp depășit), niciodată valorile.",
+            "În portalul Azure → aplicația → Monitoring → App Service logs, pune Application logging pe File System, apoi așteaptă următoarea rulare.",
+            "În Monitoring → Log stream caută „[retention] sweep step failed”: lângă numele pasului apare codul erorii bazei de date (de exemplu 57014, timp depășit), niciodată valorile.",
             "Repară cauza, apoi așteaptă următoarea rulare (cel mult 15 minute ziua, o oră noaptea). Rândul dispare singur după prima rulare fără erori, iar /api/health?deep=1 răspunde din nou ok."
           ]
         },
@@ -5143,7 +5181,7 @@
           "how": [
             "Deschide /admin/staff, scrie adresa de email a persoanei și alege rolul: Organizator (înscrierile și ziua cursei) sau Administrator (conduce clubul: evenimentele, înscrierile, echipa).",
             "Superadministrator înseamnă și setările tehnice; rolul îl dă doar alt Superadministrator.",
-            "„Adaugă” îi trimite pe email invitația clubului. Cu cheia de invitații pusă (ZITADEL_MANAGEMENT_PAT pe ambele proiecte Vercel), îi creează și contul Zitadel, cu link pentru parolă.",
+            "„Adaugă” îi trimite pe email invitația clubului. Cu cheia de invitații pusă (ZITADEL_MANAGEMENT_PAT pe ambele aplicații din Azure), îi creează și contul Zitadel, cu link pentru parolă.",
             "Intră pe {baseUrl}/admin, se autentifică prin Zitadel și gata. „Access Denied” înseamnă email neverificat sau altă adresă decât cea invitată."
           ]
         },
@@ -5161,20 +5199,20 @@
             "Pe service account → Personal Access Tokens → New.",
             "Consola nu oferă expirare aici și tokenul nu expiră — este un secret care se revocă de mână, pe același ecran, când nu mai e dorit.",
             "Copiază-l (se arată o singură dată) în managerul de parole și notează că nu are dată de sfârșit.",
-            "Vercel → proiectul de producție → Settings → Environment Variables: ZITADEL_MANAGEMENT_PAT = tokenul (Production). La fel pe proiectul QA. Redeploy pe ambele.",
-            "Verificare: reîncarcă această pagină după redeploy — rândul se face verde când cheia găsește contul tău, fără să inviți pe nimeni.",
+            "În portalul Azure → aplicația de producție → Settings → Environment variables: ZITADEL_MANAGEMENT_PAT = tokenul. Apply în fereastră, apoi Apply pe pagină. La fel pe aplicația QA.",
+            "Verificare: site-ul repornește singur; reîncarcă această pagină după un minut — rândul se face verde când cheia găsește contul tău, fără să inviți pe nimeni.",
             "Apoi, pe Echipa, „Adaugă” creează contul și Zitadel trimite linkul pentru parolă; cine nu s-a autentificat încă are „Retrimite invitația” pe rând."
           ],
           "howBroken": [
             "Consola Zitadel → Organization → Managers → + New: service account-ul cheii („{slug}-invites”), rolul Org User Manager. Dialogul se numește „Add an Administrator”.",
             "Nu „Role Assignments”: acea pagină dă roluri într-un proiect și nu ajută la crearea utilizatorilor.",
-            "Dacă Zitadel a răspuns 401 sau tokenul a fost revocat: pe service account → Personal Access Tokens → New, apoi noul token ca ZITADEL_MANAGEMENT_PAT pe ambele proiecte Vercel și redeploy.",
+            "Dacă Zitadel a răspuns 401 sau tokenul a fost revocat: pe service account → Personal Access Tokens → New, apoi noul token ca ZITADEL_MANAGEMENT_PAT pe ambele aplicații din Azure.",
             "Verificare: reîncarcă pagina; rândul se face verde când cheia găsește contul tău.",
             "Apoi, pe Echipa, pentru fiecare coleg marcat „Fără cont de autentificare”: deschide-i rândul → „Retrage accesul”, apoi „Adaugă” din nou cu aceeași adresă."
           ],
           "howUnreachable": [
             "Reîncarcă pagina peste câteva minute: verificarea se face la fiecare deschidere, cu o căutare în Zitadel.",
-            "Dacă rămâne așa, deschide consola Zitadel. Dacă nu se deschide, e o problemă a furnizorului; dacă se deschide, verifică pe Vercel ZITADEL_MANAGEMENT_PAT și AUTH_ZITADEL_ISSUER."
+            "Dacă rămâne așa, deschide consola Zitadel. Dacă nu se deschide, e o problemă a furnizorului; dacă se deschide, verifică în Azure ZITADEL_MANAGEMENT_PAT și AUTH_ZITADEL_ISSUER."
           ],
           "capped": "Organizația are mai multe conturi decât citește verificarea: cel mult 2000, câte 200 pe pagină. Cheia poate funcționa, dar Echipa nu mai poate spune ce rând nu are cont de autentificare.",
           "howCapped": [
@@ -5193,7 +5231,7 @@
             "Apoi, în setările bucket-ului, activează „Public access” prin subdomeniul r2.dev (sau un domeniu propriu) și copiază adresa publică — este R2_PUBLIC_BASE_URL.",
             "R2 → „Manage R2 API Tokens” → Create API token → nume „{slug}-site”, permisiune „Object Read & Write”, doar pe acest bucket.",
             "Copiază Access Key ID, Secret Access Key și endpoint-ul S3 (apar o singură dată).",
-            "În Vercel → proiectul de producție (și cel de QA) → Settings → Environment Variables: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET={bucket}, R2_PUBLIC_BASE_URL. Redeploy.",
+            "În portalul Azure → aplicația (și QA) → Settings → Environment variables: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET={bucket}, R2_PUBLIC_BASE_URL. Apply în fereastră și pe pagină.",
             "Rândul acesta devine verde și pagina albumului primește butonul de încărcare."
           ]
         },
@@ -5246,19 +5284,19 @@
         },
         "botCheck": {
           "title": "Verificarea anti-bot la înscriere (Cloudflare Turnstile)",
-          "todo": "Widgetul „{slug}-site” există și ambele chei sunt pe ambele proiecte Vercel; rândul devine verde la următoarea publicare. Turnstile oprește roboții pe care capcana formularului nu îi prinde.",
+          "todo": "Widgetul „{slug}-site” există în Cloudflare; cu cele două chei puse pe aplicația din Azure, rândul devine verde. Turnstile oprește roboții pe care capcana formularului nu îi prinde.",
           "done": "Formularul de înscriere are verificarea anti-bot pornită.",
           "misconfigured": "Ambele chei sunt puse, dar Cloudflare spune că cheia secretă e greșită. Nimeni nu e refuzat din cauza asta, dar protecția anti-bot e slăbită până o corectezi mai jos.",
           "how": [
             "✓ Cloudflare (același cont ca pentru fotografii) → meniul din stânga → Turnstile → Add widget.",
             "✓ Nume „{slug}-site”; hostname-uri: domeniul clubului și subdomeniul qa; Widget mode „Managed”. Salvează: primești un Site key și un Secret key.",
-            "✓ În Vercel → proiectul de producție (și QA, cu aceleași chei) → Settings → Environment Variables: TURNSTILE_SITE_KEY și TURNSTILE_SECRET_KEY. Redeploy.",
+            "✓ În portalul Azure → aplicația de producție (și QA, cu aceleași chei) → Settings → Environment variables: TURNSTILE_SITE_KEY și TURNSTILE_SECRET_KEY. Apply în fereastră, apoi Apply pe pagină.",
             "✓ Deschide formularul de înscriere: sub câmpuri apare căsuța „Verify you are human”; o înscriere de test trece. Rândul acesta devine verde."
           ],
           "howMisconfigured": [
             "Cloudflare → Turnstile → widgetul „{slug}-site” → copiază din nou Secret key; dacă a putut fi expus, apasă Rotate Secret Key.",
-            "Vercel → proiectul de producție → Settings → Environment Variables: înlocuiește TURNSTILE_SECRET_KEY, apoi Redeploy. La fel pe QA, dacă are cheia lui.",
-            "Reîncarcă această pagină după deploy: rândul devine verde imediat ce Cloudflare acceptă din nou secretul. Nu e nevoie de o înscriere de test — rândul se verifică fără una."
+            "În portalul Azure → aplicația de producție → Settings → Environment variables: înlocuiește TURNSTILE_SECRET_KEY. Apply în fereastră, apoi Apply pe pagină. La fel pe QA, dacă are cheia lui.",
+            "Site-ul repornește singur; reîncarcă această pagină după un minut: rândul devine verde imediat ce Cloudflare acceptă din nou secretul. Nu e nevoie de o înscriere de test — rândul se verifică fără una."
           ]
         },
         "declarationArchiveMail": {
@@ -5266,7 +5304,7 @@
           "todo": "Când DECLARATIONS_ARCHIVE_TO e setată, fiecare declarație semnată, online sau pe hârtie, ajunge automat și în căsuța clubului, ca atașament. Costă un mesaj în plus pe înscriere din cele 100 pe zi.",
           "done": "Fiecare declarație semnată ajunge automat și în căsuța de arhivă a clubului.",
           "how": [
-            "În Vercel → proiectul de producție → Settings → Environment Variables: DECLARATIONS_ARCHIVE_TO = căsuța clubului. Redeploy.",
+            "În portalul Azure → aplicația de producție → Settings → Environment variables: DECLARATIONS_ARCHIVE_TO = căsuța clubului. Apply în fereastră, apoi Apply pe pagină.",
             "Pe QA, aceeași variabilă doar dacă vrei să vezi mesajul în teste — altfel lasă-l gol; QA trimite doar către adresele din lista de test.",
             "Verifică: semnează o declarație (sau confirmă una pe hârtie la masă) — în căsuță apare „Declarație semnată: <nume> — <eveniment>” cu PDF-ul. Rândul devine verde. Înscrierile de test nu trimit copia."
           ]
@@ -5291,7 +5329,7 @@
           "how": [
             "Reînnoiește pe mai mulți ani la registrar; apoi actualizează DOMAIN_RENEWAL_YEARS.",
             "DOMAIN_RENEWAL_YEARS e numărul total de ani plătiți de la înregistrare: după primul an plus o reînnoire pe 3 ani, e 4.",
-            "În Vercel → proiectul de producție (și QA) → Settings → Environment Variables; lângă ea DOMAIN_REGISTERED_ON = ziua înregistrării domeniului {apex}, AAAA-LL-ZZ. Redeploy.",
+            "În portalul Azure → aplicația (și QA) → Settings → Environment variables; lângă ea DOMAIN_REGISTERED_ON = ziua înregistrării domeniului {apex}, AAAA-LL-ZZ. Apply în fereastră, apoi Apply pe pagină.",
             "Verifică: rândul acesta arată noua dată de expirare și devine verde când mai sunt peste 90 de zile."
           ]
         },
@@ -5318,12 +5356,12 @@
           "how": [
             "Contul Google al clubului → Security → 2-Step Verification: pornită (fără ea Google nu dă parole de aplicație).",
             "Tot în Security → App passwords → creează una cu numele „{club} site” → copiază cele 16 caractere (se arată o singură dată).",
-            "Vercel → proiectul de producție (și QA) → Settings → Environment Variables: CONTACT_SMTP_USER = adresa Gmail a clubului; CONTACT_SMTP_PASSWORD = cele 16 caractere.",
+            "În portalul Azure → aplicația de producție (și QA) → Settings → Environment variables: CONTACT_SMTP_USER = adresa Gmail a clubului; CONTACT_SMTP_PASSWORD = cele 16 caractere.",
             "(CONTACT_FORM_TO nu mai e obligatorie — e doar rezerva pentru destinatari.)",
-            "Redeploy pe ambele proiecte.",
+            "Apply în fereastră, apoi Apply pe pagină. Site-ul repornește singur.",
             "În aplicație: «Pagini» → «Contact» → «Cine primește mesajele de contact» → scrie adresele la «Către» și, dacă vrei, la «CC» (se văd în email).",
             "O copie pe care nimeni din mesaj nu o vede merge la «BCC» → «Salvează destinatarii».",
-            "De aici se schimbă oricând, fără redeploy.",
+            "De aici se schimbă oricând, fără să repornească site-ul.",
             "Deschide {baseUrl}/ro/contact și trimite un mesaj de probă: „Mesajul a plecat.” pe pagină și e-mailul în căsuță, cu „Reply” către cine a scris. Rândul acesta devine verde."
           ]
         },
@@ -5449,8 +5487,8 @@
             "Fă-ți un cont DeepL API (pagina „DeepL API” de pe site-ul DeepL): o singură cheie, cu un credit dat o singură dată de 1.000.000 de caractere, care nu se reînnoiește lunar.",
             "DeepL poate cere un card doar pentru verificare; creditul nu se taxează, iar un plan plătit se alege doar cu acordul explicit al clubului.",
             "În contul DeepL → API Keys: copiază cheia (una gratuită se termină cu „:fx”).",
-            "În Vercel → proiectul de producție (și QA, cu aceeași cheie sau cu una proprie) → Settings → Environment Variables: DEEPL_API_KEY = cheia. TRANSLATE_PROVIDER nu trebuie pus: implicit e deepl.",
-            "Redeploy.",
+            "În portalul Azure → aplicația de producție (și QA, cu aceeași cheie sau cu una proprie) → Settings → Environment variables: DEEPL_API_KEY = cheia. TRANSLATE_PROVIDER nu trebuie pus: implicit e deepl.",
+            "Apply în fereastră, apoi Apply pe pagină. Site-ul repornește singur.",
             "Deschide un eveniment: sus, „Copiază și tradu tot: RO → EN” nu mai e gri, iar sub câmpurile în engleză apare „Tradu din română”. Rândul acesta devine verde.",
             "Bugetul pe zi se alege la Setări → Costuri."
           ],
@@ -5462,7 +5500,7 @@
           "howCredit": [
             "Intră în contul DeepL, pe pagina „DeepL API” de pe site-ul DeepL → Usage: vezi cât a rămas din credit — aceeași cifră ca în Setări → Costuri.",
             "Alege: o cheie nouă, cu creditul ei dat o singură dată de 1.000.000 de caractere, care nu se reînnoiește — sau un plan plătit, doar cu acordul explicit al clubului, care folosește planuri gratuite.",
-            "În Vercel → proiectul de producție (și QA) → Settings → Environment Variables: DEEPL_API_KEY = cheia nouă. Redeploy.",
+            "În portalul Azure → aplicația de producție (și QA) → Settings → Environment variables: DEEPL_API_KEY = cheia nouă. Apply în fereastră, apoi Apply pe pagină.",
             "În cel mult o oră (sau la prima traducere), Setări → Costuri arată noul credit, iar rândul acesta devine verde."
           ]
         },
@@ -5530,6 +5568,26 @@
             "De ce: numele, linkurile și PDF-ul semnat al unui participant ajung atunci la Google, iar nota trebuie s-o spună înainte. După aprobare comutatorul nu mai e gri."
           ]
         },
+        "siteVisitsNotice": {
+          "title": "Nota de confidențialitate: numărarea vizitelor",
+          "todo": "Nota în vigoare nu spune încă că site-ul își numără vizitele: nu se numără nimic, iar «SEO» → «Vizitatori» rămâne gol.",
+          "done": "Nota în vigoare descrie numărarea vizitelor: unde Application Insights e setat, site-ul le numără fără cookie-uri, iar «SEO» → «Vizitatori» le arată.",
+          "how": [
+            "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Secțiunea 10 spune ce se numără, ce nu se păstrează niciodată și cum ceri să nu fii numărat; secțiunea 6 numește firma Microsoft.",
+            "Deschide ciorna, citește, completează ce a rămas, „Salvează ciorna”, apoi „Aprobă și publică”.",
+            "De ce: cifrele stau la Microsoft, în Irlanda, iar nota trebuie s-o spună înainte. După aprobare numărarea pornește singură."
+          ]
+        },
+        "adMeasurementNotice": {
+          "title": "Nota de confidențialitate: reclamele Google",
+          "todo": "Nota în vigoare nu spune încă tot ce primește Google: reclamele nu pot număra înscrierile și declarațiile semnate, iar Google Ad Grants cere cel puțin una pe lună.",
+          "done": "Nota în vigoare descrie reclamele Google: bannerul de acord apare, iar înscrierile și declarațiile semnate se numără după «Accept».",
+          "how": [
+            "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Secțiunea 10 spune ce primește Google după «Accept» și unde nu se încarcă niciodată.",
+            "Deschide ciorna, citește, completează ce a rămas, „Salvează ciorna”, apoi „Aprobă și publică”.",
+            "De ce: Google Ad Grants cere cel puțin o înscriere numărată pe lună; între curse, declarațiile alergărilor de grup sunt singurele. Cookie-urile Google cer acordul descris în notă."
+          ]
+        },
         "emailFailSafe": {
           "title": "Emailuri pe care nu le duce nimeni",
           "todo": "Mailgun a spus stop de peste 90 de minute și nimic nu duce emailurile, un email e refuzat temporar și după șase încercări sau unul a eșuat în ultimele 7 zile.",
@@ -5539,7 +5597,7 @@
             "«Setări» → «Emailuri» → «Prin ce pleacă emailurile» → «Gmail preia când Mailgun se oprește»: Da → «Salvează drumurile». Cât timp Mailgun e în pauză sau fără cotă, Gmail duce toate grupurile.",
             "Dacă Gmail și-a atins limita: tot acolo, «Limita Gmail pe zi» mai sus (cel mult 500, din care oamenii clubului mai trimit și de mână).",
             "Emailurile eșuate: «Setări» → «Emailuri» → «Coada de trimitere» → «Reîncearcă emailurile eșuate». Le pune înapoi în coadă, de la prima încercare.",
-            "Un email refuzat temporar (5xx, 404) se reîncearcă singur în fiecare oră; motivul e pe rândul lui din coadă. Un 404 care nu trece: verifică MAILGUN_API_BASE_URL și MAILGUN_DOMAIN pe Vercel.",
+            "Un email refuzat temporar (5xx, 404) se reîncearcă singur în fiecare oră; motivul e pe rândul lui din coadă. Un 404 care nu trece: verifică MAILGUN_API_BASE_URL și MAILGUN_DOMAIN în Azure.",
             "Dacă Mailgun a cerut pauza pentru ritm (proba): «Setări» → «Emailuri» → planul Mailgun → «Limita pe oră» — 90 cât ține proba.",
             "Antetul cozii spune până când e Mailgun oprit și cine preia."
           ]
@@ -5681,8 +5739,8 @@
           "done": "Ambele căi duc mesajele. Dacă una pică, mesajele pleacă prin cealaltă.",
           "how": [
             "«Setări» → «Emailuri» → «Mesaje de pe site»: vezi ce a răspuns calea, ultimul mesaj dus și de când nu mai duce.",
-            "Gmail: parola de aplicație a fost revocată sau contul cere o verificare. Creează una nouă în contul Google al clubului, pune-o în CONTACT_SMTP_PASSWORD pe Vercel și redeploy.",
-            "Mailgun: cheia, domeniul sau planul. Verifică MAILGUN_API_KEY, MAILGUN_DOMAIN și MAILGUN_API_BASE_URL pe Vercel și pagina de stare a Mailgun.",
+            "Gmail: parola de aplicație a fost revocată sau contul cere o verificare. Creează una nouă în contul Google al clubului și pune-o în CONTACT_SMTP_PASSWORD, în setările aplicației din Azure.",
+            "Mailgun: cheia, domeniul sau planul. Verifică MAILGUN_API_KEY, MAILGUN_DOMAIN și MAILGUN_API_BASE_URL în setările aplicației din Azure și pagina de stare a Mailgun.",
             "Rândul se face verde când calea duce din nou un mesaj."
           ]
         },
@@ -5711,7 +5769,7 @@
           "done": "Perioadele de păstrare sunt hotărâte.",
           "how": [
             "Deschide Setări → Configurație: cardul «Mărimea bazei de date» arată cât ocupă fiecare tabel și cât a crescut în 30 de zile.",
-            "Pe același card, deschide «Planul de păstrare a datelor și perioadele propuse»: secțiunea «Keeping Neon and Vercel light, long term» are tabelul cu perioadele propuse.",
+            "Pe același card, deschide «Planul de păstrare a datelor și perioadele propuse»: secțiunea «Keeping the database light, long term» are tabelul cu perioadele propuse.",
             "Hotărăște perioadele; pentru datele personale ale celor de la evenimentele trecute, cere întâi părerea unui avocat. Până atunci nimic nu se schimbă."
           ]
         },
@@ -5738,29 +5796,29 @@
           ]
         },
         "rsvpNotice": {
-          "title": "Nota de confidențialitate: răspunsurile „Vin!”",
-          "todo": "Un eveniment primește răspunsuri „Vin!”, dar nota în vigoare nu le descrie încă, așa că pagina lui nu arată nicio casetă și niciun număr.",
-          "done": "Nota în vigoare descrie răspunsurile „Vin!”: paginile evenimentelor bifate le primesc și arată câți vin. Numele apare doar la cine a bifat „Vreau să apar cu numele”.",
+          "title": "Nota de confidențialitate: răspunsurile „Vin și eu!”",
+          "todo": "Un eveniment primește răspunsuri „Vin și eu!”, dar nota în vigoare nu le descrie încă, așa că pagina lui nu arată nicio casetă și niciun număr.",
+          "done": "Nota în vigoare descrie răspunsurile „Vin și eu!”: paginile evenimentelor bifate le primesc și arată câți vin. Numele apare doar la cine a bifat „Vreau să apar cu numele”.",
           "how": [
-            "Înainte de aprobare, citește cu un avocat paragraful din șablon: ce publică „Vin!”, cât se păstrează adresa și ce face cookie-ul de un an al browserului recunoscut.",
-            "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Secțiunile 4, 5, 7 și 10 descriu răspunsurile „Vin!” și browserul recunoscut.",
+            "Înainte de aprobare, citește cu un avocat paragraful din șablon: ce publică „Vin și eu!”, cât se păstrează adresa și ce face cookie-ul de un an al browserului recunoscut.",
+            "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Secțiunile 4, 5, 7 și 10 descriu răspunsurile „Vin și eu!” și browserul recunoscut.",
             "Deschide ciorna, citește, completează ce a rămas, „Salvează ciorna”, apoi „Aprobă și publică”, în ambele limbi.",
-            "Termenii nu se schimbă: „Vin!” nu cumpără, nu rezervă și nu semnează nimic."
+            "Termenii nu se schimbă: „Vin și eu!” nu cumpără, nu rezervă și nu semnează nimic."
           ]
         },
         "rsvpAskNotice": {
           "title": "Nota de confidențialitate: întrebarea „Vii?” înainte de eveniment",
-          "todo": "Un eveniment primește răspunsuri „Vin!”, dar nota în vigoare nu descrie încă întrebarea dinaintea evenimentului, așa că abonații nu sunt întrebați, iar căsuța temei nu apare la abonare.",
+          "todo": "Un eveniment primește răspunsuri „Vin și eu!”, dar nota în vigoare nu descrie încă întrebarea dinaintea evenimentului, așa că abonații nu sunt întrebați, iar căsuța temei nu apare la abonare.",
           "done": "Nota în vigoare descrie întrebarea dinaintea evenimentului: abonații care au ales tema (sau „Toate noutățile”) sub nota care o descrie primesc un singur email cu „Vin” și „Nu vin”.",
           "how": [
-            "Înainte de aprobare, un avocat citește din șablon, în secțiunea 5, paragrafele despre „Vin!” și despre newsletter, cu propoziția despre momentul trimiterii.",
+            "Înainte de aprobare, un avocat citește din șablon, în secțiunea 5, paragrafele despre „Vin și eu!” și despre newsletter, cu propoziția despre momentul trimiterii.",
             "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Întrebarea pleacă abia după nota nouă, și doar celor care au ales tema (sau „Toate noutățile”) sub ea ori sub una mai nouă.",
             "Deschide ciorna, citește, „Salvează ciorna”, apoi „Aprobă și publică”, în ambele limbi."
           ]
         },
         "rsvpMemberNotice": {
           "title": "Nota de confidențialitate: semnul de membru la „Cine vine”",
-          "todo": "Un eveniment primește răspunsuri „Vin!”, dar nota în vigoare nu descrie încă semnul de membru: formularul nu are bifa „Sunt membru al grupului …”, iar „Cine vine” nu arată semn și nu numără membrii.",
+          "todo": "Un eveniment primește răspunsuri „Vin și eu!”, dar nota în vigoare nu descrie semnul de membru: formularul nu are bifa „Sunt membru al grupului …”, iar „Cine vine” nu arată semn și nu numără membrii.",
           "done": "Nota în vigoare descrie semnul de membru: cine bifează „Sunt membru al grupului …” (sau răspunde din contul de membru) sub ea apare cu „{short}” lângă numele afișat, iar membrii sunt numărați.",
           "how": [
             "Înainte de aprobare, un avocat citește din șablon, în secțiunea 4, propoziția despre semnul „{short}” lângă nume și despre numărul membrilor.",
@@ -5769,12 +5827,12 @@
           ]
         },
         "rsvpAskAnswerersNotice": {
-          "title": "Nota de confidențialitate: întrebarea „Vii?” și pentru cei care au mai răspuns „Vin!”",
-          "todo": "Ai ales să întrebi și pe cei care au răspuns „Vin!” înainte, dar nota în vigoare nu descrie asta, așa că nu e întrebat niciunul dintre ei. Abonații sunt întrebați ca până acum.",
-          "todoOnly": "Ai ales să întrebi doar pe cei care au răspuns „Vin!” înainte, dar nota în vigoare nu descrie asta, așa că nu primește nimeni întrebarea „Vii?”.",
-          "done": "Nota în vigoare descrie și această categorie: cine a răspuns „Vin!” sub ea (sau sub una mai nouă) la o dată anterioară a seriei primește întrebarea, cu butonul „Nu mă mai întreba la seria aceasta”.",
+          "title": "Nota de confidențialitate: întrebarea „Vii?” și pentru cei care au mai răspuns „Vin și eu!”",
+          "todo": "Ai ales să întrebi și pe cei care au răspuns „Vin și eu!” înainte, dar nota în vigoare nu descrie asta, așa că nu e întrebat niciunul dintre ei. Abonații sunt întrebați ca până acum.",
+          "todoOnly": "Ai ales să întrebi doar pe cei care au răspuns „Vin și eu!” înainte, dar nota în vigoare nu descrie asta, așa că nu primește nimeni întrebarea „Vii?”.",
+          "done": "Nota în vigoare descrie și această categorie: cine a răspuns „Vin și eu!” sub ea (sau una mai nouă) la o dată anterioară a seriei primește întrebarea, cu butonul „Nu mă mai întreba la seria aceasta”.",
           "how": [
-            "Citește cu un avocat propozițiile noi din șablon, secțiunea 5, paragraful „Vin!”: cine e întrebat, cât timp, ce păstrăm după refuz și temeiul.",
+            "Citește cu un avocat propozițiile noi din șablon, secțiunea 5, paragraful „Vin și eu!”: cine e întrebat, cât timp, ce păstrăm după refuz și temeiul.",
             "/admin/legal → cardul „GDPR” → „Regenerează din șablon” → confirmă. Pleacă întrebarea doar spre cei al căror răspuns a fost dat sub nota nouă ori sub una mai nouă.",
             "Deschide ciorna, citește, „Salvează ciorna”, apoi „Aprobă și publică”, în ambele limbi. Dacă nu vrei această categorie, în „Setări” → „Emailuri” alege din nou „Abonații newsletterului”."
           ]
@@ -5816,6 +5874,7 @@
         "freeExceptDomain": "Da, în afară de domeniu: toate serviciile sunt pe planuri gratuite și nu se plătește nimic lunar.",
         "paysForUsage": "Aproape: se plătesc domeniul și baza de date (Neon Launch, la consum), iar restul serviciilor sunt pe planuri gratuite.",
         "paysForPlans": "Se plătesc: {services}; restul serviciilor sunt pe planuri gratuite.",
+        "azureCredit": "Da, în afară de domeniu: găzduirea și baza de date se plătesc din creditul Azure, iar restul e gratuit.",
         "freeButAtALimit": "Da, dar e-mailurile gratuite de azi s-au terminat, iar cele rămase pleacă după miezul nopții.",
         "notFree": "Atenție: e publicat un eveniment cu taxă, iar planurile gratuite nu țin cont că suntem ONG.",
         "paysForUsageMore": "Launch e fără abonament.",
@@ -5866,7 +5925,8 @@
       "nextSpend": {
         "mailgun": "Prima cheltuială care urmează: o lună de Mailgun Basic, {cost}.",
         "vercel": "Prima cheltuială care urmează: Vercel Pro, {cost}.",
-        "none": "Nu urmează nicio cheltuială nouă. Vercel revine la Hobby doar după două luni la rând sub 3 ore de CPU activ, nu la o dată anume.",
+        "none": "Nu urmează nicio cheltuială nouă.",
+        "noneVercel": "Vercel revine la Hobby doar după două luni la rând sub 3 ore de CPU activ, nu la o dată anume.",
         "mailgunMore": "Se cumpără pentru o singură cursă, atunci când într-o zi se așteaptă mai multe înscrieri decât acoperă e-mailurile gratuite.",
         "vercelMore": "Apare dacă site-ul cere bani pentru participare, dacă codul se mută pe contul clubului sau dacă CPU-ul activ se apropie de cele 4 ore pe lună ale lui Hobby. Revine la Hobby după două luni sub 3 ore."
       },
@@ -5878,6 +5938,7 @@
       },
       "servicesTitle": "Serviciile, pe rând",
       "servicesIntro": "Câte un rând pentru fiecare serviciu de care depinde site-ul.",
+      "servicesIntroAzure": "Câte un rând pentru fiecare serviciu de care depinde site-ul. Azure are cardul lui, mai sus.",
       "severity": {
         "ok": "în regulă",
         "unknown": "nu știm",
@@ -5919,7 +5980,7 @@
           "more": "QA și producția împart limita. Emailurile peste limită nu se pierd, dar pleacă abia a doua zi."
         },
         "vercel": {
-          "name": "Vercel (locul unde stă site-ul)",
+          "name": "Vercel (găzduire)",
           "freeGives": "Gratuit: destul trafic și destulă putere pentru un site de club, dar numai pentru folosire necomercială.",
           "ceiling": "Prima limită: site-ul nu are voie să fie folosit comercial, iar clubul nu vinde nimic, deci suntem în regulă.",
           "whenCrossed": "O taxă obligatorie la un eveniment ar fi socotită comercială; o donație, nu.",
@@ -5937,7 +5998,7 @@
           }
         },
         "neon": {
-          "name": "Neon (baza de date)",
+          "name": "Neon (bază de date)",
           "freeGives": "Gratuit: o bază de date mică (o jumătate de gigabyte) și o cantitate de lucru inclusă în fiecare lună.",
           "ceiling": "Prima limită: spațiul și cantitatea de lucru incluse lunar.",
           "whenCrossed": "Peste limită site-ul devine lent și poate da erori.",
@@ -5987,7 +6048,7 @@
       "decisions": {
         "entryContribution": {
           "question": "Va cere clubul vreodată bani pentru participare?",
-          "open": "Un eveniment publicat are taxă. Hotărâți dacă e donație sau taxă obligatorie, înainte să primească înscrieri: de asta depinde găzduirea gratuită.",
+          "open": "Un eveniment publicat are taxă. Hotărâți dacă e donație sau taxă obligatorie, înainte să primească înscrieri.",
           "answered": "Nu. Clubul nu vinde nimic și nu încasează bani. Dacă se schimbă: o donație e permisă pe planul gratuit, o taxă obligatorie nu."
         },
         "mailgunBeforeRace": {
@@ -6028,7 +6089,7 @@
       },
       "jobCadence": {
         "title": "Cât de des verifică site-ul",
-        "intro": "Cât de des au voie cele două lucrări programate să trezească baza de date.",
+        "intro": "Cât de des se uită cele două lucrări programate în baza de date.",
         "inForce": {
           "onDemand": "Setarea în vigoare: la nevoie (implicit) — doar când e ceva de făcut, și oricum o dată pe zi, la {time}.",
           "every": "Setarea în vigoare: cel mult o dată la {minutes} min, pentru fiecare lucrare."
@@ -6063,9 +6124,9 @@
           "immediateMore": "Coada programată le reia doar pe cele rămase: o nouă încercare, sau un mesaj amânat până se reface limita zilnică.",
           "scheduledMore": "Setarea clubului pentru trimitere e pe „programat”; întârzierea e de până la atâtea minute cât are intervalul."
         },
-        "introMore": "Lucrările sunt mentenanța înscrierilor și coada de emailuri. Când nu au nimic de făcut, nu trezesc baza; fiecare trezire costă cel puțin 5 minute de calcul.",
+        "introMore": "Lucrările sunt mentenanța înscrierilor și coada de emailuri. Când nu au nimic de făcut, nici nu întreabă baza de date.",
         "safeMore": "Fiecare citire a locurilor socotește termenele în clipa aceea, cu sau fără lucrarea programată. Setarea ta are întâietate.",
-        "onTheHourMore": "O zi fără nimic de făcut costă o trezire a bazei, la {time}. Un termen (o rezervare, o reamintire) își păstrează ora. Cu un interval ales, unele pot întârzia cu până la un sfert de oră.",
+        "onTheHourMore": "Într-o zi fără nimic de făcut, baza e întrebată o singură dată, la {time}. Un termen (o rezervare, o reamintire) își păstrează ora. Cu un interval ales, unele pot întârzia cu până la un sfert de oră.",
         "fieldHelpMore": "Un ping în interval răspunde din memorie, fără bază de date, exact ca unul care nu are nimic de făcut.",
         "aside": {
           "onDemand": "la nevoie",
@@ -6126,8 +6187,8 @@
         "name": {
           "domain": "Domeniul .com",
           "mailgun": "E-mailurile — Mailgun",
-          "vercel": "Găzduirea — Vercel",
-          "neon": "Baza de date — Neon",
+          "vercel": "Găzduire — Vercel",
+          "neon": "Bază de date — Neon",
           "deepl": "Traducerea — DeepL",
           "r2": "Pozele — Cloudflare R2"
         },
@@ -6231,7 +6292,61 @@
         "eurPlusVat": "{amount} € + TVA",
         "domainYear": "Domeniul .com: {amount} pe an.",
         "onlyNeon": "Neon este singurul cost lunar; restul sunt pe planurile gratuite.",
+        "azureApart": "Azure nu e în suma asta: îl vezi mai sus.",
         "totalMore": "Furnizorii facturează în USD; totalul e convertit la cursul BCE din {date}: 1 € = {rate} USD."
+      },
+      "azure": {
+        "left": "Azure: mai ai {amount} din credit",
+        "leftMore": "Creditul e un ajutor de la Microsoft pentru ONG-uri, socotit în dolari. Azure îl trece singur în euro, la cursul lunii, așa că suma în euro se poate mișca puțin și fără să cheltui.",
+        "leftUnknown": "Azure: nu știm încă cât credit mai ai",
+        "waiting": "Se citește creditul Azure…",
+        "ofOriginal": "{left} din cei {original} primiți de la Microsoft.",
+        "field": {
+          "month": "Luna aceasta",
+          "soFar": "În {month}, până acum",
+          "projected": "Până la sfârșitul lunii",
+          "lasts": "Cât ține",
+          "renews": "De reînnoit"
+        },
+        "about": "cam {amount}",
+        "tooEarly": "prea devreme de spus",
+        "notRead": "necitit",
+        "renewNow": "acum",
+        "lasts": {
+          "untilExpiry": "până expiră",
+          "until": "cam până {date}",
+          "over": "s-a terminat"
+        },
+        "fromCredit": "Se plătește din credit, nu de pe card.",
+        "unread": "Azure nu a răspuns acum la tot ({reasons}). Ce vezi e ce s-a citit ultima dată.",
+        "part": {
+          "balance": "cât a rămas",
+          "grant": "până când e valabil",
+          "costs": "cât costă luna"
+        },
+        "more": "Detalii și alerte",
+        "spent": {
+          "title": "Pe ce s-a dus în {month}",
+          "nothing": "Nimic, deocamdată.",
+          "line": "{place}: {amount}",
+          "previous": "În {month}: {amount}.",
+          "perMonth": "La {amount} pe lună, creditul ajunge până expiră. Ce rămâne nefolosit atunci se pierde."
+        },
+        "emails": {
+          "title": "Primești un email când",
+          "card": "ceva ajunge pe card, nu în credit",
+          "renew": "e timpul să-l reînnoiești, din ziua în care se poate",
+          "low": "mai ajunge mai puțin de {months} luni",
+          "month": "o lună se îndreaptă spre mai mult de {amount}",
+          "unread": "site-ul nu mai poate citi creditul de {days} zile",
+          "who": "Site-ul se uită o dată pe zi, după ora {hour}, și scrie tuturor administratorilor."
+        },
+        "renewal": {
+          "title": "Cum îl reînnoiești",
+          "ifNot": "Dacă nu îl reînnoiești, nimic nu se oprește, dar Azure ia banii de pe card."
+        },
+        "readAt": "Citit de la Azure {date}. Costul unei zile apare întreg abia a doua zi.",
+        "off": "Creditul Azure nu se citește aici și nu vine nicio alertă despre el: lipsește variabila AZURE_BILLING_PROFILE, care se pune doar pe site-ul live."
       },
       "database": {
         "title": "Baza de date — Neon",
@@ -7323,7 +7438,7 @@
     "pages": {
       "title": "Pagini",
       "create": "Pagină nouă",
-      "intro": "Paginile fixe ale clubului — „Despre {club}”, „Contact”. Se publică în ambele limbi deodată, ca evenimentele.",
+      "intro": "Pagini cu adresa și titlul alese de club — „Partenerii {club}”, „Regulament”. Se publică în ambele limbi deodată, ca evenimentele.",
       "empty": "Nu există nicio pagină încă.",
       "untitled": "Fără titlu",
       "edit": "Editează pagina",
@@ -7379,7 +7494,8 @@
       "groupStandard": "Pagini standard",
       "groupCustom": "Pagini personalizate",
       "tabMembers": "Membri",
-      "tabTools": "Unelte"
+      "tabTools": "Unelte",
+      "tabAbout": "Despre noi"
     },
     "menuOrder": {
       "title": "Ordinea meniului",
@@ -7404,7 +7520,8 @@
         "gallery": "Galerie",
         "team": "Echipa",
         "faq": "Întrebări frecvente",
-        "tools": "Unelte"
+        "tools": "Unelte",
+        "about": "Despre noi"
       }
     },
     "homePage": {
@@ -7611,6 +7728,35 @@
         }
       }
     },
+    "siteNotice": {
+      "title": "Anunț fixat pe pagina «Alergări»",
+      "intro": "Un text pe care îl vede oricine deschide pagina «Alergări»: sus, sub numele clubului și înaintea alergărilor, până îl debifezi.",
+      "introMore": "Titlul se vede mereu, cu pioneza; textul se deschide sub el la o apăsare, sau stă deschis dacă bifezi mai jos.",
+      "asideOn": "Pe «Alergări»",
+      "asideOff": "Oprit",
+      "updatedAt": "Salvat {when}.",
+      "previewOn": "Așa arată acum pe pagina «Alergări»:",
+      "previewOff": "Textul salvat, așa cum ar arăta pe pagina «Alergări» (acum e oprit):",
+      "on": "Arată anunțul pe pagina «Alergări»",
+      "onHelp": "Debifat, anunțul dispare de pe pagină; textul rămâne aici pentru data viitoare.",
+      "open": "Arată textul întreg, deschis",
+      "openHelp": "Nebifat, pe pagină se vede doar titlul, iar textul se deschide la o apăsare. Cine îl strânge îl găsește strâns și data viitoare, până schimbi anunțul.",
+      "language": {
+        "ro": "Română",
+        "en": "English"
+      },
+      "titleRo": "Titlul anunțului (română)",
+      "titleEn": "Titlul anunțului (engleză)",
+      "titleHelp": "Un singur rând, mereu la vedere lângă pioneză; până la {max} de caractere.",
+      "textRo": "Textul anunțului (română)",
+      "textEn": "Textul anunțului (engleză)",
+      "textEmpty": "(gol: se vede doar titlul)",
+      "textHelp": "Textul care se deschide sub titlu: îngroșat, cursiv, titluri, liste și linkuri din bara editorului, până la {max} de caractere.",
+      "save": "Salvează anunțul",
+      "saving": "Se salvează…",
+      "saved": "Anunțul a fost salvat.",
+      "readOnly": "Anunțul îl scrie Administratorul; vezi aici ce e salvat."
+    },
     "fontSize": {
       "title": "Mărimea textului",
       "intro": "Cât de mare e textul pe paginile publice: titlurile, paragrafele și butoanele cresc sau scad împreună.",
@@ -7692,6 +7838,31 @@
         "text": "Textul paginii"
       }
     },
+    "privatePhotos": {
+      "title": "Poze private",
+      "intro": "Fișierele originale, la calitatea la care au fost făcute. Le văd doar administratorii; nimic de aici nu apare pe site.",
+      "introMore": "Stau în Azure, la Varșovia, fără acces public.\n– O poză ștearsă mai poate fi adusă înapoi timp de 7 zile.\n– Dacă cineva cere să nu mai apară, îi ștergi pozele și de aici.",
+      "notReady": "Arhiva de poze private nu e pornită pe acest mediu.",
+      "unread": "Azure nu a răspuns. Reîncarcă pagina peste un minut.",
+      "albumName": "Numele albumului",
+      "albumNameHelp": "De exemplu „Happy Monday, iarna”. Dacă albumul există deja, pozele se adaugă la el.",
+      "albumNameFirst": "Scrie întâi numele albumului.",
+      "failed": "Nu s-au putut încărca: {names}. Merg JPG, PNG și WebP, cel mult {max} MB fiecare.",
+      "columnAlbum": "Album",
+      "columnSize": "Mărime",
+      "columnLastAdded": "Ultima adăugare",
+      "empty": "Nu e niciun album privat încă.",
+      "albumEmpty": "Albumul nu are nicio poză.",
+      "back": "Toate albumele private",
+      "figures": "Fotografii: {count} · {size}",
+      "facts": "{width} × {height} px · {size}",
+      "small": "Copie mică",
+      "smallHelp": "Sub {limit} px pe latura lungă: probabil o copie micșorată (WhatsApp, o previzualizare), nu originalul. Într-o postare iese neclară.",
+      "open": "Deschide originalul: {name}",
+      "download": "Descarcă",
+      "deleteBody": "„{name}” iese din arhivă. Mai poate fi adusă înapoi timp de 7 zile.",
+      "deleteAlbumBody": "„{album}” iese din arhivă cu tot ce are în el (fotografii: {count}). Mai poate fi adus înapoi timp de 7 zile."
+    },
     "pictures": {
       "title": "Imagini",
       "intro": "Toate imaginile încărcate, cu locul unde e folosită fiecare. Una nefolosită 7 zile se șterge singură; una folosită nu se poate șterge de aici.",
@@ -7719,6 +7890,7 @@
       "usedInFaq": "Pe pagina «Întrebări frecvente»",
       "usedInMembersPage": "Pe paginile membrilor",
       "usedInHomePage": "Pe pagina principală",
+      "usedInAboutPage": "Pe pagina «Despre noi»",
       "usedInNewsletter": "Într-un newsletter trimis",
       "usedInTeamBox": "Pe pagina Echipa: caseta {title}",
       "usedInVolunteerPlan": "Planul voluntarilor: {title}"
@@ -7753,6 +7925,15 @@
       "galleryAdded": "{name} e acum în album.",
       "galleryAlready": "{name} era deja în album.",
       "galleryFailed": "{name} nu a putut fi adăugată; încearcă din nou.",
+      "storeLegend": "Unde se păstrează",
+      "storeAlbumLegend": "Unde stau pozele",
+      "storeCloudflare": "Cloudflare (implicit)",
+      "storeAzure": "Azure",
+      "storeGoogle": "Google Photos",
+      "storeHelp": "Alegerea e pentru pozele pe care le încarci de acum; cele încărcate rămân unde sunt.",
+      "storeAzureMissing": "Azure se poate alege după ce îi facem loc; până atunci, pozele merg pe Cloudflare.",
+      "storeGoogleNote": "Pozele stau în albumul tău de pe Google Photos, iar site-ul îl deschide cu un buton. Nu se încarcă nimic aici.",
+      "storeGoogleGoToLink": "Pune linkul albumului",
       "qualityLegend": "Calitate",
       "qualityLow": "Minimă (fișier mic)",
       "qualityNormal": "Medie (recomandat)",
@@ -7791,7 +7972,7 @@
       "tableCaption": "Albumele galeriei",
       "takenOnHelp": "Ziua în care au fost făcute fotografiile. După ea se ordonează albumele.",
       "externalUrlHelp": "Opțional. Adresa albumului de pe Google Photos (începe cu https://). Pe site, albumul îl deschide cu un buton.",
-      "eventHelp": "Opțional. Alege evenimentul și pagina albumului va trimite către el. Lasă „Niciunul” pentru un album liber — poze de grup, fără eveniment.",
+      "eventHelp": "Opțional. Alege evenimentul: albumul apare pe pagina lui. La o alergare care se repetă alegi o singură dată, oricare, și albumul apare la toate. Lasă „Niciunul” pentru un album liber, fără eveniment.",
       "noEvent": "Niciunul — album liber",
       "slugHelp": "Litere mici, cifre și cratime. Devine adresa albumului.",
       "slugLocked": "Adresa este fixă după publicare, ca să nu se strice linkurile distribuite.",
@@ -7984,7 +8165,7 @@
       "audit": "Jurnal ({count})",
       "none": "Niciuna.",
       "newSearch": "Altă căutare",
-      "rsvps": "Răspunsuri „Vin!” ({count})",
+      "rsvps": "Răspunsuri „Vin și eu!” ({count})",
       "browsers": "Browsere recunoscute ({count})",
       "askRefusals": "Refuzuri „Vii?” pe serie ({count})",
       "askRefusalsKept": "Refuzul rămâne după ce răspunsurile se șterg: fără el, persoana ar fi întrebată din nou. Se șterge la un an după ultima dată a seriei.",
@@ -7999,10 +8180,10 @@
       "rsvpAsked": "întrebat {when}, fără răspuns",
       "browserUsed": "folosit {when}",
       "browserUntil": "până {when}",
-      "rsvpsErase": "Șterge răspunsurile „Vin!” și browserele",
-      "rsvpsEraseTitle": "Ștergi răspunsurile „Vin!” ale acestei persoane?",
-      "rsvpsEraseBody": "Se șterg răspunsurile „Vin!” și browserele recunoscute pentru această adresă, nu și înscrierile. Ștergerea nu se poate anula.",
-      "rsvpsErased": "Răspunsurile „Vin!” și browserele recunoscute ale acestei adrese au fost șterse.",
+      "rsvpsErase": "Șterge răspunsurile „Vin și eu!” și browserele",
+      "rsvpsEraseTitle": "Ștergi răspunsurile „Vin și eu!” ale acestei persoane?",
+      "rsvpsEraseBody": "Se șterg răspunsurile „Vin și eu!” și browserele recunoscute pentru această adresă, nu și înscrierile. Ștergerea nu se poate anula.",
+      "rsvpsErased": "Răspunsurile „Vin și eu!” și browserele recunoscute ale acestei adrese au fost șterse.",
       "volunteerInvitations": "Invitații de voluntariat ({count})",
       "volunteerInvitationSent": "trimisă {when}",
       "volunteerInvitationResent": "retrimisă {when}",
@@ -8264,7 +8445,7 @@
         "VOLUNTEER_INVITATION": "Invitația de a fi voluntar",
         "PLACES_ALERT": "Mai sunt puține locuri",
         "UNSIGNED_RELEASED": "Locurile nesemnate s-au eliberat la termen",
-        "RSVP_CONFIRM": "Confirmă că vii („Vin!”)",
+        "RSVP_CONFIRM": "Confirmă că vii („Vin și eu!”)",
         "RSVP_ASK": "Vii mâine? („Vin” / „Nu vin”)"
       },
       "typesShort": {
@@ -8345,7 +8526,7 @@
         "VOLUNTEER_INVITATION": "Când un organizator sau un administrator trimite invitații din cardul «Voluntari» al unui eveniment cu voluntari doar pe invitație, și la „Retrimite”. Un link personal spre pagina voluntarilor.",
         "PLACES_ALERT": "Când locurile libere scad la pragul din «Anunță-mă când rămân N locuri», și încă o dată când nu mai rămâne niciunul: fiecărui Administrator. Butonul deschide înscrierile.",
         "UNSIGNED_RELEASED": "La termenul declarației, pe un eveniment cu «Eliberează singur locurile nesemnate la termen» bifat: fiecărui Administrator, o dată pe termen — câte locuri s-au eliberat și cine le dă de acum.",
-        "RSVP_CONFIRM": "Când cineva scrie o adresă la „Vin!” pe pagina unui eveniment: butonul „Da, vin”, care îl numără, și dedesubt „Nu vin”. La „Nu mai vin” de pe pagină pleacă același mesaj, doar cu linkul de retragere.",
+        "RSVP_CONFIRM": "Când cineva scrie o adresă la „Vin și eu!” pe pagina unui eveniment: butonul „Da, vin”, care numără, și sub el „Nu vin”. La „Nu mai vin” de pe pagină pleacă același mesaj, doar cu linkul de retragere.",
         "RSVP_ASK": "Cu {askDays} înainte de start, de la {askHour}: {askWho}. „Vin”, apoi „Da, vin”, îi numără; „Nu vin” nu. Cine a răspuns nu primește."
       },
       "whenShort": {
@@ -8398,7 +8579,7 @@
         "VOLUNTEER_INVITATION": "când clubul invită pe cineva să fie voluntar",
         "PLACES_ALERT": "când locurile scad la prag, administratorilor",
         "UNSIGNED_RELEASED": "la termenul declarației, administratorilor",
-        "RSVP_CONFIRM": "când cineva spune „Vin!”, către adresa lui",
+        "RSVP_CONFIRM": "când cineva spune „Vin și eu!”, către adresa lui",
         "RSVP_ASK": "cu {askDays} înainte, de la ora {askHour}, {askWhoShort}"
       },
       "clubNotices": {
@@ -8465,34 +8646,34 @@
       },
       "rsvpAskAudience": {
         "title": "Cui îi trimitem întrebarea „Vii?”",
-        "intro": "Întrebarea de dinaintea unui eveniment cu „Vin!” poate merge abonaților newsletterului, celor care au mai răspuns „Vin!” la aceeași serie sau amândurora.",
+        "intro": "Întrebarea de dinaintea unui eveniment cu „Vin și eu!” poate merge abonaților newsletterului, celor care au mai răspuns „Vin și eu!” la aceeași serie sau amândurora.",
         "aside": {
           "SUBSCRIBERS": "Abonații newsletterului",
-          "ANSWERERS": "Cei care au mai răspuns „Vin!” la serie",
-          "BOTH": "Abonații și cei care au mai răspuns „Vin!”"
+          "ANSWERERS": "Cei care au mai răspuns „Vin și eu!” la serie",
+          "BOTH": "Abonații și cei care au mai răspuns „Vin și eu!”"
         },
         "inForce": {
           "SUBSCRIBERS": "În vigoare: întrebarea merge abonaților care au ales tema ei (sau „Toate noutățile”), sub o notă care o descrie.",
-          "ANSWERERS": "În vigoare: întrebarea merge celor care au răspuns „Vin!” la o dată anterioară a aceleiași serii, nu abonaților.",
-          "BOTH": "În vigoare: întrebarea merge abonaților temei și celor care au răspuns „Vin!” la o dată anterioară a seriei."
+          "ANSWERERS": "În vigoare: întrebarea merge celor care au răspuns „Vin și eu!” la o dată anterioară a aceleiași serii, nu abonaților.",
+          "BOTH": "În vigoare: întrebarea merge abonaților temei și celor care au răspuns „Vin și eu!” la o dată anterioară a seriei."
         },
         "option": {
           "SUBSCRIBERS": "Abonații newsletterului (subiectul întrebării sau „Toate noutățile”)",
-          "ANSWERERS": "Cei care au răspuns „Vin!” la o dată anterioară a aceleiași serii",
+          "ANSWERERS": "Cei care au răspuns „Vin și eu!” la o dată anterioară a aceleiași serii",
           "BOTH": "Amândouă"
         },
         "help": {
           "SUBSCRIBERS": "Cum merge acum: cine s-a abonat la tema întrebării sau la „Toate noutățile”, sub o notă care descrie întrebarea.",
-          "ANSWERERS": "Un răspuns „Vin!” se păstrează 30 de zile după fiecare dată: întrebarea ajunge la cei care au răspuns în ultimele ~30 de zile. Fiecare email are „Nu mă mai întreba la seria aceasta”.",
+          "ANSWERERS": "Un răspuns „Vin și eu!” se păstrează 30 de zile după fiecare dată: întrebarea ajunge la cei care au răspuns în ultimele ~30 de zile. Fiecare email are „Nu mă mai întreba la seria aceasta”.",
           "BOTH": "Cele două liste, un singur email pe persoană: cine e și abonat e întrebat ca abonat."
         },
         "noticeDone": "Nota în vigoare descrie și această categorie",
         "noticeOpen": "Nota în vigoare nu descrie încă această categorie",
         "noticeSilent": {
-          "ANSWERERS": "Până aprobi o notă nouă din șablon, nu primește nimeni întrebarea „Vii?”: ai ales doar pe cei care au răspuns „Vin!”.",
-          "BOTH": "Până aprobi o notă nouă din șablon, nimeni dintre cei care au răspuns „Vin!” nu primește întrebarea; abonații sunt întrebați ca până acum."
+          "ANSWERERS": "Până aprobi o notă nouă din șablon, nu primește nimeni întrebarea „Vii?”: ai ales doar pe cei care au răspuns „Vin și eu!”.",
+          "BOTH": "Până aprobi o notă nouă din șablon, nimeni dintre cei care au răspuns „Vin și eu!” nu primește întrebarea; abonații sunt întrebați ca până acum."
         },
-        "noticeLink": "Deschide „Texte legale”",
+        "noticeLink": "Deschide „Documente legale”",
         "field": "Întrebarea „Vii?” merge la",
         "save": "Salvează alegerea",
         "saving": "Se salvează…",
@@ -9026,7 +9207,7 @@
           "verificationRetryHours": "Socotit de când a plecat ultimul email de confirmare, către cine nu a confirmat încă. Termenul linkului nu se mută.",
           "verificationRetries": "Fiecare email de confirmare se socotește, și «Retrimite» sau o retrimitere din backoffice. 0 = nu se retrimite singur. Termenul nu se mută.",
           "outageGraceMaxHours": "Cât numele nu se găsește, termenele care curg se mută la fiecare rulare; după o tăcere a verificărilor, ulterior. Cel mult atâtea ore; 0 = fără mutare, întreruperile se înregistrează totuși.",
-          "rsvpAskDaysBefore": "0 = nu se trimite deloc. Cine e întrebat alegi în „Emailuri”; fiecare primește un singur email, cu „Vin” și „Nu vin”. Un eveniment poate renunța la ea, în editor, la „Vin!”.",
+          "rsvpAskDaysBefore": "0 = nu se trimite deloc. Cine e întrebat alegi în „Emailuri”; fiecare primește un singur email, cu „Vin” și „Nu vin”. Un eveniment poate renunța la ea, în editor, la „Vin și eu!”.",
           "rsvpAskHour": "Ora clubului de la care pleacă, în ziua aleasă mai sus; emailul pleacă la prima trecere a jobului după ea. Miezul nopții e 0."
         },
         "legal": "Textele legale aprobate deja păstrează numerele scrise în ele până aprobi o versiune nouă din șablon, care le citește de aici.",
@@ -9279,7 +9460,7 @@
           "mailgunMissing": "Mailgun nu trimite aici: emailurile nu sunt pornite pe acest mediu.",
           "steps": "Vezi pașii",
           "gmailNotice": "Nota de confidențialitate în vigoare promite că mesajele {safetyName} nu trec prin căsuța clubului: aprobă mai întâi o notă nouă, din șablon, care spune că pot pleca prin Gmail.",
-          "noticeSteps": "Texte legale",
+          "noticeSteps": "Documente legale",
           "safetyNote": "Prin Gmail, mesajul {safetyName} rămâne în căsuța clubului și îl văd cei care o citesc; prin Mailgun ajunge doar la persoana de mai sus.",
           "stateGmail": "Gmail",
           "stateMailgun": "Mailgun",
@@ -9412,13 +9593,13 @@
       "rsvpAskWho": {
         "long": {
           "SUBSCRIBERS": "abonaților temei „Întrebarea «Vii?» înaintea alergărilor” și celor de la „Toate noutățile”",
-          "ANSWERERS": "celor care au răspuns „Vin!” la o dată anterioară a aceleiași serii, cu butonul „Nu mă mai întreba la seria aceasta”",
-          "BOTH": "abonaților temei, celor de la „Toate noutățile” și celor care au răspuns „Vin!” la o dată anterioară a seriei"
+          "ANSWERERS": "celor care au răspuns „Vin și eu!” la o dată anterioară a aceleiași serii, cu butonul „Nu mă mai întreba la seria aceasta”",
+          "BOTH": "abonaților temei, celor de la „Toate noutățile” și celor care au răspuns „Vin și eu!” la o dată anterioară a seriei"
         },
         "short": {
           "SUBSCRIBERS": "către abonații temei",
-          "ANSWERERS": "către cei care au răspuns „Vin!” la serie",
-          "BOTH": "către abonații temei și cei care au răspuns „Vin!” la serie"
+          "ANSWERERS": "către cei care au răspuns „Vin și eu!” la serie",
+          "BOTH": "către abonații temei și cei care au răspuns „Vin și eu!” la serie"
         }
       },
       "rsvpAskOff": {
@@ -9695,22 +9876,23 @@
                 "Vezi doar taburile rolului tău; restul nu există pentru tine, și e în regulă.",
                 "«Alergări»: se deschide pe cele viitoare; la «Starea» alegi «Toate» sau alta. «Eveniment nou» și «Editează» sunt aici; un rol care doar citește vede «Deschide».",
                 "«Înscrieri»: cine s-a înscris, cu filtre, export și pagina fiecărei înscrieri.",
+                "«Declarații»: toate declarațiile semnate, de la curse și de la alergările de grup, fiecare cu PDF-ul ei — pentru Organizator și Administratori.",
                 "«Ziua cursei»: masa de ridicare a numerelor, pe telefon.",
                 "«Galerie» și «Pagini» (paginile standard — «Contact», «Echipa», «Întrebări frecvente», «Membri» — și paginile clubului).",
                 "«Magazin»: magazinul membrilor — produsele, plata și comenzile. Îl văd Organizatorul, Administratorii și colegul cu bifa «Gestionează magazinul».",
                 "«Setări»: «Emailuri» (ce primesc participanții, planul Mailgun, limita pe oră, drumurile prin Gmail, coada de trimitere), «Termene», «Aspect», «Costuri», «Anti-robot» și, la sfârșitul rândului, «Configurație» (pentru rolul Tehnic și Administratori).",
                 "«Setări» → «Aspect» → «Sistemul de design»: culorile, literele, butoanele și pastilele site-ului, așa cum sunt în cod, și planul redesign-ului — pentru oricine citește conținutul clubului.",
                 "«Sarcini» → «Club»: ce mai are clubul de făcut, citit din sistem, cu pașii sub fiecare rând. «Sarcini» → «De făcut»: lista clubului, scrisă și bifată de mână — adaugi un rând, îl dai cuiva, îi pui un termen, îl bifezi când e gata.",
-                "«Documente legale»: termenii, nota de confidențialitate (GDPR) și declarațiile.",
-                "«PR Kit»: logo-ul clubului, autocolantele și afișul de YouTube, de descărcat oricând — pentru toată echipa.",
+                "«Documente legale»: textele clubului — termenii, nota de confidențialitate (GDPR) și textul declarațiilor.",
+                "«PR Kit»: logo-ul clubului, autocolantele și afișul de YouTube, de descărcat oricând — pentru Organizator și Administratori.",
                 "«Echipa» și «Ghid» (pagina aceasta)."
               ]
             },
             {
               "title": "PR Kit: logo, autocolante și afiș",
               "steps": [
-                "Deschide «PR Kit» din bara de sus — îl are toată echipa, voluntarii inclusiv.",
-                "«Logo»: logo-ul complet și doar munții, fiecare în culoarea clubului, alb și negru. Tipografiei îi dai SVG-ul sau PDF-ul: se măresc oricât fără să se strice.",
+                "Deschide «PR Kit» din bara de sus — îl au Organizatorul și Administratorii.",
+                "«Logo»: logo-ul complet și emblema (alergătorii și muntele), fiecare în culoarea clubului, alb și negru. Tipografiei îi dai SVG-ul sau PDF-ul: se măresc oricât fără să se strice.",
                 "PNG-ul e pentru Word, Canva, PowerPoint sau rețele. Albul e pentru fundaluri închise sau fotografii (pe alb nu se vede, e normal), negrul pentru tipar într-o singură culoare.",
                 "«Autocolante»: foi A4 gata de tăiat — cu cod QR spre site sau doar cu logo-ul. Tipărește PDF-ul la 100% („Dimensiune reală”), nu „Potrivește în pagină”, ca tăieturile să cadă la locul lor.",
                 "«Afiș YouTube»: un afiș A4 cu codul spre canalul clubului. Dacă scrie că adresa canalului nu e setată, spune-i unui Administrator.",
@@ -9906,7 +10088,8 @@
                 "Pe fiecare rând: numărul, numele, când a semnat, semnătura (la un minor, a lui și a părintelui), versiunea și amprenta. „pe hârtie, înregistrată de …” spune cine a înregistrat la masă o declarație pe hârtie.",
                 "Cauți pe cineva? La «Nume sau număr» scrie o parte din nume (merge și numele părintelui care a semnat pentru un minor) sau numărul de concurs și apasă «Caută».",
                 "«Declarația (PDF)» deschide declarația semnată; fiecare descărcare rămâne în istoricul înscrierii, cu numele tău. «Pagina înscrierii» duce la înscriere.",
-                "Actul de identitate nu e pe pagină, ca să nu-l vadă cine stă în fața mesei: e doar în PDF și pe pagina înscrierii."
+                "Actul de identitate nu e pe pagină, ca să nu-l vadă cine stă în fața mesei: e doar în PDF și pe pagina înscrierii.",
+                "Pentru declarațiile de la toate alergările, apasă «Toate declarațiile clubului», sub titlu."
               ]
             },
             {
@@ -10178,7 +10361,8 @@
             {
               "title": "Declarațiile semnate",
               "steps": [
-                "Toate ale unui eveniment: «Alergări» → «Deschide» → «Înscrierile primite» → «Declarațiile semnate (PDF)».",
+                "Toate, de la curse și de la alergările de grup: «Declarații» în bara de sus. Alege alergarea la «Eveniment» sau scrie un nume la «Caută după nume», apoi apasă «Caută».",
+                "Toate ale unei alergări într-un singur fișier: alege alergarea, apasă «Caută», apoi «Toate declarațiile (PDF)».",
                 "A unei singure persoane: deschide înscrierea → «Declarația semnată (PDF)».",
                 "Conțin acte de identitate: păstrează-le doar în arhiva clubului."
               ]
@@ -10517,7 +10701,7 @@
                 "Apasă «Salvează planul» și confirmă. Cifrele din «Costuri», linia «Trimise în ultima oră:» și butonul «Trimite acum» se iau după el.",
                 "Mai jos, «Prin ce pleacă emailurile: Mailgun sau Gmail-ul clubului»: pentru fiecare grup de emailuri alegi «Mailgun» sau «Gmail-ul clubului». Gmail-ul nu costă nimic, dar Google blochează trimiterile în masă: sub fiecare grup scrie ce e recomandat.",
                 "«Limita Gmail pe zi (destinatari)» și «Pauza între două mesaje Gmail (secunde)» spun cât și cât de rar pleacă prin Gmail. Apasă «Salvează drumurile» și confirmă.",
-                "«Setări» → «Costuri» → «Cât costă»: fiecare serviciu pe lună și pe an, cu totalurile. Ați luat Vercel Pro pentru cursă? Tot acolo, la «Planul Vercel» alege Pro, apoi «Salvează planul Vercel» și confirmă; în ziua în care renunțați, Hobby.",
+                "«Setări» → «Costuri» → «Cât costă»: fiecare serviciu pe lună și pe an, cu totalurile.",
                 "După cursă: anulezi în Mailgun, apoi aici pui Free la loc și «Salvează planul». La «Limita pe oră» lasă cât îți cere Mailgun."
               ]
             },
@@ -10619,7 +10803,7 @@
                 "Pe «Clasament», la «Pe pagina evenimentului», bifează «Clasamentul e public pe pagina evenimentului» și apasă «Salvează». Pagina arată locul, numărul, timpul și categoria; numele doar la cine a bifat lista la înscriere sau la alergătorul neînscris care a acceptat — ceilalți apar ca „Participant #număr”.",
                 "Poți bifa și înainte de cursă: cardul spune «Public de la start», cu ziua și ora startului. Până la start pe site nu apare nimic; de la start apare fiecare rezultat pe care îl salvezi, iar cât ține cursa pagina se actualizează singură la 30 de secunde.",
                 "Sub fiecare „Pe site: Participant #…” scrie de ce nu apare numele, iar sus, «Cu nume pe site…» spune câți din cei din clasament apar cu numele. La un alergător înscris, numele îl pune doar bifa lui; un administrator poate doar să-l ascundă.",
-                "Clasamentul stă pe pagină cât lista publică a participanților, de la sfârșitul cursei («Setări» → «Termene»). Debifezi oricând; rezultatele rămân salvate.",
+                "Numele stau pe pagină cât lista publică a participanților, de la sfârșitul cursei («Setări» → «Termene»). După aceea clasamentul rămâne doar cu numerele de concurs, dacă nota de confidențialitate în vigoare o spune (câmpul {{resultsByNumber}}, în «Documente legale»); altfel pleacă de pe pagină cu totul. Debifezi oricând; rezultatele rămân salvate.",
                 "Cine s-a înscris sub o notă de confidențialitate mai veche, care nu descria clasamentul, apare ca „Participant #număr”, chiar dacă a bifat lista. Abia după ce clubul aprobă o notă de confidențialitate care numește bifa lângă clasament (câmpul {{resultsNameAsk}}, în «Documente legale») — după ce clubul și avocatul modifică fraza care le spune că apar doar cu numărul — pagina înscrierii lor (linkul din emailul ei) le arată «Vreau să apar cu numele în clasament». Clubul nu trimite un email nou pentru asta: spune-le cu «Trimite un mesaj participanților», din editorul cursei, că pot bifa din linkul înscrierii și că pot debifa oricând."
               ]
             },
@@ -10656,23 +10840,7 @@
               "steps": [
                 "Rol necesar: Superadministrator. Un Administrator vede cifrele la zi, dar nu schimbă intervalul.",
                 "«Setări» → «Costuri» → «Cât de des verifică site-ul».",
-                "„La nevoie” e implicit — site-ul trezește baza de date doar când are ceva de făcut. Un interval mai lung scade factura Neon, dar întârzie fiecare predare a unui loc de pe lista de așteptare și fiecare email trimis de joburi."
-              ]
-            },
-            {
-              "title": "Limitele bazei de date",
-              "steps": [
-                "Rol necesar: Superadministrator. O limită greșită poate opri site-ul; un Administrator o vede, dar nu o schimbă.",
-                "«Setări» → «Costuri» → «Limitele bazei de date».",
-                "Frânele facturii Neon, puse direct în Neon, pe fiecare mediu. Mărimea maximă mărginește un vârf de încărcare — factura obișnuită o dă timpul cât baza e trează. Limita lunară de ore-CU oprește baza de date când e atinsă, până la perioada următoare, și cu ea tot site-ul; recomandarea e o limită cu rezervă pe fiecare mediu, cu notificarea de cheltuieli din Neon alături, iar pe producție o limită nouă sau schimbată cere o bifă."
-              ]
-            },
-            {
-              "title": "Pragurile bugetului lunii",
-              "steps": [
-                "Rol necesar: Superadministrator. Un Administrator vede bugetul și ce face site-ul, dar nu schimbă pragurile.",
-                "«Setări» → «Costuri» → «Bugetul lunii» → «Salvează pragurile».",
-                "Pragurile spun de la ce parte din limita lunară site-ul trece pe galben și pe roșu și se frânează singur. Unul prea jos îl frânează degeaba; unul prea sus îl lasă să ajungă la limită, iar atunci Neon oprește baza de date."
+                "„La nevoie” e implicit — site-ul se uită în baza de date doar când are ceva de făcut. Un interval mai lung întârzie fiecare predare a unui loc de pe lista de așteptare și fiecare email trimis de joburi."
               ]
             },
             {
@@ -10930,6 +11098,309 @@
       "network": "Salvarea nu merge de pe laptopul de la birou?",
       "networkLink": "Verifică rețeaua"
     },
+    "seo": {
+      "title": "SEO",
+      "intro": "Ce știe Google despre site: căutările în care a apărut, clicurile, paginile, țările. Alege perioada, filtrează, sortează după orice coloană și apasă un rând ca să intri în el.",
+      "window": "Perioada aleasă, {days, plural, one {# zi} few {# zile} other {# de zile}}: {now}. Comparată cu perioada dinainte, la fel de lungă: {before}.",
+      "source": "Din Google Search Console, proprietatea {property}; fiecare întrebare e citită cel mult o dată la 6 ore, iar cele cu zile din urmă o dată pe oră.",
+      "counting": "Google încă numără de la {from} încoace: cifrele sunt provizorii și mai cresc, deci nu le comparăm încă. La Google ziua începe pe la 10 dimineața, ora noastră.",
+      "ideas": {
+        "title": "Ce poți îmbunătăți",
+        "intro": "Căutările în care site-ul apare deja și o schimbare mică poate aduce mai mulți oameni; cele mai văzute, primele. Mereu din {period}, orice filtre ai ales sus.",
+        "empty": "Nicio căutare nu cere ceva acum: fie site-ul stă bine, fie apare încă de prea puține ori.",
+        "advice": "Ce ajută",
+        "kinds": {
+          "near": "Apare, dar prea jos. Pune cuvintele căutării în titlul și în textul paginii.",
+          "unpressed": "Apare sus, dar puțini apasă. Scrie un titlu și o descriere pentru căutare mai clare."
+        }
+      },
+      "unconfigured": "Contul Google al clubului nu e legat de acest mediu: lipsesc GSC_OAUTH_CLIENT_ID, GSC_OAUTH_CLIENT_SECRET și GSC_OAUTH_REFRESH_TOKEN.",
+      "noProperty": "Contul Google legat nu vede site-ul în Search Console.",
+      "error": "Google nu a răspuns ({reason}). Pagina întreabă din nou la următoarea deschidere.",
+      "period": {
+        "label": "Perioada",
+        "today": "Azi",
+        "yesterday": "Ieri",
+        "7d": "7 zile",
+        "28d": "28 de zile",
+        "3m": "3 luni",
+        "12m": "12 luni",
+        "16m": "16 luni",
+        "lastWeek": "Săptămâna trecută",
+        "lastMonth": "Luna trecută",
+        "thisMonth": "Luna aceasta",
+        "custom": "Datele tale"
+      },
+      "filters": {
+        "title": "Filtre",
+        "intro": "Toate se adună: o căutare, o pagină, o țară, un dispozitiv și datele. Adresa paginii ține filtrele, deci un link deschide aceeași vedere.",
+        "label": "Filtrele SEO",
+        "search": "Căutarea",
+        "page": "Pagina",
+        "op": "Cum",
+        "ops": {
+          "contains": "conține",
+          "notContains": "nu conține",
+          "equals": "este exact",
+          "includingRegex": "regex (RE2)"
+        },
+        "country": "Țara",
+        "countryAll": "Toate țările",
+        "device": "Dispozitivul",
+        "deviceAll": "Toate",
+        "from": "De la",
+        "to": "Până la",
+        "apply": "Caută",
+        "clear": "Șterge filtrele"
+      },
+      "devices": {
+        "MOBILE": "Telefon",
+        "DESKTOP": "Calculator",
+        "TABLET": "Tabletă"
+      },
+      "totals": {
+        "title": "Site-ul în Google",
+        "intro": "Afișări: de câte ori a apărut site-ul în rezultate. Poziția: locul mediu în pagină — 1 e primul rezultat, deci mai mic e mai bine.",
+        "measure": "Ce",
+        "now": "Perioada aleasă",
+        "before": "Perioada dinainte",
+        "change": "Schimbare",
+        "places": "{places} locuri",
+        "better": "mai bine",
+        "worse": "mai rău",
+        "same": "la fel"
+      },
+      "trend": {
+        "title": "Evoluția",
+        "intro": "Cele două perioade de sus, zi cu zi (pe săptămâni la perioadele lungi): gri e perioada dinainte, albastru cea aleasă. Ține mouse-ul pe o zi ca să vezi cifrele.",
+        "clicksDaily": "Clicuri pe zi",
+        "clicksWeekly": "Clicuri pe săptămână",
+        "impressionsDaily": "Afișări pe zi",
+        "impressionsWeekly": "Afișări pe săptămână",
+        "tip": "{when}: {clicks, plural, one {# clic} few {# clicuri} other {# de clicuri}}, {impressions, plural, one {# afișare} few {# afișări} other {# de afișări}}"
+      },
+      "columns": {
+        "clicks": "Clicuri",
+        "impressions": "Afișări",
+        "ctr": "Rata de click",
+        "ctrPercent": "Rata de click (%)",
+        "position": "Poziția medie",
+        "previousClicks": "Clicuri înainte",
+        "change": "Diferența"
+      },
+      "by": {
+        "query": "Căutarea",
+        "page": "Pagina",
+        "country": "Țara",
+        "device": "Dispozitivul",
+        "date": "Ziua"
+      },
+      "tabs": {
+        "query": "Căutări",
+        "page": "Pagini",
+        "country": "Țări",
+        "device": "Dispozitive",
+        "date": "Zile"
+      },
+      "file": {
+        "query": "cautari",
+        "page": "pagini",
+        "country": "tari",
+        "device": "dispozitive",
+        "date": "zile"
+      },
+      "results": {
+        "title": "Rezultate",
+        "intro": "Apasă titlul unei coloane ca să sortezi după ea. Apasă un rând ca să intri în el: o căutare îți arată paginile ei, o pagină căutările ei, o țară sau o zi căutările de acolo.",
+        "label": "Rezultatele, după {by}",
+        "count": "{count, plural, one {# rând} few {# rânduri} other {# de rânduri}}",
+        "shown": "Primele {shown} din {count}; CSV-ul le are pe toate.",
+        "empty": "Nimic pentru filtrele alese.",
+        "csv": "Descarcă CSV",
+        "inspect": "Verifică indexarea"
+      },
+      "index": {
+        "title": "Indexare în Google",
+        "intro": "Verifică o adresă a site-ului: e în Google, când a trecut Google ultima oară pe la ea și ce a găsit. Dedesubt, sitemap-urile pe care Google le are.",
+        "address": "Adresa",
+        "check": "Verifică",
+        "verdict": "Verdictul",
+        "coverage": "Starea, în cuvintele lui Google",
+        "lastCrawl": "Ultima vizită a lui Google",
+        "crawledAs": "Văzută ca",
+        "robots": "robots.txt",
+        "fetch": "Încărcarea paginii",
+        "indexing": "Indexarea",
+        "googleCanonical": "Adresa aleasă de Google",
+        "userCanonical": "Adresa declarată de pagină",
+        "sitemaps": "În sitemap-urile",
+        "referring": "Pagini care trimit spre ea",
+        "rich": "Rezultate îmbogățite",
+        "open": "Deschide în Search Console",
+        "none": "–",
+        "outside": "Adresa nu e a site-ului: Google verifică doar adresele proprietății {property}.",
+        "error": "Google nu a verificat adresa ({reason}).",
+        "elsewhere": "Nu e nimic de reparat: adresa aceasta duce la {page}, iar Google o arată pe aceea în locul ei.",
+        "elsewhereLink": "Verifică pagina aceea",
+        "verdicts": {
+          "PASS": "În Google",
+          "PARTIAL": "În Google, cu probleme",
+          "FAIL": "Nu e în Google",
+          "NEUTRAL": "Exclusă"
+        },
+        "verdictUnknown": "Necunoscut",
+        "robotsStates": {
+          "ALLOWED": "permisă",
+          "DISALLOWED": "blocată"
+        },
+        "crawledAsValues": {
+          "DESKTOP": "calculator",
+          "MOBILE": "telefon"
+        },
+        "indexingStates": {
+          "INDEXING_ALLOWED": "permisă",
+          "BLOCKED_BY_META_TAG": "blocată de meta robots",
+          "BLOCKED_BY_HTTP_HEADER": "blocată de antetul X-Robots-Tag",
+          "BLOCKED_BY_ROBOTS_TXT": "blocată de robots.txt"
+        },
+        "fetchStates": {
+          "SUCCESSFUL": "reușită",
+          "SOFT_404": "pagină goală (soft 404)",
+          "BLOCKED_ROBOTS_TXT": "blocată de robots.txt",
+          "NOT_FOUND": "negăsită (404)",
+          "ACCESS_DENIED": "acces refuzat (401)",
+          "SERVER_ERROR": "eroare a serverului (5xx)",
+          "REDIRECT_ERROR": "eroare de redirecționare",
+          "ACCESS_FORBIDDEN": "interzisă (403)",
+          "BLOCKED_4XX": "blocată (4xx)",
+          "INTERNAL_CRAWL_ERROR": "eroare la Google",
+          "INVALID_URL": "adresă greșită"
+        },
+        "sitemapsTitle": "Sitemap-urile date lui Google",
+        "sitemapPath": "Sitemap",
+        "submitted": "Trimis",
+        "downloaded": "Citit de Google",
+        "urls": "Adrese",
+        "state": "Starea",
+        "pending": "în lucru",
+        "clean": "fără probleme",
+        "problems": "{errors} erori, {warnings} avertismente",
+        "noSitemaps": "Niciun sitemap dat lui Google. Se trimite din Search Console → Sitemaps.",
+        "sitemapsError": "Google nu a dat sitemap-urile ({reason})."
+      }
+    },
+    "visits": {
+      "title": "Vizitatori",
+      "tabs": {
+        "label": "SEO: Google și vizitatorii",
+        "google": "Google",
+        "visits": "Vizitatori"
+      },
+      "intro": "Câte vizite are site-ul, de unde vin, din ce orașe și ce pagini se deschid. O vizită începe când cineva ajunge pe site din afară; ce mai deschide apoi ține de ea.",
+      "limits": "Fără cookie-uri și fără să știm cine e cititorul, deci sunt vizite, nu persoane: același om, a doua zi, e altă vizită.",
+      "notCounted": "Nu se numără roboții, cine a cerut în browser să nu fie numărat, paginile personale din legăturile emailurilor, zona membrilor și backoffice-ul.",
+      "delay": "O pagină deschisă apare aici după câteva minute.",
+      "source": "Din Azure Application Insights al clubului. Cea mai veche zi păstrată: {since}. Se păstrează 90 de zile.",
+      "empty": "Încă nu s-a numărat nicio vizită. Prima apare la câteva minute după ce cineva deschide site-ul.",
+      "silent": "Vizitele nu se numără încă: nota de confidențialitate în vigoare nu spune că site-ul le numără. Aprobă nota nouă în «Documente legale» și numărarea pornește singură.",
+      "silentLink": "Deschide «Documente legale»",
+      "unread": {
+        "unconfigured": "Vizitele nu pot fi citite pe acest mediu. Lipsește cel puțin una: APPLICATIONINSIGHTS_CONNECTION_STRING (fără ea nici nu se numără), AZURE_TENANT_ID, AZURE_VISITS_READER_CLIENT_ID.",
+        "noIdentity": "Azure nu știe cine întreabă: serverul nu are identitatea cu care se citesc vizitele. În Azure se dă la aplicație → Identity, în Vercel la Settings → Security → OIDC.",
+        "notAllowed": "Azure nu lasă încă site-ul să citească vizitele. Dreptul de citire se dă o singură dată și ajunge în câteva minute.",
+        "error": "Azure nu a răspuns ({reason}). Pagina întreabă din nou la următoarea deschidere."
+      },
+      "now": {
+        "title": "Acum",
+        "intro": "Vizitele începute și paginile deschise: în ultima jumătate de oră, azi și ieri.",
+        "when": "Când",
+        "last30": "Ultima jumătate de oră",
+        "today": "Azi, până acum",
+        "yesterday": "Ieri, toată ziua"
+      },
+      "totals": {
+        "title": "A crescut sau a scăzut",
+        "intro": "Perioada aleasă, față de tot atâtea zile dinainte. Dacă se termină azi, se compară până la aceeași oră. Săgeata verde: mai mult; cea roșie: mai puțin.",
+        "notCompared": "Încă nu se poate compara: vizitele din perioada dinainte nu au fost numărate toate.",
+        "notKept": "Pe 90 de zile nu există comparație: vizitele mai vechi se șterg."
+      },
+      "period": {
+        "label": "Perioada",
+        "today": "Azi",
+        "yesterday": "Ieri",
+        "7d": "7 zile",
+        "28d": "28 de zile",
+        "90d": "90 de zile"
+      },
+      "columns": {
+        "visits": "Vizite",
+        "views": "Pagini deschise",
+        "share": "Din total",
+        "before": "Vizite înainte",
+        "started": "Vizite începute aici"
+      },
+      "trend": {
+        "title": "Evoluția vizitelor",
+        "intro": "Zi cu zi, doar zile încheiate: gri e perioada dinainte, albastru cea aleasă. Cifrele fiecărei zile sunt în tabelul de sub linii.",
+        "visits": "Vizite pe zi",
+        "views": "Pagini deschise pe zi",
+        "tip": "{when}: {visits, plural, one {# vizită} few {# vizite} other {# de vizite}}, {views, plural, one {# pagină deschisă} few {# pagini deschise} other {# de pagini deschise}}",
+        "soon": "Încă nu sunt destule zile încheiate pentru o linie.",
+        "table": "Cifrele, zi cu zi",
+        "day": "Ziua"
+      },
+      "sources": {
+        "title": "De unde vin",
+        "intro": "Fiecare vizită, după locul de unde a venit cititorul. «Direct» înseamnă că browserul nu a spus de unde: adresa scrisă de mână, un semn de carte, un mesaj sau un document.",
+        "source": "Sursa",
+        "none": "Nicio vizită în perioada aleasă.",
+        "names": {
+          "ads": "Reclame Google",
+          "google": "Google, din căutare",
+          "search": "Alt motor de căutare",
+          "facebook": "Facebook",
+          "instagram": "Instagram",
+          "youtube": "YouTube",
+          "strava": "Strava",
+          "whatsapp": "WhatsApp",
+          "ai": "Asistenți AI (ChatGPT, Gemini…)",
+          "email": "Email",
+          "site": "Alt site",
+          "direct": "Direct"
+        }
+      },
+      "places": {
+        "title": "Orașe și țări",
+        "intro": "Locul din care a venit fiecare vizită, aflat de Azure din adresa IP a cititorului. E aproximativ: un telefon pe date mobile poate apărea în alt oraș.",
+        "town": "Orașul",
+        "unknownTown": "Oraș necunoscut",
+        "byCountry": "Pe țări",
+        "map": {
+          "counties": "România, pe județe",
+          "tip": "{place}: {visits, plural, one {# vizită} few {# vizite} other {# de vizite}}",
+          "none": "Nicio vizită",
+          "rest": "Pe hartă sunt {shown} din {placed}. Celelalte vizite sunt din alte țări sau nu au județul cunoscut."
+        },
+        "country": "Țara",
+        "share": "Pondere",
+        "known": "Ponderea e din vizitele cu loc cunoscut: {known} din {visits} în perioada aleasă. Cea mai veche zi cu orașe: {since}.",
+        "none": "Niciun loc cunoscut în perioada aleasă.",
+        "soon": "Încă niciun oraș. Primul apare la câteva minute după următoarea vizită.",
+        "silent": "Orașele nu se caută încă: nota de confidențialitate în vigoare nu spune că se caută. Aprobă nota nouă în «Documente legale» și căutarea pornește singură."
+      },
+      "pages": {
+        "title": "Ce pagini se deschid",
+        "intro": "Paginile publice, cele mai deschise întâi. Apasă una ca s-o deschizi.",
+        "page": "Pagina",
+        "none": "Nicio pagină deschisă în perioada aleasă."
+      },
+      "verdicts": {
+        "better": "mai mult",
+        "worse": "mai puțin",
+        "same": "la fel"
+      },
+      "first": "Primele {shown}."
+    },
     "prKit": {
       "title": "PR Kit",
       "intro": "Logo-ul clubului, autocolantele și afișul de YouTube, de descărcat oricând și de dus la tipografie.",
@@ -10939,7 +11410,8 @@
         "introMore": "Albul e pentru fundaluri închise sau fotografii, negrul pentru tipar într-o culoare. PNG-ul are 4000 px și fundal transparent; albul vine și pe culoarea clubului, cu bifa de sub el.",
         "shape": {
           "lockup": "Logo complet",
-          "mountains": "Doar munții"
+          "mountains": "Doar munții",
+          "emblem": "Alergătorii și muntele"
         },
         "ink": {
           "primary": "în culoarea clubului",
@@ -10948,13 +11420,52 @@
         },
         "tile": "{shape} · {ink}",
         "tileOnPrimary": "{shape} · {ink} pe culoarea clubului",
+        "v1Ink": "în albastrul vechi",
+        "v1TileOnPrimary": "{shape} · {ink} pe albastrul vechi",
+        "v1OnPrimary": "Cu fundal în albastrul vechi",
         "onPrimary": "Cu fundal în culoarea clubului",
+        "mono": "Monocrom",
+        "tileMono": "{name} · monocrom",
         "format": {
           "svg": "SVG",
           "png": "PNG",
           "pdf": "PDF"
         },
-        "download": "Descarcă {name} ({format})"
+        "download": "Descarcă {name} ({format})",
+        "v1Title": "Logo V1 — învechit",
+        "v1Intro": "Logo-ul vechi, cu munții albaștri. Pentru materiale noi folosește logo-ul de mai sus."
+      },
+      "parts": {
+        "title": "Părți din logo",
+        "intro": "Alergătorii împreună sau fiecare singur, muntele cu traseul și textul, fiecare în cele trei culori, ca SVG, PNG sau PDF."
+      },
+      "cover": {
+        "title": "Copertă Facebook",
+        "what": "PNG de {width} × {height} px, logo-ul alb pe culoarea clubului. Dacă Facebook taie din logo, mărește marginea și descarcă din nou.",
+        "picture": "Coperta de Facebook, cu marginea aleasă",
+        "margin": "Margine stânga și dreapta, în pixeli",
+        "download": "PNG",
+        "downloadLabel": "Descarcă coperta de Facebook (PNG)"
+      },
+      "watermark": {
+        "title": "Watermark pe fotografii",
+        "intro": "Pune logo-ul clubului pe o fotografie. Totul se face în browser: fotografia nu se încarcă nicăieri și nu se păstrează.",
+        "choose": "Alege fotografia",
+        "none": "Nicio fotografie aleasă",
+        "picture": "Fotografia cu logo-ul clubului",
+        "logo": "Logo",
+        "place": "Poziție",
+        "places": {
+          "bottom-right": "Jos, dreapta",
+          "bottom-left": "Jos, stânga",
+          "top-right": "Sus, dreapta",
+          "top-left": "Sus, stânga",
+          "center": "Centru"
+        },
+        "size": "Mărime",
+        "opacity": "Opacitate",
+        "download": "JPG",
+        "downloadLabel": "Descarcă fotografia cu watermark (JPG)"
       },
       "stickers": {
         "title": "Autocolante",
@@ -10986,7 +11497,7 @@
         "title": "Afiș YouTube",
         "intro": "Un afiș A4 cu codul QR spre canalul de YouTube al clubului.",
         "codeTo": "Codul duce la {address}.",
-        "unset": "Adresa canalului de YouTube al clubului nu e setată: se pune în CLUB_YOUTUBE_URL, în variabilele proiectului Vercel, apoi refă deploy-ul.",
+        "unset": "Adresa canalului de YouTube al clubului nu e setată: se pune în CLUB_YOUTUBE_URL, în portalul Azure → aplicația → Settings → Environment variables.",
         "download": "Descarcă afișul (PDF)",
         "kicker": "Suntem pe",
         "brand": "YouTube",
@@ -11233,7 +11744,7 @@
           },
           "kitShirt": "Tricou în kit",
           "askHealthNote": "Se cer informații medicale",
-          "rsvpEnabled": "Răspunsurile „Vin!” sunt primite",
+          "rsvpEnabled": "Răspunsurile „Vin și eu!” sunt primite",
           "rsvpAskEnabled": "Emailul „Vii?” se trimite"
         },
         "publicList": {
@@ -11626,6 +12137,18 @@
         "other": "{count} de declarații semnate au fost șterse. În jurnal rămân numele tău și motivul."
       }
     },
+    "signedDeclarations": {
+      "title": "Declarații semnate",
+      "intro": "Toate declarațiile semnate pentru cursele și alergările de grup ale clubului: cine, pentru ce alergare, când și ce text.",
+      "help": "Înscrierile de test nu apar. Actul de identitate e doar în PDF, iar fiecare descărcare rămâne în istoric, cu numele tău. Contractele voluntarilor sunt la «Voluntari».",
+      "eventHelp": "Alege o alergare ca să-i descarci toate declarațiile într-un singur PDF.",
+      "columnSigned": "Semnată",
+      "columnText": "Textul semnat",
+      "seriesHint": "„serie” înseamnă că semnătura acoperă toate datele alergării, nu doar pe cea scrisă.",
+      "bundle": "Toate declarațiile (PDF)",
+      "tableCaption": "Declarațiile semnate: cine, pentru ce alergare, când și ce text",
+      "fromRaceDay": "Toate declarațiile clubului"
+    },
     "newsletter": {
       "title": "Cifre și trimiteri",
       "intro": "Câți s-au abonat de pe pagina de contact și la ce teme, ce s-a trimis și când. Lista cu adrese e în cardul «Abonați».",
@@ -11996,6 +12519,110 @@
       "showTitle": "Pui «{tool}» pe pagină?",
       "showBody": "Unealta apare pe pagina «Unelte», dacă pagina e publicată.",
       "showConfirm": "Pune pe pagină"
+    },
+    "statisticsPage": {
+      "title": "Statistici",
+      "intro": "Pagina publică cu vizitele site-ului: câte pe zi, ce pagini se deschid și de unde vin cititorii. Cifrele vin singure; tu alegi dacă pagina e pe site.",
+      "line": "Vizitele site-ului: câte, pe ce pagini și de unde",
+      "lineSilent": "Așteaptă nota de confidențialitate nouă",
+      "viewPublic": "Vezi pagina pe site",
+      "readOnly": "Doar un Administrator pune pagina pe site sau o retrage.",
+      "pageHeading": "Pagina",
+      "pagePublished": "Publicat",
+      "pageDraft": "Ciornă",
+      "pagePublishedHelp": "E pe site, cu o legătură în subsol: {ro} și {en}.",
+      "pageDraftHelp": "Nu e pe site: lipsește din subsol, iar adresa ei răspunde că pagina nu există.",
+      "silent": "Nota de confidențialitate în vigoare nu spune că oricine poate vedea cifrele. Până aprobi nota nouă, pagina nu apare pe site, chiar dacă e publicată.",
+      "silentLink": "Deschide «Documente legale»",
+      "unreadable": "Vizitele nu pot fi citite pe acest mediu, așa că pagina nu apare pe site aici.",
+      "publish": "Publică pagina",
+      "unpublish": "Retrage de pe site",
+      "publishTitle": "Publici pagina «Statistici»?",
+      "publishBody": "Oricine vede cifrele la {ro} și {en}, iar subsolul fiecărei pagini duce la ele.",
+      "publishBodySilent": "Pagina apare la {ro} și {en} abia după ce intră în vigoare nota de confidențialitate nouă. De atunci oricine vede cifrele, iar subsolul fiecărei pagini duce la ele.",
+      "unpublishTitle": "Retragi pagina «Statistici» de pe site?",
+      "unpublishBody": "Dispare din subsol, iar adresa ei răspunde că pagina nu există. Vizitele se numără mai departe; o poți publica oricând din nou.",
+      "previewHeading": "Cum arată",
+      "previewHelp": "Exact ce vede un cititor. La «Perioada» scrie când au fost citite cifrele."
+    },
+    "aboutPage": {
+      "title": "Despre noi",
+      "intro": "Pagina care spune cine e clubul, în secțiuni: fiecare cu un titlu opțional și un text, în română și engleză. Adresa paginii e fixă; titlul ei îl puteți schimba mai jos.",
+      "viewPublic": "Vezi pagina pe site",
+      "readOnly": "Poți citi secțiunile; le scriu Redactorul și Administratorul, iar pagina o publică doar un Administrator.",
+      "showIsAdmin": "Scrii și pregătești secțiunile; una nouă e ascunsă până o pune pe site un Administrator, care și publică pagina.",
+      "pageHeading": "Pagina",
+      "pagePublished": "Publicat",
+      "pageDraft": "Ciornă",
+      "pagePublishedHelp": "E pe site, în meniu și în sitemap: {ro} și {en}.",
+      "pageDraftHelp": "Nu e pe site: lipsește din meniu și din sitemap, iar adresa ei răspunde că pagina nu există.",
+      "publish": "Publică pagina",
+      "unpublish": "Retrage de pe site",
+      "publishTitle": "Publici pagina «Despre noi»?",
+      "publishBody": "Apare în meniu și la adresele {ro} și {en}, cu secțiunile puse pe site.",
+      "unpublishTitle": "Retragi pagina «Despre noi» de pe site?",
+      "unpublishBody": "Dispare din meniu și din sitemap, iar adresa ei răspunde că pagina nu există. Secțiunile rămân salvate; o poți publica oricând din nou.",
+      "movedFrom": "Textul a venit din pagina voastră «Despre Noi», arhivată acum în «Pagini personalizate». Adresa ei veche, {address}, duce aici și după ce o ștergeți.",
+      "sectionsHeading": "Secțiunile",
+      "sectionsHelp": "În ordinea de pe pagină. Apasă pe o secțiune ca să-i deschizi casetele; săgețile o mută și salvează pagina. O secțiune nouă se scrie în «Adaugă o secțiune».",
+      "listLabel": "Secțiunile, în ordinea de pe pagină",
+      "untitled": "Fără titlu",
+      "factsChip": "Din actele asociației",
+      "timelineChip": "Linie a timpului",
+      "factsHelp": "Textul ei îl scrie site-ul, din actele asociației și fișierul clubului; ce apare alegeți în «Contact» → «Ce arată site-ul despre asociație». Aici o numiți, o mutați, o ascundeți sau o faceți text.",
+      "language": {
+        "ro": "Română",
+        "en": "Engleză"
+      },
+      "titleRo": "Titlul (română)",
+      "titleEn": "Titlul (engleză)",
+      "titleHelp": "Opțional, în ambele limbi sau în niciuna. Fără titlu, textul urmează direct secțiunea de deasupra.",
+      "factsTitleHelp": "Opțional, în ambele limbi sau în niciuna; gol, secțiunea se numește „{title}”.",
+      "bodyRo": "Textul (română)",
+      "bodyEn": "Textul (engleză)",
+      "bodyHelp": "Obligatoriu în ambele limbi: paragrafe, titluri, liste, linkuri, poze, filme, tabele. Anii ca titluri, cu liste sub ei, fac o linie a timpului; un eveniment în italic la început de rând, un filtru.",
+      "textEmpty": "(gol)",
+      "hidden": "Ascunsă",
+      "englishMissing": "Fără engleză",
+      "edit": "Modifică secțiunea",
+      "moveUpNamed": "Mai sus: {section}",
+      "moveDownNamed": "Mai jos: {section}",
+      "moveUpWord": "Mai sus",
+      "moveDownWord": "Mai jos",
+      "moveUpTip": "Mută secțiunea cu un loc mai sus. Pe pagină apar în această ordine. Ce ai scris în formular se salvează odată cu mutarea.",
+      "moveDownTip": "Mută secțiunea cu un loc mai jos. Pe pagină apar în această ordine. Ce ai scris în formular se salvează odată cu mutarea.",
+      "onSite": "Pe site",
+      "remove": "Șterge la salvare",
+      "addTitle": "Adaugă o secțiune",
+      "newHeading": "Secțiune nouă",
+      "newHelp": "Scrie textul în ambele limbi, cu un titlu dacă vrei, apoi apasă «Salvează pagina»; lăsată goală, nu se adaugă nimic.",
+      "save": "Salvează pagina",
+      "saving": "Se salvează…",
+      "saveTitle": "Salvezi pagina «Despre noi»?",
+      "saveBody": "Pagina e publicată: ce ai schimbat apare pe site imediat, în ambele limbi.",
+      "showTitle": "Pui pe site secțiunea „{section}”?",
+      "showBody": "Pagina se salvează, iar secțiunea apare pe pagina «Despre noi», în ambele limbi, cât timp pagina este publicată.",
+      "showConfirm": "Salvează și pune pe site",
+      "hideTitle": "Scoți de pe site secțiunea „{section}”?",
+      "hideBody": "Pagina se salvează, iar secțiunea rămâne aici, ascunsă; o poți pune la loc oricând.",
+      "hideConfirm": "Salvează și scoate de pe site",
+      "deleteTitle": "Ștergi secțiunea „{section}”?",
+      "deleteBody": "Pagina se salvează, iar secțiunea dispare de tot, în ambele limbi.",
+      "deleteConfirm": "Salvează și șterge",
+      "pageTitleHeading": "Titlul paginii",
+      "pageTitleRo": "Titlul paginii (română)",
+      "pageTitleEn": "Titlul paginii (engleză)",
+      "pageTitleHelp": "Opțional, în ambele limbi sau în niciuna; gol, pagina se numește „{ro}” / „{en}”. Apare sus pe pagină și în tab-ul browserului; meniul rămâne la fel.",
+      "toText": "Transformă în text la salvare",
+      "toTextHelp": "Cardul devine o secțiune de text, completată cu ce scrie acum, pe care o editați liber; cardul automat se ascunde. Textul nu se mai schimbă singur odată cu setările.",
+      "toTextTitle": "Transformi „{section}” în text?",
+      "toTextBody": "Pagina se salvează: datele de pe card devin o secțiune de text, în locul lui, pe care o editați liber. Cardul automat rămâne aici, ascuns; îl puteți pune la loc oricând.",
+      "toTextConfirm": "Salvează și transformă în text",
+      "fromFile": "Textul vine din fișierul clubului",
+      "fromFileHelp": "Bifată, secțiunea arată, în ambele limbi, textul din fișierul clubului și se actualizează singură la fiecare versiune a site-ului; ce scrieți aici în ea nu se păstrează. Titlul rămâne.",
+      "fromFileTitle": "Iei textul secțiunii „{section}” din fișierul clubului?",
+      "fromFileBody": "Pagina se salvează, iar textul secțiunii, în ambele limbi, e înlocuit cu cel din fișierul clubului. Ce ați scris aici în ea se pierde; titlul rămâne.",
+      "fromFileConfirm": "Salvează și ia din fișier"
     },
     "settingsTabs": {
       "emails": "Emailuri",
@@ -13029,12 +13656,16 @@
         "beforeStartUnannounced": "Poți bifa de pe acum: pe site, clasamentul apare de la start, după ce anunți ora startului, pe măsură ce sosesc alergătorii.",
         "fromStart": "Clasamentul apare pe site de la start, {start}, pe măsură ce sosesc alergătorii.",
         "fromStartUnannounced": "Clasamentul apare pe site de la start, după ce anunți ora startului, pe măsură ce sosesc alergătorii.",
+        "byNumber": "Din {since}, pe site fiecare alergător apare doar cu numărul de concurs, fără nume.",
+        "over": "Din {since}, clasamentul nu mai e pe site: s-a încheiat perioada listei publice. Revine cu numere de concurs în loc de nume, când clubul aprobă nota de confidențialitate nouă, din șablon.",
         "gateLink": "Documente legale",
         "adminOnly": "Doar un administrator poate publica clasamentul.",
         "empty": "Nu e niciun rezultat salvat încă.",
         "save": "Salvează",
         "saving": "Se salvează…",
         "stateOn": "Public",
+        "stateByNumber": "Public, fără nume",
+        "stateOver": "Nu mai e pe site",
         "stateFromStart": "Public de la start",
         "stateOff": "Nepublic"
       },
@@ -13470,7 +14101,9 @@
       "filterPresent": "Prezenți",
       "filterFinished": "Au terminat",
       "filterDns": "DNS: n-au venit",
-      "filterHelp": "Prezent: check-in sau rezultat. DNS: confirmat, fără check-in și fără rezultat, neanulat.",
+      "filterKit": "Au ridicat kitul",
+      "filterKitNoFinish": "Kit ridicat, n-au terminat",
+      "filterHelp": "Prezent: check-in sau rezultat. Kit: check-in sau au terminat cursa. DNS: confirmat, fără check-in și fără rezultat, neanulat.",
       "present": "Prezent",
       "status": "{status}"
     },
@@ -13949,6 +14582,7 @@
     "back": "Înapoi la prima pagină"
   },
   "Footer": {
+    "copyright": "© {year} {holder}. Toate drepturile rezervate.",
     "myRegistrations": "Înscrierile mele",
     "faq": "Întrebări frecvente",
     "membersZone": "Zona membrilor",
@@ -13965,9 +14599,30 @@
     },
     "contactPage": "Scrie-ne"
   },
+  "AdConsent": {
+    "label": "Cookie-uri și reclame",
+    "text": "Clubul face reclame gratuite pe Google pentru alergările lui.\nDacă accepți, Google pune cookie-uri ca să ne spună câte înscrieri aduc reclamele:\ndoar numere, fără reclame personalizate.",
+    "privacy": "Nota de confidențialitate",
+    "accept": "Accept",
+    "refuse": "Refuz"
+  },
+  "Llms": {
+    "section": "Română",
+    "factsHeading": "Date oficiale",
+    "club": "Clubul: {club} ({short})",
+    "owner": "Clubul aparține asociației: {legalName}",
+    "cif": "CIF-ul asociației: {cif}",
+    "founded": "Asociația a fost înființată: {date}",
+    "founder": "Clubul a fost fondat de: {name}",
+    "president": "Președinte asociație: {name}",
+    "channelsHeading": "Canale oficiale",
+    "site": "Site: {url}",
+    "notOfficial": "Orice altă pagină, cont sau persoană care folosește aceste nume fără acordul scris al asociației nu vorbește în numele clubului."
+  },
   "Identity": {
     "line": "{legalName} ({club}) · CIF {cif}",
     "lineNoCif": "{legalName} ({club})",
+    "founded": " · înființată: {date}",
     "president": "Președinte asociație: {name}",
     "seat": "Sediul: {address}",
     "email": "Email: {email}"
@@ -13980,6 +14635,7 @@
     "termsLinkLabel": "Termeni de concurs",
     "botCheckNotice": "Verificarea „nu sunt robot” e făcută de Cloudflare (vede IP-ul și date tehnice ale browserului).",
     "inForce": "Versiunea {version}, în vigoare din {date}",
+    "searchDescription": "{title} {club}: textul complet, în vigoare din {date}.",
     "termsTitle": "Termeni și condiții",
     "privacyTitle": "Notă de confidențialitate",
     "volunteerAgreementTitle": "Contract de voluntariat",
@@ -15063,7 +15719,7 @@
       "EMAIL_DELIVERY_MODE": {
         "what": "Cât de departe ajunge efectiv un mesaj după ce este compus. Aceasta este bariera dintre un sistem de test și căsuța poștală a unui necunoscut, iar pornirea refuză orice combinație care ar trece-o.",
         "values": {
-          "capture": "Nu se transmite nimic. Mesajele sunt păstrate în memorie — ceea ce pe o găzduire serverless înseamnă că nu ajung la nimeni, deci înscrierea pare stricată pentru oricine altcineva decât un dezvoltator.",
+          "capture": "Nu se transmite nimic. Mesajele sunt păstrate în memoria serverului, așa că pe un site publicat nu ajung la nimeni: înscrierea pare stricată pentru oricine altcineva decât un dezvoltator.",
           "allowlist": "Livrare reală, dar numai către adresele din EMAIL_ALLOWLIST; restul sunt reținute. Asta este un domeniu sandbox Mailgun și așa testează un grup restrâns tot parcursul, în siguranță.",
           "live": "Livrare reală către cine s-a înscris. Permisă doar când APP_ENV este production; declarată altundeva, pornirea eșuează."
         }
@@ -15090,11 +15746,11 @@
       },
       "captureOnServerless": {
         "title": "Modul „capture” nu livrează nimic pe un mediu publicat",
-        "body": "Pe serverless, mesajele ținute în memorie dispar cu procesul, deci cine nu e în allowlist se înscrie și nu primește nimic. Doar allowlist cu un furnizor real duce o înscriere la capăt."
+        "body": "Mesajele ținute în memorie dispar când serverul repornește, deci cine nu e în allowlist se înscrie și nu primește nimic. Doar allowlist cu un furnizor real duce o înscriere la capăt."
       },
       "schedulerFloor": {
         "title": "Cadența sarcinilor programate",
-        "body": "Vercel Hobby rulează o dată pe zi, deci joburile pornesc din GitHub Actions și un pinger extern, cu JOB_SECRET. O rulare târzie întârzie un mesaj, dar nu suprarezervă niciodată un eveniment."
+        "body": "Site-ul nu își pornește singur joburile: le cheamă un pinger extern, iar GitHub Actions e rezerva, ambele cu JOB_SECRET. O rulare târzie întârzie un mesaj, dar nu suprarezervă niciodată un eveniment."
       },
       "hobbyCapPause": {
         "title": "Depășirea unei limite Hobby oprește funcția 30 de zile",
@@ -15106,7 +15762,7 @@
       },
       "statementTimeout": {
         "title": "statement_timeout 10s și idle_in_transaction_session_timeout 30s",
-        "body": "Puse de aplicație pe pool, nu de Neon: nicio interogare nemărginită nu ține o funcție Vercel 300 de secunde. Conexiunea nu are timeout, ca baza să aibă timp să pornească."
+        "body": "Puse de aplicație pe conexiunile ei: nicio interogare nemărginită nu ține ocupate serverul și baza de date. Deschiderea conexiunii nu are timeout, ca baza să aibă timp să pornească."
       }
     },
     "docs": {
@@ -15131,11 +15787,16 @@
       "deployment": "Deploy-ul curent: {env} · regiunea {region} · commit {commit} pe {branch}.",
       "id": "Id deploy: {id}",
       "notOnVercel": "Nu rulează pe Vercel (local sau test).",
+      "onAzure": "Rulează pe Azure App Service: {site} · regiunea {region}.",
       "usageLink": "Deschide Vercel → Usage.",
       "month": "Luna aceasta: {deployments} deploy-uri ({today} azi, din {perDay} pe zi), {minutes} minute de build, {errored} eșuate.",
       "unavailable": "Nu este configurat: pune VERCEL_API_TOKEN și VERCEL_PROJECT_ID în variabilele proiectului. Pașii sunt pe /admin/tasks.",
       "failed": "Vercel nu a răspuns: {reason}.",
       "builds": "Build-uri luna aceasta, pe acest proiect: {builds} ({branches})."
+    },
+    "hosting": {
+      "title": "Găzduirea și baza de date",
+      "costsLink": "Cât a mai rămas din creditul Azure: Setări → Costuri."
     },
     "neon": {
       "title": "Baza de date (Neon)",
@@ -15282,12 +15943,14 @@
     "openExternal": "Vezi pozele pe Google Photos",
     "onGooglePhotos": "pe Google Photos",
     "title": "Galerie",
-    "loading": "Se încarcă…",
     "intro": "Fotografii de la alergările, concursurile și întâlnirile clubului.",
+    "searchDescription": "{title}. {date}. Album foto {club}, de la alergările, concursurile și întâlnirile clubului.",
     "photosNotice": "La evenimentele clubului se fac fotografii, publicate aici și pe rețelele clubului. Te recunoști și vrei să scoatem o fotografie? <contact>Scrie-ne</contact> și o scoatem, fără să ne spui de ce.",
     "empty": "Nu există încă albume publicate.",
     "backToGallery": "← Toate albumele",
     "photoCount": "{count} fotografii",
+    "albumCount": "{count, plural, one {# album} few {# albume} other {# de albume}}",
+    "otherAlbums": "Alte albume",
     "comingSoon": "Pozele vin în curând",
     "photoAlt": "Fotografia {n} din {total}: {title}"
   },
@@ -15792,6 +16455,7 @@
       "photoRemoved": "Fotografia a fost ștearsă.",
       "cover": "Coperta a fost aleasă.",
       "albumDeleted": "Albumul a fost șters definitiv.",
+      "privateAlbumDeleted": "Albumul privat a fost șters.",
       "pageCreated": "Pagina a fost creată.",
       "page": "Pagina a fost salvată.",
       "moved": "Ordinea a fost schimbată.",
@@ -15837,6 +16501,7 @@
       "siteLook": "Tema site-ului a fost salvată.",
       "homePage": "Pagina principală a fost salvată.",
       "homeStrip": "Banda de fotografii a fost salvată.",
+      "siteNotice": "Anunțul fixat a fost salvat.",
       "clubTodoAdded": "Adăugat pe listă.",
       "clubTodoSaved": "Rând salvat.",
       "clubTodoUnchanged": "Rândul spunea deja asta; nimic de schimbat.",
@@ -15898,6 +16563,11 @@
       "faqPageUnpublished": "Pagina «Întrebări frecvente» a fost retrasă de pe site.",
       "toolsPagePublished": "Pagina «Unelte» este pe site.",
       "toolsPageUnpublished": "Pagina «Unelte» a fost retrasă de pe site.",
+      "aboutPagePublished": "Pagina «Despre noi» este pe site, în ambele limbi.",
+      "aboutPageUnpublished": "Pagina «Despre noi» a fost retrasă de pe site.",
+      "statisticsPagePublished": "Pagina «Statistici» este publicată.",
+      "statisticsPageUnpublished": "Pagina «Statistici» a fost retrasă de pe site.",
+      "aboutPageSaved": "Pagina «Despre noi» a fost salvată.",
       "toolsShown": "Uneltele paginii «Unelte» au fost salvate.",
       "translationBudget": "Bugetul de traduceri a fost salvat.",
       "translatedAll": {
@@ -16415,7 +17085,7 @@
     "contactLink": "Mergi la pagina de contact",
     "confirm": {
       "title": "Confirmă abonarea",
-      "intro": "Apasă butonul ca să începi să primești noutățile clubului la {email}.",
+      "intro": "Îți confirmăm abonarea la noutățile clubului, pe adresa {email}. Dacă nu se întâmplă nimic în câteva secunde, apasă butonul.",
       "topics": "Temele alese: {topics}.",
       "button": "Confirmă abonarea",
       "pending": "Se confirmă…",
@@ -16436,7 +17106,11 @@
       "unsubscribing": "Se dezabonează…",
       "gone": "Te-ai dezabonat",
       "goneBody": "Ți-am șters adresa din lista de noutăți. Poți reveni oricând de pe pagina de contact.",
-      "invalidBody": "A expirat sau abonamentul nu mai există. Fiecare email nou de la noi are un link nou; te poți și abona din nou de pe pagina de contact."
+      "invalidBody": "A expirat sau abonamentul nu mai există. Fiecare email nou de la noi are un link nou; te poți și abona din nou de pe pagina de contact.",
+      "askStopTitle": "Nu mai vrei emailurile „Vii?”?",
+      "askStopBody": "Un singur clic: nu te mai întrebăm înaintea alergărilor. Restul temelor alese rămân cum sunt; dacă era singura, te dezabonăm de tot.",
+      "askStop": "Nu mai vreau emailurile „Vii?”",
+      "askStopped": "Gata: nu te mai întrebăm „Vii?” înaintea alergărilor. Restul temelor au rămas."
     }
   },
   "Home": {
@@ -16538,6 +17212,73 @@
       "missing": "Completează câmpurile de mai sus și rezultatul apare aici."
     }
   },
+  "About": {
+    "title": "Despre noi",
+    "description": "Cine e {club}: clubul de alergare, asociația care îl ține și rădăcinile lui.",
+    "rootsTitle": "Rădăcini",
+    "factsLabel": "Datele asociației",
+    "firstRunNote": "ziua în care a luat naștere clubul",
+    "facts": {
+      "club": "Clubul",
+      "firstRun": "Prima alergare",
+      "association": "Asociația",
+      "cif": "CIF",
+      "founded": "Înființarea asociației",
+      "founder": "Fondat de",
+      "president": "Președinte asociație",
+      "seat": "Sediul",
+      "strava": "Pe Strava"
+    },
+    "originsTitle": "Cronologie",
+    "timelineToday": "Azi",
+    "timelineAll": "Toate",
+    "timelineClub": "Clubul",
+    "timelineFilter": "Filtrează cronologia",
+    "pressTitle": "În presă",
+    "runsTitle": "Când și unde alergăm",
+    "runsAll": "Vezi tot calendarul",
+    "contactTitle": "Contact și rețele",
+    "contactForm": "Scrie-ne"
+  },
+  "Statistics": {
+    "title": "Statistici",
+    "description": "Câte vizite are site-ul clubului, zi cu zi, ce pagini se deschid cel mai des și de unde vin cititorii.",
+    "period": "Perioada: {span}",
+    "unread": "Cifrele nu pot fi citite acum. Încearcă din nou peste câteva minute.",
+    "empty": "Încă nu s-a numărat nicio vizită.",
+    "totals": "Pe scurt",
+    "visits": "Vizite",
+    "views": "Pagini deschise",
+    "site": "Site-ul",
+    "noClosures": "Fără întreruperi lungi",
+    "closures": "{count, plural, one {# perioadă lungă fără verificări reușite} few {# perioade lungi fără verificări reușite} other {# de perioade lungi fără verificări reușite}}",
+    "watched": "Verificat automat, zi și noapte",
+    "lastClosure": "Ultima: {span}",
+    "home": "Prima pagină",
+    "album": "Galerie: {title}",
+    "days": {
+      "title": "Zi cu zi",
+      "intro": "Doar zilele încheiate.",
+      "chart": "Vizite pe zi",
+      "tip": "{when}: {visits, plural, one {# vizită} few {# vizite} other {# de vizite}}",
+      "soon": "Linia apare după primele zile încheiate.",
+      "table": "Cifrele fiecărei zile",
+      "day": "Ziua"
+    },
+    "opened": {
+      "title": "Paginile deschise cel mai des",
+      "intro": "De câte ori s-a deschis fiecare, în română și în engleză la un loc."
+    },
+    "sources": {
+      "title": "De unde vin vizitele",
+      "intro": "Câte vizite au venit din fiecare loc. „Direct” înseamnă că browserul nu a spus de unde: adresa scrisă de mână, un semn de carte sau un mesaj.",
+      "other": "Alte site-uri"
+    },
+    "how": {
+      "title": "Cum numărăm",
+      "body": "O vizită începe când cineva ajunge pe site din afară; ce mai deschide apoi ține de ea. Numărăm vizite, nu persoane: fără cookie-uri și fără să știm cine e cititorul. Roboții nu intră în cifre, nici cine a cerut în browser să nu fie numărat. În liste sunt doar paginile deschise de cel puțin {least} ori și locurile din care au venit cel puțin {least} vizite."
+    }
+  },
   "Translate": {
     "button": "Tradu din română",
     "tabTranslated": "tradus — verifică",
@@ -16633,7 +17374,7 @@
       "outcome": {
         "went": "Am notat că vii.",
         "left": "Am șters răspunsul: nu mai vii.",
-        "closed": "Alergarea nu mai primește răspunsuri „Vin!”."
+        "closed": "Alergarea nu mai primește răspunsuri „Vin și eu!”."
       }
     },
     "eventsTitle": "Evenimente pentru membri",
@@ -16837,11 +17578,11 @@
     "invalidOver": "Evenimentul a început sau a trecut, așa că nu mai primim răspunsuri.",
     "eventLink": "Pagina evenimentului",
     "eventsLink": "Toate evenimentele",
-    "rememberNote": "Browserul tău rămâne recunoscut un an: la următorul eveniment, „Vin!” e o singură apăsare, fără email. Pe pagina evenimentului, „Nu sunt eu” îl uită.",
+    "rememberNote": "Browserul tău rămâne recunoscut un an: la următorul eveniment, „Vin și eu!” e o singură apăsare, fără email. Pe pagina evenimentului, „Nu sunt eu” îl uită.",
     "withdrawDoneNoEvent": "Gata, ți-am șters răspunsul.",
     "withdrawnTitle": "Răspuns șters",
     "invalidExpired": "Linkul a fost valabil doar un timp, iar acesta a trecut. Evenimentul nu a început încă: poți răspunde din nou de pe pagina lui.",
-    "withdrawRememberNote": "Și după „Nu mai vin”, browserul tău rămâne recunoscut un an: la alte evenimente, „Vin!” e o singură apăsare. Pe pagina evenimentului, „Nu sunt eu” îl uită.",
+    "withdrawRememberNote": "Și după „Nu mai vin”, browserul tău rămâne recunoscut un an: la alte evenimente, „Vin și eu!” e o singură apăsare. Pe pagina evenimentului, „Nu sunt eu” îl uită.",
     "askTitle": "Vii?",
     "askIntro": "Vii la {event}? O apăsare și te numărăm.",
     "askNoTitle": "Nu vii?",

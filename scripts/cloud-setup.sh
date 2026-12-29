@@ -65,6 +65,10 @@ quiet() { "$@" >>"$LOG" 2>&1; }
 WANT_YARN="$(node -p "(require('./package.json').packageManager || '').replace(/^yarn@/, '').split('+')[0]" 2>/dev/null)"
 YARN=(yarn)
 if [ "$(yarn --version 2>/dev/null)" != "$WANT_YARN" ]; then
+  # Node 25 and later ship without Corepack; the same pinned one CI installs.
+  if ! command -v corepack >/dev/null 2>&1; then
+    quiet npm install --global corepack@0.37.0 || fail "npm install --global corepack"
+  fi
   quiet corepack enable || fail "corepack enable"
   hash -r
   if [ "$(yarn --version 2>/dev/null)" = "$WANT_YARN" ]; then

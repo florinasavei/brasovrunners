@@ -9,6 +9,7 @@ import { sportsEventJsonLd } from "@/modules/events/structured-data";
 import EventPageView from "@/modules/events/ui/EventPageView";
 import { absoluteUrl, eventPageUrl } from "@/modules/events/share-links";
 import { datedOrNull } from "@/modules/events/domain/dated";
+import { hasPassed, nextAfter } from "@/modules/events/domain/next-event";
 import { registrationState } from "@/modules/events/domain/registration-window";
 import {
   cachedCurrentApprovedDocument,
@@ -17,6 +18,7 @@ import {
   cachedPublishedTranslations,
   cachedRouteElevation,
   cachedRsvpDescribed,
+  cachedUpcomingEvents,
 } from "@/modules/public-cache/reads";
 import { readRouteGpx } from "@/modules/events/domain/route-gpx";
 import { isStorageConfigured } from "@/modules/media/storage";
@@ -28,7 +30,7 @@ import { openRoleNames } from "@/modules/volunteers/domain/volunteer";
 import { readVolunteerOffer } from "@/modules/volunteers/offer";
 import { raffleSignUpEndsAt } from "@/modules/volunteers/domain/raffle";
 import { cachedRaffleSignUpOpen } from "@/modules/public-cache/reads";
-import { CLUB_TIME_ZONE } from "@/i18n/dates";
+import { CLUB_TIME_ZONE, formatDateInWords, formatDay } from "@/i18n/dates";
 import { nextWallMidnight } from "@/modules/events/domain/page-clock";
 import { holdPageUntil } from "@/modules/public-cache/page-lifetime";
 import { RETENTION_PERIODS } from "@/modules/jobs/domain/retention-periods";
@@ -69,7 +71,7 @@ type PublishedEvent = NonNullable<Awaited<ReturnType<typeof cachedPublishedEvent
 
 type EventQuery = {
   interest?: string | string[];
-  /** The «Confirmă prezența (opțional)» box's outcome (§811): the typed answer's redirect. */
+  /** The «Confirmă prezența» box's outcome (§811): the typed answer's redirect. */
   vin?: string | string[];
   since?: string | string[];
   lista?: string | string[];
@@ -106,6 +108,22 @@ function eventUrl(locale: "ro" | "en", slug: string): string {
   return eventPageUrl(env.APP_BASE_URL, locale, slug);
 }
 
+/**
+ * A later date of a run that repeats says which day it is, in its title and at the start of its description (BR-REQ-070-02
+ * criterion 1; §1147): its words are the run's own, and nine pages in a search engine's list with one title and one description
+ * are one page nine times. The words stay the club's; only the date is added. The title gives up the club's name for it, so the
+ * day is not cut off the end. The run's first date is its lasting address (§1122) and keeps the words as they were typed.
+ */
+function datedHead(event: PublishedEvent, locale: string, title: string, description: string | undefined): Pick<Metadata, "title" | "description"> {
+  if (!event.seriesDate || !event.startsAt) return {};
+  const startsAt = new Date(event.startsAt);
+  const when = formatDay(startsAt, { locale, timeZone: event.timezone, style: "long", withTime: true });
+  return {
+    title: { absolute: `${title} · ${formatDateInWords(startsAt, { locale, timeZone: event.timezone })}` },
+    description: description ? `${when}. ${description}` : `${when}.`,
+  };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
@@ -115,9 +133,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await readOrWhileAway(() => cachedPublishedEventBySlug(locale, slug), undefined);
   if (!event) return {};
 
+  const title = event.seoTitle ?? event.title;
+  const description = event.seoDescription ?? event.excerpt ?? undefined;
   return {
-    title: event.seoTitle ?? event.title,
-    description: event.seoDescription ?? event.excerpt ?? undefined,
+    title,
+    description,
+    ...datedHead(event, locale, title, description),
     /*
       Its own canonical, never another date's: a date of a series is its own page, with its own
       places, holds and start list, and it is what the series card's date chips link to (§113,
@@ -131,9 +152,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale,
       slugRouteUrls(env.APP_BASE_URL, "/events/[slug]", await readOrWhileAway(() => cachedPublishedTranslations(event.id), [])),
     ),
+    // The card keeps the club's words: its picture says the day.
     openGraph: {
-      title: event.seoTitle ?? event.title,
-      description: event.seoDescription ?? event.excerpt ?? undefined,
+      title,
+      description,
       url: eventUrl(locale, slug),
       type: "website",
     },
@@ -172,7 +194,7 @@ export default async function EventDetailPage({ params, query, canEdit = false, 
         registrationState(found, now) === "NOT_YET_OPEN" &&
         (await cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)) !== undefined;
       /*
-        «Confirmă prezența (opțional)» (§811): offered only where `rsvpOffered` says so — the one rule the action asks again before it keeps an
+        «Confirmă prezența» (§811): offered only where `rsvpOffered` says so — the one rule the action asks again before it keeps an
         address. The notice's description is read (cached, keyed by the clock) only for an event the club ticked; otherwise no read.
       */
       const rsvpBox = found.registrationMode === "NONE" && found.rsvpEnabled === true && rsvpOffered(found, now, await cachedRsvpDescribed(now));
@@ -191,7 +213,7 @@ export default async function EventDetailPage({ params, query, canEdit = false, 
   const event = read.value.event ?? membersEvent ?? null;
   // No «Anunță-mă» on a members' event: its box is a public form, and a member is told by the zone.
   const interestBox = membersEvent ? false : read.value.interestBox;
-  // Nor «Confirmă prezența (opțional)» on a members' event: its box is a public form (§552). A last good copy made before the field existed carries none.
+  // Nor «Confirmă prezența» on a members' event: its box is a public form (§552). A last good copy made before the field existed carries none.
   // The start is asked here with the request's own clock, outside the loader: a copy made before the start must not draw the box after it.
   const rsvpBox = membersEvent ? false : read.value.rsvpBox === true && event !== null && event.startsAt !== null && event.startsAt.getTime() > now.getTime();
   const membersOnly = membersEvent !== undefined;
@@ -231,6 +253,13 @@ export default async function EventDetailPage({ params, query, canEdit = false, 
   */
   const raffleOpen = membersOnly ? false : await readOrWhileAway(() => cachedRaffleSignUpOpen(event.id, now), false);
   if (raffleOpen && event.startsAt) await holdPageUntil([raffleSignUpEndsAt({ startsAt: event.startsAt, endsAt: event.endsAt ?? null, timezone: event.timezone }) ?? event.startsAt], now);
+  /*
+    «Următoarea alergare» (§1140): once the event has passed, its page leads to the next date of its series, else to the club's next run
+    — read from the listing's own cached list, so nothing more is asked of the database, and the page is made again when that one starts.
+    Never on a members' event, whose zone has its own next run (§830); while the database is away the box is simply not drawn.
+  */
+  const nextRun = !membersOnly && hasPassed(event, now) ? nextAfter(event, await readOrWhileAway(() => cachedUpcomingEvents(locale, now), []), now) : null;
+  if (nextRun) await holdPageUntil([nextRun.startsAt], now);
   const volunteerRoleNames = volunteerOffer
     ? // A name once, though the same role may stand in two categories (§774): the box says what is needed, the page says where.
       openRoleNames(volunteerOffer.roles, locale)
@@ -300,6 +329,7 @@ export default async function EventDetailPage({ params, query, canEdit = false, 
           volunteers: volunteerRoleNames.length > 0 && volunteerOffer && advertised ? { roleNames: volunteerRoleNames, clubOnly: volunteerOffer.access === "MEMBERS" } : null,
           volunteersList,
           raffle: raffleOpen,
+          nextRun,
         }}
       />
     </Container>

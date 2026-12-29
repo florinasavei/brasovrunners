@@ -14,6 +14,25 @@ import { existsSync, readFileSync } from "node:fs";
 export const CLUB_FACT_VARIABLES = ["CLUB_LEGAL_NAME", "CLUB_REGISTRATION_NUMBER", "CLUB_REGISTERED_ADDRESS"];
 
 /**
+ * The two files that say who owns the repository (the owner, 2026-11-24: «trebuie și pe GitHub să
+ * scriem despre asociație și cui aparține»): they name the association and its CIF. Only those two
+ * facts, only there; the registered address (its building, staircase and flat) stays out everywhere,
+ * and the code still composes the identity from the environment.
+ */
+const OWNERSHIP_FILES = ["README.md", "LICENSE"];
+const OWNERSHIP_FACTS = ["CLUB_LEGAL_NAME", "CLUB_REGISTRATION_NUMBER"];
+
+/**
+ * Whether `file` (relative to the repository's root) may carry the value of `variable`.
+ *
+ * @param {string} file
+ * @param {string} variable
+ */
+export function mayCarryClubFact(file, variable) {
+  return OWNERSHIP_FILES.includes(file.replace(/\\/g, "/")) && OWNERSHIP_FACTS.includes(variable);
+}
+
+/**
  * `KEY=value` lines of an env file, for the variables above only: quotes around a value dropped,
  * comments and blank lines skipped. A missing file is no values.
  *

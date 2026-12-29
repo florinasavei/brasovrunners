@@ -293,6 +293,13 @@ describe("§1018 «Declarații» — who may read it", () => {
     expect((await tabsFor("MODERATOR", "declarations")).at(-1)).toEqual({ label: "Declarations", current: true, href: `/en/admin/checkin/declaratii?eventId=${eventId}` });
   });
 
+  it("leads to the club's whole list, whatever the event, with one or none on the desk's list (§1154)", async () => {
+    await morning();
+    expect(await page()).toMatch(/<a[^>]*href="\/ro\/admin\/legal\/declaratii"[^>]*data-testid="race-day-declarations-all"[^>]*>[\s\S]*?Toate declarațiile clubului<\/a>/);
+    await resetTables(db);
+    expect(await page({}, false)).toContain('data-testid="race-day-declarations-all"');
+  });
+
   it("picks the desk's event when the address names none, as the desk does, and carries it on every tab", async () => {
     await morning();
     const markup = await page({}, false);

@@ -60,6 +60,9 @@ export default async function BackofficeShell({
     pages: getPathname({ locale, href: "/admin/pages" }),
     gallery: getPathname({ locale, href: "/admin/gallery" }),
     registrations: getPathname({ locale, href: "/admin/registrations" }),
+    // «Declarații» (§1157): every signed declaration. Its address stays the one it had under «Documente legale» (§1154); the longer
+    // address wins, so the bar lights this tab there and not that one (`admin-tab-match.ts`).
+    declarations: getPathname({ locale, href: "/admin/legal/declaratii" }),
     // «Voluntari» (§839): the events' volunteers as one list, beside «Înscrieri».
     volunteers: getPathname({ locale, href: "/admin/volunteers" }),
     tasks: getPathname({ locale, href: "/admin/tasks" }),
@@ -71,8 +74,10 @@ export default async function BackofficeShell({
     // «Magazin» (§687): the members' shop, its own section — a grant opens it to any backoffice role.
     shop: getPathname({ locale, href: "/admin/shop" }),
     staff: getPathname({ locale, href: "/admin/staff" }),
-    // «PR Kit» (§1015): the logo files, the sticker sheets and the YouTube poster, for every role.
+    // «PR Kit» (§1015): the logo files, the sticker sheets and the YouTube poster, for the Organizer and the Administrators (§1097).
     prKit: getPathname({ locale, href: "/admin/pr-kit" }),
+    // «SEO»: Google Search Console's searches, clicks and pages, read-only.
+    seo: getPathname({ locale, href: "/admin/seo" }),
   };
 
   /*

@@ -86,6 +86,34 @@ describe("BR-REQ-070-02 criterion 2 — the sitemap", () => {
     expect(ro?.alternates?.languages?.["x-default"]).toBe(`${BASE}/ro/evenimente/doar-romana`);
   });
 
+  it("§1122 leaves out a weekly series' dates that have passed, and keeps the series, its coming dates and a past race", async () => {
+    // Relative to the real clock, so `yarn test:clock` moves the dates with it.
+    const day = 24 * 60 * 60 * 1000;
+    const at = (days: number) => new Date(Date.now() + days * day);
+    const published = { type: "GROUP_RUN" as const, editorialStatus: "PUBLISHED" as const, publishedAt: NOW };
+    const [series] = await db.insert(events).values({ ...published, startsAt: at(-60) }).returning();
+    const [past, coming] = await db
+      .insert(events)
+      .values([
+        { ...published, startsAt: at(-7), repeatOf: series.id },
+        { ...published, startsAt: at(7), repeatOf: series.id },
+      ])
+      .returning();
+    const [race] = await db.insert(events).values({ ...published, type: "RACE", startsAt: at(-30) }).returning();
+    await db.insert(eventTranslations).values([
+      { eventId: series.id, locale: "ro", slug: "tampa-miercuri", title: "Tâmpa, miercuri" },
+      { eventId: past.id, locale: "ro", slug: "tampa-miercuri-trecuta", title: "Tâmpa, miercuri" },
+      { eventId: coming.id, locale: "ro", slug: "tampa-miercuri-viitoare", title: "Tâmpa, miercuri" },
+      { eventId: race.id, locale: "ro", slug: "crosul-trecut", title: "Crosul" },
+    ]);
+
+    const urls = urlsOf(await sitemap());
+    expect(urls).toContain(`${BASE}/ro/evenimente/tampa-miercuri`);
+    expect(urls).toContain(`${BASE}/ro/evenimente/tampa-miercuri-viitoare`);
+    expect(urls).toContain(`${BASE}/ro/evenimente/crosul-trecut`);
+    expect(urls).not.toContain(`${BASE}/ro/evenimente/tampa-miercuri-trecuta`);
+  });
+
   it("never lists a draft event, the site root, or an unprefixed path", async () => {
     await db.insert(events).values({ type: "GROUP_RUN", startsAt: new Date("2027-05-01T06:00:00.000Z"), editorialStatus: "DRAFT" });
 

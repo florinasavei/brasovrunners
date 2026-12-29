@@ -132,6 +132,21 @@ const SERIES_CADENCE = sql<string | null>`(SELECT series_source.repeat_rule ->> 
   WHERE series_source.id = COALESCE(${events.repeatOf}, ${events.id}))`;
 
 /**
+ * «Înlocuit de» (§1094): the title or the address of the event a cancelled one names, in the row's own language — while the
+ * row is cancelled and the event it names is published in that language for everybody. Null otherwise, and the date says
+ * «Anulat» as before: the mark never names a draft, an event for the members alone or the other language's title.
+ */
+const replacedBy = (column: "title" | "slug") =>
+  sql<string | null>`(SELECT replaced_t.${sql.identifier(column)}
+    FROM ${eventTranslations} AS replaced_t
+    JOIN ${events} AS replaced_e ON replaced_e.id = replaced_t.event_id
+    WHERE replaced_e.id = ${events.replacedByEventId}
+      AND ${events.eventStatus} = 'CANCELLED'
+      AND replaced_t.locale = ${eventTranslations.locale}
+      AND replaced_e.editorial_status = 'PUBLISHED'
+      AND replaced_e.members_only = false)`;
+
+/**
  * Exactly the columns a public page may show.
  *
  * Written out rather than `select()`-ing the whole row on purpose. When registrations and
@@ -144,6 +159,9 @@ const PUBLIC_COLUMNS = {
   // What it is run on; null on a meetup (`DECISIONS.md` §61).
   surface: events.surface,
   eventStatus: events.eventStatus,
+  // «Înlocuit de» (§1094): on a cancelled date, the event held in its place — its title and its address, in this language.
+  replacedByTitle: replacedBy("title"),
+  replacedBySlug: replacedBy("slug"),
   // Every read over these columns is of a dated event (`publishedIn` keeps the undated out); an
   // undated one is read through `UNDATED_PUBLIC_COLUMNS`, where all three are null (§533).
   startsAt: events.startsAt,
@@ -807,7 +825,7 @@ export async function findPublishedEventBySlug<T extends Record<string, unknown>
   audience: EventAudience = "public",
 ) {
   const [row] = await db
-    .select(UNDATED_PUBLIC_COLUMNS)
+    .select({ ...UNDATED_PUBLIC_COLUMNS, seriesDate: sql<boolean>`${events.repeatOf} IS NOT NULL` })
     .from(events)
     .innerJoin(eventTranslations, eq(eventTranslations.eventId, events.id))
     .where(and(audience === "members" ? publishedForMembersIn(locale) : publishedAnyDateIn(locale), eq(eventTranslations.slug, slug)))
@@ -860,13 +878,14 @@ export async function listMembersOnlyEvents(db: Database, locale: Locale, now: D
 }
 
 /**
- * Every published event's address in one locale, dated or not (§533) — the sitemap's rows, which
- * need the page and when it was first published, never a date: one query, as before the date could
- * be held back.
+ * Every published event's address in one locale, dated or not (§533) — the sitemap's rows: the
+ * page, when it was first published, and, for a date of a weekly series, its start and its source,
+ * so the sitemap can leave out the dates that have passed (§1122). One query, as before the date
+ * could be held back. The title is for «Statistici» (§1134), which calls a page by its name.
  */
 export async function listPublishedEventAddresses(db: Database, locale: Locale) {
   return db
-    .select({ id: events.id, slug: eventTranslations.slug, publishedAt: events.publishedAt })
+    .select({ id: events.id, slug: eventTranslations.slug, title: eventTranslations.title, publishedAt: events.publishedAt, startsAt: events.startsAt, repeatOf: events.repeatOf })
     .from(events)
     .innerJoin(eventTranslations, eq(eventTranslations.eventId, events.id))
     .where(publishedAnyDateIn(locale))
@@ -875,12 +894,14 @@ export async function listPublishedEventAddresses(db: Database, locale: Locale) 
 
 /** An event's page as it reads: its date is null while it is to be announced (§533). */
 type PublicEventPageRow = NonNullable<Awaited<ReturnType<typeof findPublishedEventBySlug>>>;
-export type PublicEventPage = Omit<PublicEventPageRow, "announcedDay"> & {
+export type PublicEventPage = Omit<PublicEventPageRow, "announcedDay" | "seriesDate"> & {
   /**
    * The day alone, `YYYY-MM-DD`, when only the time is to be announced (§533). Optional because only
    * this read carries it: a listing row (`PublicEvent`) is dated, and is an event page as it is.
    */
   announcedDay?: string | null;
+  /** A later date of a run that repeats (§122), whose words are the run's own: its head says which day it is (§1147). As optional. */
+  seriesDate?: boolean;
 };
 
 /**

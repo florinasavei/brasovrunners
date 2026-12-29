@@ -100,6 +100,8 @@ describe("§360 SubNav as the server renders it", () => {
     const row = emotionClass(/<nav\b[^>]*>/);
     expect(rule(row)).toContain("overflow-x:auto");
     expect(rule(row)).toContain("border-bottom:1px solid");
+    // §1151: with a mouse the bar is the only way to the entries past the edge, so it is in sight.
+    expect(rule(row)).toContain("scrollbar-width:thin");
     const list = emotionClass(/<ul\b[^>]*>/);
     expect(rule(list)).toContain("display:flex");
     expect(rule(list)).toContain("flex-wrap:nowrap");
@@ -136,9 +138,10 @@ describe("§360 one look for every backoffice sub-navigation", () => {
     const gallery = read("src/modules/content/gallery/ui/GallerySubNav.tsx");
     expect(gallery).toContain('from "@/shared/ui/SubNav"');
     expect(gallery).not.toContain("GlyphButtonLink");
-    // Each of its two tabs wears a picture (§318 as amended), by name from the cards' table.
+    // Each of its three tabs wears a picture (§318 as amended), by name from the cards' table.
     expect(gallery).toContain('glyph: "albums"');
     expect(gallery).toContain('glyph: "pictures"');
+    expect(gallery).toContain('glyph: "privatePhotos"');
     for (const file of [
       "src/modules/diagnostics/ui/TasksSubNav.tsx",
       "src/modules/notifications/ui/ParticipantEmailsPanel.tsx",
@@ -179,6 +182,7 @@ describe("§360 one look for every backoffice sub-navigation", () => {
         "src/modules/notifications/ui/ParticipantEmailsPanel.tsx",
         // «Ziua cursei»'s tabs (§979, §984, §986, §996): «Prezența», «Clasament», «Cronometrare», «Tombolă», «Lucruri de adus», «Jurnal» — with the scroller.
         "src/modules/race-day/ui/RaceDayTabs.tsx",
+        "src/modules/seo/ui/SeoTabs.tsx",
         "src/modules/staff-identity/ui/SettingsSubNav.tsx",
       ].sort(),
     );

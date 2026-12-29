@@ -145,11 +145,211 @@ export type ClubLegalClauses = {
   readonly photoChannels?: ClauseWords;
   /** The terms' sentence on prize money. */
   readonly prizeMoney?: ClauseWords;
+  /** The association's president, as the terms name who represents it (§1060). */
+  readonly president?: ClauseWords;
+  /** The terms' sentence on the club's name, short name and identity signs (§1060). */
+  readonly identity?: ClauseWords;
+  /** The day the association was founded, `YYYY-MM-DD` (§1061). */
+  readonly foundedOn?: string;
+  /**
+   * The club's first group run, the day the club was born (§1101; the owner, 2026-12-10: «vreau să fie mai vizibil că BVR e
+   * înființat pe 22 mai 2023 când a avut loc prima alergare»): its day, `YYYY-MM-DD`, and the public page that shows it.
+   */
+  readonly firstRun?: { readonly on?: string; readonly url?: string };
+  /** Who founded the club (§1062). */
+  readonly founder?: string;
+  /**
+   * The club's own paragraph about itself, for search engines and assistants (`/llms.txt`, §1062): `{legalName}` and
+   * `{cif}` are filled from the environment, so the file never carries them.
+   */
+  readonly about?: ClauseWords;
+  /**
+   * The club's own words after its club on Strava in «Despre noi» → «Rădăcini» (§1063; the owner, 2026-12-03: «scrie că grupul
+   * de Strava este administrat de Amalia și Marius»): who runs it, in both languages or neither (`clubStravaNote`).
+   */
+  readonly strava?: ClauseWords;
+  /**
+   * How the club began (§1063; the owner, 2026-12-03: «trebuie să apară la secțiunea "rădăcini" cu link-uri»): each step a
+   * day (`YYYY-MM-DD`), the public page that shows it (`https://`; none for a step no public page shows, such as a private
+   * group's founding) and what it was, in both languages. No quote under a step since §1078 (the owner, 2026-12-06, choosing
+   * «fără citate»). «Despre noi» → «Cronologie» lists them, oldest first (`clubOrigins`).
+   */
+  readonly origins?: ReadonlyArray<ClauseWords & { readonly on?: string; readonly landmark?: boolean; readonly url?: string; readonly title?: string }>;
+  /**
+   * The group's notable events (§1070; the owner, 2026-12-04, choosing «Trei secțiuni»: «Cronologie», «Evenimente importante»
+   * pe categorii, «În presă»): each category its title, in both languages, over its steps, written as `origins`' are.
+   */
+  readonly events?: ReadonlyArray<ClauseWords & { readonly editions?: boolean; readonly steps?: ClubLegalClauses["origins"] }>;
+  /**
+   * The group in the press (§1069; the owner, 2026-12-04: «trebuie secțiune separată I guess, că or să tot fie»), by event since
+   * §1075 (the owner, 2026-12-05: «as vrea sa trec mai degraba "eveniment" + surse pentru ca un eveniment poate avea mai multe
+   * media coverages»): each event its title, in both languages, over its sources, each written as a step of `origins` is — its
+   * day, its address and its words, the publication's name (§1078).
+   */
+  readonly press?: ClubLegalClauses["events"];
 };
 
 const CLUB_LEGAL: ClubLegalClauses = clubLegal;
 
+/**
+ * The association's president as `club/legal.json` names her (§1060): the terms' §1 and the identity
+ * line's «Președinte asociație» when the card on «Pagini» → «Contact» has no name typed. Null for a club
+ * whose file names nobody.
+ */
+export const CLUB_PRESIDENT_NAME: string | null = CLUB_LEGAL.president?.ro?.trim() || null;
+
+/**
+ * The day the association was founded as `club/legal.json` writes it (§1061; the owner, 2026-12-02: «scrie pe site și când a
+ * fost înființată asociația»), noon UTC so no time zone moves the day; the identity line ends with it. Null when the
+ * file names no day, or not a `YYYY-MM-DD` one.
+ */
+export const CLUB_FOUNDED_ON: Date | null = /^\d{4}-\d{2}-\d{2}$/.test(CLUB_LEGAL.foundedOn ?? "") ? new Date(`${CLUB_LEGAL.foundedOn}T12:00:00Z`) : null;
+
+/**
+ * The club's first group run as `club/legal.json` writes it (§1101): its day at noon UTC, as `CLUB_FOUNDED_ON`'s, and its page where
+ * that is an `https://` address. Null when the file names no `YYYY-MM-DD` day: «Rădăcini» then says nothing of it.
+ */
+export const CLUB_FIRST_RUN: { day: Date; url: string | null } | null = /^\d{4}-\d{2}-\d{2}$/.test(CLUB_LEGAL.firstRun?.on ?? "")
+  ? { day: new Date(`${CLUB_LEGAL.firstRun?.on}T12:00:00Z`), url: CLUB_LEGAL.firstRun?.url?.startsWith("https://") ? CLUB_LEGAL.firstRun.url : null }
+  : null;
+
+/** Who founded the club, as `club/legal.json` names them (§1062); null for a club whose file names nobody. */
+export const CLUB_FOUNDER_NAME: string | null = CLUB_LEGAL.founder?.trim() || null;
+
+/**
+ * The association's legal name and its CIF written bare, as the environment sets them; null where it does not (§1062). And the
+ * club's site's domain, for a step of `origins` that names it (§1079); unsaid, none.
+ */
+export type ClubNamedFacts = { legalName: string | null; cif: string | null; domain?: string | null };
+
+/**
+ * The club's words with the association's `{legalName}` and `{cif}` filled, so the club's file never carries them (§1062): the
+ * `about` paragraph's, and a step's of `origins` (§1068) — its address too, and the site's `{domain}` (§1079), which no file
+ * but `SETUP.md` §26 writes (`AGENTS.md` §8). Null when a fact they name is unset — never a sentence with a hole.
+ */
+export function withClubFacts(words: string, facts: ClubNamedFacts): string | null {
+  let filled = words;
+  for (const [name, value] of Object.entries({ legalName: facts.legalName, cif: facts.cif, domain: facts.domain ?? null })) {
+    if (!filled.includes(`{${name}}`)) continue;
+    if (!value) return null;
+    filled = filled.split(`{${name}}`).join(value);
+  }
+  return filled;
+}
+
+/**
+ * The club's own paragraph about itself in one language (§1062), its `{legalName}` and `{cif}` filled; null when the file
+ * has none in both languages, or when a fact it names is unset — never a sentence with a hole.
+ */
+export function clubAboutParagraph(locale: ClauseLocale, facts: ClubNamedFacts): string | null {
+  const words = clauseValue(CLUB_LEGAL.about, locale);
+  return words ? withClubFacts(words, facts) : null;
+}
+
 type ClauseLocale = "ro" | "en";
+
+/** A step of how the club began (§1063): its day, the public page that shows it and what it was. */
+export type ClubOrigin = {
+  readonly on: string;
+  readonly day: Date;
+  /** A milestone among the steps — the association's founding — written bold from its day to its end (§1069). */
+  readonly landmark: boolean;
+  /**
+   * The linked page's own title, verbatim: the link is on it alone — where the step's words name it, there, quoted (§1078) or
+   * else bare, as «(WHOIS)» (§1079); else after them, quoted (§1070); null, the words are the link.
+   */
+  readonly title: string | null;
+  readonly url: string | null;
+  readonly words: Readonly<Record<ClauseLocale, string>>;
+};
+
+/**
+ * The steps `origins` writes, oldest first — each only whole: a day that exists (`2023-02-30` is none), an `https:` address
+ * with no credentials in it where it gives one (a step without one is the club's own word, shown without a link) and its words
+ * in both languages (one language is a hole, never the other language's words, §352); `landmark`, where it says one, `true` or
+ * `false`. A step with a hole is left out, never shown half; the club's own file is held to every step it writes by `tests/unit/content/about-page.test.ts`. The day is noon UTC,
+ * as the founding day's, so no time zone moves it.
+ */
+export function clubOrigins(steps: ClubLegalClauses["origins"] = CLUB_LEGAL.origins): ClubOrigin[] {
+  const whole: ClubOrigin[] = [];
+  for (const step of steps ?? []) {
+    const on = step.on?.trim() ?? "";
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(on) ? new Date(`${on}T12:00:00Z`) : null;
+    if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== on) continue;
+    if (step.landmark !== undefined && typeof step.landmark !== "boolean") continue;
+    // A title is the linked page's own: a blank one, or one with no page to link, is a hole.
+    const title = typeof step.title === "string" ? step.title.trim() : null;
+    if (step.title !== undefined && (!title || step.url === undefined)) continue;
+    const url = step.url === undefined ? null : httpsAddress(step.url);
+    if (step.url !== undefined && !url) continue;
+    const ro = clauseValue(step, "ro");
+    const en = clauseValue(step, "en");
+    if (!ro || !en) continue;
+    whole.push({ on, day, landmark: step.landmark === true, url, title, words: { ro, en } });
+  }
+  return whole.sort((a, b) => a.on.localeCompare(b.on));
+}
+
+/**
+ * An `https:` address on a named host, without a user or a password in it; anything else, null. A fact it names stays `{domain}`:
+ * in a path the parser writes `%7Bdomain%7D`, which `withClubFacts` would never fill (§1130).
+ */
+function httpsAddress(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value.trim());
+    const named = url.protocol === "https:" && url.hostname.includes(".") && !url.username && !url.password;
+    return named ? url.href.replace(/%7B(\w+)%7D/g, "{$1}") : null;
+  } catch {
+    return null;
+  }
+}
+
+/** How the club began, as `club/legal.json` writes it (§1063); empty for a club whose file says nothing. */
+export const CLUB_ORIGINS: readonly ClubOrigin[] = clubOrigins();
+
+/**
+ * A category of the group's notable events (§1070): its title in both languages, over its whole steps, oldest first; `editions`
+ * where each step is an edition of one event, numbered on «Cronologie» in that order (§1085).
+ */
+export type ClubEventGroup = { readonly title: Readonly<Record<ClauseLocale, string>>; readonly editions?: boolean; readonly steps: readonly ClubOrigin[] };
+
+/**
+ * The categories `events` writes, in the file's order — each only with its title in both languages (one language is a hole,
+ * §352) and at least one whole step; a step with a hole is left out of its category, as of `origins`.
+ */
+export function clubEventGroups(groups: ClubLegalClauses["events"] = CLUB_LEGAL.events): ClubEventGroup[] {
+  const whole: ClubEventGroup[] = [];
+  for (const group of groups ?? []) {
+    const ro = clauseValue(group, "ro");
+    const en = clauseValue(group, "en");
+    const steps = clubOrigins(group.steps ?? []);
+    if (ro && en && steps.length > 0) whole.push({ title: { ro, en }, ...(group.editions === true ? { editions: true } : {}), steps });
+  }
+  return whole;
+}
+
+/** The group's notable events by category, as `club/legal.json` writes them (§1070); empty for a club whose file has none. */
+export const CLUB_EVENTS: readonly ClubEventGroup[] = clubEventGroups();
+
+/**
+ * The group in the press by event, as `club/legal.json` writes it (§1069, §1075): each event a heading over its sources, read as
+ * the events' categories are; empty for a club whose file says nothing — never the steps.
+ */
+export const CLUB_PRESS: readonly ClubEventGroup[] = clubEventGroups(CLUB_LEGAL.press ?? []);
+
+/**
+ * The club's words after its club on Strava (§1063), in each language — only when written in both: a hole is never filled with
+ * the other language's words (§352), so a note in one language is no note.
+ */
+export function clubStravaNote(words: ClauseWords | undefined = CLUB_LEGAL.strava): Readonly<Record<ClauseLocale, string>> | null {
+  const ro = clauseValue(words, "ro");
+  const en = clauseValue(words, "en");
+  return ro && en ? { ro, en } : null;
+}
+
+/** Who runs the club on Strava, as `club/legal.json` says (§1063); null for a club whose file says nothing. */
+export const CLUB_STRAVA_NOTE: Readonly<Record<ClauseLocale, string>> | null = clubStravaNote();
 
 /** Every choice's placeholder in each language, and where its words are. */
 export const CLUB_CLAUSES: ReadonlyArray<{
@@ -168,6 +368,8 @@ export const CLUB_CLAUSES: ReadonlyArray<{
   { placeholder: { ro: "<FIRMA CĂSUȚEI CLUBULUI>", en: "<THE CLUB'S MAILBOX COMPANY>" }, words: (c) => c.mailbox?.company },
   { placeholder: { ro: "<UNDE PUBLICĂ CLUBUL FOTOGRAFII>", en: "<WHERE THE CLUB PUBLISHES PHOTOGRAPHS>" }, words: (c) => c.photoChannels },
   { placeholder: { ro: "<PREMIILE ÎN BANI>", en: "<PRIZE MONEY>" }, words: (c) => c.prizeMoney },
+  { placeholder: { ro: "<PREȘEDINTELE ASOCIAȚIEI>", en: "<THE ASSOCIATION'S PRESIDENT>" }, words: (c) => c.president },
+  { placeholder: { ro: "<IDENTITATEA CLUBULUI>", en: "<THE CLUB'S IDENTITY>" }, words: (c) => c.identity },
   { placeholder: { ro: "<NUMELE FORMULARULUI DE SIGURANȚĂ>", en: "<THE SAFETY FORM'S NAME>" }, words: (_, safetyProgramme) => safetyProgramme },
 ];
 

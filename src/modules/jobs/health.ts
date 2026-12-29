@@ -47,6 +47,9 @@ import { plannedCadenceMinutes, readLastPing } from "./schedule-cache";
  * read as healthy is the one answer this check exists to refuse; an evicted ping slot costs one
  * false `stale`, which the next ping's slot clears.
  *
+ * On a server of its own that would be a false `stale` after every release and restart, so there
+ * the silence is counted from the server's start (`listeningSince`, §1132).
+ *
  * ## `failing` (§322)
  *
  * A job can run on time and still not do its work. The one piece of work whose silent failure
@@ -71,6 +74,17 @@ export type JobHealth = {
   /** The newest ping the cache remembers, skipped or real; null when it remembers none. */
   lastPingAt: string | null;
 };
+
+/**
+ * Since when this server could have heard the pinger (§1132), where the site has a server of its own: Azure App Service,
+ * which names its site to the process. The cache that remembers the pings is that server's alone there and starts empty
+ * at every release and restart, so a call from before its start is forgotten, not missing; a pinger that has died still
+ * shows, one threshold after the start. Anywhere else 0, no bound: Vercel's cache outlives its functions, whose own
+ * start says nothing.
+ */
+function listeningSince(now: Date): number {
+  return process.env.WEBSITE_SITE_NAME ? now.getTime() - process.uptime() * 1000 : 0;
+}
 
 /** Whether a finished run wrote a retention failure (§322). */
 function retentionFailed(run: { errorCount: number; lastError: string | null }): boolean {
@@ -113,7 +127,7 @@ export async function checkJobHealth<T extends Record<string, unknown>>(
   }
 
   const lastRun = latest.finishedAt.getTime();
-  const lastSeen = Math.max(lastRun, ping ? Date.parse(ping.at) : 0);
+  const lastSeen = Math.max(lastRun, ping ? Date.parse(ping.at) : 0, listeningSince(now));
   const { minutes: cadenceMinutes } = await readJobCadence(db);
   const planned = isJobName(jobName) ? await plannedCadenceMinutes(jobName, now) : 0;
   const realRunThresholdMs = Math.max(SAFETY_LOOK_MAX_MINUTES, cadenceMinutes, governorFloorMinutes, planned) * 60_000 + pingThresholdMs;

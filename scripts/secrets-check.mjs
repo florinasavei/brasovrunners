@@ -9,7 +9,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { knownClubFactValues } from "./club-facts-values.mjs";
+import { knownClubFactValues, mayCarryClubFact } from "./club-facts-values.mjs";
 
 /** [name, pattern]. Each pattern matches the credential itself, not the variable name. */
 const PATTERNS = [
@@ -58,7 +58,7 @@ for (const file of files) {
       if (pattern.test(line)) findings.push(`${file}:${index + 1}  ${name}`);
     }
     for (const [name, value] of clubFacts) {
-      if (line.includes(value)) findings.push(`${file}:${index + 1}  the value of ${name}`);
+      if (line.includes(value) && !mayCarryClubFact(file, name)) findings.push(`${file}:${index + 1}  the value of ${name}`);
     }
   });
 }

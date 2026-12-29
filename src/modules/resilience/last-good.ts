@@ -200,6 +200,14 @@ export async function readWithLastGood<T>(
         `Retry-After`), which comes back here by itself once the background refresh has run.
       */
       if (isColdMiss(error)) await sendToRestingPage();
+      /*
+        The database away and no copy of this page (§1088 — the owner, 2026-11-30: «I wanna make sure site
+        stays up all the time! even if DB down!»): a page nobody opened since the last deploy answered a bare
+        «Internal Server Error» (measured on a production build with PostgreSQL stopped). The short resting
+        page says the site is catching its breath and brings the reader back by itself; it shows no event, so
+        it is as honest as the error page and kinder. Any other failure still throws to the error page.
+      */
+      if (isDatabaseAwayError(error)) await sendToRestingPage();
       // Nothing to show, or nothing recent enough to be honest about: the error page says the
       // site is having trouble, which is true, instead of showing last week's events as this
       // week's.

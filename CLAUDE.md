@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.23-2026-11-24 -->
+<!-- PROJECT_BASELINE: BR-V6.22-2026-12-29 -->
 
 # CLAUDE.md — start here if you are an AI coding agent
 
-**Baseline `BR-V5.23-2026-11-24`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
+**Baseline `BR-V6.22-2026-12-29`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
 
 Brașov Runners: a bilingual website and free event-registration platform for a small running
 club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material UI.
@@ -12,17 +12,16 @@ club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material 
 M1 — event pages, the full registration lifecycle, staff sign-in, legal document versioning,
 transactional email, a registrations backoffice, and since 2026-09-18 the race-day desk, a
 photo gallery on R2, recurring events and a rich-text event description — exists and is
-tested. **Production serves the club's `.com`** (first deployment 2026-09-17; it runs the
-baseline above) and **QA serves its `qa.` subdomain** (the same release, plus whatever has
-merged into `qa` since), each on its own
-Neon project in Frankfurt, each with staff sign-in through Zitadel; every environment but
+tested. **Production serves the club's `.com`** (first deployment 2026-09-17, the baseline
+above) and **QA serves its `qa.` subdomain** (the same release, plus what merged
+into `qa` since), both on Azure with their databases
+(`docs/AZURE.md`), each with staff sign-in through Zitadel; every environment but
 production carries clearly marked sample legal text (`DECISIONS.md` §29), so the participant
 journey can be walked on QA end to end. What is left is not application code — it is
 `/admin/tasks`, which reads it from the system, summarised in `docs/OWNER-TODO.md`.
 
-[`WEEKEND.md`](./WEEKEND.md) records the narrower pilot this replaced and is now a historical
-scope document rather than the current one. The original ten-pull-request M1 plan is a table in
-`DECISIONS.md` §118; it exists.
+[`WEEKEND.md`](./WEEKEND.md) records the pilot this replaced: history, not the current
+scope.
 
 ## Commands that exist right now
 
@@ -52,11 +51,11 @@ yarn secrets:check  refuse a commit carrying a provider credential — the repos
 yarn migrations:check  a migration expands or contracts, never both (AGENTS.md §7.6)
 yarn db:migrate   apply migrations locally · db:seed sample events · db:studio browse
 yarn db:seed:legal  the sample legal documents alone; never deletes, safe on a live database
-yarn db:migrate:env  apply migrations to local|qa|production — the only supported way to
-                  migrate a deployed database (AGENTS.md §7.6, DECISIONS.md §31)
+yarn db:migrate:env  migrate local|qa|production — the only supported way (AGENTS.md §7.6)
 yarn smoke        ask a deployment's /api/health?deep=1 whether it works; ends every deploy
 yarn idle:measure  Neon's wakes and Vercel's requests while nobody visited (docs/PLATFORM.md)
 yarn db:sizes     the database's size, its largest tables and 30-day growth; `--env qa|production` (read-only; docs/PLATFORM.md)
+yarn infra        the club's Azure vs infra/; `--apply` makes it so (infra/README.md)
 yarn release      versioned archive and share copies under dist/
 yarn calendar:preview  the calendar picture drawn without a server, every format, to dist/calendar-preview/
 yarn brand:assets  the logo's rasters (PDFs, emails) from public/brand/*.svg in club/club.json's colours,
@@ -74,15 +73,14 @@ yarn handoff      where everything stands, for a session taking over from one th
 Full list with explanations: [`docs/DEVELOPMENT.md`](./docs/DEVELOPMENT.md). Do not write a
 command into a document until it is in `package.json`.
 
-**Toolchain:** Node 22 (`.nvmrc` says the major, `22`; §125), Yarn 4.18.0 via Corepack, TypeScript 5.9.3 — not 7,
+**Toolchain:** Node 26 LTS (`.nvmrc`; §125), Yarn 4.19.0 via Corepack (CI installs it), TypeScript 6.0.3 — not 7,
 which `typescript-eslint` refuses. Tests need no database: PGlite runs real PostgreSQL in
 process. Concurrency tests must not use it; see `docs/DEVELOPMENT.md`.
 
 ## Read order
 
-−1. **Taking over from a session that stopped**? Run
-   `yarn handoff` first, then `docs/QUEUE.md` § «Where things stand» and `docs/DISPATCHER.md`
-   § When a session stops.
+−1. **Taking over**, or told «continuă coada»? `.private/COADA.md` if it is there, `yarn handoff`,
+   `docs/QUEUE.md` § «Where things stand», `docs/DISPATCHER.md` § When a session stops.
 0. [`docs/VIBECODING.md`](./docs/VIBECODING.md) — one page: the loop, where things live, the rules that bite.
 1. This file.
 2. `AGENTS.md` §1.5 (priority order) and the one §10 subsection for the rule you are touching.
@@ -110,11 +108,7 @@ These carry trust. `AGENTS.md` §1.5 ranks them above every other goal, includin
 
 ## Fast lane — what is relaxed during the pilot, and what is not
 
-Recorded once in `DECISIONS.md` §20 so it does not have to be re-argued. This was a pilot-scope
-allowance; the M1-completion work recorded in `DECISIONS.md` §26–§27 used the full change-type
-matrix and a baseline bump, per the scope it was given, precisely because it changed documented
-rules (the staff auth provider, the capacity guard) rather than adding pilot-scale application
-code underneath unchanged ones.
+Recorded once in `DECISIONS.md` §20 so it does not have to be re-argued.
 
 **Relaxed:** application code needs no baseline bump and no six-document edit. Add a
 `CHANGELOG.md` line when something user-visible ships; that is all.
@@ -146,11 +140,11 @@ The areas, and where their code lives:
 | Legal texts: templates, approval, versions, the signed PDF | `src/modules/legal-documents/` (the templates in `templates/`) | §29, §95, §418, §515 |
 | Backoffice: roles, the event editor, «Setări», «Sarcini», registrations | `src/app/[locale]/admin/`, `src/modules/staff-identity/` | §103, §406, §450, §516, §542 |
 | Costs and the database's brakes: the cache, the governor, Neon's limits | `src/modules/public-cache/`, `src/modules/resilience/` | §327, §333–§335, §447, §479, §549 |
-| Platform: Vercel + Neon per environment, migrations, health, monitors | `scripts/`, `.github/workflows/` | §31, §62, §98, §280; `docs/PLATFORM.md` |
+| Platform: Azure, migrations, health, monitors | `scripts/`, `infra/`, `.github/workflows/` | §31, §62, §98, §280, §1127, §1130; `docs/AZURE.md`, `docs/PLATFORM.md` |
 
 `/admin/tasks` shows what the club still owes and what it pays, read from the live system;
-`/devs` (under «Setări» → «Configurație») shows the configuration, Neon's month, Vercel's
-deployments and the outbox.
+`/devs` (under «Setări» → «Configurație») shows the configuration, the host that answered, the
+database's size and the outbox.
 
 Not built: articles and what M2–M4 name (multi-distance races, runner profiles; results exist
 since §808); a custom domain for the bucket. `SETUP.md` is the numbered procedures with their values;
@@ -164,23 +158,21 @@ hand, because the screen that invites people is behind the sign-in it would gran
 **What the club still owes** — approving the legal texts, the race's event, volunteer accounts and the rest of the
 club's own work — is `/admin/tasks` on each environment (read from the live system: the authority) and
 [`docs/OWNER-TODO.md`](./docs/OWNER-TODO.md) (the summary with its history). None of it is an AI agent's to do; the
-values behind it live in `.env.local` and on the Vercel projects, never in this public repository.
-
-Open pull requests are listed on GitHub; the convention below says who merges them.
+values behind it live in `.env.local` and in each site's settings on Azure, never in this public repository.
 
 ## Stack and providers, as decided
 
 | Layer | Decision | Status |
 | --- | --- | --- |
-| App | Next.js 16 App Router, TypeScript 5.9 strict, `src/`, Yarn 4, Node 22 | done |
+| App | Next.js 16 App Router, TypeScript 6.0 strict, `src/`, Yarn 4, Node 26 | done |
 | UI | Material UI 9 + Emotion, `@mui/material-nextjs/v16-appRouter` | done |
 | i18n | `next-intl` 4; `ro` default, `en`; `localePrefix` always; no cross-locale fallback | done; both locales published |
-| Data | PostgreSQL on Neon, Frankfurt; Drizzle over `node-postgres`, pooled URL. Local: `docker compose up -d db` | both projects live; the gated `migrate.yml` run on a push to `main` is the only way production migrates. Launch since 2026-09-22; **the pages read the plan from Neon's own answer**, and `platform_settings.neonPlan` is only the fallback without a key (`DECISIONS.md` §280, §306, §326). **Capped since 2026-09-23**: production 0.25–1 CU and 100 CU-hours a month, QA 0.25 CU and 30 — a project that reaches its limit is suspended until the next period (`SETUP.md` §40) |
-| Hosting | Vercel Hobby, function region `fra1`; one project per environment | both live: production on the club's `.com` since 2026-09-17, QA on its `qa.` subdomain (`SETUP.md` §26). The build waits for the migration it was compiled against (`scripts/wait-for-migration.mjs`) |
-| Jobs | No in-process interval — serverless has no process for one. The request that queues an email drains the outbox after its own response (`notifications/drain.ts`); an external HTTP pinger POSTs both endpoints every fifteen minutes by day and hourly at night (Romania time) with each environment's `JOB_SECRET`; `.github/workflows/scheduled-jobs.yml` is the backstop, not the clock | eight monitors, as set 2026-09-24 (`SETUP.md` §40): production jobs every 15 min by day and hourly at night, production health hourly, QA outbox hourly, maintenance every 2 h, health every 6 h; both `/api/health` `ok` |
+| Data | PostgreSQL 18 on Azure, a server each: QA's in Dublin, production's in Warsaw; Drizzle over `node-postgres`. Local: `docker compose up -d db` | QA's since 2026-12-17, production's since 2026-12-24 (`docs/AZURE.md` Part 2), 14 days of point-in-time restore. **Production's server is never stopped or resized**: Warsaw may have no room for another. The gated `migrate.yml` run on a push to `main` is the only way production migrates. Neon, the host before, holds only production's old data, locked, to be deleted by 2027-01-07 |
+| Hosting | Azure App Service, one server each (`docs/AZURE.md` Part 3); Vercel, on its free plan: the spare, switched off until 23 January 2027 | QA since 2026-12-23, production since 2026-12-24 (`SETUP.md` §51); a build waits for its migration (`scripts/wait-for-migration.mjs`) |
+| Jobs | No in-process interval — serverless has no process for one. The request that queues an email drains the outbox after its own response (`notifications/drain.ts`); an external HTTP pinger POSTs both endpoints every fifteen minutes by day and hourly at night (Romania time) with each environment's `JOB_SECRET`; `.github/workflows/scheduled-jobs.yml` is the backstop, not the clock | eight monitors, their cadences in `SETUP.md` §40; both `/api/health` `ok` |
 | Auth | staff only. **Decided:** Auth.js with the Zitadel OAuth provider, `staff_users` as the server-side allowlist (`DECISIONS.md` §26, reversing §24). Roles, helpers, backoffice, the development switcher and the provider wiring are all built, and a QA tenant exists | built; live in QA |
 | Email | Mailgun, EU region, on the club's `mail.` subdomain — production with its key, QA with its own (§307); the US sandbox was the first step (§37) and is unused. A `*.vercel.app` domain cannot be verified — its DNS is not ours. Templates, the outbox jobs and the webhook are built | live: production `live`, QA `allowlist` with the star (§163), every QA subject tagged `[QA]`; both share the domain's daily allowance and its webhooks |
-| Storage | Cloudflare R2 behind the four-method adapter in `AGENTS.md` §17; one bucket, per-environment prefixes; public reads on the `r2.dev` address | live: bucket `brasovrunners-media` created 2026-09-18, variables on both Vercel projects (`SETUP.md` §32) |
+| Storage | Cloudflare R2 behind the four-method adapter in `AGENTS.md` §17; one bucket, per-environment prefixes; public reads on the `r2.dev` address | live: bucket `brasovrunners-media` created 2026-09-18, variables on both sites (`SETUP.md` §32) |
 | Spam | Honeypot + timing check on registration submission, built. Cloudflare Turnstile behind `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` (`DECISIONS.md` §97); the privacy notice names it | built; Turnstile on when the keys are set; a contact message that passes every gate but looks automated is delivered marked `[posibil spam]`, never dropped (§310) |
 | Weather | Open-Meteo's hourly forecast — public, keyless, no account and no variable; fetched on the server for the club's coordinates, cached an hour, silent on any failure, credited on the page (CC BY) (§402) | built; nothing to set up; its last answer on `/devs` → Stare |
 | Translation | DeepL API Free (500 000 characters a month, EU) behind a one-method adapter; `TRANSLATE_PROVIDER=deepl|off`, `DEEPL_API_KEY` (§464; one always-visible «Copiază și tradu tot: RO → EN» per editor §482) | built; the key is the club's — until it is set the editors' button is greyed and links the steps and `/admin/tasks` carries the row |
@@ -191,24 +183,33 @@ than any training data can be trusted on. Pin exact versions in `package.json`.
 
 ## Working conventions
 
-- **Fast, clean, easy to work on — the owner's standing instruction, and it applies to every
-  change.** Prefer nothing over a dependency, the platform over a library, and what is already
-  installed over something new. Server Components by default; a client island has to earn it.
+- **Fast, clean, easy to work on — the owner's standing instruction, for every change.**
+  The platform first, then what is installed, then a maintained free package; by hand last
+  («Don't re-invent the wheel», 2026-12-28). Server Components by default; a client island has to earn it.
   The header and the landing page are what every visitor pays for. `AGENTS.md` §1.5.
 - **A small bug is a small fix — no rabbit holes.** The owner, 2026-10-22: «Ar trebui să poți fixa
   astfel de bug-uri ușor, rapid și cu puțini tokens consumați… nu mai intra în rabbit-hole.» Find the
   one place, change it, run the tests of what you touched, commit, push, PR, `ship`, one short line
   when it is live. No audit, no agents, no new guards, no waves, no refactor beside it unless the owner
   asks; anything wider is a one-line question first, never a start.
+- **Ask less: decide, do, `ship`, report.** The owner, 2026-12-27: «you require too much input from my
+  end… a vibecoded project». What a document or a measurement answers is not a question: take the
+  option you would recommend, label `ship` as soon as the PR is open, one report at the end. His yes is
+  for money, Azure's resources, the database's structure, deleting data, legal texts and emails
+  (`docs/RUNBOOKS.md` § A health check).
+- **Not slow, not half-baked** (the owner, 2026-12-28: «i am not enjoying this»). A picture of the
+  screen to them within twenty minutes, before tests and documents; before «done», the whole page
+  as they open it, on a laptop and a phone, and their words read again (`docs/DISPATCHER.md` § Slow
+  and half-baked).
 - **Commit on a feature branch, push it, open the PR into `qa`; never push to `qa` or `main`.**
   The owner merges pull requests and said so on 2026-09-17 ("commit and push for me and create
-  PRs"); before that the rule was to stage and hand back a message. A release is the `qa →
+  PRs"). A release is the `qa →
   main` PR the owner merges; approving the production migration run and redeploying after it
   are authorised ("approve / deploy prod for me").
 - Branch from `qa` with `--no-track`, PR into `qa`. `main` is production. **A branch is named for
-  all it carries** (the owner, 2026-11-19, §988), never a generated `claude/quirky-ramanujan-…`.
+  all it carries** (§988), never a generated `claude/quirky-ramanujan-…`.
   `SETUP.md` § Contributing.
-- Windows development machine, Linux CI. Anything with paths or line endings: test both.
+- Windows PC, Linux CI: paths and line endings, test both. Owner's commands: PowerShell (§1089).
 - The owner also works from a phone through Claude Code on the web. A cloud session prepares
   itself (`scripts/cloud-setup.sh`, run by the `SessionStart` hook in `.claude/settings.json`:
   dependencies, the image's PostgreSQL 16 migrated one transaction per migration and seeded,

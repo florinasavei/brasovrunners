@@ -9,6 +9,7 @@ import { type BadgeDesign, type BadgeLocale, badgeDesignFromQuery, badgeWords } 
 import { renderBadgeImage } from "@/modules/volunteers/badges/badge-image";
 import { badgeDefaultWords } from "@/modules/volunteers/badges/badge-words";
 import { badgeRoleFace, findEventForBadges, listBadgeRoles } from "@/modules/volunteers/badges/badges";
+import { drawnInTurn } from "@/shared/drawn-in-turn";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
 
@@ -57,7 +58,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const design: BadgeDesign = sample ? badgeDesignFromQuery(url.searchParams) : event.design;
   // The header's picture, read and handed over as PNG (`bib-pictures.ts`): Satori reads no WebP.
   const loaded = await loadBibPictures({ headerImageSrc: design.headerImageSrc, sponsorImageSrc: null }, BIB_PICTURE_WIDTH.preview);
-  const image = await renderBadgeImage({
+  const image = await drawnInTurn(async () => renderBadgeImage({
     design,
     locale: badgeLocale,
     words: badgeWords(design, badgeLocale, event.title, await badgeDefaultWords(badgeLocale)),
@@ -65,7 +66,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     // role while the choice is flipped, and the picture follows the design it is drawn from. A role's badge is handed over as the sheet's is.
     role: role && design.mode === "perRole" ? badgeRoleFace(role, badgeLocale) : null,
     headerPicture: bibPictureForImage(loaded.header),
-  });
+  }));
   image.headers.set("Cache-Control", sample ? "private, no-store" : "private, max-age=3600");
   return image;
 }

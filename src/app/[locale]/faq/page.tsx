@@ -12,6 +12,7 @@ import { faqPageJsonLd } from "@/modules/content/faq/structured-data";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { cachedFaqPage } from "@/modules/public-cache/reads";
 import { pageAlternates, staticRouteUrl, staticRouteUrls } from "@/modules/seo/alternates";
+import { siteShareImages } from "@/modules/seo/share-image";
 import { env } from "@/shared/config/env";
 import ContactLink from "@/shared/ui/ContactLink";
 import { DISCLOSURE_SX } from "@/shared/ui/disclosure";
@@ -77,6 +78,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: staticRouteUrl(env.APP_BASE_URL, "/faq", locale),
       locale: locale === "en" ? "en_GB" : "ro_RO",
       type: "website",
+      images: siteShareImages(env.APP_BASE_URL, locale),
     },
     // An address with no question on it is not for a search engine; the sitemap leaves it out too.
     ...(page && faqPageOnSite(page) ? {} : { robots: { index: false, follow: true } }),

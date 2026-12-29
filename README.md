@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V5.23-2026-11-24 -->
+<!-- PROJECT_BASELINE: BR-V6.22-2026-12-29 -->
 
 # Brașov Runners Platform
 
-**Baseline `BR-V5.23-2026-11-24`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.22-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 > **Write code once, run forever, always vibe.**
 
@@ -24,8 +24,8 @@ The project is intentionally one maintainable Next.js modular monolith. It shoul
 | Baseline | The `PROJECT_BASELINE` marker on line 1 of every root document; `MANIFEST.txt` repeats it. `docs:check` rejects a mismatch or a stale copy anywhere else. |
 | Repository | [`florinasavei/brasovrunners`](https://github.com/florinasavei/brasovrunners); to be transferred to a club-owned organization before handover |
 | Code | M1 complete in code. Public event pages; a backoffice where an organizer creates, duplicates, configures, previews, publishes, archives and deletes a race, with every column an organizer owns and both languages going live together; staff sign-in through Auth.js and Zitadel; the full registration lifecycle — submission, email confirmation, the declaration hold, capacity, the waiting list, self-unregistration — proven against real PostgreSQL under concurrent load; versioned legal documents, with clearly marked sample text everywhere but production and no invented text there at all; ten transactional message types through the outbox; a registrations backoffice that can enter, rename and cancel a registration — and nothing else — each with an audit row, and a CSV export and labelled test registrations for exercising the queue. Registration is reachable from the public pages, and a public participant list exists and is switched off everywhere until the club's approved privacy notice describes it. See [`DECISIONS.md`](./DECISIONS.md) §26–§34. |
-| Priority | Account creation and DevOps, not application code: DNS for the club's `.com` domain (bought 2026-09-16; a `.ro` follows in a year — [`DECISIONS.md`](./DECISIONS.md) §55), a Mailgun sending domain verified on it, a production Zitadel application, the first release PR, and the club's approved privacy notice and declaration text. The production Vercel and Neon projects exist and track `main` |
-| Now | QA and production use separate Neon projects in Frankfurt under the **Launch** usage-based plan (upgraded 2026-09-22). The first 1.8 CU-hours cost $0.19; at 1.8 CU-hours a day the compute projection is about $5.72 for 30 days, before storage and restore history. Launch has no 100-CU-hour shutdown; which plan `/devs` and `/admin/tasks` read the month against is a setting on `/admin/tasks` → Costuri (`DECISIONS.md` §306). The owner will review invoices and usage in December 2026 and may return to Free; nothing changes automatically. See [`SETUP.md`](./SETUP.md) §25 and [`docs/PLATFORM.md`](./docs/PLATFORM.md). Production is live on the club domain; `WEEKEND.md` records the narrower pilot this replaced. |
+| Priority | Account creation and DevOps, not application code: DNS for the club's `.com` domain (bought 2026-09-16; a `.ro` follows in a year — [`DECISIONS.md`](./DECISIONS.md) §55), a Mailgun sending domain verified on it, a production Zitadel application, the first release PR, and the club's approved privacy notice and declaration text. The production site and its database are on Azure since 2026-12-24 ([`docs/AZURE.md`](./docs/AZURE.md)) |
+| Now | Production is live on the club domain. **Both sites and both databases are on Azure**, in the EU, paid from the club's nonprofit grant: a small server and a PostgreSQL server for each environment, QA's database since 2026-12-17, its site since 2026-12-23, production's site and database since 2026-12-24. Neon, which held the data until then, only holds production's old copy, locked, until it is deleted by 2027-01-07; Vercel, the host until then, is on its free plan and is the spare. See [`docs/AZURE.md`](./docs/AZURE.md), [`docs/PLATFORM.md`](./docs/PLATFORM.md) and [`SETUP.md`](./SETUP.md) §51. `WEEKEND.md` records the narrower pilot this replaced. |
 | History | [`CHANGELOG.md`](./CHANGELOG.md), one entry per baseline |
 | Open questions | Owner decisions in [`BUSINESS.md`](./BUSINESS.md) §9; provisional baseline decisions in [`DECISIONS.md`](./DECISIONS.md) §6 |
 
@@ -89,13 +89,13 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`LICENSE`](./LICENSE) | all rights reserved, copyright Brașov Runners; readable, not reusable without the club's written permission (§685); the club owns the platform per BR-BUS-101 |
 | [`MANIFEST.txt`](./MANIFEST.txt) | One-page handoff summary of the baseline and the headline decisions |
 | [`CHANGELOG.md`](./CHANGELOG.md) | One entry per baseline, newest first; top heading must equal the marker |
-| [`scripts/db-migrate.mjs`](./scripts/db-migrate.mjs) | `yarn db:migrate:env <local\|qa\|production>` — the only supported way to migrate a deployed database. Prints the target and the pending migrations before applying; production needs `--yes` (`AGENTS.md` §7.6) |
+| [`scripts/db-migrate.mjs`](./scripts/db-migrate.mjs) | `yarn db:migrate:env <local\|qa\|production\|a copy's name>` — the only supported way to migrate a deployed database. Prints the target and the pending migrations before applying; production needs `--yes` (`AGENTS.md` §7.6) |
 | [`scripts/db-error.mjs`](./scripts/db-error.mjs) | `describeError(error)` — a database error as a person can act on it: every level of its `.cause` chain with its code (drizzle's own message is only «Failed query: …»), then what to do for the causes met so far — Neon's quota suspension (`53000`), a wrong password, a host that does not resolve or answer. Printed by `db-migrate.mjs` and `wait-for-migration.mjs` (`DECISIONS.md` §868) |
 | [`scripts/email-probe.ts`](./scripts/email-probe.ts) | `yarn email:probe [--fail] <address>` — sends one message through the real Mailgun adapter, to an address typed on the command line. Exercises the provider half of `AGENTS.md` §16 (key, region, sending domain, and the transient/permanent mapping) without going near the outbox |
 | [`scripts/bind-domain.mjs`](./scripts/bind-domain.mjs) | `yarn domain:bind <qa\|production> <domain> [--alias-of <canonical>] [--apply]` — the scriptable half of `docs/RUNBOOKS.md` § Domain binding, through `vercel api`: adds the hostnames to that environment's own Vercel project, redirects `www` to the apex, sets `APP_BASE_URL` for a canonical domain or a permanent redirect for a second one, prints the DNS records to create and the consoles a machine must not touch. Dry run unless `--apply` |
 | [`scripts/idle-cost.mjs`](./scripts/idle-cost.mjs) | `yarn idle:measure [--hours 24] [--neon-project <id>] [--vercel-project <name>]` — read-only: Neon's wakes from its operations log, classed inside or outside the 04:00 maintenance window, and the last hour of Vercel's requests by kind; the procedure and the before-and-after table are `docs/PLATFORM.md` § Idle cost |
 | [`scripts/backstop-verdict.mjs`](./scripts/backstop-verdict.mjs) | The verdict of `.github/workflows/scheduled-jobs.yml` (`DECISIONS.md` §874): reads the deep health answer saved before the pokes and the clock, prints the database, the Neon budget and `::error::` / `::warning::` lines, exits 1 on a database that does not answer, a red budget, a stale or failing job or a stalled outbox — `registration-maintenance` stale between 03:05 and 04:00 in Brașov excepted. No dependency; `docs/RUNBOOKS.md` § A red backstop run |
-| [`scripts/db-sizes.mjs`](./scripts/db-sizes.mjs) | `yarn db:sizes [--env local\|qa\|production]` — read-only (one `BEGIN READ ONLY` transaction): the database's size, the eight largest tables with their table/index split and rows, what each table that grows gained in thirty days, and the registrations by state and by the age of their event — the same queries as `/devs` → «Baza de date» (`src/modules/diagnostics/domain/db-sizes.ts`); the numbers the retention periods are chosen on, `docs/PLATFORM.md` § Keeping Neon and Vercel light, long term |
+| [`scripts/db-sizes.mjs`](./scripts/db-sizes.mjs) | `yarn db:sizes [--env local\|qa\|production]` — read-only (one `BEGIN READ ONLY` transaction): the database's size, the eight largest tables with their table/index split and rows, what each table that grows gained in thirty days, and the registrations by state and by the age of their event — the same queries as `/devs` → «Baza de date» (`src/modules/diagnostics/domain/db-sizes.ts`); the numbers the retention periods are chosen on, `docs/PLATFORM.md` § Keeping the database light, long term |
 | [`scripts/smoke.mjs`](./scripts/smoke.mjs) | `yarn smoke <base-url>` — turns `/api/health?deep=1` into an exit code. Ends every deployment: a green build is not a working site |
 | [`scripts/ship.mjs`](./scripts/ship.mjs) | `yarn ship <batch PR> <new baseline> <previous baseline> "<title>"` — one small release end to end: merges the batch PR into `qa` when green, opens and merges the `qa → main` PR, approves the gated migration run, and waits for production's `/api/health` to name the new baseline. Production's origin comes from `SHIP_PRODUCTION_URL` in the environment or `.env.local` (`docs/DISPATCHER.md`, `DECISIONS.md` §368) |
 | [`scripts/handoff.mjs`](./scripts/handoff.mjs) | `yarn handoff` — where everything stands, for the session that takes over: production's and `qa`'s baselines, the open pull requests, every branch with work `qa` does not have (its release entry and migrations), the next free migration number, and local work not on GitHub. Read-only (`docs/DISPATCHER.md` § When a session stops, `DECISIONS.md` §688) |
@@ -107,13 +107,16 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`scripts/land-tree.mjs`](./scripts/land-tree.mjs) | The release facts a branch carries in `.release/*.json` — what `yarn docs:land --tree` makes of them: an entry checked (by `yarn docs:check` too, so a bad one fails on its pull request), the next `BR-V2.NN`, the queue's Released row, and the hand work an unattended landing refuses (`.release/README.md`, `DECISIONS.md` §535) |
 | [`scripts/merge-branches.mjs`](./scripts/merge-branches.mjs) | `yarn batch:merge <ref> […] [--no-probe] [--no-checks]` — merges refs into the branch checked out, resolving the journal, the catalogues and the tests by rule, re-linking sibling snapshots; stops (exit 2) on any other conflict, on a journal that moved a migration production or QA applied, or when `yarn migrations:check` or `yarn typecheck` fails on the merged tree (`docs/DISPATCHER.md`, `DECISIONS.md` §535) |
 | [`scripts/merge-resolve.mjs`](./scripts/merge-resolve.mjs) | The rules `yarn batch:merge` resolves a conflict by — the journal rebuilt in file order, the catalogues merged by key, a test file as the union with one import per module — kept apart so they are testable (`DECISIONS.md` §535) |
-| [`scripts/wait-for-migration.mjs`](./scripts/wait-for-migration.mjs) | First step of `yarn build`: on a Vercel production deployment, waits until the environment's database has applied the migration the build was compiled against, so new code never goes live against an old schema. Applies nothing (`AGENTS.md` §7.6, `DECISIONS.md` §62) |
+| [`scripts/wait-for-migration.mjs`](./scripts/wait-for-migration.mjs) | First step of `yarn build`: on a Vercel production deployment, waits until the environment's database has applied the migration the build was compiled against, so new code never goes live against an old schema. Applies nothing (`AGENTS.md` §7.6, `DECISIONS.md` §62). `--ask <address>` asks a running site instead of the database: how `azure-site.yml` waits, with no password |
+| [`scripts/azure-start.sh`](./scripts/azure-start.sh) | What Azure App Service runs to start the copy of the site: opens the packed site on the server's own disk and starts it, its page cache empty (`docs/AZURE.md` Part 3) |
+| [`scripts/warm.mjs`](./scripts/warm.mjs) | Opens every page of the sitemap once on the address it is given, one at a time, so that nobody waits for a page to be made after a release: the last step of `azure-site.yml` for production. Never fails a release (`docs/AZURE.md` Part 3, `DECISIONS.md` §1147) |
+| [`scripts/infra.mjs`](./scripts/infra.mjs) | `yarn infra <environment> [--apply]` — the club's Azure against what `infra/` writes: a dry run says what differs; `--apply` makes it so, and for a new copy of the site also its database, its first settings and GitHub's leave to send it releases (`infra/README.md`, `DECISIONS.md` §1130) |
 | [`scripts/migration-check.mjs`](./scripts/migration-check.mjs) | `yarn migrations:check` — refuses a migration that both expands and contracts, and a contract migration without its `-- contract:` line; a leading `-- expand:` / `-- contract:` note overrides the classification; runs in `yarn check` (`AGENTS.md` §7.6, `DECISIONS.md` §426) |
 | [`.github/workflows/e2e-dev-nightly.yml`](./.github/workflows/e2e-dev-nightly.yml) | Once a night on `qa`: the `next dev` walk of every backoffice and public route (`yarn test:e2e:dev`, §370) — minutes, so it is not on every pull request; a red run emails whoever last changed the schedule (`DECISIONS.md` §426) |
 | [`.github/workflows/date-nightly.yml`](./.github/workflows/date-nightly.yml) | Once a night on `main`: `yarn test:clock` (the suite with the real clock at +1 month, +1 year, +10 years, one runner each) and the whole end-to-end suite in six shards — what only the date breaks; a red run emails the owner, and it is not a required check (`DECISIONS.md` §878) |
 | [`scripts/brand-assets.mjs`](./scripts/brand-assets.mjs) | `yarn brand:assets` — rasterises the club's lockup from `public/brand/*.svg` into the two places that cannot take an SVG: the PDFs (flat, no alpha — an alpha channel reaches a PDF as a soft mask and prints as an outline) and the email header, plus the glyph on the emails' "I can no longer come" button (`DECISIONS.md` §558), in the colours of `club/club.json`'s palette, and the «PR Kit»'s logo files in `public/brand/kit/` (`scripts/brand-kit.mjs`); then writes `club/assets.lock.json`. Outputs are committed; run it after changing the source or the palette (`DECISIONS.md` §174, §885) |
 | [`scripts/brand-assets-lock.mjs`](./scripts/brand-assets-lock.mjs) | What the committed rasters were built from: each SVG source's sha256 (LF-normalised) and the palette colours they are painted in — written by `yarn brand:assets` to `club/assets.lock.json`, recomputed by `tests/unit/theme/brand-assets-lock.test.ts`, which fails with «run yarn brand:assets» when they differ (`DECISIONS.md` §885); since the «PR Kit» also each kit file's sha256 |
-| [`scripts/brand-kit.mjs`](./scripts/brand-kit.mjs) | The «PR Kit»'s logo files, for `yarn brand:assets`: the lockup's drawing measured from its own path data (every segment's ends, every curve's and arc's turning points), the mountains as the paths `club/club.json`'s `logo.mark.viewBox` shows whole, and each shape in the primary, white and black as an SVG with a 4 % margin and an explicit 200 mm size, named from the club's slug, into `public/brand/kit/` — the backoffice's «PR Kit» hands them out and draws its PDFs from the same paths; tested by `tests/unit/theme/brand-kit.test.ts` |
+| [`scripts/brand-kit.mjs`](./scripts/brand-kit.mjs) | The «PR Kit»'s logo files, for `yarn brand:assets`: the club's own drawings — the whole logo (`logo.lockup`) and the emblem (`logo.mark`) — each in the primary, white (also on the primary) and black, in the designer's frame at an explicit 200 mm, and a 4000-pixel PNG, named from the club's slug, into `public/brand/kit/` — the backoffice's «PR Kit» hands them out and draws its PDFs from the same paths; tested by `tests/unit/theme/brand-kit.test.ts` |
 | [`scripts/test-clock.mjs`](./scripts/test-clock.mjs) | `yarn test:clock [dates…] [--workers N] [--concurrency] [-- files…]` — the unit and database suite with the real clock moved forward (`TEST_CLOCK_AT`, read by `tests/helpers/shifted-clock.mjs`), by default to +1 month, +1 year and +10 years; `--concurrency` runs `tests/concurrency/` instead; prints every test that fails there — a fixture date some code path compares with the real clock. Not in `yarn check` (minutes); run before a release batch and after writing a dated fixture (`docs/DEVELOPMENT.md` § Tests that the calendar breaks, `DECISIONS.md` §719) |
 | [`scripts/test-categories.mjs`](./scripts/test-categories.mjs) | `yarn test:categories [--files <name>]`, `yarn test:fast [vitest args…]`, `yarn test:skip <names…> [vitest args…]` — the six test categories of `tests/categories.mjs` (each a Vitest project): the listing, and the suite run without some of them as one `--project` per category kept; «trust» is never left out (`docs/DEVELOPMENT.md` § Test categories, `DECISIONS.md` §867) |
 | [`scripts/unused-exports.mjs`](./scripts/unused-exports.mjs) | `node scripts/unused-exports.mjs [--types] [--local]` — the dead-code sweep: exports under `src/` that nothing else in the repository names, as candidates to read; a grep walk with no dependency, not in `yarn check` (`docs/DEVELOPMENT.md`, `DECISIONS.md` §489) |
@@ -138,7 +141,7 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`docs/PRACTICES.md`](./docs/PRACTICES.md) | Practice guides and checklists: code priorities, delivery, mobile-first, SEO, AIO, accessibility, performance, editorial, launch. Guidance, not authority |
 | [`docs/brand/README.md`](./docs/brand/README.md) | The club's logo, kit photograph and display typeface: what each file is, which of the two blues is authoritative, and why the kit font cannot set a Romanian word |
 | [`docs/PLATFORM.md`](./docs/PLATFORM.md) | Every account the platform runs on: plan, what it holds, who can recover it, and **what its limits stop the club from doing**. Operational fact, not authority; no secret and no hostname |
-| [`docs/AZURE.md`](./docs/AZURE.md) | The plan (2026-11-08) to move the application's email and the database to Azure under the nonprofit grant: what moves and what stays, the grant's renewal risk, the gates, the owner's portal clicks, the code, the data move and the rollback. A plan, not a record of what runs |
+| [`docs/AZURE.md`](./docs/AZURE.md) | The move to Azure under the nonprofit grant, planned on 2026-11-08 and made in December 2026: the two databases (Part 2) and the two sites (Part 3), each with the record of its move, what it taught and the way back; the email and the members' sign-in, which have not moved; the grant's balance and its renewal; the counting of the visits |
 | [`docs/QUEUE.md`](./docs/QUEUE.md) | The work queue: what the owner asked for, what is being built, what waits on the owner, and what shipped in which baseline — updated with every batch. A list, not authority: the decisions are in `DECISIONS.md` The release plan — what V2.13, V2.14, V2.15 and V2.16 carry — is at its top; the backoffice shows the same page on the Tasks screen, under its Application tab. |
 | [`docs/DISPATCHER.md`](./docs/DISPATCHER.md) | How one orchestrating session runs the queue through subagents: the prompt to start it, the loop, which Claude model each kind of task gets, the usage bands, the machine's limits, and a card per kind of work. Its workflows are `.claude/workflows/br-chain.js` and `br-fix-round.js` (`DECISIONS.md` §368) |
 | [`docs/RUNBOOKS.md`](./docs/RUNBOOKS.md) | Three runbooks: [repository bootstrap](./docs/RUNBOOKS.md#repository-bootstrap) for the first push, [domain binding](./docs/RUNBOOKS.md#domain-binding) at the end of M1, [legal document version](./docs/RUNBOOKS.md#legal-document-version) whenever approved wording changes, [race results: registering the finishers](./docs/RUNBOOKS.md#race-results-registering-the-finishers) for race day and after |
@@ -147,6 +150,7 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`.github/workflows/docs-check.yml`](./.github/workflows/docs-check.yml) | Runs `docs:check` on every pull request and on `qa`/`main`; read-only permissions |
 | [`.github/workflows/release.yml`](./.github/workflows/release.yml) | A release from GitHub alone: the label `ship` on a pull request into `qa`, or a run by hand with its number (and `dry_run` to rehearse), merges `qa` in by rule, lands the branch's `.release/` entries, pushes the landing and runs `yarn ship` with the `SHIP_TOKEN` secret; every step's outcome on the run's summary page. Setup in `SETUP.md` § 41, use in `docs/RUNBOOKS.md` § Release from the phone (`DECISIONS.md` §535) |
 | [`.github/workflows/migrate.yml`](./.github/workflows/migrate.yml) | Applies committed migrations to a deployed database: automatically to QA when one lands on `qa`, and to production only as a reviewed manual run. GitHub Environments hold the per-environment `DATABASE_URL` |
+| [`.github/workflows/azure-site.yml`](./.github/workflows/azure-site.yml) | The copy of the site on Azure App Service: on a push to `qa` or `main`, builds the same commit on Linux as a server of its own, waits for the release's migration, sends it and waits until it answers. Off until the repository variable `AZURE_SITES` names the branch; no password, GitHub's own statement signs it in (`docs/AZURE.md` Part 3, `SETUP.md` § 51) |
 | [`.github/workflows/scheduled-jobs.yml`](./.github/workflows/scheduled-jobs.yml) | Four times a day: reads each environment's deep health, calls its email-outbox and registration-maintenance endpoints with that environment's `JOB_SECRET`, and turns red on a stale job or stalled outbox (`scripts/backstop-verdict.mjs`). The backstop for the external pinger, which runs them: serverless functions have no persistent process for an interval (`AGENTS.md` §16.2) |
 | [`.github/CODEOWNERS`](./.github/CODEOWNERS) | Review ownership of the root documents |
 | [`.github/pull_request_template.md`](./.github/pull_request_template.md) | Per-pull-request checks, including the documentation sync checklist |
@@ -157,11 +161,12 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`vitest.concurrency.config.mts`](./vitest.concurrency.config.mts) | The suite that needs two real PostgreSQL connections; `yarn test:concurrency` |
 | [`vitest.fork.config.mts`](./vitest.fork.config.mts) | The fork check: `@club` pointed at a made-up club (`tests/fixtures/fork-club/`) and `tests/fork/` asserting none of this club's words comes out; `yarn test:fork`, a step of CI's `checks` job (`DECISIONS.md` §882) |
 | [`club/`](./club/) | Which club this platform is: `club/club.json` — the name, slug, short mark, wordmark, place, time zone, coordinates, hashtags, palette and logo files — read at build time through `src/club/config.ts` by `brand.ts`, `place.ts`, `dates.ts`, `sun.ts` and `env.ts` alone; `club/decor.json`, the mountains drawing, read through `src/club/decor.ts` by the drawing's readers alone; `club/assets.lock.json`, what the committed rasters were built from (`yarn brand:assets`); `club/guard-words.json`, the words the literal check refuses, read by that check alone; `club/legal.json`, the club's own choices in its legal texts — the data protection officer, the mailbox, the photo channels, the prize money — written into the platform's templates where their `<PLACEHOLDER>` stands, read by `legal-documents/templates/club-facts.ts` alone; `club/infra.json`, the names the tooling holds (the hostname labels, the Vercel projects, the release commit's author), read by the scripts and the release workflow alone and never by `src/`; `club/messages/<locale>.json`, the club's own sentences — its home page, its places, its history — laid over the platform's neutral catalogues by `src/i18n/catalogue.ts` alone; [`club/README.md`](./club/README.md) (`DECISIONS.md` §882, §884–§886, §887) |
+| [`infra/`](./infra/) | The club's Azure, written in Bicep: an environment's server, site, database, GitHub's way in, alerts and visit counter, and one small file for each environment. [`infra/README.md`](./infra/README.md) says how to change it, how to make a whole new copy of the site and what is left out (`DECISIONS.md` §1130) |
 | [`next.config.ts`](./next.config.ts) | Next.js configuration, wrapped by the next-intl plugin; nothing host-specific |
 | [`vercel.json`](./vercel.json) | Vercel settings both projects read: feature branches create **no** deployment, so the Hobby plan's hundred a day is spent on `qa` and `main` only (`DECISIONS.md` §313) — both projects cancelled those builds anyway, but a cancelled build still counted |
 | [`tsconfig.json`](./tsconfig.json) | TypeScript, strict, as generated by create-next-app |
 | [`eslint.config.mjs`](./eslint.config.mjs) | ESLint flat config from `eslint-config-next`; `yarn lint` |
-| [`.nvmrc`](./.nvmrc) | Node version — the major, `22`; CI reads it via `node-version-file` (§125). `engines.node` states the supported major, `22.x` |
+| [`.nvmrc`](./.nvmrc) | Node version — the major, `26`; CI reads it via `node-version-file` (§125). `engines.node` states the supported major, `26.x` |
 | [`.yarnrc.yml`](./.yarnrc.yml) | Yarn 4 settings: node-modules linker, exact version pins, supply-chain gates |
 | [`docker-compose.yml`](./docker-compose.yml) | Local PostgreSQL for development (`SETUP.md` §9); tests do not use it |
 | [`.env.example`](./.env.example) | Environment variable names and safe local examples, never real values (`AGENTS.md` §8) |
@@ -417,10 +422,11 @@ people screenshot.
 **PostgreSQL with Drizzle ORM.** A real relational database because the hard part of this
 product is correctness under concurrency — two people claiming the last place at the same
 instant — and that is what database transactions are for. Drizzle keeps the SQL visible instead
-of hiding it behind magic. Hosted on **Neon Launch** (Frankfurt) in QA and production; a local Docker
-container for development.
+of hiding it behind magic. Hosted on **Azure Database for PostgreSQL** since December 2026, a server
+each for QA and production, in the EU; a local Docker container for development.
 
-**Vercel** hosts it, one project per environment, EU region. The application stays portable by
+**Azure App Service** hosts it since December 2026, one server per environment, in the EU; **Vercel**, its
+host until then, stays as the spare, on its free plan. The application stays portable by
 rule: it must build and run as an ordinary Node server on any host, and no Vercel-only API is
 allowed anywhere in the code. Moving hosts should be a configuration change, not a rewrite.
 
@@ -437,16 +443,16 @@ email now exist — see [`DECISIONS.md`](./DECISIONS.md) §26 and the current-st
 
 | Area | Choice | Notes |
 | --- | --- | --- |
-| Runtime | Node.js 22 | The major in `.nvmrc`, which CI reads; `engines.node` says the same, `22.x` (§125) |
+| Runtime | Node.js 26 | The major in `.nvmrc`, which CI reads; `engines.node` says the same, `26.x` (§125) |
 | Package manager | Yarn 4 via Corepack | Exact version pins by default, no floating ranges |
 | Application | Next.js 16 App Router | One modular monolith; Server Components by default |
-| Language | TypeScript 5.9, strict | |
+| Language | TypeScript 6.0, strict | |
 | UI | Material UI 9 + Emotion | Official App Router integration; custom club theme |
 | Rich-text editor | Tiptap open-source core | JSON is the canonical editorial body — not built yet |
 | Internationalization | next-intl 4 | `ro` default and `en`; localized paths; no cross-locale fallback |
-| Database | PostgreSQL + Drizzle ORM | Separate Neon Launch projects in QA and production, Docker locally |
+| Database | PostgreSQL + Drizzle ORM | Azure Database for PostgreSQL, a separate server in QA and production; Docker locally |
 | Validation | Zod | At every boundary, including environment variables |
-| Hosting | Vercel, region `fra1` | One project per environment; portable by rule |
+| Hosting | Azure App Service, Warsaw; Vercel is the spare | One server per environment; portable by rule |
 | Domain / DNS | The club's registrar; a `.com` first, a `.ro` added later | Exactly one canonical host, every other domain redirects to it, switched by `yarn domain:bind`; see [`SETUP.md`](./SETUP.md) §26 |
 | Staff authentication | Auth.js with the Zitadel OAuth provider, `staff_users` as the allowlist | Live in QA; production needs its own Zitadel application ([`docs/RUNBOOKS.md`](./docs/RUNBOOKS.md) § Staff sign-in) |
 | Participant access | Verified email action links | No participant account or password, ever |
@@ -492,13 +498,14 @@ Rules:
 
 ### Hosting rule
 
-Vercel is the V1 application host, one project per environment. Keep the application portable: it must build with `yarn build`, start with `yarn start`, use the runtime `PORT`, and use no Vercel-only runtime API. Vercel itself never runs `yarn start` — it builds serverless functions — so CI must exercise that contract, or a portability regression stays invisible until a host change (BR-REQ-101-01).
+Azure App Service is the application's host since December 2026, one server per environment; Vercel, the V1 host, is the spare, one project per environment. Keep the application portable: it must build with `yarn build`, start with `yarn start`, use the runtime `PORT`, and use no Vercel-only runtime API. Neither host runs `yarn start` — Azure starts Next's own packed server, Vercel builds serverless functions — so CI must exercise that contract, or a portability regression stays invisible until a host change (BR-REQ-101-01).
 
-Use two Vercel projects from the same repository:
+Each branch has its app on Azure and its project on Vercel, from the same repository:
 
 ```text
-brasov-runners-qa          <- qa branch   <- QA host
-brasov-runners-production  <- main branch <- production host
+              on Azure, which answers        on Vercel, the spare
+qa branch     app-brasovrunners-qa           brasov-runners-qa          <- QA host
+main branch   app-brasovrunners-production   brasov-runners-production  <- production host
 ```
 
 Hostnames are deliberately not written into this document. Both applications run on
@@ -521,7 +528,7 @@ Time-driven work such as email-outbox retries and waitlist/hold expiry must be i
 | --- | --- | --- |
 | Local | Daily development | Local PostgreSQL, the development staff switcher, captured email, local/fake storage |
 | Test | CI and automated integration tests | Disposable PostgreSQL and fake/capture adapters |
-| QA | Integrated testing and club acceptance | Dedicated Neon and R2, allowlisted or captured email, staff sign-in through its own Zitadel application; synthetic data only |
+| QA | Integrated testing and club acceptance | Dedicated database and R2, allowlisted or captured email, staff sign-in through its own Zitadel application; synthetic data only |
 | Production | Live website | Dedicated production resources and authorized real data |
 
 `APP_ENV` distinguishes these environments. `NODE_ENV` is not used as the environment identity.
@@ -764,5 +771,10 @@ Summary of [`SETUP.md`](./SETUP.md) §29, which is authoritative.
 **M2** race features · **M3** announcements · **M4** runner profiles · **M5** mini CMS.
 
 ## Ownership
+
+Brașov Runners is Asociația Sportivă Alergători cu Jumătate de Normă (Brașov Runners) · CIF 52207751,
+seat: Str. Drumul cu Plopi nr. 116, Sânpetru, jud. Brașov; its president, Enescu Ardeleanu Amalia Florentina,
+represents it (`DECISIONS.md` §1060). The name, «BVR» and the club's identity are the association's, as
+[`LICENSE`](./LICENSE) says; the club's own facts live in `club/` and the environment, never in `src/`.
 
 Brașov Runners must own the repository, domain, hosting, database, authentication, email, storage, billing, and recovery access. A freelancer receives least-privilege access and must not remain the only person capable of recovering production.

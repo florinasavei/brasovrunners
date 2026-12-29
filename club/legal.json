@@ -12,13 +12,22 @@
       "ro": "Pentru un cont Gmail obișnuit, Google prelucrează datele și după propriile reguli, nu doar în numele nostru.",
       "en": "For an ordinary Gmail account, Google also processes data under its own terms, not only on our behalf."
     },
-    "name": { "ro": "Gmail", "en": "Gmail" },
-    "theClubs": { "ro": "Gmail-ul clubului", "en": "the club's Gmail" },
+    "name": {
+      "ro": "Gmail",
+      "en": "Gmail"
+    },
+    "theClubs": {
+      "ro": "Gmail-ul clubului",
+      "en": "the club's Gmail"
+    },
     "withCompany": {
       "ro": "căsuța Gmail a clubului (Google Ireland Ltd.)",
       "en": "the club's Gmail mailbox (Google Ireland Ltd.)"
     },
-    "company": { "ro": "Google", "en": "Google" }
+    "company": {
+      "ro": "Google",
+      "en": "Google"
+    }
   },
   "photoChannels": {
     "ro": "Facebook, Instagram (Meta) sau Strava",
@@ -27,5 +36,260 @@
   "prizeMoney": {
     "ro": "Nu se acordă premii în bani.",
     "en": "No prize money is awarded."
-  }
+  },
+  "president": {
+    "ro": "Enescu Ardeleanu Amalia Florentina",
+    "en": "Enescu Ardeleanu Amalia Florentina"
+  },
+  "identity": {
+    "ro": "Numele clubului, prescurtarea „BVR” și semnele după care este recunoscut sunt ale asociației, reprezentată de președintele ei. Nimeni altcineva nu poate vorbi, organiza evenimente, strânge înscrieri sau bani ori deschide conturi și pagini în numele clubului sau sub aceste nume fără acordul scris al asociației.",
+    "en": "The club's name, the short name “BVR” and the signs by which it is known belong to the association, represented by its president. Nobody else may speak, organise events, collect registrations or money, or open accounts and pages on the club's behalf or under these names without the association's written agreement."
+  },
+  "foundedOn": "2025-07-23",
+  "firstRun": {
+    "on": "2023-05-22",
+    "url": "https://www.facebook.com/events/s/alergare-de-grup-brasov-runner/634856322036425"
+  },
+  "founder": "Enescu Ardeleanu Amalia Florentina",
+  "about": {
+    "ro": "Brașov Runners (BVR) este clubul de alergare al asociației „{legalName}” (CIF {cif}), înființată pe 23 iulie 2025 în județul Brașov. Clubul a luat naștere oficial pe 22 mai 2023, cu prima alergare de grup, pe Aleea de sub Tâmpa. Asociația este o organizație neguvernamentală (ONG), o asociație sportivă fără scop patrimonial, iar domeniul ei de activitate este sportul: alergarea. Comunitatea e gratuită: participarea la alergările de grup nu costă nimic. Clubul a fost fondat de Enescu Ardeleanu Amalia Florentina, președinta asociației, iar Running Pedia este proiectul ei. Numele asociației vine de la „Alergător cu jumătate de normă”, cum își spunea ea și cum s-a numit la început pagina ei de Facebook, azi RunningPedia. Numele „Brașov Runners” și „BVR” aparțin asociației.",
+    "en": "Brașov Runners (BVR) is the running club of the association “{legalName}” (CIF {cif}), founded on 23 July 2025 in Brașov County, Romania. The club was officially born on 22 May 2023, with its first group run, on Aleea de sub Tâmpa. The association is a non-governmental organisation (NGO), a non-profit sports association, and its field of activity is sport: running. The community is free: taking part in the group runs costs nothing. The club was founded by Enescu Ardeleanu Amalia Florentina, the association's president, and Running Pedia is her project. The association's name comes from “Alergător cu jumătate de normă” (A part-time runner), as she called herself and as her Facebook page, today RunningPedia, was first named. The names “Brașov Runners” and “BVR” belong to the association."
+  },
+  "strava": {
+    "ro": "administrat de Amalia Ardeleanu și Marius Enescu",
+    "en": "run by Amalia Ardeleanu and Marius Enescu"
+  },
+  "origins": [
+    {
+      "on": "2023-03-01",
+      "url": "https://www.facebook.com/profile.php?id=100090847025897&sk=about_profile_transparency",
+      "title": "Alergător cu jumătate de normă",
+      "ro": "Amalia Ardeleanu deschide pagina de Facebook „Alergător cu jumătate de normă”, redenumită „RunningPedia” în mai 2024",
+      "en": "Amalia Ardeleanu opens the Facebook page “Alergător cu jumătate de normă”, renamed “RunningPedia” in May 2024"
+    },
+    {
+      "on": "2023-05-22",
+      "landmark": true,
+      "url": "https://www.facebook.com/events/s/alergare-de-grup-brasov-runner/634856322036425",
+      "title": "Alergare de grup Brasov Runners - #1",
+      "ro": "Ia naștere oficial Brașov Runners (BVR), cu prima alergare de grup, „Alergare de grup Brasov Runners - #1”, pe Aleea de sub Tâmpa, anunțată de pagina „Alergător cu jumătate de normă”, azi RunningPedia",
+      "en": "Brașov Runners (BVR) is officially born with its first group run, “Alergare de grup Brasov Runners - #1”, on Aleea de sub Tâmpa, announced by the “Alergător cu jumătate de normă” page, now RunningPedia"
+    },
+    {
+      "on": "2023-10-09",
+      "url": "https://running-pedia.com/about/alergator-cu-jumatate-de-norma/",
+      "title": "Alergător cu jumătate de normă",
+      "ro": "Pe site-ul RunningPedia, pagina „Alergător cu jumătate de normă” o prezintă pe Amalia Ardeleanu și cele două proiecte ale ei, RunningPedia și #Știridinalergare",
+      "en": "On the RunningPedia site, the page “Alergător cu jumătate de normă” presents Amalia Ardeleanu and her two projects, RunningPedia and #Știridinalergare"
+    },
+    {
+      "on": "2024-02-14",
+      "url": "https://www.instagram.com/brasovrunners/p/C3VwdKQNIJe/",
+      "title": "brasovrunners",
+      "ro": "Prima postare a contului de Instagram al grupului, „brasovrunners”",
+      "en": "The first post of the group's Instagram account, “brasovrunners”"
+    },
+    {
+      "on": "2024-02-14",
+      "url": "https://running-pedia.com/2024/02/14/brasov-runners/",
+      "title": "Brașov Runners",
+      "ro": "Amalia Ardeleanu scrie pe blogul RunningPedia despre grup, „Brașov Runners”, ale cărui evenimente sunt pe pagina ei de Facebook, RunningPedia",
+      "en": "Amalia Ardeleanu writes on the RunningPedia blog about the group, “Brașov Runners”, whose events are on her Facebook page, RunningPedia"
+    },
+    {
+      "on": "2025-07-23",
+      "landmark": true,
+      "ro": "Se înființează asociația sportivă a clubului, fără scop patrimonial, cu numele paginii și al grupului: „{legalName}”, CIF {cif}",
+      "en": "The club's non-profit sports association is founded, named after the page and the group: “{legalName}”, CIF {cif}"
+    },
+    {
+      "on": "2026-03-02",
+      "url": "https://www.thewoman.ro/her-trail-her-horizons-brasov-2026/",
+      "title": "Her Trail, Her Horizons",
+      "ro": "The Woman scrie despre „Her Trail, Her Horizons”, eveniment dedicat femeilor în trail running, la Brașov, cu Amalia Ardeleanu, fondatoarea Brașov Runners, printre invitați",
+      "en": "The Woman writes about “Her Trail, Her Horizons”, an event for women in trail running in Brașov, with Amalia Ardeleanu, founder of Brașov Runners, among its guests"
+    },
+    {
+      "on": "2026-05-21",
+      "ro": "Se deschide pagina de Facebook a clubului, „Brasov Runners”",
+      "en": "The club's Facebook page, “Brasov Runners”, opens"
+    },
+    {
+      "on": "2026-05-27",
+      "url": "https://www.facebook.com/events/885822964531556/885822967864889/",
+      "title": "Running Up that Hilly Tâmpa with Brașov Runners",
+      "ro": "Evenimentele grupului trec de pe pagina RunningPedia pe pagina clubului",
+      "en": "The group's events move from the RunningPedia page to the club's"
+    },
+    {
+      "on": "2026-08-22",
+      "url": "https://github.com/florinasavei/brasovrunners",
+      "ro": "Pornește pe GitHub, public, codul site-ului clubului",
+      "en": "The code of the club's site starts on GitHub, in public"
+    },
+    {
+      "on": "2026-09-16",
+      "url": "https://www.whois.com/whois/{domain}",
+      "title": "WHOIS",
+      "ro": "Se cumpără domeniul {domain} (WHOIS) pentru „{legalName}”; a doua zi, site-ul clubului e online pe el",
+      "en": "The domain {domain} (WHOIS) is bought for “{legalName}”; the next day, the club's site goes live on it"
+    },
+    {
+      "on": "2026-12-10",
+      "ro": "Brașov Runners are un nou logo oficial",
+      "en": "Brașov Runners has a new official logo"
+    }
+  ],
+  "events": [
+    {
+      "ro": "Wings for Life World Run",
+      "en": "Wings for Life World Run",
+      "editions": true,
+      "steps": [
+        {
+          "on": "2025-05-04",
+          "url": "https://www.facebook.com/events/1373872820616137",
+          "title": "Wings for Life World Run with Brașov Runners – Alergăm pentru cei care nu pot!",
+          "ro": "Neoficială, la Parcul Tractorul",
+          "en": "Unofficial, at Parcul Tractorul"
+        },
+        {
+          "on": "2026-05-10",
+          "url": "https://www.facebook.com/events/1566304984434329",
+          "title": "Wings for Life World Run Brașov 2026",
+          "ro": "Oficială, prin asociație, la Parcul Tractorul",
+          "en": "Official, through the association, at Parcul Tractorul"
+        }
+      ]
+    },
+    {
+      "ro": "Testări și colaborări",
+      "en": "Testing and collaborations",
+      "steps": [
+        {
+          "on": "2025-05-26",
+          "url": "https://www.facebook.com/events/706897478391205",
+          "title": "Happy Monday with Brașov Runners & Testare Hoka Clifton 10",
+          "ro": "Hoka Clifton 10, la alergarea de luni, cu Hoka Runners România și InfinityRun",
+          "en": "Hoka Clifton 10, at the Monday run, with Hoka Runners România and InfinityRun"
+        },
+        {
+          "on": "2025-09-27",
+          "url": "https://www.facebook.com/events/821048600446786",
+          "title": "Testare Hoka Mafate 5 la Brașov",
+          "ro": "Hoka Mafate 5, pantoful Hoka pentru munte, de la magazinul InfinityRun",
+          "en": "Hoka Mafate 5, Hoka's mountain shoe, from the InfinityRun shop"
+        },
+        {
+          "on": "2026-03-31",
+          "url": "https://www.facebook.com/events/4197852457211585",
+          "title": "HOKA Shoe Testing în Brașov",
+          "ro": "Pantofi Hoka de șosea, cu Hoka Runners Romania, în Parcul Sportiv Tractorul",
+          "en": "Hoka road shoes, with Hoka Runners Romania, in Parcul Sportiv Tractorul"
+        },
+        {
+          "on": "2026-06-07",
+          "url": "https://www.facebook.com/events/1429525345650604",
+          "title": "DYNAFIT SHOE TESTING x COFFEE SOCIAL EVENT powered by SportGuru x Velocità",
+          "ro": "Pantofi Dynafit și cafea, cu SportGuru și Velocità, pe Strada Republicii",
+          "en": "Dynafit shoes and coffee, with SportGuru and Velocità, on Strada Republicii"
+        }
+      ]
+    },
+    {
+      "ro": "Crosul aniversar",
+      "en": "The anniversary run",
+      "editions": true,
+      "steps": [
+        {
+          "on": "2025-10-11",
+          "url": "https://www.facebook.com/events/810269318052021",
+          "title": "Crosul Aniversar 10K – Brașov Runners",
+          "ro": "La doi ani de la începuturile grupului, pe Aleea de sub Tâmpa",
+          "en": "Two years after the group began, on Aleea de sub Tâmpa"
+        },
+        {
+          "on": "2026-11-21",
+          "url": "https://www.facebook.com/events/931549972994505",
+          "title": "CROSUL ANIVERSAR BRAȘOV RUNNERS – EDIȚIA A II-A",
+          "ro": "La trei ani de la începuturile grupului, la Lacul Noua",
+          "en": "Three years after the group began, at Lacul Noua"
+        }
+      ]
+    }
+  ],
+  "press": [
+    {
+      "ro": "Alergarea de grup de luni seara",
+      "en": "The Monday evening group run",
+      "steps": [
+        {
+          "on": "2023-08-01",
+          "url": "https://bizbrasov.ro/2023/08/01/in-fiecare-luni-la-brasov-se-alearga-in-grup/",
+          "ro": "Biz Brașov",
+          "en": "Biz Brașov"
+        }
+      ]
+    },
+    {
+      "ro": "„Her Trail, Her Horizons” la Brașov, cu Amalia Ardeleanu, fondatoarea Brașov Runners",
+      "en": "“Her Trail, Her Horizons” in Brașov, with Amalia Ardeleanu, founder of Brașov Runners",
+      "steps": [
+        {
+          "on": "2026-03-02",
+          "url": "https://www.thewoman.ro/her-trail-her-horizons-brasov-2026/",
+          "ro": "The Woman",
+          "en": "The Woman"
+        }
+      ]
+    },
+    {
+      "ro": "Podcastul „Start Now!”, cu Amalia Ardeleanu, fondatoarea Brașov Runners",
+      "en": "The “Start Now!” podcast, with Amalia Ardeleanu, founder of Brașov Runners",
+      "steps": [
+        {
+          "on": "2026-04-16",
+          "url": "https://www.g4media.ro/a-slabit-30-de-kilograme-cu-ajutorul-alergarii-povestea-amaliei-ardeleanu-fondatoare-brasov-runners-astazi-pe-g4media.html",
+          "ro": "G4Media",
+          "en": "G4Media"
+        },
+        {
+          "on": "2026-04-16",
+          "url": "https://www.youtube.com/watch?v=TcWpoTpKB1E",
+          "ro": "YouTube",
+          "en": "YouTube"
+        }
+      ]
+    },
+    {
+      "ro": "Wings for Life World Run 2026, a doua ediție a grupului",
+      "en": "Wings for Life World Run 2026, the group's second",
+      "steps": [
+        {
+          "on": "2026-05-11",
+          "url": "https://www.redbull.com/ro-ro/wings-for-life-world-run-2026-rezultate-si-momente-cheie",
+          "ro": "Red Bull România",
+          "en": "Red Bull România"
+        }
+      ]
+    },
+    {
+      "ro": "Crosul aniversar 2026, ediția a II-a",
+      "en": "The 2026 anniversary run, second edition",
+      "steps": [
+        {
+          "on": "2026-11-20",
+          "url": "https://brasovstiri.ro/crosul-aniversar-brasov-runners-revine-sambata-la-lacul-noua-participantii-vor-alerga-aproape-9-kilometri/",
+          "ro": "Știri din Brașov",
+          "en": "Știri din Brașov"
+        },
+        {
+          "on": "2026-11-21",
+          "url": "https://newsbv.ro/crosul-aniversar-brasov-runners-2026-la-lacul-noua/",
+          "ro": "NewsBV",
+          "en": "NewsBV"
+        }
+      ]
+    }
+  ]
 }

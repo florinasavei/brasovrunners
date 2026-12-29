@@ -68,7 +68,6 @@ vi.mock("@/app/[locale]/contact/actions", () => ({
   submitNewsletterAction: async () => undefined,
   requestNewsletterManageLinkAction: async () => undefined,
 }));
-vi.mock("@/shared/ui/Wordmark", () => ({ default: () => null }));
 
 const { NextIntlClientProvider } = await import("next-intl");
 const catalogues = {

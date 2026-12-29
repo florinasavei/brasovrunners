@@ -8,6 +8,11 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import { env } from "@/shared/config/env";
+import { getPathname } from "@/i18n/navigation";
+import { adTagOnSite } from "@/modules/ad-measurement/on-site";
+import AdConsent from "@/modules/ad-measurement/ui/AdConsent";
+import { visitPlacesOnSite, visitsCountedOnSite } from "@/modules/site-visits/on-site";
+import VisitCounter from "@/modules/site-visits/ui/VisitCounter";
 import { PUBLIC_CLIENT_MESSAGES, pickMessages } from "@/i18n/client-messages";
 import { missingMessagesAreLoud } from "@/i18n/errors";
 import IntlErrorHandling from "@/i18n/IntlErrorHandling";
@@ -141,6 +146,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // The large card on X and everywhere that reads Twitter tags; Facebook reads `og:*`, which
     // the `opengraph-image.tsx` files write (`DECISIONS.md` §90).
     twitter: { card: "summary_large_image" },
+    // Bing Webmaster Tools' `msvalidate.01`, only while the host sets it (`BING_SITE_VERIFICATION`).
+    ...(env.BING_SITE_VERIFICATION ? { verification: { other: { "msvalidate.01": env.BING_SITE_VERIFICATION } } } : {}),
   };
 }
 
@@ -163,6 +170,12 @@ export default async function LocaleLayout({ children, params }: Props) {
   // «Aspectul nou» (§708): the facelift's scope on <html> and the club's accent as the primary (pink by default) — nothing at all while off.
   const look = await cachedSiteLook();
   const lookStyle = siteLookStyle(look);
+  // The club's Google Ads measurement (§1111): the consent banner, only while the tag is set and the notice in force describes it.
+  const adTag = await adTagOnSite();
+  const adConsent = await getTranslations({ locale, namespace: "AdConsent" });
+  // The site's visits (§1126): counted only while the club's Application Insights is set and the notice in force describes it.
+  const countsVisits = await visitsCountedOnSite();
+  const looksUpPlaces = countsVisits && (await visitPlacesOnSite());
 
   return (
     // suppressHydrationWarning: MUI's CSS-variable theme initialises on the client.
@@ -248,6 +261,16 @@ export default async function LocaleLayout({ children, params }: Props) {
                       §608), not a label of its own here. Under «Aspectul nou» the footer's bar
                       carries both languages at every width, by CSS under the look's scope (§724). */}
                   <SiteFooter />
+                  {/* Asked in the browser, never drawn on the server (`AdConsent`): nothing at all while the tag is off. */}
+                  {adTag && (
+                    <AdConsent
+                      tagId={adTag.tagId}
+                      privacyHref={getPathname({ locale, href: "/legal/privacy" })}
+                      words={{ label: adConsent("label"), text: adConsent("text"), privacy: adConsent("privacy"), accept: adConsent("accept"), refuse: adConsent("refuse") }}
+                    />
+                  )}
+                  {/* Draws nothing; the browser tells the site that a public page was opened (`VisitCounter`), and by which road. */}
+                  {countsVisits && <VisitCounter places={looksUpPlaces} />}
                 </Box>
               </IntlErrorHandling>
             </NextIntlClientProvider>

@@ -1,0 +1,450 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "name": "title",
+      "content": {
+        "json": "# The club's site at a glance\nPick the time below. **All is well when «Errors» stays at 0 and «Is it up» stays at 100.** You need not watch this page: Azure emails you when something breaks."
+      }
+    },
+    {
+      "type": 9,
+      "name": "time",
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "parameters": [
+          {
+            "id": "5b1f6d0e-3f0a-4c53-9d0c-6a3d5a0f7c11",
+            "version": "KqlParameterItem/1.0",
+            "name": "Time",
+            "label": "Time",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 604800000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ],
+              "allowCustom": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": 1,
+      "name": "visits-words",
+      "content": {
+        "json": "## Visitors\nPeople who opened the site. A **visit** is one person coming in; a **page** is each page they open."
+      }
+    },
+    {
+      "type": 3,
+      "name": "visits-days",
+      "customWidth": "40",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "pageViews\n| extend page = tostring(customDimensions.page), source = tostring(customDimensions.source), site = tostring(customDimensions.site)\n| where isnotempty(page)\n| summarize Pages = sum(itemCount), Visits = sumif(itemCount, isnotempty(source)) by At = startofday(datetime_utc_to_local(timestamp, \"Europe/Bucharest\"))\n| order by At asc\n| project Day = format_datetime(At, \"dd.MM\"), Visits, Pages",
+        "size": 1,
+        "title": "Visits and pages, by day",
+        "timeContextFromParameter": "Time",
+        "noDataMessage": "Nothing counted in this time.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "crossComponentResources": [
+          "{{insights}}"
+        ],
+        "visualization": "unstackedbar",
+        "chartSettings": {
+          "group": null,
+          "createOtherGroup": 0,
+          "xAxis": "Day",
+          "yAxis": [
+            "Visits",
+            "Pages"
+          ],
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "type": 3,
+      "name": "visits-sources",
+      "customWidth": "25",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "pageViews\n| extend page = tostring(customDimensions.page), source = tostring(customDimensions.source), site = tostring(customDimensions.site)\n| where isnotempty(page)\n| where isnotempty(source)\n| summarize Visits = sum(itemCount) by From = iff(isempty(site), source, site)\n| top 10 by Visits",
+        "size": 1,
+        "title": "Where visits come from",
+        "timeContextFromParameter": "Time",
+        "noDataMessage": "Nothing counted in this time.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "crossComponentResources": [
+          "{{insights}}"
+        ],
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 3,
+      "name": "visits-pages",
+      "customWidth": "35",
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "pageViews\n| extend page = tostring(customDimensions.page), source = tostring(customDimensions.source), site = tostring(customDimensions.site)\n| where isnotempty(page)\n| summarize Opened = sum(itemCount) by Page = page\n| top 10 by Opened\n| project Opened, Page",
+        "size": 1,
+        "title": "Most opened pages",
+        "timeContextFromParameter": "Time",
+        "noDataMessage": "Nothing counted in this time.",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "crossComponentResources": [
+          "{{insights}}"
+        ],
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 1,
+      "name": "site-words",
+      "content": {
+        "json": "## The site\n**Speed** is how long the server takes to answer: under 1 second is good. **Errors** are answers that failed on our side."
+      }
+    },
+    {
+      "type": 10,
+      "name": "up",
+      "customWidth": "50",
+      "content": {
+        "chartId": "club-up",
+        "version": "MetricsItem/2.0",
+        "size": 1,
+        "chartType": 2,
+        "resourceType": "microsoft.web/sites",
+        "metricScope": 0,
+        "resourceIds": [
+          "{{site}}"
+        ],
+        "timeContextFromParameter": "Time",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "metrics": [
+          {
+            "namespace": "microsoft.web/sites",
+            "metric": "microsoft.web/sites--HealthCheckStatus",
+            "aggregation": 4,
+            "columnName": "Up, %"
+          }
+        ],
+        "title": "Is it up (100 = yes)",
+        "gridSettings": {
+          "rowLimit": 10000
+        }
+      }
+    },
+    {
+      "type": 10,
+      "name": "errors",
+      "customWidth": "50",
+      "content": {
+        "chartId": "club-errors",
+        "version": "MetricsItem/2.0",
+        "size": 1,
+        "chartType": 2,
+        "resourceType": "microsoft.web/sites",
+        "metricScope": 0,
+        "resourceIds": [
+          "{{site}}"
+        ],
+        "timeContextFromParameter": "Time",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "metrics": [
+          {
+            "namespace": "microsoft.web/sites",
+            "metric": "microsoft.web/sites--Http5xx",
+            "aggregation": 1,
+            "columnName": "Errors"
+          }
+        ],
+        "title": "Errors",
+        "gridSettings": {
+          "rowLimit": 10000
+        }
+      }
+    },
+    {
+      "type": 10,
+      "name": "speed",
+      "customWidth": "50",
+      "content": {
+        "chartId": "club-speed",
+        "version": "MetricsItem/2.0",
+        "size": 1,
+        "chartType": 2,
+        "resourceType": "microsoft.web/sites",
+        "metricScope": 0,
+        "resourceIds": [
+          "{{site}}"
+        ],
+        "timeContextFromParameter": "Time",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "metrics": [
+          {
+            "namespace": "microsoft.web/sites",
+            "metric": "microsoft.web/sites--HttpResponseTime",
+            "aggregation": 4,
+            "columnName": "Seconds"
+          }
+        ],
+        "title": "Speed: seconds to answer",
+        "gridSettings": {
+          "rowLimit": 10000
+        }
+      }
+    },
+    {
+      "type": 10,
+      "name": "requests",
+      "customWidth": "50",
+      "content": {
+        "chartId": "club-requests",
+        "version": "MetricsItem/2.0",
+        "size": 1,
+        "chartType": 2,
+        "resourceType": "microsoft.web/sites",
+        "metricScope": 0,
+        "resourceIds": [
+          "{{site}}"
+        ],
+        "timeContextFromParameter": "Time",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "metrics": [
+          {
+            "namespace": "microsoft.web/sites",
+            "metric": "microsoft.web/sites--Requests",
+            "aggregation": 1,
+            "columnName": "Questions"
+          }
+        ],
+        "title": "Everything the server was asked",
+        "gridSettings": {
+          "rowLimit": 10000
+        }
+      }
+    },
+    {
+      "type": 10,
+      "name": "server",
+      "customWidth": "100",
+      "content": {
+        "chartId": "club-server",
+        "version": "MetricsItem/2.0",
+        "size": 1,
+        "chartType": 2,
+        "resourceType": "microsoft.web/serverfarms",
+        "metricScope": 0,
+        "resourceIds": [
+          "{{server}}"
+        ],
+        "timeContextFromParameter": "Time",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "metrics": [
+          {
+            "namespace": "microsoft.web/serverfarms",
+            "metric": "microsoft.web/serverfarms--MemoryPercentage",
+            "aggregation": 4,
+            "columnName": "Memory"
+          },
+          {
+            "namespace": "microsoft.web/serverfarms",
+            "metric": "microsoft.web/serverfarms--CpuPercentage",
+            "aggregation": 4,
+            "columnName": "Processor"
+          }
+        ],
+        "title": "The server: memory and processor, % (memory at 75 to 88 is normal)",
+        "gridSettings": {
+          "rowLimit": 10000
+        }
+      }
+    },
+    {
+      "type": 1,
+      "name": "database-words",
+      "content": {
+        "json": "## The database\nWhere registrations and all the texts are kept. Azure keeps 14 days of copies."
+      }
+    },
+    {
+      "type": 10,
+      "name": "database-power",
+      "customWidth": "50",
+      "content": {
+        "chartId": "club-database-power",
+        "version": "MetricsItem/2.0",
+        "size": 1,
+        "chartType": 2,
+        "resourceType": "microsoft.dbforpostgresql/flexibleservers",
+        "metricScope": 0,
+        "resourceIds": [
+          "{{database}}"
+        ],
+        "timeContextFromParameter": "Time",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "metrics": [
+          {
+            "namespace": "microsoft.dbforpostgresql/flexibleservers",
+            "metric": "microsoft.dbforpostgresql/flexibleservers--memory_percent",
+            "aggregation": 4,
+            "columnName": "Memory"
+          },
+          {
+            "namespace": "microsoft.dbforpostgresql/flexibleservers",
+            "metric": "microsoft.dbforpostgresql/flexibleservers--cpu_percent",
+            "aggregation": 4,
+            "columnName": "Processor"
+          }
+        ],
+        "title": "Memory and processor, % (a short climb to 93 is normal)",
+        "gridSettings": {
+          "rowLimit": 10000
+        }
+      }
+    },
+    {
+      "type": 10,
+      "name": "database-connections",
+      "customWidth": "50",
+      "content": {
+        "chartId": "club-database-connections",
+        "version": "MetricsItem/2.0",
+        "size": 1,
+        "chartType": 2,
+        "resourceType": "microsoft.dbforpostgresql/flexibleservers",
+        "metricScope": 0,
+        "resourceIds": [
+          "{{database}}"
+        ],
+        "timeContextFromParameter": "Time",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "metrics": [
+          {
+            "namespace": "microsoft.dbforpostgresql/flexibleservers",
+            "metric": "microsoft.dbforpostgresql/flexibleservers--active_connections",
+            "aggregation": 4,
+            "columnName": "Connections"
+          }
+        ],
+        "title": "Connections (50 is the most)",
+        "gridSettings": {
+          "rowLimit": 10000
+        }
+      }
+    },
+    {
+      "type": 10,
+      "name": "database-disk",
+      "customWidth": "50",
+      "content": {
+        "chartId": "club-database-disk",
+        "version": "MetricsItem/2.0",
+        "size": 1,
+        "chartType": 2,
+        "resourceType": "microsoft.dbforpostgresql/flexibleservers",
+        "metricScope": 0,
+        "resourceIds": [
+          "{{database}}"
+        ],
+        "timeContextFromParameter": "Time",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "metrics": [
+          {
+            "namespace": "microsoft.dbforpostgresql/flexibleservers",
+            "metric": "microsoft.dbforpostgresql/flexibleservers--storage_percent",
+            "aggregation": 4,
+            "columnName": "Used"
+          }
+        ],
+        "title": "Disk used, %",
+        "gridSettings": {
+          "rowLimit": 10000
+        }
+      }
+    },
+    {
+      "type": 10,
+      "name": "database-credits",
+      "customWidth": "50",
+      "content": {
+        "chartId": "club-database-credits",
+        "version": "MetricsItem/2.0",
+        "size": 1,
+        "chartType": 2,
+        "resourceType": "microsoft.dbforpostgresql/flexibleservers",
+        "metricScope": 0,
+        "resourceIds": [
+          "{{database}}"
+        ],
+        "timeContextFromParameter": "Time",
+        "timeContext": {
+          "durationMs": 0
+        },
+        "metrics": [
+          {
+            "namespace": "microsoft.dbforpostgresql/flexibleservers",
+            "metric": "microsoft.dbforpostgresql/flexibleservers--cpu_credits_remaining",
+            "aggregation": 4,
+            "columnName": "Credits"
+          }
+        ],
+        "title": "Spare power (0 = slow)",
+        "gridSettings": {
+          "rowLimit": 10000
+        }
+      }
+    }
+  ],
+  "fallbackResourceIds": [
+    "{{insights}}"
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

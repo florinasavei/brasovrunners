@@ -1,11 +1,36 @@
+import DrawIcon from "@mui/icons-material/Draw";
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import LeaderboardIcon from "@mui/icons-material/Leaderboard";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
 import ReadMoreIcon from "@mui/icons-material/ReadMore";
 import Box from "@mui/material/Box";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 
-/** The door's glyph (§1039): the page, its «Clasament» (the results chip's leaderboard), the event's album (the gallery's). */
-const GLYPHS = { page: ReadMoreIcon, results: LeaderboardIcon, album: PhotoLibraryIcon } as const;
+/**
+ * The door's glyph (§1039): the page, its «Clasament» (the results chip's leaderboard), the event's album (the gallery's) — and «Vin!»
+ * (the «Vii?» box's own calendar tick) and «Semnează declarația» (the declaration offer's pen), §1094.
+ */
+const GLYPHS = { page: ReadMoreIcon, results: LeaderboardIcon, album: PhotoLibraryIcon, going: EventAvailableIcon, declaration: DrawIcon } as const;
+
+/**
+ * The button drawn inside its link (§1156 — the owner, of three of them one under another on a phone: «these buttons are way too big, I
+ * need them to fit on 1 row»): 34 pixels tall, while the link around it keeps the 44 a thumb is owed (BR-REQ-041-01 criterion 36), as
+ * the chips on the same card do (`ComingChip`). Three stand on one row of a phone's card, with room to spare at 360 pixels; on the
+ * narrowest, under 340, without their glyphs.
+ */
+const DRAWN_BUTTON_SX = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 0.5,
+  minHeight: 34,
+  px: 1,
+  borderRadius: 1,
+  bgcolor: "primary.main",
+  color: "primary.contrastText",
+  fontSize: "0.8125rem",
+  whiteSpace: "nowrap",
+  "@media (max-width: 339.95px)": { "& svg": { display: "none" } },
+} as const;
 
 /**
  * "Descrierea completă a evenimentului" on a listing card (`DECISIONS.md` §305), shared by the
@@ -23,8 +48,55 @@ const GLYPHS = { page: ReadMoreIcon, results: LeaderboardIcon, album: PhotoLibra
  * A Server Component: the glyph is rendered here, never passed as a prop to a client component
  * (the hydration defect `shared/ui/action-icons.ts` documents), and the anchor needs no island.
  */
-export default function CardDoor({ href, label, glyph = "page", button = false }: { href: string; label: string; glyph?: keyof typeof GLYPHS; button?: boolean }) {
+export default function CardDoor({ href, label, short, glyph = "page", button = false, newTabLabel }: {
+  href: string;
+  label: string;
+  /** What a phone shows of a button's words when several share its row (§1156); the link's name stays the whole `label`. */
+  short?: string;
+  glyph?: keyof typeof GLYPHS;
+  button?: boolean;
+  /** «se deschide într-o filă nouă», for a button that opens beside the page it is on (§1158): a screen reader hears it after the label. */
+  newTabLabel?: string;
+}) {
   const Glyph = GLYPHS[glyph];
+  // «Vezi clasamentul», «Album foto», «Vin!» and «Semnează declarația» as real buttons (§1043 — the owner: «nu trebuie să fie pill-uri, ci butoane», on a row of their own).
+  if (button)
+    return (
+      <Box
+        component="a"
+        href={href}
+        {...(newTabLabel ? { target: "_blank", rel: "noopener" } : {})}
+        aria-label={newTabLabel ? `${label} — ${newTabLabel}` : short ? label : undefined}
+        sx={{
+          ...TAP_TARGET,
+          minWidth: 44,
+          display: "inline-flex",
+          alignItems: "center",
+          fontWeight: 500,
+          lineHeight: 1.3,
+          textDecoration: "none",
+          "&:hover > span": { bgcolor: "primary.dark" },
+          "&:focus-visible": { outline: "none" },
+          "&:focus-visible > span": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 },
+        }}
+      >
+        <Box component="span" sx={DRAWN_BUTTON_SX}>
+          <Glyph aria-hidden="true" sx={{ fontSize: 16 }} />
+          {short ? (
+            <>
+              <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+                {label}
+              </Box>
+              <Box component="span" sx={{ display: { sm: "none" } }}>
+                {short}
+              </Box>
+            </>
+          ) : (
+            label
+          )}
+        </Box>
+      </Box>
+    );
   return (
     <Box
       component="a"
@@ -43,10 +115,6 @@ export default function CardDoor({ href, label, glyph = "page", button = false }
         color: "primary.main",
         textDecoration: "none",
         "&:hover": { textDecoration: "underline" },
-        // «Vezi clasamentul» and «Album foto» as real buttons (§1043 — the owner: «nu trebuie să fie pill-uri, ci butoane», on a row of their own).
-        ...(button
-          ? { px: 2, mx: 0, py: 1, borderRadius: 1, bgcolor: "primary.main", color: "primary.contrastText", "&:hover": { bgcolor: "primary.dark", textDecoration: "none" } }
-          : {}),
         "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 },
       }}
     >

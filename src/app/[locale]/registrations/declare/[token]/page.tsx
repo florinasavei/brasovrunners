@@ -45,6 +45,8 @@ import { listStatesMergeValues } from "@/modules/registrations/list-state-words"
 import { listSocialsMergeValues } from "@/modules/registrations/list-socials-words";
 import { listNumbersMergeValues } from "@/modules/registrations/list-number-words";
 import { promotionalMaterialsMergeValues } from "@/modules/registrations/promo-consent-words";
+import { adMeasurementMergeValues } from "@/modules/ad-measurement/notice-words";
+import { siteVisitsMergeValues } from "@/modules/site-visits/notice-words";
 import { gmailFallbackMergeValues } from "@/modules/notifications/fallback-notice-words";
 import { eventInvitationsMergeValues } from "@/modules/registrations/invitation-words";
 import { feedbackFormsMergeValues } from "@/modules/feedback/notice-words";
@@ -808,6 +810,8 @@ export default async function DeclarePage({ params, searchParams }: Props) {
               // The list-states marker, should the declaration name it (§396) — as the PDF fills it.
               ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale),
               ...newsletterMergeValues(locale),
+              ...adMeasurementMergeValues(locale),
+              ...siteVisitsMergeValues(locale),
             }}
           />
 

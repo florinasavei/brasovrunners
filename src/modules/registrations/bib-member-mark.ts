@@ -54,7 +54,7 @@ export function isVectorMark(mark: BibMemberMark): mark is BibMemberVectorMark {
 /**
  * The mark's box on the card, in points (§750's place): `memberMarkSize` tall at the card's left inset,
  * `memberMarkTop` under the header. A vector mark is that square; the logo keeps its own proportion
- * (`logoRatio`, the lockup's 2.424 : 1), so it is as tall as a star and wider — `bibNameReserve` steps
+ * (`logoRatio`, the lockup's 3.387 : 1), so it is as tall as a star and wider — `bibNameReserve` steps
  * a name set above the number aside by this width.
  */
 export function bibMemberMarkBox(mark: BibMemberMark): { width: number; height: number } {

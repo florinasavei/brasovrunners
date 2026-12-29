@@ -17,6 +17,8 @@ import { listStatesMergeValues } from "@/modules/registrations/list-state-words"
 import { listSocialsMergeValues } from "@/modules/registrations/list-socials-words";
 import { listNumbersMergeValues } from "@/modules/registrations/list-number-words";
 import { promotionalMaterialsMergeValues } from "@/modules/registrations/promo-consent-words";
+import { adMeasurementMergeValues } from "@/modules/ad-measurement/notice-words";
+import { siteVisitsMergeValues } from "@/modules/site-visits/notice-words";
 import { gmailFallbackMergeValues } from "@/modules/notifications/fallback-notice-words";
 import { eventInvitationsMergeValues } from "@/modules/registrations/invitation-words";
 import { feedbackFormsMergeValues } from "@/modules/feedback/notice-words";
@@ -55,6 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     inForce: await readLegalDocumentsInForce("PRIVACY_NOTICE", new Date()),
     fallbackTitle: t("privacyTitle"),
+    describe: (text) => t("searchDescription", text),
   });
 }
 
@@ -106,7 +109,7 @@ export default async function PrivacyNoticePage({ params }: Props) {
               itself, and the public list's three state words (§396), from the catalogue the list reads. */}
           <LegalDocumentBody
             body={document.body}
-            values={{ ...deadlineMergeValues(locale, await cachedDeadlines()), ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale), ...newsletterMergeValues(locale), ...teamPageMergeValues(locale), ...membersSignInMergeValues(locale) }}
+            values={{ ...deadlineMergeValues(locale, await cachedDeadlines()), ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale), ...newsletterMergeValues(locale), ...teamPageMergeValues(locale), ...membersSignInMergeValues(locale), ...adMeasurementMergeValues(locale), ...siteVisitsMergeValues(locale) }}
             emphasizeFilled={false}
           />
         </>

@@ -16,7 +16,16 @@ import { KIT_DIR, kitFiles } from "./brand-kit.mjs";
  */
 
 /** The SVG sources the rasters are drawn from, repository-relative. */
-export const BRAND_SOURCES = ["public/brand/logo.svg", "public/brand/logo-white.svg", "public/brand/email-cannot-come.svg", "public/brand/email-reconfirm.svg"];
+export const BRAND_SOURCES = [
+  "public/brand/logo.svg",
+  "public/brand/logo-white.svg",
+  "public/brand/logo-on-primary.svg",
+  "public/brand/logo-mark.svg",
+  "public/brand/logo-mark-white.svg",
+  "public/brand/logo-mark-on-primary.svg",
+  "public/brand/email-cannot-come.svg",
+  "public/brand/email-reconfirm.svg",
+];
 
 /** The club's own file, as the script and the lock read it. */
 export function clubConfig(root) {
@@ -43,6 +52,6 @@ function digest(file) {
 /** The lock's content, as `club/assets.lock.json` holds it. */
 export function brandAssetsLock(root) {
   const sources = Object.fromEntries(BRAND_SOURCES.map((source) => [source, digest(path.join(root, source))]));
-  const kit = Object.fromEntries(kitFiles(clubConfig(root).slug).map(({ name }) => [`${KIT_DIR}/${name}`, digest(path.join(root, KIT_DIR, name))]));
+  const kit = Object.fromEntries(kitFiles(clubConfig(root).slug, clubConfig(root).logo.parts).map(({ name }) => [`${KIT_DIR}/${name}`, digest(path.join(root, KIT_DIR, name))]));
   return { sources, colours: brandColours(root), kit };
 }

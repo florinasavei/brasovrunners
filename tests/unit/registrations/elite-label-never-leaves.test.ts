@@ -101,7 +101,7 @@ describe("§975 «Eticheta pe BIB» stays with the bib", () => {
     expect(NAMES_THE_LABEL.test(functionSource("src/modules/registrations/elite-list.ts", "listPublicEliteEntries"))).toBe(false);
     // The published results (§986): the results module reads the label for «Cronometrare» alone — its own loader, which the public
     // read never calls; the loaders every read shares name no label.
-    const results = readFileSync(path.join(ROOT, "src/modules/results/results.ts"), "utf8");
+    const results = readFileSync(path.join(ROOT, "src/modules/results/results.ts"), "utf8").replace(/\r\n/g, "\n");
     expect(NAMES_THE_LABEL.test(functionSource("src/modules/results/results.ts", "readPublicEventResults"))).toBe(false);
     expect(functionSource("src/modules/results/results.ts", "readPublicEventResults")).not.toContain("loadEliteLabels");
     for (const loader of ["loadRegisteredRunners", "loadOutOfRanking"]) {

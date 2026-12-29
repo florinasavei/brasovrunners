@@ -22,8 +22,12 @@ export type ListingCardProps = {
   resultsChip?: boolean;
   /** «N vin» (§815): how many confirmed they come to a single date the page offers the answer to (`EventCard`'s `comingCount`). A series card never wears it: its dates do. */
   comingCount?: number;
-  /** «Album foto» (§1039): a single date's published album slug (`EventCard`'s `albumSlug`). A series card never wears it. */
+  /** «Album foto» (§1039): the published album of the date the card shows, or of its series (§1144; `EventCard`'s `albumSlug`). */
   albumSlug?: string | null;
+  /** «Vin!» (§1094): the card's date — a single date's, or the date a series card shows — offers the answer (`EventCard`'s `offersGoing`). */
+  offersGoing?: boolean;
+  /** «Semnează declarația» (§1094): that date draws the signing button now (`EventCard`'s `offersDeclaration`). */
+  offersDeclaration?: boolean;
 };
 
 /**
@@ -34,10 +38,34 @@ export type ListingCardProps = {
  *
  * A Server Component: rows in, the listing's markup out — no element crosses into a client component (§370).
  */
-export default function ListingCard({ members, index, now, weather = null, seriesDates, titleAs, resultsChip = false, comingCount = 0, albumSlug = null }: ListingCardProps) {
+export default function ListingCard({
+  members,
+  index,
+  now,
+  weather = null,
+  seriesDates,
+  titleAs,
+  resultsChip = false,
+  comingCount = 0,
+  albumSlug = null,
+  offersGoing = false,
+  offersDeclaration = false,
+}: ListingCardProps) {
   return members.length > 1 ? (
-    <SeriesCard members={members} index={index} now={now} weather={weather} titleAs={titleAs} />
+    <SeriesCard members={members} index={index} now={now} weather={weather} titleAs={titleAs} albumSlug={albumSlug} offersGoing={offersGoing} offersDeclaration={offersDeclaration} />
   ) : (
-    <EventCard event={members[0]} index={index} now={now} weather={weather} seriesDates={seriesDates} titleAs={titleAs} resultsChip={resultsChip} comingCount={comingCount} albumSlug={albumSlug} />
+    <EventCard
+      event={members[0]}
+      index={index}
+      now={now}
+      weather={weather}
+      seriesDates={seriesDates}
+      titleAs={titleAs}
+      resultsChip={resultsChip}
+      comingCount={comingCount}
+      albumSlug={albumSlug}
+      offersGoing={offersGoing}
+      offersDeclaration={offersDeclaration}
+    />
   );
 }

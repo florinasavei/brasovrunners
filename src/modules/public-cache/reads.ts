@@ -18,6 +18,8 @@ import { DEFAULT_SITE_FONT_SIZE_SETTING, parseSiteFontSize, type SiteFontSizeSet
 import { readSiteFontSize } from "@/modules/appearance/site-font-size";
 import { DEFAULT_SITE_LOOK_SETTING, parseSiteLook, type SiteLookSetting } from "@/modules/appearance/domain/site-look";
 import { readSiteLook } from "@/modules/appearance/site-look";
+import { DEFAULT_SITE_NOTICE_SETTING, parseSiteNotice, type SiteNoticeSetting } from "@/modules/appearance/domain/site-notice";
+import { readSiteNotice } from "@/modules/appearance/site-notice";
 import { DEFAULT_HOME_PAGE_SETTING, type HomePageSetting, parseHomePage } from "@/modules/appearance/domain/home-page";
 import { readHomePage } from "@/modules/appearance/home-page";
 import { readMenuOrder } from "@/modules/content/menu/menu-order";
@@ -36,6 +38,12 @@ import {
 } from "@/modules/content/pages/repository";
 import { readPublicFaqPage } from "@/modules/content/faq/repository";
 import { readToolsPageSettings } from "@/modules/tools/page-settings";
+import { STATISTICS_DAYS } from "@/modules/site-visits/domain/statistics";
+import type { VisitsReport } from "@/modules/site-visits/domain/report";
+import { readVisits } from "@/modules/site-visits/reader";
+import { readStatisticsPageStatus } from "@/modules/site-visits/statistics-settings";
+import { readUnreachableWindows } from "@/modules/jobs/unreachable-windows";
+import { parseAboutPageSettings, readAboutPageSettings } from "@/modules/content/about/page-settings";
 import { memberDefinitionFor, parseMemberDefinition, readMemberDefinition } from "@/modules/content/members/member-definition";
 import { readPublicMembersPage } from "@/modules/content/members/page-settings";
 import { readPublicTeamPage } from "@/modules/content/team/repository";
@@ -70,6 +78,8 @@ import { emailLeavesAt, emailWaitMinutes } from "@/modules/notifications/domain/
 import { type EmailDelay, judgeEmailDelay } from "@/modules/notifications/domain/email-delay";
 import { readEmailDelayFacts } from "@/modules/notifications/public-delay";
 import {
+  describesAdGroupRunDeclaration,
+  describesAdMeasurement,
   describesFeedbackForms,
   describesFeedbackFormsNamed,
   describesFeedbackSafetyGmail,
@@ -81,10 +91,14 @@ import {
   describesPromotionalMaterialsShared,
   describesRaffle,
   describesResults,
+  describesResultsByNumber,
   describesResultsNameAsk,
   describesRsvp,
   describesRsvpAsk,
   describesRsvpMember,
+  describesSiteStatistics,
+  describesSiteVisits,
+  describesVisitPlaces,
   describesVolunteerAgreement,
   describesVolunteerMinors,
   describesVolunteerProfile,
@@ -246,11 +260,11 @@ export async function cachedPublishedEventsBetween(locale: Locale, from: Date, t
 /**
  * `findPublishedEventBySlug`: the event page, its metadata, its pictures and its `.ics`.
  *
- * `"hidden-list"` (§647): the row gained the hidden list's switch, its count tick and «Arată public
- * numărătoarea», which «Cine vine» and the places line's sentence read — so no entry written without them is read by code that asks.
+ * The key's last word changes when the row gains a field, so no entry written without it is read by code that asks:
+ * `"series-date"` (§1147), whether the event is a later date of a run that repeats, which the page's head reads.
  */
 export async function cachedPublishedEventBySlug(locale: Locale, slug: string) {
-  return readBySlug(slug, ["events.by-slug", locale, slug, "hidden-list"], ["events"], () => findPublishedEventBySlug(getDb(), locale, slug));
+  return readBySlug(slug, ["events.by-slug", locale, slug, "series-date"], ["events"], () => findPublishedEventBySlug(getDb(), locale, slug));
 }
 
 /**
@@ -311,9 +325,22 @@ export async function cachedSitemapEvents(locale: Locale) {
     return rows.map((event) => ({
       slug: event.slug,
       publishedAt: event.publishedAt,
+      // A date of a weekly series and its start: the sitemap leaves it out once it has passed (§1122).
+      startsAt: event.startsAt,
+      isSeriesDate: event.repeatOf !== null,
       translations: translations.get(event.id) ?? [],
     }));
   });
+}
+
+/**
+ * Every published event's title beside its slug and id, for «Statistici» (§1134), which calls a page by its name: `listPublishedEventAddresses`,
+ * so never a members' event. Its own entry, narrowed like the sitemap's.
+ */
+export async function cachedPublishedEventNames(locale: Locale) {
+  return publicRead(["events.names", locale], ["events"], async () =>
+    (await listPublishedEventAddresses(getDb(), locale)).map(({ id, slug, title }) => ({ id, slug, title })),
+  );
 }
 
 /**
@@ -595,7 +622,7 @@ export async function cachedFirstResultsNameAskNoticeVersion(): Promise<number |
  * The key carries every input that decides the answer — the event, the club's period, the two notices' verdicts, the version
  * below which nobody is named and the one below which a yes asked since names nobody (§879) — so an approval or a change of "Termene" reads a new entry, never an old one. The clock is **not**
  * in it: the entry is made at a request, and the page checks `closesAt` against its own `now` again (a date passing is no write),
- * holding itself until then (`resultsClockInstants`).
+ * holding itself until then (`resultsClockInstants`) and taking the names off an entry made before it (§1153).
  */
 export async function cachedPublicEventResults(
   eventId: string,
@@ -603,6 +630,7 @@ export async function cachedPublicEventResults(
     deadlines: Pick<Deadlines, "publicListDays">;
     noticeDescribes: boolean;
     termsDescribe: boolean;
+    staysByNumber: boolean;
     firstResultsNoticeVersion: number | null;
     firstResultsNameAskNoticeVersion: number | null;
   },
@@ -614,6 +642,7 @@ export async function cachedPublicEventResults(
       gates.deadlines.publicListDays,
       gates.noticeDescribes ? "notice" : "no-notice",
       gates.termsDescribe ? "terms" : "no-terms",
+      gates.staysByNumber ? "stays-by-number" : "closes",
       gates.firstResultsNoticeVersion ?? "none",
       gates.firstResultsNameAskNoticeVersion ?? "none",
     ],
@@ -689,6 +718,103 @@ export async function cachedNewsletterOffered(now: Date): Promise<boolean> {
 }
 
 /**
+ * Whether the consent banner may be drawn and the Google Ads tag load behind its «Accept» (§1111): the privacy notice in force
+ * describes the measurement (`describesAdMeasurement`), in every language — `cachedNewsletterOffered`'s reading, so an
+ * approval opens the banner the moment the notice itself changes. `/admin/tasks` asks `noticeDescribesAdGroupRunDeclaration`, which needs it too.
+ */
+export async function cachedAdMeasurementDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesAdMeasurement(notice.body));
+}
+
+/**
+ * Whether a group run's signing page may send «Înscriere trimisă» on its «done» screen (§1117): the privacy notice in force describes
+ * the declaration as a conversion and the measurement itself (`describesAdGroupRunDeclaration`), in every language.
+ * `noticeDescribesAdGroupRunDeclaration` is the uncached twin `/admin/tasks` asks.
+ */
+export async function cachedAdGroupRunDeclarationDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesAdGroupRunDeclaration(notice.body));
+}
+
+/**
+ * Whether the public pages may count themselves as opened (§1126): the privacy notice in force describes it
+ * (`describesSiteVisits`), in every language — `cachedNewsletterOffered`'s reading, so the counting starts and stops with the
+ * notice itself. `noticeDescribesSiteVisits` is the uncached twin `/admin/tasks` asks.
+ */
+export async function cachedSiteVisitsDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesSiteVisits(notice.body));
+}
+
+/**
+ * Whether «Statistici» may be on the site (§1134): the privacy notice in force names the page (`describesSiteStatistics`), in every
+ * language, so an approval opens it. `noticeDescribesSiteStatistics` is the uncached twin its backoffice screen asks.
+ */
+export async function cachedSiteStatisticsDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesSiteStatistics(notice.body));
+}
+
+/**
+ * Whether a counted visit's town may be looked up (§1138): the privacy notice in force says so (`describesVisitPlaces`), in every language,
+ * so an approval starts it and a newer notice without it stops it. `noticeDescribesVisitPlaces` is the uncached twin «Vizitatori» asks.
+ */
+export async function cachedVisitPlacesDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesVisitPlaces(notice.body));
+}
+
+/** How long «Statistici»'s figures are kept (§1134): an hour. The page is made again as often, so Azure is asked at most once an hour. */
+export const SITE_STATISTICS_SECONDS = 60 * 60;
+
+/** How long that page waits for Azure, which answers in one or two seconds: whoever opens it first after a release waits with it. */
+const SITE_STATISTICS_PATIENCE_MS = 6_000;
+
+/** Azure's refusal as an error: the cache keeps what a read returns, and never what it throws. */
+class VisitsUnread extends Error {}
+
+/**
+ * The visits of the last `STATISTICS_DAYS` days, for «Statistici» (§1134), with the moment they were read, which is the only time the
+ * page may say its figures are of. One answer for both languages. It never asks the database (`storeOnly`, as the elevation profile,
+ * §802): Azure's bad minute must not close the database's breaker for every page, nor its good one open it. Null when it could not
+ * be read; then the page is kept a minute and not an hour. Once there is an answer Next goes on showing it while Azure is away.
+ */
+export async function cachedSiteVisits(): Promise<{ report: VisitsReport; at: Date } | null> {
+  try {
+    return await publicRead(
+      ["site.visits", STATISTICS_DAYS],
+      [],
+      async () => {
+        const answer = await readVisits(env, STATISTICS_DAYS, null, fetch, SITE_STATISTICS_PATIENCE_MS);
+        if (!answer.ok) throw new VisitsUnread(answer.reason);
+        return { report: answer.value, at: new Date() };
+      },
+      SITE_STATISTICS_SECONDS,
+      { storeOnly: true },
+    );
+  } catch (error) {
+    if (!(error instanceof VisitsUnread)) throw error;
+    await holdPageFor(DEGRADED_PAGE_SECONDS);
+    return null;
+  }
+}
+
+/**
+ * The last long stretches the site could not be reached (`readUnreachableWindows`, §657), newest first, for «Statistici» (§1134): their two
+ * instants alone, as `/api/health` already says them, never the row's registrations. As old as the figures beside them at most:
+ * no write announces one.
+ */
+export async function cachedUnreachableStretches() {
+  return publicRead(
+    ["site.unreachable"],
+    [],
+    async () => (await readUnreachableWindows(getDb(), 20)).map(({ startedAt, endedAt }) => ({ startedAt, endedAt })),
+    SITE_STATISTICS_SECONDS,
+  );
+}
+
+/**
  * Whether an event's page may offer «Vreau să fiu voluntar» (§754): the privacy notice in force describes
  * the event volunteers (`describesVolunteers`), in every language — `cachedNewsletterOffered`'s reading,
  * so an approval opens the form the moment the notice itself changes. `noticeDescribesVolunteers` is the
@@ -708,6 +834,16 @@ export async function cachedVolunteersDescribed(now: Date): Promise<boolean> {
 export async function cachedResultsDescribed(now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesResults(notice.body));
+}
+
+/**
+ * Whether a race's ranking stays on its page by race number once the names have left with the public list (§1153): the notice in force says
+ * so (`describesResultsByNumber`), in every language, so an approval brings an older race's ranking back and a newer notice without it
+ * closes it again. `noticeDescribesResultsByNumber` is the uncached twin «Clasament» asks.
+ */
+export async function cachedResultsByNumberDescribed(now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesResultsByNumber(notice.body));
 }
 
 /**
@@ -1063,6 +1199,22 @@ export async function cachedToolsPage() {
   return publicRead(["tools.page"], ["pages"], () => readToolsPageSettings(getDb()));
 }
 
+/** `readStatisticsPageStatus`: whether the club published «Statistici» (§1134), for the page and the footer's link. Under `pages`, as «Unelte» is. */
+export async function cachedStatisticsPageStatus() {
+  return publicRead(["statistics.page"], ["pages"], () => readStatisticsPageStatus(getDb()));
+}
+
+/**
+ * `readAboutPageSettings`: «Despre noi» (§1063) — whether the page is on the site, its sections (§1065) and the old custom page's
+ * addresses that redirect to it, for the page, the navigation's entry, the sitemap and that redirect. One for both languages;
+ * filed under `pages`, as «Unelte» is: every write of the row expires that kind (`content/about/page-settings.ts`). Read again
+ * after the cache: the saved copy a red month answers from (§447) outlives a release, and one kept before the page had sections
+ * then reads as the page it was, never as a shape the page cannot draw.
+ */
+export async function cachedAboutPage() {
+  return parseAboutPageSettings(await publicRead(["about.page"], ["pages"], () => readAboutPageSettings(getDb())));
+}
+
 /**
  * `readPublicMembersPage`: «Beneficiile membrilor» (§524) — whether it is on the site and its
  * benefits, for the page, the navigation's entry and the sitemap. Never the members' zone, which is
@@ -1234,6 +1386,23 @@ export async function cachedSiteLook(): Promise<SiteLookSetting> {
     return parseSiteLook(read.value);
   } catch {
     return DEFAULT_SITE_LOOK_SETTING;
+  }
+}
+
+/**
+ * «Anunț fixat» (§1057): the notice at the top of the «Alergări» page, read by that page beside its
+ * rows and cached like the settings above, so no view of it wakes the database for a notice — a save
+ * expires it (`updateSiteNotice`). When the database cannot answer, the last good copy (§447), then
+ * off: never a page that fails over its notice.
+ */
+export async function cachedSiteNotice(): Promise<SiteNoticeSetting> {
+  try {
+    const read = await readWithLastGood("settings:site-notice", () =>
+      publicRead(["settings.site-notice"], ["settings"], async () => (await readSiteNotice(getDb())).setting),
+    );
+    return parseSiteNotice(read.value);
+  } catch {
+    return DEFAULT_SITE_NOTICE_SETTING;
   }
 }
 

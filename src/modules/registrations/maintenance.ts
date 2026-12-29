@@ -14,6 +14,7 @@ import { queueNewEventAlerts } from "@/modules/newsletter/service";
 import { queueRsvpAsks } from "@/modules/rsvp/ask";
 import { numberWaitingVolunteers } from "@/modules/volunteers/volunteer-numbers";
 import { announceLegalTemplateChanges, legalFactsInForce } from "@/modules/legal-documents/templates-notice";
+import { watchAzureCredit } from "@/modules/diagnostics/azure-credit";
 import { applyOutageGrace, type OutageGraceDeps } from "./outage-grace";
 import { purgeLapsedFamilyEntries } from "./family-entries";
 import { purgeLapsedFamilySittings } from "./family-sitting";
@@ -74,6 +75,8 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
    * Superadministrator on the run that sends the day's digest (§775), zero on every other run.
    */
   legalTemplatesNoticesQueued: number;
+  /** Emails about the Azure credit queued this run (§1136): on the morning's look, when something about it is worth one; zero on every other run. */
+  azureCreditAlertsQueued: number;
   /** «Vii mâine la …?» messages queued this run (§818): one per subscriber of the topic, on the run that opens an event's window; zero on every other. */
   rsvpAsksQueued: number;
   /**
@@ -346,6 +349,20 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
   }
 
   /**
+   * The Azure credit (§1136): how much is left, what the month costs and when it is renewed, asked of Azure once a club day, the first
+   * run after 08:00, and an email when one of them needs a person. A site told of no billing profile does nothing here. Caught on its
+   * own and never retryable, as the step above: Azure not answering is no error of the job's (the step remembers it, and says so after
+   * three days), and what does fail here is tried again tomorrow.
+   */
+  let azureCreditAlertsQueued = 0;
+  try {
+    azureCreditAlertsQueued = (await watchAzureCredit(db, now)).queued;
+  } catch (error) {
+    console.error("[azure-credit] the look at the Azure credit failed", failureKind(error));
+    errorCount += 1;
+  }
+
+  /**
    * The retention sweep, last and in its own try/catch.
    *
    * It rides on this job because it needs no scheduler of its own. Last, because expiring a
@@ -433,6 +450,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
         eventAlertsQueued +
         rsvpAsksQueued +
         legalTemplatesNoticesQueued +
+        azureCreditAlertsQueued +
         outageGrace.moved +
         outageGrace.noticesQueued +
         occurrencesCreated +
@@ -458,6 +476,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
     volunteerNumbersGiven,
     familyEntriesPurged,
     legalTemplatesNoticesQueued,
+    azureCreditAlertsQueued,
     rsvpAsksQueued,
     outageGrace,
     retryableErrorCount,

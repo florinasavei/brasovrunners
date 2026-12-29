@@ -9,6 +9,7 @@ import { notFound, unstable_rethrow } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { cachedToolsPage } from "@/modules/public-cache/reads";
 import { pageAlternates, staticRouteUrl, staticRouteUrls } from "@/modules/seo/alternates";
+import { siteShareImages } from "@/modules/seo/share-image";
 import { shownTools, TOOLS, type ToolsPageSettings, toolsPageOnSite } from "@/modules/tools/page-settings";
 import PaceCalculator from "@/modules/tools/ui/PaceCalculator";
 import { env } from "@/shared/config/env";
@@ -56,6 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: staticRouteUrl(env.APP_BASE_URL, "/tools", locale),
       locale: locale === "en" ? "en_GB" : "ro_RO",
       type: "website",
+      images: siteShareImages(env.APP_BASE_URL, locale),
     },
   };
 }

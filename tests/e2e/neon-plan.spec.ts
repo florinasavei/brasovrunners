@@ -56,7 +56,7 @@ test.describe("BR-REQ-090-07 the Neon plan on «Setări» → «Costuri» and /d
     await expect(panel.locator(":scope > summary")).toContainText("Launch");
     // The cost table's row follows: Launch, by usage, no next plan — and the verdict stops saying "free".
     const services = await openCostsCard(main, "services");
-    const neonRow = services.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Neon (baza de date)" }) });
+    const neonRow = services.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Neon (bază de date)" }) });
     await expect(neonRow).toContainText("Launch");
     await expect(neonRow).toContainText(/la consum/);
     await expect(neonRow).toContainText("nu are pas următor");

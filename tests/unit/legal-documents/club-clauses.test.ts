@@ -28,9 +28,14 @@ function pairs(value: unknown, at = ""): Array<[string, Record<string, unknown>]
 
 describe("BR-REQ-101-01: the club's legal clauses come from club/legal.json (§884)", () => {
   it("says every choice in both languages, words and nothing else", () => {
-    const found = pairs(clubLegal);
+    // How the club began (`origins`, §1063), its events (`events`, §1070) and the group in the press (`press`, §1069) are no
+    // clause: their steps are held whole in `tests/unit/content/about-page.test.ts`.
+    const found = pairs(clubLegal).filter(([at]) => !at.startsWith("origins.") && !at.startsWith("events.") && !at.startsWith("press."));
     expect(found.map(([at]) => at).sort()).toEqual([
+      // The club's own paragraph about itself, for `/llms.txt` (§1062): not a clause of a legal text.
+      "about",
       "dataProtectionOfficer",
+      "identity",
       "mailbox.account",
       "mailbox.company",
       "mailbox.name",
@@ -38,7 +43,10 @@ describe("BR-REQ-101-01: the club's legal clauses come from club/legal.json (§8
       "mailbox.theClubs",
       "mailbox.withCompany",
       "photoChannels",
+      "president",
       "prizeMoney",
+      // Who runs the club on Strava, after its link in «Rădăcini» (§1063): not a clause of a legal text.
+      "strava",
     ]);
     for (const [at, words] of found) {
       expect(Object.keys(words).sort(), at).toEqual(["en", "ro"]);

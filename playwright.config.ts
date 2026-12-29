@@ -134,7 +134,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // The HTML report is what the failure artifact uploads; "github" alone writes nothing to
   // disk, which is why the first failing runs had "no valid artifacts" and no trace to read.
-  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  // "list" prints each test and its time as it ends: where a run that hangs is standing, and what the
+  // shards' weights are measured from (`PWTEST_SHARD_WEIGHTS`, .github/workflows/docs-check.yml).
+  reporter: process.env.CI ? [["list"], ["github"], ["html", { open: "never" }]] : "list",
 
   use: {
     baseURL,
@@ -148,8 +150,11 @@ export default defineConfig({
     {
       // 320px is the narrowest viewport BR-REQ-041-01 criterion 1 names. Pixel 5 is 393px,
       // so the width is overridden rather than trusting a device preset to be narrow enough.
+      // The screen too: since Chrome 159 (Playwright 1.65) a picture's `sizes` in `vw` is chosen
+      // against the emulated screen, so a 393px screen behind a 320px viewport took a rung too
+      // wide (`gallery.spec.ts`). A real phone's screen is as wide as its viewport.
       name: "mobile",
-      use: { ...devices["Pixel 5"], viewport: { width: 320, height: 720 } },
+      use: { ...devices["Pixel 5"], viewport: { width: 320, height: 720 }, screen: { width: 320, height: 720 } },
     },
     {
       name: "desktop",

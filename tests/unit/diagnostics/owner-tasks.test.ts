@@ -61,6 +61,10 @@ const LAUNCHED: OwnerTaskInputs = {
   volunteersListDescribed: true,
   volunteersListEvents: 1,
   gmailFallbackDescribed: true,
+  adTagConfigured: true,
+  adMeasurementDescribed: true,
+  siteVisitsConfigured: true,
+  siteVisitsDescribed: true,
   refusalDescribed: true,
   teamPageDescribed: true,
   raceDeclarationsCurrent: true,
@@ -691,6 +695,8 @@ describe("owner tasks", () => {
       "volunteerMinorsTexts",
       "volunteersListNotice",
       "gmailFallbackNotice",
+      "adMeasurementNotice",
+      "siteVisitsNotice",
       "volunteerAgreement",
       "volunteerRoleChoicesAgreement",
       // §984: the raffle's rules and its notice, shown done while both are in force.
@@ -788,6 +794,36 @@ describe("owner tasks", () => {
       expect(Object.keys(item.broken).sort()).toEqual(["few", "one", "other"]);
       expect(Object.keys(item.todo).sort()).toEqual(["few", "one", "other"]);
       expect(item.how.length).toBeGreaterThan(0);
+    }
+  });
+
+  /** §1111 — the Google Ads banner waits on a notice that names `{{adMeasurement}}`; open while the tag is set, absent with neither. */
+  it("keeps the Google Ads notice row open while the tag is set and the notice in force is silent, and says what to approve and why", () => {
+    expect(stateOf({ ...LAUNCHED, adMeasurementDescribed: false }, "adMeasurementNotice")).toBe("open");
+    expect(stateOf(LAUNCHED, "adMeasurementNotice")).toBe("done");
+    expect(stateOf({ ...LAUNCHED, adTagConfigured: false }, "adMeasurementNotice")).toBe("done");
+    expect(ownerTasks({ ...LAUNCHED, adTagConfigured: false, adMeasurementDescribed: false }).some((task) => task.id === "adMeasurementNotice")).toBe(false);
+    expect(ownerTasks({ ...LAUNCHED, adMeasurementDescribed: false }).find((task) => task.id === "adMeasurementNotice")).toMatchObject({ owner: "club", kind: "text" });
+    for (const catalogue of [ro, en]) {
+      const item = catalogue.Admin.tasks.items.adMeasurementNotice;
+      expect(item.title && item.todo && item.done && item.how.length > 0).toBeTruthy();
+      expect(item.how.join("\n")).toContain("/admin/legal");
+      expect(item.how.join("\n")).toContain("Google Ad Grants");
+    }
+  });
+
+  /** §1126 — the counting of visits waits on a notice that names `{{siteVisits}}`; open while the resource is set, absent with neither. */
+  it("keeps the visits' notice row open while Application Insights is set and the notice in force is silent, and says what to approve and why", () => {
+    expect(stateOf({ ...LAUNCHED, siteVisitsDescribed: false }, "siteVisitsNotice")).toBe("open");
+    expect(stateOf(LAUNCHED, "siteVisitsNotice")).toBe("done");
+    expect(stateOf({ ...LAUNCHED, siteVisitsConfigured: false }, "siteVisitsNotice")).toBe("done");
+    expect(ownerTasks({ ...LAUNCHED, siteVisitsConfigured: false, siteVisitsDescribed: false }).some((task) => task.id === "siteVisitsNotice")).toBe(false);
+    expect(ownerTasks({ ...LAUNCHED, siteVisitsDescribed: false }).find((task) => task.id === "siteVisitsNotice")).toMatchObject({ owner: "club", kind: "text" });
+    for (const catalogue of [ro, en]) {
+      const item = catalogue.Admin.tasks.items.siteVisitsNotice;
+      expect(item.title && item.todo && item.done && item.how.length > 0).toBeTruthy();
+      expect(item.how.join("\n")).toContain("/admin/legal");
+      expect(item.how.join("\n")).toContain("Microsoft");
     }
   });
 
@@ -1041,6 +1077,14 @@ describe("BR-REQ-090-07 criterion 12 — the database limit row (§335)", () => 
     // The default sentence pair otherwise: `done`'s own text, and `todo` while it is open.
     expect(limitsRow({ quotaCuHours: 100, usedCuHours: 12.34 })?.text).toBeUndefined();
     expect(limitsRow(null)?.text).toBeUndefined();
+  });
+
+  it("§1149 is no one's task where the site runs on Azure, and neither are Vercel's figures: the credit pays for both", () => {
+    const ids = (input: OwnerTaskInputs) => ownerTasks(input).map((task) => task.id);
+    // As the live site stands: no key of either, which elsewhere is two rows still owed.
+    const owed = { ...LAUNCHED, neonQuota: null, vercelUsageConfigured: false };
+    expect(ids(owed)).toEqual(expect.arrayContaining(["neonLimits", "vercelUsage"]));
+    expect(ids({ ...owed, onAzure: true })).toEqual(ids(owed).filter((id) => id !== "neonLimits" && id !== "vercelUsage"));
   });
 
   it("never blocks a registration, whatever the spend", () => {

@@ -52,7 +52,7 @@ describe("§447 the last good copy while the database rests for the month", () =
     await readWithLastGood("events:ro", async () => ["old"], TAKEN);
     await expect(
       readWithLastGood("events:ro", () => Promise.reject(SUSPENDED), hoursLater(SNAPSHOT_MAX_AGE_WHILE_RESTING_HOURS + 1)),
-    ).rejects.toThrow(SUSPENDED);
+    ).rejects.toThrow("NEXT_REDIRECT");
   });
 
   it("keeps §281's twelve hours for an outage that is not the month's limit, and says no end", async () => {
@@ -61,7 +61,7 @@ describe("§447 the last good copy while the database rests for the month", () =
 
     const within = await readWithLastGood("events:ro", () => Promise.reject(away), hoursLater(SNAPSHOT_MAX_AGE_HOURS - 1));
     expect(within.restingUntil).toBeNull();
-    await expect(readWithLastGood("events:ro", () => Promise.reject(away), hoursLater(SNAPSHOT_MAX_AGE_HOURS + 1))).rejects.toThrow(away);
+    await expect(readWithLastGood("events:ro", () => Promise.reject(away), hoursLater(SNAPSHOT_MAX_AGE_HOURS + 1))).rejects.toThrow("NEXT_REDIRECT");
   });
 
   it("does not ask Neon about a query that is wrong — only about a database that is away", async () => {

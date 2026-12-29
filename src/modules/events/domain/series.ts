@@ -156,6 +156,8 @@ export function usualOf(
 
 export type EditionDifference =
   | { kind: "cancelled" }
+  // «Înlocuit de» (§1094): cancelled, with the event held in its place — its title and address in the page's language.
+  | { kind: "replaced"; title: string; slug: string }
   | { kind: "special" }
   | { kind: "moved"; place: string }
   | { kind: "retimed"; time: string }
@@ -170,10 +172,22 @@ export type EditionDifference =
  * having to infer it — then the place, then the hour.
  */
 export function editionDifference(
-  member: { startsAt: Date; timezone: string; locationName: string | null; mapUrl?: string | null; eventStatus: string; isSpecial: boolean },
+  member: {
+    startsAt: Date;
+    timezone: string;
+    locationName: string | null;
+    mapUrl?: string | null;
+    eventStatus: string;
+    isSpecial: boolean;
+    /** «Înlocuit de» (§1094): the public read's, null unless the event it names is published in this language. */
+    replacedByTitle?: string | null;
+    replacedBySlug?: string | null;
+  },
   usual: Usual,
 ): EditionDifference {
-  if (member.eventStatus === "CANCELLED") return { kind: "cancelled" };
+  if (member.eventStatus === "CANCELLED") {
+    return member.replacedByTitle && member.replacedBySlug ? { kind: "replaced", title: member.replacedByTitle, slug: member.replacedBySlug } : { kind: "cancelled" };
+  }
   if (member.isSpecial) return { kind: "special" };
   // The same place read, not the same string (§367): the mark names the date's place as it is written.
   if (member.locationName && usual.place && !isAtPlace(member, usual.place)) return { kind: "moved", place: member.locationName };

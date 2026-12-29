@@ -20,6 +20,7 @@ import {
   setCover,
   transitionAlbum,
 } from "@/modules/content/gallery/service";
+import { seriesKey } from "@/modules/events/domain/series";
 import { getStorage, objectKey, readLocalObject } from "@/modules/media/storage";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
@@ -165,17 +166,34 @@ describe("BR-REQ-054-01 the photo gallery", () => {
 
     // A draft event is never named on the public list, only a published one.
     const draftListed = await listPublishedAlbums(db, "ro");
-    expect(draftListed.map((album) => [album.title, album.eventTitle])).toEqual([
-      ["Poze de grup", null],
-      ["Crosul aniversar 2026", null],
+    expect(draftListed.map((album) => [album.title, album.eventTitle, album.eventSeries])).toEqual([
+      ["Poze de grup", null, null],
+      ["Crosul aniversar 2026", null, null],
     ]);
 
     await db.update(events).set({ editorialStatus: "PUBLISHED", publishedAt: new Date() }).where(eq(events.id, event.id));
     const listed = await listPublishedAlbums(db, "en");
-    expect(listed.map((album) => [album.id, album.eventTitle])).toEqual([
-      [freeAlbum.id, null],
-      [eventAlbum.id, "The Poiana cross"],
+    // Its series is the listing's, by the type and the title in the page's language (§113, §1144).
+    expect(listed.map((album) => [album.id, album.eventTitle, album.eventSeries])).toEqual([
+      [freeAlbum.id, null, null],
+      [eventAlbum.id, "The Poiana cross", seriesKey({ type: "RACE", title: "The Poiana cross" })],
     ]);
+
+    // The dates of its repetition, one that goes by another title included (§1158); a free album has none.
+    const [moved] = await db
+      .insert(events)
+      .values({ type: "RACE", startsAt: new Date("2026-10-18T06:00:00Z"), locationName: "Cetate", repeatOf: event.id })
+      .returning();
+    const dated = await listPublishedAlbums(db, "ro");
+    expect(dated[0].eventDates).toBeNull();
+    expect([...(dated[1].eventDates ?? [])].sort()).toEqual([event.id, moved.id].sort());
+    // The same from an album linked to a later date.
+    await db.update(eventTranslations).set({ eventId: moved.id }).where(eq(eventTranslations.eventId, event.id));
+    await db.update(events).set({ editorialStatus: "PUBLISHED", publishedAt: new Date() }).where(eq(events.id, moved.id));
+    await db.update(galleryAlbums).set({ eventId: moved.id }).where(eq(galleryAlbums.id, eventAlbum.id));
+    expect([...((await listPublishedAlbums(db, "ro"))[1].eventDates ?? [])].sort()).toEqual([event.id, moved.id].sort());
+    await db.update(galleryAlbums).set({ eventId: event.id }).where(eq(galleryAlbums.id, eventAlbum.id));
+    await db.update(eventTranslations).set({ eventId: event.id }).where(eq(eventTranslations.eventId, moved.id));
 
     // The backoffice sorts both into their groups, a draft event's album included.
     const admin = await listAlbumsForAdmin(db, "ro");

@@ -60,10 +60,10 @@ function reasons(
   return { current: { ...none, vercel: "unconfigured", ...patch.current }, lastMonth: { ...none, ...patch.lastMonth }, deeplCredit: patch.deeplCredit ?? "unconfigured" };
 }
 
-async function render(locale: "ro" | "en", input: MonthCostFacts, why: MonthCostReasons = reasons()) {
+async function render(locale: "ro" | "en", input: MonthCostFacts, why: MonthCostReasons = reasons(), azureApart?: boolean) {
   state.locale = locale;
   const lines = monthCosts(input);
-  const element = await MonthCostsPanel({ locale, lines, totals: monthTotals(lines), reasons: why, deeplConfigured: false });
+  const element = await MonthCostsPanel({ locale, lines, totals: monthTotals(lines), reasons: why, deeplConfigured: false, azureApart });
   return renderToStaticMarkup(element as ReactElement);
 }
 
@@ -137,10 +137,19 @@ describe("BR-REQ-090-07 «Luna aceasta» on Costuri", () => {
     expect(words).toContain("0,00 USD · 500 e-mailuri");
   });
 
+  it("says that Azure is not in the total where the page shows its credit, and nothing of it anywhere else (§1136)", async () => {
+    const apart = await render("ro", facts(), reasons(), true);
+    expect(text(apart)).toContain("Azure nu e în suma asta: îl vezi mai sus.");
+    expect(text(await render("en", facts(), reasons(), true))).toContain("Azure is not in this sum: it is shown above.");
+    expect(await render("ro", facts())).not.toContain("month-costs-azure-apart");
+    // The total itself is the same money.
+    expect(text(apart)).toContain("Luna aceasta: 1,03 € până acum · estimare la sfârșitul lunii: 12,82 € + TVA");
+  });
+
   it("prints a dash for last month when a line that bills kept nothing, naming the line and why", async () => {
     const html = await render("ro", facts({ lastMonth: { neonCuHours: null, mailgunSent: 500 } }), reasons({ lastMonth: { neon: "HTTP 403" } }));
     const words = text(html);
-    expect(words).toContain("Luna trecută: — (Baza de date — Neon fără cifră).");
+    expect(words).toContain("Luna trecută: — (Bază de date — Neon fără cifră).");
     expect(words).toContain("— Neon păstrează istoricul doar pentru o cheie de organizație; cheia pe proiect e refuzată (HTTP 403).");
   });
 

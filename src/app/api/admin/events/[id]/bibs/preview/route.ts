@@ -18,6 +18,7 @@ import { raceNumberOf } from "@/modules/registrations/domain/race-number";
 import { canWorkTheDesk } from "@/modules/staff-identity/domain/roles";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
+import { drawnInTurn } from "@/shared/drawn-in-turn";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
 import { CLUB_NAME } from "@/theme/brand";
@@ -121,7 +122,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       draws nobody, so the gate stays the one every staff role passes.
     */
     const elite = url.searchParams.get("elite") === "1" ? { name: SAMPLE_NAME, bibNumber: sampleNumber } : undefined;
-    const image = await renderBibImage({
+    const image = await drawnInTurn(async () => renderBibImage({
       bibNumber: sampleNumber,
       ...(elite ? { elite } : {}),
       // `blank=1` draws a desk spare (§444): the empty line the name is written on at the desk.
@@ -141,7 +142,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       // The pictures read here (§560): `next/og` cannot read the stored WebP, and their size makes
       // the unsaved crop exact — the same rule the sheet prints with.
       pictures: await imagePictures(drawn, member),
-    });
+    }));
     // The design is in the address, so a browser cache would be correct — but the event's
     // title and date are not, and a preview that lags a save is a preview of the wrong thing.
     image.headers.set("Cache-Control", "private, no-store");
@@ -176,10 +177,11 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     only as the design ticks — and never the members' design, which the rule says too.
   */
   const member = printsMemberBib({ offered: event.design.member.enabled, declared: row.clubMemberDeclared, elite: row.elite });
-  const image = await renderBibImage({
-    bibNumber: row.bibNumber,
+  const { bibNumber } = row;
+  const image = await drawnInTurn(async () => renderBibImage({
+    bibNumber,
     registeredName: row.registeredName,
-    ...(row.elite ? { elite: { name: eliteBibName(row), bibNumber: row.bibNumber } } : {}),
+    ...(row.elite ? { elite: { name: eliteBibName(row), bibNumber } } : {}),
     member,
     ...(member ? { memberLabelDefault: await memberLabelDefault() } : {}),
     eventTitle: event.title,
@@ -192,7 +194,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     design: event.design,
     pictures: await imagePictures(event.design, member),
     ...(await loadBibExtras(await withBibCheckpoints(db, id, event, event.design), event.design, locale)),
-  });
+  }));
   /*
     A number and a name change rarely; the browser may keep the picture for an hour. Whether it is a
     member's bib changes with the tick (a «Modifică datele» correction, §972) or the design's switch, so

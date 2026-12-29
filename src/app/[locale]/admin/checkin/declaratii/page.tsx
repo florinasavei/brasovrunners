@@ -224,6 +224,12 @@ export default async function RaceDayDeclarationsPage({ params, searchParams }: 
       <Typography variant="body2" color="text.secondary">
         {t("raceDay.declarations.intro")}
       </Typography>
+      {/* One event's here; the club's, whatever the event, in the menu's «Declarații» (§1154), for the same readers. */}
+      <Box>
+        <GlyphButton icon="goTo" href={getPathname({ locale, href: "/admin/legal/declaratii" })} variant="text" size="small" sx={TAP_TARGET} data-testid="race-day-declarations-all">
+          {t("signedDeclarations.fromRaceDay")}
+        </GlyphButton>
+      </Box>
 
       {options.length === 0 || !event ? (
         <Alert severity="warning">{t("desk.noEvents")}</Alert>

@@ -3,9 +3,15 @@
 Source material for the club's visual identity. Nothing here is served to the web — that is
 `public/brand/`, and the tokens that point at it are `src/theme/brand.ts`.
 
+**The club's logo since 2026-12-10 is «V2»** — two runners over Tâmpa, the trail B · V · R, the name BRAȘOV RUNNERS
+drawn for the club, in `#0039ca`, which is the club's colour too (§1098). Its sources are the drawing alone, straight in
+`public/brand/` (`logo*.svg`: the whole logo and the emblem, each blue, white and white on blue); `yarn brand:assets`
+makes every raster and the «PR Kit» from them. The files below are the first logo, «V1», kept as history; its kit is
+frozen in `public/brand/kit-v1/`.
+
 | File | What it is |
 | --- | --- |
-| `logo-blue-source.svg` | The club's logo as supplied, untouched |
+| `logo-blue-source.svg` | «V1», the club's first logo as supplied, untouched |
 | `logo-white-source.svg` | The same, in white, for dark backgrounds |
 | `logo-original.pdf` | The original the SVGs were exported from |
 | `tricou-bvr.jpg` | The club kit, photographed. Recompressed to 900px / 64kB |
@@ -88,13 +94,14 @@ Two blues exist and they are not the same colour.
 
 | Source | Value | How it was obtained |
 | --- | --- | --- |
-| The logo file | `#0000ff` | Every path in the supplied SVG computes to this |
+| The first logo's file («V1») | `#0000ff` | Every path in the supplied SVG computes to this |
+| The logo «V2» | `#0039ca` | The approved drawing's one blue; the club's primary since §1098 |
 | The kit | `#0d1c3d` – `#1b2843` | Sampled from `tricou-bvr.jpg` |
 
 Lighting does not explain the gap: pure blue has no red or green channel at all, and the
 garment samples have plenty of both. `src/theme/brand.ts` uses the logo's value, on the
-grounds that it is the only one *stated* rather than photographed. **The club should decide
-which is the brand blue**, and the printer's file is where the answer is.
+grounds that it is the only one *stated* rather than photographed — `#0039ca`, the logo
+«V2»'s, since §1098.
 
 The kit's gradient, sampled down the shirt front, runs:
 
@@ -108,8 +115,8 @@ is a proposal rather than a measurement until the print file is available.
 
 ## Open questions for the club
 
-1. Which blue is the brand blue — the logo's or the kit's?
+1. Which blue is the brand blue — the logo's or the kit's? (The logo's: `#0039ca` since §1098.)
 2. Can we have the printer's file, for the gradient's real values?
 3. May we use Facón on the website? (Email the designer; see above.)
 4. The logo's wordmark reads BRASOV while the club's name is Brașov. The site sets the name as
-   live text beside the mark so it is spelled correctly; is a corrected wordmark wanted?
+   live text beside the mark so it is spelled correctly; is a corrected wordmark wanted? («V2» writes BRAȘOV, §1098.)

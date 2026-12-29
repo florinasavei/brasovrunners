@@ -1,6 +1,9 @@
 import { env } from "@/shared/config/env";
+import { bareRegistrationNumber, CLUB_FOUNDED_ON, CLUB_FOUNDER_NAME, CLUB_PRESIDENT_NAME, clubFactsFromEnv } from "@/modules/legal-documents/templates/club-facts";
+import { CLUB_SHORT_NAME } from "@/theme/brand";
 import { coHostDescription, primaryCoHostLink, readCoHosts } from "./domain/co-hosts";
 import { effectiveMinimumAge } from "@/modules/registrations/domain/age";
+import { staticRouteUrl } from "@/modules/seo/alternates";
 import { forecastPlace } from "@/modules/weather/domain/place";
 import { CLUB_LOCALITY, HOME_COUNTRY } from "./domain/place";
 import type { PublicEvent } from "./repository";
@@ -27,9 +30,10 @@ export function clubId(): string {
  * hostname under `src/`) and is **omitted entirely when nothing is configured** — an empty array
  * is a claim that the club has no profiles, and a guessed URL actively misinforms.
  *
- * Still missing for the criterion: `logo`, which needs an absolute URL to a raster the club has
- * approved for the purpose. The SVG in `public/brand/` is not one — search engines want a
- * bitmap of a stated size — and producing one is the club's call, not this file's.
+ * `logo` is `src/app/apple-icon.png` — the club's emblem on white at 180 pixels, drawn by
+ * `yarn brand:assets` from the club's own file — served at the root by Next's file convention.
+ * A search engine wants a bitmap of at least 112 pixels that reads on white, never the SVG; the
+ * owner asked for it on 2026-12-11.
  *
  * `url` is the listing in the reader's language — the club's front page — and never the bare
  * `APP_BASE_URL`: the root redirects twice (to `/ro`, then to the listing), and a structured
@@ -46,11 +50,57 @@ export function sportsOrganizationJsonLd(name: string, url: string) {
     "@type": "SportsOrganization",
     "@id": clubId(),
     name,
+    alternateName: CLUB_SHORT_NAME,
+    ...associationFacts(),
     url,
+    logo: `${env.APP_BASE_URL}/apple-icon.png`,
     sport: "Running",
     areaServed: { "@type": "City", name: CLUB_LOCALITY },
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
+}
+
+/**
+ * The site's own name, which a search engine prints above every result (BR-REQ-052-02 criterion 1; §1147): without this block
+ * Google wrote the bare domain there. It reads the block on the home page alone, at the domain's root, and follows the root's
+ * redirect — so the page the root leads to carries it: the listing, or the home page while «Pagina principală» is on.
+ *
+ * `url` is therefore the bare root, as Google asks for a site's name, and not the listing as the club's block above. The other
+ * names are what it may fall back to, in this order: the club's short name, then the domain.
+ */
+export function webSiteJsonLd(name: string) {
+  const root = new URL("/", env.APP_BASE_URL);
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${env.APP_BASE_URL}/#website`,
+    name,
+    alternateName: [CLUB_SHORT_NAME, root.hostname],
+    url: root.href,
+    publisher: { "@id": clubId() },
+  };
+}
+
+/**
+ * The association behind the club, as a search engine or an assistant reads it (§1062; the owner, 2026-12-02: «vreau să
+ * antrenez AI-ul ca să zică exact despre BVR și asociația sportivă»): its legal name and CIF from the variables the identity
+ * line reads (`CLUB_LEGAL_NAME`, `CLUB_REGISTRATION_NUMBER`, §565), the day it was founded, who founded the club and its
+ * president from `club/legal.json` (§1060, §1061, §1062). Each one only while it is set: a fork, CI or a fresh checkout claims none.
+ */
+function associationFacts() {
+  const facts = clubFactsFromEnv(env);
+  return {
+    ...(facts.legalName ? { legalName: facts.legalName } : {}),
+    ...(facts.registrationNumber ? { taxID: bareRegistrationNumber(facts.registrationNumber) } : {}),
+    ...(CLUB_FOUNDED_ON ? { foundingDate: CLUB_FOUNDED_ON.toISOString().slice(0, 10) } : {}),
+    ...(CLUB_FOUNDER_NAME ? { founder: person(CLUB_FOUNDER_NAME) } : {}),
+    ...(CLUB_PRESIDENT_NAME ? { member: { "@type": "OrganizationRole", roleName: "President", member: person(CLUB_PRESIDENT_NAME) } } : {}),
+  };
+}
+
+/** A person of the club's, with one `@id` per name, so a founder who is also the president is one person (§1062). */
+function person(name: string) {
+  return { "@type": "Person", "@id": `${env.APP_BASE_URL}/#person-${encodeURIComponent(name.toLowerCase().replace(/\s+/g, "-"))}`, name };
 }
 
 const EVENT_STATUS_URL = {
@@ -103,6 +153,11 @@ export function toOffsetIsoString(date: Date, timeZone: string): string {
   return `${local}${offset}`;
 }
 
+/** The club as an event names it: its one `@id`, its name, and its listing's address when the page's language is known. */
+function clubEntry(organizationName: string, locale?: "ro" | "en") {
+  return { "@type": "SportsOrganization", "@id": clubId(), name: organizationName, ...(locale ? { url: staticRouteUrl(env.APP_BASE_URL, "/events", locale) } : {}) };
+}
+
 /**
  * The club, then the partners (§168): schema.org takes one organizer or several, and the
  * order is what says who holds the event. The club's entry is the same `@id` every event
@@ -111,9 +166,12 @@ export function toOffsetIsoString(date: Date, timeZone: string): string {
  * its first link if it named no site — and, on a page whose language is known, the partnership's
  * `description` in that language (§352), by the same both-or-neither reading the page's own card
  * uses (`coHostDescription`): the block never says in English what only the Romanian page says.
+ *
+ * The club's entry names its `url` too — the listing in the page's language, the address its own
+ * block names (§342) — which Google's event result reported missing (Search Console, 2026-12-13).
  */
 function organizers(event: PublicEvent, organizationName: string, locale?: "ro" | "en") {
-  const club = { "@type": "SportsOrganization", "@id": clubId(), name: organizationName };
+  const club = clubEntry(organizationName, locale);
   const coHosts = readCoHosts(event);
   if (coHosts.length === 0) return club;
   return [
@@ -257,6 +315,12 @@ export function sportsEventJsonLd(
     // first, the partners in the club's own order. A bare object when the club hosts alone,
     // because `organizer` is one value there and an array of one reads as a list of one.
     organizer: organizers(event, organizationName, locale),
+    /*
+      Who runs it: the club — its runners are the people on the line. Google's event result asks for
+      a `performer` and reported it missing (Search Console, 2026-12-13); no participant is ever
+      named here (criterion 6), only the club's own entry.
+    */
+    performer: clubEntry(organizationName, locale),
     ...costJsonLd(event, url),
     location: eventPlace(event),
     sport: "Running",

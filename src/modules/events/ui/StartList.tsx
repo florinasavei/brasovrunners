@@ -40,7 +40,7 @@ const NO_NUMBER = "—";
  *
  * A native disclosure, closed, with the count in its summary: a page whose middle is a
  * list of names reads like a list of names, and the event page is about the event. **The same fold as
- * «Condiții de participare» and the «Confirmă prezența (opțional)» card** (§498, §812; the owner, 2026-10-19: «Cine vine
+ * «Condiții de participare» and the «Confirmă prezența» card** (§498, §812; the owner, 2026-10-19: «Cine vine
  * collapsed»): **drawn right under the registration card since §825** (the owner, 2026-10-19: «„Cine vine" trebuie să fie mai vizibil. Că inițial am citit
  * în „zig-zag" și am sărit peste secțiune» — it stood under «Condiții de participare», near the bottom), where a turn-up event's
  * «Cine vine (N)» fold stands too, and the facts' line «N vin · vezi cine» links its bar. Its bar is a real `h2` in the `<summary>`, «Cine vine (N)» on its line (just «Cine

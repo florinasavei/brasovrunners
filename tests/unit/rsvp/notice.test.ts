@@ -22,7 +22,7 @@ describe("§811 {{rsvp}} is a merge field, the notice's switch, and the button's
     expect(MERGE_FIELDS).toContain(RSVP_MERGE_FIELD);
     expect(rsvpClause("ro")).toBe(`„${ro.Event.rsvp.submit}”`);
     expect(rsvpClause("en")).toBe(`“${en.Event.rsvp.submit}”`);
-    expect(mergeText("Răspunsul {{rsvp}} apare", rsvpMergeValues("ro"))).toBe("Răspunsul „Vin!” apare");
+    expect(mergeText("Răspunsul {{rsvp}} apare", rsvpMergeValues("ro"))).toBe("Răspunsul „Vin și eu!” apare");
     expect(mergeText("The {{rsvp}} answer", rsvpMergeValues("en"))).toBe("The “I'm coming!” answer");
   });
 

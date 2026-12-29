@@ -13,7 +13,7 @@ application never needs these: the literal check reads them, nothing under `src/
 should not receive. One guard word, the safety form's name, is also `safetyProgramme` there: a
 public form's name, which the contact page prints anyway — the list as a whole never ships.
 
-`infra.json` is the names the club's tooling holds, read by the scripts and the release workflow and by
+`infra.json` is the names the club's tooling holds, read by the scripts, the release workflow and `infra/`, and by
 nothing under `src/` (`tests/unit/club/import-surface.test.ts`; `DECISIONS.md` §886):
 
 - `domainLabels` — the labels of the club's own hostname (`<label>.<tld>`). `yarn docs:check` builds
@@ -21,11 +21,15 @@ nothing under `src/` (`tests/unit/club/import-surface.test.ts`; `DECISIONS.md` �
   required, so a bare repository name does not match.
 - `vercelProjects` — the Vercel project of each environment, `qa` and `production`, which
   `yarn domain:bind` addresses by name.
+- `githubSubject` — what GitHub writes before `:environment:` in the statement it signs for this repository
+  (`gh api repos/<owner>/<repository>/actions/oidc/customization/sub`, `sub_claim_prefix`), by which Azure knows
+  that a release is the club's own (`infra/site.bicep`).
 - `releaseAuthor` — the name on the release workflow's commits (`.github/workflows/release.yml`);
   without the file, the repository's name.
 
 The release archive's and the ship times file's names come from `club.json`'s `slug`, the idle and
-backstop clocks from `place.timeZone`. The local database, its role, the container and the package
+backstop clocks from `place.timeZone`. Every name on Azure comes from `slug` too, and the databases' administrator from
+`shortName` (`infra/environment.bicep`): changed on a club that runs, `yarn infra` would make a second, billed site beside the first. The local database, its role, the container and the package
 name keep the old spelling (renaming wipes local volumes).
 
 How it reaches the code:
@@ -67,7 +71,11 @@ How it reaches the code:
   (`tests/unit/club/import-surface.test.ts`). `"layers": []` draws nothing.
 - **The logo**: `logo` in `club.json` gives the lockup's proportions, and every place that sized it by hand —
   the race number, the badge, the bib designer, the two PDFs — reads them (`brand.ts#LOGO_RATIO`, rounded to
-  three decimals, and `LOGO_HEIGHT_SHARE`). A squarer lockup stands inside the race number's band. The files are
+  three decimals, and `LOGO_HEIGHT_SHARE`). A squarer lockup stands inside the race number's band. The lockup's
+  optional `ink` is where its drawing lies inside `viewBox`, the clear space around it left out: the site header
+  shows that much, so its height goes to the drawing (§1103), and a test checks it against the file's pixels. The emblem's
+  optional `icon` is the small icons' drawing — the tab's `icon.svg` and `favicon.ico`, the phone's `apple-icon.png`: the
+  file without the groups whose ids `hides` names, in the square `viewBox`. The files are
   `public/brand/logo.svg` and its siblings; after changing one, or the palette, run `yarn brand:assets`, which
   redraws the rasters the PDFs and the emails use and writes `assets.lock.json` — each source's sha256 and the
   colours. A test fails with «run yarn brand:assets» while the lock and the sources disagree.
@@ -96,6 +104,32 @@ read, so "start from the platform's text", the one press, the seed and the templ
 | `mailbox.company` | `<FIRMA CĂSUȚEI CLUBULUI>` / `<THE CLUB'S MAILBOX COMPANY>` | The company alone, among those that may access data from the US |
 | `photoChannels` | `<UNDE PUBLICĂ CLUBUL FOTOGRAFII>` / `<WHERE THE CLUB PUBLISHES PHOTOGRAPHS>` | The platforms the club publishes photographs on, named one by one |
 | `prizeMoney` | `<PREMIILE ÎN BANI>` / `<PRIZE MONEY>` | The terms' sentence on prize money |
+| `president` | `<PREȘEDINTELE ASOCIAȚIEI>` / `<THE ASSOCIATION'S PRESIDENT>` | Who represents the association, in the terms' §1; also the identity line's «Președinte asociație» while the card's box is empty (§1060) |
+| `identity` | `<IDENTITATEA CLUBULUI>` / `<THE CLUB'S IDENTITY>` | The terms' §7 sentence: the club's name, its short name and its signs are the association's (§1060) |
+
+Beside the clauses, read by the site and not by a legal text: `foundedOn` (`YYYY-MM-DD`, the identity line's
+«înființată», §1061), `founder` (the structured data's `founder`, `robots.txt`'s comments and `/llms.txt`) and
+`about` — the club's own paragraph about itself, opening `/llms.txt`, its `{legalName}` and `{cif}` filled from the
+environment so this file never carries them (§1062) — `strava`, the club's words after its club on Strava in «Despre noi»'s
+facts (who runs it; `ro` and `en`, or neither, §1063) — and `origins`, how the club began: each step a day (`on`,
+`YYYY-MM-DD`), the public page that shows it (`url`, `https://` only; left out for a step no public page shows, which is
+then shown without a link), what it was (`ro` and `en`; the words may name the association's `{legalName}` and `{cif}`, filled
+from the environment as `about`'s are, and the site's `{domain}` — in the words and in the `url`: the host of
+`PRODUCTION_SITE_URL`, else of `APP_BASE_URL`, without its `www.`, so no file but `SETUP.md` §26 writes it (§1079) — and a step
+naming one that is unset is left out, in both languages, §1068); a milestone —
+the association's founding — says `"landmark": true`, and the timeline writes it bold from its day to its end (§1069). No quote
+under a step since §1078: the timeline is short lines under each year's heading, the day and the words, no site's name after. They are only the first text of «Despre noi»'s section
+«Cronologie» («Cum a început» until §1068), oldest first, on a page never saved with sections (§1063, §1065): from the page's first save the steps are the club's
+words, kept on the page and changed in `/admin/pages/about`, and this file is no longer read for them; `/llms.txt` does not
+list them. A step with a hole is left out, and a test fails on it. `press`, the group in the press, is a list of events
+written as `events`' categories are (§1075): each event a title (`ro` and `en`) over its `steps`, an article a step whose words
+are the publication's name alone (§1071, §1078); it seeds the section «În presă» after «Evenimente importante» (§1069), one list,
+each event its title in bold over one line of its sources — the publication linked, its day, « · » between them (§1078).
+A step that links a page may give that page's own `title`, verbatim: the link is then on the title alone — in place
+where the step's words name it, quoted the same way (`„…”` in `ro`, `“…”` in `en`) or else bare, as «(WHOIS)» (§1079), else
+after them, quoted (§1070, §1078). `events`, the group's notable events, is a list of categories — each a title (`ro` and `en`) over its
+`steps`, written as `origins`' are — and seeds «Evenimente importante», between «Cronologie» and «În presă»: a heading per
+category, its steps under it (§1070).
 
 The safety form's name in the notice (`<NUMELE FORMULARULUI DE SIGURANȚĂ>` / `<THE SAFETY FORM'S NAME>`)
 is `club.json`'s `safetyProgramme`. A key left out — or written in one language — keeps its placeholder:

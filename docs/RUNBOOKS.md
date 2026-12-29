@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V5.23-2026-11-24`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V6.22-2026-12-29`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -13,7 +13,12 @@
 | [Legal document version](#legal-document-version) | Whenever an approved privacy, terms, or declaration version changes |
 | [Deploy a release](#deploy-a-release) | Every merge to `qa`, and every promotion to `main` |
 | [Release from the phone](#release-from-the-phone) | A release with the PC off — the owner on holiday, GitHub's app in hand |
+| [A health check, and the small fixes it finds](#a-health-check-and-the-small-fixes-it-finds) | The owner says «health check», or asks for the site to be faster or steadier: one session does all of it and reports once |
 | [Copy an event from production to QA and back](#copy-an-event-from-production-to-qa-and-back) | A change to a live event is to be tried and approved on QA first, then brought back |
+| [The database does not answer](#the-database-does-not-answer) | The deep health or an email from Azure says so; kept pages still show, and whatever is made for one person fails |
+| [Restoring production's database](#restoring-productions-database) | Rows were deleted or changed by mistake, and the audit trail cannot put them back |
+| [The live site on Azure, and the way back](#the-live-site-on-azure-and-the-way-back) | Azure does not answer and the site has to come from Vercel again; or a page here says «Vercel» about what visitors see |
+| [An email about the Azure credit](#an-email-about-the-azure-credit) | An email tagged `[sistem]` says that the credit expires, ends, or does not cover something |
 | [The domain stops answering](#the-domain-stops-answering) | The site, the backoffice and QA «cannot be found» at once; the monitor on the public name is red |
 | [The raffle on race day: drawing the winner](#the-raffle-on-race-day-drawing-the-winner) | An event's raffle is drawn: the numbers, the file for random.org, the winner by number |
 | [Google Calendar will not add the calendar again](#google-calendar-will-not-add-the-calendar-again) | Somebody removed or hid the club's calendar, or deleted an event, and the site's buttons now do nothing |
@@ -93,11 +98,14 @@ And these, which differ:
 | | QA | Production |
 | --- | --- | --- |
 | Development Mode | **on** — only so `http://localhost` is accepted | **off** |
-| Redirect URIs | `https://qa.<domain>/api/auth/callback/zitadel`, `https://<the qa provider host>/api/auth/callback/zitadel`, `http://localhost:47821/api/auth/callback/zitadel` | `https://<domain>/api/auth/callback/zitadel`, `https://<the production provider host>/api/auth/callback/zitadel` |
-| Post Logout URIs | `https://qa.<domain>`, `https://<the qa provider host>` | `https://<domain>`, `https://<the production provider host>` |
+| Redirect URIs | `https://qa.<domain>/api/auth/callback/zitadel`, `https://<the qa app>.azurewebsites.net/api/auth/callback/zitadel`, `https://<the qa provider host>/api/auth/callback/zitadel`, `http://localhost:47821/api/auth/callback/zitadel` | `https://<domain>/api/auth/callback/zitadel`, `https://<the production app>.azurewebsites.net/api/auth/callback/zitadel`, `https://<the production provider host>/api/auth/callback/zitadel` |
+| Post Logout URIs | `https://qa.<domain>`, `https://<the qa app>.azurewebsites.net`, `https://<the qa provider host>` | `https://<domain>`, `https://<the production app>.azurewebsites.net`, `https://<the production provider host>` |
 
-Keep the provider hostname in both lists alongside the club's domain. It is what still works when
-DNS has a bad day, and it is the host the smoke check and the scheduler call.
+Keep the hosts' own names in both lists alongside the club's domain: the server's on Azure, and
+Vercel's, the spare (`<the … provider host>` above). They are what still works when DNS has a bad day,
+and the first is the one the smoke check and the scheduler call. The team signs in at the server's own
+name as at the club's once the site has `AUTH_TRUST_HOST` in place of `AUTH_URL` (`DECISIONS.md` §1133;
+the order of that change: `SETUP.md` §51, 3).
 
 **The redirect URI must match what the application sends, character for character.** Add a new
 hostname to a Vercel project and you have created a second redirect URI that Zitadel has never
@@ -182,7 +190,8 @@ insert into staff_users (email, display_name, role)
 values ('<the administrator address>', '<their name>', 'SUPERADMIN');
 ```
 
-Run it in the Neon console's SQL Editor, against that environment's project. Every later
+Run it with `psql` against that environment's own database, at the address its site reads
+(`DATABASE_URL`); both are on Azure since December 2026. Every later
 colleague is invited from `/admin/staff` normally.
 
 ### Verifying, without guessing
@@ -313,7 +322,7 @@ do.
 - [ ] Create the DNS record the provider's domain screen asks for. Do not guess the record
       type; use what the screen shows.
 - [ ] Set `APP_BASE_URL=https://qa.<domain>` in the QA application environment and restart.
-- [ ] Staff authentication QA: add the new callback and post-logout URLs and the new allowed origin. Auth.js derives these from `APP_BASE_URL`, so this is a configuration change and not a provider one.
+- [ ] Staff authentication QA: add the new callback and post-logout URLs and the new allowed origin. Auth.js derives these from the address the sign-in was opened at (§1133), so this is a configuration change and not a provider one.
       Keep the old entries until step 4.
 - [ ] Verify HTTPS resolves and `/api/health` responds.
 - [ ] Verify staff login completes end to end.
@@ -345,7 +354,7 @@ do.
 - [ ] Set `APP_BASE_URL=https://<domain>` in the production application and restart.
 - [ ] The `www` to apex redirect exists — `yarn domain:bind` sets it on the host when it adds the
       apex; confirm with `curl -sI https://www.<domain>`, which answers 308 to the apex.
-- [ ] Staff authentication production: the same callback, post-logout and origin entries, derived from `APP_BASE_URL`.
+- [ ] Staff authentication production: the same callback, post-logout and origin entries, for the new address.
 
 ### Switching the canonical domain
 
@@ -437,9 +446,10 @@ one variable and two redirects.
 - [ ] Confirm production allows indexing and QA still does not.
 - [ ] Confirm runner profile pages still carry `noindex, nofollow` and are absent from the
       sitemap.
-- [ ] Remove the provider default hostnames from every allowlist.
-- [ ] Decide whether the default hostnames stay reachable. Recommended: no, otherwise they
-      are duplicate content.
+- [ ] Keep the hosts' own names on Zitadel's two lists (§ Staff sign-in), and remove them from every other allowlist.
+- [ ] Decide whether Vercel's default hostnames stay reachable. Recommended: no, otherwise they
+      are duplicate content. The server's own name on Azure stays: the jobs, the monitors and the
+      team's sign-in use it (§1133), and it tells search engines to keep nothing (§1127).
 - [ ] Submit the production sitemap to Search Console.
 
 ### Step 5 — Records
@@ -506,9 +516,10 @@ check is what makes deciding it wrong impossible to merge.
    yarn smoke https://<the QA hostname from SETUP.md §26>
    ```
 
-   `ok` is what you want. `degraded` immediately after a deploy is normal — the scheduled jobs
-   tick every five minutes and report as stale until the first one lands. Anything else, read
-   the report: it names which of the database, the schema and the jobs is unhappy.
+   `ok` is what you want, on Azure from the first minute: the jobs' silence is counted from the
+   server's start there (§1132). Anything else, read the report: it names which of the database,
+   the schema and the jobs is unhappy. A question nobody answers within fifteen seconds is put
+   three times before the site counts as out of reach.
 4. **If the schema is behind**, the smoke output says so and names the migration. It should no
    longer happen — the build waits — but a migration applied by hand to the wrong database
    would produce it. Run the migrate workflow for `qa` from the Actions tab, then redeploy.
@@ -560,8 +571,8 @@ It prints what it will do before it does it. `production` additionally requires 
   for a migration (`scripts/wait-for-migration.mjs`); it never applies one.
 - A drop shipped in the same release as the code change that made it possible.
 - A deployment finished without a smoke check. "The build went green" is not "the site works".
-- `yarn db:seed` against a deployed database: it deletes every event and translation before
-  re-seeding. Use `yarn db:seed:legal` for the sample legal documents alone.
+- `yarn db:seed` against a deployed database, a new copy's own excepted (`infra/README.md`): it deletes every
+  event and translation before re-seeding. Use `yarn db:seed:legal` for the sample legal documents alone.
 
 
 ---
@@ -593,12 +604,14 @@ carries a newer baseline than `qa`'s) ships as it is.
 
 ### Every release: the label
 
-1. GitHub app → the pull request → **Labels** → tick **ship**.
+1. GitHub app → the pull request → **Labels** → tick **ship**, as soon as the pull request is open: the
+   release runs every check itself, on the tree it lands, and stops on a red one.
 2. The run starts (**Actions** → **release**). It merges `qa` in, lands the entry as one commit
    pushed to the branch, then runs `yarn ship`: the pull request's checks on the landed tree, the
    merge into `qa`, `qa`'s run, the `qa → main` release PR (merged when GitHub's required checks and the house's four
    are green; a Vercel status is never waited on, §703), the production migration approved,
-   and production's `/api/health` reporting the new baseline. About an hour.
+   and production's `/api/health` reporting the new baseline. About half an hour (23 to 43 minutes,
+   fifteen releases of December 2026).
 3. It ends with a comment on the pull request: "Released BR-V2.NN…" or "The release stopped",
    followed, when ship itself stopped, by ship's reason. The run's **Summary** page says, in a
    table, each step's outcome and ship's minutes. The comment and the label's removal are made
@@ -613,7 +626,7 @@ one — its log says what production answers every two minutes, one of three lin
   certificate fails. It is not the release: follow § The domain stops answering.
 - **«production answers with BR-V2.64-…; waiting for BR-V2.65-…»** — the site is up and runs
   another build. At the end of a release that means the new deployment is slow or failed: open
-  Vercel → the production project → **Deployments** and look at the newest one.
+  Actions → **azure-site** and look at the run on `main`.
 - **«production answers but its body carries no baseline»** — something answers that is not the
   application: a parking or hold page, a proxy's error, an empty body. Treat it like no answer.
 
@@ -667,7 +680,7 @@ The run's **Summary** says where, in words:
   request ships `qa` as it is.
 - **"production never reported …"** (at the start, step 1): nothing has merged yet. The words
   after it say which case (above, under § Every release): no answer → § The domain stops
-  answering; another build → Vercel's production deployment. Once production answers with the
+  answering; another build → the **azure-site** run on `main`. Once production answers with the
   baseline `main` carries, tick **ship** again — the label came off at the stop.
 - **A stop after the `qa → main` release merged** — the migration's or production's; the table
   lists the step «migration», and the comment says «The release is already in main»
@@ -678,7 +691,7 @@ The run's **Summary** says where, in words:
     failure; production still runs the previous build»): the summary names the run. Fix the
     migration, or approve and re-run **migrate** on `main` by hand (Actions → the run → **Review
     deployments** / **Re-run jobs**); then, if production's build gave up waiting for the
-    migration, open Vercel → the production project → **Deployments** and redeploy the newest;
+    migration, run its **azure-site** run on `main` again, and redeploy Vercel's newest, the spare;
   - **the migration still «Waiting» although the run's log says «approved migration run …»**
     (2026-10-06, BR-V2.72): the `Production` environment does not count an approval by the person
     whose push started the run, and the release token acts as that person. On the run's page
@@ -687,13 +700,90 @@ The run's **Summary** says where, in words:
     ran. Then the production build that gave up waiting needs a new deployment: Vercel →
     **Redeploy**, or the next change merged into `main`;
   - **"production did not report … in time"** (step 7): no answer → § The domain stops
-    answering; another build → open Vercel → the production project → **Deployments**, fix the
-    newest deployment or redeploy it.
+    answering; another build → open Actions → **azure-site** → the run on `main`, fix what stopped
+    it and run it again.
 
   Either way the release is done once `/api/health` reports the new baseline.
 
 Never push to `qa` or `main` by hand from the phone: the release PR and the production migration
 are the run's to open, merge and approve.
+
+## A health check, and the small fixes it finds
+
+(«Health check».) The owner says it in two words, or asks for the site to be faster or steadier.
+One session does all of it and reports once, at the end: he is not asked which fix to build, nor
+whether to release what is green (`DECISIONS.md` §1141; the owner, 2026-12-27: «you require too much
+input from my end… this is supposed to be a vibecoded project»).
+
+### What still needs his yes
+
+Only these, each asked in one line while the rest of the work goes on:
+
+- anything that can cost money, and stopping, restarting or resizing anything on Azure;
+- the database's structure, deleting data or a backup;
+- a legal text, and sending an email;
+- a made-up registration or a load test on the live site.
+
+### 1. Check, and change nothing
+
+| What | How |
+| --- | --- |
+| Both sites answer | `yarn smoke` with the site's address, or `/api/health?deep=1`, once each |
+| Failed runs | `gh run list --limit 300 --json workflowName,conclusion,createdAt`, then the red ones' logs |
+| Azure: the alerts, the day's backup, a week of the servers | with the club's own `az` profile (`docs/AZURE.md` § Access), never another: `az monitor metrics alert list`, the alerts that fired, `az postgres flexible-server backup list`, `az monitor metrics list` for the two sites, their plans and the two databases |
+| The database | `yarn db:sizes --env production`: read-only |
+| Security | `yarn npm audit --all --recursive`, and the repository's Dependabot alerts |
+| Dead code | `node scripts/unused-exports.mjs`, and a package no file imports |
+| Speed | the list, the calendar, one event's page and the gallery, in both languages, in the suite's Chromium at 360 × 740 and three device pixels per CSS pixel: the bytes by kind, the requests and their hosts, the largest content and what it is, and the page's width at 320 and at 360 pixels |
+
+Say what could not be checked.
+
+### 2. Measure each candidate on the live page, before building it
+
+A guess about speed is not a finding. Before any design, put the change into the live page in the
+browser and time it: Playwright's `page.route()` on the document, `route.fetch()`, the HTML
+rewritten exactly as the change would write it, `route.fulfill()`; a behaviour is held back by a
+script added with `addInitScript`. Only GETs reach the site, and a browser a program drives is not
+counted in «Vizitatori» (`src/modules/site-visits/domain/view.ts`).
+
+- Two lines, both with the processor four times slower: 1.6 Mbit/s with 150 ms, and 9 Mbit/s with 60 ms.
+- Five to seven loads of each variant, the variants taking turns and the order rotated; the medians
+  and how far the loads differ among themselves.
+- A quiet computer: another project's test run doubles every figure.
+- Time the thing itself (an `elementtiming` attribute on it) beside the largest content, which can be
+  another element from one variant to the next.
+- What a visitor could see change is shown to the owner as it is: the real pictures side by side, at
+  the phone's size and magnified.
+
+The first time (§1141) this dropped the most obvious candidate, the list's first picture asked for
+eagerly, before a line of it was written.
+
+### 3. Build what measured better, drop the rest
+
+Every candidate that is small, safe and measured better is built: there is no question about which.
+One change, one commit, the smallest that works, no new package; its test fails without it;
+`yarn vitest run --project guards` and the pre-commit hook on every commit, the whole suite once at
+the end; an e2e spec it touches runs on both projects against a production build. What did not
+measure better is dropped, and written into the release entry with its numbers, so that nobody
+builds it again unmeasured.
+
+### 4. One pull request, released when it is green
+
+All of it is one branch, one release entry and one pull request into `qa`: a deployment of
+production is a slow moment for whoever is on the site. When its checks are green, tick **ship**
+(§ Release from the phone), without asking. After the release, measure the live pages again.
+
+### 5. One report
+
+Short and plain, with one small table: what changed, with its before and its after; what was
+dropped, and why; what it costs; whether both sites answer `ok`; and the one next thing worth
+doing. A decision taken for the owner is named there, never asked in the middle of the work.
+
+### What it cost the first time
+
+Four fleets of agents in one evening spent the five-hour usage limit and cut the last one off in
+the middle of its task. Agents are for the critique of a design and the review of the finished
+branch; a round of small corrections is done by hand.
 
 ## A red backstop run (scheduled-jobs)
 
@@ -703,7 +793,8 @@ watch over production's jobs and outbox (§874). It reads `/api/health?deep=1` *
 (`scripts/backstop-verdict.mjs`). GitHub emails the owner when it is red. Read the `::error::` line of that step:
 
 - **«job … is stale» / «failing» / «never_run»** — the pinger (cron-job.org, `SETUP.md` §40) has stopped calling, or
-  the job fails. `registration-maintenance` stale between 03:05 and 04:00 in Brașov is the known nightly gap and does
+  the job fails. A release or a restart is no reason since §1132: a server that has just started counts the silence from
+  its start. `registration-maintenance` stale between 03:05 and 04:00 in Brașov is the known nightly gap and does
   not turn the run red. What to do: open the pinger's monitors for that environment (disabled, failed, wrong secret?),
   fix or re-enable them; the pokes of this very run already did the due work. **Do not judge the pinger by re-running
   the workflow:** its own pokes record pings, so a re-run within 35 minutes by day (125 at night) reads green whether the
@@ -713,11 +804,38 @@ watch over production's jobs and outbox (§874). It reads `/api/health?deep=1` *
 - **«email outbox is stalled»** — a message is deferred by the provider's allowance, overdue or failed
   (`modules/notifications/health.ts`). Open `/devs` → outbox: deferred rows go at the allowance reset, overdue rows mean
   the outbox job is not running (the pinger, as above), failed ones need «Reîncearcă emailurile eșuate».
-- **«database does not answer» / the Neon budget** — § Neon suspended a project, below.
+- **«database does not answer»** — § The database does not answer, below. The line goes on to speak of Neon's quota, which stops
+  neither site since 2026-12-24; for the same reason its «Neon budget» reads «unknown», and that is right.
 - **A `::warning::` «production is not configured»** is not red: `PRODUCTION_APP_BASE_URL` or `PRODUCTION_JOB_SECRET` is
   empty and nothing is watching or poking production — `SETUP.md` §40 step 3.
 
+## The database does not answer
+
+Both databases are on Azure Database for PostgreSQL, QA's since 2026-12-17 and production's since 2026-12-24 (`docs/AZURE.md` Part 2). There
+is no monthly quota there and nothing sleeps, so there is nothing to raise and nothing to wake: a database that does not answer is down, full, or
+refuses the address it is asked at. What it looks like: `/api/health?deep=1` names the database, kept pages still show while the backoffice, a sign-in
+and a registration fail, and for production Azure emails the owner («Baza de date nu raspunde», «Baza de date se umple», «Baza de date are
+prea multe conexiuni»: `infra/alerts.bicep`).
+
+1. **Look at the server.** Azure Portal, through the club's own tenant (`docs/AZURE.md` § Access) → `psql-brasovrunners-production-polandcentral`, or
+   QA's, `psql-brasovrunners-qa-northeurope` → «Overview»: does it run? «Resource health»: is the trouble Microsoft's? Then there is nothing to do but wait.
+2. **Is it full?** The same page → «Metrics»: storage (at 95% the server only reads, though it grows by itself before that), active connections (the
+   site may open ten, the server takes 35), memory.
+3. **Restart it**, when it runs and still does not answer: «Overview» → «Restart». It keeps its place. **Never «Stop», and never another size, on production's
+   server:** Warsaw had no room for another one in December 2026, so a server that lets go of its place may not get it back.
+4. **«password authentication failed»**: the address is not the database's own any more. Two places hold it and both must say the one kept in the club's key
+   vault (`docs/AZURE.md` Part 6): `DATABASE_URL` in the site's settings (App Service → the app → Settings → «Environment variables»; saving starts the site
+   afresh by itself) and `DATABASE_URL` in GitHub's environment of the same name, which the migrations use. The migration's own log says to copy it from
+   Neon: those words are older than the move.
+5. **It answers, and what it holds is wrong**: § Restoring production's database, below. **It is gone altogether**: `infra/README.md` § If something ever has to be
+   made again.
+
+Then finish what failed: the run of `migrate.yml` or of **azure-site** once more, and the label `ship` again if a release stopped.
+
 ## Neon suspended a project
+
+**Neither site reads Neon since 2026-12-24**, so this stops nothing of the club's: for QA or for production, § The database does not answer,
+above. What follows is for a deployment whose database is on Neon.
 
 What it looks like: every query refused with `53000 Your account or project has exceeded the quota`; a migration run
 that stops with it (printed by `scripts/db-error.mjs` since §868, with what to do); the environment's job endpoints
@@ -736,7 +854,35 @@ Neon suspends a project at its monthly compute quota until the next period (`SET
 4. **Finish what failed**: re-run the failed `migrate.yml` run (`gh run rerun <id> --failed`), redeploy the
    environment's newest Vercel deployment if its build gave up waiting, and tick `ship` again if a release stopped.
 
+## Restoring production's database
+
+When: rows were deleted or changed by mistake (a bad script, an erase of the wrong registration), and the audit trail cannot put them back. Azure
+brings back any moment of the last 14 days **in a new server** and leaves the live one as it is; what was lost is then carried over. Nobody has rehearsed this
+yet (`docs/OWNER-TODO.md` item 22): do it once on a quiet day.
+
+1. **Pick the moment**, in UTC, just before the mistake, from the audit log or the registrations' history. Earlier is safer than later, and more than 14 days
+   ago is gone.
+2. **Ask for the new server**, with the moment and a name that says what it is, in Git Bash on the club's own profile (`docs/AZURE.md` § Access):
+
+   ```bash
+   export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners"; az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+   az postgres flexible-server restore -g rg-brasovrunners-production -n psql-brasovrunners-restore-check \
+     --source-server psql-brasovrunners-production-polandcentral --restore-time "<YYYY-MM-DD>T<HH:MM:SS>Z"
+   ```
+
+   Warsaw may have no room for it («RegionalAllocationFailed», `docs/AZURE.md` Part 2 § Production's region): ask again later. The live server is not touched
+   either way.
+3. **Let yourself in.** The new server does not get the old one's firewall rules: portal → the new server → «Networking» → your own address, alone.
+4. **Check it with a read-only count**: only `SELECT`, as in step 4 of § Restoring production from Neon's history, below, compared with `/admin` as it stood.
+5. **Bring the rows back, or switch**: step 5 of the same section, with this server in place of the branch. Those rules are the allocator's and the law's, not
+   the host's, so they hold here word for word. To switch, the new server first needs the old one's firewall rule, or the site cannot reach it.
+6. **Delete the new server the same day**, and read its name twice first: in the list it stands beside the live one. It is billed by the hour, and it holds
+   people's data that production may since have erased.
+
 ## Restoring production from Neon's history
+
+**Until 2026-12-24.** Production's data is on Azure since then (§ Restoring production's database, above), and Neon only holds the old copy, locked, until it is
+deleted by 2027-01-07. Steps 4 and 5 still hold for both; the rest is for a deployment whose database is on Neon.
 
 When: rows were deleted or changed by mistake (a bad script, an erase of the wrong registration), and the audit trail cannot
 put them back. **Never restore over production**: a restore in place rewrites the live database, including every
@@ -781,18 +927,69 @@ backup branch. Until then, read the console against this text on the first rehea
    and commits, or rolls back as a whole. Then drop the staging tables, re-check the event's counted places on `/admin`,
    run `yarn smoke` on production, and write what was brought back, and why, into `docs/OWNER-TODO.md` item 22. If that is
    more than a few rows, close the event's registrations while you do it. *Switch:* only if the whole database is damaged;
-   it means pointing `DATABASE_URL` on the production Vercel project and the GitHub `production` environment to the
-   branch's connection strings and redeploying, which loses everything written since the moment chosen — an owner's
-   decision, not a reflex.
+   it means pointing `DATABASE_URL` in the live app's settings on Azure, on the production Vercel project (the spare) and
+   in the GitHub `production` environment to the branch's connection strings and redeploying, which loses everything
+   written since the moment chosen — an owner's decision, not a reflex.
 6. **Delete the branch.** When the rows are back and checked, Branches → the restore-check branch → **Delete**. A forgotten
    branch keeps computing and storing, and bills, and holds personal data that production may since have erased.
 
 Record the date, the moment restored to, what was brought back and what the console really said in `docs/OWNER-TODO.md`
 item 22, and then tick `SETUP.md` §25 and §30.
 
+## The live site on Azure, and the way back
+
+Since 2026-12-24 at 07:41 both sites answer from Azure (`docs/AZURE.md` Part 3), and since 12:14 that day both databases are there too (Part 2). Vercel is the
+spare. So where a page here says Vercel about what visitors see, read Azure: the deployment is the run of Actions → **azure-site** on
+its branch, and «redeploy» is that run once more; a variable is changed among the app's settings, and on the Vercel project too, so
+that the spare keeps up. Never `az webapp restart`: it leaves a gap of a minute and a half (`SETUP.md` §51).
+
+**One address that never finishes loading, while the others answer** (the race's page, on 2026-12-28, after a release): a kept page is drawn
+once for everybody, and that drawing waits for something that does not come. An event's page opened with `?lista=1` after its address is drawn
+apart; if it answers, the page's data is well. Since §1148 such a wait ends by itself in fifteen seconds. One that lasts is a new fault: «redeploy»
+draws every page anew.
+
+**The way back**, for the day Azure's web server is down and the database answers, on the owner's word. **Until 23 January 2027 there is
+none for free:** Vercel has switched its copies off (402, `DEPLOYMENT_DISABLED`) and builds nothing («Account is blocked.»), so it takes a month of Pro first,
+$20. Then, or afterwards:
+
+1. **`DATABASE_POOL_MAX=3` on the production project there**: once is enough, and it is best done as soon as Vercel opens again, not on the day it is needed
+   (while it is switched off it refuses a new setting). The new database's address, `DATABASE_URL`, is there since 2026-12-26.
+2. **Redeploy that project**, because each host keeps its own drawn pages.
+3. **Put the two old records back** at the registrar (`SETUP.md` §26), and the jobs' old addresses on cron-job.org and on GitHub (`SETUP.md` §40); all of
+   them stand together in the club's private plan of the move.
+
+The records live 30 seconds, so with step 1 already done it is minutes; after 2027-02-15, when Vercel's own certificates end, some of them without HTTPS.
+The spare is no help when it is the database that is down, because both hosts read the same one: § The database does not answer.
+
+## An email about the Azure credit
+
+(«Creditul Azure…», «Azure: …», tagged `[sistem]`.) Both sites and both databases are paid from the credit Microsoft gives the club each year (`docs/AZURE.md`
+Part 6). **Nothing stops when it ends: Azure charges the card.** The live site looks at it once a day, at the maintenance job's first run after 08:00 club
+time, and writes to everybody who may open «Setări» → «Costuri» (`DECISIONS.md` §1136). The first card there says the same words for as long as they are true.
+
+| The subject | When it comes | What to do |
+| --- | --- | --- |
+| «Creditul Azure expiră …: trebuie reînnoit» | from the first day it can be renewed, then 21, 14, 7, 3 and 1 days before the last one, and on it; once renewed, never again that year. Once that day has passed and Azure has not been read since, it says «Ultima zi a creditului Azure a trecut: verifică dacă e reînnoit» | renew it, a few minutes and only by hand: `SETUP.md` §52, step 4 |
+| «Creditul Azure a expirat: acum plătește cardul» | its last day has passed; once a month while it stays so | the same, at once; if «Renew Now» is no longer there, a new credit from Microsoft's support for nonprofits |
+| «Creditul Azure s-a terminat: acum plătește cardul» | nothing is left of it; once a month while it stays so | switch off what the site does not need (below), and ask for the next credit from the day the email names |
+| «Creditul Azure e pe terminate: …» | less than three months are left, at what this month or the last one costs; once for each whole month left | the same page and the same care |
+| «Azure: luna aceasta se îndreaptă spre …» | the month heads above €60, the budget's own figure; once a month | the email says how much went on the live site, on the test site and on anything else: switch off what nobody expected (below). The credit pays it, and ends sooner |
+| «Azure: creditul nu acoperă …» | two mornings in a row, what Azure has not invoiced yet was more than the credit will pay, by over €5 and a tenth of it; once a month while it lasts, and again when it starts again | usually an Azure Marketplace product or a support plan, which no credit pays |
+| «Site-ul nu poate citi creditul Azure», or «… nu poate citi din Azure …» for a part of it | all three readings, or that part, have not been answered for three days | the card says which and why; the words are in `SETUP.md` §52, step 3 |
+
+**Where to look, and what never to switch off.** Azure Portal, through the club's own tenant (`docs/AZURE.md` § Access) → Cost Management → «Cost analysis», by
+resource group. Whatever is under `rg-brasovrunners-production` is the live site: **its database server is never stopped and never resized**, because
+Warsaw may have no room to give it back (`docs/AZURE.md` Part 2). `rg-brasovrunners-shared` is never removed either: it holds the safe copy of
+the club's keys and the members' sign-in directory, and only the test site's server in it, `asp-brasovrunners-polandcentral`, may go, with that site. What
+costs on its own is `rg-foto-ai-us`, by the picture.
+
+**One email per person per alert.** The day's look is `lookedAt` in the `platform_settings` row `azureCredit`, which only the live site has, beside each part as it
+was last read; the outbox refuses a second email with the same key (`azure-credit:<the alert>:<staff id>`). A look Azure did not answer is made again
+the next morning, not at the next run.
+
 ## The domain stops answering
 
-(«Domeniul nu mai răspunde».) The club's name does not resolve, or does not reach Vercel, while
+(«Domeniul nu mai răspunde».) The club's name does not resolve, or does not reach its host, while
 the deployments behind it run on: the database, the outbox and the functions are fine, nobody can
 find them by name (`DECISIONS.md` §659). The names are in `SETUP.md` §26's table; below, `<domain>`
 is the club's `.com` and every time is UTC. The setup that keeps such an hour cheap — the contact
@@ -810,7 +1007,7 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
   nothing; after the fix, a resolver that cached the «no such name» keeps it for up to fifteen
   minutes. One person who sees the site proves nothing, either way.
 - **cron-job.org emails** a failed «brasovrunners PROD health» (and «QA health»): the monitors on
-  the public name. The monitors on the `vercel.app` addresses stay green (`SETUP.md` §40) — that
+  the public name. The monitors on the hosts' own addresses (`vercel.app`, `azurewebsites.net`) stay green (`SETUP.md` §40) — that
   pair, one red and one green, is this runbook's case.
 - **Ship's wait** prints «no answer for N min: TypeError fetch failed — ENOTFOUND …: a name or
   network failure», or «production answers but its body carries no baseline» when the registrar
@@ -818,11 +1015,13 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
 
 ### Two minutes from a phone
 
-1. **Is the site alive?** Open `https://brasov-runners-production.vercel.app/api/health` —
-   production's own `vercel.app` address, which no registrar can hold (QA's:
-   `https://brasov-runners-qa-nu.vercel.app/api/health`). It answers with a `build` and a
-   baseline → the site is alive and **the name is the problem**: go on. It does not answer either
-   → not this runbook: Vercel's status page and production's deployments (§ Deploy a release).
+1. **Is the site alive?** Open `/api/health` on production's own address on Azure, the one its jobs call
+   (`SETUP.md` §40; QA's is beside it), which no registrar can hold. It answers with a `build` and a
+   baseline → the site is alive and **the name is the problem**: go on; meanwhile the team can sign in and
+   work at that same address, once the site has `AUTH_TRUST_HOST` in place of `AUTH_URL` (`SETUP.md` §51, 3);
+   with `AUTH_URL` still set, the sign-in goes back to the club's name (§ Staff sign-in). It does not answer either
+   → not this runbook: Azure's status page, the last **azure-site** run on `main`, and § The live site
+   on Azure, and the way back.
 2. **Is the name in the registry?** dnschecker.org → `<domain>` (the apex) → type **A** →
    **Search**.
    - **Red everywhere** → the name is gone from the registry: the registrar. Causes 1–3 below,
@@ -832,9 +1031,9 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
      and nothing was lifted, read it as red everywhere.
    - **Green everywhere**, with the address in `SETUP.md` §26's table → the name is fine and what
      fails is your own network's cache: switch the phone to mobile data, or wait fifteen minutes.
-     Green everywhere and still nothing on mobile data → cause 6, Vercel.
+     Green everywhere and still nothing on mobile data → cause 6, the host.
 3. **Since when, and do the jobs run?** cron-job.org → each job → **History**. The health monitor
-   on the public name dates the start to the hour. The job pings and the `vercel.app` health
+   on the public name dates the start to the hour. The job pings and the host's own (`vercel.app` or `azurewebsites.net`) health
    monitor green → the jobs run and the outage grace (below) is watching the name; the job pings
    red too → they still call the public name, and nothing runs until it is back (`SETUP.md` §40
    moves them).
@@ -854,12 +1053,12 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
    verification email and click its link; no email, or the link expired: the registrar's control
    panel → the domain → resend the verification, then click. The hold lifts at the registry within
    minutes; resolvers that cached the «no such name» answer keep it up to fifteen minutes more.
-2. **The yearly renewal.** The expiry is in `SETUP.md` §26 (2027-09-16); once
+2. **The yearly renewal.** The expiry is in `SETUP.md` §26 (2028-09-16); once
    `DOMAIN_REGISTERED_ON` is set, «Sarcini» turns amber 90 days before it, and from 30 days before
    it `/api/health` answers 503 on every host, so the monitors alarm. Auto-renew fails on an
    expired or refused card; the domain expires and the registrar parks it (a parking page: «carries
    no baseline») or holds it. Fix: the control panel → renew, update the card; then raise
-   `DOMAIN_RENEWAL_YEARS` on both Vercel projects and redeploy. Past the registrar's grace period a
+   `DOMAIN_RENEWAL_YEARS` wherever the site runs (`SETUP.md` §26) and redeploy. Past the registrar's grace period a
    redemption fee applies, so the day it is seen, not later.
 3. **An unpaid invoice** at the registrar — another service on the same account — can suspend the
    account's domains. Fix: pay it, and ask the registrar's support to lift the suspension.
@@ -870,11 +1069,11 @@ mailbox, the renewal, the monitors on the address no registrar can hold — is `
 5. **A deleted zone or record.** The registrar's Zone Editor lost the apex `A`, a `CNAME` or the
    whole zone: the registry answers (step 4 above), the name has no address. Fix: enter the records
    again from `SETUP.md` §26's table (TTL 30) and §35's for `mail.`.
-6. **Vercel's domain configuration.** The name resolves to Vercel and Vercel refuses it. Vercel →
-   the production project → **Settings** → **Domains**: each domain «Valid Configuration»;
-   «Invalid Configuration» names the record Vercel expects, and a domain missing from the list is
-   added back. A «certificate failure» in ship's line: the same page shows the certificate's state;
-   Vercel renews it on its own once the records are right again.
+6. **The host's own configuration.** The name resolves to Azure and Azure refuses it. The portal → the
+   production app → **Custom domains**: each name is there with its certificate; one that is missing is
+   added back with it (`SETUP.md` §51, 7). A «certificate failure» in ship's line: the same page; Azure
+   renews its own while the name points at it. On the spare the page is Vercel → the production project →
+   **Settings** → **Domains**, and «Invalid Configuration» there is ordinary while Azure answers.
 
 ### What the platform does meanwhile, and what is left to do after
 
@@ -884,7 +1083,7 @@ run their deadlines — an address link, a declaration hold, a waiting-list offe
 family form — while nobody can reach the page that keeps them. **The outage grace**, its own
 decision in this release (`docs/PLATFORM.md` § When the name is gone), stops that clock:
 
-- **While the name is gone**, if the job pings call the `vercel.app` addresses (`SETUP.md` §40),
+- **While the name is gone**, if the job pings call the hosts' own addresses (`SETUP.md` §40),
   the maintenance job sees the name fail twice ten minutes apart, holds every running deadline
   still and emails the Administrators «Site-ul nu se găsește după nume». If the pings call the
   public name, no job runs at all and the grace sees the silence at the first run after.
@@ -925,8 +1124,8 @@ it is (§ Release from the phone).
   nothing merged. Once `/api/health` on the domain answers with a baseline, tick **ship** again on
   the pull request, or **Actions** → **release** → **Run workflow** with its number.
 - **A STOP once the release is in `main`** (the comment says «The release is already in main»):
-  **never tick ship again**. § When it stops says what instead — the migration's run, or Vercel's
-  production deployment — and the release is done once `/api/health` reports the new baseline.
+  **never tick ship again**. § When it stops says what instead — the migration's run, or the
+  **azure-site** run on `main` — and the release is done once `/api/health` reports the new baseline.
 
 ### The worked example: 2026-10-03
 
@@ -1062,10 +1261,13 @@ An Administrator ticks «Clasamentul e public pe pagina evenimentului» and «Sa
 notice or the terms in force do not describe the results (`/admin/legal`; `/admin/tasks` carries the rows). It may be
 ticked before the race (§985): «Public de la start», and nothing shows until the start; from the start every saved
 result appears, and while the race runs the open page refreshes itself every 30 seconds. Under each «Pe site:
-Participant #…» on «Clasament» a sentence says why there is no name. On the page: place, number, time, category and the date it leaves; a name only for
+Participant #…» on «Clasament» a sentence says why there is no name. On the page: place, number, time, category and the date the names leave; a name only for
 a registered runner who ticked «Vreau să apar pe lista de participanți & rezultate» under a notice that described
-the results, or a typed runner the staff recorded as agreeing; everyone else «Participant #număr». The ranking
-leaves the page with the public list's period («Setări» → «Termene»). Untick at any time; the rows stay.
+the results, or a typed runner the staff recorded as agreeing; everyone else «Participant #număr». The names
+leave the page with the public list's period («Setări» → «Termene»); the ranking stays by race number, up to three
+years from the race, while the privacy notice in force names `{{resultsByNumber}}` (§1153: «Clasament» says «Public,
+fără nume»). Under an older notice it leaves with them: «Clasament» says «Nu mai e pe site», and approving the notice
+from the template brings it back by itself. Untick at any time; the rows stay.
 
 ### Afterwards
 
@@ -1324,7 +1526,8 @@ CIF, seat and contact email as the deployment holds them (`CLUB_LEGAL_NAME`,
 "Aprobă cele trei texte acum": version 1 of the privacy notice, the terms and the declaration
 is created from the platform's text with those facts written in and approved in your name.
 A document that already has an approved version is not touched. A missing variable shows in
-red and the button is withheld — set it in Vercel, redeploy, come back.
+red and the button is withheld — set it in the Azure portal → the app → Settings → «Environment variables» (saving
+restarts the site on its own) and come back.
 
 ### The same facts on the site (2026-09-29, `DECISIONS.md` §565)
 
@@ -1598,7 +1801,7 @@ When production shows something broken that must go now — the owner, 2026-09-2
 2. **The smallest change, and only the checks that break a deploy:** `yarn typecheck`, `eslint` on the touched files, `yarn secrets:check` (the repository is public). A test that no longer compiles is made to compile; the tests themselves follow in the next batch.
 3. **Into main with the owner's authorisation.** Commit, push, `gh pr create --base main`, then `gh pr merge <n> --merge --admin`. Nothing else is ever merged with `--admin`.
 4. **Back into qa at once.** `gh pr create --base qa --head main`, then `gh pr merge <n> --merge --admin`, so the next batch starts from the fixed code.
-5. **Production.** Vercel builds main by itself. After an instant rollback it no longer gives the domain to new deployments: promote the new production deployment once it is READY (`vercel promote <deployment url> --yes --scope <team>`), then read `/api/health`.
+5. **Production.** Actions → **azure-site** sends main by itself; then read `/api/health`. Vercel, the spare, builds it too; after an instant rollback there it no longer gives the domain to new deployments: promote the new production deployment once it is READY (`vercel promote <deployment url> --yes --scope <team>`).
 6. **The next batch, first item:** the tests the hotfix left behind, and a `.release` entry that records the hotfix as an amendment of the decision it changed.
 
-An instant rollback (`vercel rollback <previous production deployment> --yes --scope <team>`) is the stop-gap while the hotfix builds, never instead of it: the owner wants the fix, not yesterday's site.
+Azure has no instant rollback. The stop-gap while the hotfix builds is the last good **azure-site** run of `main`, run again: it sends that run's commit once more, in about seven minutes (not tried yet, 2026-12-24). If that run is from before §1133 and the site already has `AUTH_TRUST_HOST` in place of `AUTH_URL`, put `AUTH_URL` (the same address as `APP_BASE_URL`) back first, or nobody can sign in (`SETUP.md` §51, 3). On the spare it is `vercel rollback <previous production deployment> --yes --scope <team>`. Never instead of the hotfix: the owner wants the fix, not yesterday's site.
