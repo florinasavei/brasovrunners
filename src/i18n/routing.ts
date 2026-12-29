@@ -211,6 +211,8 @@ export const routing = defineRouting({
     /** The training plans (§NNN): the member's, and the coaches' own tab. */
     "/members-area/training": { ro: "/zona-membri/antrenamente", en: "/members-area/training" },
     "/members-area/training/[planId]": { ro: "/zona-membri/antrenamente/[planId]", en: "/members-area/training/[planId]" },
+    /** The members' races and goals (§NNN). */
+    "/members-area/races": { ro: "/zona-membri/curse", en: "/members-area/races" },
     "/members-area/coach": { ro: "/zona-membri/antrenor", en: "/members-area/coach" },
     "/members-area/coach/workout": { ro: "/zona-membri/antrenor/antrenament", en: "/members-area/coach/workout" },
     "/members-area/coach/[planId]": { ro: "/zona-membri/antrenor/[planId]", en: "/members-area/coach/[planId]" },

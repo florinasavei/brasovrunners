@@ -40,6 +40,7 @@ import { staffUsers } from "@/db/schema/staff-users";
 import { teamMembers, teamPageBoxes } from "@/db/schema/team";
 import { faqQuestions } from "@/db/schema/faq";
 import { memberDiscountCodes } from "@/db/schema/member-discount-codes";
+import { memberRaces } from "@/db/schema/member-races";
 import { memberTiers } from "@/db/schema/member-tiers";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import { shopOrders, shopProducts, shopProductVariants } from "@/db/schema/shop";
@@ -141,6 +142,8 @@ export async function resetTables(db: TestDatabase): Promise<void> {
   await db.delete(memberDiscountCodes);
   // The member tiers (§811): staff rows point at them with SET NULL, so they go with the codes, before the staff.
   await db.delete(memberTiers);
+  // The members' races (§NNN): they reference an event and a staff row, both cascading or let go; named like the rest.
+  await db.delete(memberRaces);
   // The training plans (§NNN): the plan outlives its coach's account (SET NULL), so nothing goes with the staff by itself.
   await db.delete(trainingLogs);
   await db.delete(trainingEnrolments);

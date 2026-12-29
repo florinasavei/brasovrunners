@@ -322,6 +322,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/members-area/coach/[planId]",
       "/members-area/coach/workout",
       "/members-area/codes",
+      // The members' races (§NNN).
+      "/members-area/races",
       "/members-area/runs",
       "/members-area/shop",
       // The training plans (§NNN): the member's.

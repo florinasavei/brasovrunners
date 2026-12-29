@@ -49,10 +49,11 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // where the site signs its members in there — in section 12 and the processors' line; Zitadel keeps the team's.
   // And on purpose (§NNN): the members' training plans ({{trainingPlans}}) — what a coach reads of who joined, a paragraph in
   // section 5 — and how long in section 7.
+  // And on purpose (§NNN): the members' races ({{memberRaces}}) — who sees one once it is ticked, in section 5, and how long, in section 7.
   PRIVACY_NOTICE: {
-    ro: "2ad7d376c8f752eb1a8f1c1f6a84ea06d0f91a2133208f27009f18b8b1d2b2e1",
-    en: "32fd7a98a7c040b4ee5ebfd3c4cb9786e1185e6d1fa5071aede454d3e2b08732",
-    both: "5b497e96a4ba6c175150456d4a1e2728f3e6a85acc3c0d36a9e61b8acbd620a2",
+    ro: "4b090f923cef2477b0dd8ae0ee1c22b262fb0cd7c925ef1949b5cb3af86eecb5",
+    en: "4993bcb6e11444ee946af5a782c4f1d706b673a3158b48030afe8851eaf7a3fe",
+    both: "c2101ee25be120bed77c7458489881bff498b13fa40db3c0b632fef8d1ffbc3e",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

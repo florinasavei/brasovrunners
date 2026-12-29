@@ -1,4 +1,5 @@
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import EventNoteIcon from "@mui/icons-material/EventNote";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -23,7 +24,7 @@ import { readMembersZone } from "@/modules/content/members/page-settings";
 import type { RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { memberHasOrders } from "@/modules/content/shop/repository";
-import { noticeDescribesMembersShop, noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
+import { noticeDescribesMemberRaces, noticeDescribesMembersShop, noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
 import { env } from "@/shared/config/env";
 import SubNav from "@/shared/ui/SubNav";
 import SubmitButton from "@/shared/ui/SubmitButton";
@@ -42,12 +43,13 @@ import { signOutAction } from "../admin/actions";
  * about 350 px in a 288-px row, and the current tab sat past the edge, so a member did not see where they were.
  */
 /** «Antrenamente» and «Antrenor» since §NNN: the plans right after the runs, then the coaches' own, theirs alone — before the codes, so a phone shows it without a swipe. */
-export const ZONE_TABS = ["runs", "training", "coach", "codes", "shop"] as const;
+export const ZONE_TABS = ["runs", "training", "races", "coach", "codes", "shop"] as const;
 export type ZoneTab = (typeof ZONE_TABS)[number];
 
 const TAB_ROUTE = {
   runs: "/members-area",
   training: "/members-area/training",
+  races: "/members-area/races",
   codes: "/members-area/codes",
   shop: "/members-area/shop",
   coach: "/members-area/coach",
@@ -121,12 +123,12 @@ async function shopTabShown(accountId: string, now: Date): Promise<boolean> {
 }
 
 /**
- * Whether «Antrenamente» is among the tabs (§NNN): only while the privacy notice in force names `{{trainingPlans}}` in every
- * language — what a coach reads of a member is described before anybody is asked for it (BR-REQ-053-01).
+ * Whether «Antrenamente» or «Curse» is among the tabs (§NNN): only while the privacy notice in force names `{{trainingPlans}}`,
+ * `{{memberRaces}}`, in every language — what others read of a member is described before anybody is asked for it (BR-REQ-053-01).
  */
-async function trainingTabShown(now: Date): Promise<boolean> {
+async function describedTabShown(describes: typeof noticeDescribesTrainingPlans, now: Date): Promise<boolean> {
   try {
-    return await noticeDescribesTrainingPlans(getDb(), now);
+    return await describes(getDb(), now);
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -135,7 +137,7 @@ async function trainingTabShown(now: Date): Promise<boolean> {
 }
 
 /** What the frame shows around a part: the club's words above the tabs and whether «Magazin» is one of them. The member's level is not here: only the staff see it (§817). */
-export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean };
+export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean; races: boolean };
 
 /**
  * Read once per page, by the page, because the frame is drawn synchronously: the club's words for
@@ -143,8 +145,8 @@ export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; tr
  * what decides the tab itself, in the same round as these (§715), so the frame does not ask twice.
  */
 export async function frameParts(account: Pick<Account, "id">, locale: Locale, now: Date, shop?: boolean): Promise<FrameParts> {
-  const [words, shown, training] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), trainingTabShown(now)]);
-  return { words, shop: shown, training };
+  const [words, shown, training, races] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), describedTabShown(noticeDescribesTrainingPlans, now), describedTabShown(noticeDescribesMemberRaces, now)]);
+  return { words, shop: shown, training, races };
 }
 
 /** The zone's title, the greeting, the club's words, the tabs, then the part, then the sign-out. */
@@ -163,8 +165,8 @@ export default function ZoneFrame({
   parts: FrameParts;
   children: ReactNode;
 }) {
-  const glyphs = { runs: <DirectionsRunIcon />, training: <EventNoteIcon />, codes: <LocalOfferIcon />, shop: <StorefrontIcon />, coach: <SportsIcon /> } as const;
-  const shown: Partial<Record<ZoneTab, boolean>> = { shop: parts.shop, training: parts.training, coach: canCoach(account) };
+  const glyphs = { runs: <DirectionsRunIcon />, training: <EventNoteIcon />, races: <EmojiEventsIcon />, codes: <LocalOfferIcon />, shop: <StorefrontIcon />, coach: <SportsIcon /> } as const;
+  const shown: Partial<Record<ZoneTab, boolean>> = { shop: parts.shop, training: parts.training, races: parts.races, coach: canCoach(account) };
   const tabs = ZONE_TABS.filter((tab) => shown[tab] ?? true);
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>

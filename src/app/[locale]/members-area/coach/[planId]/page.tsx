@@ -12,10 +12,12 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
-import { CLUB_TIME_ZONE } from "@/i18n/dates";
+import { CLUB_TIME_ZONE, formatCalendarDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
 import { addDays, weekOfPlan } from "@/modules/training/domain/week";
+import { listShownRaces } from "@/modules/member-races/repository";
+import { goalWords } from "@/modules/member-races/words";
 import { findPlan, listGroup, listWorkoutsOfPlan } from "@/modules/training/repository";
 import GroupWeek from "@/modules/training/ui/GroupWeek";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
@@ -56,6 +58,13 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   if (!plan || (plan.coachStaffUserId !== null && plan.coachStaffUserId !== account.id)) notFound();
   const [workouts, group] = await Promise.all([listWorkoutsOfPlan(db, plan.id), listGroup(db, plan.id)]);
   const today = dayKey(now, CLUB_TIME_ZONE);
+  // The next race each of them ticked to show to everybody in the zone (§NNN) — a coach reads no other.
+  const [tRaces, coming] = await Promise.all([getTranslations("Races"), parts.races ? listShownRaces(db, locale, today, group.map((member) => member.id)) : []]);
+  const races = new Map<string, string>();
+  for (const race of coming) {
+    if (race.cancelled || races.has(race.personId)) continue;
+    races.set(race.personId, [race.name, formatCalendarDay(race.raceOn, { locale, position: "inline" }), goalWords(race, tRaces)].filter(Boolean).join(" · "));
+  }
   const query = (await searchParams) ?? {};
   const asked = typeof query.week === "string" && /^\d{1,2}$/.test(query.week) ? Number(query.week) - 1 : null;
   const week = asked !== null && asked >= 0 && asked < plan.weeks ? asked : weekOfPlan(plan.startsOn, plan.weeks, today);
@@ -140,7 +149,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
         <Typography id="group-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
           {t("group.title", { count: group.length })}
         </Typography>
-        <GroupWeek planId={plan.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} today={today} locale={locale} t={t} />
+        <GroupWeek planId={plan.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} races={races} today={today} locale={locale} t={t} />
       </Box>
       <Box sx={{ ...SECTION_SX, display: "grid", gap: 1 }}>
         <Box component="details" sx={PUBLIC_FOLD_SX}>

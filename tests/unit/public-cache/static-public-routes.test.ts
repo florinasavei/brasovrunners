@@ -99,6 +99,7 @@ const PER_REQUEST: Record<string, string> = {
   "src/app/[locale]/members-area/shop/page.tsx": "the zone's «Magazin» tab: the same door as the zone, the member's own orders (§715)",
   "src/app/[locale]/members-area/training/page.tsx": "the zone's «Antrenamente» tab: the same door as the zone, the member's own plans (§NNN)",
   "src/app/[locale]/members-area/training/[planId]/page.tsx": "one training plan: the same door, the member's own answers (§NNN)",
+  "src/app/[locale]/members-area/races/page.tsx": "the zone's «Curse» tab: the same door as the zone, the member's own races (§NNN)",
   "src/app/[locale]/members-area/coach/page.tsx": "the coaches' tab: the zone's door and the tick «Antrenor» (§NNN)",
   "src/app/[locale]/members-area/coach/[planId]/page.tsx": "a plan as its coach works on it: the coaches' door (§NNN)",
   "src/app/[locale]/members-area/coach/workout/page.tsx": "one workout's form: the coaches' door (§NNN)",

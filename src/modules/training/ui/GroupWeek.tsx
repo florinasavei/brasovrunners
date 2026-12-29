@@ -20,9 +20,9 @@ import { LOG_LOOK } from "./WorkoutCard";
 
 /**
  * «Grupa» (§NNN): everybody in the plan, a card each, on the week shown — the kilometres, what they ticked, what they
- * wrote, and one line back. Whoever is worth a word stands first (`wantsAWord`). Read by the plan's coach alone.
+ * wrote, the next race they chose to show (`races`, by person: its words), and one line back. Whoever is worth a word stands first (`wantsAWord`). Read by the plan's coach alone.
  */
-export default function GroupWeek({ planId, startsOn, week, workouts, group, today, locale, t }: { planId: string; startsOn: string; week: number; workouts: readonly TrainingWorkout[]; group: readonly GroupMember[]; today: string; locale: Locale; t: TrainingWords }) {
+export default function GroupWeek({ planId, startsOn, week, workouts, group, races, today, locale, t }: { planId: string; startsOn: string; week: number; workouts: readonly TrainingWorkout[]; group: readonly GroupMember[]; races: ReadonlyMap<string, string>; today: string; locale: Locale; t: TrainingWords }) {
   const ofWeek = workouts.filter((workout) => workout.day !== null && workout.kind !== "rest" && Math.floor(workout.day / 7) === week);
   const rows = group
     .map((member) => ({ member, attention: wantsAWord(ofWeek.map((workout) => ({ past: addDays(startsOn, workout.day ?? 0) < today, log: member.logs.get(workout.id) }))) }))
@@ -47,6 +47,11 @@ export default function GroupWeek({ planId, startsOn, week, workouts, group, tod
                 {weekTotalWords(ofWeek, member.logs, locale, t)}
               </Typography>
             </Box>
+            {races.has(member.id) && (
+              <Typography variant="body2" sx={{ overflowWrap: "anywhere" }} data-testid="training-next-race">
+                {t("group.race", { race: races.get(member.id) ?? "" })}
+              </Typography>
+            )}
             {written.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 {t("group.nothing")}

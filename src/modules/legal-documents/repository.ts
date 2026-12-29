@@ -26,6 +26,7 @@ import {
   describesRelayQueue,
   describesRaffle,
   describesMembersShop,
+  describesMemberRaces,
   describesTrainingPlans,
   describesVolunteerAgreement,
   describesVolunteerMinors,
@@ -388,6 +389,12 @@ export async function noticeDescribesMembersShop<T extends Record<string, unknow
 export async function noticeDescribesTrainingPlans<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesTrainingPlans(notice.body));
+}
+
+/** The same for the members' races (§NNN, `describesMemberRaces`): the zone's tab, and every save, asked again at the press. */
+export async function noticeDescribesMemberRaces<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesMemberRaces(notice.body));
 }
 
 /**
