@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.20-2026-12-29 -->
+<!-- PROJECT_BASELINE: BR-V6.21-2026-12-29 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.20-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.21-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3740,6 +3740,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 249. Given any role below the Administrator, when it asks for «Poze private», for a private photograph's address, an upload or a deletion, then no tab is drawn, the page is a 404 and the server refuses the rest; without a session every one of them is refused. Verified by unit `media/private-photos-door.test.ts`, `staff/roles.test.ts`, `content/gallery-tab-glyphs.test.ts` (2026-12-27, `DECISIONS.md` §1145).
 250. Extends criterion 247. Given a press on either tab of «SEO», then the row with that tab current and a loading sign are shown before Google or Azure has answered, and a role without «SEO» still gets a 404, decided above that sign. «Google» asks for the visits only after its own gate and its own answer; an answer of Azure's is kept two minutes at most, in the server's memory, a question on its way is not asked twice, and a refusal is not kept. Verification: unit `tests/unit/seo/section.test.ts`, `tests/unit/seo/page.test.ts`, `tests/unit/site-visits/azure.test.ts` (2026-12-28, `DECISIONS.md` §1151).
 251. Given «Documente legale», then its sub-tabs «Textele clubului» and «Declarații semnate» / “The club's texts” and “Signed declarations” are drawn for the Organizer, the Administrator and the Superadministrator only (`canReadRegistrations`); for every other role no sub-tab is drawn, `/admin/legal/declaratii` is the 404 an unknown page gets and the read refuses with `FORBIDDEN` (2026-12-28, `DECISIONS.md` §1154). Verification: integration `signed-declarations/page.test.ts`, `cms/boundary.test.ts`.
+252. Given the backoffice's menu, then «Declarații» / “Declarations” is a section of its own right after «Înscrieri», drawn for the Organizer, the Administrator and the Superadministrator only (`canReadRegistrations`); it opens `/admin/legal/declaratii` with that tab lit. For every other role no such tab is drawn, the page is the 404 an unknown page gets and the read refuses with `FORBIDDEN`. «Documente legale» draws no sub-tabs; this replaces criterion 251 (2026-12-29, `DECISIONS.md` §1157). Verification: integration `signed-declarations/page.test.ts`, unit `staff/roles.test.ts`, `staff/settings-map.test.ts`.
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 

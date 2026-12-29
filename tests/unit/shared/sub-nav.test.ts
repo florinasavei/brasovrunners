@@ -179,8 +179,6 @@ describe("§360 one look for every backoffice sub-navigation", () => {
         "src/modules/content/pages/ui/PagesSubNav.tsx",
         "src/modules/content/shop/ui/ShopTabs.tsx",
         "src/modules/diagnostics/ui/TasksSubNav.tsx",
-        // «Textele clubului» and «Declarații semnate» (§1154), for whoever reads the registrations.
-        "src/modules/legal-documents/ui/LegalSubNav.tsx",
         "src/modules/notifications/ui/ParticipantEmailsPanel.tsx",
         // «Ziua cursei»'s tabs (§979, §984, §986, §996): «Prezența», «Clasament», «Cronometrare», «Tombolă», «Lucruri de adus», «Jurnal» — with the scroller.
         "src/modules/race-day/ui/RaceDayTabs.tsx",

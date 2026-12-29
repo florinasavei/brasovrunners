@@ -1176,6 +1176,7 @@
     "nav": {
       "events": "Events",
       "registrations": "Registrations",
+      "declarations": "Declarations",
       "volunteers": "Volunteers",
       "volunteersHint": "Volunteers at the events ahead, the cancelled left out: {active} · to confirm or to place: {toAct}",
       "volunteersToActLabel": "{count} to confirm or to place",
@@ -9871,13 +9872,14 @@
                 "You see only your role's tabs; the rest do not exist for you, and that is fine.",
                 "«Events»: opens on the upcoming ones; under «State» choose «All» or another. «New event» and «Edit» are here; a role that only reads sees «Open».",
                 "«Registrations»: who signed up, with filters, the export and each registration's page.",
+                "«Declarations»: every signed declaration, from the races and the group runs, each with its PDF — for the Organizer and the Administrators.",
                 "«Race day»: the number pickup desk, on a phone.",
                 "«Gallery» and «Pages» (the standard pages — «Contact», «The team», «FAQ», «Members» — and the club's own pages).",
                 "«Shop»: the members' shop — the products, the payment and the orders. For the Organizer, the Administrators and a colleague ticked «Manages the shop».",
                 "«Settings»: «Emails» (what participants receive, the Mailgun plan, the hourly limit, the Gmail routes, the sending queue), «Deadlines», «Appearance», «Costs», «Anti-bot» and, at the end of the row, «Configuration» (for the Technical role and the Administrators).",
                 "«Settings» → «Appearance» → «Design system»: the site's colours, type, buttons and pills as they are in the code, and the redesign plan — for whoever reads the club's content.",
                 "«Tasks» → «Club»: what the club still has to do, read from the system, with the steps under each row. «Tasks» → «To do»: the club's list, typed and ticked by hand — add a line, give it to somebody, set a due day, tick it when it is done.",
-                "«Legal documents»: the terms, the privacy notice (GDPR) and the declarations.",
+                "«Legal documents»: the club's texts — the terms, the privacy notice (GDPR) and the wording of the declarations.",
                 "«PR Kit»: the club's logo, the stickers and the YouTube poster, to download at any time — for the Organizer and the Administrators.",
                 "«Staff» and «Guide» (this page)."
               ]
@@ -10355,7 +10357,7 @@
             {
               "title": "The signed declarations",
               "steps": [
-                "All of them, from the races and the group runs: «Legal documents» → «Signed declarations». Choose the run under «Event» or type a name under «Search by name», then press «Search».",
+                "All of them, from the races and the group runs: «Declarations» in the top bar. Choose the run under «Event» or type a name under «Search by name», then press «Search».",
                 "All of one run's in a single file: choose the run, press «Search», then «All the declarations (PDF)».",
                 "One person's: open the registration → «Signed declaration (PDF)».",
                 "They carry identity documents: keep them only in the club's archive."
@@ -12133,7 +12135,6 @@
     },
     "signedDeclarations": {
       "title": "Signed declarations",
-      "textsTab": "The club's texts",
       "intro": "Every declaration signed for the club's races and group runs: who, for which run, when and which text.",
       "help": "Test registrations are left out. The identity document is only in the PDF, and every download stays in the history, with your name. The volunteers' agreements are under «Volunteers».",
       "eventHelp": "Choose a run to download all its declarations in one PDF.",

@@ -143,6 +143,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.21` | «Declarații», every signed declaration, is in the backoffice's menu (§1157) |
 | `BR-V6.20` | The buttons on an event's card are smaller and stand on one row of a phone (§1156) |
 | `BR-V6.19` | A map of where the visits come from; a weekly run's new dates copy the run as it is now; the live site's errors kept a day (§1155) |
 | `BR-V6.18` | every signed declaration of the club on one page, and sharp card pictures on a wide screen (§1154) |

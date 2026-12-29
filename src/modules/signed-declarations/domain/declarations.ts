@@ -4,7 +4,7 @@ import type { RegistrationStatus } from "@/db/schema/registrations";
 import { seriesKey } from "@/modules/events/domain/series";
 
 /**
- * «Documente legale» → «Declarații semnate» (§1154), the pure half: what a row of the page is, the run it is counted under, the search
+ * «Declarații» in the backoffice's menu (§1154), the pure half: what a row of the page is, the run it is counted under, the search
  * by name and the order. No database, no request, no words: `signed-declarations/declarations.ts` reads, the page says it.
  *
  * Two tables keep signatures and stay two: a race's declaration belongs to a registration (`declaration_acceptances`), a group run's

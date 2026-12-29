@@ -14,7 +14,6 @@ import { routing } from "@/i18n/routing";
 import { typedStartOrNull } from "@/modules/events/domain/provisional-start";
 import GlyphChip from "@/modules/events/ui/GlyphChip";
 import { shortTextHash } from "@/modules/legal-documents/domain/signed-text";
-import LegalSubNav from "@/modules/legal-documents/ui/LegalSubNav";
 import { isTerminalStatus } from "@/modules/registrations/domain/state-machine";
 import RegistrationStatusChip from "@/modules/registrations/ui/RegistrationStatusChip";
 import TextHashTip from "@/modules/registrations/ui/TextHashTip";
@@ -51,9 +50,10 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * «Documente legale» → «Declarații semnate» (§1154; the owner, 2026-12-28: «vreau pe site ceva sectiune unde sa vad toate declaratiile
+ * «Declarații» in the backoffice's menu (§1154; the owner, 2026-12-28: «vreau pe site ceva sectiune unde sa vad toate declaratiile
  * semnate, in caz ca am ceva control!»): every declaration signed for the club's races and group runs on one list — who, for which run,
- * when, which text — with its PDF one press away, and a run's all in one PDF once the run is chosen.
+ * when, which text — with its PDF one press away, and a run's all in one PDF once the run is chosen. A section of its own since §1157: as
+ * a sub-tab of «Documente legale» nobody found it (the owner, 2026-12-29: «am zis ca vreau sa vad declaratile in app»).
  *
  * Until now they stood in as many places as the club has events: a race's on «Ziua cursei» → «Declarații» (§1018) and behind its
  * registrations, a weekly run's in a fold of its own page (§393). Those stay; this is the page to open when somebody asks for all of
@@ -198,8 +198,6 @@ export default async function SignedDeclarationsPage({ params, searchParams }: P
       <Typography variant="h2" sx={HEADING_SX.title} data-testid="signed-declarations-title">
         {t("signedDeclarations.title")}
       </Typography>
-
-      <LegalSubNav locale={locale} active="signed" reader={actor.role} />
 
       <Typography variant="body2" color="text.secondary">
         {t("signedDeclarations.intro")}
