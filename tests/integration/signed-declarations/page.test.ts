@@ -25,7 +25,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 import { statementsOf } from "../../helpers/statements";
 
 /**
- * §1154, §NNN, BR-REQ-060-01, BR-REQ-053-01 — «Declarații» in the backoffice's menu, read from a real database through the page:
+ * §1154, §1157, BR-REQ-060-01, BR-REQ-053-01 — «Declarații» in the backoffice's menu, read from a real database through the page:
  *
  * - the Organizer, the Administrator and the Superadministrator open it and have it in the menu, right after «Înscrieri»; every other
  *   role meets a 404 and no tab, and the read refuses them;
@@ -286,7 +286,7 @@ describe("§1154 «Declarații semnate» — who may read it", () => {
     }
   });
 
-  it("is a section of the menu right after «Înscrieri» for those three and for nobody else, lit on its own address (§NNN)", async () => {
+  it("is a section of the menu right after «Înscrieri» for those three and for nobody else, lit on its own address (§1157)", async () => {
     type Menu = readonly Pick<AdminTab, "section" | "label" | "href">[];
     const menuOf = async (role: StaffRole, locale: "ro" | "en" = "ro"): Promise<Menu> => {
       state.locale = locale;

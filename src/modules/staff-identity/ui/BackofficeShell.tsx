@@ -60,7 +60,7 @@ export default async function BackofficeShell({
     pages: getPathname({ locale, href: "/admin/pages" }),
     gallery: getPathname({ locale, href: "/admin/gallery" }),
     registrations: getPathname({ locale, href: "/admin/registrations" }),
-    // «Declarații» (§NNN): every signed declaration. Its address stays the one it had under «Documente legale» (§1154); the longer
+    // «Declarații» (§1157): every signed declaration. Its address stays the one it had under «Documente legale» (§1154); the longer
     // address wins, so the bar lights this tab there and not that one (`admin-tab-match.ts`).
     declarations: getPathname({ locale, href: "/admin/legal/declaratii" }),
     // «Voluntari» (§839): the events' volunteers as one list, beside «Înscrieri».

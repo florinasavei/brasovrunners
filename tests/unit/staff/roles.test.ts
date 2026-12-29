@@ -534,7 +534,7 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     // The line that carries the weight (§38): DEV helps with the platform and never sees the
     // people who registered.
     expect(sections).not.toContain("registrations");
-    // Nor what they signed (§1154), a section of its own since §NNN.
+    // Nor what they signed (§1154), a section of its own since §1157.
     expect(sections).not.toContain("declarations");
     // Nor the volunteers (§839): their addresses and telephone numbers are the same kind of data (§754).
     expect(sections).not.toContain("volunteers");
