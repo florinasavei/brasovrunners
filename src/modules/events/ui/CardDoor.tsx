@@ -13,7 +13,7 @@ import { TAP_TARGET } from "@/shared/ui/tap-target";
 const GLYPHS = { page: ReadMoreIcon, results: LeaderboardIcon, album: PhotoLibraryIcon, going: EventAvailableIcon, declaration: DrawIcon } as const;
 
 /**
- * The button drawn inside its link (§NNN — the owner, of three of them one under another on a phone: «these buttons are way too big, I
+ * The button drawn inside its link (§1156 — the owner, of three of them one under another on a phone: «these buttons are way too big, I
  * need them to fit on 1 row»): 34 pixels tall, while the link around it keeps the 44 a thumb is owed (BR-REQ-041-01 criterion 36), as
  * the chips on the same card do (`ComingChip`). Three stand on one row of a phone's card, with room to spare at 360 pixels; on the
  * narrowest, under 340, without their glyphs.
@@ -51,7 +51,7 @@ const DRAWN_BUTTON_SX = {
 export default function CardDoor({ href, label, short, glyph = "page", button = false }: {
   href: string;
   label: string;
-  /** What a phone shows of a button's words when several share its row (§NNN); the link's name stays the whole `label`. */
+  /** What a phone shows of a button's words when several share its row (§1156); the link's name stays the whole `label`. */
   short?: string;
   glyph?: keyof typeof GLYPHS;
   button?: boolean;

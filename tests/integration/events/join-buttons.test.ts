@@ -104,7 +104,7 @@ describe("§1094 «Vin!» and «Semnează declarația» on a card", () => {
   });
 
   /*
-    §NNN — the owner, 2026-12-29, of three of them one under another on a phone: «these buttons are way too big, I need them to fit on
+    §1156 — the owner, 2026-12-29, of three of them one under another on a phone: «these buttons are way too big, I need them to fit on
     1 row», «in general these buttons are too big». A phone shows the short words, a wider screen the whole ones, and the link's name is
     the whole one on both; the button is drawn 34 pixels tall inside a link that keeps the 44 of BR-REQ-041-01 criterion 36.
   */

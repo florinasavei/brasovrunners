@@ -196,7 +196,7 @@ describe("§470 the featured event is a card like the others", () => {
 });
 
 describe("§1039 the card's doors: «Vezi clasamentul» and «Album foto» beside the full description", () => {
-  // A button's words sit in a box inside its link, and a phone's short ones beside them: the link's own name is its `aria-label` then (§NNN).
+  // A button's words sit in a box inside its link, and a phone's short ones beside them: the link's own name is its `aria-label` then (§1156).
   const doors = (html: string) =>
     [...withoutStyles(html).matchAll(/<a\b([^>]*)>(?:<span\b[^>]*>)?<svg\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>([\s\S]*?)<\/a>/g)].map(
       ([, attributes, words]) => `${/aria-label="([^"]*)"/.exec(attributes)?.[1] ?? words.replace(/<[^>]*>/g, "")} → ${/href="([^"]*)"/.exec(attributes)?.[1]}`,

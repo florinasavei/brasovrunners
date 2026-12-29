@@ -226,7 +226,7 @@ export const CARD_FOLD_SX = {
 export const CARD_DOOR_SX = { mt: 0.5 } as const;
 
 /**
- * The card's buttons under the door — «Vin și eu!», «Semnează declarația», «Vezi clasamentul», «Album foto» — on one row (§NNN).
+ * The card's buttons under the door — «Vin și eu!», «Semnează declarația», «Vezi clasamentul», «Album foto» — on one row (§1156).
  * No gap between two lines, should they ever wrap: each link's own 44 pixels already keep five empty ones above and below the button
  * drawn in it, which is also why the row stands no further from the door than the door from the facts.
  */
