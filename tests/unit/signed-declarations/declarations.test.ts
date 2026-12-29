@@ -11,7 +11,7 @@ import {
 } from "@/modules/signed-declarations/domain/declarations";
 
 /**
- * §1154, BR-REQ-060-01 — «Documente legale» → «Declarații semnate», the pure half: the run a declaration is counted under — a race by its
+ * §1154, BR-REQ-060-01 — «Declarații» in the backoffice's menu, the pure half: the run a declaration is counted under — a race by its
  * event, a weekly run by its series (§523) —, the runs in the order of their newest signature, the search blind to case and diacritics
  * over the runner's name and the parent's, and the order of the list. And, read from the source, that no identity document is selected.
  */

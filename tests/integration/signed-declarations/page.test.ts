@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { type ComponentProps, createElement, type ReactNode } from "react";
+import { type ComponentProps, createElement, isValidElement, type ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
 import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +15,9 @@ import { seriesKey } from "@/modules/events/domain/series";
 import { computeContentHash, type LegalDocumentTranslationInput } from "@/modules/legal-documents/domain/content-hash";
 import { insertLegalDocumentVersion } from "@/modules/legal-documents/repository";
 import { readSignedDeclarations } from "@/modules/signed-declarations/declarations";
+import { activeAdminTabHref } from "@/modules/staff-identity/domain/admin-tab-match";
 import { type StaffRole, STAFF_ROLES } from "@/modules/staff-identity/domain/roles";
+import type { AdminTab } from "@/modules/staff-identity/ui/AdminTabs";
 import { isDomainError } from "@/shared/errors/domain-error";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
@@ -23,10 +25,10 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 import { statementsOf } from "../../helpers/statements";
 
 /**
- * §1154, BR-REQ-060-01, BR-REQ-053-01 — «Documente legale» → «Declarații semnate», read from a real database through the page:
+ * §1154, §1157, BR-REQ-060-01, BR-REQ-053-01 — «Declarații» in the backoffice's menu, read from a real database through the page:
  *
- * - the Organizer, the Administrator and the Superadministrator open it and are drawn the section's two tabs; every other role meets a
- *   404 and no tab, and the read refuses them;
+ * - the Organizer, the Administrator and the Superadministrator open it and have it in the menu, right after «Înscrieri»; every other
+ *   role meets a 404 and no tab, and the read refuses them;
  * - the races' declarations and the group runs' on one list, the newest first: a registration's newest acceptance, a weekly run's rows
  *   whatever the date, a cancelled runner's said so, a test registration left out;
  * - a row: the name, a minor's parent, the event and its day, the moment, the version linked to its text, «pe hârtie, înregistrată de …»,
@@ -81,7 +83,8 @@ vi.mock("@/modules/staff-identity/session", () => ({
 }));
 
 const { default: SignedDeclarationsPage } = await import("@/app/[locale]/admin/legal/declaratii/page");
-const { default: LegalSubNav } = await import("@/modules/legal-documents/ui/LegalSubNav");
+const { default: BackofficeShell } = await import("@/modules/staff-identity/ui/BackofficeShell");
+const { default: AdminTabs } = await import("@/modules/staff-identity/ui/AdminTabs");
 
 /** A tree as the server streams it, Suspense settled; Emotion's styles and React's separators out of the way. */
 async function html(node: ReactNode): Promise<string> {
@@ -283,16 +286,34 @@ describe("§1154 «Declarații semnate» — who may read it", () => {
     }
   });
 
-  it("is «Documente legale»'s second tab for those three, and a row of tabs for nobody else", async () => {
-    expect(tabsOf(await page())).toEqual([
-      { label: "Textele clubului", current: false, href: "/ro/admin/legal" },
-      { label: "Declarații semnate", current: true, href: "/ro/admin/legal/declaratii" },
-    ]);
-    const nav = async (role: StaffRole) => tabsOf(await html(await LegalSubNav({ locale: state.locale, active: "texts", reader: role })));
-    for (const role of ["MODERATOR", "ADMIN", "SUPERADMIN"] as const) expect((await nav(role)).map((tab) => [tab.label, tab.current]), role).toEqual([["Textele clubului", true], ["Declarații semnate", false]]);
-    for (const role of REFUSED) expect(await nav(role), role).toEqual([]);
-    state.locale = "en";
-    expect((await nav("ADMIN")).map((tab) => [tab.label, tab.href])).toEqual([["The club's texts", "/en/admin/legal"], ["Signed declarations", "/en/admin/legal/declaratii"]]);
+  it("is a section of the menu right after «Înscrieri» for those three and for nobody else, lit on its own address (§1157)", async () => {
+    type Menu = readonly Pick<AdminTab, "section" | "label" | "href">[];
+    const menuOf = async (role: StaffRole, locale: "ro" | "en" = "ro"): Promise<Menu> => {
+      state.locale = locale;
+      const drawn: Menu[] = [];
+      const walk = (node: ReactNode): void => {
+        if (Array.isArray(node)) return node.forEach(walk);
+        if (!isValidElement<{ children?: ReactNode; items?: Menu }>(node)) return;
+        if (node.type === AdminTabs) drawn.push(node.props.items ?? []);
+        walk(node.props.children);
+      };
+      walk(await BackofficeShell({ locale, staffUser: staff[role]!, signOut: async () => {}, children: null }));
+      expect(drawn, role).toHaveLength(1);
+      return drawn[0];
+    };
+    for (const role of ["MODERATOR", "ADMIN", "SUPERADMIN"] as const) {
+      const menu = await menuOf(role);
+      expect(menu.slice(0, 3).map((tab) => [tab.label, tab.href]), role).toEqual([["Alergări", "/ro/admin"], ["Înscrieri", "/ro/admin/registrations"], ["Declarații", "/ro/admin/legal/declaratii"]]);
+      // Under the legal texts' address, and lit by its own: the longer one wins. A version's page still lights «Documente legale».
+      expect(activeAdminTabHref(menu, "/ro/admin/legal/declaratii"), role).toBe("/ro/admin/legal/declaratii");
+      for (const address of ["/ro/admin/legal", "/ro/admin/legal/new"]) expect(activeAdminTabHref(menu, address), address).toBe("/ro/admin/legal");
+    }
+    for (const role of REFUSED) expect((await menuOf(role)).map((tab) => tab.section), role).not.toContain("declarations");
+    expect((await menuOf("ADMIN", "en"))[2]).toMatchObject({ label: "Declarations", href: "/en/admin/legal/declaratii" });
+    // One way in: the page draws no row of tabs of its own.
+    state.locale = "ro";
+    state.actor = staff.ADMIN;
+    expect(tabsOf(await page())).toEqual([]);
   });
 });
 

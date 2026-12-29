@@ -506,6 +506,7 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     expect(visibleAdminSections("MODERATOR")).toEqual([
       "events",
       "registrations",
+      "declarations",
       "volunteers",
       "checkin",
       "gallery",
@@ -533,6 +534,8 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     // The line that carries the weight (§38): DEV helps with the platform and never sees the
     // people who registered.
     expect(sections).not.toContain("registrations");
+    // Nor what they signed (§1154), a section of its own since §1157.
+    expect(sections).not.toContain("declarations");
     // Nor the volunteers (§839): their addresses and telephone numbers are the same kind of data (§754).
     expect(sections).not.toContain("volunteers");
     expect(sections).not.toContain("staff");
@@ -550,6 +553,7 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     expect(visibleAdminSections("ADMIN")).toEqual([
       "events",
       "registrations",
+      "declarations",
       "volunteers",
       "checkin",
       "gallery",
@@ -570,6 +574,7 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     expect(visibleAdminSections("SUPERADMIN")).toEqual([
       "events",
       "registrations",
+      "declarations",
       "volunteers",
       "checkin",
       "gallery",
@@ -604,9 +609,9 @@ describe("BR-REQ-060-01 which backoffice sections a role is offered", () => {
     it stays exactly these cells. A weakened invariant with nothing guarding the weakening is how
     the defect this whole block exists for got in.
   */
-  const NOT_INHERITED_BY_DEV = new Set<AdminSection>(["registrations", "volunteers", "newsletter", "shop", "seo", "prKit"]);
+  const NOT_INHERITED_BY_DEV = new Set<AdminSection>(["registrations", "declarations", "volunteers", "newsletter", "shop", "seo", "prKit"]);
 
-  it("never offers a higher role less than a lower one, apart from DEV, the participant list, the newsletter, the shop, the PR Kit and SEO", () => {
+  it("never offers a higher role less than a lower one, apart from DEV, the participant list, their declarations, the newsletter, the shop, the PR Kit and SEO", () => {
     // The property, across every pair in the hierarchy. An equality test against a role name
     // fails this immediately, which is the whole point of asserting it rather than the lists.
     for (let lower = 0; lower < STAFF_ROLES.length; lower += 1) {

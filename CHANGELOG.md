@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.21-2026-12-29
+
+- **«Declarații» is in the backoffice's menu** — every signed declaration, right after «Înscrieri», one tap away on a phone too; until now the list stood behind a sub-tab of «Documente legale». §1157.
 ## BR-V6.20-2026-12-29
 
 - **The buttons on an event's card are smaller and fit on one row of a phone** — «Vin și eu!», «Semnează» and «Album» stand side by side at the foot of the card; on a wider screen they keep their whole words. The place a finger presses is as tall as before. §1156.

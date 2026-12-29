@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.20-2026-12-29 -->
+<!-- PROJECT_BASELINE: BR-V6.21-2026-12-29 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.20-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.21-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33809,3 +33809,17 @@ On a phone a card's button says «Semnează» and «Album» — «Sign» and «A
 **Refused.** The whole «Semnează declarația» on a phone: with the two others it needs 333 pixels, and a card has 324 on a phone 390 wide. A row that scrolls sideways: the third button would be hidden. A glyph over each word, as in an app's bar: twice as tall, and too big is what was asked to go.
 
 Baseline `BR-V6.20-2026-12-29`.
+
+## 1157. «Declarații» is a section of the backoffice's menu, right after «Înscrieri» (amending §1154)
+
+**The owner, 2026-12-29, a day after the page shipped:** «am zis ca vreau sa vad declaratile in app, in caz de ceva control».
+
+**What was wrong.** The page was there and complete, behind a sub-tab of «Documente legale», the twelfth of the menu's fifteen sections. On a phone the menu draws two and a half of them, and nothing on «Înscrieri» or on a run's row said where its declarations are. A section a person cannot see is one they conclude does not exist.
+
+**Decision.** «Declarații» is a section of its own, right after «Înscrieri», for the same three roles as before (`canReadRegistrations`): the Organizer, the Administrator and the Superadministrator. The page, its address and what it reads are unchanged; the menu lights the tab with the longer address. «Documente legale» loses its row of two sub-tabs and is the club's texts again.
+
+Every section's tab has 12 pixels at each side, where it had 16. So a 360-pixel phone draws the first three, and the window of a laptop that held fifteen sections holds sixteen.
+
+**Refused.** A button on «Înscrieri»: one more step, on a page no group run ever appears on. The sub-tab kept beside the section: one page with two ways in, as with «Configurație» before §520. A number on the tab: a read on every page of the backoffice, for a figure nobody acts on.
+
+Baseline `BR-V6.21-2026-12-29`.
