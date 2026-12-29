@@ -103,6 +103,34 @@ describe("§1094 «Vin!» and «Semnează declarația» on a card", () => {
     expect(buttonsOf(html)).toMatch(/Sign the declaration</);
   });
 
+  /*
+    §NNN — the owner, 2026-12-29, of three of them one under another on a phone: «these buttons are way too big, I need them to fit on
+    1 row», «in general these buttons are too big». A phone shows the short words, a wider screen the whole ones, and the link's name is
+    the whole one on both; the button is drawn 34 pixels tall inside a link that keeps the 44 of BR-REQ-041-01 criterion 36.
+  */
+  it.each([
+    ["ro", "Semnează declarația", "Semnează", "Album foto", "Album"],
+    ["en", "Sign the declaration", "Sign", "Photo album", "Album"],
+  ] as const)("show a phone fewer words and keep their whole name, on both kinds of card (%s)", async (locale, sign, signShort, album, albumShort) => {
+    language = locale;
+    const first = await seed("alergarea-de-joi");
+    const second = await seed("alergarea-de-joi-2", new Date(NOW.getTime() + 7 * DAY));
+    for (const members of [[first], [first, second]]) {
+      const html = await markup(createElement(ListingCard, { members, index: 0, now: NOW, offersGoing: true, offersDeclaration: true, albumSlug: "album" }));
+      const row = buttonsOf(withoutStyles(html));
+      for (const [whole, short] of [[sign, signShort], [album, albumShort]]) {
+        const link = row.match(new RegExp(`<a[^>]*aria-label="${whole}"[^>]*>[\\s\\S]*?</a>`))?.[0] ?? "";
+        expect(link, whole).toContain(`>${whole}</span>`);
+        expect(link, whole).toContain(`>${short}</span>`);
+      }
+      const going = row.slice(0, row.indexOf("</a>"));
+      const box = going.match(/<a class="[^"]*(css-[a-z0-9]+)/)?.[1];
+      const drawn = going.match(/<span class="[^"]*(css-[a-z0-9]+)/)?.[1];
+      expect(html).toMatch(new RegExp(`\\.${box}\\{[^}]*min-height:44px`));
+      expect(html).toMatch(new RegExp(`\\.${drawn}\\{[^}]*min-height:34px`));
+    }
+  });
+
   it("are not drawn for a card whose page offers neither", async () => {
     const event = await seed("alergarea-de-joi");
     const html = withoutStyles(await markup(createElement(EventCard, { event, index: 0, now: NOW })));

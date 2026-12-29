@@ -626,7 +626,8 @@
       "pastDatesCount": "Datele ({count})",
       "fullDescription": "Descrierea completă a evenimentului",
       "seeResults": "Vezi clasamentul",
-      "photoAlbum": "Album foto"
+      "photoAlbum": "Album foto",
+      "photoAlbumShort": "Album"
     },
     "route": "Traseu",
     "routeSection": "Traseul",
@@ -846,6 +847,7 @@
     "groupRunDeclaration": {
       "heading": "Declarație pe propria răspundere",
       "button": "Semnează declarația",
+      "buttonShort": "Semnează",
       "line": "Semnează declarația pe propria răspundere: o primești pe email. La o alergare care se repetă o semnezi o singură dată, pentru toată seria {event}; clubul o păstrează cât timp este necesară pentru alergările la care se aplică și nu o mai folosește dacă ceri retragerea ei.",
       "lineOneDate": "Semnează declarația pe propria răspundere pentru această alergare: o primești pe email; clubul o păstrează cât timp este necesară pentru alergările la care se aplică și nu o mai folosește dacă ceri retragerea ei.",
       "signedSeries": "Ai semnat deja declarația pentru aceste alergări (v. {version}, semnată {when}). Este valabilă pentru toate alergările seriei: nu o mai semnezi.",
