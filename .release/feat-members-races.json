@@ -6,11 +6,11 @@
   "specsCriteria": [
     {
       "requirement": "BR-REQ-039-01",
-      "text": "Given a race a member wrote in the members' zone, when anybody else opens «Curse», then it is there with that member's name only if they ticked it, with their goal only if they ticked that as well, one card per race whoever wrote it; nothing of it is on a public page, and somebody else's race is neither changed nor deleted. Verified by unit `member-races/races-domain.test.ts` and integration `member-races/member-races.test.tsx` (2026-12-29, `DECISIONS.md` §NNN)."
+      "text": "Given a race a member wrote in the members' zone, when anybody else opens «Curse», then it is there with that member's name only if they ticked it, with their goal only if they ticked that as well, one card per race whoever wrote it; nothing of it is on a public page, and somebody else's race is neither changed nor deleted. Verified by unit `member-races/races-domain.test.ts` and integration `member-races/member-races.test.ts` (2026-12-29, `DECISIONS.md` §NNN)."
     },
     {
       "requirement": "BR-REQ-053-01",
-      "text": "Given a privacy notice in force that does not name `{{memberRaces}}` in both languages, when a member opens the zone, then «Curse» is no tab and no race is saved, while one already written can be deleted. Verified by integration `member-races/member-races.test.tsx` (2026-12-29, `DECISIONS.md` §NNN)."
+      "text": "Given a privacy notice in force that does not name `{{memberRaces}}` in both languages, when a member opens the zone, then «Curse» is no tab and no race is saved, while one already written can be deleted. Verified by integration `member-races/member-races.test.ts` (2026-12-29, `DECISIONS.md` §NNN)."
     }
   ],
   "batchLine": "the members' races and goals"

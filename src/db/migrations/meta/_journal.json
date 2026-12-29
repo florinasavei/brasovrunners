@@ -1604,6 +1604,13 @@
       "when": 1798579546837,
       "tag": "0238_member_races",
       "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1798582274126,
+      "tag": "0239_workout_on_run",
+      "breakpoints": true
     }
   ]
 }

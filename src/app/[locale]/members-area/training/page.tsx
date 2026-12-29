@@ -10,6 +10,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
+import { listOwnRaces } from "@/modules/member-races/repository";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { planPhase, weekOfPlan } from "@/modules/training/domain/week";
 import { activePlanIdsOf, listOwnLogs, listPublishedPlans, listWorkoutsOfPlan, type PlanCard } from "@/modules/training/repository";
@@ -31,10 +32,10 @@ type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ tra
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-async function plansOrAway(personId: string, today: string) {
+async function plansOrAway(personId: string, locale: Locale, today: string) {
   try {
     const db = getDb();
-    const [plans, mine] = await Promise.all([listPublishedPlans(db), activePlanIdsOf(db, personId)]);
+    const [plans, mine, races] = await Promise.all([listPublishedPlans(db), activePlanIdsOf(db, personId), listOwnRaces(db, personId, locale)]);
     const own = await Promise.all(
       plans
         .filter((plan) => mine.has(plan.id))
@@ -43,7 +44,7 @@ async function plansOrAway(personId: string, today: string) {
           return { plan, workouts, logs, week: weekOfPlan(plan.startsOn, plan.weeks, today) };
         }),
     );
-    return { own, others: plans.filter((plan) => !mine.has(plan.id) && planPhase(plan.startsOn, plan.weeks, today) !== "ended") };
+    return { own, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && planPhase(plan.startsOn, plan.weeks, today) !== "ended") };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -61,7 +62,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
   const { locale, account } = opened;
   const now = new Date();
   const today = dayKey(now, CLUB_TIME_ZONE);
-  const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), plansOrAway(account.id, today)]);
+  const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), plansOrAway(account.id, locale, today)]);
   if (!parts.training) notFound();
   const said = (await searchParams)?.training;
   return (
@@ -81,7 +82,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
                 {[t("week", { week: week + 1, weeks: plan.weeks }), weekDates(plan.startsOn, week, locale), weekTotalWords(workouts.filter((workout) => Math.floor((workout.day ?? -7) / 7) === week), logs, locale, t)].filter(Boolean).join(" · ")}
               </Typography>
-              <PlanWeek startsOn={plan.startsOn} week={week} workouts={workouts} logs={logs} member={{ planId: plan.id, coachName: plan.coachName ?? t("coach") }} today={today} locale={locale} t={t} />
+              <PlanWeek startsOn={plan.startsOn} week={week} workouts={workouts} logs={logs} races={parts.races ? found.races : []} member={{ planId: plan.id, coachName: plan.coachName ?? t("coach") }} today={today} locale={locale} t={t} />
               <PlanLink plan={plan} label={t("wholePlan")} />
             </Box>
           ))}

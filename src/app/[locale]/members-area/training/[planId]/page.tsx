@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
+import { listOwnRaces } from "@/modules/member-races/repository";
 import { weekOfPlan } from "@/modules/training/domain/week";
 import { activePlanIdsOf, findPlan, listOwnLogs, listWorkoutsOfPlan } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
@@ -46,7 +47,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
   const joined = mine.has(planId);
   // A hidden plan stays readable by the people already in it: their own words are on it.
   if (!parts.training || !plan || (plan.publishedAt === null && !joined)) notFound();
-  const [workouts, logs] = await Promise.all([listWorkoutsOfPlan(db, plan.id), listOwnLogs(db, plan.id, account.id)]);
+  const [workouts, logs, races] = await Promise.all([listWorkoutsOfPlan(db, plan.id), listOwnLogs(db, plan.id, account.id), joined && parts.races ? listOwnRaces(db, account.id, locale) : []]);
   const today = dayKey(now, CLUB_TIME_ZONE);
   const query = (await searchParams) ?? {};
   const asked = typeof query.week === "string" && /^\d{1,2}$/.test(query.week) ? Number(query.week) - 1 : null;
@@ -104,7 +105,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
         )}
       </Box>
       <Box sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }}>
-        <PlanWeek startsOn={plan.startsOn} week={week} workouts={workouts} logs={logs} member={joined ? { planId: plan.id, coachName } : null} today={today} locale={locale} t={t} />
+        <PlanWeek startsOn={plan.startsOn} week={week} workouts={workouts} logs={logs} races={races.filter((race) => !race.cancelled)} member={joined ? { planId: plan.id, coachName } : null} today={today} locale={locale} t={t} />
       </Box>
       {joined && (
         <Box component="details" sx={{ ...DISCLOSURE_SX, mb: 2 }} data-testid="training-leave">

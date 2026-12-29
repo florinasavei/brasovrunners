@@ -65,6 +65,22 @@ export async function findWorkout<T extends Record<string, unknown>>(db: Db<T>, 
   return workout;
 }
 
+export type RunWorkout = { workout: TrainingWorkout; plan: Pick<TrainingPlan, "id" | "titleRo" | "titleEn"> | null };
+
+/** The workouts the coaches put on these club runs, by run: from the library or a published plan — a draft plan shows nothing of itself. */
+export async function listWorkoutsOfRuns<T extends Record<string, unknown>>(db: Db<T>, eventIds: readonly string[]): Promise<Map<string, RunWorkout[]>> {
+  if (eventIds.length === 0) return new Map();
+  const rows = await db
+    .select({ workout: trainingWorkouts, plan: { id: trainingPlans.id, titleRo: trainingPlans.titleRo, titleEn: trainingPlans.titleEn } })
+    .from(trainingWorkouts)
+    .leftJoin(trainingPlans, eq(trainingPlans.id, trainingWorkouts.planId))
+    .where(and(inArray(trainingWorkouts.eventId, [...eventIds]), or(isNull(trainingWorkouts.planId), isNotNull(trainingPlans.publishedAt))))
+    .orderBy(asc(trainingWorkouts.createdAt));
+  const byRun = new Map<string, RunWorkout[]>();
+  for (const row of rows) byRun.set(row.workout.eventId as string, [...(byRun.get(row.workout.eventId as string) ?? []), row]);
+  return byRun;
+}
+
 /** «Biblioteca»: the workouts on no plan, shared by the coaches. */
 export async function listLibrary<T extends Record<string, unknown>>(db: Db<T>): Promise<TrainingWorkout[]> {
   return db.select().from(trainingWorkouts).where(isNull(trainingWorkouts.planId)).orderBy(asc(trainingWorkouts.titleRo));

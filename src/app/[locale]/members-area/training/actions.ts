@@ -210,6 +210,7 @@ export async function saveWorkoutAction(_previous: FormOutcome | null, form: For
         steps: text(form, "steps"),
         plannedKm: text(form, "plannedKm"),
         plannedMinutes: text(form, "plannedMinutes"),
+        eventId: text(form, "eventId"),
       },
       ["title", "note"],
       now,

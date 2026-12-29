@@ -4622,7 +4622,6 @@
         "feedbackSafetyGmail": "Doar în nota de confidențialitate: „Gmail-ul clubului”, în propoziția despre mesajele {safetyName}. Fără el în nota în vigoare, ele pleacă doar prin Mailgun",
         "relayQueue": "Doar în nota de confidențialitate: cât ține site-ul mesajul de la „Scrie-ne” și „Spune-ne ceva” până pleacă. Fără el, /admin/tasks te anunță; mesajele nu se opresc.",
         "membersShop": "Doar în nota de confidențialitate: numele secțiunii „Magazinul clubului”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată magazinul și primește comenzi",
-
         "trainingPlans": "Doar în nota de confidențialitate: numele secțiunii „Antrenamente”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată planurile de antrenament",
         "memberRaces": "Doar în nota de confidențialitate: numele secțiunii „Curse”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată «Curse»; fără el, tabul nu apare.",
         "volunteers": "Doar în nota de confidențialitate: numele formularului „Vreau să fiu voluntar”, între ghilimele. Cu el în nota în vigoare, un eveniment cu voluntari își arată formularul și păstrează ofertele",
@@ -17815,6 +17814,10 @@
       "plannedMinutes": "Minute (opțional)",
       "plannedHelp": "Gol: îi socotim din pași.",
       "reckoned": "Gol: din pași ies {total}.",
+      "run": "Pe cardul unei alergări a clubului (opțional)",
+      "runHelp": "Îl văd toți membrii la „Alergări”, pe cardul alergării alese. Dintr-un plan ciornă, abia după ce îl arăți.",
+      "runNone": "Pe niciunul",
+      "runKept": "Alergarea aleasă dinainte",
       "save": "Salvează antrenamentul"
     },
     "editor": {
@@ -17862,6 +17865,11 @@
       "help": "Se șterg planul și antrenamentele din el. Nu se poate reveni.",
       "hasPeople": "Sunt oameni în plan, deci nu se șterge. Îl poți ascunde, de sus.",
       "action": "Șterge planul"
-    }
+    },
+    "onRun": {
+      "title": "Antrenamentul de la alergarea asta",
+      "fromPlan": "Din planul „{plan}”"
+    },
+    "yourRace": "Cursa ta:"
   }
 }

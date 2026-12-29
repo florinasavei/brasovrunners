@@ -1,5 +1,6 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { z } from "zod";
+import { events } from "@/db/schema/events";
 import type { StaffUser } from "@/db/schema/staff-users";
 import { trainingEnrolments, trainingLogs, type TrainingPlan, trainingPlans, type TrainingWorkout, trainingWorkouts } from "@/db/schema/training";
 import type { Database, Transaction } from "@/db/types";
@@ -127,6 +128,13 @@ async function assertPlace<T extends Record<string, unknown>>(tx: Transaction<T>
   return { planId: plan.id, day: place.day };
 }
 
+/** A run of the site's, or the one the workout is already on: a draft event is never told through a workout. */
+async function assertRun<T extends Record<string, unknown>>(tx: Transaction<T>, eventId: string | null, had: string | null): Promise<void> {
+  if (eventId === null || eventId === had) return;
+  const [run] = await tx.select({ id: events.id }).from(events).where(and(eq(events.id, eventId), eq(events.editorialStatus, "PUBLISHED"))).for("share");
+  if (!run) throw new DomainError("VALIDATION_ERROR", "no such published run", ["eventId"]);
+}
+
 function workoutValues(fields: z.output<typeof workoutFieldsSchema>) {
   const { plannedKm, plannedMinutes, ...rest } = fields;
   return { ...rest, plannedMetres: plannedKm, plannedSeconds: plannedMinutes };
@@ -138,9 +146,10 @@ export async function createWorkout<T extends Record<string, unknown>>(db: Db<T>
   const { now } = options;
   return db.transaction(async (tx) => {
     const at = await assertPlace(tx, actor, place);
+    await assertRun(tx, values.eventId, null);
     const row = { ...values, createdByStaffUserId: actor.id, createdAt: now, updatedAt: now };
     const [workout] = await tx.insert(trainingWorkouts).values({ ...row, ...at }).returning({ id: trainingWorkouts.id });
-    if (options.alsoInLibrary && at.planId !== null) await tx.insert(trainingWorkouts).values({ ...row, planId: null, day: null });
+    if (options.alsoInLibrary && at.planId !== null) await tx.insert(trainingWorkouts).values({ ...row, planId: null, day: null, eventId: null });
     return workout.id;
   });
 }
@@ -166,9 +175,10 @@ export async function saveWorkout<T extends Record<string, unknown>>(db: Db<T>, 
   await db.transaction(async (tx) => {
     const workout = await lockOwnWorkout(tx, actor, workoutId);
     const at = await assertPlace(tx, actor, workout.planId === null ? "library" : { planId: workout.planId, day: day ?? workout.day ?? 0 });
+    await assertRun(tx, values.eventId, workout.eventId);
     await tx.update(trainingWorkouts).set({ ...values, ...at, updatedAt: now }).where(eq(trainingWorkouts.id, workout.id));
     if (options.alsoInLibrary && at.planId !== null) {
-      await tx.insert(trainingWorkouts).values({ ...values, planId: null, day: null, createdByStaffUserId: actor.id, createdAt: now, updatedAt: now });
+      await tx.insert(trainingWorkouts).values({ ...values, planId: null, day: null, eventId: null, createdByStaffUserId: actor.id, createdAt: now, updatedAt: now });
     }
   });
 }

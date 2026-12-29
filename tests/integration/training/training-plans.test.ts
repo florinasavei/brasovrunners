@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { auditLogs } from "@/db/schema/audit-logs";
+import { events } from "@/db/schema/events";
 import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
 import { staffUsers } from "@/db/schema/staff-users";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
@@ -201,6 +202,28 @@ describe("the training plans (§NNN)", () => {
     expect(await listWorkoutsOfPlan(db, planId)).toMatchObject([{ titleRo: "Ușor" }]);
     await deleteWorkout(db, otherCoach, kept.id, NOW);
     expect(await db.select().from(trainingWorkouts)).toHaveLength(1);
+  });
+
+  it("a workout goes on a published run alone; its copies do not, and the run's deletion leaves the workout", async () => {
+    const run = async (editorialStatus: "PUBLISHED" | "DRAFT") => {
+      const [event] = await db.insert(events).values({ type: "GROUP_RUN", startsAt: NOW, registrationMode: "NONE", editorialStatus, publishedAt: editorialStatus === "PUBLISHED" ? NOW : null }).returning();
+      return event.id;
+    };
+    const planId = await createPlan(db, coach, PLAN, NOW);
+    for (const eventId of [await run("DRAFT"), "not-a-run", planId]) {
+      await expect(createWorkout(db, coach, { planId, day: 0 }, { ...WORKOUT, eventId }, { now: NOW })).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["eventId"] });
+    }
+    const eventId = await run("PUBLISHED");
+    await createWorkout(db, coach, { planId, day: 0 }, { ...WORKOUT, eventId }, { alsoInLibrary: true, now: NOW });
+    expect(await listLibrary(db)).toMatchObject([{ eventId: null }]);
+    expect(await listWorkoutsOfPlan(db, await copyPlan(db, coach, planId, "2027-03-03", NOW))).toMatchObject([{ eventId: null }]);
+    expect(await listWorkoutsOfPlan(db, planId)).toMatchObject([{ eventId }]);
+    // A run hidden since keeps the workout savable.
+    await db.update(events).set({ editorialStatus: "DRAFT", publishedAt: null }).where(eq(events.id, eventId));
+    const [workout] = await listWorkoutsOfPlan(db, planId);
+    await saveWorkout(db, coach, workout.id, 1, { ...WORKOUT, eventId }, { now: NOW });
+    await db.delete(events).where(eq(events.id, eventId));
+    expect(await listWorkoutsOfPlan(db, planId)).toMatchObject([{ day: 1, eventId: null }]);
   });
 
   it("an empty English box is translated at the save; with no translator the save names it (§352)", async () => {

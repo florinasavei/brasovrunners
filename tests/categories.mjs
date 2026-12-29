@@ -59,6 +59,8 @@ export function testFiles(root) {
     readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
       const relative = `${dir}/${entry.name}`;
       if (entry.isDirectory()) return relative === "tests/concurrency" || relative === "tests/fork" || entry.name === "node_modules" ? [] : walk(relative);
+      // In no category it would never run, and nobody would know (2026-12-30: two files had not).
+      if (entry.name.endsWith(".test.tsx")) throw new Error(`name it .test.ts, or it never runs: ${relative}`);
       return entry.name.endsWith(".test.ts") ? [relative] : [];
     });
   return walk("tests").sort();

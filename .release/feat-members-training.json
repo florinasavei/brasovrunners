@@ -6,11 +6,11 @@
   "specsCriteria": [
     {
       "requirement": "BR-REQ-060-01",
-      "text": "Given «Antrenor» ticked on a staff account, when its holder opens the members' zone, then «Antrenor» lists their plans and only they change them; a role alone, the Superadministrator's included, opens nothing there, every page and action refusing on the server; an Administrator grants it, never to a member and never to themselves. Verified by unit `staff/roles.test.ts`, `staff/staff-page-roles.test.ts` and integration `training/training-plans.test.ts`, `training/training-pages.test.tsx` (2026-12-29, `DECISIONS.md` §NNN)."
+      "text": "Given «Antrenor» ticked on a staff account, when its holder opens the members' zone, then «Antrenor» lists their plans and only they change them; a role alone, the Superadministrator's included, opens nothing there, every page and action refusing on the server; an Administrator grants it, never to a member and never to themselves. Verified by unit `staff/roles.test.ts`, `staff/staff-page-roles.test.ts` and integration `training/training-plans.test.ts`, `training/training-pages.test.ts` (2026-12-29, `DECISIONS.md` §NNN)."
     },
     {
       "requirement": "BR-REQ-053-01",
-      "text": "Given a privacy notice in force that does not name `{{trainingPlans}}` in both languages, when a member opens the zone, then «Antrenamente» is no tab and joining a plan is refused; with it, joining needs its own tick, only the plan's coach reads what the member writes and only while they are in the plan, and leaving with the tick deletes it. Verified by integration `training/training-plans.test.ts`, `training/training-pages.test.tsx` (2026-12-29, `DECISIONS.md` §NNN)."
+      "text": "Given a privacy notice in force that does not name `{{trainingPlans}}` in both languages, when a member opens the zone, then «Antrenamente» is no tab and joining a plan is refused; with it, joining needs its own tick, only the plan's coach reads what the member writes and only while they are in the plan, and leaving with the tick deletes it. Verified by integration `training/training-plans.test.ts`, `training/training-pages.test.ts` (2026-12-29, `DECISIONS.md` §NNN)."
     }
   ],
   "batchLine": "training plans and the coach's tick"

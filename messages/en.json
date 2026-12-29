@@ -4622,7 +4622,6 @@
         "feedbackSafetyGmail": "Privacy notice only: “the club's Gmail”, in the sentence about {safetyName} messages. Without it in the notice in force, they leave by Mailgun only",
         "relayQueue": "Only in the privacy notice: how long the site keeps a “Write to us” or “Tell us something” message before it leaves. Without it, /admin/tasks tells you; messages still go.",
         "membersShop": "Privacy notice only: the section name “The club's shop”, in quotes. With it in the notice in force, the members' area shows the shop and takes orders",
-
         "trainingPlans": "Privacy notice only: the section name “Training”, in quotes. With it in the notice in force, the members' area shows the training plans",
         "memberRaces": "Privacy notice only: the section name “Races”, in quotes. With it in the notice in force, the members' area shows «Races»; without it the tab is not there.",
         "volunteers": "Privacy notice only: the form's name “I want to volunteer”, in quotes. With it in the notice in force, an event that takes volunteers shows its form and keeps the offers",
@@ -17815,6 +17814,10 @@
       "plannedMinutes": "Minutes (optional)",
       "plannedHelp": "Empty: we work them out from the steps.",
       "reckoned": "Empty: the steps come to {total}.",
+      "run": "On a club run's card (optional)",
+      "runHelp": "All members see it under “Runs”, on the chosen run's card. From a draft plan, only once you show the plan.",
+      "runNone": "On none",
+      "runKept": "The run chosen before",
       "save": "Save the workout"
     },
     "editor": {
@@ -17862,6 +17865,11 @@
       "help": "The plan and its workouts are deleted. This cannot be undone.",
       "hasPeople": "There are people in the plan, so it is not deleted. You can hide it, above.",
       "action": "Delete the plan"
-    }
+    },
+    "onRun": {
+      "title": "The workout at this run",
+      "fromPlan": "From the plan “{plan}”"
+    },
+    "yourRace": "Your race:"
   }
 }

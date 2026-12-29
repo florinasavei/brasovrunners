@@ -9,6 +9,8 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
+import { dayKey } from "@/modules/events/domain/calendar";
+import { cachedUpcomingEvents } from "@/modules/public-cache/reads";
 import { addDays } from "@/modules/training/domain/week";
 import { STEP_KINDS, workoutTotals } from "@/modules/training/domain/workout";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
@@ -34,6 +36,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const idOf = (value: string | string[] | undefined) => (typeof value === "string" && isUuid(value) ? value : null);
+const RUNS_OFFERED = 60;
 const PAIR_SX = { display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 } as const;
 
 /**
@@ -54,11 +57,13 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
   const askedDay = typeof query.day === "string" && /^\d{1,3}$/.test(query.day) ? Number(query.day) : null;
   const day = existing ? existing.day : plan ? askedDay : null;
   if (plan && (day === null || day >= plan.weeks * 7)) notFound();
-  const [t, tZone, parts, library, messages] = await Promise.all([
+  const now = new Date();
+  const [t, tZone, parts, library, upcoming, messages] = await Promise.all([
     getTranslations("Training"),
     getTranslations("Members"),
-    frameParts(account, locale, new Date()),
+    frameParts(account, locale, now),
     !existing && plan ? listLibrary(db) : Promise.resolve([]),
+    cachedUpcomingEvents(locale, now),
     getTranslations("Training").then((words) =>
       refusalMessages({
         kind: words("workout.kind"),
@@ -70,10 +75,21 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
         plannedKm: words("workout.plannedKm"),
         plannedMinutes: words("workout.plannedMinutes"),
         day: words("workout.day"),
+        eventId: words("workout.run"),
       }),
     ),
   ]);
   const start = existing ?? library.find((workout) => workout.id === idOf(query.from));
+  // The club's standing runs, soonest first: those of the plan's weeks, or the next ones for a workout of the library.
+  const lastDay = plan ? addDays(plan.startsOn, plan.weeks * 7 - 1) : null;
+  const runs = upcoming
+    .filter((event) => event.seriesCadence !== null && event.eventStatus !== "CANCELLED")
+    .map((event) => ({ id: event.id, title: event.title, on: dayKey(event.startsAt, event.timezone) }))
+    .filter((run) => lastDay === null || run.on <= lastDay)
+    .sort((a, b) => a.on.localeCompare(b.on))
+    .slice(0, RUNS_OFFERED);
+  // A run already over, or past the list, stays chosen until the coach takes it off.
+  const keptRun = existing?.eventId && !runs.some((run) => run.id === existing.eventId) ? existing.eventId : null;
   const steps = readWorkoutSteps(start?.steps);
   const backHref = plan ? { pathname: "/members-area/coach/[planId]" as const, params: { planId: plan.id }, query: { week: String(Math.floor((day ?? 0) / 7) + 1) } } : ("/members-area/coach" as const);
   const reckoned = totalWords({ plannedMetres: null, plannedSeconds: null }, workoutTotals(steps), locale, t);
@@ -169,6 +185,17 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
             <RecallField name="plannedKm" label={t("workout.plannedKm")} helperText={reckoned ? t("workout.reckoned", { total: reckoned }) : t("workout.plannedHelp")} defaultValue={start?.plannedMetres ? String(start.plannedMetres / 1000).replace(".", locale === "ro" ? "," : ".") : ""} slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7 } }} sx={{ flex: "1 1 200px", maxWidth: 300 }} />
             <RecallField name="plannedMinutes" label={t("workout.plannedMinutes")} defaultValue={start?.plannedSeconds ? String(Math.round(start.plannedSeconds / 60)) : ""} slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 4 } }} sx={{ flex: "1 1 160px", maxWidth: 220 }} />
           </Box>
+          {(runs.length > 0 || keptRun) && (
+            <RecallField select name="eventId" label={t("workout.run")} helperText={t("workout.runHelp")} defaultValue={existing?.eventId ?? ""} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ maxWidth: 480 }}>
+              <option value="">{t("workout.runNone")}</option>
+              {keptRun && <option value={keptRun}>{t("workout.runKept")}</option>}
+              {runs.map((run) => (
+                <option key={run.id} value={run.id}>
+                  {`${dayName(run.on, locale)} · ${run.title}`}
+                </option>
+              ))}
+            </RecallField>
+          )}
           {plan && <CheckboxField name="alsoInLibrary">{t("library.keep")}</CheckboxField>}
           <Box>
             <SubmitButton label={t("workout.save")} pendingLabel={t("saving")} size="medium">

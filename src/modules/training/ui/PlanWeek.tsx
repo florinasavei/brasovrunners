@@ -1,7 +1,11 @@
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 import type { TrainingLog, TrainingWorkout } from "@/db/schema/training";
+import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { addDays } from "../domain/week";
 import { workoutTotals } from "../domain/workout";
@@ -24,12 +28,16 @@ export function weekTotalWords(workouts: readonly TrainingWorkout[], logs: Reado
   return done > 0 && planned > 0 ? t("total.both", { done: distanceWords(done, locale), planned: distanceWords(planned, locale) }) : done > 0 ? t("total.done", { done: distanceWords(done, locale) }) : t("total.planned", { planned: distanceWords(planned, locale) });
 }
 
+/** A race the member wrote in «Curse», on its day of the plan: theirs, read by nobody else here. */
+export type PlanRace = { id: string; name: string; raceOn: string; metres: number | null };
+
 /** A week of a plan as its member reads it: the days that hold something, in order, each with its workouts. */
 export default function PlanWeek({
   startsOn,
   week,
   workouts,
   logs,
+  races = [],
   member,
   today,
   locale,
@@ -39,6 +47,7 @@ export default function PlanWeek({
   week: number;
   workouts: readonly TrainingWorkout[];
   logs: ReadonlyMap<string, TrainingLog>;
+  races?: readonly PlanRace[];
   /** Set for somebody in the plan: they may write; anyone else reads. */
   member: { planId: string; coachName: string } | null;
   today: string;
@@ -46,14 +55,19 @@ export default function PlanWeek({
   t: TrainingWords;
 }): ReactNode {
   const ofWeek = workouts.filter((workout) => workout.day !== null && Math.floor(workout.day / 7) === week);
-  if (ofWeek.length === 0) {
+  const raceDays = new Map<number, PlanRace[]>();
+  for (let day = week * 7; day < week * 7 + 7; day += 1) {
+    const onDay = races.filter((race) => race.raceOn === addDays(startsOn, day));
+    if (onDay.length > 0) raceDays.set(day, onDay);
+  }
+  if (ofWeek.length === 0 && raceDays.size === 0) {
     return (
       <Typography variant="body2" color="text.secondary" data-testid="training-week-empty">
         {t("weekEmpty")}
       </Typography>
     );
   }
-  const days = [...new Set(ofWeek.map((workout) => workout.day as number))].sort((a, b) => a - b);
+  const days = [...new Set([...ofWeek.map((workout) => workout.day as number), ...raceDays.keys()])].sort((a, b) => a - b);
   return (
     <Box sx={{ display: "grid", gap: 2 }}>
       {days.map((day) => {
@@ -64,6 +78,15 @@ export default function PlanWeek({
               {date === today ? t("today", { day: dayName(date, locale, "inline") }) : dayName(date, locale)}
             </Typography>
             <Box sx={{ display: "grid", gap: 1 }}>
+              {raceDays.get(day)?.map((race) => (
+                <Card key={race.id} variant="outlined" sx={{ px: { xs: 1.5, sm: 2 }, py: 0.5, borderColor: "primary.main", display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1 }} data-testid="training-race">
+                  <EmojiEventsIcon aria-hidden="true" color="primary" sx={{ fontSize: 20 }} />
+                  <Typography variant="body2">{t("yourRace")}</Typography>
+                  <MuiLink href={getPathname({ locale, href: "/members-area/races" })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontWeight: 700, overflowWrap: "anywhere" }}>
+                    {[race.name, ...(race.metres ? [distanceWords(race.metres, locale)] : [])].join(" · ")}
+                  </MuiLink>
+                </Card>
+              ))}
               {ofWeek
                 .filter((workout) => workout.day === day)
                 .map((workout) => {

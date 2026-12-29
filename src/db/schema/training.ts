@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { check, date, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { events } from "./events";
 import { staffUsers } from "./staff-users";
 
 /**
@@ -50,6 +51,8 @@ export const trainingWorkouts = pgTable(
     planId: uuid("plan_id").references(() => trainingPlans.id, { onDelete: "cascade" }),
     /** The day of the plan, 0 its first Monday; null in the library alone. */
     day: integer("day"),
+    /** A club run whose card in the members' zone shows this workout too; null for none, and once the run is gone. */
+    eventId: uuid("event_id").references(() => events.id, { onDelete: "set null" }),
     kind: text("kind", { enum: ["easy", "intervals", "tempo", "long", "race", "strength", "rest"] }).notNull(),
     titleRo: text("title_ro").notNull(),
     titleEn: text("title_en").notNull(),
@@ -73,6 +76,7 @@ export const trainingWorkouts = pgTable(
     check("training_workouts_steps_list", sql`jsonb_typeof(${t.steps}) = 'array'`),
     check("training_workouts_planned_positive", sql`(${t.plannedMetres} IS NULL OR ${t.plannedMetres} > 0) AND (${t.plannedSeconds} IS NULL OR ${t.plannedSeconds} > 0)`),
     index("training_workouts_plan_day_idx").on(t.planId, t.day),
+    index("training_workouts_event_idx").on(t.eventId).where(sql`${t.eventId} IS NOT NULL`),
   ],
 );
 

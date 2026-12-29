@@ -27,6 +27,8 @@ import type { PublicRsvps } from "@/modules/rsvp/rsvp";
 import { readPublicComing, readPublicRsvpsFor } from "@/modules/rsvp/public-page";
 import RsvpCount from "@/modules/rsvp/ui/RsvpCount";
 import ZoneRsvp from "@/modules/rsvp/ui/ZoneRsvp";
+import { listWorkoutsOfRuns, type RunWorkout } from "@/modules/training/repository";
+import RunWorkouts from "@/modules/training/ui/RunWorkouts";
 import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openZone } from "./zone";
 
@@ -138,6 +140,7 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
   const t = await getTranslations("Members");
   // The name tick's sentences are the event page's own words (§827): one wording for the three doors.
   const tEvent = await getTranslations("Event");
+  const tTraining = await getTranslations("Training");
   const now = new Date();
   const [parts, upcomingAll, membersEvents] = await Promise.all([frameParts(account, locale, now), upcomingOrNone(locale, now), membersOnlyOrNone(account, locale, now)]);
   const { runs, later } = recurringRunsThisWeek(upcomingAll, now);
@@ -145,6 +148,8 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
   const rsvps = await rsvpsOrNone(account, upcomingAll, runs, now);
   // «Cine vine» (§715 amended): the one gathering for the page, over the runs that take answers.
   const who = await whoComesOrNone([...rsvps.keys()]);
+  // What a coach put on a run (§NNN): behind the notice that describes the plans, as their tab is.
+  const workouts = parts.training ? await readOrWhileAway(() => listWorkoutsOfRuns(getDb(), runs.map((run) => run.id)), new Map<string, RunWorkout[]>()) : new Map<string, RunWorkout[]>();
   const publicName = accountPublicName(account);
   const vin = parseZoneRsvpOutcome((await searchParams)?.vin);
   /*
@@ -181,6 +186,7 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
           <Box component="ul" sx={ZONE_GRID_SX}>
             {runs.map((event, index) => {
               const facts = rsvps.get(event.id);
+              const trained = workouts.get(event.id);
               return (
                 <EventCard
                   key={event.id}
@@ -190,10 +196,11 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
                   titleAs="h3"
                   titleId={zoneRsvpTitleId(event.id)}
                   after={
-                    // Only a run that takes answers, with this account's own state (§825).
-                    facts && (
+                    (trained || facts) && (
                       <>
-                        <ZoneRsvp locale={locale} eventId={event.id} titleId={zoneRsvpTitleId(event.id)} going={facts.going} count={facts.count} publicName={publicName} showName={facts.showName} name={facts.name} clubMember={facts.clubMember} />
+                        {trained && <RunWorkouts workouts={trained} locale={locale} t={tTraining} />}
+                        {/* Only a run that takes answers, with this account's own state (§825). */}
+                        {facts && <ZoneRsvp locale={locale} eventId={event.id} titleId={zoneRsvpTitleId(event.id)} going={facts.going} count={facts.count} publicName={publicName} showName={facts.showName} name={facts.name} clubMember={facts.clubMember} />}
                         {who.has(event.id) && <RsvpCount eventId={event.id} rsvps={who.get(event.id)} open />}
                       </>
                     )

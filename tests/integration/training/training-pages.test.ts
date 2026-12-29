@@ -2,6 +2,7 @@ import { createFormatter, createTranslator, NextIntlClientProvider } from "next-
 import { type ComponentProps, createElement, type ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { eventTranslations, events } from "@/db/schema/events";
 import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
 import { staffUsers } from "@/db/schema/staff-users";
 import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
@@ -38,12 +39,14 @@ vi.mock("next-intl/server", () => ({
   },
 }));
 
+const { default: RunsPage } = await import("@/app/[locale]/members-area/page");
 const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
 const { default: PlanPage } = await import("@/app/[locale]/members-area/training/[planId]/page");
 const { default: CoachPage } = await import("@/app/[locale]/members-area/coach/page");
 const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
 const { default: WorkoutPage } = await import("@/app/[locale]/members-area/coach/workout/page");
-const { createPlan, createWorkout, joinPlan, setPlanPublished, writeLog } = await import("@/modules/training/service");
+const { createPlan, createWorkout, joinPlan, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
+const { addRace } = await import("@/modules/member-races/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
 const { addDays, mondayOf } = await import("@/modules/training/domain/week");
 
@@ -52,6 +55,20 @@ async function html(node: ReactNode): Promise<string> {
   const stream = await renderToReadableStream(provider);
   await stream.allReady;
   return (await new Response(stream).text()).replace(/<!--.*?-->/g, "");
+}
+
+
+/** One date of a standing weekly run, tomorrow: what the zone's «Alergări» draws, in this week or the next. */
+async function seedRun(db: TestDatabase, status: "PUBLISHED" | "DRAFT" = "PUBLISHED"): Promise<string> {
+  const [event] = await db
+    .insert(events)
+    .values({ type: "GROUP_RUN", startsAt: new Date(Date.now() + 86_400_000), registrationMode: "NONE", repeatRule: { cadence: "WEEKLY", weekdays: [1, 2, 3, 4, 5, 6, 7] }, editorialStatus: status, publishedAt: status === "PUBLISHED" ? new Date(Date.now() - 86_400_000) : null, locationName: "Stadion" })
+    .returning();
+  await db.insert(eventTranslations).values([
+    { eventId: event.id, locale: "ro", slug: `e-${event.id.slice(0, 8)}`, title: "Alergarea de luni" },
+    { eventId: event.id, locale: "en", slug: `x-${event.id.slice(0, 8)}`, title: "Monday run" },
+  ]);
+  return event.id;
 }
 
 const INTERVALS = JSON.stringify([
@@ -161,6 +178,47 @@ describe("the training pages (§NNN)", () => {
     const [other] = await db.insert(staffUsers).values({ email: "other@example.test", displayName: "Other", role: "MEMBER" }).returning();
     state.cookie = other.id;
     expect(await html(await PlanPage(at({ planId })))).not.toContain("genunchiul");
+  });
+
+  const ON_RUN = { kind: "intervals", titleRo: "Intervale", titleEn: "Intervals", noteRo: "", noteEn: "", steps: INTERVALS, plannedKm: "", plannedMinutes: "" };
+
+  it("a workout put on a club run is on its card for every member, with the way to its plan — while the plan is shown and the notice describes it", async () => {
+    await approve(true);
+    const run = await seedRun(db);
+    state.cookie = member.id;
+    expect(await html(await RunsPage(at()))).not.toContain('data-testid="run-workouts"');
+    await saveWorkout(db, coach, workoutId, 0, { ...ON_RUN, eventId: run }, { now });
+    const page = await html(await RunsPage(at()));
+    expect(page.match(/data-testid="run-workouts"/g)).toHaveLength(1);
+    expect(page).toContain("2 × (6 × (400 m + 200 m pauză))");
+    expect(page).toContain(`/zona-membri/antrenamente/${planId}`);
+    state.cookie = coach.id;
+    expect(await html(await WorkoutPage(asked({}, { id: workoutId })))).toMatch(new RegExp(`<option value="${run}" selected`));
+    await setPlanPublished(db, coach, planId, false, now);
+    state.cookie = member.id;
+    expect(await html(await RunsPage(at()))).not.toContain('data-testid="run-workouts"');
+  });
+
+  it("without the notice a run's card says nothing of its workout", async () => {
+    await approve(false);
+    await saveWorkout(db, coach, workoutId, 0, { ...ON_RUN, eventId: await seedRun(db) }, { now });
+    state.cookie = member.id;
+    const page = await html(await RunsPage(at()));
+    expect(page).toContain("Alergarea de luni");
+    expect(page).not.toContain('data-testid="run-workouts"');
+  });
+
+  it("a member's own race stands on its day of the plan, for them alone", async () => {
+    await approve(true);
+    await joinPlan(db, member, planId, { consented: true, noticeDescribes: true }, now);
+    await addRace(db, member, { name: "Crosul Exemplu", raceOn: addDays(monday, 12), place: "", km: "10", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false }, { club: null, noticeDescribes: true, now });
+    state.cookie = member.id;
+    expect(await html(await PlanPage(asked({ planId }, { week: "1" })))).not.toContain("Crosul Exemplu");
+    const second = await html(await PlanPage(asked({ planId }, { week: "2" })));
+    expect(second).toContain('data-testid="training-race"');
+    expect(second).toContain("Crosul Exemplu · 10 km");
+    state.cookie = coach.id;
+    expect(await html(await CoachPlanPage(asked({ planId }, { week: "2" })))).not.toContain("Crosul Exemplu");
   });
 
   it("the workout's form: a day of the plan, or refused past its end; the steps handed to the editor", async () => {

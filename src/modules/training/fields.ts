@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { fewLines } from "@/modules/content/shop/fields";
 import { refuseOneLanguage } from "@/shared/forms/both-languages";
+import { isUuid } from "@/shared/ids";
 import { isDay, mondayOf, PLAN_WEEKS_MAX } from "./domain/week";
 import { workoutStepsSchema } from "./domain/workout-schema";
 
@@ -93,6 +94,13 @@ export const workoutFieldsSchema = z
       .pipe(workoutStepsSchema),
     plannedKm: kilometres(300_000),
     plannedMinutes: minutes,
+    /** The club run whose card shows it too; empty is none. */
+    eventId: z
+      .string()
+      .optional()
+      .default("")
+      .transform((value) => value.trim() || null)
+      .refine((value) => value === null || isUuid(value), "not a run"),
   })
   .superRefine((fields, ctx) => refuseOneLanguage(ctx, { ro: fields.noteRo, en: fields.noteEn }, { ro: ["noteRo"], en: ["noteEn"] }, "the workout's note"));
 
