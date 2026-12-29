@@ -1,4 +1,5 @@
 import type { Database } from "@/db/types";
+import { isBackofficeRole } from "./domain/roles";
 import { findStaffUserByEmail, findStaffUserByZitadelSubject, recordFirstSignIn } from "./repository";
 
 /**
@@ -25,7 +26,14 @@ export type ZitadelProfile = {
  * `email` and the gate has nothing to match. It is indistinguishable on screen from an
  * uninvited account, which is the point of the screen and was the whole cost of diagnosing it.
  */
-export type SignInRefusal = "NO_EMAIL_CLAIM" | "EMAIL_NOT_VERIFIED" | "NOT_INVITED" | "EMAIL_BOUND_ELSEWHERE";
+export type SignInRefusal =
+  | "NO_EMAIL_CLAIM"
+  | "EMAIL_NOT_VERIFIED"
+  | "NOT_INVITED"
+  | "EMAIL_BOUND_ELSEWHERE"
+  // §NNN: each door its own people — a member at Zitadel once members sign in at Entra, a colleague at Entra.
+  | "MEMBER_SIGNS_IN_AT_ENTRA"
+  | "TEAM_SIGNS_IN_AT_ZITADEL";
 
 function refuse(reason: SignInRefusal): false {
   /**
@@ -53,28 +61,55 @@ export async function resolveZitadelSignIn<T extends Record<string, unknown>>(
   db: Database<T>,
   profile: ZitadelProfile,
   now: Date,
+  /** §NNN: members sign in at Entra now (`membersSignInByEntra`), so Zitadel refuses a `MEMBER` row. */
+  options: { membersAtEntra?: boolean } = {},
 ): Promise<boolean> {
   if (!profile.email) return refuse("NO_EMAIL_CLAIM");
   if (!profile.emailVerified) return refuse("EMAIL_NOT_VERIFIED");
 
   const bySubject = await findStaffUserByZitadelSubject(db, profile.subject);
-  if (bySubject) return true;
+  if (bySubject) return options.membersAtEntra && !isBackofficeRole(bySubject.role) ? refuse("MEMBER_SIGNS_IN_AT_ENTRA") : true;
 
   const invited = await findStaffUserByEmail(db, profile.email);
   if (!invited) return refuse("NOT_INVITED");
   if (invited.zitadelSubject !== null) return refuse("EMAIL_BOUND_ELSEWHERE");
+  if (options.membersAtEntra && !isBackofficeRole(invited.role)) return refuse("MEMBER_SIGNS_IN_AT_ENTRA");
 
   await recordFirstSignIn(db, invited.id, profile.subject, now);
   return true;
 }
 
-/** The `staff_users.id` this Zitadel account maps to, once `resolveZitadelSignIn` has allowed it. */
+/**
+ * Whether this Entra account may sign in (§NNN): a `MEMBER` row with the same address, found by the address alone — the
+ * owner's choice, 2026-11-30, no Entra subject kept. The tenant signs people in by a one-time code to the address, so the
+ * address is proved by the sign-in itself. A colleague is refused here: the team signs in at Zitadel. Nothing is written:
+ * `staff_users_signed_in_has_subject` ties `first_signed_in_at` to a Zitadel subject, and a member at Entra has none — so the
+ * row reads as not yet signed in, and «Retrimite invitația» stays offered (`signedInAtTheirDoor`). Called only while
+ * `membersSignInByEntra` holds — the provider is not offered otherwise.
+ */
+export async function resolveEntraMemberSignIn<T extends Record<string, unknown>>(
+  db: Database<T>,
+  profile: { email: string | null },
+): Promise<boolean> {
+  if (!profile.email) return refuse("NO_EMAIL_CLAIM");
+  const member = await findStaffUserByEmail(db, profile.email);
+  if (!member) return refuse("NOT_INVITED");
+  if (isBackofficeRole(member.role)) return refuse("TEAM_SIGNS_IN_AT_ZITADEL");
+  return true;
+}
+
+/**
+ * The `staff_users.id` this account maps to, once its door allowed it: Zitadel's by the bound subject, then by the address;
+ * Entra's (`subject: null`, §NNN) by the address alone.
+ */
 export async function resolveStaffUserId<T extends Record<string, unknown>>(
   db: Database<T>,
-  profile: { subject: string; email: string | null },
+  profile: { subject: string | null; email: string | null },
 ): Promise<string | undefined> {
-  const bySubject = await findStaffUserByZitadelSubject(db, profile.subject);
-  if (bySubject) return bySubject.id;
+  if (profile.subject !== null) {
+    const bySubject = await findStaffUserByZitadelSubject(db, profile.subject);
+    if (bySubject) return bySubject.id;
+  }
 
   if (profile.email) {
     const byEmail = await findStaffUserByEmail(db, profile.email);
@@ -85,7 +120,10 @@ export async function resolveStaffUserId<T extends Record<string, unknown>>(
 }
 
 /** What this application keeps in Auth.js's token: the account's id and, since §1026, the moment the session was signed in. */
-export type StaffTokenClaims = { staffUserId?: string; signedInAt?: number };
+export type StaffTokenClaims = { staffUserId?: string; signedInAt?: number; door?: SignInDoor };
+
+/** Which provider signed the session in (§NNN): the backoffice opens to Zitadel's alone (`getCurrentStaffUser`). */
+export type SignInDoor = "zitadel" | "entra";
 
 /**
  * The `jwt` callback's answer (AGENTS.md §13.1, DECISIONS.md §26, §1026). Auth.js hands it Zitadel's `account` at a sign-in and
@@ -98,10 +136,12 @@ export type StaffTokenClaims = { staffUserId?: string; signedInAt?: number };
 export async function staffTokenAt<T extends Record<string, unknown>, Token extends StaffTokenClaims>(
   db: Database<T>,
   token: Token,
-  signIn: { subject: string; email: string | null } | null,
+  signIn: { subject: string | null; email: string | null } | null,
   now: Date,
 ): Promise<Token> {
   if (!signIn) return token;
   const staffUserId = await resolveStaffUserId(db, signIn);
-  return { ...token, ...(staffUserId ? { staffUserId } : {}), signedInAt: now.getTime() };
+  // The door, written at the sign-in like the moment (§NNN): an Entra account comes with no subject.
+  const door: SignInDoor = signIn.subject === null ? "entra" : "zitadel";
+  return { ...token, ...(staffUserId ? { staffUserId } : {}), signedInAt: now.getTime(), door };
 }

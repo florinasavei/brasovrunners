@@ -45,10 +45,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // section 6, when a deleted one is gone in section 7.
   // And on purpose again (§1153): a race's ranking stays on its page by race number once the names have left with the public list
   // (`{{resultsByNumber}}`) — the sentences in section 4, its period in section 7, the right to object in section 8.
+  // And on purpose (§NNN): who holds the members' sign-in accounts is {{membersSignIn}} — Zitadel, or Microsoft Entra External ID
+  // where the site signs its members in there — in section 12 and the processors' line; Zitadel keeps the team's.
   PRIVACY_NOTICE: {
-    ro: "d1b6b6e787feb99ea93cc31b4108cea0bf8ed81ecc0c0ae2ffdbff018dc508fc",
-    en: "3dc3c10f6fffee935650191f9beaa10ddcc120daf024bf0580109cbfccc19013",
-    both: "1e4b285422323f2e2524c7bccb139bd619534884aee6e8b2a3a89345840d5b51",
+    ro: "e95afe9898ea5196a6b0dfd063110858631cb2646a72ed104fae4444ebbfc09c",
+    en: "26da8f2d64657c9a7bd0eaf1b14de861a1c3d72d87bcbb553891b75e9ef56bc9",
+    both: "eb2a6c4529b84995eaa9b200e6a577ab96d9490c9e373c3d895903359d20801f",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

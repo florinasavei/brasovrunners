@@ -28,6 +28,7 @@ import { isUuid } from "@/shared/ids";
 import { MEMBER_ROWS_MAX, type MemberRow } from "./domain/member-rows";
 import { STAFF_ROLE_LABEL } from "./domain/staff-labels";
 import type { SignInSteps } from "./domain/zitadel-invite";
+import { signedInAtTheirDoor } from "./domain/sign-in-door";
 import {
   countSuperadministrators,
   deleteStaffPermissions,
@@ -263,7 +264,7 @@ export async function inviteStaffUser<T extends Record<string, unknown>>(
   db: Database<T>,
   actor: StaffUser,
   input: unknown,
-  options: { tierId?: string | null; sendEmail?: boolean; zitadelInvite?: boolean } = {},
+  options: { tierId?: string | null; sendEmail?: boolean; zitadelInvite?: boolean; membersAtEntra?: boolean } = {},
 ): Promise<StaffUser> {
   assertAdministrator(actor);
 
@@ -308,7 +309,7 @@ export async function inviteStaffUser<T extends Record<string, unknown>>(
         now,
       });
     }
-    if (options.sendEmail !== false) await enqueueStaffInvitation(tx, actor, member, now, { zitadelInvite: options.zitadelInvite });
+    if (options.sendEmail !== false) await enqueueStaffInvitation(tx, actor, member, now, { zitadelInvite: options.zitadelInvite, membersAtEntra: options.membersAtEntra });
     else await recordInvitationNotSent(tx, actor, member, now);
     return member;
   });
@@ -354,7 +355,7 @@ async function recordInvitationNotSent<T extends Record<string, unknown>>(tx: Da
 export async function inviteMembers<T extends Record<string, unknown>>(
   db: Database<T>,
   actor: StaffUser,
-  input: { rows: readonly MemberRow[]; preferredLocale: "ro" | "en"; tierId?: string | null; sendEmail?: boolean; zitadelInvite?: boolean },
+  input: { rows: readonly MemberRow[]; preferredLocale: "ro" | "en"; tierId?: string | null; sendEmail?: boolean; zitadelInvite?: boolean; membersAtEntra?: boolean },
 ): Promise<{ added: StaffUser[]; existing: StaffUser[] }> {
   assertAdministrator(actor);
   assertMayAssign(actor, "MEMBER");
@@ -393,7 +394,7 @@ export async function inviteMembers<T extends Record<string, unknown>>(
       const email = normalizeStaffEmail(invite.email);
       if (existing.has(email)) continue;
       const member = await insertStaffUser(tx, { ...invite, email, memberTierId: tierId });
-      if (input.sendEmail !== false) await enqueueStaffInvitation(tx, actor, member, now, { zitadelInvite: input.zitadelInvite });
+      if (input.sendEmail !== false) await enqueueStaffInvitation(tx, actor, member, now, { zitadelInvite: input.zitadelInvite, membersAtEntra: input.membersAtEntra });
       members.push(member);
     }
     return members;
@@ -416,17 +417,18 @@ export async function resendStaffInvitation<T extends Record<string, unknown>>(
    * `zitadelInvite` (§1000): the action asks Zitadel again after this — Zitadel's steps, and the hold until it answers; with
    * Zitadel's email on its way the press sends this one at the gap after it, «Trimite acum» or not (§1021).
    */
-  options: { zitadelInvite?: boolean } = {},
+  /** `membersAtEntra` (§NNN): members sign in at Entra — a member's invitation says its code, and «signed in» means at their door. */
+  options: { zitadelInvite?: boolean; membersAtEntra?: boolean } = {},
 ): Promise<StaffUser> {
   assertAdministrator(actor);
   const member = await findStaffUserByEmail(db, email);
   if (!member) throw new DomainError("NOT_FOUND", "no such staff user");
   assertMayManage(actor, member);
-  if (member.firstSignedInAt) throw new DomainError("CONFLICT", "this person has signed in already; there is nothing to invite them to");
+  if (signedInAtTheirDoor(member, options.membersAtEntra ?? false)) throw new DomainError("CONFLICT", "this person has signed in already; there is nothing to invite them to");
   // Inside the day's allowance, asked before anything is queued (§80, §540): a refusal leaves nothing.
   if (delivery === "now") await assertRoomToSendNow(db, [invitationMessageType(member)], now);
   const key = await db.transaction(async (tx) => {
-    const queued = await enqueueStaffInvitation(tx, actor, member, now, { isManualResend: true, delivery, zitadelInvite: options.zitadelInvite });
+    const queued = await enqueueStaffInvitation(tx, actor, member, now, { isManualResend: true, delivery, zitadelInvite: options.zitadelInvite, membersAtEntra: options.membersAtEntra });
     // The press on the audit trail (§540): who, which message, and that it passed the round.
     if (delivery === "now" && queued.id) {
       await recordAuditEvent(tx, {
@@ -487,12 +489,13 @@ async function enqueueStaffInvitation<T extends Record<string, unknown>>(
   actor: StaffUser,
   member: StaffUser,
   now: Date,
-  how: { isManualResend?: boolean; delivery?: DeliveryChoice; zitadelInvite?: boolean } = {},
+  how: { isManualResend?: boolean; delivery?: DeliveryChoice; zitadelInvite?: boolean; membersAtEntra?: boolean } = {},
 ): Promise<{ id: string | null; key: string }> {
   const delivery = how.delivery ?? "queue";
   const key = `${invitationKeyPrefix(member.id)}${now.toISOString()}`;
-  // Whose the account is, said as the email's steps (§1000): Zitadel's when the action asks it, the person's otherwise.
-  const signInSteps: SignInSteps = how.zitadelInvite ? "zitadel" : "self";
+  // Whose the account is, said as the email's steps (§1000): Zitadel's when the action asks it, the person's otherwise; a member's
+  // Entra one-time code once members sign in there (§NNN), Zitadel asked nothing.
+  const signInSteps: SignInSteps = !isBackofficeRole(member.role) && how.membersAtEntra ? "code" : how.zitadelInvite ? "zitadel" : "self";
   const queued = await enqueueEmail(tx, {
     participantId: null,
     registrationId: null,
@@ -507,7 +510,7 @@ async function enqueueStaffInvitation<T extends Record<string, unknown>>(
     isManualResend: how.isManualResend ?? false,
     now,
     // Held until Zitadel answered (§1000): the action lets it go, or the bound does.
-    ...(how.zitadelInvite ? { notBefore: new Date(now.getTime() + INVITATION_HOLD_MS) } : {}),
+    ...(signInSteps === "zitadel" ? { notBefore: new Date(now.getTime() + INVITATION_HOLD_MS) } : {}),
     // Sent now by the press's own drain after the transaction (§540), not by the timing's.
     drainAfter: delivery !== "now",
   });

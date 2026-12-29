@@ -1,7 +1,9 @@
 import NextAuth from "next-auth";
+import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import Zitadel from "next-auth/providers/zitadel";
 import { getDb } from "@/db/client";
-import { resolveZitadelSignIn, staffTokenAt } from "@/modules/staff-identity/auth-callbacks";
+import { resolveEntraMemberSignIn, resolveZitadelSignIn, staffTokenAt } from "@/modules/staff-identity/auth-callbacks";
+import { ENTRA_PROVIDER_ID, isMembersEntraConfigured, membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
 
 /**
  * Auth.js, configured with the Zitadel OAuth provider (AGENTS.md §13.1, DECISIONS.md §26).
@@ -12,25 +14,36 @@ import { resolveZitadelSignIn, staffTokenAt } from "@/modules/staff-identity/aut
  * by Auth.js's own environment-variable inference — verified against the current Auth.js
  * documentation before this was written — so the provider needs no explicit config object here.
  *
+ * Since §NNN the club's members have a door of their own: Microsoft Entra External ID, offered only where its three
+ * `AUTH_MICROSOFT_ENTRA_ID_*` values are set (read the same way, by inference) and used only once the privacy notice in force
+ * names it (`membersSignInByEntra`). A `MEMBER` then signs in there and is refused at Zitadel; a colleague the other way round.
+ *
  * The allowlist gate and the first-sign-in binding are pure functions in
  * `modules/staff-identity/auth-callbacks.ts`; this file is wiring over them, kept thin so the
  * decision logic is testable without constructing a NextAuth instance.
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  providers: [Zitadel],
+  providers: isMembersEntraConfigured() ? [Zitadel, MicrosoftEntraID] : [Zitadel],
   session: { strategy: "jwt" },
   callbacks: {
     async signIn({ account, profile }) {
-      if (account?.provider !== "zitadel" || !account.providerAccountId) return false;
+      if (!account?.providerAccountId) return false;
+      const email = typeof profile?.email === "string" ? profile.email : null;
+      const db = getDb();
+      const now = new Date();
 
+      if (account.provider === ENTRA_PROVIDER_ID) {
+        // Never a door the approved notice does not name: until it does, Entra admits nobody.
+        if (!(await membersSignInByEntra(db, now))) return false;
+        return resolveEntraMemberSignIn(db, { email });
+      }
+
+      if (account.provider !== "zitadel") return false;
       return resolveZitadelSignIn(
-        getDb(),
-        {
-          subject: account.providerAccountId,
-          email: typeof profile?.email === "string" ? profile.email : null,
-          emailVerified: profile?.email_verified,
-        },
-        new Date(),
+        db,
+        { subject: account.providerAccountId, email, emailVerified: profile?.email_verified },
+        now,
+        { membersAtEntra: await membersSignInByEntra(db, now) },
       );
     },
 
@@ -38,12 +51,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
      * sign-in alone (`account` is present only then) and kept as the token is refreshed
      * (`staffTokenAt`). Role and email are re-read from `staff_users` on every request
      * (`getCurrentStaffUser`), so a revoked or demoted row takes effect immediately rather than
-     * waiting for the token to expire. */
+     * waiting for the token to expire. Entra's account is found by its address alone (§NNN). */
     async jwt({ token, account, profile }) {
+      const email = typeof profile?.email === "string" ? profile.email : null;
       const signIn =
         account?.provider === "zitadel" && account.providerAccountId
-          ? { subject: account.providerAccountId, email: typeof profile?.email === "string" ? profile.email : null }
-          : null;
+          ? { subject: account.providerAccountId, email }
+          : account?.provider === ENTRA_PROVIDER_ID
+            ? { subject: null, email }
+            : null;
       return staffTokenAt(getDb(), token, signIn, new Date());
     },
 
@@ -54,6 +70,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // The moment of the sign-in, for the team's undertaking (§1026); a token from before it has none.
       if (typeof token.signedInAt === "number") {
         session.signedInAt = token.signedInAt;
+      }
+      // Which door (§NNN): the backoffice refuses an Entra session (`getCurrentStaffUser`).
+      if (token.door === "entra" || token.door === "zitadel") {
+        session.door = token.door;
       }
       return session;
     },

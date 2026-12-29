@@ -9,8 +9,8 @@ import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/temp
  */
 describe("§524 the privacy notice covers the members' accounts", () => {
   const cases = [
-    { lang: "ro", body: privacyNoticeRo, heading: "12. Echipa și membrii clubului", zone: "zona membrilor", processor: "conturile de autentificare ale echipei și ale membrilor clubului" },
-    { lang: "en", body: privacyNoticeEn, heading: "12. The club's team and members", zone: "members' area", processor: "sign-in accounts of the club's team and members" },
+    { lang: "ro", body: privacyNoticeRo, heading: "12. Echipa și membrii clubului", zone: "zona membrilor", processor: "Conturile de autentificare ale membrilor clubului le ține {{membersSignIn}}" },
+    { lang: "en", body: privacyNoticeEn, heading: "12. The club's team and members", zone: "members' area", processor: "The club members' sign-in accounts are held by {{membersSignIn}}" },
   ] as const;
 
   it.each(cases)("says it in section 12 and in the processors' line ($lang)", ({ body, heading, zone, processor }) => {
@@ -18,7 +18,8 @@ describe("§524 the privacy notice covers the members' accounts", () => {
     expect(section, heading).toBeDefined();
     const members = section!.paragraphs.join(" ");
     expect(members).toContain(zone);
-    expect(members).toContain("Zitadel");
+    // Who holds the account, filled with the provider in use (§NNN): Zitadel, or Microsoft Entra External ID.
+    expect(members).toContain("{{membersSignIn}}");
     expect(members).toContain("art. 6(1)(f)");
     expect(body.sections.flatMap((candidate) => candidate.paragraphs).some((paragraph) => paragraph.includes(processor))).toBe(true);
   });

@@ -22,6 +22,8 @@ import { routing } from "@/i18n/routing";
 import { assignableRoles, canGrantPermission, canHoldMemberTier, canManageMember, canManageStaff, holdsGrant, impliesPermission, isBackofficeRole } from "@/modules/staff-identity/domain/roles";
 import { STAFF_ROLE_LABEL } from "@/modules/staff-identity/domain/staff-labels";
 import { requireStaff } from "@/modules/staff-identity/session";
+import { membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
+import { signedInAtTheirDoor } from "@/modules/staff-identity/domain/sign-in-door";
 import { listStaff } from "@/modules/staff-identity/service";
 import { type TeamAgreementState, teamAgreementStates } from "@/modules/staff-identity/team-agreement";
 import { CLUB_TIME_ZONE, formatDateInWords } from "@/i18n/dates";
@@ -128,6 +130,8 @@ export default async function StaffPage({ params, searchParams }: Props) {
   const inviteLine = inviteLineOf(saved, invite);
   // Whether "Add" also creates the Zitadel account and sends the invitation (§123).
   const invitesSend = env.STAFF_AUTH_MODE === "provider" && isZitadelInviteConfigured();
+  // Members at their own door (§NNN): their invitation asks Zitadel nothing, and a role change offers the resend again.
+  const membersAtEntra = await membersSignInByEntra(getDb(), new Date());
 
   const t = await getTranslations("Admin");
   const words = await confirmWords();
@@ -374,7 +378,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
               backoffice letting somebody in — the row's end, so last, apart from the verbs that keep the person.
             */}
             <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}>
-              {member.firstSignedInAt === null ? (
+              {!signedInAtTheirDoor(member, membersAtEntra) ? (
                 <ActionForm
                   action={resendStaffInviteAction}
                   confirm={withSendNowChoice(
@@ -387,7 +391,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
                         to: { name: member.displayName, address: member.email },
                         // The service's own choice (`invitationMessageType`): a backoffice role's invitation, or a member's.
                         type: isBackofficeRole(member.role) ? "STAFF_INVITATION" : "MEMBER_INVITATION",
-                        also: invitesSend ? [words.line("zitadel")] : [],
+                        also: invitesSend && !(membersAtEntra && !isBackofficeRole(member.role)) ? [words.line("zitadel")] : [],
                       }),
                       confirmLabel: t("staff.resendInvite"),
                       cancelLabel: words.cancel,
