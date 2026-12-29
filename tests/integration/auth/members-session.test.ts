@@ -294,10 +294,10 @@ describe("§524 a member signs in and is no staff", () => {
     expect(html).not.toMatch(/href="\/ro\/admin/);
   });
 
-  it("says the platform's sentence when the zone is written in one language only, or not at all", async () => {
+  it("draws no words of the club's when the zone is written in one language only, or not at all", async () => {
     state.cookie = member.id;
     const html = renderToStaticMarkup(await MembersAreaPage({ params: Promise.resolve({ locale: "ro" }) }));
-    expect(html).toContain('data-testid="members-zone-empty"');
-    expect(html).toContain(ro.Members.zoneEmpty);
+    // No sentence about what is still to come (§NNN): the zone opens on its tabs.
+    expect(html).toContain('data-testid="members-tabs"');
   });
 });

@@ -583,15 +583,20 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
   });
 
   test("§822 the members' zone: «Vin!» is one press, counted at once and unnamed, the event page counts it, «Nu mai vin» takes it back", async ({ page, browser }) => {
-    // The zone lists the five soonest runs, so the run is moved to tomorrow in the database and saved once in the editor, which expires the
-    // public cache the zone reads (a write straight to the table would not).
-    const tomorrow = new Date(Date.now() + 24 * 3_600_000);
+    // The zone lists the recurring runs left this week, or the next week that has one (§NNN), so the run is moved to an hour from now — the
+    // soonest there is, whatever the day — and saved once in the editor, which expires the public cache the zone reads (a write straight to the
+    // table would not).
+    const soon = new Date(Date.now() + 3_600_000);
     await withDatabase(async (client) => {
-      await client.query("UPDATE events SET starts_at = $2, ends_at = $2::timestamptz + interval '2 hours' WHERE id = $1", [eventId, tomorrow.toISOString()]);
+      await client.query("UPDATE events SET starts_at = $2, ends_at = $2::timestamptz + interval '2 hours' WHERE id = $1", [eventId, soon.toISOString()]);
     });
     await signIn(page, "Dev Administrator");
     await page.goto(`/ro/admin/events/${eventId}`);
     await hydrated(page);
+    // A weekly series' own date, once the editor is drawn as a single event's: the save keeps the rule and asks nothing about other dates.
+    await withDatabase(async (client) => {
+      await client.query(`UPDATE events SET repeat_rule = '{"cadence":"WEEKLY","weekdays":[1]}'::jsonb WHERE id = $1`, [eventId]);
+    });
     await page.getByRole("checkbox", { name: /Am înțeles că modific conținut publicat/ }).check();
     await page.getByRole("button", { name: "Salvează", exact: true }).click();
     await page.waitForURL(/saved=event/);
@@ -637,6 +642,8 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await noSidewaysScroll(member);
 
     // §827: the name tick stays on «Tu vii ✓» — unticked, with the account's name used only when ticked, and saved by its own «Salvează».
+    // It waits in its own fold (§NNN).
+    await row.getByTestId("zone-rsvp-name-fold").locator("summary").click();
     const nameTick = row.getByRole("checkbox", { name: "Numele meu apare la „Cine vine”" });
     await expect(nameTick).not.toBeChecked();
     expect((await nameTick.locator("xpath=..").boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
@@ -644,6 +651,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await row.getByRole("button", { name: "Salvează", exact: true }).click();
     await member.waitForURL(/vin=shown/);
     await expect(member.getByTestId("zone-rsvp-outcome")).toHaveText("Gata: numele tău apare la „Cine vine”.");
+    await row.getByTestId("zone-rsvp-name-fold").locator("summary").click();
     await expect(row.getByRole("checkbox", { name: "Numele meu apare la „Cine vine”" })).toBeChecked();
     // §715 amended: «Cine vine (N)» stands open under the run's «Vin!» — a heading and the names, never a fold — with the ticked name in it.
     const card = member.locator("li", { has: row });
@@ -653,12 +661,10 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await expect(who.getByTestId("rsvp-who-heading")).toContainText("Cine vine (1)");
     await expect(who.getByTestId("rsvp-name")).toHaveCount(1);
     await expect(who.getByTestId("rsvp-others")).toHaveCount(0);
-    // The soonest run that takes answers is the zone's first card, featured, and carries its open list; which event it is is the seed's to say.
+    // The soonest recurring run is the zone's first card, on the listing's own card (§NNN), with its open list.
     const first = member.locator('[data-testid="members-upcoming"] ul > li').first();
-    await expect(first).toHaveAttribute("data-testid", "members-next-run");
-    await expect(first).toHaveAttribute("data-featured", "true");
-    await expect(member.locator('[data-featured="true"]')).toHaveCount(1);
-    if ((await first.locator(`#vin-${eventId}`).count()) === 1) await expect(first.getByTestId("rsvp-who")).toBeVisible();
+    await expect(first.locator(`#vin-${eventId}`)).toHaveCount(1);
+    await expect(first.getByTestId("rsvp-who")).toBeVisible();
     await noSidewaysScroll(member);
     const shownName = await withDatabase(async (client) => {
       const { rows } = await client.query<{ showName: boolean; displayName: string | null }>(`SELECT show_name AS "showName", display_name AS "displayName" FROM event_rsvps WHERE event_id = $1`, [eventId]);
@@ -670,6 +676,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await row.getByRole("button", { name: "Salvează", exact: true }).click();
     await member.waitForURL(/vin=hidden/);
     await expect(member.getByTestId("zone-rsvp-outcome")).toHaveText("Gata: numele tău nu mai apare; ești doar numărat.");
+    await row.getByTestId("zone-rsvp-name-fold").locator("summary").click();
     await expect(row.getByRole("checkbox", { name: "Numele meu apare la „Cine vine”" })).not.toBeChecked();
     // Hidden again: still counted in the open list, named no more.
     const hiddenWho = member.locator("li", { has: row }).getByTestId("rsvp-who");

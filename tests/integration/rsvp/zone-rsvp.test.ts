@@ -115,6 +115,11 @@ beforeAll(async () => {
 afterAll(async () => close());
 beforeEach(async () => {
   await resetTables(db);
+  // The Monday of the real week, 09:00 in Romania or so: the zone shows one week's runs (§NNN), and a seed of «in four days» is in it whatever day the suite runs.
+  const monday = new Date();
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  monday.setUTCHours(7, 0, 0, 0);
+  vi.useFakeTimers({ toFake: ["Date"], now: monday });
   fakeNextCache.reset();
   request.reads.clear();
   spied.answered.length = 0;
@@ -134,6 +139,7 @@ beforeEach(async () => {
   await approveNotice(true);
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
@@ -168,6 +174,8 @@ async function seed(title: string, over: Partial<typeof events.$inferInsert> = {
       startsAt: new Date(Date.now() + inDays * DAY),
       registrationMode: "NONE",
       rsvpEnabled: true,
+      // A date of a standing weekly series: what «Alergări recurente» shows.
+      repeatRule: { cadence: "WEEKLY", weekdays: [1, 2, 3, 4, 5, 6, 7] },
       editorialStatus: "PUBLISHED",
       publishedAt: new Date(Date.now() - DAY),
       locationName: "Parcul Tractorul",
@@ -614,8 +622,9 @@ describe("§715 «Cine vine» open under each run, the next run first", () => {
     expect(card).not.toContain("Persoană Secretă");
     expect(card).not.toContain("ascuns@dev.test");
     // Open and always showing: a heading and a list, never a fold.
-    expect(card).not.toContain("<details");
-    expect(card).not.toContain("<summary");
+    const who = card.slice(card.indexOf('data-testid="rsvp-who"'));
+    expect(who).not.toContain("<details");
+    expect(who).not.toContain("<summary");
     // One level under the run's own title (an h3), and the region named by the run's title and the heading together.
     expect(card).toMatch(/<h4[^>]*data-testid="rsvp-who-heading"/);
     expect(card).toContain(`aria-labelledby="vin-title-${eventId} cine-vine-${eventId}-title"`);
@@ -660,34 +669,44 @@ describe("§715 «Cine vine» open under each run, the next run first", () => {
     expect(cardOf(html, closed)).not.toContain('data-testid="zone-rsvp"');
   });
 
-  it("draws the soonest run that takes answers first and featured, and the others after it by date", async () => {
-    const soonestClosed = await seed("Mai întâi fără «Vin!»", { rsvpEnabled: false }, 1);
-    const next = await seed("Următoarea", {}, 2);
-    const later = await seed("Mai târziu", {}, 5);
+  it("§NNN shows the recurring runs left this week, by date — not next week's, not a one-off, not a race — and says it is this week", async () => {
+    const thursday = await seed("Joi", {}, 3);
+    const tuesday = await seed("Marți, fără «Vin!»", { rsvpEnabled: false }, 1);
+    const sunday = await seed("Duminică", {}, 6);
+    const nextMonday = await seed("Lunea viitoare", {}, 7);
+    const oneOff = await seed("O singură dată", { repeatRule: null }, 2);
+    const race = await seed("Crosul", { type: "RACE", repeatRule: null }, 4);
     state.cookie = member.id;
     const html = await runs();
-    // One featured card, the next run's, with its label; it is drawn before every other.
-    expect(html.match(/data-featured="true"/g)).toHaveLength(1);
-    expect(html.match(/data-testid="members-next-run"/g)).toHaveLength(1);
-    // Said to a screen reader only (no visible chip or overline, the lead card's rule): the words ride in the title's heading, before the link.
-    expect(html.match(/data-testid="members-next-run-label"[^>]*>Următoarea alergare: </g)).toHaveLength(1);
-    expect(html).not.toMatch(/<p[^>]*members-next-run-label/);
     const at = (id: string) => html.indexOf(`id="vin-title-${id}"`);
-    expect(at(next)).toBeGreaterThan(-1);
-    expect(at(next)).toBeLessThan(at(soonestClosed));
-    expect(at(soonestClosed)).toBeLessThan(at(later));
-    expect(html.indexOf('data-testid="members-next-run"')).toBeLessThan(at(next));
-    expect(await runs({}, "en")).toContain("The next run");
+    expect(at(tuesday)).toBeGreaterThan(-1);
+    expect(at(tuesday)).toBeLessThan(at(thursday));
+    expect(at(thursday)).toBeLessThan(at(sunday));
+    for (const id of [nextMonday, oneOff, race]) expect(at(id)).toBe(-1);
+    expect(html).toContain("Alergări recurente");
+    expect(html).toContain("Săptămâna asta.");
+    expect(await runs({}, "en")).toContain("Recurring runs");
   });
 
-  it("features no card while no run takes answers: the order is the date's", async () => {
-    await seed("Prima", { rsvpEnabled: false }, 1);
-    await seed("A doua", { rsvpEnabled: false }, 2);
+  it("§NNN shows a date of the series that goes by another title, and once the week has none left the next one's, saying so", async () => {
+    const source = await seed("Alergarea de miercuri", {}, -5);
+    const renamed = await seed("Ediția Cetate", { repeatRule: null, repeatOf: source }, 9);
+    await seed("Peste două săptămâni", {}, 16);
     state.cookie = member.id;
     const html = await runs();
-    expect(html).not.toContain('data-featured="true"');
-    expect(html).not.toContain("members-next-run");
-    expect(html.indexOf("Prima")).toBeLessThan(html.indexOf("A doua"));
+    expect(html).toContain(`id="vin-title-${renamed}"`);
+    expect(html).not.toContain("Peste două săptămâni");
+    expect(html).toContain("Săptămâna asta nu mai e nicio alergare. Urmează:");
+    expect(html).not.toContain("Săptămâna asta.");
+  });
+
+  it("§NNN says so when no recurring run is ahead, and keeps «Evenimente pentru membri» with none too", async () => {
+    state.cookie = member.id;
+    const html = await runs();
+    expect(html).toContain("Nicio alergare recurentă anunțată acum.");
+    expect(html).toContain("Niciun eveniment doar pentru membri, deocamdată.");
+    await seed("Doar membri", { membersOnly: true }, 2);
+    expect(await runs()).not.toContain('data-testid="members-events-empty"');
   });
 
   it("reads the answers ONCE for the whole page: one notice read and one public read per offered run, gathered in one call", async () => {
@@ -714,17 +733,6 @@ describe("§715 «Cine vine» open under each run, the next run first", () => {
     expect(rowOf(html, eventId)).toContain("1 vine");
     expect(html).not.toContain("rsvp-who");
     expect(html).not.toContain("Dan Altul");
-  });
-
-  it("features the soonest run that takes answers even when the five soonest runs take none", async () => {
-    for (let index = 1; index <= 5; index += 1) await seed(`Fără răspunsuri ${index}`, { rsvpEnabled: false }, index);
-    const sixth = await seed("A șasea, cu «Vin!»", {}, 8);
-    state.cookie = member.id;
-    const html = await runs();
-    expect(html.match(/data-featured="true"/g)).toHaveLength(1);
-    expect(html.indexOf('data-testid="members-next-run"')).toBeLessThan(html.indexOf("Fără răspunsuri 1"));
-    expect(rowOf(html, sixth)).not.toBeNull();
-    expect(html.indexOf(`id="vin-title-${sixth}"`)).toBeLessThan(html.indexOf("Fără răspunsuri 1"));
   });
 
   it("draws no list before the notice describes «Vin!»", async () => {

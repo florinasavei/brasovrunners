@@ -17357,15 +17357,16 @@
     "noAccount": "No account? The club makes the member accounts. <contact>Write to us</contact>.",
     "zoneTitle": "The members' area",
     "zoneGreeting": "Welcome, {name}.",
-    "zoneEmpty": "The club will soon put here what is for members only.",
     "zoneAway": "The site's database is resting right now. Come back in a few minutes.",
     "signOut": "Sign out",
     "signOutPending": "Signing out…",
-    "upcomingTitle": "The next runs",
-    "upcomingEmpty": "No run is announced right now.",
-    "nextRun": "The next run",
+    "upcomingTitle": "Recurring runs",
+    "upcomingWeek": "This week.",
+    "upcomingNext": "No more runs this week. Coming up:",
+    "upcomingEmpty": "No recurring run is announced right now.",
     "upcomingAll": "Every event",
     "rsvp": {
+      "nameFold": "My name under “Who's coming”",
       "nameHelp": "If you tick it, you show as “{name}” on the run's page and under “Who's coming”.",
       "outcome": {
         "went": "Noted: you're coming.",
@@ -17373,6 +17374,7 @@
         "closed": "This run no longer takes “I'm coming!” answers."
       }
     },
+    "eventsEmpty": "No event for members only yet.",
     "eventsTitle": "Events for members",
     "codesTitle": "Discount codes",
     "tabsLabel": "Parts of the members' zone",

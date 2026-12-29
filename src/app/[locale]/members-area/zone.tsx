@@ -147,15 +147,11 @@ export default function ZoneFrame({
       <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }} data-testid="members-greeting">
         {t("zoneGreeting", { name: account.displayName })}
       </Typography>
-      {parts.words === "away" ? null : parts.words ? (
+      {parts.words !== "away" && parts.words && (
         // The club's words, through the renderer's allowlist, never markup the club did not type (§11.3).
         <Box sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 }, "& > :last-child": { mb: 0 } }} data-testid="members-zone">
           <RichText body={parts.words} />
         </Box>
-      ) : (
-        <Typography variant="body1" sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }} data-testid="members-zone-empty">
-          {t("zoneEmpty")}
-        </Typography>
       )}
       <Box sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }} data-testid="members-tabs">
         <SubNav

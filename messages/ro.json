@@ -17357,15 +17357,16 @@
     "noAccount": "Nu ai cont? Conturile de membru le face clubul. <contact>Scrie-ne</contact>.",
     "zoneTitle": "Zona membrilor",
     "zoneGreeting": "Bun venit, {name}.",
-    "zoneEmpty": "Clubul pune aici, în curând, ce e doar pentru membri.",
     "zoneAway": "Baza de date a site-ului se odihnește acum. Revino în câteva minute.",
     "signOut": "Ieși din cont",
     "signOutPending": "Se încheie sesiunea…",
-    "upcomingTitle": "Următoarele alergări",
-    "upcomingEmpty": "Nicio alergare anunțată acum.",
-    "nextRun": "Următoarea alergare",
+    "upcomingTitle": "Alergări recurente",
+    "upcomingWeek": "Săptămâna asta.",
+    "upcomingNext": "Săptămâna asta nu mai e nicio alergare. Urmează:",
+    "upcomingEmpty": "Nicio alergare recurentă anunțată acum.",
     "upcomingAll": "Toate alergările",
     "rsvp": {
+      "nameFold": "Numele meu la „Cine vine”",
       "nameHelp": "Dacă bifezi, apari ca „{name}” pe pagina alergării și la „Cine vine”.",
       "outcome": {
         "went": "Am notat că vii.",
@@ -17373,6 +17374,7 @@
         "closed": "Alergarea nu mai primește răspunsuri „Vin și eu!”."
       }
     },
+    "eventsEmpty": "Niciun eveniment doar pentru membri, deocamdată.",
     "eventsTitle": "Evenimente pentru membri",
     "codesTitle": "Coduri de reducere",
     "tabsLabel": "Părțile zonei membrilor",
