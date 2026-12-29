@@ -17,7 +17,7 @@ import { raceWeek } from "../domain/race-week";
 import type { PublicEventPage } from "../repository";
 import { datedOrNull } from "../domain/dated";
 import CardDoor from "./CardDoor";
-import { CARD_BODY_SX, CARD_CHIPS_SX, CARD_DOOR_SX, CARD_TAP_SX, CARD_TITLE_SX, GROUP_GAP } from "./card-layout";
+import { CARD_BODY_SX, CARD_BUTTONS_SX, CARD_CHIPS_SX, CARD_DOOR_SX, CARD_TAP_SX, CARD_TITLE_SX, GROUP_GAP } from "./card-layout";
 import EventExcerpt from "./EventExcerpt";
 import EventFacts from "./EventFacts";
 import EventKindChips from "./EventKindChips";
@@ -259,12 +259,13 @@ export default async function EventCard({
         {/* «Vezi clasamentul» and «Album foto» as buttons, on a row of their own under the door (§1043) — after «Vin!» and «Semnează
             declarația» (§1094; the owner, 2026-12-09: «I want to make it more obvious to "Join" and sign the declaration»), first. */}
         {(offersGoing || offersDeclaration || resultsChip || albumSlug) && (
-          <Box data-testid="card-buttons" sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
+          <Box data-testid="card-buttons" sx={CARD_BUTTONS_SX}>
             {offersGoing && <CardDoor href={`${page}#${RSVP_BOX_ID}`} label={tEvent("rsvp.submit")} glyph="going" button />}
             {offersDeclaration && (
               <CardDoor
                 href={getPathname({ locale, href: { pathname: "/events/[slug]/declaration", params: { slug: event.slug } } })}
                 label={tEvent("groupRunDeclaration.button")}
+                short={tEvent("groupRunDeclaration.buttonShort")}
                 glyph="declaration"
                 button
               />
@@ -275,6 +276,7 @@ export default async function EventCard({
                 // The event page's «Galerie foto» tab, every album of the event — never the newest alone (§1051 — the owner: «nu la ultimul album»).
                 href={`${page}#galerie`}
                 label={tEvent("series.photoAlbum")}
+                short={tEvent("series.photoAlbumShort")}
                 glyph="album"
                 button
               />

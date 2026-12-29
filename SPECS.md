@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.19-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.20-2026-12-29 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.19-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.20-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -482,6 +482,7 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 266. Given a phone narrower than 600 pixels, when «Alergări» or «Calendar» is opened at its bare address, from outside or from the menu, then the page glides slowly until the first card, or the month's grid, stands just under the sticky header; the reader's first touch, wheel, press or key stops it, a device set to less motion gets the place at once, and a reload, Back, an address with a fragment, a filter or another month, and any wider screen are not scrolled (2026-12-25, `DECISIONS.md` §1139).
 267. Amends criterion 262. Given a series' card, on the listing or among the past events, then it shows «Album foto» exactly when one of the series' dates has an album published in that language, and the button opens the «Galerie foto» tab of the date the card shows. Verified by unit `events/featured-card.test.ts`, `events/listing-card.test.ts` (2026-12-27, `DECISIONS.md` §1144).
 268. Given a row of the backoffice's sub-tabs wider than its page, then it shows a thin scrollbar, so a mouse reaches its last entry; a row that fits shows none. Verification: unit `tests/unit/shared/sub-nav.test.ts` (2026-12-28, `DECISIONS.md` §1151).
+269. Given an event's or a series' card that offers «Vin și eu!», «Semnează declarația» and «Album foto» together, when the listing is read on a phone, then the three are on one row from 320 pixels up, each drawn 34 pixels tall in a link that stays 44 (criterion 36). Below 600 pixels a card shows «Semnează» and «Album» («Sign» and «Album»), under 340 without their glyphs, and each link's accessible name is the whole «Semnează declarația» or «Album foto» at every width (2026-12-29, `DECISIONS.md` §1156). Verification: integration `events/join-buttons.test.ts`, unit `events/featured-card.test.ts`, `events/listing-card.test.ts`.
 
 **Verification:** e2e `registration-form.spec.ts` and `registration-entry.spec.ts` under both Playwright viewport projects, `event-pages.spec.ts` (criterion 12); unit `registrations/form-errors.test.ts`, `events/listing.test.ts`, `theme/brand.test.ts`; release check on a real device
 

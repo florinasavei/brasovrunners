@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.20-2026-12-29
+
+- **The buttons on an event's card are smaller and fit on one row of a phone** — «Vin și eu!», «Semnează» and «Album» stand side by side at the foot of the card; on a wider screen they keep their whole words. The place a finger presses is as tall as before. §1156.
 ## BR-V6.19-2026-12-28
 
 - **«Vizitatori» draws where the visits come from, and a weekly run's new dates copy the run as it is now** — in «Orașe și țări», a map of Romania by county with the number of visits on each, beside the towns, and one of the world under «Pe țări», stronger in colour where more visits come from. The dates the site adds to a weekly run by itself are copies of the latest ones, with their words, cover, place and hour, no longer of the first; a date changed on its own is not copied. §1155.

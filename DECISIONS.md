@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.19-2026-12-28 -->
+<!-- PROJECT_BASELINE: BR-V6.20-2026-12-29 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.19-2026-12-28`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.20-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33795,3 +33795,17 @@ In the same tables, a change of a thousand percent or more goes under its arrow 
 **Refused.** A map service (its script, its terms and a request to somebody else for an administrator's page). Numbers on the world's map, where half of Europe would write over the other half on a phone. A note on the series of which date to copy: a change to what is stored, for something the dates themselves say. Copying simply the last date: one Monday with a guest would have become every Monday.
 
 Baseline `BR-V6.19-2026-12-28`.
+
+## 1156. The card's buttons are smaller and stand on one row of a phone (amending §1043, §1094)
+
+**The owner, with a screenshot of the Happy Monday card on their phone (2026-12-29):** «On mobile, these buttons are way to big, I need them to fit on 1 row», then: «in general these buttons are too big».
+
+**What was wrong.** «Vin și eu!», «Semnează declarația» and «Album foto» were each drawn as tall as the 44 pixels a thumb is owed, with wide sides, so on a 360-pixel phone they stood one under another: 148 pixels of blue at the foot of the card. The third came with the album of a repeated run (§1144).
+
+**Decision.** The button that is seen and the place that is pressed are two things, as they already are for the chips on the same card (§809, §815). The button is 34 pixels tall, with the type and the sides of a small button; the link around it keeps its 44 pixels (BR-REQ-041-01 criterion 36), and the row gives up the margin those empty pixels now make. One size at every width, on the listing's cards and at the top of an event's page.
+
+On a phone a card's button says «Semnează» and «Album» — «Sign» and «Album» in English —, its glyph beside it, and the link's name for a screen reader stays the whole «Semnează declarația» and «Album foto». From 600 pixels the whole words are drawn. Measured with the site's own Roboto: three take 272 of the 294 pixels a card has on a 360-pixel phone in Romanian, 251 in English. Under 340 pixels the glyphs go and the words stay, 212 of 254.
+
+**Refused.** The whole «Semnează declarația» on a phone: with the two others it needs 333 pixels, and a card has 324 on a phone 390 wide. A row that scrolls sideways: the third button would be hidden. A glyph over each word, as in an app's bar: twice as tall, and too big is what was asked to go.
+
+Baseline `BR-V6.20-2026-12-29`.
