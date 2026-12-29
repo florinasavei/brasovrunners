@@ -1,0 +1,216 @@
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { auditLogs } from "@/db/schema/audit-logs";
+import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
+import { staffUsers } from "@/db/schema/staff-users";
+import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
+import type { StaffPermission, StaffRole } from "@/modules/staff-identity/domain/roles";
+import { activePlanIdsOf, findPlan, listGroup, listLibrary, listOwnLogs, listPlansOfCoach, listPublishedPlans, listWorkoutsOfPlan } from "@/modules/training/repository";
+import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, replyToLog, savePlan, saveWorkout, setPlanPublished, writeLog } from "@/modules/training/service";
+import { fillEnglish } from "@/modules/training/translate";
+import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
+
+/**
+ * BR-REQ-060-01, BR-REQ-053-01 (§NNN) — the training plans on real PostgreSQL (PGlite): who writes a plan, whose plan it
+ * is, that nobody joins without the tick and the notice, that a coach reads a member's words only while they are in that
+ * coach's own plan, and that what a member wrote is never deleted by somebody else's press.
+ */
+const NOW = new Date("2027-01-05T09:00:00.000Z");
+const PLAN = { titleRo: "Primul semimaraton", titleEn: "First half marathon", descriptionRo: "", descriptionEn: "", startsOn: "2027-01-06", weeks: "4" };
+const WORKOUT = { kind: "easy", titleRo: "Ușor", titleEn: "Easy", noteRo: "", noteEn: "", steps: "", plannedKm: "6", plannedMinutes: "" };
+const LOG = { outcome: "partly", km: "4,5", effort: "4", note: "M-a durut genunchiul." };
+
+type Person = { id: string; role: StaffRole; permissions: ReadonlySet<StaffPermission> };
+
+describe("the training plans (§NNN)", () => {
+  let db: TestDatabase;
+  let close: () => Promise<void>;
+  let coach: Person;
+  let otherCoach: Person;
+  let admin: Person;
+  let member: Person;
+  let other: Person;
+
+  beforeAll(async () => {
+    ({ db, close } = await createTestDatabase());
+  });
+  afterAll(async () => close());
+
+  async function person(name: string, role: StaffRole, coaches = false): Promise<Person> {
+    const [row] = await db.insert(staffUsers).values({ email: `${name.toLowerCase()}@example.test`, displayName: name, role }).returning();
+    if (coaches) await db.insert(staffUserPermissions).values({ staffUserId: row.id, permission: "training.coach", grantedAt: NOW });
+    return { id: row.id, role, permissions: new Set(coaches ? (["training.coach"] as const) : []) };
+  }
+
+  beforeEach(async () => {
+    await resetTables(db);
+    coach = await person("Coach", "ADMIN", true);
+    otherCoach = await person("Second", "CONTRIBUTOR", true);
+    admin = await person("Admin", "SUPERADMIN");
+    member = await person("Member", "MEMBER");
+    other = await person("Other", "MEMBER");
+  });
+
+  const joining = { consented: true, noticeDescribes: true };
+  async function runningPlan() {
+    const planId = await createPlan(db, coach, PLAN, NOW);
+    const workoutId = await createWorkout(db, coach, { planId, day: 2 }, WORKOUT, { now: NOW });
+    await setPlanPublished(db, coach, planId, true, NOW);
+    return { planId, workoutId };
+  }
+
+  it("a plan starts on its week's Monday, is a draft until shown, and is audited without its words", async () => {
+    const planId = await createPlan(db, coach, PLAN, NOW);
+    expect(await findPlan(db, planId)).toMatchObject({ startsOn: "2027-01-04", weeks: 4, publishedAt: null, coachName: "Coach", members: 0 });
+    expect(await listPublishedPlans(db)).toEqual([]);
+    await setPlanPublished(db, coach, planId, true, NOW);
+    expect(await listPublishedPlans(db)).toHaveLength(1);
+    const rows = await db.select().from(auditLogs);
+    expect(rows.map((row) => row.action).sort()).toEqual(["training.plan.created", "training.plan.published"]);
+    expect(JSON.stringify(rows)).not.toContain("semimaraton");
+  });
+
+  it("only the tick «Antrenor» writes a plan: not a member, not a volunteer, not a Superadministrator", async () => {
+    const { planId, workoutId } = await runningPlan();
+    for (const actor of [member, admin, { ...otherCoach, permissions: new Set<StaffPermission>() }, { ...member, permissions: new Set<StaffPermission>(["training.coach"]) }]) {
+      await expect(createPlan(db, actor, PLAN, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(createWorkout(db, actor, "library", WORKOUT, { now: NOW })).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(setPlanPublished(db, actor, planId, false, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(deleteWorkout(db, actor, workoutId, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+  });
+
+  it("a coach changes their own plans alone; one left without a coach is taken over by the next save", async () => {
+    const { planId, workoutId } = await runningPlan();
+    for (const press of [
+      () => savePlan(db, otherCoach, planId, 1, PLAN, NOW),
+      () => setPlanPublished(db, otherCoach, planId, false, NOW),
+      () => deletePlan(db, otherCoach, planId, NOW),
+      () => createWorkout(db, otherCoach, { planId, day: 1 }, WORKOUT, { now: NOW }),
+      () => saveWorkout(db, otherCoach, workoutId, 2, WORKOUT, { now: NOW }),
+      () => deleteWorkout(db, otherCoach, workoutId, NOW),
+    ]) {
+      await expect(press()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+    expect(await listPlansOfCoach(db, otherCoach.id)).toEqual([]);
+    await db.delete(staffUsers).where(eq(staffUsers.id, coach.id));
+    expect(await listPlansOfCoach(db, otherCoach.id)).toHaveLength(1);
+    await savePlan(db, otherCoach, planId, 1, PLAN, NOW);
+    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: otherCoach.id, version: 2 });
+  });
+
+  it("refuses a stale save, a workout outside the plan and an end before a workout already written", async () => {
+    const { planId } = await runningPlan();
+    await savePlan(db, coach, planId, 1, { ...PLAN, weeks: "5" }, NOW);
+    await expect(savePlan(db, coach, planId, 1, PLAN, NOW)).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(createWorkout(db, coach, { planId, day: 35 }, WORKOUT, { now: NOW })).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["day"] });
+    await createWorkout(db, coach, { planId, day: 34 }, WORKOUT, { now: NOW });
+    await expect(savePlan(db, coach, planId, 2, PLAN, NOW)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["weeks"] });
+  });
+
+  it("nobody joins without the tick, without the notice, or into a draft; twice is once", async () => {
+    const { planId } = await runningPlan();
+    await expect(joinPlan(db, member, planId, { consented: false, noticeDescribes: true }, NOW)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["consent"] });
+    await expect(joinPlan(db, member, planId, { consented: true, noticeDescribes: false }, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await setPlanPublished(db, coach, planId, false, NOW);
+    await expect(joinPlan(db, member, planId, joining, NOW)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await setPlanPublished(db, coach, planId, true, NOW);
+    await joinPlan(db, member, planId, joining, NOW);
+    await joinPlan(db, member, planId, joining, NOW);
+    expect(await db.select().from(trainingEnrolments)).toHaveLength(1);
+    expect(await activePlanIdsOf(db, member.id)).toEqual(new Set([planId]));
+  });
+
+  it("a member writes once per workout and changes it; somebody outside the plan writes nothing", async () => {
+    const { planId, workoutId } = await runningPlan();
+    await expect(writeLog(db, member, workoutId, LOG, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await joinPlan(db, member, planId, joining, NOW);
+    expect(await writeLog(db, member, workoutId, LOG, NOW)).toEqual({ planId, day: 2 });
+    await writeLog(db, member, workoutId, { ...LOG, outcome: "skipped" }, NOW);
+    const logs = await listOwnLogs(db, planId, member.id);
+    // A skipped workout has no kilometres and no effort, whatever the boxes still held.
+    expect([...logs.values()]).toMatchObject([{ outcome: "skipped", metres: null, effort: null, note: "M-a durut genunchiul." }]);
+    expect((await listOwnLogs(db, planId, other.id)).size).toBe(0);
+  });
+
+  it("the coach reads and answers only while the person is in the plan", async () => {
+    const { planId, workoutId } = await runningPlan();
+    await joinPlan(db, member, planId, joining, NOW);
+    await writeLog(db, member, workoutId, LOG, NOW);
+    const [seen] = await listGroup(db, planId);
+    const log = seen.logs.get(workoutId);
+    expect(log).toMatchObject({ note: "M-a durut genunchiul.", metres: 4500 });
+    await expect(replyToLog(db, otherCoach, log?.id ?? "", { reply: "Nu" }, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await replyToLog(db, coach, log?.id ?? "", { reply: "Vineri doar 4 km." }, NOW);
+    // The member changes their words; the coach's line stays.
+    await writeLog(db, member, workoutId, { ...LOG, km: "5" }, NOW);
+    expect((await listOwnLogs(db, planId, member.id)).get(workoutId)).toMatchObject({ reply: "Vineri doar 4 km.", metres: 5000 });
+
+    await leavePlan(db, member, planId, false, NOW);
+    expect(await listGroup(db, planId)).toEqual([]);
+    await expect(replyToLog(db, coach, log?.id ?? "", { reply: "Unde ești?" }, NOW)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    // Still the member's own, and there again when they come back.
+    expect((await listOwnLogs(db, planId, member.id)).size).toBe(1);
+    await joinPlan(db, member, planId, joining, NOW);
+    expect((await listGroup(db, planId))[0].logs.size).toBe(1);
+  });
+
+  it("leaving with the tick deletes what that person wrote in that plan, and nobody else's", async () => {
+    const { planId, workoutId } = await runningPlan();
+    for (const who of [member, other]) {
+      await joinPlan(db, who, planId, joining, NOW);
+      await writeLog(db, who, workoutId, LOG, NOW);
+    }
+    await leavePlan(db, member, planId, true, NOW);
+    expect((await db.select().from(trainingLogs)).map((row) => row.staffUserId)).toEqual([other.id]);
+  });
+
+  it("a coach's press never deletes a member's words; an account's deletion takes them all", async () => {
+    const { planId, workoutId } = await runningPlan();
+    await joinPlan(db, member, planId, joining, NOW);
+    await writeLog(db, member, workoutId, LOG, NOW);
+    await expect(deleteWorkout(db, coach, workoutId, NOW)).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(deletePlan(db, coach, planId, NOW)).rejects.toMatchObject({ code: "CONFLICT" });
+    // Out of the plan, their words still hold it.
+    await leavePlan(db, member, planId, false, NOW);
+    await expect(deletePlan(db, coach, planId, NOW)).rejects.toMatchObject({ code: "CONFLICT" });
+    await db.delete(staffUsers).where(eq(staffUsers.id, member.id));
+    expect([await db.select().from(trainingLogs), await db.select().from(trainingEnrolments)]).toEqual([[], []]);
+    await deleteWorkout(db, coach, workoutId, NOW);
+    await deletePlan(db, coach, planId, NOW);
+    expect(await db.select().from(trainingPlans)).toEqual([]);
+  });
+
+  it("a copy is a draft of the coach who made it, from another Monday, with the workouts and without the people", async () => {
+    const { planId } = await runningPlan();
+    await joinPlan(db, member, planId, joining, NOW);
+    const copyId = await copyPlan(db, otherCoach, planId, "2027-03-03", NOW);
+    expect(await findPlan(db, copyId)).toMatchObject({ startsOn: "2027-03-01", coachStaffUserId: otherCoach.id, publishedAt: null, members: 0 });
+    expect(await listWorkoutsOfPlan(db, copyId)).toMatchObject([{ day: 2, titleRo: "Ușor", plannedMetres: 6000 }]);
+    // Another coach's draft is not there to copy.
+    await setPlanPublished(db, coach, planId, false, NOW);
+    await expect(copyPlan(db, otherCoach, planId, "2027-03-03", NOW)).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("the library: kept beside the day's own, shared by the coaches, never on a plan's page", async () => {
+    const planId = await createPlan(db, coach, PLAN, NOW);
+    await createWorkout(db, coach, { planId, day: 0 }, WORKOUT, { alsoInLibrary: true, now: NOW });
+    const [kept] = await listLibrary(db);
+    expect(kept).toMatchObject({ planId: null, day: null, titleRo: "Ușor" });
+    await saveWorkout(db, otherCoach, kept.id, null, { ...WORKOUT, titleRo: "Foarte ușor" }, { now: NOW });
+    expect(await listWorkoutsOfPlan(db, planId)).toMatchObject([{ titleRo: "Ușor" }]);
+    await deleteWorkout(db, otherCoach, kept.id, NOW);
+    expect(await db.select().from(trainingWorkouts)).toHaveLength(1);
+  });
+
+  it("an empty English box is translated at the save; with no translator the save names it (§352)", async () => {
+    const translator = { provider: "deepl" as const, translate: async ({ texts }: { texts: readonly string[] }) => texts.map((text) => `EN ${text}`) };
+    const typed = { ...PLAN, titleEn: "", descriptionRo: "Pentru începători.", descriptionEn: "" };
+    const filled = await fillEnglish(db, coach, typed, ["title", "description"], NOW, translator as never);
+    expect(filled).toMatchObject({ titleEn: "EN Primul semimaraton", descriptionEn: "EN Pentru începători." });
+    // English already written is never replaced.
+    expect(await fillEnglish(db, coach, { ...PLAN }, ["title"], NOW, translator as never)).toMatchObject({ titleEn: "First half marathon" });
+    const untouched = await fillEnglish(db, coach, typed, ["title", "description"], NOW, null);
+    await expect(createPlan(db, coach, untouched, NOW)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: expect.arrayContaining(["titleEn"]) });
+  });
+});

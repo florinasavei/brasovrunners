@@ -4371,7 +4371,15 @@
         "grant": "Dă-i magazinul",
         "revokeTitle": "Îi iei magazinul?",
         "revokeBody": "{name} nu mai vede secțiunea «Magazin» de la următoarea pagină pe care o deschide.",
-        "revoke": "Ia-i magazinul"
+        "revoke": "Ia-i magazinul",
+        "chipCoach": "Antrenor",
+        "coachPlans": "Antrenor",
+        "coachGrantTitle": "Îi dai rolul de antrenor?",
+        "coachGrantBody": "{name} va putea scrie planuri de antrenament în zona membrilor și va citi ce scriu membrii care intră în ele. Rolul din echipă rămâne același.",
+        "coachGrant": "Dă-i rolul",
+        "coachRevokeTitle": "Îi iei rolul de antrenor?",
+        "coachRevokeBody": "{name} nu mai vede tabul «Antrenor» și nici ce scriu membrii. Planurile scrise rămân.",
+        "coachRevoke": "Ia-i rolul"
       },
       "teamAgreement": {
         "line": "Angajamentul echipei: {state}",
@@ -4614,6 +4622,8 @@
         "feedbackSafetyGmail": "Doar în nota de confidențialitate: „Gmail-ul clubului”, în propoziția despre mesajele {safetyName}. Fără el în nota în vigoare, ele pleacă doar prin Mailgun",
         "relayQueue": "Doar în nota de confidențialitate: cât ține site-ul mesajul de la „Scrie-ne” și „Spune-ne ceva” până pleacă. Fără el, /admin/tasks te anunță; mesajele nu se opresc.",
         "membersShop": "Doar în nota de confidențialitate: numele secțiunii „Magazinul clubului”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată magazinul și primește comenzi",
+
+        "trainingPlans": "Doar în nota de confidențialitate: numele secțiunii „Antrenamente”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată planurile de antrenament",
         "volunteers": "Doar în nota de confidențialitate: numele formularului „Vreau să fiu voluntar”, între ghilimele. Cu el în nota în vigoare, un eveniment cu voluntari își arată formularul și păstrează ofertele",
         "volunteerAgreement": "Doar în nota de confidențialitate: titlul „Contract de voluntariat”, între ghilimele. Fără el în nota în vigoare, formularul de voluntari, linkul contractului și „Semnat pe hârtie” sunt oprite",
         "volunteer": "Doar în contractul de voluntariat: numele voluntarului, cum e pe lista evenimentului",
@@ -17385,12 +17395,16 @@
     "tabs": {
       "codes": "Coduri de reducere",
       "shop": "Magazin",
-      "runs": "Alergări"
+      "runs": "Alergări",
+      "training": "Antrenamente",
+      "coach": "Antrenor"
     },
     "tabsShort": {
       "codes": "Coduri",
       "shop": "Magazin",
-      "runs": "Alergări"
+      "runs": "Alergări",
+      "training": "Planuri",
+      "coach": "Antrenor"
     },
     "codesEmpty": "Niciun cod de reducere deocamdată. Clubul le pune aici când are unul de la un partener.",
     "shopEmpty": "Magazinul clubului nu are produse acum și nu ai nicio comandă.",
@@ -17597,5 +17611,205 @@
     "askRefuseButton": "Nu mă mai întreba la seria aceasta",
     "askRefuseDoneTitle": "Am înțeles",
     "askRefuseDone": "Gata: nu te mai întrebăm „Vii?” pentru seria aceasta. Poți răspunde oricând, singur, de pe pagina unui eveniment."
+  },
+  "Training": {
+    "title": "Antrenamente",
+    "coach": "Antrenorul",
+    "saving": "Se salvează…",
+    "empty": "Niciun plan de antrenament deocamdată.",
+    "others": "Alte planuri",
+    "othersEmpty": "Niciun alt plan acum.",
+    "seePlan": "Vezi planul",
+    "wholePlan": "Tot planul",
+    "ledBy": "Antrenor: {coach}",
+    "starts": "începe {day}",
+    "weeksCount": "{count, plural, one {# săptămână} few {# săptămâni} other {# de săptămâni}}",
+    "weeks": "Săptămânile planului",
+    "week": "Săptămâna {week} din {weeks}",
+    "weekBefore": "Săptămâna dinainte",
+    "weekAfter": "Săptămâna următoare",
+    "weekEmpty": "Niciun antrenament în săptămâna asta.",
+    "today": "Azi, {day}",
+    "backToPlans": "Toate planurile",
+    "backToMine": "Planurile mele",
+    "backToPlan": "Înapoi la plan",
+    "total": {
+      "both": "{done} din {planned}",
+      "done": "{done} alergați",
+      "planned": "{planned} în plan"
+    },
+    "kind": {
+      "easy": "Ușor",
+      "intervals": "Intervale",
+      "tempo": "Tempo",
+      "long": "Alergare lungă",
+      "race": "Cursă",
+      "strength": "Forță",
+      "rest": "Pauză"
+    },
+    "steps": {
+      "fold": "Pașii",
+      "band": "Cum se împarte antrenamentul: mai închis înseamnă mai tare",
+      "about": "cam {total}",
+      "times": "De {times} ori:",
+      "untilButton": "până apeși pe buton",
+      "kind": {
+        "warmup": "Încălzire",
+        "run": "Alergare",
+        "rest": "Pauză",
+        "walk": "Mers",
+        "cooldown": "Revenire"
+      },
+      "short": {
+        "warmup": "încălzire",
+        "rest": "pauză",
+        "walk": "mers",
+        "cooldown": "revenire"
+      }
+    },
+    "join": {
+      "seen": "{coach} vede ce scrii la fiecare antrenament: dacă l-ai făcut, câți kilometri, cum a fost și rândul tău. Ceilalți membri nu văd nimic. Când ieși din plan, nu mai vede nici {coach}.",
+      "consent": "Sunt de acord ca {coach} să citească ce scriu, inclusiv dacă scriu ceva despre sănătatea mea.",
+      "action": "Vreau planul ăsta"
+    },
+    "leave": {
+      "fold": "Ies din plan",
+      "help": "{coach} nu mai vede ce ai scris. Poți intra din nou oricând.",
+      "erase": "Șterge și tot ce am scris în planul ăsta",
+      "action": "Ies din plan"
+    },
+    "log": {
+      "title": "Cum a fost?",
+      "change": "Schimbă ce ai scris",
+      "you": "Tu:",
+      "done": "Făcut",
+      "partly": "Pe jumătate",
+      "skipped": "Sărit",
+      "km": "Câți km (opțional)",
+      "effort": "Cum l-ai simțit",
+      "effortNone": "Nu spun",
+      "efforts": {
+        "1": "Foarte ușor",
+        "2": "Ușor",
+        "3": "Potrivit",
+        "4": "Greu",
+        "5": "Foarte greu"
+      },
+      "note": "Un rând pentru {coach} (opțional)",
+      "save": "Salvează"
+    },
+    "outcome": {
+      "joined": "Ești în plan. Spor la alergat!",
+      "left": "Ai ieșit din plan.",
+      "logged": "Am salvat.",
+      "created": "Planul e făcut. Adaugă antrenamentele, apoi apasă „Arată-l membrilor”.",
+      "saved": "Am salvat planul.",
+      "published": "Membrii văd planul.",
+      "hidden": "Planul e ascuns. Cine era în el îl vede în continuare.",
+      "copied": "Am copiat planul. E o ciornă, doar a ta.",
+      "deleted": "Am șters planul.",
+      "workoutSaved": "Am salvat antrenamentul.",
+      "workoutDeleted": "Am șters antrenamentul.",
+      "replied": "Am salvat răspunsul.",
+      "consentMissing": "Bifează că ești de acord cu ce vede antrenorul.",
+      "hasPeople": "Cineva e în plan sau a scris în el, deci nu se șterge. Îl poți ascunde.",
+      "hasWords": "Cineva a scris deja la antrenamentul ăsta, deci nu se șterge. Îl poți schimba.",
+      "wrong": "Ceva nu e scris bine. Verifică și încearcă din nou.",
+      "gone": "Nu mai e aici sau nu e al tău."
+    },
+    "notOpen": "Membrii nu văd încă planurile: întâi clubul aprobă nota de confidențialitate care le descrie. Tu le poți pregăti.",
+    "myPlans": "Planurile mele",
+    "myPlansEmpty": "Niciun plan încă. Fă primul mai jos.",
+    "newPlan": "Plan nou",
+    "noCoach": "fără antrenor",
+    "open": "Deschide",
+    "shown": "Îl văd membrii",
+    "draft": "Ciornă",
+    "show": "Arată-l membrilor",
+    "hide": "Ascunde-l",
+    "add": "Adaugă",
+    "addOn": "Adaugă un antrenament: {day}",
+    "change": "Schimbă",
+    "remove": "Șterge",
+    "library": {
+      "title": "Biblioteca",
+      "help": "Antrenamente pe care le pui din nou, fără să le rescrii. Le văd toți antrenorii.",
+      "add": "Antrenament nou în bibliotecă",
+      "use": "Pornește de la unul din bibliotecă:",
+      "keep": "Pune-l și în bibliotecă",
+      "remove": "Șterge-l din bibliotecă"
+    },
+    "form": {
+      "fold": "Numele, descrierea și datele planului",
+      "titleRo": "Titlul, în română",
+      "titleEn": "Titlul, în engleză",
+      "englishHelp": "Lasă gol și îl traducem noi.",
+      "descriptionRo": "Pentru cine e și la ce ajută, în română",
+      "descriptionEn": "Pentru cine e și la ce ajută, în engleză",
+      "startsOn": "Prima săptămână",
+      "startsOnHelp": "Orice zi din ea: planul începe lunea.",
+      "weeks": "Câte săptămâni",
+      "create": "Fă planul",
+      "save": "Salvează planul"
+    },
+    "workout": {
+      "new": "Antrenament nou",
+      "change": "Schimbă antrenamentul",
+      "kind": "Felul",
+      "day": "Ziua",
+      "steps": "Pașii",
+      "noteRo": "Explicația, în română",
+      "noteEn": "Explicația, în engleză",
+      "plannedKm": "Kilometri (opțional)",
+      "plannedMinutes": "Minute (opțional)",
+      "plannedHelp": "Gol: îi socotim din pași.",
+      "reckoned": "Gol: din pași ies {total}.",
+      "save": "Salvează antrenamentul"
+    },
+    "editor": {
+      "kind": "Ce",
+      "amount": "Cât",
+      "unit": "Unitatea",
+      "units": {
+        "min": "minute",
+        "s": "secunde",
+        "button": "până la buton"
+      },
+      "paceFrom": "Ritm de la",
+      "paceTo": "până la",
+      "paceHelp": "Minute pe kilometru, de exemplu 4:30. Opțional.",
+      "note": "Notă (opțional)",
+      "times": "De câte ori",
+      "repeat": "Repetare",
+      "addStep": "Pas",
+      "addRepeat": "Repetare",
+      "up": "Mai sus",
+      "down": "Mai jos",
+      "remove": "Șterge pasul",
+      "empty": "Fără pași: scrie doar explicația, sau adaugă-i aici.",
+      "wrong": "Un număr, de exemplu 400 sau 1,5."
+    },
+    "group": {
+      "title": "Grupa ({count})",
+      "count": "{count, plural, one {# membru} few {# membri} other {# de membri}}",
+      "empty": "Nimeni în plan încă.",
+      "nothing": "N-a scris nimic săptămâna asta.",
+      "attention": "O vorbă?",
+      "reply": "Răspunde",
+      "replied": "I-ai răspuns: {reply}",
+      "replyLabel": "Un rând pentru {name}",
+      "send": "Salvează răspunsul"
+    },
+    "copy": {
+      "fold": "Copiază planul pentru altă grupă",
+      "help": "Aceleași antrenamente, de la altă dată. Oamenii nu se copiază.",
+      "action": "Copiază"
+    },
+    "delete": {
+      "fold": "Șterge planul",
+      "help": "Se șterg planul și antrenamentele din el. Nu se poate reveni.",
+      "hasPeople": "Sunt oameni în plan, deci nu se șterge. Îl poți ascunde, de sus.",
+      "action": "Șterge planul"
+    }
   }
 }

@@ -1,0 +1,39 @@
+/**
+ * The plan's calendar (§NNN): a plan starts on a Monday and a workout sits on a day counted from it (0 = the first Monday).
+ * Days are `YYYY-MM-DD` strings, the club's local days, moved in UTC so no clock change shifts one. Pure.
+ */
+export const PLAN_WEEKS_MAX = 30;
+const DAY_MS = 86_400_000;
+
+function asUtc(day: string): number {
+  return Date.parse(`${day}T00:00:00Z`);
+}
+
+export function isDay(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(asUtc(value)) && new Date(asUtc(value)).toISOString().startsWith(value);
+}
+
+export function addDays(day: string, count: number): string {
+  return new Date(asUtc(day) + count * DAY_MS).toISOString().slice(0, 10);
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round((asUtc(to) - asUtc(from)) / DAY_MS);
+}
+
+/** The Monday of a day's week: a coach picks any day, the plan starts on its Monday. */
+export function mondayOf(day: string): string {
+  return addDays(day, -((new Date(asUtc(day)).getUTCDay() + 6) % 7));
+}
+
+/** Which week of the plan a day is in, from 0; before the start it is the first, after the end the last. */
+export function weekOfPlan(startsOn: string, weeks: number, today: string): number {
+  return Math.min(Math.max(Math.floor(daysBetween(startsOn, today) / 7), 0), weeks - 1);
+}
+
+export type PlanPhase = "ahead" | "running" | "ended";
+
+export function planPhase(startsOn: string, weeks: number, today: string): PlanPhase {
+  const day = daysBetween(startsOn, today);
+  return day < 0 ? "ahead" : day < weeks * 7 ? "running" : "ended";
+}

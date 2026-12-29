@@ -47,10 +47,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // (`{{resultsByNumber}}`) — the sentences in section 4, its period in section 7, the right to object in section 8.
   // And on purpose (§NNN): who holds the members' sign-in accounts is {{membersSignIn}} — Zitadel, or Microsoft Entra External ID
   // where the site signs its members in there — in section 12 and the processors' line; Zitadel keeps the team's.
+  // And on purpose (§NNN): the members' training plans ({{trainingPlans}}) — what a coach reads of who joined, a paragraph in
+  // section 5 — and how long in section 7.
   PRIVACY_NOTICE: {
-    ro: "e95afe9898ea5196a6b0dfd063110858631cb2646a72ed104fae4444ebbfc09c",
-    en: "26da8f2d64657c9a7bd0eaf1b14de861a1c3d72d87bcbb553891b75e9ef56bc9",
-    both: "eb2a6c4529b84995eaa9b200e6a577ab96d9490c9e373c3d895903359d20801f",
+    ro: "2ad7d376c8f752eb1a8f1c1f6a84ea06d0f91a2133208f27009f18b8b1d2b2e1",
+    en: "32fd7a98a7c040b4ee5ebfd3c4cb9786e1185e6d1fa5071aede454d3e2b08732",
+    both: "5b497e96a4ba6c175150456d4a1e2728f3e6a85acc3c0d36a9e61b8acbd620a2",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

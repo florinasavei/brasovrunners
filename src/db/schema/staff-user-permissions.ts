@@ -32,7 +32,7 @@ export const staffUserPermissions = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.staffUserId, t.permission] }),
-    check("staff_user_permissions_permission_known", sql`${t.permission} IN ('shop.manage')`),
+    check("staff_user_permissions_permission_known", sql`${t.permission} IN ('shop.manage', 'training.coach')`),
   ],
 );
 

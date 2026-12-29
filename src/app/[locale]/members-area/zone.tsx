@@ -1,6 +1,8 @@
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
+import EventNoteIcon from "@mui/icons-material/EventNote";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import LogoutIcon from "@mui/icons-material/Logout";
+import SportsIcon from "@mui/icons-material/Sports";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -14,14 +16,14 @@ import type { ReactNode } from "react";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
-import { canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
+import { canCoach, canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount } from "@/modules/staff-identity/session";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { readMembersZone } from "@/modules/content/members/page-settings";
 import type { RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { memberHasOrders } from "@/modules/content/shop/repository";
-import { noticeDescribesMembersShop } from "@/modules/legal-documents/repository";
+import { noticeDescribesMembersShop, noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
 import { env } from "@/shared/config/env";
 import SubNav from "@/shared/ui/SubNav";
 import SubmitButton from "@/shared/ui/SubmitButton";
@@ -39,13 +41,16 @@ import { signOutAction } from "../admin/actions";
  * shop scrolled past the rest. Below `sm` each tab says a shorter word (`tabsShort`, §731): the three full ones with their glyphs need
  * about 350 px in a 288-px row, and the current tab sat past the edge, so a member did not see where they were.
  */
-export const ZONE_TABS = ["runs", "codes", "shop"] as const;
+/** «Antrenamente» and «Antrenor» since §NNN: the plans right after the runs, then the coaches' own, theirs alone — before the codes, so a phone shows it without a swipe. */
+export const ZONE_TABS = ["runs", "training", "coach", "codes", "shop"] as const;
 export type ZoneTab = (typeof ZONE_TABS)[number];
 
 const TAB_ROUTE = {
   runs: "/members-area",
+  training: "/members-area/training",
   codes: "/members-area/codes",
   shop: "/members-area/shop",
+  coach: "/members-area/coach",
 } as const satisfies Record<ZoneTab, string>;
 
 /** The «Members» words, read by the page that draws the frame, which needs them too. */
@@ -79,6 +84,13 @@ export async function openZone(rawLocale: string): Promise<{ locale: Locale; acc
   return { locale, account };
 }
 
+/** The coaches' door (§NNN): the zone's, and the tick «Antrenor» — anybody else gets a 404, on every page of the tab (BR-REQ-060-01). */
+export async function openCoachZone(rawLocale: string): ReturnType<typeof openZone> {
+  const opened = await openZone(rawLocale);
+  if ("account" in opened && !canCoach(opened.account)) notFound();
+  return opened;
+}
+
 /** The zone's words, or `"away"` while the database is (§447): read per request, never through the shared public cache (`page-settings.ts`). */
 async function zoneOrAway(locale: Locale): Promise<RichTextDoc | null | "away"> {
   try {
@@ -108,8 +120,22 @@ async function shopTabShown(accountId: string, now: Date): Promise<boolean> {
   }
 }
 
+/**
+ * Whether «Antrenamente» is among the tabs (§NNN): only while the privacy notice in force names `{{trainingPlans}}` in every
+ * language — what a coach reads of a member is described before anybody is asked for it (BR-REQ-053-01).
+ */
+async function trainingTabShown(now: Date): Promise<boolean> {
+  try {
+    return await noticeDescribesTrainingPlans(getDb(), now);
+  } catch (error) {
+    unstable_rethrow(error);
+    if (!isDatabaseAwayError(error)) throw error;
+    return false;
+  }
+}
+
 /** What the frame shows around a part: the club's words above the tabs and whether «Magazin» is one of them. The member's level is not here: only the staff see it (§817). */
-export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean };
+export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean };
 
 /**
  * Read once per page, by the page, because the frame is drawn synchronously: the club's words for
@@ -117,8 +143,8 @@ export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean };
  * what decides the tab itself, in the same round as these (§715), so the frame does not ask twice.
  */
 export async function frameParts(account: Pick<Account, "id">, locale: Locale, now: Date, shop?: boolean): Promise<FrameParts> {
-  const [words, shown] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now)]);
-  return { words, shop: shown };
+  const [words, shown, training] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), trainingTabShown(now)]);
+  return { words, shop: shown, training };
 }
 
 /** The zone's title, the greeting, the club's words, the tabs, then the part, then the sign-out. */
@@ -137,8 +163,9 @@ export default function ZoneFrame({
   parts: FrameParts;
   children: ReactNode;
 }) {
-  const glyphs = { runs: <DirectionsRunIcon />, codes: <LocalOfferIcon />, shop: <StorefrontIcon /> } as const;
-  const tabs = ZONE_TABS.filter((tab) => tab !== "shop" || parts.shop);
+  const glyphs = { runs: <DirectionsRunIcon />, training: <EventNoteIcon />, codes: <LocalOfferIcon />, shop: <StorefrontIcon />, coach: <SportsIcon /> } as const;
+  const shown: Partial<Record<ZoneTab, boolean>> = { shop: parts.shop, training: parts.training, coach: canCoach(account) };
+  const tabs = ZONE_TABS.filter((tab) => shown[tab] ?? true);
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
       <Typography variant="h1" gutterBottom sx={headingRule}>

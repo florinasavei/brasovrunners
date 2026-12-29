@@ -1,0 +1,54 @@
+import type { getTranslations } from "next-intl/server";
+import { formatPace, type WorkoutItem, type WorkoutStep, type WorkoutTotals } from "./domain/workout";
+
+/**
+ * A workout's steps in the reader's language (§NNN): the coach writes numbers, the site writes the sentence, so a workout
+ * reads in Romanian and English with nothing to translate. «2 × (6 × 400 m + 200 m pauză)» is the short form of a repeat.
+ */
+export type TrainingWords = Awaited<ReturnType<typeof getTranslations<"Training">>>;
+
+export function distanceWords(metres: number, locale: string): string {
+  const format = (value: number, digits: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
+  return metres < 1000 ? `${format(metres, 0)} m` : `${format(metres / 1000, 1)} km`;
+}
+
+export function timeWords(seconds: number): string {
+  const whole = Math.round(seconds);
+  if (whole < 60) return `${whole} s`;
+  if (whole < 3600) return whole % 60 === 0 ? `${whole / 60} min` : `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")} min`;
+  const minutes = Math.round((whole % 3600) / 60);
+  return minutes === 0 ? `${Math.floor(whole / 3600)} h` : `${Math.floor(whole / 3600)} h ${minutes} min`;
+}
+
+export function lengthWords(step: WorkoutStep, locale: string, t: TrainingWords): string {
+  const { length } = step;
+  if (length.by === "button") return t("steps.untilButton");
+  return length.by === "time" ? timeWords(length.seconds) : distanceWords(length.metres, locale);
+}
+
+export function paceWords(step: WorkoutStep): string | null {
+  if (!step.pace) return null;
+  const { from, to } = step.pace;
+  return from === to ? `${formatPace(from)}/km` : `${formatPace(from)}–${formatPace(to)}/km`;
+}
+
+/** «6 × (400 m + 200 m pauză)», «2 × (6 × (…) + 2 min)»: a repeat on one line. */
+export function repeatWords(items: readonly WorkoutItem[], locale: string, t: TrainingWords): string {
+  return items
+    .map((item) => {
+      if (item.type === "repeat") return `${item.times} × (${repeatWords(item.items, locale, t)})`;
+      const length = lengthWords(item, locale, t);
+      return item.kind === "run" ? length : `${length} ${t(`steps.short.${item.kind}`)}`;
+    })
+    .join(" + ");
+}
+
+/** «cam 51 min · 10,9 km», from what the coach wrote or else reckoned from the steps; null when there is nothing to say. */
+export function totalWords(workout: { plannedMetres: number | null; plannedSeconds: number | null }, reckoned: WorkoutTotals, locale: string, t: TrainingWords): string | null {
+  const metres = workout.plannedMetres ?? Math.round(reckoned.metres / 100) * 100;
+  const seconds = workout.plannedSeconds ?? Math.round(reckoned.seconds / 60) * 60;
+  const parts = [...(metres > 0 ? [distanceWords(metres, locale)] : []), ...(seconds > 0 ? [timeWords(seconds)] : [])];
+  if (parts.length === 0) return null;
+  const estimated = (metres > 0 && workout.plannedMetres === null) || (seconds > 0 && workout.plannedSeconds === null);
+  return estimated ? t("steps.about", { total: parts.join(" · ") }) : parts.join(" · ");
+}

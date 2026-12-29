@@ -208,6 +208,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
     const own = member.id === actor.id;
     const locked = !own && !canManageMember(actor.role, member.role);
     const shop = holdsGrant(member, "shop.manage");
+    const coach = holdsGrant(member, "training.coach");
     const level = canHoldMemberTier(member.role) ? tierOf(member.memberTierId) : undefined;
     // The invitation email was refused (§671): until the person signs in, the row says why it did not reach them.
     const refusedFor = member.firstSignedInAt === null ? invitationRefusals.get(member.email.trim().toLowerCase()) : undefined;
@@ -257,6 +258,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
         {level && <TierBadge tier={level} testId="staff-member-tier" />}
         {/* «Gestionează magazinul» given on top of the role (§687) — only where it means something. */}
         {shop && <StatusChip glyph="shop" color="secondary" variant="outlined" label={t("staff.permissions.chipShop")} testId="staff-permission-shop" />}
+        {coach && <StatusChip glyph="timeline" color="primary" variant="outlined" label={t("staff.permissions.chipCoach")} testId="staff-permission-coach" />}
         {own && <StatusChip glyph="self" color="primary" variant="outlined" label={t("staff.you")} testId="staff-you" />}
         {member.firstSignedInAt === null && <StatusChip glyph="planned" variant="outlined" label={t("staff.pending")} testId="staff-pending" />}
         {hasNoAccount(accounts, member.email) && <StatusChip glyph="noAccount" color="warning" label={t("staff.noAccount")} testId="staff-no-account" />}
@@ -364,6 +366,24 @@ export default async function StaffPage({ params, searchParams }: Props) {
                 </GlyphButton>
               </Box>
             ) : null}
+
+            {/* «Antrenor» (§NNN): the tick on any colleague's row the reader manages, an Administrator's too — no role has it by rank. */}
+            {canGrantPermission(actor, member.role, "training.coach") && (
+              <ActionForm
+                action={setStaffPermissionAction}
+                confirm={
+                  coach
+                    ? { title: t("staff.permissions.coachRevokeTitle"), body: t("staff.permissions.coachRevokeBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachRevoke"), cancelLabel: words.cancel, destructive: true }
+                    : { title: t("staff.permissions.coachGrantTitle"), body: t("staff.permissions.coachGrantBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachGrant"), cancelLabel: words.cancel }
+                }
+                data-testid="staff-permission-coach-form"
+              >
+                {ids}
+                <input type="hidden" name="permission" value="training.coach" />
+                <input type="hidden" name="on" value={coach ? "0" : "1"} />
+                <TickButton checked={coach}>{t("staff.permissions.coachPlans")}</TickButton>
+              </ActionForm>
+            )}
 
             {/*
               The account's verbs, each asking before it acts (§256, §384): two of them end somebody's access.

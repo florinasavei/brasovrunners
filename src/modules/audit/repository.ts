@@ -1077,6 +1077,17 @@ export type AuditAction =
   | "shop.order.cancelled"
   | "shop.orders_exported"
   /**
+   * The training plans (§NNN): a coach's plan made, saved, shown to the members, hidden, copied or deleted, and a workout
+   * deleted. Ids and counts — never a title, and nothing of what a member wrote, joined or left.
+   */
+  | "training.plan.created"
+  | "training.plan.saved"
+  | "training.plan.published"
+  | "training.plan.hidden"
+  | "training.plan.copied"
+  | "training.plan.deleted"
+  | "training.workout.deleted"
+  /**
    * «Adaugă mai mulți membri» (§524): one row per press — how many were added, how many were
    * already members, and each member's sign-in account by row id (created, invited, failed with
    * the provider's words, unconfigured). Never an address or a name: the ids are the staff rows.
@@ -1157,7 +1168,10 @@ export type RecordAuditInput = {
     | "shop_product"
     | "shop_order"
     // `pr_kit_logo` for «PR Kit»'s private logo (§1097): a whole set of files, so no single row id.
-    | "pr_kit_logo";
+    | "pr_kit_logo"
+    // `training_plan` and `training_workout` for the coaches' screens (§NNN).
+    | "training_plan"
+    | "training_workout";
   /** Null only for an act about no single row — an export of every event's registrations (§322). */
   entityId: string | null;
   /**

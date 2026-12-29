@@ -1,0 +1,120 @@
+import AddIcon from "@mui/icons-material/Add";
+import EditIcon from "@mui/icons-material/Edit";
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import Typography from "@mui/material/Typography";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { getDb } from "@/db/client";
+import { CLUB_TIME_ZONE } from "@/i18n/dates";
+import { dayKey } from "@/modules/events/domain/calendar";
+import { addDays, mondayOf } from "@/modules/training/domain/week";
+import { workoutTotals } from "@/modules/training/domain/workout";
+import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
+import { listLibrary, listPlansOfCoach } from "@/modules/training/repository";
+import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
+import PlanForm from "@/modules/training/ui/PlanForm";
+import { totalWords } from "@/modules/training/workout-words";
+import ButtonLink from "@/shared/ui/ButtonLink";
+import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
+import { FOLD_GLYPH_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
+import GlyphChip from "@/modules/events/ui/GlyphChip";
+import { TAP_TARGET } from "@/shared/ui/tap-target";
+import { DENSITY } from "@/theme/density";
+import ZoneFrame, { frameParts, openCoachZone } from "../zone";
+
+type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ training?: string | string[] }> };
+
+/** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
+
+/**
+ * «Antrenor» (§NNN), the coaches' own tab, drawn for nobody else (`openCoachZone`): their plans, a new one, and the library
+ * every coach shares. It works before the privacy notice describes the plans, so the plans are ready on the day it does;
+ * until then no member sees one and this page says so.
+ */
+export default async function CoachPage({ params, searchParams }: Props) {
+  const opened = await openCoachZone((await params).locale);
+  if ("resting" in opened) return opened.resting;
+  const { locale, account } = opened;
+  const now = new Date();
+  const db = getDb();
+  const [t, tZone, parts, plans, library] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), listPlansOfCoach(db, account.id), listLibrary(db)]);
+  const nextMonday = addDays(mondayOf(dayKey(now, CLUB_TIME_ZONE)), 7);
+  return (
+    <ZoneFrame t={tZone} locale={locale} account={account} active="coach" parts={parts}>
+      <OutcomeAlert value={(await searchParams)?.training} t={t} />
+      {!parts.training && (
+        <Alert severity="info" sx={{ mb: 2 }} data-testid="training-not-open">
+          {t("notOpen")}
+        </Alert>
+      )}
+      <Box component="section" aria-labelledby="coach-plans" sx={SECTION_SX}>
+        <Typography id="coach-plans" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
+          {t("myPlans")}
+        </Typography>
+        {plans.length === 0 && (
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            {t("myPlansEmpty")}
+          </Typography>
+        )}
+        <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, mb: 1.5, display: "grid", gap: 1 }}>
+          {plans.map((plan) => (
+            <Card key={plan.id} component="li" variant="outlined" sx={{ p: 1.5, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }} data-testid="coach-plan">
+              <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
+                <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>{locale === "en" ? plan.titleEn : plan.titleRo}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {[t("weeksCount", { count: plan.weeks }), t("group.count", { count: plan.members }), ...(plan.coachStaffUserId === null ? [t("noCoach")] : [])].join(" · ")}
+                </Typography>
+              </Box>
+              <GlyphChip glyph={plan.publishedAt ? "done" : "planned"} color={plan.publishedAt ? "success" : "default"} label={t(plan.publishedAt ? "shown" : "draft")} />
+              <ButtonLink href={{ pathname: "/members-area/coach/[planId]", params: { planId: plan.id } }} variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
+                <EditIcon aria-hidden="true" sx={glyphSx("medium")} />
+                {t("open")}
+              </ButtonLink>
+            </Card>
+          ))}
+        </Box>
+        <Box component="details" sx={PUBLIC_FOLD_SX} data-testid="coach-new-plan">
+          <Typography component="summary" sx={{ fontWeight: 600 }}>
+            <AddIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
+            {t("newPlan")}
+          </Typography>
+          <PlanForm plan={null} startsOn={nextMonday} locale={locale} t={t} />
+        </Box>
+      </Box>
+      <Box component="section" aria-labelledby="coach-library" sx={SECTION_SX}>
+        <Typography id="coach-library" variant="h2" sx={{ fontSize: "1.25rem", mb: 0.5 }}>
+          {t("library.title")}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+          {t("library.help")}
+        </Typography>
+        <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, mb: 1.5, display: "grid", gap: 1 }}>
+          {library.map((workout) => (
+            <Card key={workout.id} component="li" variant="outlined" sx={{ p: 1.5, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }} data-testid="library-workout">
+              <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
+                <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>{locale === "en" ? workout.titleEn : workout.titleRo}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {[t(`kind.${workout.kind}`), totalWords(workout, workoutTotals(readWorkoutSteps(workout.steps)), locale, t)].filter(Boolean).join(" · ")}
+                </Typography>
+              </Box>
+              <ButtonLink href={{ pathname: "/members-area/coach/workout", query: { id: workout.id } }} variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
+                <EditIcon aria-hidden="true" sx={glyphSx("medium")} />
+                {t("open")}
+              </ButtonLink>
+            </Card>
+          ))}
+        </Box>
+        <ButtonLink href="/members-area/coach/workout" variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
+          <AddIcon aria-hidden="true" sx={glyphSx("medium")} />
+          {t("library.add")}
+        </ButtonLink>
+      </Box>
+    </ZoneFrame>
+  );
+}

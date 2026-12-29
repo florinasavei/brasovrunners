@@ -150,6 +150,13 @@ export async function resolveLocaleSwitch(
     return getPathname({ locale: target, href: { pathname: parsed.route, params: { name } } });
   }
 
+  // A training plan's page (§NNN): the plan's id is the same in either language.
+  if (parsed.route === "/members-area/training/[planId]" || parsed.route === "/members-area/coach/[planId]") {
+    const planId = parsed.params.planId;
+    if (!planId) return listing;
+    return getPathname({ locale: target, href: { pathname: parsed.route, params: { planId } } });
+  }
+
   /*
     The desk code is the same in either language (BR-REQ-037-08). And the page in the other language is the page already open, not
     a code scanned again (§996): the switch knows the path alone, never the query the page had — a `?saved=` an hour after the scan,

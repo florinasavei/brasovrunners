@@ -317,9 +317,16 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/members",
       "/members-area",
       // The zone's other tabs (§715): the codes, the shop, and the runs' old address, a redirect to the zone.
+      // The coaches' own (§NNN).
+      "/members-area/coach",
+      "/members-area/coach/[planId]",
+      "/members-area/coach/workout",
       "/members-area/codes",
       "/members-area/runs",
       "/members-area/shop",
+      // The training plans (§NNN): the member's.
+      "/members-area/training",
+      "/members-area/training/[planId]",
       // The newsletter's two link pages (§445): the confirmation and the subscriber's own page.
       "/newsletter/confirm/[token]",
       "/newsletter/manage/[token]",

@@ -174,6 +174,7 @@ describe("§524 a member signs in and is no staff", () => {
     await approveShopNotice();
     // A product on offer, so the shop's own section is drawn rather than its empty sentence.
     await onOffer();
+    // The platform's notice names the training plans too (§NNN): «Antrenamente» right after the runs; «Antrenor» is no member's.
     // Each part's own marker: the next runs, the codes (or their empty sentence), the shop's section.
     const pages = [
       [MembersAreaPage, "/ro/zona-membri", /data-testid="members-upcoming"/],
@@ -183,8 +184,8 @@ describe("§524 a member signs in and is no staff", () => {
     for (const [Page, active] of pages) {
       const html = await markup(await Page(params));
       const nav = hrefsOf(html);
-      expect([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri", "/ro/zona-membri/coduri", "/ro/zona-membri/magazin"]);
-      expect(nav.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, "|").split("|").filter(Boolean)).toEqual([ro.Members.tabs.runs, ro.Members.tabsShort.runs, ro.Members.tabs.codes, ro.Members.tabsShort.codes, ro.Members.tabs.shop, ro.Members.tabsShort.shop]); // the full word and the short one (§731)
+      expect([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri", "/ro/zona-membri/antrenamente", "/ro/zona-membri/coduri", "/ro/zona-membri/magazin"]);
+      expect(nav.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, "|").split("|").filter(Boolean)).toEqual([ro.Members.tabs.runs, ro.Members.tabsShort.runs, ro.Members.tabs.training, ro.Members.tabsShort.training, ro.Members.tabs.codes, ro.Members.tabsShort.codes, ro.Members.tabs.shop, ro.Members.tabsShort.shop]); // the full word and the short one (§731)
       const current = [...nav.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map((m) => m[0]);
       expect(current).toHaveLength(1);
       expect(current[0]).toContain(`href="${active}"`);

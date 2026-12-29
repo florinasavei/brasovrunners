@@ -230,6 +230,9 @@ describe("BR-REQ-060-01 the team page below the Administrator", () => {
 describe("BR-REQ-060-01 «Gestionează magazinul» on «Echipa» (§687)", () => {
   const tickForm = (row: ReactElement<Props>[]) => row.filter((element) => element.props["data-testid"] === "staff-permission-shop-form");
   const implied = (row: ReactElement<Props>[]) => row.filter((element) => element.props["data-testid"] === "staff-permission-shop-implied");
+  /** The boxes of the shop's own form: «Antrenor» (§NNN) is a second form on the row. */
+  const shopForm = (row: ReactElement<Props>[]) => tickForm(row).flatMap((form) => elements(form));
+  const coachForm = (row: ReactElement<Props>[]) => row.filter((element) => element.props["data-testid"] === "staff-permission-coach-form");
   const hidden = (row: ReactElement<Props>[], name: string) =>
     row.filter((element) => element.type === "input" && element.props.name === name).map((element) => element.props.value);
 
@@ -237,8 +240,8 @@ describe("BR-REQ-060-01 «Gestionează magazinul» on «Echipa» (§687)", () =>
     const page = await render("ADMIN");
     const row = page.rows.get(`m-${role}`)!;
     expect(tickForm(row)).toHaveLength(1);
-    expect(hidden(row, "permission")).toEqual(["shop.manage"]);
-    expect(hidden(row, "on")).toEqual(["1"]);
+    expect(hidden(shopForm(row), "permission")).toEqual(["shop.manage"]);
+    expect(hidden(shopForm(row), "on")).toEqual(["1"]);
     expect(implied(row)).toEqual([]);
   });
 
@@ -249,9 +252,27 @@ describe("BR-REQ-060-01 «Gestionează magazinul» on «Echipa» (§687)", () =>
     const tree = elements(await StaffPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve({}) }));
     const rowOf = (id: string) => elements(tree.find((element) => element.props["data-staff-id"] === id));
     const lineOf = (id: string) => elements(rowOf(id).find((element) => element.props["data-testid"] === "staff-row-toggle"));
-    expect(hidden(rowOf("m-holder"), "on")).toEqual(["0"]);
+    expect(hidden(shopForm(rowOf("m-holder")), "on")).toEqual(["0"]);
     expect(lineOf("m-holder").filter((element) => element.props.testId === "staff-permission-shop").map((element) => element.props.label)).toEqual(["Magazin"]);
     expect(lineOf("m-plain").filter((element) => element.props.testId === "staff-permission-shop")).toEqual([]);
+  });
+
+  it("«Antrenor» (§NNN): offered on every backoffice row an Administrator may change, an Administrator's too, never on a member's or on the reader's own; the holder's line carries the chip", async () => {
+    const page = await render("ADMIN");
+    for (const role of ["CONTRIBUTOR", "COPYWRITER", "MODERATOR", "DEV", "ADMIN"]) {
+      const forms = coachForm(page.rows.get(`m-${role}`)!);
+      expect(forms, role).toHaveLength(1);
+      expect(hidden(elements(forms[0]), "permission"), role).toEqual(["training.coach"]);
+      expect(hidden(elements(forms[0]), "on"), role).toEqual(["1"]);
+    }
+    for (const id of ["m-MEMBER", "reader", "m-SUPERADMIN"]) expect(coachForm(page.rows.get(id)!), id).toEqual([]);
+
+    actor = member("reader", "ADMIN");
+    team = [actor, { ...member("m-coach", "CONTRIBUTOR"), permissions: new Set(["training.coach"]) } as unknown as StaffUser];
+    const tree = elements(await StaffPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve({}) }));
+    const row = elements(tree.find((element) => element.props["data-staff-id"] === "m-coach"));
+    expect(hidden(elements(coachForm(row)[0]), "on")).toEqual(["0"]);
+    expect(row.filter((element) => element.props.testId === "staff-permission-coach").map((element) => element.props.label)).toEqual(["Antrenor"]);
   });
 
   it("an Administrator's row is drawn ticked and greyed, «inclus în rol»; a member's row has no tick", async () => {

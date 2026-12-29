@@ -26,6 +26,7 @@ import {
   describesRelayQueue,
   describesRaffle,
   describesMembersShop,
+  describesTrainingPlans,
   describesVolunteerAgreement,
   describesVolunteerMinors,
   describesVolunteerProfile,
@@ -378,6 +379,15 @@ export async function noticeDescribesRelayQueue<T extends Record<string, unknown
 export async function noticeDescribesMembersShop<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesMembersShop(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force describes the training plans (§NNN, `describesTrainingPlans`) — in every language, like
+ * `noticeDescribesMembersShop`. For the members' zone's tab and for joining a plan, asked again at the press.
+ */
+export async function noticeDescribesTrainingPlans<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesTrainingPlans(notice.body));
 }
 
 /**

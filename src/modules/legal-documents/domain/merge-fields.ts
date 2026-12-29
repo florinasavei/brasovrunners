@@ -243,6 +243,15 @@ export const FEEDBACK_FORMS_MERGE_FIELD = "feedbackForms";
 export const MEMBERS_SHOP_MERGE_FIELD = "membersShop";
 
 /**
+ * The privacy notice's marker for the training plans (§NNN): the members' zone's section, quoted, in the reader's language
+ * (`training/notice-words.ts`), in section 5's paragraph that says what a member writes about a workout, that it may be about
+ * their health and is read by the plan's coach alone, on their explicit consent (art. 9(2)(a)), and for how long. The gate,
+ * §683's pattern: the zone shows the plans, and a member joins one, only while the notice in force names it in every
+ * language (`describesTrainingPlans`).
+ */
+export const TRAINING_PLANS_MERGE_FIELD = "trainingPlans";
+
+/**
  * The privacy notice's marker for the event volunteers (§754): the public form's name on an event's page,
  * quoted, in the reader's language (`volunteers/notice-words.ts`) — „Vreau să fiu voluntar” / “I want to
  * volunteer” — in section 5's paragraph that says what a sign-up keeps (the name, the address, the
@@ -725,6 +734,7 @@ export const MERGE_FIELDS = [
   FEEDBACK_SAFETY_GMAIL_MERGE_FIELD,
   RELAY_QUEUE_MERGE_FIELD,
   MEMBERS_SHOP_MERGE_FIELD,
+  TRAINING_PLANS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
   VOLUNTEER_PROFILE_NOTICE_MERGE_FIELD,
@@ -997,6 +1007,11 @@ export function describesFeedbackForms(body: unknown): boolean {
  */
 export function describesMembersShop(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBERS_SHOP_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes the training plans (§NNN): it names `{{trainingPlans}}`. Pure. */
+export function describesTrainingPlans(body: unknown): boolean {
+  return mergeFieldsIn(body).has(TRAINING_PLANS_MERGE_FIELD);
 }
 
 /**

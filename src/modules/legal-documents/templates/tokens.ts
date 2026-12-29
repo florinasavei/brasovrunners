@@ -24,6 +24,7 @@ import {
   SITE_VISITS_MERGE_FIELD,
   VISIT_PLACES_MERGE_FIELD,
   MEMBERS_SHOP_MERGE_FIELD,
+  TRAINING_PLANS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
   VOLUNTEER_MINORS_NOTICE_MERGE_FIELD,
@@ -58,6 +59,7 @@ import { gmailFallbackClause } from "@/modules/notifications/fallback-notice-wor
 import { eventInvitationsClause } from "@/modules/registrations/invitation-words";
 import { feedbackFormsClause, feedbackFormsNamedClause, feedbackSafetyGmailClause, relayQueueClause } from "@/modules/feedback/notice-words";
 import { membersShopClause } from "@/modules/content/shop/notice-words";
+import { trainingPlansClause } from "@/modules/training/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
 import { EVERY_RAFFLE_GROUP, raffleClause, raffleGroupsPhrase } from "@/modules/volunteers/raffle-words";
 import { adGroupRunDeclarationClause, adMeasurementClause } from "@/modules/ad-measurement/notice-words";
@@ -348,6 +350,12 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${MEMBERS_SHOP_MERGE_FIELD}}}`,
     messageKey: MEMBERS_SHOP_MERGE_FIELD,
     example: inBoth((locale) => membersShopClause(locale)),
+  },
+  // The privacy notice's marker for the training plans (§NNN): the zone section's name, and the switch for the tab and for joining.
+  {
+    token: `{{${TRAINING_PLANS_MERGE_FIELD}}}`,
+    messageKey: TRAINING_PLANS_MERGE_FIELD,
+    example: inBoth((locale) => trainingPlansClause(locale)),
   },
   // The privacy notice's marker for the event volunteers (§754): the public form's name, and the switch —
   // an event page offers «Vreau să fiu voluntar», and a sign-up is kept, only while it is named (`describesVolunteers`).
