@@ -1176,6 +1176,7 @@
     "nav": {
       "events": "Alergări",
       "registrations": "Înscrieri",
+      "declarations": "Declarații",
       "volunteers": "Voluntari",
       "volunteersHint": "Voluntari la evenimentele care urmează, fără anulați: {active} · de confirmat sau de repartizat: {toAct}",
       "volunteersToActLabel": "{count} de confirmat sau de repartizat",
@@ -9871,13 +9872,14 @@
                 "Vezi doar taburile rolului tău; restul nu există pentru tine, și e în regulă.",
                 "«Alergări»: se deschide pe cele viitoare; la «Starea» alegi «Toate» sau alta. «Eveniment nou» și «Editează» sunt aici; un rol care doar citește vede «Deschide».",
                 "«Înscrieri»: cine s-a înscris, cu filtre, export și pagina fiecărei înscrieri.",
+                "«Declarații»: toate declarațiile semnate, de la curse și de la alergările de grup, fiecare cu PDF-ul ei — pentru Organizator și Administratori.",
                 "«Ziua cursei»: masa de ridicare a numerelor, pe telefon.",
                 "«Galerie» și «Pagini» (paginile standard — «Contact», «Echipa», «Întrebări frecvente», «Membri» — și paginile clubului).",
                 "«Magazin»: magazinul membrilor — produsele, plata și comenzile. Îl văd Organizatorul, Administratorii și colegul cu bifa «Gestionează magazinul».",
                 "«Setări»: «Emailuri» (ce primesc participanții, planul Mailgun, limita pe oră, drumurile prin Gmail, coada de trimitere), «Termene», «Aspect», «Costuri», «Anti-robot» și, la sfârșitul rândului, «Configurație» (pentru rolul Tehnic și Administratori).",
                 "«Setări» → «Aspect» → «Sistemul de design»: culorile, literele, butoanele și pastilele site-ului, așa cum sunt în cod, și planul redesign-ului — pentru oricine citește conținutul clubului.",
                 "«Sarcini» → «Club»: ce mai are clubul de făcut, citit din sistem, cu pașii sub fiecare rând. «Sarcini» → «De făcut»: lista clubului, scrisă și bifată de mână — adaugi un rând, îl dai cuiva, îi pui un termen, îl bifezi când e gata.",
-                "«Documente legale»: termenii, nota de confidențialitate (GDPR) și declarațiile.",
+                "«Documente legale»: textele clubului — termenii, nota de confidențialitate (GDPR) și textul declarațiilor.",
                 "«PR Kit»: logo-ul clubului, autocolantele și afișul de YouTube, de descărcat oricând — pentru Organizator și Administratori.",
                 "«Echipa» și «Ghid» (pagina aceasta)."
               ]
@@ -10355,7 +10357,7 @@
             {
               "title": "Declarațiile semnate",
               "steps": [
-                "Toate, de la curse și de la alergările de grup: «Documente legale» → «Declarații semnate». Alege alergarea la «Eveniment» sau scrie un nume la «Caută după nume», apoi apasă «Caută».",
+                "Toate, de la curse și de la alergările de grup: «Declarații» în bara de sus. Alege alergarea la «Eveniment» sau scrie un nume la «Caută după nume», apoi apasă «Caută».",
                 "Toate ale unei alergări într-un singur fișier: alege alergarea, apasă «Caută», apoi «Toate declarațiile (PDF)».",
                 "A unei singure persoane: deschide înscrierea → «Declarația semnată (PDF)».",
                 "Conțin acte de identitate: păstrează-le doar în arhiva clubului."
@@ -12133,7 +12135,6 @@
     },
     "signedDeclarations": {
       "title": "Declarații semnate",
-      "textsTab": "Textele clubului",
       "intro": "Toate declarațiile semnate pentru cursele și alergările de grup ale clubului: cine, pentru ce alergare, când și ce text.",
       "help": "Înscrierile de test nu apar. Actul de identitate e doar în PDF, iar fiecare descărcare rămâne în istoric, cu numele tău. Contractele voluntarilor sunt la «Voluntari».",
       "eventHelp": "Alege o alergare ca să-i descarci toate declarațiile într-un singur PDF.",

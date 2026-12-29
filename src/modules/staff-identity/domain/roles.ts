@@ -1236,6 +1236,8 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  *     events         everyone with a staff session — the backoffice's front door
  *     registrations  canReadRegistrations     `admin/registrations/page.tsx` — the verbs on it
  *                                             ask `canManageRegistrations` one by one (§289)
+ *     declarations   canReadRegistrations     `admin/legal/declaratii/page.tsx` — «Declarații»: every
+ *                                             declaration people signed (§1154), a section since §NNN
  *     volunteers     canManageVolunteers      `admin/volunteers/(list)/layout.tsx` — the events'
  *                                             volunteers as one list (§839); the verbs ask again
  *     checkin        canWorkTheDesk           `admin/checkin/page.tsx` — every role, on purpose; its
@@ -1275,7 +1277,7 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
  * from the Redactor up is offered; the bar lights «Setări» on `/devs` (`BackofficeShell`).
  *
  * **In the order the club opens them (§516)**, which is the array's order and the bar's: the
- * events, who signed up, the race-day desk, the pictures, the pages, the newsletter, the shop
+ * events, who signed up, what they signed (§NNN), the race-day desk, the pictures, the pages, the newsletter, the shop
  * (§687), then the settings, what is owed, the team, the legal texts, the «PR Kit» (§1015) and the
  * guide. A role is offered the same order with its own gaps — the volunteer's bar is «Ziua cursei»,
  * «Ghid», and «Ziua cursei», «Magazin», «Ghid» for a volunteer who runs the shop.
@@ -1287,6 +1289,7 @@ export function canManageClubSettings(subject: StaffSubject): boolean {
 export const ADMIN_SECTIONS = [
   "events",
   "registrations",
+  "declarations",
   "volunteers",
   "checkin",
   "gallery",
@@ -1373,6 +1376,9 @@ export function visibleAdminSections(subject: StaffSubject): AdminSection[] {
     // Who signed up, for the roles that may read it (§289). Every verb on that screen asks
     // `canManageRegistrations` for itself, so an Organizer arrives at a list and no buttons.
     registrations: canReadRegistrations(role),
+    // «Declarații» (§NNN): what people signed, beside who signed up and for the same readers. It was a sub-tab of «Documente legale»
+    // (§1154), the twelfth tab of the bar, and the owner asked for it again a day after it shipped.
+    declarations: canReadRegistrations(role),
     // «Voluntari» (§839): the people who help at the events, across events, for whoever may manage them — the same
     // three roles as the registrations list (§754's card gate). Every verb on that screen asks the service again.
     volunteers: canManageVolunteers(role),
