@@ -181,7 +181,7 @@ export default async function SeriesCard({
                 button
               />
             )}
-            {albumSlug && <CardDoor href={`${pageOf(next.slug)}#galerie`} label={t("series.photoAlbum")} short={t("series.photoAlbumShort")} glyph="album" button />}
+            {albumSlug && <CardDoor href={`${pageOf(next.slug)}#galerie`} label={t("series.photoAlbum")} short={t("series.photoAlbumShort")} glyph="album" button newTabLabel={t("opensInNewTab")} />}
           </Box>
         )}
       </Box>

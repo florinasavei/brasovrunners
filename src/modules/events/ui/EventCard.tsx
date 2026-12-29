@@ -279,6 +279,7 @@ export default async function EventCard({
                 short={tEvent("series.photoAlbumShort")}
                 glyph="album"
                 button
+                newTabLabel={tEvent("opensInNewTab")}
               />
             )}
           </Box>
