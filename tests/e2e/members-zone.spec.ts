@@ -45,11 +45,12 @@ test.describe("§524 the members' zone", () => {
     await expect(runs).toHaveAttribute("aria-current", "page");
     await expect(codes).toBeVisible();
     await expectCurrentInRow(page);
-    // Three entries, «Alergări» first, and on the phone the codes link's accessible name is exactly the short word.
-    await expect(tabs.getByRole("link")).toHaveCount(3);
+    // Four entries («Planuri» since §NNN, while the notice names the plans; «Antrenor» is no member's), «Alergări» first, and on the phone the codes link's accessible name is exactly the short word.
+    await expect(tabs.getByRole("link")).toHaveCount(4);
     await expect(tabs.getByRole("link").nth(0)).toHaveText(/^Alergări/);
-    await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Coduri/);
-    await expect(tabs.getByRole("link").nth(2)).toHaveText(/^Magazin/);
+    await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Antrenamente/);
+    await expect(tabs.getByRole("link").nth(2)).toHaveText(/^Coduri/);
+    await expect(tabs.getByRole("link").nth(3)).toHaveText(/^Magazin/);
     if (test.info().project.name !== "desktop") {
       await expect(tabs.getByRole("link", { name: "Coduri", exact: true })).toBeVisible();
     }
@@ -71,6 +72,12 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/magazin$/);
     await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Magazin/ })).toHaveAttribute("aria-current", "page");
     await expectCurrentInRow(page);
+    await page.getByTestId("members-tabs").getByRole("link").nth(1).click();
+    await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
+    await expect(page.getByTestId("training-empty").or(page.getByTestId("training-plan")).first()).toBeVisible();
+    await expectCurrentInRow(page);
+    // The coaches' tab is a 404 for a member, its address typed by hand.
+    expect((await page.request.get("/ro/zona-membri/antrenor")).status()).toBe(404);
     await page.getByTestId("members-tabs").getByRole("link", { name: /^Alergări/ }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri$/);
     await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Alergări/ })).toHaveAttribute("aria-current", "page");
