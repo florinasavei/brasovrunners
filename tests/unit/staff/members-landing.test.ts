@@ -32,8 +32,8 @@ describe("§524 where a sign-in lands", () => {
   });
 });
 
-/** BR-REQ-060-01, §NNN — where a sign-in that stopped had started, from the page it was to land on (Auth.js's cookie). */
-describe("§NNN where a sign-in that stopped had started", () => {
+/** BR-REQ-060-01, §1170 — where a sign-in that stopped had started, from the page it was to land on (Auth.js's cookie). */
+describe("§1170 where a sign-in that stopped had started", () => {
   it("reads the language and the door", () => {
     expect(stoppedSignInOf("https://club.test/ro/zona-membri/cerere")).toEqual({ locale: "ro", target: "members" });
     expect(stoppedSignInOf("https://club.test/en/members-area?tab=runs")).toEqual({ locale: "en", target: "members" });

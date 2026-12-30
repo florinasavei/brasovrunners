@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V6.27-2026-12-30`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V6.28-2026-12-30`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -116,7 +116,7 @@ failures below, and it is the reason the order in § Domain binding matters.
 
 **1. "Include user profile info in the ID Token" — tick it.** Without it the ID token carries no
 `email` and no `email_verified`. This application's gate has nothing to match, so it refuses,
-and the sign-in page says **«Autentificarea nu a mers»** (Auth.js's own "Access Denied" until §NNN). That
+and the sign-in page says **«Autentificarea nu a mers»** (Auth.js's own "Access Denied" until §1170). That
 sentence is the one an uninvited stranger reads, which is deliberate (§19.4: the screen
 must not confirm whether an address is staff) and is exactly why the cause is invisible. It has
 now cost an afternoon twice, on QA in September and on production the same month. The server log

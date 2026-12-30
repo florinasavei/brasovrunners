@@ -84,7 +84,7 @@ export async function resolveZitadelSignIn<T extends Record<string, unknown>>(
 /**
  * Whether this Entra account may sign in (§1160): a `MEMBER` row with the same address, found by the address alone — the
  * owner's choice, 2026-11-30, no Entra subject kept. The tenant signs people in by a one-time code to the address, so the
- * address is proved by the sign-in itself. A colleague is refused here, and told so (§NNN): the team signs in at Zitadel, and
+ * address is proved by the sign-in itself. A colleague is refused here, and told so (§1170): the team signs in at Zitadel, and
  * whoever reads it has just proved the address is theirs, so a stranger learns nothing from it. Nothing is written:
  * `staff_users_signed_in_has_subject` ties `first_signed_in_at` to a Zitadel subject, and a member at Entra has none — so the
  * row reads as not yet signed in, and «Retrimite invitația» stays offered (`signedInAtTheirDoor`). Called only while

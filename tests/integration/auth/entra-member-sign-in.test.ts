@@ -38,7 +38,7 @@ describe("BR-REQ-060-01 members' sign-in at Entra (§1160)", () => {
     expect(row?.zitadelSubject).toBeNull();
   });
 
-  it("refuses an address nobody invited, a token with no email, and a colleague, who alone is told so (§NNN)", async () => {
+  it("refuses an address nobody invited, a token with no email, and a colleague, who alone is told so (§1170)", async () => {
     await insertStaffUser(db, { email: "ana@example.test", displayName: "Ana", role: "ADMIN" });
 
     expect(await resolveEntraMemberSignIn(db, { email: "stranger@example.test" })).toBe(false);

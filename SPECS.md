@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.27-2026-12-30 -->
+<!-- PROJECT_BASELINE: BR-V6.28-2026-12-30 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.27-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.28-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3761,6 +3761,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 257. Given the team's undertaking in force (§1006), when a coach who owes it opens «Antrenor» in the members' zone, then they are sent to accept it first and a press there changes nothing, and in a session from the members' door the tab says to sign in on the team's page; and once members sign in at Entra, «Echipa» marks no member «Fără cont de autentificare» or «Nu s-a autentificat încă», offers no account to switch off for them, and «Retrage accesul» says that what they wrote in the zone is deleted with the account. Verified by integration `training/training-pages.test.ts`, `membership/join-page.test.ts` and unit `staff/staff-page-roles.test.ts` (2026-12-30, `DECISIONS.md` §1167).
 258. Amends criterion 255. An address whose membership request waits signs in at the members' door even while requests are closed, and opens its request alone; once the request has ended, that session reads that requests are closed and is offered the sign-out. Verified by integration `auth/entra-member-sign-in.test.ts`, `membership/join-page.test.ts` (2026-12-30, `DECISIONS.md` §1167).
 259. Given the members' directory's address with its name in the host, when a member starts to sign in, then the browser goes to that host, and the token the directory signs as its id's host is accepted; an address with the id in the host works as before (2026-12-30, `DECISIONS.md` §1169).
+260. Given somebody on the club's team who signs in at the members' door, when the sign-in returns, then the page says their address is on the team and its button is the team's sign-in, landing in the members' zone; given any other sign-in refused, given up or left too long, then the person is on the club's sign-in page, in the language and at the door they started from, with one sentence that gives no reason (2026-12-30, `DECISIONS.md` §1170).
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 

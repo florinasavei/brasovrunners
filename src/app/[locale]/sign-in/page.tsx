@@ -54,7 +54,7 @@ export const metadata: Metadata = {
  * (`?to=members`, a closed set: `domain/landing.ts`). Where the sign-in lands is the same rule for
  * both mechanisms: the page the person came from, and a member always the members' zone.
  *
- * A sign-in that stopped comes back here too (§NNN): one sentence whatever the cause, so the page never says whether an address
+ * A sign-in that stopped comes back here too (§1170): one sentence whatever the cause, so the page never says whether an address
  * is on the list (AGENTS.md §13.1) — except to a colleague at the members' door, who has just proved theirs and is shown the team's.
  */
 export default async function SignInPage({ params, searchParams }: Props) {
@@ -152,7 +152,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
               </Typography>
             )}
           </form>
-          {/* And the members' page points a colleague to theirs (§NNN): it lands in the same place. */}
+          {/* And the members' page points a colleague to theirs (§1170): it lands in the same place. */}
           {membersDoor && (
             <form
               action={async () => {

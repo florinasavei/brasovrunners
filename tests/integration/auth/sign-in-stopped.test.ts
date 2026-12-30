@@ -13,7 +13,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 import { cookiesOf, DIRECTORY_ADDRESS, directoryAnswers } from "../../helpers/entra";
 
 /**
- * BR-REQ-060-01 — a sign-in that stops comes back to the club's own page (§NNN). The site's real Auth.js configuration
+ * BR-REQ-060-01 — a sign-in that stops comes back to the club's own page (§1170). The site's real Auth.js configuration
  * (`src/auth.ts`), driven by Auth.js itself with Microsoft's answers written by hand; then the page the person reads.
  */
 const messages = { ro, en };
@@ -53,7 +53,7 @@ const { default: SignInPage } = await import("@/app/[locale]/sign-in/page");
 
 const SITE = "https://club.test";
 
-describe("BR-REQ-060-01 a sign-in that stops comes back to the club's page (§NNN)", () => {
+describe("BR-REQ-060-01 a sign-in that stops comes back to the club's page (§1170)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
 

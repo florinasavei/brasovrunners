@@ -20,11 +20,11 @@ export function signInTargetOf(value: unknown): SignInTarget {
   return value === "members" ? "members" : "admin";
 }
 
-/** What the sign-in page is told of a colleague who came in at the members' door (§NNN), so that it shows them the team's. */
+/** What the sign-in page is told of a colleague who came in at the members' door (§1170), so that it shows them the team's. */
 export const TEAM_AT_MEMBERS_DOOR = "team";
 
 /**
- * Where a sign-in that stopped had started (§NNN). Auth.js sends whoever it turns away, whoever gave up and whoever took too long
+ * Where a sign-in that stopped had started (§1170). Auth.js sends whoever it turns away, whoever gave up and whoever took too long
  * to one address, with nothing but an error; the page the sign-in was to land on is in a cookie of its own. Only the language and
  * the door are read from it, both closed sets: the way on is the sign-in page, never the address in the cookie.
  */

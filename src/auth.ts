@@ -29,7 +29,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: isMembersEntraConfigured() ? [Zitadel, MicrosoftEntraID(membersEntraOptions())] : [Zitadel],
   session: { strategy: "jwt" },
   // A sign-in that stopped comes back to the club's page, in the reader's language and at the door they started from
-  // (`stoppedSignInOf`, §NNN): Auth.js's own pages are in English and name the providers.
+  // (`stoppedSignInOf`, §1170): Auth.js's own pages are in English and name the providers.
   pages: { signIn: "/sign-in", error: "/sign-in" },
   callbacks: {
     async signIn({ account, profile }) {
