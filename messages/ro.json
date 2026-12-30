@@ -16775,6 +16775,8 @@
       "shopOrderPlacedForMember": "Comanda a fost adăugată pentru membru.",
       "staffPermissionGranted": "Gata: poate gestiona magazinul.",
       "staffPermissionRevoked": "Gata: nu mai gestionează magazinul.",
+      "staffCoachGranted": "Gata: e antrenor.",
+      "staffCoachRevoked": "Gata: nu mai e antrenor.",
       "teamBoxCreated": "Caseta a fost adăugată, ascunsă până este pusă pe site.",
       "teamBoxSaved": "Caseta a fost salvată.",
       "teamBoxShown": "Caseta este pe site.",

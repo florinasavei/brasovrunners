@@ -843,16 +843,22 @@ their address, no password.
 
 ### The members' sign-in
 
-**`bvrmembri` cannot be administered, and is to be replaced (found 2026-12-30).** It was created with
-`AZURE_ADMIN_USER_2`, a guest who signs in with an emailed code, and Microsoft made nobody its administrator: both
-club accounts are refused with `AADSTS50020` («does not exist in tenant»). No sign-in repairs that. Create the
-replacement as **`AZURE_ADMIN_USER`**, the directory's own account (Owner on the subscription, Global Administrator),
-and check that it can sign in there before anything is built on it.
+**What exists (2026-12-30).** The external tenant `brasovrunnersmembri` (`brasovrunnersmembri.onmicrosoft.com`,
+«Brasov Runners»: Azure refuses diacritics and dashes in a directory's name), made from the subscription into
+`rg-brasovrunners-shared` by **`AZURE_ADMIN_USER`**, the club directory's own account, which Microsoft made its Global
+Administrator. Data location Europe, country Romania, billed per monthly active user (free under 50 000). Its tenant
+id is `AZURE_MEMBERS_TENANT_ID` in `.env.local`. One tenant serves both environments: in it, an application for
+production and one for QA, each with its two redirect addresses and a secret that ends on 2028-12-29, and one user flow
+for both, with the emailed code. The three values are in both sites' settings since that evening.
 
-**What exists (2026-11-30).** The external tenant `bvrmembri` (`bvrmembri.onmicrosoft.com`), created
-from the subscription into `rg-brasovrunners-shared`, data location Europe, country Romania, billed per
-monthly active user (free under 50 000). Its tenant id is `AZURE_MEMBERS_TENANT_ID` in `.env.local`. One
-tenant serves both environments; each environment has its own application in it.
+**`bvrmembri` (2026-11-30) is not it.** `AZURE_ADMIN_USER_2` made it, a guest who signs in with an emailed code, and
+Microsoft made nobody its administrator: both club accounts are refused with `AADSTS50020` («does not exist in
+tenant»), and no sign-in repairs that. Nothing uses it and it costs nothing. A new directory is made by
+`AZURE_ADMIN_USER`, never by the guest.
+
+**A directory is not ready the minute it is made.** Its sign-in page was complete on some of Microsoft's servers at once
+and on the others within the half hour; until then those show an empty page with «Nu reușiți să vă accesați contul?».
+Wait before looking for a mistake.
 
 **The CLI, in its own profile** (the tenant is not the subscription's, so it gets a profile of its own):
 
@@ -871,14 +877,20 @@ az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions           
 2. The sign-up and sign-in user flow with **Email one-time passcode**, linked to that application.
 3. In the site's settings on Azure (Part 3), the three values: `AUTH_MICROSOFT_ENTRA_ID_ID` (the application id),
    `AUTH_MICROSOFT_ENTRA_ID_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ISSUER`
-   (`https://<tenant id>.ciamlogin.com/<tenant id>/v2.0` — the id twice, never the tenant's name: that is the `issuer` the
-   tenant's own metadata gives, and Auth.js refuses every sign-in whose issuer differs). Saving them restarts the site.
+   (`https://<tenant name>.ciamlogin.com/<tenant id>/v2.0`: the name in the host, the id in the path). Saving them restarts the
+   site. The tenant answers at its id's host too and signs as that one everywhere, so the site works out the issuer Auth.js
+   compares from the id, and sends people to the host written here (`membersEntraOptions`, §1169). With the id in the host the
+   emailed code works, but «Conectați-vă cu Google» ends in Microsoft's «Requests from this IP are not allowed».
 
-**Google as a second way in (§1165), once for the tenant:** in the club's Google Cloud project, a consent screen
-(External) and an OAuth client of type Web with Entra's redirect addresses for this tenant; its id and secret go
-into the tenant (External Identities → All identity providers → Google), and Google is ticked in the user flow beside
-the one-time passcode. **Facebook stays off**: the site finds a member by address alone, and nothing says Facebook's is
-verified. The flow asks for no address of its own: one typed by hand would not be proved.
+**Google as a second way in (§1165), once for the tenant, done on 2026-12-30:** the project `brasovrunners-membri` in the
+club's own Google account, free, apart from the one that reads Search Console. In it, a consent screen (External, published:
+in «Testing» only the listed testers get in; no logo, which would ask for Google's verification) and an OAuth client of type
+Web with [Entra's seven redirect addresses](https://learn.microsoft.com/en-us/entra/external-id/customers/how-to-google-federation-customers)
+for this tenant; its id and secret are in the tenant (External Identities → All identity providers → Google), and Google is in
+the user flow beside the one-time passcode. Google's page says «to continue to microsoftonline.com», the address it answers to.
+It was added before the first member: a way in added later does not reach the accounts already made. **Facebook stays off**:
+the site finds a member by address alone, and nothing says Facebook's is verified. The flow asks for no address of its own: one
+typed by hand would not be proved.
 
 **Asking to become a member (§1165).** With the notice in force naming `{{membershipRequests}}`, an address with no
 account may sign in and send a request (`/zona-membri/cerere`); an Administrator answers it on «Echipa». Without it, Entra
@@ -898,10 +910,10 @@ colleague gets Zitadel's account; a colleague made a member gets the one-time-co
 Members (role `MEMBER`) sign in at an Entra External ID tenant with a one-time code by email; the team stays
 on Zitadel (Part 4). A member is matched by address alone, so nothing migrates. The code is PR #876
 (`feat/members-sign-in-entra`). It is off until the Entra values are set **and** the approved privacy notice
-names `{{membersSignIn}}`, so a deployment changes nothing by itself. What is left, in order: the tenant that replaces
-`bvrmembri`, which nobody can administer (Part 4, § The members' sign-in); in it, an application for QA and one for
-production; each one's values in its site's settings on Azure. Cost: €0 under 50,000 monthly active users (Retail Prices API, 2026-12-09). Rollback: unset the values; members sign in
-at Zitadel as before.
+names `{{membersSignIn}}`, so a deployment changes nothing by itself. The directory, its two applications and the values
+on both sites are done since 2026-12-30, Google as the second way in too (Part 4, § The members' sign-in), and QA's notice
+names it. What is left: the club's approval of production's notice. Cost: €0 under 50,000 monthly active users (Retail
+Prices API, 2026-12-09). Rollback: unset the values; members sign in at Zitadel as before.
 
 ## Part 6: the grant's balance, read and recorded (2026-12-17)
 
@@ -977,7 +989,7 @@ group gets a row here the day it is made. What the first two hold, and QA's serv
 | --- | --- | --- | --- | --- |
 | `rg-brasovrunners-qa` | Germany West Central (the server: North Europe) | QA's database, `psql-brasovrunners-qa-northeurope`, B1ms, since 2026-12-17; the site's visits, `log-brasovrunners-qa` and `appi-brasovrunners-qa`, and who may read them, `id-brasovrunners-qa-visits`, since 2026-12-22 (Part 7); QA's copy of the site, `app-brasovrunners-qa`, since the same day (Part 3), on the shared plan below | about €16 a month: €12 by the hour plus 32 GB of storage (§ What exists); the visits €0, capped under the free 5 GB | €0 billed yet: a day's usage arrives the next day |
 | `rg-brasovrunners-production` | Germany West Central (what it holds: Poland Central) | since 2026-12-23: the live site, `app-brasovrunners-production`, which answers the club's domain since 2026-12-24, on a server of its own, `asp-brasovrunners-production-polandcentral` (Part 3); its database server, `psql-brasovrunners-production-polandcentral`, which holds the live data since 2026-12-24 (Part 2); GitHub's identity for it; the alerts, `ag-brasovrunners`; the site's visits, `log-brasovrunners-production` and `appi-brasovrunners-production`, and who may read them, `id-brasovrunners-production-visits` (Part 7) | about €29 a month: the server €12, the database €17; the alerts and the visits €0 | €0 |
-| `rg-brasovrunners-shared` | Germany West Central (the plan: Poland Central) | `bvrmembri`, the External ID directory for members' sign-in (Part 5); `asp-brasovrunners-polandcentral`, the App Service plan QA's copy of the site runs on, since 2026-12-22 (Part 3); `kv-brasovrunners`, a safe copy of the club's keys, since 2026-12-23, which nothing reads | the directory free up to 50,000 monthly users; the plan about €12 a month; the vault €0.03 for ten thousand questions | €0 |
+| `rg-brasovrunners-shared` | Germany West Central (the plan: Poland Central) | `brasovrunnersmembri`, the External ID directory for members' sign-in, since 2026-12-30 (Part 5), and `bvrmembri`, the one before it, which nothing uses; `asp-brasovrunners-polandcentral`, the App Service plan QA's copy of the site runs on, since 2026-12-22 (Part 3); `kv-brasovrunners`, a safe copy of the club's keys, since 2026-12-23, which nothing reads | the directories free up to 50,000 monthly users; the plan about €12 a month; the vault €0.03 for ten thousand questions | €0 |
 | `rg-foto-ai-us` | East US 2 (the account: Sweden Central) | `bvr-foto-ai`, Azure AI Foundry, two image models (FLUX.1-Kontext-pro, FLUX.2-pro), the race photos' edits, outside the platform | per image only, nothing while idle | **€51.54** (November) |
 | `rg-foto-ai` | West Europe | empty | — | €0 |
 | `dashboards` | East US | the portal's «costs» dashboard | free | €0 |

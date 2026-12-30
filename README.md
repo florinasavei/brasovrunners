@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.25-2026-12-30 -->
+<!-- PROJECT_BASELINE: BR-V6.27-2026-12-30 -->
 
 # Brașov Runners Platform
 
-**Baseline `BR-V6.25-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.27-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 > **Write code once, run forever, always vibe.**
 
