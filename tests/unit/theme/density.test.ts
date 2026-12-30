@@ -180,7 +180,8 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/gallery/AlbumsByEvent.tsx", prop: "mb", step: "gapSm", sm: 1.5, xsBefore: 1.5 },
   { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mb", step: "gapSm", sm: 2, xsBefore: 2 },
   { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
-  { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mt", step: "sectionGap", sm: 3, xsBefore: 3 },
+  // The Google Photos button and «Vrei să te scoatem din album?» beside it: born on the scale.
+  { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "gap", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/team/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 }, // the lead, or the club's introduction in its place (§474)
   { file: "src/app/[locale]/team/page.tsx", prop: "mt", step: "sectionGapLg", sm: 4, xsBefore: 4, count: 2 }, // the boxes under the chart (§691), and the contact line
   // «Întrebări frecvente» (§525): born on the scale, «Echipa»'s container, lead and closing line,

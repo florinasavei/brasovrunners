@@ -111,7 +111,7 @@ export default async function AlbumPage({ params }: Props) {
 
       {/* «Link Google Photos» (§1050): the photos where they live, one big button, in a new tab. */}
       {/* …and beside it, before the photographs, how to have one taken down (§323). */}
-      <Box sx={{ mb: 3, display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "center" }, gap: { xs: 2, md: 3 } }}>
+      <Box sx={{ mb: 3, display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "center" }, gap: { xs: DENSITY.sectionGap, sm: 3 } }}>
         {album.externalUrl && (
           <Box sx={{ flex: "none" }}>
             <GooglePhotosButton href={album.externalUrl} words={t("openExternal")} variant="contained" size="large" />
