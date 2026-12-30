@@ -1,3 +1,4 @@
+import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
@@ -10,8 +11,8 @@ import { routing } from "@/i18n/routing";
 import { cachedPublishedAlbums } from "@/modules/public-cache/reads";
 import { pageAlternates, staticRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
-import ContactLink from "@/shared/ui/ContactLink";
 import AlbumsByEvent from "./AlbumsByEvent";
+import PhotosNotice from "./PhotosNotice";
 import { PAGE_WIDTH } from "@/theme/brand";
 import { headingRule } from "@/theme/surfaces";
 import { DENSITY } from "@/theme/density";
@@ -60,14 +61,12 @@ export default async function GalleryPage({ params }: Props) {
       <Typography variant="h1" gutterBottom sx={headingRule}>
         {t("title")}
       </Typography>
-      <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }}>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
         {t("intro")}
       </Typography>
-      {/* Photographs are a legitimate-interest processing, so the way to object is said where
-          they are (§323): a message, no reason asked. */}
-      <Typography variant="body2" color="text.secondary" sx={{ mb: { xs: DENSITY.sectionGap, sm: 4 } }}>
-        {t.rich("photosNotice", { contact: (chunks) => <ContactLink>{chunks}</ContactLink> })}
-      </Typography>
+      <Box sx={{ mb: { xs: DENSITY.sectionGap, sm: 4 } }}>
+        <PhotosNotice />
+      </Box>
 
       {/* Says so when what follows is the last copy rather than today's (§281). */}
       <LastGoodNotice read={read} />

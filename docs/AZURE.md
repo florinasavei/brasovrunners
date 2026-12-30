@@ -843,6 +843,12 @@ their address, no password.
 
 ### The members' sign-in
 
+**`bvrmembri` cannot be administered, and is to be replaced (found 2026-12-30).** It was created with
+`AZURE_ADMIN_USER_2`, a guest who signs in with an emailed code, and Microsoft made nobody its administrator: both
+club accounts are refused with `AADSTS50020` («does not exist in tenant»). No sign-in repairs that. Create the
+replacement as **`AZURE_ADMIN_USER`**, the directory's own account (Owner on the subscription, Global Administrator),
+and check that it can sign in there before anything is built on it.
+
 **What exists (2026-11-30).** The external tenant `bvrmembri` (`bvrmembri.onmicrosoft.com`), created
 from the subscription into `rg-brasovrunners-shared`, data location Europe, country Romania, billed per
 monthly active user (free under 50 000). Its tenant id is `AZURE_MEMBERS_TENANT_ID` in `.env.local`. One
@@ -853,7 +859,7 @@ tenant serves both environments; each environment has its own application in it.
 ```bash
 export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners-members"
 az config set core.enable_broker_on_windows=false core.login_experience_v2=off   # once
-az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions            # as AZURE_ADMIN_USER_2
+az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions            # as AZURE_ADMIN_USER, never the guest
 ```
 
 **Per environment, once:**

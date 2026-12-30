@@ -8,6 +8,7 @@ import Tooltip from "@mui/material/Tooltip";
 import { readingTimeMs, TOOLTIP_TEXT_SX } from "@/shared/ui/tooltip-text";
 import { usePathname } from "next/navigation";
 import { ACTION_ICONS } from "@/shared/ui/action-icons";
+import { type AdminGroup, groupTabs } from "../domain/admin-groups";
 import { activeAdminTabHref } from "../domain/admin-tab-match";
 import type { AdminSection } from "../domain/roles";
 import { type ComponentType, useEffect, useRef } from "react";
@@ -113,6 +114,38 @@ const ICONS: Record<AdminSection, ComponentType<SvgIconProps>> = {
   seo: ACTION_ICONS.seo,
 };
 
+/** The categories' glyphs: each is one of its own sections'. */
+const GROUP_ICONS: Record<AdminGroup, ComponentType<SvgIconProps>> = { events: EventIcon, cms: ArticleIcon, legal: GavelIcon, club: TuneIcon };
+
+/**
+ * One category, drawn as a tab and never as a button (§360; the owner: «I do not like the subtabs/buttons»): the glyph and the word,
+ * larger and bolder than the sections under it, the open one in the primary colour with an underline — styled from `aria-current`,
+ * so the eye and a screen reader cannot be told different things. On a phone the glyph stands over the word and the four share the
+ * width, so nothing scrolls and nothing wraps at 320 pixels.
+ */
+const GROUP_SX = {
+  display: "flex",
+  flexDirection: { xs: "column", sm: "row" },
+  alignItems: "center",
+  justifyContent: "center",
+  gap: { xs: 0.25, sm: 1 },
+  flex: { xs: "1 1 0", sm: "0 0 auto" },
+  minHeight: 48,
+  px: { xs: 0.5, sm: 2 },
+  py: 0.5,
+  borderBottom: 3,
+  borderColor: "transparent",
+  color: "text.secondary",
+  fontSize: { xs: "0.8125rem", sm: "1rem" },
+  fontWeight: 600,
+  lineHeight: 1.25,
+  whiteSpace: "nowrap",
+  textDecoration: "none",
+  "&:hover": { color: "text.primary", borderColor: "divider" },
+  "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: "-2px" },
+  '&[aria-current="true"]': { color: "primary.main", borderColor: "primary.main" },
+} as const;
+
 /**
  * The backoffice navigation.
  *
@@ -130,13 +163,21 @@ const ICONS: Record<AdminSection, ComponentType<SvgIconProps>> = {
  * The hrefs arrive already resolved for the active locale, because `getPathname` is a server
  * function and the caller is a Server Component.
  */
-export default function AdminTabs({ items }: { items: readonly AdminTab[] }) {
+export default function AdminTabs({ items, groups }: { items: readonly AdminTab[]; /** The categories' words; without them the bar is one row. */ groups?: { label: string; names: Record<AdminGroup, string> } }) {
   const pathname = usePathname();
 
   // The longest matching href wins (`activeAdminTabHref`), so every part of a section — «Pagini» →
   // «Contact» included, `/admin/pages/contact` — keeps its section lit.
   const activeHref = activeAdminTabHref(items, pathname);
   const active = items.find((item) => item.href === activeHref);
+
+  /*
+    Many sections are two rows (`domain/admin-groups.ts`): the categories, then the open one's tabs. A category is a plain link to its first section
+    the reader may open, so nothing here needs a script. A page of no section (none lit) opens the first category.
+  */
+  const grouped = groups ? groupTabs(items) : null;
+  const openGroup = grouped?.find((entry) => active !== undefined && entry.items.includes(active)) ?? grouped?.[0];
+  const shown = openGroup?.items ?? items;
 
   /**
    * The current tab, in view, on a phone (`DECISIONS.md` §79). MUI scrolls the selected tab
@@ -173,6 +214,26 @@ export default function AdminTabs({ items }: { items: readonly AdminTab[] }) {
   }, [active?.href]);
 
   return (
+    <>
+    {groups && grouped && (
+      <Box component="nav" aria-label={groups.label} data-testid="admin-groups" sx={{ display: "flex", mb: 1, borderBottom: 1, borderColor: "divider" }}>
+        {grouped.map((entry) => {
+          const Icon = GROUP_ICONS[entry.group];
+          const open = entry === openGroup;
+          // The sign-ups' figure stays in sight from the other categories; inside its own it is on its tab.
+          const figure = open ? undefined : entry.items.find((item) => item.section === "registrations")?.count;
+          return (
+            <Box key={entry.group} component="a" href={entry.items[0].href} aria-current={open ? "true" : undefined} sx={GROUP_SX}>
+              <Icon fontSize="small" aria-hidden="true" />
+              {/* As tall as the word alone, so the figure's pill moves no glyph. */}
+              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, height: "1.25em" }}>
+                {groups.names[entry.group]} {figure ? <CountBadge count={figure} /> : null}
+              </Box>
+            </Box>
+          );
+        })}
+      </Box>
+    )}
     <Tabs
       ref={root}
       // `false` rather than a guess when nothing matches — a page under /admin that is not one
@@ -196,7 +257,7 @@ export default function AdminTabs({ items }: { items: readonly AdminTab[] }) {
         "& .MuiTabs-scrollButtons": { width: 44, flexShrink: 0 },
       }}
     >
-      {items.map((item) => {
+      {shown.map((item) => {
         const Icon = ICONS[item.section];
         return (
           <Tab
@@ -234,6 +295,7 @@ export default function AdminTabs({ items }: { items: readonly AdminTab[] }) {
         );
       })}
     </Tabs>
+    </>
   );
 }
 

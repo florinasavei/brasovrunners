@@ -1,0 +1,17 @@
+{
+  "branch": "feat/backoffice-menu",
+  "decisionsTitle": "The backoffice's menu in four categories, the team filtered by role, and the photo note beside the album (amending §323, §1150, §1157)",
+  "decisionsSection": "**The owner, 2026-12-30**, of sixteen tabs in one row: «e deja haos boss, vreau sa fac categorii, CMS, legal, etc, sunt prea multe tabs si nu ma inteleg nimic». Of «Echipa»: «aici vreau filtru in functie de tipul rolului». Of the gallery: «nu e corect ca scrie 1 fotografie, aia e doar fotografia de cover», and «vreau sa fie nota mai vizibila, langa album».\n\n**Decision, two rows.** Four categories — «Evenimente», «CMS», «Legal», «Club» — and under them only the open one's sections, as the tabs they were. A category is a plain link to its first section the reader may open. The categories are tabs, larger than the sections' and with the glyph over the word on a phone, never buttons (§360). «Declarații» stands beside «Documente legale». The sign-ups' figure is on «Evenimente» while another category is open. Which sections a role sees is unchanged (`visibleAdminSections`), and a role with six sections or fewer keeps one row.\n\n**Decision, the roles as links over the team's list.** «Toate», each role somebody holds with how many, and «Antrenor», the tick beside a role (`?role=`).\n\n**Decision, an album on Google Photos shows no count.** What the site holds of it is its cover (amending §1150).\n\n**Decision, «Vrei să te scoatem din album?» is a box beside the album.** The note was there since §323 as a grey line, and nobody saw it. It has its question for a title and a button to «Contact» now: above the gallery's albums, beside an album's Google Photos button and after the cards of an event's «Galerie foto». What it promises is unchanged: the photograph is taken down, no reason asked.\n\n**Refused.** Menus that open on a press: one more thing to find on a phone, and nothing to see without a script. The note on every album's card: the same words many times on one page.",
+  "changelogLine": "- **The backoffice's menu is in four categories** — «Evenimente», «CMS», «Legal», «Club» — each showing only its own tabs, and **«Echipa» filters by role**. In the gallery, **«Vrei să te scoatem din album?» stands beside the album** with a button to write to the club, and an album on Google Photos no longer shows its cover as «1 photo». §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-060-01",
+      "text": "Given a role with more than six backoffice sections, the menu draws the categories it has a section in and the open category's tabs alone; every section the role may open is in exactly one category, and a role with fewer sections has one row. This amends the places criteria 225 and 252 give «PR Kit» and «Declarații»: each stands in its category. Verified by unit `staff/admin-groups.test.ts` (2026-12-30, `DECISIONS.md` §NNN)."
+    },
+    {
+      "requirement": "BR-REQ-054-01",
+      "text": "The gallery, an album's page and an event's «Galerie foto» each say beside the album how to have a photograph taken down, with a link to the contact form and no reason asked; an album that lives on Google Photos shows no count of photographs, whatever is stored here (amends criterion 39). Verified by unit `content/gallery-page-render.test.ts`, `content/gallery-album-grid.test.ts` (2026-12-30, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "batchLine": "the backoffice's menu in categories, the team by role, the photo note beside the album"
+}

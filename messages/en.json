@@ -1206,7 +1206,14 @@
       "newsletter": "Newsletter",
       "shop": "Shop",
       "prKit": "PR Kit",
-      "seo": "SEO"
+      "seo": "SEO",
+      "groups": {
+        "label": "Categories",
+        "events": "Events",
+        "cms": "CMS",
+        "legal": "Legal",
+        "club": "Club"
+      }
     },
     "outbox": {
       "status": {
@@ -9920,7 +9927,7 @@
             {
               "title": "The top bar: what each tab holds",
               "steps": [
-                "You see only your role's tabs; the rest do not exist for you, and that is fine.",
+                "You see only your role's tabs; the rest do not exist for you, and that is fine. When there are many, they stand in categories — «Events», «CMS», «Legal», «Club»: press the category, then the tab.",
                 "«Events»: opens on the upcoming ones; under «State» choose «All» or another. «New event» and «Edit» are here; a role that only reads sees «Open».",
                 "«Registrations»: who signed up, with filters, the export and each registration's page.",
                 "«Declarations»: every signed declaration, from the races and the group runs, each with its PDF — for the Organizer and the Administrators.",
@@ -15992,7 +15999,9 @@
     "title": "Gallery",
     "intro": "Photos from the club's runs, races and meetups.",
     "searchDescription": "{title}. {date}. A {club} photo album, from the club's runs, races and meetups.",
-    "photosNotice": "Photos are taken at club events and published here and on the club's channels. Recognise yourself and want one taken down? <contact>Write to us</contact> and we remove it, no reason needed.",
+    "photosNoticeTitle": "Want to be taken out of an album?",
+    "photosNotice": "We care about people's privacy. Tell us which photo you are in and we take it down, here and on the club's channels, no reason needed.",
+    "photosNoticeButton": "Send us a message",
     "empty": "No published albums yet.",
     "backToGallery": "← All albums",
     "photoCount": "{count} photos",

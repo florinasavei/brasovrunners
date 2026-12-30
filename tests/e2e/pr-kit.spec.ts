@@ -20,6 +20,7 @@ async function fitsTheScreen(page: Page): Promise<void> {
 test.describe("§1015 «PR Kit» for the Organizer, never a volunteer (§1097)", () => {
   test("the Organizer opens «PR Kit» from the top bar and saves a sticker sheet as a PDF", async ({ page }) => {
     await signIn(page, "Dev Moderator");
+    await page.getByTestId("admin-groups").getByRole("link", { name: "CMS" }).click();
     await page.getByRole("tab", { name: "PR Kit" }).click();
     await expect(page).toHaveURL(/\/ro\/admin\/pr-kit$/);
     await expect(page.getByRole("heading", { name: "PR Kit", exact: true })).toBeVisible();

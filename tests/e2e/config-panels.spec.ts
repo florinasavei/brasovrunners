@@ -20,9 +20,9 @@ test.describe("§265 the configuration panels", () => {
   test("the section bar shows scroll arrows only while its tabs overflow (BR-REQ-041-01, §79 amended)", async ({ page }) => {
     await signIn(page, "Dev Administrator");
     const arrows = page.locator(".MuiTabs-scrollButtons");
-    // A laptop: the Administrator's eleven sections do not fit, so both arrows are there.
-    await page.setViewportSize({ width: 1024, height: 800 });
-    await page.goto("/ro/admin/tasks");
+    // A narrow window, wider than a phone: the six sections of «CMS» do not fit, so both arrows are there.
+    await page.setViewportSize({ width: 620, height: 800 });
+    await page.goto("/ro/admin/pages");
     await hydrated(page);
     await expect(arrows).toHaveCount(2);
     // The end arrow is the one in use at the start: drawn, and not disabled (the start one is, at opacity 0).
@@ -129,7 +129,8 @@ test.describe("§265 the configuration panels", () => {
       await main.getByRole("navigation", { name: "Pagini" }).getByRole("link", { name: entry.name, exact: true }).click();
       await expect(page, entry.name).toHaveURL(entry.url);
       await expect(page.getByRole("tab", { name: "Pagini" }), entry.name).toHaveAttribute("aria-selected", "true");
-      await expect(page.getByRole("tab", { name: "Setări" }), entry.name).toHaveAttribute("aria-selected", "false");
+      // «Setări» is in the category «Club»: not on this row at all.
+      await expect(page.getByRole("tab", { name: "Setări" }), entry.name).toHaveCount(0);
       const row = main.getByRole("navigation", { name: "Pagini" });
       await expect(row.getByRole("link", { name: entry.name, exact: true }), entry.name).toHaveAttribute("aria-current", "page");
     }

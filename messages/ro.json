@@ -1206,7 +1206,14 @@
       "newsletter": "Newsletter",
       "shop": "Magazin",
       "prKit": "PR Kit",
-      "seo": "SEO"
+      "seo": "SEO",
+      "groups": {
+        "label": "Categorii",
+        "events": "Evenimente",
+        "cms": "CMS",
+        "legal": "Legal",
+        "club": "Club"
+      }
     },
     "outbox": {
       "status": {
@@ -9920,7 +9927,7 @@
             {
               "title": "Bara de sus: ce găsești în fiecare tab",
               "steps": [
-                "Vezi doar taburile rolului tău; restul nu există pentru tine, și e în regulă.",
+                "Vezi doar taburile rolului tău; restul nu există pentru tine, și e în regulă. Când sunt multe, stau pe categorii — «Evenimente», «CMS», «Legal», «Club»: apeși categoria, apoi tabul.",
                 "«Alergări»: se deschide pe cele viitoare; la «Starea» alegi «Toate» sau alta. «Eveniment nou» și «Editează» sunt aici; un rol care doar citește vede «Deschide».",
                 "«Înscrieri»: cine s-a înscris, cu filtre, export și pagina fiecărei înscrieri.",
                 "«Declarații»: toate declarațiile semnate, de la curse și de la alergările de grup, fiecare cu PDF-ul ei — pentru Organizator și Administratori.",
@@ -15992,7 +15999,9 @@
     "title": "Galerie",
     "intro": "Fotografii de la alergările, concursurile și întâlnirile clubului.",
     "searchDescription": "{title}. {date}. Album foto {club}, de la alergările, concursurile și întâlnirile clubului.",
-    "photosNotice": "La evenimentele clubului se fac fotografii, publicate aici și pe rețelele clubului. Te recunoști și vrei să scoatem o fotografie? <contact>Scrie-ne</contact> și o scoatem, fără să ne spui de ce.",
+    "photosNoticeTitle": "Vrei să te scoatem din album?",
+    "photosNotice": "Ținem la intimitatea oamenilor. Scrie-ne în ce poză apari și o scoatem, de aici și de pe rețelele clubului, fără să ne spui de ce.",
+    "photosNoticeButton": "Trimite-ne un mesaj",
     "empty": "Nu există încă albume publicate.",
     "backToGallery": "← Toate albumele",
     "photoCount": "{count} fotografii",

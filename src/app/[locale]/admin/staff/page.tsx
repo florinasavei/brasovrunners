@@ -6,6 +6,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import ActionForm from "@/shared/forms/ActionForm";
 import RecallField from "@/shared/forms/recall";
+import ChipLink from "@/shared/ui/ChipLink";
 import Panel from "@/shared/ui/Panel";
 import StatusChip from "@/shared/ui/StatusChip";
 import { ACTION_ICONS } from "@/shared/ui/action-icons";
@@ -18,8 +19,9 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
+import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { assignableRoles, canGrantPermission, canHoldMemberTier, canManageMember, canManageStaff, holdsGrant, impliesPermission, isBackofficeRole } from "@/modules/staff-identity/domain/roles";
+import { assignableRoles, canGrantPermission, canHoldMemberTier, canManageMember, canManageStaff, holdsGrant, impliesPermission, isBackofficeRole, STAFF_ROLES } from "@/modules/staff-identity/domain/roles";
 import { STAFF_ROLE_LABEL } from "@/modules/staff-identity/domain/staff-labels";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
@@ -189,6 +191,16 @@ export default async function StaffPage({ params, searchParams }: Props) {
     «the team is the reader alone».
   */
   const alone = staff.every((member) => member.id === actor.id);
+
+  /*
+    «Rol» (the owner, 2026-12-30: «aici vreau filtru in functie de tipul rolului»): the roles somebody holds, the highest
+    first, and «Antrenor», the tick beside the role (`?role=`). Anything else in the address reads as everybody.
+  */
+  const roleFilters = [
+    ...[...STAFF_ROLES].reverse().map((role) => ({ key: role as string, label: STAFF_ROLE_LABEL[role], rows: staff.filter((member) => member.role === role) })),
+    { key: "COACH", label: t("staff.permissions.chipCoach"), rows: staff.filter((member) => holdsGrant(member, "training.coach")) },
+  ].filter((entry) => entry.rows.length > 0);
+  const roleFilter = roleFilters.find((entry) => entry.key === current.role);
 
   /**
    * One person of the team as the house's row fold (§842, `shared/ui/row-fold.ts`; amends §256,
@@ -544,11 +556,27 @@ export default async function StaffPage({ params, searchParams }: Props) {
 
       {/* The team, one row fold per person (§842), in `listStaff`'s order — a handful of accounts, nothing to sort or page. */}
       <Stack spacing={1}>
+        {roleFilters.length > 1 && (
+          <Stack component="nav" aria-label={t("staff.role")} direction="row" sx={{ flexWrap: "wrap", alignItems: "center", columnGap: 0.5 }} data-testid="staff-role-filter">
+            <Typography variant="body2" color="text.secondary" sx={{ mr: 0.5 }}>
+              {t("staff.role")}:
+            </Typography>
+            {[undefined, ...roleFilters].map((entry) => (
+              <ChipLink
+                key={entry?.key ?? "all"}
+                href={getPathname({ locale, href: entry ? { pathname: "/admin/staff", query: { role: entry.key } } : "/admin/staff" })}
+                label={entry ? `${entry.label} (${entry.rows.length})` : `${t("tasks.filter.all")} (${staff.length})`}
+                active={entry === roleFilter}
+                current={entry === roleFilter ? "page" : undefined}
+              />
+            ))}
+          </Stack>
+        )}
         {staff.length === 0 ? (
           <Typography variant="body1">{t("staff.empty")}</Typography>
         ) : (
           <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }} aria-label={t("staff.tableCaption")} data-testid="staff-list">
-            {staff.map((member) => staffRowOf(member))}
+            {(roleFilter?.rows ?? staff).map((member) => staffRowOf(member))}
           </Box>
         )}
 

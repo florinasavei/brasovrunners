@@ -23,7 +23,8 @@ test.describe("§445 the newsletter's own backoffice page", () => {
     await page.goto("/ro/admin/settings/emails");
     await expect(page.locator("#main").getByTestId("newsletter-panel")).toHaveCount(0);
     await expect(page.getByTestId("newsletter-link").getByRole("link", { name: "Newsletter →" })).toHaveAttribute("href", "/ro/admin/newsletter");
-    // The menu's own entry, after «Emailuri».
+    // The menu's own entry, in the category «CMS».
+    await page.getByTestId("admin-groups").getByRole("link", { name: "CMS" }).click();
     const tab = page.getByRole("tab", { name: "Newsletter" });
     await tab.click();
     await expect(page).toHaveURL(/\/ro\/admin\/newsletter$/);
@@ -129,6 +130,7 @@ test.describe("§445 the newsletter's own backoffice page", () => {
     const email = `e2e-news-organizer-${Date.now().toString(36)}@test.invalid`;
     await seedConfirmedSubscriber(email, ["BIG_EVENTS"]);
     await signIn(page, "Dev Moderator");
+    await page.getByTestId("admin-groups").getByRole("link", { name: "CMS" }).click();
     await expect(page.getByRole("tab", { name: "Newsletter" })).toBeVisible();
     expect((await page.goto("/ro/admin/newsletter"))?.status()).toBe(200);
     await expect(page.locator("#main").getByTestId("newsletter-composer")).toBeVisible();

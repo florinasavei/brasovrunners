@@ -575,7 +575,7 @@ export default async function EventPageView({
         )}
         {albums.length > 0 && (
           <EventTabPanel tab="galerie" tabs={tabs} label={t("tabs.label")}>
-            <AlbumGrid albums={Promise.resolve(albums)} />
+            <AlbumGrid albums={Promise.resolve(albums)} notice />
           </EventTabPanel>
         )}
       </EventTabs>

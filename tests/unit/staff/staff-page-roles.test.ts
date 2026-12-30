@@ -276,6 +276,24 @@ describe("BR-REQ-060-01 «Gestionează magazinul» on «Echipa» (§687)", () =>
     expect(row.filter((element) => element.props.testId === "staff-permission-coach").map((element) => element.props.label)).toEqual(["Antrenor"]);
   });
 
+  it("filters the list by role, and by «Antrenor»: a chip per role somebody holds with how many, and anything else in the address is everybody", async () => {
+    actor = member("reader", "ADMIN");
+    team = [actor, member("m-1", "CONTRIBUTOR"), { ...member("m-2", "CONTRIBUTOR"), permissions: new Set(["training.coach"]) } as unknown as StaffUser];
+    const draw = async (role?: string) => {
+      const tree = elements(await StaffPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve({ role }) }));
+      const filter = elements(tree.find((element) => element.props["data-testid"] === "staff-role-filter"));
+      return {
+        chips: filter.flatMap((element) => (typeof element.props.label === "string" ? [element.props.label] : [])),
+        active: filter.filter((element) => element.props.active === true).map((element) => element.props.label),
+        rows: tree.filter((element) => element.props["data-testid"] === "staff-row").map((element) => element.props["data-staff-id"]),
+      };
+    };
+    expect(await draw()).toEqual({ chips: ["Toate (3)", "Administrator (1)", "Voluntar (2)", "Antrenor (1)"], active: ["Toate (3)"], rows: ["reader", "m-1", "m-2"] });
+    expect(await draw("CONTRIBUTOR")).toMatchObject({ active: ["Voluntar (2)"], rows: ["m-1", "m-2"] });
+    expect((await draw("COACH")).rows).toEqual(["m-2"]);
+    expect((await draw("nimic")).rows).toHaveLength(3);
+  });
+
   it("an Administrator's row is drawn ticked and greyed, «inclus în rol»; a member's row has no tick", async () => {
     const page = await render("ADMIN");
     const admin = page.rows.get("m-ADMIN")!;
