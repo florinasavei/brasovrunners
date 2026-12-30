@@ -1921,7 +1921,7 @@ export async function setMemberTierAction(_previous: FormOutcome | null, form: F
   return backTo(path, outcome);
 }
 
-/** What the toast says after each tick, a line per permission, so a new one cannot answer with another's words (§NNN). */
+/** What the toast says after each tick, a line per permission, so a new one cannot answer with another's words (§1168). */
 const PERMISSION_SAVED: Record<StaffPermission, { on: string; off: string }> = {
   "shop.manage": { on: "staffPermissionGranted", off: "staffPermissionRevoked" },
   "training.coach": { on: "staffCoachGranted", off: "staffCoachRevoked" },

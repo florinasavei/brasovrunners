@@ -1,8 +1,0 @@
-{
-  "branch": "fix/coach-toast",
-  "decisionsTitle": "Ticking «Antrenor» says «Gata: e antrenor.», and the members' directory is written down as made",
-  "decisionsSection": "**Found on the live site, 2026-12-30, while making the club's people coaches** (the owner: «toti suntem antrenori!», and «DA la toate man!» to the list that asked for it).\n\n**What was wrong.** «Gestionează magazinul» and «Antrenor» are two ticks of one form on «Echipa», and the action had one answer for both, written when there was one tick (§687): making somebody a coach was answered with «Gata: poate gestiona magazinul.». The tick was the right one, the words were not: whoever read them would have gone looking for a shop permission nobody gave.\n\n**Decision.** The answer names the tick: «Gata: e antrenor.» and «Gata: nu mai e antrenor.» for «Antrenor», the shop's words for the shop's. The words are a record with a line per permission, so the next tick does not compile without its own.\n\n**The members' directory (§1160), made the same evening.** `docs/AZURE.md` Part 4 says what exists: `brasovrunnersmembri`, its two applications, the emailed code, the values on both sites. `bvrmembri`, which nobody can administer, is left alone and unused.",
-  "changelogLine": "- **«Antrenor» on «Echipa» answers with its own words** — «Gata: e antrenor.», where it said that the person may manage the shop. §NNN.",
-  "specsCriteria": [],
-  "batchLine": "«Antrenor» answers with its own words; the members' directory written down"
-}
