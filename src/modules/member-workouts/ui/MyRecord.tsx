@@ -1,0 +1,83 @@
+import InsightsIcon from "@mui/icons-material/Insights";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import MuiLink from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
+import { getPathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { SeoTrendChart } from "@/modules/seo/ui/SeoTrendChart";
+import { addDays } from "@/modules/training/domain/week";
+import { weekDates } from "@/modules/training/ui/WeekNav";
+import { distanceWords, type TrainingWords } from "@/modules/training/workout-words";
+import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
+import type { TrainingRecord } from "../domain/record";
+
+/**
+ * «Evidența mea» (§1171): the kilometres of this week, month and year, the last twelve weeks as a line — «Evoluția»'s own chart —
+ * and the same weeks in figures, each a way back to its days. Read by its owner alone.
+ */
+export default function MyRecord({ record, locale, t }: { record: TrainingRecord; locale: Locale; t: TrainingWords }) {
+  const km = (metres: number) => (metres === 0 ? "0 km" : distanceWords(metres, locale));
+  const facts = ({ metres, workouts }: { metres: number; workouts: number }) => `${km(metres)} · ${t("record.workouts", { count: workouts })}`;
+  const nothing = record.year.workouts === 0 && record.weeks.every((week) => week.workouts === 0);
+  return (
+    <Card component="section" aria-labelledby="my-record" variant="outlined" sx={{ p: 2 }} data-testid="my-record">
+      <Typography id="my-record" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
+        {t("record.title")}
+      </Typography>
+      {nothing ? (
+        <Typography variant="body2" color="text.secondary">
+          {t("record.empty")}
+        </Typography>
+      ) : (
+        <>
+          {/* A line each on a phone, where three columns would break their words in two. */}
+          <Box component="dl" sx={{ m: 0, mb: 2, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(3, minmax(0, 1fr))" }, gap: 1 }}>
+            {(["week", "month", "year"] as const).map((span) => (
+              <Box key={span} sx={{ display: "flex", flexDirection: { xs: "row", sm: "column" }, justifyContent: { xs: "space-between", sm: "flex-start" }, alignItems: { xs: "center", sm: "stretch" }, columnGap: 2 }}>
+                <Typography component="dt" variant="body2" color="text.secondary">
+                  {t(`record.${span}`)}
+                </Typography>
+                <Box component="dd" sx={{ m: 0, textAlign: { xs: "right", sm: "left" } }}>
+                  <Typography component="span" sx={{ display: "block", fontSize: { xs: "1.25rem", sm: "1.5rem" }, fontWeight: 700, lineHeight: 1.2, color: "primary.main" }}>
+                    {km(record[span].metres)}
+                  </Typography>
+                  <Typography component="span" variant="body2" sx={{ display: "block" }}>
+                    {t("record.workouts", { count: record[span].workouts })}
+                  </Typography>
+                </Box>
+              </Box>
+            ))}
+          </Box>
+          <SeoTrendChart
+            points={record.weeks.map(({ monday, metres }) => ({ from: monday, to: addDays(monday, 6), before: false, km: metres / 1000 }))}
+            measure="km"
+            name={t("record.chart")}
+            tip={(point) => `${weekDates(point.from, 0, locale)}: ${km(point.km * 1000)}`}
+            figure={(value) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)}
+            locale={locale}
+            data-testid="my-record-chart"
+          />
+          <Box component="details" sx={DISCLOSURE_SX}>
+            <Typography component="summary" variant="body2" sx={{ fontWeight: 600 }}>
+              <InsightsIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
+              {t("record.weeks")}
+            </Typography>
+            <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0 }}>
+              {record.weeks.toReversed().map((week) => (
+                <Box component="li" key={week.monday} sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 2 }}>
+                  <MuiLink variant="body2" href={getPathname({ locale, href: { pathname: "/members-area/training", query: { week: week.monday } } })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
+                    {weekDates(week.monday, 0, locale)}
+                  </MuiLink>
+                  <Typography variant="body2" sx={{ fontVariantNumeric: "tabular-nums" }}>
+                    {facts(week)}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        </>
+      )}
+    </Card>
+  );
+}

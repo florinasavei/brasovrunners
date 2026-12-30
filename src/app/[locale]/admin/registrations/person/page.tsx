@@ -662,6 +662,7 @@ export default async function PersonDataPage({ params, searchParams }: Props) {
                           {t("person.membersKept", {
                             plans: data.membersZone.plans.length,
                             workouts: data.membersZone.workouts.length,
+                            own: data.membersZone.ownWorkouts.length,
                             races: data.membersZone.races.length,
                             orders: data.membersZone.orders.length,
                           })}

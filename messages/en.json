@@ -4652,6 +4652,7 @@
         "membersShop": "Privacy notice only: the section name “The club's shop”, in quotes. With it in the notice in force, the members' area shows the shop and takes orders",
         "trainingPlans": "Privacy notice only: the section name “Training”, in quotes. With it in the notice in force, the members' area shows the training plans",
         "memberRaces": "Privacy notice only: the section name “Races”, in quotes. With it in the notice in force, the members' area shows «Races»; without it the tab is not there.",
+        "memberWorkouts": "Privacy notice only: the section name “My week”, in quotes. With it in the notice in force, members also put in workouts of their own; without it the button is not there.",
         "membershipRequests": "Privacy notice only: the title of the page “I want to be a member”, in quotes. With it in the notice in force, anyone may ask to become a member and each member sees their level; without it, neither.",
         "volunteers": "Privacy notice only: the form's name “I want to volunteer”, in quotes. With it in the notice in force, an event that takes volunteers shows its form and keeps the offers",
         "volunteerAgreement": "Privacy notice only: the title “Volunteer agreement”, in quotes. Without it in the notice in force, the volunteers' form, the agreement's link and “Signed on paper” are off",
@@ -8269,7 +8270,7 @@
       "membersAccount": "Account: {name} · {email} · {role}",
       "membersAdded": "added {when}",
       "membersRequest": "Membership request, {when}: {name} · {email}",
-      "membersKept": "In the members' area: plans ({plans}), workouts ({workouts}), races ({races}), orders ({orders}).",
+      "membersKept": "In the members' area: plans ({plans}), workouts in plans ({workouts}), workouts of their own ({own}), races ({races}), orders ({orders}).",
       "membersWords": "What they wrote at workouts and races is only in the JSON file, for the person's own request. It is deleted with the account, from “Staff” → “Revoke access”; orders stay, without an address."
     },
     "desk": {
@@ -17768,6 +17769,7 @@
     "coach": "The coach",
     "saving": "Saving…",
     "empty": "No training plan yet.",
+    "plans": "Plans from the coaches",
     "others": "Other plans",
     "othersEmpty": "No other plan right now.",
     "seePlan": "See the plan",
@@ -17874,7 +17876,8 @@
       "hasPeople": "Somebody is in the plan or wrote in it, so it is not deleted. You can hide it.",
       "hasWords": "Somebody already wrote at this workout, so it is not deleted. You can change it.",
       "wrong": "Something is not written right. Check it and try again.",
-      "gone": "It is no longer here, or it is not yours."
+      "gone": "It is no longer here, or it is not yours.",
+      "tooMany": "You have too many workouts saved. Delete some old ones and try again."
     },
     "notOpen": "Members do not see the plans yet: the club first approves the privacy notice that describes them. You can prepare them.",
     "myPlans": "My plans",
@@ -17981,6 +17984,39 @@
       "title": "The workout at this run",
       "fromPlan": "From the plan “{plan}”"
     },
-    "yourRace": "Your race:"
+    "yourRace": "Your race:",
+    "mine": {
+      "title": "My week",
+      "onlyYou": "What you add here, only you see.",
+      "add": "Add a workout",
+      "now": "This week",
+      "back": "Back to my week",
+      "state": "Done yet?",
+      "states": {
+        "ahead": "Still to do",
+        "done": "Done",
+        "partly": "Half done",
+        "skipped": "Skipped"
+      },
+      "name": "Title (optional)",
+      "time": "Time (optional)",
+      "timeHelp": "Minutes or hours:minutes, for example 55 or 1:45.",
+      "steps": "Steps (optional)",
+      "noteHelp": "Only you see it. If you write about your health, by saving it you agree that we keep the line until you delete it.",
+      "delete": "Delete the workout",
+      "deleteBody": "It goes for good, with what you wrote at it. It cannot be brought back.",
+      "deleteYes": "Yes, delete it",
+      "unsent": "It could not be sent: you seem to have no signal. What you wrote is still here; press again."
+    },
+    "record": {
+      "title": "My record",
+      "week": "This week",
+      "month": "This month",
+      "year": "This year",
+      "workouts": "{count, plural, one {# workout} other {# workouts}}",
+      "chart": "Kilometres by week",
+      "weeks": "Week by week",
+      "empty": "Your kilometres add up here, after the first workout you do."
+    }
   }
 }

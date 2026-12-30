@@ -259,6 +259,14 @@ export const TRAINING_PLANS_MERGE_FIELD = "trainingPlans";
 export const MEMBER_RACES_MERGE_FIELD = "memberRaces";
 
 /**
+ * The privacy notice's marker for the workouts a member puts in for themselves (§1171): «Săptămâna mea» of the members' zone, quoted,
+ * in section 5's paragraph that says what they write, that nobody else reads it, that it may be about their health, on their explicit
+ * consent (art. 9(2)(a)), and its line in section 7. The same gate: none is kept before the notice in force names it in every
+ * language (`describesMemberWorkouts`).
+ */
+export const MEMBER_WORKOUTS_MERGE_FIELD = "memberWorkouts";
+
+/**
  * The privacy notice's marker for a membership request (§1165): the request page's title, quoted, in section 12 — what somebody
  * who asks to become a member writes, who reads it, that the member sees their own level, and until when. The gate: no request is
  * taken, and no member is shown their level, before the notice in force names it in every language (`describesMembershipRequests`).
@@ -757,6 +765,7 @@ export const MERGE_FIELDS = [
   MEMBERS_SHOP_MERGE_FIELD,
   TRAINING_PLANS_MERGE_FIELD,
   MEMBER_RACES_MERGE_FIELD,
+  MEMBER_WORKOUTS_MERGE_FIELD,
   MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -1041,6 +1050,11 @@ export function describesTrainingPlans(body: unknown): boolean {
 /** Whether a privacy notice describes the members' races (§1162): it names `{{memberRaces}}`. Pure. */
 export function describesMemberRaces(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBER_RACES_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes the workouts a member puts in for themselves (§1171): it names `{{memberWorkouts}}`. Pure. */
+export function describesMemberWorkouts(body: unknown): boolean {
+  return mergeFieldsIn(body).has(MEMBER_WORKOUTS_MERGE_FIELD);
 }
 
 /** Whether a privacy notice describes a membership request (§1165): it names `{{membershipRequests}}`. Pure. */

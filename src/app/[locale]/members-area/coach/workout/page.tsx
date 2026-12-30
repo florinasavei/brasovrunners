@@ -12,12 +12,13 @@ import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
 import { cachedUpcomingEvents } from "@/modules/public-cache/reads";
 import { addDays } from "@/modules/training/domain/week";
-import { STEP_KINDS, workoutTotals } from "@/modules/training/domain/workout";
+import { workoutTotals } from "@/modules/training/domain/workout";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { WORKOUT_KINDS, WORKOUT_NOTE_MAX, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
 import { findPlan, findWorkout, listLibrary } from "@/modules/training/repository";
+import { stepsEditorLabels } from "@/modules/training/ui/steps-editor-labels";
 import { dayName } from "@/modules/training/ui/WeekNav";
-import WorkoutStepsEditor, { type StepsEditorLabels } from "@/modules/training/ui/WorkoutStepsEditor";
+import WorkoutStepsEditor from "@/modules/training/ui/WorkoutStepsEditor";
 import { totalWords } from "@/modules/training/workout-words";
 import ActionForm from "@/shared/forms/ActionForm";
 import RecallField from "@/shared/forms/recall";
@@ -93,26 +94,6 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
   const steps = readWorkoutSteps(start?.steps);
   const backHref = plan ? { pathname: "/members-area/coach/[planId]" as const, params: { planId: plan.id }, query: { week: String(Math.floor((day ?? 0) / 7) + 1) } } : ("/members-area/coach" as const);
   const reckoned = totalWords({ plannedMetres: null, plannedSeconds: null }, workoutTotals(steps), locale, t);
-  const labels: StepsEditorLabels = {
-    kind: t("editor.kind"),
-    kinds: Object.fromEntries(STEP_KINDS.map((kind) => [kind, t(`steps.kind.${kind}`)])) as StepsEditorLabels["kinds"],
-    amount: t("editor.amount"),
-    unit: t("editor.unit"),
-    units: { min: t("editor.units.min"), s: t("editor.units.s"), km: "km", m: "m", button: t("editor.units.button") },
-    paceFrom: t("editor.paceFrom"),
-    paceTo: t("editor.paceTo"),
-    paceHelp: t("editor.paceHelp"),
-    note: t("editor.note"),
-    times: t("editor.times"),
-    repeat: t("editor.repeat"),
-    addStep: t("editor.addStep"),
-    addRepeat: t("editor.addRepeat"),
-    up: t("editor.up"),
-    down: t("editor.down"),
-    remove: t("editor.remove"),
-    empty: t("editor.empty"),
-    wrong: t("editor.wrong"),
-  };
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="coach" parts={parts}>
       <MuiLink href={getPathname({ locale, href: backHref })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
@@ -175,7 +156,7 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
             <Typography id="steps-title" variant="h3" sx={{ fontSize: "1.0625rem", fontWeight: 700, mb: 1 }}>
               {t("workout.steps")}
             </Typography>
-            <WorkoutStepsEditor steps={steps} labels={labels} />
+            <WorkoutStepsEditor steps={steps} labels={stepsEditorLabels(t)} />
           </Box>
           <Box sx={PAIR_SX}>
             <RecallField name="noteRo" label={t("workout.noteRo")} multiline minRows={2} fullWidth defaultValue={start?.noteRo ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_NOTE_MAX, lang: "ro" } }} />

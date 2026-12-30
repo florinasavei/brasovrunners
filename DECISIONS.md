@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.28-2026-12-30 -->
+<!-- PROJECT_BASELINE: BR-V6.29-2026-12-31 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.28-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.29-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34021,3 +34021,19 @@ Baseline `BR-V6.27-2026-12-30`.
 **Refused.** Letting a colleague in at the members' door: the backoffice opens to a Zitadel session alone (§1160), so they would be half signed in. An address of ours that reads the cookie and passes the person on: the sign-in page does it in one step.
 
 Baseline `BR-V6.28-2026-12-30`.
+
+## 1171. «Săptămâna mea»: a member puts in their own workouts and keeps their record (extending §1162)
+
+**The owner, on 2026-12-30, the hour the members' zone opened:** «si eu trebuie sa-mi pot pune si singur antrenamente!», «ar trebui sa pot lega conturile mele de strava si de garmin connect si sa-mi pun singur antrenamente si sa-mi fac tracking». Asked whether the two tables this needs may be made — the member's own workouts now, the linked accounts with the links — they said yes, with «Le vezi doar tu și se șterg odată cu contul».
+
+**Decision, one week.** «Antrenamente» opens on «Săptămâna mea»: seven days, each with the reader's races (§1163), the workouts of the plans they are in (§1162) and the ones they put in, and a «+» to add another. A workout of one's own is either done or still to be done, and the form asks that first; its one pair of boxes, kilometres and time, is the plan while it is ahead and the run once it is over, and then the plan stays beside it as it was written. «Cum a fost?» answers on the week itself. The steps are the coach's own editor, in a fold; the card is the plan's own card. Under the week stand the plans, as cards: their workouts are on the calendar already.
+
+**Decision, one record.** «Evidența mea» adds up the kilometres of this week, month and year and draws the last twelve weeks with the chart «Evoluția» already has, each week a way back to its days. It counts their own workouts and what they wrote in their plans, the plans left since included. A workout with no distance counts as a workout, at no kilometres.
+
+**Decision, theirs alone.** `member_workouts` is a table apart from the coaches' plans, so that no coach, no other member and no colleague has a query that reads it; every write names its owner, and somebody else's is «not found». It goes with the account. The one exception is the copy of a person's data (§322, §1167), which an Administrator takes out at that person's request and which now holds these too; its page shows how many, never a word. Nothing is kept before the privacy notice in force names `{{memberWorkouts}}` in both languages (BR-REQ-053-01); what is already there can be deleted whatever the notice says.
+
+**Decision, a form of the zone's own.** `KeptForm` is `ActionForm`'s one promise — a refused save comes back with every box as typed (§315) — without what that form brings from the backoffice: the staff's glyph table (§318), words read in the browser (§353), a link to the staff's network page and the list of every refusal the backoffice knows. A press the phone had no signal for is answered the same way, with what was typed still there. Deleting is asked by its own fold, as leaving a plan is (§1167).
+
+**Refused.** Writing them into a hidden plan of the member's own: a plan has a coach's end, a stranger's 404 and a consent each, and one forgotten condition would show a person's notes to a coach. A share tick, or a coach reading them: nobody asked for it, and a plan is where a coach reads. Counting what a watch or Strava says: Strava's terms allow its runs to be shown to that athlete and forbid adding them to anything, so a linked account will stand beside the record, never in it.
+
+Baseline `BR-V6.29-2026-12-31`.

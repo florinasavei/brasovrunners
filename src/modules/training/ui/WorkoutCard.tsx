@@ -19,11 +19,15 @@ export const LOG_LOOK = {
   skipped: { glyph: "cancelled", color: "default" },
 } as const satisfies Record<LogOutcome, { glyph: Parameters<typeof GlyphChip>[0]["glyph"]; color: "success" | "warning" | "default" }>;
 
+/** What the card reads of a workout, a coach's or a member's own. */
+export type CardWorkout = Pick<TrainingWorkout, "id" | "kind" | "titleRo" | "titleEn" | "noteRo" | "noteEn" | "steps" | "plannedMetres" | "plannedSeconds">;
+
 /**
- * One workout of a plan (§1162), the same card for the member and for the coach: what kind, its name, how much it comes to,
- * the band, the coach's words, and the steps in a fold. What each of them does with it is `children`.
+ * One workout of a plan (§1162), the same card for the member and for the coach — and for one a member put in themselves (§1171):
+ * what kind, its name, how much it comes to, the band, the coach's words, and the steps in a fold. What each of them does with it
+ * is `children`.
  */
-export default function WorkoutCard({ workout, locale, t, outcome, children }: { workout: TrainingWorkout; locale: string; t: TrainingWords; outcome?: LogOutcome; children?: ReactNode }) {
+export default function WorkoutCard({ workout, locale, t, outcome, children }: { workout: CardWorkout; locale: string; t: TrainingWords; outcome?: LogOutcome; children?: ReactNode }) {
   const steps = readWorkoutSteps(workout.steps);
   const total = workout.kind === "rest" ? null : totalWords(workout, workoutTotals(steps), locale, t);
   const note = locale === "en" ? workout.noteEn : workout.noteRo;
