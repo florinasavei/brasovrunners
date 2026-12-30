@@ -55,10 +55,11 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§1167): section 12's sentence on what the members' zone shows: what the notice describes, and of others only what they chose to show.
   // And on purpose (§1167): section 5's paragraphs on the training plans and the members' races name the administrator who takes the words out
   // for the copy of their data a person asks for, and the shop's names whoever runs the shop beside the organizers.
+  // And on purpose (§NNN): a member's own workouts ({{memberWorkouts}}) — a paragraph in section 5, and how long in section 7.
   PRIVACY_NOTICE: {
-    ro: "f0600318f98a35abbc259a39c44106b502402342c3f2a5819d6b6d22dd352e5e",
-    en: "cf1209ab124342ba32429bc675b075a8329729c2deff70c703e51c0928800c9a",
-    both: "8584894ee3a3b4e147d12b3c0dccfc09290424a76f80c8518b92ab56d0d20238",
+    ro: "28cc740b1df9f3fdaa3b94ee907fe39b7aeb318768253159f0ecc2130c661e6f",
+    en: "dbef93e88525ae725ac54ec937b31730b55dd64826a7c0cb4d533e2b0d60fd53",
+    both: "461725897a4a719cac85b8d2fc4a8c45e68eb815b86d4f884a98cccb6c6b7554",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

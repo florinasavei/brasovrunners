@@ -4,6 +4,7 @@ import { renderToReadableStream } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { emailOutbox } from "@/db/schema/email-outbox";
 import { memberRaces } from "@/db/schema/member-races";
+import { memberWorkouts } from "@/db/schema/member-workouts";
 import { membershipRequests } from "@/db/schema/membership-requests";
 import { staffUsers } from "@/db/schema/staff-users";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
@@ -63,6 +64,7 @@ describe("BR-REQ-070-01 the page of everything held about a person (§1167)", ()
     await db.insert(trainingEnrolments).values({ planId: plan.id, staffUserId: ana.id, consentedAt: now, joinedAt: now });
     await db.insert(trainingLogs).values({ workoutId: workout.id, staffUserId: ana.id, outcome: "partly", note: "M-a durut genunchiul." });
     await db.insert(memberRaces).values({ staffUserId: ana.id, name: "Crosul Exemplu", raceOn: "2026-10-11", goalSeconds: 6900 });
+    await db.insert(memberWorkouts).values({ staffUserId: ana.id, day: "2026-09-03", kind: "easy", note: "Doar pentru mine." });
     await db.insert(membershipRequests).values({ email: "ana.pop+nou@gmail.com", displayName: "Ana Pop", about: "Alerg de doi ani.", createdAt: now });
     await sent("Ana.Pop+alergare@gmail.com", "MEMBER_INVITATION");
     await sent("dan@example.test", "MEMBER_INVITATION");
@@ -73,7 +75,8 @@ describe("BR-REQ-070-01 the page of everything held about a person (§1167)", ()
     expect(read).toContain('data-testid="person-membership-request"');
     expect(read).toContain("Alerg de doi ani.");
     expect(read).toContain('data-testid="person-members-kept"');
-    expect(read).not.toMatch(/genunchiul|Crosul Exemplu|Primul semimaraton/);
+    expect(read).toContain("antrenamente puse singur (1)");
+    expect(read).not.toMatch(/genunchiul|Doar pentru mine|Crosul Exemplu|Primul semimaraton/);
     // The invitation sent to them, whatever the spelling, and nobody else's.
     expect(read).toContain("Mesaje (1)");
     expect(read).toContain("MEMBER_INVITATION");

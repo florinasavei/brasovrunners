@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 import { hydrated, signIn } from "./support/featured-event";
 
 /**
@@ -77,6 +77,32 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
     await expect(page.getByTestId("training-empty").or(page.getByTestId("training-plan")).first()).toBeVisible();
     await expectCurrentInRow(page);
+    // A workout of their own (§NNN): written as done, on its day and in «Evidența mea», then deleted — asked first.
+    const run = `Tura e2e ${test.info().project.name}`;
+    await page.getByTestId("my-week").getByRole("link", { name: "Adaugă un antrenament", exact: true }).click();
+    await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente\/al-meu\?day=/);
+    await hydrated(page);
+    await page.getByLabel("Kilometri (opțional)").fill("8,2");
+    await page.getByLabel("Timp (opțional)").fill("45");
+    await page.getByLabel("Titlu (opțional)").fill(run);
+    // No signal: nothing is lost, and the page says why.
+    const noSignal = (route: Route) => (route.request().method() === "POST" ? route.abort() : route.continue());
+    await page.route("**/al-meu**", noSignal);
+    await page.getByRole("button", { name: "Salvează antrenamentul" }).click();
+    await expect(page.getByTestId("form-refusal")).toHaveText(/pare că nu ai semnal/);
+    await expect(page.getByLabel("Titlu (opțional)")).toHaveValue(run);
+    await page.unroute("**/al-meu**", noSignal);
+    await page.getByRole("button", { name: "Salvează antrenamentul" }).click();
+    await expect(page.getByTestId("training-outcome")).toHaveText(/Am salvat antrenamentul/);
+    const workout = page.getByTestId("training-workout").filter({ hasText: run });
+    await expect(workout.getByTestId("training-ran")).toHaveText("8,2 km · 45 min · 5:29/km");
+    // Drawn once anything was run; the other project adds to the same member's kilometres, so no figure is asked.
+    await expect(page.getByTestId("my-record-chart")).toBeVisible();
+    await workout.getByRole("link", { name: `Schimbă: ${run}` }).click();
+    await page.getByTestId("own-workout-delete").locator("summary").click();
+    await page.getByRole("button", { name: "Da, șterge-l" }).click();
+    await expect(page.getByTestId("training-outcome")).toHaveText(/Am șters antrenamentul/);
+    await expect(page.getByTestId("training-workout").filter({ hasText: run })).toHaveCount(0);
     // «Curse»: a race written, seen in the member's own list, kept to themselves, then deleted (§1162).
     await page.getByTestId("members-tabs").getByRole("link", { name: /^Curse/ }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/curse$/);

@@ -21,10 +21,11 @@ export const TRAINING_OUTCOMES = [
   "hasWords",
   "wrong",
   "gone",
+  "tooMany",
 ] as const;
 export type TrainingOutcome = (typeof TRAINING_OUTCOMES)[number];
 
-const REFUSALS: ReadonlySet<TrainingOutcome> = new Set(["consentMissing", "hasPeople", "hasWords", "wrong", "gone"]);
+const REFUSALS: ReadonlySet<TrainingOutcome> = new Set(["consentMissing", "hasPeople", "hasWords", "wrong", "gone", "tooMany"]);
 export const TRAINING_OUTCOME_ANCHOR = "training-outcome";
 
 export function readTrainingOutcome(value: string | string[] | undefined): TrainingOutcome | null {

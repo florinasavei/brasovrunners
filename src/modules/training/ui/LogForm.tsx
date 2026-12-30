@@ -3,33 +3,59 @@ import SaveIcon from "@mui/icons-material/Save";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { writeLogAction } from "@/app/[locale]/members-area/training/actions";
-import type { TrainingLog } from "@/db/schema/training";
+import { formatRunTime, RUN_TIME_PATTERN } from "@/modules/member-workouts/domain/run-time";
 import type { Locale } from "@/i18n/routing";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import RadioField from "@/shared/ui/RadioField";
 import SubmitButton from "@/shared/ui/SubmitButton";
-import { LOG_NOTE_MAX, LOG_OUTCOMES } from "../fields";
+import { LOG_NOTE_MAX, LOG_OUTCOMES, type LogOutcome } from "../fields";
 import type { TrainingWords } from "../workout-words";
 
-const kmAsTyped = (metres: number | null | undefined, locale: string) => (metres == null ? "" : new Intl.NumberFormat(locale, { maximumFractionDigits: 3, useGrouping: false }).format(metres / 1000));
+export const kmAsTyped = (metres: number | null | undefined, locale: string) => (metres == null ? "" : new Intl.NumberFormat(locale, { maximumFractionDigits: 3, useGrouping: false }).format(metres / 1000));
 
-/** «Cum a fost?» (§1162): three answers, and — if they like — the kilometres, how hard it felt and a line for the coach, for themselves while the plan has none. Works with no script. */
-export default function LogForm({ workoutId, planId, week, log, locale, coachName, t }: { workoutId: string; planId: string; week: number; log: TrainingLog | undefined; locale: Locale; coachName: string | null; t: TrainingWords }) {
+/** What the boxes start with: what was written, or what a workout of their own had planned. `seconds` only where the time is asked. */
+export type LogStart = { outcome: LogOutcome | null; metres: number | null; effort: number | null; note: string | null; seconds?: number | null };
+
+/**
+ * «Cum a fost?» (§1162): three answers, and — if they like — the kilometres, how hard it felt and a line for the coach, for
+ * themselves while the plan has none or on a workout of their own (§NNN), which asks the time as well. Works with no script.
+ */
+export default function LogForm({
+  workoutId,
+  action,
+  hidden,
+  start,
+  noteLabel,
+  noteHelp,
+  locale,
+  t,
+}: {
+  workoutId: string;
+  action: (form: FormData) => Promise<void>;
+  /** What the press needs besides the answers: the plan and its week, or the week they came from. */
+  hidden: Readonly<Record<string, string | number>>;
+  start: LogStart | undefined;
+  noteLabel: string;
+  noteHelp?: string;
+  locale: Locale;
+  t: TrainingWords;
+}) {
+  const written = start !== undefined && start.outcome !== null;
   return (
     <Box component="details" sx={DISCLOSURE_SX} data-testid="training-log">
       <Typography component="summary" variant="body2" sx={{ fontWeight: 600 }}>
         <RateReviewIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
-        {t(log ? "log.change" : "log.title")}
+        {t(written ? "log.change" : "log.title")}
       </Typography>
-      <Box component="form" action={writeLogAction} sx={{ display: "grid", gap: 1.5, pb: 1 }}>
+      <Box component="form" action={action} sx={{ display: "grid", gap: 1.5, pb: 1 }}>
         <input type="hidden" name="uiLocale" value={locale} />
-        <input type="hidden" name="planId" value={planId} />
         <input type="hidden" name="workoutId" value={workoutId} />
-        <input type="hidden" name="week" value={week} />
+        {Object.entries(hidden).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
         <Box role="radiogroup" aria-label={t("log.title")} sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
           {LOG_OUTCOMES.map((outcome) => (
-            <RadioField key={outcome} name="outcome" value={outcome} defaultChecked={(log?.outcome ?? "done") === outcome}>
+            <RadioField key={outcome} name="outcome" value={outcome} defaultChecked={(start?.outcome ?? "done") === outcome}>
               {t(`log.${outcome}`)}
             </RadioField>
           ))}
@@ -40,17 +66,28 @@ export default function LogForm({ workoutId, planId, week, log, locale, coachNam
             id={`km-${workoutId}`}
             size="small"
             label={t("log.km")}
-            defaultValue={kmAsTyped(log?.metres, locale)}
+            defaultValue={kmAsTyped(start?.metres, locale)}
             slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7, pattern: "[0-9]{1,3}([.,][0-9]{1,3})?" } }}
             sx={{ width: 130 }}
           />
+          {start?.seconds !== undefined && (
+            <TextField
+              name="time"
+              id={`time-${workoutId}`}
+              size="small"
+              label={t("mine.time")}
+              defaultValue={start.seconds === null ? "" : formatRunTime(start.seconds)}
+              slotProps={{ htmlInput: { maxLength: 8, pattern: RUN_TIME_PATTERN, title: t("mine.timeHelp") } }}
+              sx={{ width: 150 }}
+            />
+          )}
           <TextField
             select
             name="effort"
             id={`effort-${workoutId}`}
             size="small"
             label={t("log.effort")}
-            defaultValue={log?.effort ? String(log.effort) : ""}
+            defaultValue={start?.effort ? String(start.effort) : ""}
             slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
             sx={{ minWidth: 180 }}
           >
@@ -69,8 +106,9 @@ export default function LogForm({ workoutId, planId, week, log, locale, coachNam
           multiline
           minRows={2}
           fullWidth
-          label={coachName ? t("log.note", { coach: coachName }) : t("log.noteOwn")}
-          defaultValue={log?.note ?? ""}
+          label={noteLabel}
+          helperText={noteHelp}
+          defaultValue={start?.note ?? ""}
           slotProps={{ htmlInput: { maxLength: LOG_NOTE_MAX } }}
         />
         <Box>

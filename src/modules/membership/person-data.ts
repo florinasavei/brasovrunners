@@ -1,6 +1,7 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import { memberRaces } from "@/db/schema/member-races";
 import { memberTiers } from "@/db/schema/member-tiers";
+import { type MemberWorkout, memberWorkouts } from "@/db/schema/member-workouts";
 import { membershipRequests } from "@/db/schema/membership-requests";
 import { shopOrders } from "@/db/schema/shop";
 import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
@@ -12,8 +13,8 @@ import { addDays } from "@/modules/training/domain/week";
 /**
  * What the site holds about somebody as a person with an account (§1167; art. 15 GDPR) — a part of «Toate datele unei
  * persoane» (§322): the account, whatever its role; a membership request still waiting (§1165); and all the members' zone keeps
- * of theirs — the plans they were in, what they wrote at each workout and the answer to it (§1162), their races and goals
- * (§1163), their shop orders (§683). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
+ * of theirs — the plans they were in, what they wrote at each workout and the answer to it (§1162), the workouts they put in
+ * themselves (§NNN), their races and goals (§1163), their shop orders (§683). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
  *
  * The accounts keep the address lowercased and never canonical, so each is read through the canonicalizer and matched on the
  * canonical form (AGENTS.md §10.4) — a club's few hundred rows, for a request that is rare. The caller has asserted the reader.
@@ -23,6 +24,7 @@ export type MembersZoneData = {
   requests: Array<{ email: string; displayName: string; tier: string | null; about: string | null; preferredLocale: string; createdAt: Date }>;
   plans: Array<{ plan: string; consentedAt: Date; joinedAt: Date; leftAt: Date | null }>;
   workouts: Array<{ plan: string; workout: string; day: string; outcome: string; metres: number | null; effort: number | null; note: string | null; reply: string | null; repliedAt: Date | null; createdAt: Date; updatedAt: Date }>;
+  ownWorkouts: Array<Omit<MemberWorkout, "id" | "staffUserId">>;
   races: Array<{ eventId: string | null; name: string; raceOn: string; place: string | null; metres: number | null; link: string | null; goalFinish: boolean; goalSeconds: number | null; shown: boolean; goalShown: boolean; createdAt: Date; updatedAt: Date }>;
   orders: Array<{ number: number; memberName: string; locale: string; product: string; variant: string | null; quantity: number; unitPriceBani: number; currency: string; note: string | null; status: string; placedBy: string; createdAt: Date; paidAt: Date | null; handedOverAt: Date | null; cancelledAt: Date | null }>;
 };
@@ -78,7 +80,7 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
   const ids = accountRows.map((account) => account.id);
   // The row's own id is the site's, not theirs: it joins the rest and stays out of the answer.
   const accounts = accountRows.map(({ email, displayName, role, tier, preferredLocale, invitedAt, firstSignedInAt }) => ({ email, displayName, role, tier, preferredLocale, invitedAt, firstSignedInAt }));
-  if (ids.length === 0) return { accounts, requests, plans: [], workouts: [], races: [], orders: [] };
+  if (ids.length === 0) return { accounts, requests, plans: [], workouts: [], ownWorkouts: [], races: [], orders: [] };
 
   const plans = await db
     .select({ plan: trainingPlans.titleRo, consentedAt: trainingEnrolments.consentedAt, joinedAt: trainingEnrolments.joinedAt, leftAt: trainingEnrolments.leftAt })
@@ -109,6 +111,25 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
       .where(inArray(trainingLogs.staffUserId, ids))
       .orderBy(asc(trainingLogs.createdAt), asc(trainingLogs.id))
   ).map(({ startsOn, dayOfPlan, plan, workout, ...log }) => ({ plan, workout, day: addDays(startsOn, dayOfPlan ?? 0), ...log }));
+  const ownWorkouts = await db
+    .select({
+      day: memberWorkouts.day,
+      kind: memberWorkouts.kind,
+      title: memberWorkouts.title,
+      steps: memberWorkouts.steps,
+      plannedMetres: memberWorkouts.plannedMetres,
+      plannedSeconds: memberWorkouts.plannedSeconds,
+      outcome: memberWorkouts.outcome,
+      metres: memberWorkouts.metres,
+      seconds: memberWorkouts.seconds,
+      effort: memberWorkouts.effort,
+      note: memberWorkouts.note,
+      createdAt: memberWorkouts.createdAt,
+      updatedAt: memberWorkouts.updatedAt,
+    })
+    .from(memberWorkouts)
+    .where(inArray(memberWorkouts.staffUserId, ids))
+    .orderBy(asc(memberWorkouts.day), asc(memberWorkouts.id));
   const races = await db
     .select({
       eventId: memberRaces.eventId,
@@ -148,5 +169,5 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
     .from(shopOrders)
     .where(inArray(shopOrders.memberStaffUserId, ids))
     .orderBy(asc(shopOrders.number));
-  return { accounts, requests, plans, workouts, races, orders };
+  return { accounts, requests, plans, workouts, ownWorkouts, races, orders };
 }

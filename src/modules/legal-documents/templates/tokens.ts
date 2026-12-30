@@ -27,6 +27,7 @@ import {
   MEMBERS_SHOP_MERGE_FIELD,
   TRAINING_PLANS_MERGE_FIELD,
   MEMBER_RACES_MERGE_FIELD,
+  MEMBER_WORKOUTS_MERGE_FIELD,
   MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -63,6 +64,7 @@ import { eventInvitationsClause } from "@/modules/registrations/invitation-words
 import { feedbackFormsClause, feedbackFormsNamedClause, feedbackSafetyGmailClause, relayQueueClause } from "@/modules/feedback/notice-words";
 import { membersShopClause } from "@/modules/content/shop/notice-words";
 import { memberRacesClause } from "@/modules/member-races/notice-words";
+import { memberWorkoutsClause } from "@/modules/member-workouts/notice-words";
 import { membershipRequestsClause } from "@/modules/membership/notice-words";
 import { trainingPlansClause } from "@/modules/training/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
@@ -367,6 +369,12 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${MEMBER_RACES_MERGE_FIELD}}}`,
     messageKey: MEMBER_RACES_MERGE_FIELD,
     example: inBoth((locale) => memberRacesClause(locale)),
+  },
+  // The same for the workouts a member puts in for themselves (§NNN): the week's heading, and the switch for keeping one.
+  {
+    token: `{{${MEMBER_WORKOUTS_MERGE_FIELD}}}`,
+    messageKey: MEMBER_WORKOUTS_MERGE_FIELD,
+    example: inBoth((locale) => memberWorkoutsClause(locale)),
   },
   // …and for a membership request (§1165): the request page's title, and the switch for asking and for the member's own level.
   {
