@@ -48,8 +48,8 @@ export default function PlanWeek({
   workouts: readonly TrainingWorkout[];
   logs: ReadonlyMap<string, TrainingLog>;
   races?: readonly PlanRace[];
-  /** Set for somebody in the plan: they may write; anyone else reads. */
-  member: { planId: string; coachName: string } | null;
+  /** Set for somebody in the plan: they may write; anyone else reads. `coach` is who reads them, null while the plan has nobody. */
+  member: { planId: string; coach: { id: string; name: string } | null } | null;
   today: string;
   locale: Locale;
   t: TrainingWords;
@@ -68,8 +68,14 @@ export default function PlanWeek({
     );
   }
   const days = [...new Set([...ofWeek.map((workout) => workout.day as number), ...raceDays.keys()])].sort((a, b) => a - b);
+  const coach = member?.coach ?? null;
   return (
     <Box sx={{ display: "grid", gap: 2 }}>
+      {member && !coach && (
+        <Typography variant="body2" data-testid="training-no-coach">
+          {t("noCoachNow")}
+        </Typography>
+      )}
       {days.map((day) => {
         const date = addDays(startsOn, day);
         return (
@@ -100,10 +106,11 @@ export default function PlanWeek({
                       )}
                       {log?.reply && (
                         <Typography variant="body2" sx={{ overflowWrap: "anywhere", whiteSpace: "pre-line" }} data-testid="training-reply">
-                          <b>{member?.coachName ?? t("coach")}:</b> {log.reply}
+                          {/* Signed by whoever wrote it: an answer from before the plan changed hands never gets the new coach's name. */}
+                          <b>{coach && coach.id === log.repliedByStaffUserId ? coach.name : t("coach")}:</b> {log.reply}
                         </Typography>
                       )}
-                      {member && workout.kind !== "rest" && <LogForm workoutId={workout.id} planId={member.planId} week={week} log={log} locale={locale} coachName={member.coachName} t={t} />}
+                      {member && workout.kind !== "rest" && <LogForm workoutId={workout.id} planId={member.planId} week={week} log={log} locale={locale} coachName={coach?.name ?? null} t={t} />}
                     </WorkoutCard>
                   );
                 })}

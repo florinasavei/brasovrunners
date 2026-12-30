@@ -1,4 +1,5 @@
 import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from "@mui/icons-material/Delete";
 import LogoutIcon from "@mui/icons-material/Logout";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
@@ -12,7 +13,7 @@ import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
 import { listOwnRaces } from "@/modules/member-races/repository";
 import { weekOfPlan } from "@/modules/training/domain/week";
-import { activePlanIdsOf, findPlan, listOwnLogs, listWorkoutsOfPlan } from "@/modules/training/repository";
+import { activePlanIdsOf, coachOf, findPlan, listOwnLogs, listWorkoutsOfPlan } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import PlanWeek, { weekTotalWords } from "@/modules/training/ui/PlanWeek";
 import WeekNav from "@/modules/training/ui/WeekNav";
@@ -33,7 +34,8 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * One plan (§1162), a week at a time: read by any member before they choose it, written in by whoever is in it. The door in
- * says what the coach reads, with the tick (`joinPlan`); the way out offers to delete what was written.
+ * says what the coach reads, with the tick (`joinPlan`); the way out offers to delete what was written, and somebody out
+ * already with words left in it still finds the press that deletes them (§NNN).
  */
 export default async function PlanPage({ params, searchParams }: Props) {
   const { locale: rawLocale, planId } = await params;
@@ -43,11 +45,14 @@ export default async function PlanPage({ params, searchParams }: Props) {
   if (!isUuid(planId)) notFound();
   const now = new Date();
   const db = getDb();
-  const [t, tZone, parts, plan, mine] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), findPlan(db, planId), activePlanIdsOf(db, account.id)]);
+  const [t, tZone, parts, plan, mine, logs] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), findPlan(db, planId), activePlanIdsOf(db, account.id), listOwnLogs(db, planId, account.id)]);
   const joined = mine.has(planId);
-  // A hidden plan stays readable by the people already in it: their own words are on it.
-  if (!parts.training || !plan || (plan.publishedAt === null && !joined)) notFound();
-  const [workouts, logs, races] = await Promise.all([listWorkoutsOfPlan(db, plan.id), listOwnLogs(db, plan.id, account.id), joined && parts.races ? listOwnRaces(db, account.id, locale) : []]);
+  const shown = plan !== undefined && plan.publishedAt !== null;
+  // Somebody may come in: it is shown, and somebody leads it — the coach the tick names.
+  const open = shown && plan.coachStaffUserId !== null;
+  // A hidden plan stays readable by the people in it and by whoever wrote in it: their own words are on it.
+  if (!parts.training || !plan || !(shown || joined || logs.size > 0)) notFound();
+  const [workouts, races] = await Promise.all([listWorkoutsOfPlan(db, plan.id), joined && parts.races ? listOwnRaces(db, account.id, locale) : []]);
   const today = dayKey(now, CLUB_TIME_ZONE);
   const query = (await searchParams) ?? {};
   const asked = typeof query.week === "string" && /^\d{1,2}$/.test(query.week) ? Number(query.week) - 1 : null;
@@ -72,12 +77,19 @@ export default async function PlanPage({ params, searchParams }: Props) {
           {description}
         </Typography>
       )}
-      {!joined && (
+      {!joined && open && plan.coachStaffUserId !== null && (
         <Card variant="outlined" sx={{ p: 2, mb: 2 }}>
           <Box component="form" action={joinPlanAction} sx={{ display: "grid", gap: 1 }} data-testid="training-join">
             <input type="hidden" name="uiLocale" value={locale} />
             <input type="hidden" name="planId" value={plan.id} />
+            {/* Whom the tick below names. */}
+            <input type="hidden" name="coachId" value={plan.coachStaffUserId} />
             <Typography variant="body2">{t("join.seen", { coach: coachName })}</Typography>
+            {logs.size > 0 && (
+              <Typography variant="body2" data-testid="training-join-already">
+                {t("join.already", { coach: coachName })}
+              </Typography>
+            )}
             <CheckboxField name="consent" required>
               {t("join.consent", { coach: coachName })}
             </CheckboxField>
@@ -105,7 +117,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
         )}
       </Box>
       <Box sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }}>
-        <PlanWeek startsOn={plan.startsOn} week={week} workouts={workouts} logs={logs} races={races.filter((race) => !race.cancelled)} member={joined ? { planId: plan.id, coachName } : null} today={today} locale={locale} t={t} />
+        <PlanWeek startsOn={plan.startsOn} week={week} workouts={workouts} logs={logs} races={races.filter((race) => !race.cancelled)} member={joined ? { planId: plan.id, coach: coachOf(plan) } : null} today={today} locale={locale} t={t} />
       </Box>
       {joined && (
         <Box component="details" sx={{ ...DISCLOSURE_SX, mb: 2 }} data-testid="training-leave">
@@ -116,11 +128,30 @@ export default async function PlanPage({ params, searchParams }: Props) {
           <Box component="form" action={leavePlanAction} sx={{ display: "grid", gap: 1 }}>
             <input type="hidden" name="uiLocale" value={locale} />
             <input type="hidden" name="planId" value={plan.id} />
-            <Typography variant="body2">{t("leave.help", { coach: coachName })}</Typography>
+            <Typography variant="body2">{[...(plan.coachName ? [t("leave.unseen", { coach: plan.coachName })] : []), t(open ? "leave.again" : "leave.noReturn")].join(" ")}</Typography>
             <CheckboxField name="erase">{t("leave.erase")}</CheckboxField>
             <Box>
               <SubmitButton label={t("leave.action")} pendingLabel={t("saving")} variant="outlined" size="medium">
                 <LogoutIcon />
+              </SubmitButton>
+            </Box>
+          </Box>
+        </Box>
+      )}
+      {!joined && logs.size > 0 && (
+        <Box component="details" sx={{ ...DISCLOSURE_SX, mb: 2 }} data-testid="training-erase">
+          <Typography component="summary" variant="body2">
+            <DeleteIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
+            {t("leave.eraseFold")}
+          </Typography>
+          <Box component="form" action={leavePlanAction} sx={{ display: "grid", gap: 1 }}>
+            <input type="hidden" name="uiLocale" value={locale} />
+            <input type="hidden" name="planId" value={plan.id} />
+            <input type="hidden" name="erase" value="on" />
+            <Typography variant="body2">{t("leave.eraseHelp")}</Typography>
+            <Box>
+              <SubmitButton label={t("leave.eraseAction")} pendingLabel={t("saving")} variant="outlined" color="error" size="medium">
+                <DeleteIcon />
               </SubmitButton>
             </Box>
           </Box>

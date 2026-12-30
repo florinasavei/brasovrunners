@@ -24,6 +24,7 @@ import {
   type StaffRole,
 } from "./domain/roles";
 import { findMemberTier, findMemberTierShared } from "@/modules/content/member-tiers/repository";
+import { releasePlansOf } from "@/modules/training/service";
 import { isUuid } from "@/shared/ids";
 import { MEMBER_ROWS_MAX, type MemberRow } from "./domain/member-rows";
 import { STAFF_ROLE_LABEL } from "./domain/staff-labels";
@@ -139,7 +140,8 @@ export async function listStaff<T extends Record<string, unknown>>(
  * rank, never a Superadministrator's row for an Administrator), and never the actor's own row, as a
  * role change is not. Idempotent: a second grant is the row already there and audits nothing; a
  * revoke of a grant that is not there is nothing done and audits nothing. Each change that happened
- * is one audit row — the colleague's id and the permission, never a name or an address.
+ * is one audit row — the colleague's id and the permission, never a name or an address. «Antrenor» unticked leaves their
+ * training plans hidden and without a coach (`releasePlansOf`, §NNN), in the same transaction.
  */
 export async function setStaffPermission<T extends Record<string, unknown>>(
   db: Database<T>,
@@ -166,6 +168,7 @@ export async function setStaffPermission<T extends Record<string, unknown>>(
       ? await insertStaffPermission(tx, { staffUserId: target.id, permission: input.permission, grantedByStaffUserId: actor.id, now })
       : (await deleteStaffPermissions(tx, target.id, input.permission)).length > 0;
     if (changed) {
+      if (!input.on && input.permission === "training.coach") await releasePlansOf(tx, target.id, now);
       await recordAuditEvent(tx, {
         actorStaffUserId: actor.id,
         action: input.on ? "staff.permission.granted" : "staff.permission.revoked",
@@ -631,7 +634,7 @@ export async function changeStaffRole<T extends Record<string, unknown>>(
     The person's grants go with a role that may not hold them (§687), in the same transaction as the
     role: a colleague made a club member keeps no grant (a member is no staff, §524), and one made an
     Administrator has the permission by rank — a grant left behind would come back, unseen, on a
-    later demotion. Each removal is audited with the reason `role_change`.
+    later demotion. Each removal is audited with the reason `role_change`; with «Antrenor» go the plans they led (§NNN).
   */
   const now = new Date();
   return db.transaction(async (tx) => {
@@ -655,6 +658,7 @@ export async function changeStaffRole<T extends Record<string, unknown>>(
       if (canHoldPermission(role, permission)) continue;
       const removed = await deleteStaffPermissions(tx, targetId, permission);
       if (removed.length === 0) continue;
+      if (permission === "training.coach") await releasePlansOf(tx, targetId, now);
       await recordAuditEvent(tx, {
         actorStaffUserId: actor.id,
         action: "staff.permission.revoked",
@@ -674,7 +678,9 @@ export async function changeStaffRole<T extends Record<string, unknown>>(
  * The row is deleted rather than flagged: it is the allowlist, and an allowlist entry that
  * means "not allowed" is a bug waiting for a query that forgets the flag. Everything they
  * authored survives — the attribution columns are `ON DELETE SET NULL`, so a departing
- * volunteer takes no event page with them.
+ * volunteer takes no event page with them. What they wrote about themselves in the members' zone — workouts, races, a plan
+ * they were in — goes with the row, as the privacy notice says and the dialog warns; the plans they coached stay, hidden and
+ * without a coach (`releasePlansOf`, §NNN).
  */
 export async function revokeStaffUser<T extends Record<string, unknown>>(
   db: Database<T>,
@@ -694,5 +700,8 @@ export async function revokeStaffUser<T extends Record<string, unknown>>(
     throw new DomainError("CONFLICT", "the last superadministrator cannot be removed");
   }
 
-  await deleteStaffUser(db, targetId);
+  await db.transaction(async (tx) => {
+    await releasePlansOf(tx, targetId, new Date());
+    await deleteStaffUser(tx, targetId);
+  });
 }

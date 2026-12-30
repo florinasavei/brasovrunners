@@ -1,4 +1,5 @@
 import type { Database } from "@/db/types";
+import { findRequestByEmail } from "@/modules/membership/repository";
 import { isBackofficeRole } from "./domain/roles";
 import { findStaffUserByEmail, findStaffUserByZitadelSubject, normalizeStaffEmail, recordFirstSignIn } from "./repository";
 
@@ -90,12 +91,15 @@ export async function resolveZitadelSignIn<T extends Record<string, unknown>>(
 export async function resolveEntraMemberSignIn<T extends Record<string, unknown>>(
   db: Database<T>,
   profile: { email: string | null },
-  /** §1165: whether an address with no row may come in to ask for membership (`membershipRequestsOpen`). It opens the request page alone. */
+  /**
+   * §1165: whether an address with no row may come in to ask for membership (`membershipRequestsOpen`). It opens the request
+   * page alone. Somebody whose request already waits comes in either way, to read it and take it back (§NNN).
+   */
   options: { requestsOpen?: boolean } = {},
 ): Promise<boolean> {
   if (!profile.email) return refuse("NO_EMAIL_CLAIM");
   const member = await findStaffUserByEmail(db, profile.email);
-  if (!member) return options.requestsOpen ? true : refuse("NOT_INVITED");
+  if (!member) return options.requestsOpen || (await findRequestByEmail(db, profile.email)) ? true : refuse("NOT_INVITED");
   if (isBackofficeRole(member.role)) return refuse("TEAM_SIGNS_IN_AT_ZITADEL");
   return true;
 }

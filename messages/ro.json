@@ -4309,7 +4309,8 @@
       "deactivateAccountTitle": "Dezactivezi contul?",
       "deactivateAccountBody": "Contul lui {name} se oprește la furnizor: nu se mai poate autentica nicăieri. Rândul din Echipa rămâne.",
       "revokeTitle": "Retragi accesul?",
-      "revokeBody": "{name} nu mai intră în backoffice. Contul de la furnizor rămâne — dezactivează-l separat dacă pleacă din club.",
+      "revokeBody": "{name} nu mai intră în backoffice. Se șterge și ce a scris în zona membrilor: antrenamente și curse. Contul de la furnizor rămâne — dezactivează-l separat dacă pleacă din club.",
+      "revokeMemberBody": "{name} nu mai intră în zona membrilor. Se șterge și tot ce a scris acolo: antrenamentele, cursele și obiectivele; nu se poate reveni.",
       "roleHelp": "Fiecare rol poate ce poate cel de sub el, plus ce scrie aici. Voluntarii văd ziua cursei (masa de ridicare și «Cronometrare»).",
       "roles": {
         "CONTRIBUTOR": "masa de ridicare: scanează, marchează prezența, confirmă pe hârtie, dă un loc liber, scrie numărul, înscrie la tombolă; «Cronometrare»: trece sosirile, își anulează apăsarea. Atât.",
@@ -4333,7 +4334,7 @@
       "accountFailed": "Furnizorul de autentificare a refuzat ({reason}).",
       "noAccount": "Fără cont de autentificare",
       "invitationRefused": "Invitația respinsă: {label}",
-      "noAccountHelp": "„Fără cont de autentificare”: persoana e pe listă, dar nu se poate autentifica. Rezolvarea: deschide-i rândul → „Retrage accesul”, apoi „Adaugă” din nou cu aceeași adresă.",
+      "noAccountHelp": "„Fără cont de autentificare”: persoana nu se poate autentifica. Deschide-i rândul → „Retrimite invitația”, care îi face contul. Dacă butonul lipsește: „Retrage accesul”, apoi „Adaugă” din nou.",
       "accountsBlind": "Nu am putut verifica cine are cont: cheia Zitadel vede doar {seen} conturi, deci nu are rolul „Org User Manager”. Vezi Sarcini → Club → „Cheia de invitații”.",
       "accountsUnchecked": "Nu am putut verifica cine are cont de autentificare — Zitadel a răspuns: {reason}. Rândurile de mai jos nu spun nimic despre conturi până la o verificare reușită; reîncarcă pagina peste câteva minute.",
       "inviteKeyMissing": "Nu putem crea conturi de autentificare: lipsește cheia Zitadel (ZITADEL_MANAGEMENT_PAT). Până o pui, creează contul din consola Zitadel, cu exact adresa din listă.",
@@ -4386,7 +4387,7 @@
         "coachGrantBody": "{name} va putea scrie planuri de antrenament în zona membrilor și va citi ce scriu membrii care intră în ele. Rolul din echipă rămâne același.",
         "coachGrant": "Dă-i rolul",
         "coachRevokeTitle": "Îi iei rolul de antrenor?",
-        "coachRevokeBody": "{name} nu mai vede tabul «Antrenor» și nici ce scriu membrii. Planurile scrise rămân.",
+        "coachRevokeBody": "{name} nu mai vede tabul «Antrenor» și nici ce scriu membrii. Planurile scrise se ascund; alt antrenor le poate prelua.",
         "coachRevoke": "Ia-i rolul"
       },
       "teamAgreement": {
@@ -8192,7 +8193,7 @@
       "expired": "Căutarea a expirat (după {minutes} de minute). Scrie adresa din nou.",
       "audited": "Deschiderea acestei pagini se înregistrează în jurnal, pentru fiecare înscriere afișată.",
       "canonical": "Forma canonică: {email}",
-      "notFound": "Nicio înscriere, niciun mesaj și nicio cerere „Anunță-mă” pentru această adresă.",
+      "notFound": "Nicio înscriere, niciun mesaj, nicio cerere „Anunță-mă” și niciun cont pentru această adresă.",
       "downloadJson": "Descarcă JSON",
       "participant": "Participant",
       "registrations": "Înscrieri ({count})",
@@ -8258,7 +8259,13 @@
       "raffleEntries": "Înscrieri la tombolă ({count})",
       "raffleEntry": "{event} · {method} · {when} · regulamentul, versiunea {version}",
       "raffleTyped": "numele scris: {name}",
-      "raffleRecorded": "înregistrată de {role}"
+      "raffleRecorded": "înregistrată de {role}",
+      "membersZone": "Contul și zona membrilor",
+      "membersAccount": "Cont: {name} · {email} · {role}",
+      "membersAdded": "adăugat {when}",
+      "membersRequest": "Cerere de membru, {when}: {name} · {email}",
+      "membersKept": "În zona membrilor: planuri ({plans}), antrenamente ({workouts}), curse ({races}), comenzi ({orders}).",
+      "membersWords": "Ce a scris la antrenamente și la curse nu se arată aici: e doar în fișierul JSON, pentru cererea persoanei. Se șterge odată cu contul, din „Echipa” → „Retrage accesul”; comenzile rămân, fără adresă."
     },
     "desk": {
       "title": "Masa de ridicare a numerelor",
@@ -17804,14 +17811,20 @@
     },
     "join": {
       "seen": "{coach} vede ce scrii la fiecare antrenament: dacă l-ai făcut, câți kilometri, cum a fost și rândul tău. Ceilalți membri nu văd nimic. Când ieși din plan, nu mai vede nici {coach}.",
+      "already": "{coach} vede și ce ai scris deja în planul ăsta. Dacă nu vrei, șterge întâi ce ai scris, mai jos.",
       "consent": "Sunt de acord ca {coach} să citească ce scriu, inclusiv dacă scriu ceva despre sănătatea mea.",
       "action": "Vreau planul ăsta"
     },
     "leave": {
       "fold": "Ies din plan",
-      "help": "{coach} nu mai vede ce ai scris. Poți intra din nou oricând.",
+      "unseen": "{coach} nu mai vede ce ai scris.",
+      "again": "Poți intra din nou oricând.",
+      "noReturn": "Planul e ascuns acum, deci nu mai poți intra din nou.",
       "erase": "Șterge și tot ce am scris în planul ăsta",
-      "action": "Ies din plan"
+      "action": "Ies din plan",
+      "eraseFold": "Șterge ce am scris în planul ăsta",
+      "eraseHelp": "Nu mai ești în plan, deci ce ai scris vezi doar tu. Dacă ștergi, nu se poate reveni.",
+      "eraseAction": "Șterge tot ce am scris"
     },
     "log": {
       "title": "Cum a fost?",
@@ -17831,11 +17844,13 @@
         "5": "Foarte greu"
       },
       "note": "Un rând pentru {coach} (opțional)",
+      "noteOwn": "Un rând pentru tine (opțional)",
       "save": "Salvează"
     },
     "outcome": {
       "joined": "Ești în plan. Spor la alergat!",
       "left": "Ai ieșit din plan.",
+      "erased": "Am șters tot ce ai scris în plan.",
       "logged": "Am salvat.",
       "created": "Planul e făcut. Adaugă antrenamentele, apoi apasă „Arată-l membrilor”.",
       "saved": "Am salvat planul.",
@@ -17857,6 +17872,7 @@
     "myPlansEmpty": "Niciun plan încă. Fă primul mai jos.",
     "newPlan": "Plan nou",
     "noCoach": "fără antrenor",
+    "noCoachNow": "Planul nu are antrenor acum. Ce scrii vezi doar tu.",
     "open": "Deschide",
     "shown": "Îl văd membrii",
     "draft": "Ciornă",
@@ -17935,6 +17951,7 @@
       "empty": "Nimeni în plan încă.",
       "nothing": "N-a scris nimic săptămâna asta.",
       "attention": "O vorbă?",
+      "noCoach": "Planul nu are antrenor. Când îl salvezi sau îl arăți, devine al tău. Cine e în el intră din nou și își dă acordul pentru tine; până atunci nu vezi ce a scris.",
       "reply": "Răspunde",
       "replied": "I-ai răspuns: {reply}",
       "replyLabel": "Un rând pentru {name}",

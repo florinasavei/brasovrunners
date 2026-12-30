@@ -14,8 +14,8 @@ import type { TrainingWords } from "../workout-words";
 
 const kmAsTyped = (metres: number | null | undefined, locale: string) => (metres == null ? "" : new Intl.NumberFormat(locale, { maximumFractionDigits: 3, useGrouping: false }).format(metres / 1000));
 
-/** «Cum a fost?» (§1162): three answers, and — if they like — the kilometres, how hard it felt and a line for the coach. Works with no script. */
-export default function LogForm({ workoutId, planId, week, log, locale, coachName, t }: { workoutId: string; planId: string; week: number; log: TrainingLog | undefined; locale: Locale; coachName: string; t: TrainingWords }) {
+/** «Cum a fost?» (§1162): three answers, and — if they like — the kilometres, how hard it felt and a line for the coach, for themselves while the plan has none. Works with no script. */
+export default function LogForm({ workoutId, planId, week, log, locale, coachName, t }: { workoutId: string; planId: string; week: number; log: TrainingLog | undefined; locale: Locale; coachName: string | null; t: TrainingWords }) {
   return (
     <Box component="details" sx={DISCLOSURE_SX} data-testid="training-log">
       <Typography component="summary" variant="body2" sx={{ fontWeight: 600 }}>
@@ -69,7 +69,7 @@ export default function LogForm({ workoutId, planId, week, log, locale, coachNam
           multiline
           minRows={2}
           fullWidth
-          label={t("log.note", { coach: coachName })}
+          label={coachName ? t("log.note", { coach: coachName }) : t("log.noteOwn")}
           defaultValue={log?.note ?? ""}
           slotProps={{ htmlInput: { maxLength: LOG_NOTE_MAX } }}
         />

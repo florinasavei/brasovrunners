@@ -18,7 +18,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { canCoach, canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
-import { getCurrentAccount, getCurrentApplicant } from "@/modules/staff-identity/session";
+import { assertTeamAgreementAccepted, getCurrentAccount, getCurrentApplicant } from "@/modules/staff-identity/session";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { findMemberTier, type TierView, tierViewOf } from "@/modules/content/member-tiers/repository";
 import TierBadge from "@/modules/content/member-tiers/ui/TierBadge";
@@ -90,10 +90,16 @@ export async function openZone(rawLocale: string): Promise<{ locale: Locale; acc
   return { locale, account };
 }
 
-/** The coaches' door (§1162): the zone's, and the tick «Antrenor» — anybody else gets a 404, on every page of the tab (BR-REQ-060-01). */
+/**
+ * The coaches' door (§1162): the zone's, and the tick «Antrenor» — anybody else gets a 404, on every page of the tab (BR-REQ-060-01).
+ * A coach is a colleague who reads members' words, so the team's undertaking is asked here as in the backoffice (§1006, §NNN).
+ */
 export async function openCoachZone(rawLocale: string): ReturnType<typeof openZone> {
   const opened = await openZone(rawLocale);
-  if ("account" in opened && !canCoach(opened.account)) notFound();
+  if ("account" in opened) {
+    if (!canCoach(opened.account)) notFound();
+    await assertTeamAgreementAccepted(opened.account);
+  }
   return opened;
 }
 

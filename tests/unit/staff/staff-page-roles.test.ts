@@ -1,5 +1,5 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StaffUser } from "@/db/schema/staff-users";
 import { STAFF_ROLES, type StaffRole, visibleAdminSections } from "@/modules/staff-identity/domain/roles";
 import en from "../../../messages/en.json";
@@ -18,6 +18,9 @@ let actor: StaffUser;
 let team: StaffUser[];
 /** Each row's state of the team's undertaking (§1006), as `teamAgreementStates` would read it; none unless a test says. */
 let agreements = new Map<string, unknown>();
+/** Whether the club's members sign in at their own door (§1160), and the addresses Zitadel has no account for (§288). */
+let membersAtEntra = false;
+let withoutAccount = new Set<string>();
 
 vi.mock("next-intl/server", async () => {
   const { createTranslator } = await import("next-intl");
@@ -46,10 +49,11 @@ vi.mock("@/modules/content/member-tiers/repository", async (importOriginal) => (
   listAllMemberTiers: async () => [],
 }));
 vi.mock("@/modules/membership/repository", () => ({ listRequests: async () => [] }));
+vi.mock("@/modules/staff-identity/members-sign-in", () => ({ membersSignInByEntra: async () => membersAtEntra }));
 vi.mock("@/modules/staff-identity/zitadel-users", () => ({ isZitadelInviteConfigured: () => false }));
 vi.mock("@/modules/diagnostics/invite-key", () => ({
   checkInviteKey: async () => ({ kind: "inapplicable" }),
-  hasNoAccount: () => false,
+  hasNoAccount: (_accounts: unknown, email: string) => withoutAccount.has(email),
 }));
 // The dialogs' email lines come from the one builder (`confirmWords().mail`), whose own test holds its words.
 vi.mock("@/shared/feedback/confirm-words", () => ({ confirmWords: async () => ({ cancel: "Renunță", mail: () => ({}), line: () => ({ text: "" }) }) }));
@@ -198,6 +202,53 @@ describe("BR-REQ-060-01 the team page, read by an Administrator (§450)", () => 
     for (const form of controls.filter((element) => typeof element.props.action === "function")) expect(form.props.confirm, String(form.props["data-testid"])).toBeTruthy();
     const destructive = controls.filter((element) => (element.props.confirm as { destructive?: boolean } | undefined)?.destructive).map((element) => element.props["data-testid"]);
     expect(destructive).toEqual(expect.arrayContaining(["staff-deactivate-form", "staff-revoke-form"]));
+  });
+});
+
+/**
+ * BR-REQ-060-01, §NNN — a member whose door is Entra (§1160) has no account at Zitadel, and none is missing: the row carries no
+ * mark, the list no advice to remove and add them again (which would delete what they wrote in the members' zone), and no verb that
+ * acts at Zitadel. A colleague without one keeps the mark. Removing anybody says first what goes with the row.
+ */
+describe("BR-REQ-060-01 a member's row once members sign in at Entra (§NNN)", () => {
+  beforeEach(() => {
+    withoutAccount = new Set(["m-MEMBER@dev.test", "m-DEV@dev.test"]);
+  });
+  afterEach(() => {
+    withoutAccount = new Set();
+    membersAtEntra = false;
+  });
+  const formsOf = (page: Awaited<ReturnType<typeof render>>, id: string) => page.controls.get(id)!.filter((element) => typeof element.props.action === "function").map((element) => element.props["data-testid"]);
+  const revokeBody = (page: Awaited<ReturnType<typeof render>>, id: string) => (page.controls.get(id)!.find((element) => element.props["data-testid"] === "staff-revoke-form")!.props.confirm as { body: string }).body;
+
+  it("marks nothing, advises nothing and offers no verb at Zitadel; the invitation again stays", async () => {
+    membersAtEntra = true;
+    const page = await render("ADMIN");
+    expect(chips(page.rows.get("m-MEMBER")!)).not.toContain("staff-no-account");
+    expect(formsOf(page, "m-MEMBER")).toEqual(["staff-role-form", "staff-resend-form", "staff-revoke-form"]);
+    expect(chips(page.rows.get("m-DEV")!)).toContain("staff-no-account");
+    expect(formsOf(page, "m-DEV")).toContain("staff-deactivate-form");
+    expect(page.all.some((element) => element.props["data-testid"] === "staff-no-account-help")).toBe(true);
+    withoutAccount = new Set(["m-MEMBER@dev.test"]);
+    expect((await render("ADMIN")).all.some((element) => element.props["data-testid"] === "staff-no-account-help")).toBe(false);
+  });
+
+  it("before that, a member with no account is marked like anybody, and the way out is the invitation again, not the row's removal first", async () => {
+    const page = await render("ADMIN");
+    expect(chips(page.rows.get("m-MEMBER")!)).toContain("staff-no-account");
+    expect(formsOf(page, "m-MEMBER")).toContain("staff-deactivate-form");
+    for (const [catalogue, resend, revoke] of [[ro, "„Retrimite invitația”", "„Retrage accesul”"], [en, "“Resend the invitation”", "“Revoke access”"]] as const) {
+      const help = catalogue.Admin.staff.noAccountHelp;
+      expect(resend).toContain(catalogue.Admin.staff.resendInvite);
+      expect(help.indexOf(resend)).toBeGreaterThan(-1);
+      expect(help.indexOf(revoke)).toBeGreaterThan(help.indexOf(resend));
+    }
+  });
+
+  it("says what is deleted with the row: a member's zone, and a colleague's part in it", async () => {
+    const page = await render("ADMIN");
+    expect(revokeBody(page, "m-MEMBER")).toBe("m-MEMBER nu mai intră în zona membrilor. Se șterge și tot ce a scris acolo: antrenamentele, cursele și obiectivele; nu se poate reveni.");
+    expect(revokeBody(page, "m-DEV")).toContain("Se șterge și ce a scris în zona membrilor");
   });
 });
 

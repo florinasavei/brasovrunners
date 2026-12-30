@@ -870,7 +870,8 @@ az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions           
 2. The sign-up and sign-in user flow with **Email one-time passcode**, linked to that application.
 3. In the site's settings on Azure (Part 3), the three values: `AUTH_MICROSOFT_ENTRA_ID_ID` (the application id),
    `AUTH_MICROSOFT_ENTRA_ID_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ISSUER`
-   (`https://bvrmembri.ciamlogin.com/<tenant id>/v2.0`). Saving them restarts the site.
+   (`https://<tenant id>.ciamlogin.com/<tenant id>/v2.0` — the id twice, never the tenant's name: that is the `issuer` the
+   tenant's own metadata gives, and Auth.js refuses every sign-in whose issuer differs). Saving them restarts the site.
 
 **Google as a second way in (§1165), once for the tenant:** in the club's Google Cloud project, a consent screen
 (External) and an OAuth client of type Web with Entra's redirect addresses for this tenant; its id and secret go

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { findStaffUserByEmail, insertStaffUser } from "@/modules/staff-identity/repository";
 import { resolveEntraMemberSignIn, resolveZitadelSignIn, staffTokenAt } from "@/modules/staff-identity/auth-callbacks";
+import { sendRequest, withdrawRequest } from "@/modules/membership/service";
 import { signedInAtTheirDoor } from "@/modules/staff-identity/domain/sign-in-door";
 import { membersSignInClause } from "@/modules/staff-identity/members-sign-in";
 import { describesMembersSignIn } from "@/modules/legal-documents/domain/merge-fields";
@@ -43,6 +44,16 @@ describe("BR-REQ-060-01 members' sign-in at Entra (§1160)", () => {
     expect(await resolveEntraMemberSignIn(db, { email: "stranger@example.test" })).toBe(false);
     expect(await resolveEntraMemberSignIn(db, { email: null })).toBe(false);
     expect(await resolveEntraMemberSignIn(db, { email: "ana@example.test" })).toBe(false);
+  });
+
+  it("an address with no row comes in while requests are open; once they are shut, only somebody whose request still waits, to read it and take it back (§NNN)", async () => {
+    expect(await resolveEntraMemberSignIn(db, { email: "nou@example.test" }, { requestsOpen: true })).toBe(true);
+    expect(await resolveEntraMemberSignIn(db, { email: "nou@example.test" })).toBe(false);
+    await sendRequest(db, { email: "Nou@Example.test" }, { displayName: "Nou", about: "", tierId: "", preferredLocale: "ro" }, { open: true, now: NOW });
+    expect(await resolveEntraMemberSignIn(db, { email: "nou@example.test" })).toBe(true);
+    expect(await resolveEntraMemberSignIn(db, { email: "altul@example.test" })).toBe(false);
+    await withdrawRequest(db, { email: "nou@example.test" });
+    expect(await resolveEntraMemberSignIn(db, { email: "nou@example.test" })).toBe(false);
   });
 
   it("Zitadel refuses a member once members sign in at Entra, and admits them before", async () => {

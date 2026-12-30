@@ -5,6 +5,7 @@
 export const TRAINING_OUTCOMES = [
   "joined",
   "left",
+  "erased",
   "logged",
   "created",
   "saved",

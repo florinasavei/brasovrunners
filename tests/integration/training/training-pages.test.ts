@@ -16,9 +16,9 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
  * describes it, the coaches' only for a coach, and each page's door is asked again by the page itself.
  */
 const messages = { ro, en } as const;
-const state = vi.hoisted(() => ({ db: undefined as unknown, cookie: undefined as string | undefined }));
+const state = vi.hoisted(() => ({ db: undefined as unknown, cookie: undefined as string | undefined, path: undefined as string | undefined }));
 vi.mock("next/cache", async () => (await import("../../helpers/next-cache")).fakeNextCache.module);
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined), set() {}, delete() {} }), headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined), set() {}, delete() {} }), headers: async () => new Headers(state.path ? { "x-br-path": state.path } : {}) }));
 vi.mock("next/navigation", async (original) => ({
   ...(await original<typeof import("next/navigation")>()),
   notFound: () => {
@@ -45,10 +45,14 @@ const { default: PlanPage } = await import("@/app/[locale]/members-area/training
 const { default: CoachPage } = await import("@/app/[locale]/members-area/coach/page");
 const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
 const { default: WorkoutPage } = await import("@/app/[locale]/members-area/coach/workout/page");
+const { joinPlanAction, leavePlanAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
 const { createPlan, createWorkout, joinPlan, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
+const { LEGAL_TEMPLATES } = await import("@/modules/legal-documents/templates/catalogue");
+const { setStaffPermission } = await import("@/modules/staff-identity/service");
 const { addRace } = await import("@/modules/member-races/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
 const { addDays, mondayOf } = await import("@/modules/training/domain/week");
+const { findPlan } = await import("@/modules/training/repository");
 
 async function html(node: ReactNode): Promise<string> {
   const provider = createElement(NextIntlClientProvider, { locale: "ro", messages: ro } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
@@ -103,6 +107,7 @@ describe("the training pages (§1162)", () => {
 
   beforeEach(async () => {
     await resetTables(db);
+    state.path = undefined;
     const [c] = await db.insert(staffUsers).values({ email: "coach@example.test", displayName: "Coach Exemplu", role: "ADMIN" }).returning();
     await db.insert(staffUserPermissions).values({ staffUserId: c.id, permission: "training.coach", grantedAt: now });
     const [m] = await db.insert(staffUsers).values({ email: "member@example.test", displayName: "Membru Exemplu", role: "MEMBER" }).returning();
@@ -113,6 +118,7 @@ describe("the training pages (§1162)", () => {
     await setPlanPublished(db, coach, planId, true, now);
   });
 
+  const joining = () => ({ consented: true, coachId: coach.id, noticeDescribes: true });
   const at = (params: object = {}) => ({ params: Promise.resolve({ locale: "ro", ...params }) }) as never;
   const asked = (params: object, query: object) => ({ params: Promise.resolve({ locale: "ro", ...params }), searchParams: Promise.resolve(query) }) as never;
 
@@ -159,7 +165,7 @@ describe("the training pages (§1162)", () => {
     expect(before).toContain("2 × (6 × (400 m + 200 m pauză))");
     expect(before).toContain("4:30–4:45/km");
     expect(before).not.toContain('data-testid="training-log"');
-    await joinPlan(db, member, planId, { consented: true, noticeDescribes: true }, now);
+    await joinPlan(db, member, planId, joining(), now);
     const mine = await html(await TrainingPage(at()));
     expect(mine).toContain('data-testid="training-own-plan"');
     expect(mine).toContain('data-testid="training-log"');
@@ -168,7 +174,7 @@ describe("the training pages (§1162)", () => {
 
   it("the coach's plan shows the seven days and who is worth a word, with the member's line; the member's page never another's", async () => {
     await approve(true);
-    await joinPlan(db, member, planId, { consented: true, noticeDescribes: true }, now);
+    await joinPlan(db, member, planId, joining(), now);
     await writeLog(db, member, workoutId, { outcome: "partly", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
     state.cookie = coach.id;
     const page = await html(await CoachPlanPage(at({ planId })));
@@ -178,6 +184,112 @@ describe("the training pages (§1162)", () => {
     const [other] = await db.insert(staffUsers).values({ email: "other@example.test", displayName: "Other", role: "MEMBER" }).returning();
     state.cookie = other.id;
     expect(await html(await PlanPage(at({ planId })))).not.toContain("genunchiul");
+  });
+
+  /** Where a press or a page sent the reader. */
+  async function sentTo(going: Promise<unknown>): Promise<string> {
+    try {
+      await going;
+    } catch (error) {
+      return ((error as { digest?: string }).digest ?? String(error)).split(";")[2];
+    }
+    throw new Error("expected a redirect");
+  }
+  const press = (action: (form: FormData) => Promise<void>, fields: Record<string, string>) => {
+    const form = new FormData();
+    for (const [name, value] of Object.entries({ uiLocale: "ro", planId, ...fields })) form.set(name, value);
+    return sentTo(action(form));
+  };
+
+  it("a plan hidden since: its member still reads and leaves it, a stranger gets a 404; out of it, they find the press that deletes what they wrote (§NNN)", async () => {
+    await approve(true);
+    await joinPlan(db, member, planId, joining(), now);
+    await writeLog(db, member, workoutId, { outcome: "done", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
+    await setPlanPublished(db, coach, planId, false, now);
+    const [other] = await db.insert(staffUsers).values({ email: "other@example.test", displayName: "Other", role: "MEMBER" }).returning();
+    state.cookie = other.id;
+    await expect(PlanPage(at({ planId }))).rejects.toThrow("NOT_FOUND");
+    state.cookie = member.id;
+    expect(await html(await TrainingPage(at()))).toContain('data-testid="training-own-plan"');
+    const hidden = await html(await PlanPage(at({ planId })));
+    expect(hidden).toContain('data-testid="training-leave"');
+    expect(hidden).toContain("Coach Exemplu nu mai vede ce ai scris. Planul e ascuns acum, deci nu mai poți intra din nou.");
+    expect(hidden).not.toContain('data-testid="training-join"');
+
+    expect(await press(leavePlanAction, {})).toBe(`/ro/zona-membri/antrenamente?training=left#training-outcome`);
+    expect(await html(await TrainingPage(at()))).toContain(`/zona-membri/antrenamente/${planId}`);
+    const left = await html(await PlanPage(at({ planId })));
+    expect(left).toContain("M-a durut genunchiul.");
+    expect(left).toContain('data-testid="training-erase"');
+    expect(left).not.toContain('data-testid="training-log"');
+    expect(await press(leavePlanAction, { erase: "on" })).toContain("training=erased");
+    await expect(PlanPage(at({ planId }))).rejects.toThrow("NOT_FOUND");
+    expect(await html(await TrainingPage(at()))).not.toContain(planId);
+  });
+
+  it("a plan left without a coach: its member is told and writes for themselves; another coach takes it over and reads nobody before they agree (§NNN)", async () => {
+    await approve(true);
+    await joinPlan(db, member, planId, joining(), now);
+    await writeLog(db, member, workoutId, { outcome: "partly", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
+    const [admin, second] = await db
+      .insert(staffUsers)
+      .values([
+        { email: "admin@example.test", displayName: "Admin", role: "SUPERADMIN" },
+        { email: "second@example.test", displayName: "Al Doilea", role: "ADMIN" },
+      ])
+      .returning();
+    await db.insert(staffUserPermissions).values({ staffUserId: second.id, permission: "training.coach", grantedAt: now });
+    await setStaffPermission(db, admin, { targetId: coach.id, permission: "training.coach", on: false, now });
+
+    state.cookie = member.id;
+    const orphan = await html(await PlanPage(at({ planId })));
+    expect(orphan).toContain('data-testid="training-no-coach"');
+    expect(orphan).toContain("Un rând pentru tine (opțional)");
+    expect(orphan).not.toContain("Coach Exemplu");
+    state.cookie = second.id;
+    const free = await html(await CoachPlanPage(at({ planId })));
+    expect(free).toContain('data-testid="training-no-coach"');
+    expect(free).toContain("Grupa (1)");
+    expect(free).not.toMatch(/genunchiul|Membru Exemplu/);
+
+    expect(await press(setPlanPublishedAction, { on: "1" })).toContain("training=published");
+    expect(await html(await CoachPlanPage(at({ planId })))).not.toMatch(/genunchiul|Membru Exemplu/);
+    // The way in names the new coach, says they read what is already there, and stands beside the press that deletes it.
+    state.cookie = member.id;
+    const again = await html(await PlanPage(at({ planId })));
+    expect(again).toContain('data-testid="training-join-already"');
+    expect(again).toContain('data-testid="training-erase"');
+    expect(await press(joinPlanAction, { consent: "on", coachId: coach.id })).toContain("training=consentMissing");
+    expect(await press(joinPlanAction, { consent: "on", coachId: second.id })).toContain("training=joined");
+    state.cookie = second.id;
+    expect(await html(await CoachPlanPage(at({ planId })))).toContain("M-a durut genunchiul.");
+  });
+
+  it("the coach's own page reads nobody's words while the notice in force does not describe the plans (BR-REQ-053-01)", async () => {
+    await approve(false);
+    await joinPlan(db, member, planId, joining(), now);
+    await writeLog(db, member, workoutId, { outcome: "done", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
+    state.cookie = coach.id;
+    expect(await html(await CoachPlanPage(at({ planId })))).not.toContain("genunchiul");
+  });
+
+  it("a coach who owes the team's undertaking is sent to it from the tab, and a press does nothing until they accept (§1006, §NNN)", async () => {
+    await approve(true);
+    const [colleague] = await db.insert(staffUsers).values({ email: "volunteer@example.test", displayName: "Voluntar", role: "CONTRIBUTOR" }).returning();
+    await db.insert(staffUserPermissions).values({ staffUserId: colleague.id, permission: "training.coach", grantedAt: now });
+    const mine = await createPlan(db, { ...coach, id: colleague.id }, { titleRo: "Al meu", titleEn: "Mine", descriptionRo: "", descriptionEn: "", startsOn: monday, weeks: "3" }, now);
+    const translations = (["ro", "en"] as const).map((locale) => ({ locale, ...LEGAL_TEMPLATES.STAFF_DATA_AGREEMENT[locale] }));
+    await insertLegalDocumentVersion(db, { key: "STAFF_DATA_AGREEMENT", version: 1, effectiveAt: new Date(now.getTime() - 86_400_000), isApproved: true, contentSha256: computeContentHash(translations), translations, now });
+    state.cookie = colleague.id;
+    state.path = "/ro/zona-membri/antrenor";
+    expect(await sentTo(CoachPage(at()))).toBe("/ro/admin/acord?returnTo=%2Fro%2Fzona-membri%2Fantrenor");
+    // Their own zone, as a member's, asks nothing.
+    expect(await html(await TrainingPage(at()))).toContain("/ro/zona-membri/antrenor");
+    expect(await press(setPlanPublishedAction, { planId: mine, on: "1" })).toBe("/ro/zona-membri/antrenor");
+    expect(await findPlan(db, mine)).toMatchObject({ publishedAt: null });
+    // An Administrator is never asked.
+    state.cookie = coach.id;
+    expect(await html(await CoachPage(at()))).toContain("Primul semimaraton");
   });
 
   const ON_RUN = { kind: "intervals", titleRo: "Intervale", titleEn: "Intervals", noteRo: "", noteEn: "", steps: INTERVALS, plannedKm: "", plannedMinutes: "" };
@@ -210,7 +322,7 @@ describe("the training pages (§1162)", () => {
 
   it("a member's own race stands on its day of the plan, for them alone", async () => {
     await approve(true);
-    await joinPlan(db, member, planId, { consented: true, noticeDescribes: true }, now);
+    await joinPlan(db, member, planId, joining(), now);
     await addRace(db, member, { name: "Crosul Exemplu", raceOn: addDays(monday, 12), place: "", km: "10", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false }, { club: null, noticeDescribes: true, now });
     state.cookie = member.id;
     expect(await html(await PlanPage(asked({ planId }, { week: "1" })))).not.toContain("Crosul Exemplu");

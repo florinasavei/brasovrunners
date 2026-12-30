@@ -173,6 +173,9 @@ export default async function StaffPage({ params, searchParams }: Props) {
    * accounts, and then nothing below claims anything about anybody.
    */
   const accounts = await checkInviteKey({ authMode: env.STAFF_AUTH_MODE, readerEmail: actor.email });
+  // A member who signs in at Entra (§1160) has no account at Zitadel, and none is missing (§NNN): no mark, no advice, nothing there to switch off.
+  const atMembersDoor = (member: Pick<StaffRow, "role">) => membersAtEntra && !isBackofficeRole(member.role);
+  const lacksAccount = (member: StaffRow) => !atMembersDoor(member) && hasNoAccount(accounts, member.email);
   // Whose newest invitation email was refused (§671): one read of the window's invitations, for the rows' mark.
   const invitationRefusals = await refusedInvitations(getDb(), new Date());
   /**
@@ -277,7 +280,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
         {coach && <StatusChip glyph="timeline" color="primary" variant="outlined" label={t("staff.permissions.chipCoach")} testId="staff-permission-coach" />}
         {own && <StatusChip glyph="self" color="primary" variant="outlined" label={t("staff.you")} testId="staff-you" />}
         {member.firstSignedInAt === null && <StatusChip glyph="planned" variant="outlined" label={t("staff.pending")} testId="staff-pending" />}
-        {hasNoAccount(accounts, member.email) && <StatusChip glyph="noAccount" color="warning" label={t("staff.noAccount")} testId="staff-no-account" />}
+        {lacksAccount(member) && <StatusChip glyph="noAccount" color="warning" label={t("staff.noAccount")} testId="staff-no-account" />}
         {refusedFor && (
           <StatusChip glyph="failed" color="error" variant="outlined" label={t("staff.invitationRefused", { label: causeLabel(refusedFor, locale) })} testId="staff-invitation-refused" />
         )}
@@ -427,7 +430,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
                         to: { name: member.displayName, address: member.email },
                         // The service's own choice (`invitationMessageType`): a backoffice role's invitation, or a member's.
                         type: isBackofficeRole(member.role) ? "STAFF_INVITATION" : "MEMBER_INVITATION",
-                        also: invitesSend && !(membersAtEntra && !isBackofficeRole(member.role)) ? [words.line("zitadel")] : [],
+                        also: invitesSend && !atMembersDoor(member) ? [words.line("zitadel")] : [],
                       }),
                       confirmLabel: t("staff.resendInvite"),
                       cancelLabel: words.cancel,
@@ -450,20 +453,23 @@ export default async function StaffPage({ params, searchParams }: Props) {
                   <GlyphSubmitButton label={t("staff.passwordReset")} pendingLabel={t("staff.passwordResetPending")} icon="resend" variant="outlined" />
                 </ActionForm>
               )}
-              <ActionForm
-                action={setStaffAccountActiveAction}
-                confirm={{ title: t("staff.deactivateAccountTitle"), body: t("staff.deactivateAccountBody", { name: member.displayName }), confirmLabel: t("staff.deactivateAccount"), cancelLabel: words.cancel, destructive: true }}
-                data-testid="staff-deactivate-form"
-              >
-                {address}
-                <input type="hidden" name="active" value="0" />
-                <GlyphSubmitButton label={t("staff.deactivateAccount")} pendingLabel={t("staff.deactivateAccountPending")} icon="revoke" variant="outlined" color="warning" />
-              </ActionForm>
+              {!atMembersDoor(member) && (
+                <ActionForm
+                  action={setStaffAccountActiveAction}
+                  confirm={{ title: t("staff.deactivateAccountTitle"), body: t("staff.deactivateAccountBody", { name: member.displayName }), confirmLabel: t("staff.deactivateAccount"), cancelLabel: words.cancel, destructive: true }}
+                  data-testid="staff-deactivate-form"
+                >
+                  {address}
+                  <input type="hidden" name="active" value="0" />
+                  <GlyphSubmitButton label={t("staff.deactivateAccount")} pendingLabel={t("staff.deactivateAccountPending")} icon="revoke" variant="outlined" color="warning" />
+                </ActionForm>
+              )}
             </Stack>
 
+            {/* What is lost with the row is said before the press (§NNN): a member loses the zone, and everybody what they wrote in it. */}
             <ActionForm
               action={revokeStaffAction}
-              confirm={{ title: t("staff.revokeTitle"), body: t("staff.revokeBody", { name: member.displayName }), confirmLabel: t("staff.revoke"), cancelLabel: words.cancel, destructive: true }}
+              confirm={{ title: t("staff.revokeTitle"), body: t(isBackofficeRole(member.role) ? "staff.revokeBody" : "staff.revokeMemberBody", { name: member.displayName }), confirmLabel: t("staff.revoke"), cancelLabel: words.cancel, destructive: true }}
               data-testid="staff-revoke-form"
             >
               {ids}
@@ -582,7 +588,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
 
         {/* What the mark means and what to do about it, once, under the list: a mark with no
             remedy beside it is a worry, not a fact (§288). */}
-        {staff.some((member) => hasNoAccount(accounts, member.email)) && (
+        {staff.some(lacksAccount) && (
           <Typography variant="body2" color="text.secondary" data-testid="staff-no-account-help">
             {t("staff.noAccountHelp")}
           </Typography>
@@ -627,7 +633,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
             ...words.mail({
               to: { name: "{displayName}", address: "{email}" },
               type: kind === "MEMBER" ? "MEMBER_INVITATION" : "STAFF_INVITATION",
-              also: invitesSend ? [words.line("zitadel")] : [],
+              also: invitesSend && !(kind === "MEMBER" && membersAtEntra) ? [words.line("zitadel")] : [],
               // «Adaugă fără invitație» (slice 4, §976): the person is added and told nothing — Zitadel is not asked either.
               optOut: { sendLabel: t.raw("staff.inviteSendButton") as string, skipLabel: t.raw("staff.inviteSkipButton") as string },
             }),
@@ -742,7 +748,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
             ...words.mail({
               to: { upToLinesOf: "members", audience: "memberAddresses" },
               type: "MEMBER_INVITATION",
-              also: invitesSend ? [words.line("zitadelEach"), words.line("zitadelAgain")] : [],
+              also: invitesSend && !membersAtEntra ? [words.line("zitadelEach"), words.line("zitadelAgain")] : [],
               // «Adaugă membrii fără invitații» (slice 4, §976): the members are added and nobody is written to.
               optOut: { sendLabel: t.raw("staff.membersSendButton") as string, skipLabel: t.raw("staff.membersSkipButton") as string },
             }),

@@ -150,6 +150,21 @@ describe("the members' races (§1162)", () => {
     expect(await listShownRaces(db, "ro", inDays(0))).toMatchObject([{ name: "Crosul clubului", slug: null, cancelled: false }]);
   });
 
+  it("a race of the club's says no more than its own page: the place in the reader's language, none while it is to be announced, and never a provisional day (§NNN)", async () => {
+    const club = await clubRace();
+    await addRace(db, ana, typed({ shown: true }), { ...own, club });
+    await db.update(eventTranslations).set({ locationName: "Under Mount Tâmpa" }).where(and(eq(eventTranslations.eventId, club.id), eq(eventTranslations.locale, "en")));
+    expect(await listOwnRaces(db, ana.id, "en")).toMatchObject([{ place: "Under Mount Tâmpa" }]);
+    expect(await listOwnRaces(db, ana.id, "ro")).toMatchObject([{ place: "Sub Tâmpa" }]);
+    // The place taken back: nothing of it, not even the copy from when it was announced.
+    await db.update(events).set({ locationToBeAnnounced: true, locationName: "Locul secret" }).where(eq(events.id, club.id));
+    // The day taken back and a provisional one typed: the zone keeps the day the member wrote the race down with.
+    await db.update(events).set({ dateToBeAnnounced: true, startsAt: new Date(`${inDays(45)}T08:00:00Z`) }).where(eq(events.id, club.id));
+    for (const races of [await listOwnRaces(db, ana.id, "ro"), await listShownRaces(db, "ro", inDays(0))]) expect(races).toMatchObject([{ place: null, raceOn: inDays(30) }]);
+    await db.update(events).set({ dateToBeAnnounced: false, locationToBeAnnounced: false }).where(eq(events.id, club.id));
+    expect(await listShownRaces(db, "ro", inDays(0))).toMatchObject([{ place: "Locul secret", raceOn: inDays(45) }]);
+  });
+
   it("a plan's coach reads beside a person the next race they show to everybody, and nothing of one they keep to themselves", async () => {
     await approve(true);
     const [row] = await db.insert(staffUsers).values({ email: "coach@example.test", displayName: "Coach Exemplu", role: "ADMIN" }).returning();
@@ -157,7 +172,7 @@ describe("the members' races (§1162)", () => {
     const coach = { id: row.id, role: "ADMIN" as const, permissions: new Set(["training.coach"] as const) };
     const planId = await createPlan(db, coach, { titleRo: "Plan", titleEn: "Plan", descriptionRo: "", descriptionEn: "", startsOn: inDays(0), weeks: "4" }, now);
     await setPlanPublished(db, coach, planId, true, now);
-    await joinPlan(db, ana, planId, { consented: true, noticeDescribes: true }, now);
+    await joinPlan(db, ana, planId, { consented: true, coachId: coach.id, noticeDescribes: true }, now);
     await addRace(db, ana, typed({ name: "Cursa Tainuita", raceOn: inDays(20) }), own);
     await addRace(db, ana, typed({ shown: true, goalTime: "1:55" }), own);
     state.cookie = row.id;

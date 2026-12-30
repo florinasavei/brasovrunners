@@ -26,6 +26,7 @@ import { routing } from "@/i18n/routing";
 import { recordAuditEvent } from "@/modules/audit/repository";
 import { seriesKey as seriesKeyOf } from "@/modules/events/domain/series";
 import { revalidatePublicContent } from "@/modules/public-cache/cache";
+import { type MembersZoneData, membersZoneDataOf, membersZoneRows } from "@/modules/membership/person-data";
 import { canonicalizeEmail } from "@/modules/participants/domain/canonical-email";
 import { parseClubMember } from "@/modules/rsvp/domain/public-member";
 import { roleLabel } from "@/modules/volunteers/domain/volunteer";
@@ -48,7 +49,7 @@ import { sweepLapsedInvitationsOfEvent, withdrawInvitationByStaff } from "./serv
  * versions (they are columns of the registration), the messages by type, date and status and what
  * the provider reported of each (delivered, refused, why — never its words), the
  * addresses left for an announcement, the lines of «Lista internă de așteptare» and the personal invitations to an event (§876),
- * and the audit rows about the person or their registrations.
+ * the account and what the members' zone keeps of theirs (§NNN), and the audit rows about the person or their registrations.
  *
  * Administrator only (`canManageRegistrations`): it is the whole of a person on one screen, the
  * health note included, and the Organizer's reading of the list (§289) was never that.
@@ -398,6 +399,11 @@ export type PersonData = {
     expiredAt: Date | null;
     createdAt: Date;
   }>;
+  /**
+   * The account and the members' zone (§NNN; art. 15 GDPR). What the person wrote at a workout is their coach's alone to read: the
+   * page counts it and never draws it, and the file — the copy the person asked for — carries it whole.
+   */
+  membersZone: MembersZoneData;
   auditTrail: Array<{ action: string; entityType: string; entityId: string | null; createdAt: Date; actorName: string | null; metadata: unknown }>;
 };
 
@@ -843,6 +849,8 @@ async function collectPersonData<T extends Record<string, unknown>>(
     eventTitle: rows.find((row) => row.registration.id === ask.registrationId)?.eventTitle ?? null,
   }));
 
+  const membersZone = await membersZoneDataOf(db, canonicalEmail);
+
   const aboutThePerson = [
     ...(participant ? [eq(auditLogs.participantId, participant.id)] : []),
     ...(registrationIds.length > 0 ? [and(eq(auditLogs.entityType, "registration"), inArray(auditLogs.entityId, registrationIds))] : []),
@@ -888,6 +896,7 @@ async function collectPersonData<T extends Record<string, unknown>>(
     reconfirmations,
     reserveEntries,
     eventInvitations: invitationsHeld,
+    membersZone,
     auditTrail,
   };
 }
@@ -1206,6 +1215,7 @@ export async function exportPersonData<T extends Record<string, unknown>>(
       reconfirmations: data.reconfirmations.length,
       reserveEntries: data.reserveEntries.length,
       eventInvitations: data.eventInvitations.length,
+      membersZone: membersZoneRows(data.membersZone),
       auditRows: data.auditTrail.length,
     },
     now,
