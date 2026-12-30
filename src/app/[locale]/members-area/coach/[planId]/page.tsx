@@ -56,7 +56,10 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   const [t, tZone, parts, plan] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), findPlan(db, planId)]);
   // Another coach's plan is not this coach's page: its group's words are theirs alone.
   if (!plan || (plan.coachStaffUserId !== null && plan.coachStaffUserId !== account.id)) notFound();
-  const [workouts, group] = await Promise.all([listWorkoutsOfPlan(db, plan.id), listGroup(db, plan.id)]);
+  // One left without a coach is there to be taken over, and says nothing of the people in it: they agreed to somebody else (§1167).
+  // Nor does one's own while the notice in force does not describe the plans.
+  const leads = plan.coachStaffUserId === account.id;
+  const [workouts, group] = await Promise.all([listWorkoutsOfPlan(db, plan.id), leads && parts.training ? listGroup(db, plan.id) : []]);
   const today = dayKey(now, CLUB_TIME_ZONE);
   // The next race each of them ticked to show to everybody in the zone (§1162) — a coach reads no other.
   const [tRaces, coming] = await Promise.all([getTranslations("Races"), parts.races ? listShownRaces(db, locale, today, group.map((member) => member.id)) : []]);
@@ -147,9 +150,15 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
       </Box>
       <Box component="section" id="group" aria-labelledby="group-title" sx={{ ...SECTION_SX, scrollMarginTop: 16 }}>
         <Typography id="group-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
-          {t("group.title", { count: group.length })}
+          {t("group.title", { count: plan.members })}
         </Typography>
-        <GroupWeek planId={plan.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} races={races} today={today} locale={locale} t={t} />
+        {leads ? (
+          <GroupWeek planId={plan.id} readerId={account.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} races={races} today={today} locale={locale} t={t} />
+        ) : (
+          <Typography variant="body2" data-testid="training-no-coach">
+            {t("group.noCoach")}
+          </Typography>
+        )}
       </Box>
       <Box sx={{ ...SECTION_SX, display: "grid", gap: 1 }}>
         <Box component="details" sx={PUBLIC_FOLD_SX}>
@@ -179,8 +188,8 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
           </Typography>
           <Box component="form" action={deletePlanAction} sx={{ display: "grid", gap: 1, py: 1 }}>
             {hidden}
-            <Typography variant="body2">{t(group.length > 0 ? "delete.hasPeople" : "delete.help")}</Typography>
-            {group.length === 0 && (
+            <Typography variant="body2">{t(plan.members > 0 ? "delete.hasPeople" : "delete.help")}</Typography>
+            {plan.members === 0 && (
               <Box>
                 <SubmitButton label={t("delete.action")} pendingLabel={t("saving")} variant="outlined" color="error" size="medium">
                   <DeleteIcon />

@@ -4309,7 +4309,9 @@
       "deactivateAccountTitle": "Deactivate the account?",
       "deactivateAccountBody": "{name}'s account is switched off at the provider: they cannot sign in anywhere. The row in Echipa stays.",
       "revokeTitle": "Take the access away?",
-      "revokeBody": "{name} can no longer open the backoffice. The provider account stays — deactivate it separately if they are leaving the club.",
+      "revokeBody": "{name} can no longer open the backoffice. What they wrote in the members' area, workouts and races, is deleted too. The provider account stays — deactivate it separately if they are leaving the club.",
+      "revokeMemberBody": "{name} can no longer open the members' area. Everything they wrote there is deleted too: workouts, races and goals. This cannot be undone.",
+      "revokeProviderStays": "The sign-in account stays: press “Deactivate the account” first.",
       "roleHelp": "Each role can do what the one below it can, plus what it says here. Volunteers see race day (the desk and «Timing»).",
       "roles": {
         "CONTRIBUTOR": "the desk: scans, checks people in, confirms on paper, gives a free place, types a number, signs up for the raffle; «Timing»: records finishes, undoes their own press. That is all.",
@@ -4333,7 +4335,7 @@
       "accountFailed": "The identity provider refused ({reason}).",
       "noAccount": "No sign-in account",
       "invitationRefused": "Invitation rejected: {label}",
-      "noAccountHelp": "“No sign-in account”: the person is on the list but cannot sign in. The fix: open their row → “Revoke access”, then “Add” again with the same address.",
+      "noAccountHelp": "“No sign-in account”: the person cannot sign in. Open their row → “Resend the invitation”, which makes the account. If the button is missing: “Revoke access”, then “Add” them again.",
       "accountsBlind": "Could not check who has an account: the Zitadel key sees only {seen} accounts, so it lacks the “Org User Manager” role. See Tasks → Club → “The invitation key”.",
       "accountsUnchecked": "Could not check who has a sign-in account — Zitadel answered: {reason}. The rows below say nothing about accounts until a check succeeds; reload the page in a few minutes.",
       "inviteKeyMissing": "Sign-in accounts cannot be created: the Zitadel key (ZITADEL_MANAGEMENT_PAT) is missing. Until it is set, create the account in the Zitadel console, with exactly the address in the list.",
@@ -4386,7 +4388,7 @@
         "coachGrantBody": "{name} will be able to write training plans in the members' area and will read what the members who join their plans write. Their role stays the same.",
         "coachGrant": "Make them a coach",
         "coachRevokeTitle": "No longer a coach?",
-        "coachRevokeBody": "{name} no longer sees the “Coach” tab, nor what members write. Their plans stay.",
+        "coachRevokeBody": "{name} no longer sees the “Coach” tab, nor what members write. Their plans are hidden; another coach can take them over.",
         "coachRevoke": "No longer a coach"
       },
       "teamAgreement": {
@@ -5254,7 +5256,7 @@
             "Not “Role Assignments”: that page grants roles inside a project and does not help create users.",
             "If Zitadel answered 401 or the token was revoked: on the service account → Personal Access Tokens → New, then the new token as ZITADEL_MANAGEMENT_PAT on both apps in Azure.",
             "Check: reload this page; the row turns green when the key finds your account.",
-            "Then, on Echipa, for every colleague marked “No sign-in account”: open their row → “Revoke access”, then “Add” again with the same address."
+            "Then, on Staff, for every colleague marked “No sign-in account”: open their row → “Resend the invitation”, which makes the account."
           ],
           "howUnreachable": [
             "Reload the page in a few minutes: the check runs on every open, with one search in Zitadel.",
@@ -8192,7 +8194,7 @@
       "expired": "The lookup expired (after {minutes} minutes). Type the address again.",
       "audited": "Opening this page is recorded in the audit trail, for every registration shown.",
       "canonical": "Canonical form: {email}",
-      "notFound": "No registration, no message and no “Tell me” request for this address.",
+      "notFound": "No registration, no message, no “Tell me” request and no account for this address.",
       "downloadJson": "Download JSON",
       "participant": "Participant",
       "registrations": "Registrations ({count})",
@@ -8258,7 +8260,13 @@
       "raffleEntries": "Raffle sign-ups ({count})",
       "raffleEntry": "{event} · {method} · {when} · the rules, version {version}",
       "raffleTyped": "name typed: {name}",
-      "raffleRecorded": "recorded by {role}"
+      "raffleRecorded": "recorded by {role}",
+      "membersZone": "The account and the members' area",
+      "membersAccount": "Account: {name} · {email} · {role}",
+      "membersAdded": "added {when}",
+      "membersRequest": "Membership request, {when}: {name} · {email}",
+      "membersKept": "In the members' area: plans ({plans}), workouts ({workouts}), races ({races}), orders ({orders}).",
+      "membersWords": "What they wrote at workouts and races is only in the JSON file, for the person's own request. It is deleted with the account, from “Staff” → “Revoke access”; orders stay, without an address."
     },
     "desk": {
       "title": "Number pickup desk",
@@ -17423,6 +17431,8 @@
     "zoneAway": "The site's database is resting right now. Come back in a few minutes.",
     "signOut": "Sign out",
     "signOutPending": "Signing out…",
+    "signOutToTeam": "Sign out, then in as staff",
+    "coachTeamDoor": "As a coach you read what members write, so you first accept the team's undertaking. You are signed in as a member now: sign out and sign in on the staff page. If you have no account there, ask an administrator for the invitation.",
     "upcomingTitle": "Recurring runs",
     "upcomingWeek": "This week.",
     "upcomingNext": "No more runs this week. Coming up:",
@@ -17804,14 +17814,20 @@
     },
     "join": {
       "seen": "{coach} sees what you write at each workout: whether you did it, how many kilometres, how it felt and your line. Other members see nothing. Once you leave the plan, {coach} no longer sees it either.",
+      "already": "{coach} also sees what you already wrote in this plan. If you would rather not, delete it first, below.",
       "consent": "I agree that {coach} may read what I write, including anything I write about my health.",
       "action": "I want this plan"
     },
     "leave": {
       "fold": "Leave the plan",
-      "help": "{coach} no longer sees what you wrote. You can join again any time.",
+      "unseen": "{coach} no longer sees what you wrote.",
+      "again": "You can join again any time.",
+      "noReturn": "The plan is hidden now, so you cannot join again.",
       "erase": "Also delete everything I wrote in this plan",
-      "action": "Leave the plan"
+      "action": "Leave the plan",
+      "eraseFold": "Delete what I wrote in this plan",
+      "eraseHelp": "You are no longer in the plan, so only you see what you wrote. Once deleted, it cannot be brought back.",
+      "eraseAction": "Delete everything I wrote"
     },
     "log": {
       "title": "How was it?",
@@ -17831,11 +17847,13 @@
         "5": "Very hard"
       },
       "note": "A line for {coach} (optional)",
+      "noteOwn": "A line for yourself (optional)",
       "save": "Save"
     },
     "outcome": {
       "joined": "You are in the plan. Enjoy the running!",
       "left": "You left the plan.",
+      "erased": "Everything you wrote in the plan is deleted.",
       "logged": "Saved.",
       "created": "The plan is made. Add the workouts, then press “Show it to members”.",
       "saved": "The plan is saved.",
@@ -17857,6 +17875,7 @@
     "myPlansEmpty": "No plan yet. Make the first one below.",
     "newPlan": "New plan",
     "noCoach": "no coach",
+    "noCoachNow": "The plan has no coach right now. Only you see what you write.",
     "open": "Open",
     "shown": "Members see it",
     "draft": "Draft",
@@ -17935,6 +17954,7 @@
       "empty": "Nobody in the plan yet.",
       "nothing": "Wrote nothing this week.",
       "attention": "A word?",
+      "noCoach": "This plan has no coach. When you save it or show it, it becomes yours. Whoever is in it joins again and agrees to you reading; until then you do not see what they wrote.",
       "reply": "Reply",
       "replied": "You replied: {reply}",
       "replyLabel": "A line for {name}",

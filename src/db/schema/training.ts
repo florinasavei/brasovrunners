@@ -16,7 +16,7 @@ export const trainingPlans = pgTable(
   "training_plans",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    /** Who leads it and alone changes it; null once that account is gone — any coach may then take it over. */
+    /** Who leads it and alone changes it; null once they coach no more (`releasePlansOf`) — any coach may then take it over, and reads nobody in it before they join again. */
     coachStaffUserId: uuid("coach_staff_user_id").references(() => staffUsers.id, { onDelete: "set null" }),
     titleRo: text("title_ro").notNull(),
     titleEn: text("title_en").notNull(),

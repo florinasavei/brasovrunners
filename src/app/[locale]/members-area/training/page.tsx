@@ -13,7 +13,7 @@ import { dayKey } from "@/modules/events/domain/calendar";
 import { listOwnRaces } from "@/modules/member-races/repository";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { planPhase, weekOfPlan } from "@/modules/training/domain/week";
-import { activePlanIdsOf, listOwnLogs, listPublishedPlans, listWorkoutsOfPlan, type PlanCard } from "@/modules/training/repository";
+import { activePlanIdsOf, coachOf, listOwnLogs, listPlansForMember, listWorkoutsOfPlan, type PlanCard } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import PlanWeek, { weekTotalWords } from "@/modules/training/ui/PlanWeek";
 import { formatCalendarDay } from "@/i18n/dates";
@@ -35,7 +35,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 async function plansOrAway(personId: string, locale: Locale, today: string) {
   try {
     const db = getDb();
-    const [plans, mine, races] = await Promise.all([listPublishedPlans(db), activePlanIdsOf(db, personId), listOwnRaces(db, personId, locale)]);
+    const [plans, mine, races] = await Promise.all([listPlansForMember(db, personId), activePlanIdsOf(db, personId), listOwnRaces(db, personId, locale)]);
     const own = await Promise.all(
       plans
         .filter((plan) => mine.has(plan.id))
@@ -44,7 +44,7 @@ async function plansOrAway(personId: string, locale: Locale, today: string) {
           return { plan, workouts, logs, week: weekOfPlan(plan.startsOn, plan.weeks, today) };
         }),
     );
-    return { own, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && planPhase(plan.startsOn, plan.weeks, today) !== "ended") };
+    return { own, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -54,7 +54,8 @@ async function plansOrAway(personId: string, locale: Locale, today: string) {
 
 /**
  * «Antrenamente» in the members' zone (§1162): the plans this member is in, each opened on the current week, then the ones
- * they can take. Drawn only while the privacy notice in force describes the plans (`parts.training`, BR-REQ-053-01).
+ * they can take — and the ones they left with words in them, ended or hidden since: only there can they delete them (§1167).
+ * Drawn only while the privacy notice in force describes the plans (`parts.training`, BR-REQ-053-01).
  */
 export default async function TrainingPage({ params, searchParams }: Props) {
   const opened = await openZone((await params).locale);
@@ -82,7 +83,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
                 {[t("week", { week: week + 1, weeks: plan.weeks }), weekDates(plan.startsOn, week, locale), weekTotalWords(workouts.filter((workout) => Math.floor((workout.day ?? -7) / 7) === week), logs, locale, t)].filter(Boolean).join(" · ")}
               </Typography>
-              <PlanWeek startsOn={plan.startsOn} week={week} workouts={workouts} logs={logs} races={parts.races ? found.races : []} member={{ planId: plan.id, coachName: plan.coachName ?? t("coach") }} today={today} locale={locale} t={t} />
+              <PlanWeek startsOn={plan.startsOn} week={week} workouts={workouts} logs={logs} races={parts.races ? found.races : []} member={{ planId: plan.id, coach: coachOf(plan) }} today={today} locale={locale} t={t} />
               <PlanLink plan={plan} label={t("wholePlan")} />
             </Box>
           ))}

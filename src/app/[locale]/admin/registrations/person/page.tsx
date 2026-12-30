@@ -12,6 +12,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname, Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { membersZoneRows } from "@/modules/membership/person-data";
 import { openPersonLookup, PERSON_LOOKUP_MINUTES, viewPersonData } from "@/modules/registrations/person-data";
 import { canManageRegistrations } from "@/modules/staff-identity/domain/roles";
 import { STAFF_ROLE_LABEL } from "@/modules/staff-identity/domain/staff-labels";
@@ -144,7 +145,7 @@ export default async function PersonDataPage({ params, searchParams }: Props) {
             </GlyphButton>
           </Stack>
 
-          {!data.participant && data.announcementRequests.length === 0 && data.rsvpAnswers.length === 0 && data.askRefusals.length === 0 && data.rememberedBrowsers.length === 0 && data.volunteerOffers.length === 0 && data.volunteerInvitations.length === 0 && data.groupRunDeclarations.length === 0 && data.reserveEntries.length === 0 && data.eventInvitations.length === 0 ? (
+          {!data.participant && data.messages.length === 0 && data.announcementRequests.length === 0 && data.rsvpAnswers.length === 0 && data.askRefusals.length === 0 && data.rememberedBrowsers.length === 0 && data.volunteerOffers.length === 0 && data.volunteerInvitations.length === 0 && data.groupRunDeclarations.length === 0 && data.reserveEntries.length === 0 && data.eventInvitations.length === 0 && membersZoneRows(data.membersZone) === 0 ? (
             <Alert severity="info">{t("person.notFound")}</Alert>
           ) : (
             <>
@@ -624,6 +625,52 @@ export default async function PersonDataPage({ params, searchParams }: Props) {
                         {fields(result)}
                       </Box>
                     ))}
+                  </Stack>
+                )}
+              </Box>
+              <Divider />
+              {/*
+                The account and the members' zone (§1167; art. 15 GDPR): who they are on «Echipa», a membership request still waiting, and how
+                much the zone keeps. What they wrote is counted, never drawn — the approved notice says their plan's coach alone reads it —
+                and is whole in the JSON, the copy the person asked for.
+              */}
+              <Box component="section" data-testid="person-members-zone">
+                <Typography variant="h3" sx={{ ...HEADING_SX[3], mb: 1 }}>
+                  {t("person.membersZone")}
+                </Typography>
+                {membersZoneRows(data.membersZone) === 0 ? (
+                  <Typography variant="body2">{t("person.none")}</Typography>
+                ) : (
+                  <Stack spacing={0.5}>
+                    {data.membersZone.accounts.map((account) => (
+                      <Typography key={account.email} variant="body2" sx={{ overflowWrap: "anywhere" }} data-testid="person-account">
+                        {[
+                          t("person.membersAccount", { name: account.displayName, email: account.email, role: STAFF_ROLE_LABEL[account.role] }),
+                          ...(account.tier ? [account.tier] : []),
+                          t("person.membersAdded", { when: inline(account.invitedAt) }),
+                        ].join(" · ")}
+                      </Typography>
+                    ))}
+                    {data.membersZone.requests.map((request) => (
+                      <Typography key={request.email} variant="body2" sx={{ overflowWrap: "anywhere" }} data-testid="person-membership-request">
+                        {[t("person.membersRequest", { name: request.displayName, email: request.email, when: inline(request.createdAt) }), ...(request.about ? [request.about] : [])].join(" · ")}
+                      </Typography>
+                    ))}
+                    {data.membersZone.accounts.length > 0 && (
+                      <>
+                        <Typography variant="body2" data-testid="person-members-kept">
+                          {t("person.membersKept", {
+                            plans: data.membersZone.plans.length,
+                            workouts: data.membersZone.workouts.length,
+                            races: data.membersZone.races.length,
+                            orders: data.membersZone.orders.length,
+                          })}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {t("person.membersWords")}
+                        </Typography>
+                      </>
+                    )}
                   </Stack>
                 )}
               </Box>

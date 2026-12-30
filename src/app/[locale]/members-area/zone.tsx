@@ -18,7 +18,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { canCoach, canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
-import { getCurrentAccount, getCurrentApplicant } from "@/modules/staff-identity/session";
+import { assertTeamAgreementAccepted, getCurrentAccount, getCurrentApplicant, getCurrentStaffUser, teamAgreementOwedFor } from "@/modules/staff-identity/session";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { findMemberTier, type TierView, tierViewOf } from "@/modules/content/member-tiers/repository";
 import TierBadge from "@/modules/content/member-tiers/ui/TierBadge";
@@ -90,10 +90,19 @@ export async function openZone(rawLocale: string): Promise<{ locale: Locale; acc
   return { locale, account };
 }
 
-/** The coaches' door (§1162): the zone's, and the tick «Antrenor» — anybody else gets a 404, on every page of the tab (BR-REQ-060-01). */
+/**
+ * The coaches' door (§1162): the zone's, and the tick «Antrenor» — anybody else gets a 404, on every page of the tab (BR-REQ-060-01).
+ * A coach is a colleague who reads members' words, so the team's undertaking is asked here as in the backoffice (§1006, §1167). It is
+ * accepted in the backoffice, which a session from the members' door does not open (§1160): sent there, that coach came straight back
+ * to «Alergări» with no word, so the tab itself says where to sign in (§1167).
+ */
 export async function openCoachZone(rawLocale: string): ReturnType<typeof openZone> {
   const opened = await openZone(rawLocale);
-  if ("account" in opened && !canCoach(opened.account)) notFound();
+  if (!("account" in opened)) return opened;
+  const { locale, account } = opened;
+  if (!canCoach(account)) notFound();
+  if ((await teamAgreementOwedFor(account)) && !(await getCurrentStaffUser())) return { locale, resting: <TeamDoorFirst locale={locale} account={account} /> };
+  await assertTeamAgreementAccepted(account);
   return opened;
 }
 
@@ -224,18 +233,33 @@ export default function ZoneFrame({
   );
 }
 
-/** The sign-out, landing on «Beneficiile membrilor» rather than the team's door (§524). */
-function SignOut({ locale, t }: { locale: Locale; t: MembersWords }) {
+/** The sign-out, landing on «Beneficiile membrilor» rather than the team's door (§524) — on that door for a coach who must sign in there (`toTeam`). */
+function SignOut({ locale, t, toTeam = false }: { locale: Locale; t: MembersWords; toTeam?: boolean }) {
   return (
     <form action={signOutAction}>
       <input type="hidden" name="uiLocale" value={locale} />
-      <input type="hidden" name="from" value="members" />
-      <Box data-testid="members-sign-out" sx={{ display: "inline-block" }}>
-        <SubmitButton label={t("signOut")} pendingLabel={t("signOutPending")} variant="text" size="medium">
+      {!toTeam && <input type="hidden" name="from" value="members" />}
+      <Box data-testid={toTeam ? "members-sign-out-to-team" : "members-sign-out"} sx={{ display: "inline-block" }}>
+        <SubmitButton label={t(toTeam ? "signOutToTeam" : "signOut")} pendingLabel={t("signOutPending")} variant={toTeam ? "outlined" : "text"} size="medium">
           <LogoutIcon />
         </SubmitButton>
       </Box>
     </form>
+  );
+}
+
+/** «Antrenor» for somebody signed in at the members' door who still owes the team's undertaking (§1167): where it is accepted, and the press that takes them there. */
+async function TeamDoorFirst({ locale, account }: { locale: Locale; account: Account }) {
+  const [t, parts] = await Promise.all([getTranslations("Members"), frameParts(account, locale, new Date())]);
+  return (
+    <ZoneFrame t={t} locale={locale} account={account} active="coach" parts={parts}>
+      <Alert severity="info" sx={{ mb: 3 }} data-testid="coach-team-door">
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          {t("coachTeamDoor")}
+        </Typography>
+        <SignOut locale={locale} t={t} toTeam />
+      </Alert>
+    </ZoneFrame>
   );
 }
 

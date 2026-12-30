@@ -41,8 +41,9 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  * «Vreau să fiu membru» (§1165; the owner, 2026-12-30: «a sign-up option, with an approval stage», «let people sign up using
  * Google»): the sign-in first — it proves the address, so no stranger's is ever written down — then the request, then the
  * request as it waits, which the person may change or delete. It gives no access to anything: an Administrator's approval on
- * «Echipa» does. 404 while requests are not taken (`membershipRequestsOpen`), except to somebody with one waiting, who must
- * always be able to take it back. A member already in goes to the zone.
+ * «Echipa» does. 404 while requests are not taken (`membershipRequestsOpen`), except to somebody signed in for one: a request that
+ * waits can always be taken back, and every sign-in door sends an applicant here, so the way out of that session is here too (§1167).
+ * A member already in goes to the zone.
  */
 export default async function JoinPage({ params, searchParams }: Props) {
   const { locale } = await params;
@@ -60,8 +61,9 @@ export default async function JoinPage({ params, searchParams }: Props) {
     getTranslations("Members"),
     searchParams,
   ]);
-  const outcome = readRequestOutcome(query?.request);
-  if (!open && !request && !outcome) notFound();
+  const pressed = readRequestOutcome(query?.request);
+  if (!open && !request && !pressed && !applicant) notFound();
+  const outcome = pressed ?? (!open && !request ? "closed" : null);
 
   // The levels still given, and the one this request holds even if hidden since. Names alone: the description is the staff's note.
   const offered = tiers.filter((tier) => !tier.hidden || tier.id === request?.memberTierId).map((tier) => ({ id: tier.id, name: tierViewOf(tier, locale).name }));
@@ -86,7 +88,7 @@ export default async function JoinPage({ params, searchParams }: Props) {
           {t(`outcome.${outcome}`)}
         </Alert>
       )}
-      {!request && (
+      {open && !request && (
         <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
           {t("intro")}
         </Typography>

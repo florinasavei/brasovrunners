@@ -3,8 +3,10 @@ import { type ComponentProps, createElement, type ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { memberTiers } from "@/db/schema/member-tiers";
+import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
 import { computeContentHash } from "@/modules/legal-documents/domain/content-hash";
 import { insertLegalDocumentVersion } from "@/modules/legal-documents/repository";
+import { LEGAL_TEMPLATES } from "@/modules/legal-documents/templates/catalogue";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
 import { insertStaffUser } from "@/modules/staff-identity/repository";
 import en from "../../../messages/en.json";
@@ -35,6 +37,7 @@ vi.mock("next-intl/server", () => ({
     createTranslator({ locale: "ro", messages: messages.ro as never, namespace: (typeof arg === "string" ? arg : arg?.namespace) as never }),
 }));
 
+const { default: CoachPage } = await import("@/app/[locale]/members-area/coach/page");
 const { default: JoinPage } = await import("@/app/[locale]/members-area/join/page");
 const { sendRequestAction, startRequestAction, withdrawRequestAction } = await import("@/app/[locale]/members-area/join/actions");
 const { getCurrentAccount, getCurrentApplicant, getCurrentStaffUser } = await import("@/modules/staff-identity/session");
@@ -53,8 +56,8 @@ describe("BR-REQ-060-01 «Vreau să fiu membru» (§1165)", () => {
     ];
     await insertLegalDocumentVersion(db, { key: "PRIVACY_NOTICE", version: 1, effectiveAt: new Date(Date.now() - 86_400_000), isApproved: true, contentSha256: computeContentHash(translations), translations, now: new Date() });
   };
-  const html = async (query: { request?: string } = {}) => {
-    const node: ReactNode = await JoinPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve(query) });
+  const html = async (query: { request?: string } = {}) => drawn(await JoinPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve(query) }));
+  const drawn = async (node: ReactNode) => {
     const stream = await renderToReadableStream(createElement(NextIntlClientProvider, { locale: "ro", messages: ro } as unknown as ComponentProps<typeof NextIntlClientProvider>, node));
     await stream.allReady;
     return new Response(stream).text();
@@ -86,6 +89,37 @@ describe("BR-REQ-060-01 «Vreau să fiu membru» (§1165)", () => {
     state.session = applicant;
     await expect(sendRequestAction(form({ displayName: "Ana" }))).rejects.toMatchObject(to("request=closed"));
     expect(await listRequests(db)).toEqual([]);
+  });
+
+  it("signed in with nothing waiting while requests are closed: told so, and offered the way out, never a 404 (§1167)", async () => {
+    await notice(false);
+    state.session = applicant;
+    const page = await html();
+    expect(page).toContain("Cererea nu se poate trimite acum.");
+    expect(page).toContain("Ieși din cont");
+    expect(page).not.toContain('data-testid="membership-form"');
+    expect(page).not.toContain("Trimiți o cerere");
+    // The request just taken back says that alone.
+    expect(await html({ request: "withdrawn" })).not.toContain("Cererea nu se poate trimite acum.");
+  });
+
+  it("a coach signed in at the members' door who owes the team's undertaking is told where to sign in, not sent round (§1167)", async () => {
+    await notice(true);
+    const coach = await insertStaffUser(db, { email: "ana@example.test", displayName: "Ana", role: "CONTRIBUTOR" });
+    await db.insert(staffUserPermissions).values({ staffUserId: coach.id, permission: "training.coach", grantedAt: new Date() });
+    state.session = { door: "entra", staffUserId: coach.id };
+    const opened = () => CoachPage({ params: Promise.resolve({ locale: "ro" }) }).then(drawn);
+    expect(await opened()).toContain('id="coach-plans"');
+
+    const translations = (["ro", "en"] as const).map((locale) => ({ locale, ...LEGAL_TEMPLATES.STAFF_DATA_AGREEMENT[locale] }));
+    await insertLegalDocumentVersion(db, { key: "STAFF_DATA_AGREEMENT", version: 1, effectiveAt: new Date(Date.now() - 86_400_000), isApproved: true, contentSha256: computeContentHash(translations), translations, now: new Date() });
+    const told = await opened();
+    expect(told).toContain('data-testid="coach-team-door"');
+    expect(told).toContain('data-testid="members-sign-out-to-team"');
+    expect(told).not.toContain('id="coach-plans"');
+    // At the team's own door, the undertaking itself: a page asks for it, so nothing of the tab is drawn.
+    state.session = { door: "zitadel", staffUserId: coach.id };
+    await expect(opened()).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
   it("asks a visitor to sign in first, at the members' door", async () => {

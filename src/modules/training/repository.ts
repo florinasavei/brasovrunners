@@ -12,6 +12,11 @@ type Db<T extends Record<string, unknown>> = Database<T>;
 
 export type PlanCard = TrainingPlan & { coachName: string | null; members: number };
 
+/** Who leads the plan now, or null. */
+export function coachOf(plan: PlanCard): { id: string; name: string } | null {
+  return plan.coachStaffUserId !== null && plan.coachName !== null ? { id: plan.coachStaffUserId, name: plan.coachName } : null;
+}
+
 const activeMembers = sql<number>`(select count(*)::int from ${trainingEnrolments} where ${trainingEnrolments.planId} = ${trainingPlans.id} and ${trainingEnrolments.leftAt} is null)`;
 
 const cardColumns = {
@@ -31,13 +36,19 @@ const cardColumns = {
   members: activeMembers,
 } as const;
 
-/** The published plans, the newest start first: what a member chooses from. */
-export async function listPublishedPlans<T extends Record<string, unknown>>(db: Db<T>): Promise<PlanCard[]> {
+/**
+ * What a member's «Antrenamente» lists, the newest start first: the published plans, to choose from, and — hidden since or not —
+ * every plan that still holds something of theirs: one they are in, and one they left with words in it (`wrote`), which they
+ * alone may read and delete (§1167).
+ */
+export async function listPlansForMember<T extends Record<string, unknown>>(db: Db<T>, personId: string): Promise<(PlanCard & { wrote: boolean })[]> {
+  const inIt = sql`exists (select 1 from ${trainingEnrolments} where ${trainingEnrolments.planId} = ${trainingPlans.id} and ${trainingEnrolments.staffUserId} = ${personId} and ${trainingEnrolments.leftAt} is null)`;
+  const wrote = sql<boolean>`exists (select 1 from ${trainingLogs} inner join ${trainingWorkouts} on ${trainingWorkouts.id} = ${trainingLogs.workoutId} where ${trainingWorkouts.planId} = ${trainingPlans.id} and ${trainingLogs.staffUserId} = ${personId})`;
   return db
-    .select(cardColumns)
+    .select({ ...cardColumns, wrote })
     .from(trainingPlans)
     .leftJoin(staffUsers, eq(staffUsers.id, trainingPlans.coachStaffUserId))
-    .where(isNotNull(trainingPlans.publishedAt))
+    .where(or(isNotNull(trainingPlans.publishedAt), inIt, wrote))
     .orderBy(desc(trainingPlans.startsOn), asc(trainingPlans.titleRo));
 }
 
@@ -108,8 +119,8 @@ export async function listOwnLogs<T extends Record<string, unknown>>(db: Db<T>, 
 export type GroupMember = { id: string; name: string; joinedAt: Date; logs: Map<string, TrainingLog> };
 
 /**
- * «Grupa»: who is in the plan now and what each wrote. The caller has asserted that the reader leads this plan
- * (`planForCoach`); a person who left is in no row and none of their words are read.
+ * «Grupa»: who is in the plan now and what each wrote. The caller has asserted that the reader leads this plan — never one
+ * without a coach, whoever may take it over (§1167); a person who left is in no row and none of their words are read.
  */
 export async function listGroup<T extends Record<string, unknown>>(db: Db<T>, planId: string): Promise<GroupMember[]> {
   const people = await db
