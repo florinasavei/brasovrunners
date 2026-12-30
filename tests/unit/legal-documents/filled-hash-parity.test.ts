@@ -51,10 +51,11 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // section 5 — and how long in section 7.
   // And on purpose (§NNN): the members' races ({{memberRaces}}) — who sees one once it is ticked, in section 5, and how long, in section 7.
   // And on purpose (§NNN): a request to become a member ({{membershipRequests}}) — a paragraph in section 12.
+  // And on purpose (§1159): section 10's sentence on what Google receives also names an answer from „Vin și eu!” (`{{adRsvp}}`) — only that one was sent.
   PRIVACY_NOTICE: {
-    ro: "36a485474e09355087f768d696eac89fc2e187d0195424a730e99ccc45fa73d1",
-    en: "6821836479961fdbbdcdf87d9582a197fb5f2c35c52aea4c6d62bd1bc1a126ca",
-    both: "a45646cf554ebe0d28419960a6ec4a1e7aef406ade378b336a9a5825c9875ca7",
+    ro: "cb45ff76aa483efc7d93b1dab1bf69221e553a12f10f78d14b0455a37e503867",
+    en: "21b847be209421b06b586043fd6089077d2b00af4d0db1810e618ee881959291",
+    both: "6c95beafee329934678a6c000b8eee76206bba7c1149b6d78b774b6366d4e4c6",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

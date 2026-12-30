@@ -4662,6 +4662,7 @@
         "raffle": "Only in the privacy notice: the raffle form's name, in quotes. With it in the notice in force, the raffle's sign-up may open",
         "adMeasurement": "Only in the privacy notice: the footer link “Cookies and ads”, in quotes. With it in the notice in force and the Google Ads tag set, the consent banner appears",
         "adGroupRunDeclaration": "Only in the privacy notice: the button “Sign the declaration”, in quotes. With it in the notice, a declaration signed for a group run counts for the club's Google ads",
+        "adRsvp": "Only in the privacy notice: the button “I'm coming!”, in quotes. With it in the notice, an “I'm coming!” answer counts for the club's Google ads",
         "siteVisits": "Only in the privacy notice: the backoffice page “Visitors”, in quotes. With it in the notice in force and Application Insights set, the site counts its visits",
         "siteStatistics": "Only in the privacy notice: the public page “Statistics”, in quotes. With it and “Visitors” in the notice in force, the page may be on the site",
         "visitPlaces": "Only in the privacy notice: the card “Towns and countries” on the page “Visitors”, in quotes. With it and “Visitors” in the notice in force, the site finds out which town a visit comes from"
@@ -5618,12 +5619,12 @@
         },
         "adMeasurementNotice": {
           "title": "Privacy notice: Google ads",
-          "todo": "The notice in force does not yet say all Google receives: the ads cannot count registrations and signed declarations, and Google Ad Grants wants at least one a month.",
-          "done": "The notice in force describes the Google ads: the consent banner appears, and registrations and signed declarations count after «Accept».",
+          "todo": "The notice in force does not yet say all Google receives: the ads cannot count registrations, signed declarations and “I'm coming!” answers, and Google Ad Grants wants at least one a month.",
+          "done": "The notice in force describes the Google ads: the consent banner appears, and registrations, signed declarations and “I'm coming!” answers count after «Accept».",
           "how": [
             "/admin/legal → the “GDPR” card → “Regenerate from the template” → confirm. Section 10 says what Google receives after «Accept» and where it never loads.",
             "Open the draft, read it, fill in what is left, “Save draft”, then “Approve and publish”.",
-            "Why: Google Ad Grants wants at least one counted registration a month; between races the group runs' declarations are the only ones. Google's cookies need the consent the notice describes."
+            "Why: Google Ad Grants wants at least one counted registration a month; between races only group runs bring them: declarations and “I'm coming!”. Google's cookies need the consent the notice describes."
           ]
         },
         "emailFailSafe": {
