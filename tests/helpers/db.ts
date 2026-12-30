@@ -40,6 +40,7 @@ import { staffUsers } from "@/db/schema/staff-users";
 import { teamMembers, teamPageBoxes } from "@/db/schema/team";
 import { faqQuestions } from "@/db/schema/faq";
 import { memberDiscountCodes } from "@/db/schema/member-discount-codes";
+import { memberConnections } from "@/db/schema/member-connections";
 import { memberRaces } from "@/db/schema/member-races";
 import { memberTiers } from "@/db/schema/member-tiers";
 import { memberWorkouts } from "@/db/schema/member-workouts";
@@ -150,6 +151,8 @@ export async function resetTables(db: TestDatabase): Promise<void> {
   await db.delete(memberRaces);
   // …and the workouts they put in themselves (§1171), a staff row's own.
   await db.delete(memberWorkouts);
+  // …and the accounts of theirs they linked (§NNN).
+  await db.delete(memberConnections);
   // The training plans (§1162): the plan outlives its coach's account (SET NULL), so nothing goes with the staff by itself.
   await db.delete(trainingLogs);
   await db.delete(trainingEnrolments);

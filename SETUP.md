@@ -3124,3 +3124,40 @@ and where it is. The club's to approve, never an AI agent's.
 `previews/`. No key opens the account, and an Owner of the subscription manages it without seeing a file, so first give yourself the right for as long
 as it takes: the container → «Access control (IAM)» → «Storage Blob Data Contributor». Then «Show deleted blobs» → the file → «Undelete», and take the
 right back.
+
+## 55. Strava — a member links their own account
+
+«Antrenamente» in the members' zone can show each member their own latest runs from Strava (`DECISIONS.md` §NNN): asked when they open the page, shown
+to them alone, kept nowhere. It appears once both are there: the club's application at Strava, below, and a privacy notice in force that names
+`{{stravaLink}}`, approved in `/admin/legal` — the club's to approve, never an AI agent's.
+
+1. **Make the application** at [strava.com/settings/api](https://www.strava.com/settings/api), signed in with an account that has Strava's paid
+   subscription; Strava asks for one ([getting started](https://developers.strava.com/docs/getting-started/)). Its
+   [API Agreement](https://www.strava.com/legal/api) is the club's to accept.
+
+   | Box | What goes in |
+   | --- | --- |
+   | Application Name | the club's name, never with the word «Strava» |
+   | Website | the live site's address |
+   | Application Description | «Members of our running club see their own latest runs in the members' area of our site.» |
+   | Authorization Callback Domain | the live site's domain alone, with no `https://` and no path; QA's name is inside it, so one application serves both |
+
+2. **Ask for ten people**, on the same page: a new application lets in only the one who made it. More than ten is asked of Strava with its form
+   ([athlete capacity](https://developers.strava.com/docs/rate-limits/)). Somebody past the limit is told so by Strava's own page.
+3. **Tell the site**: «Client ID» and «Client Secret» go into the site's settings on App Service as `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`, QA
+   first; saving them restarts the site. The secret is a password: never in this repository, a message or a picture. With one of the two missing or
+   mistyped the site works as before, with no Strava in it.
+4. **Look**, as a member: «Antrenamente» → «Alergările tale din Strava» → «Leagă contul de Strava» → Strava's page → back, with the latest runs; then
+   «Dezleagă contul». One person has one link at Strava, so whoever links on QA and on the live site keeps only the later one.
+
+**What the agreement asks of the club**, beyond what the site already does:
+
+- **A leak** of the keys or of the secret is written to legal@strava.com and developers@strava.com within 24 hours, whoever caused it. Ask for a new secret
+  on the application's page at once.
+- **No announcement, post or poster that names Strava** without their written yes.
+- A member's runs stay that member's: never copied into a table, a post or an AI tool, however public they are on Strava.
+
+**Changing `AUTH_SECRET`** ends every link, since the keys are sealed with it; each member makes theirs again.
+
+**To stop it**: delete the two settings, and the card is gone. Then the links left behind go too, within thirty days: `DELETE FROM member_connections WHERE
+provider = 'strava'`, on the club's word. Last, delete the application at Strava.

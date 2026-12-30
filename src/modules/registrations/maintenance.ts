@@ -15,6 +15,8 @@ import { queueRsvpAsks } from "@/modules/rsvp/ask";
 import { numberWaitingVolunteers } from "@/modules/volunteers/volunteer-numbers";
 import { announceLegalTemplateChanges, legalFactsInForce } from "@/modules/legal-documents/templates-notice";
 import { watchAzureCredit } from "@/modules/diagnostics/azure-credit";
+import { stravaClient } from "@/modules/strava/keys";
+import { checkStravaLinks } from "@/modules/strava/service";
 import { applyOutageGrace, type OutageGraceDeps } from "./outage-grace";
 import { purgeLapsedFamilyEntries } from "./family-entries";
 import { purgeLapsedFamilySittings } from "./family-sitting";
@@ -363,6 +365,19 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
   }
 
   /**
+   * The members' Strava accounts (§NNN): a link nobody opened for a week is tried, and one its person ended at Strava is deleted here
+   * too, as the privacy notice promises. Caught on its own and never retryable: the next run looks again. Without the club's pair it
+   * asks nothing.
+   */
+  let stravaLinksEnded = 0;
+  try {
+    stravaLinksEnded = await checkStravaLinks(db, stravaClient(), now);
+  } catch (error) {
+    console.error("[strava] the check of the members' links failed", failureKind(error));
+    errorCount += 1;
+  }
+
+  /**
    * The retention sweep, last and in its own try/catch.
    *
    * It rides on this job because it needs no scheduler of its own. Last, because expiring a
@@ -451,6 +466,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
         rsvpAsksQueued +
         legalTemplatesNoticesQueued +
         azureCreditAlertsQueued +
+        stravaLinksEnded +
         outageGrace.moved +
         outageGrace.noticesQueued +
         occurrencesCreated +

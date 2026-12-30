@@ -1,0 +1,13 @@
+import { catalogueOf } from "@/i18n/catalogue";
+
+const en = catalogueOf("en");
+const ro = catalogueOf("ro");
+
+/** What the privacy notice's `{{stravaLink}}` becomes (§NNN): the card's own heading in the members' zone, quoted, from the catalogue its page reads. */
+export function stravaLinkClause(locale: string): string {
+  return locale === "en" ? `“${en.Training.strava.title}”` : `„${ro.Training.strava.title}”`;
+}
+
+export function stravaLinkMergeValues(locale: string): { stravaLink: string } {
+  return { stravaLink: stravaLinkClause(locale) };
+}

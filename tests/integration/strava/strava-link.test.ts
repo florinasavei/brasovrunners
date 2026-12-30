@@ -1,0 +1,307 @@
+import { eq } from "drizzle-orm";
+import { createFormatter, createTranslator, NextIntlClientProvider } from "next-intl";
+import { NextRequest } from "next/server";
+import { type ComponentProps, createElement, type ReactNode } from "react";
+import { renderToReadableStream } from "react-dom/server";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { memberConnections } from "@/db/schema/member-connections";
+import { staffUsers } from "@/db/schema/staff-users";
+import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
+import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
+import en from "../../../messages/en.json";
+import ro from "../../../messages/ro.json";
+import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
+
+/**
+ * BR-REQ-053-01, BR-REQ-060-01 (§NNN) — a member's own Strava account: linked by them alone, under a notice that says so; its runs
+ * drawn for them and kept nowhere; its keys sealed, changed by one request at a time, and gone when either side ends it. Strava here
+ * is a made-up one, and so is every run.
+ */
+const messages = { ro, en } as const;
+const state = vi.hoisted(() => ({ db: undefined as unknown, cookie: undefined as string | undefined, language: "ro" as "ro" | "en", pair: true }));
+vi.mock("next/cache", async () => (await import("../../helpers/next-cache")).fakeNextCache.module);
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined), set() {}, delete() {} }), headers: async () => new Headers() }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
+vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
+vi.mock("@/db/client", () => ({ getDb: () => state.db }));
+vi.mock("@/app/[locale]/admin/actions", () => ({ signOutAction: async () => {} }));
+vi.mock("@/shared/config/env", async (original) => {
+  const real = await original<typeof import("@/shared/config/env")>();
+  const pair: Record<string, string> = { STRAVA_CLIENT_ID: "12345", STRAVA_CLIENT_SECRET: "a-secret" };
+  return { ...real, env: new Proxy(real.env, { get: (target, key, receiver) => (state.pair && pair[key as string]) || Reflect.get(target, key, receiver) }) };
+});
+vi.mock("next-intl/server", () => ({
+  setRequestLocale: () => {},
+  getLocale: async () => state.language,
+  getMessages: async () => messages[state.language],
+  getFormatter: async () => createFormatter({ locale: state.language, timeZone: "Europe/Bucharest" }),
+  getTranslations: async (arg?: string | { locale?: "ro" | "en"; namespace: string }) => {
+    const locale = typeof arg === "object" && arg.locale ? arg.locale : state.language;
+    return createTranslator({ locale, messages: messages[locale] as never, namespace: (typeof arg === "string" ? arg : arg?.namespace) as never });
+  },
+}));
+
+const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
+const { linkStravaAction, unlinkStravaAction } = await import("@/app/[locale]/members-area/training/strava-actions");
+const { GET } = await import("@/app/api/strava/callback/route");
+const { openKeys, sealAsk, sealKeys, stravaClient } = await import("@/modules/strava/keys");
+const { checkStravaLinks, readStravaRuns } = await import("@/modules/strava/service");
+const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
+
+async function html(node: ReactNode): Promise<string> {
+  const provider = createElement(NextIntlClientProvider, { locale: state.language, messages: messages[state.language] } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
+  const stream = await renderToReadableStream(provider);
+  await stream.allReady;
+  return (await new Response(stream).text()).replace(/<!--.*?-->/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
+}
+
+const now = new Date();
+const HOUR = 3_600_000;
+const seconds = (at: Date) => Math.floor(at.getTime() / 1000);
+const TURN = { id: 1, id_str: "1", name: "Tură de probă", sport_type: "Run", start_date_local: "2026-12-29T07:10:00Z", distance: 8200, moving_time: 2700, device_name: "Garmin Forerunner 265" };
+
+describe("a member's own Strava account (§NNN)", () => {
+  let db: TestDatabase;
+  let close: () => Promise<void>;
+  let ana: string;
+  let dan: string;
+  /** The made-up Strava: what it is asked, in order, and what it answers. */
+  let asked: string[];
+  let given: number;
+  let strava: { ended: boolean; silent: boolean; slow: boolean };
+
+  beforeAll(async () => {
+    ({ db, close } = await createTestDatabase());
+    state.db = db;
+  });
+  afterAll(async () => close());
+
+  async function approve(describes: boolean) {
+    const body = (from: LegalDocumentBody) => (describes ? from : (JSON.parse(JSON.stringify(from).replaceAll("{{stravaLink}}", "")) as LegalDocumentBody));
+    const translations = [
+      { locale: "ro" as const, title: "C", body: body(privacyNoticeRo) },
+      { locale: "en" as const, title: "P", body: body(privacyNoticeEn) },
+    ];
+    await insertLegalDocumentVersion(db, { key: "PRIVACY_NOTICE", version: 1, effectiveAt: new Date(now.getTime() - 86_400_000), isApproved: true, contentSha256: computeContentHash(translations), translations, now });
+  }
+
+  beforeEach(async () => {
+    await resetTables(db);
+    const person = async (email: string, displayName: string) => (await db.insert(staffUsers).values({ email, displayName, role: "MEMBER" }).returning())[0].id;
+    ana = await person("ana@example.test", "Ana Exemplu");
+    dan = await person("dan@example.test", "Dan Exemplu");
+    Object.assign(state, { cookie: ana, language: "ro", pair: true });
+    asked = [];
+    given = 0;
+    strava = { ended: false, silent: false, slow: false };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      const what = new URL(url).pathname;
+      asked.push(what);
+      if (strava.silent) throw new TypeError("fetch failed");
+      if (strava.slow) await new Promise((resolve) => setTimeout(resolve, 20));
+      if (what === "/oauth/revoke") return new Response("");
+      if (what === "/oauth/token") {
+        if (strava.ended) return Response.json({ errors: [{ resource: "RefreshToken", field: "refresh_token", code: "invalid" }] }, { status: 400 });
+        given += 1;
+        return Response.json({ access_token: `access-${given}`, refresh_token: `refresh-${given}`, expires_at: seconds(new Date(Date.now() + 6 * HOUR)) });
+      }
+      if (strava.ended || !(init.headers as Record<string, string>).authorization.startsWith("Bearer access-")) return Response.json({}, { status: 401 });
+      return Response.json([TURN]);
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const page = async (query: object = {}) => html(await TrainingPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
+  const pressed = () => {
+    const form = new FormData();
+    form.set("uiLocale", state.language);
+    return form;
+  };
+  async function sentTo(going: Promise<unknown>): Promise<string> {
+    try {
+      await going;
+    } catch (error) {
+      return ((error as { digest?: string }).digest ?? String(error)).split(";")[2];
+    }
+    throw new Error("expected a redirect");
+  }
+  const answered = async (query: Record<string, string>) => {
+    const response = await GET(new NextRequest(`https://example.test/api/strava/callback?${new URLSearchParams(query)}`));
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    return response.headers.get("location");
+  };
+  const yes = (who: string, over: object = {}) => ({ state: sealAsk({ who, locale: "ro" }, now), code: "the-code", scope: "read,activity:read", ...over });
+  const landed = (outcome: string) => `/ro/zona-membri/antrenamente?training=${outcome}#training-outcome`;
+  const links = () => db.select().from(memberConnections);
+  /** A link as it stands `hoursLeft` before its access key dies. */
+  const linkOf = (who: string, hoursLeft: number, checkedAt = now) =>
+    db.insert(memberConnections).values({ staffUserId: who, provider: "strava", sealedKeys: sealKeys({ access: `access-of-${who}`, refresh: "refresh-0", expiresAt: seconds(new Date(now.getTime() + hoursLeft * HOUR)) }), checkedAt });
+
+  it("the whole way: asked on their page, agreed at Strava, linked, read, ended", async () => {
+    await approve(true);
+    const offer = await page();
+    expect(offer).toMatch(/Alergările tale din Strava[\s\S]*Leagă contul de Strava/);
+    expect(offer).toMatch(/ziua, numele, distanța, timpul și ceasul[\s\S]*Nu le păstrăm[\s\S]*Dezleagă contul[\s\S]*Scrie-ne/);
+
+    const away = new URL(await sentTo(linkStravaAction(pressed())));
+    expect(away.origin).toBe("https://www.strava.com");
+    expect(asked).toEqual([]);
+    expect(await answered({ state: away.searchParams.get("state") as string, code: "the-code", scope: "read,activity:read" })).toBe(landed("stravaLinked"));
+
+    const [link] = await links();
+    expect(link).toMatchObject({ staffUserId: ana, provider: "strava" });
+    // Nothing of Strava's can be read in the row, and it opens only with the site's secret.
+    expect(JSON.stringify(link)).not.toMatch(/access-1|refresh-1/);
+    expect(openKeys(link.sealedKeys)).toMatchObject({ access: "access-1", refresh: "refresh-1" });
+
+    const read = await page({ training: "stravaLinked" });
+    expect(read).toContain("contul tău de Strava e legat");
+    expect(read).toMatch(/29 dec\. 2026[^<]*Tură de probă/);
+    expect(read).toContain("8,2 km · 45 min · 5:29/km · Garmin Forerunner 265");
+    expect(read).toMatch(/href="https:\/\/www\.strava\.com\/activities\/1"[^>]*>View on Strava</);
+    // Never in their own record: Strava's agreement forbids adding its runs to anything.
+    expect(read).toContain("Aici se adună kilometrii tăi");
+
+    expect(await sentTo(unlinkStravaAction(pressed()))).toBe(landed("stravaUnlinked"));
+    expect(await links()).toEqual([]);
+    expect(asked.at(-1)).toBe("/oauth/revoke");
+  });
+
+  it("an answer that is not theirs, is old, says no or leaves the runs unticked links nothing", async () => {
+    await approve(true);
+    for (const [query, outcome] of [
+      [yes(dan), "stravaFailed"],
+      [yes(ana, { state: "made-up" }), "stravaFailed"],
+      [yes(ana, { state: sealAsk({ who: ana, locale: "ro" }, new Date(now.getTime() - 11 * 60_000)) }), "stravaFailed"],
+      [{ state: yes(ana).state, error: "access_denied" }, "stravaDenied"],
+      [yes(ana, { scope: "read" }), "stravaUnticked"],
+      [{ state: yes(ana).state }, "stravaFailed"],
+    ] as const)
+      expect(await answered(query as Record<string, string>)).toBe(landed(outcome));
+    // Refused before Strava was asked for anything.
+    expect(asked).toEqual([]);
+    strava.silent = true;
+    expect(await answered(yes(ana))).toBe(landed("stravaFailed"));
+    state.cookie = undefined;
+    expect(await answered(yes(ana))).toBe("/ro/autentificare?to=members");
+    expect(await links()).toEqual([]);
+  });
+
+  it("without the notice, or without the club's own pair, nothing is offered and nothing linked; what is linked can still be ended", async () => {
+    await approve(false);
+    expect(await page()).not.toContain('data-testid="my-strava"');
+    await expect(linkStravaAction(pressed())).rejects.toThrow("NOT_FOUND");
+    expect(await answered(yes(ana))).toBe(landed("stravaFailed"));
+    expect(await links()).toEqual([]);
+
+    await linkOf(ana, 5);
+    expect(await page()).toMatch(/Tură de probă[\s\S]*data-testid="strava-unlink"/);
+
+    state.pair = false;
+    expect(await page()).not.toContain('data-testid="my-strava"');
+    expect((await GET(new NextRequest(`https://example.test/api/strava/callback?${new URLSearchParams(yes(ana))}`))).status).toBe(404);
+    expect(await sentTo(unlinkStravaAction(pressed()))).toBe(landed("stravaUnlinkedHere"));
+    expect(await links()).toEqual([]);
+  });
+
+  it("the keys are changed only near their end, by one request however many ask at once", async () => {
+    await linkOf(ana, 5);
+    expect(await readStravaRuns(db, stravaClient(), ana, now)).toMatchObject({ state: "runs", runs: [{ metres: 8200 }] });
+    expect(asked).toEqual(["/api/v3/athlete/activities"]);
+
+    await db.delete(memberConnections);
+    await linkOf(ana, 0);
+    asked.length = 0;
+    strava.slow = true;
+    const both = await Promise.all([readStravaRuns(db, stravaClient(), ana, now), readStravaRuns(db, stravaClient(), ana, now)]);
+    expect(both.map((one) => one.state).toSorted()).toEqual(["away", "runs"]);
+    expect(asked.filter((what) => what === "/oauth/token")).toHaveLength(1);
+    const [link] = await links();
+    expect(openKeys(link.sealedKeys)).toMatchObject({ access: "access-1", refresh: "refresh-1" });
+    expect(link.renewingUntil).toBeNull();
+  });
+
+  it("ended at Strava, it ends here too; a Strava that does not answer ends nothing", async () => {
+    await approve(true);
+    await linkOf(ana, 0);
+    strava.silent = true;
+    expect(await page()).toContain("Strava nu a răspuns acum");
+    expect(await links()).toMatchObject([{ staffUserId: ana, renewingUntil: null }]);
+
+    await db.delete(memberConnections);
+    // The access key still had hours: refused, and the refresh key says why.
+    await linkOf(ana, 5);
+    Object.assign(strava, { silent: false, ended: true });
+    expect(await page()).toMatch(/data-testid="strava-ended"[\s\S]*Leagă contul de Strava/);
+    expect(await links()).toEqual([]);
+  });
+
+  it("a database that goes away while the card is drawn costs the card, not the page", async () => {
+    const gone = { select: () => { throw new Error("Connection terminated unexpectedly"); } } as unknown as TestDatabase;
+    expect(await readStravaRuns(gone, stravaClient(), ana, now)).toEqual({ state: "away" });
+    const wrong = { select: () => { throw new Error("column does not exist"); } } as unknown as TestDatabase;
+    await expect(readStravaRuns(wrong, stravaClient(), ana, now)).rejects.toThrow("column does not exist");
+  });
+
+  it("ended here while Strava is silent: ours is gone, and the page says where to end the other half", async () => {
+    await linkOf(ana, 5);
+    strava.silent = true;
+    expect(await sentTo(unlinkStravaAction(pressed()))).toBe(landed("stravaUnlinkedHere"));
+    expect(await links()).toEqual([]);
+    expect(await sentTo(unlinkStravaAction(pressed()))).toBe(landed("stravaUnlinked"));
+  });
+
+  it("the job tries a link nobody opened for a week, deletes one its person ended and leaves the rest for the next run", async () => {
+    const old = new Date(now.getTime() - 8 * 86_400_000);
+    await linkOf(ana, -100, old);
+    await linkOf(dan, 5);
+    expect(await checkStravaLinks(db, null, now)).toBe(0);
+    strava.silent = true;
+    expect(await checkStravaLinks(db, stravaClient(), now)).toBe(0);
+    expect(await links()).toHaveLength(2);
+
+    Object.assign(strava, { silent: false, ended: true });
+    expect(await checkStravaLinks(db, stravaClient(), now)).toBe(1);
+    expect(await links()).toMatchObject([{ staffUserId: dan }]);
+
+    await linkOf(ana, -100, old);
+    strava.ended = false;
+    asked.length = 0;
+    expect(await checkStravaLinks(db, stravaClient(), now)).toBe(0);
+    expect(await checkStravaLinks(db, stravaClient(), now)).toBe(0);
+    expect(asked).toEqual(["/oauth/token"]);
+  });
+
+  it("is nobody else's, and goes with the account", async () => {
+    await approve(true);
+    await linkOf(ana, 5);
+    state.cookie = dan;
+    const read = await page();
+    expect(read).toContain("Leagă contul de Strava");
+    expect(read).not.toContain("Tură de probă");
+    await unlinkStravaAction(pressed()).catch(() => {});
+    expect(await links()).toHaveLength(1);
+    await db.delete(staffUsers).where(eq(staffUsers.id, ana));
+    expect(await links()).toEqual([]);
+  });
+
+  it("reads in English on the English page", async () => {
+    await approve(true);
+    state.language = "en";
+    expect(await page()).toMatch(/Your Strava runs[\s\S]*Link my Strava account/);
+    await linkOf(ana, 5);
+    const read = await page();
+    expect(read).toContain("View on Strava");
+    expect(read).toContain("8.2 km");
+    expect(read).not.toMatch(/Alergările|Dezleagă|dec\./);
+  });
+});

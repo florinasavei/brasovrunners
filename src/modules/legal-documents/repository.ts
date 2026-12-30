@@ -25,6 +25,7 @@ import {
   describesFeedbackSafetyGmail,
   describesRelayQueue,
   describesRaffle,
+  describesStravaLink,
   describesMembersShop,
   describesMemberRaces,
   describesMemberWorkouts,
@@ -403,6 +404,12 @@ export async function noticeDescribesMemberRaces<T extends Record<string, unknow
 export async function noticeDescribesMemberWorkouts<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesMemberWorkouts(notice.body));
+}
+
+/** The same for a member's own Strava account (§NNN, `describesStravaLink`): the card that offers the link, the press and Strava's answer. */
+export async function noticeDescribesStravaLink<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesStravaLink(notice.body));
 }
 
 /** The same for a membership request (§1165, `describesMembershipRequests`): the sign-in, the page and every press, and the member's own level in the zone. */
