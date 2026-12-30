@@ -11,7 +11,8 @@ describe("§1159 the members' runs, cut by weeks", () => {
     const weeks = cutByWeek([run("2026-12-30T17:00:00Z"), run("2027-01-03T21:30:00Z"), run("2027-01-03T22:30:00Z"), run("2027-01-06T17:00:00Z"), run("2027-01-11T16:30:00Z")], now);
     expect(weeks.map((week) => [week.when, week.runs.length])).toEqual([["this", 2], ["next", 2], ["later", 1]]);
     expect(weeks.map((week) => weekDays(week.monday, "ro").replace(/\s/g, " "))).toEqual(["28 decembrie – 3 ianuarie", "4–10 ianuarie", "11–17 ianuarie"]);
-    expect(weekDays(weeks[1].monday, "en").replace(/\s/g, " ")).toBe("4–10 January");
+    // CI's ICU puts thin spaces around the English dash, a laptop's none.
+    expect(weekDays(weeks[1].monday, "en").replace(/\s*–\s*/g, "–")).toBe("4–10 January");
   });
 
   it("keeps the order it was given", () => {
