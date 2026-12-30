@@ -1,5 +1,6 @@
 import type { Database } from "@/db/types";
 import { findRequestByEmail } from "@/modules/membership/repository";
+import { TEAM_AT_MEMBERS_DOOR } from "./domain/landing";
 import { isBackofficeRole } from "./domain/roles";
 import { findStaffUserByEmail, findStaffUserByZitadelSubject, normalizeStaffEmail, recordFirstSignIn } from "./repository";
 
@@ -54,8 +55,8 @@ function refuse(reason: SignInRefusal): false {
  * sign-in from an invited-but-unbound row, which this function also binds as a side effect.
  * Every other case — no verified email, an uninvited address, an address already bound to a
  * different subject — returns `false` **identically to the caller**, so a stranger learns
- * nothing about which. The difference goes to the server log alone, because "Access Denied"
- * with no other record leaves an administrator guessing between a missing checkbox in an
+ * nothing about which. The difference goes to the server log alone, because «Autentificarea nu a
+ * mers» with no other record leaves an administrator guessing between a missing checkbox in an
  * identity provider and a row nobody inserted.
  */
 export async function resolveZitadelSignIn<T extends Record<string, unknown>>(
@@ -83,7 +84,8 @@ export async function resolveZitadelSignIn<T extends Record<string, unknown>>(
 /**
  * Whether this Entra account may sign in (§1160): a `MEMBER` row with the same address, found by the address alone — the
  * owner's choice, 2026-11-30, no Entra subject kept. The tenant signs people in by a one-time code to the address, so the
- * address is proved by the sign-in itself. A colleague is refused here: the team signs in at Zitadel. Nothing is written:
+ * address is proved by the sign-in itself. A colleague is refused here, and told so (§1170): the team signs in at Zitadel, and
+ * whoever reads it has just proved the address is theirs, so a stranger learns nothing from it. Nothing is written:
  * `staff_users_signed_in_has_subject` ties `first_signed_in_at` to a Zitadel subject, and a member at Entra has none — so the
  * row reads as not yet signed in, and «Retrimite invitația» stays offered (`signedInAtTheirDoor`). Called only while
  * `membersSignInByEntra` holds — the provider is not offered otherwise.
@@ -96,12 +98,13 @@ export async function resolveEntraMemberSignIn<T extends Record<string, unknown>
    * page alone. Somebody whose request already waits comes in either way, to read it and take it back (§1167).
    */
   options: { requestsOpen?: boolean } = {},
-): Promise<boolean> {
+): Promise<boolean | typeof TEAM_AT_MEMBERS_DOOR> {
   if (!profile.email) return refuse("NO_EMAIL_CLAIM");
   const member = await findStaffUserByEmail(db, profile.email);
   if (!member) return options.requestsOpen || (await findRequestByEmail(db, profile.email)) ? true : refuse("NOT_INVITED");
-  if (isBackofficeRole(member.role)) return refuse("TEAM_SIGNS_IN_AT_ZITADEL");
-  return true;
+  if (!isBackofficeRole(member.role)) return true;
+  refuse("TEAM_SIGNS_IN_AT_ZITADEL");
+  return TEAM_AT_MEMBERS_DOOR;
 }
 
 /**
