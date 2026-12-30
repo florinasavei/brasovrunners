@@ -38,12 +38,12 @@ describe("BR-REQ-060-01 members' sign-in at Entra (§1160)", () => {
     expect(row?.zitadelSubject).toBeNull();
   });
 
-  it("refuses an address nobody invited, a token with no email, and a colleague", async () => {
+  it("refuses an address nobody invited, a token with no email, and a colleague, who alone is told so (§1170)", async () => {
     await insertStaffUser(db, { email: "ana@example.test", displayName: "Ana", role: "ADMIN" });
 
     expect(await resolveEntraMemberSignIn(db, { email: "stranger@example.test" })).toBe(false);
     expect(await resolveEntraMemberSignIn(db, { email: null })).toBe(false);
-    expect(await resolveEntraMemberSignIn(db, { email: "ana@example.test" })).toBe(false);
+    expect(await resolveEntraMemberSignIn(db, { email: "ana@example.test" })).toBe("team");
   });
 
   it("an address with no row comes in while requests are open; once they are shut, only somebody whose request still waits, to read it and take it back (§1167)", async () => {

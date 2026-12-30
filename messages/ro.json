@@ -4268,10 +4268,14 @@
       "action": "Autentificare",
       "membersTitle": "Autentificare membri",
       "membersLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru.",
-      "membersCodeLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru: primești pe email un cod de unică folosință, fără parolă. Prima dată îți faci contul, cu aceeași adresă.",
+      "membersCodeLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru: cu un cod primit pe email sau cu contul tău Google, fără o parolă nouă. Prima dată îți faci contul, cu aceeași adresă.",
       "membersElsewhere": "Ești membru al clubului? Membrii intră pe pagina lor.",
       "membersElsewhereAction": "Autentificare membri",
-      "noAccountYet": "Nu ești încă membru?"
+      "noAccountYet": "Nu ești încă membru?",
+      "teamElsewhere": "Ești în echipa clubului?",
+      "teamAction": "Intră cu contul de echipă",
+      "teamHere": "Adresa cu care ai intrat e în echipa clubului. Intră cu contul de echipă: ajungi tot în zona membrilor.",
+      "stopped": "Autentificarea nu a mers. Încearcă din nou, iar dacă tot nu merge, scrie-ne din pagina Contact."
     },
     "staff": {
       "title": "Echipa",
@@ -5218,7 +5222,7 @@
             "Deschide /admin/staff, scrie adresa de email a persoanei și alege rolul: Organizator (înscrierile și ziua cursei) sau Administrator (conduce clubul: evenimentele, înscrierile, echipa).",
             "Superadministrator înseamnă și setările tehnice; rolul îl dă doar alt Superadministrator.",
             "„Adaugă” îi trimite pe email invitația clubului. Cu cheia de invitații pusă (ZITADEL_MANAGEMENT_PAT pe ambele aplicații din Azure), îi creează și contul Zitadel, cu link pentru parolă.",
-            "Intră pe {baseUrl}/admin, se autentifică prin Zitadel și gata. „Access Denied” înseamnă email neverificat sau altă adresă decât cea invitată."
+            "Intră pe {baseUrl}/admin, se autentifică prin Zitadel și gata. „Autentificarea nu a mers” înseamnă email neverificat sau altă adresă decât cea invitată."
           ]
         },
         "membershipRequests": {

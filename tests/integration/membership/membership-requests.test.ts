@@ -43,7 +43,7 @@ describe("BR-REQ-060-01 membership requests (§1165)", () => {
     expect(await resolveEntraMemberSignIn(db, ANA, { requestsOpen: true })).toBe(true);
     // Open or not, no token without an address, no colleague, and never a stranger at the team's door.
     expect(await resolveEntraMemberSignIn(db, { email: null }, { requestsOpen: true })).toBe(false);
-    expect(await resolveEntraMemberSignIn(db, { email: "admin@example.test" }, { requestsOpen: true })).toBe(false);
+    expect(await resolveEntraMemberSignIn(db, { email: "admin@example.test" }, { requestsOpen: true })).toBe("team");
     expect(await resolveZitadelSignIn(db, { subject: "z:ana", email: "ana@example.test", emailVerified: true }, NOW, { membersAtEntra: true })).toBe(false);
 
     const token = await staffTokenAt(db, {}, { subject: null, email: ANA.email, name: " Ana Pop " }, NOW);

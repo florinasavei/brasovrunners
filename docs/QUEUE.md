@@ -143,6 +143,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.28` | a sign-in that stops stays on the club's page; a colleague at the members' door is shown the team's (§1170) |
 | `BR-V6.27` | members may sign in with Google: the sign-in starts at the directory's name (§1169) |
 | `BR-V6.26` | «Antrenor» answers with its own words; the members' directory written down (§1168) |
 | `BR-V6.25` | the members' zone put right before it opens (§1167) |
