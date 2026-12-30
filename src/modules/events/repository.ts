@@ -51,7 +51,7 @@ const announcedDay = sql<string | null>`CASE WHEN ${events.timeToBeAnnounced} AN
  * `0059`), else the event's — never the other language's (BR-REQ-040-02) — and nothing at all
  * while the place is to be announced.
  */
-const publicLocationName = unlessToBeAnnounced<string | null>(
+export const publicLocationName = unlessToBeAnnounced<string | null>(
   sql<string | null>`COALESCE(NULLIF(btrim(${eventTranslations.locationName}), ''), ${events.locationName})`,
 );
 

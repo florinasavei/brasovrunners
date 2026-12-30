@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.25-2026-12-30
+
+- **The members' zone, put right before it opens** — a plan that changes coach asks its people again, whoever left can still delete what they wrote, «Retrage accesul» says what goes with a member's account, and «Toate datele unei persoane» covers the zone. §1167.
 ## BR-V6.24-2026-12-30
 
 - **Club members get their own sign-in** — a Microsoft Entra External ID tenant with a one-time code by email, apart from the team's Zitadel; it switches on once the club approves the privacy notice that names it. §1160.

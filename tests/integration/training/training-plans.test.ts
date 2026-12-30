@@ -3,10 +3,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { auditLogs } from "@/db/schema/audit-logs";
 import { events } from "@/db/schema/events";
 import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
-import { staffUsers } from "@/db/schema/staff-users";
+import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import type { StaffPermission, StaffRole } from "@/modules/staff-identity/domain/roles";
-import { activePlanIdsOf, findPlan, listGroup, listLibrary, listOwnLogs, listPlansOfCoach, listPublishedPlans, listWorkoutsOfPlan } from "@/modules/training/repository";
+import { changeStaffRole, revokeStaffUser, setStaffPermission } from "@/modules/staff-identity/service";
+import { activePlanIdsOf, findPlan, listGroup, listLibrary, listOwnLogs, listPlansForMember, listPlansOfCoach, listWorkoutsOfPlan } from "@/modules/training/repository";
 import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, replyToLog, savePlan, saveWorkout, setPlanPublished, writeLog } from "@/modules/training/service";
 import { fillEnglish } from "@/modules/training/translate";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
@@ -14,7 +15,8 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 /**
  * BR-REQ-060-01, BR-REQ-053-01 (§1162) — the training plans on real PostgreSQL (PGlite): who writes a plan, whose plan it
  * is, that nobody joins without the tick and the notice, that a coach reads a member's words only while they are in that
- * coach's own plan, and that what a member wrote is never deleted by somebody else's press.
+ * coach's own plan, and that what a member wrote is never deleted by somebody else's press. Since §1167 the consent is to one
+ * named coach: a plan that changes hands leaves its people to agree again, and what they wrote stays theirs to read and delete.
  */
 const NOW = new Date("2027-01-05T09:00:00.000Z");
 const PLAN = { titleRo: "Primul semimaraton", titleEn: "First half marathon", descriptionRo: "", descriptionEn: "", startsOn: "2027-01-06", weeks: "4" };
@@ -22,6 +24,8 @@ const WORKOUT = { kind: "easy", titleRo: "Ușor", titleEn: "Easy", noteRo: "", n
 const LOG = { outcome: "partly", km: "4,5", effort: "4", note: "M-a durut genunchiul." };
 
 type Person = { id: string; role: StaffRole; permissions: ReadonlySet<StaffPermission> };
+/** The person as «Echipa»'s verbs ask for them: the id and the role are all these read. */
+const acting = (who: Person) => who as unknown as StaffUser;
 
 describe("the training plans (§1162)", () => {
   let db: TestDatabase;
@@ -31,6 +35,7 @@ describe("the training plans (§1162)", () => {
   let admin: Person;
   let member: Person;
   let other: Person;
+  let joining: { consented: boolean; coachId: string; noticeDescribes: boolean };
 
   beforeAll(async () => {
     ({ db, close } = await createTestDatabase());
@@ -50,9 +55,9 @@ describe("the training plans (§1162)", () => {
     admin = await person("Admin", "SUPERADMIN");
     member = await person("Member", "MEMBER");
     other = await person("Other", "MEMBER");
+    joining = { consented: true, coachId: coach.id, noticeDescribes: true };
   });
 
-  const joining = { consented: true, noticeDescribes: true };
   async function runningPlan() {
     const planId = await createPlan(db, coach, PLAN, NOW);
     const workoutId = await createWorkout(db, coach, { planId, day: 2 }, WORKOUT, { now: NOW });
@@ -63,9 +68,9 @@ describe("the training plans (§1162)", () => {
   it("a plan starts on its week's Monday, is a draft until shown, and is audited without its words", async () => {
     const planId = await createPlan(db, coach, PLAN, NOW);
     expect(await findPlan(db, planId)).toMatchObject({ startsOn: "2027-01-04", weeks: 4, publishedAt: null, coachName: "Coach", members: 0 });
-    expect(await listPublishedPlans(db)).toEqual([]);
+    expect(await listPlansForMember(db, member.id)).toEqual([]);
     await setPlanPublished(db, coach, planId, true, NOW);
-    expect(await listPublishedPlans(db)).toHaveLength(1);
+    expect(await listPlansForMember(db, member.id)).toHaveLength(1);
     const rows = await db.select().from(auditLogs);
     expect(rows.map((row) => row.action).sort()).toEqual(["training.plan.created", "training.plan.published"]);
     expect(JSON.stringify(rows)).not.toContain("semimaraton");
@@ -94,10 +99,96 @@ describe("the training plans (§1162)", () => {
       await expect(press()).rejects.toMatchObject({ code: "FORBIDDEN" });
     }
     expect(await listPlansOfCoach(db, otherCoach.id)).toEqual([]);
+    await joinPlan(db, member, planId, joining, NOW);
+    await writeLog(db, member, workoutId, LOG, NOW);
     await db.delete(staffUsers).where(eq(staffUsers.id, coach.id));
-    expect(await listPlansOfCoach(db, otherCoach.id)).toHaveLength(1);
+    expect(await listPlansOfCoach(db, otherCoach.id)).toMatchObject([{ id: planId, members: 1 }]);
     await savePlan(db, otherCoach, planId, 1, PLAN, NOW);
-    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: otherCoach.id, version: 2 });
+    // The save asks everybody again, as the press that shows it does (§1167): the new coach reads nobody who agreed to the old one.
+    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: otherCoach.id, version: 2, members: 0 });
+    expect(await listGroup(db, planId)).toEqual([]);
+  });
+
+  // 0 — the tick is asked again inside the write.
+  it("a press under way when «Antrenor» is taken back changes nothing: the plan stays free, and no new one is made (§1167)", async () => {
+    const { planId, workoutId } = await runningPlan();
+    await joinPlan(db, member, planId, joining, NOW);
+    await setStaffPermission(db, acting(admin), { targetId: coach.id, permission: "training.coach", on: false, now: NOW });
+    // `coach` is what their session answered before the untick: it still holds the permission.
+    for (const press of [
+      () => savePlan(db, coach, planId, 1, PLAN, NOW),
+      () => setPlanPublished(db, coach, planId, true, NOW),
+      () => deletePlan(db, coach, planId, NOW),
+      () => createWorkout(db, coach, { planId, day: 1 }, WORKOUT, { now: NOW }),
+      () => saveWorkout(db, coach, workoutId, 2, WORKOUT, { now: NOW }),
+      () => deleteWorkout(db, coach, workoutId, NOW),
+      () => createPlan(db, coach, PLAN, NOW),
+      () => copyPlan(db, coach, planId, PLAN.startsOn, NOW),
+    ]) {
+      await expect(press()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+    expect(await db.select({ id: trainingPlans.id, coachStaffUserId: trainingPlans.coachStaffUserId, publishedAt: trainingPlans.publishedAt }).from(trainingPlans)).toEqual([{ id: planId, coachStaffUserId: null, publishedAt: null }]);
+    expect(await findPlan(db, planId)).toMatchObject({ members: 1 });
+    // Gone from «Echipa» altogether: the same answer.
+    await revokeStaffUser(db, acting(admin), coach.id);
+    await expect(savePlan(db, coach, planId, 1, PLAN, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("a plan whose coach is gone is taken over without the people in it: the new coach reads and answers nobody before they join again under that name (§1167)", async () => {
+    const { planId, workoutId } = await runningPlan();
+    await joinPlan(db, member, planId, joining, NOW);
+    await writeLog(db, member, workoutId, LOG, NOW);
+    const logId = (await listOwnLogs(db, planId, member.id)).get(workoutId)?.id ?? "";
+    await revokeStaffUser(db, acting(admin), coach.id);
+
+    // Hidden and nobody's, still the member's to read and to write in; a coach who only opens it answers nothing.
+    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: null, publishedAt: null, members: 1 });
+    expect(await listPlansForMember(db, member.id)).toMatchObject([{ id: planId, wrote: true }]);
+    expect(await listPlansForMember(db, other.id)).toEqual([]);
+    await writeLog(db, member, workoutId, { ...LOG, km: "5" }, NOW);
+    await expect(replyToLog(db, otherCoach, logId, { reply: "Bravo" }, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    await setPlanPublished(db, otherCoach, planId, true, NOW);
+    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: otherCoach.id, members: 0 });
+    expect(await listGroup(db, planId)).toEqual([]);
+    await expect(replyToLog(db, otherCoach, logId, { reply: "Bravo" }, NOW)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    // A page still open from before names the coach who is gone: its tick agrees to nobody.
+    await expect(joinPlan(db, member, planId, joining, NOW)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["consent"] });
+    await joinPlan(db, member, planId, { ...joining, coachId: otherCoach.id }, NOW);
+    expect((await listGroup(db, planId))[0].logs.get(workoutId)).toMatchObject({ metres: 5000 });
+    // The plan's own coach saving it again asks nobody anything.
+    await savePlan(db, otherCoach, planId, 1, PLAN, NOW);
+    expect(await findPlan(db, planId)).toMatchObject({ members: 1 });
+  });
+
+  it.each(["the tick taken back", "the role changed to a member's"])("%s: that coach's plans are hidden and free to take over, a draft too, and no other's (§1167)", async (how) => {
+    const { planId } = await runningPlan();
+    const draft = await createPlan(db, coach, PLAN, NOW);
+    const others = await createPlan(db, otherCoach, PLAN, NOW);
+    await setPlanPublished(db, otherCoach, others, true, NOW);
+    // Still a colleague, the tick kept: still theirs.
+    await changeStaffRole(db, acting(admin), coach.id, "MODERATOR");
+    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: coach.id, publishedAt: NOW });
+
+    if (how === "the tick taken back") await setStaffPermission(db, acting(admin), { targetId: coach.id, permission: "training.coach", on: false, now: NOW });
+    else await changeStaffRole(db, acting(admin), coach.id, "MEMBER");
+    for (const id of [planId, draft]) expect(await findPlan(db, id)).toMatchObject({ coachStaffUserId: null, publishedAt: null });
+    expect(await findPlan(db, others)).toMatchObject({ coachStaffUserId: otherCoach.id, publishedAt: NOW });
+    expect((await listPlansOfCoach(db, otherCoach.id)).map((plan) => plan.id).sort()).toEqual([planId, draft, others].sort());
+  });
+
+  it("a hidden plan stays with whoever is in it or wrote in it; out already, they delete what they wrote and it leaves their list (§1167)", async () => {
+    const { planId, workoutId } = await runningPlan();
+    await joinPlan(db, member, planId, joining, NOW);
+    await setPlanPublished(db, coach, planId, false, NOW);
+    expect(await listPlansForMember(db, member.id)).toMatchObject([{ id: planId, wrote: false }]);
+    expect(await listPlansForMember(db, other.id)).toEqual([]);
+    await writeLog(db, member, workoutId, LOG, NOW);
+    expect(await leavePlan(db, member, planId, false, NOW)).toEqual({ left: true });
+    expect(await listPlansForMember(db, member.id)).toMatchObject([{ id: planId, wrote: true }]);
+    expect(await leavePlan(db, member, planId, true, NOW)).toEqual({ left: false });
+    expect(await db.select().from(trainingLogs)).toEqual([]);
+    expect(await listPlansForMember(db, member.id)).toEqual([]);
   });
 
   it("refuses a stale save, a workout outside the plan and an end before a workout already written", async () => {
@@ -111,8 +202,8 @@ describe("the training plans (§1162)", () => {
 
   it("nobody joins without the tick, without the notice, or into a draft; twice is once", async () => {
     const { planId } = await runningPlan();
-    await expect(joinPlan(db, member, planId, { consented: false, noticeDescribes: true }, NOW)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["consent"] });
-    await expect(joinPlan(db, member, planId, { consented: true, noticeDescribes: false }, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(joinPlan(db, member, planId, { ...joining, consented: false }, NOW)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["consent"] });
+    await expect(joinPlan(db, member, planId, { ...joining, noticeDescribes: false }, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
     await setPlanPublished(db, coach, planId, false, NOW);
     await expect(joinPlan(db, member, planId, joining, NOW)).rejects.toMatchObject({ code: "NOT_FOUND" });
     await setPlanPublished(db, coach, planId, true, NOW);
@@ -175,7 +266,7 @@ describe("the training plans (§1162)", () => {
     // Out of the plan, their words still hold it.
     await leavePlan(db, member, planId, false, NOW);
     await expect(deletePlan(db, coach, planId, NOW)).rejects.toMatchObject({ code: "CONFLICT" });
-    await db.delete(staffUsers).where(eq(staffUsers.id, member.id));
+    await revokeStaffUser(db, acting(admin), member.id);
     expect([await db.select().from(trainingLogs), await db.select().from(trainingEnrolments)]).toEqual([[], []]);
     await deleteWorkout(db, coach, workoutId, NOW);
     await deletePlan(db, coach, planId, NOW);

@@ -6,7 +6,7 @@ import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
 import { canCoach, canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
-import { getCurrentAccount } from "@/modules/staff-identity/session";
+import { getCurrentAccount, teamAgreementOwedFor } from "@/modules/staff-identity/session";
 import { TRAINING_OUTCOME_ANCHOR, isTrainingRefusal, type TrainingOutcome } from "@/modules/training/outcome";
 import {
   copyPlan,
@@ -52,6 +52,8 @@ async function accountOrSignIn(locale: Locale) {
 async function coachOrNothing(locale: Locale) {
   const account = await accountOrSignIn(locale);
   if (!canCoach(account)) notFound();
+  // The team's undertaking, as at every press of the backoffice (§1006, §1167): nothing is done, and the tab sends them to it.
+  if (await teamAgreementOwedFor(account)) redirect(getPathname({ locale, href: "/members-area/coach" }));
   return account;
 }
 
@@ -90,7 +92,7 @@ export async function joinPlanAction(form: FormData): Promise<void> {
   const now = new Date();
   let outcome: TrainingOutcome = "joined";
   try {
-    await joinPlan(getDb(), account, planId, { consented: form.get("consent") === "on", noticeDescribes: await noticeDescribesTrainingPlans(getDb(), now) }, now);
+    await joinPlan(getDb(), account, planId, { consented: form.get("consent") === "on", coachId: text(form, "coachId"), noticeDescribes: await noticeDescribesTrainingPlans(getDb(), now) }, now);
   } catch (error) {
     outcome = refusalOf(error, "gone");
   }
@@ -102,7 +104,9 @@ export async function leavePlanAction(form: FormData): Promise<void> {
   const account = await accountOrSignIn(locale);
   let outcome: TrainingOutcome = "left";
   try {
-    await leavePlan(getDb(), account, text(form, "planId"), form.get("erase") === "on", new Date());
+    const erase = form.get("erase") === "on";
+    const { left } = await leavePlan(getDb(), account, text(form, "planId"), erase, new Date());
+    if (erase && !left) outcome = "erased";
   } catch (error) {
     outcome = refusalOf(error, "gone");
   }

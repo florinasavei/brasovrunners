@@ -6,6 +6,7 @@ import { trainingEnrolments, trainingLogs, type TrainingPlan, trainingPlans, typ
 import type { Database, Transaction } from "@/db/types";
 import { recordAuditEvent } from "@/modules/audit/repository";
 import { canCoach, canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
+import { findStaffUserById, lockStaffUserRole } from "@/modules/staff-identity/repository";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
 import { isDay, mondayOf } from "./domain/week";
@@ -16,8 +17,9 @@ import { countActiveMembers } from "./repository";
  * The training plans' writes (§1162). Two kinds of people: a **coach** — whoever holds «Antrenor» (`canCoach`) — writes plans
  * and workouts, and answers what the people in their plan wrote; a **member** joins a plan, writes what they did, leaves.
  * Every verb asserts its right here, whatever the screen offered (BR-REQ-060-01): a coach changes their own plans alone,
- * and one whose coach is gone, which their first save takes over. An audit row for what a coach changes — ids and shapes,
- * never a title or a word a member wrote. A member's own ticks leave none: they are the row itself.
+ * and one whose coach is gone, which their first save takes over — the plan, never the people in it: each of them ticked that
+ * one named coach may read them, so they join again under the new name (§1167). An audit row for what a coach changes — ids and
+ * shapes, never a title or a word a member wrote. A member's own ticks leave none: they are the row itself.
  */
 type Actor = Pick<StaffUser, "id"> & StaffActor;
 type Db<T extends Record<string, unknown>> = Database<T>;
@@ -33,9 +35,21 @@ function assertCoach(actor: Actor): void {
   if (!canCoach(actor)) throw new DomainError("FORBIDDEN", "only a coach writes training plans");
 }
 
+/**
+ * The tick asked again inside the write, the person's own row held (§1167): the session answered before the press, and «Antrenor» may
+ * have been taken back while it ran — the plan `releasePlansOf` just freed would go back to somebody who coaches no more. The
+ * person's row first, then the plan: the order «Echipa» takes them in, so neither waits on the other.
+ */
+async function holdCoach<T extends Record<string, unknown>>(tx: Transaction<T>, actor: Actor): Promise<void> {
+  assertCoach(actor);
+  await lockStaffUserRole(tx, actor.id);
+  const current = await findStaffUserById(tx, actor.id);
+  if (!current || !canCoach(current)) throw new DomainError("FORBIDDEN", "«Antrenor» was taken back meanwhile");
+}
+
 /** The plan, if this coach may change it: their own, or one whose coach is gone. Locked for the write that follows. */
 async function lockOwnPlan<T extends Record<string, unknown>>(tx: Transaction<T>, actor: Actor, planId: string): Promise<TrainingPlan> {
-  assertCoach(actor);
+  await holdCoach(tx, actor);
   if (!isUuid(planId)) throw new DomainError("NOT_FOUND", "no such plan");
   const [plan] = await tx.select().from(trainingPlans).where(eq(trainingPlans.id, planId)).for("update");
   if (!plan) throw new DomainError("NOT_FOUND", "no such plan");
@@ -43,10 +57,29 @@ async function lockOwnPlan<T extends Record<string, unknown>>(tx: Transaction<T>
   return plan;
 }
 
+/** Taking over a plan left without a coach: whoever is in it agreed to be read by the one who is gone, so they are out until they agree to this one. */
+async function askAgainUnder<T extends Record<string, unknown>>(tx: Transaction<T>, plan: TrainingPlan, actor: Actor, now: Date): Promise<void> {
+  if (plan.coachStaffUserId === actor.id) return;
+  await tx
+    .update(trainingEnrolments)
+    .set({ leftAt: now })
+    .where(and(eq(trainingEnrolments.planId, plan.id), isNull(trainingEnrolments.leftAt)));
+}
+
+/**
+ * The plans of somebody who coaches no more — «Antrenor» taken back, the role changed, the access withdrawn (§1167): hidden, so
+ * nobody new agrees to a reader who is gone, and without a coach, so another one may take them over. Whoever is in them stays
+ * in and still sees them; nobody reads what they write. Called in the transaction that ends the coaching.
+ */
+export async function releasePlansOf<T extends Record<string, unknown>>(tx: Transaction<T>, coachId: string, now: Date): Promise<void> {
+  await tx.update(trainingPlans).set({ coachStaffUserId: null, publishedAt: null, updatedAt: now }).where(eq(trainingPlans.coachStaffUserId, coachId));
+}
+
 export async function createPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, input: unknown, now: Date): Promise<string> {
   assertCoach(actor);
   const fields = parseOrThrow(planFieldsSchema, input);
   return db.transaction(async (tx) => {
+    await holdCoach(tx, actor);
     const [plan] = await tx.insert(trainingPlans).values({ ...fields, coachStaffUserId: actor.id, createdAt: now, updatedAt: now }).returning({ id: trainingPlans.id });
     await recordAuditEvent(tx, { actorStaffUserId: actor.id, action: "training.plan.created", entityType: "training_plan", entityId: plan.id, metadata: { weeks: fields.weeks }, now });
     return plan.id;
@@ -62,6 +95,7 @@ export async function savePlan<T extends Record<string, unknown>>(db: Db<T>, act
     if (plan.version !== expectedVersion) throw new DomainError("CONFLICT", "the plan was saved meanwhile");
     const [last] = await tx.select({ day: sql<number | null>`max(${trainingWorkouts.day})` }).from(trainingWorkouts).where(eq(trainingWorkouts.planId, plan.id));
     if (last?.day != null && last.day >= fields.weeks * 7) throw new DomainError("VALIDATION_ERROR", "a workout is on a week past the new end", ["weeks"]);
+    await askAgainUnder(tx, plan, actor, now);
     await tx.update(trainingPlans).set({ ...fields, coachStaffUserId: actor.id, version: plan.version + 1, updatedAt: now }).where(eq(trainingPlans.id, plan.id));
     await recordAuditEvent(tx, { actorStaffUserId: actor.id, action: "training.plan.saved", entityType: "training_plan", entityId: plan.id, metadata: { weeks: fields.weeks }, now });
   });
@@ -71,6 +105,7 @@ export async function setPlanPublished<T extends Record<string, unknown>>(db: Db
   await db.transaction(async (tx) => {
     const plan = await lockOwnPlan(tx, actor, planId);
     if ((plan.publishedAt !== null) === on) return;
+    await askAgainUnder(tx, plan, actor, now);
     await tx.update(trainingPlans).set({ publishedAt: on ? now : null, coachStaffUserId: actor.id, updatedAt: now }).where(eq(trainingPlans.id, plan.id));
     await recordAuditEvent(tx, { actorStaffUserId: actor.id, action: on ? "training.plan.published" : "training.plan.hidden", entityType: "training_plan", entityId: plan.id, metadata: {}, now });
   });
@@ -98,6 +133,7 @@ export async function copyPlan<T extends Record<string, unknown>>(db: Db<T>, act
   if (!isDay(startsOn)) throw new DomainError("VALIDATION_ERROR", "not a day", ["startsOn"]);
   if (!isUuid(planId)) throw new DomainError("NOT_FOUND", "no such plan");
   return db.transaction(async (tx) => {
+    await holdCoach(tx, actor);
     const [plan] = await tx.select().from(trainingPlans).where(eq(trainingPlans.id, planId));
     if (!plan || (plan.publishedAt === null && plan.coachStaffUserId !== null && plan.coachStaffUserId !== actor.id)) throw new DomainError("NOT_FOUND", "no such plan");
     const { titleRo, titleEn, descriptionRo, descriptionEn, weeks } = plan;
@@ -194,7 +230,7 @@ export async function deleteWorkout<T extends Record<string, unknown>>(db: Db<T>
   });
 }
 
-/** The coach's one line back, to somebody in their plan now; empty takes it away. */
+/** The coach's one line back, to somebody in their own plan now — never in one without a coach (§1167); empty takes it away. */
 export async function replyToLog<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, logId: string, input: unknown, now: Date): Promise<{ planId: string }> {
   assertCoach(actor);
   const { reply } = parseOrThrow(replyFieldsSchema, input);
@@ -207,6 +243,7 @@ export async function replyToLog<T extends Record<string, unknown>>(db: Db<T>, a
       .where(eq(trainingLogs.id, logId));
     if (!found?.planId) throw new DomainError("NOT_FOUND", "no such line");
     const plan = await lockOwnPlan(tx, actor, found.planId);
+    if (plan.coachStaffUserId !== actor.id) throw new DomainError("FORBIDDEN", "nobody leads this plan yet");
     if (!(await activeEnrolment(tx, plan.id, found.personId))) throw new DomainError("NOT_FOUND", "this person left the plan");
     await tx
       .update(trainingLogs)
@@ -232,9 +269,10 @@ function assertMember(actor: Actor): void {
 
 /**
  * «Vreau planul ăsta»: only with the tick that says what the coach will read, and only while the privacy notice in force
- * describes it (BR-REQ-053-01) — the caller reads that and passes it in. Pressed twice, it is one enrolment.
+ * describes it (BR-REQ-053-01) — the caller reads that and passes it in. The tick names one coach (`coachId`, from the form it
+ * was drawn in): on a page left open while the plan changed hands it agrees to nobody (§1167). Pressed twice, it is one enrolment.
  */
-export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, input: { consented: boolean; noticeDescribes: boolean }, now: Date): Promise<void> {
+export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, input: { consented: boolean; coachId: string; noticeDescribes: boolean }, now: Date): Promise<void> {
   assertMember(actor);
   if (!input.noticeDescribes) throw new DomainError("FORBIDDEN", "the privacy notice in force does not describe the training plans");
   if (!input.consented) throw new DomainError("VALIDATION_ERROR", "the tick about what the coach reads is required", ["consent"]);
@@ -242,6 +280,7 @@ export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, act
   await db.transaction(async (tx) => {
     const [plan] = await tx.select().from(trainingPlans).where(eq(trainingPlans.id, planId)).for("share");
     if (!plan || plan.publishedAt === null) throw new DomainError("NOT_FOUND", "no such plan");
+    if (plan.coachStaffUserId === null || plan.coachStaffUserId !== input.coachId) throw new DomainError("VALIDATION_ERROR", "the tick named another coach", ["consent"]);
     await tx
       .insert(trainingEnrolments)
       .values({ planId: plan.id, staffUserId: actor.id, consentedAt: now, joinedAt: now })
@@ -249,19 +288,22 @@ export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, act
   });
 }
 
-/** Out of the plan. The coach reads nothing from now on; `erase` also deletes everything the person wrote in it. */
-export async function leavePlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, erase: boolean, now: Date): Promise<void> {
+/** Out of the plan. The coach reads nothing from now on; `erase` also deletes everything the person wrote in it — for somebody out already, it is the whole press (`left: false`). */
+export async function leavePlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, erase: boolean, now: Date): Promise<{ left: boolean }> {
   assertMember(actor);
   if (!isUuid(planId)) throw new DomainError("NOT_FOUND", "no such plan");
-  await db.transaction(async (tx) => {
-    await tx
+  return db.transaction(async (tx) => {
+    const ended = await tx
       .update(trainingEnrolments)
       .set({ leftAt: now })
-      .where(and(eq(trainingEnrolments.planId, planId), eq(trainingEnrolments.staffUserId, actor.id), isNull(trainingEnrolments.leftAt)));
-    if (!erase) return;
-    await tx.delete(trainingLogs).where(
-      and(eq(trainingLogs.staffUserId, actor.id), sql`${trainingLogs.workoutId} in (select ${trainingWorkouts.id} from ${trainingWorkouts} where ${trainingWorkouts.planId} = ${planId})`),
-    );
+      .where(and(eq(trainingEnrolments.planId, planId), eq(trainingEnrolments.staffUserId, actor.id), isNull(trainingEnrolments.leftAt)))
+      .returning({ id: trainingEnrolments.id });
+    if (erase) {
+      await tx.delete(trainingLogs).where(
+        and(eq(trainingLogs.staffUserId, actor.id), sql`${trainingLogs.workoutId} in (select ${trainingWorkouts.id} from ${trainingWorkouts} where ${trainingWorkouts.planId} = ${planId})`),
+      );
+    }
+    return { left: ended.length > 0 };
   });
 }
 

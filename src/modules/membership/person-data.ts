@@ -1,0 +1,152 @@
+import { asc, eq, inArray } from "drizzle-orm";
+import { memberRaces } from "@/db/schema/member-races";
+import { memberTiers } from "@/db/schema/member-tiers";
+import { membershipRequests } from "@/db/schema/membership-requests";
+import { shopOrders } from "@/db/schema/shop";
+import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
+import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
+import type { Database } from "@/db/types";
+import { canonicalizeEmail } from "@/modules/participants/domain/canonical-email";
+import { addDays } from "@/modules/training/domain/week";
+
+/**
+ * What the site holds about somebody as a person with an account (§1167; art. 15 GDPR) — a part of «Toate datele unei
+ * persoane» (§322): the account, whatever its role; a membership request still waiting (§1165); and all the members' zone keeps
+ * of theirs — the plans they were in, what they wrote at each workout and the answer to it (§1162), their races and goals
+ * (§1163), their shop orders (§683). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
+ *
+ * The accounts keep the address lowercased and never canonical, so each is read through the canonicalizer and matched on the
+ * canonical form (AGENTS.md §10.4) — a club's few hundred rows, for a request that is rare. The caller has asserted the reader.
+ */
+export type MembersZoneData = {
+  accounts: Array<{ email: string; displayName: string; role: StaffUser["role"]; tier: string | null; preferredLocale: string; invitedAt: Date; firstSignedInAt: Date | null }>;
+  requests: Array<{ email: string; displayName: string; tier: string | null; about: string | null; preferredLocale: string; createdAt: Date }>;
+  plans: Array<{ plan: string; consentedAt: Date; joinedAt: Date; leftAt: Date | null }>;
+  workouts: Array<{ plan: string; workout: string; day: string; outcome: string; metres: number | null; effort: number | null; note: string | null; reply: string | null; repliedAt: Date | null; createdAt: Date; updatedAt: Date }>;
+  races: Array<{ eventId: string | null; name: string; raceOn: string; place: string | null; metres: number | null; link: string | null; goalFinish: boolean; goalSeconds: number | null; shown: boolean; goalShown: boolean; createdAt: Date; updatedAt: Date }>;
+  orders: Array<{ number: number; memberName: string; locale: string; product: string; variant: string | null; quantity: number; unitPriceBani: number; currency: string; note: string | null; status: string; placedBy: string; createdAt: Date; paidAt: Date | null; handedOverAt: Date | null; cancelledAt: Date | null }>;
+};
+
+/** Every row of it, for the trail of a file taken: how much, never what. */
+export function membersZoneRows(zone: MembersZoneData): number {
+  return Object.values(zone).reduce((total, rows) => total + rows.length, 0);
+}
+
+function isAddressOf(canonicalEmail: string) {
+  return ({ email }: { email: string }) => {
+    try {
+      return canonicalizeEmail(email).canonicalEmail === canonicalEmail;
+    } catch {
+      return false;
+    }
+  };
+}
+
+export async function membersZoneDataOf<T extends Record<string, unknown>>(db: Database<T>, canonicalEmail: string): Promise<MembersZoneData> {
+  const theirs = isAddressOf(canonicalEmail);
+  const accountRows = (
+    await db
+      .select({
+        id: staffUsers.id,
+        email: staffUsers.email,
+        displayName: staffUsers.displayName,
+        role: staffUsers.role,
+        tier: memberTiers.nameRo,
+        preferredLocale: staffUsers.preferredLocale,
+        invitedAt: staffUsers.invitedAt,
+        firstSignedInAt: staffUsers.firstSignedInAt,
+      })
+      .from(staffUsers)
+      .leftJoin(memberTiers, eq(memberTiers.id, staffUsers.memberTierId))
+      .orderBy(asc(staffUsers.invitedAt), asc(staffUsers.id))
+  ).filter(theirs);
+  const requests = (
+    await db
+      .select({
+        email: membershipRequests.email,
+        displayName: membershipRequests.displayName,
+        tier: memberTiers.nameRo,
+        about: membershipRequests.about,
+        preferredLocale: membershipRequests.preferredLocale,
+        createdAt: membershipRequests.createdAt,
+      })
+      .from(membershipRequests)
+      .leftJoin(memberTiers, eq(memberTiers.id, membershipRequests.memberTierId))
+      .orderBy(asc(membershipRequests.createdAt), asc(membershipRequests.id))
+  ).filter(theirs);
+
+  const ids = accountRows.map((account) => account.id);
+  // The row's own id is the site's, not theirs: it joins the rest and stays out of the answer.
+  const accounts = accountRows.map(({ email, displayName, role, tier, preferredLocale, invitedAt, firstSignedInAt }) => ({ email, displayName, role, tier, preferredLocale, invitedAt, firstSignedInAt }));
+  if (ids.length === 0) return { accounts, requests, plans: [], workouts: [], races: [], orders: [] };
+
+  const plans = await db
+    .select({ plan: trainingPlans.titleRo, consentedAt: trainingEnrolments.consentedAt, joinedAt: trainingEnrolments.joinedAt, leftAt: trainingEnrolments.leftAt })
+    .from(trainingEnrolments)
+    .innerJoin(trainingPlans, eq(trainingPlans.id, trainingEnrolments.planId))
+    .where(inArray(trainingEnrolments.staffUserId, ids))
+    .orderBy(asc(trainingEnrolments.joinedAt), asc(trainingEnrolments.id));
+  const workouts = (
+    await db
+      .select({
+        plan: trainingPlans.titleRo,
+        workout: trainingWorkouts.titleRo,
+        startsOn: trainingPlans.startsOn,
+        dayOfPlan: trainingWorkouts.day,
+        outcome: trainingLogs.outcome,
+        metres: trainingLogs.metres,
+        effort: trainingLogs.effort,
+        note: trainingLogs.note,
+        reply: trainingLogs.reply,
+        repliedAt: trainingLogs.repliedAt,
+        createdAt: trainingLogs.createdAt,
+        updatedAt: trainingLogs.updatedAt,
+      })
+      .from(trainingLogs)
+      .innerJoin(trainingWorkouts, eq(trainingWorkouts.id, trainingLogs.workoutId))
+      // Words are written on a plan's workout alone, never on one of the library.
+      .innerJoin(trainingPlans, eq(trainingPlans.id, trainingWorkouts.planId))
+      .where(inArray(trainingLogs.staffUserId, ids))
+      .orderBy(asc(trainingLogs.createdAt), asc(trainingLogs.id))
+  ).map(({ startsOn, dayOfPlan, plan, workout, ...log }) => ({ plan, workout, day: addDays(startsOn, dayOfPlan ?? 0), ...log }));
+  const races = await db
+    .select({
+      eventId: memberRaces.eventId,
+      name: memberRaces.name,
+      raceOn: memberRaces.raceOn,
+      place: memberRaces.place,
+      metres: memberRaces.metres,
+      link: memberRaces.link,
+      goalFinish: memberRaces.goalFinish,
+      goalSeconds: memberRaces.goalSeconds,
+      shown: memberRaces.shown,
+      goalShown: memberRaces.goalShown,
+      createdAt: memberRaces.createdAt,
+      updatedAt: memberRaces.updatedAt,
+    })
+    .from(memberRaces)
+    .where(inArray(memberRaces.staffUserId, ids))
+    .orderBy(asc(memberRaces.raceOn), asc(memberRaces.id));
+  const orders = await db
+    .select({
+      number: shopOrders.number,
+      memberName: shopOrders.memberName,
+      locale: shopOrders.locale,
+      product: shopOrders.productTitleRo,
+      variant: shopOrders.variantLabel,
+      quantity: shopOrders.quantity,
+      unitPriceBani: shopOrders.unitPriceBani,
+      currency: shopOrders.currency,
+      note: shopOrders.note,
+      status: shopOrders.status,
+      placedBy: shopOrders.placedBy,
+      createdAt: shopOrders.createdAt,
+      paidAt: shopOrders.paidAt,
+      handedOverAt: shopOrders.handedOverAt,
+      cancelledAt: shopOrders.cancelledAt,
+    })
+    .from(shopOrders)
+    .where(inArray(shopOrders.memberStaffUserId, ids))
+    .orderBy(asc(shopOrders.number));
+  return { accounts, requests, plans, workouts, races, orders };
+}

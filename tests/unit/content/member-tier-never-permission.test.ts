@@ -34,6 +34,8 @@ const MAY_NAME_A_LEVEL: RegExp[] = [
   // The level a person asks for, on their request and its answer (§1165): it opens nothing either.
   /^src\/app\/\[locale\]\/members-area\/join\/page\.tsx$/,
   /^src\/modules\/membership\/(service\.ts|ui\/)/,
+  // The level's name in the copy of their data a person asks for (§1167).
+  /^src\/modules\/membership\/person-data\.ts$/,
   /^src\/db\/schema\/membership-requests\.ts$/,
 ];
 

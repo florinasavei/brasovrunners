@@ -5,10 +5,14 @@ import { emailOutbox } from "@/db/schema/email-outbox";
 import { eventResults } from "@/db/schema/event-results";
 import { eventVolunteerCategories, eventVolunteerRoleChoices, eventVolunteerRoles, eventVolunteers } from "@/db/schema/event-volunteers";
 import { events } from "@/db/schema/events";
+import { memberRaces } from "@/db/schema/member-races";
+import { membershipRequests } from "@/db/schema/membership-requests";
 import { participants } from "@/db/schema/participants";
 import { registrationInterests } from "@/db/schema/registration-interests";
 import { registrations } from "@/db/schema/registrations";
+import { shopOrders } from "@/db/schema/shop";
 import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
+import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import { canonicalizeEmail } from "@/modules/participants/domain/canonical-email";
 import { deleteRegistrationByStaff } from "@/modules/registrations/admin-service";
 import {
@@ -264,8 +268,48 @@ describe("BR-REQ-070-01 everything held about a person", () => {
     expect(data.registrations).toHaveLength(1);
     const [entry] = await db.select().from(auditLogs).where(eq(auditLogs.action, "participant.data_exported"));
     expect([entry.actorStaffUserId, entry.entityType, entry.entityId]).toEqual([admin.id, "participant", participantId]);
-    expect(entry.metadataJson).toEqual({ registrations: 1, declarationAcceptances: 0, messages: 1, announcementRequests: 1, rsvpAnswers: 0, askRefusals: 0, rememberedBrowsers: 0, volunteerInvitations: 0, volunteerOffers: 1, volunteerNotes: 0, signedContracts: 0, raffleEntries: 0, groupRunDeclarations: 0, results: 0, notes: 0, reconfirmations: 0, reserveEntries: 0, eventInvitations: 0, auditRows: 0 });
+    expect(entry.metadataJson).toEqual({ registrations: 1, declarationAcceptances: 0, messages: 1, announcementRequests: 1, rsvpAnswers: 0, askRefusals: 0, rememberedBrowsers: 0, volunteerInvitations: 0, volunteerOffers: 1, volunteerNotes: 0, signedContracts: 0, raffleEntries: 0, groupRunDeclarations: 0, results: 0, notes: 0, reconfirmations: 0, reserveEntries: 0, eventInvitations: 0, membersZone: 0, auditRows: 0 });
     expect(JSON.stringify(entry.metadataJson)).not.toMatch(/astm|gmail|Ana/);
+  });
+
+  /**
+   * BR-REQ-070-01, §1167 — art. 15 GDPR covers the account and what the members' zone keeps: the row is found through the
+   * canonicalizer although the account's address is only lowercased, the file carries every word the person wrote, and neither the
+   * coach's name nor anything of another member's.
+   */
+  it("covers the account, a waiting membership request and all the members' zone keeps of theirs", async () => {
+    const admin = await staff("ADMIN");
+    const [coach, ana, dan] = await db
+      .insert(staffUsers)
+      .values([
+        { email: "coach@example.test", displayName: "Antrenor Ascuns", role: "CONTRIBUTOR" },
+        { email: "ana.pop+alergare@gmail.com", displayName: "Ana Pop", role: "MEMBER" },
+        { email: "dan@example.test", displayName: "Dan", role: "MEMBER" },
+      ])
+      .returning();
+    await db.insert(membershipRequests).values({ email: "ana.pop+nou@gmail.com", displayName: "Ana Pop", about: "Alerg de doi ani.", createdAt: NOW });
+    const [plan] = await db.insert(trainingPlans).values({ coachStaffUserId: coach.id, titleRo: "Primul semimaraton", titleEn: "First half", startsOn: "2026-08-31", weeks: 4, publishedAt: NOW }).returning();
+    const [workout] = await db.insert(trainingWorkouts).values({ planId: plan.id, day: 2, kind: "easy", titleRo: "Ușor", titleEn: "Easy" }).returning();
+    for (const who of [ana, dan]) {
+      await db.insert(trainingEnrolments).values({ planId: plan.id, staffUserId: who.id, consentedAt: NOW, joinedAt: NOW });
+      await db.insert(trainingLogs).values({ workoutId: workout.id, staffUserId: who.id, outcome: "partly", metres: 4500, effort: 4, note: `Rândul lui ${who.displayName}`, reply: "Vineri mai puțin.", repliedByStaffUserId: coach.id, repliedAt: NOW });
+      await db.insert(memberRaces).values({ staffUserId: who.id, name: `Cursa lui ${who.displayName}`, raceOn: "2026-10-11", goalSeconds: 6900 });
+    }
+    await db.insert(shopOrders).values({ memberStaffUserId: ana.id, memberName: "Ana Pop", productTitleRo: "Tricou", productTitleEn: "T-shirt", quantity: 1, unitPriceBani: 4500 });
+
+    const { membersZone } = await exportPersonData(db, admin, canonicalLookupOf("Ana.Pop@gmail.com"), NOW);
+    expect(membersZone).toMatchObject({
+      accounts: [{ email: "ana.pop+alergare@gmail.com", displayName: "Ana Pop", role: "MEMBER" }],
+      requests: [{ email: "ana.pop+nou@gmail.com", about: "Alerg de doi ani." }],
+      plans: [{ plan: "Primul semimaraton", joinedAt: NOW, leftAt: null }],
+      workouts: [{ plan: "Primul semimaraton", workout: "Ușor", day: "2026-09-02", outcome: "partly", metres: 4500, effort: 4, note: "Rândul lui Ana Pop", reply: "Vineri mai puțin." }],
+      races: [{ name: "Cursa lui Ana Pop", raceOn: "2026-10-11", goalSeconds: 6900, shown: false }],
+      orders: [{ product: "Tricou", quantity: 1, unitPriceBani: 4500, status: "PLACED" }],
+    });
+    expect(JSON.stringify(membersZone)).not.toMatch(/Antrenor Ascuns|Dan/);
+    const [entry] = await db.select().from(auditLogs).where(eq(auditLogs.action, "participant.data_exported"));
+    expect(entry.metadataJson).toMatchObject({ membersZone: 6 });
+    expect(JSON.stringify(entry.metadataJson)).not.toMatch(/semimaraton|Rândul/);
   });
 
   /**

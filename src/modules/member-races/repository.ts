@@ -4,6 +4,7 @@ import { memberRaces } from "@/db/schema/member-races";
 import { staffUsers } from "@/db/schema/staff-users";
 import type { Database } from "@/db/types";
 import type { Locale } from "@/i18n/routing";
+import { publicLocationName } from "@/modules/events/repository";
 
 /**
  * The members' races' reads (§1162). `listOwnRaces` is for its owner alone. `listShownRaces` and `nextShownRaces` are for
@@ -12,16 +13,18 @@ import type { Locale } from "@/i18n/routing";
  */
 type Db<T extends Record<string, unknown>> = Database<T>;
 
-// A club race reads its name, day and place from the event while that is published; the row's own copy otherwise.
+// A club race reads its name, day and place from the event while that is published; the row's own copy otherwise. It says no
+// more than the race's own page (§1167): while its date is to be announced (§533), the day the member wrote it down with; while
+// its place is (§328), none.
 const live = sql`${events.editorialStatus} = 'PUBLISHED' and ${eventTranslations.title} is not null`;
-const day = sql<string>`case when ${live} then to_char(${events.startsAt} at time zone ${events.timezone}, 'YYYY-MM-DD') else ${memberRaces.raceOn}::text end`;
+const day = sql<string>`case when ${live} and not ${events.dateToBeAnnounced} then to_char(${events.startsAt} at time zone ${events.timezone}, 'YYYY-MM-DD') else ${memberRaces.raceOn}::text end`;
 const facts = {
   id: memberRaces.id,
   personId: memberRaces.staffUserId,
   eventId: memberRaces.eventId,
   name: sql<string>`case when ${live} then ${eventTranslations.title} else ${memberRaces.name} end`,
   raceOn: day,
-  place: sql<string | null>`case when ${live} then coalesce(${events.locationName}, ${memberRaces.place}) else ${memberRaces.place} end`,
+  place: sql<string | null>`case when ${live} and ${events.locationToBeAnnounced} then null when ${live} then coalesce(${publicLocationName}, ${memberRaces.place}) else ${memberRaces.place} end`,
   metres: memberRaces.metres,
   link: memberRaces.link,
   slug: sql<string | null>`case when ${live} then ${eventTranslations.slug} end`,
