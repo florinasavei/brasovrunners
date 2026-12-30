@@ -9,6 +9,7 @@ import { and, eq, gte, lte } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { events, eventTranslations } from "@/db/schema/events";
 import { registrations } from "@/db/schema/registrations";
+import { countRequests } from "@/modules/membership/repository";
 import { countBackofficeStaff } from "@/modules/staff-identity/repository";
 import { CLUB_TIME_ZONE, formatCalendarDay, formatDay, ZONE_WORDS } from "@/i18n/dates";
 import { routing } from "@/i18n/routing";
@@ -648,6 +649,7 @@ export default async function AdminTasksPage({ params, searchParams }: Props) {
       clubMailboxesRemoved: clubMailboxes.length - clubMailboxesToFix(clubMailboxes),
       deliveryEvidence,
       emailAttention,
+      membershipRequests: await countRequests(db),
     }),
   );
 

@@ -243,6 +243,29 @@ export const FEEDBACK_FORMS_MERGE_FIELD = "feedbackForms";
 export const MEMBERS_SHOP_MERGE_FIELD = "membersShop";
 
 /**
+ * The privacy notice's marker for the training plans (§1162): the members' zone's section, quoted, in the reader's language
+ * (`training/notice-words.ts`), in section 5's paragraph that says what a member writes about a workout, that it may be about
+ * their health and is read by the plan's coach alone, on their explicit consent (art. 9(2)(a)), and for how long. The gate,
+ * §683's pattern: the zone shows the plans, and a member joins one, only while the notice in force names it in every
+ * language (`describesTrainingPlans`).
+ */
+export const TRAINING_PLANS_MERGE_FIELD = "trainingPlans";
+
+/**
+ * The privacy notice's marker for the members' races (§1162): «Curse» of the members' zone, quoted, in section 5's paragraph on
+ * what a member writes down and who sees it once they tick, and its line in section 7. The same gate as the plans': no tab and
+ * no save before the notice in force names it in every language (`describesMemberRaces`).
+ */
+export const MEMBER_RACES_MERGE_FIELD = "memberRaces";
+
+/**
+ * The privacy notice's marker for a membership request (§1165): the request page's title, quoted, in section 12 — what somebody
+ * who asks to become a member writes, who reads it, that the member sees their own level, and until when. The gate: no request is
+ * taken, and no member is shown their level, before the notice in force names it in every language (`describesMembershipRequests`).
+ */
+export const MEMBERSHIP_REQUESTS_MERGE_FIELD = "membershipRequests";
+
+/**
  * The privacy notice's marker for the event volunteers (§754): the public form's name on an event's page,
  * quoted, in the reader's language (`volunteers/notice-words.ts`) — „Vreau să fiu voluntar” / “I want to
  * volunteer” — in section 5's paragraph that says what a sign-up keeps (the name, the address, the
@@ -607,6 +630,14 @@ export const NEWSLETTER_MERGE_FIELD = "newsletterTopics";
 export const TEAM_PAGE_MERGE_FIELD = "teamPage";
 
 /**
+ * The privacy notice's marker for who holds the club members' sign-in accounts (§1160): filled with that provider's name in
+ * the reader's language — Microsoft Entra External ID where this site signs its members in there, Zitadel otherwise
+ * (`staff-identity/members-sign-in.ts`), so the approved sentence is true on every environment. A member signs in at Entra only
+ * while the notice in force names it in every language (`describesMembersSignIn`).
+ */
+export const MEMBERS_SIGN_IN_MERGE_FIELD = "membersSignIn";
+
+/**
  * The privacy notice's marker for the offers and benefits (§562): the register form's optional
  * «Vreau să primesc oferte și beneficii de la <club> și partenerii săi.». The same two-in-one
  * as the list's socials above: filled, when the notice is shown, with the box's own words, quoted
@@ -713,6 +744,7 @@ export const MERGE_FIELDS = [
   RSVP_MEMBER_MERGE_FIELD,
   NEWSLETTER_MERGE_FIELD,
   TEAM_PAGE_MERGE_FIELD,
+  MEMBERS_SIGN_IN_MERGE_FIELD,
   PROMOTIONAL_MATERIALS_MERGE_FIELD,
   PROMOTIONAL_MATERIALS_SHARED_MERGE_FIELD,
   GMAIL_FALLBACK_MERGE_FIELD,
@@ -723,6 +755,9 @@ export const MERGE_FIELDS = [
   FEEDBACK_SAFETY_GMAIL_MERGE_FIELD,
   RELAY_QUEUE_MERGE_FIELD,
   MEMBERS_SHOP_MERGE_FIELD,
+  TRAINING_PLANS_MERGE_FIELD,
+  MEMBER_RACES_MERGE_FIELD,
+  MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
   VOLUNTEER_PROFILE_NOTICE_MERGE_FIELD,
@@ -998,6 +1033,21 @@ export function describesMembersShop(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBERS_SHOP_MERGE_FIELD);
 }
 
+/** Whether a privacy notice describes the training plans (§1162): it names `{{trainingPlans}}`. Pure. */
+export function describesTrainingPlans(body: unknown): boolean {
+  return mergeFieldsIn(body).has(TRAINING_PLANS_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes the members' races (§1162): it names `{{memberRaces}}`. Pure. */
+export function describesMemberRaces(body: unknown): boolean {
+  return mergeFieldsIn(body).has(MEMBER_RACES_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes a membership request (§1165): it names `{{membershipRequests}}`. Pure. */
+export function describesMembershipRequests(body: unknown): boolean {
+  return mergeFieldsIn(body).has(MEMBERSHIP_REQUESTS_MERGE_FIELD);
+}
+
 /**
  * Whether a privacy notice describes the event volunteers (§754): it names `{{volunteers}}`. The gate for
  * the event page's «Vreau să fiu voluntar» and for every public sign-up, and what `/admin/tasks`' row
@@ -1102,6 +1152,11 @@ export function describesRaffle(body: unknown): boolean {
 /** Whether a privacy notice describes the team page (§459): it names `{{teamPage}}`. Pure. */
 export function describesTeamPage(body: unknown): boolean {
   return mergeFieldsIn(body).has(TEAM_PAGE_MERGE_FIELD);
+}
+
+/** Whether a privacy notice says who holds the members' sign-in accounts (§1160): it names `{{membersSignIn}}`. Pure. */
+export function describesMembersSignIn(body: unknown): boolean {
+  return mergeFieldsIn(body).has(MEMBERS_SIGN_IN_MERGE_FIELD);
 }
 
 /**

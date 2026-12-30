@@ -6,6 +6,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import ActionForm from "@/shared/forms/ActionForm";
 import RecallField from "@/shared/forms/recall";
+import ChipLink from "@/shared/ui/ChipLink";
 import Panel from "@/shared/ui/Panel";
 import StatusChip from "@/shared/ui/StatusChip";
 import { ACTION_ICONS } from "@/shared/ui/action-icons";
@@ -18,10 +19,13 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
+import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { assignableRoles, canGrantPermission, canHoldMemberTier, canManageMember, canManageStaff, holdsGrant, impliesPermission, isBackofficeRole } from "@/modules/staff-identity/domain/roles";
+import { assignableRoles, canGrantPermission, canHoldMemberTier, canManageMember, canManageStaff, holdsGrant, impliesPermission, isBackofficeRole, STAFF_ROLES } from "@/modules/staff-identity/domain/roles";
 import { STAFF_ROLE_LABEL } from "@/modules/staff-identity/domain/staff-labels";
 import { requireStaff } from "@/modules/staff-identity/session";
+import { membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
+import { signedInAtTheirDoor } from "@/modules/staff-identity/domain/sign-in-door";
 import { listStaff } from "@/modules/staff-identity/service";
 import { type TeamAgreementState, teamAgreementStates } from "@/modules/staff-identity/team-agreement";
 import { CLUB_TIME_ZONE, formatDateInWords } from "@/i18n/dates";
@@ -49,6 +53,8 @@ import { causeLabel } from "@/modules/registrations/ui/rejected-email-words";
 import { env } from "@/shared/config/env";
 import { findAuditEvent } from "@/modules/audit/repository";
 import { listAllMemberTiers, tierViewOf } from "@/modules/content/member-tiers/repository";
+import MembershipRequests from "@/modules/membership/ui/MembershipRequests";
+import { listRequests } from "@/modules/membership/repository";
 import MemberTierSelect from "@/modules/content/member-tiers/ui/MemberTierSelect";
 import TierBadge from "@/modules/content/member-tiers/ui/TierBadge";
 import OnlyForType from "@/modules/content/events/ui/OnlyForType";
@@ -128,6 +134,8 @@ export default async function StaffPage({ params, searchParams }: Props) {
   const inviteLine = inviteLineOf(saved, invite);
   // Whether "Add" also creates the Zitadel account and sends the invitation (§123).
   const invitesSend = env.STAFF_AUTH_MODE === "provider" && isZitadelInviteConfigured();
+  // Members at their own door (§1160): their invitation asks Zitadel nothing, and a role change offers the resend again.
+  const membersAtEntra = await membersSignInByEntra(getDb(), new Date());
 
   const t = await getTranslations("Admin");
   const words = await confirmWords();
@@ -152,6 +160,8 @@ export default async function StaffPage({ params, searchParams }: Props) {
   const tierBoxes = await refusalMessages({ tierId: t("staff.memberTier") });
   const hiddenTierLabel = (name: string) => t("staff.memberTierHiddenOption", { name });
   const tierOf = (id: string | null) => (id === null ? undefined : tiers.find((tier) => tier.id === id));
+  // Who asked to become a member and waits (§1165), above the team: somebody is waiting for an answer.
+  const requests = await listRequests(getDb());
   // «Retrimite invitația» asks «Trimite acum» or «Pune la coadă» (§540), under the scheduled timing only.
   const sendNow = await sendNowChoiceFor(getDb(), locale);
   /**
@@ -182,6 +192,16 @@ export default async function StaffPage({ params, searchParams }: Props) {
   */
   const alone = staff.every((member) => member.id === actor.id);
 
+  /*
+    «Rol» (the owner, 2026-12-30: «aici vreau filtru in functie de tipul rolului»): the roles somebody holds, the highest
+    first, and «Antrenor», the tick beside the role (`?role=`). Anything else in the address reads as everybody.
+  */
+  const roleFilters = [
+    ...[...STAFF_ROLES].reverse().map((role) => ({ key: role as string, label: STAFF_ROLE_LABEL[role], rows: staff.filter((member) => member.role === role) })),
+    { key: "COACH", label: t("staff.permissions.chipCoach"), rows: staff.filter((member) => holdsGrant(member, "training.coach")) },
+  ].filter((entry) => entry.rows.length > 0);
+  const roleFilter = roleFilters.find((entry) => entry.key === current.role);
+
   /**
    * One person of the team as the house's row fold (§842, `shared/ui/row-fold.ts`; amends §256,
    * which kept the role select and a ⋮ on a table row): the line says who in words — the name and
@@ -204,6 +224,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
     const own = member.id === actor.id;
     const locked = !own && !canManageMember(actor.role, member.role);
     const shop = holdsGrant(member, "shop.manage");
+    const coach = holdsGrant(member, "training.coach");
     const level = canHoldMemberTier(member.role) ? tierOf(member.memberTierId) : undefined;
     // The invitation email was refused (§671): until the person signs in, the row says why it did not reach them.
     const refusedFor = member.firstSignedInAt === null ? invitationRefusals.get(member.email.trim().toLowerCase()) : undefined;
@@ -253,6 +274,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
         {level && <TierBadge tier={level} testId="staff-member-tier" />}
         {/* «Gestionează magazinul» given on top of the role (§687) — only where it means something. */}
         {shop && <StatusChip glyph="shop" color="secondary" variant="outlined" label={t("staff.permissions.chipShop")} testId="staff-permission-shop" />}
+        {coach && <StatusChip glyph="timeline" color="primary" variant="outlined" label={t("staff.permissions.chipCoach")} testId="staff-permission-coach" />}
         {own && <StatusChip glyph="self" color="primary" variant="outlined" label={t("staff.you")} testId="staff-you" />}
         {member.firstSignedInAt === null && <StatusChip glyph="planned" variant="outlined" label={t("staff.pending")} testId="staff-pending" />}
         {hasNoAccount(accounts, member.email) && <StatusChip glyph="noAccount" color="warning" label={t("staff.noAccount")} testId="staff-no-account" />}
@@ -361,6 +383,24 @@ export default async function StaffPage({ params, searchParams }: Props) {
               </Box>
             ) : null}
 
+            {/* «Antrenor» (§1162): the tick on any colleague's row the reader manages, an Administrator's too — no role has it by rank. */}
+            {canGrantPermission(actor, member.role, "training.coach") && (
+              <ActionForm
+                action={setStaffPermissionAction}
+                confirm={
+                  coach
+                    ? { title: t("staff.permissions.coachRevokeTitle"), body: t("staff.permissions.coachRevokeBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachRevoke"), cancelLabel: words.cancel, destructive: true }
+                    : { title: t("staff.permissions.coachGrantTitle"), body: t("staff.permissions.coachGrantBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachGrant"), cancelLabel: words.cancel }
+                }
+                data-testid="staff-permission-coach-form"
+              >
+                {ids}
+                <input type="hidden" name="permission" value="training.coach" />
+                <input type="hidden" name="on" value={coach ? "0" : "1"} />
+                <TickButton checked={coach}>{t("staff.permissions.coachPlans")}</TickButton>
+              </ActionForm>
+            )}
+
             {/*
               The account's verbs, each asking before it acts (§256, §384): two of them end somebody's access.
 
@@ -374,7 +414,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
               backoffice letting somebody in — the row's end, so last, apart from the verbs that keep the person.
             */}
             <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}>
-              {member.firstSignedInAt === null ? (
+              {!signedInAtTheirDoor(member, membersAtEntra) ? (
                 <ActionForm
                   action={resendStaffInviteAction}
                   confirm={withSendNowChoice(
@@ -387,7 +427,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
                         to: { name: member.displayName, address: member.email },
                         // The service's own choice (`invitationMessageType`): a backoffice role's invitation, or a member's.
                         type: isBackofficeRole(member.role) ? "STAFF_INVITATION" : "MEMBER_INVITATION",
-                        also: invitesSend ? [words.line("zitadel")] : [],
+                        also: invitesSend && !(membersAtEntra && !isBackofficeRole(member.role)) ? [words.line("zitadel")] : [],
                       }),
                       confirmLabel: t("staff.resendInvite"),
                       cancelLabel: words.cancel,
@@ -512,13 +552,31 @@ export default async function StaffPage({ params, searchParams }: Props) {
         </Alert>
       )}
 
+      <MembershipRequests locale={locale} requests={requests} tiers={tiers} />
+
       {/* The team, one row fold per person (§842), in `listStaff`'s order — a handful of accounts, nothing to sort or page. */}
       <Stack spacing={1}>
+        {roleFilters.length > 1 && (
+          <Stack component="nav" aria-label={t("staff.role")} direction="row" sx={{ flexWrap: "wrap", alignItems: "center", columnGap: 0.5 }} data-testid="staff-role-filter">
+            <Typography variant="body2" color="text.secondary" sx={{ mr: 0.5 }}>
+              {t("staff.role")}:
+            </Typography>
+            {[undefined, ...roleFilters].map((entry) => (
+              <ChipLink
+                key={entry?.key ?? "all"}
+                href={getPathname({ locale, href: entry ? { pathname: "/admin/staff", query: { role: entry.key } } : "/admin/staff" })}
+                label={entry ? `${entry.label} (${entry.rows.length})` : `${t("tasks.filter.all")} (${staff.length})`}
+                active={entry === roleFilter}
+                current={entry === roleFilter ? "page" : undefined}
+              />
+            ))}
+          </Stack>
+        )}
         {staff.length === 0 ? (
           <Typography variant="body1">{t("staff.empty")}</Typography>
         ) : (
           <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }} aria-label={t("staff.tableCaption")} data-testid="staff-list">
-            {staff.map((member) => staffRowOf(member))}
+            {(roleFilter?.rows ?? staff).map((member) => staffRowOf(member))}
           </Box>
         )}
 

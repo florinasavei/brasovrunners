@@ -40,7 +40,10 @@ import { staffUsers } from "@/db/schema/staff-users";
 import { teamMembers, teamPageBoxes } from "@/db/schema/team";
 import { faqQuestions } from "@/db/schema/faq";
 import { memberDiscountCodes } from "@/db/schema/member-discount-codes";
+import { memberRaces } from "@/db/schema/member-races";
 import { memberTiers } from "@/db/schema/member-tiers";
+import { membershipRequests } from "@/db/schema/membership-requests";
+import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import { shopOrders, shopProducts, shopProductVariants } from "@/db/schema/shop";
 import { unreachableWindows } from "@/db/schema/unreachable-windows";
 import { eventVolunteerPlanLinks, eventVolunteerPlanPictures } from "@/db/schema/volunteer-plan";
@@ -138,8 +141,17 @@ export async function resetTables(db: TestDatabase): Promise<void> {
   await db.delete(prKitLogoFiles);
   // The members' discount codes (§552) reference only staff rows.
   await db.delete(memberDiscountCodes);
+  // A membership request (§1165) points at a level alone.
+  await db.delete(membershipRequests);
   // The member tiers (§811): staff rows point at them with SET NULL, so they go with the codes, before the staff.
   await db.delete(memberTiers);
+  // The members' races (§1162): they reference an event and a staff row, both cascading or let go; named like the rest.
+  await db.delete(memberRaces);
+  // The training plans (§1162): the plan outlives its coach's account (SET NULL), so nothing goes with the staff by itself.
+  await db.delete(trainingLogs);
+  await db.delete(trainingEnrolments);
+  await db.delete(trainingWorkouts);
+  await db.delete(trainingPlans);
   // The members' shop (§683): orders name a variant and a product; products reference a photo — all before the assets.
   await db.delete(shopOrders);
   await db.delete(shopProductVariants);

@@ -53,6 +53,8 @@ test.describe("BR-REQ-090-05 the app tab on /admin/tasks", () => {
     // A page a Tehnic may already open (§397, `canWorkTheDesk`), not a typed `/admin/tasks`
     // address: the backoffice tab bar itself has to offer the way in.
     await page.goto("/ro/admin/checkin");
+    // The menu's own entry, in the category «Club».
+    await page.getByTestId("admin-groups").getByRole("link", { name: "Club" }).click();
     await expect(page.getByRole("tab", { name: "Sarcini" })).toBeVisible();
     await page.getByRole("tab", { name: "Sarcini" }).click();
     // `waitForURL` first, then the pathname on its own — `toHaveURL`'s regex matched a

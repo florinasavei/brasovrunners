@@ -1,3 +1,4 @@
+import BadgeIcon from "@mui/icons-material/Badge";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import EventBusyIcon from "@mui/icons-material/EventBusy";
 import SaveIcon from "@mui/icons-material/Save";
@@ -11,6 +12,7 @@ import { countForm } from "@/i18n/count-form";
 import type { Locale } from "@/i18n/routing";
 import GlyphChip from "@/modules/events/ui/GlyphChip";
 import CheckboxField from "@/shared/ui/CheckboxField";
+import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import type { ClubMemberKind } from "../domain/public-member";
 import { zoneRsvpAnchor } from "../domain/zone-outcome";
@@ -75,7 +77,7 @@ export default async function ZoneRsvp({ locale, eventId, titleId, going, count,
       id={zoneRsvpAnchor(eventId)}
       data-testid="zone-rsvp"
       data-going={going ? "true" : "false"}
-      sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.5, mt: 0.5, mb: 1.5, scrollMarginTop: 16 }}
+      sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1.5, rowGap: 0.5, mt: 0.5, mb: 1, scrollMarginTop: 16 }}
     >
       {count >= 1 ? (
         <Box data-testid="zone-rsvp-count">
@@ -107,20 +109,26 @@ export default async function ZoneRsvp({ locale, eventId, titleId, going, count,
             </SubmitButton>
           </form>
           {/* The name tick (§827): the box prefilled with the name the answer holds (shown, editable, posted), or blank when no name is anywhere; the help says which name the tick shows. */}
-          <form action={setNameAsMemberAction} aria-labelledby={titleId} data-testid="zone-rsvp-name" style={{ flexBasis: "100%" }}>
+          <Box component="details" sx={{ ...DISCLOSURE_SX, flexBasis: "100%" }} data-testid="zone-rsvp-name-fold">
+            <Box component="summary" sx={{ fontSize: "0.875rem" }}>
+              <BadgeIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
+              {tZone("rsvp.nameFold")}
+            </Box>
+          <form action={setNameAsMemberAction} aria-labelledby={titleId} data-testid="zone-rsvp-name">
             {hidden}
             <Stack spacing={1}>
               <CheckboxField name="showName" defaultChecked={showName} help={name !== null ? t("rsvp.nameKept", { name }) : publicName !== null ? tZone("rsvp.nameHelp", { name: publicName }) : t("rsvp.nameAsk")}>
                 {t("rsvp.nameSwitch")}
               </CheckboxField>
               {(name !== null || publicName === null) && <TextField name="name" label={t("rsvp.nameBox")} defaultValue={name ?? ""} autoComplete="name" slotProps={{ htmlInput: { maxLength: 80 } }} sx={{ maxWidth: 360 }} />}
-              <Box>
+              <Box sx={{ justifySelf: "start", alignSelf: "flex-start" }}>
                 <SubmitButton label={t("rsvp.nameSave")} pendingLabel={t("rsvp.submitting")} variant="outlined">
                   <SaveIcon />
                 </SubmitButton>
               </Box>
             </Stack>
           </form>
+          </Box>
         </>
       ) : (
         <form action={answerAsMemberAction} aria-labelledby={titleId}>

@@ -66,6 +66,7 @@ export const TASK_TARGETS: Partial<Record<TaskId, TaskTarget>> = {
   groupRunMinorText: { kind: "section", section: "legal" },
   // The people are invited on «Echipa» (§450).
   inviteStaff: { kind: "section", section: "staff" },
+  membershipRequests: { kind: "section", section: "staff" },
   // The race is one save and a publish on «Alergări» (`SETUP.md` §39).
   publishEvents: { kind: "section", section: "events" },
   // The gun time is a box of the race's editor, the categories a card of its «Clasament» (§880).

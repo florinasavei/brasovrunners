@@ -45,11 +45,17 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // section 6, when a deleted one is gone in section 7.
   // And on purpose again (§1153): a race's ranking stays on its page by race number once the names have left with the public list
   // (`{{resultsByNumber}}`) — the sentences in section 4, its period in section 7, the right to object in section 8.
+  // And on purpose (§1160): who holds the members' sign-in accounts is {{membersSignIn}} — Zitadel, or Microsoft Entra External ID
+  // where the site signs its members in there — in section 12 and the processors' line; Zitadel keeps the team's.
+  // And on purpose (§1162): the members' training plans ({{trainingPlans}}) — what a coach reads of who joined, a paragraph in
+  // section 5 — and how long in section 7.
+  // And on purpose (§1162): the members' races ({{memberRaces}}) — who sees one once it is ticked, in section 5, and how long, in section 7.
+  // And on purpose (§1165): a request to become a member ({{membershipRequests}}) — a paragraph in section 12.
   // And on purpose (§1159): section 10's sentence on what Google receives also names an answer from „Vin și eu!” (`{{adRsvp}}`) — only that one was sent.
   PRIVACY_NOTICE: {
-    ro: "10e8930df089e2e426580799aaea4eb2d3670ebfaaa68a640e89b483835600ac",
-    en: "bbc97fe09d58e62909634c7d47e7cc28825dff1f71001788ed4f0b63a5611238",
-    both: "82b80a3f0da1aa8c56030cc29e4b083f12f21b1f29b1d6ad5a5a3eb1e1f904a0",
+    ro: "cb45ff76aa483efc7d93b1dab1bf69221e553a12f10f78d14b0455a37e503867",
+    en: "21b847be209421b06b586043fd6089077d2b00af4d0db1810e618ee881959291",
+    both: "6c95beafee329934678a6c000b8eee76206bba7c1149b6d78b774b6366d4e4c6",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

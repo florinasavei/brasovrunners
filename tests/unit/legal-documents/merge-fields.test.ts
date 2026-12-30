@@ -178,7 +178,10 @@ describe("the declaration's merge fields", () => {
         // And the notice by one paragraph after that one: the town a visit comes from, found by Azure from the reader's address, which it then deletes, and the address beside Microsoft in section 6 (§1138).
         // And the notice by one paragraph in section 4 for the club's private archive of photographs, a clause in section 6 and one in section 7 (§1145).
         // And the notice by section 4's sentence on the ranking that stays by race number, and its words in sections 7 and 8 (§1153).
-        const ceiling = key === "EVENT_DECLARATION" || key === "EVENT_DECLARATION_ROAD" ? 11700 : key === "PRIVACY_NOTICE" ? 39500 + 1500 + 1000 + 1000 + 3500 + 500 + 600 + 1500 + 300 + 1200 + 1200 + 300 + 1600 + 600 + 1700 + 100 + 300 + 1000 + 500 + 400 : key === "TERMS" ? 12000 + 600 : 11000;
+        // And the notice by one paragraph in section 5 and a line in section 7 for the members' training plans: what the coach reads, how long (§1162).
+        // And the notice by one paragraph in section 5 and a line in section 7 for the members' races: theirs alone until they tick (§1162).
+        // And the notice by one paragraph in section 12 for a request to become a member: what it keeps, who reads it, how long (§1165).
+        const ceiling = key === "EVENT_DECLARATION" || key === "EVENT_DECLARATION_ROAD" ? 11700 : key === "PRIVACY_NOTICE" ? 39500 + 1500 + 1000 + 1000 + 3500 + 500 + 600 + 1500 + 300 + 1200 + 1200 + 300 + 1600 + 600 + 1700 + 100 + 300 + 1000 + 500 + 400 + 1100 + 900 + 400 : key === "TERMS" ? 12000 + 600 : 11000;
         expect(text.length, `${key} ${locale}`).toBeGreaterThan(key === "EVENT_DECLARATION" ? 1500 : 2500);
         expect(text.length, `${key} ${locale}`).toBeLessThan(ceiling);
       }

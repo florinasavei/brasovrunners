@@ -94,7 +94,9 @@ describe("the gallery's album cards (§434)", () => {
     expect(google).toMatch(/<\/a>.*<a href="https:\/\/photos\.example\.test\/1" target="_blank" rel="noopener noreferrer" aria-label="Vezi pozele pe Google Photos: Foto Ana">.*Vezi pozele pe Google Photos<\/a>/);
     // Said once: the line keeps the day, the button says where the photos are.
     expect(google.match(/<p [^>]*>([^<]*)</)?.[1]).toBe("Sâmbătă, 12 sept. 2026");
-    expect(both).toContain("4 fotografii");
+    // What is here of an album on Google Photos is its cover: a count of it would lie (the owner, 2026-12-30: «nu e corect că scrie 1 fotografie»).
+    expect(both).not.toContain("fotografii");
+    expect(here).toContain("4 fotografii");
     expect(both).toContain('href="https://photos.example.test/2"');
     expect(here).not.toContain("Google Photos");
   });

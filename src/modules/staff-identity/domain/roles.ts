@@ -99,7 +99,11 @@ export function atLeast(role: StaffRole, minimum: StaffRole): boolean {
  * page or a service asking the set itself, so a page, its action and its service still name one
  * predicate (BR-REQ-060-01).
  */
-export const STAFF_PERMISSIONS = ["shop.manage"] as const;
+/**
+ * `training.coach` is «Antrenor» (§1162; the owner, 2026-12-29: «îmi trebuie un nou rol de antrenor»), a tick and not a rung
+ * for the reason above: the coaches are Administrators and volunteers already, and a person holds one role.
+ */
+export const STAFF_PERMISSIONS = ["shop.manage", "training.coach"] as const;
 export type StaffPermission = (typeof STAFF_PERMISSIONS)[number];
 
 /**
@@ -126,13 +130,16 @@ function roleOf(subject: StaffSubject): StaffRole {
  * The rung from which a permission is part of the role, so nobody needs it granted (§687):
  * «Gestionează magazinul» is the Administrator's and the Superadministrator's since §683.
  */
-const IMPLIED_FROM: Record<StaffPermission, StaffRole> = {
+const IMPLIED_FROM: Record<StaffPermission, StaffRole | null> = {
   "shop.manage": "ADMIN",
+  // Nobody's by rank (§1162): a coach reads what members write about their health, which no role alone opens.
+  "training.coach": null,
 };
 
 /** Whether `role` has `permission` by rank alone — «Echipa» draws it ticked and greyed, «inclus în rol». */
 export function impliesPermission(role: StaffRole, permission: StaffPermission): boolean {
-  return atLeast(role, IMPLIED_FROM[permission]);
+  const from = IMPLIED_FROM[permission];
+  return from !== null && atLeast(role, from);
 }
 
 /**
@@ -190,6 +197,14 @@ export function isBackofficeRole(subject: StaffSubject): boolean {
 export function canOpenMembersZone(subject: StaffSubject): boolean {
   const role = roleOf(subject);
   return atLeast(role, "MEMBER");
+}
+
+/**
+ * **«Antrenor» (§1162)** — writing training plans in the members' zone and reading what the members of one's own plan wrote.
+ * By the tick alone: an Administrator without it reads none of it. Which plan is whose is the service's question.
+ */
+export function canCoach(subject: StaffSubject): boolean {
+  return hasPermission(subject, "training.coach");
 }
 
 /**
@@ -977,7 +992,8 @@ export function canTranslateTexts(subject: StaffSubject): boolean {
   const role = roleOf(subject);
   // And whoever holds «Gestionează magazinul» (§687): the shop's forms carry the button, and a grant
   // that wrote the words may translate them. By the grant itself, never by a role.
-  return canEditTexts(role) || canMessageParticipants(role) || hasPermission(subject, "shop.manage");
+  // A coach too (§1162), whose plans are written in Romanian and read in both languages.
+  return canEditTexts(role) || canMessageParticipants(role) || hasPermission(subject, "shop.manage") || canCoach(subject);
 }
 
 /**

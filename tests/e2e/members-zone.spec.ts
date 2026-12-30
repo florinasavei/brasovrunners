@@ -45,11 +45,13 @@ test.describe("§524 the members' zone", () => {
     await expect(runs).toHaveAttribute("aria-current", "page");
     await expect(codes).toBeVisible();
     await expectCurrentInRow(page);
-    // Three entries, «Alergări» first, and on the phone the codes link's accessible name is exactly the short word.
-    await expect(tabs.getByRole("link")).toHaveCount(3);
+    // Five entries («Planuri» and «Curse» since §1162, while the notice names them; «Antrenor» is no member's), «Alergări» first, and on the phone the codes link's accessible name is exactly the short word.
+    await expect(tabs.getByRole("link")).toHaveCount(5);
     await expect(tabs.getByRole("link").nth(0)).toHaveText(/^Alergări/);
-    await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Coduri/);
-    await expect(tabs.getByRole("link").nth(2)).toHaveText(/^Magazin/);
+    await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Antrenamente/);
+    await expect(tabs.getByRole("link").nth(2)).toHaveText(/^Curse/);
+    await expect(tabs.getByRole("link").nth(3)).toHaveText(/^Coduri/);
+    await expect(tabs.getByRole("link").nth(4)).toHaveText(/^Magazin/);
     if (test.info().project.name !== "desktop") {
       await expect(tabs.getByRole("link", { name: "Coduri", exact: true })).toBeVisible();
     }
@@ -71,6 +73,29 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/magazin$/);
     await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Magazin/ })).toHaveAttribute("aria-current", "page");
     await expectCurrentInRow(page);
+    await page.getByTestId("members-tabs").getByRole("link").nth(1).click();
+    await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
+    await expect(page.getByTestId("training-empty").or(page.getByTestId("training-plan")).first()).toBeVisible();
+    await expectCurrentInRow(page);
+    // «Curse»: a race written, seen in the member's own list, kept to themselves, then deleted (§1162).
+    await page.getByTestId("members-tabs").getByRole("link", { name: /^Curse/ }).click();
+    await expect(page).toHaveURL(/\/ro\/zona-membri\/curse$/);
+    await expectCurrentInRow(page);
+    const race = `Cursa e2e ${test.info().project.name}`;
+    await page.locator("summary", { hasText: "Adaugă o cursă" }).click();
+    await page.getByLabel("Numele cursei").fill(race);
+    await page.getByLabel("Ziua").fill("2099-05-02");
+    await page.getByRole("button", { name: "Salvează cursa" }).click();
+    await expect(page.getByTestId("race-outcome")).toHaveText(/Am salvat cursa/);
+    const card = page.getByTestId("own-race").filter({ hasText: race });
+    await expect(card).toContainText("O vezi doar tu");
+    await expect(page.getByTestId("races-who-goes")).not.toContainText(race);
+    await card.getByRole("link", { name: `Schimbă ${race}` }).click();
+    await page.getByRole("button", { name: "Șterge cursa" }).click();
+    await expect(page.getByTestId("race-outcome")).toHaveText(/Am șters cursa/);
+    await expect(page.getByTestId("own-race").filter({ hasText: race })).toHaveCount(0);
+    // The coaches' tab is a 404 for a member, its address typed by hand.
+    expect((await page.request.get("/ro/zona-membri/antrenor")).status()).toBe(404);
     await page.getByTestId("members-tabs").getByRole("link", { name: /^Alergări/ }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri$/);
     await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Alergări/ })).toHaveAttribute("aria-current", "page");

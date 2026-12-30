@@ -1206,7 +1206,14 @@
       "newsletter": "Newsletter",
       "shop": "Magazin",
       "prKit": "PR Kit",
-      "seo": "SEO"
+      "seo": "SEO",
+      "groups": {
+        "label": "Categorii",
+        "events": "Evenimente",
+        "cms": "CMS",
+        "legal": "Legal",
+        "club": "Club"
+      }
     },
     "outbox": {
       "status": {
@@ -2576,7 +2583,7 @@
       "inviteStaffTitle": "Adaugi persoana în echipă?",
       "inviteStaffBody": "Primește pe email invitația de intrare, cu rolul ales, și poate intra de îndată ce își pune parola: în backoffice, sau — ca Membru — doar în zona membrilor de pe site.",
       "memberTierTitle": "Schimbi nivelul?",
-      "memberTierBody": "Nivelul lui {name} se schimbă; de la următoarea pagină pe care o deschide, membrul vede codurile de reducere potrivite. Nivelul nu i se arată.",
+      "memberTierBody": "Nivelul lui {name} se schimbă; de la următoarea pagină pe care o deschide, membrul vede noul nivel și codurile de reducere potrivite.",
       "changeRoleTitle": "Schimbi rolul?",
       "changeRoleBody": "{name} primește rolul ales de la următoarea pagină pe care o deschide.",
       "approvePlatformTitle": "Aprobi șabloanele care lipsesc ({count} din {total})?",
@@ -4260,7 +4267,11 @@
       "developmentOnly": "Identități de dezvoltare, doar pe calculatorul local și în teste. Nu sunt persoane reale.",
       "action": "Autentificare",
       "membersTitle": "Autentificare membri",
-      "membersLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru."
+      "membersLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru.",
+      "membersCodeLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru: primești pe email un cod de unică folosință, fără parolă. Prima dată îți faci contul, cu aceeași adresă.",
+      "membersElsewhere": "Ești membru al clubului? Membrii intră pe pagina lor.",
+      "membersElsewhereAction": "Autentificare membri",
+      "noAccountYet": "Nu ești încă membru?"
     },
     "staff": {
       "title": "Echipa",
@@ -4335,7 +4346,7 @@
       "memberTierSave": "Salvează nivelul",
       "memberTierSaving": "Se salvează nivelul…",
       "memberTierBulkHelp": "Nivelul membrilor adăugați acum. Cine era deja membru își păstrează nivelul.",
-      "memberTierInviteHelp": "Nivelul membrului adăugat acum; îl poți schimba oricând pe rândul lui. Nu i se arată.",
+      "memberTierInviteHelp": "Nivelul membrului adăugat acum; îl poți schimba oricând pe rândul lui.",
       "memberTierHiddenOption": "{name} (ascuns)",
       "membersTitle": "Adaugă mai mulți membri",
       "membersAside": "o adresă pe rând, rolul Membru",
@@ -4368,13 +4379,35 @@
         "grant": "Dă-i magazinul",
         "revokeTitle": "Îi iei magazinul?",
         "revokeBody": "{name} nu mai vede secțiunea «Magazin» de la următoarea pagină pe care o deschide.",
-        "revoke": "Ia-i magazinul"
+        "revoke": "Ia-i magazinul",
+        "chipCoach": "Antrenor",
+        "coachPlans": "Antrenor",
+        "coachGrantTitle": "Îi dai rolul de antrenor?",
+        "coachGrantBody": "{name} va putea scrie planuri de antrenament în zona membrilor și va citi ce scriu membrii care intră în ele. Rolul din echipă rămâne același.",
+        "coachGrant": "Dă-i rolul",
+        "coachRevokeTitle": "Îi iei rolul de antrenor?",
+        "coachRevokeBody": "{name} nu mai vede tabul «Antrenor» și nici ce scriu membrii. Planurile scrise rămân.",
+        "coachRevoke": "Ia-i rolul"
       },
       "teamAgreement": {
         "line": "Angajamentul echipei: {state}",
         "accepted": "Acceptat — versiunea {version}, {date}, ca „{name}”",
         "notAccepted": "Neacceptat",
         "notRequired": "Nu e cerut"
+      },
+      "requests": {
+        "title": "Cereri de membru",
+        "sentOn": "Trimisă {day}",
+        "asked": "Vrea nivelul: {tier}",
+        "askedNone": "Lasă clubul să aleagă nivelul",
+        "approve": "Aprobă",
+        "approving": "Se aprobă…",
+        "approveTitle": "Aprobi cererea?",
+        "approveBody": "{name} devine membru și poate intra în zona membrilor, cu nivelul ales aici.",
+        "decline": "Respinge",
+        "declining": "Se respinge…",
+        "declineTitle": "Respingi cererea?",
+        "declineBody": "Cererea lui {name} se șterge definitiv. Persoana poate trimite alta."
       }
     },
     "queue": {
@@ -4594,6 +4627,7 @@
         "publicListPeriod": "Doar în nota de confidențialitate: cât rămâne pe site lista publică de participanți după eveniment, din „Termene”, cu unitatea inclusă; după aceea lista se închide singură",
         "newsletterTopics": "Doar în nota de confidențialitate: temele abonării de pe pagina de contact. Fără el în nota în vigoare, abonarea nu apare",
         "teamPage": "Doar în nota de confidențialitate: numele paginii Echipa, între ghilimele. Cu el în nota în vigoare, /admin/tasks consideră pagina descrisă",
+        "membersSignIn": "Doar în nota de confidențialitate: cine ține conturile membrilor, Microsoft Entra External ID sau Zitadel. Membrii intră prin Microsoft doar cât nota în vigoare îl conține",
         "series": "Doar în declarațiile alergărilor de grup: numele seriei, când alergarea se repetă. Propoziția care îl conține apare doar la o serie; la o alergare de o zi rămâne propoziția cu '{{event}}' și '{{eventDate}}'",
         "seriesRhythm": "Doar în declarațiile alergărilor de grup: cât de des se repetă seria, citit din datele ei („în fiecare marți, la 18:30”)",
         "seriesPlace": "Doar în declarațiile alergărilor de grup: locul de plecare obișnuit al seriei",
@@ -4610,6 +4644,9 @@
         "feedbackSafetyGmail": "Doar în nota de confidențialitate: „Gmail-ul clubului”, în propoziția despre mesajele {safetyName}. Fără el în nota în vigoare, ele pleacă doar prin Mailgun",
         "relayQueue": "Doar în nota de confidențialitate: cât ține site-ul mesajul de la „Scrie-ne” și „Spune-ne ceva” până pleacă. Fără el, /admin/tasks te anunță; mesajele nu se opresc.",
         "membersShop": "Doar în nota de confidențialitate: numele secțiunii „Magazinul clubului”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată magazinul și primește comenzi",
+        "trainingPlans": "Doar în nota de confidențialitate: numele secțiunii „Antrenamente”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată planurile de antrenament",
+        "memberRaces": "Doar în nota de confidențialitate: numele secțiunii „Curse”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată «Curse»; fără el, tabul nu apare.",
+        "membershipRequests": "Doar în nota de confidențialitate: titlul paginii „Vreau să fiu membru”, între ghilimele. Cu el în nota în vigoare, oricine poate cere să devină membru și fiecare membru își vede nivelul; fără el, nu.",
         "volunteers": "Doar în nota de confidențialitate: numele formularului „Vreau să fiu voluntar”, între ghilimele. Cu el în nota în vigoare, un eveniment cu voluntari își arată formularul și păstrează ofertele",
         "volunteerAgreement": "Doar în nota de confidențialitate: titlul „Contract de voluntariat”, între ghilimele. Fără el în nota în vigoare, formularul de voluntari, linkul contractului și „Semnat pe hârtie” sunt oprite",
         "volunteer": "Doar în contractul de voluntariat: numele voluntarului, cum e pe lista evenimentului",
@@ -5180,6 +5217,18 @@
             "Superadministrator înseamnă și setările tehnice; rolul îl dă doar alt Superadministrator.",
             "„Adaugă” îi trimite pe email invitația clubului. Cu cheia de invitații pusă (ZITADEL_MANAGEMENT_PAT pe ambele aplicații din Azure), îi creează și contul Zitadel, cu link pentru parolă.",
             "Intră pe {baseUrl}/admin, se autentifică prin Zitadel și gata. „Access Denied” înseamnă email neverificat sau altă adresă decât cea invitată."
+          ]
+        },
+        "membershipRequests": {
+          "title": "Răspunde la cererile de membru",
+          "todo": {
+            "one": "{count} cerere de membru așteaptă răspuns.",
+            "few": "{count} cereri de membru așteaptă răspuns.",
+            "other": "{count} de cereri de membru așteaptă răspuns."
+          },
+          "how": [
+            "Deschide „Echipa”: cererile sunt sus, cele mai vechi întâi.",
+            "Apasă „Aprobă” sau „Respinge”. Persoana primește răspunsul pe email."
           ]
         },
         "inviteKey": {
@@ -8424,6 +8473,8 @@
         "NEWSLETTER": "Newsletter",
         "NEW_EVENT_ALERT": "Anunț: eveniment nou în calendar",
         "MEMBER_INVITATION": "Invitația de membru",
+        "MEMBERSHIP_APPROVED": "Cererea de membru, aprobată",
+        "MEMBERSHIP_DECLINED": "Cererea de membru, respinsă",
         "DECLARATION_HOLD_EXPIRED": "Locul ținut a expirat",
         "LEGAL_TEMPLATES_CHANGED": "Șabloanele textelor legale s-au schimbat",
         "UNREACHABLE_WINDOW_OPENED": "Site-ul nu se găsește după nume",
@@ -8505,6 +8556,8 @@
         "NEWSLETTER": "Doar când un organizator trimite un newsletter din backoffice, către abonații temei alese. Pleacă după celelalte emailuri, din ce rămâne din limită.",
         "NEW_EVENT_ALERT": "O dată pentru fiecare eveniment nou publicat (nu alergarea săptămânală), către abonații la evenimente noi și la temele lui.",
         "MEMBER_INVITATION": "Când un administrator adaugă pe Echipa pe cineva cu rolul Membru, și la „Retrimite invitația” până la prima autentificare. Fără token: butonul duce la autentificare, apoi în zona membrilor.",
+        "MEMBERSHIP_APPROVED": "Când un administrator apasă „Aprobă” pe o cerere de membru, în Echipa. Fără token: butonul duce la autentificare, apoi în zona membrilor.",
+        "MEMBERSHIP_DECLINED": "Când un administrator apasă „Respinge” pe o cerere de membru, în Echipa. Fără token: butonul duce la pagina de contact.",
         "DECLARATION_HOLD_EXPIRED": "Când locul cuiva care nu a semnat declarația la termen trece la altcineva care îl voia. O singură dată pentru fiecare loc pierdut, cu ce mai poate face. Nu după start și nu la un eveniment anulat.",
         "LEGAL_TEMPLATES_CHANGED": "Cel mult un email pe zi, după ora {digestHour}, cu tot ce s-a schimbat la șabloanele legale, fiecărui Administrator și Superadministrator. Fără token: butonul duce la «Versiune nouă».",
         "UNREACHABLE_WINDOW_OPENED": "Când sarcinile programate, ajunse pe altă adresă, găsesc de două ori, la zece minute distanță, că numele site-ului nu se mai găsește: o dată pe întrerupere, fiecărui Administrator. Fără buton.",
@@ -8558,6 +8611,8 @@
         "NEWSLETTER": "doar când un organizator trimite un newsletter",
         "NEW_EVENT_ALERT": "automat, la publicarea unui eveniment nou",
         "MEMBER_INVITATION": "când e adăugat un membru",
+        "MEMBERSHIP_APPROVED": "când aprobi cererea",
+        "MEMBERSHIP_DECLINED": "când respingi cererea",
         "DECLARATION_HOLD_EXPIRED": "când un loc nesemnat trece la altcineva",
         "LEGAL_TEMPLATES_CHANGED": "zilnic, dacă s-a schimbat un șablon legal",
         "UNREACHABLE_WINDOW_OPENED": "când numele site-ului nu se găsește",
@@ -8837,6 +8892,8 @@
           "newsletter": "Trimite newsletterul",
           "staffInvite": "Adaugă în echipă",
           "membersInvite": "Adaugă membrii",
+          "membershipApprove": "Aprobă cererea de membru",
+          "membershipDecline": "Respinge cererea de membru",
           "staffReinvite": "Retrimite invitația în echipă",
           "shopPaid": "Marchează comanda plătită",
           "shopOrderForMember": "Comandă pentru un membru"
@@ -9870,7 +9927,7 @@
             {
               "title": "Bara de sus: ce găsești în fiecare tab",
               "steps": [
-                "Vezi doar taburile rolului tău; restul nu există pentru tine, și e în regulă.",
+                "Vezi doar taburile rolului tău; restul nu există pentru tine, și e în regulă. Când sunt multe, stau pe categorii — «Evenimente», «CMS», «Legal», «Club»: apeși categoria, apoi tabul.",
                 "«Alergări»: se deschide pe cele viitoare; la «Starea» alegi «Toate» sau alta. «Eveniment nou» și «Editează» sunt aici; un rol care doar citește vede «Deschide».",
                 "«Înscrieri»: cine s-a înscris, cu filtre, export și pagina fiecărei înscrieri.",
                 "«Declarații»: toate declarațiile semnate, de la curse și de la alergările de grup, fiecare cu PDF-ul ei — pentru Organizator și Administratori.",
@@ -12678,8 +12735,8 @@
           "few": "{count} niveluri",
           "other": "{count} de niveluri"
         },
-        "intro": "Un nivel decide ce coduri de reducere vede membrul; membrii nu-și văd nivelul.",
-        "introMore": "Nivelul e eticheta ta: îl văd doar administratorii. Îl dai fiecărui membru în „Echipa”, apoi alegi la fiecare cod pentru cine e. Nu schimbă ce poate face cineva pe site.",
+        "intro": "Un nivel decide ce coduri de reducere vede membrul. Fiecare membru își vede doar nivelul lui.",
+        "introMore": "Cine cere să devină membru alege din nivelurile de aici; tu îl poți schimba când aprobi sau oricând, în „Echipa”. Nivelul nu schimbă ce poate face cineva pe site.",
         "empty": "Nu ai încă niciun nivel. Până atunci, un membru vede doar codurile de reducere pentru toți.",
         "rowsIntro": "Schimbă ce vrei la oricâte niveluri și apasă o dată „Salvează toate nivelurile”. Ordinea e cea din „Poziția”; „Adaugă un nivel”, la final, adaugă unul.",
         "addIntro": "Scrie numele în ambele limbi, apoi „Salvează toate nivelurile”.",
@@ -15942,7 +15999,9 @@
     "title": "Galerie",
     "intro": "Fotografii de la alergările, concursurile și întâlnirile clubului.",
     "searchDescription": "{title}. {date}. Album foto {club}, de la alergările, concursurile și întâlnirile clubului.",
-    "photosNotice": "La evenimentele clubului se fac fotografii, publicate aici și pe rețelele clubului. Te recunoști și vrei să scoatem o fotografie? <contact>Scrie-ne</contact> și o scoatem, fără să ne spui de ce.",
+    "photosNoticeTitle": "Vrei să te scoatem din album?",
+    "photosNotice": "Ținem la intimitatea oamenilor. Scrie-ne în ce poză apari și o scoatem, de aici și de pe rețelele clubului, fără să ne spui de ce.",
+    "photosNoticeButton": "Trimite-ne un mesaj",
     "empty": "Nu există încă albume publicate.",
     "backToGallery": "← Toate albumele",
     "photoCount": "{count} fotografii",
@@ -16876,7 +16935,10 @@
       "raffleUnchanged": "Era deja așa; nimic de schimbat.",
       "raffleConfirmed": "Confirmat pentru tombolă: numărul intră la tragere.",
       "raffleConfirmedSignedUp": "Confirmat și înscris la tombolă: numărul intră la tragere.",
-      "raffleConfirmedAlready": "Participa deja la tombolă; nimic de schimbat."
+      "raffleConfirmedAlready": "Participa deja la tombolă; nimic de schimbat.",
+      "membershipApproved": "Cererea a fost aprobată.",
+      "membershipAlreadyThere": "Persoana avea deja cont. Cererea a fost ștearsă.",
+      "membershipDeclined": "Cererea a fost respinsă și ștearsă."
     },
     "mail": {
       "now": "Pleacă acum{road}: {what}.",
@@ -17358,20 +17420,16 @@
     "noAccount": "Nu ai cont? Conturile de membru le face clubul. <contact>Scrie-ne</contact>.",
     "zoneTitle": "Zona membrilor",
     "zoneGreeting": "Bun venit, {name}.",
-    "zoneEmpty": "Clubul pune aici, în curând, ce e doar pentru membri.",
     "zoneAway": "Baza de date a site-ului se odihnește acum. Revino în câteva minute.",
     "signOut": "Ieși din cont",
     "signOutPending": "Se încheie sesiunea…",
-    "upcomingTitle": "Următoarele alergări",
-    "week": {
-      "this": "Săptămâna aceasta · {days}",
-      "next": "Săptămâna viitoare · {days}",
-      "later": "Săptămâna {days}"
-    },
-    "upcomingEmpty": "Nicio alergare anunțată acum.",
-    "nextRun": "Următoarea alergare",
+    "upcomingTitle": "Alergări recurente",
+    "upcomingWeek": "Săptămâna asta.",
+    "upcomingNext": "Săptămâna asta nu mai e nicio alergare. Urmează:",
+    "upcomingEmpty": "Nicio alergare recurentă anunțată acum.",
     "upcomingAll": "Toate alergările",
     "rsvp": {
+      "nameFold": "Numele meu la „Cine vine”",
       "nameHelp": "Dacă bifezi, apari ca „{name}” pe pagina alergării și la „Cine vine”.",
       "outcome": {
         "went": "Am notat că vii.",
@@ -17379,18 +17437,25 @@
         "closed": "Alergarea nu mai primește răspunsuri „Vin și eu!”."
       }
     },
+    "eventsEmpty": "Niciun eveniment doar pentru membri, deocamdată.",
     "eventsTitle": "Evenimente pentru membri",
     "codesTitle": "Coduri de reducere",
     "tabsLabel": "Părțile zonei membrilor",
     "tabs": {
       "codes": "Coduri de reducere",
       "shop": "Magazin",
-      "runs": "Alergări"
+      "runs": "Alergări",
+      "training": "Antrenamente",
+      "races": "Curse",
+      "coach": "Antrenor"
     },
     "tabsShort": {
       "codes": "Coduri",
       "shop": "Magazin",
-      "runs": "Alergări"
+      "runs": "Alergări",
+      "training": "Planuri",
+      "races": "Curse",
+      "coach": "Antrenor"
     },
     "codesEmpty": "Niciun cod de reducere deocamdată. Clubul le pune aici când are unul de la un partener.",
     "shopEmpty": "Magazinul clubului nu are produse acum și nu ai nicio comandă.",
@@ -17437,7 +17502,10 @@
         "VALIDATION_ERROR": "Verifică varianta, cantitatea (1–5) și nota (cel mult 300 de caractere).",
         "FORBIDDEN": "Contul tău nu poate face asta."
       }
-    }
+    },
+    "yourTier": "Nivelul tău: {tier}",
+    "ask": "Vreau să fiu membru",
+    "askHelp": "Nu ai cont? Trimite o cerere, iar clubul îți răspunde pe email."
   },
   "HomeSections": {
     "steps": {
@@ -17597,5 +17665,296 @@
     "askRefuseButton": "Nu mă mai întreba la seria aceasta",
     "askRefuseDoneTitle": "Am înțeles",
     "askRefuseDone": "Gata: nu te mai întrebăm „Vii?” pentru seria aceasta. Poți răspunde oricând, singur, de pe pagina unui eveniment."
+  },
+  "Races": {
+    "title": "Curse",
+    "mine": "Cursele mele",
+    "empty": "Nu ai trecut nicio cursă.",
+    "add": "Adaugă o cursă",
+    "changing": "Schimbă: {race}",
+    "joining": "Merg și eu: {race}",
+    "past": "Curse trecute ({count})",
+    "club": "Cursele clubului",
+    "whoGoes": "Cine mai merge",
+    "whoGoesEmpty": "Încă nimeni. Bifează la o cursă de-a ta că o văd ceilalți și apare aici.",
+    "goToo": "Merg și eu",
+    "goTooNamed": "Merg și eu la {race}",
+    "change": "Schimbă",
+    "changeNamed": "Schimbă {race}",
+    "delete": "Șterge cursa",
+    "saving": "Se salvează…",
+    "cancelled": "Anulată",
+    "goalTime": "Obiectiv: {time}",
+    "goalFinish": "Obiectiv: s-o termin",
+    "seen": "O văd ceilalți membri",
+    "seenWithGoal": "O văd ceilalți membri, cu obiectivul",
+    "unseen": "O vezi doar tu",
+    "form": {
+      "clubRace": "Cursa e a clubului: data și locul le luăm din pagina ei. Asta nu te înscrie; înscrierea se face pe pagina cursei.",
+      "name": "Numele cursei",
+      "day": "Ziua",
+      "place": "Locul (opțional)",
+      "km": "Kilometri (opțional)",
+      "kmHelp": "Un număr, de exemplu 21,1",
+      "link": "Link (opțional)",
+      "linkHelp": "O adresă care începe cu https://",
+      "goalTime": "Timpul dorit (opțional)",
+      "goalTimeHelp": "Ore:minute, de exemplu 1:55 sau 0:48",
+      "goalFinish": "Vreau doar s-o termin",
+      "shown": "Ceilalți membri văd că merg la cursa asta",
+      "goalShown": "Văd și obiectivul meu",
+      "shownHelp": "Doar în zona membrilor, cu numele tău. Fără bife, o vezi doar tu.",
+      "save": "Salvează cursa"
+    },
+    "outcome": {
+      "saved": "Am salvat cursa.",
+      "deleted": "Am șters cursa.",
+      "wrong": "N-am salvat: verifică numele, ziua, linkul și timpul.",
+      "tooMany": "Ai deja 60 de curse. Șterge una veche și încearcă din nou.",
+      "gone": "Cursa asta nu mai e aici."
+    }
+  },
+  "Membership": {
+    "title": "Vreau să fiu membru",
+    "intro": "Trimiți o cerere, iar un administrator al clubului o citește și îți răspunde pe email.",
+    "signInHelp": "Întâi îți confirmi adresa: te autentifici cu un cod primit pe email sau cu contul tău Google. Nu ai nevoie de o parolă nouă.",
+    "signIn": "Continuă",
+    "formTitle": "Cererea ta",
+    "signedInAs": "Te-ai autentificat cu {email}. Aici primești răspunsul.",
+    "name": "Numele tău",
+    "tier": "Nivelul dorit",
+    "tierNone": "Lasă clubul să aleagă",
+    "about": "Câteva cuvinte despre tine (opțional)",
+    "aboutHelp": "De exemplu, la ce alergări ai fost cu noi. Nu scrie nimic despre sănătate.",
+    "send": "Trimite cererea",
+    "sending": "Se trimite…",
+    "privacy": "Ce facem cu datele tale scrie în <link>nota de confidențialitate</link>.",
+    "waitingTitle": "Cererea ta e la noi",
+    "waitingBody": "Trimisă {day}. Îți scriem la {email} când clubul hotărăște.",
+    "waitingTier": "Nivelul dorit: {tier}",
+    "edit": "Schimbă cererea",
+    "save": "Salvează",
+    "saving": "Se salvează…",
+    "withdrawFold": "Retrag cererea",
+    "withdrawHelp": "Cererea se șterge de tot. Poți trimite alta oricând.",
+    "withdraw": "Șterge cererea",
+    "withdrawing": "Se șterge…",
+    "outcome": {
+      "sent": "Am primit cererea.",
+      "saved": "Am salvat schimbările.",
+      "withdrawn": "Am șters cererea.",
+      "wrong": "Verifică numele și nivelul ales; textul are cel mult 500 de caractere.",
+      "closed": "Cererea nu se poate trimite acum. Scrie-ne din pagina de contact."
+    }
+  },
+  "Training": {
+    "title": "Antrenamente",
+    "coach": "Antrenorul",
+    "saving": "Se salvează…",
+    "empty": "Niciun plan de antrenament deocamdată.",
+    "others": "Alte planuri",
+    "othersEmpty": "Niciun alt plan acum.",
+    "seePlan": "Vezi planul",
+    "wholePlan": "Tot planul",
+    "ledBy": "Antrenor: {coach}",
+    "starts": "începe {day}",
+    "weeksCount": "{count, plural, one {# săptămână} few {# săptămâni} other {# de săptămâni}}",
+    "weeks": "Săptămânile planului",
+    "week": "Săptămâna {week} din {weeks}",
+    "weekBefore": "Săptămâna dinainte",
+    "weekAfter": "Săptămâna următoare",
+    "weekEmpty": "Niciun antrenament în săptămâna asta.",
+    "today": "Azi, {day}",
+    "backToPlans": "Toate planurile",
+    "backToMine": "Planurile mele",
+    "backToPlan": "Înapoi la plan",
+    "total": {
+      "both": "{done} din {planned}",
+      "done": "{done} alergați",
+      "planned": "{planned} în plan"
+    },
+    "kind": {
+      "easy": "Ușor",
+      "intervals": "Intervale",
+      "tempo": "Tempo",
+      "long": "Alergare lungă",
+      "race": "Cursă",
+      "strength": "Forță",
+      "rest": "Pauză"
+    },
+    "steps": {
+      "fold": "Pașii",
+      "band": "Cum se împarte antrenamentul: mai închis înseamnă mai tare",
+      "about": "cam {total}",
+      "times": "De {times} ori:",
+      "untilButton": "până apeși pe buton",
+      "kind": {
+        "warmup": "Încălzire",
+        "run": "Alergare",
+        "rest": "Pauză",
+        "walk": "Mers",
+        "cooldown": "Revenire"
+      },
+      "short": {
+        "warmup": "încălzire",
+        "rest": "pauză",
+        "walk": "mers",
+        "cooldown": "revenire"
+      }
+    },
+    "join": {
+      "seen": "{coach} vede ce scrii la fiecare antrenament: dacă l-ai făcut, câți kilometri, cum a fost și rândul tău. Ceilalți membri nu văd nimic. Când ieși din plan, nu mai vede nici {coach}.",
+      "consent": "Sunt de acord ca {coach} să citească ce scriu, inclusiv dacă scriu ceva despre sănătatea mea.",
+      "action": "Vreau planul ăsta"
+    },
+    "leave": {
+      "fold": "Ies din plan",
+      "help": "{coach} nu mai vede ce ai scris. Poți intra din nou oricând.",
+      "erase": "Șterge și tot ce am scris în planul ăsta",
+      "action": "Ies din plan"
+    },
+    "log": {
+      "title": "Cum a fost?",
+      "change": "Schimbă ce ai scris",
+      "you": "Tu:",
+      "done": "Făcut",
+      "partly": "Pe jumătate",
+      "skipped": "Sărit",
+      "km": "Câți km (opțional)",
+      "effort": "Cum l-ai simțit",
+      "effortNone": "Nu spun",
+      "efforts": {
+        "1": "Foarte ușor",
+        "2": "Ușor",
+        "3": "Potrivit",
+        "4": "Greu",
+        "5": "Foarte greu"
+      },
+      "note": "Un rând pentru {coach} (opțional)",
+      "save": "Salvează"
+    },
+    "outcome": {
+      "joined": "Ești în plan. Spor la alergat!",
+      "left": "Ai ieșit din plan.",
+      "logged": "Am salvat.",
+      "created": "Planul e făcut. Adaugă antrenamentele, apoi apasă „Arată-l membrilor”.",
+      "saved": "Am salvat planul.",
+      "published": "Membrii văd planul.",
+      "hidden": "Planul e ascuns. Cine era în el îl vede în continuare.",
+      "copied": "Am copiat planul. E o ciornă, doar a ta.",
+      "deleted": "Am șters planul.",
+      "workoutSaved": "Am salvat antrenamentul.",
+      "workoutDeleted": "Am șters antrenamentul.",
+      "replied": "Am salvat răspunsul.",
+      "consentMissing": "Bifează că ești de acord cu ce vede antrenorul.",
+      "hasPeople": "Cineva e în plan sau a scris în el, deci nu se șterge. Îl poți ascunde.",
+      "hasWords": "Cineva a scris deja la antrenamentul ăsta, deci nu se șterge. Îl poți schimba.",
+      "wrong": "Ceva nu e scris bine. Verifică și încearcă din nou.",
+      "gone": "Nu mai e aici sau nu e al tău."
+    },
+    "notOpen": "Membrii nu văd încă planurile: întâi clubul aprobă nota de confidențialitate care le descrie. Tu le poți pregăti.",
+    "myPlans": "Planurile mele",
+    "myPlansEmpty": "Niciun plan încă. Fă primul mai jos.",
+    "newPlan": "Plan nou",
+    "noCoach": "fără antrenor",
+    "open": "Deschide",
+    "shown": "Îl văd membrii",
+    "draft": "Ciornă",
+    "show": "Arată-l membrilor",
+    "hide": "Ascunde-l",
+    "add": "Adaugă",
+    "addOn": "Adaugă un antrenament: {day}",
+    "change": "Schimbă",
+    "remove": "Șterge",
+    "library": {
+      "title": "Biblioteca",
+      "help": "Antrenamente pe care le pui din nou, fără să le rescrii. Le văd toți antrenorii.",
+      "add": "Antrenament nou în bibliotecă",
+      "use": "Pornește de la unul din bibliotecă:",
+      "keep": "Pune-l și în bibliotecă",
+      "remove": "Șterge-l din bibliotecă"
+    },
+    "form": {
+      "fold": "Numele, descrierea și datele planului",
+      "titleRo": "Titlul, în română",
+      "titleEn": "Titlul, în engleză",
+      "englishHelp": "Lasă gol și îl traducem noi.",
+      "descriptionRo": "Pentru cine e și la ce ajută, în română",
+      "descriptionEn": "Pentru cine e și la ce ajută, în engleză",
+      "startsOn": "Prima săptămână",
+      "startsOnHelp": "Orice zi din ea: planul începe lunea.",
+      "weeks": "Câte săptămâni",
+      "create": "Fă planul",
+      "save": "Salvează planul"
+    },
+    "workout": {
+      "new": "Antrenament nou",
+      "change": "Schimbă antrenamentul",
+      "kind": "Felul",
+      "day": "Ziua",
+      "steps": "Pașii",
+      "noteRo": "Explicația, în română",
+      "noteEn": "Explicația, în engleză",
+      "plannedKm": "Kilometri (opțional)",
+      "plannedMinutes": "Minute (opțional)",
+      "plannedHelp": "Gol: îi socotim din pași.",
+      "reckoned": "Gol: din pași ies {total}.",
+      "run": "Pe cardul unei alergări a clubului (opțional)",
+      "runHelp": "Îl văd toți membrii la „Alergări”, pe cardul alergării alese. Dintr-un plan ciornă, abia după ce îl arăți.",
+      "runNone": "Pe niciunul",
+      "runKept": "Alergarea aleasă dinainte",
+      "save": "Salvează antrenamentul"
+    },
+    "editor": {
+      "kind": "Ce",
+      "amount": "Cât",
+      "unit": "Unitatea",
+      "units": {
+        "min": "minute",
+        "s": "secunde",
+        "button": "până la buton"
+      },
+      "paceFrom": "Ritm de la",
+      "paceTo": "până la",
+      "paceHelp": "Minute pe kilometru, de exemplu 4:30. Opțional.",
+      "note": "Notă (opțional)",
+      "times": "De câte ori",
+      "repeat": "Repetare",
+      "addStep": "Pas",
+      "addRepeat": "Repetare",
+      "up": "Mai sus",
+      "down": "Mai jos",
+      "remove": "Șterge pasul",
+      "empty": "Fără pași: scrie doar explicația, sau adaugă-i aici.",
+      "wrong": "Un număr, de exemplu 400 sau 1,5."
+    },
+    "group": {
+      "title": "Grupa ({count})",
+      "count": "{count, plural, one {# membru} few {# membri} other {# de membri}}",
+      "race": "Următoarea cursă: {race}",
+      "empty": "Nimeni în plan încă.",
+      "nothing": "N-a scris nimic săptămâna asta.",
+      "attention": "O vorbă?",
+      "reply": "Răspunde",
+      "replied": "I-ai răspuns: {reply}",
+      "replyLabel": "Un rând pentru {name}",
+      "send": "Salvează răspunsul"
+    },
+    "copy": {
+      "fold": "Copiază planul pentru altă grupă",
+      "help": "Aceleași antrenamente, de la altă dată. Oamenii nu se copiază.",
+      "action": "Copiază"
+    },
+    "delete": {
+      "fold": "Șterge planul",
+      "help": "Se șterg planul și antrenamentele din el. Nu se poate reveni.",
+      "hasPeople": "Sunt oameni în plan, deci nu se șterge. Îl poți ascunde, de sus.",
+      "action": "Șterge planul"
+    },
+    "onRun": {
+      "title": "Antrenamentul de la alergarea asta",
+      "fromPlan": "Din planul „{plan}”"
+    },
+    "yourRace": "Cursa ta:"
   }
 }

@@ -180,7 +180,8 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/gallery/AlbumsByEvent.tsx", prop: "mb", step: "gapSm", sm: 1.5, xsBefore: 1.5 },
   { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mb", step: "gapSm", sm: 2, xsBefore: 2 },
   { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
-  { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "mt", step: "sectionGap", sm: 3, xsBefore: 3 },
+  // The Google Photos button and «Vrei să te scoatem din album?» beside it: born on the scale.
+  { file: "src/app/[locale]/gallery/[slug]/page.tsx", prop: "gap", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/team/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 }, // the lead, or the club's introduction in its place (§474)
   { file: "src/app/[locale]/team/page.tsx", prop: "mt", step: "sectionGapLg", sm: 4, xsBefore: 4, count: 2 }, // the boxes under the chart (§691), and the contact line
   // «Întrebări frecvente» (§525): born on the scale, «Echipa»'s container, lead and closing line,
@@ -208,11 +209,20 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/members/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2 },
   { file: "src/app/[locale]/members/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
   { file: "src/app/[locale]/members/page.tsx", prop: "p", step: "cardPadTop", sm: 2, xsBefore: 2 },
+  // «Vreau să fiu membru» (§1165): the members' page's own measures.
+  { file: "src/app/[locale]/members-area/join/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2 },
+  { file: "src/app/[locale]/members-area/join/page.tsx", prop: "p", step: "cardPadTop", sm: 2, xsBefore: 2 },
   { file: "src/app/[locale]/members-area/zone.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2, count: 2 },
   { file: "src/app/[locale]/members-area/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
-  { file: "src/app/[locale]/members-area/zone.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 3 },
+  { file: "src/app/[locale]/members-area/zone.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
   // The members' shop and «Comenzile mele» (§683): the zone's own section gap.
   { file: "src/app/[locale]/members-area/MembersShop.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
+  // The training plans (§1162), the member's and the coach's: the zone's own section gap.
+  { file: "src/app/[locale]/members-area/training/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
+  { file: "src/app/[locale]/members-area/training/[planId]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
+  { file: "src/app/[locale]/members-area/coach/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
+  { file: "src/app/[locale]/members-area/coach/[planId]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
+  { file: "src/app/[locale]/members-area/races/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/legal/privacy/page.tsx", prop: "mb", step: "gapSm", sm: 2, xsBefore: 2 },
   { file: "src/app/[locale]/legal/terms/page.tsx", prop: "mb", step: "gapSm", sm: 2, xsBefore: 2 },
   { file: "src/app/[locale]/gallery/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2 },

@@ -146,6 +146,8 @@ describe("BR-REQ-033-02 criterion 12 the club's hidden copy of every participant
       "STAFF_INVITATION",
       // A club member's account (§524): to a member, about no registration.
       "MEMBER_INVITATION",
+      "MEMBERSHIP_APPROVED",
+      "MEMBERSHIP_DECLINED",
       // The Administrators' notice of a moved legal template (§639): to the staff.
       "LEGAL_TEMPLATES_CHANGED",
       // The outage grace's two (§657): to the staff.

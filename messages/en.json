@@ -1206,7 +1206,14 @@
       "newsletter": "Newsletter",
       "shop": "Shop",
       "prKit": "PR Kit",
-      "seo": "SEO"
+      "seo": "SEO",
+      "groups": {
+        "label": "Categories",
+        "events": "Events",
+        "cms": "CMS",
+        "legal": "Legal",
+        "club": "Club"
+      }
     },
     "outbox": {
       "status": {
@@ -2576,7 +2583,7 @@
       "inviteStaffTitle": "Add the person to the team?",
       "inviteStaffBody": "They receive the sign-in invitation by email, with the chosen role, and can enter as soon as they set a password: the backoffice, or — as a Member — only the members' area on the site.",
       "memberTierTitle": "Change the level?",
-      "memberTierBody": "{name}'s level changes; from the next page they open, the member sees the matching discount codes. The level is not shown to them.",
+      "memberTierBody": "{name}'s level changes; from the next page they open, the member sees the new level and the discount codes that go with it.",
       "changeRoleTitle": "Change the role?",
       "changeRoleBody": "{name} gets the chosen role from the next page they open.",
       "approvePlatformTitle": "Approve the missing templates ({count} of {total})?",
@@ -4260,7 +4267,11 @@
       "developmentOnly": "Development identities, on a local machine and in tests only. These are not real people.",
       "action": "Sign in",
       "membersTitle": "Members' sign-in",
-      "membersLead": "Sign in with the address the club made your member account for."
+      "membersLead": "Sign in with the address the club made your member account for.",
+      "membersCodeLead": "Sign in with the address the club made your member account for: you get a one-time code by email, no password. The first time, you create your account with that same address.",
+      "membersElsewhere": "A club member? Members sign in on their own page.",
+      "membersElsewhereAction": "Members' sign-in",
+      "noAccountYet": "Not a member yet?"
     },
     "staff": {
       "title": "Staff",
@@ -4335,7 +4346,7 @@
       "memberTierSave": "Save the level",
       "memberTierSaving": "Saving the level…",
       "memberTierBulkHelp": "The level of the members added now. Anyone who was a member already keeps their level.",
-      "memberTierInviteHelp": "The level of the member added now; you can change it any time on their row. It is not shown to them.",
+      "memberTierInviteHelp": "The level of the member added now; you can change it at any time on their row.",
       "memberTierHiddenOption": "{name} (hidden)",
       "membersTitle": "Add several members",
       "membersAside": "one address per row, the Member role",
@@ -4368,13 +4379,35 @@
         "grant": "Give them the shop",
         "revokeTitle": "Take the shop away?",
         "revokeBody": "{name} no longer sees the “Shop” section from the next page they open.",
-        "revoke": "Take the shop away"
+        "revoke": "Take the shop away",
+        "chipCoach": "Coach",
+        "coachPlans": "Coach",
+        "coachGrantTitle": "Make them a coach?",
+        "coachGrantBody": "{name} will be able to write training plans in the members' area and will read what the members who join their plans write. Their role stays the same.",
+        "coachGrant": "Make them a coach",
+        "coachRevokeTitle": "No longer a coach?",
+        "coachRevokeBody": "{name} no longer sees the “Coach” tab, nor what members write. Their plans stay.",
+        "coachRevoke": "No longer a coach"
       },
       "teamAgreement": {
         "line": "Team undertaking: {state}",
         "accepted": "Accepted — version {version}, {date}, as “{name}”",
         "notAccepted": "Not accepted",
         "notRequired": "Not required"
+      },
+      "requests": {
+        "title": "Membership requests",
+        "sentOn": "Sent {day}",
+        "asked": "Asked for the level: {tier}",
+        "askedNone": "Leaves the level to the club",
+        "approve": "Approve",
+        "approving": "Approving…",
+        "approveTitle": "Approve the request?",
+        "approveBody": "{name} becomes a member and can open the members' area, with the level chosen here.",
+        "decline": "Decline",
+        "declining": "Declining…",
+        "declineTitle": "Decline the request?",
+        "declineBody": "{name}'s request is deleted for good. They can send another."
       }
     },
     "queue": {
@@ -4594,6 +4627,7 @@
         "publicListPeriod": "Privacy notice only: how long the public participant list stays up after the event, from “Deadlines”, unit included; after that the list closes by itself",
         "newsletterTopics": "Privacy notice only: the topics of the contact page's subscription. Without it in the notice in force, the subscription does not show",
         "teamPage": "Privacy notice only: the team page's name, in quotation marks. With it in the notice in force, /admin/tasks counts the page as described",
+        "membersSignIn": "Privacy notice only: who holds the members' accounts, Microsoft Entra External ID or Zitadel. Members sign in through Microsoft only while the notice in force contains it",
         "series": "Only in the group-run declarations: the series' name, when the run repeats. The sentence that names it shows only for a series; a one-day run keeps the sentence with '{{event}}' and '{{eventDate}}'",
         "seriesRhythm": "Only in the group-run declarations: how often the series repeats, read off its dates (“every Tuesday at 18:30”)",
         "seriesPlace": "Only in the group-run declarations: the series' usual starting place",
@@ -4610,6 +4644,9 @@
         "feedbackSafetyGmail": "Privacy notice only: “the club's Gmail”, in the sentence about {safetyName} messages. Without it in the notice in force, they leave by Mailgun only",
         "relayQueue": "Only in the privacy notice: how long the site keeps a “Write to us” or “Tell us something” message before it leaves. Without it, /admin/tasks tells you; messages still go.",
         "membersShop": "Privacy notice only: the section name “The club's shop”, in quotes. With it in the notice in force, the members' area shows the shop and takes orders",
+        "trainingPlans": "Privacy notice only: the section name “Training”, in quotes. With it in the notice in force, the members' area shows the training plans",
+        "memberRaces": "Privacy notice only: the section name “Races”, in quotes. With it in the notice in force, the members' area shows «Races»; without it the tab is not there.",
+        "membershipRequests": "Privacy notice only: the title of the page “I want to be a member”, in quotes. With it in the notice in force, anyone may ask to become a member and each member sees their level; without it, neither.",
         "volunteers": "Privacy notice only: the form's name “I want to volunteer”, in quotes. With it in the notice in force, an event that takes volunteers shows its form and keeps the offers",
         "volunteerAgreement": "Privacy notice only: the title “Volunteer agreement”, in quotes. Without it in the notice in force, the volunteers' form, the agreement's link and “Signed on paper” are off",
         "volunteer": "In the volunteer agreement only: the volunteer's name, as on the event's list",
@@ -5180,6 +5217,18 @@
             "Superadministrator adds the technical settings; only another Superadministrator can give this role.",
             "“Add” emails them the club's invitation. With the invitation key set (ZITADEL_MANAGEMENT_PAT on both apps in Azure), it also creates their Zitadel account, with a password link.",
             "They open {baseUrl}/admin, sign in through Zitadel, done. “Access Denied” means an unverified email or a different address from the invited one."
+          ]
+        },
+        "membershipRequests": {
+          "title": "Answer the membership requests",
+          "todo": {
+            "one": "{count} membership request waits for an answer.",
+            "few": "{count} membership requests wait for an answer.",
+            "other": "{count} membership requests wait for an answer."
+          },
+          "how": [
+            "Open “Team”: the requests are at the top, the oldest first.",
+            "Press “Approve” or “Decline”. The person gets the answer by email."
           ]
         },
         "inviteKey": {
@@ -8424,6 +8473,8 @@
         "NEWSLETTER": "Newsletter",
         "NEW_EVENT_ALERT": "Announcement: a new event on the calendar",
         "MEMBER_INVITATION": "The member invitation",
+        "MEMBERSHIP_APPROVED": "Membership request approved",
+        "MEMBERSHIP_DECLINED": "Membership request declined",
         "DECLARATION_HOLD_EXPIRED": "The held place expired",
         "LEGAL_TEMPLATES_CHANGED": "The legal templates changed",
         "UNREACHABLE_WINDOW_OPENED": "The site's name does not resolve",
@@ -8505,6 +8556,8 @@
         "NEWSLETTER": "Only when an organizer sends a newsletter from the backoffice, to the chosen topic's subscribers. It leaves after every other email, from what is left of the allowance.",
         "NEW_EVENT_ALERT": "Once for each new event published (never the weekly run), to those subscribed to new events and to its topics.",
         "MEMBER_INVITATION": "When an administrator adds somebody on Echipa with the role Membru, and on \"Resend the invitation\" until their first sign-in. No token: the button leads to the sign-in, then to the members' area.",
+        "MEMBERSHIP_APPROVED": "When an administrator presses “Approve” on a membership request, on Team. No token: the button leads to the sign-in, then to the members' area.",
+        "MEMBERSHIP_DECLINED": "When an administrator presses “Decline” on a membership request, on Team. No token: the button leads to the contact page.",
         "DECLARATION_HOLD_EXPIRED": "When somebody who did not sign the declaration in time loses the place to somebody who wanted it. Once per place lost, with what they can still do. Not after the start or for a cancelled event.",
         "LEGAL_TEMPLATES_CHANGED": "One email a day at most, after {digestHour}, with every legal template that changed, to every Administrator and Superadministrator. No token: the button leads to «New version».",
         "UNREACHABLE_WINDOW_OPENED": "When the scheduled jobs, reached by another address, find twice, ten minutes apart, that the site's name no longer resolves: once per outage, to every Administrator and Superadministrator. No button.",
@@ -8558,6 +8611,8 @@
         "NEWSLETTER": "only when an organizer sends a newsletter",
         "NEW_EVENT_ALERT": "automatically, when a new event is published",
         "MEMBER_INVITATION": "when a member is added",
+        "MEMBERSHIP_APPROVED": "when you approve the request",
+        "MEMBERSHIP_DECLINED": "when you decline the request",
         "DECLARATION_HOLD_EXPIRED": "when an unsigned place goes to somebody else",
         "LEGAL_TEMPLATES_CHANGED": "daily, if a legal template changed",
         "UNREACHABLE_WINDOW_OPENED": "when the site's name does not resolve",
@@ -8837,6 +8892,8 @@
           "newsletter": "Send the newsletter",
           "staffInvite": "Add to the team",
           "membersInvite": "Add the members",
+          "membershipApprove": "Approve the membership request",
+          "membershipDecline": "Decline the membership request",
           "staffReinvite": "Resend the team invitation",
           "shopPaid": "Mark the order paid",
           "shopOrderForMember": "An order for a member"
@@ -9870,7 +9927,7 @@
             {
               "title": "The top bar: what each tab holds",
               "steps": [
-                "You see only your role's tabs; the rest do not exist for you, and that is fine.",
+                "You see only your role's tabs; the rest do not exist for you, and that is fine. When there are many, they stand in categories — «Events», «CMS», «Legal», «Club»: press the category, then the tab.",
                 "«Events»: opens on the upcoming ones; under «State» choose «All» or another. «New event» and «Edit» are here; a role that only reads sees «Open».",
                 "«Registrations»: who signed up, with filters, the export and each registration's page.",
                 "«Declarations»: every signed declaration, from the races and the group runs, each with its PDF — for the Organizer and the Administrators.",
@@ -12678,8 +12735,8 @@
           "few": "{count} levels",
           "other": "{count} levels"
         },
-        "intro": "A level decides which discount codes a member sees; members do not see their level.",
-        "introMore": "The level is your own label: only administrators see it. Give it to each member on “Team”, then choose on each code who it is for. It changes nothing a person may do on the site.",
+        "intro": "A level decides which discount codes a member sees. Each member sees only their own level.",
+        "introMore": "Whoever asks to become a member picks from the levels here; you can change it when you approve or at any time, on “Team”. A level does not change what a person can do on the site.",
         "empty": "You have no level yet. Until then, a member sees only the discount codes that are for everyone.",
         "rowsIntro": "Change what you like on any number of levels, then press “Save all levels” once. The order is the one in “Position”; “Add a level”, at the end, adds one.",
         "addIntro": "Write both names, then press “Save all levels”.",
@@ -15942,7 +15999,9 @@
     "title": "Gallery",
     "intro": "Photos from the club's runs, races and meetups.",
     "searchDescription": "{title}. {date}. A {club} photo album, from the club's runs, races and meetups.",
-    "photosNotice": "Photos are taken at club events and published here and on the club's channels. Recognise yourself and want one taken down? <contact>Write to us</contact> and we remove it, no reason needed.",
+    "photosNoticeTitle": "Want to be taken out of an album?",
+    "photosNotice": "We care about people's privacy. Tell us which photo you are in and we take it down, here and on the club's channels, no reason needed.",
+    "photosNoticeButton": "Send us a message",
     "empty": "No published albums yet.",
     "backToGallery": "← All albums",
     "photoCount": "{count} photos",
@@ -16876,7 +16935,10 @@
       "raffleUnchanged": "It was already so; nothing to change.",
       "raffleConfirmed": "Confirmed for the raffle: the number goes into the draw.",
       "raffleConfirmedSignedUp": "Confirmed and signed up for the raffle: the number goes into the draw.",
-      "raffleConfirmedAlready": "Already taking part in the raffle; nothing to change."
+      "raffleConfirmedAlready": "Already taking part in the raffle; nothing to change.",
+      "membershipApproved": "The request was approved.",
+      "membershipAlreadyThere": "They already had an account. The request was deleted.",
+      "membershipDeclined": "The request was declined and deleted."
     },
     "mail": {
       "now": "Leaving now{road}: {what}.",
@@ -17358,20 +17420,16 @@
     "noAccount": "No account? The club makes the member accounts. <contact>Write to us</contact>.",
     "zoneTitle": "The members' area",
     "zoneGreeting": "Welcome, {name}.",
-    "zoneEmpty": "The club will soon put here what is for members only.",
     "zoneAway": "The site's database is resting right now. Come back in a few minutes.",
     "signOut": "Sign out",
     "signOutPending": "Signing out…",
-    "upcomingTitle": "The next runs",
-    "week": {
-      "this": "This week · {days}",
-      "next": "Next week · {days}",
-      "later": "Week of {days}"
-    },
-    "upcomingEmpty": "No run is announced right now.",
-    "nextRun": "The next run",
+    "upcomingTitle": "Recurring runs",
+    "upcomingWeek": "This week.",
+    "upcomingNext": "No more runs this week. Coming up:",
+    "upcomingEmpty": "No recurring run is announced right now.",
     "upcomingAll": "Every event",
     "rsvp": {
+      "nameFold": "My name under “Who's coming”",
       "nameHelp": "If you tick it, you show as “{name}” on the run's page and under “Who's coming”.",
       "outcome": {
         "went": "Noted: you're coming.",
@@ -17379,18 +17437,25 @@
         "closed": "This run no longer takes “I'm coming!” answers."
       }
     },
+    "eventsEmpty": "No event for members only yet.",
     "eventsTitle": "Events for members",
     "codesTitle": "Discount codes",
     "tabsLabel": "Parts of the members' zone",
     "tabs": {
       "codes": "Discount codes",
       "shop": "Shop",
-      "runs": "Runs"
+      "runs": "Runs",
+      "training": "Training",
+      "races": "Races",
+      "coach": "Coach"
     },
     "tabsShort": {
       "codes": "Codes",
       "shop": "Shop",
-      "runs": "Runs"
+      "runs": "Runs",
+      "training": "Plans",
+      "races": "Races",
+      "coach": "Coach"
     },
     "codesEmpty": "No discount codes yet. The club puts them here when a partner gives one.",
     "shopEmpty": "The club's shop has no products right now, and you have no orders.",
@@ -17437,7 +17502,10 @@
         "VALIDATION_ERROR": "Check the variant, the quantity (1–5) and the note (at most 300 characters).",
         "FORBIDDEN": "Your account cannot do this."
       }
-    }
+    },
+    "yourTier": "Your level: {tier}",
+    "ask": "I want to be a member",
+    "askHelp": "No account? Send a request and the club answers you by email."
   },
   "HomeSections": {
     "steps": {
@@ -17597,5 +17665,296 @@
     "askRefuseButton": "Don't ask me again for this series",
     "askRefuseDoneTitle": "Understood",
     "askRefuseDone": "Done: we will not ask you “Coming?” again for this series. You can still answer, yourself, from any event's page."
+  },
+  "Races": {
+    "title": "Races",
+    "mine": "My races",
+    "empty": "You have not added any race.",
+    "add": "Add a race",
+    "changing": "Change: {race}",
+    "joining": "I'm going too: {race}",
+    "past": "Past races ({count})",
+    "club": "The club's races",
+    "whoGoes": "Who else is going",
+    "whoGoesEmpty": "Nobody yet. Tick that others may see one of your races and it shows up here.",
+    "goToo": "I'm going too",
+    "goTooNamed": "I'm going too, to {race}",
+    "change": "Change",
+    "changeNamed": "Change {race}",
+    "delete": "Delete the race",
+    "saving": "Saving…",
+    "cancelled": "Cancelled",
+    "goalTime": "Goal: {time}",
+    "goalFinish": "Goal: to finish",
+    "seen": "Other members see it",
+    "seenWithGoal": "Other members see it, with the goal",
+    "unseen": "Only you see it",
+    "form": {
+      "clubRace": "This is the club's race: its day and place come from its page. This does not sign you up; you do that on the race's page.",
+      "name": "The race's name",
+      "day": "Day",
+      "place": "Place (optional)",
+      "km": "Kilometres (optional)",
+      "kmHelp": "A number, for example 21.1",
+      "link": "Link (optional)",
+      "linkHelp": "An address that starts with https://",
+      "goalTime": "Time you aim for (optional)",
+      "goalTimeHelp": "Hours:minutes, for example 1:55 or 0:48",
+      "goalFinish": "I just want to finish",
+      "shown": "Other members see that I'm going",
+      "goalShown": "They see my goal too",
+      "shownHelp": "Only in the members' area, with your name. With no ticks, only you see it.",
+      "save": "Save the race"
+    },
+    "outcome": {
+      "saved": "The race is saved.",
+      "deleted": "The race is deleted.",
+      "wrong": "Not saved: check the name, the day, the link and the time.",
+      "tooMany": "You already have 60 races. Delete an old one and try again.",
+      "gone": "That race is no longer here."
+    }
+  },
+  "Membership": {
+    "title": "I want to be a member",
+    "intro": "You send a request; one of the club's administrators reads it and answers you by email.",
+    "signInHelp": "First you confirm your address: sign in with a code sent by email or with your Google account. You do not need a new password.",
+    "signIn": "Continue",
+    "formTitle": "Your request",
+    "signedInAs": "You signed in with {email}. The answer comes to this address.",
+    "name": "Your name",
+    "tier": "The level you would like",
+    "tierNone": "Let the club choose",
+    "about": "A few words about you (optional)",
+    "aboutHelp": "For example, which runs you joined us for. Do not write anything about your health.",
+    "send": "Send the request",
+    "sending": "Sending…",
+    "privacy": "What we do with your data is in the <link>privacy notice</link>.",
+    "waitingTitle": "We have your request",
+    "waitingBody": "Sent {day}. We will write to {email} when the club decides.",
+    "waitingTier": "The level you would like: {tier}",
+    "edit": "Change the request",
+    "save": "Save",
+    "saving": "Saving…",
+    "withdrawFold": "Withdraw the request",
+    "withdrawHelp": "The request is deleted for good. You can send another at any time.",
+    "withdraw": "Delete the request",
+    "withdrawing": "Deleting…",
+    "outcome": {
+      "sent": "We received your request.",
+      "saved": "Your changes are saved.",
+      "withdrawn": "Your request is deleted.",
+      "wrong": "Check your name and the level; the text can have at most 500 characters.",
+      "closed": "The request cannot be sent right now. Write to us from the contact page."
+    }
+  },
+  "Training": {
+    "title": "Training",
+    "coach": "The coach",
+    "saving": "Saving…",
+    "empty": "No training plan yet.",
+    "others": "Other plans",
+    "othersEmpty": "No other plan right now.",
+    "seePlan": "See the plan",
+    "wholePlan": "The whole plan",
+    "ledBy": "Coach: {coach}",
+    "starts": "starts {day}",
+    "weeksCount": "{count, plural, one {# week} other {# weeks}}",
+    "weeks": "The plan's weeks",
+    "week": "Week {week} of {weeks}",
+    "weekBefore": "The week before",
+    "weekAfter": "The week after",
+    "weekEmpty": "No workout this week.",
+    "today": "Today, {day}",
+    "backToPlans": "All plans",
+    "backToMine": "My plans",
+    "backToPlan": "Back to the plan",
+    "total": {
+      "both": "{done} of {planned}",
+      "done": "{done} run",
+      "planned": "{planned} planned"
+    },
+    "kind": {
+      "easy": "Easy",
+      "intervals": "Intervals",
+      "tempo": "Tempo",
+      "long": "Long run",
+      "race": "Race",
+      "strength": "Strength",
+      "rest": "Rest"
+    },
+    "steps": {
+      "fold": "The steps",
+      "band": "How the workout is split: darker means faster",
+      "about": "about {total}",
+      "times": "{times} times:",
+      "untilButton": "until you press the button",
+      "kind": {
+        "warmup": "Warm-up",
+        "run": "Run",
+        "rest": "Rest",
+        "walk": "Walk",
+        "cooldown": "Cool-down"
+      },
+      "short": {
+        "warmup": "warm-up",
+        "rest": "rest",
+        "walk": "walk",
+        "cooldown": "cool-down"
+      }
+    },
+    "join": {
+      "seen": "{coach} sees what you write at each workout: whether you did it, how many kilometres, how it felt and your line. Other members see nothing. Once you leave the plan, {coach} no longer sees it either.",
+      "consent": "I agree that {coach} may read what I write, including anything I write about my health.",
+      "action": "I want this plan"
+    },
+    "leave": {
+      "fold": "Leave the plan",
+      "help": "{coach} no longer sees what you wrote. You can join again any time.",
+      "erase": "Also delete everything I wrote in this plan",
+      "action": "Leave the plan"
+    },
+    "log": {
+      "title": "How was it?",
+      "change": "Change what you wrote",
+      "you": "You:",
+      "done": "Done",
+      "partly": "Half done",
+      "skipped": "Skipped",
+      "km": "Kilometres (optional)",
+      "effort": "How it felt",
+      "effortNone": "Rather not say",
+      "efforts": {
+        "1": "Very easy",
+        "2": "Easy",
+        "3": "Just right",
+        "4": "Hard",
+        "5": "Very hard"
+      },
+      "note": "A line for {coach} (optional)",
+      "save": "Save"
+    },
+    "outcome": {
+      "joined": "You are in the plan. Enjoy the running!",
+      "left": "You left the plan.",
+      "logged": "Saved.",
+      "created": "The plan is made. Add the workouts, then press “Show it to members”.",
+      "saved": "The plan is saved.",
+      "published": "Members see the plan.",
+      "hidden": "The plan is hidden. Whoever was in it still sees it.",
+      "copied": "The plan is copied. It is a draft, yours alone.",
+      "deleted": "The plan is deleted.",
+      "workoutSaved": "The workout is saved.",
+      "workoutDeleted": "The workout is deleted.",
+      "replied": "Your reply is saved.",
+      "consentMissing": "Tick that you agree with what the coach sees.",
+      "hasPeople": "Somebody is in the plan or wrote in it, so it is not deleted. You can hide it.",
+      "hasWords": "Somebody already wrote at this workout, so it is not deleted. You can change it.",
+      "wrong": "Something is not written right. Check it and try again.",
+      "gone": "It is no longer here, or it is not yours."
+    },
+    "notOpen": "Members do not see the plans yet: the club first approves the privacy notice that describes them. You can prepare them.",
+    "myPlans": "My plans",
+    "myPlansEmpty": "No plan yet. Make the first one below.",
+    "newPlan": "New plan",
+    "noCoach": "no coach",
+    "open": "Open",
+    "shown": "Members see it",
+    "draft": "Draft",
+    "show": "Show it to members",
+    "hide": "Hide it",
+    "add": "Add",
+    "addOn": "Add a workout: {day}",
+    "change": "Change",
+    "remove": "Delete",
+    "library": {
+      "title": "The library",
+      "help": "Workouts you use again without writing them again. Every coach sees them.",
+      "add": "New workout in the library",
+      "use": "Start from one in the library:",
+      "keep": "Keep it in the library too",
+      "remove": "Delete it from the library"
+    },
+    "form": {
+      "fold": "The plan's name, description and dates",
+      "titleRo": "Title, in Romanian",
+      "titleEn": "Title, in English",
+      "englishHelp": "Leave it empty and we translate it.",
+      "descriptionRo": "Who it is for and what it helps with, in Romanian",
+      "descriptionEn": "Who it is for and what it helps with, in English",
+      "startsOn": "First week",
+      "startsOnHelp": "Any day in it: the plan starts on the Monday.",
+      "weeks": "How many weeks",
+      "create": "Make the plan",
+      "save": "Save the plan"
+    },
+    "workout": {
+      "new": "New workout",
+      "change": "Change the workout",
+      "kind": "Kind",
+      "day": "Day",
+      "steps": "The steps",
+      "noteRo": "Explanation, in Romanian",
+      "noteEn": "Explanation, in English",
+      "plannedKm": "Kilometres (optional)",
+      "plannedMinutes": "Minutes (optional)",
+      "plannedHelp": "Empty: we work them out from the steps.",
+      "reckoned": "Empty: the steps come to {total}.",
+      "run": "On a club run's card (optional)",
+      "runHelp": "All members see it under “Runs”, on the chosen run's card. From a draft plan, only once you show the plan.",
+      "runNone": "On none",
+      "runKept": "The run chosen before",
+      "save": "Save the workout"
+    },
+    "editor": {
+      "kind": "What",
+      "amount": "How much",
+      "unit": "Unit",
+      "units": {
+        "min": "minutes",
+        "s": "seconds",
+        "button": "until the button"
+      },
+      "paceFrom": "Pace from",
+      "paceTo": "to",
+      "paceHelp": "Minutes per kilometre, for example 4:30. Optional.",
+      "note": "Note (optional)",
+      "times": "How many times",
+      "repeat": "Repeat",
+      "addStep": "Step",
+      "addRepeat": "Repeat",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Delete the step",
+      "empty": "No steps: write only the explanation, or add them here.",
+      "wrong": "A number, for example 400 or 1.5."
+    },
+    "group": {
+      "title": "The group ({count})",
+      "count": "{count, plural, one {# member} few {# members} other {# members}}",
+      "race": "Next race: {race}",
+      "empty": "Nobody in the plan yet.",
+      "nothing": "Wrote nothing this week.",
+      "attention": "A word?",
+      "reply": "Reply",
+      "replied": "You replied: {reply}",
+      "replyLabel": "A line for {name}",
+      "send": "Save the reply"
+    },
+    "copy": {
+      "fold": "Copy the plan for another group",
+      "help": "The same workouts, from another date. The people are not copied.",
+      "action": "Copy"
+    },
+    "delete": {
+      "fold": "Delete the plan",
+      "help": "The plan and its workouts are deleted. This cannot be undone.",
+      "hasPeople": "There are people in the plan, so it is not deleted. You can hide it, above.",
+      "action": "Delete the plan"
+    },
+    "onRun": {
+      "title": "The workout at this run",
+      "fromPlan": "From the plan “{plan}”"
+    },
+    "yourRace": "Your race:"
   }
 }

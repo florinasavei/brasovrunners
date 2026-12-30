@@ -15,6 +15,10 @@ declare module "next-auth" {
   interface Session extends DefaultSession {
     staffUserId?: string;
     signedInAt?: number;
+    /** Which provider signed it in (§1160); a token from before it has none and reads as Zitadel's. */
+    door?: "zitadel" | "entra";
+    /** Somebody signed in to ask for membership (§1165), whom no `staff_users` row named at the sign-in. */
+    applicant?: { email: string; name: string };
   }
 }
 
@@ -22,5 +26,8 @@ declare module "next-auth/jwt" {
   interface JWT extends DefaultJWT {
     staffUserId?: string;
     signedInAt?: number;
+    door?: "zitadel" | "entra";
+    applicantEmail?: string;
+    applicantName?: string;
   }
 }

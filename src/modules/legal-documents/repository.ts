@@ -26,6 +26,9 @@ import {
   describesRelayQueue,
   describesRaffle,
   describesMembersShop,
+  describesMemberRaces,
+  describesMembershipRequests,
+  describesTrainingPlans,
   describesVolunteerAgreement,
   describesVolunteerMinors,
   describesVolunteerProfile,
@@ -52,6 +55,7 @@ import {
   describesRsvpAskAnswerers,
   describesRsvpMember,
   describesTeamPage,
+  describesMembersSignIn,
   MINIMUM_AGE_MERGE_FIELD,
   mergeFieldsIn,
   namesGroupRunMinor,
@@ -377,6 +381,27 @@ export async function noticeDescribesRelayQueue<T extends Record<string, unknown
 export async function noticeDescribesMembersShop<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesMembersShop(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force describes the training plans (§1162, `describesTrainingPlans`) — in every language, like
+ * `noticeDescribesMembersShop`. For the members' zone's tab and for joining a plan, asked again at the press.
+ */
+export async function noticeDescribesTrainingPlans<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesTrainingPlans(notice.body));
+}
+
+/** The same for the members' races (§1162, `describesMemberRaces`): the zone's tab, and every save, asked again at the press. */
+export async function noticeDescribesMemberRaces<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesMemberRaces(notice.body));
+}
+
+/** The same for a membership request (§1165, `describesMembershipRequests`): the sign-in, the page and every press, and the member's own level in the zone. */
+export async function noticeDescribesMembershipRequests<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesMembershipRequests(notice.body));
 }
 
 /**
@@ -723,6 +748,15 @@ export async function noticeDescribesNewsletter<T extends Record<string, unknown
 export async function noticeDescribesTeamPage<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesTeamPage(notice.body));
+}
+
+/**
+ * Whether the privacy notice in force says who holds the members' sign-in accounts (§1160) — in every language, like
+ * `noticeDescribesTeamPage`. The gate for the members' Entra sign-in (`membersSignInByEntra`).
+ */
+export async function noticeDescribesMembersSignIn<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesMembersSignIn(notice.body));
 }
 
 /**

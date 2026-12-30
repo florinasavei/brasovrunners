@@ -129,7 +129,7 @@ describe("participant-, volunteer- and public-facing subjects are unchanged", ()
   });
 
   it("leaves a member's receipts and invitation out of the tagged set, though the audience map says «staff»", () => {
-    expect([...MEMBER_FACING].sort()).toEqual(["MEMBER_INVITATION", "SHOP_ORDER_PAID", "SHOP_ORDER_PLACED"]);
+    expect([...MEMBER_FACING].sort()).toEqual(["MEMBERSHIP_APPROVED", "MEMBERSHIP_DECLINED", "MEMBER_INVITATION", "SHOP_ORDER_PAID", "SHOP_ORDER_PLACED"]);
     for (const type of MEMBER_FACING) {
       expect(EMAIL_AUDIENCE[type]).toBe("staff");
       expect(OTHERS).toContain(type);

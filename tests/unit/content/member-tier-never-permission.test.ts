@@ -23,7 +23,7 @@ const FILES = filesUnder(SRC).map((path) => ({ path: relative(process.cwd(), pat
 /** The files that may name a level: the data, the lists of benefits, the team page's select and the zone. */
 const MAY_NAME_A_LEVEL: RegExp[] = [
   /^src\/db\/schema\/(member-tiers|staff-users|member-discount-codes)\.ts$/,
-  /^src\/db\/migrations\/(0169_member_tiers\.sql|meta\/0169_snapshot\.json)$/,
+  /^src\/db\/migrations\/(0169_member_tiers\.sql|0240_membership_requests\.sql|meta\/0169_snapshot\.json)$/,
   /^src\/db\/migrations\/meta\/\d+_snapshot\.json$/,
   /^src\/modules\/content\/member-tiers\//,
   /^src\/modules\/content\/member-codes\//,
@@ -31,6 +31,10 @@ const MAY_NAME_A_LEVEL: RegExp[] = [
   /^src\/app\/\[locale\]\/admin\/staff\/page\.tsx$/,
   /^src\/app\/\[locale\]\/admin\/pages\/members\//,
   /^src\/app\/\[locale\]\/members-area\/(codes\/page|zone)\.tsx$/,
+  // The level a person asks for, on their request and its answer (§1165): it opens nothing either.
+  /^src\/app\/\[locale\]\/members-area\/join\/page\.tsx$/,
+  /^src\/modules\/membership\/(service\.ts|ui\/)/,
+  /^src\/db\/schema\/membership-requests\.ts$/,
 ];
 
 describe("§811 a level is read by no door", () => {

@@ -214,7 +214,12 @@ export default async function BackofficeShell({
         may open is not offered to anybody else, and the page behind it answers 404 to a typed
         URL regardless (BR-REQ-060-01).
       */}
-      {!bare && <AdminTabs items={tabs} />}
+      {!bare && (
+        <AdminTabs
+          items={tabs}
+          groups={{ label: t("nav.groups.label"), names: { events: t("nav.groups.events"), cms: t("nav.groups.cms"), legal: t("nav.groups.legal"), club: t("nav.groups.club") } }}
+        />
+      )}
 
       {children}
 

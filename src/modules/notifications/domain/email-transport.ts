@@ -82,6 +82,8 @@ export const EMAIL_GROUP_OF: Readonly<Record<Exclude<EmailMessageType, RelayMess
   STAFF_INVITATION: "club",
   // A member's invitation (§524) takes the colleague's road: one message, from the club, to a person it knows.
   MEMBER_INVITATION: "club",
+  MEMBERSHIP_APPROVED: "club",
+  MEMBERSHIP_DECLINED: "club",
   // The Administrators' notice of a moved legal template (§639): to the club's own people, as the invitation.
   LEGAL_TEMPLATES_CHANGED: "club",
   // The outage grace's two (§657): the club's road — Gmail by default (§622), which does not hang on

@@ -132,6 +132,7 @@ async function seed(title: string, over: Partial<typeof events.$inferInsert> = {
       startsAt: new Date(Date.now() + inDays * DAY),
       registrationMode: "NONE",
       rsvpEnabled: true,
+      repeatRule: { cadence: "WEEKLY", weekdays: [1, 2, 3, 4, 5, 6, 7] },
       editorialStatus: "PUBLISHED",
       publishedAt: new Date(Date.now() - DAY),
       locationName: "Parcul Tractorul",

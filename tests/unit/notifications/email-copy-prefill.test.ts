@@ -85,6 +85,8 @@ const EXPECTED: Record<EditedType, EmailCopyPlaceholder[]> = {
   STAFF_INVITATION: ["staffRole", "inviterName"],
   // A member's account (§524): who made it; never a role, which a member does not read as one.
   MEMBER_INVITATION: ["inviterName"],
+  MEMBERSHIP_APPROVED: [],
+  MEMBERSHIP_DECLINED: [],
   // The Administrators' notice of a moved template (§639): the texts are its bold line, not a field.
   LEGAL_TEMPLATES_CHANGED: [],
   // The outage grace's two (§657): the window's instants and counts are their paragraphs, not fields.

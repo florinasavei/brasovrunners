@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { clubRacesOf } from "@/modules/member-races/club-races";
+import { formatGoalTime, groupRaces, parseGoalTime, sameNameKey } from "@/modules/member-races/domain/races";
+import { raceFieldsSchema } from "@/modules/member-races/fields";
+import { readRaceOutcome } from "@/modules/member-races/outcome";
+
+/** BR-REQ-060-01 (§1162) — the members' races' pure rules: a goal's time, one race told once, what a member may type. */
+const typed = { name: "  Cursa   Exemplu ", raceOn: "2027-04-11", place: "", km: "21,1", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false };
+
+describe("the members' races (§1162)", () => {
+  it("reads a goal as hours and minutes, and writes it back the same", () => {
+    expect(["1:55", "1:55:30", "0:48", "12:00"].map(parseGoalTime)).toEqual([6900, 6930, 2880, 43200]);
+    expect(["1:55", "1:55:30", "0:48", "12:00"].map((time) => formatGoalTime(parseGoalTime(time) as number))).toEqual(["1:55", "1:55:30", "0:48", "12:00"]);
+    expect(["", "0:00", "1:60", "115", "1.55", "sub 2 ore"].map(parseGoalTime)).toEqual([null, null, null, null, null, null]);
+  });
+
+  it("tells one race once, however it was typed, and one person once in it", () => {
+    const race = (id: string, name: string, raceOn: string, personId: string, eventId: string | null = null) => ({ id, name, raceOn, personId, eventId });
+    const groups = groupRaces([
+      race("1", "Cursa Brașov", "2027-04-11", "ana"),
+      race("2", "cursa brasov!", "2027-04-11", "dan"),
+      race("3", "Cursa Brașov", "2027-04-11", "ana"),
+      race("4", "Cursa Brașov", "2028-04-09", "ana"),
+      race("5", "Crosul", "2027-05-01", "ana", "event"),
+      race("6", "The Cross", "2027-05-01", "dan", "event"),
+    ]);
+    expect(groups.map((group) => group.people.map((one) => one.id))).toEqual([["1", "2"], ["4"], ["5", "6"]]);
+    expect(sameNameKey("Cursa — Brașov 21 K")).toBe("cursabrasov21k");
+  });
+
+  it("takes a name and a day, and refuses a link that is not a whole https address", () => {
+    expect(raceFieldsSchema.parse(typed)).toMatchObject({ name: "Cursa Exemplu", raceOn: "2027-04-11", place: null, km: 21100, link: null, goalTime: null });
+    expect(raceFieldsSchema.parse({ ...typed, link: "https://example.test/cursa" }).link).toBe("https://example.test/cursa");
+    for (const wrong of [{ name: " " }, { raceOn: "2027-02-30" }, { km: "mult" }, { goalTime: "repede" }, { link: "http://example.test" }, { link: "javascript:alert(1)" }, { link: "https://ana:parola@example.test" }])
+      expect(raceFieldsSchema.safeParse({ ...typed, ...wrong }).success, JSON.stringify(wrong)).toBe(false);
+  });
+
+  it("offers the club's coming races alone, soonest first, on the event's own day", () => {
+    const event = (id: string, over: object) => ({ id, type: "RACE", eventStatus: "SCHEDULED", title: id, startsAt: new Date("2027-04-10T22:30:00Z"), timezone: "Europe/Bucharest", locationName: null, distanceMeters: 0, ...over });
+    expect(clubRacesOf([event("late", { startsAt: new Date("2027-09-01T07:00:00Z") }), event("night", {}), event("run", { type: "GROUP_RUN" }), event("off", { eventStatus: "CANCELLED" })])).toEqual([
+      { id: "night", name: "night", raceOn: "2027-04-11", place: null, metres: null },
+      { id: "late", name: "late", raceOn: "2027-09-01", place: null, metres: null },
+    ]);
+  });
+
+  it("reads only its own outcome codes from the address", () => {
+    expect([readRaceOutcome("saved"), readRaceOutcome("<b>"), readRaceOutcome(["saved"]), readRaceOutcome(undefined)]).toEqual(["saved", null, null, null]);
+  });
+});

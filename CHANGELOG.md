@@ -8,6 +8,15 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.24-2026-12-30
+
+- **Club members get their own sign-in** — a Microsoft Entra External ID tenant with a one-time code by email, apart from the team's Zitadel; it switches on once the club approves the privacy notice that names it. §1160.
+- **The members' zone shows this week's recurring runs** — on the site's own cards, with «Vin și eu!» at the foot, and «Evenimente pentru membri» under them. §1161.
+- **Training plans in the members' zone** — weeks of workouts given by a coach, a member's «Cum a fost?» and the coach's answer; «Antrenor» is a tick on «Echipa». §1162.
+- **Races and goals in the members' zone** — each member's own, shown to the others only by a tick, with «Cine mai merge» and «Merg și eu». §1163.
+- **A workout on a club run's card in the members' zone**, chosen by the coach, and each member's own race on its day of their plan. §1164.
+- **Anyone can ask to become a member**: sign in with a code or Google, pick a level, and an Administrator approves or declines on «Echipa»; members now see their own level. Hidden until the club approves the privacy notice that describes it. §1165.
+- **The backoffice's menu is in four categories** — «Evenimente», «CMS», «Legal», «Club» — each showing only its own tabs, and **«Echipa» filters by role**. In the gallery, **«Vrei să te scoatem din album?» stands beside the album** with a button to write to the club, and an album on Google Photos no longer shows its cover as «1 photo». §1166.
 ## BR-V6.23-2026-12-30
 
 - **«Vin și eu!» counts for the club's Google ads**, once the club approves the privacy notice that says so; **the members' runs are separated by weeks**. §1159.

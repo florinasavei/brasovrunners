@@ -1,3 +1,4 @@
+import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import LoginIcon from "@mui/icons-material/Login";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
@@ -15,7 +16,11 @@ import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { DEV_IDENTITIES, isDevStaffSwitcherEnabled } from "@/modules/staff-identity/dev-switcher";
 import { landingFor, signInBackOf, signInTargetOf } from "@/modules/staff-identity/domain/landing";
-import { getCurrentAccount } from "@/modules/staff-identity/session";
+import { ENTRA_PROVIDER_ID, membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
+import { getCurrentAccount, getCurrentApplicant } from "@/modules/staff-identity/session";
+import { getDb } from "@/db/client";
+import { membershipRequestsOpen } from "@/modules/membership/gate";
+import ButtonLink from "@/shared/ui/ButtonLink";
 import { env } from "@/shared/config/env";
 import { signInAsDevIdentityAction } from "../admin/actions";
 import { STAFF_ROLE_LABEL } from "@/modules/staff-identity/domain/staff-labels";
@@ -65,8 +70,15 @@ export default async function SignInPage({ params, searchParams }: Props) {
   const account = await getCurrentAccount();
   if (account) redirect(getPathname({ locale, href: backHref ?? landingFor(account.role, target) }));
 
+  // Signed in to ask for membership (§1165): their request, never the sign-in button again.
+  if (await getCurrentApplicant()) redirect(getPathname({ locale, href: "/members-area/join" }));
+
   const t = await getTranslations("Admin");
   const forMembers = target === "members";
+  // The members' own door (§1160): Entra, once configured and named by the notice in force; Zitadel until then, for both.
+  const membersAtEntra = env.STAFF_AUTH_MODE === "provider" && (await membersSignInByEntra(getDb(), new Date()));
+  const mayAsk = forMembers && membersAtEntra && (await membershipRequestsOpen(getDb(), new Date()));
+  const provider = forMembers && membersAtEntra ? ENTRA_PROVIDER_ID : "zitadel";
 
   return (
     <Container id="main" component="main" maxWidth="sm" sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
@@ -75,7 +87,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
       </Typography>
       {forMembers && (
         <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
-          {t("signIn.membersLead")}
+          {membersAtEntra ? t("signIn.membersCodeLead") : t("signIn.membersLead")}
         </Typography>
       )}
 
@@ -93,13 +105,38 @@ export default async function SignInPage({ params, searchParams }: Props) {
             // Without `redirectTo`, Auth.js returns the visitor to this page, which then sends them
             // to Zitadel again — a signed-in visitor looking at a sign-in button. A member sent to
             // `/admin` is passed on to the members' zone by its layout (§524).
-            await signIn("zitadel", { redirectTo: getPathname({ locale, href: backHref ?? (target === "members" ? "/members-area" : "/admin") }) });
+            await signIn(provider, { redirectTo: getPathname({ locale, href: backHref ?? (target === "members" ? "/members-area" : "/admin") }) });
           }}
         >
           <Button type="submit" variant="contained" fullWidth sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
             <LoginIcon aria-hidden="true" sx={glyphSx("medium")} />
             {t("signIn.action")}
           </Button>
+          {mayAsk && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+              {t("signIn.noAccountYet")}{" "}
+              <ButtonLink href="/members-area/join" variant="text" size="small" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }} data-testid="sign-in-ask">
+                <CardMembershipIcon aria-hidden="true" sx={glyphSx("small")} />
+                {(await getTranslations("Members"))("ask")}
+              </ButtonLink>
+            </Typography>
+          )}
+          {/* The team's page points a member to theirs (§1160): Zitadel would refuse them now. */}
+          {!forMembers && membersAtEntra && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+              {t("signIn.membersElsewhere")}{" "}
+              <Button
+                component="a"
+                href={getPathname({ locale, href: { pathname: "/sign-in", query: { to: "members" } } })}
+                variant="text"
+                size="small"
+                sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}
+              >
+                <LoginIcon aria-hidden="true" sx={glyphSx("small")} />
+                {t("signIn.membersElsewhereAction")}
+              </Button>
+            </Typography>
+          )}
         </form>
       ) : isDevStaffSwitcherEnabled() ? (
         <Stack spacing={2}>

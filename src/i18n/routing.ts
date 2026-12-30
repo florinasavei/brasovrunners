@@ -199,6 +199,8 @@ export const routing = defineRouting({
      * publicly cached) while the benefits stay a page a search engine may read.
      */
     "/members": { ro: "/membri", en: "/members" },
+    /** «Vreau să fiu membru» (§1165). */
+    "/members-area/join": { ro: "/zona-membri/cerere", en: "/members-area/join" },
     "/members-area": { ro: "/zona-membri", en: "/members-area" },
     /**
      * The zone's other tabs (§715, amended: the zone opens on «Alergări»): «Alergări» is the zone's own address — the zone opens on the runs — and the
@@ -208,6 +210,14 @@ export const routing = defineRouting({
     "/members-area/codes": { ro: "/zona-membri/coduri", en: "/members-area/codes" },
     "/members-area/shop": { ro: "/zona-membri/magazin", en: "/members-area/shop" },
     "/members-area/runs": { ro: "/zona-membri/alergari", en: "/members-area/runs" },
+    /** The training plans (§1162): the member's, and the coaches' own tab. */
+    "/members-area/training": { ro: "/zona-membri/antrenamente", en: "/members-area/training" },
+    "/members-area/training/[planId]": { ro: "/zona-membri/antrenamente/[planId]", en: "/members-area/training/[planId]" },
+    /** The members' races and goals (§1162). */
+    "/members-area/races": { ro: "/zona-membri/curse", en: "/members-area/races" },
+    "/members-area/coach": { ro: "/zona-membri/antrenor", en: "/members-area/coach" },
+    "/members-area/coach/workout": { ro: "/zona-membri/antrenor/antrenament", en: "/members-area/coach/workout" },
+    "/members-area/coach/[planId]": { ro: "/zona-membri/antrenor/[planId]", en: "/members-area/coach/[planId]" },
 
     /** The two public legal routes (§9.2), linked from the footer in both locales. */
     "/legal/privacy": { ro: "/confidentialitate", en: "/privacy" },

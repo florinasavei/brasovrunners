@@ -991,6 +991,16 @@ async function renderRow(
         : `${env.APP_BASE_URL}${getPathname({ locale, href: "/sign-in" })}`;
     payloadActionUrl = data.signInUrl;
   }
+  // The answer to a membership request (§1165): the name in the payload, for the request itself is deleted by then. The approval's
+  // button is the members' sign-in, which lands in the zone; the refusal's the contact page.
+  if (row.messageType === "MEMBERSHIP_APPROVED" || row.messageType === "MEMBERSHIP_DECLINED") {
+    const payload = (row.payloadJson ?? {}) as { displayName?: unknown };
+    data.participantName = typeof payload.displayName === "string" ? payload.displayName : "";
+    payloadActionUrl =
+      row.messageType === "MEMBERSHIP_APPROVED"
+        ? `${env.APP_BASE_URL}${getPathname({ locale, href: { pathname: "/sign-in", query: { to: "members" } } })}`
+        : `${env.APP_BASE_URL}${getPathname({ locale, href: "/contact" })}`;
+  }
   /*
     The outage grace's two (§657), to an Administrator or a Superadministrator: the window's instants and
     counts are in the payload — no participant, no token. «Site-ul nu se găsește după nume» has no
