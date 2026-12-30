@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.22-2026-12-29 -->
+<!-- PROJECT_BASELINE: BR-V6.23-2026-12-30 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.22-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.23-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33837,3 +33837,15 @@ Baseline `BR-V6.21-2026-12-29`.
 **Decision, a new tab.** «Album foto» on a card opens the event's «Galerie foto» in a new tab, so the list stays where it was; a screen reader hears that it does. The card's other buttons open in the same tab.
 
 Baseline `BR-V6.22-2026-12-29`.
+
+## 1159. «Vin și eu!» counts as a Google Ads conversion, and the members' runs are cut by weeks (extending §1111, §1117; §715)
+
+**The owner, 2026-12-30:** «si butonul de "Vin si eu: e o actoune de conversie practic», and on the members' zone, «Aici vreau un separator pe saptamani».
+
+**Decision, an answer is a conversion.** «Vin și eu!» on an event's page sends the same «Înscriere trimisă» a registration and a group run's declaration send: on the screen after the form, and after one tap in a remembered browser, once per event in a tab, only under «Accept». It counts at the press, not at the confirmation from the email: that link often opens in another browser, which knows nothing of the ad, and its page carries no tag. An answer given in the members' zone, by email or from the calendar counts nothing: the tag never loads there.
+
+**Behind the notice.** The notice in force told people Google learns of a registration or a declaration only. The template's sentence now names the answer too, through `{{adRsvp}}`, and nothing is sent until a notice naming it is approved in both languages (`describesAdRsvp`); registrations and declarations count as before meanwhile. «Sarcini» → the Google Ads row reopens until then.
+
+**Decision, weeks on the members' runs.** The list is cut where the week changes, Monday to Sunday on the club's clock: «Săptămâna aceasta», «Săptămâna viitoare», then the week's days, each with its dates. The order is unchanged, the next run first.
+
+Baseline `BR-V6.23-2026-12-30`.

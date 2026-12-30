@@ -21,6 +21,11 @@ export function adGroupRunDeclarationClause(locale: string): string {
   return locale === "en" ? `“${en.Event.groupRunDeclaration.button}”` : `„${ro.Event.groupRunDeclaration.button}”`;
 }
 
-export function adMeasurementMergeValues(locale: string): { adMeasurement: string; adGroupRunDeclaration: string } {
-  return { adMeasurement: adMeasurementClause(locale), adGroupRunDeclaration: adGroupRunDeclarationClause(locale) };
+/** The privacy notice's `{{adRsvp}}` (§1159): the button that says one comes, quoted — „Vin și eu!” — read from the catalogue the event page reads. */
+export function adRsvpClause(locale: string): string {
+  return locale === "en" ? `“${en.Event.rsvp.submit}”` : `„${ro.Event.rsvp.submit}”`;
+}
+
+export function adMeasurementMergeValues(locale: string): { adMeasurement: string; adGroupRunDeclaration: string; adRsvp: string } {
+  return { adMeasurement: adMeasurementClause(locale), adGroupRunDeclaration: adGroupRunDeclarationClause(locale), adRsvp: adRsvpClause(locale) };
 }
