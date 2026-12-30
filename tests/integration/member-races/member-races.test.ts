@@ -14,7 +14,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-053-01, BR-REQ-039-01 (§NNN) — the members' races: a person's own until they tick, the goal by its own tick, one
+ * BR-REQ-053-01, BR-REQ-039-01 (§1162) — the members' races: a person's own until they tick, the goal by its own tick, one
  * race told once, and nothing at all under a notice that does not describe them.
  */
 const messages = { ro, en } as const;
@@ -63,7 +63,7 @@ const inDays = (days: number) => new Date(now.getTime() + days * 86_400_000).toI
 const typed = (over: object = {}) => ({ name: "Cursa Exemplu", raceOn: inDays(60), place: "București", km: "21,1", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false, ...over });
 const own = { club: null, noticeDescribes: true, now };
 
-describe("the members' races (§NNN)", () => {
+describe("the members' races (§1162)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let ana: Member;

@@ -40,7 +40,7 @@ const RUNS_OFFERED = 60;
 const PAIR_SX = { display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 } as const;
 
 /**
- * One workout's form (§NNN): `?id=` an existing one, `?plan=&day=` a new one on a day, nothing — a new one for the library.
+ * One workout's form (§1162): `?id=` an existing one, `?plan=&day=` a new one on a day, nothing — a new one for the library.
  * On a new one, «Din bibliotecă» fills the boxes from a kept workout (`&from=`), to be changed before it is saved.
  */
 export default async function WorkoutPage({ params, searchParams }: Props) {

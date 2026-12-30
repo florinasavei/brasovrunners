@@ -1,5 +1,5 @@
 /**
- * What a training press says when the page is back (§NNN): one code in the address (`?training=`), a closed set turned into
+ * What a training press says when the page is back (§1162): one code in the address (`?training=`), a closed set turned into
  * a sentence by the page (`Training.outcome.<code>`). Never a name, a note or a number in the URL.
  */
 export const TRAINING_OUTCOMES = [

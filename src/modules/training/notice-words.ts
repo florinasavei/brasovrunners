@@ -4,7 +4,7 @@ const en = catalogueOf("en");
 const ro = catalogueOf("ro");
 
 /**
- * What the privacy notice's `{{trainingPlans}}` becomes (§NNN): the section's own name in the members' zone, quoted, read
+ * What the privacy notice's `{{trainingPlans}}` becomes (§1162): the section's own name in the members' zone, quoted, read
  * from the catalogue its tab reads, so the approved sentence names what a member sees.
  */
 export function trainingPlansClause(locale: string): string {

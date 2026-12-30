@@ -1616,7 +1616,7 @@ export async function inviteStaffAction(_previous: FormOutcome | null, form: For
     // the club's invitation nor Zitadel's account and its password email; «Retrimite invitația» sends both later.
     const sendEmail = sendEmailOf(form);
     // Zitadel asked for the account after the row commits (§123): the club's invitation then says Zitadel's steps and waits
-    // for its answer (§1000). «… fără invitație» asks Zitadel nothing. A member, once members sign in at Entra (§NNN), is asked of
+    // for its answer (§1000). «… fără invitație» asks Zitadel nothing. A member, once members sign in at Entra (§1160), is asked of
     // nobody: the invitation says Entra's one-time code, and Zitadel keeps the team's accounts alone.
     const memberAtEntra = text(form, "role") === "MEMBER" && (await membersSignInByEntra(getDb(), new Date()));
     const zitadelInvite = sendEmail && asksZitadel() && !memberAtEntra;
@@ -1644,7 +1644,7 @@ export async function inviteStaffAction(_previous: FormOutcome | null, form: For
         outcome = { saved: "invited", ...mailSkippedOf(sendEmail) };
         toast = outcome;
       } else if (memberAtEntra) {
-        // A member at Entra (§NNN): the club's invitation is the whole verb — the account is made at the first sign-in.
+        // A member at Entra (§1160): the club's invitation is the whole verb — the account is made at the first sign-in.
         outcome = { saved: "invited" };
         toast = outcome;
       } else {
@@ -1698,7 +1698,7 @@ export async function inviteMembersAction(_previous: FormOutcome | null, form: F
     // no invitation queued, no Zitadel account asked for; «Retrimite invitația» on each row sends both later.
     const sendEmail = sendEmailOf(form);
     // As «Adaugă»'s (§1000): each invitation says Zitadel's steps and waits for Zitadel's answer for that member — unless members
-    // sign in at Entra (§NNN): then no Zitadel account is asked for, and each invitation says Entra's one-time code.
+    // sign in at Entra (§1160): then no Zitadel account is asked for, and each invitation says Entra's one-time code.
     const membersAtEntra = await membersSignInByEntra(getDb(), new Date());
     const zitadelInvite = sendEmail && asksZitadel() && !membersAtEntra;
     try {
@@ -1798,7 +1798,7 @@ export async function resendStaffInviteAction(_previous: FormOutcome | null, for
       const membersAtEntra = await membersSignInByEntra(getDb(), new Date());
       const zitadelInvite = asksZitadel();
       const member = await resendStaffInvitation(getDb(), actor, text(form, "email"), new Date(), delivery, { zitadelInvite, membersAtEntra });
-      // A member at Entra (§NNN) has no Zitadel account to make: the invitation is Entra's one-time code, due at once. A colleague
+      // A member at Entra (§1160) has no Zitadel account to make: the invitation is Entra's one-time code, due at once. A colleague
       // who was a member gets Zitadel's account now — the way a role change moves somebody to the team's door.
       const atEntra = membersAtEntra && !isBackofficeRole(member.role);
       // An account never made — added «fără invitație» (slice 4) — is made now (`reinviteZitadelUser`).

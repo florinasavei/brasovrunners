@@ -55,7 +55,7 @@ export const EMAIL_AUDIENCE = {
   NEWSLETTER: "public",
   NEW_EVENT_ALERT: "public",
   MEMBER_INVITATION: "staff",
-  // The answer to a membership request (§NNN): to the person who asked, as a member's invitation.
+  // The answer to a membership request (§1165): to the person who asked, as a member's invitation.
   MEMBERSHIP_APPROVED: "staff",
   MEMBERSHIP_DECLINED: "staff",
   DECLARATION_HOLD_EXPIRED: "participant",

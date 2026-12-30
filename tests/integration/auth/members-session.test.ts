@@ -174,7 +174,7 @@ describe("§524 a member signs in and is no staff", () => {
     await approveShopNotice();
     // A product on offer, so the shop's own section is drawn rather than its empty sentence.
     await onOffer();
-    // The platform's notice names the training plans too (§NNN): «Antrenamente» right after the runs; «Antrenor» is no member's.
+    // The platform's notice names the training plans too (§1162): «Antrenamente» right after the runs; «Antrenor» is no member's.
     // Each part's own marker: the next runs, the codes (or their empty sentence), the shop's section.
     const pages = [
       [MembersAreaPage, "/ro/zona-membri", /data-testid="members-upcoming"/],
@@ -298,7 +298,7 @@ describe("§524 a member signs in and is no staff", () => {
   it("draws no words of the club's when the zone is written in one language only, or not at all", async () => {
     state.cookie = member.id;
     const html = renderToStaticMarkup(await MembersAreaPage({ params: Promise.resolve({ locale: "ro" }) }));
-    // No sentence about what is still to come (§NNN): the zone opens on its tabs.
+    // No sentence about what is still to come (§1161): the zone opens on its tabs.
     expect(html).toContain('data-testid="members-tabs"');
   });
 });

@@ -8,13 +8,13 @@ import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/temp
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-060-01 — the members' own door, DECISIONS.md §NNN: club members sign in at Microsoft Entra External ID, the team at
+ * BR-REQ-060-01 — the members' own door, DECISIONS.md §1160: club members sign in at Microsoft Entra External ID, the team at
  * Zitadel. One `staff_users` row per person, found at Entra by the address alone; the role says the door, and each door refuses
  * the other's people once members sign in at Entra.
  */
 const NOW = new Date("2026-11-30T10:00:00.000Z");
 
-describe("BR-REQ-060-01 members' sign-in at Entra (§NNN)", () => {
+describe("BR-REQ-060-01 members' sign-in at Entra (§1160)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
 

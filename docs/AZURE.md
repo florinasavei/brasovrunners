@@ -836,7 +836,7 @@ Zitadel Free keeps the team: volunteers, organisers, administrators. Its limits 
 users, one administrator and no custom domain (PLATFORM's table). Moving the team would change
 `DECISIONS.md` §26, re-invite everybody and save nothing.
 
-The club's **members** have their own door since `DECISIONS.md` §NNN: an Entra External ID tenant, so the
+The club's **members** have their own door since `DECISIONS.md` §1160: an Entra External ID tenant, so the
 backoffice's people and the members are two directories and Zitadel's 100 daily users are the team's
 alone. External ID is free up to 50 000 monthly active users; members sign in by a one-time code sent to
 their address, no password.
@@ -872,13 +872,13 @@ az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions           
    `AUTH_MICROSOFT_ENTRA_ID_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ISSUER`
    (`https://bvrmembri.ciamlogin.com/<tenant id>/v2.0`). Saving them restarts the site.
 
-**Google as a second way in (§NNN), once for the tenant:** in the club's Google Cloud project, a consent screen
+**Google as a second way in (§1165), once for the tenant:** in the club's Google Cloud project, a consent screen
 (External) and an OAuth client of type Web with Entra's redirect addresses for this tenant; its id and secret go
 into the tenant (External Identities → All identity providers → Google), and Google is ticked in the user flow beside
 the one-time passcode. **Facebook stays off**: the site finds a member by address alone, and nothing says Facebook's is
 verified. The flow asks for no address of its own: one typed by hand would not be proved.
 
-**Asking to become a member (§NNN).** With the notice in force naming `{{membershipRequests}}`, an address with no
+**Asking to become a member (§1165).** With the notice in force naming `{{membershipRequests}}`, an address with no
 account may sign in and send a request (`/zona-membri/cerere`); an Administrator answers it on «Echipa». Without it, Entra
 admits only addresses the club added.
 

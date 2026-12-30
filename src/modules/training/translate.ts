@@ -7,7 +7,7 @@ import { translateClubTexts } from "@/modules/translate/service";
 import { env } from "@/shared/config/env";
 
 /**
- * A coach writes once (§NNN): an English box left empty beside a written Romanian one is filled with the site's translation
+ * A coach writes once (§1162): an English box left empty beside a written Romanian one is filled with the site's translation
  * at the save, through the one service every «Tradu» button asks (§464: its throttle, its budget, its audit row). With no
  * translator, or a refusal, the box stays empty and the save's own rule names it (§352): never Romanian on the English page.
  */

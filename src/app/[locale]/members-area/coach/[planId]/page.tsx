@@ -44,7 +44,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
 
-/** One of the coach's own plans (§NNN): the week's seven days to fill, the group on that week, then the plan's own boxes in folds. */
+/** One of the coach's own plans (§1162): the week's seven days to fill, the group on that week, then the plan's own boxes in folds. */
 export default async function CoachPlanPage({ params, searchParams }: Props) {
   const { locale: rawLocale, planId } = await params;
   const opened = await openCoachZone(rawLocale);
@@ -58,7 +58,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   if (!plan || (plan.coachStaffUserId !== null && plan.coachStaffUserId !== account.id)) notFound();
   const [workouts, group] = await Promise.all([listWorkoutsOfPlan(db, plan.id), listGroup(db, plan.id)]);
   const today = dayKey(now, CLUB_TIME_ZONE);
-  // The next race each of them ticked to show to everybody in the zone (§NNN) — a coach reads no other.
+  // The next race each of them ticked to show to everybody in the zone (§1162) — a coach reads no other.
   const [tRaces, coming] = await Promise.all([getTranslations("Races"), parts.races ? listShownRaces(db, locale, today, group.map((member) => member.id)) : []]);
   const races = new Map<string, string>();
   for (const race of coming) {

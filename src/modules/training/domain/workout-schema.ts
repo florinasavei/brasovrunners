@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { PACE_MAX, PACE_MIN, REPEAT_MAX, STEP_KINDS, STEP_NOTE_MAX, WORKOUT_ROWS_MAX, type WorkoutItem } from "./workout";
 
-/** What a save accepts and what a stored value is read through (§NNN). Apart from `workout.ts`, which the coach's form carries to the browser: no island ships Zod (§489). */
+/** What a save accepts and what a stored value is read through (§1162). Apart from `workout.ts`, which the coach's form carries to the browser: no island ships Zod (§489). */
 const pace = z.number().int().min(PACE_MIN).max(PACE_MAX);
 
 const stepSchema = z

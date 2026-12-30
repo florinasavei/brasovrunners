@@ -33,7 +33,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
 
 /**
- * «Antrenor» (§NNN), the coaches' own tab, drawn for nobody else (`openCoachZone`): their plans, a new one, and the library
+ * «Antrenor» (§1162), the coaches' own tab, drawn for nobody else (`openCoachZone`): their plans, a new one, and the library
  * every coach shares. It works before the privacy notice describes the plans, so the plans are ready on the day it does;
  * until then no member sees one and this page says so.
  */

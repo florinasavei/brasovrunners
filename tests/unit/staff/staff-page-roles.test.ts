@@ -231,7 +231,7 @@ describe("BR-REQ-060-01 the team page below the Administrator", () => {
 describe("BR-REQ-060-01 «Gestionează magazinul» on «Echipa» (§687)", () => {
   const tickForm = (row: ReactElement<Props>[]) => row.filter((element) => element.props["data-testid"] === "staff-permission-shop-form");
   const implied = (row: ReactElement<Props>[]) => row.filter((element) => element.props["data-testid"] === "staff-permission-shop-implied");
-  /** The boxes of the shop's own form: «Antrenor» (§NNN) is a second form on the row. */
+  /** The boxes of the shop's own form: «Antrenor» (§1162) is a second form on the row. */
   const shopForm = (row: ReactElement<Props>[]) => tickForm(row).flatMap((form) => elements(form));
   const coachForm = (row: ReactElement<Props>[]) => row.filter((element) => element.props["data-testid"] === "staff-permission-coach-form");
   const hidden = (row: ReactElement<Props>[], name: string) =>
@@ -258,7 +258,7 @@ describe("BR-REQ-060-01 «Gestionează magazinul» on «Echipa» (§687)", () =>
     expect(lineOf("m-plain").filter((element) => element.props.testId === "staff-permission-shop")).toEqual([]);
   });
 
-  it("«Antrenor» (§NNN): offered on every backoffice row an Administrator may change, an Administrator's too, never on a member's or on the reader's own; the holder's line carries the chip", async () => {
+  it("«Antrenor» (§1162): offered on every backoffice row an Administrator may change, an Administrator's too, never on a member's or on the reader's own; the holder's line carries the chip", async () => {
     const page = await render("ADMIN");
     for (const role of ["CONTRIBUTOR", "COPYWRITER", "MODERATOR", "DEV", "ADMIN"]) {
       const forms = coachForm(page.rows.get(`m-${role}`)!);

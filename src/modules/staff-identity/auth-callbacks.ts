@@ -31,7 +31,7 @@ export type SignInRefusal =
   | "EMAIL_NOT_VERIFIED"
   | "NOT_INVITED"
   | "EMAIL_BOUND_ELSEWHERE"
-  // §NNN: each door its own people — a member at Zitadel once members sign in at Entra, a colleague at Entra.
+  // §1160: each door its own people — a member at Zitadel once members sign in at Entra, a colleague at Entra.
   | "MEMBER_SIGNS_IN_AT_ENTRA"
   | "TEAM_SIGNS_IN_AT_ZITADEL";
 
@@ -61,7 +61,7 @@ export async function resolveZitadelSignIn<T extends Record<string, unknown>>(
   db: Database<T>,
   profile: ZitadelProfile,
   now: Date,
-  /** §NNN: members sign in at Entra now (`membersSignInByEntra`), so Zitadel refuses a `MEMBER` row. */
+  /** §1160: members sign in at Entra now (`membersSignInByEntra`), so Zitadel refuses a `MEMBER` row. */
   options: { membersAtEntra?: boolean } = {},
 ): Promise<boolean> {
   if (!profile.email) return refuse("NO_EMAIL_CLAIM");
@@ -80,7 +80,7 @@ export async function resolveZitadelSignIn<T extends Record<string, unknown>>(
 }
 
 /**
- * Whether this Entra account may sign in (§NNN): a `MEMBER` row with the same address, found by the address alone — the
+ * Whether this Entra account may sign in (§1160): a `MEMBER` row with the same address, found by the address alone — the
  * owner's choice, 2026-11-30, no Entra subject kept. The tenant signs people in by a one-time code to the address, so the
  * address is proved by the sign-in itself. A colleague is refused here: the team signs in at Zitadel. Nothing is written:
  * `staff_users_signed_in_has_subject` ties `first_signed_in_at` to a Zitadel subject, and a member at Entra has none — so the
@@ -90,7 +90,7 @@ export async function resolveZitadelSignIn<T extends Record<string, unknown>>(
 export async function resolveEntraMemberSignIn<T extends Record<string, unknown>>(
   db: Database<T>,
   profile: { email: string | null },
-  /** §NNN: whether an address with no row may come in to ask for membership (`membershipRequestsOpen`). It opens the request page alone. */
+  /** §1165: whether an address with no row may come in to ask for membership (`membershipRequestsOpen`). It opens the request page alone. */
   options: { requestsOpen?: boolean } = {},
 ): Promise<boolean> {
   if (!profile.email) return refuse("NO_EMAIL_CLAIM");
@@ -102,7 +102,7 @@ export async function resolveEntraMemberSignIn<T extends Record<string, unknown>
 
 /**
  * The `staff_users.id` this account maps to, once its door allowed it: Zitadel's by the bound subject, then by the address;
- * Entra's (`subject: null`, §NNN) by the address alone.
+ * Entra's (`subject: null`, §1160) by the address alone.
  */
 export async function resolveStaffUserId<T extends Record<string, unknown>>(
   db: Database<T>,
@@ -126,13 +126,13 @@ export type StaffTokenClaims = {
   staffUserId?: string;
   signedInAt?: number;
   door?: SignInDoor;
-  /** Somebody signed in at Entra whom no row names (§NNN): the address the sign-in proved. An identity, never an access. */
+  /** Somebody signed in at Entra whom no row names (§1165): the address the sign-in proved. An identity, never an access. */
   applicantEmail?: string;
   /** The name their provider gave, for the request's first box; they may change it there. */
   applicantName?: string;
 };
 
-/** Which provider signed the session in (§NNN): the backoffice opens to Zitadel's alone (`getCurrentStaffUser`). */
+/** Which provider signed the session in (§1160): the backoffice opens to Zitadel's alone (`getCurrentStaffUser`). */
 export type SignInDoor = "zitadel" | "entra";
 
 /**
@@ -151,7 +151,7 @@ export async function staffTokenAt<T extends Record<string, unknown>, Token exte
 ): Promise<Token> {
   if (!signIn) return token;
   const staffUserId = await resolveStaffUserId(db, signIn);
-  // The door, written at the sign-in like the moment (§NNN): an Entra account comes with no subject.
+  // The door, written at the sign-in like the moment (§1160): an Entra account comes with no subject.
   const door: SignInDoor = signIn.subject === null ? "entra" : "zitadel";
   const applicant =
     door === "entra" && !staffUserId && signIn.email

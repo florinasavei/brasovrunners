@@ -115,7 +115,7 @@ beforeAll(async () => {
 afterAll(async () => close());
 beforeEach(async () => {
   await resetTables(db);
-  // The Monday of the real week, 09:00 in Romania or so: the zone shows one week's runs (§NNN), and a seed of «in four days» is in it whatever day the suite runs.
+  // The Monday of the real week, 09:00 in Romania or so: the zone shows one week's runs (§1161), and a seed of «in four days» is in it whatever day the suite runs.
   const monday = new Date();
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
   monday.setUTCHours(7, 0, 0, 0);
@@ -669,7 +669,7 @@ describe("§715 «Cine vine» open under each run, the next run first", () => {
     expect(cardOf(html, closed)).not.toContain('data-testid="zone-rsvp"');
   });
 
-  it("§NNN shows the recurring runs left this week, by date — not next week's, not a one-off, not a race — and says it is this week", async () => {
+  it("§1161 shows the recurring runs left this week, by date — not next week's, not a one-off, not a race — and says it is this week", async () => {
     const thursday = await seed("Joi", {}, 3);
     const tuesday = await seed("Marți, fără «Vin!»", { rsvpEnabled: false }, 1);
     const sunday = await seed("Duminică", {}, 6);
@@ -688,7 +688,7 @@ describe("§715 «Cine vine» open under each run, the next run first", () => {
     expect(await runs({}, "en")).toContain("Recurring runs");
   });
 
-  it("§NNN shows a date of the series that goes by another title, and once the week has none left the next one's, saying so", async () => {
+  it("§1161 shows a date of the series that goes by another title, and once the week has none left the next one's, saying so", async () => {
     const source = await seed("Alergarea de miercuri", {}, -5);
     const renamed = await seed("Ediția Cetate", { repeatRule: null, repeatOf: source }, 9);
     await seed("Peste două săptămâni", {}, 16);
@@ -700,7 +700,7 @@ describe("§715 «Cine vine» open under each run, the next run first", () => {
     expect(html).not.toContain("Săptămâna asta.");
   });
 
-  it("§NNN says so when no recurring run is ahead, and keeps «Evenimente pentru membri» with none too", async () => {
+  it("§1161 says so when no recurring run is ahead, and keeps «Evenimente pentru membri» with none too", async () => {
     state.cookie = member.id;
     const html = await runs();
     expect(html).toContain("Nicio alergare recurentă anunțată acum.");

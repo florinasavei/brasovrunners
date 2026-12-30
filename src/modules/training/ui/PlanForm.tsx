@@ -13,7 +13,7 @@ import type { TrainingWords } from "../workout-words";
 
 const PAIR_SX = { display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 } as const;
 
-/** A plan's own boxes (§NNN): its name, who it is for, from when, how many weeks. English left empty is translated at the save. */
+/** A plan's own boxes (§1162): its name, who it is for, from when, how many weeks. English left empty is translated at the save. */
 export default async function PlanForm({ plan, startsOn, locale, t }: { plan: PlanCard | null; startsOn: string; locale: Locale; t: TrainingWords }) {
   const messages = await refusalMessages({
     titleRo: t("form.titleRo"),

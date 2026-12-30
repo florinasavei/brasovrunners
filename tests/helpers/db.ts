@@ -141,13 +141,13 @@ export async function resetTables(db: TestDatabase): Promise<void> {
   await db.delete(prKitLogoFiles);
   // The members' discount codes (§552) reference only staff rows.
   await db.delete(memberDiscountCodes);
-  // A membership request (§NNN) points at a level alone.
+  // A membership request (§1165) points at a level alone.
   await db.delete(membershipRequests);
   // The member tiers (§811): staff rows point at them with SET NULL, so they go with the codes, before the staff.
   await db.delete(memberTiers);
-  // The members' races (§NNN): they reference an event and a staff row, both cascading or let go; named like the rest.
+  // The members' races (§1162): they reference an event and a staff row, both cascading or let go; named like the rest.
   await db.delete(memberRaces);
-  // The training plans (§NNN): the plan outlives its coach's account (SET NULL), so nothing goes with the staff by itself.
+  // The training plans (§1162): the plan outlives its coach's account (SET NULL), so nothing goes with the staff by itself.
   await db.delete(trainingLogs);
   await db.delete(trainingEnrolments);
   await db.delete(trainingWorkouts);

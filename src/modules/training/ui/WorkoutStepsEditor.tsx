@@ -12,7 +12,7 @@ import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { formatPace, looksLikeSteps, parsePace, REPEAT_MAX, STEP_KINDS, STEP_NOTE_MAX, type StepKind, type WorkoutItem } from "../domain/workout";
 
 /**
- * «Pașii» in the coach's form (§NNN): rows added with a press — a step or a repeat — moved and taken out, a repeat holding
+ * «Pașii» in the coach's form (§1162): rows added with a press — a step or a repeat — moved and taken out, a repeat holding
  * its own rows. An island because rows are added and moved before anything is saved; it posts one hidden box, `steps`, the
  * JSON the save checks (`workoutStepsSchema`). A number that cannot be read marks its box and keeps the form from posting
  * (`setCustomValidity` through `error` and `required`), so nothing the coach typed is dropped in silence.

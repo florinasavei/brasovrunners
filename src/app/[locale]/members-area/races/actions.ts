@@ -14,7 +14,7 @@ import { getCurrentAccount } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
 import { isDomainError } from "@/shared/errors/domain-error";
 
-/** A member's presses on their own races (§NNN). Who presses is read from the session alone; the service asks again. */
+/** A member's presses on their own races (§1162). Who presses is read from the session alone; the service asks again. */
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
   return typeof value === "string" ? value : "";

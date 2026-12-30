@@ -24,7 +24,7 @@ export type RaceStart = {
 };
 
 /**
- * A race's boxes (§NNN), with no script needed: the browser asks for the name, the day and the shape of a time, the service
+ * A race's boxes (§1162), with no script needed: the browser asks for the name, the day and the shape of a time, the service
  * decides. A race of the club's shows no such boxes — its facts are the event's. Both ticks start empty (the owner: «dacă vrea»).
  */
 export default function RaceForm({ start, raceId, eventId, locale, t }: { start: RaceStart | null; raceId?: string; eventId?: string | null; locale: Locale; t: RaceWords }) {

@@ -12,7 +12,7 @@ import { DEFAULT_TIER_GLYPH, isTierGlyphKey, type TierGlyphKey } from "./glyph-k
  *   (the backoffice's counts are `admin-repository.ts`, which meets the members' and the codes' tables);
  * - a level by id — checked when «Echipa» gives it to a member.
  *
- * Since §NNN (amending §817) the zone shows a member their own level, by name, and «Vreau să fiu membru» lists the names of the
+ * Since §1165 (amending §817) the zone shows a member their own level, by name, and «Vreau să fiu membru» lists the names of the
  * levels still given. No visitor and no other member sees who holds one, the description stays the administrators' note, and
  * nothing is filed in the public cache.
  */

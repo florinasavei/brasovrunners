@@ -45,7 +45,7 @@ test.describe("§524 the members' zone", () => {
     await expect(runs).toHaveAttribute("aria-current", "page");
     await expect(codes).toBeVisible();
     await expectCurrentInRow(page);
-    // Five entries («Planuri» and «Curse» since §NNN, while the notice names them; «Antrenor» is no member's), «Alergări» first, and on the phone the codes link's accessible name is exactly the short word.
+    // Five entries («Planuri» and «Curse» since §1162, while the notice names them; «Antrenor» is no member's), «Alergări» first, and on the phone the codes link's accessible name is exactly the short word.
     await expect(tabs.getByRole("link")).toHaveCount(5);
     await expect(tabs.getByRole("link").nth(0)).toHaveText(/^Alergări/);
     await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Antrenamente/);
@@ -77,7 +77,7 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
     await expect(page.getByTestId("training-empty").or(page.getByTestId("training-plan")).first()).toBeVisible();
     await expectCurrentInRow(page);
-    // «Curse»: a race written, seen in the member's own list, kept to themselves, then deleted (§NNN).
+    // «Curse»: a race written, seen in the member's own list, kept to themselves, then deleted (§1162).
     await page.getByTestId("members-tabs").getByRole("link", { name: /^Curse/ }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/curse$/);
     await expectCurrentInRow(page);

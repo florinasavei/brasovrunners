@@ -1,5 +1,5 @@
 /**
- * The plan's calendar (§NNN): a plan starts on a Monday and a workout sits on a day counted from it (0 = the first Monday).
+ * The plan's calendar (§1162): a plan starts on a Monday and a workout sits on a day counted from it (0 = the first Monday).
  * Days are `YYYY-MM-DD` strings, the club's local days, moved in UTC so no clock change shifts one. Pure.
  */
 export const PLAN_WEEKS_MAX = 30;

@@ -209,7 +209,7 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/members/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2 },
   { file: "src/app/[locale]/members/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
   { file: "src/app/[locale]/members/page.tsx", prop: "p", step: "cardPadTop", sm: 2, xsBefore: 2 },
-  // «Vreau să fiu membru» (§NNN): the members' page's own measures.
+  // «Vreau să fiu membru» (§1165): the members' page's own measures.
   { file: "src/app/[locale]/members-area/join/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2 },
   { file: "src/app/[locale]/members-area/join/page.tsx", prop: "p", step: "cardPadTop", sm: 2, xsBefore: 2 },
   { file: "src/app/[locale]/members-area/zone.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2, count: 2 },
@@ -217,7 +217,7 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/members-area/zone.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
   // The members' shop and «Comenzile mele» (§683): the zone's own section gap.
   { file: "src/app/[locale]/members-area/MembersShop.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
-  // The training plans (§NNN), the member's and the coach's: the zone's own section gap.
+  // The training plans (§1162), the member's and the coach's: the zone's own section gap.
   { file: "src/app/[locale]/members-area/training/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
   { file: "src/app/[locale]/members-area/training/[planId]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/members-area/coach/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },

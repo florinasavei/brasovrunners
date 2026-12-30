@@ -4,10 +4,10 @@ import { formatGoalTime, groupRaces, parseGoalTime, sameNameKey } from "@/module
 import { raceFieldsSchema } from "@/modules/member-races/fields";
 import { readRaceOutcome } from "@/modules/member-races/outcome";
 
-/** BR-REQ-060-01 (§NNN) — the members' races' pure rules: a goal's time, one race told once, what a member may type. */
+/** BR-REQ-060-01 (§1162) — the members' races' pure rules: a goal's time, one race told once, what a member may type. */
 const typed = { name: "  Cursa   Exemplu ", raceOn: "2027-04-11", place: "", km: "21,1", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false };
 
-describe("the members' races (§NNN)", () => {
+describe("the members' races (§1162)", () => {
   it("reads a goal as hours and minutes, and writes it back the same", () => {
     expect(["1:55", "1:55:30", "0:48", "12:00"].map(parseGoalTime)).toEqual([6900, 6930, 2880, 43200]);
     expect(["1:55", "1:55:30", "0:48", "12:00"].map((time) => formatGoalTime(parseGoalTime(time) as number))).toEqual(["1:55", "1:55:30", "0:48", "12:00"]);

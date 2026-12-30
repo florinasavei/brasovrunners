@@ -100,7 +100,7 @@ export const envSchema = z
      */
     ZITADEL_MANAGEMENT_PAT: z.string().min(1).optional(),
     /**
-     * The club members' own sign-in (§NNN): a Microsoft Entra External ID tenant, apart from the team's Zitadel. Read by
+     * The club members' own sign-in (§1160): a Microsoft Entra External ID tenant, apart from the team's Zitadel. Read by
      * Auth.js's `microsoft-entra-id` provider under exactly these names; all three or none. Set, and once the privacy notice
      * in force names `{{membersSignIn}}`, a `MEMBER` signs in here and no longer at Zitadel (`membersSignInByEntra`).
      */
@@ -475,13 +475,13 @@ export const envSchema = z
       });
     }
 
-    // The members' Entra sign-in (§NNN): all three or none — two of them would be a sign-in button that fails.
+    // The members' Entra sign-in (§1160): all three or none — two of them would be a sign-in button that fails.
     const entra = [value.AUTH_MICROSOFT_ENTRA_ID_ID, value.AUTH_MICROSOFT_ENTRA_ID_SECRET, value.AUTH_MICROSOFT_ENTRA_ID_ISSUER];
     if (entra.some(Boolean) && !entra.every(Boolean)) {
       ctx.addIssue({
         code: "custom",
         path: ["AUTH_MICROSOFT_ENTRA_ID_ID"],
-        message: "AUTH_MICROSOFT_ENTRA_ID_ID, AUTH_MICROSOFT_ENTRA_ID_SECRET and AUTH_MICROSOFT_ENTRA_ID_ISSUER go together. DECISIONS.md §NNN.",
+        message: "AUTH_MICROSOFT_ENTRA_ID_ID, AUTH_MICROSOFT_ENTRA_ID_SECRET and AUTH_MICROSOFT_ENTRA_ID_ISSUER go together. DECISIONS.md §1160.",
       });
     }
 

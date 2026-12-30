@@ -56,7 +56,7 @@ export { DEV_STAFF_COOKIE };
  */
 type SessionFacts = { staffUserId: string; signedInAt: Date | null; door?: "zitadel" | "entra" };
 
-/** Somebody signed in at the members' door whom no row names (§NNN): the proved address and the name their provider gave. */
+/** Somebody signed in at the members' door whom no row names (§1165): the proved address and the name their provider gave. */
 export type Applicant = { email: string; name: string };
 
 /**
@@ -76,7 +76,7 @@ const sessionThisRequest = cache(async (): Promise<SessionFacts | null> => {
   if (env.STAFF_AUTH_MODE === "provider") {
     const session = await auth();
     if (!session?.staffUserId) {
-      // Approved since they signed in (§NNN): the member's row, found as the sign-in finds it — by the proved address, a `MEMBER` alone.
+      // Approved since they signed in (§1165): the member's row, found as the sign-in finds it — by the proved address, a `MEMBER` alone.
       const row = session?.applicant ? await findStaffUserByEmail(getDb(), session.applicant.email) : undefined;
       return row && !isBackofficeRole(row.role) ? { staffUserId: row.id, signedInAt: signInMomentOf(session?.signedInAt), door: "entra" } : null;
     }
@@ -101,7 +101,7 @@ export async function getCurrentAccount(): Promise<StaffAccount | null> {
 }
 
 /**
- * Whoever signed in only to ask for membership (§NNN), or null — null too for anybody `getCurrentAccount` answers for. It names a
+ * Whoever signed in only to ask for membership (§1165), or null — null too for anybody `getCurrentAccount` answers for. It names a
  * person and opens nothing: the request page and its presses ask it, no other door does.
  */
 export async function getCurrentApplicant(): Promise<Applicant | null> {
@@ -123,7 +123,7 @@ export async function currentSignInMoment(): Promise<Date | null> {
 export async function getCurrentStaffUser(): Promise<StaffAccount | null> {
   const account = await getCurrentAccount();
   if (!account || !isBackofficeRole(account.role)) return null;
-  // §NNN: the backoffice opens to a Zitadel session alone. A member signed in at Entra and since made a colleague on «Echipa»
+  // §1160: the backoffice opens to a Zitadel session alone. A member signed in at Entra and since made a colleague on «Echipa»
   // keeps the members' zone until they sign in again — at Zitadel, the team's door.
   return (await sessionThisRequest())?.door === "entra" ? null : account;
 }

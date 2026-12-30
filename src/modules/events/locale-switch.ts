@@ -150,7 +150,7 @@ export async function resolveLocaleSwitch(
     return getPathname({ locale: target, href: { pathname: parsed.route, params: { name } } });
   }
 
-  // A training plan's page (§NNN): the plan's id is the same in either language.
+  // A training plan's page (§1162): the plan's id is the same in either language.
   if (parsed.route === "/members-area/training/[planId]" || parsed.route === "/members-area/coach/[planId]") {
     const planId = parsed.params.planId;
     if (!planId) return listing;

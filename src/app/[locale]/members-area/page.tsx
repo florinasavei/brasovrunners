@@ -114,7 +114,7 @@ async function whoComesOrNone(runIds: readonly string[]): Promise<ReadonlyMap<st
 
 /**
  * The members' zone, tab «Alergări» (§715, §524, §552) — the zone's own address, `/members-area`: «Alergări recurente», the runs of the
- * standing series left in the current week, then «Evenimente pentru membri» (§NNN; the owner, 2026-12-29: «se vad ciudate alergarile astea»,
+ * standing series left in the current week, then «Evenimente pentru membri» (§1161; the owner, 2026-12-29: «se vad ciudate alergarile astea»,
  * «doar cele pe saptamana in curs»). Both on the listing's own card (`EventCard`); a run that takes answers carries, at the card's foot, the
  * account's one tap (`ZoneRsvp`) and «Cine vine (N)» open. A week with no run left shows the next week that has one and says so. The old
  * `/members-area/runs` is a permanent redirect here (`runs/page.tsx`). The club's words for members are the frame's, above the tabs
@@ -148,7 +148,7 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
   const rsvps = await rsvpsOrNone(account, upcomingAll, runs, now);
   // «Cine vine» (§715 amended): the one gathering for the page, over the runs that take answers.
   const who = await whoComesOrNone([...rsvps.keys()]);
-  // What a coach put on a run (§NNN): behind the notice that describes the plans, as their tab is.
+  // What a coach put on a run (§1162): behind the notice that describes the plans, as their tab is.
   const workouts = parts.training ? await readOrWhileAway(() => listWorkoutsOfRuns(getDb(), runs.map((run) => run.id)), new Map<string, RunWorkout[]>()) : new Map<string, RunWorkout[]>();
   const publicName = accountPublicName(account);
   const vin = parseZoneRsvpOutcome((await searchParams)?.vin);
@@ -216,7 +216,7 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
       </Box>
 
       {/* «Evenimente pentru membri» (§552): the club's events for its members alone, on the listing's own card with its door — the register
-          button included. Nowhere else on the site. With none, the section says so (§NNN). */}
+          button included. Nowhere else on the site. With none, the section says so (§1161). */}
       <Box component="section" aria-labelledby="members-events-title" sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }} data-testid="members-events">
         <Typography id="members-events-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 1, display: "flex", alignItems: "center", gap: 0.75 }}>
           <CardMembershipIcon aria-hidden="true" sx={{ fontSize: 22 }} />

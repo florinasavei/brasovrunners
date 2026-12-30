@@ -6,7 +6,7 @@ import { isDay, mondayOf, PLAN_WEEKS_MAX } from "./domain/week";
 import { workoutStepsSchema } from "./domain/workout-schema";
 
 /**
- * What a coach types for a plan and a workout, and what a member writes about one (§NNN). A title is in Romanian and
+ * What a coach types for a plan and a workout, and what a member writes about one (§1162). A title is in Romanian and
  * English, a description and a note in both or neither (§352); an empty English box is filled from the Romanian before this
  * runs (`translate.ts`), so a coach writes once. A refusal names its box and the rest comes back as typed (§315).
  */

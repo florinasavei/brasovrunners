@@ -4,7 +4,7 @@ import { trainingEnrolments, type TrainingLog, trainingLogs, type TrainingPlan, 
 import type { Database } from "@/db/types";
 
 /**
- * The training plans' reads (§NNN). Each says whose eyes it is for: a member reads published plans and their own words; a
+ * The training plans' reads (§1162). Each says whose eyes it is for: a member reads published plans and their own words; a
  * coach reads the words of the people in their own plan **now** — the join on an enrolment nobody has left is the rule, so
  * leaving a plan closes it to the coach in the same query.
  */

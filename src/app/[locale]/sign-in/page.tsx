@@ -70,12 +70,12 @@ export default async function SignInPage({ params, searchParams }: Props) {
   const account = await getCurrentAccount();
   if (account) redirect(getPathname({ locale, href: backHref ?? landingFor(account.role, target) }));
 
-  // Signed in to ask for membership (§NNN): their request, never the sign-in button again.
+  // Signed in to ask for membership (§1165): their request, never the sign-in button again.
   if (await getCurrentApplicant()) redirect(getPathname({ locale, href: "/members-area/join" }));
 
   const t = await getTranslations("Admin");
   const forMembers = target === "members";
-  // The members' own door (§NNN): Entra, once configured and named by the notice in force; Zitadel until then, for both.
+  // The members' own door (§1160): Entra, once configured and named by the notice in force; Zitadel until then, for both.
   const membersAtEntra = env.STAFF_AUTH_MODE === "provider" && (await membersSignInByEntra(getDb(), new Date()));
   const mayAsk = forMembers && membersAtEntra && (await membershipRequestsOpen(getDb(), new Date()));
   const provider = forMembers && membersAtEntra ? ENTRA_PROVIDER_ID : "zitadel";
@@ -121,7 +121,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
               </ButtonLink>
             </Typography>
           )}
-          {/* The team's page points a member to theirs (§NNN): Zitadel would refuse them now. */}
+          {/* The team's page points a member to theirs (§1160): Zitadel would refuse them now. */}
           {!forMembers && membersAtEntra && (
             <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
               {t("signIn.membersElsewhere")}{" "}

@@ -20,7 +20,7 @@ export const LOG_LOOK = {
 } as const satisfies Record<LogOutcome, { glyph: Parameters<typeof GlyphChip>[0]["glyph"]; color: "success" | "warning" | "default" }>;
 
 /**
- * One workout of a plan (§NNN), the same card for the member and for the coach: what kind, its name, how much it comes to,
+ * One workout of a plan (§1162), the same card for the member and for the coach: what kind, its name, how much it comes to,
  * the band, the coach's words, and the steps in a fold. What each of them does with it is `children`.
  */
 export default function WorkoutCard({ workout, locale, t, outcome, children }: { workout: TrainingWorkout; locale: string; t: TrainingWords; outcome?: LogOutcome; children?: ReactNode }) {

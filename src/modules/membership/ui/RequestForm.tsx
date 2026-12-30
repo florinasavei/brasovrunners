@@ -14,7 +14,7 @@ import { REQUEST_ABOUT_MAX, REQUEST_NAME_MAX } from "../fields";
 /** A level as a visitor reads it: its name alone — the description is the administrators' note (§817). */
 export type TierOption = { id: string; name: string };
 
-/** The request's boxes (§NNN), with no script needed: a new request, or the waiting one changed. */
+/** The request's boxes (§1165), with no script needed: a new request, or the waiting one changed. */
 export default async function RequestForm({ locale, name, request, tiers }: { locale: Locale; name: string; request?: MembershipRequest; tiers: readonly TierOption[] }) {
   const t = await getTranslations("Membership");
   return (

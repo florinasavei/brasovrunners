@@ -1,4 +1,4 @@
-/** The boxes of «Vreau să fiu membru» (§NNN), as the table's checks bound them. Pure: the page reads the limits. */
+/** The boxes of «Vreau să fiu membru» (§1165), as the table's checks bound them. Pure: the page reads the limits. */
 export const REQUEST_NAME_MAX = 200;
 export const REQUEST_ABOUT_MAX = 500;
 

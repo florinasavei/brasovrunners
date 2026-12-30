@@ -15,7 +15,7 @@ import Panel from "@/shared/ui/Panel";
 import { ROW_SX } from "@/shared/ui/row-fold";
 
 /**
- * «Cereri de membru» on «Echipa» (§NNN): who asked, the oldest first, with what they wrote and the level they picked, and the
+ * «Cereri de membru» on «Echipa» (§1165): who asked, the oldest first, with what they wrote and the level they picked, and the
  * two answers. The page asked the Administrator's door; both presses ask it again. Nothing is drawn while nobody waits.
  */
 export default async function MembershipRequests({ locale, requests, tiers }: { locale: Locale; requests: readonly MembershipRequest[]; tiers: readonly TierChoice[] }) {

@@ -100,7 +100,7 @@ export function atLeast(role: StaffRole, minimum: StaffRole): boolean {
  * predicate (BR-REQ-060-01).
  */
 /**
- * `training.coach` is «Antrenor» (§NNN; the owner, 2026-12-29: «îmi trebuie un nou rol de antrenor»), a tick and not a rung
+ * `training.coach` is «Antrenor» (§1162; the owner, 2026-12-29: «îmi trebuie un nou rol de antrenor»), a tick and not a rung
  * for the reason above: the coaches are Administrators and volunteers already, and a person holds one role.
  */
 export const STAFF_PERMISSIONS = ["shop.manage", "training.coach"] as const;
@@ -132,7 +132,7 @@ function roleOf(subject: StaffSubject): StaffRole {
  */
 const IMPLIED_FROM: Record<StaffPermission, StaffRole | null> = {
   "shop.manage": "ADMIN",
-  // Nobody's by rank (§NNN): a coach reads what members write about their health, which no role alone opens.
+  // Nobody's by rank (§1162): a coach reads what members write about their health, which no role alone opens.
   "training.coach": null,
 };
 
@@ -200,7 +200,7 @@ export function canOpenMembersZone(subject: StaffSubject): boolean {
 }
 
 /**
- * **«Antrenor» (§NNN)** — writing training plans in the members' zone and reading what the members of one's own plan wrote.
+ * **«Antrenor» (§1162)** — writing training plans in the members' zone and reading what the members of one's own plan wrote.
  * By the tick alone: an Administrator without it reads none of it. Which plan is whose is the service's question.
  */
 export function canCoach(subject: StaffSubject): boolean {
@@ -992,7 +992,7 @@ export function canTranslateTexts(subject: StaffSubject): boolean {
   const role = roleOf(subject);
   // And whoever holds «Gestionează magazinul» (§687): the shop's forms carry the button, and a grant
   // that wrote the words may translate them. By the grant itself, never by a role.
-  // A coach too (§NNN), whose plans are written in Romanian and read in both languages.
+  // A coach too (§1162), whose plans are written in Romanian and read in both languages.
   return canEditTexts(role) || canMessageParticipants(role) || hasPermission(subject, "shop.manage") || canCoach(subject);
 }
 

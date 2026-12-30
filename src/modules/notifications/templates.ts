@@ -2038,7 +2038,7 @@ function signInStepsWords(locale: EmailLocale, d: TemplateData, button: string, 
   if (locale === "ro") {
     const email = d.staffEmail ?? "aceasta";
     const access = team ? " Accesul începe la prima autentificare." : "";
-    // A member at Entra (§NNN): no password and no other email — the code comes when they sign in.
+    // A member at Entra (§1160): no password and no other email — the code comes when they sign in.
     if (d.signInSteps === "code") {
       return [
         "Intri fără parolă, cu un cod primit pe email:",
@@ -2472,7 +2472,7 @@ const T = {
       action: INVITATION_BUTTON.ro.member,
       links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Nota de confidențialitate", url: d.privacyUrl }] : []),
     },
-    // The answer to «Vreau să fiu membru» (§NNN): approved, or declined — plainly, with somebody to write to.
+    // The answer to «Vreau să fiu membru» (§1165): approved, or declined — plainly, with somebody to write to.
     membershipApproved: {
       subject: `Ești membru ${CLUB_NAME}`,
       body: () => [
@@ -5153,7 +5153,7 @@ export function buildTemplateContent(
         messageType === "STAFF_INVITATION" ||
         // …nor a member's invitation (§524): no event, no registration, nothing of a participant's to link.
         messageType === "MEMBER_INVITATION" ||
-        // …nor the answer to a membership request (§NNN).
+        // …nor the answer to a membership request (§1165).
         messageType === "MEMBERSHIP_APPROVED" ||
         messageType === "MEMBERSHIP_DECLINED" ||
         // …nor the Administrators' notice of a moved template (§639): its one link is its button.

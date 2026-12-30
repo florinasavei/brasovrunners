@@ -417,7 +417,7 @@ export async function resendStaffInvitation<T extends Record<string, unknown>>(
    * `zitadelInvite` (§1000): the action asks Zitadel again after this — Zitadel's steps, and the hold until it answers; with
    * Zitadel's email on its way the press sends this one at the gap after it, «Trimite acum» or not (§1021).
    */
-  /** `membersAtEntra` (§NNN): members sign in at Entra — a member's invitation says its code, and «signed in» means at their door. */
+  /** `membersAtEntra` (§1160): members sign in at Entra — a member's invitation says its code, and «signed in» means at their door. */
   options: { zitadelInvite?: boolean; membersAtEntra?: boolean } = {},
 ): Promise<StaffUser> {
   assertAdministrator(actor);
@@ -494,7 +494,7 @@ async function enqueueStaffInvitation<T extends Record<string, unknown>>(
   const delivery = how.delivery ?? "queue";
   const key = `${invitationKeyPrefix(member.id)}${now.toISOString()}`;
   // Whose the account is, said as the email's steps (§1000): Zitadel's when the action asks it, the person's otherwise; a member's
-  // Entra one-time code once members sign in there (§NNN), Zitadel asked nothing.
+  // Entra one-time code once members sign in there (§1160), Zitadel asked nothing.
   const signInSteps: SignInSteps = !isBackofficeRole(member.role) && how.membersAtEntra ? "code" : how.zitadelInvite ? "zitadel" : "self";
   const queued = await enqueueEmail(tx, {
     participantId: null,

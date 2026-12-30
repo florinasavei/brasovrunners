@@ -3,7 +3,7 @@ import type { ClubRace } from "./service";
 
 type ListedEvent = { id: string; type: string; eventStatus: string; title: string; startsAt: Date; timezone: string; locationName: string | null; distanceMeters: number | null };
 
-/** The club's own races among the site's upcoming events (§NNN), soonest first: what a member picks instead of typing. */
+/** The club's own races among the site's upcoming events (§1162), soonest first: what a member picks instead of typing. */
 export function clubRacesOf(upcoming: readonly ListedEvent[]): ClubRace[] {
   return upcoming
     .filter((event) => event.type === "RACE" && event.eventStatus !== "CANCELLED")

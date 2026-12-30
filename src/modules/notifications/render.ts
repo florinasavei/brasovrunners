@@ -991,7 +991,7 @@ async function renderRow(
         : `${env.APP_BASE_URL}${getPathname({ locale, href: "/sign-in" })}`;
     payloadActionUrl = data.signInUrl;
   }
-  // The answer to a membership request (§NNN): the name in the payload, for the request itself is deleted by then. The approval's
+  // The answer to a membership request (§1165): the name in the payload, for the request itself is deleted by then. The approval's
   // button is the members' sign-in, which lands in the zone; the refusal's the contact page.
   if (row.messageType === "MEMBERSHIP_APPROVED" || row.messageType === "MEMBERSHIP_DECLINED") {
     const payload = (row.payloadJson ?? {}) as { displayName?: unknown };

@@ -583,7 +583,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
   });
 
   test("§822 the members' zone: «Vin!» is one press, counted at once and unnamed, the event page counts it, «Nu mai vin» takes it back", async ({ page, browser }) => {
-    // The zone lists the recurring runs left this week, or the next week that has one (§NNN), so the run is moved to an hour from now — the
+    // The zone lists the recurring runs left this week, or the next week that has one (§1161), so the run is moved to an hour from now — the
     // soonest there is, whatever the day — and saved once in the editor, which expires the public cache the zone reads (a write straight to the
     // table would not).
     const soon = new Date(Date.now() + 3_600_000);
@@ -642,7 +642,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await noSidewaysScroll(member);
 
     // §827: the name tick stays on «Tu vii ✓» — unticked, with the account's name used only when ticked, and saved by its own «Salvează».
-    // It waits in its own fold (§NNN).
+    // It waits in its own fold (§1161).
     await row.getByTestId("zone-rsvp-name-fold").locator("summary").click();
     const nameTick = row.getByRole("checkbox", { name: "Numele meu apare la „Cine vine”" });
     await expect(nameTick).not.toBeChecked();
@@ -661,7 +661,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await expect(who.getByTestId("rsvp-who-heading")).toContainText("Cine vine (1)");
     await expect(who.getByTestId("rsvp-name")).toHaveCount(1);
     await expect(who.getByTestId("rsvp-others")).toHaveCount(0);
-    // The soonest recurring run is the zone's first card, on the listing's own card (§NNN), with its open list.
+    // The soonest recurring run is the zone's first card, on the listing's own card (§1161), with its open list.
     const first = member.locator('[data-testid="members-upcoming"] ul > li').first();
     await expect(first.locator(`#vin-${eventId}`)).toHaveCount(1);
     await expect(first.getByTestId("rsvp-who")).toBeVisible();

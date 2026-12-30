@@ -1,5 +1,5 @@
 /**
- * A structured workout (§NNN): a list of steps — what to do, for how long, how fast — and repeats, a repeat inside a repeat
+ * A structured workout (§1162): a list of steps — what to do, for how long, how fast — and repeats, a repeat inside a repeat
  * at most («2 × (6 × (400 m + 200 m pauză) + 2 min)», the shape of the coach's own example, 2026-11-30). The words are
  * the page's (`workout-words.ts`), so the steps need no translation; a coach writes in two languages only a title and a note.
  * Pure: read by the coach's form, the member's page and the save alike.

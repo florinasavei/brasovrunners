@@ -3,7 +3,7 @@ import { noticeDescribesMembershipRequests } from "@/modules/legal-documents/rep
 import { membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
 
 /**
- * Whether somebody may ask to become a member now (§NNN): members sign in at Entra — the only door that proves a stranger's
+ * Whether somebody may ask to become a member now (§1165): members sign in at Entra — the only door that proves a stranger's
  * address without the club making an account first — and the privacy notice in force describes the request in every language
  * (BR-REQ-053-01). Asked by the sign-in, the page and every press.
  */

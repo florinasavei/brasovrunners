@@ -3,7 +3,7 @@ import Typography from "@mui/material/Typography";
 import { type WorkoutItem, workoutBand } from "../domain/workout";
 import { lengthWords, paceWords, repeatWords, type TrainingWords } from "../workout-words";
 
-/** The band's four depths of the club's blue, rest to fast. The club's own look (§NNN), nobody else's chart. */
+/** The band's four depths of the club's blue, rest to fast. The club's own look (§1162), nobody else's chart. */
 const SHADE_OPACITY = [0.16, 0.42, 0.72, 1] as const;
 
 /** The workout as one band, left to right, darker where it is faster. A picture: the steps under it say the same in words. */

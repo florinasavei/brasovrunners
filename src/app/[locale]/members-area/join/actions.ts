@@ -12,7 +12,7 @@ import { ENTRA_PROVIDER_ID } from "@/modules/staff-identity/members-sign-in";
 import { type Applicant, getCurrentApplicant } from "@/modules/staff-identity/session";
 import { isDomainError } from "@/shared/errors/domain-error";
 
-/** The presses of «Vreau să fiu membru» (§NNN). Whose request it is comes from the session alone, never from the form. */
+/** The presses of «Vreau să fiu membru» (§1165). Whose request it is comes from the session alone, never from the form. */
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
   return typeof value === "string" ? value : "";

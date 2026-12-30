@@ -2,7 +2,7 @@ import type { getTranslations } from "next-intl/server";
 import { formatPace, type WorkoutItem, type WorkoutStep, type WorkoutTotals } from "./domain/workout";
 
 /**
- * A workout's steps in the reader's language (§NNN): the coach writes numbers, the site writes the sentence, so a workout
+ * A workout's steps in the reader's language (§1162): the coach writes numbers, the site writes the sentence, so a workout
  * reads in Romanian and English with nothing to translate. «2 × (6 × 400 m + 200 m pauză)» is the short form of a repeat.
  */
 export type TrainingWords = Awaited<ReturnType<typeof getTranslations<"Training">>>;

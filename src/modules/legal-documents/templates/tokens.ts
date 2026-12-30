@@ -286,7 +286,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: TEAM_PAGE_MERGE_FIELD,
     example: inBoth((locale) => teamPageClause(locale)),
   },
-  // The privacy notice's marker for the members' sign-in (§NNN): the provider's name, and the gate for Entra.
+  // The privacy notice's marker for the members' sign-in (§1160): the provider's name, and the gate for Entra.
   {
     token: `{{${MEMBERS_SIGN_IN_MERGE_FIELD}}}`,
     messageKey: MEMBERS_SIGN_IN_MERGE_FIELD,
@@ -356,19 +356,19 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: MEMBERS_SHOP_MERGE_FIELD,
     example: inBoth((locale) => membersShopClause(locale)),
   },
-  // The privacy notice's marker for the training plans (§NNN): the zone section's name, and the switch for the tab and for joining.
+  // The privacy notice's marker for the training plans (§1162): the zone section's name, and the switch for the tab and for joining.
   {
     token: `{{${TRAINING_PLANS_MERGE_FIELD}}}`,
     messageKey: TRAINING_PLANS_MERGE_FIELD,
     example: inBoth((locale) => trainingPlansClause(locale)),
   },
-  // The same for the members' races (§NNN): the section's name, and the switch for its tab and for saving one.
+  // The same for the members' races (§1162): the section's name, and the switch for its tab and for saving one.
   {
     token: `{{${MEMBER_RACES_MERGE_FIELD}}}`,
     messageKey: MEMBER_RACES_MERGE_FIELD,
     example: inBoth((locale) => memberRacesClause(locale)),
   },
-  // …and for a membership request (§NNN): the request page's title, and the switch for asking and for the member's own level.
+  // …and for a membership request (§1165): the request page's title, and the switch for asking and for the member's own level.
   {
     token: `{{${MEMBERSHIP_REQUESTS_MERGE_FIELD}}}`,
     messageKey: MEMBERSHIP_REQUESTS_MERGE_FIELD,

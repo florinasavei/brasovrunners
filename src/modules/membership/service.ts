@@ -13,7 +13,7 @@ import { isUuid } from "@/shared/ids";
 import { REQUEST_ABOUT_MAX, REQUEST_NAME_MAX } from "./fields";
 
 /**
- * A request to become a member (§NNN; the owner, 2026-12-30: «a sign-up option, with an approval stage»).
+ * A request to become a member (§1165; the owner, 2026-12-30: «a sign-up option, with an approval stage»).
  *
  * The person is whoever the members' sign-in proved — `applicant.email` comes from the session, never from the form. The
  * request opens nothing; an Administrator's approval writes the `MEMBER` row that does, exactly the row «Adaugă o persoană»
@@ -44,7 +44,7 @@ export async function sendRequest<T extends Record<string, unknown>>(
   fields: Fields,
   options: { open: boolean; now: Date },
 ): Promise<{ changed: boolean }> {
-  if (!options.open) throw new DomainError("FORBIDDEN", "membership requests are not open (§NNN)");
+  if (!options.open) throw new DomainError("FORBIDDEN", "membership requests are not open (§1165)");
   const parsed = requestSchema.safeParse(fields);
   if (!parsed.success) throw new DomainError("VALIDATION_ERROR", "the request's boxes", [...new Set(parsed.error.issues.map((issue) => issue.path.join(".")))]);
   const email = normalizeStaffEmail(applicant.email);
@@ -68,7 +68,7 @@ export async function withdrawRequest<T extends Record<string, unknown>>(db: Dat
 }
 
 function assertAdministrator(actor: Pick<StaffUser, "role">): void {
-  if (!canManageStaff(actor.role)) throw new DomainError("FORBIDDEN", `role ${actor.role} may not decide a membership request (§NNN)`);
+  if (!canManageStaff(actor.role)) throw new DomainError("FORBIDDEN", `role ${actor.role} may not decide a membership request (§1165)`);
 }
 
 /** The request under its lock, so two Administrators deciding at once decide it once. */

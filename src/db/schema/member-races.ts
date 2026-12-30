@@ -4,7 +4,7 @@ import { events } from "./events";
 import { staffUsers } from "./staff-users";
 
 /**
- * The races a member writes down for themselves in the members' zone (§NNN; the owner, 2026-12-29: «fiecare membru BVR să-și
+ * The races a member writes down for themselves in the members' zone (§1162; the owner, 2026-12-29: «fiecare membru BVR să-și
  * treacă cursele și să facă, dacă vrea, public față de alți membri acest calendar, ca să se poată grupa»). Theirs alone until
  * they tick otherwise: `shown` lets the zone's other people see that they go, `goal_shown` what they aim for as well. Never on
  * a public page, and gone with the account.

@@ -12,7 +12,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-060-01, BR-REQ-053-01 — the page and presses of «Vreau să fiu membru», and the session behind them (§NNN): the real gate,
+ * BR-REQ-060-01, BR-REQ-053-01 — the page and presses of «Vreau să fiu membru», and the session behind them (§1165): the real gate,
  * the real session functions; only Auth.js's answer is the test's.
  */
 const messages = { ro, en };
@@ -40,7 +40,7 @@ const { sendRequestAction, startRequestAction, withdrawRequestAction } = await i
 const { getCurrentAccount, getCurrentApplicant, getCurrentStaffUser } = await import("@/modules/staff-identity/session");
 const { listRequests } = await import("@/modules/membership/repository");
 
-describe("BR-REQ-060-01 «Vreau să fiu membru» (§NNN)", () => {
+describe("BR-REQ-060-01 «Vreau să fiu membru» (§1165)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   const applicant = { door: "entra", applicant: { email: "ana@example.test", name: "Ana Pop" } };

@@ -7,7 +7,7 @@ function mondayOf(instant: Date, timeZone: string): number {
 }
 
 /**
- * The runs of a standing series (§122) left in the current week, Monday to Sunday (§NNN; the owner, 2026-12-29: «ar trebui sa apra doar cele
+ * The runs of a standing series (§122) left in the current week, Monday to Sunday (§1161; the owner, 2026-12-29: «ar trebui sa apra doar cele
  * pe saptamana in curs»); once the week has none left, those of the first week that has one, `later` saying so. Soonest first.
  */
 export function recurringRunsThisWeek<T extends { startsAt: Date; timezone: string; seriesCadence: string | null }>(upcoming: readonly T[], now: Date): { runs: T[]; later: boolean } {

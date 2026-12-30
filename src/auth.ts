@@ -15,7 +15,7 @@ import { ENTRA_PROVIDER_ID, isMembersEntraConfigured, membersSignInByEntra } fro
  * by Auth.js's own environment-variable inference — verified against the current Auth.js
  * documentation before this was written — so the provider needs no explicit config object here.
  *
- * Since §NNN the club's members have a door of their own: Microsoft Entra External ID, offered only where its three
+ * Since §1160 the club's members have a door of their own: Microsoft Entra External ID, offered only where its three
  * `AUTH_MICROSOFT_ENTRA_ID_*` values are set (read the same way, by inference) and used only once the privacy notice in force
  * names it (`membersSignInByEntra`). A `MEMBER` then signs in there and is refused at Zitadel; a colleague the other way round.
  *
@@ -36,7 +36,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (account.provider === ENTRA_PROVIDER_ID) {
         // Never a door the approved notice does not name: until it does, Entra admits nobody.
         if (!(await membersSignInByEntra(db, now))) return false;
-        // An address nobody added comes in only to ask for membership, while requests are open (§NNN).
+        // An address nobody added comes in only to ask for membership, while requests are open (§1165).
         return resolveEntraMemberSignIn(db, { email }, { requestsOpen: await membershipRequestsOpen(db, now) });
       }
 
@@ -53,7 +53,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
      * sign-in alone (`account` is present only then) and kept as the token is refreshed
      * (`staffTokenAt`). Role and email are re-read from `staff_users` on every request
      * (`getCurrentStaffUser`), so a revoked or demoted row takes effect immediately rather than
-     * waiting for the token to expire. Entra's account is found by its address alone (§NNN). */
+     * waiting for the token to expire. Entra's account is found by its address alone (§1160). */
     async jwt({ token, account, profile }) {
       const email = typeof profile?.email === "string" ? profile.email : null;
       const signIn =
@@ -73,11 +73,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (typeof token.signedInAt === "number") {
         session.signedInAt = token.signedInAt;
       }
-      // Which door (§NNN): the backoffice refuses an Entra session (`getCurrentStaffUser`).
+      // Which door (§1160): the backoffice refuses an Entra session (`getCurrentStaffUser`).
       if (token.door === "entra" || token.door === "zitadel") {
         session.door = token.door;
       }
-      // Somebody who came in only to ask for membership (§NNN): who they are, read by `getCurrentApplicant` alone.
+      // Somebody who came in only to ask for membership (§1165): who they are, read by `getCurrentApplicant` alone.
       if (typeof token.applicantEmail === "string") {
         session.applicant = { email: token.applicantEmail, name: typeof token.applicantName === "string" ? token.applicantName : "" };
       }

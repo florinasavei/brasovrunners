@@ -253,7 +253,7 @@ function reaching(start: string): Set<string> {
  * The backoffice's routes: `/admin`, and `/devs`, which is staff-only inside the same shell
  * (§88). Everything else under `src/app/` is a page a visitor can open.
  */
-// The coaches' pages of the members' zone (§NNN) are staff's: no visitor and no member downloads the table with them.
+// The coaches' pages of the members' zone (§1162) are staff's: no visitor and no member downloads the table with them.
 const isBackofficeRoute = (file: string) =>
   file.startsWith("src/app/[locale]/admin/") || file.startsWith("src/app/[locale]/devs/") || file.startsWith("src/app/[locale]/members-area/coach/");
 

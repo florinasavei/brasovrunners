@@ -6,7 +6,7 @@ import type { Database } from "@/db/types";
 import type { Locale } from "@/i18n/routing";
 
 /**
- * The members' races' reads (§NNN). `listOwnRaces` is for its owner alone. `listShownRaces` and `nextShownRaces` are for
+ * The members' races' reads (§1162). `listOwnRaces` is for its owner alone. `listShownRaces` and `nextShownRaces` are for
  * everybody in the zone: only ticked rows, and a goal only where its own tick is on — the column is emptied in the query, so
  * no page has to remember.
  */

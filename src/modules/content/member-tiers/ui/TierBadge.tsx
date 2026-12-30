@@ -6,7 +6,7 @@ import type { TierView } from "../repository";
 /**
  * A member tier as a small chip (§811, §817): the level's glyph and name on the house's `GlyphChip` (the glyph
  * travels as a name, never an element — a Server Component hands it a string). Drawn on «Echipa»'s
- * member rows, and since §NNN for the member themselves in the zone, their own alone; no visitor and no other member sees one.
+ * member rows, and since §1165 for the member themselves in the zone, their own alone; no visitor and no other member sees one.
  *
  * A label, never a permission: the chip opens nothing and decides nothing.
  */

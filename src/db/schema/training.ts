@@ -4,7 +4,7 @@ import { events } from "./events";
 import { staffUsers } from "./staff-users";
 
 /**
- * Training plans in the members' zone (§NNN; the owner, 2026-12-29: «cel mai important, o să am planuri de antrenament», with
+ * Training plans in the members' zone (§1162; the owner, 2026-12-29: «cel mai important, o să am planuri de antrenament», with
  * coaches who «vor da planuri de antrenament și vor supraveghea»). A coach is a person holding «Antrenor» (`training.coach`)
  * beside their role; a member joins a plan themselves and writes what they did.
  *

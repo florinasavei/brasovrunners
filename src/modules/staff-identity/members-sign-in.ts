@@ -3,7 +3,7 @@ import { noticeDescribesMembersSignIn } from "@/modules/legal-documents/reposito
 import { env } from "@/shared/config/env";
 
 /**
- * The club members' own sign-in (§NNN): a Microsoft Entra External ID tenant, apart from the team's Zitadel, so the people
+ * The club members' own sign-in (§1160): a Microsoft Entra External ID tenant, apart from the team's Zitadel, so the people
  * who run the site and the club's members are two directories — and Zitadel's free allowance of daily users is the team's
  * alone. The person is still one `staff_users` row, found by its address; the role says which door: `MEMBER` signs in at
  * Entra, every other role at Zitadel. Moving somebody between them is changing the role on «Echipa» and pressing

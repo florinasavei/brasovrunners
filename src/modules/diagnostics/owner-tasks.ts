@@ -636,7 +636,7 @@ export type OwnerTaskInputs = {
    * to act (§671, `countNeedingEmailActionByEvent`): one row each, linking its list filtered.
    */
   emailAttention?: ReadonlyArray<{ eventId: string; title: string; count: number }>;
-  /** How many membership requests wait (§NNN); none, no row. */
+  /** How many membership requests wait (§1165); none, no row. */
   membershipRequests?: number;
 };
 

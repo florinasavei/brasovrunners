@@ -14,14 +14,14 @@ import { insertStaffUser } from "@/modules/staff-identity/repository";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-060-01, BR-REQ-053-01 — «Vreau să fiu membru» (DECISIONS.md §NNN): a stranger who proved their address may ask, and only
+ * BR-REQ-060-01, BR-REQ-053-01 — «Vreau să fiu membru» (DECISIONS.md §1165): a stranger who proved their address may ask, and only
  * an Administrator's approval opens anything.
  */
 const NOW = new Date("2026-12-30T10:00:00.000Z");
 const ANA = { email: "Ana@Example.test" };
 const fields = (over: Partial<Parameters<typeof sendRequest>[2]> = {}) => ({ displayName: "Ana Pop", about: "Alerg lunea.", tierId: "", preferredLocale: "ro", ...over });
 
-describe("BR-REQ-060-01 membership requests (§NNN)", () => {
+describe("BR-REQ-060-01 membership requests (§1165)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let admin: StaffUser;

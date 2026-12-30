@@ -13,7 +13,7 @@ import { logFieldsSchema, planFieldsSchema, replyFieldsSchema, workoutFieldsSche
 import { countActiveMembers } from "./repository";
 
 /**
- * The training plans' writes (§NNN). Two kinds of people: a **coach** — whoever holds «Antrenor» (`canCoach`) — writes plans
+ * The training plans' writes (§1162). Two kinds of people: a **coach** — whoever holds «Antrenor» (`canCoach`) — writes plans
  * and workouts, and answers what the people in their plan wrote; a **member** joins a plan, writes what they did, leaves.
  * Every verb asserts its right here, whatever the screen offered (BR-REQ-060-01): a coach changes their own plans alone,
  * and one whose coach is gone, which their first save takes over. An audit row for what a coach changes — ids and shapes,

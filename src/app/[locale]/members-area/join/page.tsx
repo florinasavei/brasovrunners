@@ -38,7 +38,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * «Vreau să fiu membru» (§NNN; the owner, 2026-12-30: «a sign-up option, with an approval stage», «let people sign up using
+ * «Vreau să fiu membru» (§1165; the owner, 2026-12-30: «a sign-up option, with an approval stage», «let people sign up using
  * Google»): the sign-in first — it proves the address, so no stranger's is ever written down — then the request, then the
  * request as it waits, which the person may change or delete. It gives no access to anything: an Administrator's approval on
  * «Echipa» does. 404 while requests are not taken (`membershipRequestsOpen`), except to somebody with one waiting, who must

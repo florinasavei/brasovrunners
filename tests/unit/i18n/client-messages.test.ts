@@ -26,7 +26,7 @@ import { DATE_FORMATS } from "@/i18n/dates";
  * every route file (page, layout, error, not-found, template, loading) to each `"use client"`
  * file it reaches through value imports. Routes under `src/app/[locale]/admin/` and
  * `src/app/[locale]/devs/` render inside those layouts' nested provider, which carries
- * `BACKOFFICE_CLIENT_MESSAGES` — and so does `members-area/coach/` (§NNN); every other route — `/preview` and `/sign-in` included, which have
+ * `BACKOFFICE_CLIENT_MESSAGES` — and so does `members-area/coach/` (§1162); every other route — `/preview` and `/sign-in` included, which have
  * no such layout — renders under the root's, `PUBLIC_CLIENT_MESSAGES`. An island any public route
  * reaches is held to the public list even if the backoffice uses it too, and one no route reaches
  * is held to it as well: the strict list is the safe side of every doubt.
@@ -116,7 +116,7 @@ const ROUTE_FILE = /^src\/app\/(?:.*\/)?(?:page|layout|template|error|not-found|
 const isStaffRoute = (file: string) =>
   file.startsWith("src/app/[locale]/admin/") ||
   file.startsWith("src/app/[locale]/devs/") ||
-  // The coaches' pages of the members' zone (§NNN), under a layout with the same nested provider.
+  // The coaches' pages of the members' zone (§1162), under a layout with the same nested provider.
   file.startsWith("src/app/[locale]/members-area/coach/");
 const ROUTES = [...SOURCES.keys()].filter((file) => ROUTE_FILE.test(file));
 const PUBLIC_REACH = reachedFrom(ROUTES.filter((file) => !isStaffRoute(file)));

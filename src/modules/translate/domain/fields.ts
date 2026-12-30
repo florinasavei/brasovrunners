@@ -116,7 +116,7 @@ const ENGLISH_FIELD_PATTERNS: readonly RegExp[] = [
   /^memberDefinitionEn$/,
   // A volunteer category's name (§774), one small form per category.
   /^nameEn$/,
-  // A workout's explanation (§NNN), in the coaches' form.
+  // A workout's explanation (§1162), in the coaches' form.
   /^noteEn$/,
   // An event's volunteer roles (§765, §791): the card is one form for every role, each box named by its role's key.
   /^roles\[[\w-]{1,80}\]\.(nameEn|descriptionEnBody)$/,

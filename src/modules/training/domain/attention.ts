@@ -1,5 +1,5 @@
 /**
- * Who is worth a word this week (§NNN), so a coach with thirty people starts with the right ones: something skipped or done
+ * Who is worth a word this week (§1162), so a coach with thirty people starts with the right ones: something skipped or done
  * by half, something that felt very hard, a line with no answer yet, or two past workouts with nothing written. Pure.
  */
 export type WeekEntry = { past: boolean; log: { outcome: "done" | "partly" | "skipped"; effort: number | null; note: string | null; reply: string | null } | undefined };

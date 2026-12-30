@@ -15,9 +15,9 @@ declare module "next-auth" {
   interface Session extends DefaultSession {
     staffUserId?: string;
     signedInAt?: number;
-    /** Which provider signed it in (§NNN); a token from before it has none and reads as Zitadel's. */
+    /** Which provider signed it in (§1160); a token from before it has none and reads as Zitadel's. */
     door?: "zitadel" | "entra";
-    /** Somebody signed in to ask for membership (§NNN), whom no `staff_users` row named at the sign-in. */
+    /** Somebody signed in to ask for membership (§1165), whom no `staff_users` row named at the sign-in. */
     applicant?: { email: string; name: string };
   }
 }

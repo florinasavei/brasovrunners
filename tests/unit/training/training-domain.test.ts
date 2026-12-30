@@ -5,7 +5,7 @@ import { formatPace, looksLikeSteps, parsePace, stepShade, workoutBand, type Wor
 import { readWorkoutSteps, workoutStepsSchema } from "@/modules/training/domain/workout-schema";
 import { workoutFieldsSchema } from "@/modules/training/fields";
 
-/** BR-REQ-060-01 (§NNN) — a training plan's pure rules: the steps and what they come to, the weeks, who is worth a word. */
+/** BR-REQ-060-01 (§1162) — a training plan's pure rules: the steps and what they come to, the weeks, who is worth a word. */
 
 const step = (kind: string, length: object, pace: object | null = null) => ({ type: "step", kind, length, pace, note: null }) as WorkoutItem;
 const metres = (value: number) => ({ by: "distance", metres: value });
@@ -19,7 +19,7 @@ const INTERVALS: WorkoutItem[] = [
   step("cooldown", seconds(600)),
 ];
 
-describe("a structured workout (§NNN)", () => {
+describe("a structured workout (§1162)", () => {
   it("holds the coach's example as it is, two levels of repeats", () => {
     expect(workoutStepsSchema.parse(INTERVALS)).toEqual(INTERVALS);
   });
@@ -68,7 +68,7 @@ describe("a structured workout (§NNN)", () => {
   });
 });
 
-describe("a plan's weeks (§NNN)", () => {
+describe("a plan's weeks (§1162)", () => {
   it("starts on the Monday of any day picked, and no clock change moves a day", () => {
     expect(["2027-01-04", "2027-01-07", "2027-01-10"].map(mondayOf)).toEqual(["2027-01-04", "2027-01-04", "2027-01-04"]);
     expect(addDays("2027-03-27", 2)).toBe("2027-03-29");
@@ -81,7 +81,7 @@ describe("a plan's weeks (§NNN)", () => {
   });
 });
 
-describe("who is worth a word (§NNN)", () => {
+describe("who is worth a word (§1162)", () => {
   const log = (over: object) => ({ outcome: "done" as const, effort: null, note: null, reply: null, ...over });
   it("something skipped, very hard or written and not answered; two past workouts with nothing; never a plain «Făcut»", () => {
     expect(wantsAWord([{ past: true, log: log({}) }])).toBe(false);

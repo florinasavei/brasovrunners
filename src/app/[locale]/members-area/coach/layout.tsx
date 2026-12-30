@@ -8,7 +8,7 @@ import SaveFallbackNotice from "@/shared/forms/SaveFallbackNotice";
 
 /**
  * The coaches' pages save through the backoffice's form (`ActionForm`, §315, §436), whose island reads words the public pages
- * do not carry (§353): the same nested provider as `/admin`'s layout, here alone, so no visitor pays for them (§NNN). It
+ * do not carry (§353): the same nested provider as `/admin`'s layout, here alone, so no visitor pays for them (§1162). It
  * asserts nothing: a layout is not re-run between its pages, so every page opens the coaches' door itself (`openCoachZone`).
  */
 export default async function CoachLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {

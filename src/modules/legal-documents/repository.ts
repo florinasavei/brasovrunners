@@ -384,7 +384,7 @@ export async function noticeDescribesMembersShop<T extends Record<string, unknow
 }
 
 /**
- * Whether the privacy notice in force describes the training plans (§NNN, `describesTrainingPlans`) — in every language, like
+ * Whether the privacy notice in force describes the training plans (§1162, `describesTrainingPlans`) — in every language, like
  * `noticeDescribesMembersShop`. For the members' zone's tab and for joining a plan, asked again at the press.
  */
 export async function noticeDescribesTrainingPlans<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
@@ -392,13 +392,13 @@ export async function noticeDescribesTrainingPlans<T extends Record<string, unkn
   return notices.every((notice) => notice !== undefined && describesTrainingPlans(notice.body));
 }
 
-/** The same for the members' races (§NNN, `describesMemberRaces`): the zone's tab, and every save, asked again at the press. */
+/** The same for the members' races (§1162, `describesMemberRaces`): the zone's tab, and every save, asked again at the press. */
 export async function noticeDescribesMemberRaces<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesMemberRaces(notice.body));
 }
 
-/** The same for a membership request (§NNN, `describesMembershipRequests`): the sign-in, the page and every press, and the member's own level in the zone. */
+/** The same for a membership request (§1165, `describesMembershipRequests`): the sign-in, the page and every press, and the member's own level in the zone. */
 export async function noticeDescribesMembershipRequests<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesMembershipRequests(notice.body));
@@ -751,7 +751,7 @@ export async function noticeDescribesTeamPage<T extends Record<string, unknown>>
 }
 
 /**
- * Whether the privacy notice in force says who holds the members' sign-in accounts (§NNN) — in every language, like
+ * Whether the privacy notice in force says who holds the members' sign-in accounts (§1160) — in every language, like
  * `noticeDescribesTeamPage`. The gate for the members' Entra sign-in (`membersSignInByEntra`).
  */
 export async function noticeDescribesMembersSignIn<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {

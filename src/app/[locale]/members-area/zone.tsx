@@ -44,7 +44,7 @@ import { signOutAction } from "../admin/actions";
  * shop scrolled past the rest. Below `sm` each tab says a shorter word (`tabsShort`, §731): the three full ones with their glyphs need
  * about 350 px in a 288-px row, and the current tab sat past the edge, so a member did not see where they were.
  */
-/** «Antrenamente» and «Antrenor» since §NNN: the plans right after the runs, then the coaches' own, theirs alone — before the codes, so a phone shows it without a swipe. */
+/** «Antrenamente» and «Antrenor» since §1162: the plans right after the runs, then the coaches' own, theirs alone — before the codes, so a phone shows it without a swipe. */
 export const ZONE_TABS = ["runs", "training", "races", "coach", "codes", "shop"] as const;
 export type ZoneTab = (typeof ZONE_TABS)[number];
 
@@ -83,14 +83,14 @@ export async function openZone(rawLocale: string): Promise<{ locale: Locale; acc
     if (!isDatabaseAwayError(error)) throw error;
     return { locale, resting: <Resting locale={locale} /> };
   }
-  // Signed in, and not a member yet (§NNN): their request is the one page they have.
+  // Signed in, and not a member yet (§1165): their request is the one page they have.
   if (!account && (await getCurrentApplicant())) redirect(getPathname({ locale, href: "/members-area/join" }));
   if (!account) redirect(getPathname({ locale, href: { pathname: "/sign-in", query: { to: "members" } } }));
   if (!canOpenMembersZone(account.role)) notFound();
   return { locale, account };
 }
 
-/** The coaches' door (§NNN): the zone's, and the tick «Antrenor» — anybody else gets a 404, on every page of the tab (BR-REQ-060-01). */
+/** The coaches' door (§1162): the zone's, and the tick «Antrenor» — anybody else gets a 404, on every page of the tab (BR-REQ-060-01). */
 export async function openCoachZone(rawLocale: string): ReturnType<typeof openZone> {
   const opened = await openZone(rawLocale);
   if ("account" in opened && !canCoach(opened.account)) notFound();
@@ -127,7 +127,7 @@ async function shopTabShown(accountId: string, now: Date): Promise<boolean> {
 }
 
 /**
- * Whether «Antrenamente» or «Curse» is among the tabs (§NNN): only while the privacy notice in force names `{{trainingPlans}}`,
+ * Whether «Antrenamente» or «Curse» is among the tabs (§1162): only while the privacy notice in force names `{{trainingPlans}}`,
  * `{{memberRaces}}`, in every language — what others read of a member is described before anybody is asked for it (BR-REQ-053-01).
  */
 async function describedTabShown(describes: typeof noticeDescribesTrainingPlans, now: Date): Promise<boolean> {
@@ -140,7 +140,7 @@ async function describedTabShown(describes: typeof noticeDescribesTrainingPlans,
   }
 }
 
-/** The member's own level in their language (§NNN), or null: none given, or the notice in force does not say yet that they see it. */
+/** The member's own level in their language (§1165), or null: none given, or the notice in force does not say yet that they see it. */
 async function ownTier(tierId: string | null, locale: Locale, now: Date): Promise<TierView | null> {
   if (tierId === null || !(await describedTabShown(noticeDescribesMembershipRequests, now))) return null;
   try {
@@ -153,7 +153,7 @@ async function ownTier(tierId: string | null, locale: Locale, now: Date): Promis
   }
 }
 
-/** What the frame shows around a part: the club's words above the tabs and whether «Magazin» is one of them. `tier` is the member's own level (§NNN, amending §817), theirs alone and only once the notice in force says they see it. */
+/** What the frame shows around a part: the club's words above the tabs and whether «Magazin» is one of them. `tier` is the member's own level (§1165, amending §817), theirs alone and only once the notice in force says they see it. */
 export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean; races: boolean; tier?: TierView | null };
 
 /**

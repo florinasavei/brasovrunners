@@ -134,7 +134,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
   const inviteLine = inviteLineOf(saved, invite);
   // Whether "Add" also creates the Zitadel account and sends the invitation (§123).
   const invitesSend = env.STAFF_AUTH_MODE === "provider" && isZitadelInviteConfigured();
-  // Members at their own door (§NNN): their invitation asks Zitadel nothing, and a role change offers the resend again.
+  // Members at their own door (§1160): their invitation asks Zitadel nothing, and a role change offers the resend again.
   const membersAtEntra = await membersSignInByEntra(getDb(), new Date());
 
   const t = await getTranslations("Admin");
@@ -160,7 +160,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
   const tierBoxes = await refusalMessages({ tierId: t("staff.memberTier") });
   const hiddenTierLabel = (name: string) => t("staff.memberTierHiddenOption", { name });
   const tierOf = (id: string | null) => (id === null ? undefined : tiers.find((tier) => tier.id === id));
-  // Who asked to become a member and waits (§NNN), above the team: somebody is waiting for an answer.
+  // Who asked to become a member and waits (§1165), above the team: somebody is waiting for an answer.
   const requests = await listRequests(getDb());
   // «Retrimite invitația» asks «Trimite acum» or «Pune la coadă» (§540), under the scheduled timing only.
   const sendNow = await sendNowChoiceFor(getDb(), locale);
@@ -383,7 +383,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
               </Box>
             ) : null}
 
-            {/* «Antrenor» (§NNN): the tick on any colleague's row the reader manages, an Administrator's too — no role has it by rank. */}
+            {/* «Antrenor» (§1162): the tick on any colleague's row the reader manages, an Administrator's too — no role has it by rank. */}
             {canGrantPermission(actor, member.role, "training.coach") && (
               <ActionForm
                 action={setStaffPermissionAction}

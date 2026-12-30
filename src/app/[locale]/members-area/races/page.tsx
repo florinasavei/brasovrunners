@@ -58,7 +58,7 @@ async function racesOrAway(personId: string, locale: Locale, today: string, now:
 }
 
 /**
- * «Curse» in the members' zone (§NNN): the member's own races and goals, the club's races to pick from, and «Cine mai merge»
+ * «Curse» in the members' zone (§1162): the member's own races and goals, the club's races to pick from, and «Cine mai merge»
  * — the races other people here ticked to show, each once, by month. Drawn only while the privacy notice in force describes
  * them (`parts.races`, BR-REQ-053-01).
  */

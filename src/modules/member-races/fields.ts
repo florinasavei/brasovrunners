@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isDay } from "@/modules/training/domain/week";
 import { parseGoalTime } from "./domain/races";
 
-/** What a member types for a race (§NNN). The page's boxes ask the same of the browser; this is what decides. */
+/** What a member types for a race (§1162). The page's boxes ask the same of the browser; this is what decides. */
 export const RACE_NAME_MAX = 100;
 export const RACE_PLACE_MAX = 80;
 export const RACE_LINK_MAX = 300;

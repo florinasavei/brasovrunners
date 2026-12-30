@@ -66,7 +66,7 @@ async function signedInMember(): Promise<boolean> {
   }
 }
 
-/** Whether the page offers «Vreau să fiu membru» (§NNN): not while the database is away. */
+/** Whether the page offers «Vreau să fiu membru» (§1165): not while the database is away. */
 async function requestsOpen(): Promise<boolean> {
   try {
     return await membershipRequestsOpen(getDb(), new Date());
@@ -101,7 +101,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * landing in the zone — or, for somebody already signed in, the zone itself. Where this deployment
  * has no sign-in at all (`STAFF_AUTH_MODE=disabled`) there is no button and a sentence says so,
  * rather than a door that opens on nothing. Accounts are made by the club, never here: a
- * participant never gets one (AGENTS.md §10.3), and a member is somebody the club added — or approved, once they asked (§NNN,
+ * participant never gets one (AGENTS.md §10.3), and a member is somebody the club added — or approved, once they asked (§1165,
  * «Vreau să fiu membru»).
  *
  * The page says nothing about member levels (§817): a level is the staff's label, which only decides
@@ -119,7 +119,7 @@ export default async function MembersPage({ params }: Props) {
   if (page && !page.published) notFound();
   const signInOpen = env.STAFF_AUTH_MODE !== "disabled";
   const signedIn = signInOpen && (await signedInMember());
-  // «Vreau să fiu membru» (§NNN), for somebody who is not one, while requests are taken.
+  // «Vreau să fiu membru» (§1165), for somebody who is not one, while requests are taken.
   const mayAsk = signInOpen && !signedIn && (await requestsOpen());
 
   return (

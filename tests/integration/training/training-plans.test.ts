@@ -12,7 +12,7 @@ import { fillEnglish } from "@/modules/training/translate";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-060-01, BR-REQ-053-01 (§NNN) — the training plans on real PostgreSQL (PGlite): who writes a plan, whose plan it
+ * BR-REQ-060-01, BR-REQ-053-01 (§1162) — the training plans on real PostgreSQL (PGlite): who writes a plan, whose plan it
  * is, that nobody joins without the tick and the notice, that a coach reads a member's words only while they are in that
  * coach's own plan, and that what a member wrote is never deleted by somebody else's press.
  */
@@ -23,7 +23,7 @@ const LOG = { outcome: "partly", km: "4,5", effort: "4", note: "M-a durut genunc
 
 type Person = { id: string; role: StaffRole; permissions: ReadonlySet<StaffPermission> };
 
-describe("the training plans (§NNN)", () => {
+describe("the training plans (§1162)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let coach: Person;

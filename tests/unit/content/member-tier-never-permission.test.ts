@@ -31,7 +31,7 @@ const MAY_NAME_A_LEVEL: RegExp[] = [
   /^src\/app\/\[locale\]\/admin\/staff\/page\.tsx$/,
   /^src\/app\/\[locale\]\/admin\/pages\/members\//,
   /^src\/app\/\[locale\]\/members-area\/(codes\/page|zone)\.tsx$/,
-  // The level a person asks for, on their request and its answer (§NNN): it opens nothing either.
+  // The level a person asks for, on their request and its answer (§1165): it opens nothing either.
   /^src\/app\/\[locale\]\/members-area\/join\/page\.tsx$/,
   /^src\/modules\/membership\/(service\.ts|ui\/)/,
   /^src\/db\/schema\/membership-requests\.ts$/,

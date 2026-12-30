@@ -12,7 +12,7 @@ import { flashOutcome } from "@/shared/feedback/flash";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
 import { mailSkippedOf, sendEmailOf } from "@/shared/forms/send-email";
 
-/** The two answers to a membership request (§NNN), the Administrator's: asked here and again by the service (BR-REQ-060-01). */
+/** The two answers to a membership request (§1165), the Administrator's: asked here and again by the service (BR-REQ-060-01). */
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
   return typeof value === "string" ? value : "";

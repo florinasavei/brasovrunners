@@ -139,7 +139,7 @@ export default async function EventCard({
   offersDeclaration?: boolean;
   /** The title's id, for what stands under the card to be named by it (`after`). */
   titleId?: string;
-  /** What the page adds at the card's foot, under its door: the members' zone's one-tap answer (§NNN). */
+  /** What the page adds at the card's foot, under its door: the members' zone's one-tap answer (§1161). */
   after?: ReactNode;
 }) {
   const tEvent = await getTranslations("Event");

@@ -18,7 +18,7 @@ describe("§524 the privacy notice covers the members' accounts", () => {
     expect(section, heading).toBeDefined();
     const members = section!.paragraphs.join(" ");
     expect(members).toContain(zone);
-    // Who holds the account, filled with the provider in use (§NNN): Zitadel, or Microsoft Entra External ID.
+    // Who holds the account, filled with the provider in use (§1160): Zitadel, or Microsoft Entra External ID.
     expect(members).toContain("{{membersSignIn}}");
     expect(members).toContain("art. 6(1)(f)");
     expect(body.sections.flatMap((candidate) => candidate.paragraphs).some((paragraph) => paragraph.includes(processor))).toBe(true);

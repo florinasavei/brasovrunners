@@ -12,7 +12,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-060-01, BR-REQ-053-01 (§NNN) — the training plans as pages: the member's tab stands only under a notice that
+ * BR-REQ-060-01, BR-REQ-053-01 (§1162) — the training plans as pages: the member's tab stands only under a notice that
  * describes it, the coaches' only for a coach, and each page's door is asked again by the page itself.
  */
 const messages = { ro, en } as const;
@@ -76,7 +76,7 @@ const INTERVALS = JSON.stringify([
   { type: "repeat", times: 2, items: [{ type: "repeat", times: 6, items: [{ type: "step", kind: "run", length: { by: "distance", metres: 400 }, pace: { from: 270, to: 285 }, note: null }, { type: "step", kind: "rest", length: { by: "distance", metres: 200 }, pace: null, note: null }] }] },
 ]);
 
-describe("the training pages (§NNN)", () => {
+describe("the training pages (§1162)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   const now = new Date();

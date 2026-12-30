@@ -9,7 +9,7 @@ import { isUuid } from "@/shared/ids";
 import { clubRaceFieldsSchema, raceFieldsSchema, RACES_PER_PERSON_MAX } from "./fields";
 
 /**
- * A member's own races (§NNN): written, changed and deleted by that account alone — every write names the owner in its
+ * A member's own races (§1162): written, changed and deleted by that account alone — every write names the owner in its
  * condition, so somebody else's race is «not found», never «not yours». Saved only while the privacy notice in force
  * describes them (BR-REQ-053-01). No audit row: the row is the person's own note about themselves.
  */

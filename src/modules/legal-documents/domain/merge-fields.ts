@@ -243,7 +243,7 @@ export const FEEDBACK_FORMS_MERGE_FIELD = "feedbackForms";
 export const MEMBERS_SHOP_MERGE_FIELD = "membersShop";
 
 /**
- * The privacy notice's marker for the training plans (§NNN): the members' zone's section, quoted, in the reader's language
+ * The privacy notice's marker for the training plans (§1162): the members' zone's section, quoted, in the reader's language
  * (`training/notice-words.ts`), in section 5's paragraph that says what a member writes about a workout, that it may be about
  * their health and is read by the plan's coach alone, on their explicit consent (art. 9(2)(a)), and for how long. The gate,
  * §683's pattern: the zone shows the plans, and a member joins one, only while the notice in force names it in every
@@ -252,14 +252,14 @@ export const MEMBERS_SHOP_MERGE_FIELD = "membersShop";
 export const TRAINING_PLANS_MERGE_FIELD = "trainingPlans";
 
 /**
- * The privacy notice's marker for the members' races (§NNN): «Curse» of the members' zone, quoted, in section 5's paragraph on
+ * The privacy notice's marker for the members' races (§1162): «Curse» of the members' zone, quoted, in section 5's paragraph on
  * what a member writes down and who sees it once they tick, and its line in section 7. The same gate as the plans': no tab and
  * no save before the notice in force names it in every language (`describesMemberRaces`).
  */
 export const MEMBER_RACES_MERGE_FIELD = "memberRaces";
 
 /**
- * The privacy notice's marker for a membership request (§NNN): the request page's title, quoted, in section 12 — what somebody
+ * The privacy notice's marker for a membership request (§1165): the request page's title, quoted, in section 12 — what somebody
  * who asks to become a member writes, who reads it, that the member sees their own level, and until when. The gate: no request is
  * taken, and no member is shown their level, before the notice in force names it in every language (`describesMembershipRequests`).
  */
@@ -630,7 +630,7 @@ export const NEWSLETTER_MERGE_FIELD = "newsletterTopics";
 export const TEAM_PAGE_MERGE_FIELD = "teamPage";
 
 /**
- * The privacy notice's marker for who holds the club members' sign-in accounts (§NNN): filled with that provider's name in
+ * The privacy notice's marker for who holds the club members' sign-in accounts (§1160): filled with that provider's name in
  * the reader's language — Microsoft Entra External ID where this site signs its members in there, Zitadel otherwise
  * (`staff-identity/members-sign-in.ts`), so the approved sentence is true on every environment. A member signs in at Entra only
  * while the notice in force names it in every language (`describesMembersSignIn`).
@@ -1033,17 +1033,17 @@ export function describesMembersShop(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBERS_SHOP_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes the training plans (§NNN): it names `{{trainingPlans}}`. Pure. */
+/** Whether a privacy notice describes the training plans (§1162): it names `{{trainingPlans}}`. Pure. */
 export function describesTrainingPlans(body: unknown): boolean {
   return mergeFieldsIn(body).has(TRAINING_PLANS_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes the members' races (§NNN): it names `{{memberRaces}}`. Pure. */
+/** Whether a privacy notice describes the members' races (§1162): it names `{{memberRaces}}`. Pure. */
 export function describesMemberRaces(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBER_RACES_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes a membership request (§NNN): it names `{{membershipRequests}}`. Pure. */
+/** Whether a privacy notice describes a membership request (§1165): it names `{{membershipRequests}}`. Pure. */
 export function describesMembershipRequests(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBERSHIP_REQUESTS_MERGE_FIELD);
 }
@@ -1154,7 +1154,7 @@ export function describesTeamPage(body: unknown): boolean {
   return mergeFieldsIn(body).has(TEAM_PAGE_MERGE_FIELD);
 }
 
-/** Whether a privacy notice says who holds the members' sign-in accounts (§NNN): it names `{{membersSignIn}}`. Pure. */
+/** Whether a privacy notice says who holds the members' sign-in accounts (§1160): it names `{{membersSignIn}}`. Pure. */
 export function describesMembersSignIn(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBERS_SIGN_IN_MERGE_FIELD);
 }

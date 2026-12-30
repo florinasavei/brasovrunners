@@ -28,7 +28,7 @@ import { isDomainError } from "@/shared/errors/domain-error";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
 
 /**
- * The training plans' presses (§NNN), a member's and a coach's. Who presses is read from the session and nowhere else; the
+ * The training plans' presses (§1162), a member's and a coach's. Who presses is read from the session and nowhere else; the
  * service asserts the right again (BR-REQ-060-01). A small press redirects back with one code (`?training=`), as the shop's
  * do; a refused save of a plan or a workout returns, so every box comes back as typed (§315).
  */

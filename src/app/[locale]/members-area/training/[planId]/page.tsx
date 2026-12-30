@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * One plan (§NNN), a week at a time: read by any member before they choose it, written in by whoever is in it. The door in
+ * One plan (§1162), a week at a time: read by any member before they choose it, written in by whoever is in it. The door in
  * says what the coach reads, with the tick (`joinPlan`); the way out offers to delete what was written.
  */
 export default async function PlanPage({ params, searchParams }: Props) {

@@ -19,7 +19,7 @@ import { dayName } from "./WeekNav";
 import { LOG_LOOK } from "./WorkoutCard";
 
 /**
- * «Grupa» (§NNN): everybody in the plan, a card each, on the week shown — the kilometres, what they ticked, what they
+ * «Grupa» (§1162): everybody in the plan, a card each, on the week shown — the kilometres, what they ticked, what they
  * wrote, the next race they chose to show (`races`, by person: its words), and one line back. Whoever is worth a word stands first (`wantsAWord`). Read by the plan's coach alone.
  */
 export default function GroupWeek({ planId, startsOn, week, workouts, group, races, today, locale, t }: { planId: string; startsOn: string; week: number; workouts: readonly TrainingWorkout[]; group: readonly GroupMember[]; races: ReadonlyMap<string, string>; today: string; locale: Locale; t: TrainingWords }) {

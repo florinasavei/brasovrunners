@@ -3,7 +3,7 @@ import { type MembershipRequest, membershipRequests } from "@/db/schema/membersh
 import type { Database } from "@/db/types";
 import { normalizeStaffEmail } from "@/modules/staff-identity/repository";
 
-/** The one request an address has, for the page that shows a person their own (§NNN). */
+/** The one request an address has, for the page that shows a person their own (§1165). */
 export async function findRequestByEmail<T extends Record<string, unknown>>(db: Database<T>, email: string): Promise<MembershipRequest | undefined> {
   const [row] = await db.select().from(membershipRequests).where(eq(membershipRequests.email, normalizeStaffEmail(email))).limit(1);
   return row;

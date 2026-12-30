@@ -1,4 +1,4 @@
-/** The members' races, pure (§NNN): a goal's time as typed and as read, and the same race written by several people told once. */
+/** The members' races, pure (§1162): a goal's time as typed and as read, and the same race written by several people told once. */
 
 /** `1:55` or `1:55:30`, hours first; `0:48` is 48 minutes. Null for anything else. */
 export function parseGoalTime(typed: string): number | null {

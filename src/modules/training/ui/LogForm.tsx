@@ -14,7 +14,7 @@ import type { TrainingWords } from "../workout-words";
 
 const kmAsTyped = (metres: number | null | undefined, locale: string) => (metres == null ? "" : new Intl.NumberFormat(locale, { maximumFractionDigits: 3, useGrouping: false }).format(metres / 1000));
 
-/** «Cum a fost?» (§NNN): three answers, and — if they like — the kilometres, how hard it felt and a line for the coach. Works with no script. */
+/** «Cum a fost?» (§1162): three answers, and — if they like — the kilometres, how hard it felt and a line for the coach. Works with no script. */
 export default function LogForm({ workoutId, planId, week, log, locale, coachName, t }: { workoutId: string; planId: string; week: number; log: TrainingLog | undefined; locale: Locale; coachName: string; t: TrainingWords }) {
   return (
     <Box component="details" sx={DISCLOSURE_SX} data-testid="training-log">
