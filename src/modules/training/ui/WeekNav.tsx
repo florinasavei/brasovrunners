@@ -3,6 +3,7 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import type { ReactNode } from "react";
 import { formatCalendarDay, formatDayRange } from "@/i18n/dates";
 import { addDays } from "../domain/week";
 import type { TrainingWords } from "../workout-words";
@@ -18,31 +19,39 @@ export function dayName(day: string, locale: string, position: "start" | "inline
   return formatCalendarDay(day, { locale, year: false, position });
 }
 
-/** «Săptămâna 3 din 10», its dates, and the weeks either side — plain links, so a week has an address. */
-export default function WeekNav({ startsOn, week, weeks, locale, hrefOf, t }: { startsOn: string; week: number; weeks: number; locale: string; hrefOf: (week: number) => string; t: TrainingWords }) {
-  const linkSx = { display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44 } as const;
+const ARROW_SX = { display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44 } as const;
+
+/** The week on screen between the ones either side — plain links, so a week has an address. */
+export function WeekSteps({ label, before, after, children, t }: { label: string; before: string | null; after: string | null; children: ReactNode; t: TrainingWords }) {
   return (
-    <Box component="nav" aria-label={t("weeks")} sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-      {week > 0 ? (
-        <MuiLink href={hrefOf(week - 1)} aria-label={t("weekBefore")} sx={linkSx}>
+    <Box component="nav" aria-label={label} sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+      {before ? (
+        <MuiLink href={before} aria-label={t("weekBefore")} sx={ARROW_SX}>
           <ArrowBackIcon fontSize="small" />
         </MuiLink>
       ) : (
-        <Box sx={linkSx} />
+        <Box sx={ARROW_SX} />
       )}
-      <Box sx={{ textAlign: "center", minWidth: 150 }}>
-        <Typography variant="h3" sx={{ fontSize: "1rem", fontWeight: 700 }} data-testid="training-week">
-          {t("week", { week: week + 1, weeks })}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {weekDates(startsOn, week, locale)}
-        </Typography>
-      </Box>
-      {week < weeks - 1 && (
-        <MuiLink href={hrefOf(week + 1)} aria-label={t("weekAfter")} sx={linkSx}>
+      <Box sx={{ textAlign: "center", minWidth: 150 }}>{children}</Box>
+      {after && (
+        <MuiLink href={after} aria-label={t("weekAfter")} sx={ARROW_SX}>
           <ArrowForwardIcon fontSize="small" />
         </MuiLink>
       )}
     </Box>
+  );
+}
+
+/** «Săptămâna 3 din 10» of a plan, and its dates. */
+export default function WeekNav({ startsOn, week, weeks, locale, hrefOf, t }: { startsOn: string; week: number; weeks: number; locale: string; hrefOf: (week: number) => string; t: TrainingWords }) {
+  return (
+    <WeekSteps label={t("weeks")} before={week > 0 ? hrefOf(week - 1) : null} after={week < weeks - 1 ? hrefOf(week + 1) : null} t={t}>
+      <Typography variant="h3" sx={{ fontSize: "1rem", fontWeight: 700 }} data-testid="training-week">
+        {t("week", { week: week + 1, weeks })}
+      </Typography>
+      <Typography variant="body2" color="text.secondary">
+        {weekDates(startsOn, week, locale)}
+      </Typography>
+    </WeekSteps>
   );
 }

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.28-2026-12-30 -->
+<!-- PROJECT_BASELINE: BR-V6.29-2026-12-31 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.28-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.29-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3138,6 +3138,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 92. Given a workout a coach put on a published club run, when a member opens «Alergări», then it is on that run's card only while its plan, if it has one, is shown and the privacy notice in force names `{{trainingPlans}}` in both languages; and a member's own race stands on their plan's day on their own pages and not on the coach's. Verified by integration `training/training-plans.test.ts`, `training/training-pages.test.ts` (2026-12-30, `DECISIONS.md` §1164).
 93. Requests are taken, and a member is shown their own level in the zone, only while the privacy notice in force names `{{membershipRequests}}` in both languages; this amends the criteria of §817 that showed a member no level, and no member or visitor sees anybody else's (2026-12-30, `DECISIONS.md` §1165).
 94. Amends criterion 90. Joining a training plan is an agreement with the one coach the form named: the press is refused when that coach does not lead the plan now; «Antrenor» unticked, a role that may not hold it or the access withdrawn leaves the person's plans hidden and without a coach, in the same transaction; and when another coach takes such a plan over, everybody in it is out until they join again, the new coach reading nothing before and never shown the earlier coach's answers as their own; and a coach's press that was under way when «Antrenor» was taken back changes nothing. A member in a hidden plan still reads and leaves it, and one who left still deletes what they wrote. Verified by integration `training/training-plans.test.ts`, `training/training-pages.test.ts` (2026-12-30, `DECISIONS.md` §1167).
+95. Given a privacy notice in force that does not name `{{memberWorkouts}}` in both languages, when a member opens «Antrenamente», then there is no way to put in a workout of their own and every write is refused, while one already there can be deleted; with it, a workout they put in is on their week, planned or done, and in their kilometres by week, month and year. Verified by unit `member-workouts/member-workouts-domain.test.ts` and integration `member-workouts/member-workouts.test.ts` (2026-12-31, `DECISIONS.md` §1171).
 
 **Verification:** integration `legal/versions.test.ts`; unit `legal/inline.test.ts`; e2e `legal-pages.spec.ts`
 
@@ -3762,6 +3763,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 258. Amends criterion 255. An address whose membership request waits signs in at the members' door even while requests are closed, and opens its request alone; once the request has ended, that session reads that requests are closed and is offered the sign-out. Verified by integration `auth/entra-member-sign-in.test.ts`, `membership/join-page.test.ts` (2026-12-30, `DECISIONS.md` §1167).
 259. Given the members' directory's address with its name in the host, when a member starts to sign in, then the browser goes to that host, and the token the directory signs as its id's host is accepted; an address with the id in the host works as before (2026-12-30, `DECISIONS.md` §1169).
 260. Given somebody on the club's team who signs in at the members' door, when the sign-in returns, then the page says their address is on the team and its button is the team's sign-in, landing in the members' zone; given any other sign-in refused, given up or left too long, then the person is on the club's sign-in page, in the language and at the door they started from, with one sentence that gives no reason (2026-12-30, `DECISIONS.md` §1170).
+261. Given a workout a member put in themselves, when anybody else is signed in — another member, the coach of a plan they are in, an Administrator — then no page shows it, its form is a 404 and no press changes or deletes it; it is deleted with the account. Verified by integration `member-workouts/member-workouts.test.ts` (2026-12-31, `DECISIONS.md` §1171).
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 
@@ -3803,6 +3805,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 27. Given a raffle sign-up (`event_raffle_entries`: exactly one of a registration, a volunteer or a line of the elite list, each cascading, unique per person), then it is in no email, on no public page or list, on no badge and in no public cache; it is listed in «Toate datele unei persoane» with its door, the rules' version, the name typed, the recorder's role and the trace; it goes with its person and its event and is deleted by the maintenance sweep thirty days after the event's start; and the trail names the door and the group, never a name (2026-11-19, `DECISIONS.md` §984).
 28. Given a volunteer's signed agreement, then it is deleted with the volunteer — «Șterge voluntarul», the thirty-day retention sweep and an event's hard delete, with any upload of it left half-sent —, it is on no public page, email, badge or bucket, and «Toate datele unei persoane» lists its name, format, length and moment beside the offer, never its bytes, its file counting them (2026-11-19, `DECISIONS.md` §998).
 29. Amends criterion 7. «Toate datele unei persoane» and its JSON also hold the person's account, their waiting membership request, and what the members' zone keeps of theirs: plans, workouts with the answer, races and goals, shop orders. They are matched through the canonicalizer; the page shows counts and the file the words, no coach is named, and the export's audit row says how many rows, never what. The messages listed include those sent to the address about no registration, so an address known from one alone is not «nothing found». Verified by integration `registrations/person-data.test.ts`, `registrations/person-page.test.ts` (2026-12-30, `DECISIONS.md` §1167).
+30. Extends criterion 29. «Toate datele unei persoane» counts the workouts the person put in themselves, and its JSON holds them whole. Verified by integration `registrations/person-data.test.ts`, `registrations/person-page.test.ts` (2026-12-31, `DECISIONS.md` §1171).
 
 **Verification:** integration `privacy/public-surface.test.ts`; review gate
 

@@ -1,5 +1,10 @@
 "use client";
 
+import AddIcon from "@mui/icons-material/Add";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import DeleteIcon from "@mui/icons-material/Delete";
+import RepeatIcon from "@mui/icons-material/Repeat";
 import Box from "@mui/material/Box";
 import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
@@ -7,15 +12,14 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { recalledJson, useRecall } from "@/shared/forms/recall";
-import GlyphButton from "@/shared/ui/GlyphButton";
-import { TAP_TARGET } from "@/shared/ui/tap-target";
+import PressButton from "@/shared/ui/PressButton";
 import { formatPace, looksLikeSteps, parsePace, REPEAT_MAX, STEP_KINDS, STEP_NOTE_MAX, type StepKind, type WorkoutItem } from "../domain/workout";
 
 /**
- * «Pașii» in the coach's form (§1162): rows added with a press — a step or a repeat — moved and taken out, a repeat holding
+ * «Pașii» in the coach's form (§1162) and in a member's own (§1171): rows added with a press — a step or a repeat — moved and taken out, a repeat holding
  * its own rows. An island because rows are added and moved before anything is saved; it posts one hidden box, `steps`, the
  * JSON the save checks (`workoutStepsSchema`). A number that cannot be read marks its box and keeps the form from posting
- * (`setCustomValidity` through `error` and `required`), so nothing the coach typed is dropped in silence.
+ * (`setCustomValidity` through `error` and `required`), so nothing typed is dropped in silence.
  */
 export type StepUnit = "min" | "s" | "km" | "m" | "button";
 type Row =
@@ -44,7 +48,7 @@ export type StepsEditorLabels = {
 };
 
 /** A glyph alone, a thumb wide; its name is the button's `aria-label`. */
-const GLYPH_ONLY_SX = { ...TAP_TARGET, minWidth: 44, px: 0, "& .MuiButton-startIcon": { mx: 0 } } as const;
+const GLYPH_ONLY_SX = { minWidth: 44, px: 0 } as const;
 
 let nextId = 1;
 const blankStep = (kind: StepKind = "run"): Row => ({ id: nextId++, type: "step", kind, amount: "", unit: kind === "run" ? "km" : "min", from: "", to: "", note: "" });
@@ -147,9 +151,9 @@ function Rows({ rows, depth, labels, setRows, add }: { rows: Row[]; depth: 0 | 1
               <StepBoxes row={row} labels={labels} change={(next) => setRows((all) => changed(all, row.id, (was) => ({ ...was, ...next }) as Row))} />
             )}
             <Box sx={{ display: "flex", ml: "auto" }}>
-              <GlyphButton icon="moveUp" type="button" aria-label={labels.up} disabled={index === 0} onClick={() => setRows((all) => moved(all, row.id, -1))} sx={GLYPH_ONLY_SX} />
-              <GlyphButton icon="moveDown" type="button" aria-label={labels.down} disabled={index === rows.length - 1} onClick={() => setRows((all) => moved(all, row.id, 1))} sx={GLYPH_ONLY_SX} />
-              <GlyphButton icon="delete" type="button" aria-label={labels.remove} onClick={() => setRows((all) => without(all, row.id))} sx={GLYPH_ONLY_SX} />
+              <PressButton icon={ArrowUpwardIcon} aria-label={labels.up} disabled={index === 0} onClick={() => setRows((all) => moved(all, row.id, -1))} sx={GLYPH_ONLY_SX} />
+              <PressButton icon={ArrowDownwardIcon} aria-label={labels.down} disabled={index === rows.length - 1} onClick={() => setRows((all) => moved(all, row.id, 1))} sx={GLYPH_ONLY_SX} />
+              <PressButton icon={DeleteIcon} aria-label={labels.remove} onClick={() => setRows((all) => without(all, row.id))} sx={GLYPH_ONLY_SX} />
             </Box>
           </Box>
           {row.type === "repeat" && (
@@ -166,20 +170,13 @@ function Rows({ rows, depth, labels, setRows, add }: { rows: Row[]; depth: 0 | 1
         </Paper>
       ))}
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-        <GlyphButton icon="add" type="button" variant="outlined" size="small" onClick={() => add(blankStep(depth === 0 && rows.length === 0 ? "warmup" : "run"))} sx={TAP_TARGET}>
+        <PressButton icon={AddIcon} variant="outlined" size="small" onClick={() => add(blankStep(depth === 0 && rows.length === 0 ? "warmup" : "run"))}>
           {labels.addStep}
-        </GlyphButton>
+        </PressButton>
         {depth < 2 && (
-          <GlyphButton
-            icon="repeat"
-            type="button"
-            variant="outlined"
-            size="small"
-            onClick={() => add({ id: nextId++, type: "repeat", times: "", rows: [blankStep("run"), blankStep("rest")] })}
-            sx={TAP_TARGET}
-          >
+          <PressButton icon={RepeatIcon} variant="outlined" size="small" onClick={() => add({ id: nextId++, type: "repeat", times: "", rows: [blankStep("run"), blankStep("rest")] })}>
             {labels.addRepeat}
-          </GlyphButton>
+          </PressButton>
         )}
       </Box>
     </Box>

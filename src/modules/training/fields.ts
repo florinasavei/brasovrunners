@@ -28,7 +28,7 @@ const oneLine = (max: number) =>
     .pipe(z.string().min(1).max(max));
 
 /** «12,5» kilometres as metres; empty is null. */
-const kilometres = (maxMetres: number) =>
+export const kilometres = (maxMetres: number) =>
   z
     .string()
     .optional()
@@ -56,6 +56,29 @@ const minutes = z
     return z.NEVER;
   });
 
+/** The editor's steps as JSON; absent or empty is a workout told in words alone. */
+export const stepsBox = z
+  .string()
+  .optional()
+  .default("")
+  .transform((value, ctx) => {
+    if (value.trim() === "") return [];
+    try {
+      return JSON.parse(value) as unknown;
+    } catch {
+      ctx.addIssue({ code: "custom", message: "the steps are not readable" });
+      return z.NEVER;
+    }
+  })
+  .pipe(workoutStepsSchema);
+
+/** «Cum l-ai simțit», 1 to 5; anything else is «nu spun». */
+export const effortBox = z
+  .string()
+  .optional()
+  .default("")
+  .transform((value) => (/^[1-5]$/.test(value) ? Number(value) : null));
+
 export const planFieldsSchema = z
   .object({
     titleRo: oneLine(PLAN_TITLE_MAX),
@@ -77,21 +100,7 @@ export const workoutFieldsSchema = z
     titleEn: oneLine(WORKOUT_TITLE_MAX),
     noteRo: fewLines(WORKOUT_NOTE_MAX),
     noteEn: fewLines(WORKOUT_NOTE_MAX),
-    /** The editor's steps as JSON; absent or empty is a workout told in words alone. */
-    steps: z
-      .string()
-      .optional()
-      .default("")
-      .transform((value, ctx) => {
-        if (value.trim() === "") return [];
-        try {
-          return JSON.parse(value) as unknown;
-        } catch {
-          ctx.addIssue({ code: "custom", message: "the steps are not readable" });
-          return z.NEVER;
-        }
-      })
-      .pipe(workoutStepsSchema),
+    steps: stepsBox,
     plannedKm: kilometres(300_000),
     plannedMinutes: minutes,
     /** The club run whose card shows it too; empty is none. */
@@ -107,11 +116,7 @@ export const workoutFieldsSchema = z
 export const logFieldsSchema = z.object({
   outcome: z.enum(LOG_OUTCOMES),
   km: kilometres(300_000),
-  effort: z
-    .string()
-    .optional()
-    .default("")
-    .transform((value) => (/^[1-5]$/.test(value) ? Number(value) : null)),
+  effort: effortBox,
   note: fewLines(LOG_NOTE_MAX),
 });
 

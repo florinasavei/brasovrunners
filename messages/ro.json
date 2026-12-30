@@ -4652,6 +4652,7 @@
         "membersShop": "Doar în nota de confidențialitate: numele secțiunii „Magazinul clubului”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată magazinul și primește comenzi",
         "trainingPlans": "Doar în nota de confidențialitate: numele secțiunii „Antrenamente”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată planurile de antrenament",
         "memberRaces": "Doar în nota de confidențialitate: numele secțiunii „Curse”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată «Curse»; fără el, tabul nu apare.",
+        "memberWorkouts": "Doar în nota de confidențialitate: numele secțiunii „Săptămâna mea”, între ghilimele. Cu el în nota în vigoare, membrii își pun și singuri antrenamente; fără el, butonul nu apare.",
         "membershipRequests": "Doar în nota de confidențialitate: titlul paginii „Vreau să fiu membru”, între ghilimele. Cu el în nota în vigoare, oricine poate cere să devină membru și fiecare membru își vede nivelul; fără el, nu.",
         "volunteers": "Doar în nota de confidențialitate: numele formularului „Vreau să fiu voluntar”, între ghilimele. Cu el în nota în vigoare, un eveniment cu voluntari își arată formularul și păstrează ofertele",
         "volunteerAgreement": "Doar în nota de confidențialitate: titlul „Contract de voluntariat”, între ghilimele. Fără el în nota în vigoare, formularul de voluntari, linkul contractului și „Semnat pe hârtie” sunt oprite",
@@ -8269,7 +8270,7 @@
       "membersAccount": "Cont: {name} · {email} · {role}",
       "membersAdded": "adăugat {when}",
       "membersRequest": "Cerere de membru, {when}: {name} · {email}",
-      "membersKept": "În zona membrilor: planuri ({plans}), antrenamente ({workouts}), curse ({races}), comenzi ({orders}).",
+      "membersKept": "În zona membrilor: planuri ({plans}), antrenamente din planuri ({workouts}), antrenamente puse singur ({own}), curse ({races}), comenzi ({orders}).",
       "membersWords": "Ce a scris la antrenamente și la curse nu se arată aici: e doar în fișierul JSON, pentru cererea persoanei. Se șterge odată cu contul, din „Echipa” → „Retrage accesul”; comenzile rămân, fără adresă."
     },
     "desk": {
@@ -17768,6 +17769,7 @@
     "coach": "Antrenorul",
     "saving": "Se salvează…",
     "empty": "Niciun plan de antrenament deocamdată.",
+    "plans": "Planuri de la antrenori",
     "others": "Alte planuri",
     "othersEmpty": "Niciun alt plan acum.",
     "seePlan": "Vezi planul",
@@ -17874,7 +17876,8 @@
       "hasPeople": "Cineva e în plan sau a scris în el, deci nu se șterge. Îl poți ascunde.",
       "hasWords": "Cineva a scris deja la antrenamentul ăsta, deci nu se șterge. Îl poți schimba.",
       "wrong": "Ceva nu e scris bine. Verifică și încearcă din nou.",
-      "gone": "Nu mai e aici sau nu e al tău."
+      "gone": "Nu mai e aici sau nu e al tău.",
+      "tooMany": "Ai prea multe antrenamente salvate. Șterge din cele vechi și încearcă din nou."
     },
     "notOpen": "Membrii nu văd încă planurile: întâi clubul aprobă nota de confidențialitate care le descrie. Tu le poți pregăti.",
     "myPlans": "Planurile mele",
@@ -17981,6 +17984,39 @@
       "title": "Antrenamentul de la alergarea asta",
       "fromPlan": "Din planul „{plan}”"
     },
-    "yourRace": "Cursa ta:"
+    "yourRace": "Cursa ta:",
+    "mine": {
+      "title": "Săptămâna mea",
+      "onlyYou": "Ce adaugi tu vezi doar tu.",
+      "add": "Adaugă un antrenament",
+      "now": "Săptămâna asta",
+      "back": "Înapoi la săptămâna mea",
+      "state": "E făcut?",
+      "states": {
+        "ahead": "Îl am de făcut",
+        "done": "L-am făcut",
+        "partly": "Pe jumătate",
+        "skipped": "L-am sărit"
+      },
+      "name": "Titlu (opțional)",
+      "time": "Timp (opțional)",
+      "timeHelp": "Minute sau ore:minute, de exemplu 55 sau 1:45.",
+      "steps": "Pașii (opțional)",
+      "noteHelp": "Îl vezi doar tu. Dacă scrii despre sănătatea ta, salvând îți dai acordul să păstrăm rândul până îl ștergi.",
+      "delete": "Șterge antrenamentul",
+      "deleteBody": "Dispare de tot, cu ce ai scris la el. Nu se poate aduce înapoi.",
+      "deleteYes": "Da, șterge-l",
+      "unsent": "Nu am putut trimite: pare că nu ai semnal. Ce ai scris a rămas aici; apasă din nou."
+    },
+    "record": {
+      "title": "Evidența mea",
+      "week": "Săptămâna asta",
+      "month": "Luna asta",
+      "year": "Anul ăsta",
+      "workouts": "{count, plural, one {# antrenament} few {# antrenamente} other {# de antrenamente}}",
+      "chart": "Kilometri pe săptămână",
+      "weeks": "Săptămână cu săptămână",
+      "empty": "Aici se adună kilometrii tăi, după primul antrenament făcut."
+    }
   }
 }

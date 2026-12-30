@@ -1,0 +1,270 @@
+import { eq, sql } from "drizzle-orm";
+import { createFormatter, createTranslator, NextIntlClientProvider } from "next-intl";
+import { type ComponentProps, createElement, type ReactNode } from "react";
+import { renderToReadableStream } from "react-dom/server";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { memberWorkouts } from "@/db/schema/member-workouts";
+import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
+import { staffUsers } from "@/db/schema/staff-users";
+import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
+import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
+import en from "../../../messages/en.json";
+import ro from "../../../messages/ro.json";
+import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
+
+/**
+ * BR-REQ-053-01, BR-REQ-060-01 (§1171) — a member's own workouts: theirs alone, whoever else is signed in; kept only under a notice
+ * that describes them and taken out whatever it says; on one week with their plans' and their races, and added up beside it.
+ */
+const messages = { ro, en } as const;
+const state = vi.hoisted(() => ({ db: undefined as unknown, cookie: undefined as string | undefined, language: "ro" as "ro" | "en" }));
+vi.mock("next/cache", async () => (await import("../../helpers/next-cache")).fakeNextCache.module);
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined), set() {}, delete() {} }), headers: async () => new Headers() }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
+vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
+vi.mock("@/db/client", () => ({ getDb: () => state.db }));
+vi.mock("@/app/[locale]/admin/actions", () => ({ signOutAction: async () => {} }));
+vi.mock("next-intl/server", () => ({
+  setRequestLocale: () => {},
+  getLocale: async () => state.language,
+  getMessages: async () => messages[state.language],
+  getFormatter: async () => createFormatter({ locale: state.language, timeZone: "Europe/Bucharest" }),
+  getTranslations: async (arg?: string | { locale?: "ro" | "en"; namespace: string }) => {
+    const locale = typeof arg === "object" && arg.locale ? arg.locale : state.language;
+    return createTranslator({ locale, messages: messages[locale] as never, namespace: (typeof arg === "string" ? arg : arg?.namespace) as never });
+  },
+}));
+
+const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
+const { default: OwnPage } = await import("@/app/[locale]/members-area/training/own/page");
+const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
+const { deleteOwnWorkoutAction, logOwnWorkoutAction, saveOwnWorkoutAction } = await import("@/app/[locale]/members-area/training/own/actions");
+const { writeLogAction } = await import("@/app/[locale]/members-area/training/actions");
+const { addOwnWorkout, deleteOwnWorkout, logOwnWorkout, saveOwnWorkout } = await import("@/modules/member-workouts/service");
+const { findOwnWorkout, listOwnWorkouts, listRuns } = await import("@/modules/member-workouts/repository");
+const { OWN_WORKOUTS_MAX } = await import("@/modules/member-workouts/fields");
+const { createPlan, createWorkout, joinPlan, setPlanPublished, writeLog } = await import("@/modules/training/service");
+const { addRace } = await import("@/modules/member-races/service");
+const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
+const { addDays, mondayOf } = await import("@/modules/training/domain/week");
+const { dayKey } = await import("@/modules/events/domain/calendar");
+
+async function html(node: ReactNode): Promise<string> {
+  const provider = createElement(NextIntlClientProvider, { locale: state.language, messages: messages[state.language] } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
+  const stream = await renderToReadableStream(provider);
+  await stream.allReady;
+  return (await new Response(stream).text()).replace(/<!--.*?-->/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
+}
+
+type Member = { id: string; role: "MEMBER" };
+const now = new Date();
+const today = dayKey(now, "Europe/Bucharest");
+const monday = mondayOf(today);
+const typed = (over: object = {}) => ({ day: monday, kind: "easy", title: "", state: "done", km: "8,2", time: "45", effort: "2", note: "", steps: "", ...over });
+const kept = { noticeDescribes: true, now };
+const refusal = (code: string) => expect.objectContaining({ code });
+
+describe("a member's own workouts (§1171)", () => {
+  let db: TestDatabase;
+  let close: () => Promise<void>;
+  let ana: Member;
+  let dan: Member;
+  let coach: { id: string; role: "ADMIN"; permissions: ReadonlySet<"training.coach"> };
+
+  beforeAll(async () => {
+    ({ db, close } = await createTestDatabase());
+    state.db = db;
+  });
+  afterAll(async () => close());
+
+  async function approve(describes: boolean) {
+    const body = (from: LegalDocumentBody) => (describes ? from : (JSON.parse(JSON.stringify(from).replaceAll("{{memberWorkouts}}", "")) as LegalDocumentBody));
+    const translations = [
+      { locale: "ro" as const, title: "C", body: body(privacyNoticeRo) },
+      { locale: "en" as const, title: "P", body: body(privacyNoticeEn) },
+    ];
+    await insertLegalDocumentVersion(db, { key: "PRIVACY_NOTICE", version: 1, effectiveAt: new Date(now.getTime() - 86_400_000), isApproved: true, contentSha256: computeContentHash(translations), translations, now });
+  }
+
+  beforeEach(async () => {
+    await resetTables(db);
+    const person = async (email: string, displayName: string, role: "MEMBER" | "ADMIN") => (await db.insert(staffUsers).values({ email, displayName, role }).returning())[0].id;
+    ana = { id: await person("ana@example.test", "Ana Exemplu", "MEMBER"), role: "MEMBER" };
+    dan = { id: await person("dan@example.test", "Dan Exemplu", "MEMBER"), role: "MEMBER" };
+    coach = { id: await person("coach@example.test", "Coach Exemplu", "ADMIN"), role: "ADMIN", permissions: new Set(["training.coach"] as const) };
+    await db.insert(staffUserPermissions).values({ staffUserId: coach.id, permission: "training.coach", grantedAt: now });
+    state.cookie = ana.id;
+    state.language = "ro";
+  });
+
+  const page = async (query: object = {}) => html(await TrainingPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
+  const formPage = async (query: object) => html(await OwnPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
+  const formOf = (fields: object) => {
+    const form = new FormData();
+    for (const [name, value] of Object.entries({ uiLocale: "ro", ...fields })) form.set(name, String(value));
+    return form;
+  };
+  /** Where a press sent the reader. */
+  async function sentTo(going: Promise<unknown>): Promise<string> {
+    try {
+      await going;
+    } catch (error) {
+      return ((error as { digest?: string }).digest ?? String(error)).split(";")[2];
+    }
+    throw new Error("expected a redirect");
+  }
+
+  async function planOfAna(): Promise<{ planId: string; workoutId: string }> {
+    const planId = await createPlan(db, coach, { titleRo: "Primul semimaraton", titleEn: "First half", descriptionRo: "", descriptionEn: "", startsOn: monday, weeks: "3" }, now);
+    const workoutId = await createWorkout(db, coach, { planId, day: 1 }, { kind: "long", titleRo: "Alergare lungă", titleEn: "Long run", noteRo: "", noteEn: "", steps: "[]", plannedKm: "12", plannedMinutes: "" }, { now });
+    await setPlanPublished(db, coach, planId, true, now);
+    await joinPlan(db, ana, planId, { consented: true, coachId: coach.id, noticeDescribes: true }, now);
+    return { planId, workoutId };
+  }
+
+  it("one's workout is nobody else's: not listed, not found, not changed, not deleted; and it goes with the account", async () => {
+    const { id } = await addOwnWorkout(db, ana, typed({ note: "M-a durut genunchiul." }), kept);
+    expect(await listOwnWorkouts(db, ana.id, monday, monday)).toMatchObject([{ metres: 8200, seconds: 2700, effort: 2, note: "M-a durut genunchiul.", outcome: "done", title: null, plannedMetres: null }]);
+    for (const other of [dan, coach]) {
+      expect(await listOwnWorkouts(db, other.id, monday, monday)).toEqual([]);
+      expect(await findOwnWorkout(db, other.id, id)).toBeUndefined();
+      expect(await listRuns(db, other.id, monday)).toEqual([]);
+      await expect(saveOwnWorkout(db, other, id, typed({ km: "1" }), kept)).rejects.toEqual(refusal("NOT_FOUND"));
+      await expect(logOwnWorkout(db, other, id, { outcome: "skipped" }, kept)).rejects.toEqual(refusal("NOT_FOUND"));
+      await expect(deleteOwnWorkout(db, other, id)).rejects.toEqual(refusal("NOT_FOUND"));
+    }
+    await expect(saveOwnWorkout(db, ana, "not-an-id", typed(), kept)).rejects.toEqual(refusal("NOT_FOUND"));
+    expect(await findOwnWorkout(db, ana.id, id)).toMatchObject({ metres: 8200, outcome: "done" });
+    await db.delete(staffUsers).where(eq(staffUsers.id, ana.id));
+    expect(await db.select().from(memberWorkouts)).toEqual([]);
+  });
+
+  it("the form's one pair of boxes is the plan while the workout is ahead and the run once it is over; the plan stays as written", async () => {
+    const { id } = await addOwnWorkout(db, ana, typed({ state: "ahead", km: "10", time: "1:00", effort: "3" }), kept);
+    // Nothing ahead felt like anything yet, whatever the box still held.
+    expect(await findOwnWorkout(db, ana.id, id)).toMatchObject({ plannedMetres: 10_000, plannedSeconds: 3600, outcome: null, metres: null, seconds: null, effort: null });
+    await logOwnWorkout(db, ana, id, { outcome: "partly", km: "7", time: "43:10", effort: "4" }, kept);
+    expect(await findOwnWorkout(db, ana.id, id)).toMatchObject({ plannedMetres: 10_000, plannedSeconds: 3600, outcome: "partly", metres: 7000, seconds: 2590, effort: 4 });
+    await saveOwnWorkout(db, ana, id, typed({ state: "skipped", km: "7", time: "43:10", effort: "4" }), kept);
+    expect(await findOwnWorkout(db, ana.id, id)).toMatchObject({ plannedMetres: 10_000, outcome: "skipped", metres: null, seconds: null, effort: null });
+    await saveOwnWorkout(db, ana, id, typed({ state: "ahead", km: "9", time: "" }), kept);
+    expect(await findOwnWorkout(db, ana.id, id)).toMatchObject({ plannedMetres: 9000, plannedSeconds: null, outcome: null });
+    await expect(saveOwnWorkout(db, ana, id, typed({ km: "0", time: "x" }), kept)).rejects.toEqual(expect.objectContaining({ code: "VALIDATION_ERROR", fields: ["km", "time"] }));
+  });
+
+  it("one account keeps so many and no more", async () => {
+    await db.execute(sql`insert into member_workouts (staff_user_id, day, kind) select ${ana.id}, date '2020-01-01' + n % 2000, 'easy' from generate_series(1, ${OWN_WORKOUTS_MAX - 1}::int) as n`);
+    await addOwnWorkout(db, ana, typed(), kept);
+    await expect(addOwnWorkout(db, ana, typed(), kept)).rejects.toEqual(refusal("CONFLICT"));
+    await addOwnWorkout(db, dan, typed(), kept);
+  });
+
+  it("without the notice nothing of theirs is kept and nobody is asked to; what is already there can still go", async () => {
+    const { id } = await addOwnWorkout(db, ana, typed({ day: today }), kept);
+    await approve(false);
+    const off = { noticeDescribes: false, now };
+    await expect(addOwnWorkout(db, ana, typed(), off)).rejects.toEqual(refusal("FORBIDDEN"));
+    await expect(saveOwnWorkout(db, ana, id, typed(), off)).rejects.toEqual(refusal("FORBIDDEN"));
+    await expect(logOwnWorkout(db, ana, id, { outcome: "done" }, off)).rejects.toEqual(refusal("FORBIDDEN"));
+    await expect(formPage({ day: today })).rejects.toThrow("NOT_FOUND");
+    expect(await page()).not.toContain("/zona-membri/antrenamente/al-meu?day=");
+    const old = await formPage({ id });
+    expect(old).not.toContain('data-testid="own-workout-form"');
+    expect(old).toMatch(/Șterge antrenamentul[\s\S]*Dispare de tot[\s\S]*Da, șterge-l/);
+    expect(await sentTo(deleteOwnWorkoutAction(formOf({ workoutId: id })))).toBe(`/ro/zona-membri/antrenamente?training=workoutDeleted&week=${monday}#training-outcome`);
+    expect(await db.select().from(memberWorkouts)).toEqual([]);
+    // Somebody in no plan, with nothing run, has no empty week to look at.
+    state.cookie = dan.id;
+    expect(await page()).not.toContain('data-testid="my-week"');
+  });
+
+  it("the week: seven days, the plan's workout, the race and their own, each on its day, with the week's kilometres; and nobody else's", async () => {
+    await approve(true);
+    const { planId, workoutId } = await planOfAna();
+    await writeLog(db, ana, workoutId, { outcome: "done", km: "11.5", effort: "3", note: "" }, now);
+    await addOwnWorkout(db, ana, typed({ title: "Tâmpa, seara" }), kept);
+    await addOwnWorkout(db, ana, typed({ day: addDays(monday, 2), state: "ahead", km: "5", time: "" }), kept);
+    await addOwnWorkout(db, dan, typed({ title: "Alergarea lui Dan", km: "20" }), kept);
+    await addRace(db, ana, { name: "Crosul Exemplu", raceOn: addDays(monday, 6), place: "", km: "10", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false }, { club: null, noticeDescribes: true, now });
+
+    const week = await page();
+    expect(week.match(/data-testid="my-week-day"/g)).toHaveLength(7);
+    const days = week.split('data-testid="my-week-day"').slice(1);
+    expect(days[0]).toContain("Tâmpa, seara");
+    expect(days[0]).toContain("8,2 km · 45 min · 5:29/km · Ușor");
+    expect(days[1]).toContain("Alergare lungă");
+    expect(days[1]).toContain("11,5 km · Potrivit");
+    expect(days[2]).toContain('data-testid="training-log"');
+    expect(days[6]).toContain("Crosul Exemplu · 10 km");
+    // 8,2 run and never planned, 11,5 of 12 in the plan, 5 still ahead.
+    expect(week).toMatch(/data-testid="my-week-total"[^>]*>19,7 km din 25 km</);
+    expect(week).toMatch(/data-testid="my-record"/);
+    expect(week).toContain("19,7 km");
+    expect(week).not.toContain("Alergarea lui Dan");
+    // The plan's own card is below, its workouts already on the week.
+    expect(week).toContain('data-testid="training-own-plan"');
+
+    const next = await page({ week: addDays(monday, 9) });
+    expect(next).toContain(`week=${addDays(monday, 14)}`);
+    expect(next).not.toContain("Tâmpa, seara");
+    // An address typed by hand is this week.
+    for (const wrong of ["2026-02-30", "x", "9999-01-01", ["a"]]) expect(await page({ week: wrong })).toContain("Tâmpa, seara");
+
+    state.cookie = coach.id;
+    const read = await html(await CoachPlanPage({ params: Promise.resolve({ locale: "ro", planId }) } as never));
+    expect(read).toContain("Ana Exemplu");
+    expect(read).not.toMatch(/Tâmpa, seara|Crosul Exemplu/);
+  });
+
+  it("a press on the plan's workout from the week comes back to that week", async () => {
+    await approve(true);
+    const { planId, workoutId } = await planOfAna();
+    const log = { planId, workoutId, week: 0, outcome: "done", km: "12", effort: "", note: "" };
+    expect(await sentTo(writeLogAction(formOf({ ...log, mine: monday })))).toBe(`/ro/zona-membri/antrenamente?training=logged&week=${monday}#workout-${workoutId}`);
+    expect(await sentTo(writeLogAction(formOf(log)))).toContain(`/ro/zona-membri/antrenamente/${planId}`);
+  });
+
+  it("the form: a new one saved lands on its day; refused, it comes back as typed and names the box; somebody else's is a 404", async () => {
+    await approve(true);
+    const fresh = await formPage({ day: addDays(today, 1) });
+    // Tomorrow's is still to be done, so that is what the first question already answers.
+    expect(fresh).toMatch(/<input[^>]*checked=""[^>]*value="ahead"|<input[^>]*value="ahead"[^>]*checked=""/);
+    expect(fresh).not.toContain('value="skipped"');
+    expect(await formPage({ day: "2026-02-30" })).toContain(`value="${today}"`);
+
+    const refusedPress = await saveOwnWorkoutAction(null, formOf({ workoutId: "", ...typed({ km: "8,2", time: "1:5" }) }));
+    expect(refusedPress).toMatchObject({ error: "VALIDATION_ERROR", fields: ["time"], values: { km: ["8,2"], time: ["1:5"] } });
+    expect(await db.select().from(memberWorkouts)).toEqual([]);
+
+    const landed = await sentTo(saveOwnWorkoutAction(null, formOf({ workoutId: "", ...typed({ day: "2026-05-06" }) })));
+    const [saved] = await db.select().from(memberWorkouts);
+    expect(landed).toBe(`/ro/zona-membri/antrenamente?training=workoutSaved&week=2026-05-04#workout-${saved.id}`);
+    const editing = await formPage({ id: saved.id });
+    expect(editing).toContain('value="8,2"');
+    expect(editing).toContain('value="45"');
+    expect(editing).toContain('value="skipped"');
+
+    expect(await sentTo(logOwnWorkoutAction(formOf({ workoutId: saved.id, mine: "2026-05-04", outcome: "done", km: "9", time: "bad" })))).toBe("/ro/zona-membri/antrenamente?training=wrong&week=2026-05-04#training-outcome");
+    state.cookie = dan.id;
+    await expect(formPage({ id: saved.id })).rejects.toThrow("NOT_FOUND");
+    expect(await sentTo(deleteOwnWorkoutAction(formOf({ workoutId: saved.id })))).toBe("/ro/zona-membri/antrenamente?training=gone#training-outcome");
+    expect(await db.select().from(memberWorkouts)).toHaveLength(1);
+  });
+
+  it("reads in English on the English page", async () => {
+    await approve(true);
+    await addOwnWorkout(db, ana, typed({ kind: "strength", km: "", time: "40", effort: "" }), kept);
+    state.language = "en";
+    const week = await page();
+    expect(week).toContain("My week");
+    expect(week).toContain("My record");
+    expect(week).toContain("Strength");
+    expect(week).toContain("/en/members-area/training/own?day=");
+    expect(week).not.toMatch(/Săptămâna|Evidența|Forță/);
+  });
+});

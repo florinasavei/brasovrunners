@@ -1618,6 +1618,13 @@
       "when": 1798621195795,
       "tag": "0240_membership_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 231,
+      "version": "7",
+      "when": 1798666227653,
+      "tag": "0241_member_workouts",
+      "breakpoints": true
     }
   ]
 }
