@@ -18,6 +18,7 @@ import {
   RAFFLE_GROUPS_MERGE_FIELD,
   RAFFLE_MERGE_FIELD,
   AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
+  AD_RSVP_MERGE_FIELD,
   AD_MEASUREMENT_MERGE_FIELD,
   SITE_STATISTICS_MERGE_FIELD,
   SITE_VISITS_MERGE_FIELD,
@@ -58,7 +59,7 @@ import { feedbackFormsClause, feedbackFormsNamedClause, feedbackSafetyGmailClaus
 import { membersShopClause } from "@/modules/content/shop/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
 import { EVERY_RAFFLE_GROUP, raffleClause, raffleGroupsPhrase } from "@/modules/volunteers/raffle-words";
-import { adGroupRunDeclarationClause, adMeasurementClause } from "@/modules/ad-measurement/notice-words";
+import { adGroupRunDeclarationClause, adMeasurementClause, adRsvpClause } from "@/modules/ad-measurement/notice-words";
 import { siteStatisticsClause, siteVisitsClause, visitPlacesClause } from "@/modules/site-visits/notice-words";
 import { resultsByNumberClause, resultsClause, resultsNameAskClause } from "@/modules/results/notice-words";
 import { rsvpAskAnswerersClause, rsvpAskClause, rsvpClause, rsvpMemberClause } from "@/modules/rsvp/notice-words";
@@ -403,6 +404,12 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${AD_GROUP_RUN_DECLARATION_MERGE_FIELD}}}`,
     messageKey: AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
     example: inBoth((locale) => adGroupRunDeclarationClause(locale)),
+  },
+  // The privacy notice's marker for «Vin și eu!» as a Google Ads conversion (§NNN): the button, and the switch (`describesAdRsvp`).
+  {
+    token: `{{${AD_RSVP_MERGE_FIELD}}}`,
+    messageKey: AD_RSVP_MERGE_FIELD,
+    example: inBoth((locale) => adRsvpClause(locale)),
   },
   // The privacy notice's marker for the site's visits, counted (§1126): the backoffice page with the figures, and the switch — no
   // page is counted until the notice in force names it (`describesSiteVisits`).

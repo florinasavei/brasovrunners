@@ -45,10 +45,11 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // section 6, when a deleted one is gone in section 7.
   // And on purpose again (§1153): a race's ranking stays on its page by race number once the names have left with the public list
   // (`{{resultsByNumber}}`) — the sentences in section 4, its period in section 7, the right to object in section 8.
+  // And on purpose (§NNN): section 10's sentence on what Google receives also names an answer from „Vin și eu!” (`{{adRsvp}}`) — only that one was sent.
   PRIVACY_NOTICE: {
-    ro: "d1b6b6e787feb99ea93cc31b4108cea0bf8ed81ecc0c0ae2ffdbff018dc508fc",
-    en: "3dc3c10f6fffee935650191f9beaa10ddcc120daf024bf0580109cbfccc19013",
-    both: "1e4b285422323f2e2524c7bccb139bd619534884aee6e8b2a3a89345840d5b51",
+    ro: "10e8930df089e2e426580799aaea4eb2d3670ebfaaa68a640e89b483835600ac",
+    en: "bbc97fe09d58e62909634c7d47e7cc28825dff1f71001788ed4f0b63a5611238",
+    both: "82b80a3f0da1aa8c56030cc29e4b083f12f21b1f29b1d6ad5a5a3eb1e1f904a0",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

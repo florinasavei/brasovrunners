@@ -11,6 +11,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { datedOrNull } from "@/modules/events/domain/dated";
+import { cutByWeek, weekDays } from "@/modules/events/domain/run-weeks";
 import { groupSeries, seriesLookup } from "@/modules/events/domain/series";
 import { membersOnlyEventsFor } from "@/modules/events/members-only";
 import EventCard from "@/modules/events/ui/EventCard";
@@ -194,44 +195,55 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
             (`ZoneRsvp`, §822, §827) and, directly under them, «Cine vine (N)» open (`RsvpCount` with `open`, §715 amended) — a run that
             takes no answers is the title and the day alone. The next run is the first card, in the lead event's frame and a larger title.
           */
-          <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: DENSITY.sectionGap, mb: 1 }}>
-            {runs.map((event) => {
-              const next = event.id === nextRun?.id;
-              const facts = rsvps.get(event.id);
-              return (
-                <Card
-                  key={event.id}
-                  component="li"
-                  variant="outlined"
-                  data-testid={next ? "members-next-run" : "members-run"}
-                  data-featured={next ? "true" : undefined}
-                  sx={{ p: 2, ...(next ? featuredCard : {}) }}
-                >
-                  <Typography variant="h3" component="h3" sx={{ fontSize: next ? { xs: "1.25rem", sm: "1.5rem" } : "1.0625rem", fontWeight: 700, lineHeight: 1.3 }}>
-                    {/* The frame, the larger title and the weight are the only visible marks (the owner, 2026-10-16, on `EventCard`'s lead: «nu vreau și încă un cip»); the words are for a screen reader, before the link as the lead card's are. */}
-                    {next && (
-                      <Box component="span" sx={SR_ONLY_SX} data-testid="members-next-run-label">
-                        {`${t("nextRun")}: `}
-                      </Box>
-                    )}
-                    <MuiLink
-                      id={zoneRsvpTitleId(event.id)}
-                      href={getPathname({ locale, href: { pathname: "/events/[slug]", params: { slug: event.slug } } })}
-                      sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}
+          // Cut by weeks (§NNN): a named line, then the week's runs, a list each.
+          cutByWeek(runs, now).map((week, index) => (
+            <Box key={index} sx={{ mb: DENSITY.sectionGap, pt: index > 0 ? 1.5 : 0 }} data-testid="members-week">
+              <Typography
+                variant="h3"
+                sx={{ fontSize: "1rem", fontWeight: 700, mb: 1, display: "flex", alignItems: "center", gap: 1.5, "&::after": { content: '""', flex: 1, borderTop: 1, borderColor: "divider" } }}
+              >
+                {t(`week.${week.when}`, { days: weekDays(week.monday, locale) })}
+              </Typography>
+              <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: DENSITY.sectionGap, mb: 1 }}>
+                {week.runs.map((event) => {
+                  const next = event.id === nextRun?.id;
+                  const facts = rsvps.get(event.id);
+                  return (
+                    <Card
+                      key={event.id}
+                      component="li"
+                      variant="outlined"
+                      data-testid={next ? "members-next-run" : "members-run"}
+                      data-featured={next ? "true" : undefined}
+                      sx={{ p: 2, ...(next ? featuredCard : {}) }}
                     >
-                      {event.title}
-                    </MuiLink>
-                  </Typography>
-                  <Typography variant={next ? "body1" : "body2"} color="text.secondary" sx={{ fontWeight: next ? 600 : 400 }}>
-                    {formatDay(event.startsAt, { locale, timeZone: event.timezone, withTime: true })}
-                  </Typography>
-                  {/* «Vin!» (§825): only a run that takes answers, with this account's own state; a members' event has none (its page draws no «Confirmă prezența»). */}
-                  {facts && <ZoneRsvp locale={locale} eventId={event.id} titleId={zoneRsvpTitleId(event.id)} going={facts.going} count={facts.count} publicName={publicName} showName={facts.showName} name={facts.name} clubMember={facts.clubMember} />}
-                  {facts && who.has(event.id) && <RsvpCount eventId={event.id} rsvps={who.get(event.id)} open />}
-                </Card>
-              );
-            })}
-          </Box>
+                      <Typography variant="h3" component="h4" sx={{ fontSize: next ? { xs: "1.25rem", sm: "1.5rem" } : "1.0625rem", fontWeight: 700, lineHeight: 1.3 }}>
+                        {/* The frame, the larger title and the weight are the only visible marks (the owner, 2026-10-16, on `EventCard`'s lead: «nu vreau și încă un cip»); the words are for a screen reader, before the link as the lead card's are. */}
+                        {next && (
+                          <Box component="span" sx={SR_ONLY_SX} data-testid="members-next-run-label">
+                            {`${t("nextRun")}: `}
+                          </Box>
+                        )}
+                        <MuiLink
+                          id={zoneRsvpTitleId(event.id)}
+                          href={getPathname({ locale, href: { pathname: "/events/[slug]", params: { slug: event.slug } } })}
+                          sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}
+                        >
+                          {event.title}
+                        </MuiLink>
+                      </Typography>
+                      <Typography variant={next ? "body1" : "body2"} color="text.secondary" sx={{ fontWeight: next ? 600 : 400 }}>
+                        {formatDay(event.startsAt, { locale, timeZone: event.timezone, withTime: true })}
+                      </Typography>
+                      {/* «Vin!» (§825): only a run that takes answers, with this account's own state; a members' event has none (its page draws no «Confirmă prezența»). */}
+                      {facts && <ZoneRsvp locale={locale} eventId={event.id} titleId={zoneRsvpTitleId(event.id)} going={facts.going} count={facts.count} publicName={publicName} showName={facts.showName} name={facts.name} clubMember={facts.clubMember} />}
+                      {facts && who.has(event.id) && <RsvpCount eventId={event.id} rsvps={who.get(event.id)} open />}
+                    </Card>
+                  );
+                })}
+              </Box>
+            </Box>
+          ))
         )}
         <MuiLink href={getPathname({ locale, href: "/events" })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
           {t("upcomingAll")}

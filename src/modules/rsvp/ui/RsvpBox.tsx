@@ -11,6 +11,8 @@ import { countForm } from "@/i18n/count-form";
 import { getPathname, Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cachedMemberDefinition, cachedRsvpMemberDescribed } from "@/modules/public-cache/reads";
+import { adRsvpTagOnSite } from "@/modules/ad-measurement/on-site";
+import AdConversion from "@/modules/ad-measurement/ui/AdConversion";
 import CardDoor from "@/modules/events/ui/CardDoor";
 import { BOT_CHECK_SLOT_SX } from "@/modules/registrations/domain/turnstile-widget";
 import BotCheck from "@/modules/registrations/ui/BotCheck";
@@ -77,6 +79,9 @@ export default async function RsvpBox({
   /** «Semnează declarația» at the foot of the card (§1135): only while the page's own offer can be signed now (`readDeclarationDoors`). */
   declaration?: boolean;
 }) {
+  // «Înscriere trimisă» for the club's Google Ads (§NNN): only while the notice in force names `{{adRsvp}}`, behind «Accept».
+  const adTag = await adRsvpTagOnSite();
+  const ad = adTag?.conversionLabel ? { tagId: adTag.tagId, label: adTag.conversionLabel } : null;
   const t = await getTranslations("Event");
   const tForm = await getTranslations("Registration");
   const siteKey = turnstileSiteKey();
@@ -161,6 +166,7 @@ export default async function RsvpBox({
             // The same sentence whether the address was new, already counted or held back by the throttle (BR-REQ-031-01
             // criterion 3): the box is not an oracle for who answered.
             <>
+              {ad && <AdConversion {...ad} screen={`rsvp:${slug}`} />}
               <Alert severity="success" role="status" data-testid="rsvp-sent">
                 {t("rsvp.done")}
               </Alert>
@@ -170,7 +176,7 @@ export default async function RsvpBox({
               </Alert>
             </>
           ) : (
-            <RsvpRemembered slug={slug} locale={locale} labels={labels} memberOffered={memberOffered} actions={{ state: rsvpStateAction, go: rsvpGoAction, leave: rsvpLeaveAction, forget: rsvpForgetAction, showName: rsvpShowNameAction, member: rsvpMemberAction }}>
+            <RsvpRemembered ad={ad} slug={slug} locale={locale} labels={labels} memberOffered={memberOffered} actions={{ state: rsvpStateAction, go: rsvpGoAction, leave: rsvpLeaveAction, forget: rsvpForgetAction, showName: rsvpShowNameAction, member: rsvpMemberAction }}>
               {outcome === "withdrawSent" && (
                 <Alert severity="info" role="status" sx={{ mb: 1.5 }} data-testid="rsvp-withdraw-sent">
                   {t("rsvp.withdrawDone")}

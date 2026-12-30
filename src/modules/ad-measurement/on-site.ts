@@ -1,4 +1,4 @@
-import { cachedAdGroupRunDeclarationDescribed, cachedAdMeasurementDescribed } from "@/modules/public-cache/reads";
+import { cachedAdGroupRunDeclarationDescribed, cachedAdMeasurementDescribed, cachedAdRsvpDescribed } from "@/modules/public-cache/reads";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
 import { env } from "@/shared/config/env";
 
@@ -25,5 +25,13 @@ export async function adGroupRunDeclarationTagOnSite(): Promise<AdTag | null> {
   const tagId = env.GOOGLE_ADS_TAG_ID;
   if (!tagId) return null;
   const described = await readOrWhileAway(() => cachedAdGroupRunDeclarationDescribed(new Date()), false);
+  return described ? { tagId, conversionLabel: env.GOOGLE_ADS_CONVERSION_LABEL } : null;
+}
+
+/** The tag for «Vin și eu!» on an event's page (§NNN): only while the notice in force also names `{{adRsvp}}` in every language. Null otherwise. */
+export async function adRsvpTagOnSite(): Promise<AdTag | null> {
+  const tagId = env.GOOGLE_ADS_TAG_ID;
+  if (!tagId) return null;
+  const described = await readOrWhileAway(() => cachedAdRsvpDescribed(new Date()), false);
   return described ? { tagId, conversionLabel: env.GOOGLE_ADS_CONVERSION_LABEL } : null;
 }
