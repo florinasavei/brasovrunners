@@ -40,7 +40,7 @@ import {
   describesNewsletter,
   describesPromotionalMaterials,
   describesPromotionalMaterialsShared,
-  describesAdGroupRunDeclaration,
+  describesAdRsvp,
   describesSiteStatistics,
   describesSiteVisits,
   describesVisitPlaces,
@@ -412,14 +412,14 @@ export async function noticeDescribesResultsByNumber<T extends Record<string, un
 }
 
 /**
- * Whether the privacy notice in force describes the group run's declaration as a Google Ads conversion (§1117,
- * `describesAdGroupRunDeclaration`) — in every language, the measurement (§1111) with it, like `noticeDescribesResults`. For
+ * Whether the privacy notice in force describes every Google Ads conversion the site sends — a registration (§1111), a group run's
+ * declaration (§1117) and «Vin și eu!» (§1159, `describesAdRsvp`) — in every language, like `noticeDescribesResults`. For
  * `/admin/tasks`, whose Google Ads row is done only then; the public pages read the cached twins (`cachedAdMeasurementDescribed`,
- * `cachedAdGroupRunDeclarationDescribed`).
+ * `cachedAdGroupRunDeclarationDescribed`, `cachedAdRsvpDescribed`).
  */
-export async function noticeDescribesAdGroupRunDeclaration<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+export async function noticeDescribesAdRsvp<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
-  return notices.every((notice) => notice !== undefined && describesAdGroupRunDeclaration(notice.body));
+  return notices.every((notice) => notice !== undefined && describesAdRsvp(notice.body));
 }
 
 /**

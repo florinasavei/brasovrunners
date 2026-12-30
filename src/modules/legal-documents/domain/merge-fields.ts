@@ -502,6 +502,13 @@ export const AD_MEASUREMENT_MERGE_FIELD = "adMeasurement";
 export const AD_GROUP_RUN_DECLARATION_MERGE_FIELD = "adGroupRunDeclaration";
 
 /**
+ * The privacy notice's marker for «Vin și eu!» as a Google Ads conversion (§1159): filled with the button's own words, quoted
+ * (`ad-measurement/notice-words.ts#adRsvpClause`), in the same sentence as `{{adGroupRunDeclaration}}`. The switch: an answer on an
+ * event's page sends the one «Înscriere trimisă» only while the notice in force names all three in every language (`describesAdRsvp`).
+ */
+export const AD_RSVP_MERGE_FIELD = "adRsvp";
+
+/**
  * The privacy notice's marker for the site's visits, counted (§1126): filled, when the notice is shown, with the backoffice page
  * where the club reads the figures, quoted (`site-visits/notice-words.ts#siteVisitsClause`) — „Vizitatori” / “Visitors” — in
  * section 10's paragraph that says what a page tells the site as it opens, what is never kept, where the figures are, for how
@@ -724,6 +731,7 @@ export const MERGE_FIELDS = [
   RAFFLE_MERGE_FIELD,
   AD_MEASUREMENT_MERGE_FIELD,
   AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
+  AD_RSVP_MERGE_FIELD,
   SITE_VISITS_MERGE_FIELD,
   SITE_STATISTICS_MERGE_FIELD,
   VISIT_PLACES_MERGE_FIELD,
@@ -1144,6 +1152,11 @@ export function describesAdMeasurement(body: unknown): boolean {
 export function describesAdGroupRunDeclaration(body: unknown): boolean {
   const fields = mergeFieldsIn(body);
   return fields.has(AD_MEASUREMENT_MERGE_FIELD) && fields.has(AD_GROUP_RUN_DECLARATION_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes «Vin și eu!» as a Google Ads conversion too (§1159): `{{adRsvp}}`, beside all §1117 asks. Pure. */
+export function describesAdRsvp(body: unknown): boolean {
+  return describesAdGroupRunDeclaration(body) && mergeFieldsIn(body).has(AD_RSVP_MERGE_FIELD);
 }
 
 /**

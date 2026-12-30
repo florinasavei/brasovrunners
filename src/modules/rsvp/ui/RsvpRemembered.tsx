@@ -12,6 +12,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { sendAdConversion } from "@/modules/ad-measurement/ui/ad-tag";
 import GlyphChip from "@/modules/events/ui/GlyphChip";
 import { decodeHint, PERSON_HINT_COOKIE } from "@/modules/person-session/domain/hint";
 import CheckboxField from "@/shared/ui/CheckboxField";
@@ -118,6 +119,7 @@ export default function RsvpRemembered({
   labels,
   actions,
   memberOffered = false,
+  ad = null,
   children,
 }: {
   slug: string;
@@ -126,6 +128,8 @@ export default function RsvpRemembered({
   actions: RsvpIslandActions;
   /** The member tick is offered only while the notice in force describes the mark (`cachedRsvpMemberDescribed`, §831); a tick already given stays visible, so it can be taken back. */
   memberOffered?: boolean;
+  /** The Google Ads conversion one tap sends too (§1159), or null: no tag, or a notice in force that does not say so. */
+  ad?: { tagId: string; label: string } | null;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -189,9 +193,15 @@ export default function RsvpRemembered({
       if (!next.remembered) clearHint();
       setState(next);
       router.refresh();
+      return next;
     } catch {
       setPressFailed(true);
     }
+  };
+
+  const go = async (form: FormData) => {
+    const next = await run(() => actions.go(slug, locale, form.get("showName") === "on", form.get("clubMember") === "on"));
+    if (ad && next?.remembered && next.offered && next.going) sendAdConversion(ad.tagId, ad.label, `rsvp:${slug}`);
   };
 
   const runName = async (on: boolean, name: string) => {
@@ -311,7 +321,7 @@ export default function RsvpRemembered({
               {memberNote === "on" ? labels.memberOn : memberNote === "off" ? labels.memberOff : memberNote === "closed" ? labels.memberClosed : labels.nameNone}
             </Typography>
           )}
-          <form action={() => run(() => actions.leave(slug, locale))}>
+          <form action={async () => void (await run(() => actions.leave(slug, locale)))}>
             <SubmitButton label={labels.cancel} pendingLabel={labels.cancelling} variant="outlined" size="large">
               <EventBusyIcon />
             </SubmitButton>
@@ -319,7 +329,7 @@ export default function RsvpRemembered({
         </>
       ) : (
         <form
-          action={(form: FormData) => run(() => actions.go(slug, locale, form.get("showName") === "on", form.get("clubMember") === "on"))}
+          action={go}
         >
           <Stack spacing={1.5}>
             {/* A tick only for somebody who gave a name before: with no name there is nothing to show. */}

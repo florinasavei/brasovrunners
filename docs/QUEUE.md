@@ -143,6 +143,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.23` | «Vin și eu!» as a Google Ads conversion; the members' runs by weeks (§1159) |
 | `BR-V6.22` | a run's album on every date of its repetition, in a new tab (§1158) |
 | `BR-V6.21` | «Declarații», every signed declaration, is in the backoffice's menu (§1157) |
 | `BR-V6.20` | The buttons on an event's card are smaller and stand on one row of a phone (§1156) |

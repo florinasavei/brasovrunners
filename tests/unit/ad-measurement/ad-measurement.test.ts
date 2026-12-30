@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 import { adTagAllowedOn } from "@/modules/ad-measurement/domain/pages";
-import { adGroupRunDeclarationClause, adMeasurementClause, adMeasurementMergeValues } from "@/modules/ad-measurement/notice-words";
-import { describesAdGroupRunDeclaration, describesAdMeasurement, isMergeField, mergeText } from "@/modules/legal-documents/domain/merge-fields";
+import { adGroupRunDeclarationClause, adMeasurementClause, adMeasurementMergeValues, adRsvpClause } from "@/modules/ad-measurement/notice-words";
+import { describesAdGroupRunDeclaration, describesAdMeasurement, describesAdRsvp, isMergeField, mergeText } from "@/modules/legal-documents/domain/merge-fields";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
 import { DECLARATION_TOKENS } from "@/modules/legal-documents/templates/tokens";
 
@@ -122,7 +122,7 @@ describe("§1117 a group run's signed declaration as the Google Ads conversion",
   it("is filled with the signing button's own words, quoted, and says Google learns only that one was signed", () => {
     expect(adGroupRunDeclarationClause("ro")).toBe(`„${ro.Event.groupRunDeclaration.button}”`);
     expect(adGroupRunDeclarationClause("en")).toBe(`“${en.Event.groupRunDeclaration.button}”`);
-    for (const [locale, body, words] of [["ro", privacyNoticeRo, "doar faptul că s-a trimis o înscriere sau o declarație"], ["en", privacyNoticeEn, "only the fact that a registration or a declaration was sent"]] as const) {
+    for (const [locale, body, words] of [["ro", privacyNoticeRo, "doar faptul că s-a trimis o înscriere, o declarație sau un răspuns"], ["en", privacyNoticeEn, "only the fact that a registration, a declaration or an answer was sent"]] as const) {
       const all = paragraphs(body).map((paragraph) => mergeText(paragraph, adMeasurementMergeValues(locale))).join(" ");
       expect(all).toContain(adGroupRunDeclarationClause(locale));
       expect(all).toContain(words);
@@ -134,5 +134,20 @@ describe("§1117 a group run's signed declaration as the Google Ads conversion",
     for (const path of ["/ro/evenimente/happy-monday-2027-01-04/declaratie", "/en/events/happy-monday-2027-01-04/declaration"]) {
       expect(adTagAllowedOn(path), path).toBe(true);
     }
+  });
+});
+
+describe("§1159 «Vin și eu!» as the Google Ads conversion", () => {
+  it("is on only under a notice naming it beside the measurement and the declaration, as the platform's does", () => {
+    expect(isMergeField("adRsvp")).toBe(true);
+    expect(describesAdRsvp(privacyNoticeRo)).toBe(true);
+    expect(describesAdRsvp(privacyNoticeEn)).toBe(true);
+    expect(describesAdRsvp(text("{{adMeasurement}} {{adGroupRunDeclaration}}"))).toBe(false);
+    expect(describesAdRsvp(text("{{adRsvp}}"))).toBe(false);
+  });
+
+  it("is filled with the button's own words, quoted", () => {
+    expect(adRsvpClause("ro")).toBe(`„${ro.Event.rsvp.submit}”`);
+    expect(adRsvpClause("en")).toBe(`“${en.Event.rsvp.submit}”`);
   });
 });

@@ -680,6 +680,17 @@ describe("§715 «Cine vine» open under each run, the next run first", () => {
     expect(await runs({}, "en")).toContain("The next run");
   });
 
+  it("cuts the runs by weeks, each under its own line (§1159)", async () => {
+    await seed("Prima", {}, 1);
+    await seed("Peste două săptămâni", {}, 15);
+    state.cookie = member.id;
+    const html = await runs();
+    expect(html.match(/data-testid="members-week"/g)).toHaveLength(2);
+    expect(html).toMatch(/Săptămâna (aceasta|viitoare) · /);
+    expect(html.lastIndexOf('data-testid="members-week"')).toBeGreaterThan(html.indexOf("Prima"));
+    expect(html.lastIndexOf('data-testid="members-week"')).toBeLessThan(html.indexOf("Peste două săptămâni"));
+  });
+
   it("features no card while no run takes answers: the order is the date's", async () => {
     await seed("Prima", { rsvpEnabled: false }, 1);
     await seed("A doua", { rsvpEnabled: false }, 2);
