@@ -378,7 +378,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: MEMBER_WORKOUTS_MERGE_FIELD,
     example: inBoth((locale) => memberWorkoutsClause(locale)),
   },
-  // The same for a member's own Strava account (§NNN): the card's heading, and the switch for linking one.
+  // The same for a member's own Strava account (§1172): the card's heading, and the switch for linking one.
   {
     token: `{{${STRAVA_LINK_MERGE_FIELD}}}`,
     messageKey: STRAVA_LINK_MERGE_FIELD,

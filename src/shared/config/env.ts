@@ -108,7 +108,7 @@ export const envSchema = z
     AUTH_MICROSOFT_ENTRA_ID_SECRET: z.string().min(1).optional(),
     AUTH_MICROSOFT_ENTRA_ID_ISSUER: z.url().optional(),
     /**
-     * The club's application at Strava (§NNN, `SETUP.md` §55): with the pair, and once the privacy notice in force names
+     * The club's application at Strava (§1172, `SETUP.md` §55): with the pair, and once the privacy notice in force names
      * `{{stravaLink}}`, a member may link their own Strava account. One of the two, or one mistyped, is no link at all and
      * never a site that does not start.
      */

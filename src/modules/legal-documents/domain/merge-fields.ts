@@ -267,7 +267,7 @@ export const MEMBER_RACES_MERGE_FIELD = "memberRaces";
 export const MEMBER_WORKOUTS_MERGE_FIELD = "memberWorkouts";
 
 /**
- * The privacy notice's marker for a member's own Strava account (§NNN): «Alergările tale din Strava» of the members' zone, quoted, in
+ * The privacy notice's marker for a member's own Strava account (§1172): «Alergările tale din Strava» of the members' zone, quoted, in
  * section 5's paragraph that says what is read of it, for whom, that nothing is kept but the link, and what Strava does by itself, and
  * its line in section 7. The same gate: no account is linked before the notice in force names it in every language
  * (`describesStravaLink`).
@@ -1066,7 +1066,7 @@ export function describesMemberWorkouts(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBER_WORKOUTS_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes a member's own Strava account (§NNN): it names `{{stravaLink}}`. Pure. */
+/** Whether a privacy notice describes a member's own Strava account (§1172): it names `{{stravaLink}}`. Pure. */
 export function describesStravaLink(body: unknown): boolean {
   return mergeFieldsIn(body).has(STRAVA_LINK_MERGE_FIELD);
 }

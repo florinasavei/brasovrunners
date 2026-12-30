@@ -9,7 +9,7 @@ import { DomainError } from "@/shared/errors/domain-error";
 import { openKeys, sealKeys } from "./keys";
 
 /**
- * A member's Strava account beside their training (§NNN): linked by them, read when they open the page, ended by them. Only the
+ * A member's Strava account beside their training (§1172): linked by them, read when they open the page, ended by them. Only the
  * keys are kept; a run goes from Strava to its owner's page and nowhere else — Strava's agreement forbids storing it, adding it
  * up or showing it to anybody else, so «Evidența mea» never counts one.
  */

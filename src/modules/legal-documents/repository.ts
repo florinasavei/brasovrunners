@@ -406,7 +406,7 @@ export async function noticeDescribesMemberWorkouts<T extends Record<string, unk
   return notices.every((notice) => notice !== undefined && describesMemberWorkouts(notice.body));
 }
 
-/** The same for a member's own Strava account (§NNN, `describesStravaLink`): the card that offers the link, the press and Strava's answer. */
+/** The same for a member's own Strava account (§1172, `describesStravaLink`): the card that offers the link, the press and Strava's answer. */
 export async function noticeDescribesStravaLink<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesStravaLink(notice.body));

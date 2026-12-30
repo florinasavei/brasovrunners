@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Strava's API, for one athlete's own runs (§NNN). Read from Strava's own pages (developers.strava.com and strava.com/legal,
+ * Strava's API, for one athlete's own runs (§1172). Read from Strava's own pages (developers.strava.com and strava.com/legal,
  * 2026-12-30), not from memory:
  *
  * - The person agrees on `/oauth/authorize` and comes back with a `code`, changed once on `/oauth/token` for an access key that

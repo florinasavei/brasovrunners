@@ -16,7 +16,7 @@ import { addDays } from "@/modules/training/domain/week";
  * persoane» (§322): the account, whatever its role; a membership request still waiting (§1165); and all the members' zone keeps
  * of theirs — the plans they were in, what they wrote at each workout and the answer to it (§1162), the workouts they put in
  * themselves (§1171), their races and goals (§1163), their shop orders (§683), and that an account of theirs elsewhere is linked,
- * never its keys (§NNN). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
+ * never its keys (§1172). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
  *
  * The accounts keep the address lowercased and never canonical, so each is read through the canonicalizer and matched on the
  * canonical form (AGENTS.md §10.4) — a club's few hundred rows, for a request that is rare. The caller has asserted the reader.

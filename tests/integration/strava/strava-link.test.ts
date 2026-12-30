@@ -13,7 +13,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-053-01, BR-REQ-060-01 (§NNN) — a member's own Strava account: linked by them alone, under a notice that says so; its runs
+ * BR-REQ-053-01, BR-REQ-060-01 (§1172) — a member's own Strava account: linked by them alone, under a notice that says so; its runs
  * drawn for them and kept nowhere; its keys sealed, changed by one request at a time, and gone when either side ends it. Strava here
  * is a made-up one, and so is every run.
  */
@@ -65,7 +65,7 @@ const HOUR = 3_600_000;
 const seconds = (at: Date) => Math.floor(at.getTime() / 1000);
 const TURN = { id: 1, id_str: "1", name: "Tură de probă", sport_type: "Run", start_date_local: "2026-12-29T07:10:00Z", distance: 8200, moving_time: 2700, device_name: "Garmin Forerunner 265" };
 
-describe("a member's own Strava account (§NNN)", () => {
+describe("a member's own Strava account (§1172)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let ana: string;

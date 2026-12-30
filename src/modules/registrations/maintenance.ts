@@ -365,7 +365,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
   }
 
   /**
-   * The members' Strava accounts (§NNN): a link nobody opened for a week is tried, and one its person ended at Strava is deleted here
+   * The members' Strava accounts (§1172): a link nobody opened for a week is tried, and one its person ended at Strava is deleted here
    * too, as the privacy notice promises. Caught on its own and never retryable: the next run looks again. Without the club's pair it
    * asks nothing.
    */

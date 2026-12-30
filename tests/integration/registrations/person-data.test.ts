@@ -311,7 +311,7 @@ describe("BR-REQ-070-01 everything held about a person", () => {
       races: [{ name: "Cursa lui Ana Pop", raceOn: "2026-10-11", goalSeconds: 6900, shown: false }],
       orders: [{ product: "Tricou", quantity: 1, unitPriceBani: 4500, status: "PLACED" }],
     });
-    // An account of theirs elsewhere: which and since when, and never the keys that open it (§NNN).
+    // An account of theirs elsewhere: which and since when, and never the keys that open it (§1172).
     expect(membersZone.links).toEqual([{ provider: "strava", connectedAt: NOW, checkedAt: NOW }]);
     expect(JSON.stringify(membersZone)).not.toMatch(/Antrenor Ascuns|Dan|cheile/);
     const [entry] = await db.select().from(auditLogs).where(eq(auditLogs.action, "participant.data_exported"));

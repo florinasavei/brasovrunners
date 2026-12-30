@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { doneOfPlanned, type TrainingWords } from "@/modules/training/workout-words";
 import ro from "../../../messages/ro.json";
 
-/** BR-REQ-053-01 (§1162, §1171, §NNN) — the one line over a week: what was run of what was planned, and no plan named where there was none. */
+/** BR-REQ-053-01 (§1162, §1171, §1172) — the one line over a week: what was run of what was planned, and no plan named where there was none. */
 describe("the week's kilometres, in one line", () => {
   const t = createTranslator({ locale: "ro", messages: ro as never, namespace: "Training" as never }) as unknown as TrainingWords;
   it.each([

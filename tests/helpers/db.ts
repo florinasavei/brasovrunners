@@ -151,7 +151,7 @@ export async function resetTables(db: TestDatabase): Promise<void> {
   await db.delete(memberRaces);
   // …and the workouts they put in themselves (§1171), a staff row's own.
   await db.delete(memberWorkouts);
-  // …and the accounts of theirs they linked (§NNN).
+  // …and the accounts of theirs they linked (§1172).
   await db.delete(memberConnections);
   // The training plans (§1162): the plan outlives its coach's account (SET NULL), so nothing goes with the staff by itself.
   await db.delete(trainingLogs);

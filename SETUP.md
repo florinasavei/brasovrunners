@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.29-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.30-2026-12-31 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.29-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.30-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -3127,7 +3127,7 @@ right back.
 
 ## 55. Strava — a member links their own account
 
-«Antrenamente» in the members' zone can show each member their own latest runs from Strava (`DECISIONS.md` §NNN): asked when they open the page, shown
+«Antrenamente» in the members' zone can show each member their own latest runs from Strava (`DECISIONS.md` §1172): asked when they open the page, shown
 to them alone, kept nowhere. It appears once both are there: the club's application at Strava, below, and a privacy notice in force that names
 `{{stravaLink}}`, approved in `/admin/legal` — the club's to approve, never an AI agent's.
 

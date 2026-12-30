@@ -3,7 +3,7 @@ import { check, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-co
 import { staffUsers } from "./staff-users";
 
 /**
- * A member's own account at a running service, linked by them (§NNN; the owner, 2026-12-30: «ar trebui să pot lega conturile mele de
+ * A member's own account at a running service, linked by them (§1172; the owner, 2026-12-30: «ar trebui să pot lega conturile mele de
  * strava și de garmin connect», «fiecare își leagă contul lui»): the keys that service gave the site for this one person, and nothing
  * it says about them — no name, no id, no run. Gone with the account.
  */

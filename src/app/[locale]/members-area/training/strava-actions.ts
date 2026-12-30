@@ -12,7 +12,7 @@ import { stravaReturn } from "@/modules/strava/return";
 import { unlinkStrava } from "@/modules/strava/service";
 import { env } from "@/shared/config/env";
 
-/** The two presses of «Alergările tale din Strava» (§NNN): away to Strava's own page, where the person agrees, and the end of the link. */
+/** The two presses of «Alergările tale din Strava» (§1172): away to Strava's own page, where the person agrees, and the end of the link. */
 async function pressedBy(form: FormData) {
   const locale: Locale = form.get("uiLocale") === "en" ? "en" : "ro";
   if (env.STAFF_AUTH_MODE === "disabled") notFound();

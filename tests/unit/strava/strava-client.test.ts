@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { allowsRuns, createStravaClient, StravaError } from "@/infrastructure/strava/strava-client";
 
-/** BR-REQ-053-01 (§NNN) — what is asked of Strava, what is read of its answer, and which refusal means that the person ended the link. */
+/** BR-REQ-053-01 (§1172) — what is asked of Strava, what is read of its answer, and which refusal means that the person ended the link. */
 type Asked = { url: string; init: RequestInit };
 
 function clientAnswering(...answers: Array<{ status?: number; body?: unknown } | Error>) {
@@ -19,7 +19,7 @@ const posted = ({ init }: Asked) => Object.fromEntries(init.body as URLSearchPar
 const kind = (expected: StravaError["kind"]) => expect.objectContaining({ kind: expected });
 const invalid = (resource: string) => ({ message: "Bad Request", errors: [{ resource, field: "x", code: "invalid" }] });
 
-describe("Strava, asked for one athlete's own runs (§NNN)", () => {
+describe("Strava, asked for one athlete's own runs (§1172)", () => {
   it("sends the person to Strava's own page with the one permission it needs, and never the secret", () => {
     const url = new URL(clientAnswering().strava.authorizeUrl({ state: "sealed", callback: "https://example.test/api/strava/callback" }));
     expect(`${url.origin}${url.pathname}`).toBe("https://www.strava.com/oauth/authorize");

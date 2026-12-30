@@ -23,7 +23,7 @@ type Words = { locale: Locale; t: TrainingWords };
 const LINK_SX = { display: "inline-flex", alignItems: "center", gap: 0.5, minHeight: 44 } as const;
 
 /**
- * «Alergările tale din Strava» (§NNN): the way to link one's own account, then the latest runs, as Strava gives them now. What
+ * «Alergările tale din Strava» (§1172): the way to link one's own account, then the latest runs, as Strava gives them now. What
  * Strava's policy asks is said before the button — what is read, how, how it ends — and each run leads back to it by its own words.
  */
 export default async function MyStrava({ reading, mayLink, link, unlink, locale, t }: { reading: Promise<StravaRuns>; mayLink: boolean; link: Press; unlink: Press } & Words) {

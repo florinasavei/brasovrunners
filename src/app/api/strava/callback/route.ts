@@ -13,7 +13,7 @@ import type { TrainingOutcome } from "@/modules/training/outcome";
 import { isDomainError } from "@/shared/errors/domain-error";
 
 /**
- * Where Strava sends a member back (§NNN), with the answer they gave on its own page. The link is made for the account that asked and
+ * Where Strava sends a member back (§1172), with the answer they gave on its own page. The link is made for the account that asked and
  * only while that same account is the one signed in: `state` is ours, sealed and ten minutes long, so an answer forged or carried to
  * another session is refused before Strava is asked for anything.
  */
