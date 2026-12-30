@@ -16775,6 +16775,8 @@
       "shopOrderPlacedForMember": "The order has been added for the member.",
       "staffPermissionGranted": "Done: they can manage the shop.",
       "staffPermissionRevoked": "Done: they no longer manage the shop.",
+      "staffCoachGranted": "Done: they are a coach now.",
+      "staffCoachRevoked": "Done: they are no longer a coach.",
       "teamBoxCreated": "The box was added, hidden until it is put on the site.",
       "teamBoxSaved": "The box was saved.",
       "teamBoxShown": "The box is on the site.",

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.25-2026-12-30 -->
+<!-- PROJECT_BASELINE: BR-V6.27-2026-12-30 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.25-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.27-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33979,3 +33979,31 @@ Baseline `BR-V6.24-2026-12-30`.
 **Left as it is, on purpose.** Any coach may still edit the workouts of a plan without a coach before taking it over: nobody's words are there to read. A later notice that stopped describing the plans would close the members' own pages as well: that is what a notice in force means here (BR-REQ-053-01).
 
 Baseline `BR-V6.25-2026-12-30`.
+
+## 1168. Ticking «Antrenor» says «Gata: e antrenor.», and the members' directory is written down as made
+
+**Found on the live site, 2026-12-30, while making the club's people coaches** (the owner: «toti suntem antrenori!», and «DA la toate man!» to the list that asked for it).
+
+**What was wrong.** «Gestionează magazinul» and «Antrenor» are two ticks of one form on «Echipa», and the action had one answer for both, written when there was one tick (§687): making somebody a coach was answered with «Gata: poate gestiona magazinul.». The tick was the right one, the words were not: whoever read them would have gone looking for a shop permission nobody gave.
+
+**Decision.** The answer names the tick: «Gata: e antrenor.» and «Gata: nu mai e antrenor.» for «Antrenor», the shop's words for the shop's. The words are a record with a line per permission, so the next tick does not compile without its own.
+
+**The members' directory (§1160), made the same evening.** `docs/AZURE.md` Part 4 says what exists: `brasovrunnersmembri`, its two applications, the emailed code, the values on both sites. `bvrmembri`, which nobody can administer, is left alone and unused.
+
+Baseline `BR-V6.26-2026-12-30`.
+
+## 1169. The members' sign-in starts at the directory's name, the only host Google comes back to (amending §1160, §1167)
+
+**The owner, 2026-12-30:** «and I wanna let people sign up using Google», then «DA la toate man!» to the list that had «Intrarea cu Google» in it. Google was added to the members' directory that evening, beside the emailed code, before the first member: a way in added later does not reach the accounts already made.
+
+**What was wrong.** On the test site «Conectați-vă cu Google» ended in Microsoft's «Requests from this IP are not allowed.». The words hide the reason, which is in the form Microsoft posts to itself: `AADB2C90006`, the address to come back to is not one its own application knows. An External ID directory answers at two hosts, its name's (`<name>.ciamlogin.com`) and its id's, and the site sent people to the id's, because §1167 had put the id twice in the setting: the directory signs as the id's host, and Auth.js compares the issuer letter by letter. The emailed code works at both hosts; Google comes back only to the name's.
+
+**Decision.** `AUTH_MICROSOFT_ENTRA_ID_ISSUER` holds the address Microsoft's own pages give, the name in the host and the id in the path, and `membersEntraOptions` makes two of it: the issuer, always the id's, and the door, the host that is written. Tried on the live directory before the change: started at the name, the same press reaches Google's page. A setting with the id in the host keeps working as before, so the release needs no setting changed at the same minute. An address of another shape is passed on as it is.
+
+**A test drives Auth.js itself** through both halves, with Microsoft's answers written by hand: the member is sent to the name's host with the same scopes and PKCE, and the token signed as the id's host is accepted. A version of Auth.js that changes either half fails there, not at a member's sign-in.
+
+**Refused.** The directory's name in a setting of its own: a second value to keep in step with the first. Pointing the issuer at the name: Auth.js refuses the token.
+
+**§1168 went out with this one.** Its first run was refused by the toast guard (§384), which reads the codes from the way an action writes them: the four answers are now written that way, so a sentence missing from either catalogue stops the tests.
+
+Baseline `BR-V6.27-2026-12-30`.

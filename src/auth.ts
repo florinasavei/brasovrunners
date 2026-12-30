@@ -4,7 +4,7 @@ import Zitadel from "next-auth/providers/zitadel";
 import { getDb } from "@/db/client";
 import { membershipRequestsOpen } from "@/modules/membership/gate";
 import { resolveEntraMemberSignIn, resolveZitadelSignIn, staffTokenAt } from "@/modules/staff-identity/auth-callbacks";
-import { ENTRA_PROVIDER_ID, isMembersEntraConfigured, membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
+import { ENTRA_PROVIDER_ID, isMembersEntraConfigured, membersEntraOptions, membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
 
 /**
  * Auth.js, configured with the Zitadel OAuth provider (AGENTS.md §13.1, DECISIONS.md §26).
@@ -16,15 +16,16 @@ import { ENTRA_PROVIDER_ID, isMembersEntraConfigured, membersSignInByEntra } fro
  * documentation before this was written — so the provider needs no explicit config object here.
  *
  * Since §1160 the club's members have a door of their own: Microsoft Entra External ID, offered only where its three
- * `AUTH_MICROSOFT_ENTRA_ID_*` values are set (read the same way, by inference) and used only once the privacy notice in force
- * names it (`membersSignInByEntra`). A `MEMBER` then signs in there and is refused at Zitadel; a colleague the other way round.
+ * `AUTH_MICROSOFT_ENTRA_ID_*` values are set (the id and the secret read the same way, by inference; the address split in two,
+ * `membersEntraOptions`) and used only once the privacy notice in force names it (`membersSignInByEntra`). A `MEMBER` then signs
+ * in there and is refused at Zitadel; a colleague the other way round.
  *
  * The allowlist gate and the first-sign-in binding are pure functions in
  * `modules/staff-identity/auth-callbacks.ts`; this file is wiring over them, kept thin so the
  * decision logic is testable without constructing a NextAuth instance.
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  providers: isMembersEntraConfigured() ? [Zitadel, MicrosoftEntraID] : [Zitadel],
+  providers: isMembersEntraConfigured() ? [Zitadel, MicrosoftEntraID(membersEntraOptions())] : [Zitadel],
   session: { strategy: "jwt" },
   callbacks: {
     async signIn({ account, profile }) {
