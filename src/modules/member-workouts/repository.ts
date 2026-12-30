@@ -5,7 +5,7 @@ import type { Database } from "@/db/types";
 import type { Run } from "./domain/record";
 
 /**
- * A member's own workouts, read (§NNN): every query names whose they are, and the caller passes the account that is signed in —
+ * A member's own workouts, read (§1171): every query names whose they are, and the caller passes the account that is signed in —
  * there is no list of anybody else's, for a coach or for the team.
  */
 type Db<T extends Record<string, unknown>> = Database<T>;

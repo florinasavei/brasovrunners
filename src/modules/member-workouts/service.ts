@@ -9,7 +9,7 @@ import { isUuid } from "@/shared/ids";
 import { OWN_WORKOUTS_MAX, ownLogFieldsSchema, ownWorkoutFieldsSchema } from "./fields";
 
 /**
- * A member's own workouts, written (§NNN): by that account alone — every write names the owner in its condition, so somebody
+ * A member's own workouts, written (§1171): by that account alone — every write names the owner in its condition, so somebody
  * else's is «not found», never «not yours». Kept only while the privacy notice in force describes them (BR-REQ-053-01). No
  * audit row: the row is the person's own note about themselves.
  */

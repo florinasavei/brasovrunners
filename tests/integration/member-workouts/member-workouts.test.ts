@@ -13,7 +13,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-053-01, BR-REQ-060-01 (§NNN) — a member's own workouts: theirs alone, whoever else is signed in; kept only under a notice
+ * BR-REQ-053-01, BR-REQ-060-01 (§1171) — a member's own workouts: theirs alone, whoever else is signed in; kept only under a notice
  * that describes them and taken out whatever it says; on one week with their plans' and their races, and added up beside it.
  */
 const messages = { ro, en } as const;
@@ -69,7 +69,7 @@ const typed = (over: object = {}) => ({ day: monday, kind: "easy", title: "", st
 const kept = { noticeDescribes: true, now };
 const refusal = (code: string) => expect.objectContaining({ code });
 
-describe("a member's own workouts (§NNN)", () => {
+describe("a member's own workouts (§1171)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let ana: Member;

@@ -13,7 +13,7 @@ const UNSENT = "UNSENT";
 
 /**
  * `ActionForm`'s one promise — a refused save comes back with every box as typed (§315) — for a page outside the backoffice
- * (§NNN). `ActionForm` itself brings the staff's glyph table (§318), words read in the browser (§353) and a link to the
+ * (§1171). `ActionForm` itself brings the staff's glyph table (§318), words read in the browser (§353) and a link to the
  * staff's network page; this one says the server's sentence, names the boxes, and asks nothing. A press the phone had no
  * signal for is an answer too: React empties a form whose action ended, so what was typed is handed back with the reason.
  */

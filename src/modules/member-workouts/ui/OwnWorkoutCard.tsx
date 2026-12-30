@@ -11,7 +11,7 @@ import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 
 /**
- * A workout its owner put in (§NNN), drawn as a plan's. Still ahead, it asks «Cum a fost?» on the spot, the planned kilometres
+ * A workout its owner put in (§1171), drawn as a plan's. Still ahead, it asks «Cum a fost?» on the spot, the planned kilometres
  * already in the box; «Schimbă» opens all of it.
  */
 export default function OwnWorkoutCard({ workout, monday, locale, t }: { workout: MemberWorkout; monday: string; locale: Locale; t: TrainingWords }) {

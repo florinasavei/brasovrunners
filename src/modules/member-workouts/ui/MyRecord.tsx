@@ -13,7 +13,7 @@ import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import type { TrainingRecord } from "../domain/record";
 
 /**
- * «Evidența mea» (§NNN): the kilometres of this week, month and year, the last twelve weeks as a line — «Evoluția»'s own chart —
+ * «Evidența mea» (§1171): the kilometres of this week, month and year, the last twelve weeks as a line — «Evoluția»'s own chart —
  * and the same weeks in figures, each a way back to its days. Read by its owner alone.
  */
 export default function MyRecord({ record, locale, t }: { record: TrainingRecord; locale: Locale; t: TrainingWords }) {

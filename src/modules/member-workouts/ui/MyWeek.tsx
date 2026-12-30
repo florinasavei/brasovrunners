@@ -21,7 +21,7 @@ import OwnWorkoutCard from "./OwnWorkoutCard";
 export type OwnPlan = { plan: PlanCard; workouts: readonly TrainingWorkout[]; logs: ReadonlyMap<string, TrainingLog> };
 
 /**
- * «Săptămâna mea» (§NNN): the seven days, each with what its reader has on it — their races, their plans' workouts and the ones they
+ * «Săptămâna mea» (§1171): the seven days, each with what its reader has on it — their races, their plans' workouts and the ones they
  * put in themselves — and a way to put another on any of them. `mayAdd` is off while the notice in force does not describe their own.
  */
 export default function MyWeek({

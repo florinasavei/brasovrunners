@@ -40,7 +40,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 const ROW_SX = { display: "flex", flexWrap: "wrap", gap: 2 } as const;
 
 /**
- * A workout a member puts in for themselves (§NNN): `?day=` a new one, `?id=` one of theirs — anybody else's is a 404, as one that
+ * A workout a member puts in for themselves (§1171): `?day=` a new one, `?id=` one of theirs — anybody else's is a 404, as one that
  * never was. One pair of boxes says the kilometres and the time, planned or run by what the first question answers. 404 while the
  * privacy notice in force does not describe them (BR-REQ-053-01), but for one already kept, which can still be deleted.
  */

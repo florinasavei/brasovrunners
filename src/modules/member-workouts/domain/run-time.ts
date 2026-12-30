@@ -1,5 +1,5 @@
 /**
- * How long a run took, as a runner types it (§NNN): «55» is minutes, «1:45» hours and minutes, «54:32» minutes and seconds,
+ * How long a run took, as a runner types it (§1171): «55» is minutes, «1:45» hours and minutes, «54:32» minutes and seconds,
  * «1:45:10» all three. Of two numbers the first is hours up to 9 and minutes from 10 on: nobody writes a ten-hour run without
  * its seconds, and a watch says «54:32». Pure.
  */

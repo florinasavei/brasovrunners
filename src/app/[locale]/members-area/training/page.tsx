@@ -63,7 +63,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, m
 }
 
 /**
- * «Antrenamente» in the members' zone (§1162, §NNN): «Săptămâna mea» — their plans' workouts, their races and the workouts they
+ * «Antrenamente» in the members' zone (§1162, §1171): «Săptămâna mea» — their plans' workouts, their races and the workouts they
  * put in themselves, on one calendar — and «Evidența mea» beside it; then the plans this member is in and the ones they can take
  * — and the ones they left with words in them, ended or hidden since: only there can they delete them (§1167). Drawn only while the
  * privacy notice in force describes the plans (`parts.training`, BR-REQ-053-01); a workout of their own is taken only while it

@@ -259,7 +259,7 @@ export const TRAINING_PLANS_MERGE_FIELD = "trainingPlans";
 export const MEMBER_RACES_MERGE_FIELD = "memberRaces";
 
 /**
- * The privacy notice's marker for the workouts a member puts in for themselves (§NNN): «Săptămâna mea» of the members' zone, quoted,
+ * The privacy notice's marker for the workouts a member puts in for themselves (§1171): «Săptămâna mea» of the members' zone, quoted,
  * in section 5's paragraph that says what they write, that nobody else reads it, that it may be about their health, on their explicit
  * consent (art. 9(2)(a)), and its line in section 7. The same gate: none is kept before the notice in force names it in every
  * language (`describesMemberWorkouts`).
@@ -1052,7 +1052,7 @@ export function describesMemberRaces(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBER_RACES_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes the workouts a member puts in for themselves (§NNN): it names `{{memberWorkouts}}`. Pure. */
+/** Whether a privacy notice describes the workouts a member puts in for themselves (§1171): it names `{{memberWorkouts}}`. Pure. */
 export function describesMemberWorkouts(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBER_WORKOUTS_MERGE_FIELD);
 }

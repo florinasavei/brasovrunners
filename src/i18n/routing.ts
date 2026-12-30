@@ -212,7 +212,7 @@ export const routing = defineRouting({
     "/members-area/runs": { ro: "/zona-membri/alergari", en: "/members-area/runs" },
     /** The training plans (§1162): the member's, and the coaches' own tab. */
     "/members-area/training": { ro: "/zona-membri/antrenamente", en: "/members-area/training" },
-    /** A workout a member puts in for themselves (§NNN): `?day=` a new one, `?id=` one of theirs. */
+    /** A workout a member puts in for themselves (§1171): `?day=` a new one, `?id=` one of theirs. */
     "/members-area/training/own": { ro: "/zona-membri/antrenamente/al-meu", en: "/members-area/training/own" },
     "/members-area/training/[planId]": { ro: "/zona-membri/antrenamente/[planId]", en: "/members-area/training/[planId]" },
     /** The members' races and goals (§1162). */

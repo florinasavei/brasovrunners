@@ -331,7 +331,7 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       // The training plans (§1162): the member's.
       "/members-area/training",
       "/members-area/training/[planId]",
-      // A workout of the member's own (§NNN).
+      // A workout of the member's own (§1171).
       "/members-area/training/own",
       // The newsletter's two link pages (§445): the confirmation and the subscriber's own page.
       "/newsletter/confirm/[token]",

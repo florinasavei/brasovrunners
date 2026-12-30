@@ -3,7 +3,7 @@ import { RECORD_WEEKS, recordSince, trainingRecord } from "@/modules/member-work
 import { formatRunTime, parseRunTime, RUN_TIME_PATTERN } from "@/modules/member-workouts/domain/run-time";
 import { ownLogFieldsSchema, ownWorkoutFieldsSchema } from "@/modules/member-workouts/fields";
 
-/** BR-REQ-053-01 (§NNN) — a member's own workouts: how a run's time is typed, what the form accepts, and what «Evidența mea» adds up. */
+/** BR-REQ-053-01 (§1171) — a member's own workouts: how a run's time is typed, what the form accepts, and what «Evidența mea» adds up. */
 describe("a run's time as a runner types it", () => {
   it.each([
     ["55", 55 * 60],

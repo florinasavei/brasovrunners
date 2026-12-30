@@ -4,7 +4,7 @@ import { isDay } from "@/modules/training/domain/week";
 import { effortBox, kilometres, LOG_NOTE_MAX, LOG_OUTCOMES, stepsBox, WORKOUT_KINDS, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
 import { parseRunTime } from "./domain/run-time";
 
-/** What a member types for a workout of their own (§NNN). The page's boxes ask the same of the browser; this is what decides. */
+/** What a member types for a workout of their own (§1171). The page's boxes ask the same of the browser; this is what decides. */
 
 /** Fifteen years of a run a day, and a bound on what one account stores. */
 export const OWN_WORKOUTS_MAX = 5000;

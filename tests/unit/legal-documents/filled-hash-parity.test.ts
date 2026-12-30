@@ -55,7 +55,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§1167): section 12's sentence on what the members' zone shows: what the notice describes, and of others only what they chose to show.
   // And on purpose (§1167): section 5's paragraphs on the training plans and the members' races name the administrator who takes the words out
   // for the copy of their data a person asks for, and the shop's names whoever runs the shop beside the organizers.
-  // And on purpose (§NNN): a member's own workouts ({{memberWorkouts}}) — a paragraph in section 5, and how long in section 7.
+  // And on purpose (§1171): a member's own workouts ({{memberWorkouts}}) — a paragraph in section 5, and how long in section 7.
   PRIVACY_NOTICE: {
     ro: "28cc740b1df9f3fdaa3b94ee907fe39b7aeb318768253159f0ecc2130c661e6f",
     en: "dbef93e88525ae725ac54ec937b31730b55dd64826a7c0cb4d533e2b0d60fd53",

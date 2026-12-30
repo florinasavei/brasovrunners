@@ -18,7 +18,7 @@ export type LogStart = { outcome: LogOutcome | null; metres: number | null; effo
 
 /**
  * «Cum a fost?» (§1162): three answers, and — if they like — the kilometres, how hard it felt and a line for the coach, for
- * themselves while the plan has none or on a workout of their own (§NNN), which asks the time as well. Works with no script.
+ * themselves while the plan has none or on a workout of their own (§1171), which asks the time as well. Works with no script.
  */
 export default function LogForm({
   workoutId,

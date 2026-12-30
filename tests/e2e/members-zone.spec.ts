@@ -77,7 +77,7 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
     await expect(page.getByTestId("training-empty").or(page.getByTestId("training-plan")).first()).toBeVisible();
     await expectCurrentInRow(page);
-    // A workout of their own (§NNN): written as done, on its day and in «Evidența mea», then deleted — asked first.
+    // A workout of their own (§1171): written as done, on its day and in «Evidența mea», then deleted — asked first.
     const run = `Tura e2e ${test.info().project.name}`;
     await page.getByTestId("my-week").getByRole("link", { name: "Adaugă un antrenament", exact: true }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente\/al-meu\?day=/);

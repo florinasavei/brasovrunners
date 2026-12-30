@@ -14,7 +14,7 @@ import { env } from "@/shared/config/env";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
 
-/** A member's presses on the workouts they put in themselves (§NNN). Who presses is read from the session alone; the service asks again. */
+/** A member's presses on the workouts they put in themselves (§1171). Who presses is read from the session alone; the service asks again. */
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
   return typeof value === "string" ? value : "";

@@ -10,7 +10,7 @@ import { distanceWords, ranWords, type TrainingWords } from "../workout-words";
 import LogForm from "./LogForm";
 import WorkoutCard from "./WorkoutCard";
 
-/** What stands on a day, drawn the same on a plan's week and on «Săptămâna mea» (§1162, §NNN). */
+/** What stands on a day, drawn the same on a plan's week and on «Săptămâna mea» (§1162, §1171). */
 
 /** A race the member wrote in «Curse», on its day: theirs, read by nobody else here. */
 export type DayRace = { id: string; name: string; raceOn: string; metres: number | null };

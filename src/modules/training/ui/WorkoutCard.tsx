@@ -23,7 +23,7 @@ export const LOG_LOOK = {
 export type CardWorkout = Pick<TrainingWorkout, "id" | "kind" | "titleRo" | "titleEn" | "noteRo" | "noteEn" | "steps" | "plannedMetres" | "plannedSeconds">;
 
 /**
- * One workout of a plan (§1162), the same card for the member and for the coach — and for one a member put in themselves (§NNN):
+ * One workout of a plan (§1162), the same card for the member and for the coach — and for one a member put in themselves (§1171):
  * what kind, its name, how much it comes to, the band, the coach's words, and the steps in a fold. What each of them does with it
  * is `children`.
  */

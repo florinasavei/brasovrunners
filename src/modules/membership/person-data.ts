@@ -14,7 +14,7 @@ import { addDays } from "@/modules/training/domain/week";
  * What the site holds about somebody as a person with an account (§1167; art. 15 GDPR) — a part of «Toate datele unei
  * persoane» (§322): the account, whatever its role; a membership request still waiting (§1165); and all the members' zone keeps
  * of theirs — the plans they were in, what they wrote at each workout and the answer to it (§1162), the workouts they put in
- * themselves (§NNN), their races and goals (§1163), their shop orders (§683). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
+ * themselves (§1171), their races and goals (§1163), their shop orders (§683). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
  *
  * The accounts keep the address lowercased and never canonical, so each is read through the canonicalizer and matched on the
  * canonical form (AGENTS.md §10.4) — a club's few hundred rows, for a request that is rare. The caller has asserted the reader.

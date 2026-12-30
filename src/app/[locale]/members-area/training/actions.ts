@@ -61,7 +61,7 @@ async function coachOrNothing(locale: Locale) {
 type Screen = { at: "plan"; planId: string; week?: number; anchor?: string } | { at: "plans"; monday?: string; anchor?: string } | { at: "coachPlan"; planId: string; week?: number; anchor?: string } | { at: "coach" };
 
 function back(locale: Locale, screen: Screen, outcome: TrainingOutcome): never {
-  // A plan's page counts its weeks, «Săptămâna mea» is named by its Monday (§NNN).
+  // A plan's page counts its weeks, «Săptămâna mea» is named by its Monday (§1171).
   const week = "monday" in screen && screen.monday ? { week: screen.monday } : "week" in screen && screen.week !== undefined && screen.week >= 0 ? { week: String(screen.week + 1) } : {};
   const query = { training: outcome, ...week };
   const path =

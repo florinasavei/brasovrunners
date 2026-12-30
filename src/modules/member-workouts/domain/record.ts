@@ -1,7 +1,7 @@
 import { addDays, mondayOf } from "@/modules/training/domain/week";
 
 /**
- * «Evidența mea» (§NNN): the kilometres somebody ran — in the workouts they put in themselves and in their plans' — by the week,
+ * «Evidența mea» (§1171): the kilometres somebody ran — in the workouts they put in themselves and in their plans' — by the week,
  * the month and the year of a day. A workout with no distance (strength, a run nobody measured) is counted, at nothing. Pure.
  */
 export type Run = { day: string; metres: number };

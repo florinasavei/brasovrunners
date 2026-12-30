@@ -20,7 +20,7 @@ export function timeWords(seconds: number): string {
   return minutes === 0 ? `${Math.floor(whole / 3600)} h` : `${Math.floor(whole / 3600)} h ${minutes} min`;
 }
 
-/** «8,2 km · 45 min · 5:29/km · Ușor» (§NNN): what was run, the pace reckoned from it; null when nothing was measured. */
+/** «8,2 km · 45 min · 5:29/km · Ușor» (§1171): what was run, the pace reckoned from it; null when nothing was measured. */
 export function ranWords({ metres, seconds = null, effort }: { metres: number | null; seconds?: number | null; effort: number | null }, locale: string, t: TrainingWords): string | null {
   const parts = [
     ...(metres ? [distanceWords(metres, locale)] : []),

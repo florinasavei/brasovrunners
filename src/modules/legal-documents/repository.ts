@@ -399,7 +399,7 @@ export async function noticeDescribesMemberRaces<T extends Record<string, unknow
   return notices.every((notice) => notice !== undefined && describesMemberRaces(notice.body));
 }
 
-/** The same for the workouts a member puts in for themselves (§NNN, `describesMemberWorkouts`): the week that takes them, and every save. */
+/** The same for the workouts a member puts in for themselves (§1171, `describesMemberWorkouts`): the week that takes them, and every save. */
 export async function noticeDescribesMemberWorkouts<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesMemberWorkouts(notice.body));

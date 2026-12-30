@@ -148,7 +148,7 @@ export async function resetTables(db: TestDatabase): Promise<void> {
   await db.delete(memberTiers);
   // The members' races (§1162): they reference an event and a staff row, both cascading or let go; named like the rest.
   await db.delete(memberRaces);
-  // …and the workouts they put in themselves (§NNN), a staff row's own.
+  // …and the workouts they put in themselves (§1171), a staff row's own.
   await db.delete(memberWorkouts);
   // The training plans (§1162): the plan outlives its coach's account (SET NULL), so nothing goes with the staff by itself.
   await db.delete(trainingLogs);

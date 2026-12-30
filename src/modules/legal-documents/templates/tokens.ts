@@ -370,7 +370,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: MEMBER_RACES_MERGE_FIELD,
     example: inBoth((locale) => memberRacesClause(locale)),
   },
-  // The same for the workouts a member puts in for themselves (§NNN): the week's heading, and the switch for keeping one.
+  // The same for the workouts a member puts in for themselves (§1171): the week's heading, and the switch for keeping one.
   {
     token: `{{${MEMBER_WORKOUTS_MERGE_FIELD}}}`,
     messageKey: MEMBER_WORKOUTS_MERGE_FIELD,

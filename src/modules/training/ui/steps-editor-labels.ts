@@ -2,7 +2,7 @@ import { STEP_KINDS } from "../domain/workout";
 import type { TrainingWords } from "../workout-words";
 import type { StepsEditorLabels } from "./WorkoutStepsEditor";
 
-/** The steps editor's words, read on the server and handed to the island as strings: the coach's form and a member's own (§NNN). */
+/** The steps editor's words, read on the server and handed to the island as strings: the coach's form and a member's own (§1171). */
 export function stepsEditorLabels(t: TrainingWords): StepsEditorLabels {
   return {
     kind: t("editor.kind"),

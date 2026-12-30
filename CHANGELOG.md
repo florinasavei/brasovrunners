@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.29-2026-12-31
+
+- **«Săptămâna mea» and «Evidența mea» in the members' zone** — a member puts in their own workouts, done or still to be done, on one week with their plans and their races, and sees their kilometres by week, month and year; theirs alone. It opens once the privacy notice in force describes it. §1171.
 ## BR-V6.28-2026-12-30
 
 - **A sign-in that does not go through stays on the club's page, in the reader's language** — where Auth.js showed «Access Denied» in English; somebody on the club's team who signs in as a member is told so and gets the team's button, also on the members' sign-in from the start. §1170.

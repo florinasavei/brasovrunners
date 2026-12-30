@@ -3,7 +3,7 @@ import { check, date, index, integer, jsonb, pgTable, text, timestamp, uuid } fr
 import { staffUsers } from "./staff-users";
 
 /**
- * The workouts a member puts in for themselves (§NNN; the owner, 2026-12-30: «trebuie să-mi pot pune și singur antrenamente… și
+ * The workouts a member puts in for themselves (§1171; the owner, 2026-12-30: «trebuie să-mi pot pune și singur antrenamente… și
  * să-mi fac tracking»): one row from the plan to the run — what they mean to do, then how it went. Apart from the coaches' plans
  * (`training.ts`) on purpose: no coach, no other member and no colleague has a query that reads this table, so theirs alone is
  * the shape of the data and not a condition somebody may forget. It can say something about their health; gone with the account.
