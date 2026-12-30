@@ -50,10 +50,11 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§NNN): the members' training plans ({{trainingPlans}}) — what a coach reads of who joined, a paragraph in
   // section 5 — and how long in section 7.
   // And on purpose (§NNN): the members' races ({{memberRaces}}) — who sees one once it is ticked, in section 5, and how long, in section 7.
+  // And on purpose (§NNN): a request to become a member ({{membershipRequests}}) — a paragraph in section 12.
   PRIVACY_NOTICE: {
-    ro: "4b090f923cef2477b0dd8ae0ee1c22b262fb0cd7c925ef1949b5cb3af86eecb5",
-    en: "4993bcb6e11444ee946af5a782c4f1d706b673a3158b48030afe8851eaf7a3fe",
-    both: "c2101ee25be120bed77c7458489881bff498b13fa40db3c0b632fef8d1ffbc3e",
+    ro: "36a485474e09355087f768d696eac89fc2e187d0195424a730e99ccc45fa73d1",
+    en: "6821836479961fdbbdcdf87d9582a197fb5f2c35c52aea4c6d62bd1bc1a126ca",
+    both: "a45646cf554ebe0d28419960a6ec4a1e7aef406ade378b336a9a5825c9875ca7",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

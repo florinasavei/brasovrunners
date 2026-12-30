@@ -45,6 +45,7 @@ vi.mock("@/modules/content/member-tiers/repository", async (importOriginal) => (
   ...(await importOriginal<typeof import("@/modules/content/member-tiers/repository")>()),
   listAllMemberTiers: async () => [],
 }));
+vi.mock("@/modules/membership/repository", () => ({ listRequests: async () => [] }));
 vi.mock("@/modules/staff-identity/zitadel-users", () => ({ isZitadelInviteConfigured: () => false }));
 vi.mock("@/modules/diagnostics/invite-key", () => ({
   checkInviteKey: async () => ({ kind: "inapplicable" }),

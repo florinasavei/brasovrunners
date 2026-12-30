@@ -55,6 +55,9 @@ export const EMAIL_AUDIENCE = {
   NEWSLETTER: "public",
   NEW_EVENT_ALERT: "public",
   MEMBER_INVITATION: "staff",
+  // The answer to a membership request (§NNN): to the person who asked, as a member's invitation.
+  MEMBERSHIP_APPROVED: "staff",
+  MEMBERSHIP_DECLINED: "staff",
   DECLARATION_HOLD_EXPIRED: "participant",
   LEGAL_TEMPLATES_CHANGED: "staff",
   EVENT_INVITATION: "public",
@@ -137,7 +140,7 @@ export function recipientRoleOf(messageType: EmailMessageType, clubCopy: boolean
  * message, a road's notice). «Emailuri azi» counts the first as the person's (the design «telling the owner about
  * every email a staff press sends», Critic correction 5), and the toast after a press tells the second as the club's.
  */
-export const STAFF_PERSON_TYPES: ReadonlySet<EmailMessageType> = new Set(["STAFF_INVITATION", "MEMBER_INVITATION", "SHOP_ORDER_PLACED", "SHOP_ORDER_PAID"]);
+export const STAFF_PERSON_TYPES: ReadonlySet<EmailMessageType> = new Set(["STAFF_INVITATION", "MEMBER_INVITATION", "MEMBERSHIP_APPROVED", "MEMBERSHIP_DECLINED", "SHOP_ORDER_PLACED", "SHOP_ORDER_PAID"]);
 
 /**
  * Whether a row goes to the club's own side rather than to a person (the toast after a press, Critic correction 4

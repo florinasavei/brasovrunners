@@ -93,6 +93,7 @@ const PER_REQUEST: Record<string, string> = {
   "src/app/[locale]/contact/page.tsx": "the form's render time is the bot check's clock (§149), the flash toast (§427) and ?sent/?error",
   "src/app/[locale]/contact/feedback/page.tsx": "«Spune-ne ceva»'s wizard: the draft cookie, the render time the timing check reads, ?tip/?sent/?error (§676)",
   "src/app/[locale]/members/page.tsx": "the sign-in button reads the session (§524)",
+  "src/app/[locale]/members-area/join/page.tsx": "a membership request: the session says whose, never cached (§NNN)",
   "src/app/[locale]/members-area/page.tsx": "the members' zone, which opens on «Alergări», reads the session and sends a stranger to the sign-in (§524, §715, AGENTS.md §14.5)",
   "src/app/[locale]/members-area/codes/page.tsx": "the zone's «Coduri de reducere» tab: the same door as the zone, per request (§715)",
   "src/app/[locale]/members-area/runs/page.tsx": "the runs' old address: a permanent redirect to the zone, reading its query (§715)",

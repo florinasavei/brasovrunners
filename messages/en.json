@@ -2576,7 +2576,7 @@
       "inviteStaffTitle": "Add the person to the team?",
       "inviteStaffBody": "They receive the sign-in invitation by email, with the chosen role, and can enter as soon as they set a password: the backoffice, or — as a Member — only the members' area on the site.",
       "memberTierTitle": "Change the level?",
-      "memberTierBody": "{name}'s level changes; from the next page they open, the member sees the matching discount codes. The level is not shown to them.",
+      "memberTierBody": "{name}'s level changes; from the next page they open, the member sees the new level and the discount codes that go with it.",
       "changeRoleTitle": "Change the role?",
       "changeRoleBody": "{name} gets the chosen role from the next page they open.",
       "approvePlatformTitle": "Approve the missing templates ({count} of {total})?",
@@ -4263,7 +4263,8 @@
       "membersLead": "Sign in with the address the club made your member account for.",
       "membersCodeLead": "Sign in with the address the club made your member account for: you get a one-time code by email, no password. The first time, you create your account with that same address.",
       "membersElsewhere": "A club member? Members sign in on their own page.",
-      "membersElsewhereAction": "Members' sign-in"
+      "membersElsewhereAction": "Members' sign-in",
+      "noAccountYet": "Not a member yet?"
     },
     "staff": {
       "title": "Staff",
@@ -4338,7 +4339,7 @@
       "memberTierSave": "Save the level",
       "memberTierSaving": "Saving the level…",
       "memberTierBulkHelp": "The level of the members added now. Anyone who was a member already keeps their level.",
-      "memberTierInviteHelp": "The level of the member added now; you can change it any time on their row. It is not shown to them.",
+      "memberTierInviteHelp": "The level of the member added now; you can change it at any time on their row.",
       "memberTierHiddenOption": "{name} (hidden)",
       "membersTitle": "Add several members",
       "membersAside": "one address per row, the Member role",
@@ -4386,6 +4387,20 @@
         "accepted": "Accepted — version {version}, {date}, as “{name}”",
         "notAccepted": "Not accepted",
         "notRequired": "Not required"
+      },
+      "requests": {
+        "title": "Membership requests",
+        "sentOn": "Sent {day}",
+        "asked": "Asked for the level: {tier}",
+        "askedNone": "Leaves the level to the club",
+        "approve": "Approve",
+        "approving": "Approving…",
+        "approveTitle": "Approve the request?",
+        "approveBody": "{name} becomes a member and can open the members' area, with the level chosen here.",
+        "decline": "Decline",
+        "declining": "Declining…",
+        "declineTitle": "Decline the request?",
+        "declineBody": "{name}'s request is deleted for good. They can send another."
       }
     },
     "queue": {
@@ -4624,6 +4639,7 @@
         "membersShop": "Privacy notice only: the section name “The club's shop”, in quotes. With it in the notice in force, the members' area shows the shop and takes orders",
         "trainingPlans": "Privacy notice only: the section name “Training”, in quotes. With it in the notice in force, the members' area shows the training plans",
         "memberRaces": "Privacy notice only: the section name “Races”, in quotes. With it in the notice in force, the members' area shows «Races»; without it the tab is not there.",
+        "membershipRequests": "Privacy notice only: the title of the page “I want to be a member”, in quotes. With it in the notice in force, anyone may ask to become a member and each member sees their level; without it, neither.",
         "volunteers": "Privacy notice only: the form's name “I want to volunteer”, in quotes. With it in the notice in force, an event that takes volunteers shows its form and keeps the offers",
         "volunteerAgreement": "Privacy notice only: the title “Volunteer agreement”, in quotes. Without it in the notice in force, the volunteers' form, the agreement's link and “Signed on paper” are off",
         "volunteer": "In the volunteer agreement only: the volunteer's name, as on the event's list",
@@ -5193,6 +5209,18 @@
             "Superadministrator adds the technical settings; only another Superadministrator can give this role.",
             "“Add” emails them the club's invitation. With the invitation key set (ZITADEL_MANAGEMENT_PAT on both apps in Azure), it also creates their Zitadel account, with a password link.",
             "They open {baseUrl}/admin, sign in through Zitadel, done. “Access Denied” means an unverified email or a different address from the invited one."
+          ]
+        },
+        "membershipRequests": {
+          "title": "Answer the membership requests",
+          "todo": {
+            "one": "{count} membership request waits for an answer.",
+            "few": "{count} membership requests wait for an answer.",
+            "other": "{count} membership requests wait for an answer."
+          },
+          "how": [
+            "Open “Team”: the requests are at the top, the oldest first.",
+            "Press “Approve” or “Decline”. The person gets the answer by email."
           ]
         },
         "inviteKey": {
@@ -8437,6 +8465,8 @@
         "NEWSLETTER": "Newsletter",
         "NEW_EVENT_ALERT": "Announcement: a new event on the calendar",
         "MEMBER_INVITATION": "The member invitation",
+        "MEMBERSHIP_APPROVED": "Membership request approved",
+        "MEMBERSHIP_DECLINED": "Membership request declined",
         "DECLARATION_HOLD_EXPIRED": "The held place expired",
         "LEGAL_TEMPLATES_CHANGED": "The legal templates changed",
         "UNREACHABLE_WINDOW_OPENED": "The site's name does not resolve",
@@ -8518,6 +8548,8 @@
         "NEWSLETTER": "Only when an organizer sends a newsletter from the backoffice, to the chosen topic's subscribers. It leaves after every other email, from what is left of the allowance.",
         "NEW_EVENT_ALERT": "Once for each new event published (never the weekly run), to those subscribed to new events and to its topics.",
         "MEMBER_INVITATION": "When an administrator adds somebody on Echipa with the role Membru, and on \"Resend the invitation\" until their first sign-in. No token: the button leads to the sign-in, then to the members' area.",
+        "MEMBERSHIP_APPROVED": "When an administrator presses “Approve” on a membership request, on Team. No token: the button leads to the sign-in, then to the members' area.",
+        "MEMBERSHIP_DECLINED": "When an administrator presses “Decline” on a membership request, on Team. No token: the button leads to the contact page.",
         "DECLARATION_HOLD_EXPIRED": "When somebody who did not sign the declaration in time loses the place to somebody who wanted it. Once per place lost, with what they can still do. Not after the start or for a cancelled event.",
         "LEGAL_TEMPLATES_CHANGED": "One email a day at most, after {digestHour}, with every legal template that changed, to every Administrator and Superadministrator. No token: the button leads to «New version».",
         "UNREACHABLE_WINDOW_OPENED": "When the scheduled jobs, reached by another address, find twice, ten minutes apart, that the site's name no longer resolves: once per outage, to every Administrator and Superadministrator. No button.",
@@ -8571,6 +8603,8 @@
         "NEWSLETTER": "only when an organizer sends a newsletter",
         "NEW_EVENT_ALERT": "automatically, when a new event is published",
         "MEMBER_INVITATION": "when a member is added",
+        "MEMBERSHIP_APPROVED": "when you approve the request",
+        "MEMBERSHIP_DECLINED": "when you decline the request",
         "DECLARATION_HOLD_EXPIRED": "when an unsigned place goes to somebody else",
         "LEGAL_TEMPLATES_CHANGED": "daily, if a legal template changed",
         "UNREACHABLE_WINDOW_OPENED": "when the site's name does not resolve",
@@ -8850,6 +8884,8 @@
           "newsletter": "Send the newsletter",
           "staffInvite": "Add to the team",
           "membersInvite": "Add the members",
+          "membershipApprove": "Approve the membership request",
+          "membershipDecline": "Decline the membership request",
           "staffReinvite": "Resend the team invitation",
           "shopPaid": "Mark the order paid",
           "shopOrderForMember": "An order for a member"
@@ -12691,8 +12727,8 @@
           "few": "{count} levels",
           "other": "{count} levels"
         },
-        "intro": "A level decides which discount codes a member sees; members do not see their level.",
-        "introMore": "The level is your own label: only administrators see it. Give it to each member on “Team”, then choose on each code who it is for. It changes nothing a person may do on the site.",
+        "intro": "A level decides which discount codes a member sees. Each member sees only their own level.",
+        "introMore": "Whoever asks to become a member picks from the levels here; you can change it when you approve or at any time, on “Team”. A level does not change what a person can do on the site.",
         "empty": "You have no level yet. Until then, a member sees only the discount codes that are for everyone.",
         "rowsIntro": "Change what you like on any number of levels, then press “Save all levels” once. The order is the one in “Position”; “Add a level”, at the end, adds one.",
         "addIntro": "Write both names, then press “Save all levels”.",
@@ -16889,7 +16925,10 @@
       "raffleUnchanged": "It was already so; nothing to change.",
       "raffleConfirmed": "Confirmed for the raffle: the number goes into the draw.",
       "raffleConfirmedSignedUp": "Confirmed and signed up for the raffle: the number goes into the draw.",
-      "raffleConfirmedAlready": "Already taking part in the raffle; nothing to change."
+      "raffleConfirmedAlready": "Already taking part in the raffle; nothing to change.",
+      "membershipApproved": "The request was approved.",
+      "membershipAlreadyThere": "They already had an account. The request was deleted.",
+      "membershipDeclined": "The request was declined and deleted."
     },
     "mail": {
       "now": "Leaving now{road}: {what}.",
@@ -17453,7 +17492,10 @@
         "VALIDATION_ERROR": "Check the variant, the quantity (1–5) and the note (at most 300 characters).",
         "FORBIDDEN": "Your account cannot do this."
       }
-    }
+    },
+    "yourTier": "Your level: {tier}",
+    "ask": "I want to be a member",
+    "askHelp": "No account? Send a request and the club answers you by email."
   },
   "HomeSections": {
     "steps": {
@@ -17660,6 +17702,39 @@
       "wrong": "Not saved: check the name, the day, the link and the time.",
       "tooMany": "You already have 60 races. Delete an old one and try again.",
       "gone": "That race is no longer here."
+    }
+  },
+  "Membership": {
+    "title": "I want to be a member",
+    "intro": "You send a request; one of the club's administrators reads it and answers you by email.",
+    "signInHelp": "First you confirm your address: sign in with a code sent by email or with your Google account. You do not need a new password.",
+    "signIn": "Continue",
+    "formTitle": "Your request",
+    "signedInAs": "You signed in with {email}. The answer comes to this address.",
+    "name": "Your name",
+    "tier": "The level you would like",
+    "tierNone": "Let the club choose",
+    "about": "A few words about you (optional)",
+    "aboutHelp": "For example, which runs you joined us for. Do not write anything about your health.",
+    "send": "Send the request",
+    "sending": "Sending…",
+    "privacy": "What we do with your data is in the <link>privacy notice</link>.",
+    "waitingTitle": "We have your request",
+    "waitingBody": "Sent {day}. We will write to {email} when the club decides.",
+    "waitingTier": "The level you would like: {tier}",
+    "edit": "Change the request",
+    "save": "Save",
+    "saving": "Saving…",
+    "withdrawFold": "Withdraw the request",
+    "withdrawHelp": "The request is deleted for good. You can send another at any time.",
+    "withdraw": "Delete the request",
+    "withdrawing": "Deleting…",
+    "outcome": {
+      "sent": "We received your request.",
+      "saved": "Your changes are saved.",
+      "withdrawn": "Your request is deleted.",
+      "wrong": "Check your name and the level; the text can have at most 500 characters.",
+      "closed": "The request cannot be sent right now. Write to us from the contact page."
     }
   },
   "Training": {

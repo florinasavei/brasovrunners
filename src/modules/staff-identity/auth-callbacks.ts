@@ -1,6 +1,6 @@
 import type { Database } from "@/db/types";
 import { isBackofficeRole } from "./domain/roles";
-import { findStaffUserByEmail, findStaffUserByZitadelSubject, recordFirstSignIn } from "./repository";
+import { findStaffUserByEmail, findStaffUserByZitadelSubject, normalizeStaffEmail, recordFirstSignIn } from "./repository";
 
 /**
  * The allowlist gate and the first-sign-in binding (AGENTS.md §13.1, DECISIONS.md §26).
@@ -90,10 +90,12 @@ export async function resolveZitadelSignIn<T extends Record<string, unknown>>(
 export async function resolveEntraMemberSignIn<T extends Record<string, unknown>>(
   db: Database<T>,
   profile: { email: string | null },
+  /** §NNN: whether an address with no row may come in to ask for membership (`membershipRequestsOpen`). It opens the request page alone. */
+  options: { requestsOpen?: boolean } = {},
 ): Promise<boolean> {
   if (!profile.email) return refuse("NO_EMAIL_CLAIM");
   const member = await findStaffUserByEmail(db, profile.email);
-  if (!member) return refuse("NOT_INVITED");
+  if (!member) return options.requestsOpen ? true : refuse("NOT_INVITED");
   if (isBackofficeRole(member.role)) return refuse("TEAM_SIGNS_IN_AT_ZITADEL");
   return true;
 }
@@ -120,7 +122,15 @@ export async function resolveStaffUserId<T extends Record<string, unknown>>(
 }
 
 /** What this application keeps in Auth.js's token: the account's id and, since §1026, the moment the session was signed in. */
-export type StaffTokenClaims = { staffUserId?: string; signedInAt?: number; door?: SignInDoor };
+export type StaffTokenClaims = {
+  staffUserId?: string;
+  signedInAt?: number;
+  door?: SignInDoor;
+  /** Somebody signed in at Entra whom no row names (§NNN): the address the sign-in proved. An identity, never an access. */
+  applicantEmail?: string;
+  /** The name their provider gave, for the request's first box; they may change it there. */
+  applicantName?: string;
+};
 
 /** Which provider signed the session in (§NNN): the backoffice opens to Zitadel's alone (`getCurrentStaffUser`). */
 export type SignInDoor = "zitadel" | "entra";
@@ -136,12 +146,16 @@ export type SignInDoor = "zitadel" | "entra";
 export async function staffTokenAt<T extends Record<string, unknown>, Token extends StaffTokenClaims>(
   db: Database<T>,
   token: Token,
-  signIn: { subject: string | null; email: string | null } | null,
+  signIn: { subject: string | null; email: string | null; name?: string | null } | null,
   now: Date,
 ): Promise<Token> {
   if (!signIn) return token;
   const staffUserId = await resolveStaffUserId(db, signIn);
   // The door, written at the sign-in like the moment (§NNN): an Entra account comes with no subject.
   const door: SignInDoor = signIn.subject === null ? "entra" : "zitadel";
-  return { ...token, ...(staffUserId ? { staffUserId } : {}), signedInAt: now.getTime(), door };
+  const applicant =
+    door === "entra" && !staffUserId && signIn.email
+      ? { applicantEmail: normalizeStaffEmail(signIn.email), ...(signIn.name?.trim() ? { applicantName: signIn.name.trim().slice(0, 200) } : {}) }
+      : {};
+  return { ...token, ...(staffUserId ? { staffUserId } : {}), ...applicant, signedInAt: now.getTime(), door };
 }

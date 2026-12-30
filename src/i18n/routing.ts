@@ -199,6 +199,8 @@ export const routing = defineRouting({
      * publicly cached) while the benefits stay a page a search engine may read.
      */
     "/members": { ro: "/membri", en: "/members" },
+    /** «Vreau să fiu membru» (§NNN). */
+    "/members-area/join": { ro: "/zona-membri/cerere", en: "/members-area/join" },
     "/members-area": { ro: "/zona-membri", en: "/members-area" },
     /**
      * The zone's other tabs (§715, amended: the zone opens on «Alergări»): «Alergări» is the zone's own address — the zone opens on the runs — and the

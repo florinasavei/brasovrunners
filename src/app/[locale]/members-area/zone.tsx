@@ -18,13 +18,15 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { canCoach, canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
-import { getCurrentAccount } from "@/modules/staff-identity/session";
+import { getCurrentAccount, getCurrentApplicant } from "@/modules/staff-identity/session";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
+import { findMemberTier, type TierView, tierViewOf } from "@/modules/content/member-tiers/repository";
+import TierBadge from "@/modules/content/member-tiers/ui/TierBadge";
 import { readMembersZone } from "@/modules/content/members/page-settings";
 import type { RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { memberHasOrders } from "@/modules/content/shop/repository";
-import { noticeDescribesMemberRaces, noticeDescribesMembersShop, noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
+import { noticeDescribesMemberRaces, noticeDescribesMembershipRequests, noticeDescribesMembersShop, noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
 import { env } from "@/shared/config/env";
 import SubNav from "@/shared/ui/SubNav";
 import SubmitButton from "@/shared/ui/SubmitButton";
@@ -81,6 +83,8 @@ export async function openZone(rawLocale: string): Promise<{ locale: Locale; acc
     if (!isDatabaseAwayError(error)) throw error;
     return { locale, resting: <Resting locale={locale} /> };
   }
+  // Signed in, and not a member yet (§NNN): their request is the one page they have.
+  if (!account && (await getCurrentApplicant())) redirect(getPathname({ locale, href: "/members-area/join" }));
   if (!account) redirect(getPathname({ locale, href: { pathname: "/sign-in", query: { to: "members" } } }));
   if (!canOpenMembersZone(account.role)) notFound();
   return { locale, account };
@@ -136,17 +140,30 @@ async function describedTabShown(describes: typeof noticeDescribesTrainingPlans,
   }
 }
 
-/** What the frame shows around a part: the club's words above the tabs and whether «Magazin» is one of them. The member's level is not here: only the staff see it (§817). */
-export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean; races: boolean };
+/** The member's own level in their language (§NNN), or null: none given, or the notice in force does not say yet that they see it. */
+async function ownTier(tierId: string | null, locale: Locale, now: Date): Promise<TierView | null> {
+  if (tierId === null || !(await describedTabShown(noticeDescribesMembershipRequests, now))) return null;
+  try {
+    const tier = await findMemberTier(getDb(), tierId);
+    return tier ? tierViewOf(tier, locale) : null;
+  } catch (error) {
+    unstable_rethrow(error);
+    if (!isDatabaseAwayError(error)) throw error;
+    return null;
+  }
+}
+
+/** What the frame shows around a part: the club's words above the tabs and whether «Magazin» is one of them. `tier` is the member's own level (§NNN, amending §817), theirs alone and only once the notice in force says they see it. */
+export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean; races: boolean; tier?: TierView | null };
 
 /**
  * Read once per page, by the page, because the frame is drawn synchronously: the club's words for
  * its members (every tab shows them) and the tab list. The shop's own page passes `shop`: it reads
  * what decides the tab itself, in the same round as these (§715), so the frame does not ask twice.
  */
-export async function frameParts(account: Pick<Account, "id">, locale: Locale, now: Date, shop?: boolean): Promise<FrameParts> {
-  const [words, shown, training, races] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), describedTabShown(noticeDescribesTrainingPlans, now), describedTabShown(noticeDescribesMemberRaces, now)]);
-  return { words, shop: shown, training, races };
+export async function frameParts(account: Pick<Account, "id" | "memberTierId">, locale: Locale, now: Date, shop?: boolean): Promise<FrameParts> {
+  const [words, shown, training, races, tier] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), describedTabShown(noticeDescribesTrainingPlans, now), describedTabShown(noticeDescribesMemberRaces, now), ownTier(account.memberTierId, locale, now)]);
+  return { words, shop: shown, training, races, tier };
 }
 
 /** The zone's title, the greeting, the club's words, the tabs, then the part, then the sign-out. */
@@ -176,6 +193,11 @@ export default function ZoneFrame({
       <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }} data-testid="members-greeting">
         {t("zoneGreeting", { name: account.displayName })}
       </Typography>
+      {parts.tier && (
+        <Box sx={{ mb: 1.5 }}>
+          <TierBadge tier={{ ...parts.tier, name: t("yourTier", { tier: parts.tier.name }) }} testId="members-own-tier" />
+        </Box>
+      )}
       {parts.words !== "away" && parts.words && (
         // The club's words, through the renderer's allowlist, never markup the club did not type (§11.3).
         <Box sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 }, "& > :last-child": { mb: 0 } }} data-testid="members-zone">

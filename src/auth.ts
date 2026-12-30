@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import Zitadel from "next-auth/providers/zitadel";
 import { getDb } from "@/db/client";
+import { membershipRequestsOpen } from "@/modules/membership/gate";
 import { resolveEntraMemberSignIn, resolveZitadelSignIn, staffTokenAt } from "@/modules/staff-identity/auth-callbacks";
 import { ENTRA_PROVIDER_ID, isMembersEntraConfigured, membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
 
@@ -35,7 +36,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (account.provider === ENTRA_PROVIDER_ID) {
         // Never a door the approved notice does not name: until it does, Entra admits nobody.
         if (!(await membersSignInByEntra(db, now))) return false;
-        return resolveEntraMemberSignIn(db, { email });
+        // An address nobody added comes in only to ask for membership, while requests are open (§NNN).
+        return resolveEntraMemberSignIn(db, { email }, { requestsOpen: await membershipRequestsOpen(db, now) });
       }
 
       if (account.provider !== "zitadel") return false;
@@ -58,7 +60,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         account?.provider === "zitadel" && account.providerAccountId
           ? { subject: account.providerAccountId, email }
           : account?.provider === ENTRA_PROVIDER_ID
-            ? { subject: null, email }
+            ? { subject: null, email, name: typeof profile?.name === "string" ? profile.name : null }
             : null;
       return staffTokenAt(getDb(), token, signIn, new Date());
     },
@@ -74,6 +76,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // Which door (§NNN): the backoffice refuses an Entra session (`getCurrentStaffUser`).
       if (token.door === "entra" || token.door === "zitadel") {
         session.door = token.door;
+      }
+      // Somebody who came in only to ask for membership (§NNN): who they are, read by `getCurrentApplicant` alone.
+      if (typeof token.applicantEmail === "string") {
+        session.applicant = { email: token.applicantEmail, name: typeof token.applicantName === "string" ? token.applicantName : "" };
       }
       return session;
     },

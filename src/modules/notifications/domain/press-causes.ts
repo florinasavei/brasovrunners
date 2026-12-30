@@ -98,6 +98,9 @@ export const PRESS_CAUSES = {
   "club.staffInvite": ["STAFF_INVITATION", "MEMBER_INVITATION"],
   "club.membersInvite": ["MEMBER_INVITATION"],
   "club.staffReinvite": ["STAFF_INVITATION", "MEMBER_INVITATION"],
+  // «Aprobă» and «Respinge» on a membership request (§NNN).
+  "club.membershipApprove": ["MEMBERSHIP_APPROVED"],
+  "club.membershipDecline": ["MEMBERSHIP_DECLINED"],
   "club.shopPaid": ["SHOP_ORDER_PAID"],
   "club.shopOrderForMember": ["SHOP_ORDER_PLACED", "SHOP_ORDER_PAID"],
 

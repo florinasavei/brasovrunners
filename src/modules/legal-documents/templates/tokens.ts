@@ -26,6 +26,7 @@ import {
   MEMBERS_SHOP_MERGE_FIELD,
   TRAINING_PLANS_MERGE_FIELD,
   MEMBER_RACES_MERGE_FIELD,
+  MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
   VOLUNTEER_MINORS_NOTICE_MERGE_FIELD,
@@ -61,6 +62,7 @@ import { eventInvitationsClause } from "@/modules/registrations/invitation-words
 import { feedbackFormsClause, feedbackFormsNamedClause, feedbackSafetyGmailClause, relayQueueClause } from "@/modules/feedback/notice-words";
 import { membersShopClause } from "@/modules/content/shop/notice-words";
 import { memberRacesClause } from "@/modules/member-races/notice-words";
+import { membershipRequestsClause } from "@/modules/membership/notice-words";
 import { trainingPlansClause } from "@/modules/training/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
 import { EVERY_RAFFLE_GROUP, raffleClause, raffleGroupsPhrase } from "@/modules/volunteers/raffle-words";
@@ -364,6 +366,12 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${MEMBER_RACES_MERGE_FIELD}}}`,
     messageKey: MEMBER_RACES_MERGE_FIELD,
     example: inBoth((locale) => memberRacesClause(locale)),
+  },
+  // …and for a membership request (§NNN): the request page's title, and the switch for asking and for the member's own level.
+  {
+    token: `{{${MEMBERSHIP_REQUESTS_MERGE_FIELD}}}`,
+    messageKey: MEMBERSHIP_REQUESTS_MERGE_FIELD,
+    example: inBoth((locale) => membershipRequestsClause(locale)),
   },
   // The privacy notice's marker for the event volunteers (§754): the public form's name, and the switch —
   // an event page offers «Vreau să fiu voluntar», and a sign-up is kept, only while it is named (`describesVolunteers`).

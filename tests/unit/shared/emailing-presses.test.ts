@@ -34,6 +34,7 @@ const VOLUNTEER_PLAN = "src/app/[locale]/admin/events/[id]/plan-voluntari/action
 const MESSAGES = "src/app/[locale]/admin/events/[id]/mesaje/actions.ts";
 const IMPORT = "src/app/[locale]/admin/events/import/actions.ts";
 const NEWSLETTER = "src/app/[locale]/admin/newsletter/actions.ts";
+const MEMBERSHIP = "src/app/[locale]/admin/staff/membership-actions.ts";
 const SHOP = "src/app/[locale]/admin/shop/actions.ts";
 
 type Press = {
@@ -103,6 +104,8 @@ export const EMAILING_PRESSES: Readonly<Record<string, Press>> = {
   inviteStaffAction: { file: ADMIN, causes: ["club.staffInvite"], actor: "named" },
   inviteMembersAction: { file: ADMIN, causes: ["club.membersInvite"], actor: "named" },
   resendStaffInviteAction: { file: ADMIN, causes: ["club.staffReinvite"], actor: "named" },
+  approveMembershipAction: { file: MEMBERSHIP, causes: ["club.membershipApprove"], actor: "named" },
+  declineMembershipAction: { file: MEMBERSHIP, causes: ["club.membershipDecline"], actor: "named" },
   moveShopOrderAction: { file: SHOP, causes: ["club.shopPaid"], actor: "named" },
   placeOrderForMemberAction: { file: SHOP, causes: ["club.shopOrderForMember"], actor: "named" },
 };
@@ -499,6 +502,8 @@ const OPT_OUT_PRESSES: Readonly<Record<string, { file: string; passes: RegExp }>
   // sign in at Entra (§NNN), whether the invited member's invitation says Entra's code instead (`membersAtEntra`).
   inviteStaffAction: { file: ADMIN, passes: /\{ tierId: [^}]*, sendEmail, zitadelInvite(?:, membersAtEntra: memberAtEntra)? \}/ },
   inviteMembersAction: { file: ADMIN, passes: /inviteMembers\([^;]*\bsendEmail,/ },
+  approveMembershipAction: { file: MEMBERSHIP, passes: /approveRequest\([^;]*\bsendEmail,/ },
+  declineMembershipAction: { file: MEMBERSHIP, passes: /declineRequest\([^;]*\bsendEmail,/ },
   moveShopOrderAction: { file: SHOP, passes: /moveOrderByClub\(getDb\(\), \{ actor, orderId, verb, sendEmail \}\)/ },
 };
 

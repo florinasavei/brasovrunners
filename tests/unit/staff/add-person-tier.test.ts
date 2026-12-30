@@ -40,6 +40,7 @@ vi.mock("@/modules/content/member-tiers/repository", async (importOriginal) => (
   ...(await importOriginal<typeof import("@/modules/content/member-tiers/repository")>()),
   listAllMemberTiers: async () => tiers,
 }));
+vi.mock("@/modules/membership/repository", () => ({ listRequests: async () => [] }));
 vi.mock("@/modules/staff-identity/zitadel-users", () => ({ isZitadelInviteConfigured: () => false }));
 vi.mock("@/modules/diagnostics/invite-key", () => ({
   checkInviteKey: async () => ({ kind: "inapplicable" }),
@@ -152,7 +153,7 @@ describe("§817 «Nivel» in «Adaugă o persoană»", () => {
     const select = form.find((element) => element.props.name === "tierId" && element.props.select === true)!;
     expect(select.props.label).toBe("Level");
     expect(optionsOf(select)).toEqual([["", "—"], ["t-new", "Member"], ["t-sup", "Supporter"]]);
-    expect(String(select.props.helperText)).toMatch(/not shown to them/);
+    expect(String(select.props.helperText)).toMatch(/change it at any time on their row/);
   });
 
   it("is drawn for a Superadministrator too, and for no one else: the team page is the Administrator's, a 404 to every other role", async () => {

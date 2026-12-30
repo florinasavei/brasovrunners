@@ -17,6 +17,8 @@ declare module "next-auth" {
     signedInAt?: number;
     /** Which provider signed it in (§NNN); a token from before it has none and reads as Zitadel's. */
     door?: "zitadel" | "entra";
+    /** Somebody signed in to ask for membership (§NNN), whom no `staff_users` row named at the sign-in. */
+    applicant?: { email: string; name: string };
   }
 }
 
@@ -25,5 +27,7 @@ declare module "next-auth/jwt" {
     staffUserId?: string;
     signedInAt?: number;
     door?: "zitadel" | "entra";
+    applicantEmail?: string;
+    applicantName?: string;
   }
 }

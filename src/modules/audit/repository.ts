@@ -1055,6 +1055,9 @@ export type AuditAction =
   | "member_tier.deleted"
   | "staff.member_tier.set"
   | "staff.member_tier.cleared"
+  /** A membership request decided on «Echipa» (§NNN): approved, by the new row's id and the levels' — or declined, by the deleted request's id alone. Never a name, an address or what the person wrote. */
+  | "staff.membership.approved"
+  | "staff.membership.declined"
   /**
    * «Magazin» — the members' shop (§683): a product added, written, moved, archived (it had orders)
    * or deleted; the shop's settings saved; an order placed by a member, marked paid, handed over or
@@ -1162,6 +1165,8 @@ export type RecordAuditInput = {
     | "member_discount_code"
     // `member_tier` for a level of the members' zone (§811).
     | "member_tier"
+    // `membership_request` for a request declined (§NNN): the id of a row that is gone.
+    | "membership_request"
     // `team_page_box` for a box under the chart of «Echipa» (§691).
     | "team_page_box"
     // `shop_product` and `shop_order` for the members' shop (§683).

@@ -192,6 +192,11 @@ export const emailMessageType = pgEnum("email_message_type", [
   // the one-tap way back (a `LIST_CONSENT` link minted at the send, as the confirmation's second token is). Withdrawn at the
   // send when the name is off the list again by then or the registration is over. The registration's id is the row's own.
   "LIST_CONSENT_RECORDED",
+  // «Cererea ta de membru a fost aprobată» (§NNN): an Administrator approved a request made at the members' sign-in. To the
+  // person: the members' zone is open to the same sign-in. No token.
+  "MEMBERSHIP_APPROVED",
+  // The same request, declined (§NNN): said plainly, with the club's contact page. The request is deleted. No token.
+  "MEMBERSHIP_DECLINED",
 ]);
 
 export type EmailMessageType = (typeof emailMessageType.enumValues)[number];

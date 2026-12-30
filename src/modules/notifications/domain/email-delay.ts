@@ -60,6 +60,9 @@ const NOT_WAITED_FOR: ReadonlySet<EmailMessageType> = new Set<EmailMessageType>(
   "CLUB_CONFIRMATION_NOTICE",
   "STAFF_INVITATION",
   "MEMBER_INVITATION",
+  // The answer to a membership request (§NNN): an Administrator's decision, on nobody's open page.
+  "MEMBERSHIP_APPROVED",
+  "MEMBERSHIP_DECLINED",
   // The Administrators' notice of a moved legal template (§639): nobody on a public page waits for it.
   "LEGAL_TEMPLATES_CHANGED",
   // The outage grace's two (§657): to the Administrators; nobody on a public page waits for them.

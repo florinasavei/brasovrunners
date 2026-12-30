@@ -2472,6 +2472,25 @@ const T = {
       action: INVITATION_BUTTON.ro.member,
       links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Nota de confidențialitate", url: d.privacyUrl }] : []),
     },
+    // The answer to «Vreau să fiu membru» (§NNN): approved, or declined — plainly, with somebody to write to.
+    membershipApproved: {
+      subject: `Ești membru ${CLUB_NAME}`,
+      body: () => [
+        `Clubul ți-a aprobat cererea: de acum ai cont de membru ${CLUB_NAME}.`,
+        "Intri în zona membrilor la fel ca atunci când ai trimis cererea, cu aceeași adresă de email.",
+      ],
+      action: INVITATION_BUTTON.ro.member,
+      links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Nota de confidențialitate", url: d.privacyUrl }] : []),
+    },
+    membershipDeclined: {
+      subject: `Cererea ta de membru ${CLUB_NAME}`,
+      body: () => [
+        `Clubul nu ți-a aprobat cererea de membru ${CLUB_NAME}. Am șters-o de pe site.`,
+        "Dacă vrei să afli de ce sau crezi că e o greșeală, scrie-ne. La alergările deschise tuturor te așteptăm oricând.",
+      ],
+      action: "Scrie-ne",
+      links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Nota de confidențialitate", url: d.privacyUrl }] : []),
+    },
     // A personal invitation to an event (§647): the place kept until the deadline, one link to the form.
     eventInvitation: {
       subject: (d: TemplateData) =>
@@ -3504,6 +3523,24 @@ const T = {
       action: INVITATION_BUTTON.en.member,
       links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Privacy notice", url: d.privacyUrl }] : []),
     },
+    membershipApproved: {
+      subject: `You are a ${CLUB_NAME} member`,
+      body: () => [
+        `The club approved your request: you now have a ${CLUB_NAME} member account.`,
+        "You open the members' area the same way you sent the request, with the same email address.",
+      ],
+      action: INVITATION_BUTTON.en.member,
+      links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Privacy notice", url: d.privacyUrl }] : []),
+    },
+    membershipDeclined: {
+      subject: `Your ${CLUB_NAME} membership request`,
+      body: () => [
+        `The club did not approve your request to become a ${CLUB_NAME} member. We deleted it from the site.`,
+        "If you want to know why, or think it is a mistake, write to us. You are always welcome at the runs that are open to everyone.",
+      ],
+      action: "Write to us",
+      links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Privacy notice", url: d.privacyUrl }] : []),
+    },
     eventInvitation: {
       subject: (d: TemplateData) =>
         d.invitationForAnother ? `A place for one more person at ${d.eventTitle ?? "the event"}` : `Invitation to ${d.eventTitle ?? "the event"}`,
@@ -4236,6 +4273,8 @@ const KEY_BY_MESSAGE_TYPE: Record<Exclude<EmailMessageType, RelayMessageType>, k
   NEWSLETTER: "newsletter",
   NEW_EVENT_ALERT: "newEventAlert",
   MEMBER_INVITATION: "memberInvitation",
+  MEMBERSHIP_APPROVED: "membershipApproved",
+  MEMBERSHIP_DECLINED: "membershipDeclined",
   EVENT_INVITATION: "eventInvitation",
   LEGAL_TEMPLATES_CHANGED: "legalTemplatesChanged",
   UNREACHABLE_WINDOW_OPENED: "unreachableWindowOpened",
@@ -5114,6 +5153,9 @@ export function buildTemplateContent(
         messageType === "STAFF_INVITATION" ||
         // …nor a member's invitation (§524): no event, no registration, nothing of a participant's to link.
         messageType === "MEMBER_INVITATION" ||
+        // …nor the answer to a membership request (§NNN).
+        messageType === "MEMBERSHIP_APPROVED" ||
+        messageType === "MEMBERSHIP_DECLINED" ||
         // …nor the Administrators' notice of a moved template (§639): its one link is its button.
         messageType === "LEGAL_TEMPLATES_CHANGED" ||
         // …nor the outage grace's two (§657): to the Administrators, about no event and nobody's data.

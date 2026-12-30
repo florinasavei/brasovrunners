@@ -47,7 +47,7 @@ export type SubjectTag = (typeof SUBJECT_TAGS)[number];
  * club's filter is not a member's business, so they keep their subjects untagged; only `SHOP_ORDER_CLUB_NOTICE` (to the
  * club) and `STAFF_INVITATION` (to a colleague) carry the shop's and the team's tags.
  */
-export const MEMBER_FACING = ["SHOP_ORDER_PLACED", "SHOP_ORDER_PAID", "MEMBER_INVITATION"] as const satisfies readonly EmailMessageType[];
+export const MEMBER_FACING = ["SHOP_ORDER_PLACED", "SHOP_ORDER_PAID", "MEMBER_INVITATION", "MEMBERSHIP_APPROVED", "MEMBERSHIP_DECLINED"] as const satisfies readonly EmailMessageType[];
 type MemberFacing = (typeof MEMBER_FACING)[number];
 
 /** The message types that reach the club's mailboxes or a colleague: the audiences «club» and «staff» (§670), but a member's own mail. */

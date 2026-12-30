@@ -51,6 +51,8 @@ import { causeLabel } from "@/modules/registrations/ui/rejected-email-words";
 import { env } from "@/shared/config/env";
 import { findAuditEvent } from "@/modules/audit/repository";
 import { listAllMemberTiers, tierViewOf } from "@/modules/content/member-tiers/repository";
+import MembershipRequests from "@/modules/membership/ui/MembershipRequests";
+import { listRequests } from "@/modules/membership/repository";
 import MemberTierSelect from "@/modules/content/member-tiers/ui/MemberTierSelect";
 import TierBadge from "@/modules/content/member-tiers/ui/TierBadge";
 import OnlyForType from "@/modules/content/events/ui/OnlyForType";
@@ -156,6 +158,8 @@ export default async function StaffPage({ params, searchParams }: Props) {
   const tierBoxes = await refusalMessages({ tierId: t("staff.memberTier") });
   const hiddenTierLabel = (name: string) => t("staff.memberTierHiddenOption", { name });
   const tierOf = (id: string | null) => (id === null ? undefined : tiers.find((tier) => tier.id === id));
+  // Who asked to become a member and waits (§NNN), above the team: somebody is waiting for an answer.
+  const requests = await listRequests(getDb());
   // «Retrimite invitația» asks «Trimite acum» or «Pune la coadă» (§540), under the scheduled timing only.
   const sendNow = await sendNowChoiceFor(getDb(), locale);
   /**
@@ -535,6 +539,8 @@ export default async function StaffPage({ params, searchParams }: Props) {
           {t("staff.accountsUnchecked", { reason: accounts.reason })}
         </Alert>
       )}
+
+      <MembershipRequests locale={locale} requests={requests} tiers={tiers} />
 
       {/* The team, one row fold per person (§842), in `listStaff`'s order — a handful of accounts, nothing to sort or page. */}
       <Stack spacing={1}>

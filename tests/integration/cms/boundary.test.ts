@@ -323,6 +323,8 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/members-area/coach/workout",
       "/members-area/codes",
       // The members' races (§NNN).
+      // «Vreau să fiu membru» (§NNN).
+      "/members-area/join",
       "/members-area/races",
       "/members-area/runs",
       "/members-area/shop",

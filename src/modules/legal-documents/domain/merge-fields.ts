@@ -259,6 +259,13 @@ export const TRAINING_PLANS_MERGE_FIELD = "trainingPlans";
 export const MEMBER_RACES_MERGE_FIELD = "memberRaces";
 
 /**
+ * The privacy notice's marker for a membership request (§NNN): the request page's title, quoted, in section 12 — what somebody
+ * who asks to become a member writes, who reads it, that the member sees their own level, and until when. The gate: no request is
+ * taken, and no member is shown their level, before the notice in force names it in every language (`describesMembershipRequests`).
+ */
+export const MEMBERSHIP_REQUESTS_MERGE_FIELD = "membershipRequests";
+
+/**
  * The privacy notice's marker for the event volunteers (§754): the public form's name on an event's page,
  * quoted, in the reader's language (`volunteers/notice-words.ts`) — „Vreau să fiu voluntar” / “I want to
  * volunteer” — in section 5's paragraph that says what a sign-up keeps (the name, the address, the
@@ -743,6 +750,7 @@ export const MERGE_FIELDS = [
   MEMBERS_SHOP_MERGE_FIELD,
   TRAINING_PLANS_MERGE_FIELD,
   MEMBER_RACES_MERGE_FIELD,
+  MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
   VOLUNTEER_PROFILE_NOTICE_MERGE_FIELD,
@@ -1025,6 +1033,11 @@ export function describesTrainingPlans(body: unknown): boolean {
 /** Whether a privacy notice describes the members' races (§NNN): it names `{{memberRaces}}`. Pure. */
 export function describesMemberRaces(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBER_RACES_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes a membership request (§NNN): it names `{{membershipRequests}}`. Pure. */
+export function describesMembershipRequests(body: unknown): boolean {
+  return mergeFieldsIn(body).has(MEMBERSHIP_REQUESTS_MERGE_FIELD);
 }
 
 /**

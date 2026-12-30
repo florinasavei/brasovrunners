@@ -18,7 +18,7 @@ import {
   TEAM_AGREEMENT_REFUSAL,
   teamAgreementReturnTo,
 } from "./domain/team-agreement";
-import { findStaffUserById, type StaffAccount } from "./repository";
+import { findStaffUserByEmail, findStaffUserById, type StaffAccount } from "./repository";
 import { DEV_STAFF_COOKIE, DEV_STAFF_SIGNED_IN_COOKIE } from "./dev-staff-cookie";
 import { outstandingTeamAgreement, type TeamAgreementVersion } from "./team-agreement";
 
@@ -56,6 +56,9 @@ export { DEV_STAFF_COOKIE };
  */
 type SessionFacts = { staffUserId: string; signedInAt: Date | null; door?: "zitadel" | "entra" };
 
+/** Somebody signed in at the members' door whom no row names (§NNN): the proved address and the name their provider gave. */
+export type Applicant = { email: string; name: string };
+
 /**
  * The session behind this request, read once per render (React's `cache`, as `outstandingThisRequest` below; outside a render it
  * is read afresh every time): the development switcher's two cookies — the account's id and the moment the development sign-in
@@ -72,7 +75,11 @@ const sessionThisRequest = cache(async (): Promise<SessionFacts | null> => {
 
   if (env.STAFF_AUTH_MODE === "provider") {
     const session = await auth();
-    if (!session?.staffUserId) return null;
+    if (!session?.staffUserId) {
+      // Approved since they signed in (§NNN): the member's row, found as the sign-in finds it — by the proved address, a `MEMBER` alone.
+      const row = session?.applicant ? await findStaffUserByEmail(getDb(), session.applicant.email) : undefined;
+      return row && !isBackofficeRole(row.role) ? { staffUserId: row.id, signedInAt: signInMomentOf(session?.signedInAt), door: "entra" } : null;
+    }
     return { staffUserId: session.staffUserId, signedInAt: signInMomentOf(session.signedInAt), door: session.door };
   }
 
@@ -91,6 +98,17 @@ export async function getCurrentAccount(): Promise<StaffAccount | null> {
   // the row rather than trusting either: a role change or a revoked access takes effect on the
   // very next request, not at the next sign-in or when the session eventually expires.
   return (await findStaffUserById(getDb(), session.staffUserId)) ?? null;
+}
+
+/**
+ * Whoever signed in only to ask for membership (§NNN), or null — null too for anybody `getCurrentAccount` answers for. It names a
+ * person and opens nothing: the request page and its presses ask it, no other door does.
+ */
+export async function getCurrentApplicant(): Promise<Applicant | null> {
+  if (env.STAFF_AUTH_MODE !== "provider" || (await getCurrentAccount())) return null;
+  const session = await auth();
+  // A session with a row's id is somebody whose access was removed, not an applicant: they sign in again first.
+  return session && !session.staffUserId && session.applicant ? session.applicant : null;
 }
 
 /**

@@ -42,6 +42,7 @@ import { faqQuestions } from "@/db/schema/faq";
 import { memberDiscountCodes } from "@/db/schema/member-discount-codes";
 import { memberRaces } from "@/db/schema/member-races";
 import { memberTiers } from "@/db/schema/member-tiers";
+import { membershipRequests } from "@/db/schema/membership-requests";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import { shopOrders, shopProducts, shopProductVariants } from "@/db/schema/shop";
 import { unreachableWindows } from "@/db/schema/unreachable-windows";
@@ -140,6 +141,8 @@ export async function resetTables(db: TestDatabase): Promise<void> {
   await db.delete(prKitLogoFiles);
   // The members' discount codes (§552) reference only staff rows.
   await db.delete(memberDiscountCodes);
+  // A membership request (§NNN) points at a level alone.
+  await db.delete(membershipRequests);
   // The member tiers (§811): staff rows point at them with SET NULL, so they go with the codes, before the staff.
   await db.delete(memberTiers);
   // The members' races (§NNN): they reference an event and a staff row, both cascading or let go; named like the rest.

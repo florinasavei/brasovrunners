@@ -2576,7 +2576,7 @@
       "inviteStaffTitle": "Adaugi persoana în echipă?",
       "inviteStaffBody": "Primește pe email invitația de intrare, cu rolul ales, și poate intra de îndată ce își pune parola: în backoffice, sau — ca Membru — doar în zona membrilor de pe site.",
       "memberTierTitle": "Schimbi nivelul?",
-      "memberTierBody": "Nivelul lui {name} se schimbă; de la următoarea pagină pe care o deschide, membrul vede codurile de reducere potrivite. Nivelul nu i se arată.",
+      "memberTierBody": "Nivelul lui {name} se schimbă; de la următoarea pagină pe care o deschide, membrul vede noul nivel și codurile de reducere potrivite.",
       "changeRoleTitle": "Schimbi rolul?",
       "changeRoleBody": "{name} primește rolul ales de la următoarea pagină pe care o deschide.",
       "approvePlatformTitle": "Aprobi șabloanele care lipsesc ({count} din {total})?",
@@ -4263,7 +4263,8 @@
       "membersLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru.",
       "membersCodeLead": "Intră cu adresa pentru care clubul ți-a făcut contul de membru: primești pe email un cod de unică folosință, fără parolă. Prima dată îți faci contul, cu aceeași adresă.",
       "membersElsewhere": "Ești membru al clubului? Membrii intră pe pagina lor.",
-      "membersElsewhereAction": "Autentificare membri"
+      "membersElsewhereAction": "Autentificare membri",
+      "noAccountYet": "Nu ești încă membru?"
     },
     "staff": {
       "title": "Echipa",
@@ -4338,7 +4339,7 @@
       "memberTierSave": "Salvează nivelul",
       "memberTierSaving": "Se salvează nivelul…",
       "memberTierBulkHelp": "Nivelul membrilor adăugați acum. Cine era deja membru își păstrează nivelul.",
-      "memberTierInviteHelp": "Nivelul membrului adăugat acum; îl poți schimba oricând pe rândul lui. Nu i se arată.",
+      "memberTierInviteHelp": "Nivelul membrului adăugat acum; îl poți schimba oricând pe rândul lui.",
       "memberTierHiddenOption": "{name} (ascuns)",
       "membersTitle": "Adaugă mai mulți membri",
       "membersAside": "o adresă pe rând, rolul Membru",
@@ -4386,6 +4387,20 @@
         "accepted": "Acceptat — versiunea {version}, {date}, ca „{name}”",
         "notAccepted": "Neacceptat",
         "notRequired": "Nu e cerut"
+      },
+      "requests": {
+        "title": "Cereri de membru",
+        "sentOn": "Trimisă {day}",
+        "asked": "Vrea nivelul: {tier}",
+        "askedNone": "Lasă clubul să aleagă nivelul",
+        "approve": "Aprobă",
+        "approving": "Se aprobă…",
+        "approveTitle": "Aprobi cererea?",
+        "approveBody": "{name} devine membru și poate intra în zona membrilor, cu nivelul ales aici.",
+        "decline": "Respinge",
+        "declining": "Se respinge…",
+        "declineTitle": "Respingi cererea?",
+        "declineBody": "Cererea lui {name} se șterge definitiv. Persoana poate trimite alta."
       }
     },
     "queue": {
@@ -4624,6 +4639,7 @@
         "membersShop": "Doar în nota de confidențialitate: numele secțiunii „Magazinul clubului”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată magazinul și primește comenzi",
         "trainingPlans": "Doar în nota de confidențialitate: numele secțiunii „Antrenamente”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată planurile de antrenament",
         "memberRaces": "Doar în nota de confidențialitate: numele secțiunii „Curse”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată «Curse»; fără el, tabul nu apare.",
+        "membershipRequests": "Doar în nota de confidențialitate: titlul paginii „Vreau să fiu membru”, între ghilimele. Cu el în nota în vigoare, oricine poate cere să devină membru și fiecare membru își vede nivelul; fără el, nu.",
         "volunteers": "Doar în nota de confidențialitate: numele formularului „Vreau să fiu voluntar”, între ghilimele. Cu el în nota în vigoare, un eveniment cu voluntari își arată formularul și păstrează ofertele",
         "volunteerAgreement": "Doar în nota de confidențialitate: titlul „Contract de voluntariat”, între ghilimele. Fără el în nota în vigoare, formularul de voluntari, linkul contractului și „Semnat pe hârtie” sunt oprite",
         "volunteer": "Doar în contractul de voluntariat: numele voluntarului, cum e pe lista evenimentului",
@@ -5193,6 +5209,18 @@
             "Superadministrator înseamnă și setările tehnice; rolul îl dă doar alt Superadministrator.",
             "„Adaugă” îi trimite pe email invitația clubului. Cu cheia de invitații pusă (ZITADEL_MANAGEMENT_PAT pe ambele aplicații din Azure), îi creează și contul Zitadel, cu link pentru parolă.",
             "Intră pe {baseUrl}/admin, se autentifică prin Zitadel și gata. „Access Denied” înseamnă email neverificat sau altă adresă decât cea invitată."
+          ]
+        },
+        "membershipRequests": {
+          "title": "Răspunde la cererile de membru",
+          "todo": {
+            "one": "{count} cerere de membru așteaptă răspuns.",
+            "few": "{count} cereri de membru așteaptă răspuns.",
+            "other": "{count} de cereri de membru așteaptă răspuns."
+          },
+          "how": [
+            "Deschide „Echipa”: cererile sunt sus, cele mai vechi întâi.",
+            "Apasă „Aprobă” sau „Respinge”. Persoana primește răspunsul pe email."
           ]
         },
         "inviteKey": {
@@ -8437,6 +8465,8 @@
         "NEWSLETTER": "Newsletter",
         "NEW_EVENT_ALERT": "Anunț: eveniment nou în calendar",
         "MEMBER_INVITATION": "Invitația de membru",
+        "MEMBERSHIP_APPROVED": "Cererea de membru, aprobată",
+        "MEMBERSHIP_DECLINED": "Cererea de membru, respinsă",
         "DECLARATION_HOLD_EXPIRED": "Locul ținut a expirat",
         "LEGAL_TEMPLATES_CHANGED": "Șabloanele textelor legale s-au schimbat",
         "UNREACHABLE_WINDOW_OPENED": "Site-ul nu se găsește după nume",
@@ -8518,6 +8548,8 @@
         "NEWSLETTER": "Doar când un organizator trimite un newsletter din backoffice, către abonații temei alese. Pleacă după celelalte emailuri, din ce rămâne din limită.",
         "NEW_EVENT_ALERT": "O dată pentru fiecare eveniment nou publicat (nu alergarea săptămânală), către abonații la evenimente noi și la temele lui.",
         "MEMBER_INVITATION": "Când un administrator adaugă pe Echipa pe cineva cu rolul Membru, și la „Retrimite invitația” până la prima autentificare. Fără token: butonul duce la autentificare, apoi în zona membrilor.",
+        "MEMBERSHIP_APPROVED": "Când un administrator apasă „Aprobă” pe o cerere de membru, în Echipa. Fără token: butonul duce la autentificare, apoi în zona membrilor.",
+        "MEMBERSHIP_DECLINED": "Când un administrator apasă „Respinge” pe o cerere de membru, în Echipa. Fără token: butonul duce la pagina de contact.",
         "DECLARATION_HOLD_EXPIRED": "Când locul cuiva care nu a semnat declarația la termen trece la altcineva care îl voia. O singură dată pentru fiecare loc pierdut, cu ce mai poate face. Nu după start și nu la un eveniment anulat.",
         "LEGAL_TEMPLATES_CHANGED": "Cel mult un email pe zi, după ora {digestHour}, cu tot ce s-a schimbat la șabloanele legale, fiecărui Administrator și Superadministrator. Fără token: butonul duce la «Versiune nouă».",
         "UNREACHABLE_WINDOW_OPENED": "Când sarcinile programate, ajunse pe altă adresă, găsesc de două ori, la zece minute distanță, că numele site-ului nu se mai găsește: o dată pe întrerupere, fiecărui Administrator. Fără buton.",
@@ -8571,6 +8603,8 @@
         "NEWSLETTER": "doar când un organizator trimite un newsletter",
         "NEW_EVENT_ALERT": "automat, la publicarea unui eveniment nou",
         "MEMBER_INVITATION": "când e adăugat un membru",
+        "MEMBERSHIP_APPROVED": "când aprobi cererea",
+        "MEMBERSHIP_DECLINED": "când respingi cererea",
         "DECLARATION_HOLD_EXPIRED": "când un loc nesemnat trece la altcineva",
         "LEGAL_TEMPLATES_CHANGED": "zilnic, dacă s-a schimbat un șablon legal",
         "UNREACHABLE_WINDOW_OPENED": "când numele site-ului nu se găsește",
@@ -8850,6 +8884,8 @@
           "newsletter": "Trimite newsletterul",
           "staffInvite": "Adaugă în echipă",
           "membersInvite": "Adaugă membrii",
+          "membershipApprove": "Aprobă cererea de membru",
+          "membershipDecline": "Respinge cererea de membru",
           "staffReinvite": "Retrimite invitația în echipă",
           "shopPaid": "Marchează comanda plătită",
           "shopOrderForMember": "Comandă pentru un membru"
@@ -12691,8 +12727,8 @@
           "few": "{count} niveluri",
           "other": "{count} de niveluri"
         },
-        "intro": "Un nivel decide ce coduri de reducere vede membrul; membrii nu-și văd nivelul.",
-        "introMore": "Nivelul e eticheta ta: îl văd doar administratorii. Îl dai fiecărui membru în „Echipa”, apoi alegi la fiecare cod pentru cine e. Nu schimbă ce poate face cineva pe site.",
+        "intro": "Un nivel decide ce coduri de reducere vede membrul. Fiecare membru își vede doar nivelul lui.",
+        "introMore": "Cine cere să devină membru alege din nivelurile de aici; tu îl poți schimba când aprobi sau oricând, în „Echipa”. Nivelul nu schimbă ce poate face cineva pe site.",
         "empty": "Nu ai încă niciun nivel. Până atunci, un membru vede doar codurile de reducere pentru toți.",
         "rowsIntro": "Schimbă ce vrei la oricâte niveluri și apasă o dată „Salvează toate nivelurile”. Ordinea e cea din „Poziția”; „Adaugă un nivel”, la final, adaugă unul.",
         "addIntro": "Scrie numele în ambele limbi, apoi „Salvează toate nivelurile”.",
@@ -16889,7 +16925,10 @@
       "raffleUnchanged": "Era deja așa; nimic de schimbat.",
       "raffleConfirmed": "Confirmat pentru tombolă: numărul intră la tragere.",
       "raffleConfirmedSignedUp": "Confirmat și înscris la tombolă: numărul intră la tragere.",
-      "raffleConfirmedAlready": "Participa deja la tombolă; nimic de schimbat."
+      "raffleConfirmedAlready": "Participa deja la tombolă; nimic de schimbat.",
+      "membershipApproved": "Cererea a fost aprobată.",
+      "membershipAlreadyThere": "Persoana avea deja cont. Cererea a fost ștearsă.",
+      "membershipDeclined": "Cererea a fost respinsă și ștearsă."
     },
     "mail": {
       "now": "Pleacă acum{road}: {what}.",
@@ -17453,7 +17492,10 @@
         "VALIDATION_ERROR": "Verifică varianta, cantitatea (1–5) și nota (cel mult 300 de caractere).",
         "FORBIDDEN": "Contul tău nu poate face asta."
       }
-    }
+    },
+    "yourTier": "Nivelul tău: {tier}",
+    "ask": "Vreau să fiu membru",
+    "askHelp": "Nu ai cont? Trimite o cerere, iar clubul îți răspunde pe email."
   },
   "HomeSections": {
     "steps": {
@@ -17660,6 +17702,39 @@
       "wrong": "N-am salvat: verifică numele, ziua, linkul și timpul.",
       "tooMany": "Ai deja 60 de curse. Șterge una veche și încearcă din nou.",
       "gone": "Cursa asta nu mai e aici."
+    }
+  },
+  "Membership": {
+    "title": "Vreau să fiu membru",
+    "intro": "Trimiți o cerere, iar un administrator al clubului o citește și îți răspunde pe email.",
+    "signInHelp": "Întâi îți confirmi adresa: te autentifici cu un cod primit pe email sau cu contul tău Google. Nu ai nevoie de o parolă nouă.",
+    "signIn": "Continuă",
+    "formTitle": "Cererea ta",
+    "signedInAs": "Te-ai autentificat cu {email}. Aici primești răspunsul.",
+    "name": "Numele tău",
+    "tier": "Nivelul dorit",
+    "tierNone": "Lasă clubul să aleagă",
+    "about": "Câteva cuvinte despre tine (opțional)",
+    "aboutHelp": "De exemplu, la ce alergări ai fost cu noi. Nu scrie nimic despre sănătate.",
+    "send": "Trimite cererea",
+    "sending": "Se trimite…",
+    "privacy": "Ce facem cu datele tale scrie în <link>nota de confidențialitate</link>.",
+    "waitingTitle": "Cererea ta e la noi",
+    "waitingBody": "Trimisă {day}. Îți scriem la {email} când clubul hotărăște.",
+    "waitingTier": "Nivelul dorit: {tier}",
+    "edit": "Schimbă cererea",
+    "save": "Salvează",
+    "saving": "Se salvează…",
+    "withdrawFold": "Retrag cererea",
+    "withdrawHelp": "Cererea se șterge de tot. Poți trimite alta oricând.",
+    "withdraw": "Șterge cererea",
+    "withdrawing": "Se șterge…",
+    "outcome": {
+      "sent": "Am primit cererea.",
+      "saved": "Am salvat schimbările.",
+      "withdrawn": "Am șters cererea.",
+      "wrong": "Verifică numele și nivelul ales; textul are cel mult 500 de caractere.",
+      "closed": "Cererea nu se poate trimite acum. Scrie-ne din pagina de contact."
     }
   },
   "Training": {

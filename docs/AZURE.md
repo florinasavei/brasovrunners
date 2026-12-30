@@ -866,6 +866,16 @@ az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions           
    `AUTH_MICROSOFT_ENTRA_ID_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ISSUER`
    (`https://bvrmembri.ciamlogin.com/<tenant id>/v2.0`). Saving them restarts the site.
 
+**Google as a second way in (§NNN), once for the tenant:** in the club's Google Cloud project, a consent screen
+(External) and an OAuth client of type Web with Entra's redirect addresses for this tenant; its id and secret go
+into the tenant (External Identities → All identity providers → Google), and Google is ticked in the user flow beside
+the one-time passcode. **Facebook stays off**: the site finds a member by address alone, and nothing says Facebook's is
+verified. The flow asks for no address of its own: one typed by hand would not be proved.
+
+**Asking to become a member (§NNN).** With the notice in force naming `{{membershipRequests}}`, an address with no
+account may sign in and send a request (`/zona-membri/cerere`); an Administrator answers it on «Echipa». Without it, Entra
+admits only addresses the club added.
+
 **It switches on only when the club approves the notice.** The privacy notice's template names who holds
 the members' accounts as `{{membersSignIn}}`. Until the version in force names it in both languages,
 members keep signing in at Zitadel, with the three values set or not; once it does, `/sign-in?to=members`

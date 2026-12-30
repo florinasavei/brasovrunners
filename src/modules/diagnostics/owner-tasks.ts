@@ -98,6 +98,7 @@ export type TaskId =
   | "scheduler"
   | "retentionSweep"
   | "inviteStaff"
+  | "membershipRequests"
   | "inviteKey"
   | "publishEvents"
   | "raceDaySheets"
@@ -166,6 +167,7 @@ export const TASK_KIND: Record<TaskId, TaskKind> = {
   scheduler: "check",
   retentionSweep: "check",
   inviteStaff: "account",
+  membershipRequests: "decision",
   inviteKey: "account",
   publishEvents: "text",
   raceDaySheets: "check",
@@ -634,6 +636,8 @@ export type OwnerTaskInputs = {
    * to act (§671, `countNeedingEmailActionByEvent`): one row each, linking its list filtered.
    */
   emailAttention?: ReadonlyArray<{ eventId: string; title: string; count: number }>;
+  /** How many membership requests wait (§NNN); none, no row. */
+  membershipRequests?: number;
 };
 
 export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
@@ -1121,6 +1125,7 @@ export function ownerTasks(input: OwnerTaskInputs): OwnerTask[] {
 
   // Not blocking: one Administrator can run a race alone. It is open because a club with one
   // account is a club whose backoffice goes with that one person's holiday.
+  if (input.membershipRequests) push("membershipRequests", { owner: "club", state: "open", count: input.membershipRequests });
   push("inviteStaff", {
     owner: "club",
     state: input.staffCount > 1 ? "done" : "open",

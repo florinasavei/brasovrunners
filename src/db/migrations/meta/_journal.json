@@ -1611,6 +1611,13 @@
       "when": 1798582274126,
       "tag": "0239_workout_on_run",
       "breakpoints": true
+    },
+    {
+      "idx": 230,
+      "version": "7",
+      "when": 1798621195795,
+      "tag": "0240_membership_requests",
+      "breakpoints": true
     }
   ]
 }

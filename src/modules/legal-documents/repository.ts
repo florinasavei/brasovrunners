@@ -27,6 +27,7 @@ import {
   describesRaffle,
   describesMembersShop,
   describesMemberRaces,
+  describesMembershipRequests,
   describesTrainingPlans,
   describesVolunteerAgreement,
   describesVolunteerMinors,
@@ -395,6 +396,12 @@ export async function noticeDescribesTrainingPlans<T extends Record<string, unkn
 export async function noticeDescribesMemberRaces<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesMemberRaces(notice.body));
+}
+
+/** The same for a membership request (§NNN, `describesMembershipRequests`): the sign-in, the page and every press, and the member's own level in the zone. */
+export async function noticeDescribesMembershipRequests<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesMembershipRequests(notice.body));
 }
 
 /**
