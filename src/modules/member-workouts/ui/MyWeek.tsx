@@ -9,9 +9,9 @@ import type { Locale } from "@/i18n/routing";
 import { addDays, daysBetween, isDay, mondayOf } from "@/modules/training/domain/week";
 import { coachOf, type PlanCard } from "@/modules/training/repository";
 import { type DayRace, PlanWorkout, RaceOnDay } from "@/modules/training/ui/OnTheDay";
-import { doneOfPlanned, plannedMetres } from "@/modules/training/ui/PlanWeek";
+import { plannedMetres } from "@/modules/training/ui/PlanWeek";
 import { dayName, weekDates, WeekSteps } from "@/modules/training/ui/WeekNav";
-import type { TrainingWords } from "@/modules/training/workout-words";
+import { doneOfPlanned, type TrainingWords } from "@/modules/training/workout-words";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
@@ -50,10 +50,12 @@ export default function MyWeek({
   const inPlans = plans.flatMap(({ plan, workouts, logs }) =>
     workouts.filter((workout) => workout.day !== null && days.includes(addDays(plan.startsOn, workout.day))).map((workout) => ({ plan, workout, day: addDays(plan.startsOn, workout.day as number), log: logs.get(workout.id) })),
   );
+  const unplanned = own.filter((workout) => workout.outcome !== null && workout.plannedMetres === null);
+  const planned = [...own.filter((workout) => !unplanned.includes(workout)), ...inPlans.map(({ workout }) => workout)].reduce((sum, workout) => sum + plannedMetres(workout), 0);
   const total = doneOfPlanned(
     [...own, ...inPlans.map(({ log }) => log)].reduce((sum, ran) => sum + (ran?.metres ?? 0), 0),
-    // A run nobody planned counts as what it came to: the week's whole is never less than its parts.
-    own.reduce((sum, workout) => sum + (workout.outcome !== null && workout.plannedMetres === null ? (workout.metres ?? 0) : plannedMetres(workout)), 0) + inPlans.reduce((sum, { workout }) => sum + plannedMetres(workout), 0),
+    // Beside a plan, a run nobody planned counts as what it came to: the week's whole is never less than its parts. With none, there is no plan to name.
+    planned === 0 ? 0 : planned + unplanned.reduce((sum, { metres }) => sum + (metres ?? 0), 0),
     locale,
     t,
   );
