@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.27-2026-12-30
+
+- **Members may sign in with Google** — «Conectați-vă cu Google» on the members' sign-in, beside the emailed code; the sign-in starts at the directory's name, the only address Google comes back to. §1169.
 ## BR-V6.26-2026-12-30
 
 - **«Antrenor» on «Echipa» answers with its own words** — «Gata: e antrenor.», where it said that the person may manage the shop. §1168.

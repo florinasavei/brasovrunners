@@ -22,7 +22,7 @@ export function isMembersEntraConfigured(): boolean {
 }
 
 /**
- * What Auth.js is told of the members' directory, from the one address in `AUTH_MICROSOFT_ENTRA_ID_ISSUER` (§NNN).
+ * What Auth.js is told of the members' directory, from the one address in `AUTH_MICROSOFT_ENTRA_ID_ISSUER` (§1169).
  *
  * An Entra External ID directory answers at two hosts, its name's (`<name>.ciamlogin.com`) and its id's, and signs as the
  * id's at both. So the issuer, which Auth.js compares letter by letter, is always the id's, and the browser is sent to the host

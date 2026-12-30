@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { membersEntraOptions } from "@/modules/staff-identity/members-sign-in";
 
 /**
- * BR-REQ-060-01 — the members' directory answers at two hosts, its name's and its id's, and signs as the id's at both (§NNN).
+ * BR-REQ-060-01 — the members' directory answers at two hosts, its name's and its id's, and signs as the id's at both (§1169).
  * Auth.js itself is driven here, with Microsoft's answers written by hand: the browser goes to the name's host, the only one
  * Google comes back to, and the token signed as the id's is accepted.
  */
@@ -40,7 +40,7 @@ function microsoft(asked: string[]) {
   };
 }
 
-describe("BR-REQ-060-01 the address of the members' directory (§NNN)", () => {
+describe("BR-REQ-060-01 the address of the members' directory (§1169)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("reads the issuer from the id and the door from the host that is written", () => {

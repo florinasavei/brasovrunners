@@ -879,7 +879,7 @@ az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions           
    `AUTH_MICROSOFT_ENTRA_ID_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ISSUER`
    (`https://<tenant name>.ciamlogin.com/<tenant id>/v2.0`: the name in the host, the id in the path). Saving them restarts the
    site. The tenant answers at its id's host too and signs as that one everywhere, so the site works out the issuer Auth.js
-   compares from the id, and sends people to the host written here (`membersEntraOptions`, §NNN). With the id in the host the
+   compares from the id, and sends people to the host written here (`membersEntraOptions`, §1169). With the id in the host the
    emailed code works, but «Conectați-vă cu Google» ends in Microsoft's «Requests from this IP are not allowed».
 
 **Google as a second way in (§1165), once for the tenant, done on 2026-12-30:** the project `brasovrunners-membri` in the
