@@ -51,7 +51,7 @@ import { findStaffUsersAmong } from "@/modules/staff-identity/repository";
 import { recordAuditEvent } from "@/modules/audit/repository";
 import { countAccountLines, createMemberAccounts, type MemberAccountLine } from "@/modules/staff-identity/member-accounts";
 import { invalidAddresses } from "@/modules/contact/domain/recipients";
-import { canDeleteEvent, canHardDeleteEvent, canManageRegistrations, canManageStaff, canManageTestRegistrations, type EditorialStatus, isBackofficeRole, STAFF_PERMISSIONS, type StaffRole } from "@/modules/staff-identity/domain/roles";
+import { canDeleteEvent, canHardDeleteEvent, canManageRegistrations, canManageStaff, canManageTestRegistrations, type EditorialStatus, isBackofficeRole, STAFF_PERMISSIONS, type StaffPermission, type StaffRole } from "@/modules/staff-identity/domain/roles";
 import { sendEventThanks } from "@/modules/notifications/event-mail";
 import { BULK_RESEND_CLOSED, BULK_RESEND_LIMITED, resendDeclarationToAllPending } from "@/modules/registrations/admin-service";
 import { DELIVERY_CHOICE_FIELD, deliveryChoiceOf } from "@/modules/notifications/domain/send-at-once";
@@ -1921,10 +1921,17 @@ export async function setMemberTierAction(_previous: FormOutcome | null, form: F
   return backTo(path, outcome);
 }
 
+/** What the toast says after each tick, a line per permission, so a new one cannot answer with another's words (§NNN). */
+const PERMISSION_SAVED: Record<StaffPermission, { on: string; off: string }> = {
+  "shop.manage": { on: "staffPermissionGranted", off: "staffPermissionRevoked" },
+  "training.coach": { on: "staffCoachGranted", off: "staffCoachRevoked" },
+};
+
 /**
- * «Gestionează magazinul» on a colleague's row of «Echipa» (§687): ticked or unticked, asked first,
- * then a toast. The permission is a closed set — never a name taken from the POST — and the service
- * asserts `canGrantPermission` again on the row it reads (BR-REQ-060-01).
+ * «Gestionează magazinul» (§687) and «Antrenor» (§1162) on a colleague's row of «Echipa»: ticked or
+ * unticked, asked first, then a toast that names the tick. The permission is a closed set — never a
+ * name taken from the POST — and the service asserts `canGrantPermission` again on the row it reads
+ * (BR-REQ-060-01).
  */
 export async function setStaffPermissionAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
   const locale = toLocale(form.get("uiLocale"));
@@ -1938,7 +1945,7 @@ export async function setStaffPermissionAction(_previous: FormOutcome | null, fo
     const permission = STAFF_PERMISSIONS.find((known) => known === posted);
     if (!permission) throw new DomainError("VALIDATION_ERROR", "no such permission");
     await setStaffPermission(getDb(), actor, { targetId: text(form, "staffUserId"), permission, on });
-    outcome = on ? { saved: "staffPermissionGranted" } : { saved: "staffPermissionRevoked" };
+    outcome = { saved: on ? PERMISSION_SAVED[permission].on : PERMISSION_SAVED[permission].off };
   } catch (error) {
     outcome = outcomeOf(error);
   }
