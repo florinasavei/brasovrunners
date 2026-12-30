@@ -206,6 +206,10 @@ describe("a member's own workouts (§1171)", () => {
     expect(week).toMatch(/data-testid="my-record"/);
     expect(week).toContain("19,7 km");
     expect(week).not.toContain("Alergarea lui Dan");
+    // Dan ran and planned nothing: his line names no plan (§1172).
+    state.cookie = dan.id;
+    expect(await page()).toMatch(/data-testid="my-week-total"[^>]*>20 km alergați</);
+    state.cookie = ana.id;
     // The plan's own card is below, its workouts already on the week.
     expect(week).toContain('data-testid="training-own-plan"');
 

@@ -22,10 +22,16 @@ export const TRAINING_OUTCOMES = [
   "wrong",
   "gone",
   "tooMany",
+  "stravaLinked",
+  "stravaUnlinked",
+  "stravaUnlinkedHere",
+  "stravaDenied",
+  "stravaUnticked",
+  "stravaFailed",
 ] as const;
 export type TrainingOutcome = (typeof TRAINING_OUTCOMES)[number];
 
-const REFUSALS: ReadonlySet<TrainingOutcome> = new Set(["consentMissing", "hasPeople", "hasWords", "wrong", "gone", "tooMany"]);
+const REFUSALS: ReadonlySet<TrainingOutcome> = new Set(["consentMissing", "hasPeople", "hasWords", "wrong", "gone", "tooMany", "stravaUnlinkedHere", "stravaDenied", "stravaUnticked", "stravaFailed"]);
 export const TRAINING_OUTCOME_ANCHOR = "training-outcome";
 
 export function readTrainingOutcome(value: string | string[] | undefined): TrainingOutcome | null {

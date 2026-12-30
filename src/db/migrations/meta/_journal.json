@@ -1625,6 +1625,13 @@
       "when": 1798666227653,
       "tag": "0241_member_workouts",
       "breakpoints": true
+    },
+    {
+      "idx": 232,
+      "version": "7",
+      "when": 1798670142417,
+      "tag": "0242_member_connections",
+      "breakpoints": true
     }
   ]
 }

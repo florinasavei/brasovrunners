@@ -53,6 +53,7 @@ import { feedbackFormsMergeValues } from "@/modules/feedback/notice-words";
 import { membersShopMergeValues } from "@/modules/content/shop/notice-words";
 import { memberRacesMergeValues } from "@/modules/member-races/notice-words";
 import { memberWorkoutsMergeValues } from "@/modules/member-workouts/notice-words";
+import { stravaLinkMergeValues } from "@/modules/strava/notice-words";
 import { membershipRequestsMergeValues } from "@/modules/membership/notice-words";
 import { trainingPlansMergeValues } from "@/modules/training/notice-words";
 import { volunteersMergeValues } from "@/modules/volunteers/notice-words";
@@ -812,7 +813,7 @@ export default async function DeclarePage({ params, searchParams }: Props) {
               // The club's deadlines and the public list's period (§377, §421) — as the PDF fills them.
               ...deadlineMergeValues(locale, await cachedDeadlines()),
               // The list-states marker, should the declaration name it (§396) — as the PDF fills it.
-              ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...trainingPlansMergeValues(locale), ...memberRacesMergeValues(locale), ...memberWorkoutsMergeValues(locale), ...membershipRequestsMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale),
+              ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...trainingPlansMergeValues(locale), ...memberRacesMergeValues(locale), ...memberWorkoutsMergeValues(locale), ...stravaLinkMergeValues(locale), ...membershipRequestsMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale),
               ...newsletterMergeValues(locale),
               ...adMeasurementMergeValues(locale),
               ...siteVisitsMergeValues(locale),

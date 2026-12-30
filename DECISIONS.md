@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.29-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.30-2026-12-31 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.29-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.30-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34037,3 +34037,21 @@ Baseline `BR-V6.28-2026-12-30`.
 **Refused.** Writing them into a hidden plan of the member's own: a plan has a coach's end, a stranger's 404 and a consent each, and one forgotten condition would show a person's notes to a coach. A share tick, or a coach reading them: nobody asked for it, and a plan is where a coach reads. Counting what a watch or Strava says: Strava's terms allow its runs to be shown to that athlete and forbid adding them to anything, so a linked account will stand beside the record, never in it.
 
 Baseline `BR-V6.29-2026-12-31`.
+
+## 1172. «Alergările tale din Strava»: a member links their own Strava account (extending §1171)
+
+**The owner, on 2026-12-30:** «ar trebui sa pot lega conturile mele de strava si de garmin connect», then «Dar bine Man, fiecare își leagă contul lui gen». Asked whether the table of linked accounts may be made, they said yes, with «Le vezi doar tu și se șterg odată cu contul»; the application at Strava is made on the subscription they already have, at no cost. What is said here of Strava was read on its own pages that night: the [API Agreement](https://www.strava.com/legal/api), the [API Policy](https://www.strava.com/legal/api_policy), the [brand guidelines](https://developers.strava.com/guidelines) and the [reference](https://developers.strava.com/docs/authentication/).
+
+**Decision, shown and never kept.** Strava lets a run be shown to the athlete who ran it and to nobody else, and forbids storing it, adding it up with other data and handing it to an AI. So the card asks Strava when the member opens «Antrenamente», draws their last five runs — the day, the name, the distance, the time and the watch, each with «View on Strava» — and stores nothing; «Evidența mea» (§1171) does not count them. Of all that Strava answers nothing else is read, not the route and not the pulse, and what a member keeps to themselves on Strava is not asked for. The card is drawn by itself, so the page waits for Strava at no moment.
+
+**Decision, their own word and their own end.** The button leads to Strava's page, where the person agrees; the answer comes back to `/api/strava/callback` with a `state` the site sealed for the account that asked, good for ten minutes, so an answer forged, late or opened in somebody else's session links nothing. «Dezleagă contul» deletes the link here first and then asks Strava to forget the site; when Strava is silent, the page says where to finish it. A link ended in Strava is deleted at the next opening of the page, or by the maintenance job, which tries each one after a week.
+
+**Decision, only the keys.** `member_connections` holds the provider, the keys sealed with the deployment's secret and three dates: no name, no number, no run. Strava kills a refresh key as it gives the next one, so one request at a time renews them, claimed by a column and not by a lock held while Strava answers, since the site has few connections to its database. Only a refused refresh key ends a link: a wrong pair of the club's own ends nobody's.
+
+**Decision, two locks.** The card appears where `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` are set (`SETUP.md` §55) and the privacy notice in force names `{{stravaLink}}` in both languages (BR-REQ-053-01). A mistyped pair is no link, never a site that does not start. Strava lets one person in, then ten, then as many as it agrees to.
+
+**Refused.** Strava's webhooks, by which it says that somebody ended the link: they would answer at one address for one application, QA or the live site, for a deletion the page and the weekly look already make well inside the thirty days its policy gives. Copying a run into «Săptămâna mea», or showing one to the coach: its agreement forbids both. Strava's own drawn button: its guidelines leave it to the site, and ours says what it does in the reader's language.
+
+**With it, a correction to §1171.** «Săptămâna mea» said «5,2 km alergați · 5 km în plan» of a week with one run and no plan. A week with nothing planned now says only what was run, and a plan's figure is never rounded under what was run of it.
+
+Baseline `BR-V6.30-2026-12-31`.

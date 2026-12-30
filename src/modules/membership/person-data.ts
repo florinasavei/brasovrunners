@@ -1,4 +1,5 @@
 import { asc, eq, inArray } from "drizzle-orm";
+import { memberConnections } from "@/db/schema/member-connections";
 import { memberRaces } from "@/db/schema/member-races";
 import { memberTiers } from "@/db/schema/member-tiers";
 import { type MemberWorkout, memberWorkouts } from "@/db/schema/member-workouts";
@@ -14,7 +15,8 @@ import { addDays } from "@/modules/training/domain/week";
  * What the site holds about somebody as a person with an account (§1167; art. 15 GDPR) — a part of «Toate datele unei
  * persoane» (§322): the account, whatever its role; a membership request still waiting (§1165); and all the members' zone keeps
  * of theirs — the plans they were in, what they wrote at each workout and the answer to it (§1162), the workouts they put in
- * themselves (§1171), their races and goals (§1163), their shop orders (§683). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
+ * themselves (§1171), their races and goals (§1163), their shop orders (§683), and that an account of theirs elsewhere is linked,
+ * never its keys (§1172). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
  *
  * The accounts keep the address lowercased and never canonical, so each is read through the canonicalizer and matched on the
  * canonical form (AGENTS.md §10.4) — a club's few hundred rows, for a request that is rare. The caller has asserted the reader.
@@ -27,6 +29,7 @@ export type MembersZoneData = {
   ownWorkouts: Array<Omit<MemberWorkout, "id" | "staffUserId">>;
   races: Array<{ eventId: string | null; name: string; raceOn: string; place: string | null; metres: number | null; link: string | null; goalFinish: boolean; goalSeconds: number | null; shown: boolean; goalShown: boolean; createdAt: Date; updatedAt: Date }>;
   orders: Array<{ number: number; memberName: string; locale: string; product: string; variant: string | null; quantity: number; unitPriceBani: number; currency: string; note: string | null; status: string; placedBy: string; createdAt: Date; paidAt: Date | null; handedOverAt: Date | null; cancelledAt: Date | null }>;
+  links: Array<{ provider: string; connectedAt: Date; checkedAt: Date }>;
 };
 
 /** Every row of it, for the trail of a file taken: how much, never what. */
@@ -80,7 +83,7 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
   const ids = accountRows.map((account) => account.id);
   // The row's own id is the site's, not theirs: it joins the rest and stays out of the answer.
   const accounts = accountRows.map(({ email, displayName, role, tier, preferredLocale, invitedAt, firstSignedInAt }) => ({ email, displayName, role, tier, preferredLocale, invitedAt, firstSignedInAt }));
-  if (ids.length === 0) return { accounts, requests, plans: [], workouts: [], ownWorkouts: [], races: [], orders: [] };
+  if (ids.length === 0) return { accounts, requests, plans: [], workouts: [], ownWorkouts: [], races: [], orders: [], links: [] };
 
   const plans = await db
     .select({ plan: trainingPlans.titleRo, consentedAt: trainingEnrolments.consentedAt, joinedAt: trainingEnrolments.joinedAt, leftAt: trainingEnrolments.leftAt })
@@ -169,5 +172,10 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
     .from(shopOrders)
     .where(inArray(shopOrders.memberStaffUserId, ids))
     .orderBy(asc(shopOrders.number));
-  return { accounts, requests, plans, workouts, ownWorkouts, races, orders };
+  const links = await db
+    .select({ provider: memberConnections.provider, connectedAt: memberConnections.connectedAt, checkedAt: memberConnections.checkedAt })
+    .from(memberConnections)
+    .where(inArray(memberConnections.staffUserId, ids))
+    .orderBy(asc(memberConnections.connectedAt), asc(memberConnections.id));
+  return { accounts, requests, plans, workouts, ownWorkouts, races, orders, links };
 }

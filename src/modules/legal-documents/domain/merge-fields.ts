@@ -267,6 +267,14 @@ export const MEMBER_RACES_MERGE_FIELD = "memberRaces";
 export const MEMBER_WORKOUTS_MERGE_FIELD = "memberWorkouts";
 
 /**
+ * The privacy notice's marker for a member's own Strava account (§1172): «Alergările tale din Strava» of the members' zone, quoted, in
+ * section 5's paragraph that says what is read of it, for whom, that nothing is kept but the link, and what Strava does by itself, and
+ * its line in section 7. The same gate: no account is linked before the notice in force names it in every language
+ * (`describesStravaLink`).
+ */
+export const STRAVA_LINK_MERGE_FIELD = "stravaLink";
+
+/**
  * The privacy notice's marker for a membership request (§1165): the request page's title, quoted, in section 12 — what somebody
  * who asks to become a member writes, who reads it, that the member sees their own level, and until when. The gate: no request is
  * taken, and no member is shown their level, before the notice in force names it in every language (`describesMembershipRequests`).
@@ -766,6 +774,7 @@ export const MERGE_FIELDS = [
   TRAINING_PLANS_MERGE_FIELD,
   MEMBER_RACES_MERGE_FIELD,
   MEMBER_WORKOUTS_MERGE_FIELD,
+  STRAVA_LINK_MERGE_FIELD,
   MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -1055,6 +1064,11 @@ export function describesMemberRaces(body: unknown): boolean {
 /** Whether a privacy notice describes the workouts a member puts in for themselves (§1171): it names `{{memberWorkouts}}`. Pure. */
 export function describesMemberWorkouts(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBER_WORKOUTS_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes a member's own Strava account (§1172): it names `{{stravaLink}}`. Pure. */
+export function describesStravaLink(body: unknown): boolean {
+  return mergeFieldsIn(body).has(STRAVA_LINK_MERGE_FIELD);
 }
 
 /** Whether a privacy notice describes a membership request (§1165): it names `{{membershipRequests}}`. Pure. */

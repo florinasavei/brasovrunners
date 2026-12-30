@@ -6,6 +6,7 @@ import { eventResults } from "@/db/schema/event-results";
 import { eventVolunteerCategories, eventVolunteerRoleChoices, eventVolunteerRoles, eventVolunteers } from "@/db/schema/event-volunteers";
 import { events } from "@/db/schema/events";
 import { memberRaces } from "@/db/schema/member-races";
+import { memberConnections } from "@/db/schema/member-connections";
 import { memberWorkouts } from "@/db/schema/member-workouts";
 import { membershipRequests } from "@/db/schema/membership-requests";
 import { participants } from "@/db/schema/participants";
@@ -296,6 +297,7 @@ describe("BR-REQ-070-01 everything held about a person", () => {
       await db.insert(trainingLogs).values({ workoutId: workout.id, staffUserId: who.id, outcome: "partly", metres: 4500, effort: 4, note: `Rândul lui ${who.displayName}`, reply: "Vineri mai puțin.", repliedByStaffUserId: coach.id, repliedAt: NOW });
       await db.insert(memberRaces).values({ staffUserId: who.id, name: `Cursa lui ${who.displayName}`, raceOn: "2026-10-11", goalSeconds: 6900 });
       await db.insert(memberWorkouts).values({ staffUserId: who.id, day: "2026-09-03", kind: "easy", title: `Tura lui ${who.displayName}`, outcome: "done", metres: 8200, seconds: 2700 });
+      await db.insert(memberConnections).values({ staffUserId: who.id, provider: "strava", sealedKeys: `cheile lui ${who.displayName}`, connectedAt: NOW, checkedAt: NOW });
     }
     await db.insert(shopOrders).values({ memberStaffUserId: ana.id, memberName: "Ana Pop", productTitleRo: "Tricou", productTitleEn: "T-shirt", quantity: 1, unitPriceBani: 4500 });
 
@@ -309,9 +311,11 @@ describe("BR-REQ-070-01 everything held about a person", () => {
       races: [{ name: "Cursa lui Ana Pop", raceOn: "2026-10-11", goalSeconds: 6900, shown: false }],
       orders: [{ product: "Tricou", quantity: 1, unitPriceBani: 4500, status: "PLACED" }],
     });
-    expect(JSON.stringify(membersZone)).not.toMatch(/Antrenor Ascuns|Dan/);
+    // An account of theirs elsewhere: which and since when, and never the keys that open it (§1172).
+    expect(membersZone.links).toEqual([{ provider: "strava", connectedAt: NOW, checkedAt: NOW }]);
+    expect(JSON.stringify(membersZone)).not.toMatch(/Antrenor Ascuns|Dan|cheile/);
     const [entry] = await db.select().from(auditLogs).where(eq(auditLogs.action, "participant.data_exported"));
-    expect(entry.metadataJson).toMatchObject({ membersZone: 7 });
+    expect(entry.metadataJson).toMatchObject({ membersZone: 8 });
     expect(JSON.stringify(entry.metadataJson)).not.toMatch(/semimaraton|Rândul/);
   });
 

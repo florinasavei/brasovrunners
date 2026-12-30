@@ -20,6 +20,17 @@ export function timeWords(seconds: number): string {
   return minutes === 0 ? `${Math.floor(whole / 3600)} h` : `${Math.floor(whole / 3600)} h ${minutes} min`;
 }
 
+/** «11,2 km din 31 km», the plan alone before anything is written, or both told apart once more was run than planned. */
+export function doneOfPlanned(done: number, reckoned: number, locale: string, t: TrainingWords): string | null {
+  // To the half kilometre: the plan's figure is reckoned, and a sum to the metre would pretend otherwise. Never rounded under what
+  // was run of it: a plan done to the metre would read as more than planned.
+  const rounded = Math.round(reckoned / 500) * 500;
+  const planned = reckoned >= done ? Math.max(rounded, done) : rounded;
+  if (planned === 0 && done === 0) return null;
+  if (done > 0 && planned >= done) return t("total.both", { done: distanceWords(done, locale), planned: distanceWords(planned, locale) });
+  return [...(done > 0 ? [t("total.done", { done: distanceWords(done, locale) })] : []), ...(planned > 0 ? [t("total.planned", { planned: distanceWords(planned, locale) })] : [])].join(" · ");
+}
+
 /** «8,2 km · 45 min · 5:29/km · Ușor» (§1171): what was run, the pace reckoned from it; null when nothing was measured. */
 export function ranWords({ metres, seconds = null, effort }: { metres: number | null; seconds?: number | null; effort: number | null }, locale: string, t: TrainingWords): string | null {
   const parts = [

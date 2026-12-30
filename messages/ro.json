@@ -4653,6 +4653,7 @@
         "trainingPlans": "Doar în nota de confidențialitate: numele secțiunii „Antrenamente”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată planurile de antrenament",
         "memberRaces": "Doar în nota de confidențialitate: numele secțiunii „Curse”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată «Curse»; fără el, tabul nu apare.",
         "memberWorkouts": "Doar în nota de confidențialitate: numele secțiunii „Săptămâna mea”, între ghilimele. Cu el în nota în vigoare, membrii își pun și singuri antrenamente; fără el, butonul nu apare.",
+        "stravaLink": "Doar în nota de confidențialitate: numele secțiunii „Alergările tale din Strava”, între ghilimele. Cu el în nota în vigoare, membrii își pot lega contul de Strava; fără el, butonul nu apare.",
         "membershipRequests": "Doar în nota de confidențialitate: titlul paginii „Vreau să fiu membru”, între ghilimele. Cu el în nota în vigoare, oricine poate cere să devină membru și fiecare membru își vede nivelul; fără el, nu.",
         "volunteers": "Doar în nota de confidențialitate: numele formularului „Vreau să fiu voluntar”, între ghilimele. Cu el în nota în vigoare, un eveniment cu voluntari își arată formularul și păstrează ofertele",
         "volunteerAgreement": "Doar în nota de confidențialitate: titlul „Contract de voluntariat”, între ghilimele. Fără el în nota în vigoare, formularul de voluntari, linkul contractului și „Semnat pe hârtie” sunt oprite",
@@ -8270,7 +8271,7 @@
       "membersAccount": "Cont: {name} · {email} · {role}",
       "membersAdded": "adăugat {when}",
       "membersRequest": "Cerere de membru, {when}: {name} · {email}",
-      "membersKept": "În zona membrilor: planuri ({plans}), antrenamente din planuri ({workouts}), antrenamente puse singur ({own}), curse ({races}), comenzi ({orders}).",
+      "membersKept": "În zona membrilor: planuri ({plans}), antrenamente din planuri ({workouts}), antrenamente puse singur ({own}), curse ({races}), comenzi ({orders}), conturi legate ({links}).",
       "membersWords": "Ce a scris la antrenamente și la curse nu se arată aici: e doar în fișierul JSON, pentru cererea persoanei. Se șterge odată cu contul, din „Echipa” → „Retrage accesul”; comenzile rămân, fără adresă."
     },
     "desk": {
@@ -17877,7 +17878,13 @@
       "hasWords": "Cineva a scris deja la antrenamentul ăsta, deci nu se șterge. Îl poți schimba.",
       "wrong": "Ceva nu e scris bine. Verifică și încearcă din nou.",
       "gone": "Nu mai e aici sau nu e al tău.",
-      "tooMany": "Ai prea multe antrenamente salvate. Șterge din cele vechi și încearcă din nou."
+      "tooMany": "Ai prea multe antrenamente salvate. Șterge din cele vechi și încearcă din nou.",
+      "stravaLinked": "Gata, contul tău de Strava e legat. Alergările sunt mai jos.",
+      "stravaUnlinked": "Contul de Strava nu mai e legat. Am șters legătura.",
+      "stravaUnlinkedHere": "Am șters legătura de la noi, dar Strava nu a răspuns. Scoate site-ul și de acolo: în Strava, la Setări, Aplicațiile mele.",
+      "stravaDenied": "Nu ai dat voie în Strava, așa că nu am legat nimic.",
+      "stravaUnticked": "Nu am legat nimic: în Strava era scoasă bifa de la activități. Las-o pusă și încearcă din nou.",
+      "stravaFailed": "Nu am reușit să legăm contul de Strava. Încearcă din nou."
     },
     "notOpen": "Membrii nu văd încă planurile: întâi clubul aprobă nota de confidențialitate care le descrie. Tu le poți pregăti.",
     "myPlans": "Planurile mele",
@@ -18017,6 +18024,25 @@
       "chart": "Kilometri pe săptămână",
       "weeks": "Săptămână cu săptămână",
       "empty": "Aici se adună kilometrii tăi, după primul antrenament făcut."
+    },
+    "strava": {
+      "title": "Alergările tale din Strava",
+      "waiting": "Întrebăm Strava…",
+      "offer": "Leagă-ți contul de Strava și îți vezi aici ultimele alergări. Le vezi doar tu.",
+      "reads": "Ce luăm: ziua, numele, distanța, timpul și ceasul cu care ai alergat.",
+      "how": "Cum: le cerem de la Strava când deschizi pagina. Nu le păstrăm și nu intră în „Evidența mea”.",
+      "ends": "Te răzgândești? Apeși „Dezleagă contul”, tot aici: ștergem legătura pe loc și îți confirmăm.",
+      "ask": "Întrebări? Scrie-ne.",
+      "link": "Leagă contul de Strava",
+      "linking": "Te ducem la Strava…",
+      "ended": "Strava nu ne mai lasă la alergările tale, așa că am șters legătura. O poți face din nou.",
+      "away": "Strava nu a răspuns acum. Reîncarcă pagina peste câteva minute.",
+      "empty": "Nicio alergare recentă. Cele ținute în Strava doar pentru tine nu apar aici.",
+      "account": "Contul tău din Strava",
+      "unlink": "Dezleagă contul",
+      "unlinkBody": "Nu mai vezi alergările aici. Din Strava nu se șterge nimic.",
+      "unlinkYes": "Da, dezleagă-l",
+      "unlinking": "Îl dezlegăm…"
     }
   }
 }

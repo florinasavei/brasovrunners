@@ -6,21 +6,12 @@ import type { Locale } from "@/i18n/routing";
 import { addDays } from "../domain/week";
 import { workoutTotals } from "../domain/workout";
 import { readWorkoutSteps } from "../domain/workout-schema";
-import { distanceWords, type TrainingWords } from "../workout-words";
+import { doneOfPlanned, type TrainingWords } from "../workout-words";
 import { type DayRace, type PlanMember, PlanWorkout, RaceOnDay } from "./OnTheDay";
 import { dayName } from "./WeekNav";
 
 export function plannedMetres(workout: Pick<TrainingWorkout, "plannedMetres" | "steps">): number {
   return workout.plannedMetres ?? Math.round(workoutTotals(readWorkoutSteps(workout.steps)).metres);
-}
-
-/** «11,2 km din 31 km», the plan alone before anything is written, or both told apart once more was run than planned. */
-export function doneOfPlanned(done: number, reckoned: number, locale: string, t: TrainingWords): string | null {
-  // To the half kilometre: the plan's figure is reckoned, and a sum to the metre would pretend otherwise.
-  const planned = Math.round(reckoned / 500) * 500;
-  if (planned === 0 && done === 0) return null;
-  if (done > 0 && planned >= done) return t("total.both", { done: distanceWords(done, locale), planned: distanceWords(planned, locale) });
-  return [...(done > 0 ? [t("total.done", { done: distanceWords(done, locale) })] : []), ...(planned > 0 ? [t("total.planned", { planned: distanceWords(planned, locale) })] : [])].join(" · ");
 }
 
 export function weekTotalWords(workouts: readonly TrainingWorkout[], logs: ReadonlyMap<string, TrainingLog>, locale: string, t: TrainingWords): string | null {
