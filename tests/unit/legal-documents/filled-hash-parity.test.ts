@@ -45,7 +45,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // section 6, when a deleted one is gone in section 7.
   // And on purpose again (§1153): a race's ranking stays on its page by race number once the names have left with the public list
   // (`{{resultsByNumber}}`) — the sentences in section 4, its period in section 7, the right to object in section 8.
-  // And on purpose (§NNN): section 10's sentence on what Google receives also names an answer from „Vin și eu!” (`{{adRsvp}}`) — only that one was sent.
+  // And on purpose (§1159): section 10's sentence on what Google receives also names an answer from „Vin și eu!” (`{{adRsvp}}`) — only that one was sent.
   PRIVACY_NOTICE: {
     ro: "10e8930df089e2e426580799aaea4eb2d3670ebfaaa68a640e89b483835600ac",
     en: "bbc97fe09d58e62909634c7d47e7cc28825dff1f71001788ed4f0b63a5611238",

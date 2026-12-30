@@ -3,7 +3,7 @@ import { cutByWeek, weekDays } from "@/modules/events/domain/run-weeks";
 
 const run = (iso: string) => ({ startsAt: new Date(iso), timezone: "Europe/Bucharest" });
 
-describe("§NNN the members' runs, cut by weeks", () => {
+describe("§1159 the members' runs, cut by weeks", () => {
   const now = new Date("2026-12-30T12:00:00Z");
 
   it("names this week, the next one and those after, Monday to Sunday on the club's clock", () => {

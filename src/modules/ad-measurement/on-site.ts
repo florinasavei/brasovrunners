@@ -28,7 +28,7 @@ export async function adGroupRunDeclarationTagOnSite(): Promise<AdTag | null> {
   return described ? { tagId, conversionLabel: env.GOOGLE_ADS_CONVERSION_LABEL } : null;
 }
 
-/** The tag for «Vin și eu!» on an event's page (§NNN): only while the notice in force also names `{{adRsvp}}` in every language. Null otherwise. */
+/** The tag for «Vin și eu!» on an event's page (§1159): only while the notice in force also names `{{adRsvp}}` in every language. Null otherwise. */
 export async function adRsvpTagOnSite(): Promise<AdTag | null> {
   const tagId = env.GOOGLE_ADS_TAG_ID;
   if (!tagId) return null;

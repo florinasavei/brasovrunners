@@ -8,7 +8,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 import { fakeNextCache } from "../../helpers/next-cache";
 
-/** BR-REQ-053-01, §NNN: «Vin și eu!» hands the Google Ads conversion to the page only under a notice in force that says so. */
+/** BR-REQ-053-01, §1159: «Vin și eu!» hands the Google Ads conversion to the page only under a notice in force that says so. */
 const state = vi.hoisted(() => ({ db: undefined as unknown }));
 vi.mock("next/cache", async () => (await import("../../helpers/next-cache")).fakeNextCache.module);
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }));
@@ -59,7 +59,7 @@ function find(node: unknown, type: unknown): ReactElement<Record<string, unknown
 
 const box = (outcome: "sent" | null) => RsvpBox({ locale: "ro", slug: "happy-monday", eventId: "e", renderedAt: new Date(), outcome, rsvps: null });
 
-describe("§NNN «Vin și eu!» and the Google Ads conversion", () => {
+describe("§1159 «Vin și eu!» and the Google Ads conversion", () => {
   it("sends it on the screen after the form, and gives it to the one-tap island", async () => {
     await approve(false);
     expect(find(await box("sent"), AdConversion).map((each) => each.props)).toEqual([{ tagId: "AW-123456789", label: "label_1", screen: "rsvp:happy-monday" }]);

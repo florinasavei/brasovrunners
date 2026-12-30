@@ -128,7 +128,7 @@ export default function RsvpRemembered({
   actions: RsvpIslandActions;
   /** The member tick is offered only while the notice in force describes the mark (`cachedRsvpMemberDescribed`, §831); a tick already given stays visible, so it can be taken back. */
   memberOffered?: boolean;
-  /** The Google Ads conversion one tap sends too (§NNN), or null: no tag, or a notice in force that does not say so. */
+  /** The Google Ads conversion one tap sends too (§1159), or null: no tag, or a notice in force that does not say so. */
   ad?: { tagId: string; label: string } | null;
   children: ReactNode;
 }) {

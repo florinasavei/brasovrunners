@@ -21,7 +21,7 @@ export function adGroupRunDeclarationClause(locale: string): string {
   return locale === "en" ? `“${en.Event.groupRunDeclaration.button}”` : `„${ro.Event.groupRunDeclaration.button}”`;
 }
 
-/** The privacy notice's `{{adRsvp}}` (§NNN): the button that says one comes, quoted — „Vin și eu!” — read from the catalogue the event page reads. */
+/** The privacy notice's `{{adRsvp}}` (§1159): the button that says one comes, quoted — „Vin și eu!” — read from the catalogue the event page reads. */
 export function adRsvpClause(locale: string): string {
   return locale === "en" ? `“${en.Event.rsvp.submit}”` : `„${ro.Event.rsvp.submit}”`;
 }

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.22-2026-12-29 -->
+<!-- PROJECT_BASELINE: BR-V6.23-2026-12-30 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.22-2026-12-29`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.23-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3127,6 +3127,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 86. The privacy notice's template says that the club may keep its photographs in a private archive, what a camera leaves in the files, who sees them, that Microsoft keeps them in Warsaw, and that a deleted one is gone for good after seven days, which is how long `infra/pictures.bicep` keeps it. Verified by unit `legal-documents/privacy-azure.test.ts`, `scripts/infra.test.ts` (2026-12-27, `DECISIONS.md` §1145).
 87. Given a group run somebody signed for, when whoever reads the registrations asks for its declarations in one file («Toate declarațiile (PDF)», `GET /api/admin/events/[id]/group-run-declarations`), then every declaration of the run, all its dates, is one PDF, oldest first, each in the language it was signed in, and an `event.declarations_downloaded` row records the staff member, the event and the count, never who signed; a run nobody signed for is a 404 that records nothing, and every other role is refused (2026-12-28, `DECISIONS.md` §1154). Verification: integration `group-run-declarations/bundle.test.ts`.
 88. Given visits with a known place on «SEO» → «Vizitatori», then the card «Orașe și țări» draws Romania by county and, under «Pe țări», the world by country, each beside its table on a computer and over it on a phone: one colour in at most five steps, the most visits in its full strength, with a key; each county that has visits carries their number, readable on its shade by day and after dark, and a line says how many visits are not on the map. The outlines are files of the site's own: no map service is asked, and no public page has a map (2026-12-28, `DECISIONS.md` §1155). Verification: unit `site-visits/map.test.ts`, `site-visits/page.test.ts`, `site-visits/azure.test.ts`.
+89. An answer «Vin și eu!» sends the Google Ads conversion only behind the visitor's «Accept» and only while the privacy notice in force names `{{adRsvp}}`, `{{adGroupRunDeclaration}}` and `{{adMeasurement}}` in both languages. Verified by unit `ad-measurement/ad-measurement.test.ts`, integration `rsvp/ad-conversion.test.ts` (2026-12-30, `DECISIONS.md` §1159).
 
 **Verification:** integration `legal/versions.test.ts`; unit `legal/inline.test.ts`; e2e `legal-pages.spec.ts`
 

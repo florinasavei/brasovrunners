@@ -413,7 +413,7 @@ export async function noticeDescribesResultsByNumber<T extends Record<string, un
 
 /**
  * Whether the privacy notice in force describes every Google Ads conversion the site sends — a registration (§1111), a group run's
- * declaration (§1117) and «Vin și eu!» (§NNN, `describesAdRsvp`) — in every language, like `noticeDescribesResults`. For
+ * declaration (§1117) and «Vin și eu!» (§1159, `describesAdRsvp`) — in every language, like `noticeDescribesResults`. For
  * `/admin/tasks`, whose Google Ads row is done only then; the public pages read the cached twins (`cachedAdMeasurementDescribed`,
  * `cachedAdGroupRunDeclarationDescribed`, `cachedAdRsvpDescribed`).
  */

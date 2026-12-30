@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.23-2026-12-30
+
+- **«Vin și eu!» counts for the club's Google ads**, once the club approves the privacy notice that says so; **the members' runs are separated by weeks**. §1159.
 ## BR-V6.22-2026-12-29
 
 - **A run's photo album is on all its dates** — a week with another title and another place shows «Album foto» too, and the button opens in a new tab. §1158.

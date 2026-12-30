@@ -79,7 +79,7 @@ export default async function RsvpBox({
   /** «Semnează declarația» at the foot of the card (§1135): only while the page's own offer can be signed now (`readDeclarationDoors`). */
   declaration?: boolean;
 }) {
-  // «Înscriere trimisă» for the club's Google Ads (§NNN): only while the notice in force names `{{adRsvp}}`, behind «Accept».
+  // «Înscriere trimisă» for the club's Google Ads (§1159): only while the notice in force names `{{adRsvp}}`, behind «Accept».
   const adTag = await adRsvpTagOnSite();
   const ad = adTag?.conversionLabel ? { tagId: adTag.tagId, label: adTag.conversionLabel } : null;
   const t = await getTranslations("Event");

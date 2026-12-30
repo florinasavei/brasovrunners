@@ -137,7 +137,7 @@ describe("§1117 a group run's signed declaration as the Google Ads conversion",
   });
 });
 
-describe("§NNN «Vin și eu!» as the Google Ads conversion", () => {
+describe("§1159 «Vin și eu!» as the Google Ads conversion", () => {
   it("is on only under a notice naming it beside the measurement and the declaration, as the platform's does", () => {
     expect(isMergeField("adRsvp")).toBe(true);
     expect(describesAdRsvp(privacyNoticeRo)).toBe(true);

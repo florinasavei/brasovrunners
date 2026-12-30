@@ -195,7 +195,7 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
             (`ZoneRsvp`, §822, §827) and, directly under them, «Cine vine (N)» open (`RsvpCount` with `open`, §715 amended) — a run that
             takes no answers is the title and the day alone. The next run is the first card, in the lead event's frame and a larger title.
           */
-          // Cut by weeks (§NNN): a named line, then the week's runs, a list each.
+          // Cut by weeks (§1159): a named line, then the week's runs, a list each.
           cutByWeek(runs, now).map((week, index) => (
             <Box key={index} sx={{ mb: DENSITY.sectionGap, pt: index > 0 ? 1.5 : 0 }} data-testid="members-week">
               <Typography

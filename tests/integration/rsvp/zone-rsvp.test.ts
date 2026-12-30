@@ -680,7 +680,7 @@ describe("§715 «Cine vine» open under each run, the next run first", () => {
     expect(await runs({}, "en")).toContain("The next run");
   });
 
-  it("cuts the runs by weeks, each under its own line (§NNN)", async () => {
+  it("cuts the runs by weeks, each under its own line (§1159)", async () => {
     await seed("Prima", {}, 1);
     await seed("Peste două săptămâni", {}, 15);
     state.cookie = member.id;

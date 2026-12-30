@@ -737,7 +737,7 @@ export async function cachedAdGroupRunDeclarationDescribed(now: Date): Promise<b
   return notices.every((notice) => notice !== undefined && describesAdGroupRunDeclaration(notice.body));
 }
 
-/** Whether «Vin și eu!» on an event's page may send «Înscriere trimisă» (§NNN, `describesAdRsvp`), in every language; `noticeDescribesAdRsvp` is the uncached twin. */
+/** Whether «Vin și eu!» on an event's page may send «Înscriere trimisă» (§1159, `describesAdRsvp`), in every language; `noticeDescribesAdRsvp` is the uncached twin. */
 export async function cachedAdRsvpDescribed(now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => cachedCurrentApprovedDocument("PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesAdRsvp(notice.body));

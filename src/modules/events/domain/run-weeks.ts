@@ -11,7 +11,7 @@ export function mondayOf(instant: Date, timeZone: string): number {
 
 export type RunWeek<T> = { monday: number; when: "this" | "next" | "later"; runs: T[] };
 
-/** The list cut where the week changes, Monday to Sunday, its order kept (§NNN; the owner, 2026-12-30: «Aici vreau un separator pe saptamani»). */
+/** The list cut where the week changes, Monday to Sunday, its order kept (§1159; the owner, 2026-12-30: «Aici vreau un separator pe saptamani»). */
 export function cutByWeek<T extends { startsAt: Date; timezone: string }>(runs: readonly T[], now: Date): RunWeek<T>[] {
   const weeks: RunWeek<T>[] = [];
   for (const run of runs) {

@@ -226,7 +226,7 @@
  * tag wait for a notice naming it in every language; `/admin/tasks` carries `adMeasurementNotice` while the tag is set.
  * `{{adGroupRunDeclaration}}` (§1117) in the same sentence is the button „Semnează declarația”, quoted: the paragraph then says that
  * signing a group run's declaration tells Google only that one was signed, and its «done» screen sends «Înscriere trimisă» only
- * under a notice naming both (`describesAdGroupRunDeclaration`). `{{adRsvp}}` (§NNN), in the same sentence, does the same for „Vin și eu!”.
+ * under a notice naming both (`describesAdGroupRunDeclaration`). `{{adRsvp}}` (§1159), in the same sentence, does the same for „Vin și eu!”.
  *
  * `{{siteVisits}}` in section 10 (§1126; the owner, 2026-12-22: «cum să fac să văd și de unde vin vizitatorii, ce surse de trafic
  * avem») is the backoffice page «Vizitatori», quoted, in the paragraph on the counting of the site's visits: what a page tells the

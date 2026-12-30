@@ -405,7 +405,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: AD_GROUP_RUN_DECLARATION_MERGE_FIELD,
     example: inBoth((locale) => adGroupRunDeclarationClause(locale)),
   },
-  // The privacy notice's marker for «Vin și eu!» as a Google Ads conversion (§NNN): the button, and the switch (`describesAdRsvp`).
+  // The privacy notice's marker for «Vin și eu!» as a Google Ads conversion (§1159): the button, and the switch (`describesAdRsvp`).
   {
     token: `{{${AD_RSVP_MERGE_FIELD}}}`,
     messageKey: AD_RSVP_MERGE_FIELD,

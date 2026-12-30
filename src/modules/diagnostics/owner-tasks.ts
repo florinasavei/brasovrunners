@@ -428,7 +428,7 @@ export type OwnerTaskInputs = {
   /**
    * Is the club's Google Ads tag set on this deployment (§1111, `GOOGLE_ADS_TAG_ID`), and does the notice in force, in every
    * language, describe its measurement and, as conversions, the group run's declaration (§1117) and
-   * «Vin și eu!» (§NNN; `noticeDescribesAdRsvp`)? Until the measurement is described the consent banner is not drawn and the ads count
+   * «Vin și eu!» (§1159; `noticeDescribesAdRsvp`)? Until the measurement is described the consent banner is not drawn and the ads count
    * no registration; until either of the others is, it counts nothing.
    */
   adTagConfigured: boolean;
