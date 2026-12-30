@@ -116,8 +116,8 @@ failures below, and it is the reason the order in § Domain binding matters.
 
 **1. "Include user profile info in the ID Token" — tick it.** Without it the ID token carries no
 `email` and no `email_verified`. This application's gate has nothing to match, so it refuses,
-and Auth.js shows its own **"Access Denied — You do not have permission to sign in"** page. That
-page is identical to the one an uninvited stranger sees, which is deliberate (§19.4: the screen
+and the sign-in page says **«Autentificarea nu a mers»** (Auth.js's own "Access Denied" until §NNN). That
+sentence is the one an uninvited stranger reads, which is deliberate (§19.4: the screen
 must not confirm whether an address is staff) and is exactly why the cause is invisible. It has
 now cost an afternoon twice, on QA in September and on production the same month. The server log
 says `NO_EMAIL_CLAIM` when it happens.
@@ -224,11 +224,11 @@ CHECK constraint enforces it.
 select email, role, zitadel_subject is not null as bound, first_signed_in_at from staff_users;
 ```
 
-### Diagnosing "Access Denied"
+### Diagnosing «Autentificarea nu a mers»
 
-That page is **Auth.js's, not Zitadel's**. It means Zitadel authenticated the account and this
-application's gate refused the result. The screen says nothing more, on purpose. The server log
-names which of four:
+The sentence is **this site's, not Zitadel's** ("The sign-in did not work" in English). Zitadel authenticated the account and
+this application's gate refused the result, or the person gave up or took longer than a quarter of an hour. The screen says
+nothing more, on purpose. The server log names which refusal:
 
 | Logged | Means | Fix |
 | --- | --- | --- |
@@ -236,6 +236,8 @@ names which of four:
 | `EMAIL_NOT_VERIFIED` | The Zitadel user's address is unverified | Verify it in Zitadel → Users |
 | `NOT_INVITED` | No `staff_users` row for that address | Insert it, or invite from `/admin/staff` |
 | `EMAIL_BOUND_ELSEWHERE` | The row is already bound to a different Zitadel subject | Deliberate: one row, one account |
+| `TEAM_SIGNS_IN_AT_ZITADEL` | A colleague at the members' door | None: the page tells them, and its button is the team's |
+| `MEMBER_SIGNS_IN_AT_ENTRA` | A member at the team's door | None: the page points to the members' sign-in |
 
 `npx vercel logs https://<host> --cwd <the linked directory>` reads them.
 

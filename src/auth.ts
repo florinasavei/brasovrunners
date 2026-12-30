@@ -4,6 +4,7 @@ import Zitadel from "next-auth/providers/zitadel";
 import { getDb } from "@/db/client";
 import { membershipRequestsOpen } from "@/modules/membership/gate";
 import { resolveEntraMemberSignIn, resolveZitadelSignIn, staffTokenAt } from "@/modules/staff-identity/auth-callbacks";
+import { TEAM_AT_MEMBERS_DOOR } from "@/modules/staff-identity/domain/landing";
 import { ENTRA_PROVIDER_ID, isMembersEntraConfigured, membersEntraOptions, membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
 
 /**
@@ -27,6 +28,9 @@ import { ENTRA_PROVIDER_ID, isMembersEntraConfigured, membersEntraOptions, membe
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: isMembersEntraConfigured() ? [Zitadel, MicrosoftEntraID(membersEntraOptions())] : [Zitadel],
   session: { strategy: "jwt" },
+  // A sign-in that stopped comes back to the club's page, in the reader's language and at the door they started from
+  // (`stoppedSignInOf`, §NNN): Auth.js's own pages are in English and name the providers.
+  pages: { signIn: "/sign-in", error: "/sign-in" },
   callbacks: {
     async signIn({ account, profile }) {
       if (!account?.providerAccountId) return false;
@@ -38,7 +42,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Never a door the approved notice does not name: until it does, Entra admits nobody.
         if (!(await membersSignInByEntra(db, now))) return false;
         // An address nobody added comes in only to ask for membership, while requests are open (§1165).
-        return resolveEntraMemberSignIn(db, { email }, { requestsOpen: await membershipRequestsOpen(db, now) });
+        const answer = await resolveEntraMemberSignIn(db, { email }, { requestsOpen: await membershipRequestsOpen(db, now) });
+        return answer === TEAM_AT_MEMBERS_DOOR ? `/sign-in?error=${TEAM_AT_MEMBERS_DOOR}` : answer;
       }
 
       if (account.provider !== "zitadel") return false;

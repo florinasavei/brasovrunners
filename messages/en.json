@@ -4268,10 +4268,14 @@
       "action": "Sign in",
       "membersTitle": "Members' sign-in",
       "membersLead": "Sign in with the address the club made your member account for.",
-      "membersCodeLead": "Sign in with the address the club made your member account for: you get a one-time code by email, no password. The first time, you create your account with that same address.",
+      "membersCodeLead": "Sign in with the address the club made your member account for: with a code sent by email or with your Google account, no new password. The first time, you create your account with that same address.",
       "membersElsewhere": "A club member? Members sign in on their own page.",
       "membersElsewhereAction": "Members' sign-in",
-      "noAccountYet": "Not a member yet?"
+      "noAccountYet": "Not a member yet?",
+      "teamElsewhere": "On the club's team?",
+      "teamAction": "Sign in with your team account",
+      "teamHere": "The address you signed in with is on the club's team. Sign in with your team account: it takes you to the members' zone too.",
+      "stopped": "The sign-in did not work. Try again, and if it still does not, write to us from the Contact page."
     },
     "staff": {
       "title": "Staff",
@@ -5218,7 +5222,7 @@
             "Open /admin/staff, type the person's email address and pick the role: Organizer (the registrations and race day) or Administrator (runs the club: the events, the registrations, the team).",
             "Superadministrator adds the technical settings; only another Superadministrator can give this role.",
             "“Add” emails them the club's invitation. With the invitation key set (ZITADEL_MANAGEMENT_PAT on both apps in Azure), it also creates their Zitadel account, with a password link.",
-            "They open {baseUrl}/admin, sign in through Zitadel, done. “Access Denied” means an unverified email or a different address from the invited one."
+            "They open {baseUrl}/admin, sign in through Zitadel, done. “The sign-in did not work” means an unverified email or a different address from the invited one."
           ]
         },
         "membershipRequests": {

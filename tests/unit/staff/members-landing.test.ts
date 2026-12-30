@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { landingFor, signInBackOf, signInTargetOf } from "@/modules/staff-identity/domain/landing";
+import { landingFor, signInBackOf, signInTargetOf, stoppedSignInOf } from "@/modules/staff-identity/domain/landing";
 import { isBackofficeRole, STAFF_ROLES } from "@/modules/staff-identity/domain/roles";
 
 /**
@@ -29,6 +29,21 @@ describe("§524 where a sign-in lands", () => {
 
   it("draws the backoffice line between the member and the volunteer", () => {
     expect(STAFF_ROLES.filter((role) => !isBackofficeRole(role))).toEqual(["MEMBER"]);
+  });
+});
+
+/** BR-REQ-060-01, §NNN — where a sign-in that stopped had started, from the page it was to land on (Auth.js's cookie). */
+describe("§NNN where a sign-in that stopped had started", () => {
+  it("reads the language and the door", () => {
+    expect(stoppedSignInOf("https://club.test/ro/zona-membri/cerere")).toEqual({ locale: "ro", target: "members" });
+    expect(stoppedSignInOf("https://club.test/en/members-area?tab=runs")).toEqual({ locale: "en", target: "members" });
+    expect(stoppedSignInOf("https://club.test/ro/evenimente/crosul/voluntari")).toEqual({ locale: "ro", target: "members" });
+    expect(stoppedSignInOf("https://club.test/en/admin")).toEqual({ locale: "en", target: "admin" });
+    expect(stoppedSignInOf("http://localhost:3000/ro/admin?x=1#y")).toEqual({ locale: "ro", target: "admin" });
+  });
+
+  it("knows nothing from no cookie, another language or another shape", () => {
+    for (const landing of [undefined, "", "https://club.test", "https://club.test/de/admin", "/ro/admin", "javascript:alert(1)"]) expect(stoppedSignInOf(landing), String(landing)).toBeNull();
   });
 });
 

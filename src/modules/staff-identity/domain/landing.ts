@@ -1,3 +1,4 @@
+import { type Locale, routing } from "@/i18n/routing";
 import { isBackofficeRole, type StaffRole } from "./roles";
 
 /**
@@ -17,6 +18,20 @@ export type SignInTarget = "admin" | "members";
 
 export function signInTargetOf(value: unknown): SignInTarget {
   return value === "members" ? "members" : "admin";
+}
+
+/** What the sign-in page is told of a colleague who came in at the members' door (§NNN), so that it shows them the team's. */
+export const TEAM_AT_MEMBERS_DOOR = "team";
+
+/**
+ * Where a sign-in that stopped had started (§NNN). Auth.js sends whoever it turns away, whoever gave up and whoever took too long
+ * to one address, with nothing but an error; the page the sign-in was to land on is in a cookie of its own. Only the language and
+ * the door are read from it, both closed sets: the way on is the sign-in page, never the address in the cookie.
+ */
+export function stoppedSignInOf(landing: string | undefined): { locale: Locale; target: SignInTarget } | null {
+  const [, said, page] = /^https?:\/\/[^/]+\/([a-z]{2})(?:\/([^/?#]*))?/.exec(landing ?? "") ?? [];
+  const locale = routing.locales.find((known) => known === said);
+  return locale ? { locale, target: page === "admin" ? "admin" : "members" } : null;
 }
 
 /** The route a signed-in person is sent to from the sign-in page: a member always to the zone. */
