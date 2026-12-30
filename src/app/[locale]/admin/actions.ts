@@ -1922,9 +1922,9 @@ export async function setMemberTierAction(_previous: FormOutcome | null, form: F
 }
 
 /** What the toast says after each tick, a line per permission, so a new one cannot answer with another's words (§1168). */
-const PERMISSION_SAVED: Record<StaffPermission, { on: string; off: string }> = {
-  "shop.manage": { on: "staffPermissionGranted", off: "staffPermissionRevoked" },
-  "training.coach": { on: "staffCoachGranted", off: "staffCoachRevoked" },
+const PERMISSION_SAVED: Record<StaffPermission, (ticked: boolean) => { saved: string }> = {
+  "shop.manage": (ticked) => ({ saved: ticked ? "staffPermissionGranted" : "staffPermissionRevoked" }),
+  "training.coach": (ticked) => ({ saved: ticked ? "staffCoachGranted" : "staffCoachRevoked" }),
 };
 
 /**
@@ -1945,7 +1945,7 @@ export async function setStaffPermissionAction(_previous: FormOutcome | null, fo
     const permission = STAFF_PERMISSIONS.find((known) => known === posted);
     if (!permission) throw new DomainError("VALIDATION_ERROR", "no such permission");
     await setStaffPermission(getDb(), actor, { targetId: text(form, "staffUserId"), permission, on });
-    outcome = { saved: on ? PERMISSION_SAVED[permission].on : PERMISSION_SAVED[permission].off };
+    outcome = PERMISSION_SAVED[permission](on);
   } catch (error) {
     outcome = outcomeOf(error);
   }

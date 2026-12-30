@@ -877,14 +877,20 @@ az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions           
 2. The sign-up and sign-in user flow with **Email one-time passcode**, linked to that application.
 3. In the site's settings on Azure (Part 3), the three values: `AUTH_MICROSOFT_ENTRA_ID_ID` (the application id),
    `AUTH_MICROSOFT_ENTRA_ID_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ISSUER`
-   (`https://<tenant id>.ciamlogin.com/<tenant id>/v2.0` — the id twice, never the tenant's name: that is the `issuer` the
-   tenant's own metadata gives, and Auth.js refuses every sign-in whose issuer differs). Saving them restarts the site.
+   (`https://<tenant name>.ciamlogin.com/<tenant id>/v2.0`: the name in the host, the id in the path). Saving them restarts the
+   site. The tenant answers at its id's host too and signs as that one everywhere, so the site works out the issuer Auth.js
+   compares from the id, and sends people to the host written here (`membersEntraOptions`, §NNN). With the id in the host the
+   emailed code works, but «Conectați-vă cu Google» ends in Microsoft's «Requests from this IP are not allowed».
 
-**Google as a second way in (§1165), once for the tenant:** in the club's Google Cloud project, a consent screen
-(External) and an OAuth client of type Web with Entra's redirect addresses for this tenant; its id and secret go
-into the tenant (External Identities → All identity providers → Google), and Google is ticked in the user flow beside
-the one-time passcode. **Facebook stays off**: the site finds a member by address alone, and nothing says Facebook's is
-verified. The flow asks for no address of its own: one typed by hand would not be proved.
+**Google as a second way in (§1165), once for the tenant, done on 2026-12-30:** the project `brasovrunners-membri` in the
+club's own Google account, free, apart from the one that reads Search Console. In it, a consent screen (External, published:
+in «Testing» only the listed testers get in; no logo, which would ask for Google's verification) and an OAuth client of type
+Web with [Entra's seven redirect addresses](https://learn.microsoft.com/en-us/entra/external-id/customers/how-to-google-federation-customers)
+for this tenant; its id and secret are in the tenant (External Identities → All identity providers → Google), and Google is in
+the user flow beside the one-time passcode. Google's page says «to continue to microsoftonline.com», the address it answers to.
+It was added before the first member: a way in added later does not reach the accounts already made. **Facebook stays off**:
+the site finds a member by address alone, and nothing says Facebook's is verified. The flow asks for no address of its own: one
+typed by hand would not be proved.
 
 **Asking to become a member (§1165).** With the notice in force naming `{{membershipRequests}}`, an address with no
 account may sign in and send a request (`/zona-membri/cerere`); an Administrator answers it on «Echipa». Without it, Entra
@@ -905,8 +911,8 @@ Members (role `MEMBER`) sign in at an Entra External ID tenant with a one-time c
 on Zitadel (Part 4). A member is matched by address alone, so nothing migrates. The code is PR #876
 (`feat/members-sign-in-entra`). It is off until the Entra values are set **and** the approved privacy notice
 names `{{membersSignIn}}`, so a deployment changes nothing by itself. The directory, its two applications and the values
-on both sites are done since 2026-12-30 (Part 4, § The members' sign-in), and QA's notice names it. What is left, in order:
-Google as the second way in; the club's approval of production's notice. Cost: €0 under 50,000 monthly active users (Retail
+on both sites are done since 2026-12-30, Google as the second way in too (Part 4, § The members' sign-in), and QA's notice
+names it. What is left: the club's approval of production's notice. Cost: €0 under 50,000 monthly active users (Retail
 Prices API, 2026-12-09). Rollback: unset the values; members sign in at Zitadel as before.
 
 ## Part 6: the grant's balance, read and recorded (2026-12-17)
