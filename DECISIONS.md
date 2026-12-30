@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.24-2026-12-30 -->
+<!-- PROJECT_BASELINE: BR-V6.25-2026-12-30 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.24-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.25-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33953,3 +33953,27 @@ Baseline `BR-V6.24-2026-12-30`.
 **Refused.** Menus that open on a press: one more thing to find on a phone, and nothing to see without a script. The note on every album's card: the same words many times on one page.
 
 Baseline `BR-V6.24-2026-12-30`.
+
+## 1167. The members' zone put right before it opens: a member agrees to one named coach, and nobody reads more than that (amending §1160, §1162, §1163, §1165, §322)
+
+**The owner, 2026-12-30:** «hai sa nu mai taraganam atata si sa facem odata zona de membrii!». Before it opens, the code §1160–§1166 brought was read once more, while every part of it was still hidden. Nothing had been shown to anybody. This is what the reading changed.
+
+**Decision, a member agrees to one named coach.** The tick under «Vreau planul ăsta» names a person, so the press carries that person and is refused if the plan changed hands on an open page. A coach whose «Antrenor» is unticked, whose role no longer allows it or whose access is withdrawn leaves their plans hidden and without a coach, in the same transaction. Another coach takes such a plan over by saving or showing it: whoever was in it is then out, and joins again under the new name. Until they do, the new coach sees how many they are and nothing they wrote. The way in says when the new coach would also read what is already there, beside the press that deletes it. Refused: carrying the agreement over silently, and deleting a member's words at the change.
+
+**Decision, a way out always stands.** A member in a plan hidden since still reads it and leaves it; somebody who left still finds what they wrote, and the press that deletes it. In a plan without a coach the page says so, and the line under a workout is «pentru tine».
+
+**Decision, the coach tab is the team's.** Whoever reads members' words there first accepts the team's undertaking (§1006), as in the backoffice: the tab sends them to it, and a press does nothing before. While the notice in force does not describe the plans, a coach's page reads nobody's words, though the plan can be prepared.
+
+**Decision, «Echipa» says what is true of a member at Entra.** Once members sign in there (§1160), Zitadel is asked nothing about them: no «Fără cont de autentificare», no account to switch off, no promise of Zitadel's email. «Retrage accesul» says first that the training, the races and the goals written in the zone go with the account. The help for a colleague without an account names «Retrimite invitația», which makes it.
+
+**Decision, a waiting request keeps its door.** Somebody whose request waits signs in even after requests are closed, to read it or take it back.
+
+**Decision, a race says no more than its own page.** A club race on a member's list shows no place while the place is to be announced (§328) and, while the date is (§533), the day the member wrote; the place is in the reader's language or the event's, never the other language's.
+
+**Decision, «Toate datele unei persoane» covers the account and the zone (§322).** The account, a waiting request, the plans, the workouts with the coach's answer, the races and goals and the shop orders are matched by the canonical address. The screen counts them; the words are in the JSON file alone, for the person's own request. No coach is named. The trail keeps how many rows the file held.
+
+**Decision, two sentences put right.** The privacy notice's section 12 no longer says that the zone shows only the club's text and the events: it also shows what the notice describes, and of other members only what they chose to show. It takes effect when the club approves that version. And the issuer of the members' sign-in is `https://<tenant id>.ciamlogin.com/<tenant id>/v2.0`, the id twice, as the tenant's own metadata gives it: with the name in its place, as the documents had it, every member would have been refused.
+
+**Left as it is, on purpose.** Any coach may still edit the workouts of a plan without a coach before taking it over: nobody's words are there to read. A later notice that stopped describing the plans would close the members' own pages as well: that is what a notice in force means here (BR-REQ-053-01).
+
+Baseline `BR-V6.25-2026-12-30`.

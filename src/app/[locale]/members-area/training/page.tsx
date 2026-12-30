@@ -54,7 +54,7 @@ async function plansOrAway(personId: string, locale: Locale, today: string) {
 
 /**
  * «Antrenamente» in the members' zone (§1162): the plans this member is in, each opened on the current week, then the ones
- * they can take — and the ones they left with words in them, ended or hidden since: only there can they delete them (§NNN).
+ * they can take — and the ones they left with words in them, ended or hidden since: only there can they delete them (§1167).
  * Drawn only while the privacy notice in force describes the plans (`parts.training`, BR-REQ-053-01).
  */
 export default async function TrainingPage({ params, searchParams }: Props) {

@@ -630,7 +630,7 @@ export default async function PersonDataPage({ params, searchParams }: Props) {
               </Box>
               <Divider />
               {/*
-                The account and the members' zone (§NNN; art. 15 GDPR): who they are on «Echipa», a membership request still waiting, and how
+                The account and the members' zone (§1167; art. 15 GDPR): who they are on «Echipa», a membership request still waiting, and how
                 much the zone keeps. What they wrote is counted, never drawn — the approved notice says their plan's coach alone reads it —
                 and is whole in the JSON, the copy the person asked for.
               */}

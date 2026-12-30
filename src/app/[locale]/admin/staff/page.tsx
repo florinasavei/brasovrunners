@@ -173,7 +173,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
    * accounts, and then nothing below claims anything about anybody.
    */
   const accounts = await checkInviteKey({ authMode: env.STAFF_AUTH_MODE, readerEmail: actor.email });
-  // A member who signs in at Entra (§1160) has no account at Zitadel, and none is missing (§NNN): no mark, no advice, nothing there to switch off.
+  // A member who signs in at Entra (§1160) has no account at Zitadel, and none is missing (§1167): no mark, no advice, nothing there to switch off.
   const atMembersDoor = (member: Pick<StaffRow, "role">) => membersAtEntra && !isBackofficeRole(member.role);
   const lacksAccount = (member: StaffRow) => !atMembersDoor(member) && hasNoAccount(accounts, member.email);
   // Whose newest invitation email was refused (§671): one read of the window's invitations, for the rows' mark.
@@ -466,7 +466,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
               )}
             </Stack>
 
-            {/* What is lost with the row is said before the press (§NNN): a member loses the zone, and everybody what they wrote in it. */}
+            {/* What is lost with the row is said before the press (§1167): a member loses the zone, and everybody what they wrote in it. */}
             <ActionForm
               action={revokeStaffAction}
               confirm={{ title: t("staff.revokeTitle"), body: t(isBackofficeRole(member.role) ? "staff.revokeBody" : "staff.revokeMemberBody", { name: member.displayName }), confirmLabel: t("staff.revoke"), cancelLabel: words.cancel, destructive: true }}

@@ -201,7 +201,7 @@ describe("the training pages (§1162)", () => {
     return sentTo(action(form));
   };
 
-  it("a plan hidden since: its member still reads and leaves it, a stranger gets a 404; out of it, they find the press that deletes what they wrote (§NNN)", async () => {
+  it("a plan hidden since: its member still reads and leaves it, a stranger gets a 404; out of it, they find the press that deletes what they wrote (§1167)", async () => {
     await approve(true);
     await joinPlan(db, member, planId, joining(), now);
     await writeLog(db, member, workoutId, { outcome: "done", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
@@ -227,7 +227,7 @@ describe("the training pages (§1162)", () => {
     expect(await html(await TrainingPage(at()))).not.toContain(planId);
   });
 
-  it("a plan left without a coach: its member is told and writes for themselves; another coach takes it over and reads nobody before they agree (§NNN)", async () => {
+  it("a plan left without a coach: its member is told and writes for themselves; another coach takes it over and reads nobody before they agree (§1167)", async () => {
     await approve(true);
     await joinPlan(db, member, planId, joining(), now);
     await writeLog(db, member, workoutId, { outcome: "partly", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
@@ -273,7 +273,7 @@ describe("the training pages (§1162)", () => {
     expect(await html(await CoachPlanPage(at({ planId })))).not.toContain("genunchiul");
   });
 
-  it("a coach who owes the team's undertaking is sent to it from the tab, and a press does nothing until they accept (§1006, §NNN)", async () => {
+  it("a coach who owes the team's undertaking is sent to it from the tab, and a press does nothing until they accept (§1006, §1167)", async () => {
     await approve(true);
     const [colleague] = await db.insert(staffUsers).values({ email: "volunteer@example.test", displayName: "Voluntar", role: "CONTRIBUTOR" }).returning();
     await db.insert(staffUserPermissions).values({ staffUserId: colleague.id, permission: "training.coach", grantedAt: now });

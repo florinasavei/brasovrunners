@@ -10,7 +10,7 @@ import { canonicalizeEmail } from "@/modules/participants/domain/canonical-email
 import { addDays } from "@/modules/training/domain/week";
 
 /**
- * What the site holds about somebody as a person with an account (§NNN; art. 15 GDPR) — a part of «Toate datele unei
+ * What the site holds about somebody as a person with an account (§1167; art. 15 GDPR) — a part of «Toate datele unei
  * persoane» (§322): the account, whatever its role; a membership request still waiting (§1165); and all the members' zone keeps
  * of theirs — the plans they were in, what they wrote at each workout and the answer to it (§1162), their races and goals
  * (§1163), their shop orders (§683). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.

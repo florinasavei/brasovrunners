@@ -93,7 +93,7 @@ export async function resolveEntraMemberSignIn<T extends Record<string, unknown>
   profile: { email: string | null },
   /**
    * §1165: whether an address with no row may come in to ask for membership (`membershipRequestsOpen`). It opens the request
-   * page alone. Somebody whose request already waits comes in either way, to read it and take it back (§NNN).
+   * page alone. Somebody whose request already waits comes in either way, to read it and take it back (§1167).
    */
   options: { requestsOpen?: boolean } = {},
 ): Promise<boolean> {

@@ -56,7 +56,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   const [t, tZone, parts, plan] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), findPlan(db, planId)]);
   // Another coach's plan is not this coach's page: its group's words are theirs alone.
   if (!plan || (plan.coachStaffUserId !== null && plan.coachStaffUserId !== account.id)) notFound();
-  // One left without a coach is there to be taken over, and says nothing of the people in it: they agreed to somebody else (§NNN).
+  // One left without a coach is there to be taken over, and says nothing of the people in it: they agreed to somebody else (§1167).
   // Nor does one's own while the notice in force does not describe the plans.
   const leads = plan.coachStaffUserId === account.id;
   const [workouts, group] = await Promise.all([listWorkoutsOfPlan(db, plan.id), leads && parts.training ? listGroup(db, plan.id) : []]);

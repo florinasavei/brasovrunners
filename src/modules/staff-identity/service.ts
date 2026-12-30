@@ -141,7 +141,7 @@ export async function listStaff<T extends Record<string, unknown>>(
  * role change is not. Idempotent: a second grant is the row already there and audits nothing; a
  * revoke of a grant that is not there is nothing done and audits nothing. Each change that happened
  * is one audit row — the colleague's id and the permission, never a name or an address. «Antrenor» unticked leaves their
- * training plans hidden and without a coach (`releasePlansOf`, §NNN), in the same transaction.
+ * training plans hidden and without a coach (`releasePlansOf`, §1167), in the same transaction.
  */
 export async function setStaffPermission<T extends Record<string, unknown>>(
   db: Database<T>,
@@ -634,7 +634,7 @@ export async function changeStaffRole<T extends Record<string, unknown>>(
     The person's grants go with a role that may not hold them (§687), in the same transaction as the
     role: a colleague made a club member keeps no grant (a member is no staff, §524), and one made an
     Administrator has the permission by rank — a grant left behind would come back, unseen, on a
-    later demotion. Each removal is audited with the reason `role_change`; with «Antrenor» go the plans they led (§NNN).
+    later demotion. Each removal is audited with the reason `role_change`; with «Antrenor» go the plans they led (§1167).
   */
   const now = new Date();
   return db.transaction(async (tx) => {
@@ -680,7 +680,7 @@ export async function changeStaffRole<T extends Record<string, unknown>>(
  * authored survives — the attribution columns are `ON DELETE SET NULL`, so a departing
  * volunteer takes no event page with them. What they wrote about themselves in the members' zone — workouts, races, a plan
  * they were in — goes with the row, as the privacy notice says and the dialog warns; the plans they coached stay, hidden and
- * without a coach (`releasePlansOf`, §NNN).
+ * without a coach (`releasePlansOf`, §1167).
  */
 export async function revokeStaffUser<T extends Record<string, unknown>>(
   db: Database<T>,

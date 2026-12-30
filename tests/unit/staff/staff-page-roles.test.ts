@@ -206,11 +206,11 @@ describe("BR-REQ-060-01 the team page, read by an Administrator (§450)", () => 
 });
 
 /**
- * BR-REQ-060-01, §NNN — a member whose door is Entra (§1160) has no account at Zitadel, and none is missing: the row carries no
+ * BR-REQ-060-01, §1167 — a member whose door is Entra (§1160) has no account at Zitadel, and none is missing: the row carries no
  * mark, the list no advice to remove and add them again (which would delete what they wrote in the members' zone), and no verb that
  * acts at Zitadel. A colleague without one keeps the mark. Removing anybody says first what goes with the row.
  */
-describe("BR-REQ-060-01 a member's row once members sign in at Entra (§NNN)", () => {
+describe("BR-REQ-060-01 a member's row once members sign in at Entra (§1167)", () => {
   beforeEach(() => {
     withoutAccount = new Set(["m-MEMBER@dev.test", "m-DEV@dev.test"]);
   });

@@ -92,7 +92,7 @@ export async function openZone(rawLocale: string): Promise<{ locale: Locale; acc
 
 /**
  * The coaches' door (§1162): the zone's, and the tick «Antrenor» — anybody else gets a 404, on every page of the tab (BR-REQ-060-01).
- * A coach is a colleague who reads members' words, so the team's undertaking is asked here as in the backoffice (§1006, §NNN).
+ * A coach is a colleague who reads members' words, so the team's undertaking is asked here as in the backoffice (§1006, §1167).
  */
 export async function openCoachZone(rawLocale: string): ReturnType<typeof openZone> {
   const opened = await openZone(rawLocale);

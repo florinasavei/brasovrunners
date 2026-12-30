@@ -52,7 +52,7 @@ async function accountOrSignIn(locale: Locale) {
 async function coachOrNothing(locale: Locale) {
   const account = await accountOrSignIn(locale);
   if (!canCoach(account)) notFound();
-  // The team's undertaking, as at every press of the backoffice (§1006, §NNN): nothing is done, and the tab sends them to it.
+  // The team's undertaking, as at every press of the backoffice (§1006, §1167): nothing is done, and the tab sends them to it.
   if (await teamAgreementOwedFor(account)) redirect(getPathname({ locale, href: "/members-area/coach" }));
   return account;
 }

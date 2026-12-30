@@ -17,7 +17,7 @@ import { countActiveMembers } from "./repository";
  * and workouts, and answers what the people in their plan wrote; a **member** joins a plan, writes what they did, leaves.
  * Every verb asserts its right here, whatever the screen offered (BR-REQ-060-01): a coach changes their own plans alone,
  * and one whose coach is gone, which their first save takes over — the plan, never the people in it: each of them ticked that
- * one named coach may read them, so they join again under the new name (§NNN). An audit row for what a coach changes — ids and
+ * one named coach may read them, so they join again under the new name (§1167). An audit row for what a coach changes — ids and
  * shapes, never a title or a word a member wrote. A member's own ticks leave none: they are the row itself.
  */
 type Actor = Pick<StaffUser, "id"> & StaffActor;
@@ -54,7 +54,7 @@ async function askAgainUnder<T extends Record<string, unknown>>(tx: Transaction<
 }
 
 /**
- * The plans of somebody who coaches no more — «Antrenor» taken back, the role changed, the access withdrawn (§NNN): hidden, so
+ * The plans of somebody who coaches no more — «Antrenor» taken back, the role changed, the access withdrawn (§1167): hidden, so
  * nobody new agrees to a reader who is gone, and without a coach, so another one may take them over. Whoever is in them stays
  * in and still sees them; nobody reads what they write. Called in the transaction that ends the coaching.
  */
@@ -215,7 +215,7 @@ export async function deleteWorkout<T extends Record<string, unknown>>(db: Db<T>
   });
 }
 
-/** The coach's one line back, to somebody in their own plan now — never in one without a coach (§NNN); empty takes it away. */
+/** The coach's one line back, to somebody in their own plan now — never in one without a coach (§1167); empty takes it away. */
 export async function replyToLog<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, logId: string, input: unknown, now: Date): Promise<{ planId: string }> {
   assertCoach(actor);
   const { reply } = parseOrThrow(replyFieldsSchema, input);
@@ -255,7 +255,7 @@ function assertMember(actor: Actor): void {
 /**
  * «Vreau planul ăsta»: only with the tick that says what the coach will read, and only while the privacy notice in force
  * describes it (BR-REQ-053-01) — the caller reads that and passes it in. The tick names one coach (`coachId`, from the form it
- * was drawn in): on a page left open while the plan changed hands it agrees to nobody (§NNN). Pressed twice, it is one enrolment.
+ * was drawn in): on a page left open while the plan changed hands it agrees to nobody (§1167). Pressed twice, it is one enrolment.
  */
 export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, input: { consented: boolean; coachId: string; noticeDescribes: boolean }, now: Date): Promise<void> {
   assertMember(actor);

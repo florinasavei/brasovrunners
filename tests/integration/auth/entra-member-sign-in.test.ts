@@ -46,7 +46,7 @@ describe("BR-REQ-060-01 members' sign-in at Entra (§1160)", () => {
     expect(await resolveEntraMemberSignIn(db, { email: "ana@example.test" })).toBe(false);
   });
 
-  it("an address with no row comes in while requests are open; once they are shut, only somebody whose request still waits, to read it and take it back (§NNN)", async () => {
+  it("an address with no row comes in while requests are open; once they are shut, only somebody whose request still waits, to read it and take it back (§1167)", async () => {
     expect(await resolveEntraMemberSignIn(db, { email: "nou@example.test" }, { requestsOpen: true })).toBe(true);
     expect(await resolveEntraMemberSignIn(db, { email: "nou@example.test" })).toBe(false);
     await sendRequest(db, { email: "Nou@Example.test" }, { displayName: "Nou", about: "", tierId: "", preferredLocale: "ro" }, { open: true, now: NOW });

@@ -49,7 +49,7 @@ import { sweepLapsedInvitationsOfEvent, withdrawInvitationByStaff } from "./serv
  * versions (they are columns of the registration), the messages by type, date and status and what
  * the provider reported of each (delivered, refused, why — never its words), the
  * addresses left for an announcement, the lines of «Lista internă de așteptare» and the personal invitations to an event (§876),
- * the account and what the members' zone keeps of theirs (§NNN), and the audit rows about the person or their registrations.
+ * the account and what the members' zone keeps of theirs (§1167), and the audit rows about the person or their registrations.
  *
  * Administrator only (`canManageRegistrations`): it is the whole of a person on one screen, the
  * health note included, and the Organizer's reading of the list (§289) was never that.
@@ -400,7 +400,7 @@ export type PersonData = {
     createdAt: Date;
   }>;
   /**
-   * The account and the members' zone (§NNN; art. 15 GDPR). What the person wrote at a workout is their coach's alone to read: the
+   * The account and the members' zone (§1167; art. 15 GDPR). What the person wrote at a workout is their coach's alone to read: the
    * page counts it and never draws it, and the file — the copy the person asked for — carries it whole.
    */
   membersZone: MembersZoneData;

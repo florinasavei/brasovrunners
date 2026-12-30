@@ -150,7 +150,7 @@ describe("the members' races (§1162)", () => {
     expect(await listShownRaces(db, "ro", inDays(0))).toMatchObject([{ name: "Crosul clubului", slug: null, cancelled: false }]);
   });
 
-  it("a race of the club's says no more than its own page: the place in the reader's language, none while it is to be announced, and never a provisional day (§NNN)", async () => {
+  it("a race of the club's says no more than its own page: the place in the reader's language, none while it is to be announced, and never a provisional day (§1167)", async () => {
     const club = await clubRace();
     await addRace(db, ana, typed({ shown: true }), { ...own, club });
     await db.update(eventTranslations).set({ locationName: "Under Mount Tâmpa" }).where(and(eq(eventTranslations.eventId, club.id), eq(eventTranslations.locale, "en")));

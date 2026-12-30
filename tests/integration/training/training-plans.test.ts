@@ -15,7 +15,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 /**
  * BR-REQ-060-01, BR-REQ-053-01 (§1162) — the training plans on real PostgreSQL (PGlite): who writes a plan, whose plan it
  * is, that nobody joins without the tick and the notice, that a coach reads a member's words only while they are in that
- * coach's own plan, and that what a member wrote is never deleted by somebody else's press. Since §NNN the consent is to one
+ * coach's own plan, and that what a member wrote is never deleted by somebody else's press. Since §1167 the consent is to one
  * named coach: a plan that changes hands leaves its people to agree again, and what they wrote stays theirs to read and delete.
  */
 const NOW = new Date("2027-01-05T09:00:00.000Z");
@@ -105,7 +105,7 @@ describe("the training plans (§1162)", () => {
     expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: otherCoach.id, version: 2 });
   });
 
-  it("a plan whose coach is gone is taken over without the people in it: the new coach reads and answers nobody before they join again under that name (§NNN)", async () => {
+  it("a plan whose coach is gone is taken over without the people in it: the new coach reads and answers nobody before they join again under that name (§1167)", async () => {
     const { planId, workoutId } = await runningPlan();
     await joinPlan(db, member, planId, joining, NOW);
     await writeLog(db, member, workoutId, LOG, NOW);
@@ -132,7 +132,7 @@ describe("the training plans (§1162)", () => {
     expect(await findPlan(db, planId)).toMatchObject({ members: 1 });
   });
 
-  it.each(["the tick taken back", "the role changed to a member's"])("%s: that coach's plans are hidden and free to take over, a draft too, and no other's (§NNN)", async (how) => {
+  it.each(["the tick taken back", "the role changed to a member's"])("%s: that coach's plans are hidden and free to take over, a draft too, and no other's (§1167)", async (how) => {
     const { planId } = await runningPlan();
     const draft = await createPlan(db, coach, PLAN, NOW);
     const others = await createPlan(db, otherCoach, PLAN, NOW);
@@ -148,7 +148,7 @@ describe("the training plans (§1162)", () => {
     expect((await listPlansOfCoach(db, otherCoach.id)).map((plan) => plan.id).sort()).toEqual([planId, draft, others].sort());
   });
 
-  it("a hidden plan stays with whoever is in it or wrote in it; out already, they delete what they wrote and it leaves their list (§NNN)", async () => {
+  it("a hidden plan stays with whoever is in it or wrote in it; out already, they delete what they wrote and it leaves their list (§1167)", async () => {
     const { planId, workoutId } = await runningPlan();
     await joinPlan(db, member, planId, joining, NOW);
     await setPlanPublished(db, coach, planId, false, NOW);

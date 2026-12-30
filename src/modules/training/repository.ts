@@ -39,7 +39,7 @@ const cardColumns = {
 /**
  * What a member's «Antrenamente» lists, the newest start first: the published plans, to choose from, and — hidden since or not —
  * every plan that still holds something of theirs: one they are in, and one they left with words in it (`wrote`), which they
- * alone may read and delete (§NNN).
+ * alone may read and delete (§1167).
  */
 export async function listPlansForMember<T extends Record<string, unknown>>(db: Db<T>, personId: string): Promise<(PlanCard & { wrote: boolean })[]> {
   const inIt = sql`exists (select 1 from ${trainingEnrolments} where ${trainingEnrolments.planId} = ${trainingPlans.id} and ${trainingEnrolments.staffUserId} = ${personId} and ${trainingEnrolments.leftAt} is null)`;
@@ -120,7 +120,7 @@ export type GroupMember = { id: string; name: string; joinedAt: Date; logs: Map<
 
 /**
  * «Grupa»: who is in the plan now and what each wrote. The caller has asserted that the reader leads this plan — never one
- * without a coach, whoever may take it over (§NNN); a person who left is in no row and none of their words are read.
+ * without a coach, whoever may take it over (§1167); a person who left is in no row and none of their words are read.
  */
 export async function listGroup<T extends Record<string, unknown>>(db: Db<T>, planId: string): Promise<GroupMember[]> {
   const people = await db

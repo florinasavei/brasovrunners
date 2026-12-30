@@ -14,7 +14,7 @@ import { publicLocationName } from "@/modules/events/repository";
 type Db<T extends Record<string, unknown>> = Database<T>;
 
 // A club race reads its name, day and place from the event while that is published; the row's own copy otherwise. It says no
-// more than the race's own page (§NNN): while its date is to be announced (§533), the day the member wrote it down with; while
+// more than the race's own page (§1167): while its date is to be announced (§533), the day the member wrote it down with; while
 // its place is (§328), none.
 const live = sql`${events.editorialStatus} = 'PUBLISHED' and ${eventTranslations.title} is not null`;
 const day = sql<string>`case when ${live} and not ${events.dateToBeAnnounced} then to_char(${events.startsAt} at time zone ${events.timezone}, 'YYYY-MM-DD') else ${memberRaces.raceOn}::text end`;

@@ -52,7 +52,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§1162): the members' races ({{memberRaces}}) — who sees one once it is ticked, in section 5, and how long, in section 7.
   // And on purpose (§1165): a request to become a member ({{membershipRequests}}) — a paragraph in section 12.
   // And on purpose (§1159): section 10's sentence on what Google receives also names an answer from „Vin și eu!” (`{{adRsvp}}`) — only that one was sent.
-  // And on purpose (§NNN): section 12's sentence on what the members' zone shows: what the notice describes, and of others only what they chose to show.
+  // And on purpose (§1167): section 12's sentence on what the members' zone shows: what the notice describes, and of others only what they chose to show.
   PRIVACY_NOTICE: {
     ro: "1848884892d6d7001fc8cbcff3d0e3f3345cf5b71fc62b3f32d1ed8f3839cdf9",
     en: "94e4b890b1b1165d493ddf6c42348efb71cc64fcef468a09df138ecf1dcef6bf",

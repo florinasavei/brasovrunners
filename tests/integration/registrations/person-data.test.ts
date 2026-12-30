@@ -273,7 +273,7 @@ describe("BR-REQ-070-01 everything held about a person", () => {
   });
 
   /**
-   * BR-REQ-070-01, §NNN — art. 15 GDPR covers the account and what the members' zone keeps: the row is found through the
+   * BR-REQ-070-01, §1167 — art. 15 GDPR covers the account and what the members' zone keeps: the row is found through the
    * canonicalizer although the account's address is only lowercased, the file carries every word the person wrote, and neither the
    * coach's name nor anything of another member's.
    */
