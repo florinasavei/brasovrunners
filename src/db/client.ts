@@ -16,6 +16,7 @@ import * as jobRunsSchema from "./schema/job-runs";
 import * as legalDocumentsSchema from "./schema/legal-documents";
 import * as memberDiscountCodesSchema from "./schema/member-discount-codes";
 import * as memberTiersSchema from "./schema/member-tiers";
+import * as membershipRequestsSchema from "./schema/membership-requests";
 import * as newsletterSchema from "./schema/newsletter";
 import * as pagesSchema from "./schema/pages";
 import * as gallerySchema from "./schema/gallery";
@@ -53,6 +54,7 @@ export const schema = {
   ...faqSchema,
   ...memberDiscountCodesSchema,
   ...memberTiersSchema,
+  ...membershipRequestsSchema,
 };
 type Schema = typeof schema;
 

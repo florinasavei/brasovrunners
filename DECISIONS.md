@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.23-2026-12-30 -->
+<!-- PROJECT_BASELINE: BR-V6.24-2026-12-30 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.23-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.24-2026-12-30`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -33849,3 +33849,107 @@ Baseline `BR-V6.22-2026-12-29`.
 **Decision, weeks on the members' runs.** The list is cut where the week changes, Monday to Sunday on the club's clock: «Săptămâna aceasta», «Săptămâna viitoare», then the week's days, each with its dates. The order is unchanged, the next run first.
 
 Baseline `BR-V6.23-2026-12-30`.
+
+## 1160. Club members sign in at Microsoft Entra External ID, the team at Zitadel (amending §524)
+
+**The owner, 2026-11-30:** «for the members zone I want a separate thing, separate user database (Entra) instead of Zitadel, this way I can separate the app back-office user from the BVR members. Basically just volunteers, organisers, etc will have this stuff and BVR members will be inside Entra. This also helps to prevent more than 100 users at the same time logged in». Asked how somebody moves between the two: «Email only is ok».
+
+**Decision.** A second Auth.js provider, `microsoft-entra-id`, on an Entra External ID tenant of the club's own (`docs/AZURE.md` § The members' sign-in): free up to 50 000 monthly users, its data in Europe, sign-in by a one-time code to the address — no password. Zitadel keeps the team, and its free allowance of daily users is the team's alone.
+
+- **One person, one row.** A member is still a `staff_users` row with the role `MEMBER` (§524); Entra's account is found **by its address alone** — no Entra subject kept, no column, no migration. The role says the door: `MEMBER` at Entra, every other role at Zitadel. Each door refuses the other's people (`MEMBER_SIGNS_IN_AT_ENTRA`, `TEAM_SIGNS_IN_AT_ZITADEL`, logged, never shown).
+- **Moving somebody** is changing the role on «Echipa» and pressing «Retrimite invitația». A member made a colleague gets Zitadel's account and steps; a colleague made a member gets Entra's one-time-code steps and no Zitadel account. The resend is offered by the door the role uses (`signedInAtTheirDoor`): a colleague has signed in once Zitadel's account is bound; a member at Entra never reads as signed in, because `staff_users_signed_in_has_subject` ties `first_signed_in_at` to a Zitadel subject and an Entra sign-in writes nothing — relaxing that constraint is a migration, not taken here.
+- **The backoffice opens to a Zitadel session alone.** The token carries the door (`door`, written at the sign-in like §1026's moment); a member signed in at Entra and since made a colleague keeps the members' zone until they sign in at Zitadel.
+- **Never a provider the approved notice does not name** (BR-REQ-053-01). The privacy notice's template names who holds the members' accounts as `{{membersSignIn}}` — filled with Microsoft Ireland Operations Limited (Microsoft Entra External ID) where the three `AUTH_MICROSOFT_ENTRA_ID_*` values are set, Zitadel otherwise, so the sentence is true on every environment. Members sign in at Entra only while those values are set **and** the notice in force names the token in every language (`membersSignInByEntra`); until the club approves that version, members keep signing in at Zitadel exactly as before, and production changes nothing on deploy.
+- **Invitations.** A member's invitation at Entra says the code's two steps and «Pentru cont folosim Microsoft Entra»; Zitadel is asked nothing and the invitation is not held for it (§1000's hold is Zitadel's).
+
+**Refused.** A separate members table (the person would be two rows, and every member feature reads `staff_users`); storing Entra's subject (a column, for a case — an address changed at Entra — that the club does not have); creating Entra accounts through Microsoft Graph at the invitation (an application permission over the whole directory, for what the person's first sign-in does by itself).
+
+Baseline `BR-V6.24-2026-12-30`.
+
+## 1161. The members' zone shows the week's recurring runs and the members' own events, on the listing's cards
+
+**The owner, looking at the zone on 2026-12-29:** «zona de membrii e un pic ne terminata, se vad ciundate alergatile astea... astea sunt de fapt evenimentele publice, ar trebui sa apra doar cele pe saptamana in curs, si sa se numeasca "alergari recurente" apoi am si "evenimente pentru membrii"».
+
+**Decision, one week.** «Alergări recurente» lists the dates of the standing series (§122) left in the current week, Monday to Sunday on the event's own clock, by date. A renamed date is still its series'. When the week has none left, the first week that has one is shown and the page says so, so the zone is never empty while runs are ahead. A race or a one-off run is on the listing, one press away.
+
+**Decision, the listing's card.** Each run is an `EventCard`, with the account's one tap and «Cine vine» at its foot. The next run's larger frame (§830) is gone: the first card is the next run. The name's tick and box wait in a fold, «Numele meu la „Cine vine”»: open under every answered run, they read as an unfinished form.
+
+**Decision, «Evenimente pentru membri» always stands,** and says so when there is none. The sentence «Clubul pune aici, în curând, ce e doar pentru membri.» is gone.
+
+Amends §830, §827 and §524.
+
+Baseline `BR-V6.24-2026-12-30`.
+
+## 1162. Training plans in the members' zone, and the coach who gives them
+
+**The owner, 2026-12-29:** «si cel mai imporant, o sa am "planuri de antrenament"», «practic imi trebuie un nou rol de "antrenor"», «si anrtrenorii au un view special», «cumva poate fi si alt stil, garmin are tendinta de a da in judecata...».
+
+**Decision, «Antrenor» is a tick, not a role.** `training.coach` stands beside the role as «Gestionează magazinul» does (§687), held by any backoffice role and implied by none: an Administrator who coaches is ticked too, and nobody ticks themselves. It opens «Antrenor» in the members' zone and nothing in the backoffice.
+
+**Decision, a plan is weeks of workouts.** It starts on a Monday, lasts 1 to 30 weeks, and is a draft until its coach shows it. A workout has a kind, a title, a note and steps — a repeat inside a repeat at most. Steps are drawn as a numbered list and a band of the club's blue, a look of the club's own. A workout may be kept in the library every coach reads; a plan can be copied to another Monday.
+
+**Decision, a member says how it went.** «Făcut», «Pe jumătate» or «Sărit», and, if they like, kilometres, effort and a line for the coach, who answers under it. Only the plan's coach reads it, and only while the person is in the plan; no other member does. Leaving may delete it; the account's deletion always does. A coach's press never deletes a member's words.
+
+**Decision, the notice first.** «Antrenamente» is a tab only while the privacy notice in force names `{{trainingPlans}}` in both languages, and joining asks for a tick of its own. The coach may prepare plans before.
+
+Baseline `BR-V6.24-2026-12-30`.
+
+## 1163. A member's races and goals in the members' zone, shown to the others only by their tick
+
+**The owner, 2026-12-29:** «apoi, vreau curse si obiective»; «vreau o zona unde fiecare membru BVR sa-si treaca cursele si sa faca daca vrea public fata de alti membrii acest calendar ca sa se poata grupa cu alti membrii».
+
+**Decision, «Curse» is a tab of the members' zone.** A member writes a race down — name, day, place, kilometres, a link — or picks one of the club's, whose name and day are then the event's. Writing it down signs nobody up, and the form says so.
+
+**Decision, theirs alone until they tick.** «Ceilalți membri văd că merg la cursa asta» starts unticked; the goal has its own tick, and never shows without the race's. The query empties an unticked goal, so no page has to remember to.
+
+**Decision, «Cine mai merge» tells a race once:** the club's by its event, any other by its day and its name without case, marks or punctuation. «Merg și eu» fills in what the race is and nothing of what the other person said. A plan's coach reads there, beside each person of the group, the next race that person shows to everybody, and no other.
+
+**Decision, the notice first.** The tab and every save wait for a privacy notice in force that names `{{memberRaces}}` in both languages; a race can always be deleted. It goes with the account, and never appears on a public page.
+
+Baseline `BR-V6.24-2026-12-30`.
+
+## 1164. A coach's workout on a club run's card, and a member's race on their plan
+
+**The owner's plan, 2026-12-29:** the coaches' example was Monday's «Happy Monday» workout.
+
+**Decision, a workout may name one club run.** In the workout's form the coach picks one of the coming standing runs, and the workout is drawn on that run's card in the zone's «Alergări» for every member, whether in the plan or not, with the way to its plan. A workout of the library can be put there too, with no plan at all. One of a draft plan waits until the plan is shown; a draft run is refused; a copy, of the plan or into the library, names no run. The run's deletion leaves the workout.
+
+**Decision, the member's race is on their plan.** A race written in «Curse» stands on its day of the plan its member is in, on their own pages alone; the coach still reads only the next race a person ticked to show.
+
+Both stay behind the notice that describes the plans, and the races.
+
+Baseline `BR-V6.24-2026-12-30`.
+
+## 1165. «Vreau să fiu membru»: a request at the members' sign-in, an Administrator's approval, and the member sees their level (amending §524, §817)
+
+**The owner, 2026-12-30:** «I want to have member tiers, and a sign-up option, with an approval stage», «and I wanna let people sign up using Google or Facebook as well». The shape was put to him — the table, the two emails, the Entra application, Google's setup — and he said yes.
+
+**Decision, sign in first, ask second.** `/zona-membri/cerere` sends the person to the members' own sign-in (Entra: a one-time code, or Google once the tenant offers it) and only then shows the form. The sign-in proves the address, so no stranger's address is ever written down and no confirmation email is needed. An address no row names is let in as an *applicant*: the token carries the address and the name, `getCurrentApplicant` reads them, and no other door does — the zone, the backoffice and every action answer an applicant as they answer a stranger.
+
+**Decision, a row is a request waiting.** `membership_requests` holds the address, the name, the level wished for and a line about the person; one per address. An Administrator approves it on «Echipa», with that level or another — the `MEMBER` row «Adaugă o persoană» would write, in one transaction — or declines it. Approved, declined or taken back, the row is deleted; the audit row of a refusal does not say whose it was. Each answer sends one email, unless the Administrator says not to. «Sarcini» counts the requests that wait. The next page an approved person opens is the zone, with no second sign-in.
+
+**Decision, a member sees their own level (amending §817, which hid it).** Under the greeting, by name. The names of the levels still given are on the form; the description stays the administrators' note, and nobody sees another member's level. A level still opens nothing.
+
+**Behind the notice.** Requests are taken, and the level is shown, only while members sign in at Entra and the privacy notice in force names `{{membershipRequests}}` in both languages (BR-REQ-053-01). Somebody with a request waiting can always take it back.
+
+**Facebook waits.** The row is found by its address alone, and Microsoft's documentation does not say that the address Facebook gives is verified; an unverified one could open another member's account. Until that is settled the tenant offers the code and Google only.
+
+**Refused.** A form open to strangers with a confirmation email (addresses of people who never asked, and one more message); keeping declined requests; payment of a membership fee on the site.
+
+Baseline `BR-V6.24-2026-12-30`.
+
+## 1166. The backoffice's menu in four categories, the team filtered by role, and the photo note beside the album (amending §323, §1150, §1157)
+
+**The owner, 2026-12-30**, of sixteen tabs in one row: «e deja haos boss, vreau sa fac categorii, CMS, legal, etc, sunt prea multe tabs si nu ma inteleg nimic». Of «Echipa»: «aici vreau filtru in functie de tipul rolului». Of the gallery: «nu e corect ca scrie 1 fotografie, aia e doar fotografia de cover», and «vreau sa fie nota mai vizibila, langa album».
+
+**Decision, two rows.** Four categories — «Evenimente», «CMS», «Legal», «Club» — and under them only the open one's sections, as the tabs they were. A category is a plain link to its first section the reader may open. The categories are tabs, larger than the sections' and with the glyph over the word on a phone, never buttons (§360). «Declarații» stands beside «Documente legale». The sign-ups' figure is on «Evenimente» while another category is open. Which sections a role sees is unchanged (`visibleAdminSections`), and a role with six sections or fewer keeps one row.
+
+**Decision, the roles as links over the team's list.** «Toate», each role somebody holds with how many, and «Antrenor», the tick beside a role (`?role=`).
+
+**Decision, an album on Google Photos shows no count.** What the site holds of it is its cover (amending §1150).
+
+**Decision, «Vrei să te scoatem din album?» is a box beside the album.** The note was there since §323 as a grey line, and nobody saw it. It has its question for a title and a button to «Contact» now: above the gallery's albums, beside an album's Google Photos button and after the cards of an event's «Galerie foto». What it promises is unchanged: the photograph is taken down, no reason asked.
+
+**Refused.** Menus that open on a press: one more thing to find on a phone, and nothing to see without a script. The note on every album's card: the same words many times on one page.
+
+Baseline `BR-V6.24-2026-12-30`.

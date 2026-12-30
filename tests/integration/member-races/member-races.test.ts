@@ -1,0 +1,229 @@
+import { and, eq } from "drizzle-orm";
+import { createFormatter, createTranslator, NextIntlClientProvider } from "next-intl";
+import { type ComponentProps, createElement, type ReactNode } from "react";
+import { renderToReadableStream } from "react-dom/server";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { events, eventTranslations } from "@/db/schema/events";
+import { memberRaces } from "@/db/schema/member-races";
+import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
+import { staffUsers } from "@/db/schema/staff-users";
+import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
+import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
+import en from "../../../messages/en.json";
+import ro from "../../../messages/ro.json";
+import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
+
+/**
+ * BR-REQ-053-01, BR-REQ-039-01 (§1162) — the members' races: a person's own until they tick, the goal by its own tick, one
+ * race told once, and nothing at all under a notice that does not describe them.
+ */
+const messages = { ro, en } as const;
+const state = vi.hoisted(() => ({ db: undefined as unknown, cookie: undefined as string | undefined }));
+vi.mock("next/cache", async () => (await import("../../helpers/next-cache")).fakeNextCache.module);
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined), set() {}, delete() {} }), headers: async () => new Headers() }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
+vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
+vi.mock("@/db/client", () => ({ getDb: () => state.db }));
+vi.mock("@/app/[locale]/admin/actions", () => ({ signOutAction: async () => {} }));
+vi.mock("next-intl/server", () => ({
+  setRequestLocale: () => {},
+  getLocale: async () => "ro",
+  getMessages: async () => messages.ro,
+  getFormatter: async () => createFormatter({ locale: "ro", timeZone: "Europe/Bucharest" }),
+  getTranslations: async (arg?: string | { locale?: "ro" | "en"; namespace: string }) => {
+    const locale = typeof arg === "object" && arg.locale ? arg.locale : "ro";
+    return createTranslator({ locale, messages: messages[locale] as never, namespace: (typeof arg === "string" ? arg : arg?.namespace) as never });
+  },
+}));
+
+
+const { default: RacesPage } = await import("@/app/[locale]/members-area/races/page");
+const { saveRaceAction, deleteRaceAction } = await import("@/app/[locale]/members-area/races/actions");
+const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
+const { createPlan, joinPlan, setPlanPublished } = await import("@/modules/training/service");
+const { addRace, saveRace, deleteRace } = await import("@/modules/member-races/service");
+const { listOwnRaces, listShownRaces } = await import("@/modules/member-races/repository");
+const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
+
+async function html(node: ReactNode): Promise<string> {
+  const provider = createElement(NextIntlClientProvider, { locale: "ro", messages: ro } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
+  const stream = await renderToReadableStream(provider);
+  await stream.allReady;
+  return (await new Response(stream).text()).replace(/<!--.*?-->/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
+}
+
+type Member = { id: string; role: "MEMBER" };
+const now = new Date();
+const inDays = (days: number) => new Date(now.getTime() + days * 86_400_000).toISOString().slice(0, 10);
+const typed = (over: object = {}) => ({ name: "Cursa Exemplu", raceOn: inDays(60), place: "București", km: "21,1", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false, ...over });
+const own = { club: null, noticeDescribes: true, now };
+
+describe("the members' races (§1162)", () => {
+  let db: TestDatabase;
+  let close: () => Promise<void>;
+  let ana: Member;
+  let dan: Member;
+
+  beforeAll(async () => {
+    ({ db, close } = await createTestDatabase());
+    state.db = db;
+  });
+  afterAll(async () => close());
+
+  async function approve(describes: boolean) {
+    const body = (from: LegalDocumentBody) => (describes ? from : (JSON.parse(JSON.stringify(from).replaceAll("{{memberRaces}}", "")) as LegalDocumentBody));
+    const translations = [
+      { locale: "ro" as const, title: "C", body: body(privacyNoticeRo) },
+      { locale: "en" as const, title: "P", body: body(privacyNoticeEn) },
+    ];
+    await insertLegalDocumentVersion(db, { key: "PRIVACY_NOTICE", version: 1, effectiveAt: new Date(now.getTime() - 86_400_000), isApproved: true, contentSha256: computeContentHash(translations), translations, now });
+  }
+
+  beforeEach(async () => {
+    await resetTables(db);
+    const person = async (email: string, displayName: string): Promise<Member> => {
+      const [row] = await db.insert(staffUsers).values({ email, displayName, role: "MEMBER" }).returning();
+      return { id: row.id, role: "MEMBER" };
+    };
+    ana = await person("ana@example.test", "Ana Exemplu");
+    dan = await person("dan@example.test", "Dan Exemplu");
+    state.cookie = ana.id;
+  });
+
+  const page = async (query: object = {}) => html(await RacesPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve(query) }));
+
+  async function clubRace(editorialStatus: "PUBLISHED" | "DRAFT" = "PUBLISHED") {
+    const [event] = await db.insert(events).values({ type: "RACE", startsAt: new Date(`${inDays(30)}T08:00:00Z`), registrationMode: "NONE", editorialStatus, publishedAt: now, locationName: "Sub Tâmpa", distanceMeters: 10000 }).returning();
+    await db.insert(eventTranslations).values([{ eventId: event.id, locale: "ro", slug: "crosul", title: "Crosul clubului", excerpt: "x" }, { eventId: event.id, locale: "en", slug: "the-cross", title: "The club's cross", excerpt: "x" }]);
+    return { id: event.id, name: "Crosul clubului", raceOn: inDays(30), place: "Sub Tâmpa", metres: 10000 };
+  }
+
+  it("a race is its owner's alone until the tick; the goal needs a tick of its own, and never shows without the race's", async () => {
+    const id = await addRace(db, ana, typed({ goalTime: "1:55", goalFinish: true, goalShown: true }), own);
+    expect(await listShownRaces(db, "ro", inDays(0))).toEqual([]);
+    expect(await listOwnRaces(db, ana.id, "ro")).toMatchObject([{ name: "Cursa Exemplu", metres: 21100, goalSeconds: 6900, goalFinish: false, shown: false, goalShown: false }]);
+    expect(await listOwnRaces(db, dan.id, "ro")).toEqual([]);
+
+    await saveRace(db, ana, id, typed({ goalTime: "1:55", shown: true }), own);
+    expect(await listShownRaces(db, "ro", inDays(0))).toMatchObject([{ personName: "Ana Exemplu", goalSeconds: null, goalFinish: false }]);
+    await saveRace(db, ana, id, typed({ goalTime: "1:55", shown: true, goalShown: true }), own);
+    expect(await listShownRaces(db, "ro", inDays(0))).toMatchObject([{ goalSeconds: 6900 }]);
+    // Past, it leaves the list; and a list for a coach's group asks for those people alone.
+    expect(await listShownRaces(db, "ro", inDays(61))).toEqual([]);
+    expect(await listShownRaces(db, "ro", inDays(0), [dan.id])).toEqual([]);
+    expect(await listShownRaces(db, "ro", inDays(0), [])).toEqual([]);
+  });
+
+  it("nobody changes or deletes somebody else's race, and an account's deletion takes its own", async () => {
+    const id = await addRace(db, ana, typed({ shown: true }), own);
+    await expect(saveRace(db, dan, id, typed({ name: "Alta" }), own)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(deleteRace(db, dan, id)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await addRace(db, dan, typed(), own);
+    await db.delete(staffUsers).where(eq(staffUsers.id, ana.id));
+    expect(await db.select().from(memberRaces)).toMatchObject([{ staffUserId: dan.id }]);
+  });
+
+  it("a notice that does not describe the races: no tab, no page, no save — and what was written can still be deleted", async () => {
+    const id = await addRace(db, ana, typed(), own);
+    await approve(false);
+    await expect(page()).rejects.toThrow("NOT_FOUND");
+    await expect(addRace(db, ana, typed(), { ...own, noticeDescribes: false })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(saveRace(db, ana, id, typed(), { ...own, noticeDescribes: false })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await deleteRace(db, ana, id);
+    expect(await db.select().from(memberRaces)).toEqual([]);
+  });
+
+  it("a race of the club's is the event's: its name in the reader's language, once per person, and the copy when it is unpublished", async () => {
+    const club = await clubRace();
+    await addRace(db, ana, typed({ name: "altceva", shown: true }), { ...own, club });
+    await addRace(db, ana, typed({ goalFinish: true, shown: true, goalShown: true }), { ...own, club });
+    expect(await listOwnRaces(db, ana.id, "en")).toMatchObject([{ name: "The club's cross", raceOn: inDays(30), slug: "the-cross", goalFinish: true, metres: 10000 }]);
+    await db.update(events).set({ eventStatus: "CANCELLED" }).where(eq(events.id, club.id));
+    expect(await listOwnRaces(db, ana.id, "ro")).toMatchObject([{ cancelled: true }]);
+    await db.update(eventTranslations).set({ title: "Titlu nepublicat" }).where(and(eq(eventTranslations.eventId, club.id), eq(eventTranslations.locale, "ro")));
+    await db.update(events).set({ editorialStatus: "DRAFT" }).where(eq(events.id, club.id));
+    expect(await listShownRaces(db, "ro", inDays(0))).toMatchObject([{ name: "Crosul clubului", slug: null, cancelled: false }]);
+  });
+
+  it("a plan's coach reads beside a person the next race they show to everybody, and nothing of one they keep to themselves", async () => {
+    await approve(true);
+    const [row] = await db.insert(staffUsers).values({ email: "coach@example.test", displayName: "Coach Exemplu", role: "ADMIN" }).returning();
+    await db.insert(staffUserPermissions).values({ staffUserId: row.id, permission: "training.coach", grantedAt: now });
+    const coach = { id: row.id, role: "ADMIN" as const, permissions: new Set(["training.coach"] as const) };
+    const planId = await createPlan(db, coach, { titleRo: "Plan", titleEn: "Plan", descriptionRo: "", descriptionEn: "", startsOn: inDays(0), weeks: "4" }, now);
+    await setPlanPublished(db, coach, planId, true, now);
+    await joinPlan(db, ana, planId, { consented: true, noticeDescribes: true }, now);
+    await addRace(db, ana, typed({ name: "Cursa Tainuita", raceOn: inDays(20) }), own);
+    await addRace(db, ana, typed({ shown: true, goalTime: "1:55" }), own);
+    state.cookie = row.id;
+    const drawn = await html(await CoachPlanPage({ params: Promise.resolve({ locale: "ro", planId }), searchParams: Promise.resolve({}) }));
+    expect(drawn).toContain("Următoarea cursă: Cursa Exemplu");
+    expect(drawn).not.toContain("Cursa Tainuita");
+    expect(drawn).not.toContain("1:55");
+  });
+
+  it("an account holds sixty races and no more", async () => {
+    await db.insert(memberRaces).values(Array.from({ length: 60 }, (_, index) => ({ staffUserId: ana.id, name: `Cursa ${index}`, raceOn: inDays(10) })));
+    await expect(addRace(db, ana, typed(), own)).rejects.toMatchObject({ code: "CONFLICT" });
+    await addRace(db, dan, typed(), own);
+  });
+
+  it("the page: my races, the club's to pick, and «Cine mai merge» with one card for a race two people wrote", async () => {
+    await approve(true);
+    await clubRace();
+    const mine = await addRace(db, ana, typed({ goalTime: "1:55", shown: true }), own);
+    await addRace(db, dan, typed({ name: "cursa  exemplu", goalFinish: true, shown: true, goalShown: true, link: "https://example.test/cursa" }), own);
+    await addRace(db, dan, typed({ name: "Trail Secret", raceOn: inDays(90) }), own);
+    const other = await addRace(db, dan, typed({ name: "Trail Exemplu", raceOn: inDays(90), shown: true, goalTime: "4:00" }), own);
+    const drawn = await page();
+    expect(drawn).toContain("/ro/zona-membri/curse");
+    expect(drawn.match(/data-testid="own-race"/g)).toHaveLength(1);
+    expect(drawn.match(/data-testid="race-group"/g)).toHaveLength(2);
+    expect(drawn).toContain("Crosul clubului");
+    expect(drawn).toContain("Dan Exemplu · Obiectiv: s-o termin");
+    expect(drawn).not.toContain("Ana Exemplu · ");
+    expect(drawn).not.toContain("Trail Secret");
+    expect(drawn).not.toContain("4:00");
+
+    // «Merg și eu» fills in what the race is and nothing of what the other person said of it.
+    const like = await page({ like: other });
+    expect(like).toContain('value="Trail Exemplu"');
+    expect(like).not.toContain("4:00");
+    expect(like.match(/<input[^>]*type="checkbox"[^>]*checked/g)).toBeNull();
+    // Somebody else's race is never opened to be changed.
+    expect(await page({ edit: other })).not.toContain('name="raceId"');
+    expect(await page({ edit: mine })).toContain(`name="raceId" value="${mine}"`);
+  });
+
+  it("a press saves for whoever is signed in, says what happened by a code, and picks a club race only from the ones listed", async () => {
+    await approve(true);
+    const press = async (action: (form: FormData) => Promise<void>, fields: Record<string, string>) => {
+      const form = new FormData();
+      for (const [name, value] of Object.entries({ uiLocale: "ro", ...fields })) form.set(name, value);
+      try {
+        await action(form);
+      } catch (error) {
+        return ((error as { digest?: string }).digest ?? String(error)).split(";")[2];
+      }
+      throw new Error("expected a redirect");
+    };
+    const at = (code: string) => `/ro/zona-membri/curse?race=${code}#race-outcome`;
+    expect(await press(saveRaceAction, { name: "Cursa Exemplu", raceOn: inDays(5), shown: "on" })).toBe(at("saved"));
+    expect(await press(saveRaceAction, { name: "", raceOn: inDays(5) })).toBe(at("wrong"));
+    const draft = await clubRace("DRAFT");
+    expect(await press(saveRaceAction, { eventId: draft.id })).toBe(at("gone"));
+    const [race] = await db.select().from(memberRaces);
+    expect(race).toMatchObject({ staffUserId: ana.id, shown: true, goalShown: false });
+    state.cookie = dan.id;
+    expect(await press(deleteRaceAction, { raceId: race.id })).toBe(at("gone"));
+    state.cookie = ana.id;
+    expect(await press(deleteRaceAction, { raceId: race.id })).toBe(at("deleted"));
+    state.cookie = undefined;
+    expect(await press(saveRaceAction, { name: "X", raceOn: inDays(5) })).toBe("/ro/autentificare?to=members");
+  });
+});

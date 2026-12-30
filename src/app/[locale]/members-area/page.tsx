@@ -1,21 +1,21 @@
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
 import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { unstable_rethrow } from "next/navigation";
-import { formatDay } from "@/i18n/dates";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { datedOrNull } from "@/modules/events/domain/dated";
-import { cutByWeek, weekDays } from "@/modules/events/domain/run-weeks";
 import { groupSeries, seriesLookup } from "@/modules/events/domain/series";
 import { membersOnlyEventsFor } from "@/modules/events/members-only";
 import EventCard from "@/modules/events/ui/EventCard";
+import { recurringRunsThisWeek } from "@/modules/events/domain/this-week";
+import { CARD_GRID_SX } from "@/modules/events/ui/card-layout";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
+import RepeatIcon from "@mui/icons-material/Repeat";
 import type { PublicEvent } from "@/modules/events/repository";
 import { cachedUpcomingEvents } from "@/modules/public-cache/reads";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
@@ -27,10 +27,13 @@ import type { PublicRsvps } from "@/modules/rsvp/rsvp";
 import { readPublicComing, readPublicRsvpsFor } from "@/modules/rsvp/public-page";
 import RsvpCount from "@/modules/rsvp/ui/RsvpCount";
 import ZoneRsvp from "@/modules/rsvp/ui/ZoneRsvp";
+import { listWorkoutsOfRuns, type RunWorkout } from "@/modules/training/repository";
+import RunWorkouts from "@/modules/training/ui/RunWorkouts";
 import { DENSITY } from "@/theme/density";
-import { SR_ONLY_SX } from "@/shared/ui/sr-only";
-import { featuredCard } from "@/theme/surfaces";
 import ZoneFrame, { frameParts, openZone } from "./zone";
+
+/** The listing's grid, two cards to a row at most: a run's card carries the answer and the names too. */
+const ZONE_GRID_SX = { ...CARD_GRID_SX, gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" } } as const;
 
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ vin?: string | string[] }> };
 
@@ -57,14 +60,11 @@ async function membersOnlyOrNone(account: Parameters<typeof membersOnlyEventsFor
   }
 }
 
-/** How many of the next runs the zone lists; the listing, one press away, has the rest. */
-const UPCOMING_SHOWN = 5;
-
 /**
- * «Următoarele alergări» (§524): the published events ahead, soonest first — the public listing's own
- * cached read (§333), so the zone costs the database nothing the listing has not already paid, and
- * shows nothing a stranger could not see. The page shows the first `UPCOMING_SHOWN`, and the soonest run that takes answers besides if it is further down; «Vin!»'s gate and counts are read over all of
- * them, the same list the listing reads, so they share its cache entry (§822). Empty while the database is away.
+ * The published events ahead (§524), soonest first — the public listing's own cached read (§333), so the zone costs the database nothing the
+ * listing has not already paid, and shows nothing a stranger could not see. The page shows the recurring runs of one week of them
+ * (`recurringRunsThisWeek`); «Vin!»'s gate and counts are read over all, the same list the listing reads, so they share its cache entry
+ * (§822). Empty while the database is away.
  */
 async function upcomingOrNone(locale: Locale, now: Date) {
   try {
@@ -90,9 +90,7 @@ type ZoneRsvpFacts = { count: number; going: boolean } & AccountAnswer;
 async function rsvpsOrNone(account: { email: string }, all: readonly PublicEvent[], shown: readonly PublicEvent[], now: Date): Promise<ReadonlyMap<string, ZoneRsvpFacts>> {
   try {
     const coming = await readPublicComing(all, now);
-    // The soonest run that takes answers is always among them, even past the shown ones: the zone is built around it (§715 amended).
-    const soonest = all.find((event) => coming.has(event.id));
-    const ids = [...new Set([...shown, ...(soonest ? [soonest] : [])].filter((event) => coming.has(event.id)).map((event) => event.id))];
+    const ids = shown.filter((event) => coming.has(event.id)).map((event) => event.id);
     if (ids.length === 0) return new Map();
     const answered = await answeredByAccount(getDb(), account.email, ids);
     return new Map(ids.map((id) => [id, { count: coming.get(id) ?? 0, going: answered.has(id), showName: answered.get(id)?.showName ?? false, name: answered.get(id)?.name ?? null, clubMember: answered.get(id)?.clubMember }]));
@@ -115,14 +113,12 @@ async function whoComesOrNone(runIds: readonly string[]): Promise<ReadonlyMap<st
 }
 
 /**
- * The members' zone, tab «Alergări» (§715, §524, §552) — the zone's own address, `/members-area` (the zone opens on the runs; the owner,
- * 2026-10-19: «And it should be a lot easier for BVR members to see this»): the next runs, each on a card with «Vin!» and «Cine vine (N)» open,
- * then the events for members alone. The old `/members-area/runs` is a permanent redirect here (`runs/page.tsx`). The club's words for members
- * are the frame's, above the tabs (`zone.tsx`); the door is `openZone`, asserted here as on every tab (BR-REQ-060-01).
- *
- * **The next run first and larger**: the soonest run that takes answers is drawn first, on the listing's lead-event frame (`featuredCard`,
- * §470) with a larger title and «Următoarea alergare» over it, so a member who opens the zone reads «Luni, 18:30 · 12 vin · Tu vii ✓» at a
- * glance; the others follow by date. With no run taking answers, no card is featured and the order is the date's.
+ * The members' zone, tab «Alergări» (§715, §524, §552) — the zone's own address, `/members-area`: «Alergări recurente», the runs of the
+ * standing series left in the current week, then «Evenimente pentru membri» (§1161; the owner, 2026-12-29: «se vad ciudate alergarile astea»,
+ * «doar cele pe saptamana in curs»). Both on the listing's own card (`EventCard`); a run that takes answers carries, at the card's foot, the
+ * account's one tap (`ZoneRsvp`) and «Cine vine (N)» open. A week with no run left shows the next week that has one and says so. The old
+ * `/members-area/runs` is a permanent redirect here (`runs/page.tsx`). The club's words for members are the frame's, above the tabs
+ * (`zone.tsx`); the door is `openZone`, asserted here as on every tab (BR-REQ-060-01).
  *
  * The door is the account, never the staff session: a member (`MEMBER`) and every colleague open it
  * (`canOpenMembersZone`). Signed out, the visitor is sent to the sign-in in the members' words
@@ -135,8 +131,6 @@ async function whoComesOrNone(runIds: readonly string[]): Promise<ReadonlyMap<st
  * behind `requireStaff` in its layout and is the area a member must never be let into. Here the
  * door is the account (`getCurrentAccount`), the page is `force-dynamic`, `noindex`, listed in
  * `private-paths.ts` and `robots.txt`.
- *
- * «Următoarele alergări»: the next published events, from the listing's own cached read (§333).
  */
 export default async function MembersAreaPage({ params, searchParams }: Props) {
   const opened = await openZone((await params).locale);
@@ -146,17 +140,16 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
   const t = await getTranslations("Members");
   // The name tick's sentences are the event page's own words (§827): one wording for the three doors.
   const tEvent = await getTranslations("Event");
+  const tTraining = await getTranslations("Training");
   const now = new Date();
   const [parts, upcomingAll, membersEvents] = await Promise.all([frameParts(account, locale, now), upcomingOrNone(locale, now), membersOnlyOrNone(account, locale, now)]);
-  const upcoming = upcomingAll.slice(0, UPCOMING_SHOWN);
+  const { runs, later } = recurringRunsThisWeek(upcomingAll, now);
   // «Vin!» (§822): the account's own answers are read live after the list, over the runs shown; what a press said is the address's `?vin=`.
-  const rsvps = await rsvpsOrNone(account, upcomingAll, upcoming, now);
+  const rsvps = await rsvpsOrNone(account, upcomingAll, runs, now);
   // «Cine vine» (§715 amended): the one gathering for the page, over the runs that take answers.
   const who = await whoComesOrNone([...rsvps.keys()]);
-  // The next run: the soonest one that takes answers, first and featured; `upcoming` is already by date.
-  // It is searched over every upcoming run, not the shown five: with five runs ahead that take no answers, the sixth still leads (`rsvpsOrNone` answered for it).
-  const nextRun = upcomingAll.find((event) => rsvps.has(event.id)) ?? null;
-  const runs = nextRun ? [nextRun, ...upcoming.filter((event) => event.id !== nextRun.id)] : upcoming;
+  // What a coach put on a run (§1162): behind the notice that describes the plans, as their tab is.
+  const workouts = parts.training ? await readOrWhileAway(() => listWorkoutsOfRuns(getDb(), runs.map((run) => run.id)), new Map<string, RunWorkout[]>()) : new Map<string, RunWorkout[]>();
   const publicName = accountPublicName(account);
   const vin = parseZoneRsvpOutcome((await searchParams)?.vin);
   /*
@@ -177,7 +170,8 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
   return (
     <ZoneFrame t={t} locale={locale} account={account} active="runs" parts={parts}>
       <Box component="section" aria-labelledby="members-upcoming-title" sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }} data-testid="members-upcoming">
-        <Typography id="members-upcoming-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
+        <Typography id="members-upcoming-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 0.5, display: "flex", alignItems: "center", gap: 0.75 }}>
+          <RepeatIcon aria-hidden="true" sx={{ fontSize: 22 }} />
           {t("upcomingTitle")}
         </Typography>
         {vin !== null && (
@@ -185,89 +179,61 @@ export default async function MembersAreaPage({ params, searchParams }: Props) {
             {isNameZoneOutcome(vin) ? tEvent(`rsvp.nameOutcome.${vin}`) : t(`rsvp.outcome.${vin}`)}
           </Alert>
         )}
-        {upcoming.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            {t("upcomingEmpty")}
-          </Typography>
-        ) : (
-          /*
-            One card per run (the listing's `Card`, outlined): the title as a link to the run's page and its day, then «Vin!» and the name tick
-            (`ZoneRsvp`, §822, §827) and, directly under them, «Cine vine (N)» open (`RsvpCount` with `open`, §715 amended) — a run that
-            takes no answers is the title and the day alone. The next run is the first card, in the lead event's frame and a larger title.
-          */
-          // Cut by weeks (§1159): a named line, then the week's runs, a list each.
-          cutByWeek(runs, now).map((week, index) => (
-            <Box key={index} sx={{ mb: DENSITY.sectionGap, pt: index > 0 ? 1.5 : 0 }} data-testid="members-week">
-              <Typography
-                variant="h3"
-                sx={{ fontSize: "1rem", fontWeight: 700, mb: 1, display: "flex", alignItems: "center", gap: 1.5, "&::after": { content: '""', flex: 1, borderTop: 1, borderColor: "divider" } }}
-              >
-                {t(`week.${week.when}`, { days: weekDays(week.monday, locale) })}
-              </Typography>
-              <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: DENSITY.sectionGap, mb: 1 }}>
-                {week.runs.map((event) => {
-                  const next = event.id === nextRun?.id;
-                  const facts = rsvps.get(event.id);
-                  return (
-                    <Card
-                      key={event.id}
-                      component="li"
-                      variant="outlined"
-                      data-testid={next ? "members-next-run" : "members-run"}
-                      data-featured={next ? "true" : undefined}
-                      sx={{ p: 2, ...(next ? featuredCard : {}) }}
-                    >
-                      <Typography variant="h3" component="h4" sx={{ fontSize: next ? { xs: "1.25rem", sm: "1.5rem" } : "1.0625rem", fontWeight: 700, lineHeight: 1.3 }}>
-                        {/* The frame, the larger title and the weight are the only visible marks (the owner, 2026-10-16, on `EventCard`'s lead: «nu vreau și încă un cip»); the words are for a screen reader, before the link as the lead card's are. */}
-                        {next && (
-                          <Box component="span" sx={SR_ONLY_SX} data-testid="members-next-run-label">
-                            {`${t("nextRun")}: `}
-                          </Box>
-                        )}
-                        <MuiLink
-                          id={zoneRsvpTitleId(event.id)}
-                          href={getPathname({ locale, href: { pathname: "/events/[slug]", params: { slug: event.slug } } })}
-                          sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}
-                        >
-                          {event.title}
-                        </MuiLink>
-                      </Typography>
-                      <Typography variant={next ? "body1" : "body2"} color="text.secondary" sx={{ fontWeight: next ? 600 : 400 }}>
-                        {formatDay(event.startsAt, { locale, timeZone: event.timezone, withTime: true })}
-                      </Typography>
-                      {/* «Vin!» (§825): only a run that takes answers, with this account's own state; a members' event has none (its page draws no «Confirmă prezența»). */}
-                      {facts && <ZoneRsvp locale={locale} eventId={event.id} titleId={zoneRsvpTitleId(event.id)} going={facts.going} count={facts.count} publicName={publicName} showName={facts.showName} name={facts.name} clubMember={facts.clubMember} />}
-                      {facts && who.has(event.id) && <RsvpCount eventId={event.id} rsvps={who.get(event.id)} open />}
-                    </Card>
-                  );
-                })}
-              </Box>
-            </Box>
-          ))
+        <Typography variant="body2" color="text.secondary" sx={{ mb: runs.length > 0 ? 1.5 : 0 }} data-testid="members-week">
+          {t(runs.length === 0 ? "upcomingEmpty" : later ? "upcomingNext" : "upcomingWeek")}
+        </Typography>
+        {runs.length > 0 && (
+          <Box component="ul" sx={ZONE_GRID_SX}>
+            {runs.map((event, index) => {
+              const facts = rsvps.get(event.id);
+              const trained = workouts.get(event.id);
+              return (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  index={index}
+                  now={now}
+                  titleAs="h3"
+                  titleId={zoneRsvpTitleId(event.id)}
+                  after={
+                    (trained || facts) && (
+                      <>
+                        {trained && <RunWorkouts workouts={trained} locale={locale} t={tTraining} />}
+                        {/* Only a run that takes answers, with this account's own state (§825). */}
+                        {facts && <ZoneRsvp locale={locale} eventId={event.id} titleId={zoneRsvpTitleId(event.id)} going={facts.going} count={facts.count} publicName={publicName} showName={facts.showName} name={facts.name} clubMember={facts.clubMember} />}
+                        {who.has(event.id) && <RsvpCount eventId={event.id} rsvps={who.get(event.id)} open />}
+                      </>
+                    )
+                  }
+                />
+              );
+            })}
+          </Box>
         )}
         <MuiLink href={getPathname({ locale, href: "/events" })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
           {t("upcomingAll")}
         </MuiLink>
       </Box>
 
-      {/*
-        «Evenimente pentru membri» (§552): the club's events for its members alone, upcoming first,
-        on the listing's own card with its door — the register button included. Nowhere else on the
-        site. Nothing when there is none. Under the runs since the zone opens on them (§715 amended).
-      */}
-      {membersEvents.length > 0 && (
-        <Box component="section" aria-labelledby="members-events-title" sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }} data-testid="members-events">
-          <Typography id="members-events-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 1, display: "flex", alignItems: "center", gap: 0.75 }}>
-            <CardMembershipIcon aria-hidden="true" sx={{ fontSize: 22 }} />
-            {t("eventsTitle")}
+      {/* «Evenimente pentru membri» (§552): the club's events for its members alone, on the listing's own card with its door — the register
+          button included. Nowhere else on the site. With none, the section says so (§1161). */}
+      <Box component="section" aria-labelledby="members-events-title" sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }} data-testid="members-events">
+        <Typography id="members-events-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 1, display: "flex", alignItems: "center", gap: 0.75 }}>
+          <CardMembershipIcon aria-hidden="true" sx={{ fontSize: 22 }} />
+          {t("eventsTitle")}
+        </Typography>
+        {membersCards.length === 0 ? (
+          <Typography variant="body2" color="text.secondary" data-testid="members-events-empty">
+            {t("eventsEmpty")}
           </Typography>
-          <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" } }}>
+        ) : (
+          <Box component="ul" sx={ZONE_GRID_SX}>
             {membersCards.map((card, index) => (
-              <EventCard key={card.key} event={card.event} index={index} now={now} seriesDates={card.dates} />
+              <EventCard key={card.key} event={card.event} index={index} now={now} seriesDates={card.dates} titleAs="h3" />
             ))}
           </Box>
-        </Box>
-      )}
+        )}
+      </Box>
     </ZoneFrame>
   );
 }

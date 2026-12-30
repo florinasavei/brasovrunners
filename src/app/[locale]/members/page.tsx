@@ -1,3 +1,4 @@
+import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import LockOpenIcon from "@mui/icons-material/LockOpen";
 import LoginIcon from "@mui/icons-material/Login";
 import Box from "@mui/material/Box";
@@ -9,10 +10,12 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound, unstable_rethrow } from "next/navigation";
+import { getDb } from "@/db/client";
 import { routing, type Locale } from "@/i18n/routing";
 import type { PublicMembersPage } from "@/modules/content/members/page-settings";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { teamMetaDescription } from "@/modules/content/team/meta-description";
+import { membershipRequestsOpen } from "@/modules/membership/gate";
 import { cachedMembersPage } from "@/modules/public-cache/reads";
 import { pageAlternates, staticRouteUrls } from "@/modules/seo/alternates";
 import { canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
@@ -63,6 +66,16 @@ async function signedInMember(): Promise<boolean> {
   }
 }
 
+/** Whether the page offers «Vreau să fiu membru» (§1165): not while the database is away. */
+async function requestsOpen(): Promise<boolean> {
+  try {
+    return await membershipRequestsOpen(getDb(), new Date());
+  } catch (error) {
+    unstable_rethrow(error);
+    return false;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
@@ -88,7 +101,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * landing in the zone — or, for somebody already signed in, the zone itself. Where this deployment
  * has no sign-in at all (`STAFF_AUTH_MODE=disabled`) there is no button and a sentence says so,
  * rather than a door that opens on nothing. Accounts are made by the club, never here: a
- * participant never gets one (AGENTS.md §10.3), and a member is somebody the club added.
+ * participant never gets one (AGENTS.md §10.3), and a member is somebody the club added — or approved, once they asked (§1165,
+ * «Vreau să fiu membru»).
  *
  * The page says nothing about member levels (§817): a level is the staff's label, which only decides
  * which discount codes a member sees in the zone.
@@ -105,6 +119,8 @@ export default async function MembersPage({ params }: Props) {
   if (page && !page.published) notFound();
   const signInOpen = env.STAFF_AUTH_MODE !== "disabled";
   const signedIn = signInOpen && (await signedInMember());
+  // «Vreau să fiu membru» (§1165), for somebody who is not one, while requests are taken.
+  const mayAsk = signInOpen && !signedIn && (await requestsOpen());
 
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
@@ -155,9 +171,21 @@ export default async function MembersPage({ params }: Props) {
               {t("signInUnavailable")}
             </Typography>
           )}
+          {mayAsk ? (
+            <>
+              <Typography variant="body2" color="text.secondary">
+                {t("askHelp")}
+              </Typography>
+              <ButtonLink href="/members-area/join" variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }} data-testid="members-ask">
+                <CardMembershipIcon aria-hidden="true" sx={glyphSx("medium")} />
+                {t("ask")}
+              </ButtonLink>
+            </>
+          ) : (
           <Typography variant="body2" color="text.secondary">
             {t.rich("noAccount", { contact: (chunks) => <ContactLink>{chunks}</ContactLink> })}
           </Typography>
+          )}
         </Stack>
       </Paper>
     </Container>

@@ -830,17 +830,66 @@ one (402, `resource_creation_blocked`) and every build: so `DATABASE_POOL_MAX=3`
 Its terms allow the free plan for «personal or non-commercial use» (PLATFORM § 3): a waiting copy of a
 non-profit club's site sells nothing.
 
-## Part 4: staff sign-in stays on Zitadel
+## Part 4: the team stays on Zitadel; the members sign in at Entra External ID
 
-Zitadel Free costs nothing and works. Its limits are 100 daily active users, one administrator and no
-custom domain (PLATFORM's table). Microsoft Entra ID's free tier could replace it, but:
+Zitadel Free keeps the team: volunteers, organisers, administrators. Its limits are 100 daily active
+users, one administrator and no custom domain (PLATFORM's table). Moving the team would change
+`DECISIONS.md` §26, re-invite everybody and save nothing.
 
-- it would change `DECISIONS.md` §26;
-- it would re-invite every staff member;
-- it would put sign-in behind a tenant tied to the grant;
-- it saves nothing.
+The club's **members** have their own door since `DECISIONS.md` §1160: an Entra External ID tenant, so the
+backoffice's people and the members are two directories and Zitadel's 100 daily users are the team's
+alone. External ID is free up to 50 000 monthly active users; members sign in by a one-time code sent to
+their address, no password.
 
-Reconsider only if Zitadel's single administrator or its missing custom domain becomes a real problem.
+### The members' sign-in
+
+**`bvrmembri` cannot be administered, and is to be replaced (found 2026-12-30).** It was created with
+`AZURE_ADMIN_USER_2`, a guest who signs in with an emailed code, and Microsoft made nobody its administrator: both
+club accounts are refused with `AADSTS50020` («does not exist in tenant»). No sign-in repairs that. Create the
+replacement as **`AZURE_ADMIN_USER`**, the directory's own account (Owner on the subscription, Global Administrator),
+and check that it can sign in there before anything is built on it.
+
+**What exists (2026-11-30).** The external tenant `bvrmembri` (`bvrmembri.onmicrosoft.com`), created
+from the subscription into `rg-brasovrunners-shared`, data location Europe, country Romania, billed per
+monthly active user (free under 50 000). Its tenant id is `AZURE_MEMBERS_TENANT_ID` in `.env.local`. One
+tenant serves both environments; each environment has its own application in it.
+
+**The CLI, in its own profile** (the tenant is not the subscription's, so it gets a profile of its own):
+
+```bash
+export AZURE_CONFIG_DIR="$HOME/.azure-brasovrunners-members"
+az config set core.enable_broker_on_windows=false core.login_experience_v2=off   # once
+az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions            # as AZURE_ADMIN_USER, never the guest
+```
+
+**Per environment, once:**
+
+1. An application registration, single tenant, a **Web** redirect URI
+   `<APP_BASE_URL>/api/auth/callback/microsoft-entra-id`, a client secret, and the optional ID-token
+   claim `email`.
+2. The sign-up and sign-in user flow with **Email one-time passcode**, linked to that application.
+3. In the site's settings on Azure (Part 3), the three values: `AUTH_MICROSOFT_ENTRA_ID_ID` (the application id),
+   `AUTH_MICROSOFT_ENTRA_ID_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ISSUER`
+   (`https://bvrmembri.ciamlogin.com/<tenant id>/v2.0`). Saving them restarts the site.
+
+**Google as a second way in (§1165), once for the tenant:** in the club's Google Cloud project, a consent screen
+(External) and an OAuth client of type Web with Entra's redirect addresses for this tenant; its id and secret go
+into the tenant (External Identities → All identity providers → Google), and Google is ticked in the user flow beside
+the one-time passcode. **Facebook stays off**: the site finds a member by address alone, and nothing says Facebook's is
+verified. The flow asks for no address of its own: one typed by hand would not be proved.
+
+**Asking to become a member (§1165).** With the notice in force naming `{{membershipRequests}}`, an address with no
+account may sign in and send a request (`/zona-membri/cerere`); an Administrator answers it on «Echipa». Without it, Entra
+admits only addresses the club added.
+
+**It switches on only when the club approves the notice.** The privacy notice's template names who holds
+the members' accounts as `{{membersSignIn}}`. Until the version in force names it in both languages,
+members keep signing in at Zitadel, with the three values set or not; once it does, `/sign-in?to=members`
+goes to Entra and Zitadel refuses a member. On production that is the club's press in `/admin/legal`
+(«start from the platform's text»), after the values are set.
+
+**Moving somebody between the doors** is the role on «Echipa» and «Retrimite invitația»: a member made a
+colleague gets Zitadel's account; a colleague made a member gets the one-time-code steps.
 
 ## Part 5: member sign-in to Microsoft Entra External ID (2026-12-09)
 
@@ -848,7 +897,7 @@ Members (role `MEMBER`) sign in at an Entra External ID tenant with a one-time c
 on Zitadel (Part 4). A member is matched by address alone, so nothing migrates. The code is PR #876
 (`feat/members-sign-in-entra`). It is off until the Entra values are set **and** the approved privacy notice
 names `{{membersSignIn}}`, so a deployment changes nothing by itself. The external tenant exists; QA needs its
-application registration (redirect address on QA's domain) and the values on QA's Vercel project. Cost: €0
+application registration (redirect address on QA's domain) and the values in QA's site settings on Azure. Cost: €0
 under 50,000 monthly active users (Retail Prices API, 2026-12-09). Rollback: unset the values; members sign in
 at Zitadel as before.
 

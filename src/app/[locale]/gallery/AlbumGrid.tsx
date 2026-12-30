@@ -9,6 +9,7 @@ import { coverMagnification, pictureSizes, pictureSrcSet } from "@/modules/media
 import CardLink from "@/shared/ui/CardLink";
 import { fadeInSoft, liftOnHover, riseIn } from "@/theme/motion";
 import GooglePhotosButton from "./GooglePhotosButton";
+import PhotosNotice from "./PhotosNotice";
 
 /**
  * The albums themselves. The page has read them by now (§1147): the promise is the shape both callers hand over.
@@ -23,6 +24,7 @@ export default async function AlbumGrid({
   titleAs = "h2",
   dated = true,
   after = 0,
+  notice = false,
 }: {
   albums: Promise<PublicAlbumSummary[]>;
   /** The title's heading level: `h3` under a section's own `h2`. */
@@ -31,13 +33,16 @@ export default async function AlbumGrid({
   dated?: boolean;
   /** How many album cards the page draws before these: only its first covers load at once. */
   after?: number;
+  /** «Vrei să te scoatem din album?» as the grid's last cell — an event's «Galerie foto»; the gallery says it once, above its albums. */
+  notice?: boolean;
 }) {
   const t = await getTranslations("Gallery");
   const locale = await getLocale();
   const albums = await pending;
   // The line under the title: the album's day and how many photos are here. That the rest are on Google Photos is the button's to say.
   const cards = albums.map((album) => {
-    const count = album.photoCount > 0 ? t("photoCount", { count: album.photoCount }) : album.externalUrl ? null : t("comingSoon");
+    // An album on Google Photos has its pictures there; the one here is its cover, and a count of it would lie (the owner, 2026-12-30).
+    const count = album.externalUrl ? null : album.photoCount > 0 ? t("photoCount", { count: album.photoCount }) : t("comingSoon");
     return { album, line: [dated ? formatCalendarDay(album.takenOn, { locale, style: "long" }) : null, count].filter(Boolean).join(" · ") };
   });
 
@@ -89,6 +94,11 @@ export default async function AlbumGrid({
               )}
             </Card>
           ))}
+          {notice && (
+            <li>
+              <PhotosNotice />
+            </li>
+          )}
         </Box>
       )}
     </Box>

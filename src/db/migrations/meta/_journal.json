@@ -1590,6 +1590,34 @@
       "when": 1796911734798,
       "tag": "0236_about_follows_file",
       "breakpoints": true
+    },
+    {
+      "idx": 227,
+      "version": "7",
+      "when": 1798577045418,
+      "tag": "0237_training_plans",
+      "breakpoints": true
+    },
+    {
+      "idx": 228,
+      "version": "7",
+      "when": 1798579546837,
+      "tag": "0238_member_races",
+      "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1798582274126,
+      "tag": "0239_workout_on_run",
+      "breakpoints": true
+    },
+    {
+      "idx": 230,
+      "version": "7",
+      "when": 1798621195795,
+      "tag": "0240_membership_requests",
+      "breakpoints": true
     }
   ]
 }

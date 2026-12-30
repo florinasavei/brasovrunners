@@ -18,7 +18,7 @@ import {
   TEAM_AGREEMENT_REFUSAL,
   teamAgreementReturnTo,
 } from "./domain/team-agreement";
-import { findStaffUserById, type StaffAccount } from "./repository";
+import { findStaffUserByEmail, findStaffUserById, type StaffAccount } from "./repository";
 import { DEV_STAFF_COOKIE, DEV_STAFF_SIGNED_IN_COOKIE } from "./dev-staff-cookie";
 import { outstandingTeamAgreement, type TeamAgreementVersion } from "./team-agreement";
 
@@ -54,7 +54,10 @@ export { DEV_STAFF_COOKIE };
  * The session behind a request: the account it names and the moment it was signed in (§1026) — null for a session signed in
  * before §1026, which carries no moment.
  */
-type SessionFacts = { staffUserId: string; signedInAt: Date | null };
+type SessionFacts = { staffUserId: string; signedInAt: Date | null; door?: "zitadel" | "entra" };
+
+/** Somebody signed in at the members' door whom no row names (§1165): the proved address and the name their provider gave. */
+export type Applicant = { email: string; name: string };
 
 /**
  * The session behind this request, read once per render (React's `cache`, as `outstandingThisRequest` below; outside a render it
@@ -72,8 +75,12 @@ const sessionThisRequest = cache(async (): Promise<SessionFacts | null> => {
 
   if (env.STAFF_AUTH_MODE === "provider") {
     const session = await auth();
-    if (!session?.staffUserId) return null;
-    return { staffUserId: session.staffUserId, signedInAt: signInMomentOf(session.signedInAt) };
+    if (!session?.staffUserId) {
+      // Approved since they signed in (§1165): the member's row, found as the sign-in finds it — by the proved address, a `MEMBER` alone.
+      const row = session?.applicant ? await findStaffUserByEmail(getDb(), session.applicant.email) : undefined;
+      return row && !isBackofficeRole(row.role) ? { staffUserId: row.id, signedInAt: signInMomentOf(session?.signedInAt), door: "entra" } : null;
+    }
+    return { staffUserId: session.staffUserId, signedInAt: signInMomentOf(session.signedInAt), door: session.door };
   }
 
   return null;
@@ -94,6 +101,17 @@ export async function getCurrentAccount(): Promise<StaffAccount | null> {
 }
 
 /**
+ * Whoever signed in only to ask for membership (§1165), or null — null too for anybody `getCurrentAccount` answers for. It names a
+ * person and opens nothing: the request page and its presses ask it, no other door does.
+ */
+export async function getCurrentApplicant(): Promise<Applicant | null> {
+  if (env.STAFF_AUTH_MODE !== "provider" || (await getCurrentAccount())) return null;
+  const session = await auth();
+  // A session with a row's id is somebody whose access was removed, not an applicant: they sign in again first.
+  return session && !session.staffUserId && session.applicant ? session.applicant : null;
+}
+
+/**
  * The moment this request's session was signed in (§1026), or null for a session signed in before §1026: the sign-in an acceptance
  * of the team's undertaking on `/admin/acord` answers, kept with it.
  */
@@ -104,7 +122,10 @@ export async function currentSignInMoment(): Promise<Date | null> {
 /** The staff member signing this request, or null — and null for a member, who is no staff (§524). */
 export async function getCurrentStaffUser(): Promise<StaffAccount | null> {
   const account = await getCurrentAccount();
-  return account && isBackofficeRole(account.role) ? account : null;
+  if (!account || !isBackofficeRole(account.role)) return null;
+  // §1160: the backoffice opens to a Zitadel session alone. A member signed in at Entra and since made a colleague on «Echipa»
+  // keeps the members' zone until they sign in again — at Zitadel, the team's door.
+  return (await sessionThisRequest())?.door === "entra" ? null : account;
 }
 
 /**

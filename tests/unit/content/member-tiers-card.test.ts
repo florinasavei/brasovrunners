@@ -76,7 +76,7 @@ describe("§811 the «Niveluri de membru» card on «Membri»", () => {
     expect(page).toContain("Niveluri de membru");
     expect(page).toContain("2 niveluri");
     expect(page).toContain(ro.Admin.members.tiers.intro);
-    expect(ro.Admin.members.tiers.intro).toBe("Un nivel decide ce coduri de reducere vede membrul; membrii nu-și văd nivelul.");
+    expect(ro.Admin.members.tiers.intro).toBe("Un nivel decide ce coduri de reducere vede membrul. Fiecare membru își vede doar nivelul lui.");
     expect(page).toMatch(/<svg[^>]*aria-hidden="true"[^>]*data-testid="WorkspacePremiumIcon"/);
     expect(page).toMatch(/<details[^>]*id="members-tiers"/);
     expect(/<details[^>]*id="members-tiers"[^>]*\sopen/.test(page)).toBe(false);
@@ -141,7 +141,7 @@ describe("§811 the «Niveluri de membru» card on «Membri»", () => {
     const english = await draw({}, "en");
     expect(english).toContain("Note (only administrators see it)");
     expect(english).toContain(en.Admin.members.tiers.intro);
-    expect(en.Admin.members.tiers.intro).toBe("A level decides which discount codes a member sees; members do not see their level.");
+    expect(en.Admin.members.tiers.intro).toBe("A level decides which discount codes a member sees. Each member sees only their own level.");
     expect(english).not.toContain("Symbol");
     expect(english).not.toContain("Description (");
   });

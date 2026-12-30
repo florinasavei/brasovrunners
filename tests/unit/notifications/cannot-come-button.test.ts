@@ -50,6 +50,8 @@ const EVERY_MESSAGE: Record<Exclude<EmailMessageType, RelayMessageType>, { butto
   NEWSLETTER: { button: false, why: "the newsletter" },
   NEW_EVENT_ALERT: { button: false, why: "the newsletter" },
   MEMBER_INVITATION: { button: false, why: "no registration" },
+  MEMBERSHIP_APPROVED: { button: false, why: "no registration" },
+  MEMBERSHIP_DECLINED: { button: false, why: "no registration" },
   // A held place that lapsed (§638): the registration is over; its button is the form, not a cancel.
   DECLARATION_HOLD_EXPIRED: { button: false, why: "after the fact: the place went to somebody else" },
   // To the Administrators about the club's legal texts (§639).

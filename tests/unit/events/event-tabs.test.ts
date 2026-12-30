@@ -100,7 +100,7 @@ describe("§1049 the event page decides its tabs", () => {
     expect(page).toContain("((await readOrWhileAway(() => readEventResultsForPage(dated, now), null))?.rows.length ?? 0) > 0");
     expect(page).toContain("albumsOfEvent(await readOrWhileAway(() => cachedPublishedAlbums(locale), []), event)");
     expect(page).toContain('<EventTabPanel tab="clasament" tabs={tabs} label={t("tabs.label")}>\n            <ResultsSection event={dated} inTab />');
-    expect(page).toContain("<AlbumGrid albums={Promise.resolve(albums)} />");
+    expect(page).toContain("<AlbumGrid albums={Promise.resolve(albums)} notice />");
     // Not on a members' event, not in the preview before saving: a visit's page alone.
     expect(page).toMatch(/const resultsTab =\s*dated && !membersOnly && visit \?/);
     expect(page).toMatch(/const albums = visit && !membersOnly \?/);

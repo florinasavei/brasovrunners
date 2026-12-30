@@ -2,6 +2,7 @@ import { CLUB_TIME_ZONE, formatDay } from "@/i18n/dates";
 import { DEFAULT_DEADLINES } from "@/modules/deadlines/domain/deadlines";
 import { ADDRESS_CAP_RULE } from "@/modules/registrations/domain/address-cap";
 import { teamPageClause } from "@/modules/content/team/notice-words";
+import { membersSignInClause } from "@/modules/staff-identity/members-sign-in";
 import { listStatesClause } from "@/modules/registrations/list-state-words";
 import { listSocialsClause } from "@/modules/registrations/list-socials-words";
 import { listNumbersClause } from "@/modules/registrations/list-number-words";
@@ -24,6 +25,9 @@ import {
   SITE_VISITS_MERGE_FIELD,
   VISIT_PLACES_MERGE_FIELD,
   MEMBERS_SHOP_MERGE_FIELD,
+  TRAINING_PLANS_MERGE_FIELD,
+  MEMBER_RACES_MERGE_FIELD,
+  MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
   VOLUNTEER_MINORS_NOTICE_MERGE_FIELD,
@@ -50,6 +54,7 @@ import {
   PROMOTIONAL_MATERIALS_MERGE_FIELD,
   PROMOTIONAL_MATERIALS_SHARED_MERGE_FIELD,
   TEAM_PAGE_MERGE_FIELD,
+  MEMBERS_SIGN_IN_MERGE_FIELD,
 } from "../domain/merge-fields";
 import { seriesRhythmPhrase } from "@/modules/group-run-declarations/series";
 import { newsletterMergeValues } from "@/modules/newsletter/topic-words";
@@ -57,6 +62,9 @@ import { gmailFallbackClause } from "@/modules/notifications/fallback-notice-wor
 import { eventInvitationsClause } from "@/modules/registrations/invitation-words";
 import { feedbackFormsClause, feedbackFormsNamedClause, feedbackSafetyGmailClause, relayQueueClause } from "@/modules/feedback/notice-words";
 import { membersShopClause } from "@/modules/content/shop/notice-words";
+import { memberRacesClause } from "@/modules/member-races/notice-words";
+import { membershipRequestsClause } from "@/modules/membership/notice-words";
+import { trainingPlansClause } from "@/modules/training/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
 import { EVERY_RAFFLE_GROUP, raffleClause, raffleGroupsPhrase } from "@/modules/volunteers/raffle-words";
 import { adGroupRunDeclarationClause, adMeasurementClause, adRsvpClause } from "@/modules/ad-measurement/notice-words";
@@ -278,6 +286,12 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: TEAM_PAGE_MERGE_FIELD,
     example: inBoth((locale) => teamPageClause(locale)),
   },
+  // The privacy notice's marker for the members' sign-in (§1160): the provider's name, and the gate for Entra.
+  {
+    token: `{{${MEMBERS_SIGN_IN_MERGE_FIELD}}}`,
+    messageKey: MEMBERS_SIGN_IN_MERGE_FIELD,
+    example: inBoth((locale) => membersSignInClause(locale, true)),
+  },
   // The privacy notice's marker for the offers and benefits (§562): the form's own box, and the
   // switch that lets the form offer it and a person's page switch it on (`describesPromotionalMaterials`).
   {
@@ -341,6 +355,24 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${MEMBERS_SHOP_MERGE_FIELD}}}`,
     messageKey: MEMBERS_SHOP_MERGE_FIELD,
     example: inBoth((locale) => membersShopClause(locale)),
+  },
+  // The privacy notice's marker for the training plans (§1162): the zone section's name, and the switch for the tab and for joining.
+  {
+    token: `{{${TRAINING_PLANS_MERGE_FIELD}}}`,
+    messageKey: TRAINING_PLANS_MERGE_FIELD,
+    example: inBoth((locale) => trainingPlansClause(locale)),
+  },
+  // The same for the members' races (§1162): the section's name, and the switch for its tab and for saving one.
+  {
+    token: `{{${MEMBER_RACES_MERGE_FIELD}}}`,
+    messageKey: MEMBER_RACES_MERGE_FIELD,
+    example: inBoth((locale) => memberRacesClause(locale)),
+  },
+  // …and for a membership request (§1165): the request page's title, and the switch for asking and for the member's own level.
+  {
+    token: `{{${MEMBERSHIP_REQUESTS_MERGE_FIELD}}}`,
+    messageKey: MEMBERSHIP_REQUESTS_MERGE_FIELD,
+    example: inBoth((locale) => membershipRequestsClause(locale)),
   },
   // The privacy notice's marker for the event volunteers (§754): the public form's name, and the switch —
   // an event page offers «Vreau să fiu voluntar», and a sign-up is kept, only while it is named (`describesVolunteers`).

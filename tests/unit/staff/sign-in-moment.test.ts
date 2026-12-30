@@ -92,6 +92,6 @@ describe("§1026 the jwt callback writes the sign-in's moment at a sign-in and o
   it("is the same rule as a pure function over any token", async () => {
     const token = { sub: "s", signedInAt: 5 };
     expect(await staffTokenAt({} as never, token, null, new Date())).toBe(token);
-    expect(await staffTokenAt({} as never, token, { subject: "zitadel:vlad", email: null }, SIGN_IN)).toEqual({ sub: "s", staffUserId: STAFF_ID, signedInAt: SIGN_IN.getTime() });
+    expect(await staffTokenAt({} as never, token, { subject: "zitadel:vlad", email: null }, SIGN_IN)).toEqual({ sub: "s", staffUserId: STAFF_ID, signedInAt: SIGN_IN.getTime(), door: "zitadel" });
   });
 });

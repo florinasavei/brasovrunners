@@ -1,0 +1,141 @@
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { staffUsers } from "@/db/schema/staff-users";
+import { trainingEnrolments, type TrainingLog, trainingLogs, type TrainingPlan, trainingPlans, type TrainingWorkout, trainingWorkouts } from "@/db/schema/training";
+import type { Database } from "@/db/types";
+
+/**
+ * The training plans' reads (§1162). Each says whose eyes it is for: a member reads published plans and their own words; a
+ * coach reads the words of the people in their own plan **now** — the join on an enrolment nobody has left is the rule, so
+ * leaving a plan closes it to the coach in the same query.
+ */
+type Db<T extends Record<string, unknown>> = Database<T>;
+
+export type PlanCard = TrainingPlan & { coachName: string | null; members: number };
+
+const activeMembers = sql<number>`(select count(*)::int from ${trainingEnrolments} where ${trainingEnrolments.planId} = ${trainingPlans.id} and ${trainingEnrolments.leftAt} is null)`;
+
+const cardColumns = {
+  id: trainingPlans.id,
+  coachStaffUserId: trainingPlans.coachStaffUserId,
+  titleRo: trainingPlans.titleRo,
+  titleEn: trainingPlans.titleEn,
+  descriptionRo: trainingPlans.descriptionRo,
+  descriptionEn: trainingPlans.descriptionEn,
+  startsOn: trainingPlans.startsOn,
+  weeks: trainingPlans.weeks,
+  publishedAt: trainingPlans.publishedAt,
+  version: trainingPlans.version,
+  createdAt: trainingPlans.createdAt,
+  updatedAt: trainingPlans.updatedAt,
+  coachName: staffUsers.displayName,
+  members: activeMembers,
+} as const;
+
+/** The published plans, the newest start first: what a member chooses from. */
+export async function listPublishedPlans<T extends Record<string, unknown>>(db: Db<T>): Promise<PlanCard[]> {
+  return db
+    .select(cardColumns)
+    .from(trainingPlans)
+    .leftJoin(staffUsers, eq(staffUsers.id, trainingPlans.coachStaffUserId))
+    .where(isNotNull(trainingPlans.publishedAt))
+    .orderBy(desc(trainingPlans.startsOn), asc(trainingPlans.titleRo));
+}
+
+/** A coach's own plans and the ones left without a coach, drafts included. */
+export async function listPlansOfCoach<T extends Record<string, unknown>>(db: Db<T>, coachId: string): Promise<PlanCard[]> {
+  return db
+    .select(cardColumns)
+    .from(trainingPlans)
+    .leftJoin(staffUsers, eq(staffUsers.id, trainingPlans.coachStaffUserId))
+    .where(or(eq(trainingPlans.coachStaffUserId, coachId), isNull(trainingPlans.coachStaffUserId)))
+    .orderBy(desc(trainingPlans.startsOn), asc(trainingPlans.titleRo));
+}
+
+export async function findPlan<T extends Record<string, unknown>>(db: Db<T>, planId: string): Promise<PlanCard | undefined> {
+  const [plan] = await db.select(cardColumns).from(trainingPlans).leftJoin(staffUsers, eq(staffUsers.id, trainingPlans.coachStaffUserId)).where(eq(trainingPlans.id, planId));
+  return plan;
+}
+
+export async function listWorkoutsOfPlan<T extends Record<string, unknown>>(db: Db<T>, planId: string): Promise<TrainingWorkout[]> {
+  return db.select().from(trainingWorkouts).where(eq(trainingWorkouts.planId, planId)).orderBy(asc(trainingWorkouts.day), asc(trainingWorkouts.createdAt));
+}
+
+export async function findWorkout<T extends Record<string, unknown>>(db: Db<T>, workoutId: string): Promise<TrainingWorkout | undefined> {
+  const [workout] = await db.select().from(trainingWorkouts).where(eq(trainingWorkouts.id, workoutId));
+  return workout;
+}
+
+export type RunWorkout = { workout: TrainingWorkout; plan: Pick<TrainingPlan, "id" | "titleRo" | "titleEn"> | null };
+
+/** The workouts the coaches put on these club runs, by run: from the library or a published plan — a draft plan shows nothing of itself. */
+export async function listWorkoutsOfRuns<T extends Record<string, unknown>>(db: Db<T>, eventIds: readonly string[]): Promise<Map<string, RunWorkout[]>> {
+  if (eventIds.length === 0) return new Map();
+  const rows = await db
+    .select({ workout: trainingWorkouts, plan: { id: trainingPlans.id, titleRo: trainingPlans.titleRo, titleEn: trainingPlans.titleEn } })
+    .from(trainingWorkouts)
+    .leftJoin(trainingPlans, eq(trainingPlans.id, trainingWorkouts.planId))
+    .where(and(inArray(trainingWorkouts.eventId, [...eventIds]), or(isNull(trainingWorkouts.planId), isNotNull(trainingPlans.publishedAt))))
+    .orderBy(asc(trainingWorkouts.createdAt));
+  const byRun = new Map<string, RunWorkout[]>();
+  for (const row of rows) byRun.set(row.workout.eventId as string, [...(byRun.get(row.workout.eventId as string) ?? []), row]);
+  return byRun;
+}
+
+/** «Biblioteca»: the workouts on no plan, shared by the coaches. */
+export async function listLibrary<T extends Record<string, unknown>>(db: Db<T>): Promise<TrainingWorkout[]> {
+  return db.select().from(trainingWorkouts).where(isNull(trainingWorkouts.planId)).orderBy(asc(trainingWorkouts.titleRo));
+}
+
+/** The plans this person is in now, by id. */
+export async function activePlanIdsOf<T extends Record<string, unknown>>(db: Db<T>, personId: string): Promise<Set<string>> {
+  const rows = await db
+    .select({ planId: trainingEnrolments.planId })
+    .from(trainingEnrolments)
+    .where(and(eq(trainingEnrolments.staffUserId, personId), isNull(trainingEnrolments.leftAt)));
+  return new Set(rows.map((row) => row.planId));
+}
+
+/** What this person wrote about a plan's workouts, by workout: theirs to read whether they are still in it or not. */
+export async function listOwnLogs<T extends Record<string, unknown>>(db: Db<T>, planId: string, personId: string): Promise<Map<string, TrainingLog>> {
+  const rows = await db
+    .select({ log: trainingLogs })
+    .from(trainingLogs)
+    .innerJoin(trainingWorkouts, eq(trainingWorkouts.id, trainingLogs.workoutId))
+    .where(and(eq(trainingWorkouts.planId, planId), eq(trainingLogs.staffUserId, personId)));
+  return new Map(rows.map(({ log }) => [log.workoutId, log]));
+}
+
+export type GroupMember = { id: string; name: string; joinedAt: Date; logs: Map<string, TrainingLog> };
+
+/**
+ * «Grupa»: who is in the plan now and what each wrote. The caller has asserted that the reader leads this plan
+ * (`planForCoach`); a person who left is in no row and none of their words are read.
+ */
+export async function listGroup<T extends Record<string, unknown>>(db: Db<T>, planId: string): Promise<GroupMember[]> {
+  const people = await db
+    .select({ id: staffUsers.id, name: staffUsers.displayName, joinedAt: trainingEnrolments.joinedAt })
+    .from(trainingEnrolments)
+    .innerJoin(staffUsers, eq(staffUsers.id, trainingEnrolments.staffUserId))
+    .where(and(eq(trainingEnrolments.planId, planId), isNull(trainingEnrolments.leftAt)))
+    .orderBy(asc(staffUsers.displayName));
+  if (people.length === 0) return [];
+  const rows = await db
+    .select({ log: trainingLogs })
+    .from(trainingLogs)
+    .innerJoin(trainingWorkouts, eq(trainingWorkouts.id, trainingLogs.workoutId))
+    .where(
+      and(
+        eq(trainingWorkouts.planId, planId),
+        inArray(
+          trainingLogs.staffUserId,
+          people.map((person) => person.id),
+        ),
+      ),
+    );
+  return people.map((person) => ({ ...person, logs: new Map(rows.filter(({ log }) => log.staffUserId === person.id).map(({ log }) => [log.workoutId, log])) }));
+}
+
+export async function countActiveMembers<T extends Record<string, unknown>>(db: Db<T>, planId: string): Promise<number> {
+  const [row] = await db.select({ n: count() }).from(trainingEnrolments).where(and(eq(trainingEnrolments.planId, planId), isNull(trainingEnrolments.leftAt)));
+  return row?.n ?? 0;
+}

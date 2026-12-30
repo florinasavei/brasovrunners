@@ -1,0 +1,79 @@
+import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
+import { eventTranslations, events } from "@/db/schema/events";
+import { memberRaces } from "@/db/schema/member-races";
+import { staffUsers } from "@/db/schema/staff-users";
+import type { Database } from "@/db/types";
+import type { Locale } from "@/i18n/routing";
+
+/**
+ * The members' races' reads (§1162). `listOwnRaces` is for its owner alone. `listShownRaces` and `nextShownRaces` are for
+ * everybody in the zone: only ticked rows, and a goal only where its own tick is on — the column is emptied in the query, so
+ * no page has to remember.
+ */
+type Db<T extends Record<string, unknown>> = Database<T>;
+
+// A club race reads its name, day and place from the event while that is published; the row's own copy otherwise.
+const live = sql`${events.editorialStatus} = 'PUBLISHED' and ${eventTranslations.title} is not null`;
+const day = sql<string>`case when ${live} then to_char(${events.startsAt} at time zone ${events.timezone}, 'YYYY-MM-DD') else ${memberRaces.raceOn}::text end`;
+const facts = {
+  id: memberRaces.id,
+  personId: memberRaces.staffUserId,
+  eventId: memberRaces.eventId,
+  name: sql<string>`case when ${live} then ${eventTranslations.title} else ${memberRaces.name} end`,
+  raceOn: day,
+  place: sql<string | null>`case when ${live} then coalesce(${events.locationName}, ${memberRaces.place}) else ${memberRaces.place} end`,
+  metres: memberRaces.metres,
+  link: memberRaces.link,
+  slug: sql<string | null>`case when ${live} then ${eventTranslations.slug} end`,
+  cancelled: sql<boolean>`coalesce(${live} and ${events.eventStatus} = 'CANCELLED', false)`,
+  shown: memberRaces.shown,
+  goalShown: memberRaces.goalShown,
+} as const;
+
+const onEvent = (locale: Locale) => and(eq(eventTranslations.eventId, memberRaces.eventId), eq(eventTranslations.locale, locale));
+
+export type OwnRace = {
+  id: string;
+  personId: string;
+  eventId: string | null;
+  name: string;
+  raceOn: string;
+  place: string | null;
+  metres: number | null;
+  link: string | null;
+  slug: string | null;
+  cancelled: boolean;
+  shown: boolean;
+  goalShown: boolean;
+  goalFinish: boolean;
+  goalSeconds: number | null;
+};
+export type ShownMemberRace = OwnRace & { personName: string };
+
+export async function listOwnRaces<T extends Record<string, unknown>>(db: Db<T>, personId: string, locale: Locale): Promise<OwnRace[]> {
+  return db
+    .select({ ...facts, goalFinish: memberRaces.goalFinish, goalSeconds: memberRaces.goalSeconds })
+    .from(memberRaces)
+    .leftJoin(events, eq(events.id, memberRaces.eventId))
+    .leftJoin(eventTranslations, onEvent(locale))
+    .where(eq(memberRaces.staffUserId, personId))
+    .orderBy(asc(day), asc(memberRaces.createdAt));
+}
+
+/** The races from `today` on that somebody chose to show, by day; `of` narrows them to these people (a coach's group). */
+export async function listShownRaces<T extends Record<string, unknown>>(db: Db<T>, locale: Locale, today: string, of?: readonly string[]): Promise<ShownMemberRace[]> {
+  if (of && of.length === 0) return [];
+  return db
+    .select({
+      ...facts,
+      goalFinish: sql<boolean>`${memberRaces.goalShown} and ${memberRaces.goalFinish}`,
+      goalSeconds: sql<number | null>`case when ${memberRaces.goalShown} then ${memberRaces.goalSeconds} end`,
+      personName: staffUsers.displayName,
+    })
+    .from(memberRaces)
+    .innerJoin(staffUsers, eq(staffUsers.id, memberRaces.staffUserId))
+    .leftJoin(events, eq(events.id, memberRaces.eventId))
+    .leftJoin(eventTranslations, onEvent(locale))
+    .where(and(eq(memberRaces.shown, true), gte(day, today), ...(of ? [inArray(memberRaces.staffUserId, [...of])] : [])))
+    .orderBy(asc(day), asc(memberRaces.createdAt));
+}

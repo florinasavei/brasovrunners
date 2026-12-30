@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import Chip from "@mui/material/Chip";
@@ -86,6 +87,8 @@ export default async function EventCard({
   albumSlug = null,
   offersGoing = false,
   offersDeclaration = false,
+  titleId,
+  after,
 }: {
   /** Undated only in the listing's «Data se anunță» section (§533): no countdown, «Când» says so. */
   event: PublicEventPage;
@@ -134,6 +137,10 @@ export default async function EventCard({
   offersGoing?: boolean;
   /** «Semnează declarația» (§1094): the page draws the signing button now (`readDeclarationDoors`), so the card leads to the signing page. */
   offersDeclaration?: boolean;
+  /** The title's id, for what stands under the card to be named by it (`after`). */
+  titleId?: string;
+  /** What the page adds at the card's foot, under its door: the members' zone's one-tap answer (§1161). */
+  after?: ReactNode;
 }) {
   const tEvent = await getTranslations("Event");
   const locale = (await getLocale()) as Locale;
@@ -197,7 +204,7 @@ export default async function EventCard({
         {/* The title is the card's link to its page, in the one style every card's title has
             (`CARD_TITLE_SX`): the club's blue, visited or not, underlined under a pointer or the
             keyboard. A screen reader hears the title, not every word on the card. */}
-        <Typography variant="h2" component={titleAs} id={featured ? "featured-event-title" : undefined} sx={CARD_TITLE_SX}>
+        <Typography variant="h2" component={titleAs} id={featured ? "featured-event-title" : titleId} sx={CARD_TITLE_SX}>
           {/* The lead's words ride in the heading, before the link, so the region's and the heading's names begin with them
               and the link's own name is exactly its visible title (WCAG 2.5.3, voice control). */}
           {tEvents && <Box component="span" sx={SR_ONLY_SX}>{`${tEvents("featured")}: `}</Box>}
@@ -284,6 +291,7 @@ export default async function EventCard({
             )}
           </Box>
         )}
+        {after && <Box data-lifted="" sx={{ mt: 0.5 }}>{after}</Box>}
       </Box>
     </Card>
   );

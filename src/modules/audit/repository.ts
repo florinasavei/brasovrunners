@@ -1055,6 +1055,9 @@ export type AuditAction =
   | "member_tier.deleted"
   | "staff.member_tier.set"
   | "staff.member_tier.cleared"
+  /** A membership request decided on «Echipa» (§1165): approved, by the new row's id and the levels' — or declined, by the deleted request's id alone. Never a name, an address or what the person wrote. */
+  | "staff.membership.approved"
+  | "staff.membership.declined"
   /**
    * «Magazin» — the members' shop (§683): a product added, written, moved, archived (it had orders)
    * or deleted; the shop's settings saved; an order placed by a member, marked paid, handed over or
@@ -1076,6 +1079,17 @@ export type AuditAction =
   | "shop.order.handed_over"
   | "shop.order.cancelled"
   | "shop.orders_exported"
+  /**
+   * The training plans (§1162): a coach's plan made, saved, shown to the members, hidden, copied or deleted, and a workout
+   * deleted. Ids and counts — never a title, and nothing of what a member wrote, joined or left.
+   */
+  | "training.plan.created"
+  | "training.plan.saved"
+  | "training.plan.published"
+  | "training.plan.hidden"
+  | "training.plan.copied"
+  | "training.plan.deleted"
+  | "training.workout.deleted"
   /**
    * «Adaugă mai mulți membri» (§524): one row per press — how many were added, how many were
    * already members, and each member's sign-in account by row id (created, invited, failed with
@@ -1151,13 +1165,18 @@ export type RecordAuditInput = {
     | "member_discount_code"
     // `member_tier` for a level of the members' zone (§811).
     | "member_tier"
+    // `membership_request` for a request declined (§1165): the id of a row that is gone.
+    | "membership_request"
     // `team_page_box` for a box under the chart of «Echipa» (§691).
     | "team_page_box"
     // `shop_product` and `shop_order` for the members' shop (§683).
     | "shop_product"
     | "shop_order"
     // `pr_kit_logo` for «PR Kit»'s private logo (§1097): a whole set of files, so no single row id.
-    | "pr_kit_logo";
+    | "pr_kit_logo"
+    // `training_plan` and `training_workout` for the coaches' screens (§1162).
+    | "training_plan"
+    | "training_workout";
   /** Null only for an act about no single row — an export of every event's registrations (§322). */
   entityId: string | null;
   /**

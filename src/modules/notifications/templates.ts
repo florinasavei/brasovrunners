@@ -2038,6 +2038,14 @@ function signInStepsWords(locale: EmailLocale, d: TemplateData, button: string, 
   if (locale === "ro") {
     const email = d.staffEmail ?? "aceasta";
     const access = team ? " Accesul începe la prima autentificare." : "";
+    // A member at Entra (§1160): no password and no other email — the code comes when they sign in.
+    if (d.signInSteps === "code") {
+      return [
+        "Intri fără parolă, cu un cod primit pe email:",
+        `1. Apasă „${button}”, mai jos.`,
+        `2. Scrie adresa ${email}; prima dată îți faci contul, cu exact această adresă. Primești pe email un cod de unică folosință: scrie-l pe pagină și ai intrat.`,
+      ];
+    }
     // An account that already signs in with its password (`ready`): Zitadel sends nothing, the button is the one step.
     if (d.signInSteps === "ready") {
       return [`Ai deja cont de autentificare (Zitadel), cu parolă: apasă „${button}”, mai jos, și intră cu adresa ${email} și parola ta.${access}`];
@@ -2059,6 +2067,13 @@ function signInStepsWords(locale: EmailLocale, d: TemplateData, button: string, 
   }
   const email = d.staffEmail ?? "this address";
   const access = team ? " Access begins at your first sign-in." : "";
+  if (d.signInSteps === "code") {
+    return [
+      "You sign in without a password, with a code sent by email:",
+      `1. Press “${button}”, below.`,
+      `2. Type ${email}; the first time, you create your account with exactly this address. You get a one-time code by email: type it on the page and you are in.`,
+    ];
+  }
   if (d.signInSteps === "ready") {
     return [`You already have a sign-in account (Zitadel) with a password: press “${button}”, below, and sign in with ${email} and your password.${access}`];
   }
@@ -2450,9 +2465,30 @@ const T = {
         `${d.inviterName || "Un coleg"} ți-a făcut cont de membru ${CLUB_NAME}: cu el intri în zona membrilor de pe site, unde clubul pune ce e doar pentru membri.`,
         // The same steps as the team's (§1000), to the members' zone.
         ...signInStepsWords("ro", d, INVITATION_BUTTON.ro.member, false),
-        "Pentru cont folosim Zitadel, cu numele și adresa ta. Detalii în nota de confidențialitate.",
+        d.signInSteps === "code"
+          ? "Pentru cont folosim Microsoft Entra, cu adresa ta. Detalii în nota de confidențialitate."
+          : "Pentru cont folosim Zitadel, cu numele și adresa ta. Detalii în nota de confidențialitate.",
       ],
       action: INVITATION_BUTTON.ro.member,
+      links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Nota de confidențialitate", url: d.privacyUrl }] : []),
+    },
+    // The answer to «Vreau să fiu membru» (§1165): approved, or declined — plainly, with somebody to write to.
+    membershipApproved: {
+      subject: `Ești membru ${CLUB_NAME}`,
+      body: () => [
+        `Clubul ți-a aprobat cererea: de acum ai cont de membru ${CLUB_NAME}.`,
+        "Intri în zona membrilor la fel ca atunci când ai trimis cererea, cu aceeași adresă de email.",
+      ],
+      action: INVITATION_BUTTON.ro.member,
+      links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Nota de confidențialitate", url: d.privacyUrl }] : []),
+    },
+    membershipDeclined: {
+      subject: `Cererea ta de membru ${CLUB_NAME}`,
+      body: () => [
+        `Clubul nu ți-a aprobat cererea de membru ${CLUB_NAME}. Am șters-o de pe site.`,
+        "Dacă vrei să afli de ce sau crezi că e o greșeală, scrie-ne. La alergările deschise tuturor te așteptăm oricând.",
+      ],
+      action: "Scrie-ne",
       links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Nota de confidențialitate", url: d.privacyUrl }] : []),
     },
     // A personal invitation to an event (§647): the place kept until the deadline, one link to the form.
@@ -3480,9 +3516,29 @@ const T = {
       body: (d: TemplateData) => [
         `${d.inviterName || "A colleague"} made you a ${CLUB_NAME} member account: with it you open the members' area of the website, where the club puts what is for members only.`,
         ...signInStepsWords("en", d, INVITATION_BUTTON.en.member, false),
-        "Your account is held by Zitadel, with your name and address. Details in the privacy notice.",
+        d.signInSteps === "code"
+          ? "Your account is held by Microsoft Entra, with your address. Details in the privacy notice."
+          : "Your account is held by Zitadel, with your name and address. Details in the privacy notice.",
       ],
       action: INVITATION_BUTTON.en.member,
+      links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Privacy notice", url: d.privacyUrl }] : []),
+    },
+    membershipApproved: {
+      subject: `You are a ${CLUB_NAME} member`,
+      body: () => [
+        `The club approved your request: you now have a ${CLUB_NAME} member account.`,
+        "You open the members' area the same way you sent the request, with the same email address.",
+      ],
+      action: INVITATION_BUTTON.en.member,
+      links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Privacy notice", url: d.privacyUrl }] : []),
+    },
+    membershipDeclined: {
+      subject: `Your ${CLUB_NAME} membership request`,
+      body: () => [
+        `The club did not approve your request to become a ${CLUB_NAME} member. We deleted it from the site.`,
+        "If you want to know why, or think it is a mistake, write to us. You are always welcome at the runs that are open to everyone.",
+      ],
+      action: "Write to us",
       links: (d: TemplateData) => (d.privacyUrl ? [{ label: "Privacy notice", url: d.privacyUrl }] : []),
     },
     eventInvitation: {
@@ -4217,6 +4273,8 @@ const KEY_BY_MESSAGE_TYPE: Record<Exclude<EmailMessageType, RelayMessageType>, k
   NEWSLETTER: "newsletter",
   NEW_EVENT_ALERT: "newEventAlert",
   MEMBER_INVITATION: "memberInvitation",
+  MEMBERSHIP_APPROVED: "membershipApproved",
+  MEMBERSHIP_DECLINED: "membershipDeclined",
   EVENT_INVITATION: "eventInvitation",
   LEGAL_TEMPLATES_CHANGED: "legalTemplatesChanged",
   UNREACHABLE_WINDOW_OPENED: "unreachableWindowOpened",
@@ -4645,7 +4703,7 @@ export function buildTemplateContent(
     are written for the press that asks Zitadel, whose email comes first, and would send the person to an email that is not
     coming.
   */
-  const selfSignIn = (messageType === "STAFF_INVITATION" || messageType === "MEMBER_INVITATION") && (data.signInSteps === "self" || data.signInSteps === "ready");
+  const selfSignIn = (messageType === "STAFF_INVITATION" || messageType === "MEMBER_INVITATION") && (data.signInSteps === "self" || data.signInSteps === "ready" || data.signInSteps === "code");
   const written =
     messageType === "ORGANIZER_MESSAGE" || atAddressCap || familyGone || familySittingShape || familyConfirmedShape || lapsedOffer || newsletterState || rsvpState || selfSignIn
       ? null
@@ -5095,6 +5153,9 @@ export function buildTemplateContent(
         messageType === "STAFF_INVITATION" ||
         // …nor a member's invitation (§524): no event, no registration, nothing of a participant's to link.
         messageType === "MEMBER_INVITATION" ||
+        // …nor the answer to a membership request (§1165).
+        messageType === "MEMBERSHIP_APPROVED" ||
+        messageType === "MEMBERSHIP_DECLINED" ||
         // …nor the Administrators' notice of a moved template (§639): its one link is its button.
         messageType === "LEGAL_TEMPLATES_CHANGED" ||
         // …nor the outage grace's two (§657): to the Administrators, about no event and nobody's data.

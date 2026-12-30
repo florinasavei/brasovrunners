@@ -37,7 +37,8 @@ vi.mock("@/i18n/navigation", () => ({ Link: ({ children }: { children: ReactNode
 vi.mock("@/shared/ui/CardLink", () => ({ default: ({ children }: { children: ReactNode }) => createElement("a", null, children) }));
 
 const { default: GalleryPage } = await import("@/app/[locale]/gallery/page");
-const { generateMetadata: albumMetadata } = await import("@/app/[locale]/gallery/[slug]/page");
+const { default: AlbumPage, generateMetadata: albumMetadata } = await import("@/app/[locale]/gallery/[slug]/page");
+const { default: AlbumGrid } = await import("@/app/[locale]/gallery/AlbumGrid");
 
 const album = (title: string, overrides: Partial<PublicAlbumSummary> = {}): PublicAlbumSummary => ({
   id: title,
@@ -76,6 +77,37 @@ describe("§1147 the gallery without a script", () => {
   it("says so when there is no album yet", async () => {
     const stream = await renderToReadableStream((await GalleryPage({ params: Promise.resolve({ locale: "ro" }) })) as ReactElement);
     expect(await new Response(stream).text()).toContain("Nu există încă albume publicate.");
+  });
+});
+
+describe("§323 «Vrei să te scoatem din album?» beside the album", () => {
+  const draw = async (page: unknown) => {
+    const stream = await renderToReadableStream(page as ReactElement);
+    await stream.allReady;
+    return new Response(stream).text();
+  };
+  const NOTE = 'data-testid="photos-notice"';
+
+  it("stands above the gallery's albums, once", async () => {
+    albums = [album("Foto Ana"), album("Foto Dan")];
+    const html = await draw(await GalleryPage({ params: Promise.resolve({ locale: "ro" }) }));
+    expect(html.split(NOTE)).toHaveLength(2);
+    expect(html.indexOf(NOTE)).toBeLessThan(html.indexOf("Foto Ana"));
+    expect(html).toContain("Vrei să te scoatem din album?");
+    expect(html).toContain("Trimite-ne un mesaj");
+  });
+
+  it("stands after an album's Google Photos button and before its photographs, and as the last cell of an event's albums", async () => {
+    one = { ...album("Foto Ana", { externalUrl: "https://photos.example.test/1", photoCount: 1 }), photos: [{ id: "p", position: 1, webUrl: "/w.webp", thumbUrl: "/t.webp", width: 4, height: 3 }] } as unknown as PublicAlbum;
+    const html = await draw(await AlbumPage({ params: Promise.resolve({ locale: "ro", slug: "a" }) }));
+    const order = ["Vezi pozele pe Google Photos", NOTE, '<a href="/w.webp"'].map((words) => html.indexOf(words));
+    expect(order.every((at) => at > 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(html).not.toContain("1 fotografii");
+
+    const tab = await draw(await AlbumGrid({ albums: Promise.resolve([album("Foto Ana")]), notice: true }));
+    expect(tab.indexOf(NOTE)).toBeGreaterThan(tab.indexOf("Foto Ana"));
+    expect(await draw(await AlbumGrid({ albums: Promise.resolve([album("Foto Ana")]) }))).not.toContain(NOTE);
   });
 });
 

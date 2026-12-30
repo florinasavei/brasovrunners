@@ -13,13 +13,13 @@ import { routing } from "@/i18n/routing";
 import { coverMagnification, pictureSizes, pictureSrcSet } from "@/modules/media/ladder";
 import { pageAlternates, slugRouteUrls } from "@/modules/seo/alternates";
 import { env } from "@/shared/config/env";
-import ContactLink from "@/shared/ui/ContactLink";
 import { cachedPublishedAlbumBySlug, cachedPublishedAlbumTranslations } from "@/modules/public-cache/reads";
 import { CLUB_NAME, PAGE_WIDTH } from "@/theme/brand";
 import { riseIn } from "@/theme/motion";
 import { DENSITY } from "@/theme/density";
 import { readOrWhileAway } from "@/modules/resilience/optional-read";
 import GooglePhotosButton from "../GooglePhotosButton";
+import PhotosNotice from "../PhotosNotice";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -95,7 +95,7 @@ export default async function AlbumPage({ params }: Props) {
       <Typography variant="body2" color="text.secondary" sx={{ mb: album.description ? 1 : 3 }}>
         {/* An album published before its photos (§1041) says they are coming, never «0 fotografii». */}
         {formatCalendarDay(album.takenOn, { locale, style: "long" })} ·{" "}
-        {album.photoCount > 0 ? t("photoCount", { count: album.photoCount }) : album.externalUrl ? t("onGooglePhotos") : t("comingSoon")}
+        {album.externalUrl ? t("onGooglePhotos") : album.photoCount > 0 ? t("photoCount", { count: album.photoCount }) : t("comingSoon")}
         {album.event && (
           <>
             {" · "}
@@ -110,11 +110,17 @@ export default async function AlbumPage({ params }: Props) {
       )}
 
       {/* «Link Google Photos» (§1050): the photos where they live, one big button, in a new tab. */}
-      {album.externalUrl && (
-        <Box sx={{ mb: 3 }}>
-          <GooglePhotosButton href={album.externalUrl} words={t("openExternal")} variant="contained" size="large" />
+      {/* …and beside it, before the photographs, how to have one taken down (§323). */}
+      <Box sx={{ mb: 3, display: "flex", flexDirection: { xs: "column", md: "row" }, alignItems: { xs: "stretch", md: "center" }, gap: { xs: DENSITY.sectionGap, sm: 3 } }}>
+        {album.externalUrl && (
+          <Box sx={{ flex: "none" }}>
+            <GooglePhotosButton href={album.externalUrl} words={t("openExternal")} variant="contained" size="large" />
+          </Box>
+        )}
+        <Box sx={{ flex: 1 }}>
+          <PhotosNotice />
         </Box>
-      )}
+      </Box>
 
       <Box
         component="ul"
@@ -150,11 +156,6 @@ export default async function AlbumPage({ params }: Props) {
           </Box>
         ))}
       </Box>
-
-      {/* Under the photographs, where somebody recognises themselves (§323): how to have one taken down. */}
-      <Typography variant="body2" color="text.secondary" sx={{ mt: { xs: DENSITY.sectionGap, sm: 3 } }}>
-        {t.rich("photosNotice", { contact: (chunks) => <ContactLink>{chunks}</ContactLink> })}
-      </Typography>
     </Container>
   );
 }
