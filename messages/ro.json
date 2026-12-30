@@ -4311,6 +4311,7 @@
       "revokeTitle": "Retragi accesul?",
       "revokeBody": "{name} nu mai intră în backoffice. Se șterge și ce a scris în zona membrilor: antrenamente și curse. Contul de la furnizor rămâne — dezactivează-l separat dacă pleacă din club.",
       "revokeMemberBody": "{name} nu mai intră în zona membrilor. Se șterge și tot ce a scris acolo: antrenamentele, cursele și obiectivele; nu se poate reveni.",
+      "revokeProviderStays": "Contul de autentificare rămâne: apasă întâi „Dezactivează contul”.",
       "roleHelp": "Fiecare rol poate ce poate cel de sub el, plus ce scrie aici. Voluntarii văd ziua cursei (masa de ridicare și «Cronometrare»).",
       "roles": {
         "CONTRIBUTOR": "masa de ridicare: scanează, marchează prezența, confirmă pe hârtie, dă un loc liber, scrie numărul, înscrie la tombolă; «Cronometrare»: trece sosirile, își anulează apăsarea. Atât.",
@@ -5255,7 +5256,7 @@
             "Nu „Role Assignments”: acea pagină dă roluri într-un proiect și nu ajută la crearea utilizatorilor.",
             "Dacă Zitadel a răspuns 401 sau tokenul a fost revocat: pe service account → Personal Access Tokens → New, apoi noul token ca ZITADEL_MANAGEMENT_PAT pe ambele aplicații din Azure.",
             "Verificare: reîncarcă pagina; rândul se face verde când cheia găsește contul tău.",
-            "Apoi, pe Echipa, pentru fiecare coleg marcat „Fără cont de autentificare”: deschide-i rândul → „Retrage accesul”, apoi „Adaugă” din nou cu aceeași adresă."
+            "Apoi, pe Echipa, pentru fiecare coleg marcat „Fără cont de autentificare”: deschide-i rândul → „Retrimite invitația”, care îi face contul."
           ],
           "howUnreachable": [
             "Reîncarcă pagina peste câteva minute: verificarea se face la fiecare deschidere, cu o căutare în Zitadel.",
@@ -17430,6 +17431,8 @@
     "zoneAway": "Baza de date a site-ului se odihnește acum. Revino în câteva minute.",
     "signOut": "Ieși din cont",
     "signOutPending": "Se încheie sesiunea…",
+    "signOutToTeam": "Ieși și intră ca echipă",
+    "coachTeamDoor": "Ca antrenor citești ce scriu membrii, așa că întâi accepți acordul echipei. Acum ai intrat ca membru: ieși din cont și intră pe pagina echipei. Dacă nu ai cont acolo, cere-i unui administrator invitația.",
     "upcomingTitle": "Alergări recurente",
     "upcomingWeek": "Săptămâna asta.",
     "upcomingNext": "Săptămâna asta nu mai e nicio alergare. Urmează:",

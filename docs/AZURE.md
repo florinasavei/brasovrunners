@@ -864,9 +864,10 @@ az login --tenant "$AZURE_MEMBERS_TENANT_ID" --allow-no-subscriptions           
 
 **Per environment, once:**
 
-1. An application registration, single tenant, a **Web** redirect URI
-   `<APP_BASE_URL>/api/auth/callback/microsoft-entra-id`, a client secret, and the optional ID-token
-   claim `email`.
+1. An application registration, single tenant, two **Web** redirect URIs —
+   `<APP_BASE_URL>/api/auth/callback/microsoft-entra-id` and the same path on the server's own `azurewebsites.net`
+   address, where people sign in while the club's name does not answer (`staff-identity/sign-in-address.ts`) —, a
+   client secret, and the optional ID-token claim `email`.
 2. The sign-up and sign-in user flow with **Email one-time passcode**, linked to that application.
 3. In the site's settings on Azure (Part 3), the three values: `AUTH_MICROSOFT_ENTRA_ID_ID` (the application id),
    `AUTH_MICROSOFT_ENTRA_ID_SECRET`, `AUTH_MICROSOFT_ENTRA_ID_ISSUER`
@@ -881,7 +882,7 @@ verified. The flow asks for no address of its own: one typed by hand would not b
 
 **Asking to become a member (§1165).** With the notice in force naming `{{membershipRequests}}`, an address with no
 account may sign in and send a request (`/zona-membri/cerere`); an Administrator answers it on «Echipa». Without it, Entra
-admits only addresses the club added.
+admits only addresses the club added, and one whose request already waits: it reads that request and may take it back.
 
 **It switches on only when the club approves the notice.** The privacy notice's template names who holds
 the members' accounts as `{{membersSignIn}}`. Until the version in force names it in both languages,
@@ -897,9 +898,9 @@ colleague gets Zitadel's account; a colleague made a member gets the one-time-co
 Members (role `MEMBER`) sign in at an Entra External ID tenant with a one-time code by email; the team stays
 on Zitadel (Part 4). A member is matched by address alone, so nothing migrates. The code is PR #876
 (`feat/members-sign-in-entra`). It is off until the Entra values are set **and** the approved privacy notice
-names `{{membersSignIn}}`, so a deployment changes nothing by itself. The external tenant exists; QA needs its
-application registration (redirect address on QA's domain) and the values in QA's site settings on Azure. Cost: €0
-under 50,000 monthly active users (Retail Prices API, 2026-12-09). Rollback: unset the values; members sign in
+names `{{membersSignIn}}`, so a deployment changes nothing by itself. What is left, in order: the tenant that replaces
+`bvrmembri`, which nobody can administer (Part 4, § The members' sign-in); in it, an application for QA and one for
+production; each one's values in its site's settings on Azure. Cost: €0 under 50,000 monthly active users (Retail Prices API, 2026-12-09). Rollback: unset the values; members sign in
 at Zitadel as before.
 
 ## Part 6: the grant's balance, read and recorded (2026-12-17)

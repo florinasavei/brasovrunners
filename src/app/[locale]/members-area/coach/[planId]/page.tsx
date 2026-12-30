@@ -153,7 +153,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
           {t("group.title", { count: plan.members })}
         </Typography>
         {leads ? (
-          <GroupWeek planId={plan.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} races={races} today={today} locale={locale} t={t} />
+          <GroupWeek planId={plan.id} readerId={account.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} races={races} today={today} locale={locale} t={t} />
         ) : (
           <Typography variant="body2" data-testid="training-no-coach">
             {t("group.noCoach")}

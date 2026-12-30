@@ -174,8 +174,15 @@ export default async function StaffPage({ params, searchParams }: Props) {
    */
   const accounts = await checkInviteKey({ authMode: env.STAFF_AUTH_MODE, readerEmail: actor.email });
   // A member who signs in at Entra (§1160) has no account at Zitadel, and none is missing (§1167): no mark, no advice, nothing there to switch off.
+  // Nor does that sign-in write anything on the row, so «Nu s-a autentificat încă» would stand for ever (§1167).
   const atMembersDoor = (member: Pick<StaffRow, "role">) => membersAtEntra && !isBackofficeRole(member.role);
   const lacksAccount = (member: StaffRow) => !atMembersDoor(member) && hasNoAccount(accounts, member.email);
+  /** What «Retrage accesul» takes with it — and, for a member whose account is still the provider's, that the account stays there. */
+  const revokeWarning = (member: StaffRow) => {
+    if (isBackofficeRole(member.role)) return t("staff.revokeBody", { name: member.displayName });
+    const lost = t("staff.revokeMemberBody", { name: member.displayName });
+    return atMembersDoor(member) ? lost : `${lost} ${t("staff.revokeProviderStays")}`;
+  };
   // Whose newest invitation email was refused (§671): one read of the window's invitations, for the rows' mark.
   const invitationRefusals = await refusedInvitations(getDb(), new Date());
   /**
@@ -279,7 +286,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
         {shop && <StatusChip glyph="shop" color="secondary" variant="outlined" label={t("staff.permissions.chipShop")} testId="staff-permission-shop" />}
         {coach && <StatusChip glyph="timeline" color="primary" variant="outlined" label={t("staff.permissions.chipCoach")} testId="staff-permission-coach" />}
         {own && <StatusChip glyph="self" color="primary" variant="outlined" label={t("staff.you")} testId="staff-you" />}
-        {member.firstSignedInAt === null && <StatusChip glyph="planned" variant="outlined" label={t("staff.pending")} testId="staff-pending" />}
+        {member.firstSignedInAt === null && !atMembersDoor(member) && <StatusChip glyph="planned" variant="outlined" label={t("staff.pending")} testId="staff-pending" />}
         {lacksAccount(member) && <StatusChip glyph="noAccount" color="warning" label={t("staff.noAccount")} testId="staff-no-account" />}
         {refusedFor && (
           <StatusChip glyph="failed" color="error" variant="outlined" label={t("staff.invitationRefused", { label: causeLabel(refusedFor, locale) })} testId="staff-invitation-refused" />
@@ -469,7 +476,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
             {/* What is lost with the row is said before the press (§1167): a member loses the zone, and everybody what they wrote in it. */}
             <ActionForm
               action={revokeStaffAction}
-              confirm={{ title: t("staff.revokeTitle"), body: t(isBackofficeRole(member.role) ? "staff.revokeBody" : "staff.revokeMemberBody", { name: member.displayName }), confirmLabel: t("staff.revoke"), cancelLabel: words.cancel, destructive: true }}
+              confirm={{ title: t("staff.revokeTitle"), body: revokeWarning(member), confirmLabel: t("staff.revoke"), cancelLabel: words.cancel, destructive: true }}
               data-testid="staff-revoke-form"
             >
               {ids}

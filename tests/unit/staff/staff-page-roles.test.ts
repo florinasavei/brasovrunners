@@ -92,13 +92,16 @@ function elements(node: ReactNode, acc: ReactElement<Props>[] = []): ReactElemen
   return acc;
 }
 
+/** Rows nobody has signed in with, as the test sets them. */
+let notYetIn = new Set<string>();
+
 function member(id: string, role: StaffRole): StaffUser {
   return {
     id,
     email: `${id}@dev.test`,
     displayName: id,
     role,
-    firstSignedInAt: new Date("2026-09-01T10:00:00.000Z"),
+    firstSignedInAt: notYetIn.has(id) ? null : new Date("2026-09-01T10:00:00.000Z"),
   } as unknown as StaffUser;
 }
 
@@ -216,6 +219,7 @@ describe("BR-REQ-060-01 a member's row once members sign in at Entra (§1167)", 
   });
   afterEach(() => {
     withoutAccount = new Set();
+    notYetIn = new Set();
     membersAtEntra = false;
   });
   const formsOf = (page: Awaited<ReturnType<typeof render>>, id: string) => page.controls.get(id)!.filter((element) => typeof element.props.action === "function").map((element) => element.props["data-testid"]);
@@ -245,10 +249,22 @@ describe("BR-REQ-060-01 a member's row once members sign in at Entra (§1167)", 
     }
   });
 
-  it("says what is deleted with the row: a member's zone, and a colleague's part in it", async () => {
+  it("says what is deleted with the row: a member's zone, and a colleague's part in it — and, while members sign in at Zitadel, that the account there stays (§1167)", async () => {
+    const lost = "m-MEMBER nu mai intră în zona membrilor. Se șterge și tot ce a scris acolo: antrenamentele, cursele și obiectivele; nu se poate reveni.";
     const page = await render("ADMIN");
-    expect(revokeBody(page, "m-MEMBER")).toBe("m-MEMBER nu mai intră în zona membrilor. Se șterge și tot ce a scris acolo: antrenamentele, cursele și obiectivele; nu se poate reveni.");
+    expect(revokeBody(page, "m-MEMBER")).toBe(`${lost} Contul de autentificare rămâne: apasă întâi „Dezactivează contul”.`);
     expect(revokeBody(page, "m-DEV")).toContain("Se șterge și ce a scris în zona membrilor");
+    membersAtEntra = true;
+    expect(revokeBody(await render("ADMIN"), "m-MEMBER")).toBe(lost);
+  });
+
+  it("«Nu s-a autentificat încă» is said of who signs in at Zitadel alone: a sign-in at Entra leaves nothing on the row (§1167)", async () => {
+    notYetIn = new Set(["m-MEMBER", "m-DEV"]);
+    expect(chips((await render("ADMIN")).rows.get("m-MEMBER")!)).toContain("staff-pending");
+    membersAtEntra = true;
+    const page = await render("ADMIN");
+    expect(chips(page.rows.get("m-MEMBER")!)).not.toContain("staff-pending");
+    expect(chips(page.rows.get("m-DEV")!)).toContain("staff-pending");
   });
 });
 

@@ -53,10 +53,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§1165): a request to become a member ({{membershipRequests}}) — a paragraph in section 12.
   // And on purpose (§1159): section 10's sentence on what Google receives also names an answer from „Vin și eu!” (`{{adRsvp}}`) — only that one was sent.
   // And on purpose (§1167): section 12's sentence on what the members' zone shows: what the notice describes, and of others only what they chose to show.
+  // And on purpose (§1167): section 5's paragraphs on the training plans and the members' races name the administrator who takes the words out
+  // for the copy of their data a person asks for, and the shop's names whoever runs the shop beside the organizers.
   PRIVACY_NOTICE: {
-    ro: "1848884892d6d7001fc8cbcff3d0e3f3345cf5b71fc62b3f32d1ed8f3839cdf9",
-    en: "94e4b890b1b1165d493ddf6c42348efb71cc64fcef468a09df138ecf1dcef6bf",
-    both: "91fb736312e82cd2974cfcf7113aa52fcea3dbdd0d835b7748ea607b27ccda01",
+    ro: "f0600318f98a35abbc259a39c44106b502402342c3f2a5819d6b6d22dd352e5e",
+    en: "cf1209ab124342ba32429bc675b075a8329729c2deff70c703e51c0928800c9a",
+    both: "8584894ee3a3b4e147d12b3c0dccfc09290424a76f80c8518b92ab56d0d20238",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

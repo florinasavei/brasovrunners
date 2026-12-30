@@ -46,13 +46,13 @@ const { default: CoachPage } = await import("@/app/[locale]/members-area/coach/p
 const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
 const { default: WorkoutPage } = await import("@/app/[locale]/members-area/coach/workout/page");
 const { joinPlanAction, leavePlanAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
-const { createPlan, createWorkout, joinPlan, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
+const { createPlan, createWorkout, joinPlan, replyToLog, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
 const { LEGAL_TEMPLATES } = await import("@/modules/legal-documents/templates/catalogue");
 const { setStaffPermission } = await import("@/modules/staff-identity/service");
 const { addRace } = await import("@/modules/member-races/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
 const { addDays, mondayOf } = await import("@/modules/training/domain/week");
-const { findPlan } = await import("@/modules/training/repository");
+const { findPlan, listOwnLogs } = await import("@/modules/training/repository");
 
 async function html(node: ReactNode): Promise<string> {
   const provider = createElement(NextIntlClientProvider, { locale: "ro", messages: ro } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
@@ -239,6 +239,9 @@ describe("the training pages (§1162)", () => {
       ])
       .returning();
     await db.insert(staffUserPermissions).values({ staffUserId: second.id, permission: "training.coach", grantedAt: now });
+    await replyToLog(db, coach, (await listOwnLogs(db, planId, member.id)).get(workoutId)?.id ?? "", { reply: "Odihnește-te două zile." }, now);
+    state.cookie = coach.id;
+    expect(await html(await CoachPlanPage(at({ planId })))).toContain("I-ai răspuns: Odihnește-te două zile.");
     await setStaffPermission(db, admin, { targetId: coach.id, permission: "training.coach", on: false, now });
 
     state.cookie = member.id;
@@ -246,6 +249,10 @@ describe("the training pages (§1162)", () => {
     expect(orphan).toContain('data-testid="training-no-coach"');
     expect(orphan).toContain("Un rând pentru tine (opțional)");
     expect(orphan).not.toContain("Coach Exemplu");
+    // Said on a week with nothing in it too (§1167).
+    const bare = await html(await PlanPage(asked({ planId }, { week: "2" })));
+    expect(bare).toContain('data-testid="training-week-empty"');
+    expect(bare).toContain('data-testid="training-no-coach"');
     state.cookie = second.id;
     const free = await html(await CoachPlanPage(at({ planId })));
     expect(free).toContain('data-testid="training-no-coach"');
@@ -262,7 +269,12 @@ describe("the training pages (§1162)", () => {
     expect(await press(joinPlanAction, { consent: "on", coachId: coach.id })).toContain("training=consentMissing");
     expect(await press(joinPlanAction, { consent: "on", coachId: second.id })).toContain("training=joined");
     state.cookie = second.id;
-    expect(await html(await CoachPlanPage(at({ planId })))).toContain("M-a durut genunchiul.");
+    const taken = await html(await CoachPlanPage(at({ planId })));
+    expect(taken).toContain("M-a durut genunchiul.");
+    // The first coach's answer is there as theirs, never as this one's to send again (§1167).
+    expect(taken).toMatch(/data-testid="training-earlier-reply"[^>]*><b>Antrenorul:<\/b> Odihnește-te două zile\./);
+    expect(taken).not.toContain("I-ai răspuns");
+    expect(taken).not.toContain('value="Odihnește-te');
   });
 
   it("the coach's own page reads nobody's words while the notice in force does not describe the plans (BR-REQ-053-01)", async () => {

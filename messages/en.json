@@ -4311,6 +4311,7 @@
       "revokeTitle": "Take the access away?",
       "revokeBody": "{name} can no longer open the backoffice. What they wrote in the members' area, workouts and races, is deleted too. The provider account stays — deactivate it separately if they are leaving the club.",
       "revokeMemberBody": "{name} can no longer open the members' area. Everything they wrote there is deleted too: workouts, races and goals. This cannot be undone.",
+      "revokeProviderStays": "The sign-in account stays: press “Deactivate the account” first.",
       "roleHelp": "Each role can do what the one below it can, plus what it says here. Volunteers see race day (the desk and «Timing»).",
       "roles": {
         "CONTRIBUTOR": "the desk: scans, checks people in, confirms on paper, gives a free place, types a number, signs up for the raffle; «Timing»: records finishes, undoes their own press. That is all.",
@@ -5255,7 +5256,7 @@
             "Not “Role Assignments”: that page grants roles inside a project and does not help create users.",
             "If Zitadel answered 401 or the token was revoked: on the service account → Personal Access Tokens → New, then the new token as ZITADEL_MANAGEMENT_PAT on both apps in Azure.",
             "Check: reload this page; the row turns green when the key finds your account.",
-            "Then, on Echipa, for every colleague marked “No sign-in account”: open their row → “Revoke access”, then “Add” again with the same address."
+            "Then, on Staff, for every colleague marked “No sign-in account”: open their row → “Resend the invitation”, which makes the account."
           ],
           "howUnreachable": [
             "Reload the page in a few minutes: the check runs on every open, with one search in Zitadel.",
@@ -17430,6 +17431,8 @@
     "zoneAway": "The site's database is resting right now. Come back in a few minutes.",
     "signOut": "Sign out",
     "signOutPending": "Signing out…",
+    "signOutToTeam": "Sign out, then in as staff",
+    "coachTeamDoor": "As a coach you read what members write, so you first accept the team's undertaking. You are signed in as a member now: sign out and sign in on the staff page. If you have no account there, ask an administrator for the invitation.",
     "upcomingTitle": "Recurring runs",
     "upcomingWeek": "This week.",
     "upcomingNext": "No more runs this week. Coming up:",

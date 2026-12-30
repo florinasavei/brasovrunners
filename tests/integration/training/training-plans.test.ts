@@ -99,10 +99,39 @@ describe("the training plans (§1162)", () => {
       await expect(press()).rejects.toMatchObject({ code: "FORBIDDEN" });
     }
     expect(await listPlansOfCoach(db, otherCoach.id)).toEqual([]);
+    await joinPlan(db, member, planId, joining, NOW);
+    await writeLog(db, member, workoutId, LOG, NOW);
     await db.delete(staffUsers).where(eq(staffUsers.id, coach.id));
-    expect(await listPlansOfCoach(db, otherCoach.id)).toHaveLength(1);
+    expect(await listPlansOfCoach(db, otherCoach.id)).toMatchObject([{ id: planId, members: 1 }]);
     await savePlan(db, otherCoach, planId, 1, PLAN, NOW);
-    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: otherCoach.id, version: 2 });
+    // The save asks everybody again, as the press that shows it does (§1167): the new coach reads nobody who agreed to the old one.
+    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: otherCoach.id, version: 2, members: 0 });
+    expect(await listGroup(db, planId)).toEqual([]);
+  });
+
+  // 0 — the tick is asked again inside the write.
+  it("a press under way when «Antrenor» is taken back changes nothing: the plan stays free, and no new one is made (§1167)", async () => {
+    const { planId, workoutId } = await runningPlan();
+    await joinPlan(db, member, planId, joining, NOW);
+    await setStaffPermission(db, acting(admin), { targetId: coach.id, permission: "training.coach", on: false, now: NOW });
+    // `coach` is what their session answered before the untick: it still holds the permission.
+    for (const press of [
+      () => savePlan(db, coach, planId, 1, PLAN, NOW),
+      () => setPlanPublished(db, coach, planId, true, NOW),
+      () => deletePlan(db, coach, planId, NOW),
+      () => createWorkout(db, coach, { planId, day: 1 }, WORKOUT, { now: NOW }),
+      () => saveWorkout(db, coach, workoutId, 2, WORKOUT, { now: NOW }),
+      () => deleteWorkout(db, coach, workoutId, NOW),
+      () => createPlan(db, coach, PLAN, NOW),
+      () => copyPlan(db, coach, planId, PLAN.startsOn, NOW),
+    ]) {
+      await expect(press()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+    expect(await db.select({ id: trainingPlans.id, coachStaffUserId: trainingPlans.coachStaffUserId, publishedAt: trainingPlans.publishedAt }).from(trainingPlans)).toEqual([{ id: planId, coachStaffUserId: null, publishedAt: null }]);
+    expect(await findPlan(db, planId)).toMatchObject({ members: 1 });
+    // Gone from «Echipa» altogether: the same answer.
+    await revokeStaffUser(db, acting(admin), coach.id);
+    await expect(savePlan(db, coach, planId, 1, PLAN, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
   it("a plan whose coach is gone is taken over without the people in it: the new coach reads and answers nobody before they join again under that name (§1167)", async () => {

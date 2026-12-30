@@ -443,35 +443,36 @@ async function collectPersonData<T extends Record<string, unknown>>(
           .orderBy(asc(declarationAcceptances.acceptedAt))
       : [];
 
-  const messages = participant
-    ? await db
-        .select({
-          registrationId: emailOutbox.registrationId,
-          messageType: emailOutbox.messageType,
-          status: emailOutbox.status,
-          createdAt: emailOutbox.createdAt,
-          sentAt: emailOutbox.sentAt,
-          deliveredAt: emailOutbox.deliveredAt,
-          rejectedAt: emailOutbox.rejectedAt,
-          rejectionCause: emailOutbox.rejectionCause,
-          laterDeliveredAt: emailOutbox.laterDeliveredAt,
-        })
-        .from(emailOutbox)
-        .where(
-          registrationIds.length > 0
-            ? or(
-                eq(emailOutbox.participantId, participant.id),
-                /*
-                  This person's registrations' messages that name no participant (the club's copies) — never another
-                  address's: a registration moved here by «Schimbă adresa» keeps the old address's mail, which is that
-                  address's to read, not this one's.
-                */
-                and(inArray(emailOutbox.registrationId, registrationIds), isNull(emailOutbox.participantId)),
-              )
-            : eq(emailOutbox.participantId, participant.id),
-        )
-        .orderBy(asc(emailOutbox.createdAt))
-    : [];
+  // What went to the address itself, about no registration (§1167): an account's invitation, the answer to a membership request, an order.
+  const writtenTo = await addressesWrittenTo(db, canonicalEmail);
+  const theirMessages = [
+    ...(participant ? [eq(emailOutbox.participantId, participant.id)] : []),
+    /*
+      This person's registrations' messages that name no participant (the club's copies) — never another
+      address's: a registration moved here by «Schimbă adresa» keeps the old address's mail, which is that
+      address's to read, not this one's.
+    */
+    ...(registrationIds.length > 0 ? [and(inArray(emailOutbox.registrationId, registrationIds), isNull(emailOutbox.participantId))] : []),
+    ...(writtenTo.length > 0 ? [and(inArray(emailOutbox.recipientEmail, writtenTo), isNull(emailOutbox.participantId), isNull(emailOutbox.registrationId))] : []),
+  ];
+  const messages =
+    theirMessages.length > 0
+      ? await db
+          .select({
+            registrationId: emailOutbox.registrationId,
+            messageType: emailOutbox.messageType,
+            status: emailOutbox.status,
+            createdAt: emailOutbox.createdAt,
+            sentAt: emailOutbox.sentAt,
+            deliveredAt: emailOutbox.deliveredAt,
+            rejectedAt: emailOutbox.rejectedAt,
+            rejectionCause: emailOutbox.rejectionCause,
+            laterDeliveredAt: emailOutbox.laterDeliveredAt,
+          })
+          .from(emailOutbox)
+          .where(or(...theirMessages))
+          .orderBy(asc(emailOutbox.createdAt))
+      : [];
 
   const announcementRequests = await db
     .select({
@@ -921,6 +922,26 @@ async function reserveEntryIdsOf<T extends Record<string, unknown>>(db: Database
       }
     })
     .map(({ id }) => id);
+}
+
+/**
+ * The spellings of this person's address the outbox wrote to with no participant and no registration on the row (§1167): it keeps the
+ * address as typed, so each is read through the canonicalizer, as the lines above (AGENTS.md §10.4).
+ */
+async function addressesWrittenTo<T extends Record<string, unknown>>(db: Database<T>, canonicalEmail: string): Promise<string[]> {
+  const addresses = await db
+    .selectDistinct({ email: emailOutbox.recipientEmail })
+    .from(emailOutbox)
+    .where(and(isNull(emailOutbox.participantId), isNull(emailOutbox.registrationId)));
+  return addresses
+    .filter(({ email }) => {
+      try {
+        return canonicalizeEmail(email).canonicalEmail === canonicalEmail;
+      } catch {
+        return false;
+      }
+    })
+    .map(({ email }) => email);
 }
 
 /**

@@ -145,7 +145,7 @@ export default async function PersonDataPage({ params, searchParams }: Props) {
             </GlyphButton>
           </Stack>
 
-          {!data.participant && data.announcementRequests.length === 0 && data.rsvpAnswers.length === 0 && data.askRefusals.length === 0 && data.rememberedBrowsers.length === 0 && data.volunteerOffers.length === 0 && data.volunteerInvitations.length === 0 && data.groupRunDeclarations.length === 0 && data.reserveEntries.length === 0 && data.eventInvitations.length === 0 && membersZoneRows(data.membersZone) === 0 ? (
+          {!data.participant && data.messages.length === 0 && data.announcementRequests.length === 0 && data.rsvpAnswers.length === 0 && data.askRefusals.length === 0 && data.rememberedBrowsers.length === 0 && data.volunteerOffers.length === 0 && data.volunteerInvitations.length === 0 && data.groupRunDeclarations.length === 0 && data.reserveEntries.length === 0 && data.eventInvitations.length === 0 && membersZoneRows(data.membersZone) === 0 ? (
             <Alert severity="info">{t("person.notFound")}</Alert>
           ) : (
             <>

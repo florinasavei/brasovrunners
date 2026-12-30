@@ -43,11 +43,14 @@ test.describe("BR-REQ-037-08 the race-day desk", () => {
     const eventId = (await option.getAttribute("value")) as string;
     await page.selectOption('select[name="eventId"]', eventId);
     await page.getByRole("button", { name: "Caută" }).click();
+    // The search is a page of its own: a link pressed before it arrived is lost with the page it was on.
+    await expect(page).toHaveURL(new RegExp(`eventId=${eventId}`), { timeout: 30_000 });
+    await hydrated(page);
 
     // A walk-in: never registered, standing at the table.
     const suffix = `${test.info().project.name}-${Date.now().toString(36)}`;
     await page.getByRole("link", { name: "Adaugă pe cineva" }).click();
-    await expect(page).toHaveURL(/\/admin\/registrations\/new\?eventId=.*back=desk/);
+    await expect(page).toHaveURL(/\/admin\/registrations\/new\?eventId=.*back=desk/, { timeout: 30_000 });
     await hydrated(page);
     await expect(page.getByRole("checkbox", { name: /Persoana este la masă/ })).toBeChecked();
     await page.locator('[name="firstName"]').fill("Walk-in");
@@ -239,10 +242,13 @@ test.describe("BR-REQ-037-08 the race-day desk", () => {
     const eventId = (await option.getAttribute("value")) as string;
     await page.selectOption('select[name="eventId"]', eventId);
     await page.getByRole("button", { name: "Caută" }).click();
+    await expect(page).toHaveURL(new RegExp(`eventId=${eventId}`), { timeout: 30_000 });
+    await hydrated(page);
 
     const suffix = `${test.info().project.name}-void-${Date.now().toString(36)}`;
     const name = `Anulat ${suffix}`;
     await page.getByRole("link", { name: "Adaugă pe cineva" }).click();
+    await expect(page).toHaveURL(/\/admin\/registrations\/new\?eventId=.*back=desk/, { timeout: 30_000 });
     await hydrated(page);
     await page.locator('[name="firstName"]').fill("Anulat");
     await page.locator('[name="lastName"]').fill(suffix);

@@ -701,6 +701,8 @@ export async function revokeStaffUser<T extends Record<string, unknown>>(
   }
 
   await db.transaction(async (tx) => {
+    // The person's row before their plans, the order every coach's write takes them in (§1167).
+    await lockStaffUserRole(tx, targetId);
     await releasePlansOf(tx, targetId, new Date());
     await deleteStaffUser(tx, targetId);
   });

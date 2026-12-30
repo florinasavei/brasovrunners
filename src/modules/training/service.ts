@@ -6,6 +6,7 @@ import { trainingEnrolments, trainingLogs, type TrainingPlan, trainingPlans, typ
 import type { Database, Transaction } from "@/db/types";
 import { recordAuditEvent } from "@/modules/audit/repository";
 import { canCoach, canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
+import { findStaffUserById, lockStaffUserRole } from "@/modules/staff-identity/repository";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
 import { isDay, mondayOf } from "./domain/week";
@@ -34,9 +35,21 @@ function assertCoach(actor: Actor): void {
   if (!canCoach(actor)) throw new DomainError("FORBIDDEN", "only a coach writes training plans");
 }
 
+/**
+ * The tick asked again inside the write, the person's own row held (§1167): the session answered before the press, and «Antrenor» may
+ * have been taken back while it ran — the plan `releasePlansOf` just freed would go back to somebody who coaches no more. The
+ * person's row first, then the plan: the order «Echipa» takes them in, so neither waits on the other.
+ */
+async function holdCoach<T extends Record<string, unknown>>(tx: Transaction<T>, actor: Actor): Promise<void> {
+  assertCoach(actor);
+  await lockStaffUserRole(tx, actor.id);
+  const current = await findStaffUserById(tx, actor.id);
+  if (!current || !canCoach(current)) throw new DomainError("FORBIDDEN", "«Antrenor» was taken back meanwhile");
+}
+
 /** The plan, if this coach may change it: their own, or one whose coach is gone. Locked for the write that follows. */
 async function lockOwnPlan<T extends Record<string, unknown>>(tx: Transaction<T>, actor: Actor, planId: string): Promise<TrainingPlan> {
-  assertCoach(actor);
+  await holdCoach(tx, actor);
   if (!isUuid(planId)) throw new DomainError("NOT_FOUND", "no such plan");
   const [plan] = await tx.select().from(trainingPlans).where(eq(trainingPlans.id, planId)).for("update");
   if (!plan) throw new DomainError("NOT_FOUND", "no such plan");
@@ -66,6 +79,7 @@ export async function createPlan<T extends Record<string, unknown>>(db: Db<T>, a
   assertCoach(actor);
   const fields = parseOrThrow(planFieldsSchema, input);
   return db.transaction(async (tx) => {
+    await holdCoach(tx, actor);
     const [plan] = await tx.insert(trainingPlans).values({ ...fields, coachStaffUserId: actor.id, createdAt: now, updatedAt: now }).returning({ id: trainingPlans.id });
     await recordAuditEvent(tx, { actorStaffUserId: actor.id, action: "training.plan.created", entityType: "training_plan", entityId: plan.id, metadata: { weeks: fields.weeks }, now });
     return plan.id;
@@ -119,6 +133,7 @@ export async function copyPlan<T extends Record<string, unknown>>(db: Db<T>, act
   if (!isDay(startsOn)) throw new DomainError("VALIDATION_ERROR", "not a day", ["startsOn"]);
   if (!isUuid(planId)) throw new DomainError("NOT_FOUND", "no such plan");
   return db.transaction(async (tx) => {
+    await holdCoach(tx, actor);
     const [plan] = await tx.select().from(trainingPlans).where(eq(trainingPlans.id, planId));
     if (!plan || (plan.publishedAt === null && plan.coachStaffUserId !== null && plan.coachStaffUserId !== actor.id)) throw new DomainError("NOT_FOUND", "no such plan");
     const { titleRo, titleEn, descriptionRo, descriptionEn, weeks } = plan;

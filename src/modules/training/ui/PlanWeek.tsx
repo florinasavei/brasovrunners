@@ -60,13 +60,6 @@ export default function PlanWeek({
     const onDay = races.filter((race) => race.raceOn === addDays(startsOn, day));
     if (onDay.length > 0) raceDays.set(day, onDay);
   }
-  if (ofWeek.length === 0 && raceDays.size === 0) {
-    return (
-      <Typography variant="body2" color="text.secondary" data-testid="training-week-empty">
-        {t("weekEmpty")}
-      </Typography>
-    );
-  }
   const days = [...new Set([...ofWeek.map((workout) => workout.day as number), ...raceDays.keys()])].sort((a, b) => a - b);
   const coach = member?.coach ?? null;
   return (
@@ -74,6 +67,11 @@ export default function PlanWeek({
       {member && !coach && (
         <Typography variant="body2" data-testid="training-no-coach">
           {t("noCoachNow")}
+        </Typography>
+      )}
+      {days.length === 0 && (
+        <Typography variant="body2" color="text.secondary" data-testid="training-week-empty">
+          {t("weekEmpty")}
         </Typography>
       )}
       {days.map((day) => {
