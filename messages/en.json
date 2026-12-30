@@ -4653,6 +4653,7 @@
         "trainingPlans": "Privacy notice only: the section name “Training”, in quotes. With it in the notice in force, the members' area shows the training plans",
         "memberRaces": "Privacy notice only: the section name “Races”, in quotes. With it in the notice in force, the members' area shows «Races»; without it the tab is not there.",
         "memberWorkouts": "Privacy notice only: the section name “My week”, in quotes. With it in the notice in force, members also put in workouts of their own; without it the button is not there.",
+        "stravaLink": "Privacy notice only: the section name “Your Strava runs”, in quotes. With it in the notice in force, members can link their Strava account; without it the button is not there.",
         "membershipRequests": "Privacy notice only: the title of the page “I want to be a member”, in quotes. With it in the notice in force, anyone may ask to become a member and each member sees their level; without it, neither.",
         "volunteers": "Privacy notice only: the form's name “I want to volunteer”, in quotes. With it in the notice in force, an event that takes volunteers shows its form and keeps the offers",
         "volunteerAgreement": "Privacy notice only: the title “Volunteer agreement”, in quotes. Without it in the notice in force, the volunteers' form, the agreement's link and “Signed on paper” are off",
@@ -8270,7 +8271,7 @@
       "membersAccount": "Account: {name} · {email} · {role}",
       "membersAdded": "added {when}",
       "membersRequest": "Membership request, {when}: {name} · {email}",
-      "membersKept": "In the members' area: plans ({plans}), workouts in plans ({workouts}), workouts of their own ({own}), races ({races}), orders ({orders}).",
+      "membersKept": "In the members' area: plans ({plans}), workouts in plans ({workouts}), workouts of their own ({own}), races ({races}), orders ({orders}), linked accounts ({links}).",
       "membersWords": "What they wrote at workouts and races is only in the JSON file, for the person's own request. It is deleted with the account, from “Staff” → “Revoke access”; orders stay, without an address."
     },
     "desk": {
@@ -17877,7 +17878,13 @@
       "hasWords": "Somebody already wrote at this workout, so it is not deleted. You can change it.",
       "wrong": "Something is not written right. Check it and try again.",
       "gone": "It is no longer here, or it is not yours.",
-      "tooMany": "You have too many workouts saved. Delete some old ones and try again."
+      "tooMany": "You have too many workouts saved. Delete some old ones and try again.",
+      "stravaLinked": "Done, your Strava account is linked. Your runs are below.",
+      "stravaUnlinked": "Your Strava account is no longer linked. We deleted the link.",
+      "stravaUnlinkedHere": "We deleted the link on our side, but Strava did not answer. Remove the site there too: in Strava, under Settings, My Apps.",
+      "stravaDenied": "You did not agree in Strava, so nothing was linked.",
+      "stravaUnticked": "Nothing was linked: the box for your activities was unticked in Strava. Leave it ticked and try again.",
+      "stravaFailed": "We could not link your Strava account. Try again."
     },
     "notOpen": "Members do not see the plans yet: the club first approves the privacy notice that describes them. You can prepare them.",
     "myPlans": "My plans",
@@ -18017,6 +18024,25 @@
       "chart": "Kilometres by week",
       "weeks": "Week by week",
       "empty": "Your kilometres add up here, after the first workout you do."
+    },
+    "strava": {
+      "title": "Your Strava runs",
+      "waiting": "Asking Strava…",
+      "offer": "Link your Strava account and see your latest runs here. Only you see them.",
+      "reads": "What we take: the day, the name, the distance, the time and the watch you ran with.",
+      "how": "How: we ask Strava for them when you open the page. We do not keep them, and they do not count in “My record”.",
+      "ends": "Changed your mind? Press “Unlink the account”, right here: we delete the link on the spot and tell you so.",
+      "ask": "Questions? Write to us.",
+      "link": "Link my Strava account",
+      "linking": "Taking you to Strava…",
+      "ended": "Strava no longer lets us at your runs, so we deleted the link. You can make it again.",
+      "away": "Strava did not answer just now. Reload the page in a few minutes.",
+      "empty": "No recent run. The ones you keep to yourself in Strava do not show here.",
+      "account": "Your Strava account",
+      "unlink": "Unlink the account",
+      "unlinkBody": "You no longer see your runs here. Nothing is deleted in Strava.",
+      "unlinkYes": "Yes, unlink it",
+      "unlinking": "Unlinking…"
     }
   }
 }

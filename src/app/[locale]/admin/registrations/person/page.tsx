@@ -665,6 +665,7 @@ export default async function PersonDataPage({ params, searchParams }: Props) {
                             own: data.membersZone.ownWorkouts.length,
                             races: data.membersZone.races.length,
                             orders: data.membersZone.orders.length,
+                            links: data.membersZone.links.length,
                           })}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">

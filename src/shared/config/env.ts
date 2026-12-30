@@ -107,6 +107,13 @@ export const envSchema = z
     AUTH_MICROSOFT_ENTRA_ID_ID: z.string().min(1).optional(),
     AUTH_MICROSOFT_ENTRA_ID_SECRET: z.string().min(1).optional(),
     AUTH_MICROSOFT_ENTRA_ID_ISSUER: z.url().optional(),
+    /**
+     * The club's application at Strava (§1172, `SETUP.md` §55): with the pair, and once the privacy notice in force names
+     * `{{stravaLink}}`, a member may link their own Strava account. One of the two, or one mistyped, is no link at all and
+     * never a site that does not start.
+     */
+    STRAVA_CLIENT_ID: z.string().trim().regex(/^\d+$/).optional().catch(undefined),
+    STRAVA_CLIENT_SECRET: z.string().trim().min(1).optional().catch(undefined),
 
     // Verifies job-endpoint callers (AGENTS.md §16.2) — a scheduler, not a staff session.
     JOB_SECRET: z.string().min(1).optional(),

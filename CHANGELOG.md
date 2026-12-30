@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.30-2026-12-31
+
+- **«Alergările tale din Strava» in the members' zone** — a member links their own Strava account and sees their latest runs beside their training, theirs alone; the site keeps none of them, and one press ends the link. It opens once the club's application at Strava is set and the privacy notice in force describes it. §1172.
 ## BR-V6.29-2026-12-31
 
 - **«Săptămâna mea» and «Evidența mea» in the members' zone** — a member puts in their own workouts, done or still to be done, on one week with their plans and their races, and sees their kilometres by week, month and year; theirs alone. It opens once the privacy notice in force describes it. §1171.
