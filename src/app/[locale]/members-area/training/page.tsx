@@ -11,7 +11,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
-import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
+import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescribesRunnerProfile, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
 import { listOwnRaces } from "@/modules/member-races/repository";
 import { recordSince, trainingRecord, withWatch } from "@/modules/member-workouts/domain/record";
 import { listOwnWorkouts, listRuns } from "@/modules/member-workouts/repository";
@@ -50,7 +50,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, m
     const db = getDb();
     const strava = stravaClient() !== null;
     const since = recordSince(today);
-    const [plans, mine, races, ownWorkouts, runs, measured, watch, mayLinkWatch, mayAdd, mayLink, linked] = await Promise.all([
+    const [plans, mine, races, ownWorkouts, runs, measured, watch, mayLinkWatch, mayAdd, linkDescribed, mayLink, linked] = await Promise.all([
       listPlansForMember(db, personId),
       activePlanIdsOf(db, personId),
       listOwnRaces(db, personId, locale),
@@ -60,6 +60,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, m
       readWatchLink(db, personId, now),
       watchAdapter() !== null && noticeDescribesGarminLink(db, now),
       noticeDescribesMemberWorkouts(db, now),
+      noticeDescribesRunnerProfile(db, now),
       strava && noticeDescribesStravaLink(db, now),
       strava && hasStravaLink(db, personId),
     ]);
@@ -72,7 +73,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, m
         }),
     );
     const counted = measured.filter(({ day }) => day >= since).map(({ day, metres }) => ({ day, metres: metres ?? 0 }));
-    return { own, ownWorkouts, record: trainingRecord(withWatch(runs, counted), today), byWatch: counted.length > 0, measured, watch, mayLinkWatch, mayAdd, mayLink, linked, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
+    return { own, ownWorkouts, record: trainingRecord(withWatch(runs, counted), today), byWatch: counted.length > 0, measured, watch, mayLinkWatch, mayAdd, linkDescribed, mayLink, linked, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -111,7 +112,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
         <>
           {(inPlan || found.mayAdd || found.record.year.workouts > 0 || found.mayLink || found.linked || found.mayLinkWatch || found.watch.state !== "none") && (
             <Box sx={{ display: "grid", gap: { xs: DENSITY.sectionGap, sm: 3 }, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 3fr) minmax(0, 2fr)" }, alignItems: "start", mb: { xs: DENSITY.sectionGap, sm: 3 } }}>
-              <MyWeek monday={monday} today={today} own={found.ownWorkouts} plans={found.own} races={parts.races ? found.races : []} watch={found.measured} removeRun={removeWatchRunAction} mayAdd={found.mayAdd} locale={locale} t={t} />
+              <MyWeek monday={monday} today={today} own={found.ownWorkouts} plans={found.own} races={parts.races ? found.races : []} watch={found.measured} removeRun={removeWatchRunAction} mayAdd={found.mayAdd} linkDescribed={found.linkDescribed} locale={locale} t={t} />
               <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: { xs: DENSITY.sectionGap, sm: 3 } }}>
                 <MyRecord record={found.record} byWatch={found.byWatch} locale={locale} t={t} />
                 <MyWatch found={found.watch} mayLink={found.mayLinkWatch} link={linkWatchAction} unlink={unlinkWatchAction} locale={locale} t={t} />

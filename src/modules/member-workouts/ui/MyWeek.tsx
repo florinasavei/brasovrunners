@@ -38,6 +38,7 @@ export default function MyWeek({
   watch,
   removeRun,
   mayAdd,
+  linkDescribed = false,
   locale,
   t,
 }: {
@@ -49,6 +50,8 @@ export default function MyWeek({
   watch: readonly WatchRunRow[];
   removeRun: Press;
   mayAdd: boolean;
+  /** Whether the notice in force describes a workout's link to Strava (§1176). */
+  linkDescribed?: boolean;
   locale: Locale;
   t: TrainingWords;
 }) {
@@ -137,7 +140,7 @@ export default function MyWeek({
                     <PlanWorkout key={workout.id} workout={workout} log={log} member={{ planId: plan.id, coach: coachOf(plan) }} plan={locale === "en" ? plan.titleEn : plan.titleRo} mine={monday} locale={locale} t={t} />
                   ))}
                   {ofOwn.map((workout) => (
-                    <OwnWorkoutCard key={workout.id} workout={workout} monday={monday} locale={locale} t={t} />
+                    <OwnWorkoutCard key={workout.id} workout={workout} monday={monday} linkDescribed={linkDescribed} locale={locale} t={t} />
                   ))}
                   {ofWatch.map((run) => (
                     <WatchRunOnDay key={run.id} run={run} takeOut={removeRun} locale={locale} t={t} />

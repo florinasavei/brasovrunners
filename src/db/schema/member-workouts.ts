@@ -31,6 +31,8 @@ export const memberWorkouts = pgTable(
     effort: integer("effort"),
     /** One line for themselves; can be about health. */
     note: text("note"),
+    /** Their run on Strava, a link they paste (§1176): nothing is asked of Strava for it. */
+    stravaLink: text("strava_link"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -45,6 +47,7 @@ export const memberWorkouts = pgTable(
     check("member_workouts_effort_range", sql`${t.effort} IS NULL OR ${t.effort} BETWEEN 1 AND 5`),
     // What was run is said of a workout that was run: none of it on one still ahead or skipped.
     check("member_workouts_facts_when_run", sql`${t.outcome} IN ('done', 'partly') IS TRUE OR (${t.metres} IS NULL AND ${t.seconds} IS NULL AND ${t.effort} IS NULL)`),
+    check("member_workouts_strava_link", sql`${t.stravaLink} IS NULL OR (${t.outcome} IN ('done', 'partly') IS TRUE AND ${t.stravaLink} ~ '^https://www[.]strava[.]com/activities/[0-9]+$')`),
     index("member_workouts_person_day_idx").on(t.staffUserId, t.day),
   ],
 );

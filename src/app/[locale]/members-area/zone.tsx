@@ -1,3 +1,4 @@
+import BadgeIcon from "@mui/icons-material/Badge";
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import EventNoteIcon from "@mui/icons-material/EventNote";
@@ -26,8 +27,12 @@ import { readMembersZone } from "@/modules/content/members/page-settings";
 import type { RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { memberHasOrders } from "@/modules/content/shop/repository";
-import { noticeDescribesMemberRaces, noticeDescribesMembershipRequests, noticeDescribesMembersShop, noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
+import { noticeDescribesMemberRaces, noticeDescribesMembershipRequests, noticeDescribesMembersShop, noticeDescribesRunnerProfile, noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
+import { findOwnProfile } from "@/modules/runner-profile/repository";
 import { env } from "@/shared/config/env";
+import ButtonLink from "@/shared/ui/ButtonLink";
+import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
+import { TAP_TARGET } from "@/shared/ui/tap-target";
 import SubNav from "@/shared/ui/SubNav";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { PAGE_WIDTH } from "@/theme/brand";
@@ -163,7 +168,22 @@ async function ownTier(tierId: string | null, locale: Locale, now: Date): Promis
 }
 
 /** What the frame shows around a part: the club's words above the tabs and whether «Magazin» is one of them. `tier` is the member's own level (§1165, amending §817), theirs alone and only once the notice in force says they see it. */
-export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean; races: boolean; tier?: TierView | null };
+export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean; races: boolean; tier?: TierView | null; profile?: OwnPage };
+
+/** Their own page (§1176): its address, `"none"` before they made it, null while the notice in force does not describe it. */
+type OwnPage = { address: string } | "none" | null;
+
+async function ownPage(accountId: string, now: Date): Promise<OwnPage> {
+  if (!(await describedTabShown(noticeDescribesRunnerProfile, now))) return null;
+  try {
+    const profile = await findOwnProfile(getDb(), accountId);
+    return profile ? { address: profile.address } : "none";
+  } catch (error) {
+    unstable_rethrow(error);
+    if (!isDatabaseAwayError(error)) throw error;
+    return null;
+  }
+}
 
 /**
  * Read once per page, by the page, because the frame is drawn synchronously: the club's words for
@@ -171,8 +191,8 @@ export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; tr
  * what decides the tab itself, in the same round as these (§715), so the frame does not ask twice.
  */
 export async function frameParts(account: Pick<Account, "id" | "memberTierId">, locale: Locale, now: Date, shop?: boolean): Promise<FrameParts> {
-  const [words, shown, training, races, tier] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), describedTabShown(noticeDescribesTrainingPlans, now), describedTabShown(noticeDescribesMemberRaces, now), ownTier(account.memberTierId, locale, now)]);
-  return { words, shop: shown, training, races, tier };
+  const [words, shown, training, races, tier, profile] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), describedTabShown(noticeDescribesTrainingPlans, now), describedTabShown(noticeDescribesMemberRaces, now), ownTier(account.memberTierId, locale, now), ownPage(account.id, now)]);
+  return { words, shop: shown, training, races, tier, profile };
 }
 
 /** The zone's title, the greeting, the club's words, the tabs, then the part, then the sign-out. */
@@ -202,6 +222,15 @@ export default function ZoneFrame({
       <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }} data-testid="members-greeting">
         {t("zoneGreeting", { name: account.displayName })}
       </Typography>
+      {parts.profile && parts.races && (
+        // On every tab, under the name it belongs to (the owner: «aș vrea gen profilul meu de alergător»): the page itself, or where it is made.
+        <Box sx={{ ml: -1, mb: 1 }}>
+          <ButtonLink href={parts.profile === "none" ? { pathname: "/members-area/races", hash: "profile" } : { pathname: "/runners/[address]", params: { address: parts.profile.address } }} variant="text" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }} data-testid="members-own-page">
+            <BadgeIcon aria-hidden="true" sx={glyphSx("medium")} />
+            {t("ownPage")}
+          </ButtonLink>
+        </Box>
+      )}
       {parts.tier && (
         <Box sx={{ mb: 1.5 }}>
           <TierBadge tier={{ ...parts.tier, name: t("yourTier", { tier: parts.tier.name }) }} testId="members-own-tier" />

@@ -177,6 +177,11 @@ export const routing = defineRouting({
      */
     "/team": { ro: "/echipa", en: "/team" },
     /**
+     * A member's own page (§1176, BR-REQ-038-01): the races they ticked, for whom they chose. A 404 for everybody else, never in the
+     * sitemap, `noindex`; both prefixes have stood in `robots.ts` since before the page did.
+     */
+    "/runners/[address]": { ro: "/alergatori/[address]", en: "/runners/[address]" },
+    /**
      * «Întrebări frecvente» / "FAQ" (§525): the club's questions and answers, in folds. A platform
      * page like «Echipa», so a standing page the club once called `intrebari` keeps its own
      * address under `/pagini/`.

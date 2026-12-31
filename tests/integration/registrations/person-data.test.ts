@@ -5,8 +5,10 @@ import { emailOutbox } from "@/db/schema/email-outbox";
 import { eventResults } from "@/db/schema/event-results";
 import { eventVolunteerCategories, eventVolunteerRoleChoices, eventVolunteerRoles, eventVolunteers } from "@/db/schema/event-volunteers";
 import { events } from "@/db/schema/events";
+import { mediaAssets } from "@/db/schema/gallery";
 import { memberRaces } from "@/db/schema/member-races";
 import { memberConnections } from "@/db/schema/member-connections";
+import { memberProfiles } from "@/db/schema/member-profiles";
 import { memberWatchRuns, memberWatchWorkouts } from "@/db/schema/member-watch";
 import { memberWorkouts } from "@/db/schema/member-workouts";
 import { membershipRequests } from "@/db/schema/membership-requests";
@@ -296,8 +298,10 @@ describe("BR-REQ-070-01 everything held about a person", () => {
     for (const who of [ana, dan]) {
       await db.insert(trainingEnrolments).values({ planId: plan.id, staffUserId: who.id, consentedAt: NOW, joinedAt: NOW });
       await db.insert(trainingLogs).values({ workoutId: workout.id, staffUserId: who.id, outcome: "partly", metres: 4500, effort: 4, note: `Rândul lui ${who.displayName}`, reply: "Vineri mai puțin.", repliedByStaffUserId: coach.id, repliedAt: NOW });
-      await db.insert(memberRaces).values({ staffUserId: who.id, name: `Cursa lui ${who.displayName}`, raceOn: "2026-10-11", goalSeconds: 6900 });
-      await db.insert(memberWorkouts).values({ staffUserId: who.id, day: "2026-09-03", kind: "easy", title: `Tura lui ${who.displayName}`, outcome: "done", metres: 8200, seconds: 2700 });
+      const [picture] = await db.insert(mediaAssets).values({ keyPrefix: `poza-${who.id}`, originalFilename: "member-race", width: 800, height: 1000, byteSize: 1000, createdByStaffUserId: who.id }).returning();
+      await db.insert(memberRaces).values({ staffUserId: who.id, name: `Cursa lui ${who.displayName}`, raceOn: "2026-10-11", goalSeconds: 6900, resultSeconds: 7010, elevationMetres: 640, kind: "trail", personalBest: "PB", stravaLink: "https://www.strava.com/activities/1", pictureAssetId: picture.id });
+      await db.insert(memberProfiles).values({ staffUserId: who.id, address: `${who.displayName === "Dan" ? "dan" : "ana-pop"}-k3f9t`, shownTo: "members", createdAt: NOW, updatedAt: NOW });
+      await db.insert(memberWorkouts).values({ staffUserId: who.id, day: "2026-09-03", kind: "easy", title: `Tura lui ${who.displayName}`, outcome: "done", metres: 8200, seconds: 2700, stravaLink: "https://www.strava.com/activities/2" });
       await db.insert(memberConnections).values({ staffUserId: who.id, provider: "strava", sealedKeys: `cheile lui ${who.displayName}`, connectedAt: NOW, checkedAt: NOW });
       const later = new Date(NOW.getTime() + 60_000);
       const [watch] = await db.insert(memberConnections).values({ staffUserId: who.id, provider: "garmin", sealedKeys: `cheile lui ${who.displayName}`, providerPerson: `cheile lui ${who.displayName}`, connectedAt: later, checkedAt: later }).returning();
@@ -312,8 +316,10 @@ describe("BR-REQ-070-01 everything held about a person", () => {
       requests: [{ email: "ana.pop+nou@gmail.com", about: "Alerg de doi ani." }],
       plans: [{ plan: "Primul semimaraton", joinedAt: NOW, leftAt: null }],
       workouts: [{ plan: "Primul semimaraton", workout: "Ușor", day: "2026-09-02", outcome: "partly", metres: 4500, effort: 4, note: "Rândul lui Ana Pop", reply: "Vineri mai puțin." }],
-      ownWorkouts: [{ day: "2026-09-03", kind: "easy", title: "Tura lui Ana Pop", outcome: "done", metres: 8200, seconds: 2700 }],
-      races: [{ name: "Cursa lui Ana Pop", raceOn: "2026-10-11", goalSeconds: 6900, shown: false }],
+      ownWorkouts: [{ day: "2026-09-03", kind: "easy", title: "Tura lui Ana Pop", outcome: "done", metres: 8200, seconds: 2700, stravaLink: "https://www.strava.com/activities/2" }],
+      // How the race went, the address its picture opens at, and the page made of the races (§1176).
+      races: [{ name: "Cursa lui Ana Pop", raceOn: "2026-10-11", goalSeconds: 6900, shown: false, resultSeconds: 7010, elevationMetres: 640, kind: "trail", personalBest: "PB", stravaLink: "https://www.strava.com/activities/1", picture: expect.stringContaining(`poza-${ana.id}/web.webp`) }],
+      profile: [{ address: "ana-pop-k3f9t", shownTo: "members", stoppedReason: null }],
       orders: [{ product: "Tricou", quantity: 1, unitPriceBani: 4500, status: "PLACED" }],
     });
     // An account of theirs elsewhere: which and since when, and never the keys that open it (§1172).
@@ -327,7 +333,7 @@ describe("BR-REQ-070-01 everything held about a person", () => {
     expect(membersZone.watchWorkouts).toEqual([{ day: "2026-09-05", sentAt: NOW }]);
     expect(JSON.stringify(membersZone)).not.toMatch(/Antrenor Ascuns|Dan|cheile/);
     const [entry] = await db.select().from(auditLogs).where(eq(auditLogs.action, "participant.data_exported"));
-    expect(entry.metadataJson).toMatchObject({ membersZone: 11 });
+    expect(entry.metadataJson).toMatchObject({ membersZone: 12 });
     expect(JSON.stringify(entry.metadataJson)).not.toMatch(/semimaraton|Rândul/);
   });
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { fewLines } from "@/modules/content/shop/fields";
+import { stravaActivityUrl } from "@/modules/registrations/social-links";
 import { dayBox, effortBox, kilometres, LOG_NOTE_MAX, LOG_OUTCOMES, stepsBox, WORKOUT_KINDS, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
 import { parseRunTime } from "./domain/run-time";
 
@@ -12,7 +13,8 @@ export const OWN_WORKOUTS_MAX = 5000;
 export const OWN_STATES = ["ahead", ...LOG_OUTCOMES] as const;
 export type OwnState = (typeof OWN_STATES)[number];
 
-const time = z
+/** A run's time, as a runner types it; empty is null. A race's form reads it too (§1176). */
+export const runTimeBox = z
   .string()
   .optional()
   .default("")
@@ -24,7 +26,22 @@ const time = z
     return z.NEVER;
   });
 
-const facts = { km: kilometres(300_000), time, effort: effortBox, note: fewLines(LOG_NOTE_MAX) };
+export const STRAVA_LINK_MAX = 300;
+/** Their run on strava.com, kept as its plain address; the app's short share link is refused (§500). Empty is null. */
+export const stravaLinkBox = z
+  .string()
+  .max(STRAVA_LINK_MAX)
+  .optional()
+  .default("")
+  .transform((value, ctx) => {
+    if (value.trim() === "") return null;
+    const link = stravaActivityUrl(value);
+    if (link !== null) return link;
+    ctx.addIssue({ code: "custom", message: "not a run on strava.com" });
+    return z.NEVER;
+  });
+
+const facts = { km: kilometres(300_000), time: runTimeBox, effort: effortBox, note: fewLines(LOG_NOTE_MAX), stravaLink: stravaLinkBox };
 
 export const ownWorkoutFieldsSchema = z.object({
   ...facts,

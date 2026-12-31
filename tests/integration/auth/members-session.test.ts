@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
-import type { ReactNode } from "react";
-import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
-import { createTranslator } from "next-intl";
+import { type ComponentProps, createElement, type ReactNode } from "react";
+import { renderToReadableStream, renderToStaticMarkup as staticMarkup } from "react-dom/server";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import ro from "../../../messages/ro.json";
 import { shopProductVariants } from "@/db/schema/shop";
@@ -60,9 +60,13 @@ async function redirectedTo(promise: Promise<unknown>): Promise<string> {
   throw new Error("expected a redirect");
 }
 
+/** In the provider every page of the site has: the zone's link to the member's own page (§1176) reads the locale from it. */
+const provided = (node: ReactNode) => createElement(NextIntlClientProvider, { locale: "ro", messages: ro } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
+const renderToStaticMarkup = (node: ReactNode): string => staticMarkup(provided(node));
+
 /** A page's markup with its async server components resolved (the shop's section is one, which the synchronous static renderer cannot draw). */
 async function markup(node: ReactNode): Promise<string> {
-  const stream = await renderToReadableStream(node);
+  const stream = await renderToReadableStream(provided(node));
   await stream.allReady;
   return new Response(stream).text();
 }

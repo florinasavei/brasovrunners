@@ -11,9 +11,9 @@ import { getDb } from "@/db/client";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
-import { noticeDescribesMemberWorkouts } from "@/modules/legal-documents/repository";
+import { noticeDescribesMemberWorkouts, noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { formatRunTime, RUN_TIME_PATTERN } from "@/modules/member-workouts/domain/run-time";
-import { OWN_STATES, type OwnState } from "@/modules/member-workouts/fields";
+import { OWN_STATES, type OwnState, STRAVA_LINK_MAX } from "@/modules/member-workouts/fields";
 import { findOwnWorkout } from "@/modules/member-workouts/repository";
 import { isDay, mondayOf } from "@/modules/training/domain/week";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
@@ -53,7 +53,7 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
   const db = getDb();
   const now = new Date();
   const today = dayKey(now, CLUB_TIME_ZONE);
-  const [described, existing] = await Promise.all([noticeDescribesMemberWorkouts(db, now), typeof query.id === "string" && isUuid(query.id) ? findOwnWorkout(db, account.id, query.id) : undefined]);
+  const [described, linkDescribed, existing] = await Promise.all([noticeDescribesMemberWorkouts(db, now), noticeDescribesRunnerProfile(db, now), typeof query.id === "string" && isUuid(query.id) ? findOwnWorkout(db, account.id, query.id) : undefined]);
   if (query.id !== undefined ? !existing : !described) notFound();
   const day = existing?.day ?? (typeof query.day === "string" && isDay(query.day) ? query.day : today);
   const [t, tZone, parts] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now)]);
@@ -65,7 +65,7 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
   const seconds = planned ? existing?.plannedSeconds : existing?.seconds;
   const steps = readWorkoutSteps(existing?.steps);
   const words = described
-    ? await refusalMessages({ day: t("workout.day"), kind: t("workout.kind"), title: t("mine.name"), state: t("mine.state"), km: t("workout.plannedKm"), time: t("mine.time"), effort: t("log.effort"), note: t("log.noteOwn"), steps: t("mine.steps") })
+    ? await refusalMessages({ day: t("workout.day"), kind: t("workout.kind"), title: t("mine.name"), state: t("mine.state"), km: t("workout.plannedKm"), time: t("mine.time"), effort: t("log.effort"), note: t("log.noteOwn"), stravaLink: t("log.strava"), steps: t("mine.steps") })
     : null;
   // The four answers this save can be refused with, not the backoffice's whole list (`Admin.errors`, 27 kB).
   const errors = { VALIDATION_ERROR: t("outcome.wrong"), CONFLICT: t("outcome.tooMany"), NOT_FOUND: t("outcome.gone"), FORBIDDEN: t("outcome.gone") };
@@ -114,6 +114,7 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
                 </option>
               ))}
             </RecallField>
+            {linkDescribed && <RecallField className="when-run" name="stravaLink" label={t("log.strava")} helperText={t("log.stravaHelp")} defaultValue={existing?.stravaLink ?? ""} slotProps={{ htmlInput: { inputMode: "url", maxLength: STRAVA_LINK_MAX } }} />}
             <RecallField name="title" label={t("mine.name")} defaultValue={existing?.title ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_TITLE_MAX } }} />
             <RecallField name="note" label={t("log.noteOwn")} helperText={t("mine.noteHelp")} multiline minRows={2} defaultValue={existing?.note ?? ""} slotProps={{ htmlInput: { maxLength: LOG_NOTE_MAX } }} />
             <Box component="details" open={steps.length > 0 || undefined} sx={{ ...DISCLOSURE_SX, ...REFUSAL_UNFOLDED_SX }}>

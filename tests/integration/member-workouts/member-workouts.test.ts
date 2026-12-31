@@ -261,6 +261,48 @@ describe("a member's own workouts (§1171)", () => {
     expect(await db.select().from(memberWorkouts)).toHaveLength(1);
   });
 
+  it("a link to the run on Strava: asked and kept only under a notice that names it, a run's address and nothing else, shown to its owner (§1176)", async () => {
+    const run = "https://www.strava.com/activities/123456789";
+    const linked = { ...kept, linkDescribed: true };
+    const { id } = await addOwnWorkout(db, ana, typed({ day: today, stravaLink: `${run}?share_sig=x` }), linked);
+    expect(await findOwnWorkout(db, ana.id, id)).toMatchObject({ stravaLink: run });
+    for (const wrong of ["https://strava.app.link/abc", "https://example.test/activities/1", "https://www.strava.com/athletes/1", "nu e un link"]) {
+      await expect(logOwnWorkout(db, ana, id, { outcome: "done", stravaLink: wrong }, linked), wrong).rejects.toEqual(expect.objectContaining({ code: "VALIDATION_ERROR", fields: ["stravaLink"] }));
+    }
+    // A notice that does not say it: no box, and what is there stays as it was written.
+    await approve(true);
+    await logOwnWorkout(db, ana, id, { outcome: "done", km: "9", stravaLink: "" }, kept);
+    expect(await findOwnWorkout(db, ana.id, id)).toMatchObject({ metres: 9000, stravaLink: run });
+
+    const week = await page();
+    expect(week).toMatch(new RegExp(`href="${run}"[^>]*>View on Strava<`));
+    expect(await formPage({ id })).toContain(`value="${run}"`);
+    // Still ahead, its «Cum a fost?» asks for the link too, and the press keeps it.
+    const { id: ahead } = await addOwnWorkout(db, ana, typed({ day: today, state: "ahead", km: "5", time: "" }), kept);
+    expect(await page()).toContain(`id="strava-${ahead}"`);
+    await sentTo(logOwnWorkoutAction(formOf({ workoutId: ahead, mine: monday, outcome: "done", stravaLink: run })));
+    expect(await findOwnWorkout(db, ana.id, ahead)).toMatchObject({ outcome: "done", stravaLink: run });
+    state.cookie = dan.id;
+    await addOwnWorkout(db, dan, typed({ day: today }), kept);
+    expect(await page()).not.toContain(run);
+  });
+
+  it("a notice that names the workouts and not the link asks for no link (§1176)", async () => {
+    const body = (from: LegalDocumentBody) => JSON.parse(JSON.stringify(from).replaceAll("{{runnerProfile}}", "")) as LegalDocumentBody;
+    const translations = [
+      { locale: "ro" as const, title: "C", body: body(privacyNoticeRo) },
+      { locale: "en" as const, title: "P", body: body(privacyNoticeEn) },
+    ];
+    await insertLegalDocumentVersion(db, { key: "PRIVACY_NOTICE", version: 1, effectiveAt: new Date(now.getTime() - 86_400_000), isApproved: true, contentSha256: computeContentHash(translations), translations, now });
+    const { id } = await addOwnWorkout(db, ana, typed({ day: today, state: "ahead", km: "5", time: "" }), kept);
+    const week = await page();
+    expect(week).toContain('data-testid="training-log"');
+    expect(week).not.toContain('name="stravaLink"');
+    expect(await formPage({ id })).not.toContain('name="stravaLink"');
+    await sentTo(logOwnWorkoutAction(formOf({ workoutId: id, mine: monday, outcome: "done", stravaLink: "https://www.strava.com/activities/1" })));
+    expect(await findOwnWorkout(db, ana.id, id)).toMatchObject({ outcome: "done", stravaLink: null });
+  });
+
   it("reads in English on the English page", async () => {
     await approve(true);
     await addOwnWorkout(db, ana, typed({ kind: "strength", km: "", time: "40", effort: "" }), kept);
