@@ -20,10 +20,12 @@ import type { CardsWith } from "@/modules/member-workouts/ui/DayCards";
 import MyCalendar from "@/modules/member-workouts/ui/MyCalendar";
 import MyDay from "@/modules/member-workouts/ui/MyDay";
 import MyRecord from "@/modules/member-workouts/ui/MyRecord";
+import MySteps from "@/modules/member-workouts/ui/MySteps";
 import MyWeek, { askedDay, MyWeekDays } from "@/modules/member-workouts/ui/MyWeek";
 import ViewChoice from "@/modules/member-workouts/ui/ViewChoice";
 import { askedView } from "@/modules/member-workouts/views";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
+import { signInBackOf } from "@/modules/staff-identity/domain/landing";
 import { stravaClient } from "@/modules/strava/keys";
 import { hasStravaLink, readStravaRuns } from "@/modules/strava/service";
 import MyStrava, { StravaWaiting } from "@/modules/strava/ui/MyStrava";
@@ -46,7 +48,7 @@ import ZoneFrame, { frameParts, openZone } from "../zone";
 import { linkStravaAction, unlinkStravaAction } from "./strava-actions";
 import { linkWatchAction, removeWatchRunAction, sendToWatchAction, unlinkWatchAction } from "./watch-actions";
 
-type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ training?: string | string[]; day?: string | string[]; week?: string | string[]; view?: string | string[] }> };
+type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Partial<Record<"training" | "day" | "week" | "view" | "edit", string | string[]>>> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
 export const dynamic = "force-dynamic";
@@ -96,15 +98,15 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, [
  * describes those too (`mayAdd`), and until then somebody in no plan has no week to fill. The runs their watch sent are on their days
  * and in the record (`modules/watch`, §1175). Their Strava runs stand under it and on the workout they did, never in a sum
  * (`modules/strava`): Strava is asked once, and what waits for it is drawn by itself, so the page never does. It is looked at by the month,
- * the week or the day (`?view=`, §1178).
+ * the week or the day (`?view=`, §1178). A workout of their own is changed in its place on its day (`?edit=`, §1181).
  */
 export default async function TrainingPage({ params, searchParams }: Props) {
-  const opened = await openZone((await params).locale);
+  const query = await searchParams;
+  const opened = await openZone((await params).locale, signInBackOf("day", query?.day));
   if ("resting" in opened) return opened.resting;
   const { locale, account } = opened;
   const now = new Date();
   const today = dayKey(now, CLUB_TIME_ZONE);
-  const query = await searchParams;
   const chosen = askedDay(query, today);
   const view = askedView(query?.view);
   const month = { year: Number(chosen.slice(0, 4)), month: Number(chosen.slice(5, 7)) };
@@ -116,10 +118,14 @@ export default async function TrainingPage({ params, searchParams }: Props) {
   const inPlan = found !== "away" && found.own.length > 0;
   const reading = found !== "away" && (found.mayLink || found.linked) ? readStravaRuns(getDb(), stravaClient(), account.id, now) : null;
   const entries = found === "away" ? [] : dayEntries({ from: first, to: last, today, own: found.ownWorkouts, plans: found.own, races: parts.races ? found.races : [], watch: found.measured, locale, t });
+  const editing = typeof query?.edit === "string" ? query.edit : null;
   const cards: CardsWith | null = found === "away" ? null : {
     today,
     view,
     removeRun: removeWatchRunAction,
+    editing,
+    stepsApart: view === "month",
+    described: found.mayAdd,
     linkDescribed: found.linkDescribed,
     sending: found.watch.state === "linked" && found.watch.grants.workouts ? { there: new Set(found.watch.there), onTheWay: new Set(found.watch.onTheWay), send: sendToWatchAction } : null,
     strava: reading && found.linked ? { reading, planned: plannedAmong(entries) } : null,
@@ -145,7 +151,8 @@ export default async function TrainingPage({ params, searchParams }: Props) {
                     <MyCalendar month={month} chosen={chosen} today={today} entries={entries} watch={found.measured} locale={locale} t={t} />
                     <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", ...APART, gridColumn: { md: 2 }, gridRow: { md: "1 / span 2" } }}>
                       <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />
-                      <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} locale={locale} t={t} />
+                      <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} editing={editing} locale={locale} t={t} />
+                      <MySteps entries={entries.filter((entry) => entry.day === chosen && entry.id !== editing)} locale={locale} t={t} />
                     </Box>
                   </>
                 )}

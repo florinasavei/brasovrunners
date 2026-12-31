@@ -3,7 +3,8 @@ import { formatDateInWords } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { kilometreWords, metreWords, paceOf, resultClock } from "@/modules/member-races/words";
-import { lastTimeAt } from "./domain/history";
+import { distanceWords, timeWords } from "@/modules/training/workout-words";
+import { lastTimeAt, sumOfRaces } from "./domain/history";
 import type { ProfileRace } from "./repository";
 
 export type ProfileWords = Awaited<ReturnType<typeof getTranslations<"RunnerProfile">>>;
@@ -18,6 +19,25 @@ export const raceDate = (race: Pick<ProfileRace, "raceOn">, locale: Locale): str
 export function racePage(race: ProfileRace, locale: Locale): { href: string; away: { target: "_blank"; rel: string } | object } | null {
   if (race.slug) return { href: getPathname({ locale, href: { pathname: "/events/[slug]", params: { slug: race.slug } } }), away: {} };
   return race.link ? { href: race.link, away: { target: "_blank", rel: "noopener noreferrer nofollow ugc" } } : null;
+}
+
+/** What some races come to, each figure only where something was written: «18 curse», «326 km», «37 h 12 min», «10.847 m elevație». */
+export function sumWords(races: readonly ProfileRace[], locale: Locale, t: ProfileWords): string[] {
+  const { metres, seconds, elevationMetres } = sumOfRaces(races);
+  return [
+    t("count", { count: races.length }),
+    ...(metres > 0 ? [distanceWords(metres, locale)] : []),
+    ...(seconds > 0 ? [timeWords(seconds)] : []),
+    ...(elevationMetres > 0 ? [t("elevationOf", { metres: metreWords(elevationMetres, locale) })] : []),
+  ];
+}
+
+export const yearOf = (race: Pick<ProfileRace, "raceOn">): string => race.raceOn.slice(0, 4);
+
+/** The year of the latest race and the races run in it: a sum is always a year's, and says which. No year, no race yet. */
+export function latestYear(races: readonly ProfileRace[]): { year: string | null; ran: ProfileRace[] } {
+  const year = races.length > 0 ? yearOf(races[0]) : null;
+  return { year, ran: races.filter((race) => yearOf(race) === year) };
 }
 
 /** «21,1 km · 4:42/km» and «1.366 m elevație»: what was written beside the time, on as few lines as a card half a phone wide holds. */

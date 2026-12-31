@@ -64,6 +64,10 @@ describe("§549 robots.txt on production", () => {
     "/ro/events/crosul-aniversar/share-image?shape=og",
     "/api/health",
     "/ro/admin",
+    // A runner's page and the picture under its link (§1176, §1180).
+    "/ro/alergatori/ana-exemplu",
+    "/en/runners/ana-exemplu",
+    "/ro/runners/ana-exemplu/share-image/0123456789",
   ])("keeps a crawler out of %s", (address) => {
     expect(isBlocked(address)).toBe(true);
   });
@@ -92,11 +96,27 @@ describe("§549 robots.txt on production", () => {
   });
 });
 
+describe("BR-REQ-038-01 (§1180) a runner's link shows its card", () => {
+  it("whoever asks for a link's title and picture may read a runner's page, and nothing else that is closed; no other crawler may", () => {
+    const [everybody, ...named] = [robots().rules].flat();
+    expect(named).toHaveLength(1);
+    const agents = [named[0].userAgent].flat();
+    expect(agents).toEqual(expect.arrayContaining(["facebookexternalhit", "WhatsApp", "Twitterbot", "LinkedInBot"]));
+    // A search engine or a model's crawler is never one of them.
+    expect(agents.join(" ")).not.toMatch(/google|bing|gpt|claude|anthropic|perplexity|meta-|bytes/i);
+    const closed = [named[0].disallow ?? []].flat();
+    for (const address of ["/ro/alergatori/ana-exemplu", "/en/runners/ana-exemplu", "/ro/runners/ana-exemplu/share-image/0123456789", "/en/runners/ana-exemplu/share-image/0123456789"]) {
+      expect(closed.some((rule) => blocks(rule, address)), address).toBe(false);
+    }
+    const kept = [everybody.disallow ?? []].flat().filter((rule) => !/alergatori|runners/.test(rule));
+    expect(closed).toEqual(kept);
+  });
+});
+
 describe("BR-REQ-070-03 criterion 5 (§1060) the training crawlers are allowed", () => {
-  it("is one rule for every user-agent: no AI crawler is named, so none is refused anything a person may read", () => {
-    const rules = robots().rules;
-    const list = Array.isArray(rules) ? rules : [rules];
-    expect(list.map((rule) => rule.userAgent)).toEqual(["*"]);
+  it("is one rule for every crawler: no AI crawler is named, so none is refused anything a person may read", () => {
+    const [everybody] = [robots().rules].flat();
+    expect(everybody.userAgent).toBe("*");
     for (const address of ["/ro/evenimente", "/en/events", "/ro/galerie"]) expect(isBlocked(address), address).toBe(false);
   });
 });

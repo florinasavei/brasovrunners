@@ -8,6 +8,11 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.37-2026-12-31
+
+- **Every coach sees every training plan** — «Antrenor» lists the other coaches' plans under one's own, drafts too: their weeks and workouts to read, and «Copiază planul» for one's own group. Only a plan's own coach changes it, and only that coach reads who is in it and what they write. §1179.
+- **A runner's link shows who they are, and a wanted race has its pace** — sent in a message, the link of a public runner's page shows the name, the year's races, the bests and a picture. On the page each year says what its races come to, and «Poze» is now «Carduri». In «Curse» the form is in four parts; the wanted time and pace follow each other, over the whole race or at 5 km, 10 km, a half or a marathon, and a wanted race shows its distance, climb, pace, time and the time at each mark. §1180.
+- **A workout is changed where it stands, and shared by its link** — in «Antrenamente» a pen opens a workout of one's own in its place; the chosen day's steps stand under «Săptămâna mea», which has its arrows on a phone too; «Distribuie» sends the workout in words, with a link that fills in the form of the member who opens it. The site keeps nothing for a shared one. §1181.
 ## BR-V6.36-2026-12-31
 
 - **A runner's page as a portfolio of races, at an address that is a name** — «Profilul meu de alergător» opens with how many races, the kilometres, the time and the elevation, then the personal bests named on the races; the races stand by year, as pictures that open large in place or as a list, narrowed by kind, distance or best, each with its date, its page and its time in an earlier year; the address is the name alone, the old link leads to it, and a page that is not for its reader answers as one that does not exist. «Antrenamente» opens by month, week or day; each coming workout says whether it is in Garmin Connect and is sent there by a press, named with the club's short name, its day and its distance; the run comes back to its own workout by that sign, Strava's run of the day is said on the card, and a time is typed in three boxes, hours, minutes and seconds. §1178.

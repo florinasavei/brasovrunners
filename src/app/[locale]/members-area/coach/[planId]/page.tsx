@@ -17,7 +17,7 @@ import { dayKey } from "@/modules/events/domain/calendar";
 import { addDays, weekOfPlan } from "@/modules/training/domain/week";
 import { listShownRaces } from "@/modules/member-races/repository";
 import { goalWords } from "@/modules/member-races/words";
-import { findPlan, listGroup, listWorkoutsOfPlan } from "@/modules/training/repository";
+import { coachOf, findPlan, listGroup, listWorkoutsOfPlan } from "@/modules/training/repository";
 import DayField from "@/modules/training/ui/DayField";
 import GroupWeek from "@/modules/training/ui/GroupWeek";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
@@ -44,7 +44,10 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
 
-/** One of the coach's own plans (§1162): the week's seven days to fill, the group on that week, then the plan's own boxes in folds. */
+/**
+ * One of the coach's own plans (§1162): the week's seven days to fill, the group on that week, then the plan's own boxes in folds. Another
+ * coach's is the same weeks to read, and to copy (§1179): nothing in it can be pressed but the copy, and its group stays its coach's.
+ */
 export default async function CoachPlanPage({ params, searchParams }: Props) {
   const { locale: rawLocale, planId } = await params;
   const opened = await openCoachZone(rawLocale);
@@ -54,11 +57,12 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   const now = new Date();
   const db = getDb();
   const [t, tZone, parts, plan] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), findPlan(db, planId)]);
-  // Another coach's plan is not this coach's page: its group's words are theirs alone.
-  if (!plan || (plan.coachStaffUserId !== null && plan.coachStaffUserId !== account.id)) notFound();
-  // One left without a coach is there to be taken over, and says nothing of the people in it: they agreed to somebody else (§1167).
-  // Nor does one's own while the notice in force does not describe the plans.
+  if (!plan) notFound();
+  const coach = coachOf(plan);
+  // Another coach's: its group's words are read by nobody else. One left without a coach is there to be taken over, and says nothing of the
+  // people in it: they agreed to somebody else (§1167). Nor does one's own while the notice in force does not describe the plans.
   const leads = plan.coachStaffUserId === account.id;
+  const another = coach !== null && !leads ? coach : null;
   const [workouts, group] = await Promise.all([listWorkoutsOfPlan(db, plan.id), leads && parts.training ? listGroup(db, plan.id) : []]);
   const today = dayKey(now, CLUB_TIME_ZONE);
   // The next race each of them ticked to show to everybody in the zone (§1162) — a coach reads no other.
@@ -72,6 +76,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   const asked = typeof query.week === "string" && /^\d{1,2}$/.test(query.week) ? Number(query.week) - 1 : null;
   const week = asked !== null && asked >= 0 && asked < plan.weeks ? asked : weekOfPlan(plan.startsOn, plan.weeks, today);
   const shown = plan.publishedAt !== null;
+  const description = locale === "en" ? plan.descriptionEn : plan.descriptionRo;
   const hidden = (
     <>
       <input type="hidden" name="uiLocale" value={locale} />
@@ -89,14 +94,28 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
           {locale === "en" ? plan.titleEn : plan.titleRo}
         </Typography>
         <GlyphChip glyph={shown ? "done" : "planned"} color={shown ? "success" : "default"} label={t(shown ? "shown" : "draft")} />
-        <Box component="form" action={setPlanPublishedAction} sx={{ ml: { sm: "auto" } }}>
-          {hidden}
-          <input type="hidden" name="on" value={shown ? "0" : "1"} />
-          <SubmitButton label={t(shown ? "hide" : "show")} pendingLabel={t("saving")} variant={shown ? "outlined" : "contained"} size="medium">
-            {shown ? <VisibilityOffIcon /> : <VisibilityIcon />}
-          </SubmitButton>
-        </Box>
+        {!another && (
+          <Box component="form" action={setPlanPublishedAction} sx={{ ml: { sm: "auto" } }}>
+            {hidden}
+            <input type="hidden" name="on" value={shown ? "0" : "1"} />
+            <SubmitButton label={t(shown ? "hide" : "show")} pendingLabel={t("saving")} variant={shown ? "outlined" : "contained"} size="medium">
+              {shown ? <VisibilityOffIcon /> : <VisibilityIcon />}
+            </SubmitButton>
+          </Box>
+        )}
       </Box>
+      {another && (
+        <Box sx={{ mb: 1.5 }} data-testid="coach-reading">
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            {t("ledBy", { coach: another.name })}
+          </Typography>
+          {description && (
+            <Typography variant="body2" sx={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+              {description}
+            </Typography>
+          )}
+        </Box>
+      )}
       <WeekNav
         startsOn={plan.startsOn}
         week={week}
@@ -117,30 +136,34 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
                 <Typography variant="h3" sx={{ fontSize: "0.9375rem", fontWeight: 700 }}>
                   {name}
                 </Typography>
-                <ButtonLink href={{ pathname: "/members-area/coach/workout", query: { plan: plan.id, day: String(day) } }} size="small" aria-label={t("addOn", { day: name })} sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
-                  <AddIcon aria-hidden="true" sx={glyphSx("small")} />
-                  {t("add")}
-                </ButtonLink>
+                {!another && (
+                  <ButtonLink href={{ pathname: "/members-area/coach/workout", query: { plan: plan.id, day: String(day) } }} size="small" aria-label={t("addOn", { day: name })} sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
+                    <AddIcon aria-hidden="true" sx={glyphSx("small")} />
+                    {t("add")}
+                  </ButtonLink>
+                )}
               </Box>
               <Box sx={{ display: "grid", gap: 1 }}>
                 {workouts
                   .filter((workout) => workout.day === day)
                   .map((workout) => (
                     <WorkoutCard key={workout.id} workout={workout} locale={locale} t={t}>
-                      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-                        <ButtonLink href={{ pathname: "/members-area/coach/workout", query: { id: workout.id } }} size="small" variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
-                          <EditIcon aria-hidden="true" sx={glyphSx("small")} />
-                          {t("change")}
-                        </ButtonLink>
-                        <Box component="form" action={deleteWorkoutAction}>
-                          {hidden}
-                          <input type="hidden" name="workoutId" value={workout.id} />
-                          <input type="hidden" name="week" value={week} />
-                          <SubmitButton label={t("remove")} pendingLabel={t("saving")} variant="text" color="error" size="medium">
-                            <DeleteIcon />
-                          </SubmitButton>
+                      {!another && (
+                        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                          <ButtonLink href={{ pathname: "/members-area/coach/workout", query: { id: workout.id } }} size="small" variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
+                            <EditIcon aria-hidden="true" sx={glyphSx("small")} />
+                            {t("change")}
+                          </ButtonLink>
+                          <Box component="form" action={deleteWorkoutAction}>
+                            {hidden}
+                            <input type="hidden" name="workoutId" value={workout.id} />
+                            <input type="hidden" name="week" value={week} />
+                            <SubmitButton label={t("remove")} pendingLabel={t("saving")} variant="text" color="error" size="medium">
+                              <DeleteIcon />
+                            </SubmitButton>
+                          </Box>
                         </Box>
-                      </Box>
+                      )}
                     </WorkoutCard>
                   ))}
               </Box>
@@ -155,19 +178,21 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
         {leads ? (
           <GroupWeek planId={plan.id} readerId={account.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} races={races} today={today} locale={locale} t={t} />
         ) : (
-          <Typography variant="body2" data-testid="training-no-coach">
-            {t("group.noCoach")}
+          <Typography variant="body2" data-testid={another ? "training-not-yours" : "training-no-coach"}>
+            {another ? t("group.notYours", { coach: another.name }) : t("group.noCoach")}
           </Typography>
         )}
       </Box>
       <Box sx={{ ...SECTION_SX, display: "grid", gap: 1 }}>
-        <Box component="details" sx={PUBLIC_FOLD_SX}>
-          <Typography component="summary" sx={{ fontWeight: 600 }}>
-            <EditIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
-            {t("form.fold")}
-          </Typography>
-          <PlanForm plan={plan} startsOn={plan.startsOn} locale={locale} t={t} />
-        </Box>
+        {!another && (
+          <Box component="details" sx={PUBLIC_FOLD_SX}>
+            <Typography component="summary" sx={{ fontWeight: 600 }}>
+              <EditIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
+              {t("form.fold")}
+            </Typography>
+            <PlanForm plan={plan} startsOn={plan.startsOn} locale={locale} t={t} />
+          </Box>
+        )}
         <Box component="details" sx={PUBLIC_FOLD_SX}>
           <Typography component="summary" sx={{ fontWeight: 600 }}>
             <ContentCopyIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
@@ -183,23 +208,25 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
             </SubmitButton>
           </Box>
         </Box>
-        <Box component="details" sx={PUBLIC_FOLD_SX}>
-          <Typography component="summary" sx={{ fontWeight: 600 }}>
-            <DeleteIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
-            {t("delete.fold")}
-          </Typography>
-          <Box component="form" action={deletePlanAction} sx={{ display: "grid", gap: 1, py: 1 }}>
-            {hidden}
-            <Typography variant="body2">{t(plan.members > 0 ? "delete.hasPeople" : "delete.help")}</Typography>
-            {plan.members === 0 && (
-              <Box>
-                <SubmitButton label={t("delete.action")} pendingLabel={t("saving")} variant="outlined" color="error" size="medium">
-                  <DeleteIcon />
-                </SubmitButton>
-              </Box>
-            )}
+        {!another && (
+          <Box component="details" sx={PUBLIC_FOLD_SX}>
+            <Typography component="summary" sx={{ fontWeight: 600 }}>
+              <DeleteIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
+              {t("delete.fold")}
+            </Typography>
+            <Box component="form" action={deletePlanAction} sx={{ display: "grid", gap: 1, py: 1 }}>
+              {hidden}
+              <Typography variant="body2">{t(plan.members > 0 ? "delete.hasPeople" : "delete.help")}</Typography>
+              {plan.members === 0 && (
+                <Box>
+                  <SubmitButton label={t("delete.action")} pendingLabel={t("saving")} variant="outlined" color="error" size="medium">
+                    <DeleteIcon />
+                  </SubmitButton>
+                </Box>
+              )}
+            </Box>
           </Box>
-        </Box>
+        )}
       </Box>
     </ZoneFrame>
   );

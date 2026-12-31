@@ -19,8 +19,10 @@ import { type Locale, routing } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
 import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { readProfileOutcome } from "@/modules/runner-profile/outcome";
+import { isPublic, linkHead } from "@/modules/runner-profile/public-page";
 import { findProfile, listProfileRaces, opensFor } from "@/modules/runner-profile/repository";
 import { STOP_REASON_MAX } from "@/modules/runner-profile/service";
+import { drawAhead } from "@/modules/runner-profile/share-image";
 import ProfileBests from "@/modules/runner-profile/ui/ProfileBests";
 import ProfileHead from "@/modules/runner-profile/ui/ProfileHead";
 import ProfilePortfolio from "@/modules/runner-profile/ui/ProfilePortfolio";
@@ -54,13 +56,20 @@ const atTheDoor = cache(async (address: string) => {
   return open ? { profile, own: account?.id === profile.staffUserId, administrator } : null;
 });
 
-/** Never indexed, whoever may open it (BR-REQ-038-01 criterion 3); its name in the tab only for whoever reads the page. */
+/** The races on a page, once a request: what is said under its link and its body read the same. */
+const racesOn = cache((personId: string, locale: Locale) => listProfileRaces(getDb(), personId, locale, dayKey(new Date(), CLUB_TIME_ZONE)));
+
+/** Never indexed, whoever may open it (BR-REQ-038-01 criterion 3); its name in the tab only for whoever reads the page, and a card under its link (§1180) only where anybody may. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, address } = await params;
   const robots = { index: false, follow: false };
   if (!hasLocale(routing.locales, locale)) return { robots };
   const found = await atTheDoor(address);
-  return found ? { title: found.profile.name, robots } : { robots };
+  if (!found) return { robots };
+  const { profile } = found;
+  if (!isPublic(profile)) return { title: profile.name, robots };
+  const [t, races] = await Promise.all([getTranslations({ locale, namespace: "RunnerProfile" }), racesOn(profile.staffUserId, locale)]);
+  return { title: profile.name, robots, ...linkHead(profile, races, locale, t) };
 }
 
 /**
@@ -77,7 +86,8 @@ export default async function RunnerPage({ params, searchParams }: Props) {
   const { profile, own, administrator } = found;
   const page = getPathname({ locale, href: { pathname: "/runners/[address]", params: { address: profile.address } } });
   if (profile.address !== address) permanentRedirect(page);
-  const races = await listProfileRaces(getDb(), profile.staffUserId, locale, dayKey(new Date(), CLUB_TIME_ZONE));
+  const races = await racesOn(profile.staffUserId, locale);
+  if (isPublic(profile)) drawAhead({ name: profile.name, races }, locale, t);
   const outcome = own || administrator ? readProfileOutcome(query?.profile) : null;
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 }, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: { xs: DENSITY.sectionGap, sm: 3 } }}>
@@ -86,7 +96,7 @@ export default async function RunnerPage({ params, searchParams }: Props) {
           {t(`outcome.${outcome}`)}
         </Alert>
       )}
-      <ProfileHead name={profile.name} races={races} locale={locale} t={t} />
+      <ProfileHead name={profile.name} t={t} />
       {own && (
         <Card variant="outlined" sx={{ ...softCard, p: 2 }}>
           <ProfileState profile={profile} onPage locale={locale} t={t} />

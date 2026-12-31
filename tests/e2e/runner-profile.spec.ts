@@ -26,7 +26,9 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   const form = page.getByTestId("race-form");
   await form.getByLabel("Numele cursei").fill(race);
   await form.getByLabel("Ziua").fill("02.05.2026");
-  for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await form.getByLabel(box, { exact: true }).fill(value);
+  // The wanted time has the same three boxes (§1180), in the part above.
+  const went = form.getByTestId("race-result");
+  for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await went.getByLabel(box, { exact: true }).fill(value);
   await form.getByLabel("Elevație (m)").fill("412");
   await form.getByLabel("Ritm (min/km)").fill("5:20");
   await form.getByLabel("Record personal").fill(best);
@@ -64,8 +66,8 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   for (const fact of ["2 mai 2026", "1:52:30", "412 m elevație", "5:20/km", best]) await expect(card).toContainText(fact);
   await expect(card.getByRole("link", { name: `Pagina cursei ${race}` })).toHaveAttribute("href", "https://example.test/cursa");
   await expect(card.getByRole("link", { name: `View on Strava: ${race}` })).toHaveAttribute("href", "https://www.strava.com/activities/1234567890");
-  // What the races come to, and the best they named, a press away from its race.
-  await expect(visitor.getByTestId("profile-head")).toContainText("Curse");
+  // What the year's races come to, and the best they named, a press away from its race.
+  await expect(visitor.getByTestId("profile-year").first()).toContainText(/2026\s*\d+ curs/);
   await visitor.getByTestId("profile-bests").getByRole("link").filter({ hasText: race }).click();
   await expect(card).toBeInViewport();
   const picture = card.locator("img");
@@ -80,6 +82,14 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   await visitor.getByRole("button", { name: "Închide" }).click();
   await expect(visitor.getByTestId("picture-preview")).toHaveCount(0);
   expect(visitor.url()).toBe(here);
+
+  // Its link, asked for as a messenger asks once it is sent: whose it is, and a picture that is there.
+  const sent = await (await visitor.request.get(address, { headers: { "user-agent": "WhatsApp/2.23.20.0" } })).text();
+  const cardOf = (property: string) => new RegExp(`<meta property="${property}" content="([^"]*)"`).exec(sent)?.[1] ?? "";
+  expect(cardOf("og:title")).toBe("Dev Member · Portofoliu de curse");
+  expect(cardOf("og:description")).toContain("elevație");
+  const linkPicture = await visitor.request.get(new URL(cardOf("og:image")).pathname);
+  expect([linkPicture.status(), linkPicture.headers()["content-type"]]).toEqual([200, "image/jpeg"]);
 
   // The same races as a list, narrowed to the bests and back, each choice an address of its own.
   const portfolio = visitor.getByTestId("profile-portfolio");
@@ -117,7 +127,7 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   await page.getByTestId("profile-race").filter({ hasText: race }).getByRole("link", { name: `Schimbă ${race}` }).click();
   await expect(page).toHaveURL(/\/ro\/zona-membri\/curse\?edit=/);
   await hydrated(page);
-  for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await expect(page.getByTestId("race-form").getByLabel(box, { exact: true })).toHaveValue(value);
+  for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await expect(page.getByTestId("race-result").getByLabel(box, { exact: true })).toHaveValue(value);
   await page.getByRole("button", { name: "Șterge cursa" }).click();
   await expect(page.getByTestId("race-outcome")).toHaveText(/Am șters cursa/);
   await page.goto(address);

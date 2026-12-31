@@ -3,7 +3,7 @@ import Typography from "@mui/material/Typography";
 
 export type Fact = { label: string; value: string; note?: string };
 
-/** Figures side by side, each under its name: «Evidența mea» (§1171) and a runner's own page (§1178). Up to three fit a phone's row; four stand two by two. */
+/** Figures side by side, each under its name: «Evidența mea» (§1171) and a race its member wants to run (§1180). Up to three fit a phone's row; four stand two by two. */
 export default function FactTiles({ facts }: { facts: readonly Fact[] }) {
   const across = (most: number) => `repeat(${Math.min(facts.length, most)}, minmax(0, 1fr))`;
   return (

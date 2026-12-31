@@ -17690,12 +17690,12 @@
   },
   "Races": {
     "title": "Races",
-    "mine": "My races",
-    "empty": "You have not added any race.",
+    "mine": "Races I want to run",
+    "empty": "You have not added any race you want to run.",
     "add": "Add a race",
     "changing": "Change: {race}",
     "joining": "I'm going too: {race}",
-    "past": "Past races ({count})",
+    "past": "Races I have run ({count})",
     "club": "The club's races",
     "whoGoes": "Who else is going",
     "whoGoesEmpty": "Nobody yet. Tick that others may see one of your races and it shows up here.",
@@ -17715,13 +17715,12 @@
       "clubRace": "This is the club's race: its day and place come from its page. This does not sign you up; you do that on the race's page.",
       "name": "The race's name",
       "day": "Day",
-      "place": "Place (optional)",
-      "km": "Kilometres (optional)",
+      "place": "Place",
+      "km": "Kilometres",
       "kmHelp": "A number, for example 21.1",
-      "link": "Link to the race's page (optional)",
+      "link": "Link to the race's page",
       "linkHelp": "An address that starts with https://",
-      "goalTime": "Time you aim for (optional)",
-      "goalTimeHelp": "Hours:minutes, for example 1:55 or 0:48",
+      "goalTime": "Goal time",
       "goalFinish": "I just want to finish",
       "shown": "Other members see that I'm going",
       "goalShown": "They see my goal too",
@@ -17753,7 +17752,18 @@
       "pictureHelp": "Add only pictures you have the right to show.",
       "shownAny": "Others see it too",
       "shownAnyHelp": "While it is ahead, members see it, with your name. Once it is past, it is on your profile, seen by whoever you choose. With no tick, only you see it.",
-      "unsent": "Could not send: there seems to be no signal. What you wrote is still here; press again."
+      "unsent": "Could not send: there seems to be no signal. What you wrote is still here; press again.",
+      "partRace": "The race",
+      "partRaceHelp": "Only the name and the day are required.",
+      "partGoal": "What I want",
+      "partGoalHelp": "Write the time or the pace; the other comes from the kilometres.",
+      "partSeen": "Who sees it",
+      "goalOver": "The time is for",
+      "goalWhole": "the whole race",
+      "goalPace": "Goal pace (min/km)",
+      "goalIs": "That is {time} over the whole race ({km}), at {pace}.",
+      "goalNeedsKm": "Write the race's kilometres too, so the time can be worked out.",
+      "paceShape": "Minutes and seconds per kilometre, for example 5:20"
     },
     "outcome": {
       "saved": "The race is saved.",
@@ -17763,7 +17773,32 @@
       "gone": "That race is no longer here."
     },
     "onProfile": "It is on your profile",
-    "elevation": "elevation {metres}"
+    "elevation": "elevation {metres}",
+    "at": {
+      "km5": "{time} at 5 km",
+      "km10": "{time} at 10 km",
+      "half": "{time} at the half marathon",
+      "marathon": "{time} at the marathon"
+    },
+    "road": {
+      "km5": "5 km",
+      "km10": "10 km",
+      "half": "half marathon",
+      "marathon": "marathon"
+    },
+    "fact": {
+      "distance": "Distance",
+      "elevation": "Elevation",
+      "pace": "Goal pace",
+      "time": "Goal time"
+    },
+    "passing": {
+      "title": "Passing times",
+      "even": "At an even pace, {pace}.",
+      "half": "Half marathon",
+      "marathon": "Marathon",
+      "finish": "Finish, {km}"
+    }
   },
   "RunnerProfile": {
     "title": "My runner profile",
@@ -17792,10 +17827,9 @@
     "emptyOwn": "No race yet. Add a past one and tick “Others see it too”.",
     "count": "{count, plural, one {# race} other {# races}}",
     "runsWith": "Runs with {short}",
-    "races": "Races",
     "bests": "Personal bests",
     "portfolio": "Race portfolio",
-    "pictures": "Pictures",
+    "pictures": "Cards",
     "list": "List",
     "filters": "Race filters",
     "withBest": "With a best",
@@ -17805,8 +17839,6 @@
     "beforeFaster": "In {year}: {time}. Now {by} faster.",
     "beforeSlower": "In {year}: {time}. Now {by} slower.",
     "time": "Time",
-    "distance": "Distance",
-    "elevation": "Elevation",
     "racePage": "The race's page",
     "racePageNamed": "The page of {race}",
     "pictureAlt": "Picture from {race}",
@@ -18005,10 +18037,15 @@
     "notOpen": "Members do not see the plans yet: the club first approves the privacy notice that describes them. You can prepare them.",
     "myPlans": "My plans",
     "myPlansEmpty": "No plan yet. Make the first one below.",
+    "otherCoaches": {
+      "title": "Other coaches' plans",
+      "help": "You can read and copy them. Who is in each, and what they write, only its own coach sees."
+    },
     "newPlan": "New plan",
     "noCoach": "no coach",
     "noCoachNow": "The plan has no coach right now. Only you see what you write.",
     "open": "Open",
+    "see": "View",
     "shown": "Members see it",
     "draft": "Draft",
     "show": "Show it to members",
@@ -18086,6 +18123,7 @@
       "empty": "Nobody in the plan yet.",
       "nothing": "Wrote nothing this week.",
       "attention": "A word?",
+      "notYours": "Who is in the plan, and what they write, only {coach} sees.",
       "noCoach": "This plan has no coach. When you save it or show it, it becomes yours. Whoever is in it joins again and agrees to you reading; until then you do not see what they wrote.",
       "reply": "Reply",
       "replied": "You replied: {reply}",
@@ -18162,9 +18200,18 @@
       "steps": "Steps (optional)",
       "noteHelp": "Only you see it. If you write about your health, by saving it you agree that we keep the line until you delete it.",
       "delete": "Delete the workout",
+      "leaveIt": "Cancel",
       "deleteBody": "It goes for good, with what you wrote at it. It cannot be brought back.",
       "deleteYes": "Yes, delete it",
       "unsent": "It could not be sent: you seem to have no signal. What you wrote is still here; press again."
+    },
+    "send": {
+      "action": "Share",
+      "copied": "Copied. Paste it into a message.",
+      "putIt": "Put it on your calendar too:",
+      "forYou": "A workout for you",
+      "how": "Somebody sent you this workout. Choose the day and save it: it goes on your calendar and only you see it.",
+      "broken": "The link is not whole. Ask for it again, or write the workout below."
     },
     "record": {
       "title": "My record",
