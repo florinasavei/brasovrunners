@@ -250,7 +250,7 @@ describe("a member's own page (§1176)", () => {
     // A sum with no year beside it says nothing of when (the owner, 2026-12-31: «e pe an sau pe ce e?»).
     expect(head).not.toMatch(/ km| min| m\b/);
     const bests = drawn.slice(drawn.indexOf('data-testid="profile-bests"'), drawn.indexOf('id="year-2026"'));
-    expect(bests).toMatch(new RegExp(`href="/ro/alergatori/ana-exemplu#race-${five}"[\\s\\S]*PB la 5 km[\\s\\S]*21:40[\\s\\S]*Crosul Exemplu[\\s\\S]*PB la semimaraton[\\s\\S]*1:52:30`));
+    expect(bests).toMatch(new RegExp(`href="/ro/alergatori/ana-exemplu#race-${five}"[\\s\\S]*PB la 5 km[\\s\\S]*21:40[\\s\\S]*4:20/km[\\s\\S]*Crosul Exemplu[\\s\\S]*PB la semimaraton[\\s\\S]*1:52:30`));
     expect(bests).not.toMatch(/23:10|maraton Exemplu|3:40:00/);
     expect(drawn).toContain(`id="race-${five}"`);
     expect([...drawn.matchAll(/data-testid="profile-year-sum"[^>]*>([^<]*)</g)].map(([, words]) => words)).toEqual(["3 curse · 36,1 km · 2 h 14 min · 1.381 m elevație", "1 cursă · 5 km · 23:10 min"]);

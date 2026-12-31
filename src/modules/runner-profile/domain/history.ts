@@ -9,7 +9,7 @@ export function sumOfRaces(races: readonly Ran[]) {
   return { metres: sum((race) => race.metres), seconds: sum((race) => race.resultSeconds), elevationMetres: sum((race) => race.elevationMetres) };
 }
 
-type Named = { personalBest: string | null; metres: number | null; resultSeconds: number | null };
+type Named = { personalBest: string | null; metres: number | null; resultSeconds: number | null; paceSeconds?: number | null };
 
 /** Two halves are measured a little apart and are one distance; a race with none written may be any. */
 const sameDistance = (one: Named, other: Named) => one.metres === null || other.metres === null || Math.abs(one.metres - other.metres) <= 0.1 * Math.max(one.metres, other.metres);
@@ -23,8 +23,11 @@ function toldByItsBest<Race extends Named>(race: Race): Race {
   const [, said, time] = WITH_ITS_TIME.exec((race.personalBest ?? "").trim()) ?? [];
   if (!time) return race;
   const kilometres = /(\d{1,3}(?:[.,]\d{1,3})?)\s*k/i.exec(said);
-  return { ...race, personalBest: said, resultSeconds: time.split(":").reduce((all, part) => all * 60 + Number(part), 0), metres: kilometres && metresTyped(kilometres[1]) };
+  return { ...race, personalBest: said, resultSeconds: time.split(":").reduce((all, part) => all * 60 + Number(part), 0), metres: kilometres && metresTyped(kilometres[1]), paceSeconds: null };
 }
+
+/** A best's pace, in seconds a kilometre: the one its runner wrote, or its time over its distance (§1184; the owner: «la PB-uri pune și pace-ul»). */
+export const paceOfBest = ({ paceSeconds, resultSeconds, metres }: Named): number | null => paceSeconds ?? (resultSeconds !== null && metres ? (resultSeconds * 1000) / metres : null);
 
 /**
  * The bests their runner named on a race («PB la 5 km»), the shortest first. The same words at the same distance on two races are one

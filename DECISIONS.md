@@ -34242,9 +34242,11 @@ Baseline `BR-V6.38-2027-01-01`.
 
 ## 1184. A best run on the way of a longer race says its own time (amending §1178 and §1180)
 
-**The owner, on 2026-12-31 and 2027-01-01:** «și pune-mi și PB-urile de la 10K! de ce lipsește asta?», then, with his best ten kilometres on the screen: «aparent tot la Sepsi a fost PB», a race twice as long as that.
+**The owner, on 2026-12-31 and 2027-01-01:** «și pune-mi și PB-urile de la 10K! de ce lipsește asta?», then, with their best ten kilometres on the screen: «aparent tot la Sepsi a fost PB», a race twice as long as that; and of the records on the page: «la PB-uri pune și pace-ul».
 
 **Decision.** A race keeps one box for a best, in its runner's own words (§1176). Words that end in a time («PB la 10 km: 48:20») now name a best run on the way of the race: under «Recorduri personale», in the words a messenger shows under the page's link and on its picture it stands with that time and at the distance the words name, instead of the race's time and length. The race itself says the words as they were typed. It is beaten like any other: by the same words at the same distance with a faster time. Two figures are minutes and seconds, as a results sheet writes them.
+
+**Each record says its pace** beside its time: the one its runner wrote at the race, or the time over the distance. The race's own pace is never lent to a best run on its way.
 
 **The link's picture draws three bests** where the name stands on one line, not two: with a third one named, the longest would have left it.
 

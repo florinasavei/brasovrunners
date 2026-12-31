@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nameAddress, withoutDrawnLetters } from "@/modules/runner-profile/domain/address";
-import { bestsOf, lastTimeAt, sumOfRaces } from "@/modules/runner-profile/domain/history";
+import { bestsOf, lastTimeAt, paceOfBest, sumOfRaces } from "@/modules/runner-profile/domain/history";
 
 /** BR-REQ-038-01 (§1178) — a runner's page: what its races come to, which of them are bests, and the address that is a name. */
 const race = (name: string, metres: number | null, resultSeconds: number | null, personalBest: string | null = null, elevationMetres: number | null = null) => ({ name, metres, resultSeconds, personalBest, elevationMetres });
@@ -39,6 +39,13 @@ describe("a runner's history (§1178)", () => {
     expect(told(race("cinci", 5000, 1300, "Cel mai rapid kilometru: 3:58"))).toEqual([["cinci", "Cel mai rapid kilometru", null, 238]]);
     // A figure that is no time behind the words is one of the words.
     expect(told(race("cinci", 5000, 1300, "PB la 5 km, în 2026"), race("zece", 10_000, 2700, "48:20"))).toEqual([["cinci", "PB la 5 km, în 2026", 5000, 1300], ["zece", "48:20", 10_000, 2700]]);
+  });
+
+  it("a best's pace is the one its runner wrote, or its time over its distance (§1184)", () => {
+    const paces = (...races: (ReturnType<typeof race> & { paceSeconds?: number })[]) => bestsOf(races).map(paceOfBest);
+    // The race's own pace is not the pace of the ten kilometres run on its way.
+    expect(paces({ ...race("cinci", 5000, 1300, "PB la 5 km"), paceSeconds: 258 }, { ...race("semi", 20_440, 6300, "PB la 10 km: 48:20"), paceSeconds: 308 }, race("semi mai bun", 21_000, 6300, "PB la semimaraton"))).toEqual([258, 290, 300]);
+    expect(paces(race("fara timp", 5000, null, "PB"), race("fara distanta", null, 1300, "Cel mai bun kilometru"))).toEqual([null, null]);
   });
 
   it("the same race in an earlier year, the latest with a time, whatever year is written in its name", () => {

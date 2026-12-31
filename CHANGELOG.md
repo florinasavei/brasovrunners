@@ -10,7 +10,7 @@ the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.
 
 ## BR-V6.39-2027-01-01
 
-- **A best run on the way of a longer race** — «PB la 10 km: 48:20» written on a half marathon stands under «Recorduri personale», in the link's words and on its picture with its own time, not the race's, and the picture has room for three bests. §1184.
+- **A best run on the way of a longer race** — «PB la 10 km: 48:20» written on a half marathon stands under «Recorduri personale», in the link's words and on its picture with its own time, not the race's; each record says its pace too, and the picture has room for three bests. §1184.
 ## BR-V6.38-2027-01-01
 
 - **A training plan for a team or for one person** — its coach chooses who finds it: whoever has its link, or every member in their list; «Distribuie» sends the link, and whoever opens it signs in, reads the plan and joins it by the same tick. Nobody keeps a list of people, and somebody may be in several plans at once. §1182.
