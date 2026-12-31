@@ -22,7 +22,7 @@ describe("a runner's history (§1178)", () => {
     expect(names(race("a", 5000, 1300), race("b", 5000, 1200, "  "))).toEqual([]);
   });
 
-  it("a best run on the way of a longer race has its own time and its own distance (§NNN)", () => {
+  it("a best run on the way of a longer race has its own time and its own distance (§1184)", () => {
     const told = (...races: ReturnType<typeof race>[]) => bestsOf(races).map(({ name, personalBest, metres, resultSeconds }) => [name, personalBest, metres, resultSeconds]);
     const [half, five] = [race("semi", 20_440, 6300, "PB la 10 km: 48:20"), race("cinci", 5020, 1282, "PB la 5 km")];
     expect(told(race("semi mai bun", 21_350, 6028, "PB la semimaraton"), half, five)).toEqual([

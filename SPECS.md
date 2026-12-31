@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.38-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.39-2027-01-01 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.38-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.39-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -490,6 +490,7 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 274. Given a member on «Antrenamente», when the page opens, then it shows the month of the chosen day, today's until another is, each day a link with its own address that says in words what stands on it, how it went and how long it is; at 320 px the seven days fit the screen; the chosen day's cards and its week stand under it; and an address with no day, or with one that is not a day, opens today. Verified by unit `member-workouts/my-days.test.ts`, integration `member-workouts/member-workouts.test.ts` and end to end by `members-zone.spec.ts` (2026-12-31, `DECISIONS.md` §1177).
 275. Given a member's own page, when it opens, then above the races stand how many there are, their kilometres, time and elevation, added up from what is written on the races shown and nothing else, and the bests its owner named, the shortest first, the faster of two with the same words at the same distance, each leading to its race; and the races stand by year, each year a fold with how many it had, the latest open, as pictures or as a list. Each race shows its whole date, the way to its own page and, where it was run in an earlier year, that year's time; a press on its picture makes it larger on the page. More than three races can be narrowed by a word of their kind, by distance and by having been a best, each choice an address that says how many races it leaves. Verified by unit `runner-profile/history.test.ts` and `runner-profile/filter.test.ts`, integration `runner-profile/runner-profile.test.ts` and end to end by `runner-profile.spec.ts` (2026-12-31, `DECISIONS.md` §1178).
 276. Extends criterion 274. «Antrenamente» is looked at by the month, the week or the day, each an address that keeps the chosen day; an address with no view, or with one that is none, is the month. The week by itself shows its seven days with everything each holds and leads to the weeks either side; the day by itself leads to the days either side; and every press on a card comes back to the day and the view it was made from. Verified by unit `member-workouts/views.test.ts`, integration `member-workouts/member-workouts.test.ts` and end to end by `members-zone.spec.ts` (2026-12-31, `DECISIONS.md` §1178).
+277. Amends criterion 275. Given a race whose best is written with a time behind its words, when its runner's page opens, then that best stands with the words, that time and the distance the words name, among the others by distance, and is beaten only by the same words at that distance with a faster time; the race shows the words as typed, and its own time and length stay what the year adds up. Verified by unit `runner-profile/history.test.ts` and integration `runner-profile/runner-profile.test.ts` (2027-01-01, `DECISIONS.md` §1184).
 
 **Verification:** e2e `registration-form.spec.ts` and `registration-entry.spec.ts` under both Playwright viewport projects, `event-pages.spec.ts` (criterion 12); unit `registrations/form-errors.test.ts`, `events/listing.test.ts`, `theme/brand.test.ts`; release check on a real device
 
@@ -3014,6 +3015,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 24. Given the page the domain's root leads to — the listing, or the home page while «Pagina principală» is on — when it renders, then it carries one `WebSite` block: the club's name, its short name and the domain as `alternateName`, the bare root as `url`, the club's `@id` as `publisher`. Verified by unit `events/structured-data.test.ts` (2026-12-27, `DECISIONS.md` §1147).
 25. Amends criterion 8. Given a public page that writes an Open Graph block and has no picture of its own, then the block names the site's card, 1200×630, in the page's language. Verified by integration `seo/page-heads.test.ts` (2026-12-27, `DECISIONS.md` §1147).
 26. Given a member's own page that anybody may open, when its address is asked for, then its head says the name, the latest year with what its races come to and the bests named, and names a JPEG of 1200 × 630 under 300 KB whose address is another once anything drawn on it changes; given one kept for the members, for its owner alone, or stopped, or an address nobody has, then the head says nothing of it to a visitor and the picture answers 404 to everybody. Verified by integration `runner-profile/runner-profile.test.ts` and `tests/e2e/runner-profile.spec.ts` (2026-12-31, `DECISIONS.md` §1180).
+27. Amends criterion 26. The words under a runner's page's link say a best run on the way of a longer race with its own time, and the picture draws the three shortest bests where the name stands on one line, two where it takes two. Verified by integration `runner-profile/runner-profile.test.ts` (2027-01-01, `DECISIONS.md` §1184).
 
 **Verification:** integration `seo/structured-data.test.ts`; e2e `event-page.spec.ts`
 

@@ -18,7 +18,7 @@ const words = (race: Named) => (race.personalBest ?? "").trim().replace(/\s+/g, 
 /** «PB la 10 km: 48:20» — words, then a time as a results sheet writes it: two figures are minutes and seconds. */
 const WITH_ITS_TIME = /^(.*?[^\s:,(–-])[\s:,(–-]+((?:\d{1,2}:)?[0-5]?\d:[0-5]\d)\)?$/;
 
-/** The race as its best tells it (§NNN): one run on the way of a longer race has its own time behind its words, and is as long as they say. */
+/** The race as its best tells it (§1184): one run on the way of a longer race has its own time behind its words, and is as long as they say. */
 function toldByItsBest<Race extends Named>(race: Race): Race {
   const [, said, time] = WITH_ITS_TIME.exec((race.personalBest ?? "").trim()) ?? [];
   if (!time) return race;

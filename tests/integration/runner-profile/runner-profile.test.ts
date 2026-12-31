@@ -267,7 +267,7 @@ describe("a member's own page (§1176)", () => {
     await getStorage().put(objectKey(photo.keyPrefix, "web"), await sharp({ create: { width: 1080, height: 1350, channels: 3, background: "#00aa00" } }).webp().toBuffer(), "image/webp");
     await addRace(db, ana, typed({ ...went, raceOn: "2026-05-10", pictureAssetId: asset.id }), own);
     await addRace(db, ana, typed({ name: "Crosul Vechi", raceOn: "2025-06-15", km: "5", resultTime: "23:10", elevation: "", personalBest: "PB la 5 km" }), own);
-    // A best run on the way of a longer race is said with its own time, not with the race's (§NNN).
+    // A best run on the way of a longer race is said with its own time, not with the race's (§1184).
     await addRace(db, ana, typed({ name: "Cursa Lunga", raceOn: "2025-05-15", km: "20,4", resultTime: "1:45:00", personalBest: "PB la 10 km: 48:20" }), own);
     await addRace(db, ana, typed({ name: "Cursa Tainuita", raceOn: "2026-07-15", km: "42,2", resultTime: "3:40:00", personalBest: "PB la maraton", shown: false }), own);
     as(null);

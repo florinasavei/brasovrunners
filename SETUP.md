@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.38-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.39-2027-01-01 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.38-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.39-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
