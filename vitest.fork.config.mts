@@ -30,6 +30,8 @@ export default defineConfig({
     alias: {
       "@club": fileURLToPath(new URL("./tests/fixtures/fork-club", import.meta.url)),
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // The club's private half of the watch link is never in a test (§NNN): each gives its own made-up maker.
+      "@watch-adapter": fileURLToPath(new URL("./src/infrastructure/watch/none.ts", import.meta.url)),
     },
   },
 });

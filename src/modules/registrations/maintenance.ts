@@ -17,6 +17,8 @@ import { announceLegalTemplateChanges, legalFactsInForce } from "@/modules/legal
 import { watchAzureCredit } from "@/modules/diagnostics/azure-credit";
 import { stravaClient } from "@/modules/strava/keys";
 import { checkStravaLinks } from "@/modules/strava/service";
+import { watchAdapter } from "@/modules/watch/keys";
+import { AT_WORK_MS, syncWatches } from "@/modules/watch/service";
 import { applyOutageGrace, type OutageGraceDeps } from "./outage-grace";
 import { purgeLapsedFamilyEntries } from "./family-entries";
 import { purgeLapsedFamilySittings } from "./family-sitting";
@@ -378,6 +380,19 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
   }
 
   /**
+   * The members' watches (§NNN): a plan its coach changed, a day that came nearer or a press whose own sending failed is told to their
+   * calendars, and the keys nobody used for a week are changed before they die of age. Asks the maker nothing where nothing differs, and
+   * only for a few seconds: the job's caller waits. Caught on its own and never retryable, as the step above.
+   */
+  let watchesTold = 0;
+  try {
+    watchesTold = await syncWatches(db, watchAdapter(), now, { forMs: AT_WORK_MS.job });
+  } catch (error) {
+    console.error("[watch] the members' watches were not told", failureKind(error));
+    errorCount += 1;
+  }
+
+  /**
    * The retention sweep, last and in its own try/catch.
    *
    * It rides on this job because it needs no scheduler of its own. Last, because expiring a
@@ -467,6 +482,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
         legalTemplatesNoticesQueued +
         azureCreditAlertsQueued +
         stravaLinksEnded +
+        watchesTold +
         outageGrace.moved +
         outageGrace.noticesQueued +
         occurrencesCreated +

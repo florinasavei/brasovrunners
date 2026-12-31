@@ -29,6 +29,7 @@ import {
   MEMBER_RACES_MERGE_FIELD,
   MEMBER_WORKOUTS_MERGE_FIELD,
   STRAVA_LINK_MERGE_FIELD,
+  GARMIN_LINK_MERGE_FIELD,
   MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -67,6 +68,7 @@ import { membersShopClause } from "@/modules/content/shop/notice-words";
 import { memberRacesClause } from "@/modules/member-races/notice-words";
 import { memberWorkoutsClause } from "@/modules/member-workouts/notice-words";
 import { stravaLinkClause } from "@/modules/strava/notice-words";
+import { garminLinkClause } from "@/modules/watch/notice-words";
 import { membershipRequestsClause } from "@/modules/membership/notice-words";
 import { trainingPlansClause } from "@/modules/training/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
@@ -383,6 +385,12 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${STRAVA_LINK_MERGE_FIELD}}}`,
     messageKey: STRAVA_LINK_MERGE_FIELD,
     example: inBoth((locale) => stravaLinkClause(locale)),
+  },
+  // The same for a member's own watch (§NNN): the card's heading, and the switch for linking one.
+  {
+    token: `{{${GARMIN_LINK_MERGE_FIELD}}}`,
+    messageKey: GARMIN_LINK_MERGE_FIELD,
+    example: inBoth((locale) => garminLinkClause(locale)),
   },
   // …and for a membership request (§1165): the request page's title, and the switch for asking and for the member's own level.
   {

@@ -3141,9 +3141,11 @@ to them alone, kept nowhere. It appears once both are there: the club's applicat
    | Website | the live site's address |
    | Application Description | «Members of our running club see their own latest runs in the members' area of our site.» |
    | Authorization Callback Domain | the live site's domain alone, with no `https://` and no path; QA's name is inside it, so one application serves both |
+   | The picture | already square: their window for cutting it keeps the top left part by itself |
 
 2. **Ask for ten people**, on the same page: a new application lets in only the one who made it. More than ten is asked of Strava with its form
-   ([athlete capacity](https://developers.strava.com/docs/rate-limits/)). Somebody past the limit is told so by Strava's own page.
+   ([athlete capacity](https://developers.strava.com/docs/rate-limits/)), once ten have linked theirs. Somebody past the limit is told so by Strava's
+   own page.
 3. **Tell the site**: «Client ID» and «Client Secret» go into the site's settings on App Service as `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`, QA
    first; saving them restarts the site. The secret is a password: never in this repository, a message or a picture. With one of the two missing or
    mistyped the site works as before, with no Strava in it.
@@ -3161,3 +3163,36 @@ to them alone, kept nowhere. It appears once both are there: the club's applicat
 
 **To stop it**: delete the two settings, and the card is gone. Then the links left behind go too, within thirty days: `DELETE FROM member_connections WHERE
 provider = 'strava'`, on the club's word. Last, delete the application at Strava.
+
+**From 4 January 2027** Strava answers the same questions at a new address, `api-v3.strava.com` ([changelog](https://developers.strava.com/docs/changelog/)); it
+does not say when the old one closes. One place to change: `src/infrastructure/strava/strava-client.ts`.
+
+## 56. Garmin — a member links their own watch
+
+«Antrenamente» in the members' zone can put a member's coming runs in the calendar of their Garmin account, and bring the runs they make into «Săptămâna mea»
+and «Evidența mea» (`DECISIONS.md` §NNN). «Ceasul tău Garmin» appears once all three are there: the club's application at Garmin, the club's private half
+of the code in the build, and a privacy notice in force that names `{{garminLink}}`, approved in `/admin/legal` — the club's to approve, never an AI
+agent's.
+
+1. **The private half of the code.** How Garmin is spoken to is written in a private repository of the club's, and nowhere here
+   (`src/modules/watch/adapter.ts`). A release puts it in the build (`.github/workflows/azure-site.yml`) once GitHub has two things on this repository: the
+   Actions variable `WATCH_REPOSITORY`, that repository's `owner/name`, and the secret `WATCH_REPO_KEY` in each of the environments `azure-qa` and
+   `azure-production` — the private half of an SSH key whose other half is that repository's deploy key, **with no right to write**. On the club's
+   computer it is cloned at `.private/garmin/`, which git ignores; its README has its two checks and the club's rules for it, a leak's among them. Whoever
+   changes `src/modules/watch/adapter.ts` changes it there too, and pushes it just before the release: while the two do not fit, a release stops before the
+   build and the site goes on with the previous one.
+2. **The application at Garmin** is the club's to make; what goes into its boxes is in the club's private notes. It is for the live site alone: QA has no
+   pair, so its card stays hidden.
+3. **Tell the site**: `GARMIN_CLIENT_ID` and `GARMIN_CLIENT_SECRET` go into production's settings on App Service; saving them restarts the site. The secret is
+   a password: never in this repository, a message or a picture. With one of the two missing the site works as before, with no Garmin in it.
+4. **Tell Garmin where the site listens**: `<the live site's address>/api/watch/<door>`. The last piece is made of the secret (`watchDoor`), so nobody finds
+   it, and a new secret means a new address. The line that sends step 3's settings copies it too.
+5. **Look**, as a member: «Antrenamente» → «Ceasul tău Garmin» → the conditions and their tick → «Leagă contul Garmin» → Garmin's page → back. A run put on
+   tomorrow is in Garmin Connect's calendar within a minute, and the next run made with the watch comes by itself. Then «Dezleagă contul»: the link and
+   the runs that came are gone from the site.
+
+**Changing `AUTH_SECRET`** ends every link here too, for the keys are sealed with it: each member makes theirs again, and the runs that came by the old link go
+with it.
+
+**To stop it**: delete the two settings, and nobody links a watch any more. Then the links left behind, with the runs that came by them: `DELETE FROM
+member_connections WHERE provider = 'garmin'`, on the club's word. Last, delete the application at Garmin.

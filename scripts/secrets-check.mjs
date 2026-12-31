@@ -23,7 +23,9 @@ const PATTERNS = [
   ["DeepL API key", /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:fx\b/],
   ["private key block", /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/],
   ["Zitadel client secret", /\bAUTH_ZITADEL_CLIENT_SECRET\s*[=:]\s*["']?[A-Za-z0-9]{20,}/],
-  ["a secret with a value", /\b(?:JOB_SECRET|AUTH_SECRET|MAILGUN_API_KEY|MAILGUN_WEBHOOK_SIGNING_KEY|TURNSTILE_SECRET_KEY|R2_ACCESS_KEY_ID|R2_SECRET_ACCESS_KEY|NEON_API_KEY|VERCEL_API_TOKEN|DEEPL_API_KEY|STRAVA_CLIENT_SECRET|DATABASE_URL_(?:QA|PRODUCTION))\s*=\s*["']?[A-Za-z0-9+/=_-]{16,}/],
+  ["a secret with a value", /\b(?:JOB_SECRET|AUTH_SECRET|MAILGUN_API_KEY|MAILGUN_WEBHOOK_SIGNING_KEY|TURNSTILE_SECRET_KEY|R2_ACCESS_KEY_ID|R2_SECRET_ACCESS_KEY|NEON_API_KEY|VERCEL_API_TOKEN|DEEPL_API_KEY|STRAVA_CLIENT_SECRET|GARMIN_CLIENT_SECRET|DATABASE_URL_(?:QA|PRODUCTION))\s*=\s*["']?[A-Za-z0-9+/=_-]{16,}/],
+  // Not a credential: how Garmin is spoken to is written in the club's private half alone (`src/modules/watch/adapter.ts`). Its public pages may be linked.
+  ["an address of Garmin's for the club's private repository alone", /\b(?!(?:connect|www)\.)[a-z0-9-]+\.garmin\.com\b/i],
 ];
 
 /** Text files only; anything with a NUL byte in its first 8 KB is binary and skipped. */

@@ -14,9 +14,10 @@ import type { TrainingRecord } from "../domain/record";
 
 /**
  * «Evidența mea» (§1171): the kilometres of this week, month and year, the last twelve weeks as a line — «Evoluția»'s own chart —
- * and the same weeks in figures, each a way back to its days. Read by its owner alone.
+ * and the same weeks in figures, each a way back to its days. Read by its owner alone. `byWatch`: some of it was measured by their
+ * watch (§NNN), and then the card says how a day told by both is counted, and names the watch's maker.
  */
-export default function MyRecord({ record, locale, t }: { record: TrainingRecord; locale: Locale; t: TrainingWords }) {
+export default function MyRecord({ record, byWatch, locale, t }: { record: TrainingRecord; byWatch: boolean; locale: Locale; t: TrainingWords }) {
   const km = (metres: number) => (metres === 0 ? "0 km" : distanceWords(metres, locale));
   const facts = ({ metres, workouts }: { metres: number; workouts: number }) => `${km(metres)} · ${t("record.workouts", { count: workouts })}`;
   const nothing = record.year.workouts === 0 && record.weeks.every((week) => week.workouts === 0);
@@ -76,6 +77,17 @@ export default function MyRecord({ record, locale, t }: { record: TrainingRecord
               ))}
             </Box>
           </Box>
+          {byWatch && (
+            <Box data-testid="my-record-watch">
+              <Typography variant="body2" color="text.secondary">
+                {t("watch.counted")}
+              </Typography>
+              {/* The maker's own words for a sum made of its watches' figures: the same in every language, never translated. */}
+              <Typography variant="caption" color="text.secondary" lang="en" sx={{ display: "block", mt: 0.5 }}>
+                Insights derived in part from Garmin device-sourced data.
+              </Typography>
+            </Box>
+          )}
         </>
       )}
     </Card>

@@ -14,6 +14,9 @@ name: azure-site
 # and the last step of `yarn ship` waits for it on the domain, for twenty minutes.
 #
 # **Nothing is kept as an artifact.** This repository is public, and the build carries the key that seals the forms' actions.
+#
+# **One file comes from a private repository of the club's** (SETUP.md § 56, DECISIONS.md §NNN): the half of a member's watch link that speaks to
+# Garmin. This log is public too, so what its own checks print is thrown away. Without its name and key the site is built without that link.
 
 on:
   push:
@@ -46,6 +49,8 @@ jobs:
     environment: ${{ inputs.copy && format('azure-{0}', inputs.copy) || github.ref_name == 'main' && 'azure-production' || 'azure-qa' }}
     env:
       COPY: https://${{ secrets.AZURE_APP }}.azurewebsites.net
+      # Told here because a step's `if` cannot read a secret.
+      WATCH: ${{ vars.WATCH_REPOSITORY != '' && secrets.WATCH_REPO_KEY != '' }}
 
     steps:
       - uses: actions/checkout@v7
@@ -61,6 +66,23 @@ jobs:
 
       # --mode=skip-build: any step of this job could ask for the identity, and a compromised package's install script would (§878).
       - run: yarn install --immutable --mode=skip-build
+
+      # Its key opens that one repository, to read alone, and is gone from the runner before the next step.
+      - name: The private half of the watch link
+        if: env.WATCH == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.WATCH_REPOSITORY }}
+          ssh-key: ${{ secrets.WATCH_REPO_KEY }}
+          persist-credentials: false
+          path: .private/garmin
+
+      # Before the build, whose own type check would print the lines it stopped at.
+      - name: The private half still fits this release
+        if: env.WATCH == 'true'
+        run: |
+          { yarn tsc -p .private/garmin && yarn vitest run --config .private/garmin/vitest.config.mts; } > /dev/null 2>&1 ||
+            { echo "::error::the private half of the watch link does not fit this release; its README says how to run the same two checks on the club's computer"; exit 1; }
 
       # New code never meets an old schema (AGENTS.md §7.6), and this job is given no database password: it asks the copy that is running.
       - name: Wait for the release's migration

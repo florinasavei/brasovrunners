@@ -74,13 +74,14 @@ export function draftValuesOf(form: FormData): FormDraft {
   return values;
 }
 
-export function sealFormDraft(values: FormDraft, secret = deploymentSecret()): string | null {
+/** Null past `limit`: a cookie's by default; what is kept elsewhere names its own (`member-connections/ask.ts`). */
+export function sealFormDraft(values: FormDraft, secret = deploymentSecret(), limit = MAX_BYTES): string | null {
   const k = key(secret);
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", k, iv);
   const body = Buffer.concat([cipher.update(JSON.stringify(values), "utf8"), cipher.final()]);
   const sealed = Buffer.concat([iv, cipher.getAuthTag(), body]).toString("base64url");
-  return sealed.length > MAX_BYTES ? null : sealed;
+  return sealed.length > limit ? null : sealed;
 }
 
 export function openFormDraft(sealed: string, secret = deploymentSecret()): FormDraft | null {

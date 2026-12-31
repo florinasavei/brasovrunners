@@ -7,6 +7,7 @@ import { eventVolunteerCategories, eventVolunteerRoleChoices, eventVolunteerRole
 import { events } from "@/db/schema/events";
 import { memberRaces } from "@/db/schema/member-races";
 import { memberConnections } from "@/db/schema/member-connections";
+import { memberWatchRuns, memberWatchWorkouts } from "@/db/schema/member-watch";
 import { memberWorkouts } from "@/db/schema/member-workouts";
 import { membershipRequests } from "@/db/schema/membership-requests";
 import { participants } from "@/db/schema/participants";
@@ -298,6 +299,10 @@ describe("BR-REQ-070-01 everything held about a person", () => {
       await db.insert(memberRaces).values({ staffUserId: who.id, name: `Cursa lui ${who.displayName}`, raceOn: "2026-10-11", goalSeconds: 6900 });
       await db.insert(memberWorkouts).values({ staffUserId: who.id, day: "2026-09-03", kind: "easy", title: `Tura lui ${who.displayName}`, outcome: "done", metres: 8200, seconds: 2700 });
       await db.insert(memberConnections).values({ staffUserId: who.id, provider: "strava", sealedKeys: `cheile lui ${who.displayName}`, connectedAt: NOW, checkedAt: NOW });
+      const later = new Date(NOW.getTime() + 60_000);
+      const [watch] = await db.insert(memberConnections).values({ staffUserId: who.id, provider: "garmin", sealedKeys: `cheile lui ${who.displayName}`, providerPerson: `cheile lui ${who.displayName}`, connectedAt: later, checkedAt: later }).returning();
+      await db.insert(memberWatchRuns).values({ connectionId: watch.id, providerRef: "1", day: "2026-09-04", name: `Ceasul lui ${who.displayName}`, metres: 5100, seconds: 1800, device: "Garmin Forerunner 255", receivedAt: NOW });
+      await db.insert(memberWatchWorkouts).values({ connectionId: watch.id, source: "own:1", day: "2026-09-05", workoutRef: "w", scheduleRef: "s", fingerprint: "f", sentAt: NOW });
     }
     await db.insert(shopOrders).values({ memberStaffUserId: ana.id, memberName: "Ana Pop", productTitleRo: "Tricou", productTitleEn: "T-shirt", quantity: 1, unitPriceBani: 4500 });
 
@@ -312,10 +317,17 @@ describe("BR-REQ-070-01 everything held about a person", () => {
       orders: [{ product: "Tricou", quantity: 1, unitPriceBani: 4500, status: "PLACED" }],
     });
     // An account of theirs elsewhere: which and since when, and never the keys that open it (§1172).
-    expect(membersZone.links).toEqual([{ provider: "strava", connectedAt: NOW, checkedAt: NOW }]);
+    const later = new Date(NOW.getTime() + 60_000);
+    expect(membersZone.links).toEqual([
+      { provider: "strava", connectedAt: NOW, checkedAt: NOW },
+      { provider: "garmin", connectedAt: later, checkedAt: later },
+    ]);
+    // What their watch sent, and which days' workouts went to it (§NNN).
+    expect(membersZone.watchRuns).toEqual([{ day: "2026-09-04", name: "Ceasul lui Ana Pop", metres: 5100, seconds: 1800, device: "Garmin Forerunner 255", receivedAt: NOW }]);
+    expect(membersZone.watchWorkouts).toEqual([{ day: "2026-09-05", sentAt: NOW }]);
     expect(JSON.stringify(membersZone)).not.toMatch(/Antrenor Ascuns|Dan|cheile/);
     const [entry] = await db.select().from(auditLogs).where(eq(auditLogs.action, "participant.data_exported"));
-    expect(entry.metadataJson).toMatchObject({ membersZone: 8 });
+    expect(entry.metadataJson).toMatchObject({ membersZone: 11 });
     expect(JSON.stringify(entry.metadataJson)).not.toMatch(/semimaraton|Rândul/);
   });
 

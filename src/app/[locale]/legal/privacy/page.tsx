@@ -26,6 +26,7 @@ import { membersShopMergeValues } from "@/modules/content/shop/notice-words";
 import { memberRacesMergeValues } from "@/modules/member-races/notice-words";
 import { memberWorkoutsMergeValues } from "@/modules/member-workouts/notice-words";
 import { stravaLinkMergeValues } from "@/modules/strava/notice-words";
+import { garminLinkMergeValues } from "@/modules/watch/notice-words";
 import { membershipRequestsMergeValues } from "@/modules/membership/notice-words";
 import { trainingPlansMergeValues } from "@/modules/training/notice-words";
 import { volunteersMergeValues } from "@/modules/volunteers/notice-words";
@@ -114,7 +115,7 @@ export default async function PrivacyNoticePage({ params }: Props) {
               itself, and the public list's three state words (§396), from the catalogue the list reads. */}
           <LegalDocumentBody
             body={document.body}
-            values={{ ...deadlineMergeValues(locale, await cachedDeadlines()), ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...trainingPlansMergeValues(locale), ...memberRacesMergeValues(locale), ...memberWorkoutsMergeValues(locale), ...stravaLinkMergeValues(locale), ...membershipRequestsMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale), ...newsletterMergeValues(locale), ...teamPageMergeValues(locale), ...membersSignInMergeValues(locale), ...adMeasurementMergeValues(locale), ...siteVisitsMergeValues(locale) }}
+            values={{ ...deadlineMergeValues(locale, await cachedDeadlines()), ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...trainingPlansMergeValues(locale), ...memberRacesMergeValues(locale), ...memberWorkoutsMergeValues(locale), ...stravaLinkMergeValues(locale), ...garminLinkMergeValues(locale), ...membershipRequestsMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale), ...newsletterMergeValues(locale), ...teamPageMergeValues(locale), ...membersSignInMergeValues(locale), ...adMeasurementMergeValues(locale), ...siteVisitsMergeValues(locale) }}
             emphasizeFilled={false}
           />
         </>

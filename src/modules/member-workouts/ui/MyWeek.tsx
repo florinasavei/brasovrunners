@@ -6,23 +6,28 @@ import type { MemberWorkout } from "@/db/schema/member-workouts";
 import type { TrainingLog, TrainingWorkout } from "@/db/schema/training";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import type { Press } from "@/modules/member-connections/ui/LinkCard";
 import { addDays, daysBetween, isDay, mondayOf } from "@/modules/training/domain/week";
 import { coachOf, type PlanCard } from "@/modules/training/repository";
 import { type DayRace, PlanWorkout, RaceOnDay } from "@/modules/training/ui/OnTheDay";
 import { plannedMetres } from "@/modules/training/ui/PlanWeek";
 import { dayName, weekDates, WeekSteps } from "@/modules/training/ui/WeekNav";
 import { doneOfPlanned, type TrainingWords } from "@/modules/training/workout-words";
+import type { WatchRunRow } from "@/modules/watch/repository";
+import WatchRunOnDay from "@/modules/watch/ui/WatchRunOnDay";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
+import { measuredOver } from "../domain/record";
 import OwnWorkoutCard from "./OwnWorkoutCard";
 
 /** A plan somebody is in, with its workouts and what they wrote at them. */
 export type OwnPlan = { plan: PlanCard; workouts: readonly TrainingWorkout[]; logs: ReadonlyMap<string, TrainingLog> };
 
 /**
- * «Săptămâna mea» (§1171): the seven days, each with what its reader has on it — their races, their plans' workouts and the ones they
- * put in themselves — and a way to put another on any of them. `mayAdd` is off while the notice in force does not describe their own.
+ * «Săptămâna mea» (§1171): the seven days, each with what its reader has on it — their races, their plans' workouts, the ones they put in
+ * themselves and the runs their watch sent (§NNN) — and a way to put another on any of them. `mayAdd` is off while the notice in force
+ * does not describe their own.
  */
 export default function MyWeek({
   monday,
@@ -30,6 +35,8 @@ export default function MyWeek({
   own,
   plans,
   races,
+  watch,
+  removeRun,
   mayAdd,
   locale,
   t,
@@ -39,6 +46,8 @@ export default function MyWeek({
   own: readonly MemberWorkout[];
   plans: readonly OwnPlan[];
   races: readonly DayRace[];
+  watch: readonly WatchRunRow[];
+  removeRun: Press;
   mayAdd: boolean;
   locale: Locale;
   t: TrainingWords;
@@ -51,11 +60,14 @@ export default function MyWeek({
     workouts.filter((workout) => workout.day !== null && days.includes(addDays(plan.startsOn, workout.day))).map((workout) => ({ plan, workout, day: addDays(plan.startsOn, workout.day as number), log: logs.get(workout.id) })),
   );
   const unplanned = own.filter((workout) => workout.outcome !== null && workout.plannedMetres === null);
-  const planned = [...own.filter((workout) => !unplanned.includes(workout)), ...inPlans.map(({ workout }) => workout)].reduce((sum, workout) => sum + plannedMetres(workout), 0);
+  const toRun = [...own.filter((workout) => !unplanned.includes(workout)).map((workout) => ({ day: workout.day, metres: plannedMetres(workout) })), ...inPlans.map(({ day, workout }) => ({ day, metres: plannedMetres(workout) }))];
+  const planned = sum(toRun);
+  const written = [...own, ...inPlans.map(({ day, log }) => ({ day, metres: log?.metres }))].map(({ day, metres }) => ({ day, metres: metres ?? 0 }));
+  const over = [...measuredOver(written, watch.filter(({ day }) => days.includes(day)).map(({ day, metres }) => ({ day, metres: metres ?? 0 })))].map(([day, metres]) => ({ day, metres }));
   const total = doneOfPlanned(
-    [...own, ...inPlans.map(({ log }) => log)].reduce((sum, ran) => sum + (ran?.metres ?? 0), 0),
+    sum(written) + sum(over),
     // Beside a plan, a run nobody planned counts as what it came to: the week's whole is never less than its parts. With none, there is no plan to name.
-    planned === 0 ? 0 : planned + unplanned.reduce((sum, { metres }) => sum + (metres ?? 0), 0),
+    planned === 0 ? 0 : planned + unplanned.reduce((all, { metres }) => all + (metres ?? 0), 0) + sum(over.filter(({ day }) => !toRun.some((one) => one.day === day && one.metres > 0))),
     locale,
     t,
   );
@@ -102,7 +114,8 @@ export default function MyWeek({
           const ofRaces = races.filter((race) => race.raceOn === day);
           const ofPlans = inPlans.filter((one) => one.day === day);
           const ofOwn = own.filter((workout) => workout.day === day);
-          const empty = ofRaces.length + ofPlans.length + ofOwn.length === 0;
+          const ofWatch = watch.filter((run) => run.day === day);
+          const empty = ofRaces.length + ofPlans.length + ofOwn.length + ofWatch.length === 0;
           return (
             <Box component="li" key={day} id={`day-${day}`} sx={{ borderTop: 1, borderColor: "divider", scrollMarginTop: 16, pb: empty ? 0 : 1.5 }} data-testid="my-week-day">
               <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
@@ -126,6 +139,9 @@ export default function MyWeek({
                   {ofOwn.map((workout) => (
                     <OwnWorkoutCard key={workout.id} workout={workout} monday={monday} locale={locale} t={t} />
                   ))}
+                  {ofWatch.map((run) => (
+                    <WatchRunOnDay key={run.id} run={run} remove={removeRun} locale={locale} t={t} />
+                  ))}
                 </Box>
               )}
             </Box>
@@ -135,6 +151,8 @@ export default function MyWeek({
     </Box>
   );
 }
+
+const sum = (runs: readonly { metres: number }[]): number => runs.reduce((all, { metres }) => all + metres, 0);
 
 /** The Monday asked for in the address, whatever day of its week it names; this week's when there is none. */
 export function askedMonday(asked: string | string[] | undefined, today: string): string {

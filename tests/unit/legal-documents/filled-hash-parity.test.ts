@@ -57,10 +57,11 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // for the copy of their data a person asks for, and the shop's names whoever runs the shop beside the organizers.
   // And on purpose (§1171): a member's own workouts ({{memberWorkouts}}) — a paragraph in section 5, and how long in section 7.
   // And on purpose (§1172): a member's own Strava account ({{stravaLink}}) — a paragraph in section 5, and how long in section 7.
+  // And on purpose (§NNN): a member's own watch ({{garminLink}}) — a paragraph in section 5, and how long in section 7.
   PRIVACY_NOTICE: {
-    ro: "50f15a3f1aa7be1e51f08923debaf5989d575ff2423f8b360f0ae3b2c6d89c7c",
-    en: "74f82f2680c554dc18c7ca668bf5cafdec0bb953916672822f443ceb4753e0ff",
-    both: "01ef82bf6255e8c995979f0fc62d81428383b032046de040df1a034c53284f15",
+    ro: "ce9613ff8c37d613e7bdc83bf853e7284898bdc3b5d41f2b824eabb7b753e8c2",
+    en: "2cdb065f0304aa1eeeffb43e6d2d7eebfe9c25eaa50b81fdaad574b7d673150f",
+    both: "80fc4b672b919b1753c9033b7a4b97a1db6fdaa4dc00dad575acf76adbdc6c5e",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

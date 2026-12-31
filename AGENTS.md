@@ -291,7 +291,7 @@ Requires an owner decision recorded in `DECISIONS.md` before any of it is built:
 - points, badges, streaks, rankings;
 - recurring-event engine;
 - GPX/maps;
-- Strava/Garmin OAuth, tokens, API synchronization, activity import;
+- Strava/Garmin OAuth, tokens, API synchronization, activity import — but for a member's own account, linked by them in the members' zone (`DECISIONS.md` §1172, §NNN);
 - searchable public runner directory;
 - public attendance history;
 - participant-uploaded profile photos;
@@ -2682,7 +2682,7 @@ consequence: a crash between the two loses an audit row, and never invents one.
 
 ### 12.13 Deferred tables
 
-Do not add participant auth/password/account-provider tables, questions, medical/emergency/minor data, teams, bibs, check-ins, results, leaderboards, points, badges, GPX, Strava tokens/activities, content comments, collaboration sessions.
+Do not add participant auth/password/account-provider tables, questions, medical/emergency/minor data, teams, bibs, check-ins, results, leaderboards, points, badges, GPX, Strava tokens/activities (a member's own links have theirs: `DECISIONS.md` §1172, §NNN), content comments, collaboration sessions.
 
 ---
 
@@ -5161,7 +5161,7 @@ Do not silently decide/implement:
 - different hold/offer durations;
 - public searchable runner directory/indexing;
 - profile photos;
-- Strava/Garmin API/OAuth;
+- Strava/Garmin API/OAuth, beyond a member's own link (`DECISIONS.md` §1172, §NNN);
 - results/leaderboards/gamification points;
 - newsletter/marketing;
 - new locale;
