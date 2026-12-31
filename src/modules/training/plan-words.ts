@@ -17,7 +17,7 @@ export function planLine(plan: PlanCard, locale: Locale, t: TrainingWords, today
   return [...(plan.coachName ? [t("ledBy", { coach: plan.coachName })] : []), when].join(" · ");
 }
 
-/** What leaves with a press on «Distribuie» (§NNN): the plan in two lines and its own address, which opens it to any member, in their list or not. */
+/** What leaves with a press on «Distribuie» (§1182): the plan in two lines and its own address, which opens it to any member, in their list or not. */
 export function sendingOfPlan(plan: PlanCard, locale: Locale, t: TrainingWords, today: string): Sending {
   const title = locale === "en" ? plan.titleEn : plan.titleRo;
   return { title, text: [title, planLine(plan, locale, t, today), "", t("send.plan")].join("\n"), url: absoluteUrl(env.APP_BASE_URL, getPathname({ locale, href: { pathname: "/members-area/training/[planId]", params: { planId: plan.id } } })) };

@@ -78,7 +78,7 @@ export async function listProfileRaces<T extends Record<string, unknown>>(db: Db
   return rows.filter((race) => !race.cancelled && (race.raceOn < today || race.resultSeconds !== null)).map(({ keyPrefix, width, height, ...race }) => ({ ...race, picture: pictureOf({ keyPrefix, width, height }) }));
 }
 
-/** The ticked races still ahead, the nearest first (§NNN), as the zone's people read them: what is wanted of one only where its own tick is on. One of today's with its time written stands among the `ran` already. */
+/** The ticked races still ahead, the nearest first (§1183), as the zone's people read them: what is wanted of one only where its own tick is on. One of today's with its time written stands among the `ran` already. */
 export async function listWantedRaces<T extends Record<string, unknown>>(db: Db<T>, personId: string, locale: Locale, today: string, ran: ReadonlyArray<Pick<ProfileRace, "id">>): Promise<ShownMemberRace[]> {
   const ahead = await listShownRaces(db, locale, today, [personId]);
   return ahead.filter((race) => !race.cancelled && !ran.some(({ id }) => id === race.id));

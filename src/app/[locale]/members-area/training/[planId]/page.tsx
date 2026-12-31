@@ -34,7 +34,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * One plan (§1162), a week at a time: read by any member before they choose it, from their list or by its link alone (§NNN) — its id is
+ * One plan (§1162), a week at a time: read by any member before they choose it, from their list or by its link alone (§1182) — its id is
  * one nobody guesses, so whoever asks for it was given it —, written in by whoever is in it. The door in
  * says what the coach reads, with the tick (`joinPlan`); the way out offers to delete what was written, and somebody out
  * already with words left in it still finds the press that deletes them (§1167).

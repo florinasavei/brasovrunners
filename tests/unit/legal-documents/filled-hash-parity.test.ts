@@ -60,7 +60,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§1175): a member's own watch ({{garminLink}}) — a paragraph in section 5, and how long in section 7.
   // And on purpose (§1176): a member's own page ({{runnerProfile}}) — a paragraph in section 5, and how long in section 7; the members'
   // races no longer «never on the public pages», and a workout's link to the run on Strava.
-  // And on purpose (§NNN): that page holds the ticked races still ahead too ({{wantedRaces}}), a goal only by its own tick, in section 5;
+  // And on purpose (§1183): that page holds the ticked races still ahead too ({{wantedRaces}}), a goal only by its own tick, in section 5;
   // the pictures of the members' races are kept at Microsoft, in section 5 and beside its name in section 6.
   PRIVACY_NOTICE: {
     ro: "01101cb0b9ff32944b51a5fe2295cd1230306997927647970a1eb3dca5d3ba21",

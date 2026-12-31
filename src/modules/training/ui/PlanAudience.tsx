@@ -13,7 +13,7 @@ import type { TrainingWords } from "../workout-words";
 import SendButton from "./SendButton";
 
 /**
- * Who finds a plan, as its coach chooses (§NNN; the owner: «pe echipe sau individuale și să setez vizibilitatea»): whoever has its link,
+ * Who finds a plan, as its coach chooses (§1182; the owner: «pe echipe sau individuale și să setez vizibilitatea»): whoever has its link,
  * so a team or one person, or every member, in their list. Nobody is written down as chosen: each joins by their own tick. Closed under
  * the choice in force; beside it the press that sends the link, once somebody leads the plan, for before that nobody can join.
  */

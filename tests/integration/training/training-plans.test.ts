@@ -210,7 +210,7 @@ describe("the training plans (§1162)", () => {
     expect(await activePlanIdsOf(db, member.id)).toEqual(new Set([planId]));
   });
 
-  it("a plan in nobody's list is joined by whoever has its link, and is then in theirs alone; one nobody leads by nobody (§NNN)", async () => {
+  it("a plan in nobody's list is joined by whoever has its link, and is then in theirs alone; one nobody leads by nobody (§1182)", async () => {
     const { planId } = await runningPlan();
     await setPlanPublished(db, coach, planId, false, NOW);
     expect(await listPlansForMember(db, member.id)).toEqual([]);

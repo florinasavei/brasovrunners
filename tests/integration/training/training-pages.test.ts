@@ -227,7 +227,7 @@ describe("the training pages (§1162)", () => {
     return sentTo(action(form));
   };
 
-  it("a plan off the list since: its member still reads and leaves it, and finds, out of it, the press that deletes what they wrote; only its link opens it (§1167, §NNN)", async () => {
+  it("a plan off the list since: its member still reads and leaves it, and finds, out of it, the press that deletes what they wrote; only its link opens it (§1167, §1182)", async () => {
     await approve(true);
     await joinPlan(db, member, planId, joining(), now);
     await writeLog(db, member, workoutId, { outcome: "done", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
@@ -259,7 +259,7 @@ describe("the training pages (§1162)", () => {
     await expect(PlanPage(at({ planId }))).rejects.toThrow("NOT_FOUND");
   });
 
-  it("a plan's coach chooses who finds it, whoever has its link or every member, and sends the link; whoever opens it signed out comes back to it (§NNN)", async () => {
+  it("a plan's coach chooses who finds it, whoever has its link or every member, and sends the link; whoever opens it signed out comes back to it (§1182)", async () => {
     await approve(true);
     const [other] = await db.insert(staffUsers).values({ email: "other@example.test", displayName: "Other", role: "MEMBER" }).returning();
     /** The box ticked among the two, by its value. */

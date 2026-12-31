@@ -93,7 +93,7 @@ describe("a member's own page (§1176)", () => {
   });
   afterAll(async () => close());
 
-  /** The notice in force: whether it describes the page, and whether the races still ahead on it (§NNN). */
+  /** The notice in force: whether it describes the page, and whether the races still ahead on it (§1183). */
   async function approve(describes: boolean, wanted = describes) {
     const without = [...(describes ? [] : ["{{runnerProfile}}"]), ...(wanted ? [] : ["{{wantedRaces}}"])];
     const body = (from: LegalDocumentBody) => JSON.parse(without.reduce((text, marker) => text.replaceAll(marker, ""), JSON.stringify(from))) as LegalDocumentBody;
@@ -386,7 +386,7 @@ describe("a member's own page (§1176)", () => {
     expect(english).not.toMatch(/Elevație|Ritm|Pagina cursei/);
   });
 
-  it("the ticked races still ahead stand under «Curse dorite», the nearest first and in figures, with what is wanted of one only by its own tick (§NNN)", async () => {
+  it("the ticked races still ahead stand under «Curse dorite», the nearest first and in figures, with what is wanted of one only by its own tick (§1183)", async () => {
     await approve(true);
     const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
     await addRace(db, ana, typed({ name: "Cursa Departe", raceOn: inDays(60), km: "10", place: "", goalTime: "0:45", link: "https://example.test/departe" }), own);

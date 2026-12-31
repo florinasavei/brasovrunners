@@ -6,7 +6,7 @@ import type { TrainingWords } from "@/modules/training/workout-words";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 
-/** BR-REQ-060-01 (§NNN) — what leaves with a press on «Distribuie» on a training plan: two lines and the plan's own address. */
+/** BR-REQ-060-01 (§1182) — what leaves with a press on «Distribuie» on a training plan: two lines and the plan's own address. */
 const PLAN = {
   id: "6f1c2f0e-6a0f-4a57-9a43-3f1f0a1b2c3d",
   titleRo: "Echipa de semimaraton",
@@ -17,7 +17,7 @@ const PLAN = {
 } as unknown as PlanCard;
 const words = (locale: "ro" | "en") => createTranslator({ locale, messages: { ro, en }[locale] as never, namespace: "Training" as never }) as unknown as TrainingWords;
 
-describe("§NNN a plan is sent by its link", () => {
+describe("§1182 a plan is sent by its link", () => {
   it("says its coach, how long it is and when it begins, then the way in", () => {
     expect(sendingOfPlan(PLAN, "ro", words("ro"), "2026-12-31")).toMatchObject({
       title: "Echipa de semimaraton",

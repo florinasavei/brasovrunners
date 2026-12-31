@@ -14,7 +14,7 @@ import { type ProfileWords, raceDate } from "../words";
 import { RacePageLink, RacePen } from "./RaceLinks";
 
 /**
- * «Curse dorite» (§NNN; the owner, 2026-12-31: «și bagă ca și curse dorite…», «la cursă și km, și elevație, și pace dorit, și timp dorit»):
+ * «Curse dorite» (§1183; the owner, 2026-12-31: «și bagă ca și curse dorite…», «la cursă și km, și elevație, și pace dorit, și timp dorit»):
  * the ticked races still ahead, the nearest first, each in the same figures its runner reads in the zone (`wantedFacts`, §1180) — the time
  * and the pace only where they ticked those too, for the read gives none otherwise. Nothing, while no race is ahead.
  */

@@ -60,7 +60,7 @@ const atTheDoor = cache(async (address: string) => {
 /** The races on a page, once a request: what is said under its link and its body read the same. */
 const racesOn = cache((personId: string, locale: Locale) => listProfileRaces(getDb(), personId, locale, dayKey(new Date(), CLUB_TIME_ZONE)));
 
-/** …and those its runner still means to run, only while the notice in force says that they are there (§NNN, BR-REQ-053-01). */
+/** …and those its runner still means to run, only while the notice in force says that they are there (§1183, BR-REQ-053-01). */
 async function wantedOn(personId: string, locale: Locale, ran: Awaited<ReturnType<typeof racesOn>>) {
   const [db, now] = [getDb(), new Date()];
   return (await noticeDescribesWantedRaces(db, now)) ? listWantedRaces(db, personId, locale, dayKey(now, CLUB_TIME_ZONE), ran) : [];
@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * A member's own page (§1176, amended §1178 and §NNN; BR-REQ-038-01, -03): the bests they named, the races they still mean to run, and the
+ * A member's own page (§1176, amended §1178 and §1183; BR-REQ-038-01, -03): the bests they named, the races they still mean to run, and the
  * portfolio of those they ran, by year, each with its picture and what they wrote of it — every one of them ticked. For whom they chose; anybody else gets the 404 of a page
  * that never was (`not-found.tsx`). Its owner reads who sees it now.
  */

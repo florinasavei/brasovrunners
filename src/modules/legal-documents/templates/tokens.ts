@@ -401,7 +401,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: RUNNER_PROFILE_MERGE_FIELD,
     example: inBoth((locale) => runnerProfileClause(locale)),
   },
-  // …and for the races still ahead on that page (§NNN): their heading, and the switch for drawing them.
+  // …and for the races still ahead on that page (§1183): their heading, and the switch for drawing them.
   {
     token: `{{${WANTED_RACES_MERGE_FIELD}}}`,
     messageKey: WANTED_RACES_MERGE_FIELD,

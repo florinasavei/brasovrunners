@@ -101,7 +101,7 @@ export async function savePlan<T extends Record<string, unknown>>(db: Db<T>, act
 }
 
 /**
- * Who finds the plan (§NNN): every member, in their list, or only whoever has its link — a team, one person. Nobody is written down as
+ * Who finds the plan (§1182): every member, in their list, or only whoever has its link — a team, one person. Nobody is written down as
  * chosen. A plan nobody leads becomes the coach's who presses, as with every other save.
  */
 export async function setPlanPublished<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, on: boolean, now: Date): Promise<void> {
@@ -274,7 +274,7 @@ function assertMember(actor: Actor): void {
  * «Vreau planul ăsta»: only with the tick that says what the coach will read, and only while the privacy notice in force
  * describes it (BR-REQ-053-01) — the caller reads that and passes it in. The tick names one coach (`coachId`, from the form it
  * was drawn in): on a page left open while the plan changed hands it agrees to nobody (§1167). A plan in nobody's list is joined the
- * same way: whoever names it has its link, its id being one nobody guesses (§NNN). Pressed twice, it is one enrolment.
+ * same way: whoever names it has its link, its id being one nobody guesses (§1182). Pressed twice, it is one enrolment.
  */
 export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, input: { consented: boolean; coachId: string; noticeDescribes: boolean }, now: Date): Promise<void> {
   assertMember(actor);

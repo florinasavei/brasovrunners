@@ -8,7 +8,7 @@ export function runnerProfileClause(locale: string): string {
   return locale === "en" ? `“${en.RunnerProfile.title}”` : `„${ro.RunnerProfile.title}”`;
 }
 
-/** What `{{wantedRaces}}` becomes in the same paragraph (§NNN): the heading the races still ahead stand under, in the zone and on the page. */
+/** What `{{wantedRaces}}` becomes in the same paragraph (§1183): the heading the races still ahead stand under, in the zone and on the page. */
 export function wantedRacesClause(locale: string): string {
   return locale === "en" ? `“${en.Races.mine}”` : `„${ro.Races.mine}”`;
 }

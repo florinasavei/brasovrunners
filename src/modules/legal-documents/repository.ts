@@ -427,7 +427,7 @@ export async function noticeDescribesRunnerProfile<T extends Record<string, unkn
   return notices.every((notice) => notice !== undefined && describesRunnerProfile(notice.body));
 }
 
-/** The same for the races its runner still means to run, on that page (§NNN, `describesWantedRaces`). */
+/** The same for the races its runner still means to run, on that page (§1183, `describesWantedRaces`). */
 export async function noticeDescribesWantedRaces<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesWantedRaces(notice.body));
