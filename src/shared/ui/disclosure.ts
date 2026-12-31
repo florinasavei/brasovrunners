@@ -75,7 +75,7 @@ export const DISCLOSURE_SUMMARY_SX = {
 } as const;
 
 /**
- * Folds that stand side by side as pills in a row that wraps («Pașii», «Cum a fost?» on a workout, §NNN): one opened takes the whole row,
+ * Folds that stand side by side as pills in a row that wraps («Pașii», «Cum a fost?» on a workout, §1177): one opened takes the whole row,
  * and its words open under it. Spread into a `Box component="details"`'s `sx`, inside `PILL_ROW_SX`.
  */
 export const PILL_ROW_SX = { display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 1 } as const;

@@ -39,7 +39,7 @@ export default function LogForm({
   start: LogStart | undefined;
   noteLabel: string;
   noteHelp?: string;
-  /** Their watch sent the run, so its distance and its time are already here (§NNN). */
+  /** Their watch sent the run, so its distance and its time are already here (§1177). */
   measured?: boolean;
   locale: Locale;
   t: TrainingWords;

@@ -24,7 +24,7 @@ function besides(month: YearMonth, by: number, today: string): string {
 }
 
 /**
- * The month (§NNN; the owner: «aici aș vrea să văd și un calendar»): every day with what is on it — on a phone the kilometres alone, from
+ * The month (§1177; the owner: «aici aș vrea să văd și un calendar»): every day with what is on it — on a phone the kilometres alone, from
  * `sm` the workout's name over them and, at the end of each row, what the week comes to. Full is run, faint is still ahead. A day is a
  * link that opens it under the calendar, so the calendar works with no script; a swipe steps the month, as on the club's own (§475).
  */

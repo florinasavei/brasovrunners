@@ -17,7 +17,7 @@ export type OwnPlan = { plan: PlanCard; workouts: readonly TrainingWorkout[]; lo
 export type EntryState = LogOutcome | "ahead" | "open";
 
 /**
- * One thing on one day of «Antrenamente», in one shape whoever put it there (§NNN): the calendar, the day and the week draw the same list.
+ * One thing on one day of «Antrenamente», in one shape whoever put it there (§1177): the calendar, the day and the week draw the same list.
  * `metres` is what was run once it was, and what is planned until then; `run` is the watch's own telling of it.
  */
 export type DayEntry = {
