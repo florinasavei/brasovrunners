@@ -32,9 +32,9 @@
       "@club/*": [
         "./club/*"
       ],
-      "@watch-adapter": [
-        "./.private/garmin/adapter.ts",
-        "./src/infrastructure/watch/none.ts"
+      "@watch/*": [
+        "./.private/garmin/*",
+        "./src/infrastructure/watch/*"
       ]
     }
   },

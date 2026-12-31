@@ -31,7 +31,7 @@ export default defineConfig({
       "@club": fileURLToPath(new URL("./tests/fixtures/fork-club", import.meta.url)),
       "@": fileURLToPath(new URL("./src", import.meta.url)),
       // The club's private half of the watch link is never in a test (§1175): each gives its own made-up maker.
-      "@watch-adapter": fileURLToPath(new URL("./src/infrastructure/watch/none.ts", import.meta.url)),
+      "@watch/adapter": fileURLToPath(new URL("./src/infrastructure/watch/adapter.ts", import.meta.url)),
     },
   },
 });

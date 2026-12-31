@@ -140,7 +140,7 @@ export default function MyWeek({
                     <OwnWorkoutCard key={workout.id} workout={workout} monday={monday} locale={locale} t={t} />
                   ))}
                   {ofWatch.map((run) => (
-                    <WatchRunOnDay key={run.id} run={run} remove={removeRun} locale={locale} t={t} />
+                    <WatchRunOnDay key={run.id} run={run} takeOut={removeRun} locale={locale} t={t} />
                   ))}
                 </Box>
               )}

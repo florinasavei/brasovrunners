@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { createWatchAdapter } from "@watch-adapter";
+import { createWatchAdapter } from "@watch/adapter";
 import * as ask from "@/modules/member-connections/ask";
 import { purposeSecret } from "@/modules/registrations/form-draft";
 import { env } from "@/shared/config/env";

@@ -31,7 +31,7 @@ const state = vi.hoisted(() => ({
   maker: null as unknown,
   after: [] as Array<() => Promise<void>>,
 }));
-vi.mock("@watch-adapter", () => ({ createWatchAdapter: () => state.maker }));
+vi.mock("@watch/adapter", () => ({ createWatchAdapter: () => state.maker }));
 vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), after: (work: () => Promise<void>) => void state.after.push(work) }));
 vi.mock("next/cache", async () => (await import("../../helpers/next-cache")).fakeNextCache.module);
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined), set() {}, delete() {} }), headers: async () => new Headers() }));

@@ -13,7 +13,7 @@ import type { WatchRunRow } from "../repository";
  * A run as the member's watch sent it, on its day (§1175), the watch named beside it. It is a copy: one deleted over there stays here
  * until its owner takes it out.
  */
-export default function WatchRunOnDay({ run, remove, locale, t }: { run: WatchRunRow; remove: Press } & Words) {
+export default function WatchRunOnDay({ run, takeOut, locale, t }: { run: WatchRunRow; takeOut: Press } & Words) {
   const facts = [ranWords({ metres: run.metres, seconds: run.seconds, effort: null }, locale, t), run.device ?? "Garmin"].filter(Boolean).join(" · ");
   return (
     <Card variant="outlined" sx={{ px: { xs: 1.5, sm: 2 }, py: 1 }} data-testid="watch-run">
@@ -31,7 +31,7 @@ export default function WatchRunOnDay({ run, remove, locale, t }: { run: WatchRu
           <DeleteIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
           {t("watch.remove")}
         </Typography>
-        <Box component="form" action={remove} sx={{ display: "grid", gap: 1 }}>
+        <Box component="form" action={takeOut} sx={{ display: "grid", gap: 1 }}>
           <input type="hidden" name="uiLocale" value={locale} />
           <input type="hidden" name="runId" value={run.id} />
           <Typography variant="body2">{t("watch.removeBody")}</Typography>
