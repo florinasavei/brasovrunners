@@ -352,7 +352,7 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/registrations/mine",
       "/registrations/mine/[token]",
       "/registrations/resend",
-      // A member's own page, with the races they ticked (§NNN): theirs, never the CMS's.
+      // A member's own page, with the races they ticked (§1176): theirs, never the CMS's.
       "/runners/[address]",
       "/sign-in",
       // «Statistici» (§1134): the visits' totals for anybody, a platform page with nothing from the CMS.

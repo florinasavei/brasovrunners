@@ -177,7 +177,7 @@ export const routing = defineRouting({
      */
     "/team": { ro: "/echipa", en: "/team" },
     /**
-     * A member's own page (§NNN, BR-REQ-038-01): the races they ticked, for whom they chose. A 404 for everybody else, never in the
+     * A member's own page (§1176, BR-REQ-038-01): the races they ticked, for whom they chose. A 404 for everybody else, never in the
      * sitemap, `noindex`; both prefixes have stood in `robots.ts` since before the page did.
      */
     "/runners/[address]": { ro: "/alergatori/[address]", en: "/runners/[address]" },

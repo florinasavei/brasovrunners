@@ -19,7 +19,7 @@ type Db<T extends Record<string, unknown>> = Database<T>;
 // its place is (§328), none.
 const live = sql`${events.editorialStatus} = 'PUBLISHED' and ${eventTranslations.title} is not null`;
 export const raceDay = sql<string>`case when ${live} and not ${events.dateToBeAnnounced} then to_char(${events.startsAt} at time zone ${events.timezone}, 'YYYY-MM-DD') else ${memberRaces.raceOn}::text end`;
-/** What a race is, for the zone's lists and for its runner's own page (§NNN); joined with `events` and `onRaceEvent`. */
+/** What a race is, for the zone's lists and for its runner's own page (§1176); joined with `events` and `onRaceEvent`. */
 export const raceFacts = {
   id: memberRaces.id,
   personId: memberRaces.staffUserId,
@@ -53,9 +53,9 @@ export type OwnRace = {
   goalFinish: boolean;
   goalSeconds: number | null;
 };
-/** How it went, theirs to read here; others read it on the runner's own page (§NNN). */
+/** How it went, theirs to read here; others read it on the runner's own page (§1176). */
 export type RaceResult = Pick<MemberRace, "resultSeconds" | "elevationMetres" | "kind" | "paceSeconds" | "personalBest" | "stravaLink" | "pictureAssetId">;
-/** `profile`: the end of their page's address, where the zone's people may open it (§NNN). */
+/** `profile`: the end of their page's address, where the zone's people may open it (§1176). */
 export type ShownMemberRace = OwnRace & { personName: string; profile: string | null };
 
 export async function listOwnRaces<T extends Record<string, unknown>>(db: Db<T>, personId: string, locale: Locale): Promise<Array<OwnRace & RaceResult>> {

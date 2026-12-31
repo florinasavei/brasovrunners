@@ -15,7 +15,7 @@ import { OWN_WORKOUTS_MAX, ownLogFieldsSchema, ownWorkoutFieldsSchema } from "./
  */
 type Actor = Pick<StaffUser, "id"> & StaffActor;
 type Db<T extends Record<string, unknown>> = Database<T>;
-/** `linkDescribed`: whether the notice in force describes the link to Strava (§NNN); until it does, the link is left as it was. */
+/** `linkDescribed`: whether the notice in force describes the link to Strava (§1176); until it does, the link is left as it was. */
 type Options = { noticeDescribes: boolean; linkDescribed?: boolean; now: Date };
 
 function parseOrThrow<Out>(schema: z.ZodType<Out>, value: unknown): Out {

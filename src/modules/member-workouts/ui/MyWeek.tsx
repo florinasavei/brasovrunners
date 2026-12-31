@@ -50,7 +50,7 @@ export default function MyWeek({
   watch: readonly WatchRunRow[];
   removeRun: Press;
   mayAdd: boolean;
-  /** Whether the notice in force describes a workout's link to Strava (§NNN). */
+  /** Whether the notice in force describes a workout's link to Strava (§1176). */
   linkDescribed?: boolean;
   locale: Locale;
   t: TrainingWords;

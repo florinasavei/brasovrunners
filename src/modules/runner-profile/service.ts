@@ -10,7 +10,7 @@ import { isUuid } from "@/shared/ids";
 import { newProfileAddress } from "./domain/address";
 
 /**
- * A member's own page, written (§NNN; BR-REQ-038-01, -03): who sees it is its owner's word alone, and an Administrator may stop it,
+ * A member's own page, written (§1176; BR-REQ-038-01, -03): who sees it is its owner's word alone, and an Administrator may stop it,
  * with a reason the owner reads. A page nobody asked for does not exist: the owner's first save makes the row.
  */
 type Actor = Pick<StaffUser, "id" | "displayName"> & StaffActor;

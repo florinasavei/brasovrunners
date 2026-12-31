@@ -282,7 +282,7 @@ export const STRAVA_LINK_MERGE_FIELD = "stravaLink";
 export const GARMIN_LINK_MERGE_FIELD = "garminLink";
 
 /**
- * The privacy notice's marker for a member's own page (§NNN): «Profilul tău de alergător» of the members' zone, quoted, in section 5's
+ * The privacy notice's marker for a member's own page (§1176): «Profilul tău de alergător» of the members' zone, quoted, in section 5's
  * paragraph that says what a race's result holds, what the page shows, to whom, and who may stop it, and its line in section 7. The same
  * gate: no result, no picture, no link to Strava and no page before the notice in force names it in every language
  * (`describesRunnerProfile`).
@@ -1093,7 +1093,7 @@ export function describesGarminLink(body: unknown): boolean {
   return mergeFieldsIn(body).has(GARMIN_LINK_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes a member's own page and their results (§NNN): it names `{{runnerProfile}}`. Pure. */
+/** Whether a privacy notice describes a member's own page and their results (§1176): it names `{{runnerProfile}}`. Pure. */
 export function describesRunnerProfile(body: unknown): boolean {
   return mergeFieldsIn(body).has(RUNNER_PROFILE_MERGE_FIELD);
 }

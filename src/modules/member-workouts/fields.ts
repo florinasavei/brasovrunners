@@ -13,7 +13,7 @@ export const OWN_WORKOUTS_MAX = 5000;
 export const OWN_STATES = ["ahead", ...LOG_OUTCOMES] as const;
 export type OwnState = (typeof OWN_STATES)[number];
 
-/** A run's time, as a runner types it; empty is null. A race's form reads it too (§NNN). */
+/** A run's time, as a runner types it; empty is null. A race's form reads it too (§1176). */
 export const runTimeBox = z
   .string()
   .optional()

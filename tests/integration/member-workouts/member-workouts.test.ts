@@ -261,7 +261,7 @@ describe("a member's own workouts (§1171)", () => {
     expect(await db.select().from(memberWorkouts)).toHaveLength(1);
   });
 
-  it("a link to the run on Strava: asked and kept only under a notice that names it, a run's address and nothing else, shown to its owner (§NNN)", async () => {
+  it("a link to the run on Strava: asked and kept only under a notice that names it, a run's address and nothing else, shown to its owner (§1176)", async () => {
     const run = "https://www.strava.com/activities/123456789";
     const linked = { ...kept, linkDescribed: true };
     const { id } = await addOwnWorkout(db, ana, typed({ day: today, stravaLink: `${run}?share_sig=x` }), linked);
@@ -287,7 +287,7 @@ describe("a member's own workouts (§1171)", () => {
     expect(await page()).not.toContain(run);
   });
 
-  it("a notice that names the workouts and not the link asks for no link (§NNN)", async () => {
+  it("a notice that names the workouts and not the link asks for no link (§1176)", async () => {
     const body = (from: LegalDocumentBody) => JSON.parse(JSON.stringify(from).replaceAll("{{runnerProfile}}", "")) as LegalDocumentBody;
     const translations = [
       { locale: "ro" as const, title: "C", body: body(privacyNoticeRo) },

@@ -40,7 +40,7 @@ import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openZone } from "../zone";
 import { deleteRaceAction } from "./actions";
 
-/** `past`: a race already run, asked for from the runner's own page (§NNN) — the form open, «Cum a fost» too. */
+/** `past`: a race already run, asked for from the runner's own page (§1176) — the form open, «Cum a fost» too. */
 type Query = Partial<Record<"race" | "edit" | "like" | "event" | "past", string | string[]>>;
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Query> };
 
@@ -283,7 +283,7 @@ function RaceName({ race, locale }: { race: Pick<OwnRace, "name" | "slug" | "lin
 
 function OwnRaceCard({ race, onProfile = false, editHref, locale, t }: { race: OwnRace & Partial<RaceResult>; onProfile?: boolean; editHref: FormHref; locale: Locale; t: RaceWords }) {
   const goal = goalWords(race, t);
-  // How it went, once it is run and written (§NNN).
+  // How it went, once it is run and written (§1176).
   const result = [race.resultSeconds && resultClock(race.resultSeconds), race.kind, race.elevationMetres !== null && race.elevationMetres !== undefined && t("elevation", { metres: metreWords(race.elevationMetres, locale) }), race.paceSeconds && paceOf(race.paceSeconds)].filter(Boolean).join(" · ");
   return (
     <Card component="li" variant="outlined" sx={ROW_SX} data-testid="own-race">

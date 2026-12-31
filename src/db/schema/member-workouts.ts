@@ -31,7 +31,7 @@ export const memberWorkouts = pgTable(
     effort: integer("effort"),
     /** One line for themselves; can be about health. */
     note: text("note"),
-    /** Their run on Strava, a link they paste (§NNN): nothing is asked of Strava for it. */
+    /** Their run on Strava, a link they paste (§1176): nothing is asked of Strava for it. */
     stravaLink: text("strava_link"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

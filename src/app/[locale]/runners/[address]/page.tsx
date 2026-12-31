@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * A member's own page (§NNN; BR-REQ-038-01, -03): the races they ticked, the latest first, each with its picture and what they wrote of
+ * A member's own page (§1176; BR-REQ-038-01, -03): the races they ticked, the latest first, each with its picture and what they wrote of
  * it. For whom they chose; anybody else gets the 404 of a page that never was, but for a visitor signed out at a page of the members',
  * who is told to sign in and not whose it is. Its owner reads above it who sees it now.
  */

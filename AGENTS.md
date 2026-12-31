@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.33-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.34-2026-12-31 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V6.33-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.34-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -1543,7 +1543,7 @@ V1 internal registration requires approved declaration version.
 - excluded from the sitemap and from any directory, and served with `noindex, nofollow`;
 - Strava is outbound link only, no API/token/activity sync.
 
-**Built first, for the club's members (§NNN):** «Profilul meu de alergător», `src/modules/runner-profile/`, at `/ro/alergatori/<address>`.
+**Built first, for the club's members (§1176):** «Profilul meu de alergător», `src/modules/runner-profile/`, at `/ro/alergatori/<address>`.
 Where it says something else than the list above, it is what holds for that page:
 
 - one per account that opens the members' zone, made by its owner's first save and kept to themselves until they choose: only them, the
@@ -2467,7 +2467,7 @@ participant_social_links
 UNIQUE(participant_profile_id, provider)
 ```
 
-A member's own page (§NNN) is built, and has a row of its own; the races on it are `member_races`, with how each went:
+A member's own page (§1176) is built, and has a row of its own; the races on it are `member_races`, with how each went:
 
 ```text
 member_profiles
@@ -3157,7 +3157,7 @@ hand while the registration is CONFIRMED and the event has not started (§81).
 Steps 1–2 are built as "my registrations" (BR-REQ-036-04, `DECISIONS.md` §77): the
 `MANAGE_PROFILE` token lists a participant's active registrations at
 `/inscrieri/ale-mele/<token>` and offers "I am here" and cancel on each; the M4 profile will
-share the purpose. Steps 3–8 remain M4. A member's own page (§10.9, §NNN) is managed signed in, in the members' zone, and takes
+share the purpose. Steps 3–8 remain M4. A member's own page (§10.9, §1176) is managed signed in, in the members' zone, and takes
 none of these steps.
 
 1. participant requests link with generic response;

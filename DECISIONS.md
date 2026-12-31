@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.33-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.34-2026-12-31 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.33-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.34-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34095,3 +34095,23 @@ Baseline `BR-V6.32-2026-12-31`.
 **Refused.** The pulse, the route and the place of a run: the record does not need them, and the first is about health. A member's runs on their coach's page: that needs a word of its own from the member, and nobody asked. A calendar told of rests, strength and races: a watch leads through a run. The card on QA: the application is for the live site alone.
 
 Baseline `BR-V6.33-2026-12-31`.
+
+## 1176. «Profilul meu de alergător»: a member's own page, with the races they ran (extending §1162 and §1171)
+
+**The owner, on 2026-12-31:** «as vrea gen profilul meu de alergator» — their races of the year on a page of their own, each with its picture, date, place, kind, distance, elevation, time, pace, personal best, the link to the run on Strava and the race's own page, as they had put them in a post. Asked who should see it, they said anyone with the link; then: «dar vreau sa pit alege vizivilitatea profilului, daca sa fie public sau privat», «gen public, privat sau doar membrii BVR». And, at a workout's «Cum a fost?»: «Aici vreau sa pot pune si link de strava». The columns, the new table, the pictures beside the gallery's and the words of the notice were each asked about and answered yes.
+
+**Decision, three audiences, and it starts with none.** A page is made by its owner's first press and is theirs alone until they choose: anyone with the link, the club's members, or only them. Everybody else gets the 404 of a page that never was, the Administrators included while it is kept to oneself; a visitor signed out at a members-only page is told to sign in, and not whose page it is. The address is the name and five drawn letters, so a friend sees whose link it is and nobody finds a page by trying names. It is `noindex, nofollow`, outside the sitemap, under a prefix `robots.txt` disallows, and read at every request. This is BR-BUS-038's profile, for people with an account first; the participants' own, by a link in an email, stays M4.
+
+**Decision, the races are the ones already there.** `member_races` got how a race went, in a fold of the form a member already knows, every box optional, and the tick «O văd și ceilalți» says for a past race what it says for one ahead. So nothing is copied: a race changed in one place is changed everywhere, a race of the club's keeps the event's name, day and place, and one called off is not shown. The pace is typed and not worked out, for a trail's pace says nothing. No goal is ever on the page. What is written on a picture is also written under it: a screen reader reads no picture.
+
+**Decision, one picture a race, its uploader's alone.** Stored as every picture of the site is — shrunk in the browser, drawn again on the server, the place it was taken dropped — and put on a race by the race's own save, which asks whose it is. The file's name is not kept: it often says who is in it. The club's picture library does not list them. Taken off a race, a picture is deleted at once; sent and never saved, the sweep takes it (§73).
+
+**Decision, an Administrator may stop a page,** with a reason its owner reads, and let it go again; both are in the trail, without the reason, which may name somebody (BR-REQ-038-03).
+
+**Decision, the link is only a link.** A race and a workout keep the address of a run on strava.com, checked as a registration's is (§500), and nothing is read from Strava for either: what the linked account brings is drawn for its owner and kept nowhere (§1172), so no number of it may land on a page others read.
+
+**Decision, all of it waits for the notice.** The privacy notice names `{{runnerProfile}}` in both languages before a box is drawn, a picture taken or a page opened (BR-REQ-053-01); hiding a page and deleting a race always work.
+
+**Refused.** A list of the members' pages: nobody asked, and a link sent by its owner is a choice where a list is not. A picture of the person, a few words about them, likes and comments: a page of races says who runs. Filling the races in from Strava: its terms let a person's runs be shown to that person alone. Sixty races an account became three hundred: a page is kept for years.
+
+Baseline `BR-V6.34-2026-12-31`.

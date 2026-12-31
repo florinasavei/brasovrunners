@@ -18,7 +18,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-038-01, -02, -03, BR-REQ-053-01, BR-REQ-060-01 (§NNN) — a member's own page: made by their first press and kept to themselves
+ * BR-REQ-038-01, -02, -03, BR-REQ-053-01, BR-REQ-060-01 (§1176) — a member's own page: made by their first press and kept to themselves
  * until they choose who sees it, with the races they ticked and nothing else of theirs; each race's one picture its uploader's alone;
  * stopped by an Administrator with a reason; and nothing at all under a notice that does not describe it. Every person and race is made up.
  */
@@ -75,7 +75,7 @@ const went = { resultTime: "1:52:30", elevation: "1366", kind: "semimaraton, asf
 const own = { club: null, noticeDescribes: true, profileDescribed: true, now };
 const refusal = (code: string, ...fields: string[]) => expect.objectContaining(fields.length > 0 ? { code, fields } : { code });
 
-describe("a member's own page (§NNN)", () => {
+describe("a member's own page (§1176)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let ana: Person;

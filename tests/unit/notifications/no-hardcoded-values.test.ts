@@ -355,7 +355,7 @@ describe("§887 the club's short mark, card example, safety form, slug, bucket a
         "Admin.registrations.rejected.line.missing",
         // `/llms.txt`'s «Clubul: <club> (<short>)» (§1062), the short mark from the constant
         "Llms.club",
-        // who sees a member's page (§NNN): the choice, what it is now, and the answer to a visitor signed out
+        // who sees a member's page (§1176): the choice, what it is now, and the answer to a visitor signed out
         "RunnerProfile.audience.members",
         "RunnerProfile.membersOnly",
         "RunnerProfile.now.members",

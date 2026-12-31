@@ -4,7 +4,7 @@ import { hydrated } from "./support/featured-event";
 import { openFold } from "./support/fold";
 
 /**
- * §NNN — «Profilul meu de alergător», in the browser: a member writes how a past race went, with its picture and its link, and ticks
+ * §1176 — «Profilul meu de alergător», in the browser: a member writes how a past race went, with its picture and its link, and ticks
  * that others see it; makes their page and chooses who opens it; and somebody who has only the link reads the page, then the members'
  * door, then a 404. The local seed approves every platform template (§29), so the notice in force names `{{runnerProfile}}`.
  */
@@ -12,7 +12,7 @@ async function noSidewaysScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 }
 
-test("§NNN a member's own page: a past race with its picture, opened by whom they choose", async ({ page, browser }) => {
+test("§1176 a member's own page: a past race with its picture, opened by whom they choose", async ({ page, browser }) => {
   const race = `Cursa profilului ${test.info().project.name}-${Date.now().toString(36)}`;
   await page.goto("/ro/autentificare?to=members");
   await page.getByRole("button", { name: /Dev Member/ }).click();

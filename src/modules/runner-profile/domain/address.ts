@@ -6,7 +6,7 @@ const LETTERS = "abcdefghijkmnpqrstuvwxyz23456789";
 const DRAWN = 5;
 export const ADDRESS_SHAPE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** `ana-exemplu-k3f9t` (§NNN): the name, so a friend sees whose link it is, and five drawn letters, so nobody finds a page by trying names. */
+/** `ana-exemplu-k3f9t` (§1176): the name, so a friend sees whose link it is, and five drawn letters, so nobody finds a page by trying names. */
 export function newProfileAddress(name: string): string {
   const drawn = Array.from({ length: DRAWN }, () => LETTERS[randomInt(LETTERS.length)]).join("");
   const slug = slugFromTitle(name).slice(0, 60).replace(/-+$/, "");

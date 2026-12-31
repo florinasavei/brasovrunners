@@ -317,7 +317,7 @@ describe("BR-REQ-070-01 everything held about a person", () => {
       plans: [{ plan: "Primul semimaraton", joinedAt: NOW, leftAt: null }],
       workouts: [{ plan: "Primul semimaraton", workout: "Ușor", day: "2026-09-02", outcome: "partly", metres: 4500, effort: 4, note: "Rândul lui Ana Pop", reply: "Vineri mai puțin." }],
       ownWorkouts: [{ day: "2026-09-03", kind: "easy", title: "Tura lui Ana Pop", outcome: "done", metres: 8200, seconds: 2700, stravaLink: "https://www.strava.com/activities/2" }],
-      // How the race went, the address its picture opens at, and the page made of the races (§NNN).
+      // How the race went, the address its picture opens at, and the page made of the races (§1176).
       races: [{ name: "Cursa lui Ana Pop", raceOn: "2026-10-11", goalSeconds: 6900, shown: false, resultSeconds: 7010, elevationMetres: 640, kind: "trail", personalBest: "PB", stravaLink: "https://www.strava.com/activities/1", picture: expect.stringContaining(`poza-${ana.id}/web.webp`) }],
       profile: [{ address: "ana-pop-k3f9t", shownTo: "members", stoppedReason: null }],
       orders: [{ product: "Tricou", quantity: 1, unitPriceBani: 4500, status: "PLACED" }],

@@ -170,7 +170,7 @@ async function ownTier(tierId: string | null, locale: Locale, now: Date): Promis
 /** What the frame shows around a part: the club's words above the tabs and whether «Magazin» is one of them. `tier` is the member's own level (§1165, amending §817), theirs alone and only once the notice in force says they see it. */
 export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean; races: boolean; tier?: TierView | null; profile?: OwnPage };
 
-/** Their own page (§NNN): its address, `"none"` before they made it, null while the notice in force does not describe it. */
+/** Their own page (§1176): its address, `"none"` before they made it, null while the notice in force does not describe it. */
 type OwnPage = { address: string } | "none" | null;
 
 async function ownPage(accountId: string, now: Date): Promise<OwnPage> {

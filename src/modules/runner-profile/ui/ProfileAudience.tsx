@@ -9,7 +9,7 @@ import { CLUB_SHORT_NAME } from "@/theme/brand";
 import { PROFILE_AUDIENCES, type ProfileAudience } from "../service";
 import type { ProfileWords } from "../words";
 
-/** Who sees a member's page, as its owner chooses it (§NNN): three radios and a save, with no script. `now` is null before their first save, which makes the page. */
+/** Who sees a member's page, as its owner chooses it (§1176): three radios and a save, with no script. `now` is null before their first save, which makes the page. */
 export default function ProfileAudienceForm({ now, locale, t }: { now: ProfileAudience | null; locale: Locale; t: ProfileWords }) {
   return (
     <Box component="form" action={saveProfileAction} sx={{ display: "grid", gap: 1, maxWidth: 640 }} data-testid="profile-audience">

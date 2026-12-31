@@ -33,7 +33,7 @@ export type RaceStart = {
   goalShown?: boolean;
 } & Partial<RaceResult>;
 
-/** «Cum a fost» (§NNN), asked only while the privacy notice in force describes it: the race's picture now, or none. Open on a race already run. */
+/** «Cum a fost» (§1176), asked only while the privacy notice in force describes it: the race's picture now, or none. Open on a race already run. */
 export type RaceResultBoxes = { picture: { assetId: string; webUrl: string } | null; open: boolean };
 
 const PAIR_SX = { display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "1fr 1fr" } } as const;

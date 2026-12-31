@@ -420,7 +420,7 @@ export async function noticeDescribesGarminLink<T extends Record<string, unknown
   return notices.every((notice) => notice !== undefined && describesGarminLink(notice.body));
 }
 
-/** The same for a member's own page (§NNN, `describesRunnerProfile`): a race's result, its picture, a run's link to Strava and the page itself. */
+/** The same for a member's own page (§1176, `describesRunnerProfile`): a race's result, its picture, a run's link to Strava and the page itself. */
 export async function noticeDescribesRunnerProfile<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesRunnerProfile(notice.body));

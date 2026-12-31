@@ -394,7 +394,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: GARMIN_LINK_MERGE_FIELD,
     example: inBoth((locale) => garminLinkClause(locale)),
   },
-  // The same for a member's own page (§NNN): its heading, and the switch for results, pictures, the link to Strava and the page.
+  // The same for a member's own page (§1176): its heading, and the switch for results, pictures, the link to Strava and the page.
   {
     token: `{{${RUNNER_PROFILE_MERGE_FIELD}}}`,
     messageKey: RUNNER_PROFILE_MERGE_FIELD,

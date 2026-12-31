@@ -8,7 +8,7 @@ import { staffUsers } from "./staff-users";
  * The races a member writes down for themselves in the members' zone (§1162; the owner, 2026-12-29: «fiecare membru BVR să-și
  * treacă cursele și să facă, dacă vrea, public față de alți membri acest calendar, ca să se poată grupa»). Theirs alone until
  * they tick otherwise: `shown` lets the zone's other people see that they go, `goal_shown` what they aim for as well. Once run, a
- * ticked one stands on their own page (§NNN, `member-profiles.ts`), for whom they chose. Gone with the account.
+ * ticked one stands on their own page (§1176, `member-profiles.ts`), for whom they chose. Gone with the account.
  */
 export const memberRaces = pgTable(
   "member_races",
@@ -27,7 +27,7 @@ export const memberRaces = pgTable(
     /** «Vreau s-o termin», or a time in seconds; neither is a race with no goal. */
     goalFinish: boolean("goal_finish").notNull().default(false),
     goalSeconds: integer("goal_seconds"),
-    /** How it went, as its runner tells it (§NNN): nothing here is measured or read from anywhere. */
+    /** How it went, as its runner tells it (§1176): nothing here is measured or read from anywhere. */
     resultSeconds: integer("result_seconds"),
     elevationMetres: integer("elevation_metres"),
     /** In their words: «semimaraton, trail». */

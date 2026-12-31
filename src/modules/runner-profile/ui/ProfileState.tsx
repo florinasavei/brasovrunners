@@ -23,7 +23,7 @@ import ProfileAudienceForm from "./ProfileAudience";
 const GLYPH = { anyone: PublicIcon, members: GroupsIcon, nobody: LockIcon } as const;
 
 /**
- * What a page's owner is told of it (§NNN), on the page itself and on «Curse»: who sees it now, the link to send while somebody may
+ * What a page's owner is told of it (§1176), on the page itself and on «Curse»: who sees it now, the link to send while somebody may
  * open it, and the choice in its fold. `onPage` is the page itself, which needs no button to itself.
  */
 export default function ProfileState({ profile, onPage = false, locale, t }: { profile: MemberProfile; onPage?: boolean; locale: Locale; t: ProfileWords }) {

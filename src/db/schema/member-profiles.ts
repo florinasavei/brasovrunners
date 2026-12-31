@@ -3,7 +3,7 @@ import { check, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { staffUsers } from "./staff-users";
 
 /**
- * A member's own page (§NNN; BR-REQ-038-01, -03): the races they ticked, under their name, for whom they chose — nobody but them
+ * A member's own page (§1176; BR-REQ-038-01, -03): the races they ticked, under their name, for whom they chose — nobody but them
  * until they say otherwise. The row is made by their first save; gone with the account.
  */
 export const memberProfiles = pgTable(

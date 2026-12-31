@@ -43,7 +43,7 @@ function raceValues(input: unknown) {
   return { name: fields.name, raceOn: fields.raceOn, place: fields.place, metres: fields.km, link: fields.link, ...goalOf(fields) };
 }
 
-/** How it went (§NNN), or nothing to write: what the notice in force does not describe is left as it was. */
+/** How it went (§1176), or nothing to write: what the notice in force does not describe is left as it was. */
 type ResultOptions = { profileDescribed?: boolean };
 function resultOf(input: unknown, { profileDescribed = false }: ResultOptions) {
   if (!profileDescribed) return null;

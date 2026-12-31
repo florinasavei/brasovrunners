@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.33-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.34-2026-12-31 -->
 
 # CLAUDE.md — start here if you are an AI coding agent
 
-**Baseline `BR-V6.33-2026-12-31`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
+**Baseline `BR-V6.34-2026-12-31`** · [changelog](./CHANGELOG.md) · [weekend plan](./WEEKEND.md)
 
 Brașov Runners: a bilingual website and free event-registration platform for a small running
 club in Brașov, Romania. One Next.js App Router monolith, PostgreSQL, Material UI.
@@ -147,7 +147,7 @@ The areas, and where their code lives:
 database's size and the outbox.
 
 Not built: articles and what M2–M4 name (multi-distance races, participants' profiles; results exist since
-§808, a member's page since §NNN); the bucket's domain. `SETUP.md` is the numbered procedures with their values;
+§808, a member's page since §1176); the bucket's domain. `SETUP.md` is the numbered procedures with their values;
 `docs/VIBECODING.md` is the short way in.
 
 **Two settings that cost an afternoon between them:** the Zitadel application needs

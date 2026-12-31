@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.34-2026-12-31
+
+- **«Profilul meu de alergător» in the members' zone** — a member's own page with the races they ran: a picture, the time, the distance, the elevation, the pace, the personal best, the run on Strava and the race's page. They choose who sees it: anyone with the link, the club's members or only them, which is how it starts. A workout's «Cum a fost?» takes a link to the run on Strava too. It opens once the privacy notice in force describes it. §1176.
 ## BR-V6.33-2026-12-31
 
 - **«Ceasul tău Garmin» in the members' zone** — a member links their own watch: the runs they have to do in the next two weeks go to its calendar by themselves, and the runs they make come into «Săptămâna mea» and «Evidența mea», theirs alone; one press ends the link and deletes what came. It opens once the club's application at Garmin is set and the privacy notice in force describes it. §1175.

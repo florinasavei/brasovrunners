@@ -12,7 +12,7 @@ import FilePickButton from "@/shared/ui/FilePickButton";
 export type RacePictureWords = Record<"label" | "choose" | "change" | "takeOff" | "busy" | "kept" | "failed" | "tooMany" | "help", string>;
 
 /**
- * A race's one picture (§NNN): shrunk in the browser as every picture of the site is, sent at once, and put on the race by the form's
+ * A race's one picture (§1176): shrunk in the browser as every picture of the site is, sent at once, and put on the race by the form's
  * own save — so the page keeps what is typed while it goes up. What is sent and never saved is swept.
  */
 export default function RacePictureField({ picture, words }: { picture: { assetId: string; webUrl: string } | null; words: RacePictureWords }) {

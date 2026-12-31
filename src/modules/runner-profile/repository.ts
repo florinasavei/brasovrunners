@@ -10,7 +10,7 @@ import { getStorage, objectKey } from "@/modules/media/storage";
 import { raceDay, raceFacts, onRaceEvent } from "@/modules/member-races/repository";
 import { ADDRESS_SHAPE } from "./domain/address";
 
-/** A member's own page, read (§NNN). Who may see what is found here is `profileDoor`'s, asked by the page before it draws a word. */
+/** A member's own page, read (§1176). Who may see what is found here is `profileDoor`'s, asked by the page before it draws a word. */
 type Db<T extends Record<string, unknown>> = Database<T>;
 
 export type Profile = MemberProfile & { name: string };

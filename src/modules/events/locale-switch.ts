@@ -150,7 +150,7 @@ export async function resolveLocaleSwitch(
     return getPathname({ locale: target, href: { pathname: parsed.route, params: { name } } });
   }
 
-  // A member's own page (§NNN): one address, the same in either language.
+  // A member's own page (§1176): one address, the same in either language.
   if (parsed.route === "/runners/[address]") {
     const address = parsed.params.address;
     if (!address) return listing;

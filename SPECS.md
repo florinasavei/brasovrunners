@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.33-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.34-2026-12-31 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.33-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.34-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -2319,6 +2319,7 @@ way through every step, and none of them is a way around the allocator.
 2. Given a link to a non-allowlisted host, when it is saved, then it is rejected.
 3. Given a published profile, when links render, then each carries `rel="noopener noreferrer nofollow"`.
 4. Given a Strava link, when it is saved, then no OAuth flow, token, or activity import occurs.
+5. Given a link to a run on a race or on a member's own workout, when it is saved, then it is an activity's address on strava.com, kept without what follows the question mark; any other address, the app's short one included, is refused at its box, and nothing is asked of Strava. Verified by integration `runner-profile/runner-profile.test.ts` and `member-workouts/member-workouts.test.ts` (2026-12-31, `DECISIONS.md` §1176).
 
 **Verification:** unit `profiles/social-links.test.ts`
 
@@ -2333,6 +2334,7 @@ way through every step, and none of them is a way around the allocator.
 
 1. Given a published profile, when an administrator unpublishes it with a reason, then the public URL returns 404 and the action is audited.
 2. Given an unpublished profile, when the participant opens their management link, then they can see that it was unpublished.
+3. Given a member's own page that others may see, when an Administrator stops it with a reason, then it answers 404 to everybody but its owner, who reads the reason and cannot start it again, and the Administrators, who can; both presses are audited, without the reason. Verified by integration `runner-profile/runner-profile.test.ts` (2026-12-31, `DECISIONS.md` §1176).
 
 **Verification:** integration `profiles/moderation.test.ts`
 
@@ -3144,6 +3146,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 96. Given a privacy notice in force that does not name `{{stravaLink}}` in both languages, or a site without the club's pair, when a member opens «Antrenamente», then no Strava account can be linked, by the press or by an answer from Strava, while one already linked can be ended; with both, the member links their own account and sees its latest runs, and the site keeps the sealed keys alone, until the link is ended on either side or the account is deleted. Verified by unit `strava/strava-client.test.ts` and integration `strava/strava-link.test.ts` (2026-12-31, `DECISIONS.md` §1172).
 97. Given a privacy notice in force that does not name `{{garminLink}}` in both languages, or a site without the club's pair or without the private half of the code, when a member opens «Antrenamente», then no watch can be linked, by the press or by an answer from its maker, while one already linked can be ended; with all three, and once they ticked the conditions, the member links their own watch, and its keys, its runs and the list of what was sent are kept until the link is ended on either side or the account is deleted. Verified by integration `watch/watch-link.test.ts` (2026-12-31, `DECISIONS.md` §1175).
 98. Given a linked watch, when its person has runs to do from today to the thirteenth day after, their own or in a plan they are in, then each goes to the watch's calendar once, in their language and without the line they wrote for themselves; one moved, changed or deleted here is taken back there and sent again if it still stands; and a day with runs both written by hand and brought by the watch counts the larger of the two sums. Verified by unit `watch/differences.test.ts`, `member-workouts/member-workouts-domain.test.ts` and integration `watch/watch-link.test.ts` (2026-12-31, `DECISIONS.md` §1175).
+99. Given a privacy notice in force that does not name `{{runnerProfile}}` in both languages, when a member opens a race's form, a workout's or a profile, then no result, link or picture is asked or kept, and no profile opens for anybody, while one can still be hidden and a race deleted; with it, all of them work. Verified by integration `runner-profile/runner-profile.test.ts` and `member-workouts/member-workouts.test.ts` (2026-12-31, `DECISIONS.md` §1176).
 
 **Verification:** integration `legal/versions.test.ts`; unit `legal/inline.test.ts`; e2e `legal-pages.spec.ts`
 
@@ -3772,6 +3775,8 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 262. Given a member's linked Strava account, when anybody else is signed in, then no page shows its runs and no press ends it; and an answer from Strava that was made for another account, forged, older than ten minutes, or without the right to read runs links nothing. Verified by integration `strava/strava-link.test.ts` (2026-12-31, `DECISIONS.md` §1172).
 263. Amends criterion 254. Given «Echipa», when a Superadministrator reads their own row, then «Antrenor» is offered there, asked first, and a press gives it to them or takes it away, audited with them as the actor; every other permission on one's own row, and «Antrenor» on an Administrator's own, is refused on the server and not offered. Verified by unit `staff/roles.test.ts`, `staff/staff-page-roles.test.ts` and integration `auth/staff-permissions.test.ts` (2026-12-31, `DECISIONS.md` §1173).
 264. Given a member's linked watch, when anybody else is signed in, then no page shows its runs, and no press takes one out or ends the link; an answer made for another account, forged or older than ten minutes links nothing; and what is brought to another address than the site's secret one, or is not the maker's, is not read. Verified by integration `watch/watch-link.test.ts` (2026-12-31, `DECISIONS.md` §1175).
+265. Given a member's own page, when it is asked for, then its owner always reads it; kept to oneself, everybody else gets a 404, the Administrators included; for the club's members, whoever opens the members' zone reads it, and a visitor signed out is asked to sign in without being told whose it is; for anyone with the link, everybody reads it, and only its owner sees what is to be pressed. It shows the past races its owner ticked and never an email address, a registration, a goal or a workout, and it is `noindex, nofollow` and in no sitemap. Verified by integration `runner-profile/runner-profile.test.ts` and end to end by `runner-profile.spec.ts` (2026-12-31, `DECISIONS.md` §1176).
+266. Given a race's picture, when it is sent, then only an account that opens the members' zone may send it, from this site, at most twenty waiting for a race; and when a race is saved with it, then it must be the saver's own. A picture taken off a race, or whose race is deleted, goes at once, its files too, and the club's picture library lists none of them. Verified by integration `runner-profile/runner-profile.test.ts` (2026-12-31, `DECISIONS.md` §1176).
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 
@@ -3816,6 +3821,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 30. Extends criterion 29. «Toate datele unei persoane» counts the workouts the person put in themselves, and its JSON holds them whole. Verified by integration `registrations/person-data.test.ts`, `registrations/person-page.test.ts` (2026-12-31, `DECISIONS.md` §1171).
 31. Extends criterion 29. «Toate datele unei persoane» counts the accounts the person linked, and its JSON says which service and since when, never the keys. Verified by integration `registrations/person-data.test.ts`, `registrations/person-page.test.ts` (2026-12-31, `DECISIONS.md` §1172).
 32. Extends criterion 29. «Toate datele unei persoane» counts the runs a watch brought, and its JSON holds them whole, with the days of the workouts sent, never the keys. Verified by integration `registrations/person-data.test.ts`, `registrations/person-page.test.ts` (2026-12-31, `DECISIONS.md` §1175).
+33. Extends criterion 29. «Toate datele unei persoane» holds how each race went, with the address its picture opens at, the link on a workout, and the person's own page: its address, who sees it and, when it was stopped, why. Verified by integration `registrations/person-data.test.ts` (2026-12-31, `DECISIONS.md` §1176).
 
 **Verification:** integration `privacy/public-surface.test.ts`; review gate
 

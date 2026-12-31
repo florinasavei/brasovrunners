@@ -32,7 +32,7 @@ function refusalOf(error: unknown): TrainingOutcome {
 
 const FIELDS = ["day", "kind", "title", "state", "km", "time", "effort", "note", "stravaLink", "steps"] as const;
 
-/** What the notice in force describes now: the workouts themselves, and the link to Strava on one (§NNN). */
+/** What the notice in force describes now: the workouts themselves, and the link to Strava on one (§1176). */
 async function optionsAt(now: Date) {
   const db = getDb();
   const [noticeDescribes, linkDescribed] = await Promise.all([noticeDescribesMemberWorkouts(db, now), noticeDescribesRunnerProfile(db, now)]);

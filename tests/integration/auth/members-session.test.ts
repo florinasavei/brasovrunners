@@ -60,7 +60,7 @@ async function redirectedTo(promise: Promise<unknown>): Promise<string> {
   throw new Error("expected a redirect");
 }
 
-/** In the provider every page of the site has: the zone's link to the member's own page (§NNN) reads the locale from it. */
+/** In the provider every page of the site has: the zone's link to the member's own page (§1176) reads the locale from it. */
 const provided = (node: ReactNode) => createElement(NextIntlClientProvider, { locale: "ro", messages: ro } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
 const renderToStaticMarkup = (node: ReactNode): string => staticMarkup(provided(node));
 

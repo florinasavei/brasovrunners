@@ -20,7 +20,7 @@ import type { ProfileWords } from "../words";
 const TALLEST = 4 / 5;
 
 /**
- * One race on its runner's page (§NNN): the picture, then every fact in words, because what is written on a picture no screen reader
+ * One race on its runner's page (§1176): the picture, then every fact in words, because what is written on a picture no screen reader
  * and no search on the page can read. `first` is loaded at once, the rest as they come near. `editable` is for its owner alone.
  */
 export default function ProfileRaceCard({ race, first, editable, locale, t }: { race: ProfileRace; first: boolean; editable: boolean; locale: Locale; t: ProfileWords }) {

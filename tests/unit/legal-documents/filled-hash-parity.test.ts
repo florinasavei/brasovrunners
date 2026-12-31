@@ -58,7 +58,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§1171): a member's own workouts ({{memberWorkouts}}) — a paragraph in section 5, and how long in section 7.
   // And on purpose (§1172): a member's own Strava account ({{stravaLink}}) — a paragraph in section 5, and how long in section 7.
   // And on purpose (§1175): a member's own watch ({{garminLink}}) — a paragraph in section 5, and how long in section 7.
-  // And on purpose (§NNN): a member's own page ({{runnerProfile}}) — a paragraph in section 5, and how long in section 7; the members'
+  // And on purpose (§1176): a member's own page ({{runnerProfile}}) — a paragraph in section 5, and how long in section 7; the members'
   // races no longer «never on the public pages», and a workout's link to the run on Strava.
   PRIVACY_NOTICE: {
     ro: "3cd8650264db459a6adda9abe807c2f4be99b0e8c2d36468ab67d5a54973c061",

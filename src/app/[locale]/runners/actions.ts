@@ -12,7 +12,7 @@ import { getCurrentStaffUser } from "@/modules/staff-identity/session";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { pressedBy } from "../members-area/training/pressed-by";
 
-/** The presses about a member's own page (§NNN): its owner's choice of who sees it, and an Administrator's stop. Who presses is the session's word; the service asks again. */
+/** The presses about a member's own page (§1176): its owner's choice of who sees it, and an Administrator's stop. Who presses is the session's word; the service asks again. */
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
   return typeof value === "string" ? value : "";

@@ -128,7 +128,7 @@ describe("BR-REQ-040-01 where a language switch lands", () => {
     expect(await resolveLocaleSwitch(db, "/ro/admin/legal/declaratii", "en")).toBe("/en/admin/legal/declaratii");
   });
 
-  it("keeps a member's own page on the same address in the other language (§NNN)", async () => {
+  it("keeps a member's own page on the same address in the other language (§1176)", async () => {
     expect(await resolveLocaleSwitch(db, "/ro/alergatori/ana-exemplu-k3f9t", "en")).toBe("/en/runners/ana-exemplu-k3f9t");
     expect(await resolveLocaleSwitch(db, "/en/runners/ana-exemplu-k3f9t", "ro")).toBe("/ro/alergatori/ana-exemplu-k3f9t");
   });

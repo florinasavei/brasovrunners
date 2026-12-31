@@ -11,7 +11,7 @@ export const RACE_LINK_MAX = 300;
 export const RACE_KIND_MAX = 60;
 export const RACE_BEST_MAX = 60;
 export const RACE_ELEVATION_MAX = 20_000;
-/** Ten seasons and more on one page (§NNN), and a bound on what one account stores. */
+/** Ten seasons and more on one page (§1176), and a bound on what one account stores. */
 export const RACES_PER_PERSON_MAX = 300;
 
 const oneLine = (max: number) =>
@@ -34,7 +34,7 @@ function isSafeLink(value: string): boolean {
   }
 }
 
-/** How it went (§NNN): read beside the other boxes, kept only while the notice in force describes it. */
+/** How it went (§1176): read beside the other boxes, kept only while the notice in force describes it. */
 export const raceResultSchema = z.object({
   resultTime: runTimeBox,
   elevation: z

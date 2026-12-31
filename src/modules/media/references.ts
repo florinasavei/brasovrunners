@@ -190,12 +190,12 @@ const referencedSomewhere = sql`(
   -- A picture in a newsletter sent (§550): the letter is in the subscribers' inboxes, which load
   -- it from this address for as long as they keep the message, so a send keeps its pictures.
   OR EXISTS (SELECT 1 FROM ${newsletterSends} WHERE ${names(sql`${newsletterSends.body}::text`)})
-  -- A picture a member put on a race of theirs (§NNN), by id, shown to others or not.
+  -- A picture a member put on a race of theirs (§1176), by id, shown to others or not.
   OR EXISTS (SELECT 1 FROM ${memberRaces} WHERE ${memberRaces.pictureAssetId} = ${mediaAssets.id})
 )`;
 
 /**
- * The file name kept for a picture a member put on a race (§NNN): the same for every one, so nothing of their phone's own name is
+ * The file name kept for a picture a member put on a race (§1176): the same for every one, so nothing of their phone's own name is
  * stored, and the one mark that keeps their pictures, saved on a race or not yet, out of the club's list of pictures and out of every
  * «Din galerie».
  */
@@ -376,7 +376,7 @@ export async function listMediaAssetsForAdmin<T extends Record<string, unknown>>
     })
     .from(mediaAssets)
     .leftJoin(staffUsers, eq(staffUsers.id, mediaAssets.createdByStaffUserId))
-    // A member's own pictures are theirs, not the club's to browse or to put somewhere (§NNN).
+    // A member's own pictures are theirs, not the club's to browse or to put somewhere (§1176).
     .where(ne(mediaAssets.originalFilename, MEMBER_PICTURE_NAME))
     .orderBy(desc(mediaAssets.createdAt), desc(mediaAssets.id));
 
