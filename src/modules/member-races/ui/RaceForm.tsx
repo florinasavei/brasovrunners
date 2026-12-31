@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { saveRaceAction } from "@/app/[locale]/members-area/races/actions";
 import type { Locale } from "@/i18n/routing";
-import { formatRunTime, RUN_TIME_PATTERN } from "@/modules/member-workouts/domain/run-time";
+import RunTimeBoxes from "@/modules/member-workouts/ui/RunTimeBoxes";
 import { STRAVA_LINK_MAX } from "@/modules/member-workouts/fields";
 import { formatPace } from "@/modules/training/domain/workout";
 import DayField from "@/modules/training/ui/DayField";
@@ -92,8 +92,8 @@ export default async function RaceForm({ start, raceId, eventId, result, locale,
               <Typography variant="body2" color="text.secondary">
                 {t("form.resultHelp")}
               </Typography>
+              <RunTimeBoxes name="resultTime" legend={t("form.resultTime")} words={{ hours: t("form.hours"), minutes: t("form.minutes"), seconds: t("form.seconds") }} total={start?.resultSeconds} />
               <Box sx={PAIR_SX}>
-                <RecallField name="resultTime" label={t("form.resultTime")} helperText={t("form.resultTimeHelp")} defaultValue={start?.resultSeconds ? formatRunTime(start.resultSeconds) : ""} slotProps={{ htmlInput: { maxLength: 8, pattern: RUN_TIME_PATTERN, title: t("form.resultTimeHelp") } }} />
                 <RecallField name="pace" label={t("form.pace")} helperText={t("form.paceHelp")} defaultValue={start?.paceSeconds ? formatPace(start.paceSeconds) : ""} slotProps={{ htmlInput: { maxLength: 5, pattern: "[0-9]{1,2}[:.,][0-5][0-9]", title: t("form.paceHelp") } }} />
                 <RecallField name="kind" label={t("form.kind")} helperText={t("form.kindHelp")} defaultValue={start?.kind ?? ""} slotProps={{ htmlInput: { maxLength: RACE_KIND_MAX } }} />
                 <RecallField name="elevation" label={t("form.elevation")} defaultValue={start?.elevationMetres ?? ""} slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 5, pattern: "[0-9]{1,5}" } }} />

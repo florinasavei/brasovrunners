@@ -7,7 +7,7 @@ import type { DayRace } from "@/modules/training/ui/OnTheDay";
 import { plannedMetres } from "@/modules/training/ui/PlanWeek";
 import type { TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
-import { pairRuns } from "./domain/pairs";
+import { pairRuns, type Planned } from "./domain/pairs";
 import type { DaySum } from "./domain/week-sum";
 
 /** A plan somebody is in, with its workouts and what they wrote at them. */
@@ -33,6 +33,10 @@ export type DayEntry = {
 };
 
 const RUNS: ReadonlySet<WorkoutKind> = new Set(["easy", "intervals", "tempo", "long", "race"]);
+
+/** The workouts among them, as a run from elsewhere is told apart by (`pairRuns`): one they say they skipped is nobody's run. */
+export const plannedAmong = (entries: readonly DayEntry[]): Planned[] =>
+  entries.flatMap(({ id, day, title, kind, state, from }) => (from.by === "own" || from.by === "plan" ? [{ id, day, title, runs: RUNS.has(kind) && state !== "skipped" }] : []));
 
 /** Everything between two days, in the order a day shows it: their races, their plans' workouts, their own, then the runs only the watch knows. */
 export function dayEntries({

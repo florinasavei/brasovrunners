@@ -1,7 +1,10 @@
+import { signedDay } from "@/modules/watch/domain/sign";
+
 /**
- * Which run is which workout (§NNN; the owner: «ca să pot să trag automat din Garmin cum s-a făcut antrenamentul»): a run their watch sent
- * stands for the workout planned that day — the one whose title it carries, else the day's only one. Worked out each time a page is drawn
- * and never kept, so a link ended takes with it all that came from the watch. Pure.
+ * Which run is which workout (§1177; the owner: «ca să pot să trag automat din Garmin cum s-a făcut antrenamentul»): a run their watch sent
+ * stands for the workout of the day its sign names (§NNN: «gen nu pot să am ceva correlation ID?»), or else of the day it was run — the one
+ * whose title it carries, else the day's only one. Worked out each time a page is drawn and never kept, so a link ended takes with it all
+ * that came from the watch. Pure.
  */
 export type Planned = { id: string; day: string; title: string; /** Something to run: strength and a rest are no watch's run. */ runs: boolean };
 export type Measured = { id: string; day: string; name: string | null };
@@ -17,7 +20,12 @@ const plain = (text: string) =>
 /** By workout, the run that did it. A day with two runs and two workouts pairs only those told apart by name. */
 export function pairRuns(workouts: readonly Planned[], measured: readonly Measured[]): Map<string, string> {
   const pairs = new Map<string, string>();
-  for (const [day, runs] of Map.groupBy(measured, (run) => run.day)) {
+  // A sign whose workout is gone says nothing: the run is then its own day's, as one with no sign.
+  const dayOf = ({ day, name }: Measured) => {
+    const signed = signedDay(name);
+    return workouts.some((workout) => workout.runs && workout.day === signed) ? (signed as string) : day;
+  };
+  for (const [day, runs] of Map.groupBy(measured, dayOf)) {
     const free = new Map(runs.map((run) => [run.id, ` ${plain(run.name ?? "")} `]));
     let open = workouts.filter((workout) => workout.day === day && workout.runs);
     // The longest title first: «Tempo» is also in the name of «Tempo lung».

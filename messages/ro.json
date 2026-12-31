@@ -17730,7 +17730,9 @@
       "result": "Cum a fost",
       "resultHelp": "Totul e opțional. Apare pe profilul tău, dacă bifezi cursa mai jos.",
       "resultTime": "Timp",
-      "resultTimeHelp": "Ore:minute:secunde, de exemplu 1:52:30 sau 24:10",
+      "hours": "Ore",
+      "minutes": "Minute",
+      "seconds": "Secunde",
       "elevation": "Elevație (m)",
       "kind": "Tipul",
       "kindHelp": "De exemplu: semimaraton, asfalt",
@@ -17996,7 +17998,9 @@
       "watchUnticked": "Nu am legat nimic: la Garmin erau scoase amândouă bifele. Lasă-le puse și încearcă din nou.",
       "watchTerms": "Bifează că ești de acord cu condițiile.",
       "watchFailed": "Nu am reușit să legăm contul Garmin. Încearcă din nou.",
-      "runRemoved": "Am scos alergarea."
+      "runRemoved": "Am scos alergarea.",
+      "watchSent": "Antrenamentul e în Garmin Connect. Pe ceas ajunge după ce îl sincronizezi cu telefonul.",
+      "watchLater": "Garmin nu a răspuns acum. Pleacă singur în cel mult o oră."
     },
     "notOpen": "Membrii nu văd încă planurile: întâi clubul aprobă nota de confidențialitate care le descrie. Tu le poți pregăti.",
     "myPlans": "Planurile mele",
@@ -18119,7 +18123,20 @@
       "freeDay": "Nimic pus în ziua asta.",
       "add": "Adaugă",
       "legend": "Ce înseamnă culorile",
-      "byWatch": "de pe ceas"
+      "byWatch": "de pe ceas",
+      "dayBefore": "Ziua dinainte",
+      "dayAfter": "Ziua următoare"
+    },
+    "views": {
+      "label": "Cum vezi antrenamentele",
+      "month": "Lună",
+      "week": "Săptămână",
+      "day": "Zi"
+    },
+    "time": {
+      "hours": "Ore",
+      "minutes": "Minute",
+      "seconds": "Secunde"
     },
     "state": {
       "done": "Făcut",
@@ -18132,7 +18149,7 @@
       "title": "Săptămâna mea",
       "onlyYou": "Ce adaugi tu vezi doar tu.",
       "add": "Adaugă un antrenament",
-      "back": "Înapoi la săptămâna mea",
+      "back": "Înapoi la antrenamente",
       "state": "E făcut?",
       "states": {
         "ahead": "Îl am de făcut",
@@ -18142,7 +18159,6 @@
       },
       "name": "Titlu (opțional)",
       "time": "Timp (opțional)",
-      "timeHelp": "Minute sau ore:minute, de exemplu 55 sau 1:45.",
       "steps": "Pașii (opțional)",
       "noteHelp": "Îl vezi doar tu. Dacă scrii despre sănătatea ta, salvând îți dai acordul să păstrăm rândul până îl ștergi.",
       "delete": "Șterge antrenamentul",
@@ -18196,7 +18212,12 @@
       "link": "Leagă contul Garmin",
       "linking": "Te ducem la Garmin…",
       "ahead": "Ai {count, plural, one {# alergare} few {# alergări} other {# de alergări}} în calendarul tău din Garmin Connect pentru următoarele 14 zile.",
-      "sync": "Le recunoști după [{short}] din titlu. Pe ceas apar după ce îl sincronizezi cu telefonul.",
+      "sync": "Titlul lor începe cu clubul și ziua, de exemplu {sign}. Pe ceas apar după ce îl sincronizezi cu telefonul.",
+      "there": "E în Garmin Connect",
+      "send": "Trimite în Garmin Connect",
+      "sendAgain": "Trimite din nou",
+      "sending": "Îl trimitem…",
+      "soon": "Pleacă singur în Garmin Connect cu {count, plural, one {# zi} few {# zile} other {# de zile}} înainte.",
       "calendar": "Deschide calendarul din Garmin Connect",
       "fromYou": "Pus de tine în zona membrilor {club}. Îl schimbi acolo și se schimbă singur și aici: {link}",
       "fromPlan": "Din planul tău de antrenament din zona membrilor {club}. Îl vezi acolo: {link}",

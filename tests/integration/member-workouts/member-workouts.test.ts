@@ -239,6 +239,44 @@ describe("a member's own workouts (§1171)", () => {
     expect(read).not.toMatch(/Tâmpa, seara|Crosul Exemplu/);
   });
 
+  it("looked at by the week or by the day, each day whole, and a press comes back to the same view (§NNN)", async () => {
+    await approve(true);
+    const { planId, workoutId } = await planOfAna();
+    await addOwnWorkout(db, ana, typed({ title: "Tâmpa, seara" }), kept);
+    const [{ id }] = await db.select().from(memberWorkouts);
+
+    const month = await page();
+    expect(month).toMatch(/data-testid="training-views"[\s\S]*aria-current="page"[^>]*>[\s\S]*?Lună[\s\S]*href="\/ro\/zona-membri\/antrenamente\?view=week"[\s\S]*Săptămână[\s\S]*\?view=day"[\s\S]*Zi/);
+    // The week by itself: no month beside it, its seven days with all they hold, and the weeks either side.
+    const week = await page({ view: "week", day: monday });
+    expect(week).not.toMatch(/data-testid="my-(?:calendar|day)"/);
+    const days = week.split('data-testid="my-week-day"').slice(1);
+    expect(days).toHaveLength(7);
+    expect(days[0]).toMatch(/data-testid="training-workout"[\s\S]*Tâmpa, seara[\s\S]*8,2 km · 45 min · 5:29\/km · Ușor/);
+    expect(days[1]).toMatch(/data-testid="training-workout"[\s\S]*Alergare lungă/);
+    expect(week).toMatch(/data-testid="my-week-total"[^>]*>8,2 km din 20 km</);
+    expect(week).toContain(`view=week&amp;day=${addDays(monday, -7)}`);
+    expect(week).toContain(`view=week&amp;day=${addDays(monday, 7)}`);
+    // The day by itself, with the days either side.
+    const day = await page({ view: "day", day: addDays(monday, 1) });
+    expect(day).not.toMatch(/data-testid="my-(?:calendar|week)"/);
+    expect(section(day, "my-day")).toMatch(/Alergare lungă/);
+    expect(day).not.toContain("Tâmpa, seara");
+    expect(day).toMatch(new RegExp(`view=day(?:&amp;day=${monday})?"`));
+    // What is no view is the month.
+    for (const view of ["year", ["week", "day"]]) expect(await page({ view })).toContain('data-testid="my-calendar"');
+
+    // Every way in and out of a card keeps the view.
+    expect(days[0]).toContain(`id=${id}&amp;view=week`);
+    expect(week).toMatch(/<input type="hidden" name="view" value="week"/);
+    const log = { planId, workoutId, week: 0, outcome: "done", km: "12", effort: "", note: "", mine: monday, view: "week" };
+    expect(await sentTo(writeLogAction(formOf(log)))).toBe(`/ro/zona-membri/antrenamente?training=logged&view=week&day=${monday}#workout-${workoutId}`);
+    expect(await sentTo(logOwnWorkoutAction(formOf({ workoutId: id, mine: monday, view: "week", outcome: "done", km: "9", time: "", timeMinutes: "50", timeSeconds: "30" })))).toContain(`&view=week&day=${monday}`);
+    expect((await db.select().from(memberWorkouts))[0]).toMatchObject({ metres: 9000, seconds: 3030 });
+    expect(await sentTo(saveOwnWorkoutAction(null, formOf({ workoutId: id, view: "week", ...typed({ title: "Tâmpa, seara", time: "1", timeMinutes: "5", timeSeconds: "" }) })))).toContain(`training=workoutSaved&view=week&day=${monday}`);
+    expect((await db.select().from(memberWorkouts))[0]).toMatchObject({ seconds: 3900 });
+  });
+
   it("a press on the plan's workout from a day comes back to that day", async () => {
     await approve(true);
     const { planId, workoutId } = await planOfAna();

@@ -4,7 +4,6 @@ import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { capitalizeFirst, intlLocale } from "@/i18n/dates";
-import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { type CalendarDay, monthGrid, monthParam, shiftMonth, type YearMonth } from "@/modules/events/domain/calendar";
 import CalendarStepLink from "@/modules/events/ui/CalendarStepLink";
@@ -16,10 +15,7 @@ import type { WatchRunRow } from "@/modules/watch/repository";
 import { softCard } from "@/theme/surfaces";
 import { sumOfDays } from "../domain/week-sum";
 import type { DayEntry, EntryState } from "../entries";
-
-/** A day's own address: the page with that day open under the calendar. Today's is the page itself. */
-export const dayHref = (day: string, today: string, locale: Locale): string =>
-  getPathname({ locale, href: day === today ? "/members-area/training" : { pathname: "/members-area/training", query: { day } } });
+import { dayHref } from "../views";
 
 /** The month beside: the day it opens on is today when today is in it, else its first. */
 function besides(month: YearMonth, by: number, today: string): string {

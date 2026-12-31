@@ -14,6 +14,9 @@ import SubmitButton from "@/shared/ui/SubmitButton";
 import type { StravaRuns } from "../service";
 import ViewOnStrava from "./ViewOnStrava";
 
+/** How many of what Strava gives stand on the card; a workout finds its own among all (`StravaOnDay`, §NNN). */
+const RUNS_SHOWN = 5;
+
 /**
  * «Alergările tale din Strava» (§1172): the way to link one's own account, then the latest runs, as Strava gives them now. What
  * Strava's policy asks is said before the button — what is read, how, how it ends — and each run leads back to it by its own words.
@@ -76,7 +79,7 @@ function Linked({ found, unlink, locale, t }: { found: Extract<StravaRuns, { sta
         </Typography>
       ) : (
         <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0 }}>
-          {found.runs.map((run) => (
+          {found.runs.slice(0, RUNS_SHOWN).map((run) => (
             <RunRow key={run.url} run={run} locale={locale} t={t} />
           ))}
         </Box>

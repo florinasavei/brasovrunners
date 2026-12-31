@@ -5,6 +5,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
+import { askedView, type TrainingView, viewQuery } from "@/modules/member-workouts/views";
 import { canCoach, canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount, teamAgreementOwedFor } from "@/modules/staff-identity/session";
 import { isDay } from "@/modules/training/domain/week";
@@ -59,11 +60,11 @@ async function coachOrNothing(locale: Locale) {
   return account;
 }
 
-type Screen = { at: "plan"; planId: string; week?: number; anchor?: string } | { at: "plans"; day?: string; anchor?: string } | { at: "coachPlan"; planId: string; week?: number; anchor?: string } | { at: "coach" };
+type Screen = { at: "plan"; planId: string; week?: number; anchor?: string } | { at: "plans"; day?: string; view?: TrainingView; anchor?: string } | { at: "coachPlan"; planId: string; week?: number; anchor?: string } | { at: "coach" };
 
 function back(locale: Locale, screen: Screen, outcome: TrainingOutcome): never {
-  // A plan's page counts its weeks; «Antrenamente» is named by the day (§NNN).
-  const place = "day" in screen && screen.day ? { day: screen.day } : "week" in screen && screen.week !== undefined && screen.week >= 0 ? { week: String(screen.week + 1) } : {};
+  // A plan's page counts its weeks; «Antrenamente» is named by the day (§1177) and how it is looked at (§NNN).
+  const place = "day" in screen && screen.day ? { ...viewQuery(screen.view ?? "month"), day: screen.day } : "week" in screen && screen.week !== undefined && screen.week >= 0 ? { week: String(screen.week + 1) } : {};
   const query = { training: outcome, ...place };
   const path =
     screen.at === "plans"
@@ -130,7 +131,7 @@ export async function writeLogAction(form: FormData): Promise<void> {
     outcome = refusalOf(error, "gone");
   }
   const anchor = `workout-${workoutId}`;
-  back(locale, isDay(day) ? { at: "plans", day, anchor } : { at: "plan", planId: text(form, "planId"), week: weekOf(form), anchor }, outcome);
+  back(locale, isDay(day) ? { at: "plans", day, view: askedView(form.get("view")), anchor } : { at: "plan", planId: text(form, "planId"), week: weekOf(form), anchor }, outcome);
 }
 
 // --- The coach -------------------------------------------------------------------------------------------------------------

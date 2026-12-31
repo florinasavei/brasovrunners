@@ -23,8 +23,8 @@ const DAY_MS = 86_400_000;
 const SOON_MS = 10 * 60_000;
 /** Longer than one person's workouts may take to go (`AT_WORK_MS`) and the last request to answer. */
 const HELD_MS = 120_000;
-/** How long one round of sending may last: the job's caller waits for it, a page's reader does not. */
-export const AT_WORK_MS = { job: 10_000, press: 60_000 } as const;
+/** How long one round of sending may last: the job's caller waits for it, a page's reader does not — but at `waited`, the press that asks for it. */
+export const AT_WORK_MS = { job: 10_000, press: 60_000, waited: 12_000 } as const;
 export const KEYS_CHANGED_EVERY_DAYS = 7;
 
 type Link = { id: string; personId: string; sealedKeys: string; connectedAt: Date; checkedAt: Date };
@@ -221,12 +221,15 @@ async function settle<T extends Record<string, unknown>>(db: Db<T>, watch: Watch
     if (forget.length > 0) await drop(forget.map(({ id }) => id));
     if (!keys.grants.workouts) return true;
     const { access } = keys;
-    for (const { id, workoutRef, scheduleRef } of takeBack)
+    // One that would not go must not be sent beside itself.
+    const kept = new Set(takeBack.map(({ source }) => source));
+    for (const { id, source, workoutRef, scheduleRef } of takeBack)
       await unlessRefused(async () => {
         await watch.takeBack(access, { workoutRef, scheduleRef });
         await drop([id]);
+        kept.delete(source);
       });
-    for (const { source, workout } of send) {
+    for (const { source, workout } of send.filter((one) => !kept.has(one.source))) {
       if (Date.now() > until) break;
       await unlessRefused(async () => {
         const sent = await watch.send(access, workout);
@@ -263,8 +266,8 @@ async function lapse<T extends Record<string, unknown>>(db: Db<T>, linkId: strin
   await db.update(memberConnections).set({ sealedKeys: "" }).where(eq(memberConnections.id, linkId));
 }
 
-/** `ahead`: how many of the coming workouts the watch's calendar has; `onTheWay`: how many are still to go. */
-export type WatchLink = { state: "none" } | { state: "lapsed" } | { state: "linked"; grants: WatchGrants; ahead: number; onTheWay: number };
+/** The coming workouts by their `source`: `there`, the ones the watch's calendar has as they are now; `onTheWay`, the ones still to go. */
+export type WatchLink = { state: "none" } | { state: "lapsed" } | { state: "linked"; grants: WatchGrants; there: string[]; onTheWay: string[] };
 
 export async function readWatchLink<T extends Record<string, unknown>>(db: Db<T>, personId: string, now: Date): Promise<WatchLink> {
   const [link] = await db.select(linkColumns).from(memberConnections).where(watchLinkOf(personId));
@@ -274,7 +277,26 @@ export async function readWatchLink<T extends Record<string, unknown>>(db: Db<T>
   const today = dayKey(now, CLUB_TIME_ZONE);
   const [there, found] = await Promise.all([listWorkoutsThere(db, [link.id]), differencesOf(db, [link], today)]);
   const { send, takeBack, forget } = found.get(link.id) as Differences;
-  return { state: "linked", grants: keys.grants, ahead: (there.get(link.id)?.length ?? 0) - takeBack.length - forget.length, onTheWay: send.length };
+  const leaving = new Set([...takeBack, ...forget].map(({ id }) => id));
+  return { state: "linked", grants: keys.grants, there: (there.get(link.id) ?? []).filter(({ id }) => !leaving.has(id)).map(({ source }) => source), onTheWay: send.map(({ source }) => source) };
+}
+
+/**
+ * Their press on one workout (§NNN; the owner: «vreau un buton de sync să trimit în garmin connect»). Workouts go by themselves after every
+ * save; this one goes while its person waits, and goes once more when it was sent before, for they may have deleted it over there.
+ * `later`: the maker did not answer in time, and the job sends it.
+ */
+export async function sendToWatch<T extends Record<string, unknown>>(db: Db<T>, watch: WatchAdapter | null, personId: string, source: string, now: Date): Promise<"sent" | "later"> {
+  const before = await readWatchLink(db, personId, now);
+  if (!watch || before.state !== "linked" || !before.grants.workouts || ![...before.there, ...before.onTheWay].includes(source)) throw new DomainError("NOT_FOUND", "no such workout to send");
+  // A digest of nothing: what is there no longer reads as ours does, so it is taken back and sent anew.
+  await db
+    .update(memberWatchWorkouts)
+    .set({ fingerprint: "" })
+    .where(and(eq(memberWatchWorkouts.source, source), inArray(memberWatchWorkouts.connectionId, db.select({ id: memberConnections.id }).from(memberConnections).where(watchLinkOf(personId)))));
+  await syncWatches(db, watch, now, { personId, forMs: AT_WORK_MS.waited });
+  const after = await readWatchLink(db, personId, now);
+  return after.state === "linked" && after.there.includes(source) ? "sent" : "later";
 }
 
 /** Out of the week and the record alone: the person's own copy at the maker stays theirs. */

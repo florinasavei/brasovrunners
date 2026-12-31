@@ -13,7 +13,9 @@ async function noSidewaysScroll(page: Page) {
 }
 
 test("§1176 a member's own page: a past race with its picture, opened by whom they choose", async ({ page, browser }) => {
-  const race = `Cursa profilului ${test.info().project.name}-${Date.now().toString(36)}`;
+  const run = `${test.info().project.name}-${Date.now().toString(36)}`;
+  // Two runs write as the same member at once, so each has a best of its own: of two in the same words the page shows one.
+  const [race, best] = [`Cursa profilului ${run}`, `PB ${run}`];
   await page.goto("/ro/autentificare?to=members");
   await page.getByRole("button", { name: /Dev Member/ }).click();
   await expect(page).toHaveURL(/\/ro\/zona-membri$/, { timeout: 30_000 });
@@ -24,10 +26,10 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   const form = page.getByTestId("race-form");
   await form.getByLabel("Numele cursei").fill(race);
   await form.getByLabel("Ziua").fill("02.05.2026");
-  await form.getByLabel("Timp", { exact: true }).fill("1:52:30");
+  for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await form.getByLabel(box, { exact: true }).fill(value);
   await form.getByLabel("Elevație (m)").fill("412");
   await form.getByLabel("Ritm (min/km)").fill("5:20");
-  await form.getByLabel("Record personal").fill("PB la semimaraton");
+  await form.getByLabel("Record personal").fill(best);
   await form.getByLabel("Link de Strava").fill("https://www.strava.com/activities/1234567890?utm=x");
   await form.getByLabel("Linkul paginii cursei").fill("https://example.test/cursa");
   const photo = await sharp({ create: { width: 1080, height: 1350, channels: 3, background: "#2255ee" } }).jpeg().toBuffer();
@@ -59,7 +61,7 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   expect((await visitor.goto(address))?.status()).toBe(200);
   await expect(visitor.getByRole("heading", { level: 1, name: "Dev Member" })).toBeVisible();
   const card = visitor.getByTestId("profile-race").filter({ hasText: race });
-  for (const fact of ["2 mai 2026", "1:52:30", "412 m elevație", "5:20/km", "PB la semimaraton"]) await expect(card).toContainText(fact);
+  for (const fact of ["2 mai 2026", "1:52:30", "412 m elevație", "5:20/km", best]) await expect(card).toContainText(fact);
   await expect(card.getByRole("link", { name: `Pagina cursei ${race}` })).toHaveAttribute("href", "https://example.test/cursa");
   await expect(card.getByRole("link", { name: `View on Strava: ${race}` })).toHaveAttribute("href", "https://www.strava.com/activities/1234567890");
   // What the races come to, and the best they named, a press away from its race.
@@ -115,7 +117,7 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   await page.getByTestId("profile-race").filter({ hasText: race }).getByRole("link", { name: `Schimbă ${race}` }).click();
   await expect(page).toHaveURL(/\/ro\/zona-membri\/curse\?edit=/);
   await hydrated(page);
-  await expect(page.getByTestId("race-form").getByLabel("Timp", { exact: true })).toHaveValue("1:52:30");
+  for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await expect(page.getByTestId("race-form").getByLabel(box, { exact: true })).toHaveValue(value);
   await page.getByRole("button", { name: "Șterge cursa" }).click();
   await expect(page.getByTestId("race-outcome")).toHaveText(/Am șters cursa/);
   await page.goto(address);

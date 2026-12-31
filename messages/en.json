@@ -17730,7 +17730,9 @@
       "result": "How it went",
       "resultHelp": "All of it is optional. It shows on your profile if you tick the race below.",
       "resultTime": "Time",
-      "resultTimeHelp": "Hours:minutes:seconds, for example 1:52:30 or 24:10",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "seconds": "Seconds",
       "elevation": "Elevation (m)",
       "kind": "Kind",
       "kindHelp": "For example: half marathon, road",
@@ -17996,7 +17998,9 @@
       "watchUnticked": "Nothing was linked: both boxes were unticked at Garmin. Leave them ticked and try again.",
       "watchTerms": "Tick that you agree to the conditions.",
       "watchFailed": "We could not link your Garmin account. Try again.",
-      "runRemoved": "The run is taken out."
+      "runRemoved": "The run is taken out.",
+      "watchSent": "The workout is in Garmin Connect. It reaches the watch once you sync it with your phone.",
+      "watchLater": "Garmin did not answer now. It goes by itself within the hour."
     },
     "notOpen": "Members do not see the plans yet: the club first approves the privacy notice that describes them. You can prepare them.",
     "myPlans": "My plans",
@@ -18119,7 +18123,20 @@
       "freeDay": "Nothing on this day.",
       "add": "Add",
       "legend": "What the colours mean",
-      "byWatch": "from the watch"
+      "byWatch": "from the watch",
+      "dayBefore": "The day before",
+      "dayAfter": "The next day"
+    },
+    "views": {
+      "label": "How you see your training",
+      "month": "Month",
+      "week": "Week",
+      "day": "Day"
+    },
+    "time": {
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "seconds": "Seconds"
     },
     "state": {
       "done": "Done",
@@ -18132,7 +18149,7 @@
       "title": "My week",
       "onlyYou": "What you add here, only you see.",
       "add": "Add a workout",
-      "back": "Back to my week",
+      "back": "Back to my training",
       "state": "Done yet?",
       "states": {
         "ahead": "Still to do",
@@ -18142,7 +18159,6 @@
       },
       "name": "Title (optional)",
       "time": "Time (optional)",
-      "timeHelp": "Minutes or hours:minutes, for example 55 or 1:45.",
       "steps": "Steps (optional)",
       "noteHelp": "Only you see it. If you write about your health, by saving it you agree that we keep the line until you delete it.",
       "delete": "Delete the workout",
@@ -18196,7 +18212,12 @@
       "link": "Link my Garmin account",
       "linking": "Taking you to Garmin…",
       "ahead": "You have {count, plural, one {# run} other {# runs}} in your Garmin Connect calendar for the next 14 days.",
-      "sync": "They carry [{short}] in their title. They show on the watch once you sync it with your phone.",
+      "sync": "Their title begins with the club and the day, for example {sign}. They show on the watch once you sync it with your phone.",
+      "there": "In Garmin Connect",
+      "send": "Send to Garmin Connect",
+      "sendAgain": "Send again",
+      "sending": "Sending…",
+      "soon": "It goes to Garmin Connect by itself {count, plural, one {# day} other {# days}} ahead.",
       "calendar": "Open the calendar in Garmin Connect",
       "fromYou": "Added by you in the {club} members' zone. Change it there and it changes here by itself: {link}",
       "fromPlan": "From your training plan in the {club} members' zone. See it there: {link}",

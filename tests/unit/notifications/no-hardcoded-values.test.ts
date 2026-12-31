@@ -364,8 +364,6 @@ describe("§887 the club's short mark, card example, safety form, slug, bucket a
         // «Aleargă cu BVR», under the name on a member's page (§NNN)
         "RunnerProfile.runsWith",
         "RunnerProfile.now.members",
-        // «[BVR]» before every workout sent to a watch (§NNN), said on its card
-        "Training.watch.sync",
       ].sort(),
     );
     expect(asking("idExample")).toEqual(
