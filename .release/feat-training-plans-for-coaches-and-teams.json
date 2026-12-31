@@ -2,7 +2,7 @@
   "branch": "feat/training-plans-for-coaches-and-teams",
   "decisionsTitle": "Every coach reads and copies every training plan, a draft too; what the people in it write stays with their own coach (amending §1162)",
   "decisionsSection": "**The owner, on 2026-12-31:** «Si polanurile de antrenament trebuie sa poata fi vazute de orice antrenor».\n\nUntil now a coach's page of plans held their own, and another coach's plan could be copied only once it was shown to the members, by whoever knew its address.\n\n**Decision, one coach's plans are the other coaches' to read.** Under «Planurile mele» stand «Planurile celorlalți antrenori», drafts too, each with its coach's name, its weeks, how many people are in it and whether the members see it. «Vezi» opens the plan's page to read: the description, the weeks and every workout with its steps. Nothing on it can be pressed but «Copiază planul», which makes a draft of the reader's own; a draft can be copied as well.\n\n**Decision, what does not change.** Only its own coach changes a plan, shows it, hides it, deletes it or opens one of its workouts. Who is in a plan and what they write is read by that coach alone, as each person agreed when they joined (§1167), and the page says so by the coach's name. A plan left without a coach is still among every coach's own plans, to be taken over.\n\n**Refused.** Several coaches on one plan: a member's yes is given to one named person, and a second reader would need every member to agree again.",
-  "changelogLine": "Members' zone, «Antrenor»: every coach sees the other coaches' plans, drafts too, reads their weeks and copies them; only a plan's own coach changes it and reads what its people write (§NNN).",
+  "changelogLine": "- **Every coach sees every training plan** — «Antrenor» lists the other coaches' plans under one's own, drafts too: their weeks and workouts to read, and «Copiază planul» for one's own group. Only a plan's own coach changes it, and only that coach reads who is in it and what they write. §NNN.",
   "specsCriteria": [
     {
       "requirement": "BR-REQ-060-01",
@@ -10,5 +10,5 @@
     }
   ],
   "docsNotes": "",
-  "batchLine": "Every coach reads and copies every training plan; its people's words stay with its own coach (§NNN)"
+  "batchLine": "every coach reads and copies every training plan, drafts too; who is in one and what they write stays with its own coach"
 }
