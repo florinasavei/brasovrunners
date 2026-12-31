@@ -17471,7 +17471,7 @@
       "codes": "Codes",
       "shop": "Shop",
       "runs": "Runs",
-      "training": "Plans",
+      "training": "Training",
       "races": "Races",
       "coach": "Coach"
     },
@@ -17767,6 +17767,11 @@
   },
   "Training": {
     "title": "Training",
+    "dayBox": {
+      "placeholder": "DD.MM.YYYY",
+      "unreadable": "Type the date as day, month, year: 04.01.2027.",
+      "picker": "Pick the date from a calendar"
+    },
     "coach": "The coach",
     "saving": "Saving…",
     "empty": "No training plan yet.",

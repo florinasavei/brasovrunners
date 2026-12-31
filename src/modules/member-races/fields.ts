@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isDay } from "@/modules/training/domain/week";
+import { dayBox } from "@/modules/training/fields";
 import { parseGoalTime } from "./domain/races";
 
 /** What a member types for a race (§1162). The page's boxes ask the same of the browser; this is what decides. */
@@ -52,7 +52,7 @@ export const clubRaceFieldsSchema = z.object(goalAndTicks);
 export const raceFieldsSchema = z.object({
   ...goalAndTicks,
   name: oneLine(RACE_NAME_MAX).pipe(z.string().min(1)),
-  raceOn: z.string().trim().refine(isDay, "not a day"),
+  raceOn: dayBox,
   place: optional(RACE_PLACE_MAX),
   km: z
     .string()

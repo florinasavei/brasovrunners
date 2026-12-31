@@ -131,7 +131,7 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
         <input type="hidden" name="workoutId" value={existing?.id ?? ""} />
         <Box sx={{ display: "grid", gap: 2, mb: 2 }}>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
-            <RecallField select name="kind" label={t("workout.kind")} defaultValue={start?.kind ?? "easy"} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ flex: "1 1 180px", maxWidth: 260 }}>
+            <RecallField select name="kind" label={t("workout.kind")} defaultValue={start?.kind ?? "easy"} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ flex: "1 1 180px", maxWidth: { sm: 260 } }}>
               {WORKOUT_KINDS.map((kind) => (
                 <option key={kind} value={kind}>
                   {t(`kind.${kind}`)}
@@ -139,7 +139,7 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
               ))}
             </RecallField>
             {plan && (
-              <RecallField select name="day" label={t("workout.day")} defaultValue={String(day)} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ flex: "1 1 220px", maxWidth: 340 }}>
+              <RecallField select name="day" label={t("workout.day")} defaultValue={String(day)} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ flex: "1 1 220px", maxWidth: { sm: 340 } }}>
                 {Array.from({ length: plan.weeks * 7 }, (_, value) => (
                   <option key={value} value={value}>
                     {dayName(addDays(plan.startsOn, value), locale)}
@@ -163,8 +163,8 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
             <RecallField name="noteEn" label={t("workout.noteEn")} multiline minRows={2} fullWidth defaultValue={start?.noteEn ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_NOTE_MAX, lang: "en" } }} />
           </Box>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
-            <RecallField name="plannedKm" label={t("workout.plannedKm")} helperText={reckoned ? t("workout.reckoned", { total: reckoned }) : t("workout.plannedHelp")} defaultValue={start?.plannedMetres ? String(start.plannedMetres / 1000).replace(".", locale === "ro" ? "," : ".") : ""} slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7 } }} sx={{ flex: "1 1 200px", maxWidth: 300 }} />
-            <RecallField name="plannedMinutes" label={t("workout.plannedMinutes")} defaultValue={start?.plannedSeconds ? String(Math.round(start.plannedSeconds / 60)) : ""} slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 4 } }} sx={{ flex: "1 1 160px", maxWidth: 220 }} />
+            <RecallField name="plannedKm" label={t("workout.plannedKm")} helperText={reckoned ? t("workout.reckoned", { total: reckoned }) : t("workout.plannedHelp")} defaultValue={start?.plannedMetres ? String(start.plannedMetres / 1000).replace(".", locale === "ro" ? "," : ".") : ""} slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7 } }} sx={{ flex: "1 1 200px", maxWidth: { sm: 300 } }} />
+            <RecallField name="plannedMinutes" label={t("workout.plannedMinutes")} defaultValue={start?.plannedSeconds ? String(Math.round(start.plannedSeconds / 60)) : ""} slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 4 } }} sx={{ flex: "1 1 160px", maxWidth: { sm: 220 } }} />
           </Box>
           {(runs.length > 0 || keptRun) && (
             <RecallField select name="eventId" label={t("workout.run")} helperText={t("workout.runHelp")} defaultValue={existing?.eventId ?? ""} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ maxWidth: 480 }}>

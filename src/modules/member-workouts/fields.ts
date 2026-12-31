@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { fewLines } from "@/modules/content/shop/fields";
-import { isDay } from "@/modules/training/domain/week";
-import { effortBox, kilometres, LOG_NOTE_MAX, LOG_OUTCOMES, stepsBox, WORKOUT_KINDS, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
+import { dayBox, effortBox, kilometres, LOG_NOTE_MAX, LOG_OUTCOMES, stepsBox, WORKOUT_KINDS, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
 import { parseRunTime } from "./domain/run-time";
 
 /** What a member types for a workout of their own (§1171). The page's boxes ask the same of the browser; this is what decides. */
@@ -29,7 +28,7 @@ const facts = { km: kilometres(300_000), time, effort: effortBox, note: fewLines
 
 export const ownWorkoutFieldsSchema = z.object({
   ...facts,
-  day: z.string().trim().refine(isDay, "not a day"),
+  day: dayBox,
   kind: z.enum(WORKOUT_KINDS),
   /** Empty is the kind's own word. */
   title: z

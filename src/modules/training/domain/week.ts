@@ -13,6 +13,10 @@ export function isDay(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(asUtc(value)) && new Date(asUtc(value)).toISOString().startsWith(value);
 }
 
+/** The days a box takes (§1174): a year typed as «0027» is a slip, not a day. */
+export const FIRST_DAY = "2000-01-01";
+export const LAST_DAY = "2099-12-31";
+
 export function addDays(day: string, count: number): string {
   return new Date(asUtc(day) + count * DAY_MS).toISOString().slice(0, 10);
 }

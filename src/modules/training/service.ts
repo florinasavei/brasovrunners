@@ -9,8 +9,7 @@ import { canCoach, canOpenMembersZone, type StaffActor } from "@/modules/staff-i
 import { findStaffUserById, lockStaffUserRole } from "@/modules/staff-identity/repository";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
-import { isDay, mondayOf } from "./domain/week";
-import { logFieldsSchema, planFieldsSchema, replyFieldsSchema, workoutFieldsSchema } from "./fields";
+import { copyFieldsSchema, logFieldsSchema, planFieldsSchema, replyFieldsSchema, workoutFieldsSchema } from "./fields";
 import { countActiveMembers } from "./repository";
 
 /**
@@ -130,7 +129,7 @@ export async function deletePlan<T extends Record<string, unknown>>(db: Db<T>, a
 /** «Copiază planul»: the same workouts for the next group, from another Monday, as a draft of this coach's. Any coach's plan may be copied. */
 export async function copyPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, startsOn: string, now: Date): Promise<string> {
   assertCoach(actor);
-  if (!isDay(startsOn)) throw new DomainError("VALIDATION_ERROR", "not a day", ["startsOn"]);
+  const from = parseOrThrow(copyFieldsSchema, { startsOn });
   if (!isUuid(planId)) throw new DomainError("NOT_FOUND", "no such plan");
   return db.transaction(async (tx) => {
     await holdCoach(tx, actor);
@@ -139,7 +138,7 @@ export async function copyPlan<T extends Record<string, unknown>>(db: Db<T>, act
     const { titleRo, titleEn, descriptionRo, descriptionEn, weeks } = plan;
     const [copy] = await tx
       .insert(trainingPlans)
-      .values({ titleRo, titleEn, descriptionRo, descriptionEn, weeks, startsOn: mondayOf(startsOn), coachStaffUserId: actor.id, createdAt: now, updatedAt: now })
+      .values({ titleRo, titleEn, descriptionRo, descriptionEn, weeks, ...from, coachStaffUserId: actor.id, createdAt: now, updatedAt: now })
       .returning({ id: trainingPlans.id });
     const workouts = await tx.select().from(trainingWorkouts).where(eq(trainingWorkouts.planId, plan.id));
     if (workouts.length > 0) await tx.insert(trainingWorkouts).values(workouts.map((workout) => copyOf(workout, { planId: copy.id, day: workout.day }, actor, now)));

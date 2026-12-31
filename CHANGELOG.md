@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.32-2026-12-31
+
+- **Dates in the members' zone are typed day first** — «04.01.2027» with «Luni, 4 ianuarie 2027» under it, in a workout of one's own, a race, a plan and its copy, where a browser in English showed «01/04/2027»; on a phone the training tab says «Antrenamente». §1174.
 ## BR-V6.31-2026-12-31
 
 - **«Antrenor» on a Superadministrator's own row of «Echipa»** — they tick it for themselves, asked first; every other permission on one's own row stays somebody else's to give. §1173.

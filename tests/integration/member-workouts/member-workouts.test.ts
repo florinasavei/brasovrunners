@@ -239,13 +239,14 @@ describe("a member's own workouts (§1171)", () => {
     // Tomorrow's is still to be done, so that is what the first question already answers.
     expect(fresh).toMatch(/<input[^>]*checked=""[^>]*value="ahead"|<input[^>]*value="ahead"[^>]*checked=""/);
     expect(fresh).not.toContain('value="skipped"');
-    expect(await formPage({ day: "2026-02-30" })).toContain(`value="${today}"`);
+    // The day is typed day first, whatever the browser speaks (§1174); one that never was is today.
+    expect(await formPage({ day: "2026-02-30" })).toContain(`value="${today.split("-").reverse().join(".")}"`);
 
-    const refusedPress = await saveOwnWorkoutAction(null, formOf({ workoutId: "", ...typed({ km: "8,2", time: "1:5" }) }));
-    expect(refusedPress).toMatchObject({ error: "VALIDATION_ERROR", fields: ["time"], values: { km: ["8,2"], time: ["1:5"] } });
+    const refusedPress = await saveOwnWorkoutAction(null, formOf({ workoutId: "", ...typed({ day: "31.02.2026", km: "8,2", time: "1:5" }) }));
+    expect(refusedPress).toMatchObject({ error: "VALIDATION_ERROR", fields: ["time", "day"], values: { day: ["31.02.2026"], km: ["8,2"], time: ["1:5"] } });
     expect(await db.select().from(memberWorkouts)).toEqual([]);
 
-    const landed = await sentTo(saveOwnWorkoutAction(null, formOf({ workoutId: "", ...typed({ day: "2026-05-06" }) })));
+    const landed = await sentTo(saveOwnWorkoutAction(null, formOf({ workoutId: "", ...typed({ day: "06.05.2026" }) })));
     const [saved] = await db.select().from(memberWorkouts);
     expect(landed).toBe(`/ro/zona-membri/antrenamente?training=workoutSaved&week=2026-05-04#workout-${saved.id}`);
     const editing = await formPage({ id: saved.id });

@@ -18,6 +18,7 @@ import { findOwnWorkout } from "@/modules/member-workouts/repository";
 import { isDay, mondayOf } from "@/modules/training/domain/week";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { LOG_NOTE_MAX, WORKOUT_KINDS, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
+import DayField from "@/modules/training/ui/DayField";
 import { stepsEditorLabels } from "@/modules/training/ui/steps-editor-labels";
 import { kmAsTyped } from "@/modules/training/ui/LogForm";
 import WorkoutStepsEditor from "@/modules/training/ui/WorkoutStepsEditor";
@@ -90,7 +91,9 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
               ))}
             </Box>
             <Box sx={ROW_SX}>
-              <RecallField type="date" name="day" label={t("workout.day")} required defaultValue={day} slotProps={{ inputLabel: { shrink: true } }} sx={{ flex: "1 1 160px" }} />
+              <Box sx={{ flex: "1 1 160px" }}>
+                <DayField name="day" label={t("workout.day")} defaultValue={day} locale={locale} />
+              </Box>
               <RecallField select name="kind" label={t("workout.kind")} defaultValue={existing?.kind ?? "easy"} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ flex: "1 1 160px" }}>
                 {WORKOUT_KINDS.map((kind) => (
                   <option key={kind} value={kind}>

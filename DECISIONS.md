@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.31-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.32-2026-12-31 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.31-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.32-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34065,3 +34065,15 @@ Baseline `BR-V6.30-2026-12-31`.
 **Refused.** The same for an Administrator: another Administrator or a Superadministrator gives it to them, and a club has several. The same for «Gestionează magazinul», which a Superadministrator has by rank. Giving the coaches' tab to the role itself: a coach reads what members write about their health, and no role alone opens that.
 
 Baseline `BR-V6.31-2026-12-31`.
+
+## 1174. In the members' zone a day is typed day first, and the phone's tab says «Antrenamente» (amending §731, §1162 and §1171)
+
+**Found on 2026-12-31**, on the live site, in the owner's own browser, which speaks English: a new plan's first week read «01/04/2027» for 4 January. A native date box draws its digits in the browser's order and nothing a page does changes that (§70); the backoffice left it in §345 and the registration form in §561. The members' zone had brought it back in four places: a workout of one's own, a race, a plan and its copy.
+
+**Decision.** The four are the registration form's own box (`BirthDateField`: the dots put in as one types, the browser's calendar at its end) with the calendar's bounds instead of an age's: «04.01.2027», and under it «Luni, 4 ianuarie 2027», in the page's language. `DayField` (`src/modules/training/ui/`) is that box with its words; `dayBox` (`src/modules/training/fields.ts`) is the one reading of what it sends, «4/1/2027» and `2027-01-04` included, from the year 2000 to 2099. A unit test keeps the browser's own date box out of the zone.
+
+**On a phone the tab says «Antrenamente»**, as on a laptop: its short word was «Planuri», from when the plans were all it held, and since §1171 it opens on «Săptămâna mea». The row scrolled at 360 px before and still does, with the tab one is on kept in view (§731). The coach's boxes of a workout and of a plan are as wide as the ones above them there.
+
+**Refused.** The backoffice's date picker: it and its date library stay off everything outside the backoffice (§345). The words alone under the browser's box: that is what the registration form had before §561, and the two disagreed.
+
+Baseline `BR-V6.32-2026-12-31`.
