@@ -275,6 +275,13 @@ export const MEMBER_WORKOUTS_MERGE_FIELD = "memberWorkouts";
 export const STRAVA_LINK_MERGE_FIELD = "stravaLink";
 
 /**
+ * The privacy notice's marker for a member's own watch (§1175): «Ceasul tău Garmin» of the members' zone, quoted, in section 5's paragraph
+ * that says what comes from it and what goes to it, for whom, and what its maker does by itself, and its line in section 7. The same gate:
+ * no watch is linked before the notice in force names it in every language (`describesGarminLink`).
+ */
+export const GARMIN_LINK_MERGE_FIELD = "garminLink";
+
+/**
  * The privacy notice's marker for a membership request (§1165): the request page's title, quoted, in section 12 — what somebody
  * who asks to become a member writes, who reads it, that the member sees their own level, and until when. The gate: no request is
  * taken, and no member is shown their level, before the notice in force names it in every language (`describesMembershipRequests`).
@@ -775,6 +782,7 @@ export const MERGE_FIELDS = [
   MEMBER_RACES_MERGE_FIELD,
   MEMBER_WORKOUTS_MERGE_FIELD,
   STRAVA_LINK_MERGE_FIELD,
+  GARMIN_LINK_MERGE_FIELD,
   MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -1069,6 +1077,11 @@ export function describesMemberWorkouts(body: unknown): boolean {
 /** Whether a privacy notice describes a member's own Strava account (§1172): it names `{{stravaLink}}`. Pure. */
 export function describesStravaLink(body: unknown): boolean {
   return mergeFieldsIn(body).has(STRAVA_LINK_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes a member's own watch (§1175): it names `{{garminLink}}`. Pure. */
+export function describesGarminLink(body: unknown): boolean {
+  return mergeFieldsIn(body).has(GARMIN_LINK_MERGE_FIELD);
 }
 
 /** Whether a privacy notice describes a membership request (§1165): it names `{{membershipRequests}}`. Pure. */

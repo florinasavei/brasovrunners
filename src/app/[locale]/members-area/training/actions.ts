@@ -24,6 +24,7 @@ import {
   writeLog,
 } from "@/modules/training/service";
 import { fillEnglish } from "@/modules/training/translate";
+import { tellWatchSoon } from "@/modules/watch/soon";
 import { env } from "@/shared/config/env";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
@@ -98,6 +99,7 @@ export async function joinPlanAction(form: FormData): Promise<void> {
   } catch (error) {
     outcome = refusalOf(error, "gone");
   }
+  if (outcome === "joined") tellWatchSoon(account.id);
   back(locale, outcome === "gone" ? { at: "plans" } : { at: "plan", planId }, outcome);
 }
 
@@ -112,6 +114,7 @@ export async function leavePlanAction(form: FormData): Promise<void> {
   } catch (error) {
     outcome = refusalOf(error, "gone");
   }
+  if (outcome === "left") tellWatchSoon(account.id);
   back(locale, { at: "plans" }, outcome);
 }
 

@@ -80,6 +80,8 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
       // The club's own folder (§882), read through `src/club/config.ts`; `vitest.fork.config.mts` points it at a made-up club.
       "@club": fileURLToPath(new URL("./club", import.meta.url)),
+      // The club's private half of the watch link is never in a test (§1175): each gives its own made-up maker.
+      "@watch/adapter": fileURLToPath(new URL("./src/infrastructure/watch/adapter.ts", import.meta.url)),
     },
   },
 });

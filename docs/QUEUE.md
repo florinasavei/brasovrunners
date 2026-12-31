@@ -143,6 +143,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.33` | «Ceasul tău Garmin»: a member links their own watch in the members' zone (§1175) |
 | `BR-V6.32` | dates typed day first in the members' zone; the phone's tab says «Antrenamente» (§1174) |
 | `BR-V6.31` | «Antrenor» on a Superadministrator's own row (§1173) |
 | `BR-V6.30` | «Alergările tale din Strava»: a member links their own Strava account in the members' zone (§1172) |

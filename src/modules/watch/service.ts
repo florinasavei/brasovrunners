@@ -1,0 +1,290 @@
+import { and, asc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
+import { memberConnections } from "@/db/schema/member-connections";
+import { memberWatchRuns, memberWatchWorkouts } from "@/db/schema/member-watch";
+import type { StaffUser } from "@/db/schema/staff-users";
+import type { Database } from "@/db/types";
+import { CLUB_TIME_ZONE } from "@/i18n/dates";
+import { dayKey } from "@/modules/events/domain/calendar";
+import { canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
+import { DomainError } from "@/shared/errors/domain-error";
+import { isUuid } from "@/shared/ids";
+import { type WatchAdapter, WatchError, type WatchGrants, type WatchNews } from "./adapter";
+import { type Differences, differences, fingerprintOf } from "./domain/differences";
+import { type KeptKeys, openKeys, personKey, sealKeys } from "./keys";
+import { listDueWorkouts, listWorkoutsThere, watchLinkOf } from "./repository";
+
+/**
+ * A member's own watch beside their training (§1175): linked by them, their coming workouts sent to its calendar, their runs received from
+ * it, ended by them. What came from it and what went to it hang on the link (`db/schema/member-watch.ts`), so ending it deletes them.
+ */
+type Db<T extends Record<string, unknown>> = Database<T>;
+
+const DAY_MS = 86_400_000;
+const SOON_MS = 10 * 60_000;
+/** Longer than one person's workouts may take to go (`AT_WORK_MS`) and the last request to answer. */
+const HELD_MS = 120_000;
+/** How long one round of sending may last: the job's caller waits for it, a page's reader does not. */
+export const AT_WORK_MS = { job: 10_000, press: 60_000 } as const;
+export const KEYS_CHANGED_EVERY_DAYS = 7;
+
+type Link = { id: string; personId: string; sealedKeys: string; connectedAt: Date; checkedAt: Date };
+const linkColumns = {
+  id: memberConnections.id,
+  personId: memberConnections.staffUserId,
+  sealedKeys: memberConnections.sealedKeys,
+  connectedAt: memberConnections.connectedAt,
+  checkedAt: memberConnections.checkedAt,
+};
+const allOf = and(eq(memberConnections.provider, "garmin"), ne(memberConnections.sealedKeys, ""));
+const spent = (keys: KeptKeys, now: Date) => keys.expiresAt * 1000 <= now.getTime() + SOON_MS;
+
+/** Their word given on the maker's page, changed for keys. Only while the privacy notice in force describes the link (BR-REQ-053-01). */
+export async function linkWatch<T extends Record<string, unknown>>(
+  db: Db<T>,
+  watch: WatchAdapter,
+  actor: Pick<StaffUser, "id"> & StaffActor,
+  answer: Parameters<WatchAdapter["exchange"]>[0],
+  { noticeDescribes, now }: { noticeDescribes: boolean; now: Date },
+): Promise<void> {
+  if (!canOpenMembersZone(actor)) throw new DomainError("FORBIDDEN", "only the members' zone links accounts");
+  if (!noticeDescribes) throw new DomainError("FORBIDDEN", "the privacy notice in force does not describe the link with a watch");
+  const keys = await watch.exchange(answer);
+  const [person, grants] = await Promise.all([watch.person(keys.access), watch.grants(keys.access)]);
+  if (!grants.runs && !grants.workouts) {
+    await watch.revoke(keys.access);
+    throw new WatchError("denied", "both boxes were left unticked");
+  }
+  const fresh = { sealedKeys: sealKeys({ ...keys, grants }), providerPerson: personKey(person), renewingUntil: null, connectedAt: now, checkedAt: now };
+  await db.transaction(async (tx) => {
+    // Somebody else's watch than the one linked before: what that one ran is not said to be this one's.
+    await tx.delete(memberConnections).where(and(watchLinkOf(actor.id), sql`${memberConnections.providerPerson} IS DISTINCT FROM ${fresh.providerPerson}`));
+    await tx
+      .insert(memberConnections)
+      .values({ ...fresh, staffUserId: actor.id, provider: "garmin" })
+      .onConflictDoUpdate({ target: [memberConnections.staffUserId, memberConnections.provider], set: fresh });
+  });
+}
+
+const sameWatch = (providerPerson: string) => and(eq(memberConnections.provider, "garmin"), eq(memberConnections.providerPerson, providerPerson));
+
+/** Ours first, with its runs, whatever the maker answers: then it is asked to forget the site too. False when it did not say yes. */
+export async function unlinkWatch<T extends Record<string, unknown>>(db: Db<T>, watch: WatchAdapter | null, personId: string, now: Date): Promise<{ endedThere: boolean }> {
+  const [link] = await db.delete(memberConnections).where(watchLinkOf(personId)).returning({ sealedKeys: memberConnections.sealedKeys, providerPerson: memberConnections.providerPerson });
+  if (!link) return { endedThere: true };
+  // The same watch linked from another account of theirs: ended over there, it would end for both.
+  if (link.providerPerson && (await db.select({ id: memberConnections.id }).from(memberConnections).where(sameWatch(link.providerPerson))).length > 0) return { endedThere: true };
+  const keys = openKeys(link.sealedKeys);
+  if (!watch || !keys) return { endedThere: false };
+  try {
+    await watch.revoke(spent(keys, now) ? (await watch.renew(keys.refresh)).access : keys.access);
+    return { endedThere: true };
+  } catch (error) {
+    if (!(error instanceof WatchError)) throw error;
+    return { endedThere: error.kind === "ended" };
+  }
+}
+
+/** The kept keys, changed under the row's own lock: new keys and what the person allows are written by two hands that know nothing of each other. */
+async function rewriteKeys<T extends Record<string, unknown>>(db: Db<T>, linkId: string, change: (kept: KeptKeys) => KeptKeys, also: { checkedAt?: Date } = {}): Promise<KeptKeys | null> {
+  return db.transaction(async (tx) => {
+    const [link] = await tx.select({ sealedKeys: memberConnections.sealedKeys }).from(memberConnections).where(eq(memberConnections.id, linkId)).for("update");
+    const kept = link ? openKeys(link.sealedKeys) : null;
+    if (!kept) return null;
+    const next = change(kept);
+    await tx
+      .update(memberConnections)
+      .set({ sealedKeys: sealKeys(next), ...also })
+      .where(eq(memberConnections.id, linkId));
+    return next;
+  });
+}
+
+/**
+ * What the maker said by itself. Written before it is answered, so that whatever was not can be brought again. Somebody the site does
+ * not know — they unlinked, or their account is gone — is nobody's news.
+ */
+export async function receiveWatchNews<T extends Record<string, unknown>>(db: Db<T>, watch: WatchAdapter, news: readonly WatchNews[], now: Date): Promise<void> {
+  for (const one of news) {
+    const links = await db.select(linkColumns).from(memberConnections).where(sameWatch(personKey(one.person)));
+    for (const link of links) {
+      if (one.about === "run") {
+        const { ref, ...run } = one.run;
+        const fresh = { ...run, receivedAt: now };
+        await db
+          .insert(memberWatchRuns)
+          .values({ ...fresh, connectionId: link.id, providerRef: ref })
+          .onConflictDoUpdate({ target: [memberWatchRuns.connectionId, memberWatchRuns.providerRef], set: fresh });
+      } else if (one.about === "grants") {
+        await rewriteKeys(db, link.id, (kept) => ({ ...kept, grants: one.grants }));
+      } else if (!(await madeSince(watch, link, now))) {
+        await db.delete(memberConnections).where(eq(memberConnections.id, link.id));
+      }
+    }
+  }
+}
+
+/**
+ * An end told late must not end the link its person has made since: they unlink and link again within a minute. So a link of today's is
+ * asked about, and an older one is not — whoever took their word back is not kept because of an answer that may be out of date.
+ */
+async function madeSince(watch: WatchAdapter, { sealedKeys, connectedAt }: Link, now: Date): Promise<boolean> {
+  const keys = openKeys(sealedKeys);
+  if (!keys || connectedAt.getTime() < now.getTime() - DAY_MS) return false;
+  try {
+    const { runs, workouts } = await watch.grants(keys.access);
+    return runs || workouts;
+  } catch (error) {
+    if (error instanceof WatchError && (error.kind === "ended" || error.kind === "denied")) return false;
+    throw error;
+  }
+}
+
+/** Nothing to do for this one: the calendars agree, or its person unticked the box for workouts and there is no old day to forget. */
+function atRest({ sealedKeys }: Link, { send, takeBack, forget }: Differences): boolean {
+  return forget.length === 0 && (send.length + takeBack.length === 0 || openKeys(sealedKeys)?.grants.workouts === false);
+}
+
+/**
+ * Makes the watches' calendars say what the site does: everybody's at each run of the maintenance job (§16.2), or one person's right after
+ * their press. The maker is asked for something only where the two differ — and once a week for new keys, which would otherwise die of
+ * age. Answers how many links it worked on.
+ */
+export async function syncWatches<T extends Record<string, unknown>>(db: Db<T>, watch: WatchAdapter | null, now: Date, { personId, forMs }: { personId?: string; forMs: number }): Promise<number> {
+  if (!watch) return 0;
+  const today = dayKey(now, CLUB_TIME_ZONE);
+  const until = Date.now() + forMs;
+  let worked = 0;
+  // Again after a round that did something: what was saved meanwhile found the link held, and left.
+  for (let round = 0; round < 3; round += 1) {
+    const links: Link[] = await db
+      .select(linkColumns)
+      .from(memberConnections)
+      .where(and(allOf, personId ? eq(memberConnections.staffUserId, personId) : undefined))
+      .orderBy(asc(memberConnections.checkedAt));
+    const found = await differencesOf(db, links, today);
+    let done = 0;
+    for (const link of links) {
+      const old = link.checkedAt.getTime() < now.getTime() - KEYS_CHANGED_EVERY_DAYS * DAY_MS;
+      if (!old && atRest(link, found.get(link.id) as Differences)) continue;
+      if (Date.now() > until) return worked + done;
+      try {
+        if (await settle(db, watch, link, { now, today, until, old })) done += 1;
+      } catch (error) {
+        if (!(error instanceof WatchError)) throw error;
+        console.error(`[watch] ${error.kind}: ${error.message}`);
+        // The rest would meet the same silence, or the same «wait»: the next run goes on.
+        if (error.kind !== "refused") return worked + done;
+      }
+    }
+    worked += done;
+    if (done === 0) break;
+  }
+  return worked;
+}
+
+async function differencesOf<T extends Record<string, unknown>>(db: Db<T>, links: readonly Pick<Link, "id" | "personId">[], today: string): Promise<Map<string, Differences>> {
+  const [due, there] = await Promise.all([
+    listDueWorkouts(
+      db,
+      links.map((link) => link.personId),
+      today,
+    ),
+    listWorkoutsThere(
+      db,
+      links.map((link) => link.id),
+    ),
+  ]);
+  return new Map(links.map((link) => [link.id, differences(due.get(link.personId) ?? [], there.get(link.id) ?? [], today)]));
+}
+
+/** One person's calendar, by one request at a time: two would send the same workout twice. No transaction is held while the maker answers. */
+async function settle<T extends Record<string, unknown>>(db: Db<T>, watch: WatchAdapter, link: Link, { now, today, until, old }: { now: Date; today: string; until: number; old: boolean }): Promise<boolean> {
+  const mine = eq(memberConnections.id, link.id);
+  const [held] = await db
+    .update(memberConnections)
+    .set({ renewingUntil: new Date(now.getTime() + HELD_MS) })
+    .where(and(mine, or(isNull(memberConnections.renewingUntil), lt(memberConnections.renewingUntil, now))))
+    .returning({ sealedKeys: memberConnections.sealedKeys });
+  if (!held) return false;
+  try {
+    let keys = openKeys(held.sealedKeys);
+    if (keys && (old || spent(keys, now))) {
+      const fresh = await watch.renew(keys.refresh);
+      keys = await rewriteKeys(db, link.id, (kept) => ({ ...kept, ...fresh }), { checkedAt: now });
+    }
+    if (!keys) {
+      await lapse(db, link.id);
+      return true;
+    }
+    const { send, takeBack, forget } = (await differencesOf(db, [link], today)).get(link.id) as Differences;
+    const drop = (ids: string[]) => db.delete(memberWatchWorkouts).where(inArray(memberWatchWorkouts.id, ids));
+    if (forget.length > 0) await drop(forget.map(({ id }) => id));
+    if (!keys.grants.workouts) return true;
+    const { access } = keys;
+    for (const { id, workoutRef, scheduleRef } of takeBack)
+      await unlessRefused(async () => {
+        await watch.takeBack(access, { workoutRef, scheduleRef });
+        await drop([id]);
+      });
+    for (const { source, workout } of send) {
+      if (Date.now() > until) break;
+      await unlessRefused(async () => {
+        const sent = await watch.send(access, workout);
+        await db.insert(memberWatchWorkouts).values({ ...sent, connectionId: link.id, source, day: workout.day, fingerprint: fingerprintOf(workout), sentAt: new Date() });
+      });
+    }
+    return true;
+  } catch (error) {
+    if (!(error instanceof WatchError) || (error.kind !== "ended" && error.kind !== "denied")) throw error;
+    // Their own doing, and nobody's failure: the keys are dead, or the box for workouts is unticked now.
+    if (error.kind === "ended") await lapse(db, link.id);
+    else await rewriteKeys(db, link.id, (kept) => ({ ...kept, grants: { ...kept.grants, workouts: false } }));
+    return true;
+  } finally {
+    await db.update(memberConnections).set({ renewingUntil: null }).where(mine);
+  }
+}
+
+/** One workout the maker will not take must not hold back the ones after it. */
+async function unlessRefused(work: () => Promise<void>): Promise<void> {
+  try {
+    await work();
+  } catch (error) {
+    if (!(error instanceof WatchError) || error.kind !== "refused") throw error;
+    console.error(`[watch] a workout was refused: ${error.message}`);
+  }
+}
+
+/**
+ * Keys the maker refuses are thrown away and the runs stay: it may be the person's word taken back, which is told apart from this
+ * (`receiveWatchNews`), or only their age. The card asks them to link it once more.
+ */
+async function lapse<T extends Record<string, unknown>>(db: Db<T>, linkId: string): Promise<void> {
+  await db.update(memberConnections).set({ sealedKeys: "" }).where(eq(memberConnections.id, linkId));
+}
+
+/** `ahead`: how many of the coming workouts the watch's calendar has; `onTheWay`: how many are still to go. */
+export type WatchLink = { state: "none" } | { state: "lapsed" } | { state: "linked"; grants: WatchGrants; ahead: number; onTheWay: number };
+
+export async function readWatchLink<T extends Record<string, unknown>>(db: Db<T>, personId: string, now: Date): Promise<WatchLink> {
+  const [link] = await db.select(linkColumns).from(memberConnections).where(watchLinkOf(personId));
+  if (!link) return { state: "none" };
+  const keys = openKeys(link.sealedKeys);
+  if (!keys) return { state: "lapsed" };
+  const today = dayKey(now, CLUB_TIME_ZONE);
+  const [there, found] = await Promise.all([listWorkoutsThere(db, [link.id]), differencesOf(db, [link], today)]);
+  const { send, takeBack, forget } = found.get(link.id) as Differences;
+  return { state: "linked", grants: keys.grants, ahead: (there.get(link.id)?.length ?? 0) - takeBack.length - forget.length, onTheWay: send.length };
+}
+
+/** Out of the week and the record alone: the person's own copy at the maker stays theirs. */
+export async function removeWatchRun<T extends Record<string, unknown>>(db: Db<T>, personId: string, runId: string): Promise<{ day: string }> {
+  const [gone] = isUuid(runId)
+    ? await db
+        .delete(memberWatchRuns)
+        .where(and(eq(memberWatchRuns.id, runId), inArray(memberWatchRuns.connectionId, db.select({ id: memberConnections.id }).from(memberConnections).where(watchLinkOf(personId)))))
+        .returning({ day: memberWatchRuns.day })
+    : [];
+  if (!gone) throw new DomainError("NOT_FOUND", "no such run");
+  return gone;
+}

@@ -31,6 +31,10 @@
       ],
       "@club/*": [
         "./club/*"
+      ],
+      "@watch/*": [
+        "./.private/garmin/*",
+        "./src/infrastructure/watch/*"
       ]
     }
   },

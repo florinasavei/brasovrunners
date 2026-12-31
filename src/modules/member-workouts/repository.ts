@@ -33,15 +33,15 @@ export async function listRuns<T extends Record<string, unknown>>(db: Db<T>, per
   const planDay = sql<string>`(${trainingPlans.startsOn} + ${trainingWorkouts.day})::text`;
   const [own, inPlans] = await Promise.all([
     db
-      .select({ day: memberWorkouts.day, metres: memberWorkouts.metres })
+      .select({ day: memberWorkouts.day, metres: memberWorkouts.metres, kind: memberWorkouts.kind })
       .from(memberWorkouts)
       .where(and(eq(memberWorkouts.staffUserId, personId), gte(memberWorkouts.day, since), inArray(memberWorkouts.outcome, [...RUN]), ne(memberWorkouts.kind, "rest"))),
     db
-      .select({ day: planDay, metres: trainingLogs.metres })
+      .select({ day: planDay, metres: trainingLogs.metres, kind: trainingWorkouts.kind })
       .from(trainingLogs)
       .innerJoin(trainingWorkouts, eq(trainingWorkouts.id, trainingLogs.workoutId))
       .innerJoin(trainingPlans, eq(trainingPlans.id, trainingWorkouts.planId))
       .where(and(eq(trainingLogs.staffUserId, personId), gte(planDay, since), inArray(trainingLogs.outcome, [...RUN]))),
   ]);
-  return [...own, ...inPlans].map(({ day, metres }) => ({ day, metres: metres ?? 0 }));
+  return [...own, ...inPlans].map(({ day, metres, kind }) => ({ day, metres: metres ?? 0, aside: kind === "strength" }));
 }

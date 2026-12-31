@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RECORD_WEEKS, recordSince, trainingRecord } from "@/modules/member-workouts/domain/record";
+import { measuredOver, RECORD_WEEKS, recordSince, trainingRecord, withWatch } from "@/modules/member-workouts/domain/record";
 import { formatRunTime, parseRunTime, RUN_TIME_PATTERN } from "@/modules/member-workouts/domain/run-time";
 import { ownLogFieldsSchema, ownWorkoutFieldsSchema } from "@/modules/member-workouts/fields";
 
@@ -53,6 +53,41 @@ describe("«Evidența mea»", () => {
   it("reads from the first of January, or from its oldest week when that is earlier", () => {
     expect(recordSince("2026-12-30")).toBe("2026-01-01");
     expect(recordSince("2027-01-05")).toBe("2026-10-19");
+  });
+});
+
+/** §1175 — the same run is often told twice: written by its owner and sent by their watch. */
+describe("a record told by its owner and by their watch", () => {
+  const day = "2026-12-30";
+  const sum = (written: Parameters<typeof withWatch>[0], watch: Parameters<typeof withWatch>[1]) => trainingRecord(withWatch(written, watch), day).week;
+
+  it("counts a run both tell of once, at the larger of the two", () => {
+    expect(sum([{ day, metres: 8000 }], [{ day, metres: 8240 }])).toEqual({ metres: 8240, workouts: 1 });
+    expect(sum([{ day, metres: 9000 }], [{ day, metres: 8240 }])).toEqual({ metres: 9000, workouts: 1 });
+    expect(sum([{ day, metres: 8240 }], [{ day, metres: 8240 }])).toEqual({ metres: 8240, workouts: 1 });
+    // Two runs in one day, one of them written: the watch knows of both.
+    expect(sum([{ day, metres: 5000 }], [{ day, metres: 5000 }, { day, metres: 6000 }])).toEqual({ metres: 11_000, workouts: 2 });
+  });
+
+  it("adds the days only one of them tells of", () => {
+    expect(sum([{ day: "2026-12-28", metres: 6000 }], [{ day, metres: 5000 }])).toEqual({ metres: 11_000, workouts: 2 });
+    // Written with no distance: the watch has one.
+    expect(sum([{ day, metres: 0 }], [{ day, metres: 5000 }])).toEqual({ metres: 5000, workouts: 1 });
+    // The watch has none — a treadmill, a run timed only — and nobody wrote it: a workout all the same.
+    expect(sum([], [{ day, metres: 0 }])).toEqual({ metres: 0, workouts: 1 });
+    expect(sum([{ day, metres: 0 }], [{ day, metres: 0 }])).toEqual({ metres: 0, workouts: 1 });
+  });
+
+  it("never lets a run stand in for strength", () => {
+    expect(sum([{ day, metres: 0, aside: true }], [{ day, metres: 5000 }])).toEqual({ metres: 5000, workouts: 2 });
+    expect(sum([{ day, metres: 0, aside: true }], [{ day, metres: 0 }])).toEqual({ metres: 0, workouts: 2 });
+  });
+
+  it("says by how much the watch is over what was written, a day at a time", () => {
+    expect([...measuredOver([{ day, metres: 5000 }], [{ day, metres: 5200 }, { day: "2026-12-31", metres: 3000 }])]).toEqual([
+      [day, 200],
+      ["2026-12-31", 3000],
+    ]);
   });
 });
 

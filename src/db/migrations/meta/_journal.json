@@ -1632,6 +1632,13 @@
       "when": 1798670142417,
       "tag": "0242_member_connections",
       "breakpoints": true
+    },
+    {
+      "idx": 233,
+      "version": "7",
+      "when": 1798703625255,
+      "tag": "0243_member_watch",
+      "breakpoints": true
     }
   ]
 }
