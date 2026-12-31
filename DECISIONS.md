@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.30-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.31-2026-12-31 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.30-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.31-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34055,3 +34055,13 @@ Baseline `BR-V6.29-2026-12-31`.
 **With it, a correction to §1171.** «Săptămâna mea» said «5,2 km alergați · 5 km în plan» of a week with one run and no plan. A week with nothing planned now says only what was run, and a plan's figure is never rounded under what was run of it.
 
 Baseline `BR-V6.30-2026-12-31`.
+
+## 1173. A Superadministrator ticks «Antrenor» on their own row (amending §687 and §1162)
+
+**The owner, on 2026-12-30:** «vreau sa am o zona de entrenori bro, unde e ??», then «toti suntem antrenori!». The colleagues had the tick that evening; the owner did not, and so never saw the tab. Theirs is a Superadministrator's row, which only another Superadministrator may change, and nobody changes their own permissions (§687), so it waited for somebody else. Asked on 2026-12-31, they answered «Schimbă regula».
+
+**Decision.** On «Echipa», a Superadministrator's own row carries «Antrenor» under its line, asked first and audited like any other, with themselves as the one who gave it. It opens nothing they could not reach before: they may give the tick to anybody, an account of their own included. It stays a tick: without it a Superadministrator reads nothing that members write in the plans, as before (§1162).
+
+**Refused.** The same for an Administrator: another Administrator or a Superadministrator gives it to them, and a club has several. The same for «Gestionează magazinul», which a Superadministrator has by rank. Giving the coaches' tab to the role itself: a coach reads what members write about their health, and no role alone opens that.
+
+Baseline `BR-V6.31-2026-12-31`.

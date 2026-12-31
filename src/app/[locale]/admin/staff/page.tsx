@@ -226,7 +226,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
    * the service, and the usual way a club ends up locked out is somebody tidying up their own
    * account — and a Superadministrator's, read by an Administrator (§450), whose line says whose it
    * is: a row with no controls and no reason reads as a broken page. The one control on
-   * either is a Superadministrator's own «Antrenor», under their line (§NNN).
+   * either is a Superadministrator's own «Antrenor», under their line (§1173).
    *
    * The fold is keyed on what its line says, so a new role, level or shop draws it closed on its
    * new line.
@@ -295,7 +295,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
       </Box>
     );
 
-    /** «Antrenor» (§1162): on any colleague's row the reader manages, an Administrator's too — no role has it by rank — and on a Superadministrator's own (§NNN). */
+    /** «Antrenor» (§1162): on any colleague's row the reader manages, an Administrator's too — no role has it by rank — and on a Superadministrator's own (§1173). */
     const coachTick = (own ? canTakePermission(actor, "training.coach") : canGrantPermission(actor, member.role, "training.coach")) && (
       <ActionForm
         action={setStaffPermissionAction}

@@ -164,7 +164,7 @@ export function canGrantPermission(actor: StaffSubject, targetRole: StaffRole, p
 }
 
 /**
- * Whether `actor` may tick or untick `permission` on their own row (§NNN): «Antrenor» alone, a Superadministrator alone. Only another
+ * Whether `actor` may tick or untick `permission` on their own row (§1173): «Antrenor» alone, a Superadministrator alone. Only another
  * Superadministrator could give it to them, and the club may have one; they give it to anybody else, so it opens nothing they could not.
  */
 export function canTakePermission(actor: StaffSubject, permission: StaffPermission): boolean {

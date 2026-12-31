@@ -343,7 +343,7 @@ describe("BR-REQ-060-01 «Gestionează magazinul» on «Echipa» (§687)", () =>
     expect(row.filter((element) => element.props.testId === "staff-permission-coach").map((element) => element.props.label)).toEqual(["Antrenor"]);
   });
 
-  it("a Superadministrator's own row offers them «Antrenor» and nothing else, under the line, asked first (§NNN)", async () => {
+  it("a Superadministrator's own row offers them «Antrenor» and nothing else, under the line, asked first (§1173)", async () => {
     const own = (await render("SUPERADMIN")).rows.get("reader")!;
     const forms = own.filter((element) => typeof element.props.action === "function");
     expect(forms.map((form) => form.props["data-testid"])).toEqual(["staff-permission-coach-form"]);

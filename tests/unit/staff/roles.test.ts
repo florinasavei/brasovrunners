@@ -966,7 +966,7 @@ describe("BR-REQ-060-01 «Gestionează magazinul» — a grant on top of the rol
     expect(roles.canGrantPermission("MODERATOR", "CONTRIBUTOR", "training.coach")).toBe(false);
   });
 
-  it("a permission on one's own row (§NNN): «Antrenor» alone, and a Superadministrator's alone", () => {
+  it("a permission on one's own row (§1173): «Antrenor» alone, and a Superadministrator's alone", () => {
     for (const permission of roles.STAFF_PERMISSIONS) {
       expect(ORDER.filter((role) => roles.canTakePermission(role, permission)), permission).toEqual(permission === "training.coach" ? ["SUPERADMIN"] : []);
     }

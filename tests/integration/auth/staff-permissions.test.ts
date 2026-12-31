@@ -164,7 +164,7 @@ describe("§687 «Gestionează magazinul» — a permission per person", () => {
     expect(await setStaffPermission(db, superadmin, { targetId: organizer.id, permission: "shop.manage", on: true, now: NOW })).toEqual({ changed: true });
   });
 
-  it("a Superadministrator ticks «Antrenor» on their own row and unticks it, both audited as theirs; no other permission, and no Administrator (§NNN)", async () => {
+  it("a Superadministrator ticks «Antrenor» on their own row and unticks it, both audited as theirs; no other permission, and no Administrator (§1173)", async () => {
     const own = { targetId: superadmin.id, permission: "training.coach", now: NOW } as const;
     expect(await setStaffPermission(db, superadmin, { ...own, on: true })).toEqual({ changed: true });
     state.cookie = superadmin.id;

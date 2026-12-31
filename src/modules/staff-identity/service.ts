@@ -139,7 +139,7 @@ export async function listStaff<T extends Record<string, unknown>>(
  * (`canManageStaff`), the colleague's row is theirs to touch and the colleague's role may hold the
  * permission (`canGrantPermission` — never a club member, never an Administrator, who has it by
  * rank, never a Superadministrator's row for an Administrator), and never the actor's own row, as a
- * role change is not, but for a Superadministrator's own «Antrenor» (`canTakePermission`, §NNN). Idempotent: a second grant is the row already there and audits nothing; a
+ * role change is not, but for a Superadministrator's own «Antrenor» (`canTakePermission`, §1173). Idempotent: a second grant is the row already there and audits nothing; a
  * revoke of a grant that is not there is nothing done and audits nothing. Each change that happened
  * is one audit row — the colleague's id and the permission, never a name or an address. «Antrenor» unticked leaves their
  * training plans hidden and without a coach (`releasePlansOf`, §1167), in the same transaction.
