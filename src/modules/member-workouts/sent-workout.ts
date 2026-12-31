@@ -7,6 +7,7 @@ import { isDay } from "@/modules/training/domain/week";
 import { type WorkoutItem, workoutTotals } from "@/modules/training/domain/workout";
 import { workoutStepsSchema } from "@/modules/training/domain/workout-schema";
 import { WORKOUT_KINDS, WORKOUT_TITLE_MAX, type WorkoutKind } from "@/modules/training/fields";
+import type { Sending } from "@/modules/training/ui/SendButton";
 import { dayName } from "@/modules/training/ui/WeekNav";
 import { lengthWords, paceWords, totalWords, type TrainingWords } from "@/modules/training/workout-words";
 import { env } from "@/shared/config/env";
@@ -64,8 +65,6 @@ function stepWords(item: WorkoutItem, locale: string, t: TrainingWords): string 
   const pace = paceWords(item);
   return [item.kind === "run" ? length : `${length} ${t(`steps.short.${item.kind}`)}`, ...(pace ? [pace] : [])].join(", ");
 }
-
-export type Sending = { title: string; text: string; url: string };
 
 /** What leaves with a press on «Distribuie»: the workout in words, for whoever has no account here, and the link that puts it on their own calendar. */
 export function sendingOf(workout: SentWorkout & { title: string }, locale: Locale, t: TrainingWords): Sending | null {

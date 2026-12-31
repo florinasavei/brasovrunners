@@ -18,6 +18,7 @@ import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import PlanWeek, { weekTotalWords } from "@/modules/training/ui/PlanWeek";
 import WeekNav from "@/modules/training/ui/WeekNav";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
+import { signInBackOf } from "@/modules/staff-identity/domain/landing";
 import { isUuid } from "@/shared/ids";
 import CheckboxField from "@/shared/ui/CheckboxField";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
@@ -33,13 +34,14 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * One plan (§1162), a week at a time: read by any member before they choose it, written in by whoever is in it. The door in
+ * One plan (§1162), a week at a time: read by any member before they choose it, from their list or by its link alone (§NNN) — its id is
+ * one nobody guesses, so whoever asks for it was given it —, written in by whoever is in it. The door in
  * says what the coach reads, with the tick (`joinPlan`); the way out offers to delete what was written, and somebody out
  * already with words left in it still finds the press that deletes them (§1167).
  */
 export default async function PlanPage({ params, searchParams }: Props) {
   const { locale: rawLocale, planId } = await params;
-  const opened = await openZone(rawLocale);
+  const opened = await openZone(rawLocale, signInBackOf("plan", planId));
   if ("resting" in opened) return opened.resting;
   const { locale, account } = opened;
   if (!isUuid(planId)) notFound();
@@ -47,11 +49,11 @@ export default async function PlanPage({ params, searchParams }: Props) {
   const db = getDb();
   const [t, tZone, parts, plan, mine, logs] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), findPlan(db, planId), activePlanIdsOf(db, account.id), listOwnLogs(db, planId, account.id)]);
   const joined = mine.has(planId);
-  const shown = plan !== undefined && plan.publishedAt !== null;
-  // Somebody may come in: it is shown, and somebody leads it — the coach the tick names.
-  const open = shown && plan.coachStaffUserId !== null;
-  // A hidden plan stays readable by the people in it and by whoever wrote in it: their own words are on it.
-  if (!parts.training || !plan || !(shown || joined || logs.size > 0)) notFound();
+  // Somebody may come in while somebody leads it — the coach the tick names.
+  const open = plan !== undefined && plan.coachStaffUserId !== null;
+  // One nobody leads stays readable by the people in it and by whoever wrote in it: their own words are on it.
+  if (!parts.training || !plan || !(open || joined || logs.size > 0)) notFound();
+  const byLink = plan.publishedAt === null;
   const [workouts, races] = await Promise.all([listWorkoutsOfPlan(db, plan.id), joined && parts.races ? listOwnRaces(db, account.id, locale) : []]);
   const today = dayKey(now, CLUB_TIME_ZONE);
   const query = (await searchParams) ?? {};
@@ -70,7 +72,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
         {locale === "en" ? plan.titleEn : plan.titleRo}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        {[...(plan.coachName ? [t("ledBy", { coach: plan.coachName })] : []), t("weeksCount", { count: plan.weeks })].join(" · ")}
+        {[...(plan.coachName ? [t("ledBy", { coach: plan.coachName })] : []), t("weeksCount", { count: plan.weeks }), ...(open && byLink ? [t("audience.byLink")] : [])].join(" · ")}
       </Typography>
       {description && (
         <Typography variant="body1" sx={{ mb: 2, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
@@ -128,7 +130,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
           <Box component="form" action={leavePlanAction} sx={{ display: "grid", gap: 1 }}>
             <input type="hidden" name="uiLocale" value={locale} />
             <input type="hidden" name="planId" value={plan.id} />
-            <Typography variant="body2">{[...(plan.coachName ? [t("leave.unseen", { coach: plan.coachName })] : []), t(open ? "leave.again" : "leave.noReturn")].join(" ")}</Typography>
+            <Typography variant="body2">{[...(plan.coachName ? [t("leave.unseen", { coach: plan.coachName })] : []), t(!open ? "leave.noReturn" : byLink ? "leave.againByLink" : "leave.again")].join(" ")}</Typography>
             <CheckboxField name="erase">{t("leave.erase")}</CheckboxField>
             <Box>
               <SubmitButton label={t("leave.action")} pendingLabel={t("saving")} variant="outlined" size="medium">

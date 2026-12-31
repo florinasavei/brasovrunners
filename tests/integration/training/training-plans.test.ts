@@ -8,7 +8,7 @@ import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } fro
 import type { StaffPermission, StaffRole } from "@/modules/staff-identity/domain/roles";
 import { changeStaffRole, revokeStaffUser, setStaffPermission } from "@/modules/staff-identity/service";
 import { activePlanIdsOf, findPlan, listGroup, listLibrary, listOwnLogs, listPlansForMember, listPlansOfCoach, listPlansOfOtherCoaches, listWorkoutsOfPlan } from "@/modules/training/repository";
-import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, replyToLog, savePlan, saveWorkout, setPlanPublished, writeLog } from "@/modules/training/service";
+import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, releasePlansOf, replyToLog, savePlan, saveWorkout, setPlanPublished, writeLog } from "@/modules/training/service";
 import { fillEnglish } from "@/modules/training/translate";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
@@ -200,17 +200,28 @@ describe("the training plans (§1162)", () => {
     await expect(savePlan(db, coach, planId, 2, PLAN, NOW)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["weeks"] });
   });
 
-  it("nobody joins without the tick, without the notice, or into a draft; twice is once", async () => {
+  it("nobody joins without the tick or without the notice; twice is once", async () => {
     const { planId } = await runningPlan();
     await expect(joinPlan(db, member, planId, { ...joining, consented: false }, NOW)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["consent"] });
     await expect(joinPlan(db, member, planId, { ...joining, noticeDescribes: false }, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await setPlanPublished(db, coach, planId, false, NOW);
-    await expect(joinPlan(db, member, planId, joining, NOW)).rejects.toMatchObject({ code: "NOT_FOUND" });
-    await setPlanPublished(db, coach, planId, true, NOW);
     await joinPlan(db, member, planId, joining, NOW);
     await joinPlan(db, member, planId, joining, NOW);
     expect(await db.select().from(trainingEnrolments)).toHaveLength(1);
     expect(await activePlanIdsOf(db, member.id)).toEqual(new Set([planId]));
+  });
+
+  it("a plan in nobody's list is joined by whoever has its link, and is then in theirs alone; one nobody leads by nobody (§NNN)", async () => {
+    const { planId } = await runningPlan();
+    await setPlanPublished(db, coach, planId, false, NOW);
+    expect(await listPlansForMember(db, member.id)).toEqual([]);
+    await joinPlan(db, member, planId, joining, NOW);
+    expect((await listPlansForMember(db, member.id)).map((plan) => plan.id)).toEqual([planId]);
+    expect(await listPlansForMember(db, other.id)).toEqual([]);
+    await db.transaction((tx) => releasePlansOf(tx, coach.id, NOW));
+    await expect(joinPlan(db, other, planId, joining, NOW)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["consent"] });
+    // Whoever says who sees it leads it from then on, the choice kept as it was too; its people agree again to the new coach.
+    await setPlanPublished(db, otherCoach, planId, false, NOW);
+    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: otherCoach.id, publishedAt: null, members: 0 });
   });
 
   it("a member writes once per workout and changes it; somebody outside the plan writes nothing", async () => {

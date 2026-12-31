@@ -16,8 +16,8 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
  * describes it, the coaches' only for a coach, and each page's door is asked again by the page itself.
  */
 const messages = { ro, en } as const;
-/** What the coach of a shown plan presses on its page, and no other coach does. */
-const OWN_PRESSES = [ro.Training.hide, ro.Training.add, ro.Training.change, ro.Training.remove, ro.Training.form.fold, ro.Training.delete.fold];
+/** What a plan's coach presses on its page, and no other coach does. */
+const OWN_PRESSES = [ro.Training.add, ro.Training.change, ro.Training.remove, ro.Training.form.fold, ro.Training.delete.fold];
 const state = vi.hoisted(() => ({ db: undefined as unknown, cookie: undefined as string | undefined, path: undefined as string | undefined }));
 vi.mock("next/cache", async () => (await import("../../helpers/next-cache")).fakeNextCache.module);
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined), set() {}, delete() {} }), headers: async () => new Headers(state.path ? { "x-br-path": state.path } : {}) }));
@@ -50,7 +50,7 @@ const { default: CoachPage } = await import("@/app/[locale]/members-area/coach/p
 const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
 const { default: WorkoutPage } = await import("@/app/[locale]/members-area/coach/workout/page");
 const { joinPlanAction, leavePlanAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
-const { createPlan, createWorkout, joinPlan, replyToLog, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
+const { createPlan, createWorkout, joinPlan, releasePlansOf, replyToLog, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
 const { LEGAL_TEMPLATES } = await import("@/modules/legal-documents/templates/catalogue");
 const { setStaffPermission } = await import("@/modules/staff-identity/service");
 const { addRace } = await import("@/modules/member-races/service");
@@ -171,7 +171,9 @@ describe("the training pages (§1162)", () => {
       expect(page).not.toContain("/zona-membri/antrenor/antrenament");
       // Of the plan's own forms the copy alone is there; the others beside it are the frame's.
       expect(page).toContain(ro.Training.copy.action);
-      for (const press of [ro.Training.show, ...OWN_PRESSES]) expect(page).not.toContain(`${press}<`);
+      expect(page).toContain(shown ? "Toți membrii" : "Doar cu linkul");
+      expect(page).not.toContain('data-testid="plan-audience"');
+      for (const press of OWN_PRESSES) expect(page).not.toContain(`${press}<`);
     }
     await expect(WorkoutPage(asked({}, { id: workoutId }))).rejects.toThrow("NOT_FOUND");
     await expect(WorkoutPage(asked({}, { plan: planId, day: "1" }))).rejects.toThrow("NOT_FOUND");
@@ -225,19 +227,23 @@ describe("the training pages (§1162)", () => {
     return sentTo(action(form));
   };
 
-  it("a plan hidden since: its member still reads and leaves it, a stranger gets a 404; out of it, they find the press that deletes what they wrote (§1167)", async () => {
+  it("a plan off the list since: its member still reads and leaves it, and finds, out of it, the press that deletes what they wrote; only its link opens it (§1167, §NNN)", async () => {
     await approve(true);
     await joinPlan(db, member, planId, joining(), now);
     await writeLog(db, member, workoutId, { outcome: "done", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
     await setPlanPublished(db, coach, planId, false, now);
     const [other] = await db.insert(staffUsers).values({ email: "other@example.test", displayName: "Other", role: "MEMBER" }).returning();
     state.cookie = other.id;
-    await expect(PlanPage(at({ planId }))).rejects.toThrow("NOT_FOUND");
+    expect(await html(await TrainingPage(at()))).not.toContain(planId);
+    const byLink = await html(await PlanPage(at({ planId })));
+    expect(byLink).toContain('data-testid="training-join"');
+    expect(byLink).toContain("Antrenor: Coach Exemplu · 3 săptămâni · doar cu linkul");
+    expect(byLink).not.toContain("genunchiul");
     state.cookie = member.id;
     expect(await html(await TrainingPage(at()))).toContain('data-testid="training-own-plan"');
     const hidden = await html(await PlanPage(at({ planId })));
     expect(hidden).toContain('data-testid="training-leave"');
-    expect(hidden).toContain("Coach Exemplu nu mai vede ce ai scris. Planul e ascuns acum, deci nu mai poți intra din nou.");
+    expect(hidden).toContain("Coach Exemplu nu mai vede ce ai scris. Poți intra din nou oricând, din linkul planului.");
     expect(hidden).not.toContain('data-testid="training-join"');
 
     expect(await press(leavePlanAction, {})).toBe(`/ro/zona-membri/antrenamente?training=left#training-outcome`);
@@ -247,8 +253,31 @@ describe("the training pages (§1162)", () => {
     expect(left).toContain('data-testid="training-erase"');
     expect(left).not.toContain('data-testid="training-log"');
     expect(await press(leavePlanAction, { erase: "on" })).toContain("training=erased");
-    await expect(PlanPage(at({ planId }))).rejects.toThrow("NOT_FOUND");
     expect(await html(await TrainingPage(at()))).not.toContain(planId);
+    // Nobody leads it any more: its link opens nothing to somebody with no words in it.
+    await db.transaction((tx) => releasePlansOf(tx, coach.id, now));
+    await expect(PlanPage(at({ planId }))).rejects.toThrow("NOT_FOUND");
+  });
+
+  it("a plan's coach chooses who finds it, whoever has its link or every member, and sends the link; whoever opens it signed out comes back to it (§NNN)", async () => {
+    await approve(true);
+    const [other] = await db.insert(staffUsers).values({ email: "other@example.test", displayName: "Other", role: "MEMBER" }).returning();
+    /** The box ticked among the two, by its value. */
+    const ticked = (page: string) => /<input(?=[^>]*name="on")(?=[^>]*checked="")[^>]*value="([01])"/.exec(page.replace(/<input([^>]*)>/g, (_, inside: string) => `<input${inside.split(/ (?=[a-z-]+=)/).sort().join(" ")}>`))?.[1];
+    for (const [on, said, listed] of [["0", "Îl vede doar cine are linkul", false], ["1", "Îl văd toți membrii", true]] as const) {
+      state.cookie = coach.id;
+      await press(setPlanPublishedAction, { on });
+      const page = await html(await CoachPlanPage(at({ planId })));
+      expect(page).toMatch(new RegExp(`data-testid="plan-audience"[\\s\\S]*${said}`));
+      expect(ticked(page), said).toBe(on);
+      expect(page).toContain('data-testid="send"');
+      state.cookie = other.id;
+      expect((await html(await TrainingPage(at()))).includes(planId), said).toBe(listed);
+      expect(await html(await PlanPage(at({ planId })))).toContain('data-testid="training-join"');
+    }
+    expect(await press(joinPlanAction, { consent: "on", coachId: coach.id })).toContain("training=joined");
+    state.cookie = undefined;
+    expect(await sentTo(PlanPage(at({ planId })))).toContain(planId);
   });
 
   it("a plan left without a coach: its member is told and writes for themselves; another coach takes it over and reads nobody before they agree (§1167)", async () => {
@@ -280,6 +309,8 @@ describe("the training pages (§1162)", () => {
     state.cookie = second.id;
     const free = await html(await CoachPlanPage(at({ planId })));
     expect(free).toContain('data-testid="training-no-coach"');
+    // Nobody could join by it yet: whoever chooses who sees the plan leads it, and then has a link to send.
+    expect(free).not.toContain('data-testid="send"');
     expect(free).toContain("Grupa (1)");
     expect(free).not.toMatch(/genunchiul|Membru Exemplu/);
 

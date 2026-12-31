@@ -29,10 +29,10 @@ import { signInBackOf } from "@/modules/staff-identity/domain/landing";
 import { stravaClient } from "@/modules/strava/keys";
 import { hasStravaLink, readStravaRuns } from "@/modules/strava/service";
 import MyStrava, { StravaWaiting } from "@/modules/strava/ui/MyStrava";
-import { planPhase, weekOfPlan } from "@/modules/training/domain/week";
+import { planPhase } from "@/modules/training/domain/week";
+import { planLine } from "@/modules/training/plan-words";
 import { activePlanIdsOf, listOwnLogs, listPlansForMember, listWorkoutsOfPlan, type PlanCard } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
-import { formatCalendarDay } from "@/i18n/dates";
 import type { TrainingWords } from "@/modules/training/workout-words";
 import { watchAdapter } from "@/modules/watch/keys";
 import { listWatchRuns } from "@/modules/watch/repository";
@@ -252,13 +252,4 @@ function PlanChoice({ plan, mine = false, locale, t, today }: { plan: PlanCard; 
       <PlanLink plan={plan} label={t(mine ? "wholePlan" : "seePlan")} />
     </Card>
   );
-}
-
-/** A plan already under way says which week it is in, not the day it began. */
-function planLine(plan: PlanCard, locale: Locale, t: TrainingWords, today: string): string {
-  const when =
-    plan.startsOn <= today
-      ? t("week", { week: weekOfPlan(plan.startsOn, plan.weeks, today) + 1, weeks: plan.weeks })
-      : [t("weeksCount", { count: plan.weeks }), t("starts", { day: formatCalendarDay(plan.startsOn, { locale, position: "inline" }) })].join(" · ");
-  return [...(plan.coachName ? [t("ledBy", { coach: plan.coachName })] : []), when].join(" · ");
 }

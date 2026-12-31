@@ -49,7 +49,7 @@ function PlanRow({ plan, readerId, locale, t }: { plan: PlanCard; readerId: stri
           {facts.join(" · ")}
         </Typography>
       </Box>
-      <GlyphChip glyph={plan.publishedAt ? "done" : "planned"} color={plan.publishedAt ? "success" : "default"} label={t(plan.publishedAt ? "shown" : "draft")} />
+      <GlyphChip glyph={plan.publishedAt ? "done" : "planned"} color={plan.publishedAt ? "success" : "default"} label={t(plan.publishedAt ? "audience.chipMembers" : "audience.chipLink")} />
       <ButtonLink href={{ pathname: "/members-area/coach/[planId]", params: { planId: plan.id } }} variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
         <Glyph aria-hidden="true" sx={glyphSx("medium")} />
         {t(another ? "see" : "open")}

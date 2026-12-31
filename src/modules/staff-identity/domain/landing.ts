@@ -1,5 +1,6 @@
 import { type Locale, routing } from "@/i18n/routing";
 import { isDay } from "@/modules/training/domain/week";
+import { isUuid } from "@/shared/ids";
 import { isBackofficeRole, type StaffRole } from "./roles";
 
 /**
@@ -54,6 +55,7 @@ export function landingFor(role: StaffRole, target: SignInTarget): "/admin" | "/
 const BACK_PAGES = {
   volunteers: (value: string) => value.length <= 120 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value),
   day: isDay,
+  plan: isUuid,
   workout: (value: string) => /^[\w-]{8,4000}$/.test(value),
 } as const;
 export type SignInBack = { page: keyof typeof BACK_PAGES; slug: string };
@@ -66,5 +68,6 @@ export function signInBackOf(back: unknown, slug: unknown): SignInBack | null {
 /** The way back as a route of the site's own. */
 export function signInBackHref({ page, slug }: SignInBack) {
   if (page === "volunteers") return { pathname: "/events/[slug]/volunteers", params: { slug } } as const;
+  if (page === "plan") return { pathname: "/members-area/training/[planId]", params: { planId: slug } } as const;
   return page === "day" ? ({ pathname: "/members-area/training", query: { day: slug } } as const) : ({ pathname: "/members-area/training/own", query: { w: slug } } as const);
 }
