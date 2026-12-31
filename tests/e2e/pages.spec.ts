@@ -261,8 +261,9 @@ test.describe.serial("BR-REQ-050-03 standing pages", () => {
     await page.goto(`/ro/pagini/${slug}`, { waitUntil: "networkidle" });
     const nav = page.getByRole("navigation", { name: "Navigare principală" });
     // On a phone the row may fold every entry into «Meniu» (a long title first does not fit at 320 px),
-    // so the first entry is read from the row when it has one, otherwise from the menu.
-    const firstOnRow = nav.getByRole("link").first();
+    // so the first entry is read from the row when it has one, otherwise from the menu. A signed-in
+    // reader's «Zona membrilor» (§1177) stands on the row whatever folds, and is no entry of the menu.
+    const firstOnRow = nav.getByRole("link").and(page.locator("[href]:not([data-testid=nav-members-area])")).first();
     if ((await firstOnRow.count()) > 0 && (await firstOnRow.isVisible())) {
       await expect(firstOnRow).toHaveText(title);
     } else {
