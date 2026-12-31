@@ -7,7 +7,7 @@ import { noticeDescribesStravaLink } from "@/modules/legal-documents/repository"
 import { canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount } from "@/modules/staff-identity/session";
 import { openAsk, stravaClient } from "@/modules/strava/keys";
-import { stravaReturn } from "@/modules/strava/return";
+import { linkReturn } from "@/modules/member-connections/return";
 import { linkStrava } from "@/modules/strava/service";
 import type { TrainingOutcome } from "@/modules/training/outcome";
 import { isDomainError } from "@/shared/errors/domain-error";
@@ -48,5 +48,5 @@ export async function GET(request: NextRequest): Promise<Response> {
       return "stravaFailed";
     }
   };
-  return sendTo(stravaReturn(locale, await linked()));
+  return sendTo(linkReturn(locale, await linked()));
 }

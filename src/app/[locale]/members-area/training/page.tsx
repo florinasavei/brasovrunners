@@ -11,9 +11,9 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
-import { noticeDescribesMemberWorkouts, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
+import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
 import { listOwnRaces } from "@/modules/member-races/repository";
-import { recordSince, trainingRecord } from "@/modules/member-workouts/domain/record";
+import { recordSince, trainingRecord, withWatch } from "@/modules/member-workouts/domain/record";
 import { listOwnWorkouts, listRuns } from "@/modules/member-workouts/repository";
 import MyRecord from "@/modules/member-workouts/ui/MyRecord";
 import MyWeek, { askedMonday } from "@/modules/member-workouts/ui/MyWeek";
@@ -26,6 +26,10 @@ import { activePlanIdsOf, listOwnLogs, listPlansForMember, listWorkoutsOfPlan, t
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import { formatCalendarDay } from "@/i18n/dates";
 import type { TrainingWords } from "@/modules/training/workout-words";
+import { watchAdapter } from "@/modules/watch/keys";
+import { listWatchRuns } from "@/modules/watch/repository";
+import { readWatchLink } from "@/modules/watch/service";
+import MyWatch from "@/modules/watch/ui/MyWatch";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
@@ -33,6 +37,7 @@ import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openZone } from "../zone";
 import { linkStravaAction, unlinkStravaAction } from "./strava-actions";
+import { linkWatchAction, removeWatchRunAction, unlinkWatchAction } from "./watch-actions";
 
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ training?: string | string[]; week?: string | string[] }> };
 
@@ -44,12 +49,16 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, m
   try {
     const db = getDb();
     const strava = stravaClient() !== null;
-    const [plans, mine, races, ownWorkouts, runs, mayAdd, mayLink, linked] = await Promise.all([
+    const since = recordSince(today);
+    const [plans, mine, races, ownWorkouts, runs, measured, watch, mayLinkWatch, mayAdd, mayLink, linked] = await Promise.all([
       listPlansForMember(db, personId),
       activePlanIdsOf(db, personId),
       listOwnRaces(db, personId, locale),
       listOwnWorkouts(db, personId, monday, addDays(monday, 6)),
-      listRuns(db, personId, recordSince(today)),
+      listRuns(db, personId, since),
+      listWatchRuns(db, personId, monday < since ? monday : since),
+      readWatchLink(db, personId, now),
+      watchAdapter() !== null && noticeDescribesGarminLink(db, now),
       noticeDescribesMemberWorkouts(db, now),
       strava && noticeDescribesStravaLink(db, now),
       strava && hasStravaLink(db, personId),
@@ -62,7 +71,8 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, m
           return { plan, workouts, logs };
         }),
     );
-    return { own, ownWorkouts, record: trainingRecord(runs, today), mayAdd, mayLink, linked, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
+    const counted = measured.filter(({ day }) => day >= since).map(({ day, metres }) => ({ day, metres: metres ?? 0 }));
+    return { own, ownWorkouts, record: trainingRecord(withWatch(runs, counted), today), byWatch: counted.length > 0, measured, watch, mayLinkWatch, mayAdd, mayLink, linked, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -75,8 +85,9 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, m
  * put in themselves, on one calendar — and «Evidența mea» beside it; then the plans this member is in and the ones they can take
  * — and the ones they left with words in them, ended or hidden since: only there can they delete them (§1167). Drawn only while the
  * privacy notice in force describes the plans (`parts.training`, BR-REQ-053-01); a workout of their own is taken only while it
- * describes those too (`mayAdd`), and until then somebody in no plan has no week to fill. Their Strava runs stand under the
- * record, never in it (`modules/strava`): the card is drawn by itself, so the page never waits for Strava.
+ * describes those too (`mayAdd`), and until then somebody in no plan has no week to fill. The runs their watch sent are on their days
+ * and in the record (`modules/watch`, §1175). Their Strava runs stand under it, never in it (`modules/strava`): that card is drawn by
+ * itself, so the page never waits for Strava.
  */
 export default async function TrainingPage({ params, searchParams }: Props) {
   const opened = await openZone((await params).locale);
@@ -98,11 +109,12 @@ export default async function TrainingPage({ params, searchParams }: Props) {
         </Alert>
       ) : (
         <>
-          {(inPlan || found.mayAdd || found.record.year.workouts > 0 || found.mayLink || found.linked) && (
+          {(inPlan || found.mayAdd || found.record.year.workouts > 0 || found.mayLink || found.linked || found.mayLinkWatch || found.watch.state !== "none") && (
             <Box sx={{ display: "grid", gap: { xs: DENSITY.sectionGap, sm: 3 }, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 3fr) minmax(0, 2fr)" }, alignItems: "start", mb: { xs: DENSITY.sectionGap, sm: 3 } }}>
-              <MyWeek monday={monday} today={today} own={found.ownWorkouts} plans={found.own} races={parts.races ? found.races : []} mayAdd={found.mayAdd} locale={locale} t={t} />
+              <MyWeek monday={monday} today={today} own={found.ownWorkouts} plans={found.own} races={parts.races ? found.races : []} watch={found.measured} removeRun={removeWatchRunAction} mayAdd={found.mayAdd} locale={locale} t={t} />
               <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: { xs: DENSITY.sectionGap, sm: 3 } }}>
-                <MyRecord record={found.record} locale={locale} t={t} />
+                <MyRecord record={found.record} byWatch={found.byWatch} locale={locale} t={t} />
+                <MyWatch found={found.watch} mayLink={found.mayLinkWatch} link={linkWatchAction} unlink={unlinkWatchAction} locale={locale} t={t} />
                 {(found.mayLink || found.linked) && (
                   <Suspense fallback={<StravaWaiting t={t} />}>
                     <MyStrava reading={readStravaRuns(getDb(), stravaClient(), account.id, now)} mayLink={found.mayLink} link={linkStravaAction} unlink={unlinkStravaAction} locale={locale} t={t} />

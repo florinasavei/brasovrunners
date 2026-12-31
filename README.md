@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.32-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.33-2026-12-31 -->
 
 # Brașov Runners Platform
 
-**Baseline `BR-V6.32-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.33-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 > **Write code once, run forever, always vibe.**
 
@@ -150,7 +150,7 @@ lasting decision updates every affected one and bumps that marker in the same pu
 | [`.github/workflows/docs-check.yml`](./.github/workflows/docs-check.yml) | Runs `docs:check` on every pull request and on `qa`/`main`; read-only permissions |
 | [`.github/workflows/release.yml`](./.github/workflows/release.yml) | A release from GitHub alone: the label `ship` on a pull request into `qa`, or a run by hand with its number (and `dry_run` to rehearse), merges `qa` in by rule, lands the branch's `.release/` entries, pushes the landing and runs `yarn ship` with the `SHIP_TOKEN` secret; every step's outcome on the run's summary page. Setup in `SETUP.md` § 41, use in `docs/RUNBOOKS.md` § Release from the phone (`DECISIONS.md` §535) |
 | [`.github/workflows/migrate.yml`](./.github/workflows/migrate.yml) | Applies committed migrations to a deployed database: automatically to QA when one lands on `qa`, and to production only as a reviewed manual run. GitHub Environments hold the per-environment `DATABASE_URL` |
-| [`.github/workflows/azure-site.yml`](./.github/workflows/azure-site.yml) | The copy of the site on Azure App Service: on a push to `qa` or `main`, builds the same commit on Linux as a server of its own, waits for the release's migration, sends it and waits until it answers. Off until the repository variable `AZURE_SITES` names the branch; no password, GitHub's own statement signs it in (`docs/AZURE.md` Part 3, `SETUP.md` § 51) |
+| [`.github/workflows/azure-site.yml`](./.github/workflows/azure-site.yml) | The copy of the site on Azure App Service: on a push to `qa` or `main`, builds the same commit on Linux as a server of its own, waits for the release's migration, sends it and waits until it answers. The half of the watch link that speaks to Garmin comes from a private repository, once it is named (`SETUP.md` § 56). Off until the repository variable `AZURE_SITES` names the branch; no password, GitHub's own statement signs it in (`docs/AZURE.md` Part 3, `SETUP.md` § 51) |
 | [`.github/workflows/scheduled-jobs.yml`](./.github/workflows/scheduled-jobs.yml) | Four times a day: reads each environment's deep health, calls its email-outbox and registration-maintenance endpoints with that environment's `JOB_SECRET`, and turns red on a stale job or stalled outbox (`scripts/backstop-verdict.mjs`). The backstop for the external pinger, which runs them: serverless functions have no persistent process for an interval (`AGENTS.md` §16.2) |
 | [`.github/CODEOWNERS`](./.github/CODEOWNERS) | Review ownership of the root documents |
 | [`.github/pull_request_template.md`](./.github/pull_request_template.md) | Per-pull-request checks, including the documentation sync checklist |
@@ -384,7 +384,7 @@ built in that order. Full lists: [`BUSINESS.md`](./BUSINESS.md) §8, [`AGENTS.md
 
 Not planned without an owner decision: payments, minors, medical or identity data, age and
 gender categories, paper declarations, check-in and timing integration, recurring-event
-automation, Strava/Garmin sync, gamification, newsletters, page builders, a separate backend.
+automation, Strava/Garmin sync beyond a member's own link, gamification, newsletters, page builders, a separate backend.
 
 ## Technical baseline
 

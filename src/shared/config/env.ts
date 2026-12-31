@@ -114,6 +114,12 @@ export const envSchema = z
      */
     STRAVA_CLIENT_ID: z.string().trim().regex(/^\d+$/).optional().catch(undefined),
     STRAVA_CLIENT_SECRET: z.string().trim().min(1).optional().catch(undefined),
+    /**
+     * The club's application at Garmin (§1175, `SETUP.md` §56): with the pair, with the club's private half of the code in the build
+     * (`modules/watch/adapter.ts`) and once the privacy notice in force names `{{garminLink}}`, a member may link their own watch.
+     */
+    GARMIN_CLIENT_ID: z.string().trim().min(1).optional().catch(undefined),
+    GARMIN_CLIENT_SECRET: z.string().trim().min(1).optional().catch(undefined),
 
     // Verifies job-endpoint callers (AGENTS.md §16.2) — a scheduler, not a staff session.
     JOB_SECRET: z.string().min(1).optional(),

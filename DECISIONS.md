@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.32-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.33-2026-12-31 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.32-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.33-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34077,3 +34077,21 @@ Baseline `BR-V6.31-2026-12-31`.
 **Refused.** The backoffice's date picker: it and its date library stay off everything outside the backoffice (§345). The words alone under the browser's box: that is what the registration form had before §561, and the two disagreed.
 
 Baseline `BR-V6.32-2026-12-31`.
+
+## 1175. «Ceasul tău Garmin»: a member links their own watch (extending §1171 and §1172)
+
+**The owner, on 2026-12-30:** «ar trebui sa pot lega conturile mele de strava si de garmin connect si sa-mi pun singur antrenamente si sa-mi fac tracking», «ar fi ideal sa pot lega contul de garmin connect sa pot pune direct antrenamentele acolo», «fiecare își leagă contul lui». Asked on 2026-12-31 whether the code that speaks to Garmin may be kept in a private repository, free, with a key that only reads it at a release, and whether the database may have two tables and one column more, «Datele unui om se șterg când își dezleagă contul», they said «OK, do it!».
+
+**Decision, both ways, by itself.** Once the link is made, the runs a member has to do in the next fourteen days — their own (§1171) and those of the plans they are in — go to the calendar of their Garmin account, in the language they read the site in; and each run they make comes back: the day, the name, the distance, the time and the watch, on its day in «Săptămâna mea» and in «Evidența mea». What is put in, moved or deleted here is told there right after the answer to the press; whatever did not go then — a plan its coach changed, a day that came nearer, a silence at Garmin's — goes with the maintenance job, which asks for something only where the two calendars differ. A workout somebody has written about stays there as it is, and a day gone by is only forgotten here. The line a member writes for themselves never leaves: it can be about their health.
+
+**Decision, one run is one run.** The same run is often both written by hand and measured by the watch. So a day is worth the larger of the two sums, never both, and the card says so; strength is counted beside. The alternative, matching each run with a workout by its hour or its length, would guess, and the member would have to check the guesses.
+
+**Decision, everything hangs on the link.** `member_watch_runs` and `member_watch_workouts` name the link and not the person, and go with it by the database's own rule: when the member unlinks, when their account is deleted, and when they take the site out on Garmin's side. Keys that Garmin refuses are another matter: they are thrown away, the runs stay, and the card asks for the link once more. The keys are sealed with the deployment's secret, what the person allowed beside them; who they are at Garmin is kept only as a digest, for a run comes under Garmin's own name for them.
+
+**Decision, the half that speaks to Garmin is not in this repository,** which is public. It is in a private repository of the club's, behind `WatchAdapter` (`src/modules/watch/adapter.ts`); a release puts it in the build, after checking that it still fits and without printing what the check says, for that log is public too (`SETUP.md` §56). A clone, a fork and the spare host have no such half: they build and work the same, with no card. `yarn secrets:check` refuses a file that names an address of Garmin's other than its public pages.
+
+**Decision, three locks and a tick.** The club's pair among production's settings, the private half in the build, and a privacy notice in force that names `{{garminLink}}` in both languages (BR-REQ-053-01). Then the member's own word: the conditions stand on the card, five lines, and nobody leaves for Garmin's page without the tick beside them. The answer comes back with a `state` sealed for the account that asked, good for ten minutes, as Strava's does (§1172); what Garmin brings by itself is taken only at an address made of the application's secret.
+
+**Refused.** The pulse, the route and the place of a run: the record does not need them, and the first is about health. A member's runs on their coach's page: that needs a word of its own from the member, and nobody asked. A calendar told of rests, strength and races: a watch leads through a run. The card on QA: the application is for the live site alone.
+
+Baseline `BR-V6.33-2026-12-31`.

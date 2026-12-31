@@ -1,0 +1,608 @@
+import { eq } from "drizzle-orm";
+import { createFormatter, createTranslator, NextIntlClientProvider } from "next-intl";
+import { NextRequest } from "next/server";
+import { type ComponentProps, createElement, type ReactNode } from "react";
+import { renderToReadableStream } from "react-dom/server";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { memberConnections } from "@/db/schema/member-connections";
+import { memberWatchRuns, memberWatchWorkouts } from "@/db/schema/member-watch";
+import { memberWorkouts } from "@/db/schema/member-workouts";
+import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
+import { staffUsers } from "@/db/schema/staff-users";
+import { trainingPlans, trainingWorkouts } from "@/db/schema/training";
+import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
+import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
+import { type WatchAdapter, WatchError, type WatchGrants, type WatchKeys, type WatchNews, type WatchRun, type WatchWorkout } from "@/modules/watch/adapter";
+import en from "../../../messages/en.json";
+import ro from "../../../messages/ro.json";
+import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
+
+/**
+ * BR-REQ-053-01, BR-REQ-060-01 (§1175) — a member's own watch: linked by them alone, under a notice that says so and once they agreed to
+ * the conditions; their coming runs in its calendar, and nothing else of theirs; the runs it sends drawn for them, added up once, and gone
+ * with the link. The maker here is a made-up one, and so is every run.
+ */
+const messages = { ro, en } as const;
+const state = vi.hoisted(() => ({
+  db: undefined as unknown,
+  cookie: undefined as string | undefined,
+  language: "ro" as "ro" | "en",
+  pair: true,
+  maker: null as unknown,
+  after: [] as Array<() => Promise<void>>,
+}));
+vi.mock("@watch/adapter", () => ({ createWatchAdapter: () => state.maker }));
+vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), after: (work: () => Promise<void>) => void state.after.push(work) }));
+vi.mock("next/cache", async () => (await import("../../helpers/next-cache")).fakeNextCache.module);
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined), set() {}, delete() {} }), headers: async () => new Headers() }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
+vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
+vi.mock("@/db/client", () => ({ getDb: () => state.db }));
+vi.mock("@/app/[locale]/admin/actions", () => ({ signOutAction: async () => {} }));
+vi.mock("@/shared/config/env", async (original) => {
+  const real = await original<typeof import("@/shared/config/env")>();
+  const pair: Record<string, string> = { GARMIN_CLIENT_ID: "a-club", GARMIN_CLIENT_SECRET: "a-secret" };
+  return { ...real, env: new Proxy(real.env, { get: (target, key, receiver) => (state.pair && pair[key as string]) || Reflect.get(target, key, receiver) }) };
+});
+vi.mock("next-intl/server", () => ({
+  setRequestLocale: () => {},
+  getLocale: async () => state.language,
+  getMessages: async () => messages[state.language],
+  getFormatter: async () => createFormatter({ locale: state.language, timeZone: "Europe/Bucharest" }),
+  getTranslations: async (arg?: string | { locale?: "ro" | "en"; namespace: string }) => {
+    const locale = typeof arg === "object" && arg.locale ? arg.locale : state.language;
+    return createTranslator({ locale, messages: messages[locale] as never, namespace: (typeof arg === "string" ? arg : arg?.namespace) as never });
+  },
+}));
+
+const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
+const { linkWatchAction, removeWatchRunAction, unlinkWatchAction } = await import("@/app/[locale]/members-area/training/watch-actions");
+const { deleteOwnWorkoutAction, saveOwnWorkoutAction } = await import("@/app/[locale]/members-area/training/own/actions");
+const { GET } = await import("@/app/api/watch/callback/route");
+const { POST } = await import("@/app/api/watch/[door]/route");
+const { openKeys, personKey, sealKeys, verifierOf, watchDoor } = await import("@/modules/watch/keys");
+const { KEYS_CHANGED_EVERY_DAYS, readWatchLink, receiveWatchNews, syncWatches } = await import("@/modules/watch/service");
+const { listWatchRuns } = await import("@/modules/watch/repository");
+const { sealAsk } = await import("@/modules/member-connections/ask");
+const { joinPlan, leavePlan, writeLog } = await import("@/modules/training/service");
+const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
+const { addDays, mondayOf } = await import("@/modules/training/domain/week");
+const { dayKey } = await import("@/modules/events/domain/calendar");
+
+async function html(node: ReactNode): Promise<string> {
+  const provider = createElement(NextIntlClientProvider, { locale: state.language, messages: messages[state.language] } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
+  const stream = await renderToReadableStream(provider);
+  await stream.allReady;
+  return (await new Response(stream).text()).replace(/<!--.*?-->/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
+}
+
+const now = new Date();
+const today = dayKey(now, "Europe/Bucharest");
+const monday = mondayOf(today);
+const DAY = 86_400_000;
+const seconds = (at: number) => Math.floor(at / 1000);
+const JOB = { forMs: 10_000 };
+
+/** A made-up maker of watches: one person's calendar, and everything it was asked, in order. */
+function makeMaker() {
+  const calendar = new Map<string, WatchWorkout>();
+  const asked: string[] = [];
+  const is = { silent: false, ended: false, person: "person-of-the-maker", grants: { runs: true, workouts: true } as WatchGrants, takes: Number.POSITIVE_INFINITY, refuses: "", slow: false, given: 0 };
+  const keys = (): WatchKeys => {
+    is.given += 1;
+    return { access: `access-${is.given}`, refresh: `refresh-${is.given}`, expiresAt: seconds(Date.now() + DAY) };
+  };
+  async function ask(what: string) {
+    asked.push(what);
+    if (is.slow) await new Promise((resolve) => setTimeout(resolve, 20));
+    if (is.silent) throw new WatchError("unavailable", "silent");
+    if (is.ended) throw new WatchError("ended", "ended over there");
+  }
+  const adapter: WatchAdapter = {
+    authorizeUrl: ({ state: ours, verifier, callback }) => `https://maker.test/agree?${new URLSearchParams({ state: ours, verifier, callback })}`,
+    async exchange({ code }) {
+      await ask(`exchange ${code}`);
+      return keys();
+    },
+    async renew(refresh) {
+      await ask(`renew ${refresh}`);
+      return keys();
+    },
+    async person() {
+      await ask("person");
+      return is.person;
+    },
+    async grants() {
+      await ask("grants");
+      return is.grants;
+    },
+    async revoke(access) {
+      await ask(`revoke ${access}`);
+    },
+    async send(_, workout) {
+      await ask(`send ${workout.title}`);
+      if (!is.grants.workouts) throw new WatchError("denied", "the box is unticked");
+      if (calendar.size >= is.takes) throw new WatchError("busy", "too many");
+      if (workout.title === is.refuses) throw new WatchError("refused", "not this one");
+      const workoutRef = `w${asked.length}`;
+      calendar.set(workoutRef, workout);
+      return { workoutRef, scheduleRef: `s${asked.length}` };
+    },
+    async takeBack(_, { workoutRef }) {
+      await ask(`takeBack ${calendar.get(workoutRef)?.title ?? "nothing"}`);
+      calendar.delete(workoutRef);
+    },
+    news: (headers, body) => (headers.get("x-maker") === "yes" ? (body as WatchNews[]) : null),
+  };
+  const titles = () =>
+    [...calendar.values()]
+      .toSorted((a, b) => a.day.localeCompare(b.day))
+      .map(({ day, title }) => `${day} ${title}`);
+  return { adapter, asked, is, calendar, titles };
+}
+
+describe("a member's own watch (§1175)", () => {
+  let db: TestDatabase;
+  let close: () => Promise<void>;
+  let ana: string;
+  let dan: string;
+  let coach: string;
+  let maker: ReturnType<typeof makeMaker>;
+
+  beforeAll(async () => {
+    ({ db, close } = await createTestDatabase());
+    state.db = db;
+  });
+  afterAll(async () => close());
+
+  async function approve(describes: boolean) {
+    const body = (from: LegalDocumentBody) => (describes ? from : (JSON.parse(JSON.stringify(from).replaceAll("{{garminLink}}", "")) as LegalDocumentBody));
+    const translations = [
+      { locale: "ro" as const, title: "C", body: body(privacyNoticeRo) },
+      { locale: "en" as const, title: "P", body: body(privacyNoticeEn) },
+    ];
+    await insertLegalDocumentVersion(db, { key: "PRIVACY_NOTICE", version: 1, effectiveAt: new Date(now.getTime() - DAY), isApproved: true, contentSha256: computeContentHash(translations), translations, now });
+  }
+
+  beforeEach(async () => {
+    await resetTables(db);
+    const person = async (email: string, displayName: string, role: "MEMBER" | "ADMIN" = "MEMBER") => (await db.insert(staffUsers).values({ email, displayName, role }).returning())[0].id;
+    ana = await person("ana@example.test", "Ana Exemplu");
+    dan = await person("dan@example.test", "Dan Exemplu");
+    coach = await person("coach@example.test", "Coach Exemplu", "ADMIN");
+    await db.insert(staffUserPermissions).values({ staffUserId: coach, permission: "training.coach", grantedAt: now });
+    maker = makeMaker();
+    Object.assign(state, { cookie: ana, language: "ro", pair: true, maker: maker.adapter, after: [] });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const page = async (query: object = {}) => html(await TrainingPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
+  const formOf = (fields: Record<string, string> = {}) => {
+    const form = new FormData();
+    for (const [name, value] of Object.entries({ uiLocale: state.language, ...fields })) form.set(name, value);
+    return form;
+  };
+  async function sentTo(going: Promise<unknown>): Promise<string> {
+    try {
+      await going;
+    } catch (error) {
+      return ((error as { digest?: string }).digest ?? String(error)).split(";")[2];
+    }
+    throw new Error("expected a redirect");
+  }
+  /** What the site does once it has answered. */
+  async function afterwards() {
+    for (const work of state.after.splice(0)) await work();
+  }
+  const answered = async (query: Record<string, string>) => {
+    const response = await GET(new NextRequest(`https://example.test/api/watch/callback?${new URLSearchParams(query)}`));
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    return response.headers.get("location");
+  };
+  const yes = (who: string, over: object = {}) => ({ state: sealAsk("watch", { who, locale: "ro" }, now), code: "the-code", ...over });
+  const landed = (outcome: string) => `/ro/zona-membri/antrenamente?training=${outcome}#training-outcome`;
+  const links = () => db.select().from(memberConnections);
+  const runs = () => db.select().from(memberWatchRuns);
+  const there = () => db.select().from(memberWatchWorkouts);
+
+  /** A link as it stands, made `daysAgo`; its access key dies in `hoursLeft`. */
+  const linkOf = async (who: string, { daysAgo = 2, hoursLeft = 5, checkedAt = now, grants = { runs: true, workouts: true }, person = maker.is.person }: { daysAgo?: number; hoursLeft?: number; checkedAt?: Date; grants?: WatchGrants; person?: string } = {}) => {
+    const sealedKeys = sealKeys({ access: `access-of-${who}`, refresh: "refresh-0", expiresAt: seconds(now.getTime() + hoursLeft * 3_600_000), grants });
+    const [link] = await db.insert(memberConnections).values({ staffUserId: who, provider: "garmin", sealedKeys, providerPerson: personKey(person), connectedAt: new Date(now.getTime() - daysAgo * DAY), checkedAt }).returning();
+    return link;
+  };
+  const own = async (who: string, day: string, title: string, over: Partial<typeof memberWorkouts.$inferInsert> = {}) => (await db.insert(memberWorkouts).values({ staffUserId: who, day, kind: "easy", title, plannedMetres: 8000, ...over }).returning())[0].id;
+  /** A coach's plan of three weeks from this Monday, with one workout on a day of ours, and Ana in it. */
+  async function planWith(day: string, over: Partial<typeof trainingWorkouts.$inferInsert> = {}): Promise<{ planId: string; workoutId: string }> {
+    const [plan] = await db.insert(trainingPlans).values({ coachStaffUserId: coach, titleRo: "Primul semimaraton", titleEn: "First half", startsOn: monday, weeks: 3, publishedAt: now }).returning();
+    const at = Math.round((Date.parse(day) - Date.parse(monday)) / DAY);
+    const [workout] = await db.insert(trainingWorkouts).values({ planId: plan.id, day: at, kind: "intervals", titleRo: "6 × 400 m", titleEn: "6 × 400 m, fast", noteRo: "Pe pistă.", noteEn: "On the track.", ...over }).returning();
+    await joinPlan(db, { id: ana, role: "MEMBER" }, plan.id, { consented: true, coachId: coach, noticeDescribes: true }, now);
+    return { planId: plan.id, workoutId: workout.id };
+  }
+  const RUN: WatchRun = { ref: "r-1", day: today, name: "Tură de probă", metres: 8240, seconds: 2700, device: "Garmin Forerunner 255" };
+  const bring = async (body: unknown, { door = watchDoor() as string, from = "yes" } = {}) => (await POST(new Request("https://example.test/api/watch/x", { method: "POST", headers: { "x-maker": from }, body: typeof body === "string" ? body : JSON.stringify(body) }), { params: Promise.resolve({ door }) })).status;
+  const ran = (over: Partial<WatchRun> = {}, person = maker.is.person): WatchNews[] => [{ person, about: "run", run: { ...RUN, ...over } }];
+
+  describe("linking", () => {
+    it("the whole way: the conditions, the maker's page, the link, the calendar filled, the end", async () => {
+      await approve(true);
+      await own(ana, addDays(today, 1), "Tâmpa, ușor", { note: "M-a durut genunchiul." });
+      const offer = await page();
+      expect(offer).toMatch(/Ceasul tău Garmin[\s\S]*ziua, numele, distanța, timpul și modelul ceasului[\s\S]*următoarele 14 zile[\s\S]*Dezleagă contul/);
+      expect(offer).toMatch(/fără nicio garanție[\s\S]*Garmin International, Inc\.[\s\S]*href="\/ro\/confidentialitate"[\s\S]*Sunt de acord cu condițiile[\s\S]*Leagă contul Garmin[\s\S]*Scrie-ne/);
+
+      expect(await sentTo(linkWatchAction(formOf()))).toBe(landed("watchTerms"));
+      const away = new URL(await sentTo(linkWatchAction(formOf({ agree: "on" }))));
+      expect(away.origin).toBe("https://maker.test");
+      expect(away.searchParams.get("callback")).toMatch(/\/api\/watch\/callback$/);
+      const ours = away.searchParams.get("state") as string;
+      // The proof asked back with the code can be reckoned again from the ask alone, and is long enough for any maker.
+      expect(away.searchParams.get("verifier")).toBe(verifierOf(ours));
+      expect(verifierOf(ours)).toMatch(/^[\w-]{43}$/);
+      expect(maker.asked).toEqual([]);
+
+      expect(await answered({ state: ours, code: "the-code" })).toBe(landed("watchLinked"));
+      const [link] = await links();
+      expect(link).toMatchObject({ staffUserId: ana, provider: "garmin", renewingUntil: null });
+      // Nothing of the maker's can be read in the row — not the keys, not who they are over there.
+      expect(JSON.stringify(link)).not.toMatch(/access-1|refresh-1|person-of-the-maker/);
+      expect(openKeys(link.sealedKeys)).toMatchObject({ access: "access-1", refresh: "refresh-1", grants: { runs: true, workouts: true } });
+      expect(await page({ training: "watchLinked" })).toMatch(/ceasul tău Garmin e legat[\s\S]*1 alergare e pe drum spre ceas/);
+
+      await afterwards();
+      expect(maker.titles()).toEqual([`${addDays(today, 1)} Tâmpa, ușor`]);
+      const linked = await page();
+      expect(linked).toMatch(/data-testid="watch-standing"[\s\S]*Ai 1 alergare în calendarul tău din Garmin Connect pentru următoarele 14 zile\.[\s\S]*sincronizezi/);
+      expect(linked).not.toMatch(/pe drum spre ceas|Leagă contul Garmin/);
+
+      await bring(ran());
+      expect(await sentTo(unlinkWatchAction(formOf()))).toBe(landed("watchUnlinked"));
+      expect([await links(), await runs(), await there()]).toEqual([[], [], []]);
+      expect(maker.asked.at(-1)).toBe("revoke access-1");
+    });
+
+    it("an answer that is not theirs, is old, says no or allows nothing links nothing", async () => {
+      await approve(true);
+      for (const [query, outcome] of [
+        [yes(dan), "watchFailed"],
+        [yes(ana, { state: "made-up" }), "watchFailed"],
+        // Asked for the other service: an ask is good for one alone.
+        [yes(ana, { state: sealAsk("strava", { who: ana, locale: "ro" }, now) }), "watchFailed"],
+        [yes(ana, { state: sealAsk("watch", { who: ana, locale: "ro" }, new Date(now.getTime() - 11 * 60_000)) }), "watchFailed"],
+        [{ state: yes(ana).state, error: "access_denied" }, "watchDenied"],
+        [{ state: yes(ana).state }, "watchFailed"],
+      ] as const)
+        expect(await answered(query as Record<string, string>)).toBe(landed(outcome));
+      // Refused before the maker was asked for anything.
+      expect(maker.asked).toEqual([]);
+
+      maker.is.grants = { runs: false, workouts: false };
+      expect(await answered(yes(ana))).toBe(landed("watchUnticked"));
+      expect(maker.asked.at(-1)).toBe("revoke access-1");
+      maker.is.silent = true;
+      expect(await answered(yes(ana))).toBe(landed("watchFailed"));
+      state.cookie = undefined;
+      expect(await answered(yes(ana))).toBe("/ro/autentificare?to=members");
+      expect(await links()).toEqual([]);
+      expect(state.after).toEqual([]);
+    });
+
+    it("without the notice, the pair or the club's half of the code nothing is offered and nothing linked; what is linked can still be ended", async () => {
+      await approve(false);
+      expect(await page()).not.toContain('data-testid="my-watch"');
+      await expect(linkWatchAction(formOf({ agree: "on" }))).rejects.toThrow("NOT_FOUND");
+      expect(await answered(yes(ana))).toBe(landed("watchFailed"));
+      expect(await links()).toEqual([]);
+
+      await linkOf(ana);
+      expect(await page()).toMatch(/data-testid="watch-standing"[\s\S]*data-testid="watch-unlink"/);
+
+      for (const missing of [{ pair: false }, { maker: null }]) {
+        Object.assign(state, { pair: true, maker: maker.adapter }, missing);
+        expect((await GET(new NextRequest(`https://example.test/api/watch/callback?${new URLSearchParams(yes(ana))}`))).status).toBe(404);
+        expect(await syncWatches(db, null, now, JOB)).toBe(0);
+        if ((await links()).length === 0) await linkOf(ana);
+        expect(await sentTo(unlinkWatchAction(formOf()))).toBe(landed("watchUnlinkedHere"));
+        expect(await links()).toEqual([]);
+      }
+    });
+
+    it("linked again keeps the runs of the same watch, and not those of another's", async () => {
+      await approve(true);
+      await linkOf(ana);
+      await bring(ran());
+      expect(await answered(yes(ana))).toBe(landed("watchLinked"));
+      expect(await links()).toHaveLength(1);
+      expect(await runs()).toHaveLength(1);
+      maker.is.person = "somebody-else";
+      expect(await answered(yes(ana))).toBe(landed("watchLinked"));
+      expect(await links()).toHaveLength(1);
+      expect(await runs()).toEqual([]);
+    });
+  });
+
+  describe("the workouts that go to it", () => {
+    it("are the runs still ahead of the next fourteen days, theirs and their plans', in their language, without their own line", async () => {
+      await linkOf(ana);
+      await own(ana, today, "Azi", { note: "M-a durut genunchiul.", steps: [{ type: "step", kind: "run", length: { by: "time", seconds: 1800 }, pace: null, note: null }] });
+      await own(ana, addDays(today, 13), "Ultima zi");
+      await own(ana, addDays(today, 14), "Prea departe");
+      await own(ana, addDays(today, -1), "Ieri");
+      await own(ana, today, "Forță", { kind: "strength" });
+      await own(ana, today, "Pauză", { kind: "rest" });
+      await own(ana, today, "Făcută", { outcome: "done", metres: 5000 });
+      await own(ana, addDays(today, 2), "", { title: null });
+      await own(dan, today, "A lui Dan");
+      const inPlan = addDays(today, 3);
+      const { planId, workoutId } = await planWith(inPlan);
+
+      expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(1);
+      expect(maker.titles()).toEqual([`${today} Azi`, `${addDays(today, 2)} ${ro.Training.kind.easy}`, `${inPlan} 6 × 400 m`, `${addDays(today, 13)} Ultima zi`]);
+      const sent = [...maker.calendar.values()];
+      expect(sent.find(({ title }) => title === "Azi")).toEqual({ day: today, title: "Azi", note: null, steps: [{ type: "step", kind: "run", length: { by: "time", seconds: 1800 }, pace: null, note: null }], metres: 8000, seconds: null });
+      expect(sent.find(({ title }) => title === "6 × 400 m")?.note).toBe("Pe pistă.");
+      expect(JSON.stringify(sent)).not.toMatch(/genunchiul/);
+
+      // Nothing differs: nothing is asked.
+      maker.asked.length = 0;
+      expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(0);
+      expect(maker.asked).toEqual([]);
+
+      await db.update(staffUsers).set({ preferredLocale: "en" }).where(eq(staffUsers.id, ana));
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toContain(`${inPlan} 6 × 400 m, fast`);
+
+      // A plan hidden since is still theirs to run; one they left is not.
+      await db.update(trainingPlans).set({ publishedAt: null }).where(eq(trainingPlans.id, planId));
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles().some((one) => one.includes("400"))).toBe(true);
+      await writeLog(db, { id: ana, role: "MEMBER" }, workoutId, { outcome: "skipped", km: "", effort: "", note: "" }, now);
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles().some((one) => one.includes("400"))).toBe(true);
+      await leavePlan(db, { id: ana, role: "MEMBER" }, planId, false, now);
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles().some((one) => one.includes("400"))).toBe(false);
+    });
+
+    it("follow each press of theirs: put in, moved, deleted", async () => {
+      await approve(true);
+      await linkOf(ana);
+      const typed = { kind: "easy", title: "Tâmpa", state: "ahead", km: "8", time: "", effort: "", note: "", steps: "" };
+      await sentTo(saveOwnWorkoutAction(null, formOf({ ...typed, day: addDays(today, 1) })));
+      await afterwards();
+      expect(maker.titles()).toEqual([`${addDays(today, 1)} Tâmpa`]);
+      const [{ id }] = await db.select().from(memberWorkouts);
+      await sentTo(saveOwnWorkoutAction(null, formOf({ ...typed, workoutId: id, day: addDays(today, 2) })));
+      await afterwards();
+      expect(maker.titles()).toEqual([`${addDays(today, 2)} Tâmpa`]);
+      expect(maker.asked).toEqual(["send Tâmpa", "takeBack Tâmpa", "send Tâmpa"]);
+      await sentTo(deleteOwnWorkoutAction(formOf({ workoutId: id })));
+      await afterwards();
+      expect(maker.titles()).toEqual([]);
+      expect(await there()).toEqual([]);
+    });
+
+    it("of a day gone by are forgotten here and left alone there", async () => {
+      const link = await linkOf(ana);
+      await db.insert(memberWatchWorkouts).values({ connectionId: link.id, source: "own:1", day: addDays(today, -1), workoutRef: "w", scheduleRef: "s", fingerprint: "f" });
+      expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(1);
+      expect(await there()).toEqual([]);
+      expect(maker.asked).toEqual([]);
+    });
+
+    it("go once, however many ask at once", async () => {
+      await linkOf(ana);
+      for (let index = 0; index < 3; index += 1) await own(ana, addDays(today, index), `Tura ${index}`);
+      maker.is.slow = true;
+      await Promise.all([syncWatches(db, maker.adapter, now, { personId: ana, forMs: 60_000 }), syncWatches(db, maker.adapter, now, JOB)]);
+      expect(maker.calendar.size).toBe(3);
+      expect(await there()).toHaveLength(3);
+      expect((await links())[0].renewingUntil).toBeNull();
+    });
+
+    it("stop at the maker's limit and go on with the next run; one it will not take holds back nobody", async () => {
+      await linkOf(ana);
+      for (let index = 0; index < 4; index += 1) await own(ana, addDays(today, index), `Tura ${index}`);
+      Object.assign(maker.is, { takes: 2, refuses: "Tura 0" });
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toEqual([`${addDays(today, 1)} Tura 1`, `${addDays(today, 2)} Tura 2`]);
+      maker.is.takes = 10;
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toHaveLength(3);
+      maker.is.refuses = "";
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toHaveLength(4);
+    });
+
+    it("stop with the box unticked over there, which the page says, and start again with the box", async () => {
+      await approve(true);
+      await linkOf(ana);
+      await own(ana, today, "Azi");
+      maker.is.grants = { runs: true, workouts: false };
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toEqual([]);
+      expect(await page()).toContain("La Garmin e scoasă bifa pentru antrenamente");
+      maker.asked.length = 0;
+      expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(0);
+      expect(maker.asked).toEqual([]);
+
+      maker.is.grants = { runs: true, workouts: true };
+      expect(await bring([{ person: maker.is.person, about: "grants", grants: maker.is.grants }])).toBe(200);
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toEqual([`${today} Azi`]);
+    });
+  });
+
+  describe("the runs that come from it", () => {
+    it("stand on their day with the watch's name, are added up once, and are nobody else's", async () => {
+      await approve(true);
+      await linkOf(ana);
+      await own(ana, today, "Scrisă de mine", { outcome: "done", metres: 8000, plannedMetres: null });
+      expect(await bring(ran())).toBe(200);
+      // Brought again, and renamed since: written over.
+      expect(await bring(ran({ name: "Tâmpa, cu Dan" }))).toBe(200);
+      expect(await runs()).toMatchObject([{ providerRef: "r-1", name: "Tâmpa, cu Dan", metres: 8240, day: today }]);
+
+      const read = await page();
+      expect(read).toMatch(/data-testid="watch-run"[\s\S]*Tâmpa, cu Dan[\s\S]*8,2 km · 45 min · 5:28\/km · Garmin Forerunner 255/);
+      expect(read).toMatch(/data-testid="my-record"[\s\S]*8,2 km[\s\S]*socotim suma mai mare[\s\S]*Insights derived in part from Garmin device-sourced data\./);
+      expect(read).toMatch(/data-testid="my-week-total"[^>]*>8,2 km/);
+
+      state.cookie = dan;
+      const his = await page();
+      expect(his).not.toMatch(/Tâmpa, cu Dan|Forerunner/);
+      expect(await listWatchRuns(db, dan, monday)).toEqual([]);
+      const [{ id }] = await runs();
+      expect(await sentTo(removeWatchRunAction(formOf({ runId: id })))).toContain("training=gone");
+      expect(await runs()).toHaveLength(1);
+
+      state.cookie = ana;
+      expect(await sentTo(removeWatchRunAction(formOf({ runId: id })))).toBe(`/ro/zona-membri/antrenamente?training=runRemoved&week=${monday}#training-outcome`);
+      expect(await runs()).toEqual([]);
+      expect(await sentTo(removeWatchRunAction(formOf({ runId: "not-an-id" })))).toContain("training=gone");
+    });
+
+    it("are taken at the secret address alone, from the maker alone, and answered «yes» only once they are written", async () => {
+      await linkOf(ana);
+      const door = watchDoor() as string;
+      expect(door).toMatch(/^[\w-]{43}$/);
+      expect(await bring(ran(), { door: "callback" })).toBe(404);
+      expect(await bring(ran(), { door: door.replace(/^./, (first) => (first === "A" ? "B" : "A")) })).toBe(404);
+      expect(await bring(ran(), { from: "somebody" })).toBe(401);
+      expect(await bring("{")).toBe(400);
+      expect(await runs()).toEqual([]);
+      // Of somebody who unlinked, or was never here: read, and nobody's.
+      expect(await bring(ran({}, "a-stranger"))).toBe(200);
+      expect(await runs()).toEqual([]);
+
+      state.db = { select: () => { throw new Error("Connection terminated unexpectedly"); } };
+      expect(await bring(ran())).toBe(503);
+      state.db = db;
+      state.maker = null;
+      expect(await bring(ran())).toBe(503);
+      state.pair = false;
+      expect(await bring(ran(), { door })).toBe(404);
+    });
+
+    it("reach both accounts of one person, and unlinking one leaves the other's alone", async () => {
+      await approve(true);
+      await linkOf(ana);
+      await linkOf(coach);
+      await bring(ran());
+      expect(await runs()).toHaveLength(2);
+      expect(await sentTo(unlinkWatchAction(formOf()))).toBe(landed("watchUnlinked"));
+      expect(await runs()).toHaveLength(1);
+      // Ended over there it would have ended for both.
+      expect(maker.asked).toEqual([]);
+      state.cookie = coach;
+      await sentTo(unlinkWatchAction(formOf()));
+      expect(maker.asked).toEqual([`revoke access-of-${coach}`]);
+    });
+  });
+
+  describe("how it ends", () => {
+    it("ended at the maker's, everything of it goes; an end told late does not take the link made since", async () => {
+      await linkOf(ana, { daysAgo: 2 });
+      await bring(ran());
+      const end: WatchNews[] = [{ person: maker.is.person, about: "end" }];
+      // An old link is not asked about: whoever took their word back is not kept because of an answer out of date.
+      expect(await bring(end)).toBe(200);
+      expect([await links(), await runs()]).toEqual([[], []]);
+      expect(maker.asked).toEqual([]);
+
+      await linkOf(ana, { daysAgo: 0 });
+      expect(await bring(end)).toBe(200);
+      expect(await links()).toHaveLength(1);
+      maker.is.silent = true;
+      expect(await bring(end)).toBe(503);
+      expect(await links()).toHaveLength(1);
+      Object.assign(maker.is, { silent: false, grants: { runs: false, workouts: false } });
+      expect(await bring(end)).toBe(200);
+      expect(await links()).toEqual([]);
+
+      await linkOf(ana, { daysAgo: 0 });
+      maker.is.ended = true;
+      expect(await bring(end)).toBe(200);
+      expect(await links()).toEqual([]);
+    });
+
+    it("keys the maker refuses are thrown away, the runs stay, and the card asks for the link again", async () => {
+      await approve(true);
+      await linkOf(ana, { hoursLeft: 0 });
+      await own(ana, today, "Azi");
+      await bring(ran());
+      maker.is.silent = true;
+      expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(0);
+      expect(openKeys((await links())[0].sealedKeys)).not.toBeNull();
+
+      Object.assign(maker.is, { silent: false, ended: true });
+      expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(1);
+      expect(await readWatchLink(db, ana, now)).toEqual({ state: "lapsed" });
+      const read = await page();
+      expect(read).toMatch(/data-testid="watch-lapsed"[\s\S]*Leagă contul Garmin[\s\S]*data-testid="watch-unlink"/);
+      expect(read).toContain("Tură de probă");
+      // Nothing to try with, so nobody is asked again; an end told now takes the rest.
+      maker.asked.length = 0;
+      expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(0);
+      expect(maker.asked).toEqual([]);
+      await receiveWatchNews(db, maker.adapter, [{ person: maker.is.person, about: "end" }], now);
+      expect([await links(), await runs()]).toEqual([[], []]);
+    });
+
+    it("the keys are changed near their end and once a week, and what the person allows outlives the change", async () => {
+      const old = new Date(now.getTime() - (KEYS_CHANGED_EVERY_DAYS + 1) * DAY);
+      await linkOf(ana, { checkedAt: old, grants: { runs: true, workouts: false } });
+      await linkOf(dan, { person: "another" });
+      expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(1);
+      expect(maker.asked).toEqual(["renew refresh-0"]);
+      const mine = (await links()).find((link) => link.staffUserId === ana);
+      expect(openKeys(mine?.sealedKeys ?? "")).toMatchObject({ access: "access-1", refresh: "refresh-1", grants: { runs: true, workouts: false } });
+      expect(mine?.checkedAt.getTime()).toBe(now.getTime());
+      expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(0);
+
+      // A workout to send with a key about to die: a new key first.
+      await db.delete(memberConnections);
+      await linkOf(ana, { hoursLeft: 0 });
+      await own(ana, today, "Azi");
+      maker.asked.length = 0;
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.asked).toEqual(["renew refresh-0", "send Azi"]);
+    });
+
+    it("a maker that is away when they unlink: ours is gone, and the page says where to end the other half", async () => {
+      await linkOf(ana);
+      maker.is.silent = true;
+      expect(await sentTo(unlinkWatchAction(formOf()))).toBe(landed("watchUnlinkedHere"));
+      expect(await links()).toEqual([]);
+      expect(await sentTo(unlinkWatchAction(formOf()))).toBe(landed("watchUnlinked"));
+    });
+
+    it("goes with the account, runs and all", async () => {
+      await linkOf(ana);
+      await own(ana, today, "Azi");
+      await syncWatches(db, maker.adapter, now, JOB);
+      await bring(ran());
+      await db.delete(staffUsers).where(eq(staffUsers.id, ana));
+      expect([await links(), await runs(), await there()]).toEqual([[], [], []]);
+    });
+  });
+
+  it("reads in English on the English page", async () => {
+    await approve(true);
+    state.language = "en";
+    expect(await page()).toMatch(/Your Garmin watch[\s\S]*I agree to the conditions[\s\S]*Link my Garmin account/);
+    await linkOf(ana);
+    await bring(ran({ name: null, device: null }));
+    const read = await page();
+    expect(read).toMatch(/data-testid="watch-run"[\s\S]*>Run<[\s\S]*8\.2 km · 45 min · 5:28\/km · Garmin</);
+    expect(read).toContain("we count the larger sum");
+    expect(read).not.toMatch(/Ceasul|Dezleagă|socotim/);
+  });
+});
