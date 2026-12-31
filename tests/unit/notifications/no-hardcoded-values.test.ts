@@ -233,6 +233,9 @@ describe("§369 the club's name leaves the platform only through the constant", 
           // `legalPageMetadata` hand each the constant — `gallery-page-render.test.ts` and `public-page.test.ts` read them filled.
           "Gallery.searchDescription",
           "Legal.searchDescription",
+          // Where a workout in the watch's calendar came from (§1177): `watch/signed.ts` hands both the constant — `watch-link.test.ts` reads them filled.
+          "Training.watch.fromYou",
+          "Training.watch.fromPlan",
         ].sort(),
       );
     }
@@ -359,6 +362,8 @@ describe("§887 the club's short mark, card example, safety form, slug, bucket a
         "RunnerProfile.audience.members",
         "RunnerProfile.membersOnly",
         "RunnerProfile.now.members",
+        // «[BVR]» before every workout sent to a watch (§1177), said on its card
+        "Training.watch.sync",
       ].sort(),
     );
     expect(asking("idExample")).toEqual(

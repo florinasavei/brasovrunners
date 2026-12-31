@@ -6,7 +6,6 @@ import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { noticeDescribesMemberWorkouts, noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { addOwnWorkout, deleteOwnWorkout, logOwnWorkout, saveOwnWorkout } from "@/modules/member-workouts/service";
-import { mondayOf } from "@/modules/training/domain/week";
 import { TRAINING_OUTCOME_ANCHOR, type TrainingOutcome } from "@/modules/training/outcome";
 import { tellWatchSoon } from "@/modules/watch/soon";
 import { isDomainError } from "@/shared/errors/domain-error";
@@ -19,9 +18,9 @@ const text = (form: FormData, name: string): string => {
   return typeof value === "string" ? value : "";
 };
 
-/** Back on the week the workout is in, at the workout or its day; a refusal at its own sentence. */
+/** Back on the workout's day, at the workout; a refusal at its own sentence. */
 function back(locale: Locale, training: TrainingOutcome, day: string | null, anchor: string = TRAINING_OUTCOME_ANCHOR): never {
-  redirect(`${getPathname({ locale, href: { pathname: "/members-area/training", query: { training, ...(day ? { week: mondayOf(day) } : {}) } } })}#${anchor}`);
+  redirect(`${getPathname({ locale, href: { pathname: "/members-area/training", query: { training, ...(day ? { day } : {}) } } })}#${anchor}`);
 }
 
 function refusalOf(error: unknown): TrainingOutcome {

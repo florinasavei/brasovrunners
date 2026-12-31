@@ -6,9 +6,11 @@ import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import KindMark from "@/modules/training/ui/KindMark";
 import type { TrainingWords } from "@/modules/training/workout-words";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
+import { softCard } from "@/theme/surfaces";
 
 /** The pieces every linked account's card is made of (§1172, §1175): «Alergările tale din Strava» and «Ceasul tău Garmin». */
 export type Press = (form: FormData) => Promise<void>;
@@ -19,10 +21,13 @@ export const LINK_SX = { display: "inline-flex", alignItems: "center", gap: 0.5,
 
 export function LinkCard({ of, t, children }: { of: Linked; t: TrainingWords; children: ReactNode }) {
   return (
-    <Card component="section" aria-labelledby={`my-${of}`} variant="outlined" sx={{ p: 2 }} data-testid={`my-${of}`}>
-      <Typography id={`my-${of}`} variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
-        {t(`${of}.title`)}
-      </Typography>
+    <Card component="section" aria-labelledby={`my-${of}`} variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 } }} data-testid={`my-${of}`}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1.5 }}>
+        <KindMark kind={of === "watch" ? "watch" : "easy"} />
+        <Typography id={`my-${of}`} variant="h2" sx={{ fontSize: "1.125rem", fontWeight: 700 }}>
+          {t(`${of}.title`)}
+        </Typography>
+      </Box>
       {children}
     </Card>
   );

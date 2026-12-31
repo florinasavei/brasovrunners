@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.34-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.35-2026-12-31 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.34-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.35-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34115,3 +34115,19 @@ Baseline `BR-V6.33-2026-12-31`.
 **Refused.** A list of the members' pages: nobody asked, and a link sent by its owner is a choice where a list is not. A picture of the person, a few words about them, likes and comments: a page of races says who runs. Filling the races in from Strava: its terms let a person's runs be shown to that person alone. Sixty races an account became three hundred: a page is kept for years.
 
 Baseline `BR-V6.34-2026-12-31`.
+
+## 1177. «Antrenamente» opens on a calendar, a run from the watch does its workout, and the header leads a signed-in reader into the zone (amending §591, §1171 and §1175)
+
+**The owner, on 2026-12-31,** on «Antrenamente»: «Aici as vrea sa vad si un calendar gen», «vreau un UI mai modern si mai dragut si mobilr»; on what goes to Garmin: «si cand pun o actifitate de aici in garmin connect vreau sa am un prefix de genun [BVR] si ceva cimentaii sa stiu de unde a fost sincronizat», «si vreau deep-links and shit», «ca sa pot sa trag automat din garmin cum s-a facut antrenamentul»; and on the site's header: «Cand sunt logat vreau aici in header zona memrilor, sa accesez mai usor, nu doar din footer».
+
+**Decision, a month, a day, a week.** The page opens on the month: every day with what stands on it — a race of theirs, a workout of a plan they are in or of their own, a run only their watch knows — a full mark for what was run and a faint one for what is still to do. On a phone a day shows its kilometres, or its glyph when it has none; from `sm` the title too, and at the end of each row what the week comes to. A day is a link, so the month works with no script and a day has an address (`?day=`; an older link's `?week=` still opens its week). The day pressed opens under the month — beside it on a wide screen — with all it holds and everything that can be pressed; «Săptămâna mea» under it is the seven days in one line each. So a workout is a card once on the page and a mark everywhere else. The month's grid, its arrows and its swipe are the club calendar's own (§475).
+
+**Decision, the run tells how the workout went (amending §1175).** §1175 refused to match a run with a workout by its hour or its length, for that is a guess. This one does not guess: a run is the workout's when it carries the workout's title, as a run begun from the watch's own calendar does, or when both are the day's only ones; two runs and one workout with no name in common stay apart. The card then says «Făcut», the distance, the time and the watch, and «Cum a fost?» no longer asks for the first two. The pair is worked out at each drawing and never written: no outcome is put in the member's name, a coach is told nothing the member did not write, and a link ended leaves nothing behind. What a day adds up to is unchanged, the larger of the two sums. One they say they skipped is not what the watch measured.
+
+**Decision, what goes to the watch is signed.** Its title begins with the club's short name in square brackets; under the coach's words, its note says where it came from and holds the link to that day, in the reader's language. One of their own can be changed only here, and the note says that too. The plan's name and the coach's are not sent: the notice in force lists the day, the title, the steps and the coach's explanation, and nothing else. What was sent before is taken back and sent again by the ordinary comparison, with nothing to press. The card links the calendar over there.
+
+**Decision, «Zona membrilor» in the header for whoever has a session,** on every page, the backoffice included: the mark alone on a phone, the words from `sm` (amending §591, which keeps the footer's link). The public pages are one copy for everybody (§549) and the session's cookie is closed to scripts, so the page cannot know. The proxy does, by the cookie's name alone, and says it beside each page it answers in `Server-Timing`, the one response header a browser hands to the page's own script. Said both ways, for a page the browser had kept takes its new headers from a 304; the page also listens to the answers that follow, so signing in brings the link and signing out takes it away with no page loaded again. It draws a link and grants nothing: the zone asks who it is on the server (BR-REQ-060-01).
+
+**Refused.** A second cookie a script may read, or a flag in the browser's storage: one thing more on the device of everybody who signs in, and it can disagree with the session. A request that asks who the reader is: one more at every page. Drawing every public page anew for whoever is signed in: the cache is what keeps the site cheap. Writing the outcome from the watch into the workout: the member would find words they never said, and a coach would read them.
+
+Baseline `BR-V6.35-2026-12-31`.

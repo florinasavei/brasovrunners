@@ -5,7 +5,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { formatRunTime, RUN_TIME_PATTERN } from "@/modules/member-workouts/domain/run-time";
 import type { Locale } from "@/i18n/routing";
-import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
+import { FOLD_GLYPH_SX, PILL_FOLD_SX } from "@/shared/ui/disclosure";
 import RadioField from "@/shared/ui/RadioField";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { STRAVA_LINK_MAX } from "@/modules/member-workouts/fields";
@@ -28,6 +28,7 @@ export default function LogForm({
   start,
   noteLabel,
   noteHelp,
+  measured = false,
   locale,
   t,
 }: {
@@ -38,12 +39,14 @@ export default function LogForm({
   start: LogStart | undefined;
   noteLabel: string;
   noteHelp?: string;
+  /** Their watch sent the run, so its distance and its time are already here (§1177). */
+  measured?: boolean;
   locale: Locale;
   t: TrainingWords;
 }) {
   const written = start !== undefined && start.outcome !== null;
   return (
-    <Box component="details" sx={DISCLOSURE_SX} data-testid="training-log">
+    <Box component="details" sx={PILL_FOLD_SX} data-testid="training-log">
       <Typography component="summary" variant="body2" sx={{ fontWeight: 600 }}>
         <RateReviewIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
         {t(written ? "log.change" : "log.title")}
@@ -61,6 +64,11 @@ export default function LogForm({
             </RadioField>
           ))}
         </Box>
+        {measured && (
+          <Typography variant="body2" color="text.secondary" data-testid="log-measured">
+            {t("log.measured")}
+          </Typography>
+        )}
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
           <TextField
             name="km"

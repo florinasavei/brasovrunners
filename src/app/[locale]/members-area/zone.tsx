@@ -195,7 +195,13 @@ export async function frameParts(account: Pick<Account, "id" | "memberTierId">, 
   return { words, shop: shown, training, races, tier, profile };
 }
 
-/** The zone's title, the greeting, the club's words, the tabs, then the part, then the sign-out. */
+/** «AP» for Ana Pop: the first letters of the first and the last of their names. */
+const initialsOf = (name: string): string => {
+  const names = name.trim().split(/\s+/).filter(Boolean);
+  return [...new Set([names[0], names.at(-1)])].map((one) => (one ? [...one][0] : "")).join("").toUpperCase();
+};
+
+/** Who it is, the club's words, the tabs, then the part, then the sign-out. */
 export default function ZoneFrame({
   t,
   locale,
@@ -216,26 +222,27 @@ export default function ZoneFrame({
   const tabs = ZONE_TABS.filter((tab) => shown[tab] ?? true);
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
-      <Typography variant="h1" gutterBottom sx={headingRule}>
-        {t("zoneTitle")}
-      </Typography>
-      <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }} data-testid="members-greeting">
-        {t("zoneGreeting", { name: account.displayName })}
-      </Typography>
-      {parts.profile && parts.races && (
-        // On every tab, under the name it belongs to (the owner: «aș vrea gen profilul meu de alergător»): the page itself, or where it is made.
-        <Box sx={{ ml: -1, mb: 1 }}>
-          <ButtonLink href={parts.profile === "none" ? { pathname: "/members-area/races", hash: "profile" } : { pathname: "/runners/[address]", params: { address: parts.profile.address } }} variant="text" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }} data-testid="members-own-page">
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 2, rowGap: 0.5, mb: { xs: DENSITY.gapSm, sm: 2 } }}>
+        <Box aria-hidden="true" sx={{ width: { xs: 44, sm: 56 }, height: { xs: 44, sm: 56 }, borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0, bgcolor: "primary.main", color: "primary.contrastText", fontWeight: 700, fontSize: { xs: "1rem", sm: "1.25rem" } }}>
+          {initialsOf(account.displayName)}
+        </Box>
+        <Box sx={{ minWidth: 0, flex: "1 1 200px" }}>
+          <Typography variant="h1" sx={{ fontSize: { xs: "1.375rem", sm: "1.875rem" }, lineHeight: 1.2 }}>
+            {t("zoneTitle")}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" data-testid="members-greeting">
+            {t("zoneGreeting", { name: account.displayName })}
+          </Typography>
+        </Box>
+        {parts.tier && <TierBadge tier={{ ...parts.tier, name: t("yourTier", { tier: parts.tier.name }) }} testId="members-own-tier" />}
+        {parts.profile && parts.races && (
+          // On every tab, beside the name it belongs to (the owner: «aș vrea gen profilul meu de alergător»): the page itself, or where it is made.
+          <ButtonLink href={parts.profile === "none" ? { pathname: "/members-area/races", hash: "profile" } : { pathname: "/runners/[address]", params: { address: parts.profile.address } }} variant="text" size="medium" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX, mx: -0.5 }} data-testid="members-own-page">
             <BadgeIcon aria-hidden="true" sx={glyphSx("medium")} />
             {t("ownPage")}
           </ButtonLink>
-        </Box>
-      )}
-      {parts.tier && (
-        <Box sx={{ mb: 1.5 }}>
-          <TierBadge tier={{ ...parts.tier, name: t("yourTier", { tier: parts.tier.name }) }} testId="members-own-tier" />
-        </Box>
-      )}
+        )}
+      </Box>
       {parts.words !== "away" && parts.words && (
         // The club's words, through the renderer's allowlist, never markup the club did not type (§11.3).
         <Box sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 }, "& > :last-child": { mb: 0 } }} data-testid="members-zone">

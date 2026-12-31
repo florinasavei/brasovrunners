@@ -1,4 +1,4 @@
-import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
@@ -6,7 +6,10 @@ import { writeLogAction } from "@/app/[locale]/members-area/training/actions";
 import type { TrainingLog, TrainingWorkout } from "@/db/schema/training";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { RunLine, type RunTold, TakeOutRun } from "@/modules/watch/ui/WatchRunOnDay";
+import { softCard } from "@/theme/surfaces";
 import { distanceWords, ranWords, type TrainingWords } from "../workout-words";
+import KindMark from "./KindMark";
 import LogForm from "./LogForm";
 import WorkoutCard from "./WorkoutCard";
 
@@ -17,12 +20,16 @@ export type DayRace = { id: string; name: string; raceOn: string; metres: number
 
 export function RaceOnDay({ race, locale, t }: { race: DayRace; locale: Locale; t: TrainingWords }) {
   return (
-    <Card variant="outlined" sx={{ px: { xs: 1.5, sm: 2 }, py: 0.5, borderColor: "primary.main", display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1 }} data-testid="training-race">
-      <EmojiEventsIcon aria-hidden="true" color="primary" sx={{ fontSize: 20 }} />
-      <Typography variant="body2">{t("yourRace")}</Typography>
-      <MuiLink href={getPathname({ locale, href: "/members-area/races" })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontWeight: 700, overflowWrap: "anywhere" }}>
-        {[race.name, ...(race.metres ? [distanceWords(race.metres, locale)] : [])].join(" · ")}
-      </MuiLink>
+    <Card variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 }, borderColor: "secondary.main", display: "flex", alignItems: "center", gap: 1.5 }} data-testid="training-race">
+      <KindMark kind="race" />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="body2" color="text.secondary">
+          {t("yourRace")}
+        </Typography>
+        <MuiLink href={getPathname({ locale, href: "/members-area/races" })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44, mt: -1, mb: -1, fontWeight: 700, overflowWrap: "anywhere" }}>
+          {[race.name, ...(race.metres ? [distanceWords(race.metres, locale)] : [])].join(" · ")}
+        </MuiLink>
+      </Box>
     </Card>
   );
 }
@@ -31,18 +38,42 @@ export type PlanMember = { planId: string; coach: { id: string; name: string } |
 
 /**
  * A plan's workout as somebody reads it: the card, what they wrote, the coach's line back and — `member`, whoever is in the plan —
- * the boxes to write in. `mine` is the Monday of «Săptămâna mea» when the press came from there, and brings them back to it.
+ * the boxes to write in. `mine` is the day chosen on «Antrenamente» when the press came from there, and brings them back to it; `run`
+ * the run their watch sent for it.
  */
-export function PlanWorkout({ workout, log, member, plan, mine, locale, t }: { workout: TrainingWorkout; log: TrainingLog | undefined; member: PlanMember | null; plan?: string; mine?: string; locale: Locale; t: TrainingWords }) {
+export function PlanWorkout({ workout, log, run = null, member, plan, mine, locale, t }: { workout: TrainingWorkout; log: TrainingLog | undefined; run?: RunTold | null; member: PlanMember | null; plan?: string; mine?: string; locale: Locale; t: TrainingWords }) {
   const coach = member?.coach ?? null;
   const ran = log ? ranWords(log, locale, t) : null;
   return (
-    <WorkoutCard workout={workout} locale={locale} t={t} outcome={log?.outcome}>
+    <WorkoutCard
+      workout={workout}
+      locale={locale}
+      t={t}
+      outcome={log?.outcome ?? (run ? "done" : undefined)}
+      actions={
+        <>
+          {member && workout.kind !== "rest" && (
+            <LogForm
+              workoutId={workout.id}
+              action={writeLogAction}
+              hidden={{ planId: member.planId, week: Math.floor((workout.day ?? 0) / 7), ...(mine ? { mine } : {}) }}
+              start={log}
+              noteLabel={coach ? t("log.note", { coach: coach.name }) : t("log.noteOwn")}
+              measured={run !== null}
+              locale={locale}
+              t={t}
+            />
+          )}
+          {run && <TakeOutRun runId={run.id} takeOut={run.takeOut} locale={locale} t={t} />}
+        </>
+      }
+    >
       {plan && (
         <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
           {t("onRun.fromPlan", { plan })}
         </Typography>
       )}
+      {run && <RunLine run={run} locale={locale} t={t} />}
       {ran && (
         <Typography variant="body2" sx={{ fontWeight: 600 }} data-testid="training-ran">
           {ran}
@@ -58,17 +89,6 @@ export function PlanWorkout({ workout, log, member, plan, mine, locale, t }: { w
           {/* Signed by whoever wrote it: an answer from before the plan changed hands never gets the new coach's name. */}
           <b>{coach && coach.id === log.repliedByStaffUserId ? coach.name : t("coach")}:</b> {log.reply}
         </Typography>
-      )}
-      {member && workout.kind !== "rest" && (
-        <LogForm
-          workoutId={workout.id}
-          action={writeLogAction}
-          hidden={{ planId: member.planId, week: Math.floor((workout.day ?? 0) / 7), ...(mine ? { mine } : {}) }}
-          start={log}
-          noteLabel={coach ? t("log.note", { coach: coach.name }) : t("log.noteOwn")}
-          locale={locale}
-          t={t}
-        />
       )}
     </WorkoutCard>
   );
