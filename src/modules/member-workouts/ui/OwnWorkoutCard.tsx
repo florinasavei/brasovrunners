@@ -16,7 +16,7 @@ import { TAP_TARGET } from "@/shared/ui/tap-target";
 
 /**
  * A workout its owner put in (§1171), drawn as a plan's. Still ahead, it asks «Cum a fost?» on the spot, the planned kilometres
- * already in the box; one their watch did (`run`, §NNN) says so by itself, and the box stays empty. «Schimbă» opens all of it.
+ * already in the box; one their watch did (`run`, §1177) says so by itself, and the box stays empty. «Schimbă» opens all of it.
  */
 export default function OwnWorkoutCard({ workout, run, takeOut, linkDescribed = false, locale, t }: { workout: MemberWorkout; run: WatchRunRow | null; takeOut: Press; linkDescribed?: boolean; locale: Locale; t: TrainingWords }) {
   const title = workout.title ?? t(`kind.${workout.kind}`);

@@ -25,7 +25,7 @@ import { useSignedIn } from "./use-signed-in";
  * application ships and not something an organizer wrote — and it is offered only when a
  * published album exists (`showGallery`): a section with nothing behind it is a signpost to an
  * empty room. It keeps its slot just before «Echipa». The members' zone is not a section of the
- * menu: since §591 it is a link in the footer's fold (`SiteFooter`), and since §NNN the row's right end
+ * menu: since §591 it is a link in the footer's fold (`SiteFooter`), and since §1177 the row's right end
  * leads a signed-in reader straight into it. "Scrie-ne" (BR-REQ-070-04, §149) is offered only while the page has
  * something to offer (`showContact`): the form, or the club's address as a link.
  */
@@ -182,7 +182,7 @@ export default function SiteNav({
   const inBackoffice = selected === "admin" || selected === "devs";
   const offersChildren = Boolean(children) && !inBackoffice;
   /*
-    «Zona membrilor» (§NNN; the owner, 2026-12-31: «Când sunt logat vreau aici în header zona membrilor, să accesez mai ușor»): in the same
+    «Zona membrilor» (§1177; the owner, 2026-12-31: «Când sunt logat vreau aici în header zona membrilor, să accesez mai ușor»): in the same
     place, on every page, the backoffice's too — whoever works there is a member first. Only for a reader who has a session, so a
     stranger's row is the one it was; the group is drawn only while it holds something, since an empty one would still take a gap.
   */

@@ -77,7 +77,7 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
     await expect(page.getByTestId("training-empty").or(page.getByTestId("training-plan")).first()).toBeVisible();
     await expectCurrentInRow(page);
-    // The month (§NNN): a day pressed opens under it, by an address of its own; «Azi» brings today back.
+    // The month (§1177): a day pressed opens under it, by an address of its own; «Azi» brings today back.
     const calendar = page.getByTestId("my-calendar");
     const chosen = calendar.locator('td a[aria-current="true"]');
     await expect(chosen).toHaveAttribute("data-today", "true");
@@ -158,11 +158,11 @@ test.describe("§524 the members' zone", () => {
 });
 
 /**
- * §NNN — «Zona membrilor» in the header (the owner: «Când sunt logat vreau aici în header zona membrilor»). The public pages are one copy
+ * §1177 — «Zona membrilor» in the header (the owner: «Când sunt logat vreau aici în header zona membrilor»). The public pages are one copy
  * for everybody, so the link is drawn by the page's own script from what the proxy told it: for whoever is signed in, on a page the
  * browser had kept from before too, and gone with the session — no page loaded again for it. A stranger's row never has it.
  */
-test("§NNN the header leads whoever is signed in into the zone, and nobody else", async ({ page }) => {
+test("§1177 the header leads whoever is signed in into the zone, and nobody else", async ({ page }) => {
   const link = page.getByTestId("nav-members-area");
   const nav = page.getByRole("navigation", { name: "Navigare principală" });
   await page.goto("/ro/evenimente");

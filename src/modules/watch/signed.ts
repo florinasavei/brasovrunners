@@ -8,7 +8,7 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 import type { WatchWorkout } from "./adapter";
 
 /**
- * A workout as the watch's calendar shows it (§NNN): the club's short name before its title and, after the coach's words, where it came
+ * A workout as the watch's calendar shows it (§1177): the club's short name before its title and, after the coach's words, where it came
  * from and the way back to its day. Over there it stands among the person's others, and it can be changed only here.
  */
 export function signed(workout: WatchWorkout, from: "own" | "plan", locale: Locale): WatchWorkout {

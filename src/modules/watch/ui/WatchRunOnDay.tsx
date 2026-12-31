@@ -38,7 +38,7 @@ export default function WatchRunOnDay({ run, takeOut, locale, t }: { run: WatchR
   );
 }
 
-/** The same run, said on the workout it did (§NNN). */
+/** The same run, said on the workout it did (§1177). */
 export function RunLine({ run, locale, t }: { run: WatchRunRow } & Words) {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }} data-testid="workout-run">

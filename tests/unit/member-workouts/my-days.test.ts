@@ -13,7 +13,7 @@ vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signO
 const { dayEntries } = await import("@/modules/member-workouts/entries");
 const { askedDay } = await import("@/modules/member-workouts/ui/MyWeek");
 
-/** BR-REQ-053-01 (§NNN) — a member's days: which run did which workout, what some days come to, and which day the page opens on. */
+/** BR-REQ-053-01 (§1177) — a member's days: which run did which workout, what some days come to, and which day the page opens on. */
 const today = "2027-01-06";
 const workout = (id: string, title: string, over: Partial<Planned> = {}): Planned => ({ id, day: today, title, runs: true, ...over });
 const run = (id: string, name: string | null, day = today): Measured => ({ id, day, name });

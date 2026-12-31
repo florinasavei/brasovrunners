@@ -4,7 +4,7 @@ import { signed } from "@/modules/watch/signed";
 import { env } from "@/shared/config/env";
 import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 
-/** BR-REQ-053-01 (§NNN) — a workout among the person's others, in the watch's calendar: whose it is, and the way back to where it is changed. */
+/** BR-REQ-053-01 (§1177) — a workout among the person's others, in the watch's calendar: whose it is, and the way back to where it is changed. */
 const tempo: WatchWorkout = { day: "2027-01-06", title: "Tempo", note: null, steps: [], metres: 10_000, seconds: null };
 const back = (path: string) => `${env.APP_BASE_URL.replace(/\/$/, "")}${path}?day=2027-01-06`;
 

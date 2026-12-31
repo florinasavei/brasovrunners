@@ -1,5 +1,5 @@
 /**
- * Whether somebody is signed in, told to the page's own script (§NNN).
+ * Whether somebody is signed in, told to the page's own script (§1177).
  *
  * The public pages are static, one copy for everybody, and Auth.js's cookie is closed to scripts, so the header cannot know by itself
  * that its reader has an account. The proxy knows, from the cookie's name alone, and says it beside every page it answers, in

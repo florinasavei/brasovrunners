@@ -127,7 +127,7 @@ export default function proxy(request: NextRequest) {
   if (!location) {
     const internal = new URL(response.headers.get("x-middleware-rewrite") ?? url.href, url);
     const signedIn = mayBeSignedIn(request.cookies.getAll().map((cookie) => cookie.name));
-    // The header's «Zona membrilor» (§NNN), on pages that are the same copy for everybody: `session-told.ts` says why here.
+    // The header's «Zona membrilor» (§1177), on pages that are the same copy for everybody: `session-told.ts` says why here.
     response.headers.set(SESSION_TOLD_HEADER, sessionTold(signedIn));
     const twin = liveTwinPathname(internal.pathname, url.searchParams, signedIn);
     if (twin) {

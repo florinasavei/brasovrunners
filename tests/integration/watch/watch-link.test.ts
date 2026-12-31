@@ -20,8 +20,8 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 
 /**
  * BR-REQ-053-01, BR-REQ-060-01 (§1175) — a member's own watch: linked by them alone, under a notice that says so and once they agreed to
- * the conditions; their coming runs in its calendar, under the club's sign (§NNN), and nothing else of theirs; the runs it sends drawn
- * for them — on the workout they did, when that day has one (§NNN) — added up once, and gone with the link. The maker here is a made-up
+ * the conditions; their coming runs in its calendar, under the club's sign (§1177), and nothing else of theirs; the runs it sends drawn
+ * for them — on the workout they did, when that day has one (§1177) — added up once, and gone with the link. The maker here is a made-up
  * one, and so is every run.
  */
 const messages = { ro, en } as const;
@@ -92,7 +92,7 @@ const DAY = 86_400_000;
 const seconds = (at: number) => Math.floor(at / 1000);
 const JOB = { forMs: 10_000 };
 
-/** The club's sign before every title that goes out (§NNN). One without it is refused, so each test below that sends one proves the sign. */
+/** The club's sign before every title that goes out (§1177). One without it is refused, so each test below that sends one proves the sign. */
 const SIGN = `[${CLUB_SHORT_NAME}] `;
 function typed({ title }: { title: string }): string {
   if (!title.startsWith(SIGN)) throw new Error(`«${title}» went out without the club's sign`);
@@ -361,7 +361,7 @@ describe("a member's own watch (§1175)", () => {
       const sent = [...maker.calendar.values()];
       const theirs = sent.find((one) => typed(one) === "Azi");
       expect(theirs).toEqual({ day: today, title: `${SIGN}Azi`, note: expect.any(String), steps: [{ type: "step", kind: "run", length: { by: "time", seconds: 1800 }, pace: null, note: null }], metres: 8000, seconds: null });
-      // Where it came from and the way back to its day (§NNN); a plan's says so, under its coach's own words.
+      // Where it came from and the way back to its day (§1177); a plan's says so, under its coach's own words.
       const [said, link] = theirs?.note?.split(/ (?=http)/) ?? [];
       expect(said).toBe(`Pus de tine în zona membrilor ${CLUB_NAME}. Îl schimbi acolo și se schimbă singur și aici:`);
       expect(link).toMatch(from(today));
@@ -472,7 +472,7 @@ describe("a member's own watch (§1175)", () => {
       expect(await runs()).toMatchObject([{ providerRef: "r-1", name: "Tâmpa, cu Dan", metres: 8240, day: today }]);
       expect(await page()).toMatch(/data-testid="watch-run"[\s\S]*Tâmpa, cu Dan[\s\S]*8,2 km · 45 min · 5:28\/km · Garmin Forerunner 255/);
 
-      // Written by hand as well: one run told twice, on one card (§NNN), and still added up once.
+      // Written by hand as well: one run told twice, on one card (§1177), and still added up once.
       await own(ana, today, "Scrisă de mine", { outcome: "done", metres: 8000, plannedMetres: null });
       const read = await page();
       expect(read).toMatch(/data-testid="training-workout"[\s\S]*Scrisă de mine[\s\S]*data-testid="workout-run"[\s\S]*8,2 km · 45 min · 5:28\/km · Garmin Forerunner 255/);

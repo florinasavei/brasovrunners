@@ -20,7 +20,7 @@ import type { DayEntry } from "../entries";
 import { dayHref } from "./MyCalendar";
 
 /**
- * «Săptămâna mea» (§1171, amended §NNN): the chosen day's week in seven lines — what each day holds, how it went, and the kilometres of
+ * «Săptămâna mea» (§1171, amended §1177): the chosen day's week in seven lines — what each day holds, how it went, and the kilometres of
  * the week as a bar filling up. A line opens its day under the calendar; an empty one ahead takes a workout with one press.
  */
 export default function MyWeek({ chosen, today, entries, watch, mayAdd, locale, t }: { chosen: string; today: string; entries: readonly DayEntry[]; watch: readonly WatchRunRow[]; mayAdd: boolean; locale: Locale; t: TrainingWords }) {

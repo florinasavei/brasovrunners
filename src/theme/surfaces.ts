@@ -111,7 +111,7 @@ export const headingRule = {
   "[data-dark] &::after": { background: SURFACE_GRADIENT.ruleDark },
 } as const;
 
-/** The members' zone's cards (§NNN): the sixteen pixels of the facelift's own cards, on a page made of nothing else. */
+/** The members' zone's cards (§1177): the sixteen pixels of the facelift's own cards, on a page made of nothing else. */
 export const softCard = { borderRadius: "16px" } as const;
 
 /**

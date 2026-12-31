@@ -1,5 +1,5 @@
 /**
- * Which run is which workout (§NNN; the owner: «ca să pot să trag automat din Garmin cum s-a făcut antrenamentul»): a run their watch sent
+ * Which run is which workout (§1177; the owner: «ca să pot să trag automat din Garmin cum s-a făcut antrenamentul»): a run their watch sent
  * stands for the workout planned that day — the one whose title it carries, else the day's only one. Worked out each time a page is drawn
  * and never kept, so a link ended takes with it all that came from the watch. Pure.
  */

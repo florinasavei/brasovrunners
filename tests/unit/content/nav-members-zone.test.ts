@@ -6,7 +6,7 @@ import proxy from "@/proxy";
 import { SESSION_TOLD_HEADER, sessionHeard, sessionTold } from "@/shared/http/session-told";
 
 /**
- * BR-REQ-060-01 (§NNN) — «Zona membrilor» in the header, for a reader who has a session. The public pages are one copy for everybody, so
+ * BR-REQ-060-01 (§1177) — «Zona membrilor» in the header, for a reader who has a session. The public pages are one copy for everybody, so
  * the copy never holds the link and the proxy says beside each answer whether its asker has a session; the browser's half, and signing
  * out, are `tests/e2e/members-zone.spec.ts`.
  */

@@ -16,7 +16,7 @@ import { softCard } from "@/theme/surfaces";
 import type { DayEntry } from "../entries";
 import OwnWorkoutCard from "./OwnWorkoutCard";
 
-/** The day chosen on the calendar (§NNN), today's until another is: all of what it holds, and the way to put a workout on it. */
+/** The day chosen on the calendar (§1177), today's until another is: all of what it holds, and the way to put a workout on it. */
 export default function MyDay({
   day,
   today,
