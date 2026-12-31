@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { filterQuery, narrowed, NO_RACE_FILTER, raceChoices, readRaceFilter } from "@/modules/runner-profile/domain/filter";
 
-/** BR-REQ-041-01 (§NNN) — what the races on a runner's page are narrowed by, read from the page's address. */
+/** BR-REQ-041-01 (§1178) — what the races on a runner's page are narrowed by, read from the page's address. */
 const race = (kind: string | null, km: number | null, personalBest: string | null = null) => ({ kind, metres: km === null ? null : km * 1000, personalBest });
 const races = [race("5K, asfalt", 5.02, "PB la 5 km"), race("trail", 7.15), race(" Trail ,semimaraton", 21.75), race("semimaraton, asfalt", 21.35, "PB la semimaraton"), race(null, null), race("pistă", 25.69, "  ")];
 const none = NO_RACE_FILTER;
 
-describe("the portfolio's filters (§NNN)", () => {
+describe("the portfolio's filters (§1178)", () => {
   it("reads one choice of each kind from the address, and nothing from what no race answers to", () => {
     expect(readRaceFilter({ kind: "  TRAIL ", distance: "FROM_10_TO_21", best: "1" }, races)).toEqual({ kind: "trail", distance: "FROM_10_TO_21", best: true });
     expect(readRaceFilter({ kind: ["semimaraton", "trail"], best: "da" }, races)).toEqual({ ...none, kind: "semimaraton" });

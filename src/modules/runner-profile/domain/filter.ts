@@ -1,7 +1,7 @@
 import { DISTANCE_BANDS, type DistanceBand, distanceBand } from "@/modules/events/domain/listing-filter";
 
 /**
- * What the races on a runner's page are narrowed by (§NNN; the owner, 2026-12-31: «vreau tree view pe ani și filtre»): a word of what each
+ * What the races on a runner's page are narrowed by (§1178; the owner, 2026-12-31: «vreau tree view pe ani și filtre»): a word of what each
  * was, how long it was, and whether it was a best. One choice of each, held in the address, and each narrows what the others left.
  */
 export type RaceFilter = { kind: string | null; distance: DistanceBand | null; best: boolean };

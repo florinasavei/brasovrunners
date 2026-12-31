@@ -11,7 +11,7 @@ import { DENSITY } from "@/theme/density";
 import NotFound from "../../not-found";
 
 /**
- * No page to read here (§NNN), whatever the reason: nobody of that name has one, or it is kept to its owner, or it is the members' and
+ * No page to read here (§1178), whatever the reason: nobody of that name has one, or it is kept to its owner, or it is the members' and
  * this visitor is signed out. The three read the same, for an address is a name; so a member who is signed out is told what to try.
  */
 export default async function RunnerNotFound() {

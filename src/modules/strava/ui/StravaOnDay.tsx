@@ -11,7 +11,7 @@ import ViewOnStrava from "./ViewOnStrava";
 export type StravaDays = { reading: Promise<StravaRuns>; planned: readonly Planned[] };
 
 /**
- * The run that did this workout, as Strava has it now (§NNN; the owner, of «Cum a fost?»: «nu pot pune automat de pe strava aici?»). Drawn
+ * The run that did this workout, as Strava has it now (§1178; the owner, of «Cum a fost?»: «nu pot pune automat de pe strava aici?»). Drawn
  * for its owner while the page is open and kept nowhere, as Strava asks (§1172), so it fills no box and is in no sum. Nothing while Strava
  * is asked, when it is silent or has no such run; `told` when their watch already said how far and how long.
  */

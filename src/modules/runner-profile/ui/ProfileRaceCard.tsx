@@ -23,7 +23,7 @@ import { type ProfileWords, raceAnchor, raceDate, raceFacts, racePage } from "..
 const SHAPE = { display: "block", width: "100%", aspectRatio: "4 / 5" } as const;
 
 /**
- * One race of the portfolio (§1176, amended §NNN): the picture, which opens large in place, then every fact in words, because what is
+ * One race of the portfolio (§1176, amended §1178): the picture, which opens large in place, then every fact in words, because what is
  * written on a picture no screen reader and no search on the page can read. `before` is the year their runner was last at it; `first` is
  * loaded at once, the rest as they come near; `editable` is for its owner alone.
  */

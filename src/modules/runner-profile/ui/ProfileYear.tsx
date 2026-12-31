@@ -13,7 +13,7 @@ import ProfileRaceCard, { Best } from "./ProfileRaceCard";
 
 type Props = { year: string; races: readonly ProfileRace[]; all: readonly ProfileRace[]; open: boolean; sum: boolean; first: boolean; list: boolean; editable: boolean; locale: Locale; t: ProfileWords };
 
-/** One year of the portfolio (§1176, amended §NNN): how many races and what they came to, opened to its pictures or to its lines. `all` is the whole page's, where a race finds its last year. */
+/** One year of the portfolio (§1176, amended §1178): how many races and what they came to, opened to its pictures or to its lines. `all` is the whole page's, where a race finds its last year. */
 export default function ProfileYear({ year, races, all, open, sum, first, list, editable, locale, t }: Props) {
   const named = { "aria-labelledby": `year-${year}` };
   return (

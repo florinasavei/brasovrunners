@@ -22,7 +22,7 @@ export function sumFacts(races: readonly ProfileRace[], locale: Locale, t: Profi
   ];
 }
 
-/** Whose page it is (§NNN): their name, and what all their races on it come to. */
+/** Whose page it is (§1178): their name, and what all their races on it come to. */
 export default function ProfileHead({ name, races, locale, t }: { name: string; races: readonly ProfileRace[]; locale: Locale; t: ProfileWords }) {
   return (
     <Card variant="outlined" sx={{ ...softCard, ...heroSurface, p: { xs: 2, sm: 3 } }} data-testid="profile-head">

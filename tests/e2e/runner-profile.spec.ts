@@ -4,7 +4,7 @@ import { hydrated } from "./support/featured-event";
 import { openFold } from "./support/fold";
 
 /**
- * §1176, §NNN — «Profilul meu de alergător», in the browser: a member writes how a past race went, with its picture and its links, and ticks
+ * §1176, §1178 — «Profilul meu de alergător», in the browser: a member writes how a past race went, with its picture and its links, and ticks
  * that others see it; makes their page, at their name, and chooses who opens it; and somebody who has only the link reads the page, its
  * best leading to its race, makes the picture larger, turns to the list and back, and then, when it is the members' or its owner's alone, the 404 of a page that is not there. The local seed approves every platform template (§29), so the notice in force names `{{runnerProfile}}`.
  */

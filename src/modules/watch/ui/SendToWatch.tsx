@@ -12,7 +12,7 @@ export const CALENDAR_THERE = "https://connect.garmin.com/app/calendar";
 export type Sending = { there: ReadonlySet<string>; onTheWay: ReadonlySet<string>; send: Press };
 
 /**
- * Whether this workout is in the watch's calendar, and the press that sends it now (§NNN; the owner: «vreau un buton de sync să trimit în
+ * Whether this workout is in the watch's calendar, and the press that sends it now (§1178; the owner: «vreau un buton de sync să trimit în
  * garmin connect»). They go by themselves after a save; the press is for whoever will not wait, or deleted it over there. `back` is what
  * the press needs to come back to this day.
  */

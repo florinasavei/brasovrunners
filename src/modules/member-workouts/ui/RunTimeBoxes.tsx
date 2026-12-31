@@ -6,7 +6,7 @@ import { runTimeNames, runTimeParts } from "../run-time-boxes";
 
 const LIMITS = { hours: 24, minutes: 999, seconds: 59 } as const;
 
-/** «Ore», «Minute», «Secunde» (§NNN), each saying what goes in it. `secondsClass` is for a page that hides that box until the run was run. */
+/** «Ore», «Minute», «Secunde» (§1178), each saying what goes in it. `secondsClass` is for a page that hides that box until the run was run. */
 export default function RunTimeBoxes({ name, legend, words, total, scope, secondsClass }: { name: string; legend: string; words: { hours: string; minutes: string; seconds: string }; total: number | null | undefined; /** Sets the ids apart where a page has several such forms. */ scope?: string; secondsClass?: string }) {
   const names = runTimeNames(name);
   const parts = runTimeParts(total);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { askedView, dayHref, viewQuery } from "@/modules/member-workouts/views";
 
-/** BR-REQ-053-01 (§NNN) — «Antrenamente» by the month, the week or the day: the address says which, and the month needs no saying. */
+/** BR-REQ-053-01 (§1178) — «Antrenamente» by the month, the week or the day: the address says which, and the month needs no saying. */
 const today = "2027-01-06";
 
 describe("how «Antrenamente» is looked at", () => {

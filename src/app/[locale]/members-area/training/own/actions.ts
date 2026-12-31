@@ -20,7 +20,7 @@ const text = (form: FormData, name: string): string => {
   return typeof value === "string" ? value : "";
 };
 
-/** Back on the workout's day, at the workout, seen as it was (§NNN); a refusal at its own sentence. */
+/** Back on the workout's day, at the workout, seen as it was (§1178); a refusal at its own sentence. */
 function back(locale: Locale, form: FormData, training: TrainingOutcome, day: string | null, anchor: string = TRAINING_OUTCOME_ANCHOR): never {
   redirect(`${getPathname({ locale, href: { pathname: "/members-area/training", query: { training, ...viewQuery(askedView(form.get("view"))), ...(day ? { day } : {}) } } })}#${anchor}`);
 }

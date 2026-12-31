@@ -11,7 +11,7 @@ const SIZES = {
   large: { width: { xs: 64, sm: 80 }, height: { xs: 64, sm: 80 }, fontSize: { xs: "1.5rem", sm: "1.875rem" } },
 } as const;
 
-/** Who it is about, as a round mark beside their name: the members' zone's head (§1171) and a runner's own page (§NNN). The name says it, so no screen reader does. */
+/** Who it is about, as a round mark beside their name: the members' zone's head (§1171) and a runner's own page (§1178). The name says it, so no screen reader does. */
 export default function Initials({ of: name, size = "medium" }: { of: string; size?: keyof typeof SIZES }) {
   return (
     <Box aria-hidden="true" sx={{ ...SIZES[size], borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0, bgcolor: "primary.main", color: "primary.contrastText", fontWeight: 700 }}>

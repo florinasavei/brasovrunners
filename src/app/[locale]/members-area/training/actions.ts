@@ -63,7 +63,7 @@ async function coachOrNothing(locale: Locale) {
 type Screen = { at: "plan"; planId: string; week?: number; anchor?: string } | { at: "plans"; day?: string; view?: TrainingView; anchor?: string } | { at: "coachPlan"; planId: string; week?: number; anchor?: string } | { at: "coach" };
 
 function back(locale: Locale, screen: Screen, outcome: TrainingOutcome): never {
-  // A plan's page counts its weeks; «Antrenamente» is named by the day (§1177) and how it is looked at (§NNN).
+  // A plan's page counts its weeks; «Antrenamente» is named by the day (§1177) and how it is looked at (§1178).
   const place = "day" in screen && screen.day ? { ...viewQuery(screen.view ?? "month"), day: screen.day } : "week" in screen && screen.week !== undefined && screen.week >= 0 ? { week: String(screen.week + 1) } : {};
   const query = { training: outcome, ...place };
   const path =

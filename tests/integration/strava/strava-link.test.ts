@@ -217,7 +217,7 @@ describe("a member's own Strava account (§1172)", () => {
     expect(await links()).toEqual([]);
   });
 
-  it("a run of the day tells on its workout how it went, asked once, written nowhere and added to nothing (§NNN)", async () => {
+  it("a run of the day tells on its workout how it went, asked once, written nowhere and added to nothing (§1178)", async () => {
     await approve(true);
     const today = dayKey(now, "Europe/Bucharest");
     const workout = async (over: Partial<typeof memberWorkouts.$inferInsert> = {}) => {

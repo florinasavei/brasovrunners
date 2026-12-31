@@ -282,7 +282,7 @@ export async function readWatchLink<T extends Record<string, unknown>>(db: Db<T>
 }
 
 /**
- * Their press on one workout (§NNN; the owner: «vreau un buton de sync să trimit în garmin connect»). Workouts go by themselves after every
+ * Their press on one workout (§1178; the owner: «vreau un buton de sync să trimit în garmin connect»). Workouts go by themselves after every
  * save; this one goes while its person waits, and goes once more when it was sent before, for they may have deleted it over there.
  * `later`: the maker did not answer in time, and the job sends it.
  */

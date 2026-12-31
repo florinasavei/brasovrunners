@@ -14,7 +14,7 @@ import SubmitButton from "@/shared/ui/SubmitButton";
 import type { StravaRuns } from "../service";
 import ViewOnStrava from "./ViewOnStrava";
 
-/** How many of what Strava gives stand on the card; a workout finds its own among all (`StravaOnDay`, §NNN). */
+/** How many of what Strava gives stand on the card; a workout finds its own among all (`StravaOnDay`, §1178). */
 const RUNS_SHOWN = 5;
 
 /**

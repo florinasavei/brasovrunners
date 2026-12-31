@@ -32,7 +32,7 @@ export async function findOwnProfile<T extends Record<string, unknown>>(db: Db<T
 /**
  * Whether a page opens for whoever asks for it: its owner always reads it; while it is stopped nobody else but the Administrator who may
  * let it go; then anybody, or the zone's people, as its owner chose. A page kept to oneself is closed to the Administrators too. Closed
- * says nothing more (§NNN): an address is a name, and a visitor who tries one must not learn that somebody of that name has a page here.
+ * says nothing more (§1178): an address is a name, and a visitor who tries one must not learn that somebody of that name has a page here.
  */
 export function opensFor(profile: Pick<MemberProfile, "staffUserId" | "shownTo" | "stoppedAt">, reader: { id: string | null; inZone: boolean; administrator: boolean }): boolean {
   if (reader.id === profile.staffUserId) return true;

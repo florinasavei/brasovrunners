@@ -13,7 +13,7 @@ import ProfileYear from "./ProfileYear";
 const ROW_SX = { display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 0.5 } as const;
 
 /**
- * «Portofoliu de curse» (§NNN; the owner, 2026-12-31: «vreau tree view pe ani și filtre», «să fie gen portofoliu curse»): the races by
+ * «Portofoliu de curse» (§1178; the owner, 2026-12-31: «vreau tree view pe ani și filtre», «să fie gen portofoliu curse»): the races by
  * year, each year a fold, as pictures or as a list, and what narrows them. Every choice is a link: the page has an address for each, can
  * be sent as it stands, and works with no script.
  */

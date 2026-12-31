@@ -1,5 +1,5 @@
 /**
- * A run's time as three boxes, hours, minutes and seconds (§NNN; the owner, of the one box «2:00» was typed in: «vreau un time picker mai
+ * A run's time as three boxes, hours, minutes and seconds (§1178; the owner, of the one box «2:00» was typed in: «vreau un time picker mai
  * predictibil»). They post `<name>`, `<name>Minutes` and `<name>Seconds`; the schema still reads one string (`runTimeBox`), written here.
  */
 export type RunTimeParts = { hours: string; minutes: string; seconds: string };
