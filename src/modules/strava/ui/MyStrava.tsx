@@ -12,6 +12,7 @@ import { ranWords, type TrainingWords } from "@/modules/training/workout-words";
 import { FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import type { StravaRuns } from "../service";
+import ViewOnStrava from "./ViewOnStrava";
 
 /**
  * «Alergările tale din Strava» (§1172): the way to link one's own account, then the latest runs, as Strava gives them now. What
@@ -100,10 +101,7 @@ function RunRow({ run, locale, t }: { run: StravaRun } & Words) {
           {run.name && ` · ${run.name}`}
         </Typography>
         {facts && <Typography variant="body2">{facts}</Typography>}
-        {/* The words and the look its brand guidelines ask of a link to a run, the same in every language. */}
-        <MuiLink href={run.url} target="_blank" rel="noopener noreferrer" variant="body2" lang="en" underline="always" sx={{ ...LINK_SX, fontWeight: 700 }}>
-          View on Strava
-        </MuiLink>
+        <ViewOnStrava href={run.url} />
       </Box>
     </Box>
   );

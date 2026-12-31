@@ -8,13 +8,14 @@ import type { Locale } from "@/i18n/routing";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import RadioField from "@/shared/ui/RadioField";
 import SubmitButton from "@/shared/ui/SubmitButton";
+import { STRAVA_LINK_MAX } from "@/modules/member-workouts/fields";
 import { LOG_NOTE_MAX, LOG_OUTCOMES, type LogOutcome } from "../fields";
 import type { TrainingWords } from "../workout-words";
 
 export const kmAsTyped = (metres: number | null | undefined, locale: string) => (metres == null ? "" : new Intl.NumberFormat(locale, { maximumFractionDigits: 3, useGrouping: false }).format(metres / 1000));
 
-/** What the boxes start with: what was written, or what a workout of their own had planned. `seconds` only where the time is asked. */
-export type LogStart = { outcome: LogOutcome | null; metres: number | null; effort: number | null; note: string | null; seconds?: number | null };
+/** What the boxes start with: what was written, or what a workout of their own had planned. `seconds` and `stravaLink` only where they are asked. */
+export type LogStart = { outcome: LogOutcome | null; metres: number | null; effort: number | null; note: string | null; seconds?: number | null; stravaLink?: string | null };
 
 /**
  * «Cum a fost?» (§1162): three answers, and — if they like — the kilometres, how hard it felt and a line for the coach, for
@@ -99,6 +100,19 @@ export default function LogForm({
             ))}
           </TextField>
         </Box>
+        {start?.stravaLink !== undefined && (
+          <TextField
+            type="text"
+            name="stravaLink"
+            id={`strava-${workoutId}`}
+            size="small"
+            fullWidth
+            label={t("log.strava")}
+            helperText={t("log.stravaHelp")}
+            defaultValue={start.stravaLink ?? ""}
+            slotProps={{ htmlInput: { inputMode: "url", maxLength: STRAVA_LINK_MAX } }}
+          />
+        )}
         <TextField
           name="note"
           id={`note-${workoutId}`}

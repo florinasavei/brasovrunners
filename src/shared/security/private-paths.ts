@@ -1,7 +1,7 @@
 import { ALIAS_SEGMENTS } from "@/i18n/aliases";
 
 /**
- * Which URLs are staff-only, and therefore never indexed and never publicly cached.
+ * Which URLs are staff-only — or one member's (§1176) — and therefore never indexed and never publicly cached.
  *
  * A pure function over a path, in a file of its own so it can be tested directly: importing
  * the proxy pulls in the Next.js middleware runtime, and a rule about which URLs are private
@@ -30,6 +30,9 @@ const PRIVATE_SEGMENTS: readonly string[] = [
   // The members' zone (§524): behind the sign-in, the club's words for its members alone.
   "zona-membri",
   "members-area",
+  // A member's own page (§1176, BR-REQ-038-01): who sees it is asked at every request, and a 404 must not be indexed either.
+  "alergatori",
+  "runners",
   // The aliases people type, so the redirect itself carries the same headers as its
   // destination (`src/i18n/aliases.ts`).
   ...ALIAS_SEGMENTS,

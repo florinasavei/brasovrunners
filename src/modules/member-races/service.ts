@@ -1,12 +1,15 @@
 import { and, count, eq } from "drizzle-orm";
 import type { z } from "zod";
+import { mediaAssets } from "@/db/schema/gallery";
 import { memberRaces } from "@/db/schema/member-races";
 import { staffUsers, type StaffUser } from "@/db/schema/staff-users";
 import type { Database } from "@/db/types";
+import { deleteAssetsNoLongerReferenced } from "@/modules/media/references";
+import { deleteAssetObjects, getStorage } from "@/modules/media/storage";
 import { canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
-import { clubRaceFieldsSchema, raceFieldsSchema, RACES_PER_PERSON_MAX } from "./fields";
+import { clubRaceFieldsSchema, raceFieldsSchema, raceResultSchema, RACES_PER_PERSON_MAX } from "./fields";
 
 /**
  * A member's own races (§1162): written, changed and deleted by that account alone — every write names the owner in its
@@ -40,41 +43,85 @@ function raceValues(input: unknown) {
   return { name: fields.name, raceOn: fields.raceOn, place: fields.place, metres: fields.km, link: fields.link, ...goalOf(fields) };
 }
 
-export async function addRace<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, input: unknown, options: { club: ClubRace | null; noticeDescribes: boolean; now: Date }): Promise<string> {
+/** How it went (§1176), or nothing to write: what the notice in force does not describe is left as it was. */
+type ResultOptions = { profileDescribed?: boolean };
+function resultOf(input: unknown, { profileDescribed = false }: ResultOptions) {
+  if (!profileDescribed) return null;
+  const { resultTime, elevation, kind, pace, personalBest, stravaLink, pictureAssetId } = parseOrThrow(raceResultSchema, input);
+  return { resultSeconds: resultTime, elevationMetres: elevation, kind, paceSeconds: pace, personalBest, stravaLink, pictureAssetId };
+}
+
+/** A picture is put on a race by whoever uploaded it: an id typed into the form shows nobody else's. */
+async function assertOwnPicture<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, assetId: string | null | undefined): Promise<void> {
+  if (!assetId) return;
+  const [own] = await db.select({ id: mediaAssets.id }).from(mediaAssets).where(and(eq(mediaAssets.id, assetId), eq(mediaAssets.createdByStaffUserId, actor.id)));
+  if (!own) throw new DomainError("VALIDATION_ERROR", "not a picture of theirs", ["pictureAssetId"]);
+}
+
+/** The picture a save took off a race: its row goes with the save, unless something else still shows it. */
+async function takenOff<T extends Record<string, unknown>>(db: Db<T>, before: string | null, after: string | null | undefined): Promise<string[]> {
+  return before !== null && after !== undefined && after !== before ? deleteAssetsNoLongerReferenced(db, [before]) : [];
+}
+
+/** The files of a picture taken off a race, once its row is gone. */
+async function dropFiles(keyPrefixes: readonly string[]): Promise<void> {
+  if (keyPrefixes.length === 0) return;
+  const storage = getStorage();
+  for (const prefix of keyPrefixes) await deleteAssetObjects(storage, prefix);
+}
+
+export async function addRace<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, input: unknown, options: { club: ClubRace | null; noticeDescribes: boolean; now: Date } & ResultOptions): Promise<string> {
   assertMember(actor, options.noticeDescribes);
   const { club, now } = options;
+  const result = resultOf(input, options);
+  await assertOwnPicture(db, actor, result?.pictureAssetId);
   const values = club
     ? { eventId: club.id, name: club.name, raceOn: club.raceOn, place: club.place, metres: club.metres, link: null, ...goalOf(parseOrThrow(clubRaceFieldsSchema, input)) }
     : raceValues(input);
-  return db.transaction(async (tx) => {
+  const { id, gone } = await db.transaction(async (tx) => {
     // The account's row, locked: two presses at once count the same races and neither passes the bound.
     await tx.select({ id: staffUsers.id }).from(staffUsers).where(eq(staffUsers.id, actor.id)).for("update");
     const [{ total }] = await tx.select({ total: count() }).from(memberRaces).where(eq(memberRaces.staffUserId, actor.id));
     if (total >= RACES_PER_PERSON_MAX) throw new DomainError("CONFLICT", "too many races on one account");
     if (club) {
-      // The same club race twice is the one row, brought up to date.
-      const [had] = await tx.update(memberRaces).set({ ...values, updatedAt: now }).where(and(eq(memberRaces.staffUserId, actor.id), eq(memberRaces.eventId, club.id))).returning({ id: memberRaces.id });
-      if (had) return had.id;
+      // The same club race twice is the one row, brought up to date; of how it went, only what was typed now.
+      const [had] = await tx.select({ id: memberRaces.id, pictureAssetId: memberRaces.pictureAssetId }).from(memberRaces).where(and(eq(memberRaces.staffUserId, actor.id), eq(memberRaces.eventId, club.id)));
+      if (had) {
+        const typed: Partial<NonNullable<typeof result>> = Object.fromEntries(Object.entries(result ?? {}).filter(([, value]) => value !== null));
+        await tx.update(memberRaces).set({ ...values, ...typed, updatedAt: now }).where(eq(memberRaces.id, had.id));
+        return { id: had.id, gone: await takenOff(tx, had.pictureAssetId, typed.pictureAssetId) };
+      }
     }
-    const [race] = await tx.insert(memberRaces).values({ ...values, staffUserId: actor.id, createdAt: now, updatedAt: now }).returning({ id: memberRaces.id });
-    return race.id;
+    const [race] = await tx.insert(memberRaces).values({ ...values, ...result, staffUserId: actor.id, createdAt: now, updatedAt: now }).returning({ id: memberRaces.id });
+    return { id: race.id, gone: [] };
   });
+  await dropFiles(gone);
+  return id;
 }
 
-export async function saveRace<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, raceId: string, input: unknown, options: { noticeDescribes: boolean; now: Date }): Promise<void> {
+export async function saveRace<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, raceId: string, input: unknown, options: { noticeDescribes: boolean; now: Date } & ResultOptions): Promise<void> {
   assertMember(actor, options.noticeDescribes);
   if (!isUuid(raceId)) throw new DomainError("NOT_FOUND", "no such race");
   const own = and(eq(memberRaces.id, raceId), eq(memberRaces.staffUserId, actor.id));
-  await db.transaction(async (tx) => {
-    const [race] = await tx.select({ eventId: memberRaces.eventId }).from(memberRaces).where(own).for("update");
+  const result = resultOf(input, options);
+  const gone = await db.transaction(async (tx) => {
+    const [race] = await tx.select({ eventId: memberRaces.eventId, pictureAssetId: memberRaces.pictureAssetId }).from(memberRaces).where(own).for("update");
     if (!race) throw new DomainError("NOT_FOUND", "no such race");
+    if (result?.pictureAssetId !== race.pictureAssetId) await assertOwnPicture(tx, actor, result?.pictureAssetId);
     const values = race.eventId === null ? raceValues(input) : goalOf(parseOrThrow(clubRaceFieldsSchema, input));
-    await tx.update(memberRaces).set({ ...values, updatedAt: options.now }).where(own);
+    await tx.update(memberRaces).set({ ...values, ...result, updatedAt: options.now }).where(own);
+    return takenOff(tx, race.pictureAssetId, result?.pictureAssetId);
   });
+  await dropFiles(gone);
 }
 
 /** Always allowed, whatever the notice in force says: a person may take out what they wrote. */
 export async function deleteRace<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, raceId: string): Promise<void> {
-  const gone = isUuid(raceId) ? await db.delete(memberRaces).where(and(eq(memberRaces.id, raceId), eq(memberRaces.staffUserId, actor.id))).returning({ id: memberRaces.id }) : [];
-  if (gone.length === 0) throw new DomainError("NOT_FOUND", "no such race");
+  if (!isUuid(raceId)) throw new DomainError("NOT_FOUND", "no such race");
+  const pictures = await db.transaction(async (tx) => {
+    const [gone] = await tx.delete(memberRaces).where(and(eq(memberRaces.id, raceId), eq(memberRaces.staffUserId, actor.id))).returning({ pictureAssetId: memberRaces.pictureAssetId });
+    if (!gone) throw new DomainError("NOT_FOUND", "no such race");
+    return gone.pictureAssetId ? deleteAssetsNoLongerReferenced(tx, [gone.pictureAssetId]) : [];
+  });
+  await dropFiles(pictures);
 }

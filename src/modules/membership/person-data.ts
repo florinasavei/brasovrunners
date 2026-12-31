@@ -1,6 +1,8 @@
 import { asc, eq, inArray } from "drizzle-orm";
+import { mediaAssets } from "@/db/schema/gallery";
 import { memberConnections } from "@/db/schema/member-connections";
-import { memberRaces } from "@/db/schema/member-races";
+import { type MemberProfile, memberProfiles } from "@/db/schema/member-profiles";
+import { type MemberRace, memberRaces } from "@/db/schema/member-races";
 import { memberTiers } from "@/db/schema/member-tiers";
 import { memberWatchRuns, memberWatchWorkouts } from "@/db/schema/member-watch";
 import { type MemberWorkout, memberWorkouts } from "@/db/schema/member-workouts";
@@ -9,6 +11,7 @@ import { shopOrders } from "@/db/schema/shop";
 import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import type { Database } from "@/db/types";
+import { getStorage, objectKey } from "@/modules/media/storage";
 import { canonicalizeEmail } from "@/modules/participants/domain/canonical-email";
 import { addDays } from "@/modules/training/domain/week";
 
@@ -16,8 +19,9 @@ import { addDays } from "@/modules/training/domain/week";
  * What the site holds about somebody as a person with an account (§1167; art. 15 GDPR) — a part of «Toate datele unei
  * persoane» (§322): the account, whatever its role; a membership request still waiting (§1165); and all the members' zone keeps
  * of theirs — the plans they were in, what they wrote at each workout and the answer to it (§1162), the workouts they put in
- * themselves (§1171), their races and goals (§1163), their shop orders (§683), and that an account of theirs elsewhere is linked,
- * never its keys (§1172) — with the runs their watch sent and which workouts went to it (§1175). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
+ * themselves (§1171), their races, goals and results and the page made of them (§1163, §1176), their shop orders (§683), and that
+ * an account of theirs elsewhere is linked, never its keys (§1172) — with the runs their watch sent and which workouts went to it
+ * (§1175). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
  *
  * The accounts keep the address lowercased and never canonical, so each is read through the canonicalizer and matched on the
  * canonical form (AGENTS.md §10.4) — a club's few hundred rows, for a request that is rare. The caller has asserted the reader.
@@ -28,7 +32,8 @@ export type MembersZoneData = {
   plans: Array<{ plan: string; consentedAt: Date; joinedAt: Date; leftAt: Date | null }>;
   workouts: Array<{ plan: string; workout: string; day: string; outcome: string; metres: number | null; effort: number | null; note: string | null; reply: string | null; repliedAt: Date | null; createdAt: Date; updatedAt: Date }>;
   ownWorkouts: Array<Omit<MemberWorkout, "id" | "staffUserId">>;
-  races: Array<{ eventId: string | null; name: string; raceOn: string; place: string | null; metres: number | null; link: string | null; goalFinish: boolean; goalSeconds: number | null; shown: boolean; goalShown: boolean; createdAt: Date; updatedAt: Date }>;
+  races: Array<Omit<MemberRace, "id" | "staffUserId" | "pictureAssetId"> & { picture: string | null }>;
+  profile: Array<Omit<MemberProfile, "staffUserId">>;
   orders: Array<{ number: number; memberName: string; locale: string; product: string; variant: string | null; quantity: number; unitPriceBani: number; currency: string; note: string | null; status: string; placedBy: string; createdAt: Date; paidAt: Date | null; handedOverAt: Date | null; cancelledAt: Date | null }>;
   links: Array<{ provider: string; connectedAt: Date; checkedAt: Date }>;
   watchRuns: Array<{ day: string; name: string | null; metres: number | null; seconds: number | null; device: string | null; receivedAt: Date }>;
@@ -86,7 +91,7 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
   const ids = accountRows.map((account) => account.id);
   // The row's own id is the site's, not theirs: it joins the rest and stays out of the answer.
   const accounts = accountRows.map(({ email, displayName, role, tier, preferredLocale, invitedAt, firstSignedInAt }) => ({ email, displayName, role, tier, preferredLocale, invitedAt, firstSignedInAt }));
-  if (ids.length === 0) return { accounts, requests, plans: [], workouts: [], ownWorkouts: [], races: [], orders: [], links: [], watchRuns: [], watchWorkouts: [] };
+  if (ids.length === 0) return { accounts, requests, plans: [], workouts: [], ownWorkouts: [], races: [], profile: [], orders: [], links: [], watchRuns: [], watchWorkouts: [] };
 
   const plans = await db
     .select({ plan: trainingPlans.titleRo, consentedAt: trainingEnrolments.consentedAt, joinedAt: trainingEnrolments.joinedAt, leftAt: trainingEnrolments.leftAt })
@@ -130,6 +135,7 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
       seconds: memberWorkouts.seconds,
       effort: memberWorkouts.effort,
       note: memberWorkouts.note,
+      stravaLink: memberWorkouts.stravaLink,
       createdAt: memberWorkouts.createdAt,
       updatedAt: memberWorkouts.updatedAt,
     })
@@ -146,14 +152,33 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
       link: memberRaces.link,
       goalFinish: memberRaces.goalFinish,
       goalSeconds: memberRaces.goalSeconds,
+      resultSeconds: memberRaces.resultSeconds,
+      elevationMetres: memberRaces.elevationMetres,
+      kind: memberRaces.kind,
+      paceSeconds: memberRaces.paceSeconds,
+      personalBest: memberRaces.personalBest,
+      stravaLink: memberRaces.stravaLink,
+      picture: mediaAssets.keyPrefix,
       shown: memberRaces.shown,
       goalShown: memberRaces.goalShown,
       createdAt: memberRaces.createdAt,
       updatedAt: memberRaces.updatedAt,
     })
     .from(memberRaces)
+    .leftJoin(mediaAssets, eq(mediaAssets.id, memberRaces.pictureAssetId))
     .where(inArray(memberRaces.staffUserId, ids))
     .orderBy(asc(memberRaces.raceOn), asc(memberRaces.id));
+  const profile = await db
+    .select({
+      address: memberProfiles.address,
+      shownTo: memberProfiles.shownTo,
+      stoppedAt: memberProfiles.stoppedAt,
+      stoppedReason: memberProfiles.stoppedReason,
+      createdAt: memberProfiles.createdAt,
+      updatedAt: memberProfiles.updatedAt,
+    })
+    .from(memberProfiles)
+    .where(inArray(memberProfiles.staffUserId, ids));
   const orders = await db
     .select({
       number: shopOrders.number,
@@ -192,5 +217,5 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
     .innerJoin(memberConnections, eq(memberConnections.id, memberWatchWorkouts.connectionId))
     .where(inArray(memberConnections.staffUserId, ids))
     .orderBy(asc(memberWatchWorkouts.day), asc(memberWatchWorkouts.id));
-  return { accounts, requests, plans, workouts, ownWorkouts, races, orders, links, watchRuns, watchWorkouts };
+  return { accounts, requests, plans, workouts, ownWorkouts, races: races.map((race) => ({ ...race, picture: race.picture && getStorage().publicUrl(objectKey(race.picture, "web")) })), profile, orders, links, watchRuns, watchWorkouts };
 }

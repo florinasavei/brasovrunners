@@ -30,6 +30,7 @@ import { memberRacesMergeValues } from "@/modules/member-races/notice-words";
 import { memberWorkoutsMergeValues } from "@/modules/member-workouts/notice-words";
 import { stravaLinkMergeValues } from "@/modules/strava/notice-words";
 import { garminLinkMergeValues } from "@/modules/watch/notice-words";
+import { runnerProfileMergeValues } from "@/modules/runner-profile/notice-words";
 import { membershipRequestsMergeValues } from "@/modules/membership/notice-words";
 import { trainingPlansMergeValues } from "@/modules/training/notice-words";
 import { volunteersMergeValues } from "@/modules/volunteers/notice-words";
@@ -236,7 +237,7 @@ export async function eventMergeValues<T extends Record<string, unknown>>(
       ...deadlineMergeValues(locale, await currentDeadlines(db)),
       // The list-states marker is a general merge field (§396) and the declaration editor accepts
       // it, so a declaration that names it is filled here too rather than signed with a blank.
-      ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...trainingPlansMergeValues(locale), ...memberRacesMergeValues(locale), ...memberWorkoutsMergeValues(locale), ...stravaLinkMergeValues(locale), ...garminLinkMergeValues(locale), ...membershipRequestsMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale),
+      ...listStatesMergeValues(locale), ...listSocialsMergeValues(locale), ...listNumbersMergeValues(locale), ...gmailFallbackMergeValues(locale), ...eventInvitationsMergeValues(locale), ...feedbackFormsMergeValues(locale), ...membersShopMergeValues(locale), ...trainingPlansMergeValues(locale), ...memberRacesMergeValues(locale), ...memberWorkoutsMergeValues(locale), ...stravaLinkMergeValues(locale), ...garminLinkMergeValues(locale), ...runnerProfileMergeValues(locale), ...membershipRequestsMergeValues(locale), ...volunteersMergeValues(locale), ...resultsMergeValues(locale), ...rsvpMergeValues(locale), ...promotionalMaterialsMergeValues(locale),
       ...newsletterMergeValues(locale),
       ...adMeasurementMergeValues(locale),
       ...siteVisitsMergeValues(locale),

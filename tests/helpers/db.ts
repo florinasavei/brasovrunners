@@ -41,6 +41,7 @@ import { teamMembers, teamPageBoxes } from "@/db/schema/team";
 import { faqQuestions } from "@/db/schema/faq";
 import { memberDiscountCodes } from "@/db/schema/member-discount-codes";
 import { memberConnections } from "@/db/schema/member-connections";
+import { memberProfiles } from "@/db/schema/member-profiles";
 import { memberRaces } from "@/db/schema/member-races";
 import { memberTiers } from "@/db/schema/member-tiers";
 import { memberWorkouts } from "@/db/schema/member-workouts";
@@ -149,6 +150,8 @@ export async function resetTables(db: TestDatabase): Promise<void> {
   await db.delete(memberTiers);
   // The members' races (§1162): they reference an event and a staff row, both cascading or let go; named like the rest.
   await db.delete(memberRaces);
+  // …the page made of them (§1176),
+  await db.delete(memberProfiles);
   // …and the workouts they put in themselves (§1171), a staff row's own.
   await db.delete(memberWorkouts);
   // …and the accounts of theirs they linked (§1172).
