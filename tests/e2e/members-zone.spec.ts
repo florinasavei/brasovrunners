@@ -26,7 +26,7 @@ async function expectCurrentInRow(page: Page, row = page.getByTestId("members-ta
  * «Cine vine» under the next run, with real answers, is `rsvp.spec.ts` («§715 …»): it makes the run and the answers.
  */
 test.describe("§524 the members' zone", () => {
-  test("a member lands on the zone and /admin sends them back to it", async ({ page }) => {
+  test("a member lands on the zone and /admin sends them back to it", async ({ page, browser }) => {
     await page.goto("/ro/autentificare?to=members");
     await page.getByRole("button", { name: /Dev Member/ }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri$/, { timeout: 30_000 });
@@ -128,6 +128,41 @@ test.describe("§524 the members' zone", () => {
     await expect(chosen).toHaveAccessibleName(new RegExp(`${run}, 8,2 km, Făcut`));
     // Drawn once anything was run; the other project adds to the same member's kilometres, so no figure is asked.
     await expect(page.getByTestId("my-record-chart")).toBeVisible();
+    // The week beside the month has arrows of its own (§NNN): the phone's month is far above it.
+    const week = page.getByTestId("my-week");
+    const dates = await week.getByTestId("my-week-dates").innerText();
+    await week.getByRole("link", { name: "Săptămâna următoare" }).click();
+    await expect(week.getByTestId("my-week-dates")).not.toHaveText(dates);
+    await week.getByRole("link", { name: "Săptămâna dinainte" }).click();
+    await expect(week.getByTestId("my-week-dates")).toHaveText(dates);
+    // Shared, the whole workout is in its link: whoever opens it signs in, comes back to it and finds the boxes filled, for them to save.
+    await page.evaluate(() => {
+      const kept = (words: string) => {
+        document.documentElement.dataset.shared = words;
+        return Promise.resolve();
+      };
+      Object.defineProperty(navigator, "share", { configurable: true, value: (data: ShareData) => kept(`${data.text}\n${data.url}`) });
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: kept } });
+    });
+    await workout.getByTestId("send-workout").click();
+    await expect(page.locator("html")).toHaveAttribute("data-shared", new RegExp(`^${run}\\n[^]+Pune-l și la tine:\\nhttp\\S+$`));
+    const link = (await page.locator("html").getAttribute("data-shared"))?.split("\n").at(-1) ?? "";
+    const theirs = await (await browser.newContext({ locale: "ro-RO" })).newPage();
+    await theirs.goto(link);
+    await expect(theirs).toHaveURL(/\/ro\/autentificare\?/);
+    await theirs.getByRole("button", { name: /Dev Administrator/ }).click();
+    await expect(theirs).toHaveURL(link);
+    await expect(theirs.getByTestId("workout-sent")).toBeVisible();
+    await expect(theirs.getByLabel("Titlu (opțional)")).toHaveValue(run);
+    await theirs.context().close();
+    // Its pen opens the boxes where it stands, in the reader's eye; «Renunță» puts the card back, and the fold under them deletes it.
+    const editing = page.getByTestId("own-workout-editing");
+    await workout.getByRole("link", { name: `Schimbă: ${run}` }).click();
+    await expect(editing).toBeInViewport();
+    await expect(editing.getByLabel("Titlu (opțional)")).toHaveValue(run);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    await editing.getByRole("link", { name: "Renunță" }).click();
+    await expect(editing).toHaveCount(0);
     await workout.getByRole("link", { name: `Schimbă: ${run}` }).click();
     await page.getByTestId("own-workout-delete").locator("summary").click();
     await page.getByRole("button", { name: "Da, șterge-l" }).click();

@@ -11,17 +11,16 @@ import WorkoutCard from "@/modules/training/ui/WorkoutCard";
 import { ranWords, type TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
 import { RunLine, TakeOutRun } from "@/modules/watch/ui/WatchRunOnDay";
-import ButtonLink from "@/shared/ui/ButtonLink";
-import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
-import { TAP_TARGET } from "@/shared/ui/tap-target";
-import { askedView, viewQuery } from "../views";
+import { askedView, editHref } from "../views";
+import RoundLink from "./RoundLink";
 
 /**
  * A workout its owner put in (§1171), drawn as a plan's. Still ahead, it asks «Cum a fost?» on the spot, the planned kilometres
- * already in the box; one their watch did (`run`, §1177) says so by itself, and the box stays empty. «Schimbă» opens all of it. `back`
- * is what a press needs to come back to this day, `told` what Strava and the watch's calendar say of it (§1178).
+ * already in the box; one their watch did (`run`, §1177) says so by itself, and the box stays empty. The pen in its corner opens all of
+ * it in its place (§NNN). `back` is what a press needs to come back to this day, `told` what Strava and the watch's calendar say of it
+ * (§1178), `send` the press that sends it to somebody, `stepsApart` that the page says its steps elsewhere.
  */
-export default function OwnWorkoutCard({ workout, run, takeOut, back, told, linkDescribed = false, locale, t }: { workout: MemberWorkout; run: WatchRunRow | null; takeOut: Press; back: Readonly<Record<string, string>>; told?: ReactNode; linkDescribed?: boolean; locale: Locale; t: TrainingWords }) {
+export default function OwnWorkoutCard({ workout, run, takeOut, back, told, send, stepsApart, linkDescribed = false, locale, t }: { workout: MemberWorkout; run: WatchRunRow | null; takeOut: Press; back: Readonly<Record<string, string>>; told?: ReactNode; send?: ReactNode; stepsApart?: boolean; linkDescribed?: boolean; locale: Locale; t: TrainingWords }) {
   const title = workout.title ?? t(`kind.${workout.kind}`);
   const ran = ranWords(workout, locale, t);
   return (
@@ -30,6 +29,12 @@ export default function OwnWorkoutCard({ workout, run, takeOut, back, told, link
       locale={locale}
       t={t}
       outcome={workout.outcome ?? (run ? "done" : undefined)}
+      stepsApart={stepsApart}
+      corner={
+        <RoundLink href={editHref(workout, locale, askedView(back.view))} label={`${t("change")}: ${title}`}>
+          <EditIcon fontSize="small" aria-hidden="true" />
+        </RoundLink>
+      }
       actions={
         <>
           {workout.outcome === null && workout.kind !== "rest" && (
@@ -45,10 +50,7 @@ export default function OwnWorkoutCard({ workout, run, takeOut, back, told, link
               t={t}
             />
           )}
-          <ButtonLink href={{ pathname: "/members-area/training/own", query: { id: workout.id, ...viewQuery(askedView(back.view)) } }} variant="text" size="small" aria-label={`${t("change")}: ${title}`} sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX, px: 1.75, borderRadius: "22px" }}>
-            <EditIcon aria-hidden="true" sx={glyphSx("small")} />
-            {t("change")}
-          </ButtonLink>
+          {send}
           {run && <TakeOutRun runId={run.id} takeOut={takeOut} back={back} locale={locale} t={t} />}
         </>
       }

@@ -18200,9 +18200,18 @@
       "steps": "Steps (optional)",
       "noteHelp": "Only you see it. If you write about your health, by saving it you agree that we keep the line until you delete it.",
       "delete": "Delete the workout",
+      "leaveIt": "Cancel",
       "deleteBody": "It goes for good, with what you wrote at it. It cannot be brought back.",
       "deleteYes": "Yes, delete it",
       "unsent": "It could not be sent: you seem to have no signal. What you wrote is still here; press again."
+    },
+    "send": {
+      "action": "Share",
+      "copied": "Copied. Paste it into a message.",
+      "putIt": "Put it on your calendar too:",
+      "forYou": "A workout for you",
+      "how": "Somebody sent you this workout. Choose the day and save it: it goes on your calendar and only you see it.",
+      "broken": "The link is not whole. Ask for it again, or write the workout below."
     },
     "record": {
       "title": "My record",

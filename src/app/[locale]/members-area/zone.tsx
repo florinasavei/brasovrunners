@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import type { SignInBack } from "@/modules/staff-identity/domain/landing";
 import { canCoach, canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { assertTeamAgreementAccepted, getCurrentAccount, getCurrentApplicant, getCurrentStaffUser, teamAgreementOwedFor } from "@/modules/staff-identity/session";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
@@ -72,11 +73,11 @@ type Account = NonNullable<Awaited<ReturnType<typeof getCurrentAccount>>>;
  * The door, asserted by every one of the three tabs' pages and never by the frame around them (§524,
  * BR-REQ-060-01): a layout is not re-run when a member moves between tabs, so each page asks for the
  * account itself. Signed out, the visitor goes to the sign-in in the members' words, which lands
- * back on the zone; a deployment with no sign-in at all answers 404; an account that may not open
+ * back on the zone, or on the page whose link they opened (`back`, §NNN); a deployment with no sign-in at all answers 404; an account that may not open
  * the zone, 404. While the database is away (§447) the answer is `{ resting }`, a page to return as
  * it is: the zone cannot say who is signed in, so it says that, and keeps the sign-out.
  */
-export async function openZone(rawLocale: string): Promise<{ locale: Locale; account: Account } | { locale: Locale; resting: ReactNode }> {
+export async function openZone(rawLocale: string, back: SignInBack | null = null): Promise<{ locale: Locale; account: Account } | { locale: Locale; resting: ReactNode }> {
   if (!hasLocale(routing.locales, rawLocale)) notFound();
   const locale: Locale = rawLocale;
   setRequestLocale(locale);
@@ -91,7 +92,7 @@ export async function openZone(rawLocale: string): Promise<{ locale: Locale; acc
   }
   // Signed in, and not a member yet (§1165): their request is the one page they have.
   if (!account && (await getCurrentApplicant())) redirect(getPathname({ locale, href: "/members-area/join" }));
-  if (!account) redirect(getPathname({ locale, href: { pathname: "/sign-in", query: { to: "members" } } }));
+  if (!account) redirect(getPathname({ locale, href: { pathname: "/sign-in", query: { to: "members", ...(back ? { back: back.page, slug: back.slug } : {}) } } }));
   if (!canOpenMembersZone(account.role)) notFound();
   return { locale, account };
 }

@@ -18200,9 +18200,18 @@
       "steps": "Pașii (opțional)",
       "noteHelp": "Îl vezi doar tu. Dacă scrii despre sănătatea ta, salvând îți dai acordul să păstrăm rândul până îl ștergi.",
       "delete": "Șterge antrenamentul",
+      "leaveIt": "Renunță",
       "deleteBody": "Dispare de tot, cu ce ai scris la el. Nu se poate aduce înapoi.",
       "deleteYes": "Da, șterge-l",
       "unsent": "Nu am putut trimite: pare că nu ai semnal. Ce ai scris a rămas aici; apasă din nou."
+    },
+    "send": {
+      "action": "Distribuie",
+      "copied": "Copiat. Lipește-l într-un mesaj.",
+      "putIt": "Pune-l și la tine:",
+      "forYou": "Un antrenament pentru tine",
+      "how": "Cineva ți-a trimis antrenamentul ăsta. Alege ziua și salvează-l: apare în calendarul tău și îl vezi doar tu.",
+      "broken": "Linkul nu e întreg. Cere-l din nou sau scrie antrenamentul mai jos."
     },
     "record": {
       "title": "Evidența mea",

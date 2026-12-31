@@ -1,6 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import EditIcon from "@mui/icons-material/Edit";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
@@ -18,30 +19,34 @@ import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import { softCard } from "@/theme/surfaces";
 import { sumOfDays } from "../domain/week-sum";
 import type { DayEntry } from "../entries";
-import { dayHref, type TrainingView, viewQuery } from "../views";
+import { dayHref, editHref, type TrainingView, viewQuery } from "../views";
 import DayCards, { type CardsWith } from "./DayCards";
 
 type WeekOf = { chosen: string; today: string; entries: readonly DayEntry[]; watch: readonly WatchRunRow[]; mayAdd: boolean; locale: Locale; t: TrainingWords };
 
 const daysOf = (chosen: string) => Array.from({ length: 7 }, (_, index) => addDays(mondayOf(chosen), index));
 
-/** Its name and its dates — with the weeks either side when it is looked at by itself — and its kilometres as a bar filling up. */
-function WeekHead({ chosen, today, entries, watch, steps = false, locale, t }: Omit<WeekOf, "mayAdd"> & { steps?: boolean }) {
+/**
+ * Its name, its dates between the weeks either side, and its kilometres as a bar filling up. Under the month the arrows are there too (§NNN;
+ * the owner, of a phone: «nu pot vedea cum să schimb săptămâna»), and leave the reader where they are.
+ */
+function WeekHead({ chosen, today, entries, watch, view, locale, t }: Omit<WeekOf, "mayAdd"> & { view: TrainingView }) {
   const days = daysOf(chosen);
   const { done, planned } = sumOfDays(days, entries.flatMap(({ sum }) => (sum ? [sum] : [])), watch.map(({ day, metres }) => ({ day, metres: metres ?? 0 })));
   const total = doneOfPlanned(done, planned, locale, t);
   return (
     <>
-      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: steps ? "center" : "baseline", justifyContent: "space-between", columnGap: 2 }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 2 }}>
         <Typography id="my-week" variant="h2" sx={{ fontSize: "1.125rem", fontWeight: 700 }}>
           {t("mine.title")}
         </Typography>
-        <Box sx={{ display: "flex", alignItems: "center" }}>
-          {steps && <CalendarStepLink href={dayHref(addDays(chosen, -7), today, locale, "week")} label={t("weekBefore")} direction="previous" />}
+        {/* On a phone a row of its own, an arrow at each end. */}
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexGrow: { xs: 1, sm: 0 }, mx: { xs: -1, sm: 0 }, mr: { sm: -1 } }}>
+          <CalendarStepLink href={dayHref(addDays(chosen, -7), today, locale, view)} label={t("weekBefore")} direction="previous" scroll={view === "week" ? undefined : false} />
           <Typography variant="body2" color="text.secondary" data-testid="my-week-dates">
             {weekDates(days[0], 0, locale)}
           </Typography>
-          {steps && <CalendarStepLink href={dayHref(addDays(chosen, 7), today, locale, "week")} label={t("weekAfter")} direction="next" />}
+          <CalendarStepLink href={dayHref(addDays(chosen, 7), today, locale, view)} label={t("weekAfter")} direction="next" scroll={view === "week" ? undefined : false} />
         </Box>
       </Box>
       {total && (
@@ -75,7 +80,7 @@ export function MyWeekDays({ chosen, entries, watch, mayAdd, ...cards }: Pick<We
   return (
     <Box component="section" aria-labelledby="my-week" sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.5 }} data-testid="my-week">
       <Card variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 } }}>
-        <WeekHead chosen={chosen} today={today} entries={entries} watch={watch} steps locale={locale} t={t} />
+        <WeekHead chosen={chosen} today={today} entries={entries} watch={watch} view={view} locale={locale} t={t} />
       </Card>
       {daysOf(chosen).map((day) => {
         const ofDay = entries.filter((entry) => entry.day === day);
@@ -102,16 +107,18 @@ export function MyWeekDays({ chosen, entries, watch, mayAdd, ...cards }: Pick<We
 
 /**
  * «Săptămâna mea» (§1171, amended §1177), beside the month: the chosen day's week in seven lines — what each day holds, how it went, and the kilometres of
- * the week as a bar filling up. A line opens its day under the calendar; an empty one ahead takes a workout with one press.
+ * the week as a bar filling up. A line opens its day under the calendar; an empty one ahead takes a workout with one press, and the pen
+ * beside one of their own opens its boxes in its place on its day (§NNN; the owner: «aș vrea un pen icon ca să editez de aici»).
  */
-export default function MyWeek({ chosen, today, entries, watch, mayAdd, locale, t }: WeekOf) {
+export default function MyWeek({ chosen, today, entries, watch, mayAdd, editing, locale, t }: WeekOf & { editing: string | null }) {
   const weekday = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", weekday: "short" });
   return (
     <Card component="section" aria-labelledby="my-week" variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 } }} data-testid="my-week">
-      <WeekHead chosen={chosen} today={today} entries={entries} watch={watch} locale={locale} t={t} />
+      <WeekHead chosen={chosen} today={today} entries={entries} watch={watch} view="month" locale={locale} t={t} />
       <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0, mt: 1, mx: -1 }}>
         {daysOf(chosen).map((day) => {
           const ofDay = entries.filter((entry) => entry.day === day);
+          const theirs = ofDay.filter(({ from }) => from.by === "own");
           const name = day === today ? t("today", { day: dayName(day, locale, "inline") }) : dayName(day, locale);
           return (
             <Box component="li" key={day} data-testid="my-week-day" sx={ROW_SX} data-chosen={day === chosen || undefined} data-today={day === today || undefined}>
@@ -132,9 +139,18 @@ export default function MyWeek({ chosen, today, entries, watch, mayAdd, locale, 
                     ))}
                   </Box>
                 )}
-                {(ofDay.length > 0 || !mayAdd || day < today) && <ChevronRightIcon aria-hidden="true" sx={{ color: "text.disabled", fontSize: 20 }} />}
+                {theirs.length === 0 && (ofDay.length > 0 || !mayAdd || day < today) && <ChevronRightIcon aria-hidden="true" sx={{ color: "text.disabled", fontSize: 20 }} />}
               </Link>
               {mayAdd && ofDay.length === 0 && day >= today && <AddOn day={day} view="month" locale={locale} t={t} />}
+              {theirs.length > 0 && (
+                <Box component="span" sx={PENS_SX}>
+                  {theirs.map((entry) => (
+                    <Link key={entry.id} href={editHref(entry, locale)} prefetch={false} aria-label={`${t("change")}: ${entry.title}`} aria-current={entry.id === editing ? "true" : undefined}>
+                      <EditIcon fontSize="small" aria-hidden="true" />
+                    </Link>
+                  ))}
+                </Box>
+              )}
             </Box>
           );
         })}
@@ -181,6 +197,17 @@ const ROW_SX = {
   "& > a:hover": { bgcolor: "action.hover" },
   "& > a:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
   "& > a[data-add]": { flexGrow: 0, minWidth: 44, justifyContent: "center", color: "primary.main" },
+} as const;
+
+/** A pen for each of the day's own, beside the lines they stand on. */
+const PENS_SX = {
+  display: "grid",
+  // Each pen a circle, in the middle of its own workout's row.
+  alignContent: "space-around",
+  flexShrink: 0,
+  "& > a": { display: "grid", placeItems: "center", minWidth: 44, minHeight: 44, borderRadius: "22px", color: "primary.main", WebkitTapHighlightColor: "transparent" },
+  "& > a:hover, & > a[aria-current]": { bgcolor: "action.selected" },
+  "& > a:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
 } as const;
 
 /** The day asked for in the address — or an older link's week, opened on its Monday, this week's on today — and today when there is none. */
