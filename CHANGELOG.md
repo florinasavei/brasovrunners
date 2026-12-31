@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.31-2026-12-31
+
+- **«Antrenor» on a Superadministrator's own row of «Echipa»** — they tick it for themselves, asked first; every other permission on one's own row stays somebody else's to give. §1173.
 ## BR-V6.30-2026-12-31
 
 - **«Alergările tale din Strava» in the members' zone** — a member links their own Strava account and sees their latest runs beside their training, theirs alone; the site keeps none of them, and one press ends the link. It opens once the club's application at Strava is set and the privacy notice in force describes it. §1172.

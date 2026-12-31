@@ -16,6 +16,7 @@ import {
   canHoldPermission,
   canManageMember,
   canManageStaff,
+  canTakePermission,
   isBackofficeRole,
   isSuperadmin,
   STAFF_PERMISSIONS,
@@ -138,7 +139,7 @@ export async function listStaff<T extends Record<string, unknown>>(
  * (`canManageStaff`), the colleague's row is theirs to touch and the colleague's role may hold the
  * permission (`canGrantPermission` — never a club member, never an Administrator, who has it by
  * rank, never a Superadministrator's row for an Administrator), and never the actor's own row, as a
- * role change is not. Idempotent: a second grant is the row already there and audits nothing; a
+ * role change is not, but for a Superadministrator's own «Antrenor» (`canTakePermission`, §1173). Idempotent: a second grant is the row already there and audits nothing; a
  * revoke of a grant that is not there is nothing done and audits nothing. Each change that happened
  * is one audit row — the colleague's id and the permission, never a name or an address. «Antrenor» unticked leaves their
  * training plans hidden and without a coach (`releasePlansOf`, §1167), in the same transaction.
@@ -151,7 +152,7 @@ export async function setStaffPermission<T extends Record<string, unknown>>(
   assertAdministrator(actor);
   const target = await findStaffUserById(db, input.targetId);
   if (!target) throw new DomainError("NOT_FOUND", "no such staff user");
-  if (target.id === actor.id) throw new DomainError("FORBIDDEN", "an administrator cannot change their own permissions");
+  if (target.id === actor.id && !canTakePermission(actor, input.permission)) throw new DomainError("FORBIDDEN", "an administrator cannot change their own permissions");
   if (!canGrantPermission(actor, target.role, input.permission)) {
     throw new DomainError("FORBIDDEN", `role ${actor.role} may not give ${input.permission} to a ${target.role} (§687)`);
   }
