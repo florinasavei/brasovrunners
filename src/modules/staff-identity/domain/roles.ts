@@ -156,11 +156,19 @@ export function canHoldPermission(role: StaffRole, permission: StaffPermission):
 /**
  * Whether `actor` may tick or untick `permission` on a colleague who holds `targetRole` (§687):
  * whoever manages that colleague (`canManageMember`, §450 — the Administrator every row but a
- * Superadministrator's, the Superadministrator every row), on a role that may hold it. The service
- * refuses the actor's own row besides.
+ * Superadministrator's, the Superadministrator every row), on a role that may hold it. The actor's
+ * own row is `canTakePermission`'s to answer.
  */
 export function canGrantPermission(actor: StaffSubject, targetRole: StaffRole, permission: StaffPermission): boolean {
   return canManageMember(roleOf(actor), targetRole) && canHoldPermission(targetRole, permission);
+}
+
+/**
+ * Whether `actor` may tick or untick `permission` on their own row (§NNN): «Antrenor» alone, a Superadministrator alone. Only another
+ * Superadministrator could give it to them, and the club may have one; they give it to anybody else, so it opens nothing they could not.
+ */
+export function canTakePermission(actor: StaffSubject, permission: StaffPermission): boolean {
+  return permission === "training.coach" && isSuperadmin(roleOf(actor));
 }
 
 /**

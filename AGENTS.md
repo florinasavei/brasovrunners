@@ -1179,10 +1179,10 @@ the session hands out), so the page, the action, the route and the service ask t
 of the same actor. Only a backoffice role below the rung that already implies it may hold one
 (`canHoldPermission`): never a member (§524), never the Administrator or the Superadministrator,
 who have it by rank. It is granted on «Echipa» by whoever manages that person's row
-(`canGrantPermission` = `canManageMember` and `canHoldPermission`, §450), never on one's own row;
-each change is one audit row, and a role change drops every grant the new role may not hold, in
-the same transaction. A grant is never a way to a member's or participant's address: the address
-columns stay the role's (§550's `canSeeShopMemberAddresses`).
+(`canGrantPermission` = `canManageMember` and `canHoldPermission`, §450), never on one's own row but
+for «Antrenor» on a Superadministrator's (`canTakePermission`, §NNN); each change is one audit row,
+and a role change drops every grant the new role may not hold, in the same transaction. A grant
+is never a way to a member's or participant's address: the address columns stay the role's (§550's `canSeeShopMemberAddresses`).
 
 MUST NOT: a capability written as a list of roles; a second copy of the rank; a screen that
 gates on `canManageStaff` when what it actually needs is `canManageRegistrations` — the two were

@@ -42,7 +42,7 @@ vi.mock("next-intl/server", () => {
 });
 
 const { getCurrentStaffUser, requireStaffCapability } = await import("@/modules/staff-identity/session");
-const { canManageShop, canReadShop } = await import("@/modules/staff-identity/domain/roles");
+const { canCoach, canManageShop, canReadShop } = await import("@/modules/staff-identity/domain/roles");
 const { changeStaffRole, listStaff, setStaffPermission } = await import("@/modules/staff-identity/service");
 const { createProduct } = await import("@/modules/content/shop/service");
 const { moveOrderByClub, placeOrder } = await import("@/modules/content/shop/orders");
@@ -162,6 +162,24 @@ describe("§687 «Gestionează magazinul» — a permission per person", () => {
     expect(await db.select().from(staffUserPermissions)).toEqual([]);
     // A Superadministrator grants on the rows below the Administrator, as the Administrator does.
     expect(await setStaffPermission(db, superadmin, { targetId: organizer.id, permission: "shop.manage", on: true, now: NOW })).toEqual({ changed: true });
+  });
+
+  it("a Superadministrator ticks «Antrenor» on their own row and unticks it, both audited as theirs; no other permission, and no Administrator (§NNN)", async () => {
+    const own = { targetId: superadmin.id, permission: "training.coach", now: NOW } as const;
+    expect(await setStaffPermission(db, superadmin, { ...own, on: true })).toEqual({ changed: true });
+    state.cookie = superadmin.id;
+    expect(canCoach((await getCurrentStaffUser())!)).toBe(true);
+    expect(await setStaffPermission(db, superadmin, { ...own, on: false })).toEqual({ changed: true });
+    expect(await grantsOf(superadmin.id)).toEqual([]);
+    expect((await db.select().from(auditLogs)).map(({ action, actorStaffUserId, entityId }) => [action, actorStaffUserId, entityId])).toEqual([
+      ["staff.permission.granted", superadmin.id, superadmin.id],
+      ["staff.permission.revoked", superadmin.id, superadmin.id],
+    ]);
+
+    const refused = { code: "FORBIDDEN", message: expect.stringContaining("own") };
+    await expect(setStaffPermission(db, superadmin, { ...own, permission: "shop.manage", on: true })).rejects.toMatchObject(refused);
+    await expect(setStaffPermission(db, admin, { ...own, targetId: admin.id, on: true })).rejects.toMatchObject(refused);
+    expect(await db.select().from(staffUserPermissions)).toEqual([]);
   });
 
   it("refuses every actor below the Administrator, the volunteer holding the grant included", async () => {
