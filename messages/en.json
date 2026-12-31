@@ -18005,10 +18005,15 @@
     "notOpen": "Members do not see the plans yet: the club first approves the privacy notice that describes them. You can prepare them.",
     "myPlans": "My plans",
     "myPlansEmpty": "No plan yet. Make the first one below.",
+    "otherCoaches": {
+      "title": "Other coaches' plans",
+      "help": "You can read and copy them. Who is in each, and what they write, only its own coach sees."
+    },
     "newPlan": "New plan",
     "noCoach": "no coach",
     "noCoachNow": "The plan has no coach right now. Only you see what you write.",
     "open": "Open",
+    "see": "View",
     "shown": "Members see it",
     "draft": "Draft",
     "show": "Show it to members",
@@ -18086,6 +18091,7 @@
       "empty": "Nobody in the plan yet.",
       "nothing": "Wrote nothing this week.",
       "attention": "A word?",
+      "notYours": "Who is in the plan, and what they write, only {coach} sees.",
       "noCoach": "This plan has no coach. When you save it or show it, it becomes yours. Whoever is in it joins again and agrees to you reading; until then you do not see what they wrote.",
       "reply": "Reply",
       "replied": "You replied: {reply}",

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { staffUsers } from "@/db/schema/staff-users";
 import { trainingEnrolments, type TrainingLog, trainingLogs, type TrainingPlan, trainingPlans, type TrainingWorkout, trainingWorkouts } from "@/db/schema/training";
 import type { Database } from "@/db/types";
@@ -59,6 +59,19 @@ export async function listPlansOfCoach<T extends Record<string, unknown>>(db: Db
     .from(trainingPlans)
     .leftJoin(staffUsers, eq(staffUsers.id, trainingPlans.coachStaffUserId))
     .where(or(eq(trainingPlans.coachStaffUserId, coachId), isNull(trainingPlans.coachStaffUserId)))
+    .orderBy(desc(trainingPlans.startsOn), asc(trainingPlans.titleRo));
+}
+
+/**
+ * Every other coach's plans, drafts included (§NNN; the owner: «planurile de antrenament trebuie să poată fi văzute de orice antrenor»): to
+ * read and to copy. Who is in one, and what they wrote, stays its own coach's to read (`listGroup`).
+ */
+export async function listPlansOfOtherCoaches<T extends Record<string, unknown>>(db: Db<T>, coachId: string): Promise<PlanCard[]> {
+  return db
+    .select(cardColumns)
+    .from(trainingPlans)
+    .innerJoin(staffUsers, eq(staffUsers.id, trainingPlans.coachStaffUserId))
+    .where(ne(trainingPlans.coachStaffUserId, coachId))
     .orderBy(desc(trainingPlans.startsOn), asc(trainingPlans.titleRo));
 }
 

@@ -7,7 +7,7 @@ import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import type { StaffPermission, StaffRole } from "@/modules/staff-identity/domain/roles";
 import { changeStaffRole, revokeStaffUser, setStaffPermission } from "@/modules/staff-identity/service";
-import { activePlanIdsOf, findPlan, listGroup, listLibrary, listOwnLogs, listPlansForMember, listPlansOfCoach, listWorkoutsOfPlan } from "@/modules/training/repository";
+import { activePlanIdsOf, findPlan, listGroup, listLibrary, listOwnLogs, listPlansForMember, listPlansOfCoach, listPlansOfOtherCoaches, listWorkoutsOfPlan } from "@/modules/training/repository";
 import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, replyToLog, savePlan, saveWorkout, setPlanPublished, writeLog } from "@/modules/training/service";
 import { fillEnglish } from "@/modules/training/translate";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
@@ -279,9 +279,25 @@ describe("the training plans (§1162)", () => {
     const copyId = await copyPlan(db, otherCoach, planId, "2027-03-03", NOW);
     expect(await findPlan(db, copyId)).toMatchObject({ startsOn: "2027-03-01", coachStaffUserId: otherCoach.id, publishedAt: null, members: 0 });
     expect(await listWorkoutsOfPlan(db, copyId)).toMatchObject([{ day: 2, titleRo: "Ușor", plannedMetres: 6000 }]);
-    // Another coach's draft is not there to copy.
+    // Another coach's draft is copied as well (§NNN); a member copies nothing.
     await setPlanPublished(db, coach, planId, false, NOW);
-    await expect(copyPlan(db, otherCoach, planId, "2027-03-03", NOW)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(await findPlan(db, await copyPlan(db, otherCoach, planId, "2027-04-07", NOW))).toMatchObject({ startsOn: "2027-04-05", coachStaffUserId: otherCoach.id, publishedAt: null });
+    await expect(copyPlan(db, member, planId, "2027-03-03", NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("every coach finds the others' plans, drafts too, each under its coach; theirs to change stay their own (§NNN)", async () => {
+    const { planId, workoutId } = await runningPlan();
+    const draftId = await createPlan(db, coach, { ...PLAN, titleRo: "Primul maraton", startsOn: "2027-06-07" }, NOW);
+    const ownId = await createPlan(db, otherCoach, PLAN, NOW);
+    expect(await listPlansOfOtherCoaches(db, otherCoach.id)).toMatchObject([{ id: draftId, coachName: "Coach", publishedAt: null }, { id: planId, coachName: "Coach" }]);
+    expect(await listPlansOfOtherCoaches(db, coach.id)).toMatchObject([{ id: ownId, coachName: "Second" }]);
+    expect((await listPlansOfCoach(db, otherCoach.id)).map((plan) => plan.id)).toEqual([ownId]);
+    const verbs = [() => savePlan(db, otherCoach, planId, 1, PLAN, NOW), () => setPlanPublished(db, otherCoach, planId, false, NOW), () => deletePlan(db, otherCoach, draftId, NOW), () => createWorkout(db, otherCoach, { planId, day: 3 }, WORKOUT, { now: NOW }), () => deleteWorkout(db, otherCoach, workoutId, NOW)];
+    for (const verb of verbs) await expect(verb()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    // Left without a coach, it is among the plans to take over, and no longer another's.
+    await db.update(trainingPlans).set({ coachStaffUserId: null }).where(eq(trainingPlans.id, draftId));
+    expect((await listPlansOfOtherCoaches(db, otherCoach.id)).map((plan) => plan.id)).toEqual([planId]);
+    expect((await listPlansOfCoach(db, otherCoach.id)).map((plan) => plan.id).sort()).toEqual([draftId, ownId].sort());
   });
 
   it("the library: kept beside the day's own, shared by the coaches, never on a plan's page", async () => {

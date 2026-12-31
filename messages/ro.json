@@ -18005,10 +18005,15 @@
     "notOpen": "Membrii nu văd încă planurile: întâi clubul aprobă nota de confidențialitate care le descrie. Tu le poți pregăti.",
     "myPlans": "Planurile mele",
     "myPlansEmpty": "Niciun plan încă. Fă primul mai jos.",
+    "otherCoaches": {
+      "title": "Planurile celorlalți antrenori",
+      "help": "Le citești și le poți copia. Cine e în ele și ce scrie vede doar antrenorul fiecăruia."
+    },
     "newPlan": "Plan nou",
     "noCoach": "fără antrenor",
     "noCoachNow": "Planul nu are antrenor acum. Ce scrii vezi doar tu.",
     "open": "Deschide",
+    "see": "Vezi",
     "shown": "Îl văd membrii",
     "draft": "Ciornă",
     "show": "Arată-l membrilor",
@@ -18086,6 +18091,7 @@
       "empty": "Nimeni în plan încă.",
       "nothing": "N-a scris nimic săptămâna asta.",
       "attention": "O vorbă?",
+      "notYours": "Cine e în plan și ce scrie vede doar {coach}.",
       "noCoach": "Planul nu are antrenor. Când îl salvezi sau îl arăți, devine al tău. Cine e în el intră din nou și își dă acordul pentru tine; până atunci nu vezi ce a scris.",
       "reply": "Răspunde",
       "replied": "I-ai răspuns: {reply}",

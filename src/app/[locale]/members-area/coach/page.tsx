@@ -1,5 +1,6 @@
 import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
@@ -8,14 +9,15 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getDb } from "@/db/client";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
+import type { Locale } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
 import { addDays, mondayOf } from "@/modules/training/domain/week";
 import { workoutTotals } from "@/modules/training/domain/workout";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
-import { listLibrary, listPlansOfCoach } from "@/modules/training/repository";
+import { coachOf, listLibrary, listPlansOfCoach, listPlansOfOtherCoaches, type PlanCard } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import PlanForm from "@/modules/training/ui/PlanForm";
-import { totalWords } from "@/modules/training/workout-words";
+import { totalWords, type TrainingWords } from "@/modules/training/workout-words";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { FOLD_GLYPH_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
@@ -31,10 +33,34 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
+const LIST_SX = { listStyle: "none", p: 0, m: 0, mb: 1.5, display: "grid", gap: 1 } as const;
+
+/** One plan's row: a coach's own to open and change, another's, under its coach's name, to read (§NNN). */
+function PlanRow({ plan, readerId, locale, t }: { plan: PlanCard; readerId: string; locale: Locale; t: TrainingWords }) {
+  const coach = coachOf(plan);
+  const another = coach !== null && coach.id !== readerId;
+  const facts = [...(another ? [t("ledBy", { coach: coach.name })] : []), t("weeksCount", { count: plan.weeks }), t("group.count", { count: plan.members }), ...(coach === null ? [t("noCoach")] : [])];
+  const Glyph = another ? VisibilityIcon : EditIcon;
+  return (
+    <Card component="li" variant="outlined" sx={{ p: 1.5, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }} data-testid={another ? "coach-other-plan" : "coach-plan"}>
+      <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
+        <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>{locale === "en" ? plan.titleEn : plan.titleRo}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {facts.join(" · ")}
+        </Typography>
+      </Box>
+      <GlyphChip glyph={plan.publishedAt ? "done" : "planned"} color={plan.publishedAt ? "success" : "default"} label={t(plan.publishedAt ? "shown" : "draft")} />
+      <ButtonLink href={{ pathname: "/members-area/coach/[planId]", params: { planId: plan.id } }} variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
+        <Glyph aria-hidden="true" sx={glyphSx("medium")} />
+        {t(another ? "see" : "open")}
+      </ButtonLink>
+    </Card>
+  );
+}
 
 /**
- * «Antrenor» (§1162), the coaches' own tab, drawn for nobody else (`openCoachZone`): their plans, a new one, and the library
- * every coach shares. It works before the privacy notice describes the plans, so the plans are ready on the day it does;
+ * «Antrenor» (§1162), the coaches' own tab, drawn for nobody else (`openCoachZone`): their plans, a new one, the other coaches' to
+ * read and copy (§NNN), and the library every coach shares. It works before the privacy notice describes the plans, so the plans are ready on the day it does;
  * until then no member sees one and this page says so.
  */
 export default async function CoachPage({ params, searchParams }: Props) {
@@ -43,7 +69,7 @@ export default async function CoachPage({ params, searchParams }: Props) {
   const { locale, account } = opened;
   const now = new Date();
   const db = getDb();
-  const [t, tZone, parts, plans, library] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), listPlansOfCoach(db, account.id), listLibrary(db)]);
+  const [t, tZone, parts, plans, others, library] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), listPlansOfCoach(db, account.id), listPlansOfOtherCoaches(db, account.id), listLibrary(db)]);
   const nextMonday = addDays(mondayOf(dayKey(now, CLUB_TIME_ZONE)), 7);
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="coach" parts={parts}>
@@ -62,21 +88,9 @@ export default async function CoachPage({ params, searchParams }: Props) {
             {t("myPlansEmpty")}
           </Typography>
         )}
-        <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, mb: 1.5, display: "grid", gap: 1 }}>
+        <Box component="ul" sx={LIST_SX}>
           {plans.map((plan) => (
-            <Card key={plan.id} component="li" variant="outlined" sx={{ p: 1.5, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }} data-testid="coach-plan">
-              <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
-                <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>{locale === "en" ? plan.titleEn : plan.titleRo}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {[t("weeksCount", { count: plan.weeks }), t("group.count", { count: plan.members }), ...(plan.coachStaffUserId === null ? [t("noCoach")] : [])].join(" · ")}
-                </Typography>
-              </Box>
-              <GlyphChip glyph={plan.publishedAt ? "done" : "planned"} color={plan.publishedAt ? "success" : "default"} label={t(plan.publishedAt ? "shown" : "draft")} />
-              <ButtonLink href={{ pathname: "/members-area/coach/[planId]", params: { planId: plan.id } }} variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
-                <EditIcon aria-hidden="true" sx={glyphSx("medium")} />
-                {t("open")}
-              </ButtonLink>
-            </Card>
+            <PlanRow key={plan.id} plan={plan} readerId={account.id} locale={locale} t={t} />
           ))}
         </Box>
         <Box component="details" sx={PUBLIC_FOLD_SX} data-testid="coach-new-plan">
@@ -87,6 +101,21 @@ export default async function CoachPage({ params, searchParams }: Props) {
           <PlanForm plan={null} startsOn={nextMonday} locale={locale} t={t} />
         </Box>
       </Box>
+      {others.length > 0 && (
+        <Box component="section" aria-labelledby="coach-others" sx={SECTION_SX}>
+          <Typography id="coach-others" variant="h2" sx={{ fontSize: "1.25rem", mb: 0.5 }}>
+            {t("otherCoaches.title")}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            {t("otherCoaches.help")}
+          </Typography>
+          <Box component="ul" sx={LIST_SX}>
+            {others.map((plan) => (
+              <PlanRow key={plan.id} plan={plan} readerId={account.id} locale={locale} t={t} />
+            ))}
+          </Box>
+        </Box>
+      )}
       <Box component="section" aria-labelledby="coach-library" sx={SECTION_SX}>
         <Typography id="coach-library" variant="h2" sx={{ fontSize: "1.25rem", mb: 0.5 }}>
           {t("library.title")}
@@ -94,7 +123,7 @@ export default async function CoachPage({ params, searchParams }: Props) {
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
           {t("library.help")}
         </Typography>
-        <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, mb: 1.5, display: "grid", gap: 1 }}>
+        <Box component="ul" sx={LIST_SX}>
           {library.map((workout) => (
             <Card key={workout.id} component="li" variant="outlined" sx={{ p: 1.5, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }} data-testid="library-workout">
               <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
