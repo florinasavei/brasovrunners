@@ -343,6 +343,16 @@ describe("BR-REQ-060-01 «Gestionează magazinul» on «Echipa» (§687)", () =>
     expect(row.filter((element) => element.props.testId === "staff-permission-coach").map((element) => element.props.label)).toEqual(["Antrenor"]);
   });
 
+  it("a Superadministrator's own row offers them «Antrenor» and nothing else, under the line, asked first (§1173)", async () => {
+    const own = (await render("SUPERADMIN")).rows.get("reader")!;
+    const forms = own.filter((element) => typeof element.props.action === "function");
+    expect(forms.map((form) => form.props["data-testid"])).toEqual(["staff-permission-coach-form"]);
+    expect(forms[0].props.confirm).toBeTruthy();
+    expect(hidden(elements(forms[0]), "permission")).toEqual(["training.coach"]);
+    expect(hidden(elements(forms[0]), "on")).toEqual(["1"]);
+    expect(own.some((element) => element.props["data-testid"] === "staff-row-edit")).toBe(false);
+  });
+
   it("filters the list by role, and by «Antrenor»: a chip per role somebody holds with how many, and anything else in the address is everybody", async () => {
     actor = member("reader", "ADMIN");
     team = [actor, member("m-1", "CONTRIBUTOR"), { ...member("m-2", "CONTRIBUTOR"), permissions: new Set(["training.coach"]) } as unknown as StaffUser];

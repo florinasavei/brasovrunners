@@ -21,7 +21,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { assignableRoles, canGrantPermission, canHoldMemberTier, canManageMember, canManageStaff, holdsGrant, impliesPermission, isBackofficeRole, STAFF_ROLES } from "@/modules/staff-identity/domain/roles";
+import { assignableRoles, canGrantPermission, canHoldMemberTier, canManageMember, canManageStaff, canTakePermission, holdsGrant, impliesPermission, isBackofficeRole, STAFF_ROLES } from "@/modules/staff-identity/domain/roles";
 import { STAFF_ROLE_LABEL } from "@/modules/staff-identity/domain/staff-labels";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
@@ -225,7 +225,8 @@ export default async function StaffPage({ params, searchParams }: Props) {
    * that lies): the reader's own — changing your own role or removing your own access is refused by
    * the service, and the usual way a club ends up locked out is somebody tidying up their own
    * account — and a Superadministrator's, read by an Administrator (§450), whose line says whose it
-   * is: a row with no controls and no reason reads as a broken page.
+   * is: a row with no controls and no reason reads as a broken page. The one control on
+   * either is a Superadministrator's own «Antrenor», under their line (§1173).
    *
    * The fold is keyed on what its line says, so a new role, level or shop draws it closed on its
    * new line.
@@ -294,6 +295,24 @@ export default async function StaffPage({ params, searchParams }: Props) {
       </Box>
     );
 
+    /** «Antrenor» (§1162): on any colleague's row the reader manages, an Administrator's too — no role has it by rank — and on a Superadministrator's own (§1173). */
+    const coachTick = (own ? canTakePermission(actor, "training.coach") : canGrantPermission(actor, member.role, "training.coach")) && (
+      <ActionForm
+        action={setStaffPermissionAction}
+        confirm={
+          coach
+            ? { title: t("staff.permissions.coachRevokeTitle"), body: t("staff.permissions.coachRevokeBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachRevoke"), cancelLabel: words.cancel, destructive: true }
+            : { title: t("staff.permissions.coachGrantTitle"), body: t("staff.permissions.coachGrantBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachGrant"), cancelLabel: words.cancel }
+        }
+        data-testid="staff-permission-coach-form"
+      >
+        {ids}
+        <input type="hidden" name="permission" value="training.coach" />
+        <input type="hidden" name="on" value={coach ? "0" : "1"} />
+        <TickButton checked={coach}>{t("staff.permissions.coachPlans")}</TickButton>
+      </ActionForm>
+    );
+
     if (own || locked) {
       return (
         <Box component="li" key={member.id} id={`staff-${member.id}`} data-testid="staff-row" data-staff-id={member.id} sx={{ ...ROW_SX, scrollMarginTop: 16 }}>
@@ -301,6 +320,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
             {who}
             {facts}
           </Box>
+          {coachTick}
         </Box>
       );
     }
@@ -393,23 +413,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
               </Box>
             ) : null}
 
-            {/* «Antrenor» (§1162): the tick on any colleague's row the reader manages, an Administrator's too — no role has it by rank. */}
-            {canGrantPermission(actor, member.role, "training.coach") && (
-              <ActionForm
-                action={setStaffPermissionAction}
-                confirm={
-                  coach
-                    ? { title: t("staff.permissions.coachRevokeTitle"), body: t("staff.permissions.coachRevokeBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachRevoke"), cancelLabel: words.cancel, destructive: true }
-                    : { title: t("staff.permissions.coachGrantTitle"), body: t("staff.permissions.coachGrantBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachGrant"), cancelLabel: words.cancel }
-                }
-                data-testid="staff-permission-coach-form"
-              >
-                {ids}
-                <input type="hidden" name="permission" value="training.coach" />
-                <input type="hidden" name="on" value={coach ? "0" : "1"} />
-                <TickButton checked={coach}>{t("staff.permissions.coachPlans")}</TickButton>
-              </ActionForm>
-            )}
+            {coachTick}
 
             {/*
               The account's verbs, each asking before it acts (§256, §384): two of them end somebody's access.

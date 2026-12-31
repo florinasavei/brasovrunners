@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.30-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.31-2026-12-31 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.30-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.31-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3766,6 +3766,7 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 260. Given somebody on the club's team who signs in at the members' door, when the sign-in returns, then the page says their address is on the team and its button is the team's sign-in, landing in the members' zone; given any other sign-in refused, given up or left too long, then the person is on the club's sign-in page, in the language and at the door they started from, with one sentence that gives no reason (2026-12-30, `DECISIONS.md` §1170).
 261. Given a workout a member put in themselves, when anybody else is signed in — another member, the coach of a plan they are in, an Administrator — then no page shows it, its form is a 404 and no press changes or deletes it; it is deleted with the account. Verified by integration `member-workouts/member-workouts.test.ts` (2026-12-31, `DECISIONS.md` §1171).
 262. Given a member's linked Strava account, when anybody else is signed in, then no page shows its runs and no press ends it; and an answer from Strava that was made for another account, forged, older than ten minutes, or without the right to read runs links nothing. Verified by integration `strava/strava-link.test.ts` (2026-12-31, `DECISIONS.md` §1172).
+263. Amends criterion 254. Given «Echipa», when a Superadministrator reads their own row, then «Antrenor» is offered there, asked first, and a press gives it to them or takes it away, audited with them as the actor; every other permission on one's own row, and «Antrenor» on an Administrator's own, is refused on the server and not offered. Verified by unit `staff/roles.test.ts`, `staff/staff-page-roles.test.ts` and integration `auth/staff-permissions.test.ts` (2026-12-31, `DECISIONS.md` §1173).
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 
