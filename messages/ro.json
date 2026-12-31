@@ -17471,7 +17471,7 @@
       "codes": "Coduri",
       "shop": "Magazin",
       "runs": "Alergări",
-      "training": "Planuri",
+      "training": "Antrenamente",
       "races": "Curse",
       "coach": "Antrenor"
     },
@@ -17767,6 +17767,11 @@
   },
   "Training": {
     "title": "Antrenamente",
+    "dayBox": {
+      "placeholder": "ZZ.LL.AAAA",
+      "unreadable": "Scrie data ca zi, lună, an: 04.01.2027.",
+      "picker": "Alege data din calendar"
+    },
     "coach": "Antrenorul",
     "saving": "Se salvează…",
     "empty": "Niciun plan de antrenament deocamdată.",

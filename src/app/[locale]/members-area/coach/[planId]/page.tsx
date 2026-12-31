@@ -6,7 +6,6 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
-import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -19,6 +18,7 @@ import { addDays, weekOfPlan } from "@/modules/training/domain/week";
 import { listShownRaces } from "@/modules/member-races/repository";
 import { goalWords } from "@/modules/member-races/words";
 import { findPlan, listGroup, listWorkoutsOfPlan } from "@/modules/training/repository";
+import DayField from "@/modules/training/ui/DayField";
 import GroupWeek from "@/modules/training/ui/GroupWeek";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import PlanForm from "@/modules/training/ui/PlanForm";
@@ -175,7 +175,9 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
           </Typography>
           <Box component="form" action={copyPlanAction} sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, alignItems: "flex-start", py: 1 }}>
             {hidden}
-            <TextField type="date" name="startsOn" id="copy-starts" size="small" label={t("form.startsOn")} helperText={t("copy.help")} required defaultValue={addDays(plan.startsOn, plan.weeks * 7)} slotProps={{ inputLabel: { shrink: true } }} sx={{ flex: "1 1 220px", maxWidth: 340 }} />
+            <Box sx={{ flex: "1 1 220px", maxWidth: { sm: 340 } }}>
+              <DayField name="startsOn" id="copy-starts" size="small" label={t("form.startsOn")} help={t("copy.help")} defaultValue={addDays(plan.startsOn, plan.weeks * 7)} locale={locale} />
+            </Box>
             <SubmitButton label={t("copy.action")} pendingLabel={t("saving")} variant="outlined" size="medium">
               <ContentCopyIcon />
             </SubmitButton>

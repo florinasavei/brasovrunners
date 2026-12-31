@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { fewLines } from "@/modules/content/shop/fields";
 import { refuseOneLanguage } from "@/shared/forms/both-languages";
+import { normalizeTypedDate } from "@/shared/forms/pickers/wall-values";
 import { isUuid } from "@/shared/ids";
-import { isDay, mondayOf, PLAN_WEEKS_MAX } from "./domain/week";
+import { FIRST_DAY, isDay, LAST_DAY, mondayOf, PLAN_WEEKS_MAX } from "./domain/week";
 import { workoutStepsSchema } from "./domain/workout-schema";
 
 /**
@@ -41,6 +42,15 @@ export const kilometres = (maxMetres: number) =>
       ctx.addIssue({ code: "custom", message: "not a distance in kilometres" });
       return z.NEVER;
     });
+
+/** A day as its box sends it (`DayField`, §NNN): typed day first, «04.01.2027», or `2027-01-04`. */
+export const dayBox = z
+  .string()
+  .transform(normalizeTypedDate)
+  .refine((day) => isDay(day) && day >= FIRST_DAY && day <= LAST_DAY, "not a day");
+
+/** Any day of a plan's first week: it starts on its Monday. */
+const firstWeek = dayBox.transform(mondayOf);
 
 /** Whole minutes as seconds; empty is null. */
 const minutes = z
@@ -85,13 +95,15 @@ export const planFieldsSchema = z
     titleEn: oneLine(PLAN_TITLE_MAX),
     descriptionRo: fewLines(PLAN_DESCRIPTION_MAX),
     descriptionEn: fewLines(PLAN_DESCRIPTION_MAX),
-    /** Any day of the first week: the plan starts on its Monday. */
-    startsOn: z.string().trim().refine(isDay, "not a day").transform(mondayOf),
+    startsOn: firstWeek,
     weeks: z.coerce.number().int().min(1).max(PLAN_WEEKS_MAX),
   })
   .superRefine((fields, ctx) =>
     refuseOneLanguage(ctx, { ro: fields.descriptionRo, en: fields.descriptionEn }, { ro: ["descriptionRo"], en: ["descriptionEn"] }, "the plan's description"),
   );
+
+/** What copying a plan asks: from when. */
+export const copyFieldsSchema = z.object({ startsOn: firstWeek });
 
 export const workoutFieldsSchema = z
   .object({

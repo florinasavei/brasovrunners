@@ -10,6 +10,7 @@ import { PLAN_WEEKS_MAX } from "../domain/week";
 import { PLAN_DESCRIPTION_MAX, PLAN_TITLE_MAX } from "../fields";
 import type { PlanCard } from "../repository";
 import type { TrainingWords } from "../workout-words";
+import DayField from "./DayField";
 
 const PAIR_SX = { display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 } as const;
 
@@ -39,7 +40,9 @@ export default async function PlanForm({ plan, startsOn, locale, t }: { plan: Pl
           <RecallField name="descriptionEn" label={t("form.descriptionEn")} defaultValue={plan?.descriptionEn ?? ""} {...area("en")} />
         </Box>
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
-          <RecallField type="date" name="startsOn" label={t("form.startsOn")} helperText={t("form.startsOnHelp")} required defaultValue={plan?.startsOn ?? startsOn} slotProps={{ inputLabel: { shrink: true } }} sx={{ flex: "1 1 200px", maxWidth: 280 }} />
+          <Box sx={{ flex: "1 1 200px", maxWidth: { sm: 280 } }}>
+            <DayField name="startsOn" label={t("form.startsOn")} help={t("form.startsOnHelp")} defaultValue={plan?.startsOn ?? startsOn} locale={locale} />
+          </Box>
           <RecallField type="number" name="weeks" label={t("form.weeks")} required defaultValue={plan?.weeks ?? 8} slotProps={{ htmlInput: { min: 1, max: PLAN_WEEKS_MAX, inputMode: "numeric" } }} sx={{ width: 140 }} />
         </Box>
         <Box>

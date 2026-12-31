@@ -45,7 +45,7 @@ test.describe("§524 the members' zone", () => {
     await expect(runs).toHaveAttribute("aria-current", "page");
     await expect(codes).toBeVisible();
     await expectCurrentInRow(page);
-    // Five entries («Planuri» and «Curse» since §1162, while the notice names them; «Antrenor» is no member's), «Alergări» first, and on the phone the codes link's accessible name is exactly the short word.
+    // Five entries («Antrenamente» and «Curse» since §1162, while the notice names them; «Antrenor» is no member's), «Alergări» first, and on the phone the codes link's accessible name is exactly the short word.
     await expect(tabs.getByRole("link")).toHaveCount(5);
     await expect(tabs.getByRole("link").nth(0)).toHaveText(/^Alergări/);
     await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Antrenamente/);
