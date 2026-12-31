@@ -27,6 +27,7 @@ import {
   describesRaffle,
   describesStravaLink,
   describesGarminLink,
+  describesRunnerProfile,
   describesMembersShop,
   describesMemberRaces,
   describesMemberWorkouts,
@@ -417,6 +418,12 @@ export async function noticeDescribesStravaLink<T extends Record<string, unknown
 export async function noticeDescribesGarminLink<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesGarminLink(notice.body));
+}
+
+/** The same for a member's own page (§NNN, `describesRunnerProfile`): a race's result, its picture, a run's link to Strava and the page itself. */
+export async function noticeDescribesRunnerProfile<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesRunnerProfile(notice.body));
 }
 
 /** The same for a membership request (§1165, `describesMembershipRequests`): the sign-in, the page and every press, and the member's own level in the zone. */

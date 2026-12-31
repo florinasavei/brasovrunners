@@ -1,0 +1,66 @@
+"use server";
+
+import { notFound, redirect } from "next/navigation";
+import { getDb } from "@/db/client";
+import { getPathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
+import type { ProfileOutcome } from "@/modules/runner-profile/outcome";
+import { findProfile } from "@/modules/runner-profile/repository";
+import { moderateProfile, saveProfile } from "@/modules/runner-profile/service";
+import { getCurrentStaffUser } from "@/modules/staff-identity/session";
+import { isDomainError } from "@/shared/errors/domain-error";
+import { pressedBy } from "../members-area/training/pressed-by";
+
+/** The presses about a member's own page (§NNN): its owner's choice of who sees it, and an Administrator's stop. Who presses is the session's word; the service asks again. */
+const text = (form: FormData, name: string): string => {
+  const value = form.get(name);
+  return typeof value === "string" ? value : "";
+};
+
+function back(locale: Locale, address: string, profile: ProfileOutcome): never {
+  redirect(getPathname({ locale, href: { pathname: "/runners/[address]", params: { address }, query: { profile } } }));
+}
+
+/** The first save makes the page, and every save opens it: what they chose is seen where it matters. */
+export async function saveProfileAction(form: FormData): Promise<void> {
+  const { locale, account } = await pressedBy(form);
+  const db = getDb();
+  const now = new Date();
+  let address: string;
+  try {
+    address = await saveProfile(db, account, text(form, "shownTo"), { noticeDescribes: await noticeDescribesRunnerProfile(db, now), now });
+  } catch (error) {
+    if (!isDomainError(error)) throw error;
+    // Three radios of ours were answered with something else, or the notice was withdrawn since the page was drawn.
+    redirect(getPathname({ locale, href: "/members-area/races" }));
+  }
+  back(locale, address, "saved");
+}
+
+async function moderate(form: FormData, stop: boolean): Promise<void> {
+  const locale: Locale = form.get("uiLocale") === "en" ? "en" : "ro";
+  const staff = await getCurrentStaffUser();
+  if (!staff) notFound();
+  const db = getDb();
+  const address = text(form, "address");
+  const profile = await findProfile(db, address);
+  if (!profile) notFound();
+  let outcome: ProfileOutcome = stop ? "stopped" : "restarted";
+  try {
+    await moderateProfile(db, staff, profile.staffUserId, stop ? { reason: text(form, "reason") } : null, new Date());
+  } catch (error) {
+    if (!isDomainError(error)) throw error;
+    if (error.code !== "VALIDATION_ERROR") notFound();
+    outcome = "wrong";
+  }
+  back(locale, address, outcome);
+}
+
+export async function stopProfileAction(form: FormData): Promise<void> {
+  await moderate(form, true);
+}
+
+export async function restartProfileAction(form: FormData): Promise<void> {
+  await moderate(form, false);
+}

@@ -30,6 +30,9 @@ describe("BR-REQ-051-02 which paths must never be indexed or cached", () => {
     "/ro/zona-membri/alergari",
     "/en/members-area/shop",
     "/en/members-area/runs",
+    // A member's own page (§NNN).
+    "/ro/alergatori/ana-exemplu-k3f9t",
+    "/en/runners/ana-exemplu-k3f9t",
   ])("treats %s as private", (path) => {
     expect(isPrivatePath(path)).toBe(true);
   });

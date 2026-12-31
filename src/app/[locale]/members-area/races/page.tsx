@@ -21,10 +21,16 @@ import GlyphChip from "@/modules/events/ui/GlyphChip";
 import { clubRacesOf } from "@/modules/member-races/club-races";
 import { groupRaces } from "@/modules/member-races/domain/races";
 import { RACE_OUTCOME_ANCHOR, readRaceOutcome } from "@/modules/member-races/outcome";
-import { listOwnRaces, listShownRaces, type OwnRace } from "@/modules/member-races/repository";
+import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
+import { listOwnRaces, listShownRaces, type OwnRace, type RaceResult } from "@/modules/member-races/repository";
 import RaceForm, { type RaceStart } from "@/modules/member-races/ui/RaceForm";
-import { goalWords, kilometreWords, type RaceWords } from "@/modules/member-races/words";
+import { goalWords, kilometreWords, metreWords, paceOf, type RaceWords, resultClock } from "@/modules/member-races/words";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
+import { findOwnProfile, findRacePicture } from "@/modules/runner-profile/repository";
+import ProfileAudienceForm from "@/modules/runner-profile/ui/ProfileAudience";
+import ProfileState from "@/modules/runner-profile/ui/ProfileState";
+import ViewOnStrava from "@/modules/strava/ui/ViewOnStrava";
+import { isUuid } from "@/shared/ids";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { FOLD_GLYPH_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
@@ -34,7 +40,8 @@ import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openZone } from "../zone";
 import { deleteRaceAction } from "./actions";
 
-type Query = Partial<Record<"race" | "edit" | "like" | "event", string | string[]>>;
+/** `past`: a race already run, asked for from the runner's own page (§NNN) — the form open, «Cum a fost» too. */
+type Query = Partial<Record<"race" | "edit" | "like" | "event" | "past", string | string[]>>;
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Query> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
@@ -45,11 +52,18 @@ const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
 const LIST_SX = { listStyle: "none", p: 0, m: 0, display: "grid", gap: 1 } as const;
 type FormHref = { pathname: "/members-area/races"; query: Record<string, string> };
 
-async function racesOrAway(personId: string, locale: Locale, today: string, now: Date) {
+async function racesOrAway(personId: string, locale: Locale, today: string, now: Date, edited: string | string[] | undefined) {
   try {
     const db = getDb();
-    const [own, shown, upcoming] = await Promise.all([listOwnRaces(db, personId, locale), listShownRaces(db, locale, today), listUpcomingEvents(db, locale, now)]);
-    return { own, shown, club: clubRacesOf(upcoming) };
+    const [own, shown, upcoming, described, profile, picture] = await Promise.all([
+      listOwnRaces(db, personId, locale),
+      listShownRaces(db, locale, today),
+      listUpcomingEvents(db, locale, now),
+      noticeDescribesRunnerProfile(db, now),
+      findOwnProfile(db, personId),
+      typeof edited === "string" && isUuid(edited) ? findRacePicture(db, personId, edited) : null,
+    ]);
+    return { own, shown, club: clubRacesOf(upcoming), described, profile: profile ?? null, picture };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -68,7 +82,8 @@ export default async function RacesPage({ params, searchParams }: Props) {
   const { locale, account } = opened;
   const now = new Date();
   const today = dayKey(now, CLUB_TIME_ZONE);
-  const [format, t, tZone, parts, found, query] = await Promise.all([getFormatter({ locale }), getTranslations("Races"), getTranslations("Members"), frameParts(account, locale, now), racesOrAway(account.id, locale, today, now), searchParams]);
+  const query = await searchParams;
+  const [format, t, tProfile, tZone, parts, found] = await Promise.all([getFormatter({ locale }), getTranslations("Races"), getTranslations("RunnerProfile"), getTranslations("Members"), frameParts(account, locale, now), racesOrAway(account.id, locale, today, now, query?.edit)]);
   if (!parts.races) notFound();
   const outcome = readRaceOutcome(query?.race);
   const frame = (children: ReactNode) => (
@@ -89,7 +104,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
     );
   }
 
-  const { own, shown, club } = found;
+  const { own, shown, club, described, profile, picture } = found;
   const ahead = own.filter((race) => race.raceOn >= today);
   const past = own.filter((race) => race.raceOn < today).reverse();
   const editing = own.find((race) => race.id === query?.edit);
@@ -98,6 +113,8 @@ export default async function RacesPage({ params, searchParams }: Props) {
   const picked = eventId ? club.find((race) => race.id === eventId) : undefined;
   // Of somebody else's race only what it is, never their goal or their ticks.
   const start: RaceStart | null = editing ?? (picked ? { ...picked, link: null } : liked ? { name: liked.name, raceOn: liked.raceOn, place: liked.place, metres: liked.metres, link: liked.link } : null);
+  const ran = editing ? editing.raceOn < today : query?.past === "1" && start === null;
+  const asked = start !== null || ran;
   const ownKeys = new Set(groupRaces(own).map((group) => group.key));
   const freeClub = club.filter((race) => !ownKeys.has(race.id));
   const groups = groupRaces(shown);
@@ -105,12 +122,12 @@ export default async function RacesPage({ params, searchParams }: Props) {
   const formAt = (query: Record<string, string>): FormHref => ({ pathname: "/members-area/races", query });
   // Asked for a race by name, the form stands first on the page it opens; otherwise it waits in its fold under the list.
   const formFold = (
-    <Box component="details" key={editing?.id ?? liked?.id ?? eventId ?? "new"} open={start !== null || undefined} sx={PUBLIC_FOLD_SX}>
+    <Box component="details" key={editing?.id ?? liked?.id ?? eventId ?? "new"} open={asked || undefined} sx={PUBLIC_FOLD_SX}>
       <Typography component="summary" sx={{ fontWeight: 600 }}>
         {editing ? <EditIcon aria-hidden="true" sx={FOLD_GLYPH_SX} /> : <AddIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />}
         {start ? t(editing ? "changing" : "joining", { race: start.name }) : t("add")}
       </Typography>
-      <RaceForm start={start} raceId={editing?.id} eventId={eventId} locale={locale} t={t} />
+      <RaceForm start={start} raceId={editing?.id} eventId={eventId} result={described ? { picture: editing ? picture : null, open: ran } : null} locale={locale} t={t} />
       {editing && (
         <Box component="form" action={deleteRaceAction} sx={{ mt: 1 }}>
           <input type="hidden" name="uiLocale" value={locale} />
@@ -125,7 +142,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
 
   return frame(
     <>
-      {start !== null && <Box sx={{ mb: 2 }}>{formFold}</Box>}
+      {asked && <Box sx={{ mb: 2 }}>{formFold}</Box>}
       <Box component="section" aria-labelledby="my-races" sx={SECTION_SX}>
         <Typography id="my-races" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
           {t("mine")}
@@ -141,7 +158,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
             ))}
           </Box>
         )}
-        {start === null && formFold}
+        {!asked && formFold}
         {past.length > 0 && (
           <Box component="details" sx={{ ...PUBLIC_FOLD_SX, mt: 1 }}>
             <Typography component="summary" sx={{ fontWeight: 600 }}>
@@ -150,12 +167,24 @@ export default async function RacesPage({ params, searchParams }: Props) {
             </Typography>
             <Box component="ul" sx={LIST_SX}>
               {past.map((race) => (
-                <OwnRaceCard key={race.id} race={race} editHref={formAt({ edit: race.id })} locale={locale} t={t} />
+                <OwnRaceCard key={race.id} race={race} onProfile={described} editHref={formAt({ edit: race.id })} locale={locale} t={t} />
               ))}
             </Box>
           </Box>
         )}
       </Box>
+
+      {described && (
+        <Box component="section" id="profile" aria-labelledby="my-profile" sx={{ ...SECTION_SX, scrollMarginTop: 16 }} data-testid="races-profile">
+          <Typography id="my-profile" variant="h2" sx={{ fontSize: "1.25rem", mb: 0.5 }}>
+            {tProfile("title")}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            {tProfile("intro")}
+          </Typography>
+          {profile ? <ProfileState profile={profile} locale={locale} t={tProfile} /> : <ProfileAudienceForm now={null} locale={locale} t={tProfile} />}
+        </Box>
+      )}
 
       {freeClub.length > 0 && (
         <Box component="section" aria-labelledby="club-races" sx={SECTION_SX}>
@@ -201,7 +230,14 @@ export default async function RacesPage({ params, searchParams }: Props) {
                         <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, mt: 0.5 }}>
                           {people.map((one) => (
                             <Typography key={one.id} component="li" variant="body2" sx={{ overflowWrap: "anywhere" }}>
-                              {[one.personName, ...(one.metres && one.metres !== race.metres ? [kilometreWords(one.metres, locale)] : []), goalWords(one, t)].filter(Boolean).join(" · ")}
+                              {described && one.profile ? (
+                                <MuiLink href={getPathname({ locale, href: { pathname: "/runners/[address]", params: { address: one.profile } } })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
+                                  {one.personName}
+                                </MuiLink>
+                              ) : (
+                                one.personName
+                              )}
+                              {[...(one.metres && one.metres !== race.metres ? [kilometreWords(one.metres, locale)] : []), goalWords(one, t)].filter(Boolean).map((fact) => ` · ${fact}`)}
                             </Typography>
                           ))}
                         </Box>
@@ -245,18 +281,27 @@ function RaceName({ race, locale }: { race: Pick<OwnRace, "name" | "slug" | "lin
   );
 }
 
-function OwnRaceCard({ race, editHref, locale, t }: { race: OwnRace; editHref: FormHref; locale: Locale; t: RaceWords }) {
+function OwnRaceCard({ race, onProfile = false, editHref, locale, t }: { race: OwnRace & Partial<RaceResult>; onProfile?: boolean; editHref: FormHref; locale: Locale; t: RaceWords }) {
   const goal = goalWords(race, t);
+  // How it went, once it is run and written (§NNN).
+  const result = [race.resultSeconds && resultClock(race.resultSeconds), race.kind, race.elevationMetres !== null && race.elevationMetres !== undefined && t("elevation", { metres: metreWords(race.elevationMetres, locale) }), race.paceSeconds && paceOf(race.paceSeconds)].filter(Boolean).join(" · ");
   return (
     <Card component="li" variant="outlined" sx={ROW_SX} data-testid="own-race">
       <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
         <RaceName race={race} locale={locale} />
         <Facts race={race} locale={locale} />
+        {result && (
+          <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }} data-testid="race-ran">
+            {result}
+          </Typography>
+        )}
+        {race.stravaLink && <ViewOnStrava href={race.stravaLink} of={race.name} />}
         <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, mt: 0.5 }}>
+          {race.personalBest && <GlyphChip glyph="tier:medal" color="success" label={race.personalBest} />}
           {race.cancelled && <GlyphChip glyph="cancelled" color="error" label={t("cancelled")} />}
           {goal && <GlyphChip glyph="results" label={goal} />}
           <Typography variant="body2" color="text.secondary">
-            {t(race.shown ? (race.goalShown && goal ? "seenWithGoal" : "seen") : "unseen")}
+            {t(race.shown ? (onProfile ? "onProfile" : race.goalShown && goal ? "seenWithGoal" : "seen") : "unseen")}
           </Typography>
         </Box>
       </Box>

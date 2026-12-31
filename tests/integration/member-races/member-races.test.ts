@@ -48,6 +48,7 @@ const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coa
 const { createPlan, joinPlan, setPlanPublished } = await import("@/modules/training/service");
 const { addRace, saveRace, deleteRace } = await import("@/modules/member-races/service");
 const { listOwnRaces, listShownRaces } = await import("@/modules/member-races/repository");
+const { RACES_PER_PERSON_MAX } = await import("@/modules/member-races/fields");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
 
 async function html(node: ReactNode): Promise<string> {
@@ -182,8 +183,8 @@ describe("the members' races (§1162)", () => {
     expect(drawn).not.toContain("1:55");
   });
 
-  it("an account holds sixty races and no more", async () => {
-    await db.insert(memberRaces).values(Array.from({ length: 60 }, (_, index) => ({ staffUserId: ana.id, name: `Cursa ${index}`, raceOn: inDays(10) })));
+  it("an account holds so many races and no more", async () => {
+    await db.insert(memberRaces).values(Array.from({ length: RACES_PER_PERSON_MAX }, (_, index) => ({ staffUserId: ana.id, name: `Cursa ${index}`, raceOn: inDays(10) })));
     await expect(addRace(db, ana, typed(), own)).rejects.toMatchObject({ code: "CONFLICT" });
     await addRace(db, dan, typed(), own);
   });
@@ -217,21 +218,22 @@ describe("the members' races (§1162)", () => {
 
   it("a press saves for whoever is signed in, says what happened by a code, and picks a club race only from the ones listed", async () => {
     await approve(true);
-    const press = async (action: (form: FormData) => Promise<void>, fields: Record<string, string>) => {
+    const press = async (action: (form: FormData) => Promise<unknown>, fields: Record<string, string>) => {
       const form = new FormData();
       for (const [name, value] of Object.entries({ uiLocale: "ro", ...fields })) form.set(name, value);
       try {
-        await action(form);
+        return await action(form);
       } catch (error) {
         return ((error as { digest?: string }).digest ?? String(error)).split(";")[2];
       }
-      throw new Error("expected a redirect");
     };
+    const save = (form: FormData) => saveRaceAction(null, form);
     const at = (code: string) => `/ro/zona-membri/curse?race=${code}#race-outcome`;
-    expect(await press(saveRaceAction, { name: "Cursa Exemplu", raceOn: inDays(5), shown: "on" })).toBe(at("saved"));
-    expect(await press(saveRaceAction, { name: "", raceOn: inDays(5) })).toBe(at("wrong"));
+    expect(await press(save, { name: "Cursa Exemplu", raceOn: inDays(5), shown: "on" })).toBe(at("saved"));
+    // A refused save stays on the page with every box as it was typed (§315).
+    expect(await press(save, { name: "", raceOn: inDays(5), place: "Brașov" })).toMatchObject({ error: "VALIDATION_ERROR", fields: ["name"], values: { place: ["Brașov"] } });
     const draft = await clubRace("DRAFT");
-    expect(await press(saveRaceAction, { eventId: draft.id })).toBe(at("gone"));
+    expect(await press(save, { eventId: draft.id })).toMatchObject({ error: "NOT_FOUND" });
     const [race] = await db.select().from(memberRaces);
     expect(race).toMatchObject({ staffUserId: ana.id, shown: true, goalShown: false });
     state.cookie = dan.id;
@@ -239,6 +241,6 @@ describe("the members' races (§1162)", () => {
     state.cookie = ana.id;
     expect(await press(deleteRaceAction, { raceId: race.id })).toBe(at("deleted"));
     state.cookie = undefined;
-    expect(await press(saveRaceAction, { name: "X", raceOn: inDays(5) })).toBe("/ro/autentificare?to=members");
+    expect(await press(save, { name: "X", raceOn: inDays(5) })).toBe("/ro/autentificare?to=members");
   });
 });

@@ -5,14 +5,15 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { listUpcomingEvents } from "@/modules/events/repository";
-import { noticeDescribesMemberRaces } from "@/modules/legal-documents/repository";
+import { noticeDescribesMemberRaces, noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { clubRacesOf } from "@/modules/member-races/club-races";
 import { RACE_OUTCOME_ANCHOR, type RaceOutcome } from "@/modules/member-races/outcome";
 import { addRace, deleteRace, saveRace } from "@/modules/member-races/service";
 import { canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
-import { isDomainError } from "@/shared/errors/domain-error";
+import { DomainError, isDomainError } from "@/shared/errors/domain-error";
+import { type FormOutcome, refused } from "@/shared/forms/outcome";
 
 /** A member's presses on their own races (§1162). Who presses is read from the session alone; the service asks again. */
 const text = (form: FormData, name: string): string => {
@@ -39,7 +40,8 @@ function refusalOf(error: unknown): RaceOutcome {
   return error.code === "CONFLICT" ? "tooMany" : "gone";
 }
 
-export async function saveRaceAction(form: FormData): Promise<void> {
+/** A refused save returns, so every box comes back as typed (§315). */
+export async function saveRaceAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
   const { locale, account } = await pressedBy(form);
   const db = getDb();
   const now = new Date();
@@ -55,21 +57,28 @@ export async function saveRaceAction(form: FormData): Promise<void> {
     goalFinish: form.get("goalFinish") === "on",
     shown: form.get("shown") === "on",
     goalShown: form.get("goalShown") === "on",
+    resultTime: text(form, "resultTime"),
+    elevation: text(form, "elevation"),
+    kind: text(form, "kind"),
+    pace: text(form, "pace"),
+    personalBest: text(form, "personalBest"),
+    stravaLink: text(form, "stravaLink"),
+    pictureAssetId: text(form, "pictureAssetId"),
   };
-  let outcome: RaceOutcome = "saved";
   try {
-    const noticeDescribes = await noticeDescribesMemberRaces(db, now);
-    if (raceId) await saveRace(db, account, raceId, fields, { noticeDescribes, now });
+    const [noticeDescribes, profileDescribed] = await Promise.all([noticeDescribesMemberRaces(db, now), noticeDescribesRunnerProfile(db, now)]);
+    const options = { noticeDescribes, profileDescribed, now };
+    if (raceId) await saveRace(db, account, raceId, fields, options);
     else {
       // The event is looked up among the ones the site lists now: an id typed into the form names nothing else.
       const club = eventId ? clubRacesOf(await listUpcomingEvents(db, "ro", now)).find((race) => race.id === eventId) : null;
-      if (club === undefined) outcome = "gone";
-      else await addRace(db, account, fields, { club, noticeDescribes, now });
+      if (club === undefined) throw new DomainError("NOT_FOUND", "no such race of the club's");
+      await addRace(db, account, fields, { ...options, club });
     }
   } catch (error) {
-    outcome = refusalOf(error);
+    return refused(error, form);
   }
-  back(locale, outcome);
+  back(locale, "saved");
 }
 
 export async function deleteRaceAction(form: FormData): Promise<void> {

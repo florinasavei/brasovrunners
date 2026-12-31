@@ -1543,6 +1543,20 @@ V1 internal registration requires approved declaration version.
 - excluded from the sitemap and from any directory, and served with `noindex, nofollow`;
 - Strava is outbound link only, no API/token/activity sync.
 
+**Built first, for the club's members (§NNN):** «Profilul meu de alergător», `src/modules/runner-profile/`, at `/ro/alergatori/<address>`.
+Where it says something else than the list above, it is what holds for that page:
+
+- one per account that opens the members' zone, made by its owner's first save and kept to themselves until they choose: only them, the
+  club's members, or anyone with the link. The Administrators do not read a page kept to oneself;
+- on it, the account's name and the past races its owner ticked, each with what they wrote of it — the time, the distance, the elevation,
+  the pace, the kind, the personal best, their run's address on strava.com, the race's page — and one picture they uploaded; never an
+  email address, a registration, a goal or a workout, and never a number read from their Strava account (§1172);
+- a 404 for whoever may not read it; a visitor signed out at a page of the members' is asked to sign in, and not told whose it is;
+- read at every request, never cached, never in the sitemap, `noindex, nofollow`, under a prefix `robots.txt` disallows;
+- an Administrator stops it with a reason its owner reads and lets it go again, both audited;
+- nothing of it is asked, kept or shown before the privacy notice in force names `{{runnerProfile}}` (BR-REQ-053-01); hiding the page
+  and deleting a race or a picture work whatever the notice says.
+
 Supported providers:
 
 ```ts
@@ -2453,6 +2467,18 @@ participant_social_links
 UNIQUE(participant_profile_id, provider)
 ```
 
+A member's own page (§NNN) is built, and has a row of its own; the races on it are `member_races`, with how each went:
+
+```text
+member_profiles
+- staff_user_id PRIMARY KEY, gone with the account
+- address UNIQUE
+- shown_to nobody | members | anyone DEFAULT nobody
+- stopped_at null, stopped_reason null (both or neither)
+- created_at
+- updated_at
+```
+
 ### 12.10 CMS content
 
 ```text
@@ -3131,7 +3157,8 @@ hand while the registration is CONFIRMED and the event has not started (§81).
 Steps 1–2 are built as "my registrations" (BR-REQ-036-04, `DECISIONS.md` §77): the
 `MANAGE_PROFILE` token lists a participant's active registrations at
 `/inscrieri/ale-mele/<token>` and offers "I am here" and cancel on each; the M4 profile will
-share the purpose. Steps 3–8 remain M4.
+share the purpose. Steps 3–8 remain M4. A member's own page (§10.9, §NNN) is managed signed in, in the members' zone, and takes
+none of these steps.
 
 1. participant requests link with generic response;
 2. if verified participant exists, create manage-profile token/outbox;

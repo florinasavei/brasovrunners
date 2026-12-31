@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { noticeDescribesMemberWorkouts } from "@/modules/legal-documents/repository";
+import { noticeDescribesMemberWorkouts, noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { addOwnWorkout, deleteOwnWorkout, logOwnWorkout, saveOwnWorkout } from "@/modules/member-workouts/service";
 import { mondayOf } from "@/modules/training/domain/week";
 import { TRAINING_OUTCOME_ANCHOR, type TrainingOutcome } from "@/modules/training/outcome";
@@ -30,7 +30,14 @@ function refusalOf(error: unknown): TrainingOutcome {
   return error.code === "CONFLICT" ? "tooMany" : "gone";
 }
 
-const FIELDS = ["day", "kind", "title", "state", "km", "time", "effort", "note", "steps"] as const;
+const FIELDS = ["day", "kind", "title", "state", "km", "time", "effort", "note", "stravaLink", "steps"] as const;
+
+/** What the notice in force describes now: the workouts themselves, and the link to Strava on one (§NNN). */
+async function optionsAt(now: Date) {
+  const db = getDb();
+  const [noticeDescribes, linkDescribed] = await Promise.all([noticeDescribesMemberWorkouts(db, now), noticeDescribesRunnerProfile(db, now)]);
+  return { noticeDescribes, linkDescribed, now };
+}
 
 /** A refused save returns, so every box comes back as typed (§315). */
 export async function saveOwnWorkoutAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
@@ -41,7 +48,7 @@ export async function saveOwnWorkoutAction(_previous: FormOutcome | null, form: 
   const fields = Object.fromEntries(FIELDS.map((name) => [name, text(form, name)]));
   let saved: { id: string; day: string };
   try {
-    const options = { noticeDescribes: await noticeDescribesMemberWorkouts(db, now), now };
+    const options = await optionsAt(now);
     saved = workoutId ? await saveOwnWorkout(db, account, workoutId, fields, options) : await addOwnWorkout(db, account, fields, options);
   } catch (error) {
     return refused(error, form);
@@ -56,7 +63,7 @@ export async function logOwnWorkoutAction(form: FormData): Promise<void> {
   const now = new Date();
   let done: { id: string; day: string };
   try {
-    done = await logOwnWorkout(db, account, text(form, "workoutId"), Object.fromEntries((["outcome", "km", "time", "effort", "note"] as const).map((name) => [name, text(form, name)])), { noticeDescribes: await noticeDescribesMemberWorkouts(db, now), now });
+    done = await logOwnWorkout(db, account, text(form, "workoutId"), Object.fromEntries((["outcome", "km", "time", "effort", "note", "stravaLink"] as const).map((name) => [name, text(form, name)])), await optionsAt(now));
   } catch (error) {
     return back(locale, refusalOf(error), mineOf(form));
   }

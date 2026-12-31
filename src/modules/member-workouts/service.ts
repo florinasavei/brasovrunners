@@ -15,7 +15,8 @@ import { OWN_WORKOUTS_MAX, ownLogFieldsSchema, ownWorkoutFieldsSchema } from "./
  */
 type Actor = Pick<StaffUser, "id"> & StaffActor;
 type Db<T extends Record<string, unknown>> = Database<T>;
-type Options = { noticeDescribes: boolean; now: Date };
+/** `linkDescribed`: whether the notice in force describes the link to Strava (§NNN); until it does, the link is left as it was. */
+type Options = { noticeDescribes: boolean; linkDescribed?: boolean; now: Date };
 
 function parseOrThrow<Out>(schema: z.ZodType<Out>, value: unknown): Out {
   const parsed = schema.safeParse(value);
@@ -30,23 +31,23 @@ function assertMember(actor: Actor, noticeDescribes: boolean): void {
 }
 
 /** How it went, as the row keeps it: nothing was run of a workout skipped. */
-function wentAs({ outcome, km, time, effort, note }: z.output<typeof ownLogFieldsSchema>) {
+function wentAs({ outcome, km, time, effort, note, stravaLink }: z.output<typeof ownLogFieldsSchema>, linkDescribed: boolean) {
   const ran = outcome !== "skipped";
-  return { outcome, metres: ran ? km : null, seconds: ran ? time : null, effort: ran ? effort : null, note };
+  return { outcome, metres: ran ? km : null, seconds: ran ? time : null, effort: ran ? effort : null, note, ...(!ran ? { stravaLink: null } : linkDescribed ? { stravaLink } : {}) };
 }
 
 /** The form's one pair of boxes says what is planned while the workout is ahead, and what was run once it is over: then the plan stays as it was written. */
-function valuesOf(input: unknown) {
+function valuesOf(input: unknown, linkDescribed: boolean) {
   const { state, day, kind, title, steps, ...facts } = parseOrThrow(ownWorkoutFieldsSchema, input);
   const what = { day, kind, title, steps };
   return state === "ahead"
-    ? { ...what, plannedMetres: facts.km, plannedSeconds: facts.time, outcome: null, metres: null, seconds: null, effort: null, note: facts.note }
-    : { ...what, ...wentAs({ ...facts, outcome: state }) };
+    ? { ...what, plannedMetres: facts.km, plannedSeconds: facts.time, outcome: null, metres: null, seconds: null, effort: null, note: facts.note, stravaLink: null }
+    : { ...what, ...wentAs({ ...facts, outcome: state }, linkDescribed) };
 }
 
-export async function addOwnWorkout<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, input: unknown, { noticeDescribes, now }: Options): Promise<{ id: string; day: string }> {
+export async function addOwnWorkout<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, input: unknown, { noticeDescribes, linkDescribed = false, now }: Options): Promise<{ id: string; day: string }> {
   assertMember(actor, noticeDescribes);
-  const values = valuesOf(input);
+  const values = valuesOf(input, linkDescribed);
   return db.transaction(async (tx) => {
     // The account's row, locked: two presses at once count the same workouts and neither passes the bound.
     await tx.select({ id: staffUsers.id }).from(staffUsers).where(eq(staffUsers.id, actor.id)).for("update");
@@ -74,15 +75,15 @@ async function write<T extends Record<string, unknown>>(db: Db<T>, actor: Actor,
   return workout;
 }
 
-export async function saveOwnWorkout<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, workoutId: string, input: unknown, { noticeDescribes, now }: Options): Promise<{ id: string; day: string }> {
+export async function saveOwnWorkout<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, workoutId: string, input: unknown, { noticeDescribes, linkDescribed = false, now }: Options): Promise<{ id: string; day: string }> {
   assertMember(actor, noticeDescribes);
-  return write(db, actor, workoutId, valuesOf(input), now);
+  return write(db, actor, workoutId, valuesOf(input, linkDescribed), now);
 }
 
 /** «Cum a fost?»: what was planned stays beside what was run. */
-export async function logOwnWorkout<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, workoutId: string, input: unknown, { noticeDescribes, now }: Options): Promise<{ id: string; day: string }> {
+export async function logOwnWorkout<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, workoutId: string, input: unknown, { noticeDescribes, linkDescribed = false, now }: Options): Promise<{ id: string; day: string }> {
   assertMember(actor, noticeDescribes);
-  return write(db, actor, workoutId, wentAs(parseOrThrow(ownLogFieldsSchema, input)), now);
+  return write(db, actor, workoutId, wentAs(parseOrThrow(ownLogFieldsSchema, input), linkDescribed), now);
 }
 
 /** Always allowed, whatever the notice in force says: a person may take out what they wrote. */

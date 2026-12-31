@@ -105,6 +105,7 @@ const PER_REQUEST: Record<string, string> = {
   "src/app/[locale]/members-area/coach/page.tsx": "the coaches' tab: the zone's door and the tick «Antrenor» (§1162)",
   "src/app/[locale]/members-area/coach/[planId]/page.tsx": "a plan as its coach works on it: the coaches' door (§1162)",
   "src/app/[locale]/members-area/coach/workout/page.tsx": "one workout's form: the coaches' door (§1162)",
+  "src/app/[locale]/runners/[address]/page.tsx": "a member's own page: its owner says who may open it, so the session is read at each visit (§NNN)",
   "src/app/[locale]/sign-in/page.tsx": "reads the session, ?to= and ?error= (§26)",
   "src/app/[locale]/preview/events/[id]/page.tsx": "staff only: a draft shown to whoever the session says may read it (BR-REQ-060-01)",
   "src/app/[locale]/preview/draft/page.tsx": "staff only: the editor's preview frame, for the roles the session says may preview (§579)",

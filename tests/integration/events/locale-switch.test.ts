@@ -128,6 +128,11 @@ describe("BR-REQ-040-01 where a language switch lands", () => {
     expect(await resolveLocaleSwitch(db, "/ro/admin/legal/declaratii", "en")).toBe("/en/admin/legal/declaratii");
   });
 
+  it("keeps a member's own page on the same address in the other language (§NNN)", async () => {
+    expect(await resolveLocaleSwitch(db, "/ro/alergatori/ana-exemplu-k3f9t", "en")).toBe("/en/runners/ana-exemplu-k3f9t");
+    expect(await resolveLocaleSwitch(db, "/en/runners/ana-exemplu-k3f9t", "ro")).toBe("/ro/alergatori/ana-exemplu-k3f9t");
+  });
+
   it("sends an unrecognised path to the listing rather than nowhere", async () => {
     for (const path of ["/", "/evenimente", "/de/veranstaltungen", "/ro/nu-exista-ruta"]) {
       expect(await resolveLocaleSwitch(db, path, "en"), path).toBe("/en/events");

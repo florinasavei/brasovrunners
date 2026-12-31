@@ -1058,6 +1058,9 @@ export type AuditAction =
   /** A membership request decided on «Echipa» (§1165): approved, by the new row's id and the levels' — or declined, by the deleted request's id alone. Never a name, an address or what the person wrote. */
   | "staff.membership.approved"
   | "staff.membership.declined"
+  /** A member's own page stopped by an Administrator, or let go again (§NNN): whose, by the account's id; the reason is on the profile, for its owner. */
+  | "member_profile.stopped"
+  | "member_profile.restarted"
   /**
    * «Magazin» — the members' shop (§683): a product added, written, moved, archived (it had orders)
    * or deleted; the shop's settings saved; an order placed by a member, marked paid, handed over or
@@ -1167,6 +1170,8 @@ export type RecordAuditInput = {
     | "member_tier"
     // `membership_request` for a request declined (§1165): the id of a row that is gone.
     | "membership_request"
+    // `member_profile` for a member's own page (§NNN), by the account it belongs to.
+    | "member_profile"
     // `team_page_box` for a box under the chart of «Echipa» (§691).
     | "team_page_box"
     // `shop_product` and `shop_order` for the members' shop (§683).

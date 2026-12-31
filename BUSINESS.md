@@ -515,6 +515,10 @@ Rules:
 - profiles (M4) are public by direct URL but excluded from the public sitemap and runner directory, and served with `noindex, nofollow`;
 - Strava support is an outbound profile link only, not OAuth or activity synchronization.
 
+A club member with an account has a page of their own first (`DECISIONS.md` §NNN): the past races they choose, each with its result, its
+links and one picture, shown to nobody but them, to the club's members, or to anyone with the link. The profile of a participant
+without an account stays M4.
+
 ### BR-BUS-039 — Public participant list
 
 For a particular event, the club may choose to publish on the event page the names of the

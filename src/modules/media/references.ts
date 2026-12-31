@@ -1,6 +1,7 @@
-import { and, desc, eq, inArray, isNotNull, lt, not, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, lt, ne, not, type SQL, sql } from "drizzle-orm";
 import { events, eventTranslations } from "@/db/schema/events";
 import { galleryAlbumTranslations, galleryAlbums, galleryItems, mediaAssets } from "@/db/schema/gallery";
+import { memberRaces } from "@/db/schema/member-races";
 import { pageTranslations } from "@/db/schema/pages";
 import { platformSettings } from "@/db/schema/platform-settings";
 import { staffUsers } from "@/db/schema/staff-users";
@@ -189,7 +190,26 @@ const referencedSomewhere = sql`(
   -- A picture in a newsletter sent (§550): the letter is in the subscribers' inboxes, which load
   -- it from this address for as long as they keep the message, so a send keeps its pictures.
   OR EXISTS (SELECT 1 FROM ${newsletterSends} WHERE ${names(sql`${newsletterSends.body}::text`)})
+  -- A picture a member put on a race of theirs (§NNN), by id, shown to others or not.
+  OR EXISTS (SELECT 1 FROM ${memberRaces} WHERE ${memberRaces.pictureAssetId} = ${mediaAssets.id})
 )`;
+
+/**
+ * The file name kept for a picture a member put on a race (§NNN): the same for every one, so nothing of their phone's own name is
+ * stored, and the one mark that keeps their pictures, saved on a race or not yet, out of the club's list of pictures and out of every
+ * «Din galerie».
+ */
+export const MEMBER_PICTURE_NAME = "member-race";
+/** How many of theirs may wait for a save: what a race holds is bounded by the races, the rest by this and the sweep. */
+export const MEMBER_PICTURES_WAITING_MAX = 20;
+
+export async function memberPicturesWaiting<T extends Record<string, unknown>>(db: Database<T>, personId: string): Promise<number> {
+  const [row] = await db
+    .select({ total: sql<number>`count(*)`.mapWith(Number) })
+    .from(mediaAssets)
+    .where(and(eq(mediaAssets.createdByStaffUserId, personId), eq(mediaAssets.originalFilename, MEMBER_PICTURE_NAME), not(referencedSomewhere)));
+  return row?.total ?? 0;
+}
 
 const daysBefore = (now: Date, days: number) => new Date(now.getTime() - days * 24 * 60 * 60_000);
 
@@ -356,6 +376,8 @@ export async function listMediaAssetsForAdmin<T extends Record<string, unknown>>
     })
     .from(mediaAssets)
     .leftJoin(staffUsers, eq(staffUsers.id, mediaAssets.createdByStaffUserId))
+    // A member's own pictures are theirs, not the club's to browse or to put somewhere (§NNN).
+    .where(ne(mediaAssets.originalFilename, MEMBER_PICTURE_NAME))
     .orderBy(desc(mediaAssets.createdAt), desc(mediaAssets.id));
 
   const inAlbums = await db

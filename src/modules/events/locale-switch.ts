@@ -150,6 +150,13 @@ export async function resolveLocaleSwitch(
     return getPathname({ locale: target, href: { pathname: parsed.route, params: { name } } });
   }
 
+  // A member's own page (§NNN): one address, the same in either language.
+  if (parsed.route === "/runners/[address]") {
+    const address = parsed.params.address;
+    if (!address) return listing;
+    return getPathname({ locale: target, href: { pathname: parsed.route, params: { address } } });
+  }
+
   // A training plan's page (§1162): the plan's id is the same in either language.
   if (parsed.route === "/members-area/training/[planId]" || parsed.route === "/members-area/coach/[planId]") {
     const planId = parsed.params.planId;
