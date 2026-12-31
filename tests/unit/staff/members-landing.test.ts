@@ -60,7 +60,9 @@ describe("§820 the way back to the volunteers' page", () => {
     };
     expect(href("volunteers", "crosul")).toEqual({ pathname: "/events/[slug]/volunteers", params: { slug: "crosul" } });
     expect(href("day", "2027-01-30")).toEqual({ pathname: "/members-area/training", query: { day: "2027-01-30" } });
+    expect(href("plan", "6f1c2f0e-6a0f-4a57-9a43-3f1f0a1b2c3d")).toEqual({ pathname: "/members-area/training/[planId]", params: { planId: "6f1c2f0e-6a0f-4a57-9a43-3f1f0a1b2c3d" } });
     expect(href("workout", "q1ZKUbJSMj_-")).toEqual({ pathname: "/members-area/training/own", query: { w: "q1ZKUbJSMj_-" } });
+    for (const plan of ["1", "../../admin", "6f1c2f0e-6a0f-4a57-9a43-3f1f0a1b2c3d/x", undefined]) expect(href("plan", plan), String(plan)).toBeNull();
     for (const day of ["2027-02-30", "azi", "2027-01-30&edit=1", "", ["2027-01-30"]]) expect(href("day", day), String(day)).toBeNull();
     for (const code of ["short", "../../admin/x", "a b c d e f g h", "x".repeat(4001), undefined, ["q1ZKUbJSMj"]]) expect(href("workout", code), String(code).slice(0, 20)).toBeNull();
   });

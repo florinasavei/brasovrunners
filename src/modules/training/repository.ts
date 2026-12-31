@@ -4,7 +4,7 @@ import { trainingEnrolments, type TrainingLog, trainingLogs, type TrainingPlan, 
 import type { Database } from "@/db/types";
 
 /**
- * The training plans' reads (§1162). Each says whose eyes it is for: a member reads published plans and their own words; a
+ * The training plans' reads (§1162). Each says whose eyes it is for: a member lists the plans shown to all and their own; a
  * coach reads the words of the people in their own plan **now** — the join on an enrolment nobody has left is the rule, so
  * leaving a plan closes it to the coach in the same query.
  */
@@ -37,7 +37,7 @@ const cardColumns = {
 } as const;
 
 /**
- * What a member's «Antrenamente» lists, the newest start first: the published plans, to choose from, and — hidden since or not —
+ * What a member's «Antrenamente» lists, the newest start first: the plans shown to every member, to choose from, and — shown or not —
  * every plan that still holds something of theirs: one they are in, and one they left with words in it (`wrote`), which they
  * alone may read and delete (§1167).
  */
@@ -91,7 +91,7 @@ export async function findWorkout<T extends Record<string, unknown>>(db: Db<T>, 
 
 export type RunWorkout = { workout: TrainingWorkout; plan: Pick<TrainingPlan, "id" | "titleRo" | "titleEn"> | null };
 
-/** The workouts the coaches put on these club runs, by run: from the library or a published plan — a draft plan shows nothing of itself. */
+/** The workouts the coaches put on these club runs, by run: from the library or a published plan — one only its link opens shows nothing of itself. */
 export async function listWorkoutsOfRuns<T extends Record<string, unknown>>(db: Db<T>, eventIds: readonly string[]): Promise<Map<string, RunWorkout[]>> {
   if (eventIds.length === 0) return new Map();
   const rows = await db

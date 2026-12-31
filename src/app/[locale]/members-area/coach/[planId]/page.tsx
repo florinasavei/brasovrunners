@@ -2,8 +2,6 @@ import AddIcon from "@mui/icons-material/Add";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
@@ -21,6 +19,7 @@ import { coachOf, findPlan, listGroup, listWorkoutsOfPlan } from "@/modules/trai
 import DayField from "@/modules/training/ui/DayField";
 import GroupWeek from "@/modules/training/ui/GroupWeek";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
+import PlanAudience from "@/modules/training/ui/PlanAudience";
 import PlanForm from "@/modules/training/ui/PlanForm";
 import { weekTotalWords } from "@/modules/training/ui/PlanWeek";
 import WeekNav, { dayName } from "@/modules/training/ui/WeekNav";
@@ -34,7 +33,7 @@ import SubmitButton from "@/shared/ui/SubmitButton";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openCoachZone } from "../../zone";
-import { copyPlanAction, deletePlanAction, deleteWorkoutAction, setPlanPublishedAction } from "../../training/actions";
+import { copyPlanAction, deletePlanAction, deleteWorkoutAction } from "../../training/actions";
 
 type Props = { params: Promise<{ locale: string; planId: string }>; searchParams?: Promise<{ training?: string | string[]; week?: string | string[] }> };
 
@@ -93,17 +92,9 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
         <Typography variant="h2" sx={{ fontSize: "1.375rem", overflowWrap: "anywhere" }}>
           {locale === "en" ? plan.titleEn : plan.titleRo}
         </Typography>
-        <GlyphChip glyph={shown ? "done" : "planned"} color={shown ? "success" : "default"} label={t(shown ? "shown" : "draft")} />
-        {!another && (
-          <Box component="form" action={setPlanPublishedAction} sx={{ ml: { sm: "auto" } }}>
-            {hidden}
-            <input type="hidden" name="on" value={shown ? "0" : "1"} />
-            <SubmitButton label={t(shown ? "hide" : "show")} pendingLabel={t("saving")} variant={shown ? "outlined" : "contained"} size="medium">
-              {shown ? <VisibilityOffIcon /> : <VisibilityIcon />}
-            </SubmitButton>
-          </Box>
-        )}
+        {another && <GlyphChip glyph={shown ? "done" : "planned"} color={shown ? "success" : "default"} label={t(shown ? "audience.chipMembers" : "audience.chipLink")} />}
       </Box>
+      {!another && <PlanAudience plan={plan} today={today} locale={locale} t={t} />}
       {another && (
         <Box sx={{ mb: 1.5 }} data-testid="coach-reading">
           <Typography variant="body2" sx={{ fontWeight: 600 }}>

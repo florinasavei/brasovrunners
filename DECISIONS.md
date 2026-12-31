@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.37-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.38-2027-01-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.37-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.38-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34209,3 +34209,33 @@ Baseline `BR-V6.37-2026-12-31`.
 **Refused.** A window over the page: the form is long, and on a phone the keyboard would cover half of it. A short code kept in the database: a table, a day to delete it on and a paragraph in the privacy notice, for a link that is now about as short.
 
 Baseline `BR-V6.37-2026-12-31`.
+
+## 1182. A training plan is found by whoever has its link, a team or one person, or by every member, as its coach chooses (amending §1162, §1167 and §1179)
+
+**The owner, on 2026-12-31:** «și practic vreau să fac pe echipe sau individuale și să setez vizibilitatea»; «suntem 3 băieți care o să avem același plan»; «un alergător poate să execute mai multe planuri, atât plan de grup cât și individual»; «aș vrea ca totul să fie low maintenance».
+
+**Decision, two choices.** On a plan of their own the coach says who finds it: «Doar cine are linkul: o echipă sau un singur om», or «Toți membrii, în lista lor de planuri». The choice stands on one line at the top of the plan, «Îl vede doar cine are linkul» or «Îl văd toți membrii», and opens under it, in place of the chip «Ciornă» and of the buttons «Arată-l membrilor» and «Ascunde-l». A new plan and a copy begin with the link alone. Every other coach still reads every plan and sees the choice as a chip (§1179).
+
+**Decision, the link.** It is the address of the plan's own page, and «Distribuie», the button of a workout (§1181), sends it beside the choice, with the title, the coach, the weeks and the first day in words. The plan's id is a random one that nobody guesses, and no list, map or search engine shows it. Whoever opens the link signs in as a member, comes back to the plan after the sign-in, reads it and presses «Vreau planul ăsta», with the same tick for the coach as before (§1167). The coach sees by name who came in, and only from then on. A link that travels further gives away the plan and nothing else: whoever joins shows the coach their own words and sees nobody else's.
+
+**Decision, a team and oneself.** A team is one plan with one link sent to all of them; a plan for one person is a plan whose link one person has. Somebody may be in several at once, and «Săptămâna mea» draws them together, as it did.
+
+**Decision, a plan nobody leads.** Its link opens nothing to somebody new. Choosing who finds it takes it over, as saving it does, and whoever is in it agrees again to the new coach (§1167).
+
+**Refused.** A list of the people a plan is for, kept with the plan: the coach would keep it up to date by hand, it needs a table and a paragraph in the privacy notice about being written on it by somebody else, and it says nothing the tick does not already say once they join. Teams as a thing of their own on the site, for the same reasons.
+
+Baseline `BR-V6.38-2027-01-01`.
+
+## 1183. A runner's page holds the races they still mean to run, once the privacy notice says so, and the notice names where the race pictures are (amending §1163, §1176 and §1180)
+
+**The owner, on 2026-12-31:** «și bagă ca și curse dorite…», with a race of the month to come and the time wanted at it; «trebuie să pun la cursă și km, și elevație, și pace dorit, și timp dorit»; «și să am și secțiuni»; of the pictures, twice: «am zis ca pozele să stea în Azure blob».
+
+**Decision, «Curse dorite» on the page.** The races their runner ticked, still ahead, stand in a section of their own between «Recorduri personale» and «Portofoliu de curse», the nearest first: the name, the day, the place, the kind, and in figures the kilometres, the climb, the pace and the time wanted (§1180), with the race's own page a press away. It is the zone's own read of what others may see (§1163), so what is wanted of a race is there only by its own tick; a race called off is not there; and on its day the race moves to the portfolio once its time is written. The page's owner has the pen on each. The section is not there while nothing is ahead.
+
+**Decision, the notice first.** Until now the notice said that the page holds past races and never a goal. The template says now that it holds the ticked races run and wanted, and a goal only by its own tick, and names the section, `{{wantedRaces}}`; the page draws it only while the notice in force does (BR-REQ-053-01). The two ticks are the ones a race always had, and their words say where it appears.
+
+**Decision, the pictures' place in the notice.** The race pictures are kept in the club's account at Microsoft Azure where a site has a place there (§1180); the notice says so in the page's own paragraph and beside Microsoft in section 6, and no longer that they are kept with the photo gallery.
+
+**Refused.** A tick of its own for the page, beside «O văd și ceilalți»: three ticks for one race, when who opens the page is already its owner's choice. The passing times on the page: they are the runner's own to run by, in the zone.
+
+Baseline `BR-V6.38-2027-01-01`.

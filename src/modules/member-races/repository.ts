@@ -55,8 +55,8 @@ export type OwnRace = {
 };
 /** How it went, theirs to read here; others read it on the runner's own page (§1176). */
 export type RaceResult = Pick<MemberRace, "resultSeconds" | "elevationMetres" | "kind" | "paceSeconds" | "personalBest" | "stravaLink" | "pictureAssetId">;
-/** `profile`: the end of their page's address, where the zone's people may open it (§1176). */
-export type ShownMemberRace = OwnRace & { personName: string; profile: string | null };
+/** `profile`: the end of their page's address, where the zone's people may open it (§1176). The climb and the kind are the race's, for that page (§1183). */
+export type ShownMemberRace = OwnRace & Pick<MemberRace, "elevationMetres" | "kind"> & { personName: string; profile: string | null };
 
 export async function listOwnRaces<T extends Record<string, unknown>>(db: Db<T>, personId: string, locale: Locale): Promise<Array<OwnRace & RaceResult>> {
   return db
@@ -87,6 +87,8 @@ export async function listShownRaces<T extends Record<string, unknown>>(db: Db<T
       ...raceFacts,
       goalFinish: sql<boolean>`${memberRaces.goalShown} and ${memberRaces.goalFinish}`,
       goalSeconds: sql<number | null>`case when ${memberRaces.goalShown} then ${memberRaces.goalSeconds} end`,
+      elevationMetres: memberRaces.elevationMetres,
+      kind: memberRaces.kind,
       personName: staffUsers.displayName,
       profile: sql<string | null>`case when ${memberProfiles.shownTo} <> 'nobody' and ${memberProfiles.stoppedAt} is null then ${memberProfiles.address} end`,
     })

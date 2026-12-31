@@ -100,17 +100,21 @@ export async function savePlan<T extends Record<string, unknown>>(db: Db<T>, act
   });
 }
 
+/**
+ * Who finds the plan (§1182): every member, in their list, or only whoever has its link — a team, one person. Nobody is written down as
+ * chosen. A plan nobody leads becomes the coach's who presses, as with every other save.
+ */
 export async function setPlanPublished<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, on: boolean, now: Date): Promise<void> {
   await db.transaction(async (tx) => {
     const plan = await lockOwnPlan(tx, actor, planId);
-    if ((plan.publishedAt !== null) === on) return;
+    if ((plan.publishedAt !== null) === on && plan.coachStaffUserId === actor.id) return;
     await askAgainUnder(tx, plan, actor, now);
     await tx.update(trainingPlans).set({ publishedAt: on ? now : null, coachStaffUserId: actor.id, updatedAt: now }).where(eq(trainingPlans.id, plan.id));
     await recordAuditEvent(tx, { actorStaffUserId: actor.id, action: on ? "training.plan.published" : "training.plan.hidden", entityType: "training_plan", entityId: plan.id, metadata: {}, now });
   });
 }
 
-/** A plan with people in it, or with anything a member wrote — one who left included — is never deleted: their words would go with it. Hidden, it takes nobody new. */
+/** A plan with people in it, or with anything a member wrote — one who left included — is never deleted: their words would go with it. Off the members' list, only its link brings somebody new. */
 export async function deletePlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, now: Date): Promise<void> {
   await db.transaction(async (tx) => {
     const plan = await lockOwnPlan(tx, actor, planId);
@@ -269,7 +273,8 @@ function assertMember(actor: Actor): void {
 /**
  * «Vreau planul ăsta»: only with the tick that says what the coach will read, and only while the privacy notice in force
  * describes it (BR-REQ-053-01) — the caller reads that and passes it in. The tick names one coach (`coachId`, from the form it
- * was drawn in): on a page left open while the plan changed hands it agrees to nobody (§1167). Pressed twice, it is one enrolment.
+ * was drawn in): on a page left open while the plan changed hands it agrees to nobody (§1167). A plan in nobody's list is joined the
+ * same way: whoever names it has its link, its id being one nobody guesses (§1182). Pressed twice, it is one enrolment.
  */
 export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, input: { consented: boolean; coachId: string; noticeDescribes: boolean }, now: Date): Promise<void> {
   assertMember(actor);
@@ -278,7 +283,7 @@ export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, act
   if (!isUuid(planId)) throw new DomainError("NOT_FOUND", "no such plan");
   await db.transaction(async (tx) => {
     const [plan] = await tx.select().from(trainingPlans).where(eq(trainingPlans.id, planId)).for("share");
-    if (!plan || plan.publishedAt === null) throw new DomainError("NOT_FOUND", "no such plan");
+    if (!plan) throw new DomainError("NOT_FOUND", "no such plan");
     if (plan.coachStaffUserId === null || plan.coachStaffUserId !== input.coachId) throw new DomainError("VALIDATION_ERROR", "the tick named another coach", ["consent"]);
     await tx
       .insert(trainingEnrolments)
