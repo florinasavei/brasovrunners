@@ -39,7 +39,7 @@ function whoTheClubIs(): Record<string, string> {
 /**
  * What a messenger or a network asks with once somebody sends a link, for the title and the picture under it: none puts what it reads in a
  * search or trains a model on it. They obey this file, so the runners' pages (§1176), closed to every other crawler, are open to them
- * (§NNN): a page its runner keeps to themselves answers them like one that is not there. The rest of the list holds for them as well.
+ * (§1180): a page its runner keeps to themselves answers them like one that is not there. The rest of the list holds for them as well.
  */
 const LINK_CARD_AGENTS = ["facebookexternalhit", "WhatsApp", "Twitterbot", "LinkedInBot", "TelegramBot", "Slackbot", "Discordbot"];
 const RUNNERS_PAGES = ["/ro/alergatori", "/en/runners", "/ro/runners"];

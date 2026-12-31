@@ -279,13 +279,13 @@ describe("the training plans (§1162)", () => {
     const copyId = await copyPlan(db, otherCoach, planId, "2027-03-03", NOW);
     expect(await findPlan(db, copyId)).toMatchObject({ startsOn: "2027-03-01", coachStaffUserId: otherCoach.id, publishedAt: null, members: 0 });
     expect(await listWorkoutsOfPlan(db, copyId)).toMatchObject([{ day: 2, titleRo: "Ușor", plannedMetres: 6000 }]);
-    // Another coach's draft is copied as well (§NNN); a member copies nothing.
+    // Another coach's draft is copied as well (§1179); a member copies nothing.
     await setPlanPublished(db, coach, planId, false, NOW);
     expect(await findPlan(db, await copyPlan(db, otherCoach, planId, "2027-04-07", NOW))).toMatchObject({ startsOn: "2027-04-05", coachStaffUserId: otherCoach.id, publishedAt: null });
     await expect(copyPlan(db, member, planId, "2027-03-03", NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it("every coach finds the others' plans, drafts too, each under its coach; theirs to change stay their own (§NNN)", async () => {
+  it("every coach finds the others' plans, drafts too, each under its coach; theirs to change stay their own (§1179)", async () => {
     const { planId, workoutId } = await runningPlan();
     const draftId = await createPlan(db, coach, { ...PLAN, titleRo: "Primul maraton", startsOn: "2027-06-07" }, NOW);
     const ownId = await createPlan(db, otherCoach, PLAN, NOW);

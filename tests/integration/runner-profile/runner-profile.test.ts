@@ -232,7 +232,7 @@ describe("a member's own page (§1176)", () => {
     await expect(page("dan-exemplu-k3f9t")).rejects.toThrow("NOT_FOUND");
   });
 
-  it("opens with a name and the bests their runner named, each a press away from its race; what the races come to is said at their year (§NNN)", async () => {
+  it("opens with a name and the bests their runner named, each a press away from its race; what the races come to is said at their year (§1180)", async () => {
     await approve(true);
     const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
     await addRace(db, ana, typed({ ...went, name: "Semimaratonul Exemplu", raceOn: "2026-05-10" }), own);
@@ -257,7 +257,7 @@ describe("a member's own page (§1176)", () => {
     expect(years(drawn)).toEqual([["2026", true], ["2025", false]]);
   });
 
-  it("its link shows whose it is, their latest year, the bests and a picture, only while anybody may open it (§NNN)", async () => {
+  it("its link shows whose it is, their latest year, the bests and a picture, only while anybody may open it (§1180)", async () => {
     await approve(true);
     const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
     const photo = { keyPrefix: "00000000-0000-8000-8000-0000000000aa", width: 1080, height: 1350 };
@@ -528,7 +528,7 @@ describe("a member's own page (§1176)", () => {
     expect(await db.select().from(mediaAssets)).toEqual([]);
     expect((await upload({ "sec-fetch-site": "same-origin" })).status).toBe(201);
     const [one] = await db.select().from(mediaAssets);
-    // Kept on Azure wherever there is a place for it (§NNN), which its address says.
+    // Kept on Azure wherever there is a place for it (§1180), which its address says.
     expect(isAzureKeyPrefix(one.keyPrefix)).toBe(true);
     await db.insert(mediaAssets).values(Array.from({ length: MEMBER_PICTURES_WAITING_MAX - 1 }, (_, index) => ({ ...one, id: undefined, keyPrefix: `waiting-${index}` })));
     expect((await upload()).status).toBe(429);

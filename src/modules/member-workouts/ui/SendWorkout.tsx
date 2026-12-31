@@ -10,7 +10,7 @@ import type { Sending } from "../sent-workout";
 const COPIED_FOR_MS = 4000;
 
 /**
- * «Distribuie» on a workout (§NNN): on a phone its own share sheet, on a computer the words and the link on the clipboard, said on the
+ * «Distribuie» on a workout (§1181): on a phone its own share sheet, on a computer the words and the link on the clipboard, said on the
  * button. `navigator.share` is called in the press itself, with nothing awaited before it (§140).
  */
 export default function SendWorkout({ sending, label, named, copiedLabel }: { sending: Sending; label: string; named: string; copiedLabel: string }) {

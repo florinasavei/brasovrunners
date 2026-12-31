@@ -70,7 +70,7 @@ export default async function SignInPage({ params, searchParams }: Props) {
     if (stopped) redirect(getPathname({ locale: stopped.locale, href: { pathname: "/sign-in", query: { to: stopped.target, error } } }));
   }
   const target = signInTargetOf(to);
-  // The page whose link they opened (§820, §NNN): a closed way back, never a path from the address.
+  // The page whose link they opened (§820, §1181): a closed way back, never a path from the address.
   const back = signInBackOf(backTo, backSlug);
   const backHref = back ? signInBackHref(back) : null;
 

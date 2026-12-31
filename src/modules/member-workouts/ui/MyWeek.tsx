@@ -27,7 +27,7 @@ type WeekOf = { chosen: string; today: string; entries: readonly DayEntry[]; wat
 const daysOf = (chosen: string) => Array.from({ length: 7 }, (_, index) => addDays(mondayOf(chosen), index));
 
 /**
- * Its name, its dates between the weeks either side, and its kilometres as a bar filling up. Under the month the arrows are there too (§NNN;
+ * Its name, its dates between the weeks either side, and its kilometres as a bar filling up. Under the month the arrows are there too (§1181;
  * the owner, of a phone: «nu pot vedea cum să schimb săptămâna»), and leave the reader where they are.
  */
 function WeekHead({ chosen, today, entries, watch, view, locale, t }: Omit<WeekOf, "mayAdd"> & { view: TrainingView }) {
@@ -108,7 +108,7 @@ export function MyWeekDays({ chosen, entries, watch, mayAdd, ...cards }: Pick<We
 /**
  * «Săptămâna mea» (§1171, amended §1177), beside the month: the chosen day's week in seven lines — what each day holds, how it went, and the kilometres of
  * the week as a bar filling up. A line opens its day under the calendar; an empty one ahead takes a workout with one press, and the pen
- * beside one of their own opens its boxes in its place on its day (§NNN; the owner: «aș vrea un pen icon ca să editez de aici»).
+ * beside one of their own opens its boxes in its place on its day (§1181; the owner: «aș vrea un pen icon ca să editez de aici»).
  */
 export default function MyWeek({ chosen, today, entries, watch, mayAdd, editing, locale, t }: WeekOf & { editing: string | null }) {
   const weekday = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", weekday: "short" });

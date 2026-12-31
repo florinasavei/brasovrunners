@@ -12,7 +12,7 @@ import { lengthWords, paceWords, totalWords, type TrainingWords } from "@/module
 import { env } from "@/shared/config/env";
 
 /**
- * A workout sent to somebody else (§NNN; the owner: «vreau să fac share la antrenamente»). The whole of it is written in the link, so
+ * A workout sent to somebody else (§1181; the owner: «vreau să fac share la antrenamente»). The whole of it is written in the link, so
  * the site keeps nothing for it and still shows nobody a member's workouts (§1171, the privacy notice): whoever opens the link gets the
  * form of a new workout with the boxes filled, and saves their own. How it went, the line for oneself and the name of who sends it are
  * not in it. A link anybody can write, so what comes out of it is read by the same rules as what is typed.

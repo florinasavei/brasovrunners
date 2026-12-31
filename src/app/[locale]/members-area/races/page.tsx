@@ -282,7 +282,7 @@ function RaceName({ race, locale }: { race: Pick<OwnRace, "name" | "slug" | "lin
   );
 }
 
-/** One of their own: a race still `ahead` in figures, with the goal's (§NNN); one run, with how it went (§1176). */
+/** One of their own: a race still `ahead` in figures, with the goal's (§1180); one run, with how it went (§1176). */
 function OwnRaceCard({ race, ahead = false, onProfile = false, editHref, locale, t }: { race: OwnRace & RaceResult; ahead?: boolean; onProfile?: boolean; editHref: FormHref; locale: Locale; t: RaceWords }) {
   const goal = goalWords(race, t);
   const facts = ahead ? wantedFacts(race, locale, t) : [];

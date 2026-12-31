@@ -63,7 +63,7 @@ export async function listPlansOfCoach<T extends Record<string, unknown>>(db: Db
 }
 
 /**
- * Every other coach's plans, drafts included (§NNN; the owner: «planurile de antrenament trebuie să poată fi văzute de orice antrenor»): to
+ * Every other coach's plans, drafts included (§1179; the owner: «planurile de antrenament trebuie să poată fi văzute de orice antrenor»): to
  * read and to copy. Who is in one, and what they wrote, stays its own coach's to read (`listGroup`).
  */
 export async function listPlansOfOtherCoaches<T extends Record<string, unknown>>(db: Db<T>, coachId: string): Promise<PlanCard[]> {

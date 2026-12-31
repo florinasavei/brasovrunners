@@ -17,7 +17,7 @@ import RoundLink from "./RoundLink";
 /**
  * A workout its owner put in (§1171), drawn as a plan's. Still ahead, it asks «Cum a fost?» on the spot, the planned kilometres
  * already in the box; one their watch did (`run`, §1177) says so by itself, and the box stays empty. The pen in its corner opens all of
- * it in its place (§NNN). `back` is what a press needs to come back to this day, `told` what Strava and the watch's calendar say of it
+ * it in its place (§1181). `back` is what a press needs to come back to this day, `told` what Strava and the watch's calendar say of it
  * (§1178), `send` the press that sends it to somebody, `stepsApart` that the page says its steps elsewhere.
  */
 export default function OwnWorkoutCard({ workout, run, takeOut, back, told, send, stepsApart, linkDescribed = false, locale, t }: { workout: MemberWorkout; run: WatchRunRow | null; takeOut: Press; back: Readonly<Record<string, string>>; told?: ReactNode; send?: ReactNode; stepsApart?: boolean; linkDescribed?: boolean; locale: Locale; t: TrainingWords }) {

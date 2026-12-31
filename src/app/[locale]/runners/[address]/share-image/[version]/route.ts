@@ -6,7 +6,7 @@ import { publicProfile } from "@/modules/runner-profile/public-page";
 import { profileCard } from "@/modules/runner-profile/share-image";
 
 /**
- * The picture under a runner's link (§NNN; BR-REQ-038-01), for a page anybody may open and for no other: one kept to the zone, to
+ * The picture under a runner's link (§1180; BR-REQ-038-01), for a page anybody may open and for no other: one kept to the zone, to
  * oneself or stopped answers like one that never was, whoever asks. The address carries the picture's version only so that a messenger
  * that kept an older one asks again; what is drawn is always the page as it is now. Never kept by a cache on the way (`private-paths.ts`).
  */

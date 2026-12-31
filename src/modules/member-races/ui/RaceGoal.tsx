@@ -9,7 +9,7 @@ import { kilometreWords, metreWords, paceOf, type RaceWords, resultClock } from 
 
 type Wanted = { metres: number | null; elevationMetres: number | null; goalSeconds: number | null };
 
-/** A race still ahead, in figures (§NNN): its kilometres and climb, the pace and the time its runner wants. None, while only the kilometres are known: the line of its day says those. */
+/** A race still ahead, in figures (§1180): its kilometres and climb, the pace and the time its runner wants. None, while only the kilometres are known: the line of its day says those. */
 export function wantedFacts({ metres, elevationMetres, goalSeconds }: Wanted, locale: Locale, t: RaceWords): Fact[] {
   if (elevationMetres === null && goalSeconds === null) return [];
   const said = goalSeconds === null ? null : goalAsSaid(goalSeconds, metres);

@@ -24,7 +24,7 @@ export async function publicProfile<T extends Record<string, unknown>>(db: Datab
   return { name: profile.name, races: await listProfileRaces(db, profile.staffUserId, locale, dayKey(new Date(), CLUB_TIME_ZONE)) };
 }
 
-/** What a messenger shows under the page's link (§NNN): whose races, what they come to with the bests they named, and the picture. */
+/** What a messenger shows under the page's link (§1180): whose races, what they come to with the bests they named, and the picture. */
 export function linkHead({ address, name }: Profile, races: readonly ProfileRace[], locale: Locale, t: ProfileWords): Pick<Metadata, "description" | "openGraph"> {
   const title = `${name} · ${t("portfolio")}`;
   const { year, ran } = latestYear(races);

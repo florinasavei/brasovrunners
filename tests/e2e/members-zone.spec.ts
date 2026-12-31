@@ -128,7 +128,7 @@ test.describe("§524 the members' zone", () => {
     await expect(chosen).toHaveAccessibleName(new RegExp(`${run}, 8,2 km, Făcut`));
     // Drawn once anything was run; the other project adds to the same member's kilometres, so no figure is asked.
     await expect(page.getByTestId("my-record-chart")).toBeVisible();
-    // The week beside the month has arrows of its own (§NNN): the phone's month is far above it.
+    // The week beside the month has arrows of its own (§1181): the phone's month is far above it.
     const week = page.getByTestId("my-week");
     const dates = await week.getByTestId("my-week-dates").innerText();
     await week.getByRole("link", { name: "Săptămâna următoare" }).click();

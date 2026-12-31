@@ -26,7 +26,7 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   const form = page.getByTestId("race-form");
   await form.getByLabel("Numele cursei").fill(race);
   await form.getByLabel("Ziua").fill("02.05.2026");
-  // The wanted time has the same three boxes (§NNN), in the part above.
+  // The wanted time has the same three boxes (§1180), in the part above.
   const went = form.getByTestId("race-result");
   for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await went.getByLabel(box, { exact: true }).fill(value);
   await form.getByLabel("Elevație (m)").fill("412");

@@ -42,7 +42,7 @@ const wide = (columns: number) => ({ gridColumn: { xs: "1 / -1", sm: `span ${col
 const FIGURE = { gridColumn: { sm: "span 2" } } as const;
 
 /**
- * A race's boxes (§1162), in named parts (§NNN; the owner: «la cursă și km, și elevație, și pace dorit, și timp dorit… și secțiuni»): the
+ * A race's boxes (§1162), in named parts (§1180; the owner: «la cursă și km, și elevație, și pace dorit, și timp dorit… și secțiuni»): the
  * race, what its runner wants of it, how it went, who sees it. Before the race «Cum a fost» waits in a fold, after it «Ce vreau» does
  * (`ran`). No script is needed but for the picture: the browser asks for the shape of each box, the service decides, and a refusal gives
  * back what was typed. A race of the club's is the event's: no boxes for its name, day, place or length. Both ticks start empty (the

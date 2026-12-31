@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.36-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.37-2026-12-31 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.36-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.37-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34159,3 +34159,53 @@ Baseline `BR-V6.35-2026-12-31`.
 **Refused.** A filter by year beside the folds, which are one already. A closed list of kinds to choose from: the kind is their runner's own words (§1176). Working out a best nobody named, from the distances: ten kilometres on a trail say nothing of ten on a road, and 20,4 km in the time of a half is not a half. Bringing the bests from the linked Strava account onto this page: Strava lets a person's runs be shown to that person alone (§1172, §1176). An address its owner types: it would need its own form, its refusals and its moderation, and the name is what was asked. A migration that rewrites the addresses made on the first day: their owners' next save does it. Filling «Cum a fost?» with Strava's figures for its owner to save: they would be Strava's data kept, which its agreement forbids. A choice of the view kept in the browser: the address says it, and a link sent opens as it was seen.
 
 Baseline `BR-V6.36-2026-12-31`.
+
+## 1179. Every coach reads and copies every training plan, a draft too; what the people in it write stays with their own coach (amending §1162)
+
+**The owner, on 2026-12-31:** «Si polanurile de antrenament trebuie sa poata fi vazute de orice antrenor».
+
+Until now a coach's page of plans held their own, and another coach's plan could be copied only once it was shown to the members, by whoever knew its address.
+
+**Decision, one coach's plans are the other coaches' to read.** Under «Planurile mele» stand «Planurile celorlalți antrenori», drafts too, each with its coach's name, its weeks, how many people are in it and whether the members see it. «Vezi» opens the plan's page to read: the description, the weeks and every workout with its steps. Nothing on it can be pressed but «Copiază planul», which makes a draft of the reader's own; a draft can be copied as well.
+
+**Decision, what does not change.** Only its own coach changes a plan, shows it, hides it, deletes it or opens one of its workouts. Who is in a plan and what they write is read by that coach alone, as each person agreed when they joined (§1167), and the page says so by the coach's name. A plan left without a coach is still among every coach's own plans, to be taken over.
+
+**Refused.** Several coaches on one plan: a member's yes is given to one named person, and a second reader would need every member to agree again.
+
+Baseline `BR-V6.37-2026-12-31`.
+
+## 1180. A runner's link shows whose it is; a wanted race says its pace, its climb and the time at each mark; what the races come to stands at their year (amending §1162, §1176 and §1178)
+
+**The owner, on 2026-12-31:** «gen să fie linkul frumos, să fie util»; «trebuie să pot pune și pace și distanța»; «să pun la cursă și km și elevație și pace dorit și timp dorit»; «și să am și secțiuni»; «vreau să pot schimba ori timpul ori pace-ul și să schimb un field în funcție de celălalt»; of the figures at the head of their page, «e pe an sau pe ce e?»; «vezi ca pozele să fie în azure blob».
+
+**Decision, the link.** Sent in a message or put on a network, the address of a page anybody may open shows the name, the latest year with what its races come to, the bests, and a picture: the words on the club's blue, beside the pictures of the last four races, or of the last one while there are fewer than four. It is a JPEG of about 130 KB, drawn once for each thing it says, right after the page is opened, so the messenger that asks a moment later finds it made. Its address changes with what is drawn on it, so a network that kept an older one asks again. A page kept for the members, for oneself or stopped shows nothing and its picture is a 404, for its owner too.
+
+**Decision, who may read it.** `robots.txt` closed the runners' pages to everybody, and the programs that make a link's card obey it. Seven of them, by name, may now open those pages; search engines and every other crawler still may not, and the pages still ask not to be indexed.
+
+**Decision, a sum says its year.** The four figures beside the name said nothing of when, so they are gone from there; each year of the portfolio says its own under it: races, kilometres, time and climb. The bests stand in cards no wider than their words, and the two ways of reading the portfolio are «Carduri» and «Listă».
+
+**Decision, a goal is a time or a pace.** A race's form is in four parts: «Cursa», «Ce vreau», «Cum a fost», «Cine o vede». In «Ce vreau» the time and the pace follow each other from the race's kilometres, as they are typed, and the time may be the one wanted at 5 km, 10 km, a half or a marathon: 1:40 at the half of a race of 21.6 km is 4:44/km and 1:42:23 at its finish. What is kept is still one number, the time over the whole race; the rest is reckoned from it, so nothing in the database changed. Under «Curse dorite» a race shows its distance, climb, pace and time, and a fold with the time at each mark on the way.
+
+**Decision, where a member's picture is kept.** On the club's place on Azure (§1142) wherever there is one, and on Cloudflare until then. Pictures already there stay until they are sent again.
+
+**Refused.** Reading the bests from Strava onto the page: its rules let an application show a person's data to that person alone, and keep none of it. A best on the page is one its runner wrote at a race. An own page in search engines: a name typed there should not lead to somebody's races.
+
+Baseline `BR-V6.37-2026-12-31`.
+
+## 1181. A workout of one's own is changed where it stands, its steps stand under the week, the week has arrows on a phone, and a workout is shared whole in its link (amending §1171, §1177 and §1178)
+
+**The owner, on 2026-12-31:** «cum editez, aș vrea un pen icon… ca să editez de aici un antrenament», and a minute later «adică nu pop-up, dar highlight»; «și pașii să fie sub săptămână cumva»; «vreau deep links sau vreau să fac share la antrenamente»; from the phone, «nu pot vedea cum să schimb săptămâna, îmi trebuie ceva săgețele»; «aș vrea ca totul să fie low maintenance».
+
+**Decision, changed where it stands.** A pen stands at the end of each workout of one's own in the week and in the corner of its card. It opens the workout's boxes in the card's place, on the same page, under a blue ring, with «Renunță» beside the save and the deletion in a fold under them. It is an address (`?edit=`), so it works without a script and the browser's back closes it. The page of a new workout draws the very same form.
+
+**Decision, the steps under the week.** By the month, the chosen day's steps stand unfolded in a card under «Săptămâna mea», and the day's own card no longer folds them. By the week and by the day, where they would stand far from their workout, they stay folded on its card.
+
+**Decision, the arrows.** «Săptămâna mea» has its two arrows in every view. On a phone they have a row of their own with the dates between them; by the month they move the chosen day by a week and the page stays where it is.
+
+**Decision, a workout shared.** «Distribuie» on a workout, one's own or a plan's, opens the phone's share sheet, and on a computer copies. What leaves is the workout in words — the title, the day, the distance and the time, the steps — for whoever has no account, and a link. The whole workout is written in the link, in some 60 to 150 characters, so the site keeps nothing for it, has nothing to delete, and still shows nobody a member's workouts, as the privacy notice says (§1171). A member who opens it finds the form of a new workout filled in; it is theirs only once they save it. How it went, the line for oneself and the name of who shares it are not in the link. What a link holds is read by the rules of what is typed; one that was cut on the way says so above an empty form.
+
+**Decision, the sign-in comes back.** Whoever opens a link to a shared workout or to a day of «Antrenamente» while signed out is brought back to it after the sign-in (amending §820). The address of the sign-in names the page from a closed list and carries its one value, never a path.
+
+**Refused.** A window over the page: the form is long, and on a phone the keyboard would cover half of it. A short code kept in the database: a table, a day to delete it on and a paragraph in the privacy notice, for a link that is now about as short.
+
+Baseline `BR-V6.37-2026-12-31`.

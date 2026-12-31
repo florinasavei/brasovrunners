@@ -44,7 +44,7 @@ export function landingFor(role: StaffRole, target: SignInTarget): "/admin" | "/
 /**
  * A closed way back from the sign-in to the page a link led to (§820; the owner's «Brașov Runners only» volunteers): the volunteers' page
  * of one event sends a stranger to the members' sign-in with `?back=volunteers&slug=<slug>`, and the person lands on that page, not in
- * the zone. Since §NNN a day of «Antrenamente» (`back=day`, the link in the watch's calendar) and a workout somebody sent
+ * the zone. Since §1181 a day of «Antrenamente» (`back=day`, the link in the watch's calendar) and a workout somebody sent
  * (`back=workout`) are two more.
  *
  * Like `to`, it is read from a query string anybody can type, so it is never a path: only the page names this knows, each with the one

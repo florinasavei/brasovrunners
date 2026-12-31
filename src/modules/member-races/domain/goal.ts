@@ -1,5 +1,5 @@
 /**
- * What a runner aims for at a race (§NNN; the owner, of Gerar: «vreau să am 1:40 la semi, dar Gerarul e mai lung, deci trebuie să pot pune
+ * What a runner aims for at a race (§1180; the owner, of Gerar: «vreau să am 1:40 la semi, dar Gerarul e mai lung, deci trebuie să pot pune
  * și pace, și distanță»): a time, over the whole race or over a road distance in it, or a pace. One figure is kept, the time over the whole
  * race; the others are reckoned from it and the race's kilometres. Pure: the boxes in the browser, the save and the pages read the same.
  */

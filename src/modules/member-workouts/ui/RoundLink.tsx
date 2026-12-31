@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-/** A press with a glyph alone, a finger's width: its words are its name (§NNN). A plain link, so it works with no script. */
+/** A press with a glyph alone, a finger's width: its words are its name (§1181). A plain link, so it works with no script. */
 export default function RoundLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   return (
     <Box component="span" sx={ROUND_SX}>

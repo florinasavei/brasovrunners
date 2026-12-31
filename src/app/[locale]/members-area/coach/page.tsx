@@ -35,7 +35,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
 const LIST_SX = { listStyle: "none", p: 0, m: 0, mb: 1.5, display: "grid", gap: 1 } as const;
 
-/** One plan's row: a coach's own to open and change, another's, under its coach's name, to read (§NNN). */
+/** One plan's row: a coach's own to open and change, another's, under its coach's name, to read (§1179). */
 function PlanRow({ plan, readerId, locale, t }: { plan: PlanCard; readerId: string; locale: Locale; t: TrainingWords }) {
   const coach = coachOf(plan);
   const another = coach !== null && coach.id !== readerId;
@@ -60,7 +60,7 @@ function PlanRow({ plan, readerId, locale, t }: { plan: PlanCard; readerId: stri
 
 /**
  * «Antrenor» (§1162), the coaches' own tab, drawn for nobody else (`openCoachZone`): their plans, a new one, the other coaches' to
- * read and copy (§NNN), and the library every coach shares. It works before the privacy notice describes the plans, so the plans are ready on the day it does;
+ * read and copy (§1179), and the library every coach shares. It works before the privacy notice describes the plans, so the plans are ready on the day it does;
  * until then no member sees one and this page says so.
  */
 export default async function CoachPage({ params, searchParams }: Props) {

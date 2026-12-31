@@ -81,7 +81,7 @@ const goalAndTicks = {
       ctx.addIssue({ code: "custom", message: "not a time" });
       return z.NEVER;
     }),
-  /** The road distance the time is for; empty is the whole race (§NNN). */
+  /** The road distance the time is for; empty is the whole race (§1180). */
   goalOver: z.union([z.enum(ROAD_DISTANCE_NAMES), z.literal("")]).optional().default("").transform((value) => value || null),
   goalPace: paceBox,
   /** Which of the two was written last, as the boxes keep them in step; the time, where no script did. */

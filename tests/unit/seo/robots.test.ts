@@ -64,7 +64,7 @@ describe("§549 robots.txt on production", () => {
     "/ro/events/crosul-aniversar/share-image?shape=og",
     "/api/health",
     "/ro/admin",
-    // A runner's page and the picture under its link (§1176, §NNN).
+    // A runner's page and the picture under its link (§1176, §1180).
     "/ro/alergatori/ana-exemplu",
     "/en/runners/ana-exemplu",
     "/ro/runners/ana-exemplu/share-image/0123456789",
@@ -96,7 +96,7 @@ describe("§549 robots.txt on production", () => {
   });
 });
 
-describe("BR-REQ-038-01 (§NNN) a runner's link shows its card", () => {
+describe("BR-REQ-038-01 (§1180) a runner's link shows its card", () => {
   it("whoever asks for a link's title and picture may read a runner's page, and nothing else that is closed; no other crawler may", () => {
     const [everybody, ...named] = [robots().rules].flat();
     expect(named).toHaveLength(1);

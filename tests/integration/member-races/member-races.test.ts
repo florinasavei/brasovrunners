@@ -120,7 +120,7 @@ describe("the members' races (§1162)", () => {
     expect(await listShownRaces(db, "ro", inDays(0), [])).toEqual([]);
   });
 
-  it("a goal is written by its time, by a road distance's or by its pace, and kept as the time over the whole race (§NNN)", async () => {
+  it("a goal is written by its time, by a road distance's or by its pace, and kept as the time over the whole race (§1180)", async () => {
     await approve(true);
     const longer = { name: "Semimaraton Exemplu", km: "21,6" };
     const id = await addRace(db, ana, typed({ ...longer, goalTime: "1:40:00", goalOver: "half", shown: true, goalShown: true }), own);
@@ -139,7 +139,7 @@ describe("the members' races (§1162)", () => {
     expect(await listOwnRaces(db, dan.id, "ro")).toMatchObject([{ metres: 10000, goalSeconds: 3600 }]);
   });
 
-  it("a race ahead in figures: its length and climb, the pace and the time wanted, and the clock along the way (§NNN)", async () => {
+  it("a race ahead in figures: its length and climb, the pace and the time wanted, and the clock along the way (§1180)", async () => {
     await approve(true);
     const described = { ...own, profileDescribed: true };
     const id = await addRace(db, ana, typed({ name: "Semimaraton Exemplu", km: "21,6", elevation: "43", kind: "semimaraton, pe echipe", goalTime: "1:40:00", goalOver: "half", shown: true, goalShown: true }), described);

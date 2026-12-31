@@ -34,7 +34,7 @@ function assertMember(actor: Actor, noticeDescribes: boolean): void {
   if (!noticeDescribes) throw new DomainError("FORBIDDEN", "the privacy notice in force does not describe the members' races");
 }
 
-/** Kept as the time over the whole race (§NNN); it beats «s-o termin»; an unshown race shows no goal. A pace, or a time at a road distance, says nothing of a race with no kilometres. */
+/** Kept as the time over the whole race (§1180); it beats «s-o termin»; an unshown race shows no goal. A pace, or a time at a road distance, says nothing of a race with no kilometres. */
 function goalOf(fields: z.output<typeof clubRaceFieldsSchema>, metres: number | null) {
   const seconds = goalFrom({ time: fields.goalTime, over: fields.goalOver, pace: fields.goalPace, by: fields.goalBy }, metres);
   if (seconds === "km") throw new DomainError("VALIDATION_ERROR", "a goal by pace, or at a road distance, needs the race's kilometres", ["km"]);

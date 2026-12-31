@@ -8,7 +8,7 @@ import type { TrainingWords } from "@/modules/training/workout-words";
 import { softCard } from "@/theme/surfaces";
 import type { DayEntry } from "../entries";
 
-/** The chosen day's steps, unfolded under the week (§NNN; the owner: «și pașii să fie sub săptămână cumva»). Nothing for a day without any. */
+/** The chosen day's steps, unfolded under the week (§1181; the owner: «și pașii să fie sub săptămână cumva»). Nothing for a day without any. */
 export default function MySteps({ entries, locale, t }: { entries: readonly DayEntry[]; locale: Locale; t: TrainingWords }) {
   const written = entries.flatMap(({ id, title, from }) => (from.by === "own" || from.by === "plan" ? [{ id, title, steps: readWorkoutSteps(from.workout.steps) }] : [])).filter(({ steps }) => steps.length > 0);
   if (written.length === 0) return null;

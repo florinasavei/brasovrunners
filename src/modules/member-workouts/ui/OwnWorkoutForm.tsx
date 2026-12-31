@@ -46,7 +46,7 @@ type Props = {
 
 /**
  * The boxes of a workout a member puts in for themselves (§1171): on a page of its own while it is new, in its place on its day once it
- * is there (§NNN). The kilometres and the time are planned or run by what the first question answers. While the privacy notice in force
+ * is there (§1181). The kilometres and the time are planned or run by what the first question answers. While the privacy notice in force
  * does not describe the workouts, one already kept can still be deleted, and nothing else (BR-REQ-053-01).
  */
 export default async function OwnWorkoutForm({ existing, sent = null, day, today, view, described, linkDescribed, locale, t }: Props) {

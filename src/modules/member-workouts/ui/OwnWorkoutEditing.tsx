@@ -9,7 +9,7 @@ import { featuredCard, softCard } from "@/theme/surfaces";
 import type { TrainingView } from "../views";
 import OwnWorkoutForm from "./OwnWorkoutForm";
 
-/** One of their own being changed, its boxes in its card's place on its day, under the ring (§NNN; the owner: «nu pop-up, dar highlight»). */
+/** One of their own being changed, its boxes in its card's place on its day, under the ring (§1181; the owner: «nu pop-up, dar highlight»). */
 export default function OwnWorkoutEditing({ workout, title, today, view, described, linkDescribed, locale, t }: { workout: MemberWorkout; title: string; today: string; view: TrainingView; described: boolean; linkDescribed: boolean; locale: Locale; t: TrainingWords }) {
   return (
     <Card component="section" aria-labelledby="own-workout-editing" variant="outlined" id={`workout-${workout.id}`} sx={{ ...softCard, ...featuredCard, p: { xs: 1.5, sm: 2 }, scrollMarginTop: 72 }} data-testid="own-workout-editing">

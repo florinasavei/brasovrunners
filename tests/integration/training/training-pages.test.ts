@@ -149,7 +149,7 @@ describe("the training pages (§1162)", () => {
     }
   });
 
-  it("another coach reads the plan, a draft too, and copies it: no other press is on it, nobody's name or words, and its workout is not theirs to open (§NNN)", async () => {
+  it("another coach reads the plan, a draft too, and copies it: no other press is on it, nobody's name or words, and its workout is not theirs to open (§1179)", async () => {
     await approve(true);
     await joinPlan(db, member, planId, joining(), now);
     await writeLog(db, member, workoutId, { outcome: "partly", km: "5", effort: "", note: "M-a durut genunchiul." }, now);

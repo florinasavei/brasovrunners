@@ -2001,7 +2001,7 @@ export async function signInAsDevIdentityAction(form: FormData): Promise<void> {
     // Where the provider's sign-in would land (§524): the page the person came from, and a member
     // always the members' zone.
     landing = landingFor(staffUser.role, signInTargetOf(text(form, "to")));
-    // Back to the page whose link they opened (§820, §NNN): its one value is checked against that page's pattern, the path rebuilt here.
+    // Back to the page whose link they opened (§820, §1181): its one value is checked against that page's pattern, the path rebuilt here.
     const back = signInBackOf(text(form, "back"), text(form, "slug"));
     if (back) landing = signInBackHref(back);
   } catch (error) {

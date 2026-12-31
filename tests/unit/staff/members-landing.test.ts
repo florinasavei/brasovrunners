@@ -53,7 +53,7 @@ describe("§1170 where a sign-in that stopped had started", () => {
  * slug by `getPathname`, so nothing typed in the address is ever a redirect target.
  */
 describe("§820 the way back to the volunteers' page", () => {
-  it("knows a day of «Antrenamente» and a workout somebody sent as well, each by its own one value (§NNN)", () => {
+  it("knows a day of «Antrenamente» and a workout somebody sent as well, each by its own one value (§1181)", () => {
     const href = (page: string, value: unknown) => {
       const back = signInBackOf(page, value);
       return back && signInBackHref(back);

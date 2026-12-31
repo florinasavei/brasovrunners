@@ -59,7 +59,7 @@ const atTheDoor = cache(async (address: string) => {
 /** The races on a page, once a request: what is said under its link and its body read the same. */
 const racesOn = cache((personId: string, locale: Locale) => listProfileRaces(getDb(), personId, locale, dayKey(new Date(), CLUB_TIME_ZONE)));
 
-/** Never indexed, whoever may open it (BR-REQ-038-01 criterion 3); its name in the tab only for whoever reads the page, and a card under its link (§NNN) only where anybody may. */
+/** Never indexed, whoever may open it (BR-REQ-038-01 criterion 3); its name in the tab only for whoever reads the page, and a card under its link (§1180) only where anybody may. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, address } = await params;
   const robots = { index: false, follow: false };

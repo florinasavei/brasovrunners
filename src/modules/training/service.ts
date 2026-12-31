@@ -126,7 +126,7 @@ export async function deletePlan<T extends Record<string, unknown>>(db: Db<T>, a
   });
 }
 
-/** «Copiază planul»: the same workouts for the next group, from another Monday, as a draft of this coach's. Any coach's plan may be copied, a draft too (§NNN). */
+/** «Copiază planul»: the same workouts for the next group, from another Monday, as a draft of this coach's. Any coach's plan may be copied, a draft too (§1179). */
 export async function copyPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, startsOn: string, now: Date): Promise<string> {
   assertCoach(actor);
   const from = parseOrThrow(copyFieldsSchema, { startsOn });

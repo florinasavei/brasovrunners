@@ -277,7 +277,7 @@ describe("a member's own workouts (§1171)", () => {
     expect((await db.select().from(memberWorkouts))[0]).toMatchObject({ seconds: 3900 });
   });
 
-  it("a workout of theirs is changed in its place on its day, from the week or its card; nobody else's opens (§NNN)", async () => {
+  it("a workout of theirs is changed in its place on its day, from the week or its card; nobody else's opens (§1181)", async () => {
     await approve(true);
     await planOfAna();
     const { id } = await addOwnWorkout(db, ana, typed({ title: "Tâmpa, seara", state: "ahead" }), kept);
@@ -307,7 +307,7 @@ describe("a member's own workouts (§1171)", () => {
     for (const query of [{ day: monday, edit: other }, { day: addDays(monday, 1), edit: id }, { day: monday, edit: ["a"] }]) expect(await page(query)).not.toContain('data-testid="own-workout-form"');
   });
 
-  it("the chosen day's steps stand unfolded under the week; the weeks either side are a press away (§NNN)", async () => {
+  it("the chosen day's steps stand unfolded under the week; the weeks either side are a press away (§1181)", async () => {
     await approve(true);
     const steps = JSON.stringify([{ type: "step", kind: "warmup", length: { by: "time", seconds: 900 }, pace: null, note: null }, { type: "repeat", times: 2, items: [{ type: "step", kind: "run", length: { by: "time", seconds: 600 }, pace: { from: 275, to: 285 }, note: null }, { type: "step", kind: "walk", length: { by: "time", seconds: 180 }, pace: null, note: null }] }]);
     await addOwnWorkout(db, ana, typed({ title: "2 × 10 min", kind: "tempo", state: "ahead", km: "", time: "", steps }), kept);

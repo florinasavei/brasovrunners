@@ -93,7 +93,7 @@ function lockup(colour: "white" | "blue"): Promise<string | null> {
     ? asDataUrl("lockup-white", () => readFile(path.join(process.cwd(), "src", "theme", "pdf", "logo-white.png")), "image/png")
     : asDataUrl("lockup-blue", () => readFile(path.join(process.cwd(), "public", "brand", "logo.svg")), "image/svg+xml");
 }
-/** The lockup for another picture's ground (a runner's page, §NNN), with its proportion. */
+/** The lockup for another picture's ground (a runner's page, §1180), with its proportion. */
 export async function clubLockup(colour: "white" | "blue"): Promise<{ src: string; ratio: number } | null> {
   const src = await lockup(colour);
   return src ? { src, ratio: LOCKUP_RATIO } : null;

@@ -7,7 +7,7 @@ import type { TrainingWords } from "@/modules/training/workout-words";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 
-/** BR-REQ-060-01, BR-REQ-053-01 (§NNN) — a workout sent to somebody is written whole in its link: nothing is kept for it, and what comes out is read as typed. */
+/** BR-REQ-060-01, BR-REQ-053-01 (§1181) — a workout sent to somebody is written whole in its link: nothing is kept for it, and what comes out is read as typed. */
 const step = (kind: "warmup" | "run" | "walk" | "cooldown", seconds: number, pace: [number, number] | null = null): WorkoutItem => ({ type: "step", kind, length: { by: "time", seconds }, pace: pace && { from: pace[0], to: pace[1] }, note: null });
 const tempo: SentWorkout & { title: string } = {
   day: "2027-01-08",
@@ -20,7 +20,7 @@ const tempo: SentWorkout & { title: string } = {
 const words = (locale: "ro" | "en") => createTranslator({ locale, messages: { ro, en }[locale] as never, namespace: "Training" as never }) as unknown as TrainingWords;
 const packed = (value: unknown) => deflateRawSync(typeof value === "string" ? value : JSON.stringify(value)).toString("base64url");
 
-describe("a workout sent to somebody (§NNN)", () => {
+describe("a workout sent to somebody (§1181)", () => {
   it("comes out of its link as it went in, whatever it leaves out", () => {
     for (const workout of [tempo, { ...tempo, title: null, plannedMetres: null, plannedSeconds: null, steps: [] }]) {
       const code = sentCode(workout);

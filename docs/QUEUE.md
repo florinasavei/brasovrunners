@@ -143,6 +143,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.37` | every coach reads and copies every training plan, drafts too; who is in one and what they write stays with its own coach (§1179) · a runner's link shows whose it is with a picture; a wanted race has its pace, climb and passing times; the sums stand at their year (§1180) · a workout of one's own changed where it stands, its steps under the week, arrows on the phone, and a workout shared whole in its link (§1181) |
 | `BR-V6.36` | a runner's page as a portfolio of races by year, with totals, bests and filters, at an address that is the name alone; «Antrenamente» by month, week or day, workouts sent to Garmin Connect by a press under a sign with their day, Strava's run said on its workout, and a time typed in three boxes (§1178) |
 | `BR-V6.35` | a calendar in «Antrenamente», runs from the watch on their workouts, and the members' zone in the header (§1177) |
 | `BR-V6.34` | a member's own page, with the races they ran, for whom they choose (§1176) |

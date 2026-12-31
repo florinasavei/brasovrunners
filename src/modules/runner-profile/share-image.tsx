@@ -16,7 +16,7 @@ import type { ProfileRace } from "./repository";
 import { latestYear, type ProfileWords, sumWords } from "./words";
 
 /**
- * The picture a runner's page becomes when its link is sent (§NNN; the owner: «gen să fie linkul frumos, să fie util»): whose it is, what
+ * The picture a runner's page becomes when its link is sent (§1180; the owner: «gen să fie linkul frumos, să fie util»): whose it is, what
  * their races come to and the bests they named, beside the pictures of the latest races. The words are drawn as an event's card is
  * (`events/share-image.tsx`); the photographs are laid over them by `sharp`, since Satori reads no WebP and is slow with pictures. A JPEG,
  * so that it is light enough for the messengers that take no heavy one.

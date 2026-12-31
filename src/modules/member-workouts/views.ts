@@ -10,7 +10,7 @@ export const askedView = (value: unknown): TrainingView => TRAINING_VIEWS.find((
 /** The view as the address carries it: the month is the page itself. */
 export const viewQuery = (view: TrainingView): { view?: TrainingView } => (view === "month" ? {} : { view });
 
-/** One of their own with its boxes open in its place on its day (§NNN), the page brought to it. */
+/** One of their own with its boxes open in its place on its day (§1181), the page brought to it. */
 export const editHref = ({ id, day }: { id: string; day: string }, locale: Locale, view: TrainingView = "month"): string =>
   `${getPathname({ locale, href: { pathname: "/members-area/training", query: { ...viewQuery(view), day, edit: id } } })}#workout-${id}`;
 

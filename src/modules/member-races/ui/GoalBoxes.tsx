@@ -35,7 +35,7 @@ function inStep(typed: Typed, race: number | null): Typed {
 }
 
 /**
- * «Ce vreau» (§NNN): the time and the pace a runner aims for, each told by the other and the race's kilometres as they write. An island,
+ * «Ce vreau» (§1180): the time and the pace a runner aims for, each told by the other and the race's kilometres as they write. An island,
  * because the two are one goal: a time changed beside a pace left behind would be two. With no script both are boxes like any other, and the
  * save takes the time. `metres` is a club race's own length; any other's is read from the form's box as it is written.
  */

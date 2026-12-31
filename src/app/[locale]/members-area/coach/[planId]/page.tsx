@@ -46,7 +46,7 @@ const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
 
 /**
  * One of the coach's own plans (§1162): the week's seven days to fill, the group on that week, then the plan's own boxes in folds. Another
- * coach's is the same weeks to read, and to copy (§NNN): nothing in it can be pressed but the copy, and its group stays its coach's.
+ * coach's is the same weeks to read, and to copy (§1179): nothing in it can be pressed but the copy, and its group stays its coach's.
  */
 export default async function CoachPlanPage({ params, searchParams }: Props) {
   const { locale: rawLocale, planId } = await params;

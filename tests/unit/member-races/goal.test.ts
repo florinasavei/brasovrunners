@@ -3,10 +3,10 @@ import { atThatPace, goalAsSaid, goalFrom, metresTyped, passingTimes, ROAD_DISTA
 import { clubRaceFieldsSchema, raceFieldsSchema } from "@/modules/member-races/fields";
 import { resultClock } from "@/modules/member-races/words";
 
-/** BR-REQ-060-01 (§NNN) — what a runner aims for at a race: one figure kept, the time over the whole race, and every other told from it. */
+/** BR-REQ-060-01 (§1180) — what a runner aims for at a race: one figure kept, the time over the whole race, and every other told from it. */
 const LONGER_HALF = 21_600;
 
-describe("a race's goal (§NNN)", () => {
+describe("a race's goal (§1180)", () => {
   it("a half in 1:40 is 4:44 a kilometre, and 1:42:23 over a race of 21.6 km", () => {
     const whole = goalFrom({ time: 6000, over: "half", pace: null, by: "time" }, LONGER_HALF);
     expect(whole).toBe(6143);

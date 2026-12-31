@@ -24,9 +24,9 @@ export type CardsWith = {
   today: string;
   view: TrainingView;
   removeRun: Press;
-  /** The workout of their own whose boxes are open in its place (§NNN). */
+  /** The workout of their own whose boxes are open in its place (§1181). */
   editing: string | null;
-  /** The month alone has the steps unfolded under the week, so its cards do not fold them (§NNN). */
+  /** The month alone has the steps unfolded under the week, so its cards do not fold them (§1181). */
   stepsApart: boolean;
   /** Whether the notice in force describes their own workouts, and a workout's link to Strava (§1176). */
   described: boolean;
@@ -41,7 +41,7 @@ export type CardsWith = {
 
 /**
  * All that one day holds (§1177), the same in the month, the week and the day (§1178): each card with what their watch and Strava say of
- * it, and the one being changed with its boxes in its place (§NNN).
+ * it, and the one being changed with its boxes in its place (§1181).
  */
 export default function DayCards({ day, entries, today, view, removeRun, editing, stepsApart, described, linkDescribed, sending, strava, locale, t }: { day: string; entries: readonly DayEntry[] } & CardsWith) {
   const back = { mine: day, ...viewQuery(view) };

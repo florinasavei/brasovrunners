@@ -73,7 +73,7 @@ type Account = NonNullable<Awaited<ReturnType<typeof getCurrentAccount>>>;
  * The door, asserted by every one of the three tabs' pages and never by the frame around them (§524,
  * BR-REQ-060-01): a layout is not re-run when a member moves between tabs, so each page asks for the
  * account itself. Signed out, the visitor goes to the sign-in in the members' words, which lands
- * back on the zone, or on the page whose link they opened (`back`, §NNN); a deployment with no sign-in at all answers 404; an account that may not open
+ * back on the zone, or on the page whose link they opened (`back`, §1181); a deployment with no sign-in at all answers 404; an account that may not open
  * the zone, 404. While the database is away (§447) the answer is `{ resting }`, a page to return as
  * it is: the zone cannot say who is signed in, so it says that, and keeps the sign-out.
  */
