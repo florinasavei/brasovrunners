@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { todayInBrasov } from "./support/dates";
 import { openFold } from "./support/fold";
 
 /**
@@ -230,7 +231,9 @@ test.describe("BR-REQ-041-01 the event list on a phone", () => {
    * at the height they sit at on the calendar's own month, whichever of the two states that one is in.
    */
   test("holds the filter slot's box in a month with nothing to offer, so the controls do not move", async ({ page }) => {
-    const empty = `${new Date().getFullYear() - 2}-01`;
+    // The club's year, not the machine's: in the last two hours of 31 December a server in UTC is still a year behind, and the calendar
+    // opens two years either way of the club's.
+    const empty = `${Number(todayInBrasov().slice(0, 4)) - 2}-01`;
     // The month's own path, the address every arrow and select now builds; the old `?month=` is only redirected there.
     await page.goto(`/ro/calendar/${empty}`);
     const main = page.locator("#main");
