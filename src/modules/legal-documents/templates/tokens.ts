@@ -31,6 +31,7 @@ import {
   STRAVA_LINK_MERGE_FIELD,
   GARMIN_LINK_MERGE_FIELD,
   RUNNER_PROFILE_MERGE_FIELD,
+  WANTED_RACES_MERGE_FIELD,
   MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -70,7 +71,7 @@ import { memberRacesClause } from "@/modules/member-races/notice-words";
 import { memberWorkoutsClause } from "@/modules/member-workouts/notice-words";
 import { stravaLinkClause } from "@/modules/strava/notice-words";
 import { garminLinkClause } from "@/modules/watch/notice-words";
-import { runnerProfileClause } from "@/modules/runner-profile/notice-words";
+import { runnerProfileClause, wantedRacesClause } from "@/modules/runner-profile/notice-words";
 import { membershipRequestsClause } from "@/modules/membership/notice-words";
 import { trainingPlansClause } from "@/modules/training/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
@@ -399,6 +400,12 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${RUNNER_PROFILE_MERGE_FIELD}}}`,
     messageKey: RUNNER_PROFILE_MERGE_FIELD,
     example: inBoth((locale) => runnerProfileClause(locale)),
+  },
+  // …and for the races still ahead on that page (§NNN): their heading, and the switch for drawing them.
+  {
+    token: `{{${WANTED_RACES_MERGE_FIELD}}}`,
+    messageKey: WANTED_RACES_MERGE_FIELD,
+    example: inBoth((locale) => wantedRacesClause(locale)),
   },
   // …and for a membership request (§1165): the request page's title, and the switch for asking and for the member's own level.
   {

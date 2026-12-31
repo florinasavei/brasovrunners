@@ -4657,6 +4657,7 @@
         "stravaLink": "Privacy notice only: the section name “Your Strava runs”, in quotes. With it in the notice in force, members can link their Strava account; without it the button is not there.",
         "garminLink": "Privacy notice only: the section name “Your Garmin watch”, in quotes. With it in the notice in force, members can link their watch; without it the button is not there.",
         "runnerProfile": "Privacy notice only: the name “My runner profile”, in quotes. With it in the notice in force, members can add results, pictures and Strava links to their races and make themselves a profile.",
+        "wantedRaces": "Privacy notice only: the name “Races I want to run”, in quotes. With it in the notice in force, ticked races are on the profile before they are run too; without it, only after.",
         "membershipRequests": "Privacy notice only: the title of the page “I want to be a member”, in quotes. With it in the notice in force, anyone may ask to become a member and each member sees their level; without it, neither.",
         "volunteers": "Privacy notice only: the form's name “I want to volunteer”, in quotes. With it in the notice in force, an event that takes volunteers shows its form and keeps the offers",
         "volunteerAgreement": "Privacy notice only: the title “Volunteer agreement”, in quotes. Without it in the notice in force, the volunteers' form, the agreement's link and “Signed on paper” are off",
@@ -17710,6 +17711,8 @@
     "goalFinish": "Goal: to finish",
     "seen": "Other members see it",
     "seenWithGoal": "Other members see it, with the goal",
+    "seenOnProfile": "Other members see it, and it is on your profile",
+    "seenOnProfileWithGoal": "Other members see it, and it is on your profile, with the goal",
     "unseen": "Only you see it",
     "form": {
       "clubRace": "This is the club's race: its day and place come from its page. This does not sign you up; you do that on the race's page.",
@@ -17751,7 +17754,7 @@
       "pictureTooMany": "You have too many unsaved pictures. Save the races you put them on.",
       "pictureHelp": "Add only pictures you have the right to show.",
       "shownAny": "Others see it too",
-      "shownAnyHelp": "While it is ahead, members see it, with your name. Once it is past, it is on your profile, seen by whoever you choose. With no tick, only you see it.",
+      "shownAnyHelp": "While it is ahead, members see it, with your name. It is on your profile too, before and after, seen by whoever you choose. With no tick, only you see it.",
       "unsent": "Could not send: there seems to be no signal. What you wrote is still here; press again.",
       "partRace": "The race",
       "partRaceHelp": "Only the name and the day are required.",
@@ -17802,7 +17805,7 @@
   },
   "RunnerProfile": {
     "title": "My runner profile",
-    "intro": "The past races you tick, with times, pictures and links, on a page with your name.",
+    "intro": "The races you tick, run and wanted, with times, pictures and links, on a page with your name.",
     "whoSees": "Who sees it",
     "audience": {
       "anyone": "Public: anyone with the link",
@@ -17824,7 +17827,7 @@
     "change": "Change who sees it",
     "stopped": "An administrator stopped the profile: {reason}. Until they start it again, others do not see it.",
     "empty": "No race yet.",
-    "emptyOwn": "No race yet. Add a past one and tick “Others see it too”.",
+    "emptyOwn": "No race yet. Add one and tick “Others see it too”.",
     "count": "{count, plural, one {# race} other {# races}}",
     "runsWith": "Runs with {short}",
     "bests": "Personal bests",

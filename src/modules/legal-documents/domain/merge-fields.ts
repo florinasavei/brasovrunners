@@ -290,6 +290,13 @@ export const GARMIN_LINK_MERGE_FIELD = "garminLink";
 export const RUNNER_PROFILE_MERGE_FIELD = "runnerProfile";
 
 /**
+ * The privacy notice's marker for the races a member still means to run, on that page (§NNN): «Curse dorite» of the page, quoted, in the
+ * paragraph of `{{runnerProfile}}`, which then says that a ticked race is there before it is run too, and its goal only with a tick of its
+ * own. The same gate: the page draws none of them before the notice in force names both in every language (`describesWantedRaces`).
+ */
+export const WANTED_RACES_MERGE_FIELD = "wantedRaces";
+
+/**
  * The privacy notice's marker for a membership request (§1165): the request page's title, quoted, in section 12 — what somebody
  * who asks to become a member writes, who reads it, that the member sees their own level, and until when. The gate: no request is
  * taken, and no member is shown their level, before the notice in force names it in every language (`describesMembershipRequests`).
@@ -792,6 +799,7 @@ export const MERGE_FIELDS = [
   STRAVA_LINK_MERGE_FIELD,
   GARMIN_LINK_MERGE_FIELD,
   RUNNER_PROFILE_MERGE_FIELD,
+  WANTED_RACES_MERGE_FIELD,
   MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -1096,6 +1104,11 @@ export function describesGarminLink(body: unknown): boolean {
 /** Whether a privacy notice describes a member's own page and their results (§1176): it names `{{runnerProfile}}`. Pure. */
 export function describesRunnerProfile(body: unknown): boolean {
   return mergeFieldsIn(body).has(RUNNER_PROFILE_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes the races still ahead on that page (§NNN): it names `{{wantedRaces}}` beside `{{runnerProfile}}`. Pure. */
+export function describesWantedRaces(body: unknown): boolean {
+  return describesRunnerProfile(body) && mergeFieldsIn(body).has(WANTED_RACES_MERGE_FIELD);
 }
 
 /** Whether a privacy notice describes a membership request (§1165): it names `{{membershipRequests}}`. Pure. */

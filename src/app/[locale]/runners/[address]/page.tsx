@@ -17,16 +17,17 @@ import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import { type Locale, routing } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
-import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
+import { noticeDescribesRunnerProfile, noticeDescribesWantedRaces } from "@/modules/legal-documents/repository";
 import { readProfileOutcome } from "@/modules/runner-profile/outcome";
 import { isPublic, linkHead } from "@/modules/runner-profile/public-page";
-import { findProfile, listProfileRaces, opensFor } from "@/modules/runner-profile/repository";
+import { findProfile, listProfileRaces, listWantedRaces, opensFor } from "@/modules/runner-profile/repository";
 import { STOP_REASON_MAX } from "@/modules/runner-profile/service";
 import { drawAhead } from "@/modules/runner-profile/share-image";
 import ProfileBests from "@/modules/runner-profile/ui/ProfileBests";
 import ProfileHead from "@/modules/runner-profile/ui/ProfileHead";
 import ProfilePortfolio from "@/modules/runner-profile/ui/ProfilePortfolio";
 import ProfileState from "@/modules/runner-profile/ui/ProfileState";
+import ProfileWanted from "@/modules/runner-profile/ui/ProfileWanted";
 import type { ProfileWords } from "@/modules/runner-profile/words";
 import { canManageStaff, canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount, getCurrentStaffUser } from "@/modules/staff-identity/session";
@@ -59,6 +60,12 @@ const atTheDoor = cache(async (address: string) => {
 /** The races on a page, once a request: what is said under its link and its body read the same. */
 const racesOn = cache((personId: string, locale: Locale) => listProfileRaces(getDb(), personId, locale, dayKey(new Date(), CLUB_TIME_ZONE)));
 
+/** …and those its runner still means to run, only while the notice in force says that they are there (§NNN, BR-REQ-053-01). */
+async function wantedOn(personId: string, locale: Locale, ran: Awaited<ReturnType<typeof racesOn>>) {
+  const [db, now] = [getDb(), new Date()];
+  return (await noticeDescribesWantedRaces(db, now)) ? listWantedRaces(db, personId, locale, dayKey(now, CLUB_TIME_ZONE), ran) : [];
+}
+
 /** Never indexed, whoever may open it (BR-REQ-038-01 criterion 3); its name in the tab only for whoever reads the page, and a card under its link (§1180) only where anybody may. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, address } = await params;
@@ -73,8 +80,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * A member's own page (§1176, amended §1178; BR-REQ-038-01, -03): what their races come to, the bests they named, and the portfolio of the
- * races they ticked, by year, each with its picture and what they wrote of it. For whom they chose; anybody else gets the 404 of a page
+ * A member's own page (§1176, amended §1178 and §NNN; BR-REQ-038-01, -03): the bests they named, the races they still mean to run, and the
+ * portfolio of those they ran, by year, each with its picture and what they wrote of it — every one of them ticked. For whom they chose; anybody else gets the 404 of a page
  * that never was (`not-found.tsx`). Its owner reads who sees it now.
  */
 export default async function RunnerPage({ params, searchParams }: Props) {
@@ -87,6 +94,7 @@ export default async function RunnerPage({ params, searchParams }: Props) {
   const page = getPathname({ locale, href: { pathname: "/runners/[address]", params: { address: profile.address } } });
   if (profile.address !== address) permanentRedirect(page);
   const races = await racesOn(profile.staffUserId, locale);
+  const wanted = await wantedOn(profile.staffUserId, locale, races);
   if (isPublic(profile)) drawAhead({ name: profile.name, races }, locale, t);
   const outcome = own || administrator ? readProfileOutcome(query?.profile) : null;
   return (
@@ -108,9 +116,9 @@ export default async function RunnerPage({ params, searchParams }: Props) {
       )}
       {administrator && !own && <Moderation address={address} reason={profile.stoppedReason} locale={locale} t={t} />}
       <ProfileBests races={races} page={page} locale={locale} t={t} />
-      {races.length > 0 ? (
-        <ProfilePortfolio races={races} query={query} address={address} editable={own} locale={locale} />
-      ) : (
+      <ProfileWanted races={wanted} editable={own} locale={locale} t={t} />
+      {races.length > 0 && <ProfilePortfolio races={races} query={query} address={address} editable={own} locale={locale} />}
+      {races.length === 0 && wanted.length === 0 && (
         <Typography color="text.secondary" data-testid="profile-empty">
           {t(own ? "emptyOwn" : "empty")}
         </Typography>

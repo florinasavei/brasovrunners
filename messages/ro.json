@@ -4657,6 +4657,7 @@
         "stravaLink": "Doar în nota de confidențialitate: numele secțiunii „Alergările tale din Strava”, între ghilimele. Cu el în nota în vigoare, membrii își pot lega contul de Strava; fără el, butonul nu apare.",
         "garminLink": "Doar în nota de confidențialitate: numele secțiunii „Ceasul tău Garmin”, între ghilimele. Cu el în nota în vigoare, membrii își pot lega ceasul; fără el, butonul nu apare.",
         "runnerProfile": "Doar în nota de confidențialitate: numele „Profilul meu de alergător”, între ghilimele. Cu el în nota în vigoare, membrii pot pune la curse rezultate, poze și linkuri de Strava și își pot face profil.",
+        "wantedRaces": "Doar în nota de confidențialitate: numele „Curse dorite”, între ghilimele. Cu el în nota în vigoare, cursele bifate apar pe profil și înainte să fie alergate; fără el, doar după.",
         "membershipRequests": "Doar în nota de confidențialitate: titlul paginii „Vreau să fiu membru”, între ghilimele. Cu el în nota în vigoare, oricine poate cere să devină membru și fiecare membru își vede nivelul; fără el, nu.",
         "volunteers": "Doar în nota de confidențialitate: numele formularului „Vreau să fiu voluntar”, între ghilimele. Cu el în nota în vigoare, un eveniment cu voluntari își arată formularul și păstrează ofertele",
         "volunteerAgreement": "Doar în nota de confidențialitate: titlul „Contract de voluntariat”, între ghilimele. Fără el în nota în vigoare, formularul de voluntari, linkul contractului și „Semnat pe hârtie” sunt oprite",
@@ -17710,6 +17711,8 @@
     "goalFinish": "Obiectiv: s-o termin",
     "seen": "O văd ceilalți membri",
     "seenWithGoal": "O văd ceilalți membri, cu obiectivul",
+    "seenOnProfile": "O văd ceilalți membri și apare pe profilul tău",
+    "seenOnProfileWithGoal": "O văd ceilalți membri și apare pe profilul tău, cu obiectivul",
     "unseen": "O vezi doar tu",
     "form": {
       "clubRace": "Cursa e a clubului: data și locul le luăm din pagina ei. Asta nu te înscrie; înscrierea se face pe pagina cursei.",
@@ -17751,7 +17754,7 @@
       "pictureTooMany": "Ai prea multe poze nesalvate. Salvează cursele la care le-ai pus.",
       "pictureHelp": "Pune doar poze pe care ai dreptul să le arăți.",
       "shownAny": "O văd și ceilalți",
-      "shownAnyHelp": "Cât e în față, o văd membrii, cu numele tău. După ce a trecut, apare pe profilul tău, iar acela îl vede cine alegi tu. Fără bifă, o vezi doar tu.",
+      "shownAnyHelp": "Cât e în față, o văd membrii, cu numele tău. Apare și pe profilul tău, înainte și după, iar acela îl vede cine alegi tu. Fără bifă, o vezi doar tu.",
       "unsent": "Nu am putut trimite: pare că nu ai semnal. Ce ai scris a rămas aici; apasă din nou.",
       "partRace": "Cursa",
       "partRaceHelp": "Obligatorii sunt doar numele și ziua.",
@@ -17802,7 +17805,7 @@
   },
   "RunnerProfile": {
     "title": "Profilul meu de alergător",
-    "intro": "Cursele trecute pe care le bifezi, cu timpi, poze și linkuri, pe o pagină cu numele tău.",
+    "intro": "Cursele pe care le bifezi, alergate și dorite, cu timpi, poze și linkuri, pe o pagină cu numele tău.",
     "whoSees": "Cine îl vede",
     "audience": {
       "anyone": "Public: oricine are linkul",
@@ -17824,7 +17827,7 @@
     "change": "Schimbă cine îl vede",
     "stopped": "Un administrator a oprit profilul: {reason}. Până îl repornește, ceilalți nu îl văd.",
     "empty": "Nicio cursă încă.",
-    "emptyOwn": "Nicio cursă încă. Adaugă una trecută și bifează „O văd și ceilalți”.",
+    "emptyOwn": "Nicio cursă încă. Adaugă una și bifează „O văd și ceilalți”.",
     "count": "{count, plural, one {# cursă} few {# curse} other {# de curse}}",
     "runsWith": "Aleargă cu {short}",
     "bests": "Recorduri personale",

@@ -60,10 +60,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§1175): a member's own watch ({{garminLink}}) — a paragraph in section 5, and how long in section 7.
   // And on purpose (§1176): a member's own page ({{runnerProfile}}) — a paragraph in section 5, and how long in section 7; the members'
   // races no longer «never on the public pages», and a workout's link to the run on Strava.
+  // And on purpose (§NNN): that page holds the ticked races still ahead too ({{wantedRaces}}), a goal only by its own tick, in section 5;
+  // the pictures of the members' races are kept at Microsoft, in section 5 and beside its name in section 6.
   PRIVACY_NOTICE: {
-    ro: "3cd8650264db459a6adda9abe807c2f4be99b0e8c2d36468ab67d5a54973c061",
-    en: "7ef88e19ff1f59eddb91675f8bb6cf8c8a32fd0a395c09d9ce406930aebb0665",
-    both: "2de7610af43a55f4830a320bbda92a716921a11b475b8b585064153c82a710a3",
+    ro: "01101cb0b9ff32944b51a5fe2295cd1230306997927647970a1eb3dca5d3ba21",
+    en: "fba33dda52b955081a3daa069946221850cd45dea7540f700e8c4cbbf874df25",
+    both: "d3427b2fe46386cca70039ecf65cfc5bf023cbc6b4531be67510fcbaefac7bfe",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

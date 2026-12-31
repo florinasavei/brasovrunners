@@ -93,8 +93,10 @@ describe("a member's own page (§1176)", () => {
   });
   afterAll(async () => close());
 
-  async function approve(describes: boolean) {
-    const body = (from: LegalDocumentBody) => (describes ? from : (JSON.parse(JSON.stringify(from).replaceAll("{{runnerProfile}}", "")) as LegalDocumentBody));
+  /** The notice in force: whether it describes the page, and whether the races still ahead on it (§NNN). */
+  async function approve(describes: boolean, wanted = describes) {
+    const without = [...(describes ? [] : ["{{runnerProfile}}"]), ...(wanted ? [] : ["{{wantedRaces}}"])];
+    const body = (from: LegalDocumentBody) => JSON.parse(without.reduce((text, marker) => text.replaceAll(marker, ""), JSON.stringify(from))) as LegalDocumentBody;
     const translations = [
       { locale: "ro" as const, title: "C", body: body(privacyNoticeRo) },
       { locale: "en" as const, title: "P", body: body(privacyNoticeEn) },
@@ -346,8 +348,8 @@ describe("a member's own page (§1176)", () => {
     expect(list).toContain(`href="/ro/alergatori/${address}?view=list&amp;kind=trail"`);
   });
 
-  it("shows the ticked races already run, the latest first, with what was written of each — and never a goal, an address or what is not ticked", async () => {
-    await approve(true);
+  it("shows the ticked races already run, the latest first, with what was written of each — and never a goal, an address, what is not ticked or, under a notice that does not say so, a race still ahead", async () => {
+    await approve(true, false);
     const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
     await addRace(db, ana, typed({ ...went, goalTime: "1:40", goalShown: true, link: "https://example.test/cursa" }), own);
     await addRace(db, ana, typed({ name: "Cursa Tainuita", shown: false }), own);
@@ -382,6 +384,44 @@ describe("a member's own page (§1176)", () => {
     expect(english).toContain("1,366 m elevation");
     expect(english).toContain('aria-label="The page of Cursa Exemplu"');
     expect(english).not.toMatch(/Elevație|Ritm|Pagina cursei/);
+  });
+
+  it("the ticked races still ahead stand under «Curse dorite», the nearest first and in figures, with what is wanted of one only by its own tick (§NNN)", async () => {
+    await approve(true);
+    const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
+    await addRace(db, ana, typed({ name: "Cursa Departe", raceOn: inDays(60), km: "10", place: "", goalTime: "0:45", link: "https://example.test/departe" }), own);
+    const near = await addRace(db, ana, typed({ name: "Cursa Aproape", raceOn: inDays(20), kind: "șosea, pe echipe", elevation: "43", goalTime: "1:40", goalShown: true }), own);
+    await addRace(db, ana, typed({ name: "Cursa Tainuita", raceOn: inDays(25), shown: false }), own);
+    await addRace(db, dan, typed({ name: "Cursa lui Dan", raceOn: inDays(10) }), own);
+    const [event] = await db.insert(events).values({ type: "RACE", startsAt: new Date(now.getTime() + 5 * 86_400_000), registrationMode: "NONE", editorialStatus: "PUBLISHED", publishedAt: now, eventStatus: "CANCELLED", locationName: "Sub Tâmpa", distanceMeters: 10_000 }).returning();
+    await db.insert(eventTranslations).values([{ eventId: event.id, locale: "ro", slug: "crosul", title: "Crosul anulat", excerpt: "x" }, { eventId: event.id, locale: "en", slug: "the-cross", title: "The cancelled cross", excerpt: "x" }]);
+    await addRace(db, ana, typed(), { ...own, club: { id: event.id, name: "Crosul anulat", raceOn: inDays(5), place: "Sub Tâmpa", metres: 10_000 } });
+
+    as(null);
+    const wantedOf = (drawn: string) => /<section[^>]*data-testid="profile-wanted"[\s\S]*?<\/section>/.exec(drawn)?.[0] ?? "";
+    const wantedNames = (drawn: string) => [...wantedOf(drawn).matchAll(/<h3[^>]*>([^<]*)</g)].map(([, name]) => name);
+    const drawn = await page(address);
+    expect(wantedNames(drawn)).toEqual(["Cursa Aproape", "Cursa Departe"]);
+    for (const words of ["Curse dorite", "21,1 km", "43 m", "4:44/km", "1:40:00", "șosea, pe echipe", "Poiana Exemplu", " · 10 km", 'href="https://example.test/departe"']) expect(wantedOf(drawn)).toContain(words);
+    expect(drawn).not.toMatch(/45:00|4:30\/km|Tainuita|Cursa lui Dan|Crosul anulat|ana@example\.test/);
+    // Nothing run yet is no empty page, and the pen is its owner's alone.
+    expect(drawn).not.toMatch(/profile-portfolio|profile-empty|Schimbă Cursa Aproape/);
+    as(ana);
+    expect(await page(address)).toContain('aria-label="Schimbă Cursa Aproape"');
+    const zone = await racesPage();
+    expect(zone).toContain("O văd ceilalți membri și apare pe profilul tău, cu obiectivul");
+    expect(zone).toMatch(/O văd ceilalți membri și apare pe profilul tău</);
+
+    // One of today's waits here until its time is written; then it is among the ones run, once.
+    await saveRace(db, ana, near, typed({ name: "Cursa Aproape", raceOn: inDays(0) }), own);
+    as(null);
+    expect(wantedNames(await page(address))).toEqual(["Cursa Aproape", "Cursa Departe"]);
+    await saveRace(db, ana, near, typed({ name: "Cursa Aproape", raceOn: inDays(0), resultTime: "1:39:58" }), own);
+    const run = await page(address);
+    expect(wantedNames(run)).toEqual(["Cursa Departe"]);
+    expect(named(run)).toEqual(["Cursa Aproape"]);
+    state.language = "en";
+    expect(wantedOf(await page(address))).toContain("Races I want to run");
   });
 
   it("a notice that does not describe it: no page for anybody, no boxes, no picture — and what was shown can still be hidden", async () => {

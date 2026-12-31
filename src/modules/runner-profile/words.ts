@@ -16,7 +16,7 @@ export const raceAnchor = (race: Pick<ProfileRace, "id">): string => `race-${rac
 export const raceDate = (race: Pick<ProfileRace, "raceOn">, locale: Locale): string => formatDateInWords(new Date(`${race.raceOn}T12:00:00Z`), { locale, timeZone: "UTC" });
 
 /** The race's own page: here for one of the club's, else where its runner's link leads. */
-export function racePage(race: ProfileRace, locale: Locale): { href: string; away: { target: "_blank"; rel: string } | object } | null {
+export function racePage(race: Pick<ProfileRace, "slug" | "link">, locale: Locale): { href: string; away: { target: "_blank"; rel: string } | object } | null {
   if (race.slug) return { href: getPathname({ locale, href: { pathname: "/events/[slug]", params: { slug: race.slug } } }), away: {} };
   return race.link ? { href: race.link, away: { target: "_blank", rel: "noopener noreferrer nofollow ugc" } } : null;
 }

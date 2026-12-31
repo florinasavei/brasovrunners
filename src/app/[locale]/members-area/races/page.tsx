@@ -155,7 +155,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
         ) : (
           <Box component="ul" sx={{ ...LIST_SX, mb: 1 }}>
             {ahead.map((race) => (
-              <OwnRaceCard key={race.id} race={race} ahead editHref={formAt({ edit: race.id })} locale={locale} t={t} />
+              <OwnRaceCard key={race.id} race={race} ahead onProfile={described} editHref={formAt({ edit: race.id })} locale={locale} t={t} />
             ))}
           </Box>
         )}
@@ -282,6 +282,15 @@ function RaceName({ race, locale }: { race: Pick<OwnRace, "name" | "slug" | "lin
   );
 }
 
+/** Who sees one of their own, in the words of its ticks: a race ahead the zone's people too, one run the profile's readers alone. */
+function seenBy(race: OwnRace, { ahead, onProfile, goal }: { ahead: boolean; onProfile: boolean; goal: boolean }) {
+  if (!race.shown) return "unseen" as const;
+  if (onProfile && !ahead) return "onProfile" as const;
+  const withGoal = race.goalShown && goal;
+  if (onProfile) return withGoal ? ("seenOnProfileWithGoal" as const) : ("seenOnProfile" as const);
+  return withGoal ? ("seenWithGoal" as const) : ("seen" as const);
+}
+
 /** One of their own: a race still `ahead` in figures, with the goal's (§1180); one run, with how it went (§1176). */
 function OwnRaceCard({ race, ahead = false, onProfile = false, editHref, locale, t }: { race: OwnRace & RaceResult; ahead?: boolean; onProfile?: boolean; editHref: FormHref; locale: Locale; t: RaceWords }) {
   const goal = goalWords(race, t);
@@ -304,7 +313,7 @@ function OwnRaceCard({ race, ahead = false, onProfile = false, editHref, locale,
           {race.cancelled && <GlyphChip glyph="cancelled" color="error" label={t("cancelled")} />}
           {goal && (race.goalSeconds === null || facts.length === 0) && <GlyphChip glyph="results" label={goal} />}
           <Typography variant="body2" color="text.secondary">
-            {t(race.shown ? (onProfile ? "onProfile" : race.goalShown && goal ? "seenWithGoal" : "seen") : "unseen")}
+            {t(seenBy(race, { ahead, onProfile, goal: goal !== null }))}
           </Typography>
         </Box>
       </Box>
