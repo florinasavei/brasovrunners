@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { landingFor, signInBackOf, signInTargetOf, stoppedSignInOf } from "@/modules/staff-identity/domain/landing";
+import { landingFor, signInBackHref, signInBackOf, signInTargetOf, stoppedSignInOf } from "@/modules/staff-identity/domain/landing";
 import { isBackofficeRole, STAFF_ROLES } from "@/modules/staff-identity/domain/roles";
 
 /**
@@ -53,6 +53,18 @@ describe("§1170 where a sign-in that stopped had started", () => {
  * slug by `getPathname`, so nothing typed in the address is ever a redirect target.
  */
 describe("§820 the way back to the volunteers' page", () => {
+  it("knows a day of «Antrenamente» and a workout somebody sent as well, each by its own one value (§1181)", () => {
+    const href = (page: string, value: unknown) => {
+      const back = signInBackOf(page, value);
+      return back && signInBackHref(back);
+    };
+    expect(href("volunteers", "crosul")).toEqual({ pathname: "/events/[slug]/volunteers", params: { slug: "crosul" } });
+    expect(href("day", "2027-01-30")).toEqual({ pathname: "/members-area/training", query: { day: "2027-01-30" } });
+    expect(href("workout", "q1ZKUbJSMj_-")).toEqual({ pathname: "/members-area/training/own", query: { w: "q1ZKUbJSMj_-" } });
+    for (const day of ["2027-02-30", "azi", "2027-01-30&edit=1", "", ["2027-01-30"]]) expect(href("day", day), String(day)).toBeNull();
+    for (const code of ["short", "../../admin/x", "a b c d e f g h", "x".repeat(4001), undefined, ["q1ZKUbJSMj"]]) expect(href("workout", code), String(code).slice(0, 20)).toBeNull();
+  });
+
   it("reads one page name and a slug, and nothing else", () => {
     expect(signInBackOf("volunteers", "crosul-de-toamna")).toEqual({ page: "volunteers", slug: "crosul-de-toamna" });
     expect(signInBackOf("volunteers", "cursa-2026")).toEqual({ page: "volunteers", slug: "cursa-2026" });

@@ -4,6 +4,9 @@
  */
 export type RunTimeParts = { hours: string; minutes: string; seconds: string };
 
+export const RUN_TIME_LIMITS = { hours: 24, minutes: 999, seconds: 59 } as const;
+export const RUN_TIME_ROW_SX = { display: "flex", gap: 1, "& > *": { flex: "1 1 0", minWidth: 0, maxWidth: 120 } } as const;
+
 export const runTimeNames = (name: string) => ({ hours: name, minutes: `${name}Minutes`, seconds: `${name}Seconds` }) as const;
 
 /** A kept time back in its boxes: 45 minutes is «45» alone, two hours are «2» and «0». None is three empty boxes. */

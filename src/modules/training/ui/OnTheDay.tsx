@@ -40,9 +40,10 @@ export type PlanMember = { planId: string; coach: { id: string; name: string } |
 /**
  * A plan's workout as somebody reads it: the card, what they wrote, the coach's line back and — `member`, whoever is in the plan —
  * the boxes to write in. `back` is the day chosen on «Antrenamente», and how it was seen, when the press came from there, and brings them
- * back to it; `run` the run their watch sent for it; `told` what Strava and the watch's calendar say of it (§1178).
+ * back to it; `run` the run their watch sent for it; `told` what Strava and the watch's calendar say of it (§1178); `send` the press that
+ * sends it to somebody, and `stepsApart` that the page says its steps elsewhere (§1181).
  */
-export function PlanWorkout({ workout, log, run = null, member, plan, back, told, locale, t }: { workout: TrainingWorkout; log: TrainingLog | undefined; run?: RunTold | null; member: PlanMember | null; plan?: string; back?: Readonly<Record<string, string>>; told?: ReactNode; locale: Locale; t: TrainingWords }) {
+export function PlanWorkout({ workout, log, run = null, member, plan, back, told, send, stepsApart, locale, t }: { workout: TrainingWorkout; log: TrainingLog | undefined; run?: RunTold | null; member: PlanMember | null; plan?: string; back?: Readonly<Record<string, string>>; told?: ReactNode; send?: ReactNode; stepsApart?: boolean; locale: Locale; t: TrainingWords }) {
   const coach = member?.coach ?? null;
   const ran = log ? ranWords(log, locale, t) : null;
   return (
@@ -51,6 +52,7 @@ export function PlanWorkout({ workout, log, run = null, member, plan, back, told
       locale={locale}
       t={t}
       outcome={log?.outcome ?? (run ? "done" : undefined)}
+      stepsApart={stepsApart}
       actions={
         <>
           {member && workout.kind !== "rest" && (
@@ -65,6 +67,7 @@ export function PlanWorkout({ workout, log, run = null, member, plan, back, told
               t={t}
             />
           )}
+          {send}
           {run && <TakeOutRun runId={run.id} takeOut={run.takeOut} back={back} locale={locale} t={t} />}
         </>
       }

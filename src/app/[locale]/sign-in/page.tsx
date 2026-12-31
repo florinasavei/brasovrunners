@@ -16,7 +16,7 @@ import { signIn } from "@/auth";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { DEV_IDENTITIES, isDevStaffSwitcherEnabled } from "@/modules/staff-identity/dev-switcher";
-import { landingFor, signInBackOf, signInTargetOf, stoppedSignInOf, TEAM_AT_MEMBERS_DOOR } from "@/modules/staff-identity/domain/landing";
+import { landingFor, signInBackHref, signInBackOf, signInTargetOf, stoppedSignInOf, TEAM_AT_MEMBERS_DOOR } from "@/modules/staff-identity/domain/landing";
 import { ENTRA_PROVIDER_ID, membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
 import { getCurrentAccount, getCurrentApplicant } from "@/modules/staff-identity/session";
 import { getDb } from "@/db/client";
@@ -70,9 +70,9 @@ export default async function SignInPage({ params, searchParams }: Props) {
     if (stopped) redirect(getPathname({ locale: stopped.locale, href: { pathname: "/sign-in", query: { to: stopped.target, error } } }));
   }
   const target = signInTargetOf(to);
-  // The volunteers' page of an event the visitor came from (§820): a closed way back, never a path from the address.
+  // The page whose link they opened (§820, §1181): a closed way back, never a path from the address.
   const back = signInBackOf(backTo, backSlug);
-  const backHref = back ? ({ pathname: "/events/[slug]/volunteers", params: { slug: back.slug } } as const) : null;
+  const backHref = back ? signInBackHref(back) : null;
 
   // Already signed in: there is nothing to do here, and a sign-in button shown to somebody who
   // is signed in is how a redirect loop starts. A member asks the account, not the staff session

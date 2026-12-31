@@ -9,6 +9,7 @@ import { deleteAssetObjects, getStorage } from "@/modules/media/storage";
 import { canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
+import { goalFrom } from "./domain/goal";
 import { clubRaceFieldsSchema, raceFieldsSchema, raceResultSchema, RACES_PER_PERSON_MAX } from "./fields";
 
 /**
@@ -33,14 +34,16 @@ function assertMember(actor: Actor, noticeDescribes: boolean): void {
   if (!noticeDescribes) throw new DomainError("FORBIDDEN", "the privacy notice in force does not describe the members' races");
 }
 
-/** A time beats «s-o termin»; an unshown race shows no goal. */
-function goalOf(fields: z.output<typeof clubRaceFieldsSchema>) {
-  return { goalSeconds: fields.goalTime, goalFinish: fields.goalTime === null && fields.goalFinish, shown: fields.shown, goalShown: fields.shown && fields.goalShown };
+/** Kept as the time over the whole race (§1180); it beats «s-o termin»; an unshown race shows no goal. A pace, or a time at a road distance, says nothing of a race with no kilometres. */
+function goalOf(fields: z.output<typeof clubRaceFieldsSchema>, metres: number | null) {
+  const seconds = goalFrom({ time: fields.goalTime, over: fields.goalOver, pace: fields.goalPace, by: fields.goalBy }, metres);
+  if (seconds === "km") throw new DomainError("VALIDATION_ERROR", "a goal by pace, or at a road distance, needs the race's kilometres", ["km"]);
+  return { goalSeconds: seconds, goalFinish: seconds === null && fields.goalFinish, shown: fields.shown, goalShown: fields.shown && fields.goalShown };
 }
 
 function raceValues(input: unknown) {
   const fields = parseOrThrow(raceFieldsSchema, input);
-  return { name: fields.name, raceOn: fields.raceOn, place: fields.place, metres: fields.km, link: fields.link, ...goalOf(fields) };
+  return { name: fields.name, raceOn: fields.raceOn, place: fields.place, metres: fields.km, link: fields.link, ...goalOf(fields, fields.km) };
 }
 
 /** How it went (§1176), or nothing to write: what the notice in force does not describe is left as it was. */
@@ -76,7 +79,7 @@ export async function addRace<T extends Record<string, unknown>>(db: Db<T>, acto
   const result = resultOf(input, options);
   await assertOwnPicture(db, actor, result?.pictureAssetId);
   const values = club
-    ? { eventId: club.id, name: club.name, raceOn: club.raceOn, place: club.place, metres: club.metres, link: null, ...goalOf(parseOrThrow(clubRaceFieldsSchema, input)) }
+    ? { eventId: club.id, name: club.name, raceOn: club.raceOn, place: club.place, metres: club.metres, link: null, ...goalOf(parseOrThrow(clubRaceFieldsSchema, input), club.metres) }
     : raceValues(input);
   const { id, gone } = await db.transaction(async (tx) => {
     // The account's row, locked: two presses at once count the same races and neither passes the bound.
@@ -105,10 +108,10 @@ export async function saveRace<T extends Record<string, unknown>>(db: Db<T>, act
   const own = and(eq(memberRaces.id, raceId), eq(memberRaces.staffUserId, actor.id));
   const result = resultOf(input, options);
   const gone = await db.transaction(async (tx) => {
-    const [race] = await tx.select({ eventId: memberRaces.eventId, pictureAssetId: memberRaces.pictureAssetId }).from(memberRaces).where(own).for("update");
+    const [race] = await tx.select({ eventId: memberRaces.eventId, metres: memberRaces.metres, pictureAssetId: memberRaces.pictureAssetId }).from(memberRaces).where(own).for("update");
     if (!race) throw new DomainError("NOT_FOUND", "no such race");
     if (result?.pictureAssetId !== race.pictureAssetId) await assertOwnPicture(tx, actor, result?.pictureAssetId);
-    const values = race.eventId === null ? raceValues(input) : goalOf(parseOrThrow(clubRaceFieldsSchema, input));
+    const values = race.eventId === null ? raceValues(input) : goalOf(parseOrThrow(clubRaceFieldsSchema, input), race.metres);
     await tx.update(memberRaces).set({ ...values, ...result, updatedAt: options.now }).where(own);
     return takenOff(tx, race.pictureAssetId, result?.pictureAssetId);
   });

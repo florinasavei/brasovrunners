@@ -12,6 +12,7 @@ import { memberRaces } from "@/db/schema/member-races";
 import { staffUsers } from "@/db/schema/staff-users";
 import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
+import { isAzureKeyPrefix } from "@/modules/media/ladder";
 import type { StaffRole } from "@/modules/staff-identity/domain/roles";
 import { CLUB_SHORT_NAME } from "@/theme/brand";
 import en from "../../../messages/en.json";
@@ -49,6 +50,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 const { default: RunnerPage, generateMetadata } = await import("@/app/[locale]/runners/[address]/page");
+const { GET: linkPicture } = await import("@/app/[locale]/runners/[address]/share-image/[version]/route");
 const { default: RunnerNotFound } = await import("@/app/[locale]/runners/[address]/not-found");
 const { restartProfileAction, saveProfileAction, stopProfileAction } = await import("@/app/[locale]/runners/actions");
 const { default: RacesPage } = await import("@/app/[locale]/members-area/races/page");
@@ -57,7 +59,7 @@ const { POST } = await import("@/app/api/members/race-picture/route");
 const { addRace, deleteRace, saveRace } = await import("@/modules/member-races/service");
 const { listOwnRaces } = await import("@/modules/member-races/repository");
 const { listMediaAssetsForAdmin, MEMBER_PICTURES_WAITING_MAX, ORPHAN_ASSET_DAYS, sweepOrphanAssets } = await import("@/modules/media/references");
-const { objectKey, readLocalObject } = await import("@/modules/media/storage");
+const { getStorage, objectKey, readLocalObject } = await import("@/modules/media/storage");
 const { opensFor } = await import("@/modules/runner-profile/repository");
 const { moderateProfile, saveProfile } = await import("@/modules/runner-profile/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
@@ -184,7 +186,7 @@ describe("a member's own page (§1176)", () => {
     as(null);
     expect(await page(address)).toContain("Ana Exemplu");
     // Read by anybody with the link, and still in no search engine (BR-REQ-038-01 criterion 3).
-    expect(await headOf(address)).toEqual({ title: "Ana Exemplu", robots: { index: false, follow: false } });
+    expect(await headOf(address)).toMatchObject({ title: "Ana Exemplu", robots: { index: false, follow: false } });
     // What the owner is told and may press is the owner's.
     expect(await page(address, { profile: "saved" })).not.toMatch(/data-testid="profile-(state|outcome|moderation)"|members-area\/races|zona-membri\/curse/);
     expect(await db.select().from(memberProfiles)).toHaveLength(1);
@@ -230,7 +232,7 @@ describe("a member's own page (§1176)", () => {
     await expect(page("dan-exemplu-k3f9t")).rejects.toThrow("NOT_FOUND");
   });
 
-  it("opens with what the races come to and the bests their runner named, each a press away from its race (§1178)", async () => {
+  it("opens with a name and the bests their runner named, each a press away from its race; what the races come to is said at their year (§1180)", async () => {
     await approve(true);
     const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
     await addRace(db, ana, typed({ ...went, name: "Semimaratonul Exemplu", raceOn: "2026-05-10" }), own);
@@ -242,16 +244,66 @@ describe("a member's own page (§1176)", () => {
     as(null);
     const drawn = await page(address);
     const head = drawn.slice(drawn.indexOf('data-testid="profile-head"'), drawn.indexOf('data-testid="profile-bests"'));
-    expect(head).toMatch(new RegExp(`Ana Exemplu[\\s\\S]*Aleargă cu ${CLUB_SHORT_NAME}[\\s\\S]*Curse[\\s\\S]*>4<[\\s\\S]*41,1 km[\\s\\S]*2 h 37 min[\\s\\S]*1\\.381 m`));
+    expect(head).toMatch(new RegExp(`Ana Exemplu[\\s\\S]*Aleargă cu ${CLUB_SHORT_NAME}`));
+    // A sum with no year beside it says nothing of when (the owner, 2026-12-31: «e pe an sau pe ce e?»).
+    expect(head).not.toMatch(/ km| min| m\b/);
     const bests = drawn.slice(drawn.indexOf('data-testid="profile-bests"'), drawn.indexOf('id="year-2026"'));
     expect(bests).toMatch(new RegExp(`href="/ro/alergatori/ana-exemplu#race-${five}"[\\s\\S]*PB la 5 km[\\s\\S]*21:40[\\s\\S]*Crosul Exemplu[\\s\\S]*PB la semimaraton[\\s\\S]*1:52:30`));
     expect(bests).not.toMatch(/23:10|maraton Exemplu|3:40:00/);
     expect(drawn).toContain(`id="race-${five}"`);
-    // A page of several years says what each came to.
-    expect([...drawn.matchAll(/data-testid="profile-year-sum"[^>]*>([^<]*)</g)].map(([, words]) => words)).toEqual(["36,1 km · 2 h 14 min · 1.381 m", "5 km · 23:10 min"]);
+    expect([...drawn.matchAll(/data-testid="profile-year-sum"[^>]*>([^<]*)</g)].map(([, words]) => words)).toEqual(["3 curse · 36,1 km · 2 h 14 min · 1.381 m elevație", "1 cursă · 5 km · 23:10 min"]);
     expect(drawn).not.toContain("Cursa Tainuita");
     // A year is a fold, and the latest stands open.
-    expect(years(drawn)).toEqual([["2026 · 3 curse", true], ["2025 · 1 cursă", false]]);
+    expect(years(drawn)).toEqual([["2026", true], ["2025", false]]);
+  });
+
+  it("its link shows whose it is, their latest year, the bests and a picture, only while anybody may open it (§1180)", async () => {
+    await approve(true);
+    const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
+    const photo = { keyPrefix: "00000000-0000-8000-8000-0000000000aa", width: 1080, height: 1350 };
+    const [asset] = await db.insert(mediaAssets).values({ ...photo, originalFilename: "member-race", byteSize: 1, createdByStaffUserId: ana.id }).returning();
+    await getStorage().put(objectKey(photo.keyPrefix, "web"), await sharp({ create: { width: 1080, height: 1350, channels: 3, background: "#00aa00" } }).webp().toBuffer(), "image/webp");
+    await addRace(db, ana, typed({ ...went, raceOn: "2026-05-10", pictureAssetId: asset.id }), own);
+    await addRace(db, ana, typed({ name: "Crosul Vechi", raceOn: "2025-06-15", km: "5", resultTime: "23:10", elevation: "", personalBest: "PB la 5 km" }), own);
+    await addRace(db, ana, typed({ name: "Cursa Tainuita", raceOn: "2026-07-15", km: "42,2", resultTime: "3:40:00", personalBest: "PB la maraton", shown: false }), own);
+    as(null);
+    const head = await headOf(address);
+    const said = "2026: 1 cursă, 21,1 km, 1 h 53 min, 1.366 m elevație. PB la 5 km: 23:10. PB la semimaraton: 1:52:30";
+    expect(head).toMatchObject({ title: "Ana Exemplu", description: said, robots: { index: false }, openGraph: { title: "Ana Exemplu · Portofoliu de curse", description: said } });
+    const { url, images } = head.openGraph as { url: string; images: { url: string; type: string }[] };
+    expect(new URL(url).pathname).toBe("/ro/alergatori/ana-exemplu");
+    const [, , , , , version] = new URL(images[0].url).pathname.split("/");
+    expect(new URL(images[0].url).pathname).toBe(`/ro/runners/ana-exemplu/share-image/${version}`);
+
+    // The picture is a light JPEG, with the race's own photograph beside the words.
+    const pictureOf = (locale = "ro") => linkPicture(new Request("http://localhost/"), { params: Promise.resolve({ locale, address, version }) });
+    const drawn = await pictureOf();
+    expect([drawn.status, drawn.headers.get("Content-Type")]).toEqual([200, "image/jpeg"]);
+    const bytes = Buffer.from(await drawn.arrayBuffer());
+    expect(bytes.length).toBeLessThan(300_000);
+    expect(await sharp(bytes).metadata()).toMatchObject({ format: "jpeg", width: 1200, height: 630 });
+    const { data } = await sharp(bytes).extract({ left: 900, top: 300, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
+    expect([data[0] < 40, data[1] > 140, data[2] < 40]).toEqual([true, true, true]);
+    expect((await pictureOf("fr")).status).toBe(404);
+    // Another race on the page is another picture, so a messenger that kept the first asks again.
+    await addRace(db, ana, typed({ name: "Cursa de Seară", raceOn: "2026-09-20", km: "10" }), own);
+    const again = (await headOf(address)).openGraph as { images: { url: string }[] };
+    expect(again.images[0].url).not.toBe(images[0].url);
+
+    // The members', its owner's own and a stopped one: a stranger learns nothing, and the picture is not there even for those who read the page.
+    for (const audience of ["members", "nobody"] as const) {
+      await saveProfile(db, ana, audience, { noticeDescribes: true, now });
+      as(null);
+      expect(await headOf(address), audience).toEqual({ robots: { index: false, follow: false } });
+      as(ana);
+      expect(await headOf(address), audience).toEqual({ title: "Ana Exemplu", robots: { index: false, follow: false } });
+      expect((await pictureOf()).status, audience).toBe(404);
+    }
+    await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
+    await moderateProfile(db, admin, ana.id, { reason: "o poză a altcuiva" }, now);
+    as(null);
+    expect(await headOf(address)).toEqual({ robots: { index: false, follow: false } });
+    expect((await pictureOf()).status).toBe(404);
   });
 
   it("the portfolio is narrowed and read as a list from its address, and a race is set beside its last year (§1178)", async () => {
@@ -273,14 +325,14 @@ describe("a member's own page (§1176)", () => {
 
     const trail = await page(address, { kind: "TRAIL" });
     expect(named(trail)).toEqual(["Crosul de Munte", "Tura Exemplu"]);
-    expect(years(trail)).toEqual([["2026 · 2 curse", true]]);
+    expect(years(trail)).toEqual([["2026", true]]);
+    expect(trail).toMatch(/data-testid="profile-year-sum"[^>]*>2 curse · /);
     // Another word in its place, what is left to choose beside it, and the way back: the chip itself, and all of them at once.
     expect(chips(trail)).toEqual(["Trail · 2", "Semimaraton · 2", "Asfalt · 2", "5–10 km · 1", "Peste 21 km · 1", "Șterge filtrele"]);
     expect(trail).toMatch(/aria-label="Scoate filtrul: Trail"/);
-    // Every year with a race left stands open; the head still says what all of them come to.
+    // Every year with a race left stands open.
     const half = await page(address, { distance: "FROM_10_TO_21" });
-    expect(years(half)).toEqual([["2026 · 1 cursă", true], ["2025 · 1 cursă", true]]);
-    expect(half).toMatch(/data-testid="profile-head"[\s\S]*>4</);
+    expect(years(half)).toEqual([["2026", true], ["2025", true]]);
     expect(named(await page(address, { best: "1", view: "list" }))).toEqual(["Semimaratonul Exemplu"]);
     // A word nobody wrote, or a second answer, asks nothing; two that no race answers say so.
     expect(named(await page(address, { kind: "<script>", distance: "constructor" }))).toHaveLength(4);
@@ -314,7 +366,8 @@ describe("a member's own page (§1176)", () => {
     for (const words of ["1:52:30", "24:10", "21,1 km", "1.366 m", "5:20/km", "semimaraton, asfalt", "PB la semimaraton", "Poiana Exemplu", 'href="https://www.strava.com/activities/123456789"', "View on Strava", 'href="https://example.test/cursa"', 'href="/ro/evenimente/crosul"']) expect(drawn).toContain(words);
     expect(drawn).not.toMatch(/1:40|Obiectiv|ana@example\.test|Tainuita|Viitoare|Cursa de Azi|Cursa lui Dan/);
     // One run told in years, and the count is of the ones shown.
-    expect(years(drawn)[0]).toEqual([expect.stringMatching(/^\d{4} · (3 curse|2 curse|1 cursă)$/), true]);
+    expect(years(drawn)[0]).toEqual([expect.stringMatching(/^\d{4}$/), true]);
+    expect(/data-testid="profile-year-sum"[^>]*>([^<]*)</.exec(drawn)?.[1]).toMatch(/^(3 curse|2 curse|1 cursă)( ·|$)/);
 
     // Called off, the club's race was not run; today's own, once it has a time, was.
     await db.update(events).set({ eventStatus: "CANCELLED" }).where(eq(events.id, event.id));
@@ -326,7 +379,7 @@ describe("a member's own page (§1176)", () => {
 
     state.language = "en";
     const english = await page(address);
-    expect(english).toMatch(/Elevation[\s\S]*1,366 m/);
+    expect(english).toContain("1,366 m elevation");
     expect(english).toContain('aria-label="The page of Cursa Exemplu"');
     expect(english).not.toMatch(/Elevație|Ritm|Pagina cursei/);
   });
@@ -475,6 +528,8 @@ describe("a member's own page (§1176)", () => {
     expect(await db.select().from(mediaAssets)).toEqual([]);
     expect((await upload({ "sec-fetch-site": "same-origin" })).status).toBe(201);
     const [one] = await db.select().from(mediaAssets);
+    // Kept on Azure wherever there is a place for it (§1180), which its address says.
+    expect(isAzureKeyPrefix(one.keyPrefix)).toBe(true);
     await db.insert(mediaAssets).values(Array.from({ length: MEMBER_PICTURES_WAITING_MAX - 1 }, (_, index) => ({ ...one, id: undefined, keyPrefix: `waiting-${index}` })));
     expect((await upload()).status).toBe(429);
     as(dan);

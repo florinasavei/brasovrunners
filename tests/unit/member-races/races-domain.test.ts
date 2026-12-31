@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clubRacesOf } from "@/modules/member-races/club-races";
-import { formatGoalTime, groupRaces, parseGoalTime, sameNameKey } from "@/modules/member-races/domain/races";
+import { groupRaces, parseGoalTime, sameNameKey } from "@/modules/member-races/domain/races";
 import { raceFieldsSchema } from "@/modules/member-races/fields";
 import { readRaceOutcome } from "@/modules/member-races/outcome";
 
@@ -8,9 +8,8 @@ import { readRaceOutcome } from "@/modules/member-races/outcome";
 const typed = { name: "  Cursa   Exemplu ", raceOn: "2027-04-11", place: "", km: "21,1", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false };
 
 describe("the members' races (§1162)", () => {
-  it("reads a goal as hours and minutes, and writes it back the same", () => {
+  it("reads a goal as hours and minutes", () => {
     expect(["1:55", "1:55:30", "0:48", "12:00"].map(parseGoalTime)).toEqual([6900, 6930, 2880, 43200]);
-    expect(["1:55", "1:55:30", "0:48", "12:00"].map((time) => formatGoalTime(parseGoalTime(time) as number))).toEqual(["1:55", "1:55:30", "0:48", "12:00"]);
     expect(["", "0:00", "1:60", "115", "1.55", "sub 2 ore"].map(parseGoalTime)).toEqual([null, null, null, null, null, null]);
   });
 

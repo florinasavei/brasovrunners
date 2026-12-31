@@ -35,17 +35,20 @@ export default function CalendarStepLink({
   href,
   label,
   direction,
+  scroll,
   sx,
 }: {
   /** Already localized, already carrying the month and every filter it keeps. */
   href: string;
   label: string;
   direction: "previous" | "next";
+  /** False where the arrow stands under other things, so that the press does not take the reader back to the top. */
+  scroll?: boolean;
   /** Where the arrow is drawn: the period row's pair and the title's pair under «Aspectul nou» show at different widths. A plain object, so it crosses from the server. */
   sx?: SxProps<Theme>;
 }) {
   return (
-    <IconButton component={Link} href={href} prefetch={false} aria-label={label} sx={[{ minHeight: 44, minWidth: 44 }, ...(Array.isArray(sx) ? sx : [sx])]}>
+    <IconButton component={Link} href={href} prefetch={false} scroll={scroll} aria-label={label} sx={[{ minHeight: 44, minWidth: 44 }, ...(Array.isArray(sx) ? sx : [sx])]}>
       <StepGlyph direction={direction} />
       {/* The runner's styles, drawn with the page, so the press adds none (§371). */}
       <RunnerLoaderStyles size={24} color="inherit" />

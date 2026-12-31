@@ -158,6 +158,9 @@ const nextConfig: NextConfig = {
     // The event's share card reads the lockup, the mountains and its fonts at runtime (§609).
     "/[locale]/events/[slug]/share-image": ["./public/brand/logo*.svg", "./src/theme/pdf/*"],
     "/[locale]/events/[slug]/opengraph-image": ["./public/brand/logo*.svg", "./src/theme/pdf/*"],
+    // The picture under a runner's link: the white lockup and the fonts (§1180).
+    "/[locale]/runners/[address]/share-image/[version]": ["./src/theme/pdf/*"],
+    "/[locale]/runners/[address]": ["./src/theme/pdf/*"],
     // `/devs/docs/<name>` reads the repository's Markdown at runtime (`modules/diagnostics/repo-docs.ts`).
     "/[locale]/devs/docs/**": ["./*.md", "./docs/*.md"],
     // `/admin/tasks`'s "Aplicația" / "The app" panel reads `docs/QUEUE.md` the same way (§397).

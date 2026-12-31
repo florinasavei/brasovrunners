@@ -26,7 +26,7 @@ export const trainingPlans = pgTable(
     /** Always a Monday: a workout's `day` counts from it. */
     startsOn: date("starts_on", { mode: "string" }).notNull(),
     weeks: integer("weeks").notNull(),
-    /** Members see it from here; null is a draft, seen by its coach alone. */
+    /** Members see it from here; null is a draft, seen by the coaches alone (§1179). */
     publishedAt: timestamp("published_at", { withTimezone: true }),
     version: integer("version").notNull().default(1),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

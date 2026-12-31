@@ -41,9 +41,9 @@ export function opensFor(profile: Pick<MemberProfile, "staffUserId" | "shownTo" 
   return profile.shownTo === "anyone" || reader.inZone;
 }
 
-export type RacePicture = { webUrl: string; width: number; height: number };
+export type RacePicture = { keyPrefix: string; webUrl: string; width: number; height: number };
 const pictureOf = (row: { keyPrefix: string | null; width: number | null; height: number | null }): RacePicture | null =>
-  row.keyPrefix && row.width && row.height ? { webUrl: getStorage().publicUrl(objectKey(row.keyPrefix, "web")), width: row.width, height: row.height } : null;
+  row.keyPrefix && row.width && row.height ? { keyPrefix: row.keyPrefix, webUrl: getStorage().publicUrl(objectKey(row.keyPrefix, "web")), width: row.width, height: row.height } : null;
 
 export type ProfileRace = Awaited<ReturnType<typeof listProfileRaces>>[number];
 

@@ -11,16 +11,25 @@ import type { TrainingWords } from "@/modules/training/workout-words";
 import { WATCH_DAYS, WATCH_KINDS } from "@/modules/watch/domain/differences";
 import SendToWatch, { type Sending } from "@/modules/watch/ui/SendToWatch";
 import WatchRunOnDay from "@/modules/watch/ui/WatchRunOnDay";
+import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import type { DayEntry } from "../entries";
+import { sendingOf } from "../sent-workout";
 import { type TrainingView, viewQuery } from "../views";
 import OwnWorkoutCard from "./OwnWorkoutCard";
+import OwnWorkoutEditing from "./OwnWorkoutEditing";
+import SendWorkout from "./SendWorkout";
 
 /** What every day's cards are drawn with, whichever view they stand in. */
 export type CardsWith = {
   today: string;
   view: TrainingView;
   removeRun: Press;
-  /** Whether the notice in force describes a workout's link to Strava (§1176). */
+  /** The workout of their own whose boxes are open in its place (§1181). */
+  editing: string | null;
+  /** The month alone has the steps unfolded under the week, so its cards do not fold them (§1181). */
+  stepsApart: boolean;
+  /** Whether the notice in force describes their own workouts, and a workout's link to Strava (§1176). */
+  described: boolean;
   linkDescribed: boolean;
   /** Null while no watch takes workouts. */
   sending: Sending | null;
@@ -30,8 +39,11 @@ export type CardsWith = {
   t: TrainingWords;
 };
 
-/** All that one day holds (§1177), the same in the month, the week and the day (§1178): each card with what their watch and Strava say of it. */
-export default function DayCards({ day, entries, today, view, removeRun, linkDescribed, sending, strava, locale, t }: { day: string; entries: readonly DayEntry[] } & CardsWith) {
+/**
+ * All that one day holds (§1177), the same in the month, the week and the day (§1178): each card with what their watch and Strava say of
+ * it, and the one being changed with its boxes in its place (§1181).
+ */
+export default function DayCards({ day, entries, today, view, removeRun, editing, stepsApart, described, linkDescribed, sending, strava, locale, t }: { day: string; entries: readonly DayEntry[] } & CardsWith) {
   const back = { mine: day, ...viewQuery(view) };
   const tooFar = daysBetween(today, day) >= WATCH_DAYS;
   return (
@@ -40,6 +52,10 @@ export default function DayCards({ day, entries, today, view, removeRun, linkDes
         const { id, from, run } = entry;
         if (from.by === "race") return <RaceOnDay key={id} race={from.race} locale={locale} t={t} />;
         if (from.by === "watch") return <WatchRunOnDay key={id} run={from.run} takeOut={removeRun} back={back} locale={locale} t={t} />;
+        if (from.by === "own" && id === editing) return <OwnWorkoutEditing key={id} workout={from.workout} title={entry.title} today={today} view={view} described={described} linkDescribed={linkDescribed} locale={locale} t={t} />;
+        const { plannedMetres, plannedSeconds, steps } = from.workout;
+        const leaving = entry.kind === "rest" ? null : sendingOf({ day, kind: entry.kind, title: entry.title, plannedMetres, plannedSeconds, steps: readWorkoutSteps(steps) }, locale, t);
+        const send = leaving && <SendWorkout sending={leaving} label={t("send.action")} named={`${t("send.action")}: ${entry.title}`} copiedLabel={t("send.copied")} />;
         const linked = from.by === "own" && from.workout.stravaLink !== null;
         const written = from.by === "own" ? from.workout.metres : from.log?.metres;
         const told = (
@@ -57,7 +73,7 @@ export default function DayCards({ day, entries, today, view, removeRun, linkDes
             )}
           </>
         );
-        if (from.by === "own") return <OwnWorkoutCard key={id} workout={from.workout} run={run} takeOut={removeRun} back={back} told={told} linkDescribed={linkDescribed} locale={locale} t={t} />;
+        if (from.by === "own") return <OwnWorkoutCard key={id} workout={from.workout} run={run} takeOut={removeRun} back={back} told={told} send={send} stepsApart={stepsApart} linkDescribed={linkDescribed} locale={locale} t={t} />;
         return (
           <PlanWorkout
             key={id}
@@ -68,6 +84,8 @@ export default function DayCards({ day, entries, today, view, removeRun, linkDes
             plan={locale === "en" ? from.plan.titleEn : from.plan.titleRo}
             back={back}
             told={told}
+            send={send}
+            stepsApart={stepsApart}
             locale={locale}
             t={t}
           />

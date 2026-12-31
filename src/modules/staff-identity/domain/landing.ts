@@ -1,4 +1,5 @@
 import { type Locale, routing } from "@/i18n/routing";
+import { isDay } from "@/modules/training/domain/week";
 import { isBackofficeRole, type StaffRole } from "./roles";
 
 /**
@@ -41,18 +42,29 @@ export function landingFor(role: StaffRole, target: SignInTarget): "/admin" | "/
 }
 
 /**
- * A closed way back from the sign-in to the volunteers' page of one event (§820; the owner's «Brașov Runners only» volunteers): the
- * page sends a stranger to the members' sign-in with `?back=volunteers&slug=<slug>`, and the person lands on that page, not in the zone.
+ * A closed way back from the sign-in to the page a link led to (§820; the owner's «Brașov Runners only» volunteers): the volunteers' page
+ * of one event sends a stranger to the members' sign-in with `?back=volunteers&slug=<slug>`, and the person lands on that page, not in
+ * the zone. Since §1181 a day of «Antrenamente» (`back=day`, the link in the watch's calendar) and a workout somebody sent
+ * (`back=workout`) are two more.
  *
- * Like `to`, it is read from a query string anybody can type, so it is never a path: only the one page name this knows, and a slug
- * that fits the events' own pattern — the destination is rebuilt from it by `getPathname`, never taken from the address. Anything else
- * is no way back (`null`), and the sign-in lands where it always did.
+ * Like `to`, it is read from a query string anybody can type, so it is never a path: only the page names this knows, each with the one
+ * value it carries (`slug`), in that page's own pattern — the destination is rebuilt from them by `getPathname`, never taken from the
+ * address. Anything else is no way back (`null`), and the sign-in lands where it always did.
  */
-export type SignInBack = { page: "volunteers"; slug: string };
-
-const BACK_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const BACK_PAGES = {
+  volunteers: (value: string) => value.length <= 120 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value),
+  day: isDay,
+  workout: (value: string) => /^[\w-]{8,4000}$/.test(value),
+} as const;
+export type SignInBack = { page: keyof typeof BACK_PAGES; slug: string };
 
 export function signInBackOf(back: unknown, slug: unknown): SignInBack | null {
-  if (back !== "volunteers" || typeof slug !== "string" || slug.length > 120 || !BACK_SLUG.test(slug)) return null;
-  return { page: "volunteers", slug };
+  const page = (Object.keys(BACK_PAGES) as SignInBack["page"][]).find((known) => known === back);
+  return page && typeof slug === "string" && BACK_PAGES[page](slug) ? { page, slug } : null;
+}
+
+/** The way back as a route of the site's own. */
+export function signInBackHref({ page, slug }: SignInBack) {
+  if (page === "volunteers") return { pathname: "/events/[slug]/volunteers", params: { slug } } as const;
+  return page === "day" ? ({ pathname: "/members-area/training", query: { day: slug } } as const) : ({ pathname: "/members-area/training/own", query: { w: slug } } as const);
 }

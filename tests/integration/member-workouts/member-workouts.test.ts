@@ -267,7 +267,7 @@ describe("a member's own workouts (§1171)", () => {
     for (const view of ["year", ["week", "day"]]) expect(await page({ view })).toContain('data-testid="my-calendar"');
 
     // Every way in and out of a card keeps the view.
-    expect(days[0]).toContain(`id=${id}&amp;view=week`);
+    expect(days[0]).toContain(`view=week&amp;day=${monday}&amp;edit=${id}#workout-${id}`);
     expect(week).toMatch(/<input type="hidden" name="view" value="week"/);
     const log = { planId, workoutId, week: 0, outcome: "done", km: "12", effort: "", note: "", mine: monday, view: "week" };
     expect(await sentTo(writeLogAction(formOf(log)))).toBe(`/ro/zona-membri/antrenamente?training=logged&view=week&day=${monday}#workout-${workoutId}`);
@@ -275,6 +275,54 @@ describe("a member's own workouts (§1171)", () => {
     expect((await db.select().from(memberWorkouts))[0]).toMatchObject({ metres: 9000, seconds: 3030 });
     expect(await sentTo(saveOwnWorkoutAction(null, formOf({ workoutId: id, view: "week", ...typed({ title: "Tâmpa, seara", time: "1", timeMinutes: "5", timeSeconds: "" }) })))).toContain(`training=workoutSaved&view=week&day=${monday}`);
     expect((await db.select().from(memberWorkouts))[0]).toMatchObject({ seconds: 3900 });
+  });
+
+  it("a workout of theirs is changed in its place on its day, from the week or its card; nobody else's opens (§1181)", async () => {
+    await approve(true);
+    await planOfAna();
+    const { id } = await addOwnWorkout(db, ana, typed({ title: "Tâmpa, seara", state: "ahead" }), kept);
+    const pen = `/ro/zona-membri/antrenamente?day=${monday}&amp;edit=${id}#workout-${id}`;
+    const closed = await page({ day: monday });
+    const penNamed = new RegExp(`<a[^>]*(?:aria-label="Schimbă: Tâmpa, seara"[^>]*href="${pen.replace("?", "\\?")}"|href="${pen.replace("?", "\\?")}"[^>]*aria-label="Schimbă: Tâmpa, seara")`);
+    expect(section(closed, "my-day")).toMatch(penNamed);
+    expect(section(closed, "my-week")).toMatch(penNamed);
+    // A plan's workout is its coach's to change.
+    expect(section(closed, "my-week")).not.toContain("Schimbă: Alergare lungă");
+    expect(closed).not.toContain('data-testid="own-workout-form"');
+
+    const open = await page({ day: monday, edit: id });
+    const place = section(open, "my-day");
+    expect(place).toMatch(new RegExp(`id="workout-${id}"[^>]*data-testid="own-workout-editing"`));
+    expect(place).toContain('data-testid="own-workout-form"');
+    expect(place).toContain('value="Tâmpa, seara"');
+    expect(place).toContain(`name="workoutId" value="${id}"`);
+    expect(place).toMatch(/Renunță[\s\S]*Șterge antrenamentul/);
+    expect(place).not.toContain('data-testid="training-workout"');
+    // The calendar and the week stay beside it.
+    expect(open).toContain('data-testid="my-calendar"');
+    expect(section(open, "my-week")).toMatch(/aria-current="true"[^>]*>|aria-label="Schimbă: Tâmpa, seara"/);
+    expect((await page({ view: "week", day: monday, edit: id })).match(/data-testid="own-workout-editing"/g)).toHaveLength(1);
+    // Another's id, or one of another day, opens nothing.
+    const { id: other } = await addOwnWorkout(db, dan, typed({ title: "Alergarea lui Dan" }), kept);
+    for (const query of [{ day: monday, edit: other }, { day: addDays(monday, 1), edit: id }, { day: monday, edit: ["a"] }]) expect(await page(query)).not.toContain('data-testid="own-workout-form"');
+  });
+
+  it("the chosen day's steps stand unfolded under the week; the weeks either side are a press away (§1181)", async () => {
+    await approve(true);
+    const steps = JSON.stringify([{ type: "step", kind: "warmup", length: { by: "time", seconds: 900 }, pace: null, note: null }, { type: "repeat", times: 2, items: [{ type: "step", kind: "run", length: { by: "time", seconds: 600 }, pace: { from: 275, to: 285 }, note: null }, { type: "step", kind: "walk", length: { by: "time", seconds: 180 }, pace: null, note: null }] }]);
+    await addOwnWorkout(db, ana, typed({ title: "2 × 10 min", kind: "tempo", state: "ahead", km: "", time: "", steps }), kept);
+    const month = await page({ day: monday });
+    expect(section(month, "my-day")).not.toContain("Pașii");
+    const under = month.split('data-testid="my-week"')[1].split('data-testid="my-steps"')[1]?.split('data-testid="my-record"')[0] ?? "";
+    expect(under).toMatch(/Pașii[\s\S]*2 × 10 min[\s\S]*Încălzire[\s\S]*15 min[\s\S]*2 × \(10 min \+ 3 min mers\)[\s\S]*4:35–4:45\/km/);
+    // By itself a day folds them on its card, as before.
+    expect(await page({ view: "day", day: monday })).toMatch(/data-testid="my-day"[\s\S]*<summary[\s\S]*Pașii/);
+    expect(await page({ day: addDays(monday, 1) })).not.toContain('data-testid="my-steps"');
+    const week = section(month, "my-week");
+    for (const [name, by] of [["Săptămâna dinainte", -7], ["Săptămâna următoare", 7]] as const) {
+      const step = week.match(new RegExp(`<a[^>]*aria-label="${name}"[^>]*>`))?.[0] ?? "";
+      expect(step).toContain(addDays(monday, by) === today ? 'href="/ro/zona-membri/antrenamente"' : `href="/ro/zona-membri/antrenamente?day=${addDays(monday, by)}"`);
+    }
   });
 
   it("a press on the plan's workout from a day comes back to that day", async () => {
