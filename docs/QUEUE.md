@@ -143,6 +143,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.32` | dates typed day first in the members' zone; the phone's tab says «Antrenamente» (§1174) |
 | `BR-V6.31` | «Antrenor» on a Superadministrator's own row (§1173) |
 | `BR-V6.30` | «Alergările tale din Strava»: a member links their own Strava account in the members' zone (§1172) |
 | `BR-V6.29` | «Săptămâna mea» and «Evidența mea»: a member's own workouts and kilometres in the members' zone (§1171) |

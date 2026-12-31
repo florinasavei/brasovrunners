@@ -43,7 +43,7 @@ export const kilometres = (maxMetres: number) =>
       return z.NEVER;
     });
 
-/** A day as its box sends it (`DayField`, §NNN): typed day first, «04.01.2027», or `2027-01-04`. */
+/** A day as its box sends it (`DayField`, §1174): typed day first, «04.01.2027», or `2027-01-04`. */
 export const dayBox = z
   .string()
   .transform(normalizeTypedDate)

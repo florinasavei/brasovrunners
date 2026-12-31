@@ -239,7 +239,7 @@ describe("a member's own workouts (§1171)", () => {
     // Tomorrow's is still to be done, so that is what the first question already answers.
     expect(fresh).toMatch(/<input[^>]*checked=""[^>]*value="ahead"|<input[^>]*value="ahead"[^>]*checked=""/);
     expect(fresh).not.toContain('value="skipped"');
-    // The day is typed day first, whatever the browser speaks (§NNN); one that never was is today.
+    // The day is typed day first, whatever the browser speaks (§1174); one that never was is today.
     expect(await formPage({ day: "2026-02-30" })).toContain(`value="${today.split("-").reverse().join(".")}"`);
 
     const refusedPress = await saveOwnWorkoutAction(null, formOf({ workoutId: "", ...typed({ day: "31.02.2026", km: "8,2", time: "1:5" }) }));

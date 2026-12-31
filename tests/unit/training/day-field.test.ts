@@ -10,7 +10,7 @@ import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 
 /**
- * BR-REQ-041-01 (§NNN) — a day in the members' zone is typed day first. A native date box draws it in the browser's order: 4 January
+ * BR-REQ-041-01 (§1174) — a day in the members' zone is typed day first. A native date box draws it in the browser's order: 4 January
  * was «01/04/2027» in the owner's own browser, the first of April to anybody in Brașov.
  */
 describe("a day in the members' zone", () => {
