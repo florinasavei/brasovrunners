@@ -9,13 +9,13 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
-import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
 import { noticeDescribesMemberWorkouts, noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
-import { formatRunTime, RUN_TIME_PATTERN } from "@/modules/member-workouts/domain/run-time";
 import { OWN_STATES, type OwnState, STRAVA_LINK_MAX } from "@/modules/member-workouts/fields";
+import RunTimeBoxes from "@/modules/member-workouts/ui/RunTimeBoxes";
+import { askedView, dayHref } from "@/modules/member-workouts/views";
 import { findOwnWorkout } from "@/modules/member-workouts/repository";
-import { isDay, mondayOf } from "@/modules/training/domain/week";
+import { isDay } from "@/modules/training/domain/week";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { LOG_NOTE_MAX, WORKOUT_KINDS, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
 import DayField from "@/modules/training/ui/DayField";
@@ -32,7 +32,7 @@ import SubmitButton from "@/shared/ui/SubmitButton";
 import ZoneFrame, { frameParts, openZone } from "../../zone";
 import { deleteOwnWorkoutAction, saveOwnWorkoutAction } from "./actions";
 
-type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Partial<Record<"id" | "day", string | string[]>>> };
+type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Partial<Record<"id" | "day" | "view", string | string[]>>> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
 export const dynamic = "force-dynamic";
@@ -42,8 +42,9 @@ const ROW_SX = { display: "flex", flexWrap: "wrap", gap: 2 } as const;
 
 /**
  * A workout a member puts in for themselves (§1171): `?day=` a new one, `?id=` one of theirs — anybody else's is a 404, as one that
- * never was. One pair of boxes says the kilometres and the time, planned or run by what the first question answers. 404 while the
- * privacy notice in force does not describe them (BR-REQ-053-01), but for one already kept, which can still be deleted.
+ * never was. The kilometres and the time are planned or run by what the first question answers. 404 while the privacy notice in force does
+ * not describe them (BR-REQ-053-01), but for one already kept, which can still be deleted. `?view=` is how the calendar was looked at, and
+ * will be again (§1178).
  */
 export default async function OwnWorkoutPage({ params, searchParams }: Props) {
   const opened = await openZone((await params).locale);
@@ -56,6 +57,7 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
   const [described, linkDescribed, existing] = await Promise.all([noticeDescribesMemberWorkouts(db, now), noticeDescribesRunnerProfile(db, now), typeof query.id === "string" && isUuid(query.id) ? findOwnWorkout(db, account.id, query.id) : undefined]);
   if (query.id !== undefined ? !existing : !described) notFound();
   const day = existing?.day ?? (typeof query.day === "string" && isDay(query.day) ? query.day : today);
+  const view = askedView(query.view);
   const [t, tZone, parts] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now)]);
   const state: OwnState = existing ? (existing.outcome ?? "ahead") : day > today ? "ahead" : "done";
   const planned = state === "ahead";
@@ -71,7 +73,7 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
   const errors = { VALIDATION_ERROR: t("outcome.wrong"), CONFLICT: t("outcome.tooMany"), NOT_FOUND: t("outcome.gone"), FORBIDDEN: t("outcome.gone") };
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="training" parts={parts}>
-      <MuiLink href={getPathname({ locale, href: { pathname: "/members-area/training", query: { week: mondayOf(day) } } })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
+      <MuiLink href={dayHref(day, today, locale, view)} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
         {t("mine.back")}
       </MuiLink>
       <Typography variant="h2" sx={{ fontSize: "1.375rem", mb: 1 }}>
@@ -81,6 +83,7 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
         <KeptForm key={existing?.id ?? "new"} action={saveOwnWorkoutAction} messages={{ errors, fields: words.fields, fieldsIntro: words.fieldsIntro, fieldError: words.fieldError, unsent: t("mine.unsent") }} data-testid="own-workout-form">
           <input type="hidden" name="uiLocale" value={locale} />
           <input type="hidden" name="workoutId" value={existing?.id ?? ""} />
+          <input type="hidden" name="view" value={view} />
           {/* What is still ahead did not feel like anything yet: the box waits for a workout that was run. */}
           <Box sx={{ display: "grid", gap: 2, mb: 2, maxWidth: 640, "&:has([name='state'][value='ahead']:checked) .when-run": { display: "none" } }}>
             <Box role="radiogroup" aria-label={t("mine.state")} sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
@@ -104,8 +107,9 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
             </Box>
             <Box sx={ROW_SX}>
               <RecallField name="km" label={t("workout.plannedKm")} defaultValue={kmAsTyped(metres, locale)} slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7, pattern: "[0-9]{1,3}([.,][0-9]{1,3})?" } }} sx={{ flex: "1 1 160px" }} />
-              <RecallField name="time" label={t("mine.time")} helperText={t("mine.timeHelp")} defaultValue={seconds ? formatRunTime(seconds) : ""} slotProps={{ htmlInput: { maxLength: 8, pattern: RUN_TIME_PATTERN, title: t("mine.timeHelp") } }} sx={{ flex: "1 1 160px" }} />
             </Box>
+            {/* The seconds are for a run that was run: nobody plans them. */}
+            <RunTimeBoxes name="time" legend={t("mine.time")} words={{ hours: t("time.hours"), minutes: t("time.minutes"), seconds: t("time.seconds") }} total={seconds} secondsClass="when-run" />
             <RecallField className="when-run" select name="effort" label={t("log.effort")} defaultValue={existing?.effort ? String(existing.effort) : ""} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}>
               <option value="">{t("log.effortNone")}</option>
               {(["1", "2", "3", "4", "5"] as const).map((effort) => (
@@ -142,6 +146,7 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
           <Box component="form" action={deleteOwnWorkoutAction} sx={{ display: "grid", gap: 1 }}>
             <input type="hidden" name="uiLocale" value={locale} />
             <input type="hidden" name="workoutId" value={existing.id} />
+            <input type="hidden" name="view" value={view} />
             <Typography variant="body2">{t("mine.deleteBody")}</Typography>
             <Box>
               <SubmitButton label={t("mine.deleteYes")} pendingLabel={t("saving")} variant="outlined" color="error" size="medium">

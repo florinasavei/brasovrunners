@@ -3,7 +3,7 @@ import SaveIcon from "@mui/icons-material/Save";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { formatRunTime, RUN_TIME_PATTERN } from "@/modules/member-workouts/domain/run-time";
+import RunTimeBoxes from "@/modules/member-workouts/ui/RunTimeBoxes";
 import type { Locale } from "@/i18n/routing";
 import { FOLD_GLYPH_SX, PILL_FOLD_SX } from "@/shared/ui/disclosure";
 import RadioField from "@/shared/ui/RadioField";
@@ -79,17 +79,6 @@ export default function LogForm({
             slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7, pattern: "[0-9]{1,3}([.,][0-9]{1,3})?" } }}
             sx={{ width: 130 }}
           />
-          {start?.seconds !== undefined && (
-            <TextField
-              name="time"
-              id={`time-${workoutId}`}
-              size="small"
-              label={t("mine.time")}
-              defaultValue={start.seconds === null ? "" : formatRunTime(start.seconds)}
-              slotProps={{ htmlInput: { maxLength: 8, pattern: RUN_TIME_PATTERN, title: t("mine.timeHelp") } }}
-              sx={{ width: 150 }}
-            />
-          )}
           <TextField
             select
             name="effort"
@@ -108,6 +97,7 @@ export default function LogForm({
             ))}
           </TextField>
         </Box>
+        {start?.seconds !== undefined && <RunTimeBoxes name="time" legend={t("mine.time")} words={{ hours: t("time.hours"), minutes: t("time.minutes"), seconds: t("time.seconds") }} total={start.seconds} scope={workoutId} />}
         {start?.stravaLink !== undefined && (
           <TextField
             type="text"

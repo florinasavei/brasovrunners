@@ -8,6 +8,7 @@ import Link from "next/link";
 import { intlLocale } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import CalendarStepLink from "@/modules/events/ui/CalendarStepLink";
 import { addDays, daysBetween, isDay, mondayOf } from "@/modules/training/domain/week";
 import KindMark from "@/modules/training/ui/KindMark";
 import { dayName, weekDates } from "@/modules/training/ui/WeekNav";
@@ -17,27 +18,31 @@ import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import { softCard } from "@/theme/surfaces";
 import { sumOfDays } from "../domain/week-sum";
 import type { DayEntry } from "../entries";
-import { dayHref } from "./MyCalendar";
+import { dayHref, type TrainingView, viewQuery } from "../views";
+import DayCards, { type CardsWith } from "./DayCards";
 
-/**
- * «Săptămâna mea» (§1171, amended §1177): the chosen day's week in seven lines — what each day holds, how it went, and the kilometres of
- * the week as a bar filling up. A line opens its day under the calendar; an empty one ahead takes a workout with one press.
- */
-export default function MyWeek({ chosen, today, entries, watch, mayAdd, locale, t }: { chosen: string; today: string; entries: readonly DayEntry[]; watch: readonly WatchRunRow[]; mayAdd: boolean; locale: Locale; t: TrainingWords }) {
-  const monday = mondayOf(chosen);
-  const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
+type WeekOf = { chosen: string; today: string; entries: readonly DayEntry[]; watch: readonly WatchRunRow[]; mayAdd: boolean; locale: Locale; t: TrainingWords };
+
+const daysOf = (chosen: string) => Array.from({ length: 7 }, (_, index) => addDays(mondayOf(chosen), index));
+
+/** Its name and its dates — with the weeks either side when it is looked at by itself — and its kilometres as a bar filling up. */
+function WeekHead({ chosen, today, entries, watch, steps = false, locale, t }: Omit<WeekOf, "mayAdd"> & { steps?: boolean }) {
+  const days = daysOf(chosen);
   const { done, planned } = sumOfDays(days, entries.flatMap(({ sum }) => (sum ? [sum] : [])), watch.map(({ day, metres }) => ({ day, metres: metres ?? 0 })));
   const total = doneOfPlanned(done, planned, locale, t);
-  const weekday = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", weekday: "short" });
   return (
-    <Card component="section" aria-labelledby="my-week" variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 } }} data-testid="my-week">
-      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: 2 }}>
+    <>
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: steps ? "center" : "baseline", justifyContent: "space-between", columnGap: 2 }}>
         <Typography id="my-week" variant="h2" sx={{ fontSize: "1.125rem", fontWeight: 700 }}>
           {t("mine.title")}
         </Typography>
-        <Typography variant="body2" color="text.secondary" data-testid="my-week-dates">
-          {weekDates(monday, 0, locale)}
-        </Typography>
+        <Box sx={{ display: "flex", alignItems: "center" }}>
+          {steps && <CalendarStepLink href={dayHref(addDays(chosen, -7), today, locale, "week")} label={t("weekBefore")} direction="previous" />}
+          <Typography variant="body2" color="text.secondary" data-testid="my-week-dates">
+            {weekDates(days[0], 0, locale)}
+          </Typography>
+          {steps && <CalendarStepLink href={dayHref(addDays(chosen, 7), today, locale, "week")} label={t("weekAfter")} direction="next" />}
+        </Box>
       </Box>
       {total && (
         <Box sx={{ mt: 1 }}>
@@ -51,8 +56,61 @@ export default function MyWeek({ chosen, today, entries, watch, mayAdd, locale, 
           )}
         </Box>
       )}
+    </>
+  );
+}
+
+/** The way to put a workout on a day, where the day has room for the sign alone. */
+function AddOn({ day, view, locale, t }: { day: string; view: TrainingView; locale: Locale; t: TrainingWords }) {
+  return (
+    <Link href={getPathname({ locale, href: { pathname: "/members-area/training/own", query: { day, ...viewQuery(view) } } })} prefetch={false} aria-label={t("addOn", { day: dayName(day, locale, "inline") })} data-add="">
+      <AddIcon fontSize="small" aria-hidden="true" />
+    </Link>
+  );
+}
+
+/** The week looked at by itself (§1178): its seven days one under the other, each with all it holds, as the day chosen in the month has. */
+export function MyWeekDays({ chosen, entries, watch, mayAdd, ...cards }: Pick<WeekOf, "chosen" | "entries" | "watch" | "mayAdd"> & CardsWith) {
+  const { today, view, locale, t } = cards;
+  return (
+    <Box component="section" aria-labelledby="my-week" sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.5 }} data-testid="my-week">
+      <Card variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 } }}>
+        <WeekHead chosen={chosen} today={today} entries={entries} watch={watch} steps locale={locale} t={t} />
+      </Card>
+      {daysOf(chosen).map((day) => {
+        const ofDay = entries.filter((entry) => entry.day === day);
+        return (
+          <Box key={day} data-testid="my-week-day" data-today={day === today || undefined}>
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 44, gap: 1, "& > a": { display: "grid", placeItems: "center", minWidth: 44, minHeight: 44, color: "primary.main" } }}>
+              <Typography variant="h3" sx={{ fontSize: "1rem", fontWeight: day === today || ofDay.length > 0 ? 700 : 400, color: day === today ? "primary.main" : ofDay.length > 0 ? "text.primary" : "text.secondary" }}>
+                {day === today ? t("today", { day: dayName(day, locale, "inline") }) : dayName(day, locale)}
+              </Typography>
+              {mayAdd && <AddOn day={day} view={view} locale={locale} t={t} />}
+            </Box>
+            {ofDay.length > 0 && <DayCards day={day} entries={ofDay} {...cards} />}
+          </Box>
+        );
+      })}
+      {mayAdd && (
+        <Typography variant="caption" color="text.secondary">
+          {t("mine.onlyYou")}
+        </Typography>
+      )}
+    </Box>
+  );
+}
+
+/**
+ * «Săptămâna mea» (§1171, amended §1177), beside the month: the chosen day's week in seven lines — what each day holds, how it went, and the kilometres of
+ * the week as a bar filling up. A line opens its day under the calendar; an empty one ahead takes a workout with one press.
+ */
+export default function MyWeek({ chosen, today, entries, watch, mayAdd, locale, t }: WeekOf) {
+  const weekday = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", weekday: "short" });
+  return (
+    <Card component="section" aria-labelledby="my-week" variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 } }} data-testid="my-week">
+      <WeekHead chosen={chosen} today={today} entries={entries} watch={watch} locale={locale} t={t} />
       <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0, mt: 1, mx: -1 }}>
-        {days.map((day) => {
+        {daysOf(chosen).map((day) => {
           const ofDay = entries.filter((entry) => entry.day === day);
           const name = day === today ? t("today", { day: dayName(day, locale, "inline") }) : dayName(day, locale);
           return (
@@ -76,11 +134,7 @@ export default function MyWeek({ chosen, today, entries, watch, mayAdd, locale, 
                 )}
                 {(ofDay.length > 0 || !mayAdd || day < today) && <ChevronRightIcon aria-hidden="true" sx={{ color: "text.disabled", fontSize: 20 }} />}
               </Link>
-              {mayAdd && ofDay.length === 0 && day >= today && (
-                <Link href={getPathname({ locale, href: { pathname: "/members-area/training/own", query: { day } } })} prefetch={false} aria-label={t("addOn", { day: dayName(day, locale, "inline") })} data-add="">
-                  <AddIcon fontSize="small" aria-hidden="true" />
-                </Link>
-              )}
+              {mayAdd && ofDay.length === 0 && day >= today && <AddOn day={day} view="month" locale={locale} t={t} />}
             </Box>
           );
         })}

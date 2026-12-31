@@ -360,10 +360,10 @@ describe("§887 the club's short mark, card example, safety form, slug, bucket a
         "Llms.club",
         // who sees a member's page (§1176): the choice, what it is now, and the answer to a visitor signed out
         "RunnerProfile.audience.members",
-        "RunnerProfile.membersOnly",
+        "RunnerProfile.notHereHelp",
+        // «Aleargă cu BVR», under the name on a member's page (§1178)
+        "RunnerProfile.runsWith",
         "RunnerProfile.now.members",
-        // «[BVR]» before every workout sent to a watch (§1177), said on its card
-        "Training.watch.sync",
       ].sort(),
     );
     expect(asking("idExample")).toEqual(

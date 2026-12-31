@@ -10,23 +10,21 @@ import { AskUs, LINK_SX, LinkCard, LinkFacts, type Press, UnlinkFold, type Words
 import CheckboxField from "@/shared/ui/CheckboxField";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
-import { CLUB_SHORT_NAME } from "@/theme/brand";
+import { workoutSign } from "../domain/sign";
 import type { WatchLink } from "../service";
-
-/** The person's own calendar on the maker's site; it asks them to sign in there if they are not. */
-const CALENDAR_THERE = "https://connect.garmin.com/app/calendar";
+import { CALENDAR_THERE } from "./SendToWatch";
 
 /**
  * «Ceasul tău Garmin» (§1175): the way to link one's own watch — what comes from it, what goes to it, how it ends, and the conditions
  * they agree to first — then what its calendar has of theirs. The runs themselves stand on their days (`WatchRunOnDay`) and in «Evidența
  * mea». Nothing here waits for the maker: the page reads only what the site keeps.
  */
-export default function MyWatch({ found, mayLink, link, unlink, locale, t }: { found: WatchLink; mayLink: boolean; link: Press; unlink: Press } & Words) {
+export default function MyWatch({ found, mayLink, link, unlink, today, locale, t }: { found: WatchLink; mayLink: boolean; link: Press; unlink: Press; today: string } & Words) {
   if (found.state === "none" && !mayLink) return null;
   return (
     <LinkCard of="watch" t={t}>
       {found.state === "linked" ? (
-        <Standing found={found} t={t} />
+        <Standing found={found} today={today} t={t} />
       ) : (
         <>
           {found.state === "lapsed" && (
@@ -73,11 +71,12 @@ function Offer({ link, locale, t }: { link: Press } & Words) {
 }
 
 /** What the watch's calendar has of theirs, and which of the two boxes they left unticked on the maker's page. */
-function Standing({ found, t }: { found: Extract<WatchLink, { state: "linked" }>; t: Words["t"] }) {
-  const { grants, ahead, onTheWay } = found;
+function Standing({ found, today, t }: { found: Extract<WatchLink, { state: "linked" }>; today: string; t: Words["t"] }) {
+  const { grants } = found;
+  const [ahead, onTheWay] = [found.there.length, found.onTheWay.length];
   const lines = grants.workouts
     ? [
-        ...(ahead > 0 ? [t("watch.ahead", { count: ahead }), t("watch.sync", { short: CLUB_SHORT_NAME })] : []),
+        ...(ahead > 0 ? [t("watch.ahead", { count: ahead }), t("watch.sync", { sign: workoutSign(today) })] : []),
         ...(onTheWay > 0 ? [t("watch.onTheWay", { count: onTheWay })] : []),
         ...(ahead + onTheWay === 0 ? [t("watch.nothing")] : []),
       ]

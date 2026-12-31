@@ -9,6 +9,7 @@ import { noticeDescribesMemberRaces, noticeDescribesRunnerProfile } from "@/modu
 import { clubRacesOf } from "@/modules/member-races/club-races";
 import { RACE_OUTCOME_ANCHOR, type RaceOutcome } from "@/modules/member-races/outcome";
 import { addRace, deleteRace, saveRace } from "@/modules/member-races/service";
+import { typedRunTime } from "@/modules/member-workouts/run-time-boxes";
 import { canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
@@ -57,7 +58,7 @@ export async function saveRaceAction(_previous: FormOutcome | null, form: FormDa
     goalFinish: form.get("goalFinish") === "on",
     shown: form.get("shown") === "on",
     goalShown: form.get("goalShown") === "on",
-    resultTime: text(form, "resultTime"),
+    resultTime: typedRunTime(form, "resultTime"),
     elevation: text(form, "elevation"),
     kind: text(form, "kind"),
     pace: text(form, "pace"),

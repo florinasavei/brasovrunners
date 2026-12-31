@@ -1,0 +1,78 @@
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import { Suspense } from "react";
+import type { Locale } from "@/i18n/routing";
+import type { Press } from "@/modules/member-connections/ui/LinkCard";
+import StravaOnDay, { type StravaDays } from "@/modules/strava/ui/StravaOnDay";
+import { daysBetween } from "@/modules/training/domain/week";
+import { coachOf } from "@/modules/training/repository";
+import { PlanWorkout, RaceOnDay } from "@/modules/training/ui/OnTheDay";
+import type { TrainingWords } from "@/modules/training/workout-words";
+import { WATCH_DAYS, WATCH_KINDS } from "@/modules/watch/domain/differences";
+import SendToWatch, { type Sending } from "@/modules/watch/ui/SendToWatch";
+import WatchRunOnDay from "@/modules/watch/ui/WatchRunOnDay";
+import type { DayEntry } from "../entries";
+import { type TrainingView, viewQuery } from "../views";
+import OwnWorkoutCard from "./OwnWorkoutCard";
+
+/** What every day's cards are drawn with, whichever view they stand in. */
+export type CardsWith = {
+  today: string;
+  view: TrainingView;
+  removeRun: Press;
+  /** Whether the notice in force describes a workout's link to Strava (§1176). */
+  linkDescribed: boolean;
+  /** Null while no watch takes workouts. */
+  sending: Sending | null;
+  /** Null while no Strava account is linked. */
+  strava: StravaDays | null;
+  locale: Locale;
+  t: TrainingWords;
+};
+
+/** All that one day holds (§1177), the same in the month, the week and the day (§1178): each card with what their watch and Strava say of it. */
+export default function DayCards({ day, entries, today, view, removeRun, linkDescribed, sending, strava, locale, t }: { day: string; entries: readonly DayEntry[] } & CardsWith) {
+  const back = { mine: day, ...viewQuery(view) };
+  const tooFar = daysBetween(today, day) >= WATCH_DAYS;
+  return (
+    <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.5 }}>
+      {entries.map((entry) => {
+        const { id, from, run } = entry;
+        if (from.by === "race") return <RaceOnDay key={id} race={from.race} locale={locale} t={t} />;
+        if (from.by === "watch") return <WatchRunOnDay key={id} run={from.run} takeOut={removeRun} back={back} locale={locale} t={t} />;
+        const linked = from.by === "own" && from.workout.stravaLink !== null;
+        const written = from.by === "own" ? from.workout.metres : from.log?.metres;
+        const told = (
+          <>
+            {strava && day <= today && !linked && entry.state !== "skipped" && (
+              <Suspense fallback={null}>
+                <StravaOnDay strava={strava} workoutId={id} told={run !== null || Boolean(written)} locale={locale} t={t} />
+              </Suspense>
+            )}
+            {sending && !tooFar && <SendToWatch source={`${from.by}:${id}`} sending={sending} back={back} locale={locale} t={t} />}
+            {sending && tooFar && entry.state === "ahead" && WATCH_KINDS.some((kind) => kind === entry.kind) && (
+              <Typography variant="body2" color="text.secondary">
+                {t("watch.soon", { count: WATCH_DAYS })}
+              </Typography>
+            )}
+          </>
+        );
+        if (from.by === "own") return <OwnWorkoutCard key={id} workout={from.workout} run={run} takeOut={removeRun} back={back} told={told} linkDescribed={linkDescribed} locale={locale} t={t} />;
+        return (
+          <PlanWorkout
+            key={id}
+            workout={from.workout}
+            log={from.log}
+            run={run && { ...run, takeOut: removeRun }}
+            member={{ planId: from.plan.id, coach: coachOf(from.plan) }}
+            plan={locale === "en" ? from.plan.titleEn : from.plan.titleRo}
+            back={back}
+            told={told}
+            locale={locale}
+            t={t}
+          />
+        );
+      })}
+    </Box>
+  );
+}

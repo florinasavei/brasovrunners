@@ -8,16 +8,13 @@ import type { Database } from "@/db/types";
 import { catalogueOf } from "@/i18n/catalogue";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { addDays } from "@/modules/training/domain/week";
-import { type DueWorkout, WATCH_DAYS, type WorkoutThere } from "./domain/differences";
+import { type DueWorkout, WATCH_DAYS, WATCH_KINDS, type WorkoutThere } from "./domain/differences";
 import { signed } from "./signed";
 
 /** The watch link's reads (§1175): every one names whose they are, and there is none for a coach or for the team. */
 type Db<T extends Record<string, unknown>> = Database<T>;
 
 export const watchLinkOf = (personId: string) => and(eq(memberConnections.staffUserId, personId), eq(memberConnections.provider, "garmin"));
-
-/** What a watch leads somebody through: a run. Strength is not one, a rest is nothing, and a race is run by its own plan. */
-const RUNNING = ["easy", "intervals", "tempo", "long"] as const;
 
 /**
  * Each of these people's running workouts from today on, as far as the watch is told: their own, and those of the plans they are in now —
@@ -33,7 +30,7 @@ export async function listDueWorkouts<T extends Record<string, unknown>>(db: Db<
       .select({ workout: memberWorkouts, locale: staffUsers.preferredLocale })
       .from(memberWorkouts)
       .innerJoin(staffUsers, eq(staffUsers.id, memberWorkouts.staffUserId))
-      .where(and(inArray(memberWorkouts.staffUserId, [...personIds]), between(memberWorkouts.day, today, until), inArray(memberWorkouts.kind, [...RUNNING])))
+      .where(and(inArray(memberWorkouts.staffUserId, [...personIds]), between(memberWorkouts.day, today, until), inArray(memberWorkouts.kind, [...WATCH_KINDS])))
       .orderBy(asc(memberWorkouts.day), asc(memberWorkouts.id)),
     db
       .select({ personId: trainingEnrolments.staffUserId, workout: trainingWorkouts, day: planDay, locale: staffUsers.preferredLocale, outcome: trainingLogs.outcome })
@@ -42,7 +39,7 @@ export async function listDueWorkouts<T extends Record<string, unknown>>(db: Db<
       .innerJoin(trainingPlans, eq(trainingPlans.id, trainingEnrolments.planId))
       .innerJoin(trainingWorkouts, eq(trainingWorkouts.planId, trainingPlans.id))
       .leftJoin(trainingLogs, and(eq(trainingLogs.workoutId, trainingWorkouts.id), eq(trainingLogs.staffUserId, trainingEnrolments.staffUserId)))
-      .where(and(inArray(trainingEnrolments.staffUserId, [...personIds]), isNull(trainingEnrolments.leftAt), between(planDay, today, until), inArray(trainingWorkouts.kind, [...RUNNING])))
+      .where(and(inArray(trainingEnrolments.staffUserId, [...personIds]), isNull(trainingEnrolments.leftAt), between(planDay, today, until), inArray(trainingWorkouts.kind, [...WATCH_KINDS])))
       .orderBy(asc(planDay), asc(trainingWorkouts.id)),
   ]);
   const byPerson = new Map<string, DueWorkout[]>(personIds.map((id) => [id, []]));

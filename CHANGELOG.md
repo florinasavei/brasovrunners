@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.36-2026-12-31
+
+- **A runner's page as a portfolio of races, at an address that is a name** — «Profilul meu de alergător» opens with how many races, the kilometres, the time and the elevation, then the personal bests named on the races; the races stand by year, as pictures that open large in place or as a list, narrowed by kind, distance or best, each with its date, its page and its time in an earlier year; the address is the name alone, the old link leads to it, and a page that is not for its reader answers as one that does not exist. «Antrenamente» opens by month, week or day; each coming workout says whether it is in Garmin Connect and is sent there by a press, named with the club's short name, its day and its distance; the run comes back to its own workout by that sign, Strava's run of the day is said on the card, and a time is typed in three boxes, hours, minutes and seconds. §1178.
 ## BR-V6.35-2026-12-31
 
 - **A calendar in «Antrenamente», and the members' zone in the header** — the month with every workout, race and run on its day, the chosen day under it and the week in seven lines; a run the watch sends says by itself how that day's workout went; what goes to Garmin Connect begins with the club's short name in brackets and holds a link back to its day; whoever is signed in has «Zona membrilor» in the site's header, on every page. §1177.

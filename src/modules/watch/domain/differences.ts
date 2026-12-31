@@ -3,6 +3,8 @@ import type { WatchWorkout } from "../adapter";
 
 /** How far ahead workouts go to the watch's calendar: today and the thirteen days after it. */
 export const WATCH_DAYS = 14;
+/** What a watch leads somebody through: a run. Strength is not one, a rest is nothing, and a race is run by its own plan. */
+export const WATCH_KINDS = ["easy", "intervals", "tempo", "long"] as const;
 
 /** A workout of theirs on one of those days. Not `open`: they wrote how it went, so whatever the watch says of it stays. */
 export type DueWorkout = { source: string; open: boolean; workout: WatchWorkout };
