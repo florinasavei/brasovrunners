@@ -120,6 +120,48 @@ describe("the members' races (§1162)", () => {
     expect(await listShownRaces(db, "ro", inDays(0), [])).toEqual([]);
   });
 
+  it("a goal is written by its time, by a road distance's or by its pace, and kept as the time over the whole race (§NNN)", async () => {
+    await approve(true);
+    const longer = { name: "Semimaraton Exemplu", km: "21,6" };
+    const id = await addRace(db, ana, typed({ ...longer, goalTime: "1:40:00", goalOver: "half", shown: true, goalShown: true }), own);
+    expect(await listOwnRaces(db, ana.id, "ro")).toMatchObject([{ metres: 21600, goalSeconds: 6143 }]);
+    await saveRace(db, ana, id, typed({ ...longer, goalTime: "1:40:00", goalPace: "4:30", goalBy: "pace", shown: true, goalShown: true }), own);
+    expect(await listOwnRaces(db, ana.id, "ro")).toMatchObject([{ goalSeconds: 5832 }]);
+    // Of a race with no kilometres a pace says nothing: the box that is missing is the one named.
+    for (const goal of [{ goalPace: "4:44" }, { goalTime: "1:40:00", goalOver: "half" }]) await expect(addRace(db, ana, typed({ km: "", ...goal }), own)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["km"] });
+
+    // A race of the club's is as long as its event says, whatever is typed.
+    const race = await clubRace();
+    const club = { id: race.id, name: "Crosul clubului", raceOn: inDays(30), place: null, metres: 10000 };
+    const joined = await addRace(db, dan, typed({ goalPace: "5:00" }), { ...own, club });
+    expect(await listOwnRaces(db, dan.id, "ro")).toMatchObject([{ goalSeconds: 3000 }]);
+    await saveRace(db, dan, joined, typed({ km: "99", goalPace: "6:00" }), own);
+    expect(await listOwnRaces(db, dan.id, "ro")).toMatchObject([{ metres: 10000, goalSeconds: 3600 }]);
+  });
+
+  it("a race ahead in figures: its length and climb, the pace and the time wanted, and the clock along the way (§NNN)", async () => {
+    await approve(true);
+    const described = { ...own, profileDescribed: true };
+    const id = await addRace(db, ana, typed({ name: "Semimaraton Exemplu", km: "21,6", elevation: "43", kind: "semimaraton, pe echipe", goalTime: "1:40:00", goalOver: "half", shown: true, goalShown: true }), described);
+    const drawn = await page();
+    const card = drawn.slice(drawn.indexOf('data-testid="own-race"'), drawn.indexOf('data-testid="races-profile"'));
+    for (const said of ["Distanță", "21,6 km", "Elevație", "43 m", "Ritm dorit", "4:44/km", "Timp dorit", "1:42:23", "1:40:00 la semimaraton", "semimaraton, pe echipe", "Timpi de trecere", "Sosire, 21,6 km"]) expect(card, said).toContain(said);
+    // The others read the goal as its runner said it.
+    expect(drawn).toContain("Ana Exemplu · Obiectiv: 1:40:00 la semimaraton · 4:44/km");
+    // Its form gives it back the same way, with the pace beside it; how it went waits in a fold.
+    const form = await page({ edit: id });
+    expect(form).toMatch(/name="goalTime"[^>]*value="1"|value="1"[^>]*name="goalTime"/);
+    expect(form).toMatch(/<option value="half" selected/);
+    expect(form).toMatch(/name="goalPace"[^>]*value="4:44"|value="4:44"[^>]*name="goalPace"/);
+    expect(form).toContain("Adică 1:42:23 pe toată cursa (21,6 km), la 4:44/km.");
+    expect(form).toMatch(/<details[^>]*data-testid="race-result"/);
+    expect(form).toMatch(/<section[^>]*data-testid="race-wanted"/);
+    // Of a race already run it is the other way round.
+    const ran = await page({ past: "1" });
+    expect(ran).toMatch(/<section[^>]*data-testid="race-result"/);
+    expect(ran).toMatch(/<details[^>]*data-testid="race-wanted"/);
+  });
+
   it("nobody changes or deletes somebody else's race, and an account's deletion takes its own", async () => {
     const id = await addRace(db, ana, typed({ shown: true }), own);
     await expect(saveRace(db, dan, id, typed({ name: "Alta" }), own)).rejects.toMatchObject({ code: "NOT_FOUND" });

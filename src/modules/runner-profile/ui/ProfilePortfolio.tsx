@@ -8,6 +8,7 @@ import ChipLink from "@/shared/ui/ChipLink";
 import { FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import { filterQuery, narrowed, NO_RACE_FILTER, type RaceChoice, type RaceFilter, raceChoices, readRaceFilter } from "../domain/filter";
 import type { ProfileRace } from "../repository";
+import { yearOf } from "../words";
 import ProfileYear from "./ProfileYear";
 
 const ROW_SX = { display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 0.5 } as const;
@@ -34,7 +35,7 @@ export default async function ProfilePortfolio({ races, query, address, editable
   ];
 
   const shown = narrowed(races, filter);
-  const years = [...new Set(shown.map((race) => race.raceOn.slice(0, 4)))];
+  const years = [...new Set(shown.map(yearOf))];
   const narrowing = Object.keys(filterQuery(filter)).length > 0;
   return (
     <section aria-labelledby="profile-races" data-testid="profile-portfolio">
@@ -60,7 +61,7 @@ export default async function ProfilePortfolio({ races, query, address, editable
         </Typography>
       )}
       {years.map((year, index) => (
-        <ProfileYear key={year} year={year} races={shown.filter((race) => race.raceOn.startsWith(year))} all={races} open={index === 0 || narrowing} sum={years.length > 1 || narrowing} first={index === 0} list={list} editable={editable} locale={locale} t={t} />
+        <ProfileYear key={year} year={year} races={shown.filter((race) => yearOf(race) === year)} all={races} open={index === 0 || narrowing} first={index === 0} list={list} editable={editable} locale={locale} t={t} />
       ))}
     </section>
   );

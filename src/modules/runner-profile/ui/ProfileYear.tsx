@@ -7,28 +7,25 @@ import type { Locale } from "@/i18n/routing";
 import { resultClock } from "@/modules/member-races/words";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import type { ProfileRace } from "../repository";
-import { beforeWords, type ProfileWords, raceDate, raceFacts, racePage } from "../words";
-import { sumFacts } from "./ProfileHead";
+import { beforeWords, type ProfileWords, raceDate, raceFacts, racePage, sumWords } from "../words";
 import ProfileRaceCard, { Best } from "./ProfileRaceCard";
 
-type Props = { year: string; races: readonly ProfileRace[]; all: readonly ProfileRace[]; open: boolean; sum: boolean; first: boolean; list: boolean; editable: boolean; locale: Locale; t: ProfileWords };
+type Props = { year: string; races: readonly ProfileRace[]; all: readonly ProfileRace[]; open: boolean; first: boolean; list: boolean; editable: boolean; locale: Locale; t: ProfileWords };
 
 /** One year of the portfolio (§1176, amended §NNN): how many races and what they came to, opened to its pictures or to its lines. `all` is the whole page's, where a race finds its last year. */
-export default function ProfileYear({ year, races, all, open, sum, first, list, editable, locale, t }: Props) {
+export default function ProfileYear({ year, races, all, open, first, list, editable, locale, t }: Props) {
   const named = { "aria-labelledby": `year-${year}` };
   return (
     <Box component="details" open={open} sx={{ ...DISCLOSURE_SX, "&:not(:first-of-type)": { borderTop: 1, borderColor: "divider" } }} data-testid="profile-year">
       <Box component="summary">
         <CalendarMonthIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
         <Box sx={{ minWidth: 0 }}>
-          <Typography id={`year-${year}`} component="h3" sx={{ fontSize: "1.125rem", fontWeight: 700 }}>
-            {`${year} · ${t("count", { count: races.length })}`}
+          <Typography id={`year-${year}`} component="h3" sx={{ fontSize: "1.375rem", fontWeight: 700, lineHeight: 1.3 }}>
+            {year}
           </Typography>
-          {sum && (
-            <Typography variant="body2" color="text.secondary" data-testid="profile-year-sum">
-              {sumFacts(races, locale, t).map(({ value }) => value).join(" · ")}
-            </Typography>
-          )}
+          <Typography component="p" sx={{ overflowWrap: "anywhere" }} data-testid="profile-year-sum">
+            {sumWords(races, locale, t).join(" · ")}
+          </Typography>
         </Box>
       </Box>
       {list ? (

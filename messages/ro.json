@@ -17690,12 +17690,12 @@
   },
   "Races": {
     "title": "Curse",
-    "mine": "Cursele mele",
-    "empty": "Nu ai trecut nicio cursă.",
+    "mine": "Curse dorite",
+    "empty": "Nu ai trecut nicio cursă dorită.",
     "add": "Adaugă o cursă",
     "changing": "Schimbă: {race}",
     "joining": "Merg și eu: {race}",
-    "past": "Curse trecute ({count})",
+    "past": "Curse alergate ({count})",
     "club": "Cursele clubului",
     "whoGoes": "Cine mai merge",
     "whoGoesEmpty": "Încă nimeni. Bifează la o cursă de-a ta că o văd ceilalți și apare aici.",
@@ -17715,13 +17715,12 @@
       "clubRace": "Cursa e a clubului: data și locul le luăm din pagina ei. Asta nu te înscrie; înscrierea se face pe pagina cursei.",
       "name": "Numele cursei",
       "day": "Ziua",
-      "place": "Locul (opțional)",
-      "km": "Kilometri (opțional)",
+      "place": "Locul",
+      "km": "Kilometri",
       "kmHelp": "Un număr, de exemplu 21,1",
-      "link": "Linkul paginii cursei (opțional)",
+      "link": "Linkul paginii cursei",
       "linkHelp": "O adresă care începe cu https://",
-      "goalTime": "Timpul dorit (opțional)",
-      "goalTimeHelp": "Ore:minute, de exemplu 1:55 sau 0:48",
+      "goalTime": "Timp dorit",
       "goalFinish": "Vreau doar s-o termin",
       "shown": "Ceilalți membri văd că merg la cursa asta",
       "goalShown": "Văd și obiectivul meu",
@@ -17753,7 +17752,18 @@
       "pictureHelp": "Pune doar poze pe care ai dreptul să le arăți.",
       "shownAny": "O văd și ceilalți",
       "shownAnyHelp": "Cât e în față, o văd membrii, cu numele tău. După ce a trecut, apare pe profilul tău, iar acela îl vede cine alegi tu. Fără bifă, o vezi doar tu.",
-      "unsent": "Nu am putut trimite: pare că nu ai semnal. Ce ai scris a rămas aici; apasă din nou."
+      "unsent": "Nu am putut trimite: pare că nu ai semnal. Ce ai scris a rămas aici; apasă din nou.",
+      "partRace": "Cursa",
+      "partRaceHelp": "Obligatorii sunt doar numele și ziua.",
+      "partGoal": "Ce vreau",
+      "partGoalHelp": "Scrii timpul sau ritmul; celălalt iese din kilometri.",
+      "partSeen": "Cine o vede",
+      "goalOver": "Timpul e pentru",
+      "goalWhole": "toată cursa",
+      "goalPace": "Ritm dorit (min/km)",
+      "goalIs": "Adică {time} pe toată cursa ({km}), la {pace}.",
+      "goalNeedsKm": "Scrie și kilometrii cursei, ca să iasă timpul.",
+      "paceShape": "Minute și secunde pe kilometru, de exemplu 5:20"
     },
     "outcome": {
       "saved": "Am salvat cursa.",
@@ -17763,7 +17773,32 @@
       "gone": "Cursa asta nu mai e aici."
     },
     "onProfile": "Apare pe profilul tău",
-    "elevation": "elevație {metres}"
+    "elevation": "elevație {metres}",
+    "at": {
+      "km5": "{time} la 5 km",
+      "km10": "{time} la 10 km",
+      "half": "{time} la semimaraton",
+      "marathon": "{time} la maraton"
+    },
+    "road": {
+      "km5": "5 km",
+      "km10": "10 km",
+      "half": "semimaraton",
+      "marathon": "maraton"
+    },
+    "fact": {
+      "distance": "Distanță",
+      "elevation": "Elevație",
+      "pace": "Ritm dorit",
+      "time": "Timp dorit"
+    },
+    "passing": {
+      "title": "Timpi de trecere",
+      "even": "La ritm egal, {pace}.",
+      "half": "Semimaraton",
+      "marathon": "Maraton",
+      "finish": "Sosire, {km}"
+    }
   },
   "RunnerProfile": {
     "title": "Profilul meu de alergător",
@@ -17792,10 +17827,9 @@
     "emptyOwn": "Nicio cursă încă. Adaugă una trecută și bifează „O văd și ceilalți”.",
     "count": "{count, plural, one {# cursă} few {# curse} other {# de curse}}",
     "runsWith": "Aleargă cu {short}",
-    "races": "Curse",
     "bests": "Recorduri personale",
     "portfolio": "Portofoliu de curse",
-    "pictures": "Poze",
+    "pictures": "Carduri",
     "list": "Listă",
     "filters": "Filtrele curselor",
     "withBest": "Cu record",
@@ -17805,8 +17839,6 @@
     "beforeFaster": "În {year}: {time}. Acum cu {by} mai repede.",
     "beforeSlower": "În {year}: {time}. Acum cu {by} mai încet.",
     "time": "Timp",
-    "distance": "Distanță",
-    "elevation": "Elevație",
     "racePage": "Pagina cursei",
     "racePageNamed": "Pagina cursei {race}",
     "pictureAlt": "Poza de la {race}",

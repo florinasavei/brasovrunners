@@ -24,6 +24,7 @@ import { RACE_OUTCOME_ANCHOR, readRaceOutcome } from "@/modules/member-races/out
 import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { listOwnRaces, listShownRaces, type OwnRace, type RaceResult } from "@/modules/member-races/repository";
 import RaceForm, { type RaceStart } from "@/modules/member-races/ui/RaceForm";
+import RaceGoal, { wantedFacts } from "@/modules/member-races/ui/RaceGoal";
 import { goalWords, kilometreWords, metreWords, paceOf, type RaceWords, resultClock } from "@/modules/member-races/words";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { findOwnProfile, findRacePicture } from "@/modules/runner-profile/repository";
@@ -127,7 +128,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
         {editing ? <EditIcon aria-hidden="true" sx={FOLD_GLYPH_SX} /> : <AddIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />}
         {start ? t(editing ? "changing" : "joining", { race: start.name }) : t("add")}
       </Typography>
-      <RaceForm start={start} raceId={editing?.id} eventId={eventId} result={described ? { picture: editing ? picture : null, open: ran } : null} locale={locale} t={t} />
+      <RaceForm start={start} raceId={editing?.id} eventId={eventId} metres={(editing ?? picked)?.metres ?? null} ran={ran} result={described ? { picture: editing ? picture : null } : null} locale={locale} t={t} />
       {editing && (
         <Box component="form" action={deleteRaceAction} sx={{ mt: 1 }}>
           <input type="hidden" name="uiLocale" value={locale} />
@@ -154,7 +155,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
         ) : (
           <Box component="ul" sx={{ ...LIST_SX, mb: 1 }}>
             {ahead.map((race) => (
-              <OwnRaceCard key={race.id} race={race} editHref={formAt({ edit: race.id })} locale={locale} t={t} />
+              <OwnRaceCard key={race.id} race={race} ahead editHref={formAt({ edit: race.id })} locale={locale} t={t} />
             ))}
           </Box>
         )}
@@ -281,25 +282,27 @@ function RaceName({ race, locale }: { race: Pick<OwnRace, "name" | "slug" | "lin
   );
 }
 
-function OwnRaceCard({ race, onProfile = false, editHref, locale, t }: { race: OwnRace & Partial<RaceResult>; onProfile?: boolean; editHref: FormHref; locale: Locale; t: RaceWords }) {
+/** One of their own: a race still `ahead` in figures, with the goal's (§NNN); one run, with how it went (§1176). */
+function OwnRaceCard({ race, ahead = false, onProfile = false, editHref, locale, t }: { race: OwnRace & RaceResult; ahead?: boolean; onProfile?: boolean; editHref: FormHref; locale: Locale; t: RaceWords }) {
   const goal = goalWords(race, t);
-  // How it went, once it is run and written (§1176).
-  const result = [race.resultSeconds && resultClock(race.resultSeconds), race.kind, race.elevationMetres !== null && race.elevationMetres !== undefined && t("elevation", { metres: metreWords(race.elevationMetres, locale) }), race.paceSeconds && paceOf(race.paceSeconds)].filter(Boolean).join(" · ");
+  const facts = ahead ? wantedFacts(race, locale, t) : [];
+  const result = [race.resultSeconds && resultClock(race.resultSeconds), race.kind, race.elevationMetres !== null && facts.length === 0 && t("elevation", { metres: metreWords(race.elevationMetres, locale) }), race.paceSeconds && paceOf(race.paceSeconds)].filter(Boolean).join(" · ");
   return (
-    <Card component="li" variant="outlined" sx={ROW_SX} data-testid="own-race">
+    <Card component="li" variant="outlined" sx={facts.length > 0 ? { ...ROW_SX, alignItems: "flex-start" } : ROW_SX} data-testid="own-race">
       <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
         <RaceName race={race} locale={locale} />
-        <Facts race={race} locale={locale} />
+        <Facts race={facts.length > 0 ? { ...race, metres: null } : race} locale={locale} />
         {result && (
           <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }} data-testid="race-ran">
             {result}
           </Typography>
         )}
         {race.stravaLink && <ViewOnStrava href={race.stravaLink} of={race.name} />}
+        {facts.length > 0 && <RaceGoal race={race} facts={facts} locale={locale} t={t} />}
         <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, mt: 0.5 }}>
           {race.personalBest && <GlyphChip glyph="tier:medal" color="success" label={race.personalBest} />}
           {race.cancelled && <GlyphChip glyph="cancelled" color="error" label={t("cancelled")} />}
-          {goal && <GlyphChip glyph="results" label={goal} />}
+          {goal && (race.goalSeconds === null || facts.length === 0) && <GlyphChip glyph="results" label={goal} />}
           <Typography variant="body2" color="text.secondary">
             {t(race.shown ? (onProfile ? "onProfile" : race.goalShown && goal ? "seenWithGoal" : "seen") : "unseen")}
           </Typography>

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { runTimeBox, stravaLinkBox } from "@/modules/member-workouts/fields";
 import { parsePace } from "@/modules/training/domain/workout";
 import { dayBox } from "@/modules/training/fields";
+import { metresTyped, ROAD_DISTANCE_NAMES } from "./domain/goal";
 import { parseGoalTime } from "./domain/races";
 
 /** What a member types for a race (§1162). The page's boxes ask the same of the browser; this is what decides. */
@@ -34,6 +35,19 @@ function isSafeLink(value: string): boolean {
   }
 }
 
+/** A pace typed as minutes and seconds a kilometre; empty is null. */
+const paceBox = z
+  .string()
+  .optional()
+  .default("")
+  .transform((value, ctx) => {
+    if (value.trim() === "") return null;
+    const seconds = parsePace(value);
+    if (seconds !== null) return seconds;
+    ctx.addIssue({ code: "custom", message: "not a pace" });
+    return z.NEVER;
+  });
+
 /** How it went (§1176): read beside the other boxes, kept only while the notice in force describes it. */
 export const raceResultSchema = z.object({
   resultTime: runTimeBox,
@@ -49,17 +63,7 @@ export const raceResultSchema = z.object({
       return z.NEVER;
     }),
   kind: optional(RACE_KIND_MAX),
-  pace: z
-    .string()
-    .optional()
-    .default("")
-    .transform((value, ctx) => {
-      if (value.trim() === "") return null;
-      const seconds = parsePace(value);
-      if (seconds !== null) return seconds;
-      ctx.addIssue({ code: "custom", message: "not a pace" });
-      return z.NEVER;
-    }),
+  pace: paceBox,
   personalBest: optional(RACE_BEST_MAX),
   stravaLink: stravaLinkBox,
   pictureAssetId: z.union([z.uuid(), z.literal("")]).optional().default("").transform((value) => value || null),
@@ -77,6 +81,11 @@ const goalAndTicks = {
       ctx.addIssue({ code: "custom", message: "not a time" });
       return z.NEVER;
     }),
+  /** The road distance the time is for; empty is the whole race (§NNN). */
+  goalOver: z.union([z.enum(ROAD_DISTANCE_NAMES), z.literal("")]).optional().default("").transform((value) => value || null),
+  goalPace: paceBox,
+  /** Which of the two was written last, as the boxes keep them in step; the time, where no script did. */
+  goalBy: z.enum(["time", "pace"]).optional().catch("time").default("time"),
   goalFinish: z.boolean(),
   shown: z.boolean(),
   goalShown: z.boolean(),
@@ -95,10 +104,9 @@ export const raceFieldsSchema = z.object({
     .optional()
     .default("")
     .transform((value, ctx) => {
-      const typed = value.trim().replace(",", ".");
-      if (typed === "") return null;
-      const metres = /^\d{1,3}(\.\d{1,3})?$/.test(typed) ? Math.round(Number(typed) * 1000) : 0;
-      if (metres > 0) return metres;
+      if (value.trim() === "") return null;
+      const metres = metresTyped(value);
+      if (metres !== null) return metres;
       ctx.addIssue({ code: "custom", message: "not a distance in kilometres" });
       return z.NEVER;
     }),

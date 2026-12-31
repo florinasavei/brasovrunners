@@ -36,6 +36,14 @@ function whoTheClubIs(): Record<string, string> {
   };
 }
 
+/**
+ * What a messenger or a network asks with once somebody sends a link, for the title and the picture under it: none puts what it reads in a
+ * search or trains a model on it. They obey this file, so the runners' pages (§1176), closed to every other crawler, are open to them
+ * (§NNN): a page its runner keeps to themselves answers them like one that is not there. The rest of the list holds for them as well.
+ */
+const LINK_CARD_AGENTS = ["facebookexternalhit", "WhatsApp", "Twitterbot", "LinkedInBot", "TelegramBot", "Slackbot", "Discordbot"];
+const RUNNERS_PAGES = ["/ro/alergatori", "/en/runners", "/ro/runners"];
+
 /** The query keys an event page reads, each of which makes it the live twin's render (`i18n/live-twin.ts`, §549). */
 const EVENT_PAGE_QUERY_KEYS = ["lista", "interest", "since", "declaratie", "vin"] as const;
 
@@ -44,88 +52,83 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: [{ userAgent: "*", disallow: "/" }] };
   }
 
+  // Prefixes without a trailing slash: "/ro/admin/" does not cover "/ro/admin" itself,
+  // and the backoffice index is the one page of the set a crawler is most likely to
+  // find first.
+  const closed = [
+    "/api/",
+    "/ro/admin",
+    "/en/admin",
+    "/ro/devs",
+    "/en/devs",
+    "/ro/autentificare",
+    "/en/sign-in",
+    // The members' zone (§524): behind the sign-in; «Beneficiile membrilor» stays open.
+    "/ro/zona-membri",
+    "/en/members-area",
+    "/ro/inscriere",
+    "/en/register",
+    "/ro/declaratie",
+    "/en/declaration",
+    "/ro/gestioneaza",
+    "/en/manage",
+    "/ro/previzualizare",
+    "/en/preview",
+    /*
+      What a crawler has no business in, and each visit of which starts a function now that
+      the public pages are static (§549). The canonical addresses stay open: `/ro/evenimente`,
+      `/ro/calendar` and every `/ro/evenimente/<slug>` have no `?`, and the sitemap names them.
+      - Every query permutation of the listing and the calendar — ten filter groups and a month
+        or a year each, which multiply into more addresses than the site has pages, all
+        canonical to the bare page (§342, §413) and each the live twin's render (`?` is a
+        literal prefix here: `/ro/evenimente?` blocks `/ro/evenimente?type=RACE`, never
+        `/ro/evenimente`).
+      - An event page asked one of the keys it reads — a start list's `?lista=` pages (names,
+        §32), the interest box's outcome (`?interest=`, `?since=`), the signer's link
+        (`?declaratie=`) — first or after another key; `*` is the path wildcard Google and Bing
+        read. Never `/<events>/*?` alone: Next writes an Open Graph picture's address with a
+        content-hash query (`/en/events/<slug>/opengraph-image?<hash>`), and a link card's
+        crawler (LinkedInBot, Twitterbot) obeys robots.txt.
+      - The live twins themselves (`/<locale>/live/…`), never linked.
+      - The forms and the pages behind an emailed link: registration, the group run's
+        declaration, every token page, the newsletter's two.
+      - The share picture with any query: the same picture again. The bare one stays open, as
+        every Open Graph picture: it is one of the event's JSON-LD images.
+    */
+    "/ro/evenimente?",
+    "/en/events?",
+    "/ro/calendar?",
+    "/en/calendar?",
+    // A period's own path (§574): canonical to the bare calendar like the query was, and a
+    // cold month is a render — a crawler walking five years of months would wake the database.
+    "/ro/calendar/",
+    "/en/calendar/",
+    ...EVENT_PAGE_QUERY_KEYS.flatMap((key) => ["/ro/evenimente/*", "/en/events/*"].flatMap((base) => [`${base}?${key}=`, `${base}&${key}=`])),
+    "/ro/live/",
+    "/en/live/",
+    "/ro/evenimente/*/inscriere",
+    "/en/events/*/register",
+    "/ro/evenimente/*/declaratie",
+    "/en/events/*/declaration",
+    // The volunteers' page (§768) is a form like the registration's, and the two volunteer link pages (§758, §768) carry a secret.
+    "/ro/evenimente/*/voluntari",
+    "/en/events/*/volunteers",
+    "/ro/voluntari/",
+    "/en/volunteers/",
+    "/ro/inregistrari/",
+    "/en/registrations/",
+    "/ro/inscrieri/",
+    "/ro/noutati/",
+    "/en/newsletter/",
+    // The «Vin!» message's links (§811) carry a secret.
+    "/ro/vin/",
+    "/en/coming/",
+    "/*/share-image?",
+  ];
   return {
     rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        // Prefixes without a trailing slash: "/ro/admin/" does not cover "/ro/admin" itself,
-        // and the backoffice index is the one page of the set a crawler is most likely to
-        // find first.
-        disallow: [
-          "/api/",
-          "/ro/admin",
-          "/en/admin",
-          "/ro/devs",
-          "/en/devs",
-          "/ro/autentificare",
-          "/en/sign-in",
-          // The members' zone (§524): behind the sign-in; «Beneficiile membrilor» stays open.
-          "/ro/zona-membri",
-          "/en/members-area",
-          "/ro/inscriere",
-          "/en/register",
-          "/ro/declaratie",
-          "/en/declaration",
-          "/ro/gestioneaza",
-          "/en/manage",
-          "/ro/previzualizare",
-          "/en/preview",
-          "/ro/alergatori",
-          "/en/runners",
-          /*
-            What a crawler has no business in, and each visit of which starts a function now that
-            the public pages are static (§549). The canonical addresses stay open: `/ro/evenimente`,
-            `/ro/calendar` and every `/ro/evenimente/<slug>` have no `?`, and the sitemap names them.
-            - Every query permutation of the listing and the calendar — ten filter groups and a month
-              or a year each, which multiply into more addresses than the site has pages, all
-              canonical to the bare page (§342, §413) and each the live twin's render (`?` is a
-              literal prefix here: `/ro/evenimente?` blocks `/ro/evenimente?type=RACE`, never
-              `/ro/evenimente`).
-            - An event page asked one of the keys it reads — a start list's `?lista=` pages (names,
-              §32), the interest box's outcome (`?interest=`, `?since=`), the signer's link
-              (`?declaratie=`) — first or after another key; `*` is the path wildcard Google and Bing
-              read. Never `/<events>/*?` alone: Next writes an Open Graph picture's address with a
-              content-hash query (`/en/events/<slug>/opengraph-image?<hash>`), and a link card's
-              crawler (LinkedInBot, Twitterbot) obeys robots.txt.
-            - The live twins themselves (`/<locale>/live/…`), never linked.
-            - The forms and the pages behind an emailed link: registration, the group run's
-              declaration, every token page, the newsletter's two.
-            - The share picture with any query: the same picture again. The bare one stays open, as
-              every Open Graph picture: it is one of the event's JSON-LD images.
-          */
-          "/ro/evenimente?",
-          "/en/events?",
-          "/ro/calendar?",
-          "/en/calendar?",
-          // A period's own path (§574): canonical to the bare calendar like the query was, and a
-          // cold month is a render — a crawler walking five years of months would wake the database.
-          "/ro/calendar/",
-          "/en/calendar/",
-          ...EVENT_PAGE_QUERY_KEYS.flatMap((key) => ["/ro/evenimente/*", "/en/events/*"].flatMap((base) => [`${base}?${key}=`, `${base}&${key}=`])),
-          "/ro/live/",
-          "/en/live/",
-          "/ro/evenimente/*/inscriere",
-          "/en/events/*/register",
-          "/ro/evenimente/*/declaratie",
-          "/en/events/*/declaration",
-          // The volunteers' page (§768) is a form like the registration's, and the two volunteer link pages (§758, §768) carry a secret.
-          "/ro/evenimente/*/voluntari",
-          "/en/events/*/volunteers",
-          "/ro/voluntari/",
-          "/en/volunteers/",
-          "/ro/inregistrari/",
-          "/en/registrations/",
-          "/ro/inscrieri/",
-          "/ro/noutati/",
-          "/en/newsletter/",
-          // The «Vin!» message's links (§811) carry a secret.
-          "/ro/vin/",
-          "/en/coming/",
-          "/*/share-image?",
-        ],
-        other: whoTheClubIs(),
-      },
+      { userAgent: "*", allow: "/", disallow: [...closed, ...RUNNERS_PAGES], other: whoTheClubIs() },
+      { userAgent: LINK_CARD_AGENTS, allow: "/", disallow: closed },
     ],
     sitemap: `${env.APP_BASE_URL}/sitemap.xml`,
   };

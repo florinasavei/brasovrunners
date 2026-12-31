@@ -21,7 +21,7 @@ export default function ProfileBests({ races, page, locale, t }: { races: readon
         <EmojiEventsIcon aria-hidden="true" sx={{ ...FOLD_GLYPH_SX, color: "secondary.main" }} />
         {t("bests")}
       </Typography>
-      <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gap: 1, gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(auto-fit, minmax(220px, 1fr))" } }}>
+      <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gap: 1, gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(auto-fill, minmax(220px, 1fr))" } }}>
         {bests.map((race) => (
           <Card key={race.id} component="li" variant="outlined" sx={softCard}>
             <MuiLink href={`${page}#${raceAnchor(race)}`} color="inherit" underline="none" sx={{ display: "block", height: "100%", p: { xs: 1.5, sm: 2 } }}>

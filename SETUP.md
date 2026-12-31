@@ -3085,8 +3085,9 @@ WHO=$(said identity show -g rg-brasovrunners-production -n id-brasovrunners-prod
 ## 53. Pozele pe Azure — the second place for an event's pictures and the galleries
 
 Every picture goes to Cloudflare, free up to 10 GB. Beside an upload in an event's texts, on its cover and in an album, «Unde se păstrează» also
-offers **Azure**, greyed until the steps below are done (`DECISIONS.md` §1142). It is paid from the club's credit: about 2 cents a gigabyte a month, and
-the first 100 GB read by visitors each month are free. **Making it is the owner's yes**, once for each environment.
+offers **Azure**, greyed until the steps below are done (`DECISIONS.md` §1142); from then on a member's own race pictures go there by themselves
+(§NNN). It is paid from the club's credit: about 2 cents a gigabyte a month, and the first 100 GB read by visitors each month are free. **Making it is
+the owner's yes**, once for each environment. **Production has its place since 2026-12-31**, used once step 3 is done; QA has none.
 
 1. **Say so in the file**: `param pictures = true` in `infra/qa.bicepparam`, later in `infra/production.bicepparam`; commit it.
 2. **Make it**: `yarn infra qa` lists what would be made — a storage account, its container `pictures` and one right for the site's identity — then
