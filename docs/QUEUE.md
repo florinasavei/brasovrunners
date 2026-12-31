@@ -143,6 +143,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.36` | a runner's page as a portfolio of races by year, with totals, bests and filters, at an address that is the name alone; «Antrenamente» by month, week or day, workouts sent to Garmin Connect by a press under a sign with their day, Strava's run said on its workout, and a time typed in three boxes (§1178) |
 | `BR-V6.35` | a calendar in «Antrenamente», runs from the watch on their workouts, and the members' zone in the header (§1177) |
 | `BR-V6.34` | a member's own page, with the races they ran, for whom they choose (§1176) |
 | `BR-V6.33` | «Ceasul tău Garmin»: a member links their own watch in the members' zone (§1175) |

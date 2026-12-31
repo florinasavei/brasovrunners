@@ -64,7 +64,7 @@ describe("Strava, asked for one athlete's own runs (§1172)", () => {
     for (let i = 0; i < 3; i += 1) await expect(strava.renew("r")).rejects.toEqual(kind("unavailable"));
   });
 
-  it("keeps of a run what the page says, five at most, and nothing of a ride, a map or a pulse", async () => {
+  it("keeps of a run what the page says, and nothing of a ride, a map or a pulse", async () => {
     const run = (over: object) => ({ id: 1, id_str: "1", name: "Tură", type: "Run", sport_type: "Run", start_date_local: "2026-12-29T07:10:00Z", distance: 8213.4, moving_time: 2705, device_name: "Garmin Forerunner 265", map: { summary_polyline: "secret-route" }, average_heartrate: 151, start_latlng: [45.6, 25.5], ...over });
     const { strava, asked } = clientAnswering({
       body: [
@@ -80,7 +80,8 @@ describe("Strava, asked for one athlete's own runs (§1172)", () => {
     const runs = await strava.runs("access-1");
     expect(asked[0].url).toBe("https://www.strava.com/api/v3/athlete/activities?per_page=60");
     expect(asked[0].init.headers).toEqual({ authorization: "Bearer access-1" });
-    expect(runs).toHaveLength(5);
+    // Every run it answered with (§1178): a workout looks among all of them for its own, and the card shows the last five.
+    expect(runs).toHaveLength(6);
     expect(runs.slice(0, 3)).toEqual([
       { name: "Tură", day: "2026-12-29", metres: 8213, seconds: 2705, device: "Garmin Forerunner 265", url: "https://www.strava.com/activities/90071992547409931" },
       { name: "Tâmpa", day: "2026-12-28", metres: 8213, seconds: 2705, device: null, url: "https://www.strava.com/activities/3" },

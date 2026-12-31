@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import type { ReactNode } from "react";
 import { writeLogAction } from "@/app/[locale]/members-area/training/actions";
 import type { TrainingLog, TrainingWorkout } from "@/db/schema/training";
 import { getPathname } from "@/i18n/navigation";
@@ -38,10 +39,10 @@ export type PlanMember = { planId: string; coach: { id: string; name: string } |
 
 /**
  * A plan's workout as somebody reads it: the card, what they wrote, the coach's line back and — `member`, whoever is in the plan —
- * the boxes to write in. `mine` is the day chosen on «Antrenamente» when the press came from there, and brings them back to it; `run`
- * the run their watch sent for it.
+ * the boxes to write in. `back` is the day chosen on «Antrenamente», and how it was seen, when the press came from there, and brings them
+ * back to it; `run` the run their watch sent for it; `told` what Strava and the watch's calendar say of it (§1178).
  */
-export function PlanWorkout({ workout, log, run = null, member, plan, mine, locale, t }: { workout: TrainingWorkout; log: TrainingLog | undefined; run?: RunTold | null; member: PlanMember | null; plan?: string; mine?: string; locale: Locale; t: TrainingWords }) {
+export function PlanWorkout({ workout, log, run = null, member, plan, back, told, locale, t }: { workout: TrainingWorkout; log: TrainingLog | undefined; run?: RunTold | null; member: PlanMember | null; plan?: string; back?: Readonly<Record<string, string>>; told?: ReactNode; locale: Locale; t: TrainingWords }) {
   const coach = member?.coach ?? null;
   const ran = log ? ranWords(log, locale, t) : null;
   return (
@@ -56,7 +57,7 @@ export function PlanWorkout({ workout, log, run = null, member, plan, mine, loca
             <LogForm
               workoutId={workout.id}
               action={writeLogAction}
-              hidden={{ planId: member.planId, week: Math.floor((workout.day ?? 0) / 7), ...(mine ? { mine } : {}) }}
+              hidden={{ planId: member.planId, week: Math.floor((workout.day ?? 0) / 7), ...back }}
               start={log}
               noteLabel={coach ? t("log.note", { coach: coach.name }) : t("log.noteOwn")}
               measured={run !== null}
@@ -64,7 +65,7 @@ export function PlanWorkout({ workout, log, run = null, member, plan, mine, loca
               t={t}
             />
           )}
-          {run && <TakeOutRun runId={run.id} takeOut={run.takeOut} locale={locale} t={t} />}
+          {run && <TakeOutRun runId={run.id} takeOut={run.takeOut} back={back} locale={locale} t={t} />}
         </>
       }
     >
@@ -73,7 +74,8 @@ export function PlanWorkout({ workout, log, run = null, member, plan, mine, loca
           {t("onRun.fromPlan", { plan })}
         </Typography>
       )}
-      {run && <RunLine run={run} locale={locale} t={t} />}
+      {run && <RunLine run={run} on={back?.mine} locale={locale} t={t} />}
+      {told}
       {ran && (
         <Typography variant="body2" sx={{ fontWeight: 600 }} data-testid="training-ran">
           {ran}

@@ -4,16 +4,18 @@ import { hydrated } from "./support/featured-event";
 import { openFold } from "./support/fold";
 
 /**
- * §1176 — «Profilul meu de alergător», in the browser: a member writes how a past race went, with its picture and its link, and ticks
- * that others see it; makes their page and chooses who opens it; and somebody who has only the link reads the page, then the members'
- * door, then a 404. The local seed approves every platform template (§29), so the notice in force names `{{runnerProfile}}`.
+ * §1176, §1178 — «Profilul meu de alergător», in the browser: a member writes how a past race went, with its picture and its links, and ticks
+ * that others see it; makes their page, at their name, and chooses who opens it; and somebody who has only the link reads the page, its
+ * best leading to its race, makes the picture larger, turns to the list and back, and then, when it is the members' or its owner's alone, the 404 of a page that is not there. The local seed approves every platform template (§29), so the notice in force names `{{runnerProfile}}`.
  */
 async function noSidewaysScroll(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 }
 
 test("§1176 a member's own page: a past race with its picture, opened by whom they choose", async ({ page, browser }) => {
-  const race = `Cursa profilului ${test.info().project.name}-${Date.now().toString(36)}`;
+  const run = `${test.info().project.name}-${Date.now().toString(36)}`;
+  // Two runs write as the same member at once, so each has a best of its own: of two in the same words the page shows one.
+  const [race, best] = [`Cursa profilului ${run}`, `PB ${run}`];
   await page.goto("/ro/autentificare?to=members");
   await page.getByRole("button", { name: /Dev Member/ }).click();
   await expect(page).toHaveURL(/\/ro\/zona-membri$/, { timeout: 30_000 });
@@ -24,11 +26,12 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   const form = page.getByTestId("race-form");
   await form.getByLabel("Numele cursei").fill(race);
   await form.getByLabel("Ziua").fill("02.05.2026");
-  await form.getByLabel("Timp", { exact: true }).fill("1:52:30");
+  for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await form.getByLabel(box, { exact: true }).fill(value);
   await form.getByLabel("Elevație (m)").fill("412");
   await form.getByLabel("Ritm (min/km)").fill("5:20");
-  await form.getByLabel("Record personal").fill("PB la semimaraton");
+  await form.getByLabel("Record personal").fill(best);
   await form.getByLabel("Link de Strava").fill("https://www.strava.com/activities/1234567890?utm=x");
+  await form.getByLabel("Linkul paginii cursei").fill("https://example.test/cursa");
   const photo = await sharp({ create: { width: 1080, height: 1350, channels: 3, background: "#2255ee" } }).jpeg().toBuffer();
   await form.getByTestId("race-picture").locator('input[type="file"]').setInputFiles({ name: "IMG_0042.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(form.getByTestId("race-picture")).toContainText("Poza e încărcată", { timeout: 20_000 });
@@ -44,7 +47,7 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
     if ((await change.count()) > 0) await openFold(change);
     await box.getByLabel(audience).check();
     await box.getByRole("button", { name: /^(Fă-mi profilul|Salvează)$/ }).click();
-    await expect(page).toHaveURL(/\/ro\/alergatori\/dev-member-[a-z0-9]{5}\?profile=saved$/);
+    await expect(page).toHaveURL(/\/ro\/alergatori\/dev-member\?profile=saved$/);
     await expect(page.getByTestId("profile-state")).toContainText(says);
     await hydrated(page);
   };
@@ -58,31 +61,63 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   expect((await visitor.goto(address))?.status()).toBe(200);
   await expect(visitor.getByRole("heading", { level: 1, name: "Dev Member" })).toBeVisible();
   const card = visitor.getByTestId("profile-race").filter({ hasText: race });
-  for (const fact of ["1:52:30", "412 m", "5:20/km", "PB la semimaraton"]) await expect(card).toContainText(fact);
+  for (const fact of ["2 mai 2026", "1:52:30", "412 m elevație", "5:20/km", best]) await expect(card).toContainText(fact);
+  await expect(card.getByRole("link", { name: `Pagina cursei ${race}` })).toHaveAttribute("href", "https://example.test/cursa");
   await expect(card.getByRole("link", { name: `View on Strava: ${race}` })).toHaveAttribute("href", "https://www.strava.com/activities/1234567890");
-  const picture = card.getByRole("img", { name: `Poza de la ${race}` });
+  // What the races come to, and the best they named, a press away from its race.
+  await expect(visitor.getByTestId("profile-head")).toContainText("Curse");
+  await visitor.getByTestId("profile-bests").getByRole("link").filter({ hasText: race }).click();
+  await expect(card).toBeInViewport();
+  const picture = card.locator("img");
   await picture.scrollIntoViewIfNeeded();
   await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  // A press makes it larger where it is: the same page, no other tab, and closed it is the page again (the owner, 2026-12-31).
+  await hydrated(visitor);
+  const here = visitor.url();
+  await card.getByRole("button", { name: `Mărește poza: Poza de la ${race}` }).click();
+  await expect(visitor.getByTestId("picture-preview")).toBeVisible();
+  expect(stranger.pages()).toHaveLength(1);
+  await visitor.getByRole("button", { name: "Închide" }).click();
+  await expect(visitor.getByTestId("picture-preview")).toHaveCount(0);
+  expect(visitor.url()).toBe(here);
+
+  // The same races as a list, narrowed to the bests and back, each choice an address of its own.
+  const portfolio = visitor.getByTestId("profile-portfolio");
+  await portfolio.getByRole("link", { name: "Listă" }).click();
+  await expect(visitor).toHaveURL(/\?view=list$/);
+  await expect(visitor.getByTestId("profile-race-line").filter({ hasText: race })).toContainText("1:52:30");
+  await noSidewaysScroll(visitor);
+  await visitor.goto(`${address}?best=1`);
+  await expect(card).toBeVisible();
+  await hydrated(visitor);
+  await portfolio.getByRole("link", { name: "Scoate filtrul: Cu record" }).click();
+  await expect(visitor).toHaveURL(new RegExp(`${address}$`));
+  await expect(card).toBeVisible();
   // Nothing to press but the links, and no search engine asked in.
   await expect(visitor.getByTestId("profile-state")).toHaveCount(0);
   await expect(card.getByRole("link", { name: `Schimbă ${race}` })).toHaveCount(0);
   await expect(visitor.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
   await noSidewaysScroll(visitor);
 
+  // The members' and its owner's own answer a visitor alike, and as a name nobody has here does.
+  const notHere = async (at: string) => {
+    expect((await visitor.goto(at))?.status()).toBe(404);
+    await expect(visitor.getByRole("heading", { level: 1, name: "Nu găsim profilul." })).toBeVisible();
+    await expect(visitor.locator("main").getByRole("link", { name: "Intră în cont" })).toBeVisible();
+    await expect(visitor.getByText("Dev Member")).toHaveCount(0);
+  };
   await choose("profile-state", /^Doar membrii/, "Profilul tău îl văd doar membrii");
-  expect((await visitor.goto(address))?.status()).toBe(200);
-  await expect(visitor.locator("main").getByRole("link", { name: "Intră în cont" })).toBeVisible();
-  await expect(visitor.getByText("Dev Member")).toHaveCount(0);
-
+  await notHere(address);
   await choose("profile-state", /^Privat/, "Profilul tău îl vezi doar tu.");
-  expect((await visitor.goto(address))?.status()).toBe(404);
+  await notHere(address);
+  await notHere("/ro/alergatori/nimeni-cu-numele-asta");
   await stranger.close();
 
   // Its owner still reads it, and the race is changed and deleted from its card.
   await page.getByTestId("profile-race").filter({ hasText: race }).getByRole("link", { name: `Schimbă ${race}` }).click();
   await expect(page).toHaveURL(/\/ro\/zona-membri\/curse\?edit=/);
   await hydrated(page);
-  await expect(page.getByTestId("race-form").getByLabel("Timp", { exact: true })).toHaveValue("1:52:30");
+  for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await expect(page.getByTestId("race-form").getByLabel(box, { exact: true })).toHaveValue(value);
   await page.getByRole("button", { name: "Șterge cursa" }).click();
   await expect(page.getByTestId("race-outcome")).toHaveText(/Am șters cursa/);
   await page.goto(address);

@@ -3,6 +3,7 @@ import WatchIcon from "@mui/icons-material/Watch";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
+import { formatCalendarDay } from "@/i18n/dates";
 import type { Press, Words } from "@/modules/member-connections/ui/LinkCard";
 import KindMark from "@/modules/training/ui/KindMark";
 import { ranWords, type TrainingWords } from "@/modules/training/workout-words";
@@ -21,7 +22,7 @@ const told = (run: WatchRunRow, locale: string, t: TrainingWords) => [ranWords({
  * A run as the member's watch sent it, on its day (§1175), the watch named beside it. It is a copy: one deleted over there stays here
  * until its owner takes it out.
  */
-export default function WatchRunOnDay({ run, takeOut, locale, t }: { run: WatchRunRow; takeOut: Press } & Words) {
+export default function WatchRunOnDay({ run, takeOut, back, locale, t }: { run: WatchRunRow; takeOut: Press; back?: Readonly<Record<string, string>> } & Words) {
   return (
     <Card variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 }, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.25 }} data-testid="watch-run">
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
@@ -32,25 +33,25 @@ export default function WatchRunOnDay({ run, takeOut, locale, t }: { run: WatchR
         </Box>
       </Box>
       <Box sx={PILL_ROW_SX}>
-        <TakeOutRun runId={run.id} takeOut={takeOut} locale={locale} t={t} />
+        <TakeOutRun runId={run.id} takeOut={takeOut} back={back} locale={locale} t={t} />
       </Box>
     </Card>
   );
 }
 
-/** The same run, said on the workout it did (§1177). */
-export function RunLine({ run, locale, t }: { run: WatchRunRow } & Words) {
+/** The same run, said on the workout it did (§1177); with its own day when that is not the workout's, `on` (§1178). */
+export function RunLine({ run, on, locale, t }: { run: WatchRunRow; on?: string } & Words) {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }} data-testid="workout-run">
       <WatchIcon aria-hidden="true" color="primary" sx={{ fontSize: 20 }} />
       <Typography variant="body2" sx={{ fontWeight: 600, minWidth: 0 }}>
-        {told(run, locale, t)}
+        {[...(on && on !== run.day ? [formatCalendarDay(run.day, { locale, year: false, position: "start" })] : []), told(run, locale, t)].join(" · ")}
       </Typography>
     </Box>
   );
 }
 
-export function TakeOutRun({ runId, takeOut, locale, t }: { runId: string; takeOut: Press } & Words) {
+export function TakeOutRun({ runId, takeOut, back = {}, locale, t }: { runId: string; takeOut: Press; back?: Readonly<Record<string, string>> } & Words) {
   return (
     <Box component="details" sx={PILL_FOLD_SX}>
       <Typography component="summary" variant="body2">
@@ -60,6 +61,9 @@ export function TakeOutRun({ runId, takeOut, locale, t }: { runId: string; takeO
       <Box component="form" action={takeOut} sx={{ display: "grid", gap: 1 }}>
         <input type="hidden" name="uiLocale" value={locale} />
         <input type="hidden" name="runId" value={runId} />
+        {Object.entries(back).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
         <Typography variant="body2">{t("watch.removeBody")}</Typography>
         <Box>
           <SubmitButton label={t("watch.removeYes")} pendingLabel={t("saving")} variant="outlined" color="error" size="medium">

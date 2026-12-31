@@ -5,7 +5,9 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { noticeDescribesMemberWorkouts, noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
+import { typedRunTime } from "@/modules/member-workouts/run-time-boxes";
 import { addOwnWorkout, deleteOwnWorkout, logOwnWorkout, saveOwnWorkout } from "@/modules/member-workouts/service";
+import { askedView, viewQuery } from "@/modules/member-workouts/views";
 import { TRAINING_OUTCOME_ANCHOR, type TrainingOutcome } from "@/modules/training/outcome";
 import { tellWatchSoon } from "@/modules/watch/soon";
 import { isDomainError } from "@/shared/errors/domain-error";
@@ -18,10 +20,12 @@ const text = (form: FormData, name: string): string => {
   return typeof value === "string" ? value : "";
 };
 
-/** Back on the workout's day, at the workout; a refusal at its own sentence. */
-function back(locale: Locale, training: TrainingOutcome, day: string | null, anchor: string = TRAINING_OUTCOME_ANCHOR): never {
-  redirect(`${getPathname({ locale, href: { pathname: "/members-area/training", query: { training, ...(day ? { day } : {}) } } })}#${anchor}`);
+/** Back on the workout's day, at the workout, seen as it was (§1178); a refusal at its own sentence. */
+function back(locale: Locale, form: FormData, training: TrainingOutcome, day: string | null, anchor: string = TRAINING_OUTCOME_ANCHOR): never {
+  redirect(`${getPathname({ locale, href: { pathname: "/members-area/training", query: { training, ...viewQuery(askedView(form.get("view"))), ...(day ? { day } : {}) } } })}#${anchor}`);
 }
+
+const typed = (form: FormData, name: string): string => (name === "time" ? typedRunTime(form, name) : text(form, name));
 
 function refusalOf(error: unknown): TrainingOutcome {
   if (!isDomainError(error)) throw error;
@@ -44,7 +48,7 @@ export async function saveOwnWorkoutAction(_previous: FormOutcome | null, form: 
   const db = getDb();
   const now = new Date();
   const workoutId = text(form, "workoutId");
-  const fields = Object.fromEntries(FIELDS.map((name) => [name, text(form, name)]));
+  const fields = Object.fromEntries(FIELDS.map((name) => [name, typed(form, name)]));
   let saved: { id: string; day: string };
   try {
     const options = await optionsAt(now);
@@ -53,7 +57,7 @@ export async function saveOwnWorkoutAction(_previous: FormOutcome | null, form: 
     return refused(error, form);
   }
   tellWatchSoon(account.id);
-  back(locale, "workoutSaved", saved.day, `workout-${saved.id}`);
+  back(locale, form, "workoutSaved", saved.day, `workout-${saved.id}`);
 }
 
 export async function logOwnWorkoutAction(form: FormData): Promise<void> {
@@ -62,11 +66,11 @@ export async function logOwnWorkoutAction(form: FormData): Promise<void> {
   const now = new Date();
   let done: { id: string; day: string };
   try {
-    done = await logOwnWorkout(db, account, text(form, "workoutId"), Object.fromEntries((["outcome", "km", "time", "effort", "note", "stravaLink"] as const).map((name) => [name, text(form, name)])), await optionsAt(now));
+    done = await logOwnWorkout(db, account, text(form, "workoutId"), Object.fromEntries((["outcome", "km", "time", "effort", "note", "stravaLink"] as const).map((name) => [name, typed(form, name)])), await optionsAt(now));
   } catch (error) {
-    return back(locale, refusalOf(error), mineOf(form));
+    return back(locale, form, refusalOf(error), mineOf(form));
   }
-  back(locale, "logged", done.day, `workout-${done.id}`);
+  back(locale, form, "logged", done.day, `workout-${done.id}`);
 }
 
 export async function deleteOwnWorkoutAction(form: FormData): Promise<void> {
@@ -75,10 +79,10 @@ export async function deleteOwnWorkoutAction(form: FormData): Promise<void> {
   try {
     gone = await deleteOwnWorkout(getDb(), account, text(form, "workoutId"));
   } catch (error) {
-    return back(locale, refusalOf(error), null);
+    return back(locale, form, refusalOf(error), null);
   }
   tellWatchSoon(account.id);
-  back(locale, "workoutDeleted", gone.day);
+  back(locale, form, "workoutDeleted", gone.day);
 }
 
 const mineOf = (form: FormData): string | null => (/^\d{4}-\d{2}-\d{2}$/.test(text(form, "mine")) ? text(form, "mine") : null);

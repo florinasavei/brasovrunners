@@ -5,6 +5,7 @@ import { type ComponentProps, createElement, type ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { memberConnections } from "@/db/schema/member-connections";
+import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUsers } from "@/db/schema/staff-users";
 import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
@@ -54,6 +55,7 @@ const { GET } = await import("@/app/api/strava/callback/route");
 const { openKeys, sealAsk, sealKeys, stravaClient } = await import("@/modules/strava/keys");
 const { checkStravaLinks, readStravaRuns } = await import("@/modules/strava/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
+const { dayKey } = await import("@/modules/events/domain/calendar");
 
 async function html(node: ReactNode): Promise<string> {
   const provider = createElement(NextIntlClientProvider, { locale: state.language, messages: messages[state.language] } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
@@ -75,7 +77,7 @@ describe("a member's own Strava account (§1172)", () => {
   /** The made-up Strava: what it is asked, in order, and what it answers. */
   let asked: string[];
   let given: number;
-  let strava: { ended: boolean; silent: boolean; slow: boolean };
+  let strava: { ended: boolean; silent: boolean; slow: boolean; runs: object[] };
 
   beforeAll(async () => {
     ({ db, close } = await createTestDatabase());
@@ -100,7 +102,7 @@ describe("a member's own Strava account (§1172)", () => {
     Object.assign(state, { cookie: ana, language: "ro", pair: true });
     asked = [];
     given = 0;
-    strava = { ended: false, silent: false, slow: false };
+    strava = { ended: false, silent: false, slow: false, runs: [TURN] };
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       const what = new URL(url).pathname;
@@ -114,7 +116,7 @@ describe("a member's own Strava account (§1172)", () => {
         return Response.json({ access_token: `access-${given}`, refresh_token: `refresh-${given}`, expires_at: seconds(new Date(Date.now() + 6 * HOUR)) });
       }
       if (strava.ended || !(init.headers as Record<string, string>).authorization.startsWith("Bearer access-")) return Response.json({}, { status: 401 });
-      return Response.json([TURN]);
+      return Response.json(strava.runs);
     });
   });
   afterEach(() => {
@@ -213,6 +215,49 @@ describe("a member's own Strava account (§1172)", () => {
     expect((await GET(new NextRequest(`https://example.test/api/strava/callback?${new URLSearchParams(yes(ana))}`))).status).toBe(404);
     expect(await sentTo(unlinkStravaAction(pressed()))).toBe(landed("stravaUnlinkedHere"));
     expect(await links()).toEqual([]);
+  });
+
+  it("a run of the day tells on its workout how it went, asked once, written nowhere and added to nothing (§1178)", async () => {
+    await approve(true);
+    const today = dayKey(now, "Europe/Bucharest");
+    const workout = async (over: Partial<typeof memberWorkouts.$inferInsert> = {}) => {
+      await db.delete(memberWorkouts);
+      await db.insert(memberWorkouts).values({ staffUserId: ana, day: today, kind: "easy", title: "Tempo", plannedMetres: 10_000, ...over });
+    };
+    /** What the workout's own card says of Strava; the card of the account's runs says the same run in its list. */
+    const onTheDay = (read: string) => read.match(/data-testid="strava-on-day"[\s\S]*?View on Strava/)?.[0] ?? null;
+    strava.runs = [TURN, { ...TURN, id: 2, id_str: "2", name: "Dimineața", start_date_local: `${today}T07:10:00Z` }];
+    await workout();
+    expect(onTheDay(await page())).toBeNull();
+
+    await linkOf(ana, 5);
+    asked.length = 0;
+    const read = await page();
+    expect(onTheDay(read)).toMatch(/8,2 km · 45 min · 5:29\/km · Garmin Forerunner 265[\s\S]*href="https:\/\/www\.strava\.com\/activities\/2"/);
+    expect(read.match(/data-testid="strava-on-day"/g)).toHaveLength(1);
+    expect(asked).toEqual(["/api/v3/athlete/activities"]);
+    // Drawn, never kept: the workout stands as it was, the boxes are empty, and no kilometre of it is in a sum.
+    expect(await db.select().from(memberWorkouts)).toMatchObject([{ outcome: null, metres: null, stravaLink: null }]);
+    expect(read).not.toMatch(/data-testid="log-measured"|value="8,2"/);
+    expect(read).toMatch(/data-testid="my-week-total"[^>]*>10 km în plan</);
+    expect(read).toContain("Aici se adună kilometrii tăi");
+    for (const view of ["week", "day"]) expect(onTheDay(await page({ view }))).toContain("activities/2");
+
+    // What they wrote themselves says how far; Strava is then the way to the run.
+    await workout({ outcome: "done", metres: 8000, seconds: 2700 });
+    expect(onTheDay(await page())).toMatch(/activities\/2/);
+    expect(onTheDay(await page())).not.toContain("Forerunner");
+    // A link of theirs is one already, and a workout skipped was not run.
+    for (const over of [{ outcome: "done" as const, metres: 8000, stravaLink: "https://www.strava.com/activities/9" }, { outcome: "skipped" as const }]) {
+      await workout(over);
+      expect(await page()).not.toContain('data-testid="strava-on-day"');
+    }
+    // Silent, it costs the line alone.
+    await workout();
+    strava.silent = true;
+    const without = await page();
+    expect(without).not.toContain('data-testid="strava-on-day"');
+    expect(without).toMatch(/data-testid="my-day"[\s\S]*Tempo/);
   });
 
   it("the keys are changed only near their end, by one request however many ask at once", async () => {

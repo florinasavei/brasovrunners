@@ -10,6 +10,7 @@ import { addDays } from "@/modules/training/domain/week";
 import { weekDates } from "@/modules/training/ui/WeekNav";
 import { distanceWords, type TrainingWords } from "@/modules/training/workout-words";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
+import FactTiles from "@/shared/ui/FactTiles";
 import { softCard } from "@/theme/surfaces";
 import type { TrainingRecord } from "../domain/record";
 
@@ -33,22 +34,8 @@ export default function MyRecord({ record, byWatch, locale, t }: { record: Train
         </Typography>
       ) : (
         <>
-          <Box component="dl" sx={{ m: 0, mb: 2, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 1 }}>
-            {(["week", "month", "year"] as const).map((span) => (
-              <Box key={span} sx={{ px: { xs: 0.75, sm: 1.5 }, py: { xs: 1, sm: 1.5 }, borderRadius: "12px", bgcolor: "action.hover" }}>
-                <Typography component="dt" variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.3, fontSize: { xs: "0.6875rem", sm: "0.75rem" }, whiteSpace: "nowrap" }}>
-                  {t(`record.${span}`)}
-                </Typography>
-                <Box component="dd" sx={{ m: 0 }}>
-                  <Typography component="span" sx={{ display: "block", fontSize: { xs: "1.125rem", sm: "1.5rem" }, fontWeight: 700, lineHeight: 1.3, color: "primary.main", whiteSpace: "nowrap" }}>
-                    {km(record[span].metres)}
-                  </Typography>
-                  <Typography component="span" variant="caption" sx={{ display: "block", lineHeight: 1.3 }}>
-                    {t("record.workouts", { count: record[span].workouts })}
-                  </Typography>
-                </Box>
-              </Box>
-            ))}
+          <Box sx={{ mb: 2 }}>
+            <FactTiles facts={(["week", "month", "year"] as const).map((span) => ({ label: t(`record.${span}`), value: km(record[span].metres), note: t("record.workouts", { count: record[span].workouts }) }))} />
           </Box>
           <SeoTrendChart
             points={record.weeks.map(({ monday, metres }) => ({ from: monday, to: addDays(monday, 6), before: false, km: metres / 1000 }))}

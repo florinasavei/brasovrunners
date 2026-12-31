@@ -20,7 +20,6 @@ const SCOPE = "activity:read";
 const TIMEOUT_MS = 6_000;
 /** Enough of a rider's week to find their runs in. */
 const ACTIVITIES_ASKED = 60;
-const RUNS_SHOWN = 5;
 const RUNS: ReadonlySet<string> = new Set(["Run", "TrailRun", "VirtualRun"]);
 
 /** Where a person sees and ends what they linked: their own Strava account. */
@@ -117,7 +116,6 @@ export function createStravaClient({ clientId, clientSecret, fetchImpl = fetch }
           const parsed = activity.safeParse(one);
           return parsed.success && RUNS.has(parsed.data.sport_type) ? [parsed.data] : [];
         })
-        .slice(0, RUNS_SHOWN)
         .map((run) => ({
           name: run.name,
           day: run.start_date_local.slice(0, 10),

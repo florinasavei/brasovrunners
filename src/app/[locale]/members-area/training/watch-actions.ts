@@ -6,13 +6,23 @@ import { getPathname } from "@/i18n/navigation";
 import { noticeDescribesGarminLink } from "@/modules/legal-documents/repository";
 import { sealAsk } from "@/modules/member-connections/ask";
 import { linkReturn } from "@/modules/member-connections/return";
+import { askedView, viewQuery } from "@/modules/member-workouts/views";
+import { isDay } from "@/modules/training/domain/week";
 import { TRAINING_OUTCOME_ANCHOR, type TrainingOutcome } from "@/modules/training/outcome";
 import { verifierOf, watchAdapter, watchCallback } from "@/modules/watch/keys";
-import { removeWatchRun, unlinkWatch } from "@/modules/watch/service";
+import { removeWatchRun, sendToWatch, unlinkWatch } from "@/modules/watch/service";
+import type { Locale } from "@/i18n/routing";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { pressedBy } from "./pressed-by";
 
-/** The presses of «Ceasul tău Garmin» (§1175): away to the maker's own page once they agreed to the conditions, the end of the link, and one run taken out. */
+/** Back on the day the press came from, seen as it was, at the sentence that says how it went. */
+function back(locale: Locale, form: FormData, training: TrainingOutcome, day?: string): never {
+  const mine = form.get("mine");
+  const at = day ?? (typeof mine === "string" && isDay(mine) ? mine : undefined);
+  redirect(`${getPathname({ locale, href: { pathname: "/members-area/training", query: { training, ...viewQuery(askedView(form.get("view"))), ...(at ? { day: at } : {}) } } })}#${TRAINING_OUTCOME_ANCHOR}`);
+}
+
+/** The presses of «Ceasul tău Garmin» (§1175): away to the maker's own page once they agreed to the conditions, the end of the link, one run taken out, and one workout sent now (§1178). */
 export async function linkWatchAction(form: FormData): Promise<void> {
   const { locale, account } = await pressedBy(form);
   const now = new Date();
@@ -34,13 +44,26 @@ export async function removeWatchRunAction(form: FormData): Promise<void> {
   const { locale, account } = await pressedBy(form);
   const runId = form.get("runId");
   let training: TrainingOutcome = "runRemoved";
-  let at: { day?: string } = {};
+  let day: string | undefined;
   try {
-    const { day } = await removeWatchRun(getDb(), account.id, typeof runId === "string" ? runId : "");
-    at = { day };
+    ({ day } = await removeWatchRun(getDb(), account.id, typeof runId === "string" ? runId : ""));
   } catch (error) {
     if (!isDomainError(error)) throw error;
     training = "gone";
   }
-  redirect(`${getPathname({ locale, href: { pathname: "/members-area/training", query: { training, ...at } } })}#${TRAINING_OUTCOME_ANCHOR}`);
+  back(locale, form, training, day);
+}
+
+/** Their own workout or their plan's, by its source; the service asks whether it is one of theirs that a watch takes. */
+export async function sendToWatchAction(form: FormData): Promise<void> {
+  const { locale, account } = await pressedBy(form);
+  const source = form.get("source");
+  let training: TrainingOutcome;
+  try {
+    training = (await sendToWatch(getDb(), watchAdapter(), account.id, typeof source === "string" ? source : "", new Date())) === "sent" ? "watchSent" : "watchLater";
+  } catch (error) {
+    if (!isDomainError(error)) throw error;
+    training = "gone";
+  }
+  back(locale, form, training);
 }

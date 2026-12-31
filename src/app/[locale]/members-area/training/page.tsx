@@ -15,11 +15,14 @@ import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescrib
 import { listOwnRaces } from "@/modules/member-races/repository";
 import { recordSince, trainingRecord, withWatch } from "@/modules/member-workouts/domain/record";
 import { listOwnWorkouts, listRuns } from "@/modules/member-workouts/repository";
-import { dayEntries } from "@/modules/member-workouts/entries";
+import { dayEntries, plannedAmong } from "@/modules/member-workouts/entries";
+import type { CardsWith } from "@/modules/member-workouts/ui/DayCards";
 import MyCalendar from "@/modules/member-workouts/ui/MyCalendar";
 import MyDay from "@/modules/member-workouts/ui/MyDay";
 import MyRecord from "@/modules/member-workouts/ui/MyRecord";
-import MyWeek, { askedDay } from "@/modules/member-workouts/ui/MyWeek";
+import MyWeek, { askedDay, MyWeekDays } from "@/modules/member-workouts/ui/MyWeek";
+import ViewChoice from "@/modules/member-workouts/ui/ViewChoice";
+import { askedView } from "@/modules/member-workouts/views";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { stravaClient } from "@/modules/strava/keys";
 import { hasStravaLink, readStravaRuns } from "@/modules/strava/service";
@@ -41,9 +44,9 @@ import { DENSITY } from "@/theme/density";
 import { softCard } from "@/theme/surfaces";
 import ZoneFrame, { frameParts, openZone } from "../zone";
 import { linkStravaAction, unlinkStravaAction } from "./strava-actions";
-import { linkWatchAction, removeWatchRunAction, unlinkWatchAction } from "./watch-actions";
+import { linkWatchAction, removeWatchRunAction, sendToWatchAction, unlinkWatchAction } from "./watch-actions";
 
-type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ training?: string | string[]; day?: string | string[]; week?: string | string[] }> };
+type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ training?: string | string[]; day?: string | string[]; week?: string | string[]; view?: string | string[] }> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
 export const dynamic = "force-dynamic";
@@ -91,8 +94,9 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, [
  * — and the ones they left with words in them, ended or hidden since: only there can they delete them (§1167). Drawn only while the
  * privacy notice in force describes the plans (`parts.training`, BR-REQ-053-01); a workout of their own is taken only while it
  * describes those too (`mayAdd`), and until then somebody in no plan has no week to fill. The runs their watch sent are on their days
- * and in the record (`modules/watch`, §1175). Their Strava runs stand under it, never in it (`modules/strava`): that card is drawn by
- * itself, so the page never waits for Strava.
+ * and in the record (`modules/watch`, §1175). Their Strava runs stand under it and on the workout they did, never in a sum
+ * (`modules/strava`): Strava is asked once, and what waits for it is drawn by itself, so the page never does. It is looked at by the month,
+ * the week or the day (`?view=`, §1178).
  */
 export default async function TrainingPage({ params, searchParams }: Props) {
   const opened = await openZone((await params).locale);
@@ -102,6 +106,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
   const today = dayKey(now, CLUB_TIME_ZONE);
   const query = await searchParams;
   const chosen = askedDay(query, today);
+  const view = askedView(query?.view);
   const month = { year: Number(chosen.slice(0, 4)), month: Number(chosen.slice(5, 7)) };
   // Every day the month's rows show, its neighbours' too: the chosen week is always one of them.
   const shown = monthGrid(month).flat();
@@ -109,34 +114,58 @@ export default async function TrainingPage({ params, searchParams }: Props) {
   const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), trainingOrAway(account.id, locale, today, [first, last], now)]);
   if (!parts.training) notFound();
   const inPlan = found !== "away" && found.own.length > 0;
+  const reading = found !== "away" && (found.mayLink || found.linked) ? readStravaRuns(getDb(), stravaClient(), account.id, now) : null;
   const entries = found === "away" ? [] : dayEntries({ from: first, to: last, today, own: found.ownWorkouts, plans: found.own, races: parts.races ? found.races : [], watch: found.measured, locale, t });
+  const cards: CardsWith | null = found === "away" ? null : {
+    today,
+    view,
+    removeRun: removeWatchRunAction,
+    linkDescribed: found.linkDescribed,
+    sending: found.watch.state === "linked" && found.watch.grants.workouts ? { there: new Set(found.watch.there), onTheWay: new Set(found.watch.onTheWay), send: sendToWatchAction } : null,
+    strava: reading && found.linked ? { reading, planned: plannedAmong(entries) } : null,
+    locale,
+    t,
+  };
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="training" parts={parts}>
       <OutcomeAlert value={query?.training} t={t} />
-      {found === "away" ? (
+      {found === "away" || cards === null ? (
         <Alert severity="info" sx={{ mb: 3 }}>
           {tZone("zoneAway")}
         </Alert>
       ) : (
         <>
           {(inPlan || found.mayAdd || found.record.year.workouts > 0 || found.mayLink || found.linked || found.mayLinkWatch || found.watch.state !== "none") && (
-            // On a phone one under the other, in the order they are read; from `md` the day and its week stand beside the month.
-            <Box sx={{ display: "grid", ...APART, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 8fr) minmax(0, 5fr)" }, gridTemplateRows: { md: "auto 1fr auto" }, alignItems: "start", ...ABOVE_NEXT }}>
-              <MyCalendar month={month} chosen={chosen} today={today} entries={entries} watch={found.measured} locale={locale} t={t} />
-              <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", ...APART, gridColumn: { md: 2 }, gridRow: { md: "1 / span 2" } }}>
-                <MyDay day={chosen} today={today} entries={entries.filter((entry) => entry.day === chosen)} removeRun={removeWatchRunAction} mayAdd={found.mayAdd} linkDescribed={found.linkDescribed} locale={locale} t={t} />
-                <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} locale={locale} t={t} />
-              </Box>
-              <MyRecord record={found.record} byWatch={found.byWatch} locale={locale} t={t} />
-              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }, ...APART, alignItems: "start", gridColumn: { md: "1 / -1" } }}>
-                <MyWatch found={found.watch} mayLink={found.mayLinkWatch} link={linkWatchAction} unlink={unlinkWatchAction} locale={locale} t={t} />
-                {(found.mayLink || found.linked) && (
-                  <Suspense fallback={<StravaWaiting t={t} />}>
-                    <MyStrava reading={readStravaRuns(getDb(), stravaClient(), account.id, now)} mayLink={found.mayLink} link={linkStravaAction} unlink={unlinkStravaAction} locale={locale} t={t} />
-                  </Suspense>
+            <>
+              <ViewChoice view={view} chosen={chosen} today={today} locale={locale} t={t} />
+              {/* On a phone one under the other, in the order they are read; from `md` in two columns, the long one of the view alone in its own. */}
+              <Box sx={{ display: "grid", ...APART, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 8fr) minmax(0, 5fr)" }, gridTemplateRows: { md: view === "day" ? "auto" : "auto 1fr" }, alignItems: "start", ...ABOVE_NEXT }}>
+                {view === "month" && (
+                  <>
+                    <MyCalendar month={month} chosen={chosen} today={today} entries={entries} watch={found.measured} locale={locale} t={t} />
+                    <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", ...APART, gridColumn: { md: 2 }, gridRow: { md: "1 / span 2" } }}>
+                      <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />
+                      <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} locale={locale} t={t} />
+                    </Box>
+                  </>
                 )}
+                {view === "week" && (
+                  <Box sx={{ minWidth: 0, gridRow: { md: "1 / span 2" } }}>
+                    <MyWeekDays chosen={chosen} entries={entries} watch={found.measured} mayAdd={found.mayAdd} {...cards} />
+                  </Box>
+                )}
+                {view === "day" && <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />}
+                <MyRecord record={found.record} byWatch={found.byWatch} locale={locale} t={t} />
+                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: view === "week" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))" }, ...APART, alignItems: "start", gridColumn: { md: view === "week" ? 2 : "1 / -1" } }}>
+                  <MyWatch found={found.watch} mayLink={found.mayLinkWatch} link={linkWatchAction} unlink={unlinkWatchAction} today={today} locale={locale} t={t} />
+                  {reading && (
+                    <Suspense fallback={<StravaWaiting t={t} />}>
+                      <MyStrava reading={reading} mayLink={found.mayLink} link={linkStravaAction} unlink={unlinkStravaAction} locale={locale} t={t} />
+                    </Suspense>
+                  )}
+                </Box>
               </Box>
-            </Box>
+            </>
           )}
           <Box sx={{ display: "grid", ...APART, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: inPlan ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)" }, alignItems: "start", ...ABOVE_NEXT }}>
             {inPlan && (
