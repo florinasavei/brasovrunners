@@ -1,4 +1,4 @@
-// The second place for pictures (SETUP.md § 53): one container whose files anybody may open and nobody may list, and in which only the site writes,
+// Where the site's pictures are kept (SETUP.md § 53): one container whose files anybody may open and nobody may list, and in which only the site writes,
 // as the identity it already carries. Paid from the club's credit: about 2 cents a gigabyte a month, and nothing while it is empty.
 // With `private` it is the club's archive of photographs instead (SETUP.md § 54): an account of its own that shows nobody anything, so that no
 // mistake in the public one can open it. The site alone reads it, for its Administrators.

@@ -2622,8 +2622,6 @@
       "neonPlanBody": "Costurile și limitele de pe această pagină se calculează după planul ales ori de câte ori Neon nu își spune singur planul.",
       "vercelPlanTitle": "Schimbi planul Vercel?",
       "vercelPlanBody": "Costurile de pe această pagină se calculează după planul și locurile alese.",
-      "olderPicturesTitle": "Faci mărimile pentru telefon?",
-      "olderPicturesBody": "Imaginile din lot primesc mărimile mai mici; adresa veche merge în continuare. Durează cam douăzeci de secunde. Un editor deschis pe o pagină cu ele va cere reîncărcarea.",
       "shownAddressTitle": "Schimbi adresa de contact afișată?",
       "shownAddressBody": "Site-ul arată de acum adresa aleasă, iar răspunsurile la emailurile clubului ajung la ea. Textele legale aprobate își păstrează adresa lor.",
       "publicPhoneTitle": "Schimbi telefonul afișat?",
@@ -6122,29 +6120,6 @@
         "dayMore": "E un minim, pentru că cine ajunge pe lista de așteptare costă mai multe mesaje.",
         "monthMore": "Planul nu are limită zilnică. E un minim, pentru că cine ajunge pe lista de așteptare costă mai multe mesaje."
       },
-      "olderPictures": {
-        "title": "Imaginile vechi, fără mărimi pentru telefon",
-        "intro": "Pozele vechi au un singur fișier mare, pe care telefonul îl descarcă întreg. Butonul le face mărimile mici, cel mult {perPress} la o apăsare.",
-        "introMore": "O imagine care nu reușește rămâne numărată și se reîncearcă la fiecare apăsare. Fișierul vechi rămâne până ștergi imaginea; atunci se șterge și el.",
-        "left": {
-          "one": "A rămas {count} imagine fără mărimi.",
-          "few": "Au rămas {count} imagini fără mărimi.",
-          "other": "Au rămas {count} de imagini fără mărimi."
-        },
-        "failed": {
-          "one": "La ultima apăsare, {count} imagine nu a primit mărimile (fișier lipsă sau stricat). Dacă rămâne, încarc-o din nou acolo unde e folosită.",
-          "few": "La ultima apăsare, {count} imagini nu au primit mărimile (fișier lipsă sau stricat). Dacă rămân, încarcă-le din nou acolo unde sunt folosite.",
-          "other": "La ultima apăsare, {count} de imagini nu au primit mărimile (fișier lipsă sau stricat). Dacă rămân, încarcă-le din nou acolo unde sunt folosite."
-        },
-        "failedLink": "Unde e folosită fiecare imagine →",
-        "address": "Adresa fiecărei imagini se schimbă în paginile unde apare, iar vechea adresă merge în continuare.",
-        "button": {
-          "one": "Fă mărimile pentru {count} imagine",
-          "few": "Fă mărimile pentru {count} imagini",
-          "other": "Fă mărimile pentru {count} de imagini"
-        },
-        "working": "Se fac mărimile…"
-      },
       "jobCadence": {
         "title": "Cât de des verifică site-ul",
         "intro": "Cât de des se uită cele două lucrări programate în baza de date.",
@@ -6248,7 +6223,7 @@
           "vercel": "Găzduire — Vercel",
           "neon": "Bază de date — Neon",
           "deepl": "Traducerea — DeepL",
-          "r2": "Pozele — Cloudflare R2"
+          "r2": "Fișierele — Cloudflare R2"
         },
         "field": {
           "plan": "Plan",
@@ -6288,7 +6263,7 @@
           "neon": "La ritmul ăsta limita se atinge înainte de sfârșitul perioadei, iar Neon oprește baza de date până la perioada următoare.",
           "mailgun": "La ritmul ăsta limita lunară se atinge înainte de sfârșitul lunii, iar restul mesajelor așteaptă luna următoare.",
           "vercel": "La ritmul ăsta CPU-ul activ trece de cele 4 ore ale planului Hobby înainte de sfârșitul lunii, iar Vercel poate opri site-ul pentru aproximativ 30 de zile.",
-          "r2": "Pozele trec de limita gratuită: surplusul se plătește lunar."
+          "r2": "Fișierele trec de limita gratuită: surplusul se plătește lunar."
         },
         "domain": {
           "renews": "Se plătește o dată pe an; expiră {date}.",
@@ -7983,15 +7958,11 @@
       "galleryAdded": "{name} e acum în album.",
       "galleryAlready": "{name} era deja în album.",
       "galleryFailed": "{name} nu a putut fi adăugată; încearcă din nou.",
-      "storeLegend": "Unde se păstrează",
-      "storeAlbumLegend": "Unde stau pozele",
-      "storeCloudflare": "Cloudflare (implicit)",
-      "storeAzure": "Azure",
-      "storeGoogle": "Google Photos",
-      "storeHelp": "Alegerea e pentru pozele pe care le încarci de acum; cele încărcate rămân unde sunt.",
-      "storeAzureMissing": "Azure se poate alege după ce îi facem loc; până atunci, pozele merg pe Cloudflare.",
-      "storeGoogleNote": "Pozele stau în albumul tău de pe Google Photos, iar site-ul îl deschide cu un buton. Nu se încarcă nimic aici.",
-      "storeGoogleGoToLink": "Pune linkul albumului",
+      "placeLegend": "Unde stau pozele",
+      "placeHere": "Aici, pe site",
+      "placeGoogle": "Google Photos",
+      "placeGoogleNote": "Pozele stau în albumul tău de pe Google Photos, iar site-ul îl deschide cu un buton. Nu se încarcă nimic aici.",
+      "placeGoogleGoToLink": "Pune linkul albumului",
       "qualityLegend": "Calitate",
       "qualityLow": "Minimă (fișier mic)",
       "qualityNormal": "Medie (recomandat)",
@@ -16555,16 +16526,6 @@
       "deliveryTiming": "Trimiterea emailurilor salvată.",
       "neonLimits": "Limitele Neon au fost salvate.",
       "neonLimitsSame": "Limitele erau deja acestea; nimic de schimbat.",
-      "picturesLaddered": {
-        "one": "{count} imagine a primit mărimile pentru telefon; rămase: {left}.",
-        "few": "{count} imagini au primit mărimile pentru telefon; rămase: {left}.",
-        "other": "{count} de imagini au primit mărimile pentru telefon; rămase: {left}."
-      },
-      "picturesLadderedFailed": {
-        "one": "{count} imagine a primit mărimile pentru telefon; nereușite: {failed} — fișier lipsă sau care nu e o imagine, vezi «Imagini»; rămase: {left}.",
-        "few": "{count} imagini au primit mărimile pentru telefon; nereușite: {failed} — fișier lipsă sau care nu e o imagine, vezi «Imagini»; rămase: {left}.",
-        "other": "{count} de imagini au primit mărimile pentru telefon; nereușite: {failed} — fișier lipsă sau care nu e o imagine, vezi «Imagini»; rămase: {left}."
-      },
       "groupRunDeclarationErased": "Declarația a fost ștearsă.",
       "shownContactAddress": "Adresa de contact afișată a fost salvată.",
       "publicPhone": "Telefonul public a fost salvat.",

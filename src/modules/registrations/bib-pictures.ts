@@ -2,6 +2,7 @@ import { inArray } from "drizzle-orm";
 import sharp from "sharp";
 import { mediaAssets } from "@/db/schema/gallery";
 import type { Database } from "@/db/types";
+import { azureKeyPrefixOf, keyPrefixesOf } from "@/modules/media/ladder";
 import { getStorage, objectKey } from "@/modules/media/storage";
 import { env } from "@/shared/config/env";
 import { bibPictureUrl } from "./bib-design";
@@ -15,9 +16,8 @@ import type { BibPictureSlot } from "./bib-picture-frame";
  *
  * A design names a picture by its web variant's address, `…/<key prefix>/web.webp` (§249), so the
  * prefix is read back out of it: which asset it is, its small file, its size — what the crop box
- * needs to hold the place's shape. A picture moved by the older pictures' button (§430) keeps its
- * old address in a design saved before the move — the version digit 4 where the row now says 8 —
- * and is found under either. A picture that no longer exists is simply absent: the editor shows
+ * needs to hold the place's shape. A picture that was moved (§430, §NNN) is found by its old address
+ * too, in a design saved from a page open since before. One that no longer exists is simply absent: the editor shows
  * the place empty, so the next save drops it.
  *
  * ## The pixels
@@ -40,11 +40,6 @@ export function bibPictureKeyPrefix(src: string | null | undefined): string | nu
   return PREFIX.exec(src)?.[1] ?? null;
 }
 
-/** The prefixes a row may be stored under for an address: its own, and the moved one (§430). */
-function candidatePrefixes(prefix: string): string[] {
-  return prefix[14] === "4" ? [prefix, `${prefix.slice(0, 14)}8${prefix.slice(15)}`] : [prefix];
-}
-
 export async function readBibPictureFacts<T extends Record<string, unknown>>(
   db: Database<T>,
   srcs: readonly (string | null | undefined)[],
@@ -52,7 +47,7 @@ export async function readBibPictureFacts<T extends Record<string, unknown>>(
   const wanted = new Map<string, string[]>();
   for (const src of srcs) {
     const prefix = bibPictureKeyPrefix(src);
-    if (src && prefix) wanted.set(src, candidatePrefixes(prefix));
+    if (src && prefix) wanted.set(src, keyPrefixesOf(azureKeyPrefixOf(prefix)));
   }
   const facts = new Map<string, BibPictureFacts>();
   if (wanted.size === 0) return facts;

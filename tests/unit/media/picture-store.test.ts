@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { azureKeyPrefixOf, formerKeyPrefixOf, isAzureKeyPrefix, isLadderKeyPrefix, ladderKeyPrefixOf, pictureSrcSet } from "@/modules/media/ladder";
-import { parsePictureStore } from "@/modules/media/picture-store";
+import { azureKeyPrefixOf, isAzureKeyPrefix, isLadderKeyPrefix, ladderKeyPrefixOf, pictureSrcSet } from "@/modules/media/ladder";
 
 /**
- * BR-REQ-054-01, BR-REQ-050-03 (§1142) — a picture kept on Cloudflare or on Azure, by its upload's choice. The address says which, so
- * every reader, writer and deleter of a picture goes to the right place without being told.
+ * BR-REQ-054-01, BR-REQ-050-03 (§1142, §NNN) — a picture kept on Azure, or still on Cloudflare. The address says which, so every reader,
+ * writer and deleter of a picture goes to the right place without being told.
  */
 const UUID = "3f2a1b4c-0000-4abc-8def-000000000001";
 const BUCKET = "https://bucket.example";
@@ -82,12 +81,8 @@ describe("the mark in a picture's address (§1142)", () => {
     const azure = azureKeyPrefixOf(UUID);
     expect(isAzureKeyPrefix(azure)).toBe(true);
     expect(isLadderKeyPrefix(azure)).toBe(true);
-    for (const old of [UUID, ladderKeyPrefixOf(UUID), formerKeyPrefixOf(ladderKeyPrefixOf(UUID)), "yt-dQw4w9WgXcQ"]) expect(isAzureKeyPrefix(old), old).toBe(false);
+    for (const old of [UUID, ladderKeyPrefixOf(UUID), "yt-dQw4w9WgXcQ"]) expect(isAzureKeyPrefix(old), old).toBe(false);
     expect(pictureSrcSet(`${CONTAINER}/production/${azure}/web.webp`, 1000)).toContain(`${CONTAINER}/production/${azure}/480w.webp 480w`);
-  });
-
-  it("is Cloudflare unless the upload said Azure, and nothing else is guessed at", () => {
-    expect([null, "", "cloudflare", "azure", "s3"].map(parsePictureStore)).toEqual(["cloudflare", "cloudflare", "cloudflare", "azure", null]);
   });
 });
 
@@ -110,8 +105,9 @@ describe("one store that knows two places (§1142)", () => {
     expect(put).toMatchObject({ method: "PUT", url: `${CONTAINER}/${there}` });
     expect(put.headers).toMatchObject({ authorization: "Bearer t1", "x-ms-blob-type": "BlockBlob", "content-type": "image/webp", "x-ms-blob-cache-control": "public, max-age=31536000, immutable" });
 
+    // It may have been moved from the bucket, where its old files stay as long as it does (§NNN).
     await deleteAssetObjects(store, azureKeyPrefixOf(UUID));
-    expect(r2.sent, "nothing of it was ever in the bucket").toHaveLength(1);
+    expect(r2.sent.filter((one) => one.name === "delete").map((one) => one.key)).toEqual(expect.arrayContaining([here, objectKey(UUID, "thumb")]));
     expect(toAzure().filter((one) => one.method === "DELETE").length).toBeGreaterThan(2);
     expect(asked.filter((one) => one.url.startsWith("http://identity")), "one token for them all").toHaveLength(1);
   });
@@ -128,7 +124,16 @@ describe("one store that knows two places (§1142)", () => {
     await expect(getStorage().delete(key)).resolves.toBeUndefined();
   });
 
-  it("offers Azure only where the container is known and the host can prove who it is", async () => {
+  it("keeps a film's poster on Azure too, wherever the club has its container (§NNN)", async () => {
+    const { getStorage, objectKey } = await storageWith();
+    const poster = objectKey("yt-dQw4w9WgXcQ", "web");
+    expect(getStorage().publicUrl(poster)).toBe(`${CONTAINER}/${poster}`);
+    await getStorage().put(poster, Buffer.from("a"), "image/webp");
+    expect(toAzure()).toHaveLength(1);
+    expect((await storageWith({ AZURE_PICTURES_BASE_URL: undefined })).getStorage().publicUrl(poster)).toBe(`${BUCKET}/${poster}`);
+  });
+
+  it("keeps pictures on Azure only where the container is known and the host can prove who it is", async () => {
     expect((await storageWith()).isAzureStoreReady()).toBe(true);
     expect((await storageWith({ AZURE_PICTURES_BASE_URL: undefined })).isAzureStoreReady()).toBe(false);
     expect((await storageWith({ STORAGE_MODE: "unconfigured" })).isAzureStoreReady()).toBe(false);

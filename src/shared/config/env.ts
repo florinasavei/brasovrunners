@@ -173,9 +173,8 @@ export const envSchema = z
     /**
      * `playwright.config.ts`'s `webServer` alone (§430): under `APP_ENV=test` — CI's end-to-end
      * job — the store is `fake`, a Map inside the server process a spec cannot reach, so a spec
-     * that needs a picture stored the way the site stored one *before* an upload could (the
-     * older pictures' button: a version-4 prefix no upload makes any more) had no way to put
-     * one there. With this flag a miss in the fake store reads `.media/<key>` from the disk,
+     * that needs a file no upload of its own puts there (a route's GPX of a known shape) had no way
+     * to. With this flag a miss in the fake store reads `.media/<key>` from the disk,
      * read-only, where the spec writes its fixture — what `local` mode reads anyway. Only ever
      * consulted in `fake` mode, which production never is.
      */
@@ -294,9 +293,9 @@ export const envSchema = z
     R2_BUCKET: z.string().min(1).optional(),
     R2_PUBLIC_BASE_URL: z.url().optional(),
     /**
-     * The second place for pictures (§1142; `SETUP.md` §53): the club's own container on Azure, its whole public address. Written to with
+     * Where every picture is kept (§1142, §NNN; `SETUP.md` §53): the club's own container on Azure, its whole public address. Written to with
      * no password, as the site's own identity (`AZURE_TENANT_ID`, `AZURE_VISITS_READER_CLIENT_ID`). Without it every upload goes to the
-     * bucket, and «Azure» beside an upload is greyed. A value of the wrong shape counts as unset.
+     * bucket. A value of the wrong shape counts as unset.
      */
     AZURE_PICTURES_BASE_URL: z.string().trim().pipe(z.url({ protocol: /^https$/ })).optional().catch(undefined),
     /**

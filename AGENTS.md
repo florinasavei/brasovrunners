@@ -334,7 +334,7 @@ Requires an owner decision recorded in `DECISIONS.md` before any of it is built:
 | Staff authentication | Auth.js with the Zitadel OAuth provider; `staff_users` is the server-side allowlist — an unknown Zitadel account is refused (§13.1, `DECISIONS.md` §26) |
 | Participant access | Hashed, expiring, purpose-scoped email action tokens |
 | Email | Mailgun behind adapter and PostgreSQL outbox |
-| Storage | Cloudflare R2 behind adapter |
+| Storage | Behind one adapter (§17): pictures on Azure Blob Storage, every other file on Cloudflare R2 |
 | Hosting | Azure App Service, one server per environment (`docs/AZURE.md` Part 3); Vercel, the host until December 2026, is the spare, one project per environment; no Vercel-only runtime API |
 | Source control/CI | GitHub and GitHub Actions |
 | Unit/integration | Vitest and real disposable PostgreSQL |
@@ -4353,7 +4353,8 @@ Rules:
 - serve web-suitable variants;
 - reference check before delete;
 - orphan cleanup;
-- a picture's place, Cloudflare's bucket or Azure's container, is read from its key alone (§1142);
+- every picture is kept in the club's container on Azure, or in Cloudflare's bucket where the environment has no container (§NNN);
+  its place is read from its key alone (§1142);
 - public profile participant upload deferred.
 
 Both built 2026-09-18 (`modules/media/references.ts`, `DECISIONS.md` §73): one SQL predicate

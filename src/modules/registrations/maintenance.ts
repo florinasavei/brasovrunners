@@ -3,6 +3,7 @@ import { failureKind, pruneExpiredRows, retentionErrorSummary, totalPruned } fro
 import { finishJobRun, startJobRun } from "@/modules/jobs/repository";
 import { materializeStandingRepeats } from "@/modules/content/events/service";
 import { readDeadlinesForRun } from "@/modules/deadlines/deadlines";
+import { movePicturesToAzure } from "@/modules/media/move-to-azure";
 import { sweepOrphanAssets } from "@/modules/media/references";
 import { queueEventReminders, queueParticipationConfirmations } from "@/modules/notifications/event-mail";
 import { AUTOMATIC_SEND_KEYS } from "@/modules/notifications/domain/automatic-sends";
@@ -55,6 +56,8 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
   errorCount: number;
   prunedRows: number;
   orphanPicturesDeleted: number;
+  /** Pictures moved from Cloudflare to Azure this run (§NNN); zero for good once none is left. */
+  picturesMoved: number;
   remindersQueued: number;
   /** "Confirm your participation" messages queued this run (§104). */
   confirmationsQueued: number;
@@ -463,6 +466,17 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
     errorCount += 1;
   }
 
+  /**
+   * The pictures still on Cloudflare go to Azure (§NNN), last of all because copying files is the slowest thing here: twenty seconds at
+   * most, the rest at the next run. One read when none is left.
+   */
+  let picturesMoved = 0;
+  try {
+    picturesMoved = await movePicturesToAzure(db, { now });
+  } catch {
+    errorCount += 1;
+  }
+
   await finishJobRun(
     db,
     jobRunId,
@@ -473,6 +487,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
         familyEntriesPurged +
         prunedRows +
         orphanPicturesDeleted +
+        picturesMoved +
         remindersQueued +
         confirmationsQueued +
         confirmationRetriesQueued +
@@ -500,6 +515,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
     errorCount,
     prunedRows,
     orphanPicturesDeleted,
+    picturesMoved,
     remindersQueued,
     confirmationsQueued,
     confirmationRetriesQueued,

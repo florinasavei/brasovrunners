@@ -127,7 +127,7 @@ export function isAzureKeyPrefix(keyPrefix: string): boolean {
   return isLadderKeyPrefix(keyPrefix) && keyPrefix[14] === "a";
 }
 
-/** A random UUID marked as a picture kept on Azure, with its ladder. */
+/** A UUID marked as a picture kept on Azure, with its ladder: a random one, or the prefix of a picture moved there (`move-to-azure.ts`). */
 export function azureKeyPrefixOf(uuid: string): string {
   return `${uuid.slice(0, 14)}a${uuid.slice(15)}`;
 }
@@ -138,21 +138,20 @@ export function ladderKeyPrefixOf(uuid: string): string {
 }
 
 /**
- * A picture stored before §414, as PostgreSQL's `~` reads it: a version-4 UUID from
- * `randomUUID()`, which is what every prefix was until the ladder, and nothing else — not a
- * ladder's version 8, and not a film poster's `yt-<id>`, which keeps YouTube's one small file on
- * purpose (§403, §414). What the one-off button of §430 converts.
+ * A picture kept on Cloudflare, as PostgreSQL's `~` reads it: version 4 before §414, version 8 since. Not a film poster's `yt-<id>`
+ * (§403), whose address is made from the film's. What `move-to-azure.ts` moves.
  */
-export const FORMER_KEY_PREFIX_PATTERN = "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$";
+export const CLOUDFLARE_KEY_PREFIX_PATTERN = "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$";
 
 /**
- * The prefix a laddered picture had before §430 gave it its ladder: the same UUID with its version
- * digit back at 4 — `ladderKeyPrefixOf`'s inverse. A converted picture moves to
- * `ladderKeyPrefixOf(old)`, so its old address is always derivable from its new one and needs no
- * column; for a picture uploaded with a ladder it names a directory that never existed.
+ * Every prefix a picture may have been stored at, its own first: a move keeps the UUID and changes the one digit that says how it is kept
+ * (4 without a ladder, 8 with it since §430, `a` on Azure since §NNN), so the old addresses are known from the new one and need no column.
+ * For a picture uploaded where it is, the older ones name directories that never existed.
  */
-export function formerKeyPrefixOf(ladderKeyPrefix: string): string {
-  return `${ladderKeyPrefix.slice(0, 14)}4${ladderKeyPrefix.slice(15)}`;
+export function keyPrefixesOf(keyPrefix: string): string[] {
+  if (!isLadderKeyPrefix(keyPrefix)) return [keyPrefix];
+  const before = isAzureKeyPrefix(keyPrefix) ? ["8", "4"] : ["4"];
+  return [keyPrefix, ...before.map((digit) => `${keyPrefix.slice(0, 14)}${digit}${keyPrefix.slice(15)}`)];
 }
 
 const MASTER_SUFFIX = /\/([0-9a-f-]{36})\/web\.webp$/;

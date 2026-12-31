@@ -2622,8 +2622,6 @@
       "neonPlanBody": "The costs and limits on this page are worked out from the plan chosen whenever Neon does not state its own plan.",
       "vercelPlanTitle": "Change the Vercel plan?",
       "vercelPlanBody": "The costs on this page are worked out from the plan and the seats chosen.",
-      "olderPicturesTitle": "Make the phone sizes?",
-      "olderPicturesBody": "The pictures in this batch get their smaller sizes; the old address keeps working. It takes about twenty seconds. An editor open on a page using them will ask for a reload.",
       "shownAddressTitle": "Change the contact address shown?",
       "shownAddressBody": "The site shows the chosen address from now on, and replies to the club's emails go to it. Approved legal texts keep their own address.",
       "publicPhoneTitle": "Change the phone shown?",
@@ -6122,29 +6120,6 @@
         "dayMore": "A floor, not a ceiling, because somebody who lands on the waiting list costs more messages.",
         "monthMore": "The plan has no daily limit. A floor, because somebody who lands on the waiting list costs more messages."
       },
-      "olderPictures": {
-        "title": "Older pictures, without phone sizes",
-        "intro": "Old pictures have one large file, which a phone downloads whole. The button makes their small sizes, at most {perPress} per press.",
-        "introMore": "A picture that fails stays counted and is tried again at every press. The old file stays until you delete the picture; then it goes too.",
-        "left": {
-          "one": "{count} picture left without sizes.",
-          "few": "{count} pictures left without sizes.",
-          "other": "{count} pictures left without sizes."
-        },
-        "failed": {
-          "one": "At the last press {count} picture could not get its sizes (a missing or broken file). If it stays, upload it again where it is used.",
-          "few": "At the last press {count} pictures could not get their sizes (a missing or broken file). If they stay, upload them again where they are used.",
-          "other": "At the last press {count} pictures could not get their sizes (a missing or broken file). If they stay, upload them again where they are used."
-        },
-        "failedLink": "Where each picture is used →",
-        "address": "Each picture's address changes on the pages where it appears, and the old address keeps working.",
-        "button": {
-          "one": "Make the sizes for {count} picture",
-          "few": "Make the sizes for {count} pictures",
-          "other": "Make the sizes for {count} pictures"
-        },
-        "working": "Making the sizes…"
-      },
       "jobCadence": {
         "title": "How often the site checks",
         "intro": "How often the two scheduled jobs look in the database.",
@@ -6248,7 +6223,7 @@
           "vercel": "Hosting — Vercel",
           "neon": "Database — Neon",
           "deepl": "Translation — DeepL",
-          "r2": "Pictures — Cloudflare R2"
+          "r2": "Files — Cloudflare R2"
         },
         "field": {
           "plan": "Plan",
@@ -6288,7 +6263,7 @@
           "neon": "At this pace the limit is reached before the period ends, and Neon stops the database until the next period.",
           "mailgun": "At this pace the monthly limit is reached before the month ends, and the remaining messages wait for next month.",
           "vercel": "At this pace the Active CPU passes Hobby's 4 hours before the month ends, and Vercel can pause the site for about 30 days.",
-          "r2": "The pictures are past the free allowance: the excess is billed monthly."
+          "r2": "The files are past the free allowance: the excess is billed monthly."
         },
         "domain": {
           "renews": "Paid once a year; it expires on {date}.",
@@ -7983,15 +7958,11 @@
       "galleryAdded": "{name} is in the album now.",
       "galleryAlready": "{name} was already in the album.",
       "galleryFailed": "{name} could not be added; try again.",
-      "storeLegend": "Where it is kept",
-      "storeAlbumLegend": "Where the photos are",
-      "storeCloudflare": "Cloudflare (default)",
-      "storeAzure": "Azure",
-      "storeGoogle": "Google Photos",
-      "storeHelp": "The choice is for the pictures you upload from now on; the ones already here stay where they are.",
-      "storeAzureMissing": "Azure can be chosen once its place is made; until then, the pictures go to Cloudflare.",
-      "storeGoogleNote": "The photos stay in your album on Google Photos, and the site opens it with a button. Nothing is uploaded here.",
-      "storeGoogleGoToLink": "Add the album’s link",
+      "placeLegend": "Where the photos are",
+      "placeHere": "Here, on the site",
+      "placeGoogle": "Google Photos",
+      "placeGoogleNote": "The photos stay in your album on Google Photos, and the site opens it with a button. Nothing is uploaded here.",
+      "placeGoogleGoToLink": "Add the album’s link",
       "qualityLegend": "Quality",
       "qualityLow": "Minimum (small file)",
       "qualityNormal": "Medium (recommended)",
@@ -16555,16 +16526,6 @@
       "deliveryTiming": "Email sending saved.",
       "neonLimits": "The Neon limits were saved.",
       "neonLimitsSame": "The limits were already these; nothing changed.",
-      "picturesLaddered": {
-        "one": "{count} picture got its phone sizes; left: {left}.",
-        "few": "{count} pictures got their phone sizes; left: {left}.",
-        "other": "{count} pictures got their phone sizes; left: {left}."
-      },
-      "picturesLadderedFailed": {
-        "one": "{count} picture got its phone sizes; failed: {failed} — a missing file or not a picture, see “Pictures”; left: {left}.",
-        "few": "{count} pictures got their phone sizes; failed: {failed} — a missing file or not a picture, see “Pictures”; left: {left}.",
-        "other": "{count} pictures got their phone sizes; failed: {failed} — a missing file or not a picture, see “Pictures”; left: {left}."
-      },
       "groupRunDeclarationErased": "The declaration was erased.",
       "shownContactAddress": "The contact address shown was saved.",
       "publicPhone": "The public phone was saved.",

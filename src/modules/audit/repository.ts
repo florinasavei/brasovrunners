@@ -581,11 +581,10 @@ export type AuditAction =
   /** How many registrations one address may carry at one event (§389), from and to. */
   | "registrationsPerAddress.changed"
   /**
-   * One press of the one-off button that gives the pictures stored before §414 their ladder
-   * (§430): how many it converted, how many it could not read from the store, how many are left.
-   * About no single row — a press is a batch — so `entity_id` is null.
+   * The maintenance run moved pictures from Cloudflare to Azure (§NNN): how many, and how many are
+   * left. About no single row, and nobody pressed anything, so `entity_id` and the actor are null.
    */
-  | "media.ladder_given"
+  | "media.moved_to_azure"
   /**
    * «Înlocuiește» (§673): a stored picture replaced in place by a new upload — `entity_id` the new
    * picture, the metadata `{ from, to, where, oldDeleted }`: the two asset ids, the place whose

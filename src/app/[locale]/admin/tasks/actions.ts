@@ -6,9 +6,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { changeClubTodo, type ClubTodoRequest } from "@/modules/club-todo/club-todo";
-import { giveOlderPicturesTheirLadder } from "@/modules/media/older-pictures";
-import { requireStaff, requireStaffCapability } from "@/modules/staff-identity/session";
-import { canManageClubSettings } from "@/modules/staff-identity/domain/roles";
+import { requireStaff } from "@/modules/staff-identity/session";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { flashOutcome } from "@/shared/feedback/flash";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
@@ -17,34 +15,6 @@ import { type FormOutcome, refused } from "@/shared/forms/outcome";
 function localeOf(form: FormData): Locale {
   const raw = form.get("uiLocale");
   return typeof raw === "string" && (routing.locales as readonly string[]).includes(raw) ? (raw as Locale) : routing.defaultLocale;
-}
-
-/**
- * One press of "Fă mărimile" (§430): the next batch of the pictures stored before §414 gets its
- * ladder. Administrator at the door, the service asserting the role again and writing the audit
- * row; lands back on the card, which says how many are left and goes once none are. The toast
- * carries the numbers only — how many converted, failed and left (§384).
- */
-export async function giveOlderPicturesLadderAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
-  const locale = localeOf(form);
-  const path = getPathname({ locale, href: "/admin/tasks" });
-
-  let result: { converted: number; failed: number; left: number };
-  try {
-    const actor = await requireStaffCapability(canManageClubSettings);
-    result = await giveOlderPicturesTheirLadder(getDb(), actor, { now: new Date() });
-  } catch (error) {
-    return refused(error, form);
-  }
-  revalidatePath(path);
-  const numbers = `count=${result.converted}&left=${result.left}&failed=${result.failed}`;
-  await flashOutcome({
-    saved: result.failed > 0 ? "picturesLadderedFailed" : "picturesLaddered",
-    count: result.converted,
-    left: result.left,
-    failed: result.failed,
-  });
-  redirect(`${path}?saved=${result.failed > 0 ? "picturesLadderedFailed" : "picturesLaddered"}&${numbers}#admin-alert`);
 }
 
 // -------------------------------------------------------------------------------------------------

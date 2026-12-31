@@ -19,6 +19,7 @@ import { MEMBERS_PAGE_SETTING_KEY } from "@/modules/content/members/page-setting
 import { TEAM_PAGE_SETTING_KEY } from "@/modules/content/team/page-settings";
 import { isEditorial, type StaffRole } from "@/modules/staff-identity/domain/roles";
 import { DomainError } from "@/shared/errors/domain-error";
+import { CLOUDFLARE_KEY_PREFIX_PATTERN } from "./ladder";
 import { bodyImageSrc, deleteAssetObjects, getStorage, objectKey } from "./storage";
 
 /**
@@ -48,29 +49,18 @@ export const ORPHAN_ASSET_DAYS = 7;
 const TOUCH_INTERVAL_HOURS = 1;
 
 /**
- * `key_prefix` as a `LIKE` needle, with `_` escaped so it is never read as a single-character
- * wildcard (found by re-review, `DECISIONS.md` §403). Every prefix used to be a UUID, which
- * cannot contain one — a poster's is `yt-<videoId>` (`modules/media/video-poster.ts`), and a
- * YouTube video id may carry an underscore, which without escaping matches any character there
- * and over-retains an orphan poster the sweep should have taken.
+ * Every address the picture has had, as one `LIKE` needle: a move keeps its UUID and changes the one digit that says how it is kept
+ * (`ladder.ts#keyPrefixesOf`), so that digit alone is a wildcard. A text saved with an old address after the move (a new page's form open
+ * since before it, which has no version to be refused on) still names the picture, whose old files are kept for exactly that; without this
+ * the sweep or a delete would take the picture, and those files with it. A UUID cannot occur in a body by accident.
+ *
+ * A film poster's prefix is `yt-<videoId>` (`video-poster.ts`) and may carry an underscore of its own, escaped so that it is never read
+ * as a wildcard and an orphan poster is not kept by another's address (found by re-review, §403).
  */
-const keyPrefixNeedle = sql`'%' || REPLACE(${mediaAssets.keyPrefix}, '_', '\\_') || '%'`;
+const keyPrefixNeedle = sql`'%' || CASE WHEN ${mediaAssets.keyPrefix} ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[48a]' THEN overlay(${mediaAssets.keyPrefix} placing '_' from 15 for 1) ELSE REPLACE(${mediaAssets.keyPrefix}, '_', '\\_') END || '%'`;
 
-/**
- * The address a picture had before the older pictures' button moved it (§430), as a needle: for
- * a version-8 prefix the same UUID with its version digit back at 4 (`formerKeyPrefixOf`), and
- * for any other prefix NULL, which matches nothing. A text saved with the old address after the
- * move — a new page's or a new event's form open since before the press, which has no version to
- * be refused on — still names the picture, whose old files are kept for exactly that; without
- * this the sweep or a delete would take the picture, and those files with it. A UUID cannot occur
- * in a body by accident, and for a picture uploaded with its ladder the former address was never
- * written anywhere.
- */
-const formerKeyPrefixNeedle = sql`CASE WHEN ${mediaAssets.keyPrefix} ~ '^[0-9a-f]{8}-[0-9a-f]{4}-8' THEN '%' || overlay(${mediaAssets.keyPrefix} placing '4' from 15 for 1) || '%' END`;
-
-/** Whether a text names the asset, at its address or at its former one (§430). */
-const names = (text: SQL): SQL =>
-  sql`(${text} LIKE ${keyPrefixNeedle} ESCAPE '\\' OR ${text} LIKE ${formerKeyPrefixNeedle})`;
+/** Whether a text names the asset, at its address or at a former one (§430, §NNN). */
+const names = (text: SQL): SQL => sql`(${text} LIKE ${keyPrefixNeedle} ESCAPE '\\')`;
 
 /**
  * Whether one event translation carries the asset in any of its rich texts. Every text the editor
@@ -344,11 +334,14 @@ export function totalMediaBytes(rows: readonly Pick<MediaAssetRow, "byteSize">[]
 
 /**
  * The same sum, asked of the database in one aggregate, for a page that does not list the rows —
- * Costuri's R2 line (§479). A lower bound for the same reason as above: the recorded size is one
- * variant per picture, not every object the bucket holds for it.
+ * Costuri's R2 line (§479), so only what is still in that bucket (§NNN). A lower bound for the same
+ * reason as above: the recorded size is one variant per picture, not every object the bucket holds for it.
  */
 export async function storedMediaBytes<T extends Record<string, unknown>>(db: Database<T>): Promise<number> {
-  const [row] = await db.select({ total: sql<string | null>`coalesce(sum(${mediaAssets.byteSize}), 0)` }).from(mediaAssets);
+  const [row] = await db
+    .select({ total: sql<string | null>`coalesce(sum(${mediaAssets.byteSize}), 0)` })
+    .from(mediaAssets)
+    .where(sql`${mediaAssets.keyPrefix} ~ ${CLOUDFLARE_KEY_PREFIX_PATTERN}`);
   return Number(row?.total ?? 0);
 }
 

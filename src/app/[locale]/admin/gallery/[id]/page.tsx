@@ -19,7 +19,6 @@ import { refusalMessages } from "@/shared/forms/refusal-messages";
 import ActionForm from "@/shared/forms/ActionForm";
 import { RecallHidden } from "@/shared/forms/recall";
 import GlyphSubmitButton from "@/shared/ui/GlyphSubmitButton";
-import { pictureStoreLabels } from "@/modules/media/ui/picture-store-labels";
 import { isStorageConfigured } from "@/modules/media/storage";
 import { allowedTransitions, isEditorial } from "@/modules/staff-identity/domain/roles";
 import {
@@ -146,9 +145,14 @@ export default async function EditAlbumPage({ params, searchParams }: Props) {
                 albumId={album.id}
                 onGooglePhotos={album.externalUrl !== null && photos.length === 0}
                 labels={{
-                  // Where the photos are: Cloudflare, Azure, or an album on Google Photos (§1142).
-                  store: { ...(await pictureStoreLabels()), legend: t("gallery.storeAlbumLegend") },
-                  google: { label: t("gallery.storeGoogle"), note: t("gallery.storeGoogleNote"), goToLink: t("gallery.storeGoogleGoToLink") },
+                  // Where the photos are: on the site, or in an album on Google Photos (§1142).
+                  place: {
+                    legend: t("gallery.placeLegend"),
+                    here: t("gallery.placeHere"),
+                    google: t("gallery.placeGoogle"),
+                    note: t("gallery.placeGoogleNote"),
+                    goToLink: t("gallery.placeGoogleGoToLink"),
+                  },
                   choose: t("gallery.upload"),
                   uploading: t.raw("gallery.uploading") as string,
                   done: t.raw("gallery.uploaded") as string,
