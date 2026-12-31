@@ -10,18 +10,21 @@ import { Suspense } from "react";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { dayKey } from "@/modules/events/domain/calendar";
+import { dayKey, monthGrid } from "@/modules/events/domain/calendar";
 import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescribesRunnerProfile, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
 import { listOwnRaces } from "@/modules/member-races/repository";
 import { recordSince, trainingRecord, withWatch } from "@/modules/member-workouts/domain/record";
 import { listOwnWorkouts, listRuns } from "@/modules/member-workouts/repository";
+import { dayEntries } from "@/modules/member-workouts/entries";
+import MyCalendar from "@/modules/member-workouts/ui/MyCalendar";
+import MyDay from "@/modules/member-workouts/ui/MyDay";
 import MyRecord from "@/modules/member-workouts/ui/MyRecord";
-import MyWeek, { askedMonday } from "@/modules/member-workouts/ui/MyWeek";
+import MyWeek, { askedDay } from "@/modules/member-workouts/ui/MyWeek";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { stravaClient } from "@/modules/strava/keys";
 import { hasStravaLink, readStravaRuns } from "@/modules/strava/service";
 import MyStrava, { StravaWaiting } from "@/modules/strava/ui/MyStrava";
-import { addDays, planPhase, weekOfPlan } from "@/modules/training/domain/week";
+import { planPhase, weekOfPlan } from "@/modules/training/domain/week";
 import { activePlanIdsOf, listOwnLogs, listPlansForMember, listWorkoutsOfPlan, type PlanCard } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import { formatCalendarDay } from "@/i18n/dates";
@@ -35,17 +38,18 @@ import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
+import { softCard } from "@/theme/surfaces";
 import ZoneFrame, { frameParts, openZone } from "../zone";
 import { linkStravaAction, unlinkStravaAction } from "./strava-actions";
 import { linkWatchAction, removeWatchRunAction, unlinkWatchAction } from "./watch-actions";
 
-type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ training?: string | string[]; week?: string | string[] }> };
+type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ training?: string | string[]; day?: string | string[]; week?: string | string[] }> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-async function trainingOrAway(personId: string, locale: Locale, today: string, monday: string, now: Date) {
+async function trainingOrAway(personId: string, locale: Locale, today: string, [first, last]: readonly [string, string], now: Date) {
   try {
     const db = getDb();
     const strava = stravaClient() !== null;
@@ -54,9 +58,9 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, m
       listPlansForMember(db, personId),
       activePlanIdsOf(db, personId),
       listOwnRaces(db, personId, locale),
-      listOwnWorkouts(db, personId, monday, addDays(monday, 6)),
+      listOwnWorkouts(db, personId, first, last),
       listRuns(db, personId, since),
-      listWatchRuns(db, personId, monday < since ? monday : since),
+      listWatchRuns(db, personId, first < since ? first : since),
       readWatchLink(db, personId, now),
       watchAdapter() !== null && noticeDescribesGarminLink(db, now),
       noticeDescribesMemberWorkouts(db, now),
@@ -97,10 +101,15 @@ export default async function TrainingPage({ params, searchParams }: Props) {
   const now = new Date();
   const today = dayKey(now, CLUB_TIME_ZONE);
   const query = await searchParams;
-  const monday = askedMonday(query?.week, today);
-  const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), trainingOrAway(account.id, locale, today, monday, now)]);
+  const chosen = askedDay(query, today);
+  const month = { year: Number(chosen.slice(0, 4)), month: Number(chosen.slice(5, 7)) };
+  // Every day the month's rows show, its neighbours' too: the chosen week is always one of them.
+  const shown = monthGrid(month).flat();
+  const [first, last] = [shown[0].key, shown[shown.length - 1].key];
+  const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), trainingOrAway(account.id, locale, today, [first, last], now)]);
   if (!parts.training) notFound();
   const inPlan = found !== "away" && found.own.length > 0;
+  const entries = found === "away" ? [] : dayEntries({ from: first, to: last, today, own: found.ownWorkouts, plans: found.own, races: parts.races ? found.races : [], watch: found.measured, locale, t });
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="training" parts={parts}>
       <OutcomeAlert value={query?.training} t={t} />
@@ -111,10 +120,15 @@ export default async function TrainingPage({ params, searchParams }: Props) {
       ) : (
         <>
           {(inPlan || found.mayAdd || found.record.year.workouts > 0 || found.mayLink || found.linked || found.mayLinkWatch || found.watch.state !== "none") && (
-            <Box sx={{ display: "grid", gap: { xs: DENSITY.sectionGap, sm: 3 }, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 3fr) minmax(0, 2fr)" }, alignItems: "start", mb: { xs: DENSITY.sectionGap, sm: 3 } }}>
-              <MyWeek monday={monday} today={today} own={found.ownWorkouts} plans={found.own} races={parts.races ? found.races : []} watch={found.measured} removeRun={removeWatchRunAction} mayAdd={found.mayAdd} linkDescribed={found.linkDescribed} locale={locale} t={t} />
-              <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: { xs: DENSITY.sectionGap, sm: 3 } }}>
-                <MyRecord record={found.record} byWatch={found.byWatch} locale={locale} t={t} />
+            // On a phone one under the other, in the order they are read; from `md` the day and its week stand beside the month.
+            <Box sx={{ display: "grid", ...APART, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 8fr) minmax(0, 5fr)" }, gridTemplateRows: { md: "auto 1fr auto" }, alignItems: "start", ...ABOVE_NEXT }}>
+              <MyCalendar month={month} chosen={chosen} today={today} entries={entries} watch={found.measured} locale={locale} t={t} />
+              <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", ...APART, gridColumn: { md: 2 }, gridRow: { md: "1 / span 2" } }}>
+                <MyDay day={chosen} today={today} entries={entries.filter((entry) => entry.day === chosen)} removeRun={removeWatchRunAction} mayAdd={found.mayAdd} linkDescribed={found.linkDescribed} locale={locale} t={t} />
+                <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} locale={locale} t={t} />
+              </Box>
+              <MyRecord record={found.record} byWatch={found.byWatch} locale={locale} t={t} />
+              <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }, ...APART, alignItems: "start", gridColumn: { md: "1 / -1" } }}>
                 <MyWatch found={found.watch} mayLink={found.mayLinkWatch} link={linkWatchAction} unlink={unlinkWatchAction} locale={locale} t={t} />
                 {(found.mayLink || found.linked) && (
                   <Suspense fallback={<StravaWaiting t={t} />}>
@@ -124,33 +138,35 @@ export default async function TrainingPage({ params, searchParams }: Props) {
               </Box>
             </Box>
           )}
-          {inPlan && (
-            <Box component="section" aria-labelledby="training-mine" sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }}>
-              <Typography id="training-mine" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
-                {t("myPlans")}
-              </Typography>
-              <Box component="ul" sx={PLANS_SX}>
-                {found.own.map(({ plan }) => (
-                  <PlanChoice key={plan.id} plan={plan} mine locale={locale} t={t} today={today} />
-                ))}
-              </Box>
-            </Box>
-          )}
-          <Box component="section" aria-labelledby="training-others" sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }}>
-            <Typography id="training-others" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
-              {t(inPlan ? "others" : "plans")}
-            </Typography>
-            {found.others.length === 0 ? (
-              <Typography variant="body2" color="text.secondary" data-testid="training-empty">
-                {t(inPlan ? "othersEmpty" : "empty")}
-              </Typography>
-            ) : (
-              <Box component="ul" sx={PLANS_SX}>
-                {found.others.map((plan) => (
-                  <PlanChoice key={plan.id} plan={plan} locale={locale} t={t} today={today} />
-                ))}
+          <Box sx={{ display: "grid", ...APART, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: inPlan ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)" }, alignItems: "start", ...ABOVE_NEXT }}>
+            {inPlan && (
+              <Box component="section" aria-labelledby="training-mine">
+                <Typography id="training-mine" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
+                  {t("myPlans")}
+                </Typography>
+                <Box component="ul" sx={plansSx(1)}>
+                  {found.own.map(({ plan }) => (
+                    <PlanChoice key={plan.id} plan={plan} mine locale={locale} t={t} today={today} />
+                  ))}
+                </Box>
               </Box>
             )}
+            <Box component="section" aria-labelledby="training-others">
+              <Typography id="training-others" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
+                {t(inPlan ? "others" : "plans")}
+              </Typography>
+              {found.others.length === 0 ? (
+                <Typography variant="body2" color="text.secondary" data-testid="training-empty">
+                  {t(inPlan ? "othersEmpty" : "empty")}
+                </Typography>
+              ) : (
+                <Box component="ul" sx={plansSx(inPlan ? 1 : 2)}>
+                  {found.others.map((plan) => (
+                    <PlanChoice key={plan.id} plan={plan} locale={locale} t={t} today={today} />
+                  ))}
+                </Box>
+              )}
+            </Box>
           </Box>
         </>
       )}
@@ -167,13 +183,18 @@ function PlanLink({ plan, label }: { plan: PlanCard; label: string }) {
   );
 }
 
-const PLANS_SX = { listStyle: "none", p: 0, m: 0, display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" } } as const;
+/** The page's one distance: between its cards, and under each group of them. */
+const APART = { gap: { xs: DENSITY.sectionGap, sm: 3 } } as const;
+const ABOVE_NEXT = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
+
+/** The plans in one column beside each other's list, or in two when there is one list. */
+const plansSx = (columns: 1 | 2) => ({ listStyle: "none", p: 0, m: 0, display: "grid", gap: 1.5, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: `repeat(${columns}, minmax(0, 1fr))` } }) as const;
 
 /** One plan's card: one to choose, or — `mine` — one they are in, whose workouts already stand on their week. */
 function PlanChoice({ plan, mine = false, locale, t, today }: { plan: PlanCard; mine?: boolean; locale: Locale; t: TrainingWords; today: string }) {
   const description = locale === "en" ? plan.descriptionEn : plan.descriptionRo;
   return (
-    <Card component="li" variant="outlined" sx={{ p: 2 }} data-testid={mine ? "training-own-plan" : "training-plan"}>
+    <Card component="li" variant="outlined" sx={{ ...softCard, p: 2 }} data-testid={mine ? "training-own-plan" : "training-plan"}>
       <Typography variant="h3" sx={{ fontSize: "1.0625rem", fontWeight: 700 }}>
         <Box component="a" href={getPathname({ locale, href: { pathname: "/members-area/training/[planId]", params: { planId: plan.id } } })} sx={{ color: "inherit", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}>
           {locale === "en" ? plan.titleEn : plan.titleRo}

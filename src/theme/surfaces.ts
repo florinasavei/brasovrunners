@@ -111,6 +111,9 @@ export const headingRule = {
   "[data-dark] &::after": { background: SURFACE_GRADIENT.ruleDark },
 } as const;
 
+/** The members' zone's cards (§1177): the sixteen pixels of the facelift's own cards, on a page made of nothing else. */
+export const softCard = { borderRadius: "16px" } as const;
+
 /**
  * A card for an event the club marked special (`DECISIONS.md` §272; the owner: "vreau să fac
  * hilight la evenimentele speciale, testări de papuci, etc").

@@ -9,6 +9,7 @@ import { catalogueOf } from "@/i18n/catalogue";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { addDays } from "@/modules/training/domain/week";
 import { type DueWorkout, WATCH_DAYS, type WorkoutThere } from "./domain/differences";
+import { signed } from "./signed";
 
 /** The watch link's reads (§1175): every one names whose they are, and there is none for a coach or for the team. */
 type Db<T extends Record<string, unknown>> = Database<T>;
@@ -49,20 +50,28 @@ export async function listDueWorkouts<T extends Record<string, unknown>>(db: Db<
     byPerson.get(workout.staffUserId)?.push({
       source: `own:${workout.id}`,
       open: workout.outcome === null,
-      workout: { day: workout.day, title: workout.title ?? catalogueOf(locale).Training.kind[workout.kind], note: null, steps: readWorkoutSteps(workout.steps), metres: workout.plannedMetres, seconds: workout.plannedSeconds },
+      workout: signed(
+        { day: workout.day, title: workout.title ?? catalogueOf(locale).Training.kind[workout.kind], note: null, steps: readWorkoutSteps(workout.steps), metres: workout.plannedMetres, seconds: workout.plannedSeconds },
+        "own",
+        locale,
+      ),
     });
   for (const { personId, workout, day, locale, outcome } of inPlans)
     byPerson.get(personId)?.push({
       source: `plan:${workout.id}`,
       open: outcome === null,
-      workout: {
-        day,
-        title: locale === "en" ? workout.titleEn : workout.titleRo,
-        note: locale === "en" ? workout.noteEn : workout.noteRo,
-        steps: readWorkoutSteps(workout.steps),
-        metres: workout.plannedMetres,
-        seconds: workout.plannedSeconds,
-      },
+      workout: signed(
+        {
+          day,
+          title: locale === "en" ? workout.titleEn : workout.titleRo,
+          note: locale === "en" ? workout.noteEn : workout.noteRo,
+          steps: readWorkoutSteps(workout.steps),
+          metres: workout.plannedMetres,
+          seconds: workout.plannedSeconds,
+        },
+        "plan",
+        locale,
+      ),
     });
   return byPerson;
 }

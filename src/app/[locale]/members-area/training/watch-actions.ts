@@ -6,7 +6,6 @@ import { getPathname } from "@/i18n/navigation";
 import { noticeDescribesGarminLink } from "@/modules/legal-documents/repository";
 import { sealAsk } from "@/modules/member-connections/ask";
 import { linkReturn } from "@/modules/member-connections/return";
-import { mondayOf } from "@/modules/training/domain/week";
 import { TRAINING_OUTCOME_ANCHOR, type TrainingOutcome } from "@/modules/training/outcome";
 import { verifierOf, watchAdapter, watchCallback } from "@/modules/watch/keys";
 import { removeWatchRun, unlinkWatch } from "@/modules/watch/service";
@@ -35,13 +34,13 @@ export async function removeWatchRunAction(form: FormData): Promise<void> {
   const { locale, account } = await pressedBy(form);
   const runId = form.get("runId");
   let training: TrainingOutcome = "runRemoved";
-  let week: { week?: string } = {};
+  let at: { day?: string } = {};
   try {
     const { day } = await removeWatchRun(getDb(), account.id, typeof runId === "string" ? runId : "");
-    week = { week: mondayOf(day) };
+    at = { day };
   } catch (error) {
     if (!isDomainError(error)) throw error;
     training = "gone";
   }
-  redirect(`${getPathname({ locale, href: { pathname: "/members-area/training", query: { training, ...week } } })}#${TRAINING_OUTCOME_ANCHOR}`);
+  redirect(`${getPathname({ locale, href: { pathname: "/members-area/training", query: { training, ...at } } })}#${TRAINING_OUTCOME_ANCHOR}`);
 }

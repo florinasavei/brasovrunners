@@ -14,6 +14,7 @@ import { resolveMovedBackofficePath } from "@/i18n/moved-paths";
 import { routing } from "@/i18n/routing";
 import { REQUEST_PATH_HEADER } from "@/modules/resilience/domain/resting-page";
 import { addressAzureSaw } from "@/shared/http/seen-address";
+import { SESSION_TOLD_HEADER, sessionTold } from "@/shared/http/session-told";
 import { isPrivatePath } from "@/shared/security/private-paths";
 
 // Next.js 16 renamed middleware.ts to proxy.ts; the runtime is Node.js only.
@@ -126,6 +127,8 @@ export default function proxy(request: NextRequest) {
   if (!location) {
     const internal = new URL(response.headers.get("x-middleware-rewrite") ?? url.href, url);
     const signedIn = mayBeSignedIn(request.cookies.getAll().map((cookie) => cookie.name));
+    // The header's «Zona membrilor» (§1177), on pages that are the same copy for everybody: `session-told.ts` says why here.
+    response.headers.set(SESSION_TOLD_HEADER, sessionTold(signedIn));
     const twin = liveTwinPathname(internal.pathname, url.searchParams, signedIn);
     if (twin) {
       /*

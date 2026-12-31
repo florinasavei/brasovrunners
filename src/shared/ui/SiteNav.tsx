@@ -1,5 +1,6 @@
 "use client";
 
+import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Menu from "@mui/material/Menu";
@@ -11,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { prefetchFor } from "@/i18n/prefetch";
 import { pageMenuKey, sortByMenuOrder } from "@/modules/content/menu/order";
 import { DURATION, EASE, HOVER_OK } from "@/theme/motion";
+import { useSignedIn } from "./use-signed-in";
 
 /**
  * The platform's own sections, in the default order — «Evenimente · Calendar · Contact · Echipa ·
@@ -23,7 +25,8 @@ import { DURATION, EASE, HOVER_OK } from "@/theme/motion";
  * application ships and not something an organizer wrote — and it is offered only when a
  * published album exists (`showGallery`): a section with nothing behind it is a signpost to an
  * empty room. It keeps its slot just before «Echipa». The members' zone is not a section of the
- * menu: since §591 it is a link in the footer's fold (`SiteFooter`). "Scrie-ne" (BR-REQ-070-04, §149) is offered only while the page has
+ * menu: since §591 it is a link in the footer's fold (`SiteFooter`), and since §1177 the row's right end
+ * leads a signed-in reader straight into it. "Scrie-ne" (BR-REQ-070-04, §149) is offered only while the page has
  * something to offer (`showContact`): the form, or the club's address as a link.
  */
 const SECTIONS = [
@@ -177,7 +180,14 @@ export default function SiteNav({
     turning every static public page dynamic, so the choice is made here, where the segments are.
   */
   const inBackoffice = selected === "admin" || selected === "devs";
-  const hasTrailing = Boolean(children) && !inBackoffice;
+  const offersChildren = Boolean(children) && !inBackoffice;
+  /*
+    «Zona membrilor» (§1177; the owner, 2026-12-31: «Când sunt logat vreau aici în header zona membrilor, să accesez mai ușor»): in the same
+    place, on every page, the backoffice's too — whoever works there is a member first. Only for a reader who has a session, so a
+    stranger's row is the one it was; the group is drawn only while it holds something, since an empty one would still take a gap.
+  */
+  const signedIn = useSignedIn();
+  const hasTrailing = offersChildren || signedIn;
   const itemRefs = useRef<Array<HTMLElement | null>>([]);
   // Everything, until measured: the server render and a no-JavaScript reader get the whole row.
   const [visibleCount, setVisibleCount] = useState(items.length);
@@ -292,7 +302,22 @@ export default function SiteNav({
       */}
       {hasTrailing && (
         <Box component="span" ref={trailingRef} sx={{ ml: "auto", display: "flex", alignItems: "center", gap: { xs: 0, sm: 0.5 } }}>
-          {children}
+          {offersChildren && children}
+          {signedIn && (
+            // Rendered per request, so never prefetched (§549). The mark alone on a phone, where the words would take a section's place.
+            <Link href="/members-area" prefetch={false} aria-label={t("membersZone")} data-testid="nav-members-area" style={{ textDecoration: "none", display: "inline-flex" }}>
+              <Box
+                component="span"
+                aria-current={selected === "members-area" ? "page" : undefined}
+                sx={{ ...entrySx(selected === "members-area"), justifyContent: "center", gap: 0.75, minWidth: 44 }}
+              >
+                <AccountCircleOutlinedIcon aria-hidden sx={{ fontSize: 22 }} />
+                <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+                  {t("membersZone")}
+                </Box>
+              </Box>
+            </Link>
+          )}
         </Box>
       )}
       <Box component="span" ref={moreRef} sx={overflow.length === 0 ? FOLDED : hasTrailing ? undefined : { ml: "auto" }}>

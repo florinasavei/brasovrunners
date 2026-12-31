@@ -77,9 +77,25 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
     await expect(page.getByTestId("training-empty").or(page.getByTestId("training-plan")).first()).toBeVisible();
     await expectCurrentInRow(page);
-    // A workout of their own (§1171): written as done, on its day and in «Evidența mea», then deleted — asked first.
+    // The month (§1177): a day pressed opens under it, by an address of its own; «Azi» brings today back.
+    const calendar = page.getByTestId("my-calendar");
+    const chosen = calendar.locator('td a[aria-current="true"]');
+    await expect(chosen).toHaveAttribute("data-today", "true");
+    await expect(page.getByTestId("my-day").getByRole("heading")).toHaveText(/^Azi · /);
+    await calendar.getByRole("link", { name: "Luna următoare" }).click();
+    await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente\?day=\d{4}-\d{2}-01$/);
+    await expect(chosen).toHaveText(/^1(?!\d)/);
+    await expect(page.getByTestId("my-day").getByRole("heading")).not.toHaveText(/^Azi · /);
+    await calendar.getByRole("link", { name: "Azi", exact: true }).click();
+    await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
+    await expect(chosen).toHaveAttribute("data-today", "true");
+    // Seven days on one phone's width, each a finger's.
+    const cell = await chosen.boundingBox();
+    expect(Math.min(cell?.width ?? 0, cell?.height ?? 0)).toBeGreaterThanOrEqual(test.info().project.name === "desktop" ? 44 : 36);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    // A workout of their own (§1171): written as done, on its day, on the calendar and in «Evidența mea», then deleted — asked first.
     const run = `Tura e2e ${test.info().project.name}`;
-    await page.getByTestId("my-week").getByRole("link", { name: "Adaugă un antrenament", exact: true }).click();
+    await page.getByTestId("my-day").getByRole("link", { name: "Adaugă un antrenament", exact: true }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente\/al-meu\?day=/);
     await hydrated(page);
     await page.getByLabel("Kilometri (opțional)").fill("8,2");
@@ -96,6 +112,7 @@ test.describe("§524 the members' zone", () => {
     await expect(page.getByTestId("training-outcome")).toHaveText(/Am salvat antrenamentul/);
     const workout = page.getByTestId("training-workout").filter({ hasText: run });
     await expect(workout.getByTestId("training-ran")).toHaveText("8,2 km · 45 min · 5:29/km");
+    await expect(chosen).toHaveAccessibleName(new RegExp(`${run}, 8,2 km, Făcut`));
     // Drawn once anything was run; the other project adds to the same member's kilometres, so no figure is asked.
     await expect(page.getByTestId("my-record-chart")).toBeVisible();
     await workout.getByRole("link", { name: `Schimbă: ${run}` }).click();
@@ -138,6 +155,47 @@ test.describe("§524 the members' zone", () => {
     await page.goto("/ro/admin");
     await expect(page).toHaveURL(/\/ro\/zona-membri$/);
   });
+});
+
+/**
+ * §1177 — «Zona membrilor» in the header (the owner: «Când sunt logat vreau aici în header zona membrilor»). The public pages are one copy
+ * for everybody, so the link is drawn by the page's own script from what the proxy told it: for whoever is signed in, on a page the
+ * browser had kept from before too, and gone with the session — no page loaded again for it. A stranger's row never has it.
+ */
+test("§1177 the header leads whoever is signed in into the zone, and nobody else", async ({ page }) => {
+  const link = page.getByTestId("nav-members-area");
+  const nav = page.getByRole("navigation", { name: "Navigare principală" });
+  await page.goto("/ro/evenimente");
+  await hydrated(page);
+  await expect(nav).toHaveAttribute("data-measured", "true");
+  await expect(link).toHaveCount(0);
+
+  await page.goto("/ro/autentificare?to=members");
+  await page.getByRole("button", { name: /Dev Member/ }).click();
+  await expect(page).toHaveURL(/\/ro\/zona-membri$/, { timeout: 30_000 });
+  await expect(link).toBeVisible();
+  await page.goto("/ro/evenimente");
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAccessibleName("Zona membrilor");
+  const box = await link.boundingBox();
+  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+  // Still one row at the narrowest phone, «Alergări» on it and nothing past the edge (§262).
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect(nav.getByRole("link", { name: "Alergări", exact: true })).toBeVisible();
+  await expect(link).toBeVisible();
+  const [row, mark] = [await nav.boundingBox(), await link.boundingBox()];
+  expect(Math.abs((row?.y ?? 0) + (row?.height ?? 0) / 2 - ((mark?.y ?? 0) + (mark?.height ?? 0) / 2))).toBeLessThanOrEqual(4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+
+  await link.click();
+  await expect(page).toHaveURL(/\/ro\/zona-membri$/);
+  await hydrated(page);
+  await page.getByTestId("members-sign-out").getByRole("button").click();
+  await expect(page).not.toHaveURL(/zona-membri/, { timeout: 30_000 });
+  await expect(link).toHaveCount(0);
+  await page.goto("/ro/evenimente");
+  await hydrated(page);
+  await expect(link).toHaveCount(0);
 });
 
 /**

@@ -10,6 +10,7 @@ import { addDays } from "@/modules/training/domain/week";
 import { weekDates } from "@/modules/training/ui/WeekNav";
 import { distanceWords, type TrainingWords } from "@/modules/training/workout-words";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
+import { softCard } from "@/theme/surfaces";
 import type { TrainingRecord } from "../domain/record";
 
 /**
@@ -22,8 +23,8 @@ export default function MyRecord({ record, byWatch, locale, t }: { record: Train
   const facts = ({ metres, workouts }: { metres: number; workouts: number }) => `${km(metres)} · ${t("record.workouts", { count: workouts })}`;
   const nothing = record.year.workouts === 0 && record.weeks.every((week) => week.workouts === 0);
   return (
-    <Card component="section" aria-labelledby="my-record" variant="outlined" sx={{ p: 2 }} data-testid="my-record">
-      <Typography id="my-record" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
+    <Card component="section" aria-labelledby="my-record" variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 } }} data-testid="my-record">
+      <Typography id="my-record" variant="h2" sx={{ fontSize: "1.125rem", fontWeight: 700, mb: 1 }}>
         {t("record.title")}
       </Typography>
       {nothing ? (
@@ -32,18 +33,17 @@ export default function MyRecord({ record, byWatch, locale, t }: { record: Train
         </Typography>
       ) : (
         <>
-          {/* A line each on a phone, where three columns would break their words in two. */}
-          <Box component="dl" sx={{ m: 0, mb: 2, display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(3, minmax(0, 1fr))" }, gap: 1 }}>
+          <Box component="dl" sx={{ m: 0, mb: 2, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 1 }}>
             {(["week", "month", "year"] as const).map((span) => (
-              <Box key={span} sx={{ display: "flex", flexDirection: { xs: "row", sm: "column" }, justifyContent: { xs: "space-between", sm: "flex-start" }, alignItems: { xs: "center", sm: "stretch" }, columnGap: 2 }}>
-                <Typography component="dt" variant="body2" color="text.secondary">
+              <Box key={span} sx={{ px: { xs: 0.75, sm: 1.5 }, py: { xs: 1, sm: 1.5 }, borderRadius: "12px", bgcolor: "action.hover" }}>
+                <Typography component="dt" variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.3, fontSize: { xs: "0.6875rem", sm: "0.75rem" }, whiteSpace: "nowrap" }}>
                   {t(`record.${span}`)}
                 </Typography>
-                <Box component="dd" sx={{ m: 0, textAlign: { xs: "right", sm: "left" } }}>
-                  <Typography component="span" sx={{ display: "block", fontSize: { xs: "1.25rem", sm: "1.5rem" }, fontWeight: 700, lineHeight: 1.2, color: "primary.main" }}>
+                <Box component="dd" sx={{ m: 0 }}>
+                  <Typography component="span" sx={{ display: "block", fontSize: { xs: "1.125rem", sm: "1.5rem" }, fontWeight: 700, lineHeight: 1.3, color: "primary.main", whiteSpace: "nowrap" }}>
                     {km(record[span].metres)}
                   </Typography>
-                  <Typography component="span" variant="body2" sx={{ display: "block" }}>
+                  <Typography component="span" variant="caption" sx={{ display: "block", lineHeight: 1.3 }}>
                     {t("record.workouts", { count: record[span].workouts })}
                   </Typography>
                 </Box>

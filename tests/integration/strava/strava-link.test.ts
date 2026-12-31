@@ -26,6 +26,8 @@ vi.mock("next/navigation", async (original) => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
+  // The calendar's swipe steps the month through the router, which no test mounts.
+  useRouter: () => ({ push() {}, refresh() {}, prefetch() {} }),
 }));
 vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
 vi.mock("@/db/client", () => ({ getDb: () => state.db }));
