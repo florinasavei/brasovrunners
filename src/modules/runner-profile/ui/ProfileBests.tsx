@@ -11,7 +11,7 @@ import { bestsOf } from "../domain/history";
 import type { ProfileRace } from "../repository";
 import { type ProfileWords, raceAnchor, raceDate } from "../words";
 
-/** «Recorduri personale» (§NNN): each best in its runner's own words, with its time, and a press away the race it was run at, on the page's pictures (`page`). Nothing, until they name one. */
+/** «Recorduri personale» (§1178): each best in its runner's own words, with its time, and a press away the race it was run at, on the page's pictures (`page`). Nothing, until they name one. */
 export default function ProfileBests({ races, page, locale, t }: { races: readonly ProfileRace[]; page: string; locale: Locale; t: ProfileWords }) {
   const bests = bestsOf(races);
   if (bests.length === 0) return null;

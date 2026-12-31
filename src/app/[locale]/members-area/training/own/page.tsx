@@ -44,7 +44,7 @@ const ROW_SX = { display: "flex", flexWrap: "wrap", gap: 2 } as const;
  * A workout a member puts in for themselves (§1171): `?day=` a new one, `?id=` one of theirs — anybody else's is a 404, as one that
  * never was. The kilometres and the time are planned or run by what the first question answers. 404 while the privacy notice in force does
  * not describe them (BR-REQ-053-01), but for one already kept, which can still be deleted. `?view=` is how the calendar was looked at, and
- * will be again (§NNN).
+ * will be again (§1178).
  */
 export default async function OwnWorkoutPage({ params, searchParams }: Props) {
   const opened = await openZone((await params).locale);

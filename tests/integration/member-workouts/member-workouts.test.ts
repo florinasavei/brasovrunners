@@ -239,7 +239,7 @@ describe("a member's own workouts (§1171)", () => {
     expect(read).not.toMatch(/Tâmpa, seara|Crosul Exemplu/);
   });
 
-  it("looked at by the week or by the day, each day whole, and a press comes back to the same view (§NNN)", async () => {
+  it("looked at by the week or by the day, each day whole, and a press comes back to the same view (§1178)", async () => {
     await approve(true);
     const { planId, workoutId } = await planOfAna();
     await addOwnWorkout(db, ana, typed({ title: "Tâmpa, seara" }), kept);

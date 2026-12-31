@@ -4,7 +4,7 @@ import { textFieldConstraints } from "@/shared/forms/constraints";
 import RecallField from "@/shared/forms/recall";
 import { RUN_TIME_LIMITS, RUN_TIME_ROW_SX, runTimeNames, runTimeParts } from "../run-time-boxes";
 
-/** «Ore», «Minute», «Secunde» (§NNN), each saying what goes in it. `secondsClass` is for a page that hides that box until the run was run. */
+/** «Ore», «Minute», «Secunde» (§1178), each saying what goes in it. `secondsClass` is for a page that hides that box until the run was run. */
 export default function RunTimeBoxes({ name, legend, words, total, scope, secondsClass }: { name: string; legend: string; words: { hours: string; minutes: string; seconds: string }; total: number | null | undefined; /** Sets the ids apart where a page has several such forms. */ scope?: string; secondsClass?: string }) {
   const names = runTimeNames(name);
   const parts = runTimeParts(total);

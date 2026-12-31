@@ -69,7 +69,7 @@ function AddOn({ day, view, locale, t }: { day: string; view: TrainingView; loca
   );
 }
 
-/** The week looked at by itself (§NNN): its seven days one under the other, each with all it holds, as the day chosen in the month has. */
+/** The week looked at by itself (§1178): its seven days one under the other, each with all it holds, as the day chosen in the month has. */
 export function MyWeekDays({ chosen, entries, watch, mayAdd, ...cards }: Pick<WeekOf, "chosen" | "entries" | "watch" | "mayAdd"> & CardsWith) {
   const { today, view, locale, t } = cards;
   return (

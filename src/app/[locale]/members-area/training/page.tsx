@@ -96,7 +96,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, [
  * describes those too (`mayAdd`), and until then somebody in no plan has no week to fill. The runs their watch sent are on their days
  * and in the record (`modules/watch`, §1175). Their Strava runs stand under it and on the workout they did, never in a sum
  * (`modules/strava`): Strava is asked once, and what waits for it is drawn by itself, so the page never does. It is looked at by the month,
- * the week or the day (`?view=`, §NNN).
+ * the week or the day (`?view=`, §1178).
  */
 export default async function TrainingPage({ params, searchParams }: Props) {
   const opened = await openZone((await params).locale);

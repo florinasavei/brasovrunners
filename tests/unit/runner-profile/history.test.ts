@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { nameAddress, withoutDrawnLetters } from "@/modules/runner-profile/domain/address";
 import { bestsOf, lastTimeAt, sumOfRaces } from "@/modules/runner-profile/domain/history";
 
-/** BR-REQ-038-01 (§NNN) — a runner's page: what its races come to, which of them are bests, and the address that is a name. */
+/** BR-REQ-038-01 (§1178) — a runner's page: what its races come to, which of them are bests, and the address that is a name. */
 const race = (name: string, metres: number | null, resultSeconds: number | null, personalBest: string | null = null, elevationMetres: number | null = null) => ({ name, metres, resultSeconds, personalBest, elevationMetres });
 
-describe("a runner's history (§NNN)", () => {
+describe("a runner's history (§1178)", () => {
   it("adds up what was written, and nothing for what was not", () => {
     expect(sumOfRaces([race("a", 5020, 1282, null, 15), race("b", null, 3600), race("c", 21_100, null, null, 1200)])).toEqual({ metres: 26_120, seconds: 4882, elevationMetres: 1215 });
     expect(sumOfRaces([])).toEqual({ metres: 0, seconds: 0, elevationMetres: 0 });

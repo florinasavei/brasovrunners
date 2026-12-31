@@ -11,7 +11,7 @@ import type { WatchWorkout } from "./adapter";
 import { workoutSign } from "./domain/sign";
 
 /**
- * A workout as the watch's calendar shows it (§1177, amended §NNN): its sign before its title, how far it is after it — the list over
+ * A workout as the watch's calendar shows it (§1177, amended §1178): its sign before its title, how far it is after it — the list over
  * there says the time alone — and, after the coach's words, where it came from and the way back to its day. Over there it stands among
  * the person's others, and it can be changed only here.
  */

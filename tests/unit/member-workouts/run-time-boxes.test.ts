@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseRunTime } from "@/modules/member-workouts/domain/run-time";
 import { runTimeNames, runTimeParts, typedRunTime } from "@/modules/member-workouts/run-time-boxes";
 
-/** BR-REQ-053-01 (§NNN) — a run's time typed in three boxes, hours, minutes and seconds, and read by the schema as the one string it always read. */
+/** BR-REQ-053-01 (§1178) — a run's time typed in three boxes, hours, minutes and seconds, and read by the schema as the one string it always read. */
 const posted = (boxes: Record<string, string>) => {
   const form = new FormData();
   for (const [name, value] of Object.entries(boxes)) form.set(name, value);

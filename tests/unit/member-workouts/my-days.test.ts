@@ -29,7 +29,7 @@ describe("a run from the watch and the workout it did", () => {
     ["a part of a word is not its title", [workout("a", "Tempo"), workout("b", "Ușor")], [run("1", "Contratempo")], []],
     ["strength and a rest are no watch's run", [workout("a", "Forță", { runs: false })], [run("1", "Forță")], []],
     ["another day's is another day's", [workout("a", "Tempo")], [run("1", "Tempo", "2027-01-07")], []],
-    ["run a day late under its sign: still that workout's (§NNN)", [workout("a", "Tempo"), workout("b", "Ușor", { day: "2027-01-07" })], [run("1", "[ABC-06-01-2027] Tempo · 10 km", "2027-01-07"), run("2", null, "2027-01-07")], [["a", "1"], ["b", "2"]]],
+    ["run a day late under its sign: still that workout's (§1178)", [workout("a", "Tempo"), workout("b", "Ușor", { day: "2027-01-07" })], [run("1", "[ABC-06-01-2027] Tempo · 10 km", "2027-01-07"), run("2", null, "2027-01-07")], [["a", "1"], ["b", "2"]]],
     ["a sign whose workout is gone: the run is its own day's", [workout("a", "Ușor")], [run("1", "[ABC-05-01-2027] Tempo")], [["a", "1"]]],
     ["a sign of a day of rest alone: the same", [workout("rest", "Pauză", { day: "2027-01-05", runs: false }), workout("a", "Ușor")], [run("1", "[ABC-05-01-2027] Tempo")], [["a", "1"]]],
   ])("%s", (_, workouts, runs, pairs) => {

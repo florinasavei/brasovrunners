@@ -30,7 +30,7 @@ export type CardsWith = {
   t: TrainingWords;
 };
 
-/** All that one day holds (§1177), the same in the month, the week and the day (§NNN): each card with what their watch and Strava say of it. */
+/** All that one day holds (§1177), the same in the month, the week and the day (§1178): each card with what their watch and Strava say of it. */
 export default function DayCards({ day, entries, today, view, removeRun, linkDescribed, sending, strava, locale, t }: { day: string; entries: readonly DayEntry[] } & CardsWith) {
   const back = { mine: day, ...viewQuery(view) };
   const tooFar = daysBetween(today, day) >= WATCH_DAYS;

@@ -14,7 +14,7 @@ import DayCards, { type CardsWith } from "./DayCards";
 
 /**
  * The day chosen on the calendar (§1177), today's until another is: all of what it holds, and the way to put a workout on it. Looked at by
- * itself (`view` is `day`, §NNN), it has the days either side at its head.
+ * itself (`view` is `day`, §1178), it has the days either side at its head.
  */
 export default function MyDay({ day, entries, mayAdd, ...cards }: { day: string; entries: readonly DayEntry[]; mayAdd: boolean } & CardsWith) {
   const { today, view, locale, t } = cards;

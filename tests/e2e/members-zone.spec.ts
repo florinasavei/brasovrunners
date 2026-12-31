@@ -93,7 +93,7 @@ test.describe("§524 the members' zone", () => {
     const cell = await chosen.boundingBox();
     expect(Math.min(cell?.width ?? 0, cell?.height ?? 0)).toBeGreaterThanOrEqual(test.info().project.name === "desktop" ? 44 : 36);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-    // The same days by the week and by the day (§NNN), each at its own address; the month is one press back.
+    // The same days by the week and by the day (§1178), each at its own address; the month is one press back.
     const views = page.getByTestId("training-views");
     await views.getByRole("link", { name: "Săptămână", exact: true }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente\?view=week$/);
@@ -111,7 +111,7 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente\/al-meu\?day=/);
     await hydrated(page);
     await page.getByLabel("Kilometri (opțional)").fill("8,2");
-    // The time in its own boxes, none of them guessed at (§NNN).
+    // The time in its own boxes, none of them guessed at (§1178).
     await page.getByLabel("Minute", { exact: true }).fill("45");
     await page.getByLabel("Titlu (opțional)").fill(run);
     // No signal: nothing is lost, and the page says why.

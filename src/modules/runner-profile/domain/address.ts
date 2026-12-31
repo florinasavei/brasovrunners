@@ -2,7 +2,7 @@ import { slugFromTitle } from "@/modules/content/events/ui/slug";
 
 export const ADDRESS_SHAPE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** `ana-exemplu` (§NNN; the owner: «nu-mi place că am acest sufix la nume»): the name and nothing else. The next one of the same name is `ana-exemplu-2`. */
+/** `ana-exemplu` (§1178; the owner: «nu-mi place că am acest sufix la nume»): the name and nothing else. The next one of the same name is `ana-exemplu-2`. */
 export function nameAddress(name: string, nth = 1): string {
   const slug = slugFromTitle(name).slice(0, 60).replace(/-+$/, "") || "alergator";
   return nth === 1 ? slug : `${slug}-${nth}`;

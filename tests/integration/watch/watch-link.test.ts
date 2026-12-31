@@ -20,7 +20,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 
 /**
  * BR-REQ-053-01, BR-REQ-060-01 (§1175) — a member's own watch: linked by them alone, under a notice that says so and once they agreed to
- * the conditions; their coming runs in its calendar, under the club's sign and their day (§NNN), and nothing else of theirs; the runs it sends drawn
+ * the conditions; their coming runs in its calendar, under the club's sign and their day (§1178), and nothing else of theirs; the runs it sends drawn
  * for them — on the workout they did, when that day has one (§1177) — added up once, and gone with the link. The maker here is a made-up
  * one, and so is every run.
  */
@@ -94,7 +94,7 @@ const seconds = (at: number) => Math.floor(at / 1000);
 const JOB = { forMs: 10_000 };
 
 /**
- * The club's sign and the workout's day before every title that goes out, its distance after it (§NNN). One without the sign is refused,
+ * The club's sign and the workout's day before every title that goes out, its distance after it (§1178). One without the sign is refused,
  * so each test below that sends one proves it.
  */
 function typed({ day, title }: { day: string; title: string }): string {
@@ -430,7 +430,7 @@ describe("a member's own watch (§1175)", () => {
       expect(await there()).toHaveLength(1);
     });
 
-    it("go now at a press on one of them, once more when it was sent already, and later when the maker is silent (§NNN)", async () => {
+    it("go now at a press on one of them, once more when it was sent already, and later when the maker is silent (§1178)", async () => {
       await approve(true);
       const day = addDays(today, 1);
       const id = await own(ana, day, "Tâmpa");
@@ -594,7 +594,7 @@ describe("a member's own watch (§1175)", () => {
       expect(await db.select().from(trainingLogs).where(eq(trainingLogs.workoutId, workoutId))).toEqual([]);
     });
 
-    it("find their workout by its sign, a day late too, and the card says the day they were run (§NNN)", async () => {
+    it("find their workout by its sign, a day late too, and the card says the day they were run (§1178)", async () => {
       await approve(true);
       await linkOf(ana);
       const yesterday = addDays(today, -1);

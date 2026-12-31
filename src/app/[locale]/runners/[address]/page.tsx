@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * A member's own page (§1176, amended §NNN; BR-REQ-038-01, -03): what their races come to, the bests they named, and the portfolio of the
+ * A member's own page (§1176, amended §1178; BR-REQ-038-01, -03): what their races come to, the bests they named, and the portfolio of the
  * races they ticked, by year, each with its picture and what they wrote of it. For whom they chose; anybody else gets the 404 of a page
  * that never was (`not-found.tsx`). Its owner reads who sees it now.
  */

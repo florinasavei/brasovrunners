@@ -361,7 +361,7 @@ describe("§887 the club's short mark, card example, safety form, slug, bucket a
         // who sees a member's page (§1176): the choice, what it is now, and the answer to a visitor signed out
         "RunnerProfile.audience.members",
         "RunnerProfile.notHereHelp",
-        // «Aleargă cu BVR», under the name on a member's page (§NNN)
+        // «Aleargă cu BVR», under the name on a member's page (§1178)
         "RunnerProfile.runsWith",
         "RunnerProfile.now.members",
       ].sort(),

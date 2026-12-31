@@ -22,7 +22,7 @@ function back(locale: Locale, form: FormData, training: TrainingOutcome, day?: s
   redirect(`${getPathname({ locale, href: { pathname: "/members-area/training", query: { training, ...viewQuery(askedView(form.get("view"))), ...(at ? { day: at } : {}) } } })}#${TRAINING_OUTCOME_ANCHOR}`);
 }
 
-/** The presses of «Ceasul tău Garmin» (§1175): away to the maker's own page once they agreed to the conditions, the end of the link, one run taken out, and one workout sent now (§NNN). */
+/** The presses of «Ceasul tău Garmin» (§1175): away to the maker's own page once they agreed to the conditions, the end of the link, one run taken out, and one workout sent now (§1178). */
 export async function linkWatchAction(form: FormData): Promise<void> {
   const { locale, account } = await pressedBy(form);
   const now = new Date();

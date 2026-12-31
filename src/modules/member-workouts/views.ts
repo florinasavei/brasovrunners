@@ -1,7 +1,7 @@
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
-/** How «Antrenamente» is looked at (§NNN; the owner: «trebuie să am views, adică un selector, să văd pe săptămână, pe lună»): the month until another is chosen. */
+/** How «Antrenamente» is looked at (§1178; the owner: «trebuie să am views, adică un selector, să văd pe săptămână, pe lună»): the month until another is chosen. */
 export const TRAINING_VIEWS = ["month", "week", "day"] as const;
 export type TrainingView = (typeof TRAINING_VIEWS)[number];
 

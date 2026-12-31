@@ -20,7 +20,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-038-01, -02, -03, BR-REQ-053-01, BR-REQ-060-01 (§1176, §NNN) — a member's own page: made by their first press, at their name, and
+ * BR-REQ-038-01, -02, -03, BR-REQ-053-01, BR-REQ-060-01 (§1176, §1178) — a member's own page: made by their first press, at their name, and
  * kept to themselves until they choose who sees it, with the races they ticked, what those come to and the bests they named, and nothing
  * else of theirs; each race's one picture its uploader's alone; stopped by an Administrator with a reason; and nothing at all under a
  * notice that does not describe it. Every person and race is made up.
@@ -170,7 +170,7 @@ describe("a member's own page (§1176)", () => {
     await sentTo(saveProfileAction(formOf({ shownTo: "members" })));
     as(dan);
     expect(await page(address)).toContain("Cursa Exemplu");
-    // Signed out, the same answer as at a name nobody has here: a member is told to sign in, and nobody learns that Ana has a page (§NNN).
+    // Signed out, the same answer as at a name nobody has here: a member is told to sign in, and nobody learns that Ana has a page (§1178).
     as(null);
     for (const name of [address, "nimeni-cu-numele-asta"]) {
       await expect(page(name)).rejects.toThrow("NOT_FOUND");
@@ -212,7 +212,7 @@ describe("a member's own page (§1176)", () => {
     for (const shownTo of ["members", "anyone"] as const) expect(answers(shownTo, true)).toEqual({ ana: true, dan: false, admin: true, outside: false, visitor: false });
   });
 
-  it("is at its owner's name alone, the next of the same name at a number; a link from its first day still leads there (§NNN)", async () => {
+  it("is at its owner's name alone, the next of the same name at a number; a link from its first day still leads there (§1178)", async () => {
     await approve(true);
     const [other] = await db.insert(staffUsers).values({ email: "ana2@example.test", displayName: "Ana  Exemplu", role: "MEMBER" }).returning();
     expect(await saveProfile(db, ana, "anyone", { noticeDescribes: true, now })).toBe("ana-exemplu");
@@ -306,7 +306,7 @@ describe("a member's own page (§1176)", () => {
     expect((await pictureOf()).status).toBe(404);
   });
 
-  it("the portfolio is narrowed and read as a list from its address, and a race is set beside its last year (§NNN)", async () => {
+  it("the portfolio is narrowed and read as a list from its address, and a race is set beside its last year (§1178)", async () => {
     await approve(true);
     const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
     const add = (name: string, raceOn: string, km: string, resultTime: string, kind: string, more: object = {}) => addRace(db, ana, typed({ name, raceOn, km, resultTime, kind, ...more }), own);

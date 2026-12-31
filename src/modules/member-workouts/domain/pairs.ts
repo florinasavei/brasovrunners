@@ -2,7 +2,7 @@ import { signedDay } from "@/modules/watch/domain/sign";
 
 /**
  * Which run is which workout (§1177; the owner: «ca să pot să trag automat din Garmin cum s-a făcut antrenamentul»): a run their watch sent
- * stands for the workout of the day its sign names (§NNN: «gen nu pot să am ceva correlation ID?»), or else of the day it was run — the one
+ * stands for the workout of the day its sign names (§1178: «gen nu pot să am ceva correlation ID?»), or else of the day it was run — the one
  * whose title it carries, else the day's only one. Worked out each time a page is drawn and never kept, so a link ended takes with it all
  * that came from the watch. Pure.
  */

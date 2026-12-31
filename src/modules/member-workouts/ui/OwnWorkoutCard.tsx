@@ -19,7 +19,7 @@ import { askedView, viewQuery } from "../views";
 /**
  * A workout its owner put in (§1171), drawn as a plan's. Still ahead, it asks «Cum a fost?» on the spot, the planned kilometres
  * already in the box; one their watch did (`run`, §1177) says so by itself, and the box stays empty. «Schimbă» opens all of it. `back`
- * is what a press needs to come back to this day, `told` what Strava and the watch's calendar say of it (§NNN).
+ * is what a press needs to come back to this day, `told` what Strava and the watch's calendar say of it (§1178).
  */
 export default function OwnWorkoutCard({ workout, run, takeOut, back, told, linkDescribed = false, locale, t }: { workout: MemberWorkout; run: WatchRunRow | null; takeOut: Press; back: Readonly<Record<string, string>>; told?: ReactNode; linkDescribed?: boolean; locale: Locale; t: TrainingWords }) {
   const title = workout.title ?? t(`kind.${workout.kind}`);

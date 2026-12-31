@@ -1,6 +1,6 @@
 import { sameNameKey } from "@/modules/member-races/domain/races";
 
-/** What a runner's page adds up from the races on it (§NNN): of each only what was written, so a race with no time lends its kilometres alone. */
+/** What a runner's page adds up from the races on it (§1178): of each only what was written, so a race with no time lends its kilometres alone. */
 type Ran = { metres: number | null; resultSeconds: number | null; elevationMetres: number | null };
 
 export function sumOfRaces(races: readonly Ran[]) {
@@ -32,7 +32,7 @@ export function bestsOf<Race extends Named>(races: readonly Race[]): Race[] {
 const raceKey = (name: string) => sameNameKey(name.replace(/\b20\d\d\b/g, ""));
 
 /**
- * The same race the last year its runner has a time at it, so that one edition is read beside another (§NNN; the owner: «ca să pot să
+ * The same race the last year its runner has a time at it, so that one edition is read beside another (§1178; the owner: «ca să pot să
  * compar în anul care vine»): the same name, a year written in it aside, over about the same distance. `races` come the latest first.
  */
 export function lastTimeAt<Race extends Named & { name: string; raceOn: string }>(races: readonly Race[], race: Race): Race | null {
