@@ -37,6 +37,7 @@
       "faq": "FAQ",
       "tools": "Tools",
       "about": "About us",
+      "membersZone": "Members' zone",
       "more": "Menu",
       "contact": "Contact"
     },
@@ -17948,6 +17949,7 @@
       "note": "A line for {coach} (optional)",
       "noteOwn": "A line for yourself (optional)",
       "save": "Save",
+      "measured": "We have the distance and the time from your watch, so you can leave them empty.",
       "strava": "Strava link (optional)",
       "stravaHelp": "The run's address on strava.com. Open the app's short link in a browser and copy the address from there."
     },
@@ -18092,11 +18094,34 @@
       "fromPlan": "From the plan “{plan}”"
     },
     "yourRace": "Your race:",
+    "calendar": {
+      "steps": "The month on the calendar",
+      "before": "The month before",
+      "after": "The next month",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday",
+      "total": "Total",
+      "of": "of {planned}",
+      "planned": "planned",
+      "nothing": "Nothing this month",
+      "free": "Free",
+      "freeDay": "Nothing on this day.",
+      "add": "Add",
+      "legend": "What the colours mean",
+      "byWatch": "from the watch"
+    },
+    "state": {
+      "done": "Done",
+      "partly": "Half done",
+      "skipped": "Skipped",
+      "ahead": "To do",
+      "open": "No answer"
+    },
     "mine": {
       "title": "My week",
       "onlyYou": "What you add here, only you see.",
       "add": "Add a workout",
-      "now": "This week",
       "back": "Back to my week",
       "state": "Done yet?",
       "states": {
@@ -18161,7 +18186,10 @@
       "link": "Link my Garmin account",
       "linking": "Taking you to Garmin…",
       "ahead": "You have {count, plural, one {# run} other {# runs}} in your Garmin Connect calendar for the next 14 days.",
-      "sync": "They show on the watch once you sync it with your phone.",
+      "sync": "They carry [{short}] in their title. They show on the watch once you sync it with your phone.",
+      "calendar": "Open the calendar in Garmin Connect",
+      "fromYou": "Added by you in the {club} members' zone. Change it there and it changes here by itself: {link}",
+      "fromPlan": "From your training plan in the {club} members' zone. See it there: {link}",
       "onTheWay": "{count, plural, one {# run is} other {# runs are}} on the way to the watch. Reload the page in a minute.",
       "nothing": "No run to send for the next 14 days. When you add one, it goes to the watch by itself.",
       "noWorkouts": "The box for workouts is unticked at Garmin, so we cannot send them. You can tick it again in your Garmin Connect account.",

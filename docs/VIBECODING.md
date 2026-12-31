@@ -89,7 +89,7 @@ One line a row: the thing, then where it starts. Each row's why, the files besid
 | «Vin!» outside its page | `src/modules/rsvp/coming.ts`, `src/modules/rsvp/public-page.ts` |
 | «Vin!» on the last surfaces | `src/modules/home/home-content.ts`, `src/modules/events/ui/EventPageView.tsx` |
 | The «Vin!» name switch | `ui/RsvpRemembered.tsx`, `remembered-actions.ts` |
-| The members' zone opens on «Alergări» with «Cine vine» open | `src/app/[locale]/members-area/zone.tsx`, `/members-area` |
+| The members' zone; its «Antrenamente» | `src/app/[locale]/members-area/zone.tsx`; `src/modules/member-workouts/entries.ts` |
 | The member mark on «Cine vine» | `src/modules/rsvp/domain/public-member.ts`, `domain/identity.ts#identityClubMember` |
 | The remembered browser | `src/db/schema/person-sessions.ts`, `src/modules/person-session/` |
 | An event's volunteers | `src/db/schema/event-volunteers.ts`, `src/modules/volunteers/domain/volunteer.ts` |

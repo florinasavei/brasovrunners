@@ -37,6 +37,7 @@
       "faq": "Întrebări",
       "tools": "Unelte",
       "about": "Despre noi",
+      "membersZone": "Zona membrilor",
       "more": "Meniu",
       "contact": "Contact"
     },
@@ -17948,6 +17949,7 @@
       "note": "Un rând pentru {coach} (opțional)",
       "noteOwn": "Un rând pentru tine (opțional)",
       "save": "Salvează",
+      "measured": "Distanța și timpul le avem de pe ceas: le poți lăsa goale.",
       "strava": "Link de Strava (opțional)",
       "stravaHelp": "Adresa alergării de pe strava.com. Linkul scurt din aplicație deschide-l în browser și copiază adresa de acolo."
     },
@@ -18092,11 +18094,34 @@
       "fromPlan": "Din planul „{plan}”"
     },
     "yourRace": "Cursa ta:",
+    "calendar": {
+      "steps": "Luna de pe calendar",
+      "before": "Luna dinainte",
+      "after": "Luna următoare",
+      "today": "Azi",
+      "tomorrow": "Mâine",
+      "yesterday": "Ieri",
+      "total": "Total",
+      "of": "din {planned}",
+      "planned": "în plan",
+      "nothing": "Nimic pus luna asta",
+      "free": "Liber",
+      "freeDay": "Nimic pus în ziua asta.",
+      "add": "Adaugă",
+      "legend": "Ce înseamnă culorile",
+      "byWatch": "de pe ceas"
+    },
+    "state": {
+      "done": "Făcut",
+      "partly": "Pe jumătate",
+      "skipped": "Sărit",
+      "ahead": "De făcut",
+      "open": "Fără răspuns"
+    },
     "mine": {
       "title": "Săptămâna mea",
       "onlyYou": "Ce adaugi tu vezi doar tu.",
       "add": "Adaugă un antrenament",
-      "now": "Săptămâna asta",
       "back": "Înapoi la săptămâna mea",
       "state": "E făcut?",
       "states": {
@@ -18161,7 +18186,10 @@
       "link": "Leagă contul Garmin",
       "linking": "Te ducem la Garmin…",
       "ahead": "Ai {count, plural, one {# alergare} few {# alergări} other {# de alergări}} în calendarul tău din Garmin Connect pentru următoarele 14 zile.",
-      "sync": "Pe ceas apar după ce îl sincronizezi cu telefonul.",
+      "sync": "Le recunoști după [{short}] din titlu. Pe ceas apar după ce îl sincronizezi cu telefonul.",
+      "calendar": "Deschide calendarul din Garmin Connect",
+      "fromYou": "Pus de tine în zona membrilor {club}. Îl schimbi acolo și se schimbă singur și aici: {link}",
+      "fromPlan": "Din planul tău de antrenament din zona membrilor {club}. Îl vezi acolo: {link}",
       "onTheWay": "{count, plural, one {# alergare e} few {# alergări sunt} other {# de alergări sunt}} pe drum spre ceas. Reîncarcă pagina peste un minut.",
       "nothing": "Nicio alergare de trimis pentru următoarele 14 zile. Când îți pui una, pleacă singură spre ceas.",
       "noWorkouts": "La Garmin e scoasă bifa pentru antrenamente, așa că nu le putem trimite. O pui la loc din contul tău Garmin Connect.",

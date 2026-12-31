@@ -25,6 +25,8 @@ vi.mock("next/navigation", async (original) => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
+  // The calendar's swipe steps the month through the router, which no test mounts.
+  useRouter: () => ({ push() {}, refresh() {}, prefetch() {} }),
 }));
 vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
 vi.mock("@/db/client", () => ({ getDb: () => state.db }));
@@ -102,6 +104,8 @@ describe("a member's own workouts (§1171)", () => {
     state.language = "ro";
   });
 
+  /** One card of the page, from its mark to the next card's. */
+  const section = (markup: string, id: string) => markup.split(`data-testid="${id}"`)[1]?.split(/data-testid="my-(?:calendar|day|week|record|strava|watch)"/)[0] ?? "";
   const page = async (query: object = {}) => html(await TrainingPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
   const formPage = async (query: object) => html(await OwnPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
   const formOf = (fields: object) => {
@@ -176,14 +180,14 @@ describe("a member's own workouts (§1171)", () => {
     const old = await formPage({ id });
     expect(old).not.toContain('data-testid="own-workout-form"');
     expect(old).toMatch(/Șterge antrenamentul[\s\S]*Dispare de tot[\s\S]*Da, șterge-l/);
-    expect(await sentTo(deleteOwnWorkoutAction(formOf({ workoutId: id })))).toBe(`/ro/zona-membri/antrenamente?training=workoutDeleted&week=${monday}#training-outcome`);
+    expect(await sentTo(deleteOwnWorkoutAction(formOf({ workoutId: id })))).toBe(`/ro/zona-membri/antrenamente?training=workoutDeleted&day=${today}#training-outcome`);
     expect(await db.select().from(memberWorkouts)).toEqual([]);
     // Somebody in no plan, with nothing run, has no empty week to look at.
     state.cookie = dan.id;
     expect(await page()).not.toContain('data-testid="my-week"');
   });
 
-  it("the week: seven days, the plan's workout, the race and their own, each on its day, with the week's kilometres; and nobody else's", async () => {
+  it("the month and the week: the plan's workout, the race and their own, each on its day, with the kilometres; and nobody else's", async () => {
     await approve(true);
     const { planId, workoutId } = await planOfAna();
     await writeLog(db, ana, workoutId, { outcome: "done", km: "11.5", effort: "3", note: "" }, now);
@@ -195,12 +199,19 @@ describe("a member's own workouts (§1171)", () => {
     const week = await page();
     expect(week.match(/data-testid="my-week-day"/g)).toHaveLength(7);
     const days = week.split('data-testid="my-week-day"').slice(1);
-    expect(days[0]).toContain("Tâmpa, seara");
-    expect(days[0]).toContain("8,2 km · 45 min · 5:29/km · Ușor");
-    expect(days[1]).toContain("Alergare lungă");
-    expect(days[1]).toContain("11,5 km · Potrivit");
-    expect(days[2]).toContain('data-testid="training-log"');
-    expect(days[6]).toContain("Crosul Exemplu · 10 km");
+    expect(days[0]).toMatch(/Tâmpa, seara[\s\S]*8,2 km · Făcut/);
+    expect(days[1]).toMatch(/Alergare lungă[\s\S]*11,5 km · Făcut/);
+    expect(days[6]).toMatch(/Crosul Exemplu[\s\S]*10 km/);
+    // Each day's whole is one press away, on its own address.
+    const [first, second, third, seventh] = await Promise.all([0, 1, 2, 6].map(async (index) => section(await page({ day: addDays(monday, index) }), "my-day")));
+    expect(first).toContain("8,2 km · 45 min · 5:29/km · Ușor");
+    expect(second).toContain("11,5 km · Potrivit");
+    expect(third).toContain('data-testid="training-log"');
+    expect(seventh).toContain("Crosul Exemplu · 10 km");
+    // The month says the same of the same days, in words for whoever does not see it.
+    const month = section(week, "my-calendar");
+    expect(month).toMatch(/<a[^>]*aria-label="[^"]*: Tâmpa, seara, 8,2 km, Făcut"/);
+    expect(month).toMatch(/<a[^>]*aria-label="[^"]*: Crosul Exemplu, 10 km, (De făcut|Făcut)"/);
     // 8,2 run and never planned, 11,5 of 12 in the plan, 5 still ahead.
     expect(week).toMatch(/data-testid="my-week-total"[^>]*>19,7 km din 25 km</);
     expect(week).toMatch(/data-testid="my-record"/);
@@ -213,11 +224,14 @@ describe("a member's own workouts (§1171)", () => {
     // The plan's own card is below, its workouts already on the week.
     expect(week).toContain('data-testid="training-own-plan"');
 
-    const next = await page({ week: addDays(monday, 9) });
-    expect(next).toContain(`week=${addDays(monday, 14)}`);
+    // Another day brings its month and its week; an older link's week still opens.
+    const far = addDays(monday, 70);
+    const next = await page({ day: far });
     expect(next).not.toContain("Tâmpa, seara");
-    // An address typed by hand is this week.
-    for (const wrong of ["2026-02-30", "x", "9999-01-01", ["a"]]) expect(await page({ week: wrong })).toContain("Tâmpa, seara");
+    expect(section(next, "my-day")).toContain("Nimic pus în ziua asta.");
+    expect(section(await page({ week: addDays(monday, 9) }), "my-week")).toContain(`day=${addDays(monday, 8)}`);
+    // An address typed by hand is today's.
+    for (const wrong of ["2026-02-30", "x", "9999-01-01", ["a"]]) expect(section(await page({ day: wrong }), "my-week")).toContain("Tâmpa, seara");
 
     state.cookie = coach.id;
     const read = await html(await CoachPlanPage({ params: Promise.resolve({ locale: "ro", planId }) } as never));
@@ -225,11 +239,11 @@ describe("a member's own workouts (§1171)", () => {
     expect(read).not.toMatch(/Tâmpa, seara|Crosul Exemplu/);
   });
 
-  it("a press on the plan's workout from the week comes back to that week", async () => {
+  it("a press on the plan's workout from a day comes back to that day", async () => {
     await approve(true);
     const { planId, workoutId } = await planOfAna();
     const log = { planId, workoutId, week: 0, outcome: "done", km: "12", effort: "", note: "" };
-    expect(await sentTo(writeLogAction(formOf({ ...log, mine: monday })))).toBe(`/ro/zona-membri/antrenamente?training=logged&week=${monday}#workout-${workoutId}`);
+    expect(await sentTo(writeLogAction(formOf({ ...log, mine: monday })))).toBe(`/ro/zona-membri/antrenamente?training=logged&day=${monday}#workout-${workoutId}`);
     expect(await sentTo(writeLogAction(formOf(log)))).toContain(`/ro/zona-membri/antrenamente/${planId}`);
   });
 
@@ -248,13 +262,13 @@ describe("a member's own workouts (§1171)", () => {
 
     const landed = await sentTo(saveOwnWorkoutAction(null, formOf({ workoutId: "", ...typed({ day: "06.05.2026" }) })));
     const [saved] = await db.select().from(memberWorkouts);
-    expect(landed).toBe(`/ro/zona-membri/antrenamente?training=workoutSaved&week=2026-05-04#workout-${saved.id}`);
+    expect(landed).toBe(`/ro/zona-membri/antrenamente?training=workoutSaved&day=2026-05-06#workout-${saved.id}`);
     const editing = await formPage({ id: saved.id });
     expect(editing).toContain('value="8,2"');
     expect(editing).toContain('value="45"');
     expect(editing).toContain('value="skipped"');
 
-    expect(await sentTo(logOwnWorkoutAction(formOf({ workoutId: saved.id, mine: "2026-05-04", outcome: "done", km: "9", time: "bad" })))).toBe("/ro/zona-membri/antrenamente?training=wrong&week=2026-05-04#training-outcome");
+    expect(await sentTo(logOwnWorkoutAction(formOf({ workoutId: saved.id, mine: "2026-05-06", outcome: "done", km: "9", time: "bad" })))).toBe("/ro/zona-membri/antrenamente?training=wrong&day=2026-05-06#training-outcome");
     state.cookie = dan.id;
     await expect(formPage({ id: saved.id })).rejects.toThrow("NOT_FOUND");
     expect(await sentTo(deleteOwnWorkoutAction(formOf({ workoutId: saved.id })))).toBe("/ro/zona-membri/antrenamente?training=gone#training-outcome");

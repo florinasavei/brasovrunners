@@ -74,6 +74,27 @@ export const DISCLOSURE_SUMMARY_SX = {
   "&:focus-visible": { textDecoration: "underline" },
 } as const;
 
+/**
+ * Folds that stand side by side as pills in a row that wraps («Pașii», «Cum a fost?» on a workout, §NNN): one opened takes the whole row,
+ * and its words open under it. Spread into a `Box component="details"`'s `sx`, inside `PILL_ROW_SX`.
+ */
+export const PILL_ROW_SX = { display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 1 } as const;
+export const PILL_FOLD_SX = {
+  "&[open]": { flex: "1 0 100%" },
+  "& > summary": {
+    ...DISCLOSURE_SUMMARY_SX,
+    display: "inline-flex",
+    gap: 0.75,
+    py: 0.5,
+    px: 1.75,
+    borderRadius: "22px",
+    bgcolor: "action.hover",
+    "&:hover": { bgcolor: "action.selected" },
+  },
+  ...DISCLOSURE_OPEN_ARROW,
+  "&[open] > summary": { mb: 1 },
+} as const;
+
 /** The same, addressed from the `<details>`: spread into a `Box component="details"`'s `sx`. */
 export const DISCLOSURE_SX = { "& > summary": DISCLOSURE_SUMMARY_SX, ...DISCLOSURE_OPEN_ARROW } as const;
 

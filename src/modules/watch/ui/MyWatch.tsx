@@ -1,15 +1,20 @@
 import GavelIcon from "@mui/icons-material/Gavel";
 import LinkIcon from "@mui/icons-material/Link";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { getPathname } from "@/i18n/navigation";
-import { AskUs, LinkCard, LinkFacts, type Press, UnlinkFold, type Words } from "@/modules/member-connections/ui/LinkCard";
+import { AskUs, LINK_SX, LinkCard, LinkFacts, type Press, UnlinkFold, type Words } from "@/modules/member-connections/ui/LinkCard";
 import CheckboxField from "@/shared/ui/CheckboxField";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
+import { CLUB_SHORT_NAME } from "@/theme/brand";
 import type { WatchLink } from "../service";
+
+/** The person's own calendar on the maker's site; it asks them to sign in there if they are not. */
+const CALENDAR_THERE = "https://connect.garmin.com/app/calendar";
 
 /**
  * «Ceasul tău Garmin» (§1175): the way to link one's own watch — what comes from it, what goes to it, how it ends, and the conditions
@@ -72,7 +77,7 @@ function Standing({ found, t }: { found: Extract<WatchLink, { state: "linked" }>
   const { grants, ahead, onTheWay } = found;
   const lines = grants.workouts
     ? [
-        ...(ahead > 0 ? [t("watch.ahead", { count: ahead }), t("watch.sync")] : []),
+        ...(ahead > 0 ? [t("watch.ahead", { count: ahead }), t("watch.sync", { short: CLUB_SHORT_NAME })] : []),
         ...(onTheWay > 0 ? [t("watch.onTheWay", { count: onTheWay })] : []),
         ...(ahead + onTheWay === 0 ? [t("watch.nothing")] : []),
       ]
@@ -84,6 +89,12 @@ function Standing({ found, t }: { found: Extract<WatchLink, { state: "linked" }>
           {line}
         </Typography>
       ))}
+      {grants.workouts && ahead > 0 && (
+        <MuiLink href={CALENDAR_THERE} target="_blank" rel="noopener noreferrer" variant="body2" data-testid="watch-calendar" sx={LINK_SX}>
+          {t("watch.calendar")}
+          <OpenInNewIcon aria-hidden="true" sx={{ fontSize: "1rem" }} />
+        </MuiLink>
+      )}
     </Box>
   );
 }

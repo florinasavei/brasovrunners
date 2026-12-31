@@ -215,11 +215,13 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/members-area/zone.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 2, count: 2 },
   { file: "src/app/[locale]/members-area/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
   { file: "src/app/[locale]/members-area/zone.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
+  // The zone's head, one row since §NNN: who it is, their level and their page.
+  { file: "src/app/[locale]/members-area/zone.tsx", prop: "mb", step: "gapSm", sm: 2, xsBefore: 2 },
   // The members' shop and «Comenzile mele» (§683): the zone's own section gap.
   { file: "src/app/[locale]/members-area/MembersShop.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
   // The training plans (§1162), the member's and the coach's: the zone's own section gap.
-  { file: "src/app/[locale]/members-area/training/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3, count: 3 },
-  { file: "src/app/[locale]/members-area/training/page.tsx", prop: "gap", step: "sectionGap", sm: 3, xsBefore: 3, count: 2 },
+  { file: "src/app/[locale]/members-area/training/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
+  { file: "src/app/[locale]/members-area/training/page.tsx", prop: "gap", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/members-area/training/[planId]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/members-area/coach/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/members-area/coach/[planId]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },

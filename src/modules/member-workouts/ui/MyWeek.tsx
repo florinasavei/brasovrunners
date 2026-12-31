@@ -1,165 +1,141 @@
 import AddIcon from "@mui/icons-material/Add";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Box from "@mui/material/Box";
-import MuiLink from "@mui/material/Link";
+import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
-import type { MemberWorkout } from "@/db/schema/member-workouts";
-import type { TrainingLog, TrainingWorkout } from "@/db/schema/training";
+import Link from "next/link";
+import { intlLocale } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import type { Press } from "@/modules/member-connections/ui/LinkCard";
 import { addDays, daysBetween, isDay, mondayOf } from "@/modules/training/domain/week";
-import { coachOf, type PlanCard } from "@/modules/training/repository";
-import { type DayRace, PlanWorkout, RaceOnDay } from "@/modules/training/ui/OnTheDay";
-import { plannedMetres } from "@/modules/training/ui/PlanWeek";
-import { dayName, weekDates, WeekSteps } from "@/modules/training/ui/WeekNav";
-import { doneOfPlanned, type TrainingWords } from "@/modules/training/workout-words";
+import KindMark from "@/modules/training/ui/KindMark";
+import { dayName, weekDates } from "@/modules/training/ui/WeekNav";
+import { distanceWords, doneOfPlanned, type TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
-import WatchRunOnDay from "@/modules/watch/ui/WatchRunOnDay";
-import ButtonLink from "@/shared/ui/ButtonLink";
-import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
-import { TAP_TARGET } from "@/shared/ui/tap-target";
-import { measuredOver } from "../domain/record";
-import OwnWorkoutCard from "./OwnWorkoutCard";
-
-/** A plan somebody is in, with its workouts and what they wrote at them. */
-export type OwnPlan = { plan: PlanCard; workouts: readonly TrainingWorkout[]; logs: ReadonlyMap<string, TrainingLog> };
+import { SR_ONLY_SX } from "@/shared/ui/sr-only";
+import { softCard } from "@/theme/surfaces";
+import { sumOfDays } from "../domain/week-sum";
+import type { DayEntry } from "../entries";
+import { dayHref } from "./MyCalendar";
 
 /**
- * «Săptămâna mea» (§1171): the seven days, each with what its reader has on it — their races, their plans' workouts, the ones they put in
- * themselves and the runs their watch sent (§1175) — and a way to put another on any of them. `mayAdd` is off while the notice in force
- * does not describe their own.
+ * «Săptămâna mea» (§1171, amended §NNN): the chosen day's week in seven lines — what each day holds, how it went, and the kilometres of
+ * the week as a bar filling up. A line opens its day under the calendar; an empty one ahead takes a workout with one press.
  */
-export default function MyWeek({
-  monday,
-  today,
-  own,
-  plans,
-  races,
-  watch,
-  removeRun,
-  mayAdd,
-  linkDescribed = false,
-  locale,
-  t,
-}: {
-  monday: string;
-  today: string;
-  own: readonly MemberWorkout[];
-  plans: readonly OwnPlan[];
-  races: readonly DayRace[];
-  watch: readonly WatchRunRow[];
-  removeRun: Press;
-  mayAdd: boolean;
-  /** Whether the notice in force describes a workout's link to Strava (§1176). */
-  linkDescribed?: boolean;
-  locale: Locale;
-  t: TrainingWords;
-}) {
-  const weekHref = (on: string) => getPathname({ locale, href: { pathname: "/members-area/training", query: { week: on } } });
-  const addHref = (day: string) => ({ pathname: "/members-area/training/own", query: { day } }) as const;
-  const isNow = monday === mondayOf(today);
+export default function MyWeek({ chosen, today, entries, watch, mayAdd, locale, t }: { chosen: string; today: string; entries: readonly DayEntry[]; watch: readonly WatchRunRow[]; mayAdd: boolean; locale: Locale; t: TrainingWords }) {
+  const monday = mondayOf(chosen);
   const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
-  const inPlans = plans.flatMap(({ plan, workouts, logs }) =>
-    workouts.filter((workout) => workout.day !== null && days.includes(addDays(plan.startsOn, workout.day))).map((workout) => ({ plan, workout, day: addDays(plan.startsOn, workout.day as number), log: logs.get(workout.id) })),
-  );
-  const unplanned = own.filter((workout) => workout.outcome !== null && workout.plannedMetres === null);
-  const toRun = [...own.filter((workout) => !unplanned.includes(workout)).map((workout) => ({ day: workout.day, metres: plannedMetres(workout) })), ...inPlans.map(({ day, workout }) => ({ day, metres: plannedMetres(workout) }))];
-  const planned = sum(toRun);
-  const written = [...own, ...inPlans.map(({ day, log }) => ({ day, metres: log?.metres }))].map(({ day, metres }) => ({ day, metres: metres ?? 0 }));
-  const over = [...measuredOver(written, watch.filter(({ day }) => days.includes(day)).map(({ day, metres }) => ({ day, metres: metres ?? 0 })))].map(([day, metres]) => ({ day, metres }));
-  const total = doneOfPlanned(
-    sum(written) + sum(over),
-    // Beside a plan, a run nobody planned counts as what it came to: the week's whole is never less than its parts. With none, there is no plan to name.
-    planned === 0 ? 0 : planned + unplanned.reduce((all, { metres }) => all + (metres ?? 0), 0) + sum(over.filter(({ day }) => !toRun.some((one) => one.day === day && one.metres > 0))),
-    locale,
-    t,
-  );
+  const { done, planned } = sumOfDays(days, entries.flatMap(({ sum }) => (sum ? [sum] : [])), watch.map(({ day, metres }) => ({ day, metres: metres ?? 0 })));
+  const total = doneOfPlanned(done, planned, locale, t);
+  const weekday = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", weekday: "short" });
   return (
-    <Box component="section" aria-labelledby="my-week" data-testid="my-week">
-      <Typography id="my-week" variant="h2" sx={{ fontSize: "1.25rem" }}>
-        {t("mine.title")}
-      </Typography>
-      <Box sx={{ ml: -1.5 }}>
-        <WeekSteps label={t("mine.title")} before={weekHref(addDays(monday, -7))} after={weekHref(addDays(monday, 7))} t={t}>
-          <Typography variant="h3" sx={{ fontSize: "1rem", fontWeight: 700 }} data-testid="my-week-dates">
-            {weekDates(monday, 0, locale)}
-          </Typography>
-          {isNow ? (
-            <Typography variant="body2" color="text.secondary">
-              {t("mine.now")}
-            </Typography>
-          ) : (
-            <MuiLink href={getPathname({ locale, href: "/members-area/training" })} variant="body2">
-              {t("mine.now")}
-            </MuiLink>
-          )}
-        </WeekSteps>
+    <Card component="section" aria-labelledby="my-week" variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 } }} data-testid="my-week">
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: 2 }}>
+        <Typography id="my-week" variant="h2" sx={{ fontSize: "1.125rem", fontWeight: 700 }}>
+          {t("mine.title")}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" data-testid="my-week-dates">
+          {weekDates(monday, 0, locale)}
+        </Typography>
       </Box>
       {total && (
-        <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }} data-testid="my-week-total">
-          {total}
-        </Typography>
-      )}
-      {mayAdd && (
-        <Box sx={{ mt: 1, mb: 1.5 }}>
-          <ButtonLink href={addHref(isNow ? today : monday)} variant="contained" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
-            <AddIcon aria-hidden="true" sx={glyphSx("medium")} />
-            {t("mine.add")}
-          </ButtonLink>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            {t("mine.onlyYou")}
+        <Box sx={{ mt: 1 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }} data-testid="my-week-total">
+            {total}
           </Typography>
+          {planned > 0 && (
+            <Box aria-hidden="true" sx={{ mt: 0.5, height: 8, borderRadius: 4, bgcolor: "action.selected", overflow: "hidden" }}>
+              <Box sx={{ height: "100%", width: `${Math.min(100, Math.round((done / planned) * 100))}%`, borderRadius: 4, bgcolor: "primary.main" }} />
+            </Box>
+          )}
         </Box>
       )}
-      <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0 }}>
+      <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0, mt: 1, mx: -1 }}>
         {days.map((day) => {
+          const ofDay = entries.filter((entry) => entry.day === day);
           const name = day === today ? t("today", { day: dayName(day, locale, "inline") }) : dayName(day, locale);
-          const ofRaces = races.filter((race) => race.raceOn === day);
-          const ofPlans = inPlans.filter((one) => one.day === day);
-          const ofOwn = own.filter((workout) => workout.day === day);
-          const ofWatch = watch.filter((run) => run.day === day);
-          const empty = ofRaces.length + ofPlans.length + ofOwn.length + ofWatch.length === 0;
           return (
-            <Box component="li" key={day} id={`day-${day}`} sx={{ borderTop: 1, borderColor: "divider", scrollMarginTop: 16, pb: empty ? 0 : 1.5 }} data-testid="my-week-day">
-              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
-                <Typography variant="body2" sx={{ fontWeight: day === today || !empty ? 700 : 400, color: day === today ? "primary.main" : empty ? "text.secondary" : "text.primary" }}>
-                  {name}
-                </Typography>
-                {mayAdd && (
-                  <MuiLink href={getPathname({ locale, href: addHref(day) })} aria-label={t("addOn", { day: dayName(day, locale, "inline") })} sx={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 44, minHeight: 44, mr: -1 }}>
-                    <AddIcon fontSize="small" />
-                  </MuiLink>
-                )}
-              </Box>
-              {!empty && (
-                <Box sx={{ display: "grid", gap: 1 }}>
-                  {ofRaces.map((race) => (
-                    <RaceOnDay key={race.id} race={race} locale={locale} t={t} />
-                  ))}
-                  {ofPlans.map(({ plan, workout, log }) => (
-                    <PlanWorkout key={workout.id} workout={workout} log={log} member={{ planId: plan.id, coach: coachOf(plan) }} plan={locale === "en" ? plan.titleEn : plan.titleRo} mine={monday} locale={locale} t={t} />
-                  ))}
-                  {ofOwn.map((workout) => (
-                    <OwnWorkoutCard key={workout.id} workout={workout} monday={monday} linkDescribed={linkDescribed} locale={locale} t={t} />
-                  ))}
-                  {ofWatch.map((run) => (
-                    <WatchRunOnDay key={run.id} run={run} takeOut={removeRun} locale={locale} t={t} />
-                  ))}
+            <Box component="li" key={day} data-testid="my-week-day" sx={ROW_SX} data-chosen={day === chosen || undefined} data-today={day === today || undefined}>
+              <Link href={dayHref(day, today, locale)} prefetch={false} scroll={false} aria-current={day === chosen ? "true" : undefined}>
+                <Box component="span" sx={DATE_SX}>
+                  <Box component="span" sx={SR_ONLY_SX}>{`${name}: `}</Box>
+                  <span aria-hidden="true">{weekday.format(new Date(`${day}T12:00:00Z`)).replace(".", "")}</span>
+                  <b aria-hidden="true">{Number(day.slice(8))}</b>
                 </Box>
+                {ofDay.length === 0 ? (
+                  <Box component="span" sx={{ flexGrow: 1, fontSize: "0.875rem", color: "text.secondary" }}>
+                    {t("calendar.free")}
+                  </Box>
+                ) : (
+                  <Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: "grid", gap: 0.75 }}>
+                    {ofDay.map((entry) => (
+                      <Line key={entry.id} entry={entry} locale={locale} t={t} />
+                    ))}
+                  </Box>
+                )}
+                {(ofDay.length > 0 || !mayAdd || day < today) && <ChevronRightIcon aria-hidden="true" sx={{ color: "text.disabled", fontSize: 20 }} />}
+              </Link>
+              {mayAdd && ofDay.length === 0 && day >= today && (
+                <Link href={getPathname({ locale, href: { pathname: "/members-area/training/own", query: { day } } })} prefetch={false} aria-label={t("addOn", { day: dayName(day, locale, "inline") })} data-add="">
+                  <AddIcon fontSize="small" aria-hidden="true" />
+                </Link>
               )}
             </Box>
           );
         })}
       </Box>
+      {mayAdd && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
+          {t("mine.onlyYou")}
+        </Typography>
+      )}
+    </Card>
+  );
+}
+
+function Line({ entry, locale, t }: { entry: DayEntry; locale: Locale; t: TrainingWords }) {
+  const over = entry.state === "done" || entry.state === "partly";
+  const facts = [...(entry.metres > 0 ? [distanceWords(entry.metres, locale)] : []), ...(entry.state === "ahead" ? [] : [t(`state.${entry.state}`)])].join(" · ");
+  return (
+    <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+      <KindMark kind={entry.from.by === "watch" ? "watch" : entry.kind} size={32} />
+      <Box component="span" sx={{ minWidth: 0, flexGrow: 1 }}>
+        <Box component="span" sx={{ display: "block", fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...(entry.state === "skipped" ? { color: "text.secondary", textDecoration: "line-through" } : {}) }}>
+          {entry.title}
+        </Box>
+        {facts && (
+          <Box component="span" sx={{ display: "block", fontSize: "0.8125rem", color: "text.secondary" }}>
+            {facts}
+          </Box>
+        )}
+      </Box>
+      {over && <CheckCircleIcon aria-hidden="true" color="primary" sx={{ fontSize: 20 }} />}
     </Box>
   );
 }
 
-const sum = (runs: readonly { metres: number }[]): number => runs.reduce((all, { metres }) => all + metres, 0);
+const DATE_SX = { position: "relative", width: 40, flexShrink: 0, display: "grid", justifyItems: "center", fontSize: "0.75rem", lineHeight: 1.15, color: "text.secondary", "& > b": { fontSize: "1.125rem", color: "text.primary", fontVariantNumeric: "tabular-nums" } } as const;
 
-/** The Monday asked for in the address, whatever day of its week it names; this week's when there is none. */
-export function askedMonday(asked: string | string[] | undefined, today: string): string {
-  return mondayOf(typeof asked === "string" && isDay(asked) && Math.abs(daysBetween(today, asked)) <= WEEKS_EITHER_SIDE * 7 ? asked : today);
+const ROW_SX = {
+  display: "flex",
+  alignItems: "stretch",
+  borderRadius: "12px",
+  "&[data-chosen]": { bgcolor: "action.hover" },
+  "&[data-today] b": { color: "primary.main" },
+  "& > a": { display: "flex", alignItems: "center", gap: 1, minHeight: 52, py: 0.75, px: 1, flexGrow: 1, minWidth: 0, borderRadius: "12px", color: "text.primary", textDecoration: "none", WebkitTapHighlightColor: "transparent" },
+  "& > a:hover": { bgcolor: "action.hover" },
+  "& > a:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
+  "& > a[data-add]": { flexGrow: 0, minWidth: 44, justifyContent: "center", color: "primary.main" },
+} as const;
+
+/** The day asked for in the address — or an older link's week, opened on its Monday, this week's on today — and today when there is none. */
+export function askedDay(query: { day?: string | string[]; week?: string | string[] } | undefined, today: string): string {
+  const near = (asked: string | string[] | undefined): string | null => (typeof asked === "string" && isDay(asked) && Math.abs(daysBetween(today, asked)) <= WEEKS_EITHER_SIDE * 7 ? asked : null);
+  const day = near(query?.day);
+  if (day) return day;
+  const week = near(query?.week);
+  return week && mondayOf(week) !== mondayOf(today) ? mondayOf(week) : today;
 }
-/** How far the arrows lead: a crawler of links, or a typed address, ends somewhere. */
+/** How far the calendar leads: a crawler of links, or a typed address, ends somewhere. */
 const WEEKS_EITHER_SIDE = 520;

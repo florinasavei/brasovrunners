@@ -22,7 +22,7 @@ export function dayName(day: string, locale: string, position: "start" | "inline
 const ARROW_SX = { display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: 44, minWidth: 44 } as const;
 
 /** The week on screen between the ones either side — plain links, so a week has an address. */
-export function WeekSteps({ label, before, after, children, t }: { label: string; before: string | null; after: string | null; children: ReactNode; t: TrainingWords }) {
+function WeekSteps({ label, before, after, children, t }: { label: string; before: string | null; after: string | null; children: ReactNode; t: TrainingWords }) {
   return (
     <Box component="nav" aria-label={label} sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
       {before ? (

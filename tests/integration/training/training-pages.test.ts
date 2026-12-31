@@ -24,6 +24,8 @@ vi.mock("next/navigation", async (original) => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
+  // The calendar's swipe steps the month through the router, which no test mounts.
+  useRouter: () => ({ push() {}, refresh() {}, prefetch() {} }),
 }));
 vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
 vi.mock("@/db/client", () => ({ getDb: () => state.db }));
@@ -166,9 +168,10 @@ describe("the training pages (§1162)", () => {
     expect(before).toContain("4:30–4:45/km");
     expect(before).not.toContain('data-testid="training-log"');
     await joinPlan(db, member, planId, joining(), now);
-    const mine = await html(await TrainingPage(at()));
+    // The page opens on today (§NNN); the workout stands on its own day, a press away on the calendar and in the week.
+    const mine = await html(await TrainingPage(asked({}, { day: monday })));
     expect(mine).toContain('data-testid="training-own-plan"');
-    expect(mine).toContain('data-testid="training-log"');
+    expect(mine).toMatch(/data-testid="my-day"[\s\S]*data-testid="training-log"[\s\S]*data-testid="my-week"/);
     expect(mine).not.toContain('data-testid="training-plan"');
   });
 

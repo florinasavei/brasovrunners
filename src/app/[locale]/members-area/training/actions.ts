@@ -59,12 +59,12 @@ async function coachOrNothing(locale: Locale) {
   return account;
 }
 
-type Screen = { at: "plan"; planId: string; week?: number; anchor?: string } | { at: "plans"; monday?: string; anchor?: string } | { at: "coachPlan"; planId: string; week?: number; anchor?: string } | { at: "coach" };
+type Screen = { at: "plan"; planId: string; week?: number; anchor?: string } | { at: "plans"; day?: string; anchor?: string } | { at: "coachPlan"; planId: string; week?: number; anchor?: string } | { at: "coach" };
 
 function back(locale: Locale, screen: Screen, outcome: TrainingOutcome): never {
-  // A plan's page counts its weeks, «Săptămâna mea» is named by its Monday (§1171).
-  const week = "monday" in screen && screen.monday ? { week: screen.monday } : "week" in screen && screen.week !== undefined && screen.week >= 0 ? { week: String(screen.week + 1) } : {};
-  const query = { training: outcome, ...week };
+  // A plan's page counts its weeks; «Antrenamente» is named by the day (§NNN).
+  const place = "day" in screen && screen.day ? { day: screen.day } : "week" in screen && screen.week !== undefined && screen.week >= 0 ? { week: String(screen.week + 1) } : {};
+  const query = { training: outcome, ...place };
   const path =
     screen.at === "plans"
       ? getPathname({ locale, href: { pathname: "/members-area/training", query } })
@@ -122,7 +122,7 @@ export async function writeLogAction(form: FormData): Promise<void> {
   const locale = toLocale(form.get("uiLocale"));
   const account = await accountOrSignIn(locale);
   const workoutId = text(form, "workoutId");
-  const monday = text(form, "mine");
+  const day = text(form, "mine");
   let outcome: TrainingOutcome = "logged";
   try {
     await writeLog(getDb(), account, workoutId, { outcome: text(form, "outcome"), km: text(form, "km"), effort: text(form, "effort"), note: text(form, "note") }, new Date());
@@ -130,7 +130,7 @@ export async function writeLogAction(form: FormData): Promise<void> {
     outcome = refusalOf(error, "gone");
   }
   const anchor = `workout-${workoutId}`;
-  back(locale, isDay(monday) ? { at: "plans", monday, anchor } : { at: "plan", planId: text(form, "planId"), week: weekOf(form), anchor }, outcome);
+  back(locale, isDay(day) ? { at: "plans", day, anchor } : { at: "plan", planId: text(form, "planId"), week: weekOf(form), anchor }, outcome);
 }
 
 // --- The coach -------------------------------------------------------------------------------------------------------------
