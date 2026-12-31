@@ -8,6 +8,10 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.38-2027-01-01
+
+- **A training plan for a team or for one person** — its coach chooses who finds it: whoever has its link, or every member in their list; «Distribuie» sends the link, and whoever opens it signs in, reads the plan and joins it by the same tick. Nobody keeps a list of people, and somebody may be in several plans at once. §1182.
+- **The races a runner still means to run are on their page** — «Curse dorite», with the kilometres, the climb and, by their own tick, the pace and the time they want; drawn once the privacy notice in force says so. The notice also names where the race pictures are kept. §1183.
 ## BR-V6.37-2026-12-31
 
 - **Every coach sees every training plan** — «Antrenor» lists the other coaches' plans under one's own, drafts too: their weeks and workouts to read, and «Copiază planul» for one's own group. Only a plan's own coach changes it, and only that coach reads who is in it and what they write. §1179.

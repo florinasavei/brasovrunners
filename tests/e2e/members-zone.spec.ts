@@ -144,7 +144,7 @@ test.describe("§524 the members' zone", () => {
       Object.defineProperty(navigator, "share", { configurable: true, value: (data: ShareData) => kept(`${data.text}\n${data.url}`) });
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: kept } });
     });
-    await workout.getByTestId("send-workout").click();
+    await workout.getByTestId("send").click();
     await expect(page.locator("html")).toHaveAttribute("data-shared", new RegExp(`^${run}\\n[^]+Pune-l și la tine:\\nhttp\\S+$`));
     const link = (await page.locator("html").getAttribute("data-shared"))?.split("\n").at(-1) ?? "";
     const theirs = await (await browser.newContext({ locale: "ro-RO" })).newPage();

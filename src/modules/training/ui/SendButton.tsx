@@ -5,20 +5,22 @@ import IosShareIcon from "@mui/icons-material/IosShare";
 import { useState } from "react";
 import { copyText } from "@/modules/content/member-codes/ui/copy-text";
 import PressButton from "@/shared/ui/PressButton";
-import type { Sending } from "../sent-workout";
+
+/** What leaves: a title for the sheet, the words, and the address they end with. */
+export type Sending = { title: string; text: string; url: string };
 
 const COPIED_FOR_MS = 4000;
 
 /**
- * «Distribuie» on a workout (§1181): on a phone its own share sheet, on a computer the words and the link on the clipboard, said on the
+ * «Distribuie» on a workout or on a plan (§1181, §1182): on a phone its own share sheet, on a computer the words and the link on the clipboard, said on the
  * button. `navigator.share` is called in the press itself, with nothing awaited before it (§140).
  */
-export default function SendWorkout({ sending, label, named, copiedLabel }: { sending: Sending; label: string; named: string; copiedLabel: string }) {
+export default function SendButton({ sending, label, named, copiedLabel, variant = "text" }: { sending: Sending; label: string; named: string; copiedLabel: string; variant?: "text" | "outlined" }) {
   const [copied, setCopied] = useState(false);
   return (
     <PressButton
       icon={copied ? CheckIcon : IosShareIcon}
-      variant="text"
+      variant={variant}
       size="small"
       aria-label={copied ? copiedLabel : named}
       aria-live="polite"
@@ -34,7 +36,7 @@ export default function SendWorkout({ sending, label, named, copiedLabel }: { se
         setCopied(true);
         window.setTimeout(() => setCopied(false), COPIED_FOR_MS);
       }}
-      data-testid="send-workout"
+      data-testid="send"
     >
       {copied ? copiedLabel : label}
     </PressButton>

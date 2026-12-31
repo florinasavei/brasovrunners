@@ -7,6 +7,7 @@ import StravaOnDay, { type StravaDays } from "@/modules/strava/ui/StravaOnDay";
 import { daysBetween } from "@/modules/training/domain/week";
 import { coachOf } from "@/modules/training/repository";
 import { PlanWorkout, RaceOnDay } from "@/modules/training/ui/OnTheDay";
+import SendButton from "@/modules/training/ui/SendButton";
 import type { TrainingWords } from "@/modules/training/workout-words";
 import { WATCH_DAYS, WATCH_KINDS } from "@/modules/watch/domain/differences";
 import SendToWatch, { type Sending } from "@/modules/watch/ui/SendToWatch";
@@ -17,7 +18,6 @@ import { sendingOf } from "../sent-workout";
 import { type TrainingView, viewQuery } from "../views";
 import OwnWorkoutCard from "./OwnWorkoutCard";
 import OwnWorkoutEditing from "./OwnWorkoutEditing";
-import SendWorkout from "./SendWorkout";
 
 /** What every day's cards are drawn with, whichever view they stand in. */
 export type CardsWith = {
@@ -55,7 +55,7 @@ export default function DayCards({ day, entries, today, view, removeRun, editing
         if (from.by === "own" && id === editing) return <OwnWorkoutEditing key={id} workout={from.workout} title={entry.title} today={today} view={view} described={described} linkDescribed={linkDescribed} locale={locale} t={t} />;
         const { plannedMetres, plannedSeconds, steps } = from.workout;
         const leaving = entry.kind === "rest" ? null : sendingOf({ day, kind: entry.kind, title: entry.title, plannedMetres, plannedSeconds, steps: readWorkoutSteps(steps) }, locale, t);
-        const send = leaving && <SendWorkout sending={leaving} label={t("send.action")} named={`${t("send.action")}: ${entry.title}`} copiedLabel={t("send.copied")} />;
+        const send = leaving && <SendButton sending={leaving} label={t("send.action")} named={`${t("send.action")}: ${entry.title}`} copiedLabel={t("send.copied")} />;
         const linked = from.by === "own" && from.workout.stravaLink !== null;
         const written = from.by === "own" ? from.workout.metres : from.log?.metres;
         const told = (

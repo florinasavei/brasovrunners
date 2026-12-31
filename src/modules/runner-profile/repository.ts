@@ -7,7 +7,7 @@ import { staffUsers } from "@/db/schema/staff-users";
 import type { Database } from "@/db/types";
 import type { Locale } from "@/i18n/routing";
 import { getStorage, objectKey } from "@/modules/media/storage";
-import { raceDay, raceFacts, onRaceEvent } from "@/modules/member-races/repository";
+import { listShownRaces, onRaceEvent, raceDay, raceFacts, type ShownMemberRace } from "@/modules/member-races/repository";
 import { ADDRESS_SHAPE, withoutDrawnLetters } from "./domain/address";
 
 /** A member's own page, read (§1176). Who may see what is found here is `opensFor`'s, asked by the page before it draws a word. */
@@ -47,7 +47,7 @@ const pictureOf = (row: { keyPrefix: string | null; width: number | null; height
 
 export type ProfileRace = Awaited<ReturnType<typeof listProfileRaces>>[number];
 
-/** The ticked races up to `today`, the latest first; one called off was not run. Never a goal: that is the zone's (§1163). */
+/** The ticked races up to `today`, the latest first; one called off was not run. Never a goal: a race run has its time. */
 export async function listProfileRaces<T extends Record<string, unknown>>(db: Db<T>, personId: string, locale: Locale, today: string) {
   const rows = await db
     .select({
@@ -76,6 +76,12 @@ export async function listProfileRaces<T extends Record<string, unknown>>(db: Db
     .where(and(eq(memberRaces.staffUserId, personId), eq(memberRaces.shown, true), lte(raceDay, today)))
     .orderBy(desc(raceDay), desc(memberRaces.createdAt));
   return rows.filter((race) => !race.cancelled && (race.raceOn < today || race.resultSeconds !== null)).map(({ keyPrefix, width, height, ...race }) => ({ ...race, picture: pictureOf({ keyPrefix, width, height }) }));
+}
+
+/** The ticked races still ahead, the nearest first (§1183), as the zone's people read them: what is wanted of one only where its own tick is on. One of today's with its time written stands among the `ran` already. */
+export async function listWantedRaces<T extends Record<string, unknown>>(db: Db<T>, personId: string, locale: Locale, today: string, ran: ReadonlyArray<Pick<ProfileRace, "id">>): Promise<ShownMemberRace[]> {
+  const ahead = await listShownRaces(db, locale, today, [personId]);
+  return ahead.filter((race) => !race.cancelled && !ran.some(({ id }) => id === race.id));
 }
 
 /** One picture of a race of theirs, for its form. */

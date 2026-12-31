@@ -1,23 +1,19 @@
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import EditIcon from "@mui/icons-material/Edit";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
-import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import SportsScoreIcon from "@mui/icons-material/SportsScore";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
-import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import type { Locale } from "@/i18n/routing";
 import PictureLightbox from "@/modules/content/rich-text/ui/PictureLightbox";
 import { pictureSizes, pictureSrcSet } from "@/modules/media/ladder";
 import { kilometreWords, resultClock } from "@/modules/member-races/words";
 import ViewOnStrava from "@/modules/strava/ui/ViewOnStrava";
-import ButtonLink from "@/shared/ui/ButtonLink";
-import { glyphSx } from "@/shared/ui/button-glyph";
 import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import { heroSurface, softCard } from "@/theme/surfaces";
 import type { ProfileRace } from "../repository";
 import { type ProfileWords, raceAnchor, raceDate, raceFacts, racePage } from "../words";
+import { RacePageLink, RacePen } from "./RaceLinks";
 
 /** Every picture stands four across to five down, how a phone's own photograph and a post's both fit, and the rows stay even. */
 const SHAPE = { display: "block", width: "100%", aspectRatio: "4 / 5" } as const;
@@ -29,7 +25,6 @@ const SHAPE = { display: "block", width: "100%", aspectRatio: "4 / 5" } as const
  */
 export default function ProfileRaceCard({ race, before, first, editable, locale, t }: { race: ProfileRace; before: string | null; first: boolean; editable: boolean; locale: Locale; t: ProfileWords }) {
   const { picture } = race;
-  const page = racePage(race, locale);
   const srcSet = picture ? pictureSrcSet(picture.webUrl, picture.width) : undefined;
   const alt = t("pictureAlt", { race: race.name });
   return (
@@ -82,25 +77,14 @@ export default function ProfileRaceCard({ race, before, first, editable, locale,
             {before}
           </Typography>
         )}
-        {(page || race.stravaLink) && (
+        {(racePage(race, locale) || race.stravaLink) && (
           <Box sx={{ mt: "auto", display: "flex", flexWrap: "wrap", columnGap: 2 }}>
-            {page && (
-              <MuiLink href={page.href} variant="body2" aria-label={t("racePageNamed", { race: race.name })} {...page.away} sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, minHeight: 44 }}>
-                <OpenInNewIcon aria-hidden="true" sx={{ fontSize: 16 }} />
-                {t("racePage")}
-              </MuiLink>
-            )}
+            <RacePageLink race={race} locale={locale} t={t} />
             {race.stravaLink && <ViewOnStrava href={race.stravaLink} of={race.name} />}
           </Box>
         )}
       </Box>
-      {editable && (
-        <ButtonLink href={{ pathname: "/members-area/races", query: { edit: race.id } }} aria-label={t("changeRaceNamed", { race: race.name })} sx={{ position: "absolute", top: 4, right: 4, minWidth: 44, width: 44, height: 44, p: 0 }}>
-          <Box component="span" sx={{ display: "grid", placeContent: "center", width: 34, height: 34, borderRadius: "50%", bgcolor: "background.paper", boxShadow: 2 }}>
-            <EditIcon aria-hidden="true" sx={glyphSx("small")} />
-          </Box>
-        </ButtonLink>
-      )}
+      {editable && <RacePen race={race} t={t} />}
     </Card>
   );
 }
