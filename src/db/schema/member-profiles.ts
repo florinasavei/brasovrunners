@@ -12,7 +12,7 @@ export const memberProfiles = pgTable(
     staffUserId: uuid("staff_user_id")
       .primaryKey()
       .references(() => staffUsers.id, { onDelete: "cascade" }),
-    /** The end of the page's address: the name as it was then and a few drawn letters, so nobody guesses who has one. Never changed, or a link sent to a friend would die. */
+    /** The end of the page's address: the name as it was then, and a number for the next one of the same name (§NNN). Never changed after, or a link sent to a friend would die. */
     address: text("address").notNull().unique(),
     shownTo: text("shown_to", { enum: ["nobody", "members", "anyone"] }).notNull().default("nobody"),
     /** Stopped by an Administrator, and why: the member reads the reason, everybody else finds no page. */

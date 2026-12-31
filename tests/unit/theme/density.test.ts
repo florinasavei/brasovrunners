@@ -229,9 +229,7 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   // A member's own page (§1176), born on the scale: the zone's container and section gap, the cards a section's step apart, and
   // the short answer to a visitor signed out. New, so xsBefore is sm.
   { file: "src/app/[locale]/runners/[address]/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 3 },
-  { file: "src/app/[locale]/runners/[address]/page.tsx", prop: "py", step: "pagePadY", sm: 6, xsBefore: 6 },
-  { file: "src/app/[locale]/runners/[address]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
-  { file: "src/app/[locale]/runners/[address]/page.tsx", prop: "mb", step: "sectionGap", sm: 4, xsBefore: 4 },
+  { file: "src/app/[locale]/runners/[address]/not-found.tsx", prop: "py", step: "pagePadY", sm: 6, xsBefore: 6 },
   { file: "src/app/[locale]/runners/[address]/page.tsx", prop: "gap", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/legal/privacy/page.tsx", prop: "mb", step: "gapSm", sm: 2, xsBefore: 2 },
   { file: "src/app/[locale]/legal/terms/page.tsx", prop: "mb", step: "gapSm", sm: 2, xsBefore: 2 },

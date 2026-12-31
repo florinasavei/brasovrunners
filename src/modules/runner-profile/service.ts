@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, like, or } from "drizzle-orm";
 import { z } from "zod";
 import { memberProfiles } from "@/db/schema/member-profiles";
 import type { StaffUser } from "@/db/schema/staff-users";
@@ -7,7 +7,7 @@ import { recordAuditEvent } from "@/modules/audit/repository";
 import { canManageStaff, canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
-import { newProfileAddress } from "./domain/address";
+import { nameAddress, withoutDrawnLetters } from "./domain/address";
 
 /**
  * A member's own page, written (§1176; BR-REQ-038-01, -03): who sees it is its owner's word alone, and an Administrator may stop it,
@@ -24,6 +24,16 @@ const audience = z.enum(PROFILE_AUDIENCES);
 /** One line, its last full stop left out: the page puts it in a sentence. */
 const reasonBox = z.string().transform((value) => value.replace(/\s+/g, " ").trim().replace(/[ .]+$/, "")).pipe(z.string().min(1).max(STOP_REASON_MAX));
 
+/** The first of `ana-exemplu`, `ana-exemplu-2`… that nobody has. */
+async function freeAddress<T extends Record<string, unknown>>(db: Db<T>, name: string): Promise<string> {
+  const plain = nameAddress(name);
+  const rows = await db.select({ address: memberProfiles.address }).from(memberProfiles).where(or(eq(memberProfiles.address, plain), like(memberProfiles.address, `${plain}-%`)));
+  const taken = new Set(rows.map(({ address }) => address));
+  let nth = 1;
+  while (taken.has(nameAddress(name, nth))) nth += 1;
+  return nameAddress(name, nth);
+}
+
 /** The page's address, new or the one it has had since the first save. */
 export async function saveProfile<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, shownTo: unknown, { noticeDescribes, now }: { noticeDescribes: boolean; now: Date }): Promise<string> {
   if (!canOpenMembersZone(actor)) throw new DomainError("FORBIDDEN", "only the members' zone has profiles");
@@ -32,9 +42,15 @@ export async function saveProfile<T extends Record<string, unknown>>(db: Db<T>, 
   // Hidden again whatever the notice in force says: a person may always take back what they showed.
   if (!noticeDescribes && chosen.data !== "nobody") throw new DomainError("FORBIDDEN", "the privacy notice in force does not describe the runners' profiles");
   const [had] = await db.update(memberProfiles).set({ shownTo: chosen.data, updatedAt: now }).where(eq(memberProfiles.staffUserId, actor.id)).returning({ address: memberProfiles.address });
-  if (had) return had.address;
+  if (had) {
+    if (withoutDrawnLetters(had.address) === null) return had.address;
+    // Made on the first day, with five letters after the name: the name alone from here on, and the old link leads to it (`findProfile`).
+    const address = await freeAddress(db, actor.displayName);
+    await db.update(memberProfiles).set({ address }).where(eq(memberProfiles.staffUserId, actor.id));
+    return address;
+  }
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    await db.insert(memberProfiles).values({ staffUserId: actor.id, address: newProfileAddress(actor.displayName), shownTo: chosen.data, createdAt: now, updatedAt: now }).onConflictDoNothing();
+    await db.insert(memberProfiles).values({ staffUserId: actor.id, address: await freeAddress(db, actor.displayName), shownTo: chosen.data, createdAt: now, updatedAt: now }).onConflictDoNothing();
     // Two first presses at once make one row, and both read the same address.
     const [made] = await db.update(memberProfiles).set({ shownTo: chosen.data }).where(eq(memberProfiles.staffUserId, actor.id)).returning({ address: memberProfiles.address });
     if (made) return made.address;

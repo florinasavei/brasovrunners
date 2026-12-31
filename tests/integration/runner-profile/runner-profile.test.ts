@@ -13,14 +13,16 @@ import { staffUsers } from "@/db/schema/staff-users";
 import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
 import type { StaffRole } from "@/modules/staff-identity/domain/roles";
+import { CLUB_SHORT_NAME } from "@/theme/brand";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-038-01, -02, -03, BR-REQ-053-01, BR-REQ-060-01 (§1176) — a member's own page: made by their first press and kept to themselves
- * until they choose who sees it, with the races they ticked and nothing else of theirs; each race's one picture its uploader's alone;
- * stopped by an Administrator with a reason; and nothing at all under a notice that does not describe it. Every person and race is made up.
+ * BR-REQ-038-01, -02, -03, BR-REQ-053-01, BR-REQ-060-01 (§1176, §NNN) — a member's own page: made by their first press, at their name, and
+ * kept to themselves until they choose who sees it, with the races they ticked, what those come to and the bests they named, and nothing
+ * else of theirs; each race's one picture its uploader's alone; stopped by an Administrator with a reason; and nothing at all under a
+ * notice that does not describe it. Every person and race is made up.
  */
 const messages = { ro, en } as const;
 const state = vi.hoisted(() => ({ db: undefined as unknown, cookie: undefined as string | undefined, language: "ro" as "ro" | "en" }));
@@ -47,6 +49,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 const { default: RunnerPage, generateMetadata } = await import("@/app/[locale]/runners/[address]/page");
+const { default: RunnerNotFound } = await import("@/app/[locale]/runners/[address]/not-found");
 const { restartProfileAction, saveProfileAction, stopProfileAction } = await import("@/app/[locale]/runners/actions");
 const { default: RacesPage } = await import("@/app/[locale]/members-area/races/page");
 const { saveRaceAction } = await import("@/app/[locale]/members-area/races/actions");
@@ -55,7 +58,7 @@ const { addRace, deleteRace, saveRace } = await import("@/modules/member-races/s
 const { listOwnRaces } = await import("@/modules/member-races/repository");
 const { listMediaAssetsForAdmin, MEMBER_PICTURES_WAITING_MAX, ORPHAN_ASSET_DAYS, sweepOrphanAssets } = await import("@/modules/media/references");
 const { objectKey, readLocalObject } = await import("@/modules/media/storage");
-const { profileDoor } = await import("@/modules/runner-profile/repository");
+const { opensFor } = await import("@/modules/runner-profile/repository");
 const { moderateProfile, saveProfile } = await import("@/modules/runner-profile/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
 const { dayKey } = await import("@/modules/events/domain/calendar");
@@ -113,7 +116,7 @@ describe("a member's own page (§1176)", () => {
   const as = (person: Person | null) => {
     state.cookie = person?.id;
   };
-  const page = async (address: string, query: object = {}) => html(await RunnerPage({ params: Promise.resolve({ locale: state.language, address }), searchParams: Promise.resolve(query) }));
+  const page = async (address: string, query: Record<string, string> = {}) => html(await RunnerPage({ params: Promise.resolve({ locale: state.language, address }), searchParams: Promise.resolve(query) }));
   const headOf = (address: string) => generateMetadata({ params: Promise.resolve({ locale: state.language, address }) });
   const racesPage = async (query: object = {}) => html(await RacesPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
   const formOf = (fields: Record<string, string>) => {
@@ -130,6 +133,10 @@ describe("a member's own page (§1176)", () => {
     }
     throw new Error("expected a redirect");
   }
+  /** What is drawn: the races by name, the years with whether each stands open, the filters' words. */
+  const named = (drawn: string) => [...drawn.matchAll(/<h4[^>]*>(?:<a [^>]*>)?([^<]*)</g)].map(([, name]) => name);
+  const years = (drawn: string) => [...drawn.matchAll(/<details([^>]*data-testid="profile-year"[^>]*)>[\s\S]*?<h3[^>]*>([^<]*)<\/h3>/g)].map(([, attributes, words]) => [words, / open=""/.test(attributes)]);
+  const chips = (drawn: string) => [...(/data-testid="profile-filters"[\s\S]*?(?=<details)/.exec(drawn)?.[0] ?? "").matchAll(/MuiChip-label[^>]*>([^<]*)</g)].map(([, words]) => words);
   const profileOf = async (person: Person) => (await db.select().from(memberProfiles).where(eq(memberProfiles.staffUserId, person.id)))[0];
 
   const picture = () => sharp({ create: { width: 800, height: 1000, channels: 3, background: "#336699" } }).png().toBuffer();
@@ -147,7 +154,7 @@ describe("a member's own page (§1176)", () => {
     expect(await profileOf(ana)).toBeUndefined();
     const landed = await sentTo(saveProfileAction(formOf({ shownTo: "nobody" })));
     const { address } = await profileOf(ana);
-    expect(address).toMatch(/^ana-exemplu-[a-z0-9]{5}$/);
+    expect(address).toBe("ana-exemplu");
     expect(landed).toBe(`/ro/alergatori/${address}?profile=saved`);
     expect(await page(address, { profile: "saved" })).toMatch(/Am salvat\.[\s\S]*Profilul tău îl vezi doar tu/);
     // Kept to oneself it is nobody's, the Administrators' included, and says nothing of whose it is.
@@ -161,12 +168,16 @@ describe("a member's own page (§1176)", () => {
     await sentTo(saveProfileAction(formOf({ shownTo: "members" })));
     as(dan);
     expect(await page(address)).toContain("Cursa Exemplu");
-    // Signed out, they may be one of the members: told to sign in, and not whose page it is.
+    // Signed out, the same answer as at a name nobody has here: a member is told to sign in, and nobody learns that Ana has a page (§NNN).
     as(null);
-    const door = await page(address);
-    expect(door).toContain("/ro/autentificare?to=members");
-    expect(door).not.toMatch(/Ana|Cursa Exemplu/);
-    expect(await headOf(address)).toEqual({ robots: { index: false, follow: false } });
+    for (const name of [address, "nimeni-cu-numele-asta"]) {
+      await expect(page(name)).rejects.toThrow("NOT_FOUND");
+      expect(await headOf(name)).toEqual({ robots: { index: false, follow: false } });
+    }
+    expect(await html(await RunnerNotFound())).toMatch(/Nu găsim profilul\.[\s\S]*href="\/ro\/autentificare\?to=members"/);
+    // Somebody signed in has nothing to gain by signing in: the site's own page of a page that is not there.
+    as(dan);
+    expect(await html(await RunnerNotFound())).not.toContain("autentificare");
 
     as(ana);
     expect(await sentTo(saveProfileAction(formOf({ shownTo: "anyone" })))).toContain(address);
@@ -189,14 +200,98 @@ describe("a member's own page (§1176)", () => {
 
   it("the door, for everybody who may knock", () => {
     const at = (shownTo: "nobody" | "members" | "anyone", stopped: boolean, reader: { id: string | null; inZone?: boolean; administrator?: boolean }) =>
-      profileDoor({ staffUserId: "ana", shownTo, stoppedAt: stopped ? now : null }, { inZone: false, administrator: false, ...reader });
+      opensFor({ staffUserId: "ana", shownTo, stoppedAt: stopped ? now : null }, { inZone: false, administrator: false, ...reader });
     const readers = { ana: { id: "ana", inZone: true }, dan: { id: "dan", inZone: true }, admin: { id: "admin", inZone: true, administrator: true }, outside: { id: "tehnic" }, visitor: { id: null } };
     const answers = (shownTo: "nobody" | "members" | "anyone", stopped = false) => Object.fromEntries(Object.entries(readers).map(([who, reader]) => [who, at(shownTo, stopped, reader)]));
-    expect(answers("nobody")).toEqual({ ana: "open", dan: "closed", admin: "closed", outside: "closed", visitor: "closed" });
-    expect(answers("members")).toEqual({ ana: "open", dan: "open", admin: "open", outside: "closed", visitor: "signIn" });
-    expect(answers("anyone")).toEqual({ ana: "open", dan: "open", admin: "open", outside: "open", visitor: "open" });
-    expect(answers("nobody", true)).toEqual({ ana: "open", dan: "closed", admin: "closed", outside: "closed", visitor: "closed" });
-    for (const shownTo of ["members", "anyone"] as const) expect(answers(shownTo, true)).toEqual({ ana: "open", dan: "closed", admin: "open", outside: "closed", visitor: "closed" });
+    expect(answers("nobody")).toEqual({ ana: true, dan: false, admin: false, outside: false, visitor: false });
+    expect(answers("members")).toEqual({ ana: true, dan: true, admin: true, outside: false, visitor: false });
+    expect(answers("anyone")).toEqual({ ana: true, dan: true, admin: true, outside: true, visitor: true });
+    expect(answers("nobody", true)).toEqual({ ana: true, dan: false, admin: false, outside: false, visitor: false });
+    for (const shownTo of ["members", "anyone"] as const) expect(answers(shownTo, true)).toEqual({ ana: true, dan: false, admin: true, outside: false, visitor: false });
+  });
+
+  it("is at its owner's name alone, the next of the same name at a number; a link from its first day still leads there (§NNN)", async () => {
+    await approve(true);
+    const [other] = await db.insert(staffUsers).values({ email: "ana2@example.test", displayName: "Ana  Exemplu", role: "MEMBER" }).returning();
+    expect(await saveProfile(db, ana, "anyone", { noticeDescribes: true, now })).toBe("ana-exemplu");
+    expect(await saveProfile(db, { id: other.id, role: "MEMBER", displayName: "Ana  Exemplu" }, "anyone", { noticeDescribes: true, now })).toBe("ana-exemplu-2");
+    // Saved again, or renamed since: the address people were sent does not change.
+    expect(await saveProfile(db, { ...ana, displayName: "Ana Altnume" }, "anyone", { noticeDescribes: true, now })).toBe("ana-exemplu");
+
+    // Made while an address ended in five drawn letters (§1176): opened as it is, and the name alone from its owner's next save.
+    await db.insert(memberProfiles).values({ staffUserId: dan.id, address: "dan-exemplu-k3f9t", shownTo: "anyone" });
+    as(null);
+    expect(await page("dan-exemplu-k3f9t")).toContain("Dan Exemplu");
+    expect(await saveProfile(db, dan, "anyone", { noticeDescribes: true, now })).toBe("dan-exemplu");
+    expect(await sentTo(page("dan-exemplu-k3f9t"))).toBe("/ro/alergatori/dan-exemplu");
+    expect(await page("dan-exemplu")).toContain("Dan Exemplu");
+    // Closed, the old link says no more than any other.
+    await saveProfile(db, dan, "nobody", { noticeDescribes: true, now });
+    await expect(page("dan-exemplu-k3f9t")).rejects.toThrow("NOT_FOUND");
+  });
+
+  it("opens with what the races come to and the bests their runner named, each a press away from its race (§NNN)", async () => {
+    await approve(true);
+    const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
+    await addRace(db, ana, typed({ ...went, name: "Semimaratonul Exemplu", raceOn: "2026-05-10" }), own);
+    const five = await addRace(db, ana, typed({ name: "Crosul Exemplu", raceOn: "2026-06-14", km: "5", resultTime: "21:40", elevation: "15", personalBest: "PB la 5 km" }), own);
+    await addRace(db, ana, typed({ name: "Cursa de Seară", raceOn: "2026-09-20", km: "10", elevation: "" }), own);
+    // Beaten since, in another year; and one nobody else sees, which adds nothing.
+    await addRace(db, ana, typed({ name: "Crosul Vechi", raceOn: "2025-06-15", km: "5", resultTime: "23:10", elevation: "", personalBest: "PB la 5 km" }), own);
+    await addRace(db, ana, typed({ name: "Cursa Tainuita", raceOn: "2025-07-15", km: "42,2", resultTime: "3:40:00", personalBest: "PB la maraton", shown: false }), own);
+    as(null);
+    const drawn = await page(address);
+    const head = drawn.slice(drawn.indexOf('data-testid="profile-head"'), drawn.indexOf('data-testid="profile-bests"'));
+    expect(head).toMatch(new RegExp(`Ana Exemplu[\\s\\S]*Aleargă cu ${CLUB_SHORT_NAME}[\\s\\S]*Curse[\\s\\S]*>4<[\\s\\S]*41,1 km[\\s\\S]*2 h 37 min[\\s\\S]*1\\.381 m`));
+    const bests = drawn.slice(drawn.indexOf('data-testid="profile-bests"'), drawn.indexOf('id="year-2026"'));
+    expect(bests).toMatch(new RegExp(`href="/ro/alergatori/ana-exemplu#race-${five}"[\\s\\S]*PB la 5 km[\\s\\S]*21:40[\\s\\S]*Crosul Exemplu[\\s\\S]*PB la semimaraton[\\s\\S]*1:52:30`));
+    expect(bests).not.toMatch(/23:10|maraton Exemplu|3:40:00/);
+    expect(drawn).toContain(`id="race-${five}"`);
+    // A page of several years says what each came to.
+    expect([...drawn.matchAll(/data-testid="profile-year-sum"[^>]*>([^<]*)</g)].map(([, words]) => words)).toEqual(["36,1 km · 2 h 14 min · 1.381 m", "5 km · 23:10 min"]);
+    expect(drawn).not.toContain("Cursa Tainuita");
+    // A year is a fold, and the latest stands open.
+    expect(years(drawn)).toEqual([["2026 · 3 curse", true], ["2025 · 1 cursă", false]]);
+  });
+
+  it("the portfolio is narrowed and read as a list from its address, and a race is set beside its last year (§NNN)", async () => {
+    await approve(true);
+    const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
+    const add = (name: string, raceOn: string, km: string, resultTime: string, kind: string, more: object = {}) => addRace(db, ana, typed({ name, raceOn, km, resultTime, kind, ...more }), own);
+    await add("Semimaratonul Exemplu", "2026-03-29", "21,35", "1:40:28", "semimaraton, asfalt", { personalBest: "PB la semimaraton" });
+    await add("Tura Exemplu", "2026-07-04", "23,4", "3:10:00", "Trail");
+    await add("Crosul de Munte", "2026-10-24", "7,15", "53:13", "trail", { link: "https://example.test/cros" });
+    await add("Semimaratonul Exemplu 2025", "2025-03-30", "21,1", "1:49:30", "semimaraton, asfalt");
+    as(null);
+    const drawn = await page(address);
+    expect(named(drawn)).toEqual(["Crosul de Munte", "Tura Exemplu", "Semimaratonul Exemplu", "Semimaratonul Exemplu 2025"]);
+    // Each choice with what it leaves, as its runner wrote it; a word of one race alone is not offered, nor is anything to take off.
+    expect(chips(drawn)).toEqual(["Trail · 2", "Semimaraton · 2", "Asfalt · 2", "Cu record · 1", "5–10 km · 1", "10–21 km · 2", "Peste 21 km · 1"]);
+    expect(drawn).toContain('data-testid="profile-race-before">În 2025: 1:49:30. Acum cu 9:02 mai repede.<');
+    // A race's page and its whole date stand on its card, for the next year's.
+    expect(drawn).toMatch(/24 octombrie 2026[\s\S]*href="https:\/\/example\.test\/cros"[^>]*aria-label="Pagina cursei Crosul de Munte"|aria-label="Pagina cursei Crosul de Munte"[^>]*href="https:\/\/example\.test\/cros"/);
+
+    const trail = await page(address, { kind: "TRAIL" });
+    expect(named(trail)).toEqual(["Crosul de Munte", "Tura Exemplu"]);
+    expect(years(trail)).toEqual([["2026 · 2 curse", true]]);
+    // Another word in its place, what is left to choose beside it, and the way back: the chip itself, and all of them at once.
+    expect(chips(trail)).toEqual(["Trail · 2", "Semimaraton · 2", "Asfalt · 2", "5–10 km · 1", "Peste 21 km · 1", "Șterge filtrele"]);
+    expect(trail).toMatch(/aria-label="Scoate filtrul: Trail"/);
+    // Every year with a race left stands open; the head still says what all of them come to.
+    const half = await page(address, { distance: "FROM_10_TO_21" });
+    expect(years(half)).toEqual([["2026 · 1 cursă", true], ["2025 · 1 cursă", true]]);
+    expect(half).toMatch(/data-testid="profile-head"[\s\S]*>4</);
+    expect(named(await page(address, { best: "1", view: "list" }))).toEqual(["Semimaratonul Exemplu"]);
+    // A word nobody wrote, or a second answer, asks nothing; two that no race answers say so.
+    expect(named(await page(address, { kind: "<script>", distance: "constructor" }))).toHaveLength(4);
+    expect(await page(address, { kind: "trail", best: "1" })).toContain("Nicio cursă pe filtrele alese.");
+
+    const list = await page(address, { view: "list" });
+    expect(named(list)).toHaveLength(4);
+    expect(list).not.toContain('data-testid="profile-race"');
+    expect(list).toMatch(/53:13[\s\S]*7,15 km[\s\S]*1:40:28[\s\S]*21,35 km/);
+    // The choice of pictures or list is kept by every filter, and the other way round.
+    expect(list).toContain(`href="/ro/alergatori/${address}?view=list&amp;kind=trail"`);
   });
 
   it("shows the ticked races already run, the latest first, with what was written of each — and never a goal, an address or what is not ticked", async () => {
@@ -214,13 +309,12 @@ describe("a member's own page (§1176)", () => {
 
     as(null);
     const drawn = await page(address);
-    const named = [...drawn.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map(([, name]) => name);
     // Today's waits for its time: at the start line nobody has run it yet.
-    expect(named).toEqual(["Cursa de Ieri", "Crosul clubului", "Cursa Exemplu"]);
+    expect(named(drawn)).toEqual(["Cursa de Ieri", "Crosul clubului", "Cursa Exemplu"]);
     for (const words of ["1:52:30", "24:10", "21,1 km", "1.366 m", "5:20/km", "semimaraton, asfalt", "PB la semimaraton", "Poiana Exemplu", 'href="https://www.strava.com/activities/123456789"', "View on Strava", 'href="https://example.test/cursa"', 'href="/ro/evenimente/crosul"']) expect(drawn).toContain(words);
     expect(drawn).not.toMatch(/1:40|Obiectiv|ana@example\.test|Tainuita|Viitoare|Cursa de Azi|Cursa lui Dan/);
     // One run told in years, and the count is of the ones shown.
-    expect(drawn).toMatch(/<h2[^>]*>\d{4} · (3 curse|2 curse|1 cursă)<\/h2>/);
+    expect(years(drawn)[0]).toEqual([expect.stringMatching(/^\d{4} · (3 curse|2 curse|1 cursă)$/), true]);
 
     // Called off, the club's race was not run; today's own, once it has a time, was.
     await db.update(events).set({ eventStatus: "CANCELLED" }).where(eq(events.id, event.id));

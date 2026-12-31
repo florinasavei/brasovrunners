@@ -34,6 +34,7 @@ import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import SubNav from "@/shared/ui/SubNav";
+import Initials from "@/shared/ui/Initials";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { PAGE_WIDTH } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
@@ -195,12 +196,6 @@ export async function frameParts(account: Pick<Account, "id" | "memberTierId">, 
   return { words, shop: shown, training, races, tier, profile };
 }
 
-/** «AP» for Ana Pop: the first letters of the first and the last of their names. */
-const initialsOf = (name: string): string => {
-  const names = name.trim().split(/\s+/).filter(Boolean);
-  return [...new Set([names[0], names.at(-1)])].map((one) => (one ? [...one][0] : "")).join("").toUpperCase();
-};
-
 /** Who it is, the club's words, the tabs, then the part, then the sign-out. */
 export default function ZoneFrame({
   t,
@@ -223,9 +218,7 @@ export default function ZoneFrame({
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 2, rowGap: 0.5, mb: { xs: DENSITY.gapSm, sm: 2 } }}>
-        <Box aria-hidden="true" sx={{ width: { xs: 44, sm: 56 }, height: { xs: 44, sm: 56 }, borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0, bgcolor: "primary.main", color: "primary.contrastText", fontWeight: 700, fontSize: { xs: "1rem", sm: "1.25rem" } }}>
-          {initialsOf(account.displayName)}
-        </Box>
+        <Initials of={account.displayName} />
         <Box sx={{ minWidth: 0, flex: "1 1 200px" }}>
           <Typography variant="h1" sx={{ fontSize: { xs: "1.375rem", sm: "1.875rem" }, lineHeight: 1.2 }}>
             {t("zoneTitle")}

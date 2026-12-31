@@ -1,4 +1,4 @@
-import { and, desc, eq, lte } from "drizzle-orm";
+import { and, desc, eq, inArray, lte } from "drizzle-orm";
 import { mediaAssets } from "@/db/schema/gallery";
 import { type MemberProfile, memberProfiles } from "@/db/schema/member-profiles";
 import { memberRaces } from "@/db/schema/member-races";
@@ -8,16 +8,19 @@ import type { Database } from "@/db/types";
 import type { Locale } from "@/i18n/routing";
 import { getStorage, objectKey } from "@/modules/media/storage";
 import { raceDay, raceFacts, onRaceEvent } from "@/modules/member-races/repository";
-import { ADDRESS_SHAPE } from "./domain/address";
+import { ADDRESS_SHAPE, withoutDrawnLetters } from "./domain/address";
 
-/** A member's own page, read (§1176). Who may see what is found here is `profileDoor`'s, asked by the page before it draws a word. */
+/** A member's own page, read (§1176). Who may see what is found here is `opensFor`'s, asked by the page before it draws a word. */
 type Db<T extends Record<string, unknown>> = Database<T>;
 
 export type Profile = MemberProfile & { name: string };
 
+/** By its address, or by the one it had on its first day (`withoutDrawnLetters`): then the profile found names another, and the page leads there. */
 export async function findProfile<T extends Record<string, unknown>>(db: Db<T>, address: string): Promise<Profile | undefined> {
   if (address.length > 100 || !ADDRESS_SHAPE.test(address)) return undefined;
-  const [found] = await db.select({ profile: memberProfiles, name: staffUsers.displayName }).from(memberProfiles).innerJoin(staffUsers, eq(staffUsers.id, memberProfiles.staffUserId)).where(eq(memberProfiles.address, address));
+  const asked = [address, withoutDrawnLetters(address)].filter((one) => one !== null);
+  const rows = await db.select({ profile: memberProfiles, name: staffUsers.displayName }).from(memberProfiles).innerJoin(staffUsers, eq(staffUsers.id, memberProfiles.staffUserId)).where(inArray(memberProfiles.address, asked));
+  const found = rows.find(({ profile }) => profile.address === address) ?? rows[0];
   return found && { ...found.profile, name: found.name };
 }
 
@@ -27,16 +30,15 @@ export async function findOwnProfile<T extends Record<string, unknown>>(db: Db<T
 }
 
 /**
- * What a page answers to whoever asks for it: its owner always reads it; while it is stopped nobody else but the Administrator who may
- * let it go; then anybody, or the zone's people, as its owner chose — somebody signed out may be one of them, and is told to sign in.
- * A page kept to oneself is closed to the Administrators too.
+ * Whether a page opens for whoever asks for it: its owner always reads it; while it is stopped nobody else but the Administrator who may
+ * let it go; then anybody, or the zone's people, as its owner chose. A page kept to oneself is closed to the Administrators too. Closed
+ * says nothing more (§NNN): an address is a name, and a visitor who tries one must not learn that somebody of that name has a page here.
  */
-export function profileDoor(profile: Pick<MemberProfile, "staffUserId" | "shownTo" | "stoppedAt">, reader: { id: string | null; inZone: boolean; administrator: boolean }): "open" | "signIn" | "closed" {
-  if (reader.id === profile.staffUserId) return "open";
-  if (profile.shownTo === "nobody") return "closed";
-  if (profile.stoppedAt !== null) return reader.administrator ? "open" : "closed";
-  if (profile.shownTo === "anyone" || reader.inZone) return "open";
-  return reader.id === null ? "signIn" : "closed";
+export function opensFor(profile: Pick<MemberProfile, "staffUserId" | "shownTo" | "stoppedAt">, reader: { id: string | null; inZone: boolean; administrator: boolean }): boolean {
+  if (reader.id === profile.staffUserId) return true;
+  if (profile.shownTo === "nobody") return false;
+  if (profile.stoppedAt !== null) return reader.administrator;
+  return profile.shownTo === "anyone" || reader.inZone;
 }
 
 export type RacePicture = { webUrl: string; width: number; height: number };
