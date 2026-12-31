@@ -18100,7 +18100,7 @@
       "plannedHelp": "Gol: îi socotim din pași.",
       "reckoned": "Gol: din pași ies {total}.",
       "run": "Pe cardul unei alergări a clubului (opțional)",
-      "runHelp": "Îl văd toți membrii la „Alergări”, pe cardul alergării alese. Dintr-un plan ciornă, abia după ce îl arăți.",
+      "runHelp": "Îl văd toți membrii la „Alergări”, pe cardul alergării alese. Cât timp planul e doar pentru cine are linkul, nu apare acolo.",
       "runNone": "Pe niciunul",
       "runKept": "Alergarea aleasă dinainte",
       "save": "Salvează antrenamentul"

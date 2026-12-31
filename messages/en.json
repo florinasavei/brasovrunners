@@ -18100,7 +18100,7 @@
       "plannedHelp": "Empty: we work them out from the steps.",
       "reckoned": "Empty: the steps come to {total}.",
       "run": "On a club run's card (optional)",
-      "runHelp": "All members see it under “Runs”, on the chosen run's card. From a draft plan, only once you show the plan.",
+      "runHelp": "All members see it under “Runs”, on the chosen run's card. While the plan is only for whoever has its link, it is not shown there.",
       "runNone": "On none",
       "runKept": "The run chosen before",
       "save": "Save the workout"
