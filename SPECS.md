@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.31-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.32-2026-12-31 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.31-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.32-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -485,6 +485,8 @@ passes, and the milestone's slice of `docs/PRACTICES.md` § Launch checklist is 
 269. Given an event's or a series' card that offers «Vin și eu!», «Semnează declarația» and «Album foto» together, when the listing is read on a phone, then the three are on one row from 320 pixels up, each drawn 34 pixels tall in a link that stays 44 (criterion 36). Below 600 pixels a card shows «Semnează» and «Album» («Sign» and «Album»), under 340 without their glyphs, and each link's accessible name is the whole «Semnează declarația» or «Album foto» at every width (2026-12-29, `DECISIONS.md` §1156). Verification: integration `events/join-buttons.test.ts`, unit `events/featured-card.test.ts`, `events/listing-card.test.ts`.
 270. Amends criterion 267. Given a card with «Album foto», when the button is pressed, then the event's «Galerie foto» opens in a new tab and the link's name says so; the card's other buttons open in the same tab. Verified by unit `events/featured-card.test.ts`, `events/listing-card.test.ts` (2026-12-29, `DECISIONS.md` §1158).
 271. Given the members' zone, when «Alergări» renders, then «Alergări recurente» shows the dates of standing series left in the current week, Monday to Sunday, by date, a renamed date included and a race or a one-off run never; with none left, those of the first week that has one, and the page says so; «Evenimente pentru membri» stands under it, with a sentence when there is none. Verified by integration `rsvp/zone-rsvp.test.ts` (2026-12-30, `DECISIONS.md` §1161).
+272. Given a form in the members' zone that asks for a day — a workout of one's own, a race, a plan, a plan's copy — when it is drawn, whatever language the browser speaks, then the day is typed and shown day first («04.01.2027»), with its weekday and month in words under it in the page's language, and the server reads it day first; a day that never was, or outside 2000–2099, is refused. No form there draws the browser's own date box. Verified by unit `training/day-field.test.ts` and integration `member-workouts/member-workouts.test.ts` (2026-12-31, `DECISIONS.md` §1174).
+273. Amends criterion 222. Below `sm` the members' zone's training tab says «Antrenamente» («Training»), the same word as from `sm` up (2026-12-31, `DECISIONS.md` §1174).
 
 **Verification:** e2e `registration-form.spec.ts` and `registration-entry.spec.ts` under both Playwright viewport projects, `event-pages.spec.ts` (criterion 12); unit `registrations/form-errors.test.ts`, `events/listing.test.ts`, `theme/brand.test.ts`; release check on a real device
 

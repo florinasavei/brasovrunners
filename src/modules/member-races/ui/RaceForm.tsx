@@ -4,6 +4,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { saveRaceAction } from "@/app/[locale]/members-area/races/actions";
 import type { Locale } from "@/i18n/routing";
+import DayField from "@/modules/training/ui/DayField";
 import CheckboxField from "@/shared/ui/CheckboxField";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { formatGoalTime } from "../domain/races";
@@ -43,7 +44,7 @@ export default function RaceForm({ start, raceId, eventId, locale, t }: { start:
       ) : (
         <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "2fr 1fr" } }}>
           <TextField name="name" id="race-name" label={t("form.name")} required defaultValue={start?.name ?? ""} slotProps={{ htmlInput: { maxLength: RACE_NAME_MAX } }} />
-          <TextField type="date" name="raceOn" id="race-day" label={t("form.day")} required defaultValue={start?.raceOn ?? ""} slotProps={{ inputLabel: { shrink: true } }} />
+          <DayField name="raceOn" id="race-day" label={t("form.day")} defaultValue={start?.raceOn ?? ""} locale={locale} />
           <TextField name="place" id="race-place" label={t("form.place")} defaultValue={start?.place ?? ""} slotProps={{ htmlInput: { maxLength: RACE_PLACE_MAX } }} />
           <TextField name="km" id="race-km" label={t("form.km")} defaultValue={km} slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7, pattern: "[0-9]{1,3}([.,][0-9]{1,3})?", title: t("form.kmHelp") } }} />
           <TextField type="url" name="link" id="race-link" label={t("form.link")} placeholder="https://" defaultValue={start?.link ?? ""} slotProps={{ htmlInput: { maxLength: RACE_LINK_MAX, pattern: "https://.+", title: t("form.linkHelp") } }} sx={{ gridColumn: { sm: "1 / -1" } }} />
