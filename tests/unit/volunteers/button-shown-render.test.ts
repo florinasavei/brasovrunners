@@ -256,10 +256,9 @@ describe("§835 every public entry point to the volunteers' page asks the same r
         "src/modules/events/locale-switch.ts",
         // Public and advertised: the event page's box (`VolunteerCallout`, drawn only when the event page passes `visit.volunteers`, i.e. `volunteersAdvertised`).
         "src/modules/volunteers/ui/VolunteerCallout.tsx",
-        // Not advertising: the page's own form posts back to it; the members' sign-in returns to it; an invitation's email carries its personal link.
+        // Not advertising: the page's own form posts back to it; the members' sign-in returns to it (§1181, one list for both ends); an invitation's email carries its personal link.
         "src/app/[locale]/events/[slug]/volunteers/actions.ts",
-        "src/app/[locale]/admin/actions.ts",
-        "src/app/[locale]/sign-in/page.tsx",
+        "src/modules/staff-identity/domain/landing.ts",
         "src/modules/notifications/render.ts",
         // The public cache's list of routes it files its pages under — not a link.
         "src/modules/public-cache/reads.ts",
