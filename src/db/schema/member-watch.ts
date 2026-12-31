@@ -3,7 +3,7 @@ import { check, date, index, integer, pgTable, text, timestamp, unique, uuid } f
 import { memberConnections } from "./member-connections";
 
 /**
- * What a member's linked watch and the site give each other (§NNN; the owner, 2026-12-30: «să-mi fac tracking», «să pot lega contul de
+ * What a member's linked watch and the site give each other (§1175; the owner, 2026-12-30: «să-mi fac tracking», «să pot lega contul de
  * garmin connect să pot pune direct antrenamentele acolo»): the runs that came from it, and the workouts that went to its calendar. Both
  * hang on the link itself and not on the person, so unlinking — or deleting the account — takes them along: a promise the data keeps,
  * not a step somebody may forget. No coach, no other member and no colleague has a query that reads either.

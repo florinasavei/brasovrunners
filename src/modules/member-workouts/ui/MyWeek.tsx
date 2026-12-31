@@ -26,7 +26,7 @@ export type OwnPlan = { plan: PlanCard; workouts: readonly TrainingWorkout[]; lo
 
 /**
  * «Săptămâna mea» (§1171): the seven days, each with what its reader has on it — their races, their plans' workouts, the ones they put in
- * themselves and the runs their watch sent (§NNN) — and a way to put another on any of them. `mayAdd` is off while the notice in force
+ * themselves and the runs their watch sent (§1175) — and a way to put another on any of them. `mayAdd` is off while the notice in force
  * does not describe their own.
  */
 export default function MyWeek({

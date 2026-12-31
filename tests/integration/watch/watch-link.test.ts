@@ -18,7 +18,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-053-01, BR-REQ-060-01 (§NNN) — a member's own watch: linked by them alone, under a notice that says so and once they agreed to
+ * BR-REQ-053-01, BR-REQ-060-01 (§1175) — a member's own watch: linked by them alone, under a notice that says so and once they agreed to
  * the conditions; their coming runs in its calendar, and nothing else of theirs; the runs it sends drawn for them, added up once, and gone
  * with the link. The maker here is a made-up one, and so is every run.
  */
@@ -146,7 +146,7 @@ function makeMaker() {
   return { adapter, asked, is, calendar, titles };
 }
 
-describe("a member's own watch (§NNN)", () => {
+describe("a member's own watch (§1175)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let ana: string;

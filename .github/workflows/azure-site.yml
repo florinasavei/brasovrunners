@@ -15,7 +15,7 @@ name: azure-site
 #
 # **Nothing is kept as an artifact.** This repository is public, and the build carries the key that seals the forms' actions.
 #
-# **One file comes from a private repository of the club's** (SETUP.md § 56, DECISIONS.md §NNN): the half of a member's watch link that speaks to
+# **One file comes from a private repository of the club's** (SETUP.md § 56, DECISIONS.md §1175): the half of a member's watch link that speaks to
 # Garmin. This log is public too, so what its own checks print is thrown away. Without its name and key the site is built without that link.
 
 on:

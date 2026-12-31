@@ -17,11 +17,11 @@ export const memberConnections = pgTable(
     provider: text("provider", { enum: ["strava", "garmin"] }).notNull(),
     /**
      * Sealed with the deployment's secret, so a copy of the database opens nobody's account (`modules/strava/keys.ts`,
-     * `modules/watch/keys.ts`). Empty: the service refuses them, and what came from it waits for its person to link again or to unlink (§NNN).
+     * `modules/watch/keys.ts`). Empty: the service refuses them, and what came from it waits for its person to link again or to unlink (§1175).
      */
     sealedKeys: text("sealed_keys").notNull(),
     /**
-     * Who this is over there (§NNN): a watch sends its runs by itself, under its maker's own name for the person. Kept as a digest made
+     * Who this is over there (§1175): a watch sends its runs by itself, under its maker's own name for the person. Kept as a digest made
      * with the deployment's secret, and nowhere as itself; null for a service that sends nothing.
      */
     providerPerson: text("provider_person"),

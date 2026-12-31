@@ -10,7 +10,7 @@ import SubmitButton from "@/shared/ui/SubmitButton";
 import type { WatchRunRow } from "../repository";
 
 /**
- * A run as the member's watch sent it, on its day (§NNN), the watch named beside it. It is a copy: one deleted over there stays here
+ * A run as the member's watch sent it, on its day (§1175), the watch named beside it. It is a copy: one deleted over there stays here
  * until its owner takes it out.
  */
 export default function WatchRunOnDay({ run, remove, locale, t }: { run: WatchRunRow; remove: Press } & Words) {

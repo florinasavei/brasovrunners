@@ -15,7 +15,7 @@ import { tellWatchSoon } from "@/modules/watch/soon";
 import { isDomainError } from "@/shared/errors/domain-error";
 
 /**
- * Where a watch's maker sends a member back (§NNN), with the answer they gave on its own page. As with Strava's (§1172): the link is made
+ * Where a watch's maker sends a member back (§1175), with the answer they gave on its own page. As with Strava's (§1172): the link is made
  * for the account that asked and only while that same account is the one signed in — `state` is ours, sealed and ten minutes long, so an
  * answer forged or carried to another session is refused before the maker is asked for anything.
  */

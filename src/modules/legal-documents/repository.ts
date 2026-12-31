@@ -413,7 +413,7 @@ export async function noticeDescribesStravaLink<T extends Record<string, unknown
   return notices.every((notice) => notice !== undefined && describesStravaLink(notice.body));
 }
 
-/** The same for a member's own watch (§NNN, `describesGarminLink`): the card that offers the link, the press and the maker's answer. */
+/** The same for a member's own watch (§1175, `describesGarminLink`): the card that offers the link, the press and the maker's answer. */
 export async function noticeDescribesGarminLink<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesGarminLink(notice.body));

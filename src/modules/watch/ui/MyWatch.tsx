@@ -12,7 +12,7 @@ import SubmitButton from "@/shared/ui/SubmitButton";
 import type { WatchLink } from "../service";
 
 /**
- * «Ceasul tău Garmin» (§NNN): the way to link one's own watch — what comes from it, what goes to it, how it ends, and the conditions
+ * «Ceasul tău Garmin» (§1175): the way to link one's own watch — what comes from it, what goes to it, how it ends, and the conditions
  * they agree to first — then what its calendar has of theirs. The runs themselves stand on their days (`WatchRunOnDay`) and in «Evidența
  * mea». Nothing here waits for the maker: the page reads only what the site keeps.
  */

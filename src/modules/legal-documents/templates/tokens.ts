@@ -386,7 +386,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: STRAVA_LINK_MERGE_FIELD,
     example: inBoth((locale) => stravaLinkClause(locale)),
   },
-  // The same for a member's own watch (§NNN): the card's heading, and the switch for linking one.
+  // The same for a member's own watch (§1175): the card's heading, and the switch for linking one.
   {
     token: `{{${GARMIN_LINK_MERGE_FIELD}}}`,
     messageKey: GARMIN_LINK_MERGE_FIELD,

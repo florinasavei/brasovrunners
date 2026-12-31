@@ -275,7 +275,7 @@ export const MEMBER_WORKOUTS_MERGE_FIELD = "memberWorkouts";
 export const STRAVA_LINK_MERGE_FIELD = "stravaLink";
 
 /**
- * The privacy notice's marker for a member's own watch (§NNN): «Ceasul tău Garmin» of the members' zone, quoted, in section 5's paragraph
+ * The privacy notice's marker for a member's own watch (§1175): «Ceasul tău Garmin» of the members' zone, quoted, in section 5's paragraph
  * that says what comes from it and what goes to it, for whom, and what its maker does by itself, and its line in section 7. The same gate:
  * no watch is linked before the notice in force names it in every language (`describesGarminLink`).
  */
@@ -1079,7 +1079,7 @@ export function describesStravaLink(body: unknown): boolean {
   return mergeFieldsIn(body).has(STRAVA_LINK_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes a member's own watch (§NNN): it names `{{garminLink}}`. Pure. */
+/** Whether a privacy notice describes a member's own watch (§1175): it names `{{garminLink}}`. Pure. */
 export function describesGarminLink(body: unknown): boolean {
   return mergeFieldsIn(body).has(GARMIN_LINK_MERGE_FIELD);
 }

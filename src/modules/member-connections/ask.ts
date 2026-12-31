@@ -2,7 +2,7 @@ import type { Locale } from "@/i18n/routing";
 import { openFormDraft, purposeSecret, sealFormDraft } from "@/modules/registrations/form-draft";
 
 /**
- * What a member's link with another service keeps closed (§1172, §NNN): sealed for one purpose each with the deployment's secret (§142,
+ * What a member's link with another service keeps closed (§1172, §1175): sealed for one purpose each with the deployment's secret (§142,
  * §322), so a key is never opened as an ask, nor the other way, and one service's never as another's.
  */
 export function sealFor(purpose: string, values: Record<string, string>): string {

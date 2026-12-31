@@ -322,7 +322,7 @@ describe("BR-REQ-070-01 everything held about a person", () => {
       { provider: "strava", connectedAt: NOW, checkedAt: NOW },
       { provider: "garmin", connectedAt: later, checkedAt: later },
     ]);
-    // What their watch sent, and which days' workouts went to it (§NNN).
+    // What their watch sent, and which days' workouts went to it (§1175).
     expect(membersZone.watchRuns).toEqual([{ day: "2026-09-04", name: "Ceasul lui Ana Pop", metres: 5100, seconds: 1800, device: "Garmin Forerunner 255", receivedAt: NOW }]);
     expect(membersZone.watchWorkouts).toEqual([{ day: "2026-09-05", sentAt: NOW }]);
     expect(JSON.stringify(membersZone)).not.toMatch(/Antrenor Ascuns|Dan|cheile/);

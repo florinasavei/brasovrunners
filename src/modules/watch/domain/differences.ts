@@ -13,7 +13,7 @@ export type Differences = { send: DueWorkout[]; takeBack: WorkoutThere[]; forget
 export const fingerprintOf = (workout: WatchWorkout): string => createHash("sha256").update(JSON.stringify(workout)).digest("base64url");
 
 /**
- * What is left to do until the watch's calendar says what the site does (§NNN): the soonest sent first; one deleted, moved or changed
+ * What is left to do until the watch's calendar says what the site does (§1175): the soonest sent first; one deleted, moved or changed
  * here taken back, and sent again if it still stands; a day gone by only forgotten here, for it is the person's past over there. Pure.
  */
 export function differences(due: readonly DueWorkout[], there: readonly WorkoutThere[], today: string): Differences {

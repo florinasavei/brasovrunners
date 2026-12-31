@@ -5,7 +5,7 @@ import { watchAdapter, watchDoor } from "@/modules/watch/keys";
 import { receiveWatchNews } from "@/modules/watch/service";
 
 /**
- * Where a watch's maker brings what its people did (§NNN): their runs, a box ticked or unticked, an end. The address itself is a secret
+ * Where a watch's maker brings what its people did (§1175): their runs, a box ticked or unticked, an end. The address itself is a secret
  * (`watchDoor`), and the message must be the maker's besides (`WatchAdapter.news`). Whatever is not written is not answered «yes», so
  * that it can be brought again.
  */

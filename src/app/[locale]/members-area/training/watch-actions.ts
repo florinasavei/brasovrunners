@@ -13,7 +13,7 @@ import { removeWatchRun, unlinkWatch } from "@/modules/watch/service";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { pressedBy } from "./pressed-by";
 
-/** The presses of «Ceasul tău Garmin» (§NNN): away to the maker's own page once they agreed to the conditions, the end of the link, and one run taken out. */
+/** The presses of «Ceasul tău Garmin» (§1175): away to the maker's own page once they agreed to the conditions, the end of the link, and one run taken out. */
 export async function linkWatchAction(form: FormData): Promise<void> {
   const { locale, account } = await pressedBy(form);
   const now = new Date();

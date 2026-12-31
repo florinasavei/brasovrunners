@@ -56,7 +56,7 @@ describe("«Evidența mea»", () => {
   });
 });
 
-/** §NNN — the same run is often told twice: written by its owner and sent by their watch. */
+/** §1175 — the same run is often told twice: written by its owner and sent by their watch. */
 describe("a record told by its owner and by their watch", () => {
   const day = "2026-12-30";
   const sum = (written: Parameters<typeof withWatch>[0], watch: Parameters<typeof withWatch>[1]) => trainingRecord(withWatch(written, watch), day).week;

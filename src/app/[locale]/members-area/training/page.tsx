@@ -86,7 +86,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, m
  * — and the ones they left with words in them, ended or hidden since: only there can they delete them (§1167). Drawn only while the
  * privacy notice in force describes the plans (`parts.training`, BR-REQ-053-01); a workout of their own is taken only while it
  * describes those too (`mayAdd`), and until then somebody in no plan has no week to fill. The runs their watch sent are on their days
- * and in the record (`modules/watch`, §NNN). Their Strava runs stand under it, never in it (`modules/strava`): that card is drawn by
+ * and in the record (`modules/watch`, §1175). Their Strava runs stand under it, never in it (`modules/strava`): that card is drawn by
  * itself, so the page never waits for Strava.
  */
 export default async function TrainingPage({ params, searchParams }: Props) {

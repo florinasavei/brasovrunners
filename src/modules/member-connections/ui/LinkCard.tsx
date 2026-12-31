@@ -10,7 +10,7 @@ import type { TrainingWords } from "@/modules/training/workout-words";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
 
-/** The pieces every linked account's card is made of (§1172, §NNN): «Alergările tale din Strava» and «Ceasul tău Garmin». */
+/** The pieces every linked account's card is made of (§1172, §1175): «Alergările tale din Strava» and «Ceasul tău Garmin». */
 export type Press = (form: FormData) => Promise<void>;
 export type Words = { locale: Locale; t: TrainingWords };
 export type Linked = "strava" | "watch";

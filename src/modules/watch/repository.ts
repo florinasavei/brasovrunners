@@ -10,7 +10,7 @@ import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { addDays } from "@/modules/training/domain/week";
 import { type DueWorkout, WATCH_DAYS, type WorkoutThere } from "./domain/differences";
 
-/** The watch link's reads (§NNN): every one names whose they are, and there is none for a coach or for the team. */
+/** The watch link's reads (§1175): every one names whose they are, and there is none for a coach or for the team. */
 type Db<T extends Record<string, unknown>> = Database<T>;
 
 export const watchLinkOf = (personId: string) => and(eq(memberConnections.staffUserId, personId), eq(memberConnections.provider, "garmin"));

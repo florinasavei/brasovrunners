@@ -29,7 +29,7 @@ function byDay(runs: readonly Run[]): Map<string, number> {
   return sums;
 }
 
-/** By day, the metres a watch measured over what its owner wrote (§NNN). A run both of them tell of is one run: a day is worth the larger of the two sums, never both. */
+/** By day, the metres a watch measured over what its owner wrote (§1175). A run both of them tell of is one run: a day is worth the larger of the two sums, never both. */
 export function measuredOver(written: readonly Run[], watch: readonly Run[]): Map<string, number> {
   const wrote = byDay(written);
   return new Map([...byDay(watch)].map(([day, metres]) => [day, Math.max(0, metres - (wrote.get(day) ?? 0))]));

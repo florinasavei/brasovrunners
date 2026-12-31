@@ -1,7 +1,7 @@
 import type { WorkoutItem } from "@/modules/training/domain/workout";
 
 /**
- * What the site asks of a watch's maker, and what the maker tells it (§NNN). The half that speaks to Garmin is **not in this
+ * What the site asks of a watch's maker, and what the maker tells it (§1175). The half that speaks to Garmin is **not in this
  * repository**, which is public: it is a repository of the club's own, put at `.private/garmin/` on the club's computer and, at a
  * release, by `.github/workflows/azure-site.yml`; `@watch-adapter` (`tsconfig.json`) reads it from there. Without it there is no
  * adapter and no card (`infrastructure/watch/none.ts`). How Garmin is spoken to is written there alone, never on this side.

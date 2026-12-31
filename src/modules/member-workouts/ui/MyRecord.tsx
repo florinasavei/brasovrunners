@@ -15,7 +15,7 @@ import type { TrainingRecord } from "../domain/record";
 /**
  * «Evidența mea» (§1171): the kilometres of this week, month and year, the last twelve weeks as a line — «Evoluția»'s own chart —
  * and the same weeks in figures, each a way back to its days. Read by its owner alone. `byWatch`: some of it was measured by their
- * watch (§NNN), and then the card says how a day told by both is counted, and names the watch's maker.
+ * watch (§1175), and then the card says how a day told by both is counted, and names the watch's maker.
  */
 export default function MyRecord({ record, byWatch, locale, t }: { record: TrainingRecord; byWatch: boolean; locale: Locale; t: TrainingWords }) {
   const km = (metres: number) => (metres === 0 ? "0 km" : distanceWords(metres, locale));

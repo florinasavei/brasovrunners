@@ -5,7 +5,7 @@ import { watchAdapter } from "./keys";
 import { AT_WORK_MS, syncWatches } from "./service";
 
 /**
- * After the answer to a press that changed what this person has to run (§NNN), their watch's calendar is told, so nobody waits for the
+ * After the answer to a press that changed what this person has to run (§1175), their watch's calendar is told, so nobody waits for the
  * maker to answer. What does not go now goes with the maintenance job's next run.
  */
 export function tellWatchSoon(personId: string): void {

@@ -57,7 +57,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // for the copy of their data a person asks for, and the shop's names whoever runs the shop beside the organizers.
   // And on purpose (§1171): a member's own workouts ({{memberWorkouts}}) — a paragraph in section 5, and how long in section 7.
   // And on purpose (§1172): a member's own Strava account ({{stravaLink}}) — a paragraph in section 5, and how long in section 7.
-  // And on purpose (§NNN): a member's own watch ({{garminLink}}) — a paragraph in section 5, and how long in section 7.
+  // And on purpose (§1175): a member's own watch ({{garminLink}}) — a paragraph in section 5, and how long in section 7.
   PRIVACY_NOTICE: {
     ro: "ce9613ff8c37d613e7bdc83bf853e7284898bdc3b5d41f2b824eabb7b753e8c2",
     en: "2cdb065f0304aa1eeeffb43e6d2d7eebfe9c25eaa50b81fdaad574b7d673150f",

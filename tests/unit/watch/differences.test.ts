@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { WatchWorkout } from "@/modules/watch/adapter";
 import { type DueWorkout, differences, fingerprintOf, type WorkoutThere } from "@/modules/watch/domain/differences";
 
-/** BR-REQ-053-01 (§NNN) — what is left to do until a watch's calendar says what the site does, and never more than that. */
+/** BR-REQ-053-01 (§1175) — what is left to do until a watch's calendar says what the site does, and never more than that. */
 const today = "2027-01-04";
 const run = (day: string, title: string, over: Partial<WatchWorkout> = {}): WatchWorkout => ({ day, title, note: null, steps: [], metres: 8000, seconds: null, ...over });
 const due = (source: string, workout: WatchWorkout, open = true): DueWorkout => ({ source, open, workout });

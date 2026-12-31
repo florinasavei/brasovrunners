@@ -380,7 +380,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
   }
 
   /**
-   * The members' watches (§NNN): a plan its coach changed, a day that came nearer or a press whose own sending failed is told to their
+   * The members' watches (§1175): a plan its coach changed, a day that came nearer or a press whose own sending failed is told to their
    * calendars, and the keys nobody used for a week are changed before they die of age. Asks the maker nothing where nothing differs, and
    * only for a few seconds: the job's caller waits. Caught on its own and never retryable, as the step above.
    */

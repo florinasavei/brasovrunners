@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.32-2026-12-31 -->
+<!-- PROJECT_BASELINE: BR-V6.33-2026-12-31 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.32-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.33-2026-12-31`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -3170,7 +3170,7 @@ does not say when the old one closes. One place to change: `src/infrastructure/s
 ## 56. Garmin — a member links their own watch
 
 «Antrenamente» in the members' zone can put a member's coming runs in the calendar of their Garmin account, and bring the runs they make into «Săptămâna mea»
-and «Evidența mea» (`DECISIONS.md` §NNN). «Ceasul tău Garmin» appears once all three are there: the club's application at Garmin, the club's private half
+and «Evidența mea» (`DECISIONS.md` §1175). «Ceasul tău Garmin» appears once all three are there: the club's application at Garmin, the club's private half
 of the code in the build, and a privacy notice in force that names `{{garminLink}}`, approved in `/admin/legal` — the club's to approve, never an AI
 agent's.
 

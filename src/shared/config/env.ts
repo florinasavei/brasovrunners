@@ -115,7 +115,7 @@ export const envSchema = z
     STRAVA_CLIENT_ID: z.string().trim().regex(/^\d+$/).optional().catch(undefined),
     STRAVA_CLIENT_SECRET: z.string().trim().min(1).optional().catch(undefined),
     /**
-     * The club's application at Garmin (§NNN, `SETUP.md` §56): with the pair, with the club's private half of the code in the build
+     * The club's application at Garmin (§1175, `SETUP.md` §56): with the pair, with the club's private half of the code in the build
      * (`modules/watch/adapter.ts`) and once the privacy notice in force names `{{garminLink}}`, a member may link their own watch.
      */
     GARMIN_CLIENT_ID: z.string().trim().min(1).optional().catch(undefined),

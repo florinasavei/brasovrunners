@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.33-2026-12-31
+
+- **«Ceasul tău Garmin» in the members' zone** — a member links their own watch: the runs they have to do in the next two weeks go to its calendar by themselves, and the runs they make come into «Săptămâna mea» and «Evidența mea», theirs alone; one press ends the link and deletes what came. It opens once the club's application at Garmin is set and the privacy notice in force describes it. §1175.
 ## BR-V6.32-2026-12-31
 
 - **Dates in the members' zone are typed day first** — «04.01.2027» with «Luni, 4 ianuarie 2027» under it, in a workout of one's own, a race, a plan and its copy, where a browser in English showed «01/04/2027»; on a phone the training tab says «Antrenamente». §1174.

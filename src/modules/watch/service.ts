@@ -14,7 +14,7 @@ import { type KeptKeys, openKeys, personKey, sealKeys } from "./keys";
 import { listDueWorkouts, listWorkoutsThere, watchLinkOf } from "./repository";
 
 /**
- * A member's own watch beside their training (§NNN): linked by them, their coming workouts sent to its calendar, their runs received from
+ * A member's own watch beside their training (§1175): linked by them, their coming workouts sent to its calendar, their runs received from
  * it, ended by them. What came from it and what went to it hang on the link (`db/schema/member-watch.ts`), so ending it deletes them.
  */
 type Db<T extends Record<string, unknown>> = Database<T>;
