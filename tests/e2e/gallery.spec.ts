@@ -56,12 +56,12 @@ test.describe.serial("BR-REQ-054-01 the photo gallery", () => {
 
     // Where the photos are (§1142): on the site unless said; «Google Photos» puts the upload aside and leads to the link's field.
     const place = page.getByTestId("album-place");
-    await expect(place.getByRole("radio", { name: "Aici, pe site" })).toBeChecked();
+    await expect(place.getByRole("radio", { name: "Pe site (Azure Blob)" })).toBeChecked();
     await place.getByRole("radio", { name: "Google Photos" }).check();
     await expect(quality).toBeHidden();
     await page.getByRole("button", { name: "Pune linkul albumului" }).click();
     await expect(field("externalUrl")).toBeFocused();
-    await place.getByRole("radio", { name: "Aici, pe site" }).check();
+    await place.getByRole("radio", { name: "Pe site (Azure Blob)" }).check();
     await expect(quality).toBeVisible();
     await place.scrollIntoViewIfNeeded();
     await test.info().attach("where-the-photos-are", { body: await page.screenshot({ path: test.info().outputPath("place.png") }), contentType: "image/png" });

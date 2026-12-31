@@ -7959,7 +7959,7 @@
       "galleryAlready": "{name} was already in the album.",
       "galleryFailed": "{name} could not be added; try again.",
       "placeLegend": "Where the photos are",
-      "placeHere": "Here, on the site",
+      "placeHere": "On the site ({store})",
       "placeGoogle": "Google Photos",
       "placeGoogleNote": "The photos stay in your album on Google Photos, and the site opens it with a button. Nothing is uploaded here.",
       "placeGoogleGoToLink": "Add the album’s link",

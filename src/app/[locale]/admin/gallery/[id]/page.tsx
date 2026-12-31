@@ -19,7 +19,7 @@ import { refusalMessages } from "@/shared/forms/refusal-messages";
 import ActionForm from "@/shared/forms/ActionForm";
 import { RecallHidden } from "@/shared/forms/recall";
 import GlyphSubmitButton from "@/shared/ui/GlyphSubmitButton";
-import { isStorageConfigured } from "@/modules/media/storage";
+import { isStorageConfigured, pictureStoreName } from "@/modules/media/storage";
 import { allowedTransitions, isEditorial } from "@/modules/staff-identity/domain/roles";
 import {
   EDITORIAL_STATUS_LABEL,
@@ -148,7 +148,7 @@ export default async function EditAlbumPage({ params, searchParams }: Props) {
                   // Where the photos are: on the site, or in an album on Google Photos (§1142).
                   place: {
                     legend: t("gallery.placeLegend"),
-                    here: t("gallery.placeHere"),
+                    here: t("gallery.placeHere", { store: pictureStoreName() }),
                     google: t("gallery.placeGoogle"),
                     note: t("gallery.placeGoogleNote"),
                     goToLink: t("gallery.placeGoogleGoToLink"),

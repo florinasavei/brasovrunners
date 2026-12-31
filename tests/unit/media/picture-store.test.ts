@@ -136,6 +136,8 @@ describe("one store that knows two places (§1142)", () => {
   it("keeps pictures on Azure only where the container is known and the host can prove who it is", async () => {
     expect((await storageWith()).isAzureStoreReady()).toBe(true);
     expect((await storageWith({ AZURE_PICTURES_BASE_URL: undefined })).isAzureStoreReady()).toBe(false);
+    // And an album says which, by its name.
+    expect([(await storageWith()).pictureStoreName(), (await storageWith({ AZURE_PICTURES_BASE_URL: undefined })).pictureStoreName()]).toEqual(["Azure Blob", "Cloudflare"]);
     expect((await storageWith({ STORAGE_MODE: "unconfigured" })).isAzureStoreReady()).toBe(false);
     vi.stubEnv("IDENTITY_ENDPOINT", "");
     const spare = await storageWith();

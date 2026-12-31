@@ -7959,7 +7959,7 @@
       "galleryAlready": "{name} era deja în album.",
       "galleryFailed": "{name} nu a putut fi adăugată; încearcă din nou.",
       "placeLegend": "Unde stau pozele",
-      "placeHere": "Aici, pe site",
+      "placeHere": "Pe site ({store})",
       "placeGoogle": "Google Photos",
       "placeGoogleNote": "Pozele stau în albumul tău de pe Google Photos, iar site-ul îl deschide cu un buton. Nu se încarcă nimic aici.",
       "placeGoogleGoToLink": "Pune linkul albumului",

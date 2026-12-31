@@ -283,6 +283,9 @@ export function isAzureStoreReady(): boolean {
   return env.STORAGE_MODE === "r2" && azureContainer() !== null && azureProof(null) !== null;
 }
 
+/** Where a new picture goes, by the place's own name, for whoever uploads one (§NNN; the owner: «fii mai explicit, Azure Blob sau Cloudflare»). */
+export const pictureStoreName = (): string => (isAzureStoreReady() ? "Azure Blob" : "Cloudflare");
+
 export function getStorage(): Storage {
   switch (env.STORAGE_MODE) {
     case "local":
