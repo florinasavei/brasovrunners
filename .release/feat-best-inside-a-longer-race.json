@@ -1,0 +1,18 @@
+{
+  "branch": "feat/best-inside-a-longer-race",
+  "decisionsTitle": "A best run on the way of a longer race says its own time (amending §1178 and §1180)",
+  "decisionsSection": "**The owner, on 2026-12-31 and 2027-01-01:** «și pune-mi și PB-urile de la 10K! de ce lipsește asta?», then, with his best ten kilometres on the screen: «aparent tot la Sepsi a fost PB», a race twice as long as that.\n\n**Decision.** A race keeps one box for a best, in its runner's own words (§1176). Words that end in a time («PB la 10 km: 48:20») now name a best run on the way of the race: under «Recorduri personale», in the words a messenger shows under the page's link and on its picture it stands with that time and at the distance the words name, instead of the race's time and length. The race itself says the words as they were typed. It is beaten like any other: by the same words at the same distance with a faster time. Two figures are minutes and seconds, as a results sheet writes them.\n\n**The link's picture draws three bests** where the name stands on one line, not two: with a third one named, the longest would have left it.\n\n**Refused.** A second race of ten kilometres for the same morning: the year would count those kilometres twice. A column for the time of a best: the words already hold it, and the form would grow by a box few would fill. Reading the bests from Strava: what comes through a linked account may be shown only to its owner (§1172).",
+  "changelogLine": "- **A best run on the way of a longer race** — «PB la 10 km: 48:20» written on a half marathon stands under «Recorduri personale», in the link's words and on its picture with its own time, not the race's, and the picture has room for three bests. §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-041-01",
+      "text": "Amends criterion 275. Given a race whose best is written with a time behind its words, when its runner's page opens, then that best stands with the words, that time and the distance the words name, among the others by distance, and is beaten only by the same words at that distance with a faster time; the race shows the words as typed, and its own time and length stay what the year adds up. Verified by unit `runner-profile/history.test.ts` and integration `runner-profile/runner-profile.test.ts` (2027-01-01, `DECISIONS.md` §NNN)."
+    },
+    {
+      "requirement": "BR-REQ-052-02",
+      "text": "Amends criterion 26. The words under a runner's page's link say a best run on the way of a longer race with its own time, and the picture draws the three shortest bests where the name stands on one line, two where it takes two. Verified by integration `runner-profile/runner-profile.test.ts` (2027-01-01, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "docsNotes": "",
+  "batchLine": "a best run on the way of a longer race says its own time"
+}

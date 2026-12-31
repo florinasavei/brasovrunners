@@ -267,10 +267,12 @@ describe("a member's own page (§1176)", () => {
     await getStorage().put(objectKey(photo.keyPrefix, "web"), await sharp({ create: { width: 1080, height: 1350, channels: 3, background: "#00aa00" } }).webp().toBuffer(), "image/webp");
     await addRace(db, ana, typed({ ...went, raceOn: "2026-05-10", pictureAssetId: asset.id }), own);
     await addRace(db, ana, typed({ name: "Crosul Vechi", raceOn: "2025-06-15", km: "5", resultTime: "23:10", elevation: "", personalBest: "PB la 5 km" }), own);
+    // A best run on the way of a longer race is said with its own time, not with the race's (§NNN).
+    await addRace(db, ana, typed({ name: "Cursa Lunga", raceOn: "2025-05-15", km: "20,4", resultTime: "1:45:00", personalBest: "PB la 10 km: 48:20" }), own);
     await addRace(db, ana, typed({ name: "Cursa Tainuita", raceOn: "2026-07-15", km: "42,2", resultTime: "3:40:00", personalBest: "PB la maraton", shown: false }), own);
     as(null);
     const head = await headOf(address);
-    const said = "2026: 1 cursă, 21,1 km, 1 h 53 min, 1.366 m elevație. PB la 5 km: 23:10. PB la semimaraton: 1:52:30";
+    const said = "2026: 1 cursă, 21,1 km, 1 h 53 min, 1.366 m elevație. PB la 5 km: 23:10. PB la 10 km: 48:20. PB la semimaraton: 1:52:30";
     expect(head).toMatchObject({ title: "Ana Exemplu", description: said, robots: { index: false }, openGraph: { title: "Ana Exemplu · Portofoliu de curse", description: said } });
     const { url, images } = head.openGraph as { url: string; images: { url: string; type: string }[] };
     expect(new URL(url).pathname).toBe("/ro/alergatori/ana-exemplu");

@@ -22,6 +22,25 @@ describe("a runner's history (§1178)", () => {
     expect(names(race("a", 5000, 1300), race("b", 5000, 1200, "  "))).toEqual([]);
   });
 
+  it("a best run on the way of a longer race has its own time and its own distance (§NNN)", () => {
+    const told = (...races: ReturnType<typeof race>[]) => bestsOf(races).map(({ name, personalBest, metres, resultSeconds }) => [name, personalBest, metres, resultSeconds]);
+    const [half, five] = [race("semi", 20_440, 6300, "PB la 10 km: 48:20"), race("cinci", 5020, 1282, "PB la 5 km")];
+    expect(told(race("semi mai bun", 21_350, 6028, "PB la semimaraton"), half, five)).toEqual([
+      ["cinci", "PB la 5 km", 5020, 1282],
+      ["semi", "PB la 10 km", 10_000, 2900],
+      ["semi mai bun", "PB la semimaraton", 21_350, 6028],
+    ]);
+    // Ten kilometres run by themselves beat it, or do not.
+    expect(told(race("zece", 10_020, 2700, "PB la 10 km"), half)).toEqual([["zece", "PB la 10 km", 10_020, 2700]]);
+    expect(told(race("zece", 10_020, 2950, "PB la 10 km"), half)).toEqual([["semi", "PB la 10 km", 10_000, 2900]]);
+    // However its runner sets the time down; with no kilometres in the words, the distance is not known.
+    for (const typed of ["PB la 10K 48:20", "PB la 10K – 48:20", "PB la 10K (48:20)", "PB la 10K, 48:20"]) expect(told(race("semi", 21_350, 6028, typed)), typed).toEqual([["semi", "PB la 10K", 10_000, 2900]]);
+    expect(told(race("maraton", 42_195, 14_000, "PB la semimaraton: 1:39:05"))).toEqual([["maraton", "PB la semimaraton", null, 5945]]);
+    expect(told(race("cinci", 5000, 1300, "Cel mai rapid kilometru: 3:58"))).toEqual([["cinci", "Cel mai rapid kilometru", null, 238]]);
+    // A figure that is no time behind the words is one of the words.
+    expect(told(race("cinci", 5000, 1300, "PB la 5 km, în 2026"), race("zece", 10_000, 2700, "48:20"))).toEqual([["cinci", "PB la 5 km, în 2026", 5000, 1300], ["zece", "48:20", 10_000, 2700]]);
+  });
+
   it("the same race in an earlier year, the latest with a time, whatever year is written in its name", () => {
     const at = (name: string, raceOn: string, resultSeconds: number | null, metres: number | null = 21_100) => ({ ...race(name, metres, resultSeconds), raceOn });
     const now = at("Semimaraton Exemplu 2027", "2027-01-23", 5900, 21_350);

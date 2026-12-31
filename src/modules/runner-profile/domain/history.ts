@@ -1,3 +1,4 @@
+import { metresTyped } from "@/modules/member-races/domain/goal";
 import { sameNameKey } from "@/modules/member-races/domain/races";
 
 /** What a runner's page adds up from the races on it (§1178): of each only what was written, so a race with no time lends its kilometres alone. */
@@ -14,13 +15,24 @@ type Named = { personalBest: string | null; metres: number | null; resultSeconds
 const sameDistance = (one: Named, other: Named) => one.metres === null || other.metres === null || Math.abs(one.metres - other.metres) <= 0.1 * Math.max(one.metres, other.metres);
 const words = (race: Named) => (race.personalBest ?? "").trim().replace(/\s+/g, " ").toLowerCase();
 
+/** «PB la 10 km: 48:20» — words, then a time as a results sheet writes it: two figures are minutes and seconds. */
+const WITH_ITS_TIME = /^(.*?[^\s:,(–-])[\s:,(–-]+((?:\d{1,2}:)?[0-5]?\d:[0-5]\d)\)?$/;
+
+/** The race as its best tells it (§NNN): one run on the way of a longer race has its own time behind its words, and is as long as they say. */
+function toldByItsBest<Race extends Named>(race: Race): Race {
+  const [, said, time] = WITH_ITS_TIME.exec((race.personalBest ?? "").trim()) ?? [];
+  if (!time) return race;
+  const kilometres = /(\d{1,3}(?:[.,]\d{1,3})?)\s*k/i.exec(said);
+  return { ...race, personalBest: said, resultSeconds: time.split(":").reduce((all, part) => all * 60 + Number(part), 0), metres: kilometres && metresTyped(kilometres[1]) };
+}
+
 /**
  * The bests their runner named on a race («PB la 5 km»), the shortest first. The same words at the same distance on two races are one
  * best that was beaten: the faster stands. Nothing is reckoned a best that nobody called one: a trail's ten kilometres say little of a road's.
  */
 export function bestsOf<Race extends Named>(races: readonly Race[]): Race[] {
   const bests: Race[] = [];
-  for (const race of races) {
+  for (const race of races.map(toldByItsBest)) {
     if (!words(race)) continue;
     const at = bests.findIndex((best) => words(best) === words(race) && sameDistance(best, race));
     if (at === -1) bests.push(race);
