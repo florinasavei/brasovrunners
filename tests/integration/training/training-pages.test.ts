@@ -185,7 +185,7 @@ describe("the training pages (§1162)", () => {
       expect(page).not.toContain("/zona-membri/antrenor/antrenament");
       // Of the plan's own forms the copy alone is there; the others beside it are the frame's.
       expect(page).toContain(ro.Training.copy.action);
-      expect(page).toContain(shown ? "Toți membrii" : "Doar cu linkul");
+      expect(page).toContain(shown ? ro.Training.audience.nowMembers : ro.Training.audience.nowLink);
       expect(page).not.toContain('data-testid="plan-audience"');
       for (const press of OWN_PRESSES) expect(page).not.toContain(`${press}<`);
     }
@@ -251,7 +251,7 @@ describe("the training pages (§1162)", () => {
     expect(await html(await TrainingPage(at()))).not.toContain(planId);
     const byLink = await html(await PlanPage(at({ planId })));
     expect(byLink).toContain('data-testid="training-join"');
-    expect(byLink).toMatch(/Antrenor: Coach Exemplu · doar cu linkul<[\s\S]*data-testid="plan-head"[\s\S]*3 săptămâni/);
+    expect(byLink).toMatch(/Antrenor: Coach Exemplu<[\s\S]*data-testid="plan-seen-by"[\s\S]*Îl vede doar cine are linkul<[\s\S]*data-testid="plan-head"[\s\S]*3 săptămâni/);
     expect(byLink).not.toContain("genunchiul");
     state.cookie = member.id;
     expect(await html(await TrainingPage(at()))).toContain('data-testid="training-own-plan"');

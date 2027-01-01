@@ -105,6 +105,8 @@ jobs:
           # The same key at every build, or a form left open across a release is refused.
           NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
           NEXT_TELEMETRY_DISABLED: "1"
+          # What reaches `qa` and `main` has passed docs-check, which read its types (§NNN, `next.config.ts`), and the private half's are read above.
+          TYPES_CHECKED: "1"
         run: yarn build
 
       # Next leaves `public/` and the static files out of the server it packs. An archive inside the zip: the packed server holds links,

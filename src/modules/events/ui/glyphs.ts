@@ -37,6 +37,7 @@ import TimerIcon from "@mui/icons-material/Timer";
 import TodayIcon from "@mui/icons-material/Today";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import TuneIcon from "@mui/icons-material/Tune";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import WaterDropIcon from "@mui/icons-material/WaterDrop";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
@@ -212,6 +213,8 @@ export const GLYPHS = {
   done: CheckCircleIcon,
   cancelled: EventBusyIcon,
   planned: ScheduleIcon,
+  // Who sees a thing (§NNN): the eye the choice itself wears (`PlanAudience`), never a clock or a tick.
+  seenBy: VisibilityIcon,
   // «Toate evenimentele» on the calendar's kind chips (`KindChips.tsx`, public); the backoffice's «placed by the club» chip draws it through `StatusChip` (§707).
   club: GroupsIcon,
   // «Clasament» on a finished race's card (§809): a ranked list, the way the results are drawn — not a trophy, which says one winner

@@ -128,7 +128,15 @@ function standaloneAddress() {
   return { origin, club: hostname.replaceAll(".", "\\.") };
 }
 
+/**
+ * The types of a commit are read once (§NNN): by `yarn check:static`, and by the one build of the `checks` job, which also reads the types Next
+ * writes for the routes. The fourteen builds of the browser tests and the site's own build are of that same commit, and the reading was
+ * 84 of their 90 seconds. A build by hand, with no variable, reads them as ever.
+ */
+const TYPES_CHECKED = process.env.TYPES_CHECKED === "1";
+
 const nextConfig: NextConfig = {
+  typescript: { ignoreBuildErrors: TYPES_CHECKED },
   /**
    * Inlined at build time and read by `src/shared/config/build-info.ts`. Not secrets: a
    * commit hash and a date, on a build whose source the club owns.

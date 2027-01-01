@@ -24,6 +24,7 @@ import PlanAudience from "@/modules/training/ui/PlanAudience";
 import PlanCalendar from "@/modules/training/ui/PlanCalendar";
 import PlanForm from "@/modules/training/ui/PlanForm";
 import PlanHead from "@/modules/training/ui/PlanHead";
+import PlanSeenBy from "@/modules/training/ui/PlanSeenBy";
 import PlanTree from "@/modules/training/ui/PlanTree";
 import { weekTotalWords } from "@/modules/training/ui/PlanWeek";
 import WeekNav, { dayName } from "@/modules/training/ui/WeekNav";
@@ -33,7 +34,6 @@ import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { FOLD_GLYPH_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
 import { isUuid } from "@/shared/ids";
-import GlyphChip from "@/modules/events/ui/GlyphChip";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
@@ -86,7 +86,6 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   const addHref = another ? undefined : (day: number) => getPathname({ locale, href: { pathname: "/members-area/coach/workout", query: { plan: plan.id, day: String(day) } } });
   const changeHref = another ? undefined : (workoutId: string) => getPathname({ locale, href: { pathname: "/members-area/coach/workout", query: { id: workoutId } } });
   const title = locale === "en" ? plan.titleEn : plan.titleRo;
-  const shown = plan.publishedAt !== null;
   const description = locale === "en" ? plan.descriptionEn : plan.descriptionRo;
   const hidden = (
     <>
@@ -104,7 +103,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
         <Typography variant="h2" sx={{ fontSize: "1.375rem", overflowWrap: "anywhere" }}>
           {title}
         </Typography>
-        {another && <GlyphChip glyph={shown ? "done" : "planned"} color={shown ? "success" : "default"} label={t(shown ? "audience.chipMembers" : "audience.chipLink")} />}
+        {another && <PlanSeenBy published={plan.publishedAt !== null} t={t} />}
       </Box>
       {!another && <PlanAudience plan={plan} today={today} locale={locale} t={t} />}
       {another && (

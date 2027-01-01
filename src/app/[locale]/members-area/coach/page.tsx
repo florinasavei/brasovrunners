@@ -17,11 +17,11 @@ import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { coachOf, listLibrary, listPlansOfCoach, listPlansOfOtherCoaches, type PlanCard } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import PlanForm from "@/modules/training/ui/PlanForm";
+import PlanSeenBy from "@/modules/training/ui/PlanSeenBy";
 import { totalWords, type TrainingWords } from "@/modules/training/workout-words";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { FOLD_GLYPH_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
-import GlyphChip from "@/modules/events/ui/GlyphChip";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openCoachZone } from "../zone";
@@ -49,7 +49,7 @@ function PlanRow({ plan, readerId, locale, t }: { plan: PlanCard; readerId: stri
           {facts.join(" · ")}
         </Typography>
       </Box>
-      <GlyphChip glyph={plan.publishedAt ? "done" : "planned"} color={plan.publishedAt ? "success" : "default"} label={t(plan.publishedAt ? "audience.chipMembers" : "audience.chipLink")} />
+      <PlanSeenBy published={plan.publishedAt !== null} t={t} />
       <ButtonLink href={{ pathname: "/members-area/coach/[planId]", params: { planId: plan.id } }} variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
         <Glyph aria-hidden="true" sx={glyphSx("medium")} />
         {t(another ? "see" : "open")}

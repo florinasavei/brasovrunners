@@ -5,7 +5,7 @@ import { createClock, formatDuration, waitForRun } from "../../../scripts/ship-c
 /**
  * §504 — the release pipeline tests one tree once. `docs-check.yml` records a tree that passed
  * everything and skips the heavy jobs on a run of the same tree; a pull request runs the whole
- * suite on twelve shards; `yarn ship` waits on a run by its status and times its own steps.
+ * suite on fourteen shards; `yarn ship` waits on a run by its status and times its own steps.
  * Since 2026-10-20 `yarn check` runs as two kinds of job — `checks` (`yarn check:static`, the build)
  * and four `unit` shards (`yarn test --shard=i/4`) — whose joint verdict is the one check `docs-check`:
  * the same command as the hook's, cut into runners, never into other commands (BR-REQ-090-02).
@@ -108,16 +108,31 @@ describe("§504 docs-check: one tree, tested once", () => {
     expect(workflow.match(/retention-days: (\d+)/g)).toEqual(["retention-days: 7", "retention-days: 1"]);
   });
 
-  it("runs the whole suite, both projects, on twelve shards on every run — a pull request included", () => {
+  it("runs the whole suite, both projects, on fourteen shards on every run — a pull request included", () => {
     const shards = job("e2e-shard");
-    expect(shards).toContain("shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]");
-    expect(shards).toContain("name: e2e ${{ matrix.shard }}/12");
+    expect(shards).toContain("shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]");
+    expect(shards).toContain("name: e2e ${{ matrix.shard }}/14");
+    expect(shards).toContain("SHARD_TOTAL: 14\n");
     expect(shards).toContain("run: yarn test:e2e --shard=${{ matrix.shard }}/$SHARD_TOTAL");
     // One weight a shard, or Playwright refuses to run: they make the shards equal in minutes, not in tests.
-    expect(shards.match(/PWTEST_SHARD_WEIGHTS: "([\d:]+)"/)?.[1].split(":")).toHaveLength(12);
+    expect(shards.match(/PWTEST_SHARD_WEIGHTS: "([\d:]+)"/)?.[1].split(":")).toHaveLength(14);
     expect(shards).not.toContain("--project");
     expect(shards).not.toContain("github.event_name");
     expect(shards).toMatch(/- run: yarn test:concurrency\n\s+if: matrix\.shard == 1\n/);
+  });
+
+  // 84 of a build's 90 seconds, fifteen times over on one commit (§NNN).
+  it("reads a commit's types once: in `checks`, whose build reads the routes' own too, and in none of the other builds", () => {
+    const config = readFileSync("next.config.ts", "utf8");
+    expect(config).toContain('const TYPES_CHECKED = process.env.TYPES_CHECKED === "1";');
+    expect(config).toContain("typescript: { ignoreBuildErrors: TYPES_CHECKED },");
+    expect(job("checks")).toContain("run: yarn check:static\n");
+    expect(job("checks")).toContain("run: yarn build || ");
+    expect(job("checks")).not.toMatch(/^ +TYPES_CHECKED:/m);
+    expect(job("e2e-shard")).toMatch(/^ {6}TYPES_CHECKED: "1"$/m);
+    expect(workflow.match(/^ +TYPES_CHECKED:/gm)).toHaveLength(1);
+    const site = readFileSync(".github/workflows/azure-site.yml", "utf8").replace(/\r\n/g, "\n");
+    expect(site).toMatch(/^ {10}TYPES_CHECKED: "1"\n {8}run: yarn build$/m);
   });
 });
 
