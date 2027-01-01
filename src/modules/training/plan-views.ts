@@ -18,9 +18,10 @@ export function askedPlanWeek(value: unknown, plan: { startsOn: string; weeks: n
 
 /** A plan's page as its coach has it, or as its member does. */
 export type PlanPage = "/members-area/coach/[planId]" | "/members-area/training/[planId]";
-export type PlanAt = { week: number; view?: PlanView; anchor?: string };
+/** `who`: one of the people in it, as its coach follows them (§NNN). */
+export type PlanAt = { week: number; view?: PlanView; who?: string; anchor?: string };
 
-export function planHref(pathname: PlanPage, planId: string, { week, view, anchor }: PlanAt, locale: Locale): string {
-  const query = { ...(view === "weeks" ? { view } : {}), week: String(week + 1) };
+export function planHref(pathname: PlanPage, planId: string, { week, view, who, anchor }: PlanAt, locale: Locale): string {
+  const query = { ...(view === "weeks" ? { view } : {}), ...(who ? { who } : {}), week: String(week + 1) };
   return `${getPathname({ locale, href: { pathname, params: { planId }, query } })}${anchor ? `#${anchor}` : ""}`;
 }

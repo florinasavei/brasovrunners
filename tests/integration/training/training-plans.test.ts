@@ -7,7 +7,7 @@ import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import type { StaffPermission, StaffRole } from "@/modules/staff-identity/domain/roles";
 import { changeStaffRole, revokeStaffUser, setStaffPermission } from "@/modules/staff-identity/service";
-import { activePlanIdsOf, findPlan, listGroup, listLibrary, listOwnLogs, listPlansForMember, listPlansOfCoach, listPlansOfOtherCoaches, listWorkoutsOfPlan } from "@/modules/training/repository";
+import { activePlanIdsOf, findPlan, listCoached, listGroup, listLibrary, listOwnLogs, listPlansForMember, listPlansOfCoach, listPlansOfOtherCoaches, listWorkoutsOfPlan } from "@/modules/training/repository";
 import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, releasePlansOf, replyToLog, savePlan, saveWorkout, setPlanPublished, writeLog } from "@/modules/training/service";
 import { fillEnglish } from "@/modules/training/translate";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
@@ -137,6 +137,33 @@ describe("the training plans (§1162)", () => {
     // Gone from «Echipa» altogether: the same answer.
     await revokeStaffUser(db, acting(admin), coach.id);
     await expect(savePlan(db, coach, planId, 1, PLAN, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("«Pe cine antrenezi»: the people in the plans this coach leads now, by name, with those days' workouts and their own words; never another coach's, one who left, or a plan over by then (§NNN)", async () => {
+    const { planId, workoutId } = await runningPlan();
+    const later = await createWorkout(db, coach, { planId, day: 9 }, WORKOUT, { now: NOW });
+    const second = await createPlan(db, coach, { ...PLAN, titleRo: "Al doilea", startsOn: "2027-01-11" }, NOW);
+    const foreign = await createPlan(db, otherCoach, PLAN, NOW);
+    for (const plan of [planId, second]) await joinPlan(db, other, plan, joining, NOW);
+    await joinPlan(db, member, planId, joining, NOW);
+    await joinPlan(db, member, foreign, { ...joining, coachId: otherCoach.id }, NOW);
+    await writeLog(db, member, workoutId, LOG, NOW);
+    const week = { from: "2027-01-04", to: "2027-01-10" };
+    const people = await listCoached(db, coach.id, week);
+    expect(people.map(({ name, plans }) => [name, plans.map(({ id, workouts }) => [id, workouts.map((workout) => workout.id)])])).toEqual([
+      ["Member", [[planId, [workoutId]]]],
+      ["Other", [[planId, [workoutId]], [second, []]]],
+    ]);
+    expect(people[0].plans[0].logs.get(workoutId)).toMatchObject({ metres: 4500, note: LOG.note });
+    expect(people[1].plans[0].logs.size).toBe(0);
+    expect((await listCoached(db, coach.id, { from: "2027-01-11", to: "2027-01-17" }))[0].plans[0].workouts.map(({ id }) => id)).toEqual([later]);
+    // Four weeks from 4 January: over on the 31st. The second has one more.
+    expect((await listCoached(db, coach.id, { from: "2027-01-31", to: "2027-02-06" })).map(({ name }) => name)).toEqual(["Member", "Other"]);
+    expect((await listCoached(db, coach.id, { from: "2027-02-01", to: "2027-02-07" })).map(({ name, plans }) => [name, plans.length])).toEqual([["Other", 1]]);
+    expect((await listCoached(db, otherCoach.id, week)).map(({ name, plans }) => [name, plans.map(({ id }) => id)])).toEqual([["Member", [foreign]]]);
+    await leavePlan(db, member, planId, false, NOW);
+    expect((await listCoached(db, coach.id, week)).map(({ name }) => name)).toEqual(["Other"]);
+    expect(await listCoached(db, admin.id, week)).toEqual([]);
   });
 
   it("a plan whose coach is gone is taken over without the people in it: the new coach reads and answers nobody before they join again under that name (§1167)", async () => {

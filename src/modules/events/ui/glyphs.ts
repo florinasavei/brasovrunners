@@ -7,6 +7,7 @@ import AutorenewIcon from "@mui/icons-material/Autorenew";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import CalendarViewWeekIcon from "@mui/icons-material/CalendarViewWeek";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DirectionsIcon from "@mui/icons-material/Directions";
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
@@ -15,6 +16,7 @@ import EventBusyIcon from "@mui/icons-material/EventBusy";
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import GroupsIcon from "@mui/icons-material/Groups";
 import HandshakeIcon from "@mui/icons-material/Handshake";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
 import HikingIcon from "@mui/icons-material/Hiking";
 import LeaderboardIcon from "@mui/icons-material/Leaderboard";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
@@ -29,6 +31,7 @@ import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
 import ScheduleIcon from "@mui/icons-material/Schedule";
 import ScienceIcon from "@mui/icons-material/Science";
+import SentimentVeryDissatisfiedIcon from "@mui/icons-material/SentimentVeryDissatisfied";
 import SpeedIcon from "@mui/icons-material/Speed";
 import SportsScoreIcon from "@mui/icons-material/SportsScore";
 import StraightenIcon from "@mui/icons-material/Straighten";
@@ -134,6 +137,15 @@ export const ORDER_GLYPH = {
   fastest: SpeedIcon,
 } as const satisfies Record<string, Glyph>;
 
+/** Why somebody is worth a word from their coach (§NNN): a line they wrote, a day not run, one stopped half way, one that felt very hard, or silence. */
+export const WORD_GLYPH = {
+  wrote: ChatBubbleOutlineIcon,
+  skipped: EventBusyIcon,
+  partly: StraightenIcon,
+  hard: SentimentVeryDissatisfiedIcon,
+  silent: HelpOutlineIcon,
+} as const satisfies Record<string, Glyph>;
+
 /**
  * Every glyph by a name a Server Component can hand to `GlyphChip`: `type:RACE`,
  * `surface:TRAIL`, `difficulty:EASY`, `cost:FREE`,
@@ -185,6 +197,7 @@ export const GLYPHS = {
   ...prefixed("tier", TIER_GLYPH),
   ...prefixed("view", VIEW_GLYPH),
   ...prefixed("order", ORDER_GLYPH),
+  ...prefixed("word", WORD_GLYPH),
   special: AutoAwesomeIcon,
   // The repeat chip on a listing card (§486) — the single date of a series, the series card and
   // the featured card alike: a wheel of arrows, «ca o rotiță» (the owner), not the calendar

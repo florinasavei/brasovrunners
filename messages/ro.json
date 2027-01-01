@@ -18196,13 +18196,35 @@
       "empty": "Nimeni în plan încă.",
       "nothing": "N-a scris nimic săptămâna asta.",
       "felt": "cum l-a simțit: {effort} ({level} din 5)",
-      "attention": "O vorbă?",
       "notYours": "Cine e în plan și ce scrie vede doar {coach}.",
       "noCoach": "Planul nu are antrenor. Când îl salvezi sau alegi cine îl vede, devine al tău. Cine e în el intră din nou și își dă acordul pentru tine; până atunci nu vezi ce a scris.",
       "reply": "Răspunde",
       "replied": "I-ai răspuns: {reply}",
       "replyLabel": "Un rând pentru {name}",
       "send": "Salvează răspunsul"
+    },
+    "coached": {
+      "title": "Pe cine antrenezi",
+      "empty": "Nimeni încă. Trimite linkul unui plan: cine intră în el apare aici, cu ce a făcut în fiecare zi.",
+      "done": "făcut {done} din {count}",
+      "starts": "începe {day}",
+      "choose": "Al cui plan îl vezi",
+      "all": "Toată grupa",
+      "shared": "Planul e al grupei: ce schimbi aici se schimbă pentru toți.",
+      "why": {
+        "wrote": "Ți-a scris",
+        "skipped": "A sărit unul",
+        "partly": "Unul pe jumătate",
+        "hard": "I-a fost foarte greu",
+        "silent": "Nu a spus nimic"
+      },
+      "whyTip": {
+        "wrote": "Are un rând la care nu ai răspuns încă.",
+        "skipped": "A sărit un antrenament și nu i-ai răspuns încă.",
+        "partly": "A făcut un antrenament doar pe jumătate și nu i-ai răspuns încă.",
+        "hard": "Un antrenament i s-a părut foarte greu și nu i-ai răspuns încă.",
+        "silent": "Cel puțin două antrenamente trecute au rămas fără răspuns."
+      }
     },
     "copy": {
       "fold": "Copiază planul pentru altcineva",
