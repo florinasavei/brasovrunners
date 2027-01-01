@@ -154,7 +154,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
                   <>
                     <MyCalendar month={month} chosen={chosen} today={today} entries={entries} wanted={parts.races ? found.races.filter(({ raceOn, resultSeconds }) => raceOn >= today && resultSeconds === null) : []} watch={found.measured} locale={locale} t={t} />
                     <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", ...APART, gridColumn: { md: 2 }, gridRow: { md: "1 / span 2" } }}>
-                      {/* The day under the week it is chosen in (§NNN; the owner: «detaliile să fie jos, sub săptămâna mea»), its steps under it. */}
+                      {/* The day under the week it is chosen in (§1189; the owner: «detaliile să fie jos, sub săptămâna mea»), its steps under it. */}
                       <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} editing={editing} locale={locale} t={t} />
                       <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />
                       <MySteps entries={entries.filter((entry) => entry.day === chosen && entry.id !== editing)} locale={locale} t={t} />

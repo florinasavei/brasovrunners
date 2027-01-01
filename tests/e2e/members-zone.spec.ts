@@ -151,7 +151,7 @@ test.describe("§524 the members' zone", () => {
     await workout.getByTestId("send").click();
     await expect(page.locator("html")).toHaveAttribute("data-shared", new RegExp(`^${run}\\n[^]+Pune-l și la tine:\\nhttp\\S+$`));
     const link = (await page.locator("html").getAttribute("data-shared"))?.split("\n").at(-1) ?? "";
-    // And the link stands under the button, all of it selected at a touch (§NNN).
+    // And the link stands under the button, all of it selected at a touch (§1189).
     const shared = workout.getByTestId("send-link");
     await expect(shared).toHaveValue(link);
     await shared.focus();
@@ -177,7 +177,7 @@ test.describe("§524 the members' zone", () => {
     await workout.getByRole("link", { name: `Schimbă: ${run}` }).click();
     await hydrated(page);
     await editing.getByLabel("Îl am de făcut").check();
-    // What it is run on (§NNN): a box for a run alone, then said on its card.
+    // What it is run on (§1189): a box for a run alone, then said on its card.
     const ground = editing.getByLabel("Pe ce alergi (opțional)");
     const kind = editing.getByLabel("Felul", { exact: true });
     await kind.selectOption({ label: "Forță" });

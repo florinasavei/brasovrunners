@@ -48,7 +48,7 @@ export function pairRuns(workouts: readonly Planned[], measured: readonly Measur
 const near = (one: number, other: number) => Math.abs(one - other) <= Math.max(200, one / 20);
 
 /**
- * The runs two services both tell of (§NNN): the same day, the nearest distance first, each once. Never by their names: a run is renamed on one
+ * The runs two services both tell of (§1189): the same day, the nearest distance first, each once. Never by their names: a run is renamed on one
  * of them alone (the owner: «e posibil să modific descrierea, dar uite aici alergarea»).
  */
 export function sameRuns(ones: readonly Told[], others: readonly Told[]): Map<string, string> {

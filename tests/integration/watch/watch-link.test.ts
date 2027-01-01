@@ -784,7 +784,7 @@ describe("a member's own watch (§1175)", () => {
       await bring(ran());
       const read = await page();
       expect(read).toMatch(/data-testid="workout-run"[\s\S]*8,2 km · 45 min/);
-      // The watch has said how far and how long, so those are not asked; how it was and a comment are (§NNN).
+      // The watch has said how far and how long, so those are not asked; how it was and a comment are (§1189).
       expect(read).toMatch(/Scrie un comentariu[\s\S]*data-testid="log-measured"[^>]*>Distanța și timpul au venit de pe ceas\.[\s\S]*name="effort"[\s\S]*Comentariu \(opțional\)/);
       expect(read).not.toMatch(/name="(?:km|timeMinutes)"/);
       // Nothing is written for them: the run goes with the link, and the workout stands as it was.
@@ -799,11 +799,11 @@ describe("a member's own watch (§1175)", () => {
       const inPlan = await page();
       expect(inPlan).toMatch(/6 × 400 m[\s\S]*data-testid="workout-run"[\s\S]*8,2 km · 45 min/);
       expect(await db.select().from(trainingLogs).where(eq(trainingLogs.workoutId, workoutId))).toEqual([]);
-      // The coach sees only what is written, so the kilometres stay a box there, and the page says why (§NNN).
+      // The coach sees only what is written, so the kilometres stay a box there, and the page says why (§1189).
       expect(inPlan).toMatch(/data-testid="log-measured"[^>]*>Distanța și timpul de pe ceas le vezi doar tu\. Scrie kilometrii dacă vrei să-i vadă și Coach Exemplu\.[\s\S]*name="km"/);
     });
 
-    it("lead to their own page at the maker's, and a coming day says they will come by themselves (§NNN)", async () => {
+    it("lead to their own page at the maker's, and a coming day says they will come by themselves (§1189)", async () => {
       await approve(true);
       const link = await linkOf(ana);
       const wayOf = (read: string) => read.match(/<a[^>]*data-testid="activity-there"[^>]*>/g) ?? [];
@@ -830,7 +830,7 @@ describe("a member's own watch (§1175)", () => {
       expect(await coming()).toBeNull();
     });
 
-    it("keep the workout they were sent for when their person renames them over there (§NNN)", async () => {
+    it("keep the workout they were sent for when their person renames them over there (§1189)", async () => {
       await approve(true);
       await linkOf(ana);
       await own(ana, today, "Tempo");
@@ -848,7 +848,7 @@ describe("a member's own watch (§1175)", () => {
       expect((await runs()).map(({ name }) => name).toSorted()).toEqual(["Azi", again].toSorted());
     });
 
-    it("take a comment where there was no workout: it becomes one of theirs, done that day, the run standing for it (§NNN)", async () => {
+    it("take a comment where there was no workout: it becomes one of theirs, done that day, the run standing for it (§1189)", async () => {
       await approve(true);
       await linkOf(ana);
       await bring(ran());

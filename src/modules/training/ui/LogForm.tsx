@@ -20,7 +20,7 @@ export type LogStart = { outcome: LogOutcome | null; metres: number | null; effo
 /**
  * «Cum a fost?» (§1162): three answers, and — if they like — the kilometres, how hard it felt and a line for the coach, for
  * themselves while the plan has none or on a workout of their own (§1171), which asks the time as well. Of a run their watch `measured` it asks
- * only how it was and a comment (§NNN; the owner, of its empty boxes: «nu poți completa asta automat?»). Works with no script.
+ * only how it was and a comment (§1189; the owner, of its empty boxes: «nu poți completa asta automat?»). Works with no script.
  */
 export default function LogForm({
   workoutId,

@@ -46,7 +46,7 @@ export type PlanMember = { planId: string; coach: { id: string; name: string } |
  * A plan's workout as somebody reads it: the card, what they wrote, the coach's line back and — `member`, whoever is in the plan —
  * the boxes to write in. `back` is the day chosen on «Antrenamente», and how it was seen, when the press came from there, and brings them
  * back to it; `run` the run their watch sent for it; `told` what Strava and the watch's calendar say of it (§1178); `send` the press that
- * sends it to somebody, and `stepsApart` that the page says its steps elsewhere (§1181). One still `ahead` is not asked how it was (§NNN).
+ * sends it to somebody, and `stepsApart` that the page says its steps elsewhere (§1181). One still `ahead` is not asked how it was (§1189).
  */
 export function PlanWorkout({ workout, log, run = null, ahead, member, plan, back, told, send, stepsApart, locale, t }: { workout: TrainingWorkout; log: TrainingLog | undefined; run?: RunTold | null; ahead: boolean; member: PlanMember | null; plan?: string; back?: Readonly<Record<string, string>>; told?: ReactNode; send?: ReactNode; stepsApart?: boolean; locale: Locale; t: TrainingWords }) {
   const coach = member?.coach ?? null;

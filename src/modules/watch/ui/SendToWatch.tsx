@@ -28,7 +28,7 @@ export function WatchTick({ source, goes, choose, locale, t, children }: { sourc
 /**
  * Whether this run goes to the watch's calendar, as its person ticks it (§1188), whether it is there, and the press that sends it now (§1178;
  * the owner: «vreau un buton de sync să trimit în garmin connect»). They go by themselves after a save; the press is for whoever will not
- * wait, or deleted it over there. One `far` ahead says when it goes; of one already run nothing is said (§NNN). `back` is what the press
+ * wait, or deleted it over there. One `far` ahead says when it goes; of one already run nothing is said (§1189). `back` is what the press
  * needs to come back to this day.
  */
 export default function SendToWatch({ source, title, far, sending, back, locale, t }: { source: string; title: string; far: boolean; sending: Sending; back: Readonly<Record<string, string>> } & Words) {

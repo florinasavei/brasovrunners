@@ -91,7 +91,7 @@ export async function logOwnWorkout<T extends Record<string, unknown>>(db: Db<T>
 }
 
 /**
- * A comment on a run only their watch knows (§NNN; the owner: «trebuie să am ceva gen comentariu la activitate»): kept as a workout of theirs,
+ * A comment on a run only their watch knows (§1189; the owner: «trebuie să am ceva gen comentariu la activitate»): kept as a workout of theirs,
  * done that day under the run's own name, and the run then stands for it. What the watch measured is not copied (§1177).
  */
 export async function logWatchRun<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, runId: string, input: Readonly<Record<string, unknown>>, options: Options): Promise<{ id: string; day: string }> {

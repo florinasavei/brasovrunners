@@ -37,7 +37,7 @@ describe("a run from the watch and the workout it did", () => {
   });
 });
 
-describe("a run two services both tell of (§NNN)", () => {
+describe("a run two services both tell of (§1189)", () => {
   const told = (id: string, metres: number | null, day = today): Told => ({ id, day, metres });
   it.each<[string, Told[], Told[], [string, string][]]>([
     ["the same day and nearly as far", [told("w", 9400)], [told("s", 9310)], [["w", "s"]]],

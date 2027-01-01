@@ -23,7 +23,7 @@ export const LOG_LOOK = {
   skipped: { glyph: "cancelled", color: "default" },
 } as const satisfies Record<LogOutcome, { glyph: Parameters<typeof GlyphChip>[0]["glyph"]; color: "success" | "warning" | "default" }>;
 
-/** What the card reads of a workout, a coach's or a member's own; what it is run on is said of their own alone (§NNN). */
+/** What the card reads of a workout, a coach's or a member's own; what it is run on is said of their own alone (§1189). */
 export type CardWorkout = Pick<TrainingWorkout, "id" | "kind" | "titleRo" | "titleEn" | "noteRo" | "noteEn" | "steps" | "plannedMetres" | "plannedSeconds"> & { surface?: EventSurface | null };
 
 /**

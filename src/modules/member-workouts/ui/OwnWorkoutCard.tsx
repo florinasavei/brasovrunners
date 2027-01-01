@@ -15,7 +15,7 @@ import RoundLink from "./RoundLink";
 
 /**
  * A workout its owner put in (§1171), drawn as a plan's. Its day come, it asks «Cum a fost?» on the spot, the planned kilometres already in
- * the box, and the answer can be changed there, a comment with it (§NNN); one their watch did (`run`, §1177) says so by itself, and one still
+ * the box, and the answer can be changed there, a comment with it (§1189); one their watch did (`run`, §1177) says so by itself, and one still
  * `ahead` is asked nothing. The pen in its corner opens all of it in its place (§1181). `back` is what a press needs to come back to this
  * day, `told` what Strava and the watch's calendar say of it (§1178), `send` the press that sends it to somebody, `stepsApart` that the page
  * says its steps elsewhere.

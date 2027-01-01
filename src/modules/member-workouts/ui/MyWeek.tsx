@@ -108,7 +108,7 @@ export function MyWeekDays({ chosen, entries, watch, mayAdd, ...cards }: Pick<We
 
 /**
  * «Săptămâna mea» (§1171, amended §1177), beside the month: the chosen day's week in seven lines — what each day holds, how it went, and the kilometres of
- * the week as a bar filling up. A line opens its day under the week (§NNN); an empty one ahead takes a workout with one press, and the pen
+ * the week as a bar filling up. A line opens its day under the week (§1189); an empty one ahead takes a workout with one press, and the pen
  * beside one of their own opens its boxes in its place on its day (§1181; the owner: «aș vrea un pen icon ca să editez de aici»).
  */
 export default function MyWeek({ chosen, today, entries, watch, mayAdd, editing, locale, t }: WeekOf & { editing: string | null }) {

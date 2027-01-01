@@ -63,7 +63,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§1183): that page holds the ticked races still ahead too ({{wantedRaces}}), a goal only by its own tick, in section 5;
   // the pictures of the members' races are kept at Microsoft, in section 5 and beside its name in section 6.
   // And on purpose (§1186): section 6, every photograph of the site at Microsoft, and what Cloudflare still has of those published before.
-  // And on purpose (§NNN): in section 5, what a member runs on beside their workout's kind, and who sees a run of theirs on Strava.
+  // And on purpose (§1189): in section 5, what a member runs on beside their workout's kind, and who sees a run of theirs on Strava.
   PRIVACY_NOTICE: {
     ro: "65747da811cdcdca8b47ff7e3c52df21dc706cbaf6e751ccec717f32826f23c6",
     en: "89950820b3ff53bc4309a2f371de7271885472f51bd8791bb0f106cc242d1880",

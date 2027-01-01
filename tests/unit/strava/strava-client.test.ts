@@ -87,7 +87,7 @@ describe("Strava, asked for one athlete's own runs (§1172)", () => {
       { name: "Tâmpa", day: "2026-12-28", metres: 8213, seconds: 2705, device: null, url: "https://www.strava.com/activities/3", seenBy: "followers_only" },
       { name: "", day: "2026-12-29", metres: null, seconds: null, device: null, url: "https://www.strava.com/activities/4", seenBy: null },
     ]);
-    // What Strava does not say is not guessed (§NNN).
+    // What Strava does not say is not guessed (§1189).
     expect(runs[3].seenBy).toBeNull();
   });
 

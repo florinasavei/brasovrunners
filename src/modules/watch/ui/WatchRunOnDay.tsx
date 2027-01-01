@@ -25,7 +25,7 @@ const told = (run: WatchRunRow, locale: string, t: TrainingWords) => [ranWords({
 /** The run's page on the maker's site, where its person sees it signed in; null for one the maker names otherwise. */
 export const activityThere = (ref: string): string | null => (/^\d+$/.test(ref) ? `https://connect.garmin.com/app/activity/${ref}` : null);
 
-/** The way to the run itself (§NNN; the owner: «și vreau și link către Garmin Connect, către activitate»), `of` naming it for whoever does not see it. */
+/** The way to the run itself (§1189; the owner: «și vreau și link către Garmin Connect, către activitate»), `of` naming it for whoever does not see it. */
 export function SeeActivity({ run, of, t }: { run: Pick<WatchRunRow, "providerRef">; of: string; t: TrainingWords }) {
   const href = activityThere(run.providerRef);
   return (
@@ -41,7 +41,7 @@ export function SeeActivity({ run, of, t }: { run: Pick<WatchRunRow, "providerRe
 
 /**
  * A run as the member's watch sent it, on its day (§1175), the watch named beside it. It is a copy: one deleted over there stays here
- * until its owner takes it out. `links` are the ways to it elsewhere, `comment` the box for a word on it (§NNN).
+ * until its owner takes it out. `links` are the ways to it elsewhere, `comment` the box for a word on it (§1189).
  */
 export default function WatchRunOnDay({ run, takeOut, back, links, comment, locale, t }: { run: WatchRunRow; takeOut: Press; back?: Readonly<Record<string, string>>; links?: ReactNode; comment?: ReactNode } & Words) {
   return (

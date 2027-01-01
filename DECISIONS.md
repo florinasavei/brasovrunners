@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.42-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.43-2027-01-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.42-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.43-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34329,3 +34329,25 @@ Baseline `BR-V6.42-2027-01-01`.
 **Verified** with a made-up maker and made-up data: the ticks pressed in a browser at a phone's width — saved, there after a reload, the page not moved, back with its reason when the signal was gone — and the pages looked at on a phone and on a laptop.
 
 Baseline `BR-V6.42-2027-01-01`.
+
+## 1189. A run fills in its workout and only a comment is asked; each run leads to Garmin Connect and to Strava and says who sees it; the week stands above the day (amending §1171, §1172, §1175, §1177, §1178 and §1181)
+
+**The owner, 2027-01-01,** of the empty boxes of «Cum a fost?»: «nu poți completa asta automat?»; «trebuie să am ceva gen comentariu la activitate»; «e posibil să modific descrierea, dar uite aici alergarea»; «și vreau și link către Garmin Connect, către activitate», «și Strava, și Garmin»; of the runs Strava gives: «și aici trebuie să văd dacă sunt private sau nu»; of «Distribuie»: «vreau să-mi arăți și linkul, nu doar să copiezi!»; of the page: «aici vreau să inversezi cadrurile, detaliile să fie jos, sub săptămâna mea»; of a workout: «și aici vreau să fie și tipul alergării, asta de mâine e pe trail».
+
+**Why.** A workout's card asked how it went, with empty boxes for the kilometres and the time, on the day before it was run and after it too, when the watch had already sent both. A run on Strava was found by its title alone, so one its runner renamed there was lost, and the watch's own run led nowhere. «Distribuie» copied a link nobody had seen. And on a phone the chosen day stood between the month and the week it was chosen in.
+
+**Decided, what is asked.** A workout of a day still to come asks nothing; where the watch sends its runs, its card says that the distance and the time will come by themselves. Its day come, it asks as before. Of a run the watch sent it asks how it was, how hard, and a comment («Scrie un comentariu»), with no box for what the card already says; where a coach reads the answers, the kilometres stay a box, with the reason beside it, for the coach does not see what the watch measured (§1177). An answer can be changed on the card. A comment on a run that no workout was written for makes one of its person's own, done that day under the run's name and holding the words alone: what the watch measured is not copied, and goes with the link, as §1177 promised.
+
+**Decided, the ways to a run.** «Vezi în Garmin Connect» and «View on Strava» stand side by side on the workout, on a run alone on its day, and in «Alergările tale din Strava». The first is drawn for a run its maker names in digits alone. A run on Strava is the watch's own run of that day when the two are nearly as long — within two hundred metres, or a twentieth of a longer one, the nearest first, each once — and only where the watch measured nothing is it found by the title, as before: the name is the one thing a runner changes, on either side. A run the watch tells again under a new name keeps the first one while that one carries the club's sign, which says which workout it was.
+
+**Decided, who sees a run.** Each run of the Strava card says «Publică», «Doar pentru urmăritorii tăi» or «Privată», as Strava answers, and nothing where it does not say. A line under them says that the ones kept for oneself alone are not there: the site does not ask for them (§1172). It is read while the page is open and kept nowhere, like the rest.
+
+**Decided, the page and the workout.** «Săptămâna mea» stands above the chosen day, whose cards and steps are under it. A workout of one's own says what it is run on, in an event's own three words — «Asfalt», «Trail», «Mixt» — or nothing; strength and a rest have no such box. The card, the week and the link of «Distribuie» say it. It is one new column, empty for every workout already written (`member_workouts.surface`), and the owner said yes to it. «Distribuie» shows the link under the button, in a box that selects all of it at a touch, whether it was copied or handed to the phone's own sheet.
+
+**The privacy notice** names the two new things, what a member runs on beside the workout's kind and who sees a run on Strava, and nothing else of it is changed; the owner said yes to those words and to their approval.
+
+**Refused:** writing the watch's kilometres in the workout, for ending the link has to take them along; asking Strava for the runs kept for oneself alone, a wider permission that everybody would have to give again; the ground on a coach's workout, which its coach says in its words and nobody asked for; and telling runs apart by the hour, which the site does not keep.
+
+**Verified** with a made-up watch, a made-up Strava and made-up runs, pressed in a browser at a phone's width and looked at on a phone and on a laptop.
+
+Baseline `BR-V6.43-2027-01-01`.

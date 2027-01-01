@@ -261,7 +261,7 @@ describe("a member's own Strava account (§1172)", () => {
     expect(without).toMatch(/data-testid="my-day"[\s\S]*Tempo/);
   });
 
-  it("the run their watch sent is the same run on Strava, whatever it is called there; each says who sees it and leads to both (§NNN)", async () => {
+  it("the run their watch sent is the same run on Strava, whatever it is called there; each says who sees it and leads to both (§1189)", async () => {
     await approve(true);
     const today = dayKey(now, "Europe/Bucharest");
     const ofToday = { ...TURN, start_date_local: `${today}T07:10:00Z` };

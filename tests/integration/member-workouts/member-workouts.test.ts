@@ -336,7 +336,7 @@ describe("a member's own workouts (§1171)", () => {
     for (const query of [{ day: monday, edit: other }, { day: addDays(monday, 1), edit: id }, { day: monday, edit: ["a"] }]) expect(await page(query)).not.toContain('data-testid="own-workout-form"');
   });
 
-  it("the chosen day's steps stand unfolded under it, the day under its week (§NNN); the weeks either side are a press away (§1181)", async () => {
+  it("the chosen day's steps stand unfolded under it, the day under its week (§1189); the weeks either side are a press away (§1181)", async () => {
     await approve(true);
     const steps = JSON.stringify([{ type: "step", kind: "warmup", length: { by: "time", seconds: 900 }, pace: null, note: null }, { type: "repeat", times: 2, items: [{ type: "step", kind: "run", length: { by: "time", seconds: 600 }, pace: { from: 275, to: 285 }, note: null }, { type: "step", kind: "walk", length: { by: "time", seconds: 180 }, pace: null, note: null }] }]);
     await addOwnWorkout(db, ana, typed({ title: "2 × 10 min", kind: "tempo", state: "ahead", km: "", time: "", steps }), kept);
@@ -354,7 +354,7 @@ describe("a member's own workouts (§1171)", () => {
     }
   });
 
-  it("what they run on is kept and said on the card, in the week and in what is sent, and never of strength or a rest (§NNN)", async () => {
+  it("what they run on is kept and said on the card, in the week and in what is sent, and never of strength or a rest (§1189)", async () => {
     await approve(true);
     const { id } = await addOwnWorkout(db, ana, typed({ day: today, title: "Tâmpa", state: "ahead", surface: "TRAIL" }), kept);
     const ground = async () => (await findOwnWorkout(db, ana.id, id))?.surface;
@@ -378,7 +378,7 @@ describe("a member's own workouts (§1171)", () => {
     }
   });
 
-  it("one still to come is asked nothing; its day come it is, and what was answered is changed there (§NNN)", async () => {
+  it("one still to come is asked nothing; its day come it is, and what was answered is changed there (§1189)", async () => {
     await approve(true);
     const tomorrow = addDays(today, 1);
     await addOwnWorkout(db, ana, typed({ day: tomorrow, title: "Lungă", state: "ahead" }), kept);

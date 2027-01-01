@@ -26,7 +26,7 @@ const RUNS_SHOWN = 5;
 /**
  * «Alergările tale din Strava» (§1172): the way to link one's own account, then the latest runs, as Strava gives them now. What
  * Strava's policy asks is said before the button — what is read, how, how it ends — and each run leads back to it by its own words, and
- * to the maker of the `watch` that sent the same one (§NNN).
+ * to the maker of the `watch` that sent the same one (§1189).
  */
 export default async function MyStrava({ reading, watch, mayLink, link, unlink, locale, t }: { reading: Promise<StravaRuns>; watch: readonly WatchRunRow[]; mayLink: boolean; link: Press; unlink: Press } & Words) {
   const found = await reading;
@@ -109,7 +109,7 @@ function Linked({ found, watch, unlink, locale, t }: { found: Extract<StravaRuns
   );
 }
 
-/** Who sees a run on Strava (§NNN; the owner: «și aici trebuie să văd dacă sunt private sau nu»); the word is always there, the glyph beside it. */
+/** Who sees a run on Strava (§1189; the owner: «și aici trebuie să văd dacă sunt private sau nu»); the word is always there, the glyph beside it. */
 const SEEN_GLYPH = { everyone: PublicIcon, followers_only: GroupIcon, only_me: LockIcon } as const;
 
 function RunRow({ run, there, locale, t }: { run: StravaRun; there: WatchRunRow | undefined } & Words) {

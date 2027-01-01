@@ -110,7 +110,7 @@ export async function receiveWatchNews<T extends Record<string, unknown>>(db: Db
     for (const link of links) {
       if (one.about === "run") {
         const { ref, ...run } = one.run;
-        // Told again after its person renamed it there: the first name says which workout it was, and stays (§NNN).
+        // Told again after its person renamed it there: the first name says which workout it was, and stays (§1189).
         const [kept] = await db.select({ name: memberWatchRuns.name }).from(memberWatchRuns).where(and(eq(memberWatchRuns.connectionId, link.id), eq(memberWatchRuns.providerRef, ref)));
         const fresh = { ...run, name: kept && signedDay(kept.name) && !signedDay(run.name) ? kept.name : run.name, receivedAt: now };
         await db

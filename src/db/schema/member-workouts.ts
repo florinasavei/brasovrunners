@@ -18,7 +18,7 @@ export const memberWorkouts = pgTable(
       .references(() => staffUsers.id, { onDelete: "cascade" }),
     day: date("day", { mode: "string" }).notNull(),
     kind: text("kind", { enum: ["easy", "intervals", "tempo", "long", "race", "strength", "rest"] }).notNull(),
-    /** What they run on (§NNN; the owner: «și tipul alergării, asta de mâine e pe trail»), in an event's own words; null is not said. */
+    /** What they run on (§1189; the owner: «și tipul alergării, asta de mâine e pe trail»), in an event's own words; null is not said. */
     surface: eventSurface("surface"),
     /** In the words its owner writes; null is the kind's own word. */
     title: text("title"),
