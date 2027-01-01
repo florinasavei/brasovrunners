@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.46-2027-01-01
+
+- **«Curse» in the members' zone is one month with parts that fold under it**, a race a line that opens; **«Ediții»**, there and on a runner's page — a race run again is filled in from its last year, and each year says by how much it was faster; beside «Cum a fost», the run of the race's day from the watch and from Strava. §1193.
 ## BR-V6.45-2027-01-01
 
 - **«Setări» in the members' zone** — one tab where a member links and unlinks Strava and the Garmin watch, and reads who sees each thing of theirs: the runner's page, the races, their runs, what they write at a plan, their name under «Cine vine». The page's audience and each race's tick are chosen there too. «Curse alergate» is narrowed by year, kind, best and distance, and read newest, oldest, longest or fastest first. Every entry of the site's menu has its icon. §1191.

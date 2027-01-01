@@ -18,6 +18,7 @@ import { getPathname } from "@/i18n/navigation";
 import { type Locale, routing } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
 import { noticeDescribesRunnerProfile, noticeDescribesWantedRaces } from "@/modules/legal-documents/repository";
+import { seriesOf } from "@/modules/runner-profile/domain/history";
 import { readProfileOutcome } from "@/modules/runner-profile/outcome";
 import { isPublic, linkHead } from "@/modules/runner-profile/public-page";
 import { findProfile, listProfileRaces, listWantedRaces, opensFor } from "@/modules/runner-profile/repository";
@@ -28,6 +29,7 @@ import ProfileHead from "@/modules/runner-profile/ui/ProfileHead";
 import ProfilePortfolio from "@/modules/runner-profile/ui/ProfilePortfolio";
 import ProfileState from "@/modules/runner-profile/ui/ProfileState";
 import ProfileWanted from "@/modules/runner-profile/ui/ProfileWanted";
+import { ProfileEditions } from "@/modules/runner-profile/ui/RaceEditions";
 import type { ProfileWords } from "@/modules/runner-profile/words";
 import { canManageStaff, canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount, getCurrentStaffUser } from "@/modules/staff-identity/session";
@@ -80,9 +82,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * A member's own page (§1176, amended §1178 and §1183; BR-REQ-038-01, -03): the bests they named, the races they still mean to run, and the
- * portfolio of those they ran, by year, each with its picture and what they wrote of it — every one of them ticked. For whom they chose; anybody else gets the 404 of a page
- * that never was (`not-found.tsx`). Its owner reads who sees it now.
+ * A member's own page (§1176, amended §1178 and §1183; BR-REQ-038-01, -03): the bests they named, the races they still mean to run, the ones they
+ * have been at in more years than one (§1193), and the portfolio of those they ran, by year, each with its picture and what they wrote of it — every
+ * one of them ticked. For whom they chose; anybody else gets the 404 of a page that never was (`not-found.tsx`). Its owner reads who sees it now.
  */
 export default async function RunnerPage({ params, searchParams }: Props) {
   const { locale, address } = await params;
@@ -95,6 +97,7 @@ export default async function RunnerPage({ params, searchParams }: Props) {
   if (profile.address !== address) permanentRedirect(page);
   const races = await racesOn(profile.staffUserId, locale);
   const wanted = await wantedOn(profile.staffUserId, locale, races);
+  const series = seriesOf([...races.map((race) => ({ ...race, goalSeconds: null })), ...wanted.map((race) => ({ ...race, resultSeconds: null, paceSeconds: null, personalBest: null }))], dayKey(new Date(), CLUB_TIME_ZONE));
   if (isPublic(profile)) drawAhead({ name: profile.name, races }, locale, t);
   const outcome = own || administrator ? readProfileOutcome(query?.profile) : null;
   return (
@@ -116,7 +119,8 @@ export default async function RunnerPage({ params, searchParams }: Props) {
       )}
       {administrator && !own && <Moderation address={address} reason={profile.stoppedReason} locale={locale} t={t} />}
       <ProfileBests races={races} page={page} locale={locale} t={t} />
-      <ProfileWanted races={wanted} editable={own} locale={locale} t={t} />
+      <ProfileWanted races={wanted} ran={races} editable={own} locale={locale} t={t} />
+      <ProfileEditions series={series} locale={locale} t={t} />
       {races.length > 0 && <ProfilePortfolio races={races} query={query} address={address} editable={own} locale={locale} />}
       {races.length === 0 && wanted.length === 0 && (
         <Typography color="text.secondary" data-testid="profile-empty">

@@ -4658,7 +4658,7 @@
         "stravaLink": "Doar în nota de confidențialitate: numele secțiunii „Alergările tale din Strava”, între ghilimele. Cu el în nota în vigoare, membrii își pot lega contul de Strava; fără el, butonul nu apare.",
         "garminLink": "Doar în nota de confidențialitate: numele secțiunii „Ceasul tău Garmin”, între ghilimele. Cu el în nota în vigoare, membrii își pot lega ceasul; fără el, butonul nu apare.",
         "runnerProfile": "Doar în nota de confidențialitate: numele „Profilul meu de alergător”, între ghilimele. Cu el în nota în vigoare, membrii pot pune la curse rezultate, poze și linkuri de Strava și își pot face profil.",
-        "wantedRaces": "Doar în nota de confidențialitate: numele „Curse dorite”, între ghilimele. Cu el în nota în vigoare, cursele bifate apar pe profil și înainte să fie alergate; fără el, doar după.",
+        "wantedRaces": "Doar în nota de confidențialitate: numele „Curse planificate”, între ghilimele. Cu el în nota în vigoare, cursele bifate apar pe profil și înainte să fie alergate; fără el, doar după.",
         "membershipRequests": "Doar în nota de confidențialitate: titlul paginii „Vreau să fiu membru”, între ghilimele. Cu el în nota în vigoare, oricine poate cere să devină membru și fiecare membru își vede nivelul; fără el, nu.",
         "volunteers": "Doar în nota de confidențialitate: numele formularului „Vreau să fiu voluntar”, între ghilimele. Cu el în nota în vigoare, un eveniment cu voluntari își arată formularul și păstrează ofertele",
         "volunteerAgreement": "Doar în nota de confidențialitate: titlul „Contract de voluntariat”, între ghilimele. Fără el în nota în vigoare, formularul de voluntari, linkul contractului și „Semnat pe hârtie” sunt oprite",
@@ -17683,12 +17683,30 @@
   },
   "Races": {
     "title": "Curse",
-    "mine": "Curse dorite",
-    "empty": "Nu ai trecut nicio cursă dorită.",
+    "mine": "Curse planificate",
+    "empty": "Nu ai nicio cursă planificată.",
     "add": "Adaugă o cursă",
+    "addHelp": "Scrii numele și ziua; restul, dacă vrei.",
     "changing": "Schimbă: {race}",
     "joining": "Merg și eu: {race}",
-    "past": "Curse alergate ({count})",
+    "again": "Ediție nouă: {race}",
+    "lastTime": "Ultima dată: {day}, {time}. Scrie ziua ediției noi.",
+    "lastDay": "Ultima dată: {day}. Scrie ziua ediției noi.",
+    "past": "Curse alergate",
+    "next": "Următoarea: {when}",
+    "filter": "Filtrează și ordonează",
+    "editions": "Ediții",
+    "earlier": {
+      "label": "Ai mai alergat-o?",
+      "none": "Nu, e prima dată",
+      "fill": "Completează",
+      "help": "Alege cursa dintr-un an trecut: îi luăm numele, locul și kilometrii. Edițiile se leagă după nume."
+    },
+    "ofTheDay": {
+      "title": "Din ziua cursei",
+      "none": "Printre ultimele tale alergări din Strava nu e niciuna din ziua cursei.",
+      "note": "Le vezi doar tu și nu intră în căsuțe. Timpul oficial îl scrii tu."
+    },
     "goToo": "Merg și eu",
     "goTooNamed": "Merg și eu la {race}",
     "change": "Schimbă",
@@ -17738,10 +17756,8 @@
       "pictureTooMany": "Ai prea multe poze nesalvate. Salvează cursele la care le-ai pus.",
       "pictureHelp": "Pune doar poze pe care ai dreptul să le arăți.",
       "shownAny": "Publică",
-      "shownAnyHelp": "Cât e în față, apare în „Calendar comun”, cu numele tău, pentru membri. Apare și pe profilul tău, înainte și după, iar acela îl vede cine alegi tu. Fără bifă, o vezi doar tu.",
+      "shownAnyHelp": "Cât e în față, apare la „Cine unde merge”, cu numele tău, pentru membri. Apare și pe profilul tău, înainte și după, iar acela îl vede cine alegi tu. Fără bifă, o vezi doar tu.",
       "unsent": "Nu am putut trimite: pare că nu ai semnal. Ce ai scris a rămas aici; apasă din nou.",
-      "partRace": "Cursa",
-      "partRaceHelp": "Obligatorii sunt doar numele și ziua.",
       "partGoal": "Ce vreau",
       "partGoalHelp": "Scrii timpul sau ritmul; celălalt iese din kilometri.",
       "partSeen": "Cine o vede",
@@ -17750,7 +17766,9 @@
       "goalPace": "Ritm dorit (min/km)",
       "goalIs": "Adică {time} pe toată cursa ({km}), la {pace}.",
       "goalNeedsKm": "Scrie și kilometrii cursei, ca să iasă timpul.",
-      "paceShape": "Minute și secunde pe kilometru, de exemplu 5:20"
+      "paceShape": "Minute și secunde pe kilometru, de exemplu 5:20",
+      "partMore": "Loc, elevație, tip",
+      "seenYou": "doar tu"
     },
     "outcome": {
       "saved": "Am salvat cursa.",
@@ -17805,18 +17823,17 @@
       "anyone": "O vede oricine, pe profilul tău.",
       "closed": "Deocamdată o vezi doar tu: profilul tău nu e deschis altora."
     },
-    "views": {
-      "label": "Ce curse se văd",
-      "mine": "Cursele mele",
-      "all": "Calendar comun"
+    "month": {
+      "count": "{count, plural, one {# cursă} few {# curse} other {# de curse}}",
+      "none": "Nicio cursă luna asta",
+      "yours": "Ale tale",
+      "others": "Celelalte"
     },
     "common": {
-      "intro": "Cursele clubului și cele la care membrii au bifat „Publică”. Le văd doar membrii.",
+      "title": "Cine unde merge",
+      "intro": "Cursele clubului și cele publice ale membrilor.",
       "empty": "Încă nicio cursă. Adaugă una și bifează „Publică”: apare aici pentru toți membrii.",
-      "count": "{count, plural, one {# cursă} few {# curse} other {# de curse}}",
-      "noneInMonth": "Nicio cursă luna asta",
       "you": "Mergi și tu",
-      "rest": "Celelalte",
       "club": "Cursa clubului",
       "nobody": "Încă n-a spus nimeni că merge.",
       "unseen": "Ceilalți nu văd că mergi: n-ai bifat „Publică”.",
@@ -17825,7 +17842,7 @@
   },
   "RunnerProfile": {
     "title": "Profilul meu de alergător",
-    "intro": "Cursele pe care le bifezi, alergate și dorite, cu timpi, poze și linkuri, pe o pagină cu numele tău.",
+    "intro": "Cursele pe care le bifezi, alergate și planificate, cu timpi, poze și linkuri, pe o pagină cu numele tău.",
     "whoSees": "Cine îl vede",
     "audience": {
       "anyone": "Public: oricine are linkul",
@@ -17861,6 +17878,19 @@
     "before": "În {year}: {time}",
     "beforeFaster": "În {year}: {time}. Acum cu {by} mai repede.",
     "beforeSlower": "În {year}: {time}. Acum cu {by} mai încet.",
+    "beforeWanted": "În {year}: {time}. Obiectiv: cu {by} mai repede.",
+    "editions": {
+      "title": "Ediții",
+      "intro": "Aceeași cursă, an după an.",
+      "of": "Edițiile cursei {race}",
+      "edition": "Ediția",
+      "difference": "Diferență",
+      "wanted": "Timp dorit",
+      "best": "Cel mai bun timp aici",
+      "faster": "cu {by} mai repede decât în {year}",
+      "slower": "cu {by} mai încet decât în {year}",
+      "same": "același timp ca în {year}"
+    },
     "time": "Timp",
     "racePage": "Pagina cursei",
     "racePageNamed": "Pagina cursei {race}",
@@ -18219,7 +18249,7 @@
       "legend": "Ce înseamnă culorile",
       "dayBefore": "Ziua dinainte",
       "dayAfter": "Ziua următoare",
-      "wanted": "Curse dorite",
+      "wanted": "Curse planificate",
       "inDays": "peste {count, plural, one {# zi} few {# zile} other {# de zile}}",
       "moreWanted": "Încă {count, plural, one {# cursă} few {# curse} other {# de curse}}"
     },
@@ -18294,7 +18324,7 @@
       "waiting": "Întrebăm Strava…",
       "offer": "Leagă-ți contul de Strava și îți vezi ultimele alergări la „Antrenamente”. Le vezi doar tu.",
       "reads": "Ce luăm: ziua, numele, distanța, timpul, ceasul cu care ai alergat și cine o vede pe Strava.",
-      "how": "Cum: le cerem de la Strava când deschizi „Antrenamente”. Nu le păstrăm și nu intră în „Evidența mea”.",
+      "how": "Cum: le cerem de la Strava când deschizi „Antrenamente” sau o cursă pe care ai alergat-o. Nu le păstrăm și nu intră în „Evidența mea”.",
       "ends": "Te răzgândești? Apeși „Dezleagă contul”, tot aici: ștergem legătura pe loc și îți confirmăm.",
       "ask": "Întrebări? Scrie-ne.",
       "link": "Leagă contul de Strava",
