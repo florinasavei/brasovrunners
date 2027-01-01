@@ -33,7 +33,7 @@
     "tests/integration/cms/members-shop-redirect.test.ts",
     "tests/integration/cms/members-shop.test.ts",
     "tests/integration/cms/menu-order.test.ts",
-    "tests/integration/cms/older-pictures.test.ts",
+    "tests/integration/cms/pictures-to-azure.test.ts",
     "tests/integration/cms/one-save.test.ts",
     "tests/integration/cms/organizer-reads-events.test.ts",
     "tests/integration/cms/pages.test.ts",

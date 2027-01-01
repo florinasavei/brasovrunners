@@ -302,7 +302,7 @@ export async function fetchVerifiedMedium(
 /**
  * A picture's master stored as another environment's own — the master as it is, a new opaque key
  * prefix (so no cache anywhere has seen the address), and the ladder the site makes under every stored
- * picture (`ladderFromStoredMaster`, the one pipeline the older pictures' button uses) — with its row in
+ * picture (`ladderFromStoredMaster`, the one pipeline) — with its row in
  * `media_assets`, so the pictures page lists it, the sweep keeps it while something names it and
  * takes it a week after nothing does. The bytes must be a WebP the size of a picture (the same check
  * every stored master gets); anything else is refused and nothing is written.

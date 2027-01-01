@@ -99,7 +99,6 @@ describe("§450 no raw role checks outside roles.ts and the door", () => {
       "src/modules/notifications/delivery-timing.ts",
       "src/modules/diagnostics/neon-plan.ts",
       "src/modules/diagnostics/vercel-plan.ts",
-      "src/modules/media/older-pictures.ts",
     ];
     for (const file of services) {
       const source = readFileSync(path.join(ROOT, file), "utf8");
@@ -108,8 +107,6 @@ describe("§450 no raw role checks outside roles.ts and the door", () => {
     }
     const emailsPage = readFileSync(path.join(ROOT, "src/app/[locale]/admin/settings/emails/page.tsx"), "utf8");
     expect(emailsPage).toMatch(/const mayEditEmail = canManageClubSettings\(staff\.role\);/);
-    const tasksPage = readFileSync(path.join(ROOT, "src/app/[locale]/admin/tasks/page.tsx"), "utf8");
-    expect(tasksPage).toMatch(/canManageClubSettings\(actor\.role\) && <OlderPicturesPanel/);
   });
 
   it("the declaration resent to everyone asks the single resend's predicate at the page, the action and the service (§606)", () => {
