@@ -435,7 +435,8 @@ describe("the training pages (§1162)", () => {
     const daysLeft = (new Date(`${addDays(monday, 19)}T12:00:00Z`).getTime() - new Date(`${now.toISOString().slice(0, 10)}T12:00:00Z`).getTime()) / 86_400_000;
     expect(page).toMatch(new RegExp(`data-testid="plan-race"[\\s\\S]*week=3#day-19"[\\s\\S]*Crosul Exemplu[\\s\\S]*21,1 km · peste ${daysLeft} `));
     expect(page.split('data-testid="plan-calendar"')[1].split("</table>")[0].match(/<td/g)).toHaveLength(21);
-    expect(dayOn(page, 0)).toMatch(new RegExp(`<a aria-label="[^"]*: Intervale, [^"]* km" href="/ro/zona-membri/antrenor/${planId}\\?week=1#day-0"`));
+    // On a Monday that day is today, and its link says so between its name and its address.
+    expect(dayOn(page, 0)).toMatch(new RegExp(`<a aria-label="[^"]*: Intervale, [^"]* km"[^>]* href="/ro/zona-membri/antrenor/${planId}\\?week=1#day-0"`));
     expect(dayOn(page, 19)).toMatch(/aria-label="[^"]*: Crosul Exemplu, 21,1 km, Cursă"/);
     expect(dayOn(page, 1)).toContain(`/zona-membri/antrenor/antrenament?plan=${planId}&amp;day=1"`);
     // The week asked for is the one under it; a day asked for by its link stands in it.
