@@ -5,7 +5,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
-import type { ProfileOutcome } from "@/modules/runner-profile/outcome";
+import { PROFILE_OUTCOME_ANCHOR, type ProfileOutcome } from "@/modules/runner-profile/outcome";
 import { findProfile } from "@/modules/runner-profile/repository";
 import { moderateProfile, saveProfile } from "@/modules/runner-profile/service";
 import { getCurrentStaffUser } from "@/modules/staff-identity/session";
@@ -22,9 +22,15 @@ function back(locale: Locale, address: string, profile: ProfileOutcome): never {
   redirect(getPathname({ locale, href: { pathname: "/runners/[address]", params: { address }, query: { profile } } }));
 }
 
-/** The first save makes the page, and every save opens it: what they chose is seen where it matters. */
+/** «Setări» again, at what the save did (§NNN). */
+function toSettings(locale: Locale, profile: ProfileOutcome): never {
+  redirect(`${getPathname({ locale, href: { pathname: "/members-area/settings", query: { profile } } })}#${PROFILE_OUTCOME_ANCHOR}`);
+}
+
+/** The first save makes the page, and every save opens it: what they chose is seen where it matters. Made on «Setări», it stays there. */
 export async function saveProfileAction(form: FormData): Promise<void> {
   const { locale, account } = await pressedBy(form);
+  const onSettings = form.get("from") === "settings";
   const db = getDb();
   const now = new Date();
   let address: string;
@@ -33,8 +39,10 @@ export async function saveProfileAction(form: FormData): Promise<void> {
   } catch (error) {
     if (!isDomainError(error)) throw error;
     // Three radios of ours were answered with something else, or the notice was withdrawn since the page was drawn.
+    if (onSettings) toSettings(locale, "wrong");
     redirect(getPathname({ locale, href: "/members-area/races" }));
   }
+  if (onSettings) toSettings(locale, "saved");
   back(locale, address, "saved");
 }
 

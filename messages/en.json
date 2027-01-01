@@ -17434,7 +17434,8 @@
       "runs": "Group runs",
       "training": "Training",
       "races": "Races",
-      "coach": "Coach"
+      "coach": "Coach",
+      "settings": "Settings"
     },
     "tabsShort": {
       "codes": "Codes",
@@ -17442,7 +17443,34 @@
       "runs": "Group runs",
       "training": "Training",
       "races": "Races",
-      "coach": "Coach"
+      "coach": "Coach",
+      "settings": "Settings"
+    },
+    "settings": {
+      "accounts": "Linked accounts",
+      "accountsHelp": "Link and unlink them here, whenever you like.",
+      "seen": "Who sees what",
+      "seenHelp": "What you put in the members' area starts as yours alone. You choose what the others see.",
+      "who": {
+        "anyone": "Anyone with the link",
+        "members": "{short} members only",
+        "you": "Only you",
+        "coach": "You and the plan's coach",
+        "each": "You choose at each one"
+      },
+      "races": "My races",
+      "racesCount": "{shown} of {all} ticked",
+      "racesHelp": "The ticked ones show on your profile. The ones ahead are seen by the members too, with your name.",
+      "racesNone": "You have not written down any race yet.",
+      "racesChoose": "Choose at each race",
+      "racesClosed": "For now only you see them, the ticked ones too: your profile is not open to others.",
+      "workouts": "My runs and workouts",
+      "workoutsHelp": "What you add, what comes from the watch and from Strava. Not even the coaches see them. When you press “Share”, whoever has the link sees the workout alone, not how it went.",
+      "plans": "What I write at a training plan",
+      "plansHelp": "The coach sees whether you did it, how many kilometres you write, how it felt and the line for them. What comes from the watch they do not see. Once you leave the plan they see nothing more.",
+      "plansNone": "You are in no plan now.",
+      "coming": "My name under “Who's coming”",
+      "comingHelp": "You tick it at each group run."
     },
     "codesEmpty": "No discount codes yet. The club puts them here when a partner gives one.",
     "shopEmpty": "The club's shop has no products right now, and you have no orders.",
@@ -17766,6 +17794,13 @@
       "unsent": "We could not save it: there seems to be no signal. Tick it again.",
       "save": "Save"
     },
+    "order": {
+      "label": "Order",
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "longest": "Longest",
+      "fastest": "Fastest"
+    },
     "sees": {
       "you": "Only you see it.",
       "members": "The other members see it.",
@@ -18004,7 +18039,7 @@
       "wrong": "Something is not written right. Check it and try again.",
       "gone": "It is no longer here, or it is not yours.",
       "tooMany": "You have too many workouts saved. Delete some old ones and try again.",
-      "stravaLinked": "Done, your Strava account is linked. Your runs are below.",
+      "stravaLinked": "Done, your Strava account is linked. Your runs are under “Training”.",
       "stravaUnlinked": "Your Strava account is no longer linked. We deleted the link.",
       "stravaUnlinkedHere": "We deleted the link on our side, but Strava did not answer. Remove the site there too: in Strava, under Settings, My Apps.",
       "stravaDenied": "You did not agree in Strava, so nothing was linked.",
@@ -18236,12 +18271,17 @@
       "weeks": "Week by week",
       "empty": "Your kilometres add up here, after the first workout you do."
     },
+    "links": {
+      "linked": "Linked",
+      "settings": "Settings: linked accounts"
+    },
     "strava": {
       "title": "Your Strava runs",
+      "standing": "You see your latest runs under “Training”. Only you see them.",
       "waiting": "Asking Strava…",
-      "offer": "Link your Strava account and see your latest runs here. Only you see them.",
+      "offer": "Link your Strava account and see your latest runs under “Training”. Only you see them.",
       "reads": "What we take: the day, the name, the distance, the time, the watch you ran with and who sees it on Strava.",
-      "how": "How: we ask Strava for them when you open the page. We do not keep them, and they do not count in “My record”.",
+      "how": "How: we ask Strava for them when you open “Training”. We do not keep them, and they do not count in “My record”.",
       "ends": "Changed your mind? Press “Unlink the account”, right here: we delete the link on the spot and tell you so.",
       "ask": "Questions? Write to us.",
       "link": "Link my Strava account",
@@ -18257,13 +18297,15 @@
       "hidden": "Private ones, which only you see on Strava, do not show here: Strava does not send them to us.",
       "account": "Your Strava account",
       "unlink": "Unlink the account",
-      "unlinkBody": "You no longer see your runs here. Nothing is deleted in Strava.",
+      "unlinkBody": "You no longer see your runs on the site. Nothing is deleted in Strava.",
       "unlinkYes": "Yes, unlink it",
       "unlinking": "Unlinking…"
     },
     "watch": {
       "title": "Your Garmin watch",
-      "offer": "Link your Garmin account: your workouts go to the watch by themselves, and your runs come here by themselves.",
+      "offer": "Link your Garmin account: your workouts go to the watch by themselves, and your runs come to the site by themselves.",
+      "sends": "Your workouts go to the watch by themselves. You choose at each one, with a tick.",
+      "receives": "Your runs come from the watch by themselves. Only you see them.",
       "takes": "What comes from the watch: the day, the name, the distance, the time and the watch model. Only you see them, and they count in “My record”.",
       "gives": "What goes to the watch: the runs you have to do in the next 14 days, with their steps, and the races you wrote down. You choose at each one, with a tick. The line you write for yourself does not go.",
       "ends": "Changed your mind? Press “Unlink the account”, right here: we delete the link and the runs that came from the watch.",

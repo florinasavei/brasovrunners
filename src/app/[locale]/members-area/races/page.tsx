@@ -2,6 +2,7 @@ import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import HistoryIcon from "@mui/icons-material/History";
+import SortIcon from "@mui/icons-material/Sort";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
@@ -19,33 +20,39 @@ import { dayKey } from "@/modules/events/domain/calendar";
 import { listUpcomingEvents } from "@/modules/events/repository";
 import GlyphChip from "@/modules/events/ui/GlyphChip";
 import { clubRacesOf } from "@/modules/member-races/club-races";
+import { inOrder, RACE_ORDERS, type RaceOrder, readRaceOrder } from "@/modules/member-races/domain/order";
 import { groupRaces } from "@/modules/member-races/domain/races";
 import { RACE_OUTCOME_ANCHOR, readRaceOutcome } from "@/modules/member-races/outcome";
 import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { listOwnRaces, listShownRaces, type OwnRace, type RaceResult } from "@/modules/member-races/repository";
 import RaceForm, { type RaceStart } from "@/modules/member-races/ui/RaceForm";
 import RaceGoal, { wantedFacts } from "@/modules/member-races/ui/RaceGoal";
+import { GoalTick, RaceTick, type Readers } from "@/modules/member-races/ui/RaceSeen";
 import { goalWords, kilometreWords, metreWords, paceOf, type RaceWords, resultClock } from "@/modules/member-races/words";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
+import { filterQuery, narrowed, type RaceFilter, readRaceFilter } from "@/modules/runner-profile/domain/filter";
 import { findOwnProfile, findRacePicture } from "@/modules/runner-profile/repository";
 import ProfileAudienceForm from "@/modules/runner-profile/ui/ProfileAudience";
 import ProfileState from "@/modules/runner-profile/ui/ProfileState";
+import RaceFilters, { ChoiceRow } from "@/modules/runner-profile/ui/RaceFilters";
 import ViewOnStrava from "@/modules/strava/ui/ViewOnStrava";
 import { isUuid } from "@/shared/ids";
-import type { MemberProfile } from "@/db/schema/member-profiles";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
+import ChipLink from "@/shared/ui/ChipLink";
 import { FOLD_GLYPH_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
-import SavedTick from "@/shared/ui/SavedTick";
 import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openZone } from "../zone";
-import { deleteRaceAction, tickRaceAction } from "./actions";
+import { deleteRaceAction } from "./actions";
 
-/** `past`: a race already run, asked for from the runner's own page (§1176) — the form open, «Cum a fost» too. */
-type Query = Partial<Record<"race" | "edit" | "like" | "event" | "past", string | string[]>>;
+/**
+ * `past`: a race already run, asked for from the runner's own page (§1176) — the form open, «Cum a fost» too. `sort` and the four after it are
+ * «Curse alergate»'s (§NNN): with a `sort` its fold stands open, which is why every choice there carries one.
+ */
+type Query = Partial<Record<"race" | "edit" | "like" | "event" | "past" | "sort" | "year" | "kind" | "distance" | "best", string | string[]>>;
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Query> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
@@ -110,7 +117,11 @@ export default async function RacesPage({ params, searchParams }: Props) {
 
   const { own, shown, club, described, profile, picture } = found;
   const ahead = own.filter((race) => race.raceOn >= today);
-  const past = own.filter((race) => race.raceOn < today).reverse();
+  const past = own.filter((race) => race.raceOn < today);
+  const filter = readRaceFilter(query, past);
+  const order = readRaceOrder(query?.sort);
+  const ranShown = inOrder(narrowed(past, filter), order ?? "newest");
+  const pastAt = (chosen: RaceFilter, sort: RaceOrder) => `${getPathname({ locale, href: { pathname: "/members-area/races", query: { sort, ...filterQuery(chosen) } } })}#past-races`;
   const editing = own.find((race) => race.id === query?.edit);
   const liked = editing ? undefined : shown.find((race) => race.id === query?.like);
   const eventId = editing ? editing.eventId : (liked?.eventId ?? club.find((race) => race.id === query?.event)?.id ?? null);
@@ -166,13 +177,26 @@ export default async function RacesPage({ params, searchParams }: Props) {
         )}
         {!asked && formFold}
         {past.length > 0 && (
-          <Box component="details" sx={{ ...PUBLIC_FOLD_SX, mt: 1 }}>
+          <Box component="details" id="past-races" open={order !== null || undefined} sx={{ ...PUBLIC_FOLD_SX, mt: 1, scrollMarginTop: 72 }} data-testid="races-past">
             <Typography component="summary" sx={{ fontWeight: 600 }}>
               <HistoryIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
               {t("past", { count: past.length })}
             </Typography>
+            {past.length > 3 && (
+              <ChoiceRow glyph={SortIcon} label={t("order.label")} testId="races-order">
+                {RACE_ORDERS.map((one) => (
+                  <ChipLink key={one} href={pastAt(filter, one)} label={t(`order.${one}`)} glyph={`order:${one}`} active={one === (order ?? "newest")} current={one === (order ?? "newest") ? "page" : undefined} keepScroll />
+                ))}
+              </ChoiceRow>
+            )}
+            <RaceFilters races={past} filter={filter} byYear at={(chosen) => pastAt(chosen, order ?? "newest")} testId="races-filters" locale={locale} />
+            {ranShown.length === 0 && (
+              <Typography role="status" color="text.secondary">
+                {tProfile("noneLeft")}
+              </Typography>
+            )}
             <Box component="ul" sx={LIST_SX}>
-              {past.map((race) => (
+              {ranShown.map((race) => (
                 <OwnRaceCard key={race.id} race={race} readers={readers} editHref={formAt({ edit: race.id })} locale={locale} t={t} />
               ))}
             </Box>
@@ -287,31 +311,20 @@ function RaceName({ race, locale }: { race: Pick<OwnRace, "name" | "slug" | "lin
   );
 }
 
-type Readers = MemberProfile["shownTo"];
-
-/** Who sees one of theirs once it is ticked: whoever their page is open to, and of a race ahead the zone's people too, page or none. */
-function seenBy(readers: Readers, ahead: boolean) {
-  if (readers === "anyone") return "sees.anyone" as const;
-  if (ahead) return "sees.members" as const;
-  return readers === "members" ? ("sees.membersOnPage" as const) : ("sees.closed" as const);
-}
-
-/** «Publică» on each of their own (§1188; the owner: «fiecare cursă trebuie să aleg dacă e publică sau nu»), and beside it, of one ahead, the tick of its goal. */
+/** «Publică» on each of their own, and beside it, of one ahead, the tick of its goal (§1188). */
 function WhoSees({ race, ahead, goal, readers, locale, t }: { race: OwnRace; ahead: boolean; goal: boolean; readers: Readers; locale: Locale; t: RaceWords }) {
-  const words = { saving: t("saving"), unsent: t("tick.unsent"), save: t("tick.save") };
   const of = <Box component="span" sx={SR_ONLY_SX}>{`: ${race.name}`}</Box>;
-  const about = { uiLocale: locale, raceId: race.id };
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", columnGap: 2, mt: 0.5 }} data-testid="race-seen">
-      <SavedTick action={tickRaceAction} fields={{ ...about, what: "race" }} name="on" on={race.shown} lines={{ on: t(seenBy(readers, ahead)), off: t("sees.you") }} words={words} data-testid="race-public">
+      <RaceTick race={race} seen={{ ahead, readers }} locale={locale} t={t}>
         {t("tick.public")}
         {of}
-      </SavedTick>
+      </RaceTick>
       {ahead && goal && race.shown && (
-        <SavedTick action={tickRaceAction} fields={{ ...about, what: "goal" }} name="on" on={race.goalShown} words={words} data-testid="race-goal-public">
+        <GoalTick race={race} locale={locale} t={t}>
           {t("tick.goal")}
           {of}
-        </SavedTick>
+        </GoalTick>
       )}
     </Box>
   );

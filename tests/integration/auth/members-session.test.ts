@@ -192,13 +192,13 @@ describe("§524 a member signs in and is no staff", () => {
     for (const [Page, active] of [[MembersAreaPage, "/ro/zona-membri/antrenamente"] as const, ...pages]) {
       const html = await markup(await Page(params));
       const nav = hrefsOf(html);
-      expect([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri/antrenamente", "/ro/zona-membri/alergari", "/ro/zona-membri/curse", "/ro/zona-membri/coduri", "/ro/zona-membri/magazin"]);
-      expect(nav.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, "|").split("|").filter(Boolean)).toEqual([ro.Members.tabs.training, ro.Members.tabsShort.training, "Alergări de grup", "Alergări de grup", ro.Members.tabs.races, ro.Members.tabsShort.races, ro.Members.tabs.codes, ro.Members.tabsShort.codes, ro.Members.tabs.shop, ro.Members.tabsShort.shop]); // the full word and the short one (§731)
+      expect([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri/antrenamente", "/ro/zona-membri/alergari", "/ro/zona-membri/curse", "/ro/zona-membri/coduri", "/ro/zona-membri/magazin", "/ro/zona-membri/setari"]);
+      expect(nav.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, "|").split("|").filter(Boolean)).toEqual([ro.Members.tabs.training, ro.Members.tabsShort.training, "Alergări de grup", "Alergări de grup", ro.Members.tabs.races, ro.Members.tabsShort.races, ro.Members.tabs.codes, ro.Members.tabsShort.codes, ro.Members.tabs.shop, ro.Members.tabsShort.shop, ro.Members.tabs.settings, ro.Members.tabsShort.settings]); // the full word and the short one (§731)
       const current = [...nav.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map((m) => m[0]);
       expect(current).toHaveLength(1);
       expect(current[0]).toContain(`href="${active}"`);
       // A picture before every tab's words (§NNN; the owner: «pune iconițe pe tabs»).
-      expect(nav.match(/<svg/g)).toHaveLength(5);
+      expect(nav.match(/<svg/g)).toHaveLength(6);
       expect(html).toContain('data-testid="members-sign-out"');
       expect(html.includes(ro.Members.upcomingTitle)).toBe(active === "/ro/zona-membri/alergari");
       // Each tab's own part is on its own page and on no other: a tab is a page, not a section of one long page.

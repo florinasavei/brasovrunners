@@ -229,6 +229,47 @@ describe("the members' races (§1162)", () => {
     expect(ran).toMatch(/<details[^>]*data-testid="race-wanted"/);
   });
 
+  it("the races already run are narrowed and put in order, each choice a link that keeps the others and leaves the list open (§NNN)", async () => {
+    await approve(true);
+    const ran = (name: string, daysAgo: number, over: object) => addRace(db, ana, typed({ name, raceOn: inDays(-daysAgo), ...over }), { ...own, profileDescribed: true });
+    await ran("Cros Exemplu", 400, { km: "5", kind: "asfalt", resultTime: "25:00" });
+    await ran("Munte Exemplu", 30, { km: "21,1", kind: "trail", resultTime: "2:30:00" });
+    await ran("Semi Exemplu", 800, { km: "21,1", kind: "asfalt", resultTime: "1:45:00", personalBest: "PB la semimaraton" });
+    await addRace(db, ana, typed({ name: "Cursă viitoare" }), own);
+    const fold = async (query: object = {}) => {
+      const drawn = (await page(query)).split('data-testid="races-past"');
+      const [, tag] = /<details([^>]*)$/.exec(drawn[0]) ?? [];
+      const held = drawn[1].split("</details>")[0];
+      const links = [...held.matchAll(/<a[^>]*href="([^"]*)"[^>]*>/g)].map((match) => match[1].replaceAll("&amp;", "&"));
+      return { open: / open=""/.test(`${tag}${held.slice(0, held.indexOf(">"))}`), held, links, names: [...drawn[1].matchAll(/>((?:Cros|Munte|Semi|Parc) Exemplu)</g)].map((match) => match[1]) };
+    };
+    // Three races are read at a glance: nothing to choose.
+    expect((await fold()).held).not.toMatch(/data-testid="races-(order|filters)"/);
+
+    await ran("Parc Exemplu", 10, { km: "", kind: "trail" });
+    const all = await fold();
+    expect(all.open).toBe(false);
+    expect(all.names).toEqual(["Parc Exemplu", "Munte Exemplu", "Cros Exemplu", "Semi Exemplu"]);
+    for (const word of ["Cele mai noi", "Cele mai vechi", "Cele mai lungi", "Cele mai rapide", "Trail · 2", "Asfalt · 2", `${inDays(-800).slice(0, 4)} · 1`]) expect(all.held, word).toContain(word);
+    expect(all.links).toContain("/ro/zona-membri/curse?sort=longest#past-races");
+    expect(all.links).toContain("/ro/zona-membri/curse?sort=newest&kind=trail#past-races");
+
+    const longest = await fold({ sort: "longest" });
+    expect(longest).toMatchObject({ open: true, names: ["Munte Exemplu", "Semi Exemplu", "Cros Exemplu", "Parc Exemplu"] });
+    expect((await fold({ sort: "fastest" })).names).toEqual(["Semi Exemplu", "Cros Exemplu", "Munte Exemplu", "Parc Exemplu"]);
+    // A choice keeps the order it was made under, and is taken back by its own chip or by the one for all.
+    const road = await fold({ sort: "oldest", kind: "asfalt" });
+    expect(road.names).toEqual(["Semi Exemplu", "Cros Exemplu"]);
+    expect(road.links).toContain("/ro/zona-membri/curse?sort=oldest#past-races");
+    expect((await fold({ sort: "newest", year: inDays(-800).slice(0, 4) })).names).toEqual(["Semi Exemplu"]);
+    // Nothing both trail and a best: said, with the way back.
+    const none = await fold({ sort: "newest", kind: "trail", best: "1" });
+    expect(none.names).toEqual([]);
+    expect(none.held).toContain('role="status"');
+    // An address that asks for what no race has asks for nothing.
+    expect((await fold({ sort: "toString", kind: "înot", year: "1999" }))).toMatchObject({ open: false, names: all.names });
+  });
+
   it("nobody changes or deletes somebody else's race, and an account's deletion takes its own", async () => {
     const id = await addRace(db, ana, typed({ shown: true }), own);
     await expect(saveRace(db, dan, id, typed({ name: "Alta" }), own)).rejects.toMatchObject({ code: "NOT_FOUND" });

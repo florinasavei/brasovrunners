@@ -30,6 +30,8 @@ describe("BR-REQ-051-02 which paths must never be indexed or cached", () => {
     "/ro/zona-membri/alergari",
     "/en/members-area/shop",
     "/en/members-area/runs",
+    "/ro/zona-membri/setari",
+    "/en/members-area/settings",
     // A member's own page (§1176).
     "/ro/alergatori/ana-exemplu-k3f9t",
     "/en/runners/ana-exemplu-k3f9t",

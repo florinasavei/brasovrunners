@@ -45,7 +45,7 @@ export const ALLOWED: { colours: Entry[]; icons: Entry[]; primitives: Entry[]; t
     { path: "src/modules/content/events/ui/PublishCheck.tsx", reason: "a backoffice file names its icon file directly, which predates the guard (§694) and violates §318/§521; ask action-icons.ts by name when the file is next touched", count: 1 },
     { path: "src/modules/content/events/ui/RaceStartNotSet.tsx", reason: "a backoffice file names its icon file directly, which predates the guard (§694) and violates §318/§521; ask action-icons.ts by name when the file is next touched", count: 1 },
     { path: "src/modules/content/events/ui/SectionMap.tsx", reason: "a backoffice file names its icon file directly, which predates the guard (§694) and violates §318/§521; ask action-icons.ts by name when the file is next touched", count: 1 },
-    { path: "src/modules/content/menu/ui/MenuOrderList.tsx", reason: "a backoffice file names its icon file directly, which predates the guard (§694) and violates §318/§521; ask action-icons.ts by name when the file is next touched", count: 9 },
+    { path: "src/modules/content/menu/ui/MenuOrderList.tsx", reason: "a backoffice file names its icon file directly, which predates the guard (§694) and violates §318/§521; ask action-icons.ts by name when the file is next touched", count: 2 },
     { path: "src/modules/content/pages/ui/PagesSubNav.tsx", reason: "a backoffice file names its icon file directly, which predates the guard (§694) and violates §318/§521; ask action-icons.ts by name when the file is next touched", count: 5 },
     { path: "src/modules/content/rich-text/ui/ImageCropBox.tsx", reason: "a backoffice file names its icon file directly, which predates the guard (§694) and violates §318/§521; ask action-icons.ts by name when the file is next touched", count: 2 },
     { path: "src/modules/content/rich-text/ui/LazyRichTextEditor.tsx", reason: "a backoffice file names its icon file directly, which predates the guard (§694) and violates §318/§521; ask action-icons.ts by name when the file is next touched", count: 1 },
@@ -242,7 +242,7 @@ export const BACK_ARROWS: readonly { key: string; reason: string }[] = [
 /** Per rule, the entries and the hits (the sum of the counts): lower them in the same edit that removes an entry or a count. */
 export const PINNED = {
   colours: { entries: 12, hits: 23 },
-  icons: { entries: 31, hits: 121 },
+  icons: { entries: 31, hits: 114 },
   primitives: { entries: 77, hits: 81 },
   toggles: { entries: 0, hits: 0 },
   rowBoxes: { entries: 14, hits: 15 },
@@ -272,6 +272,8 @@ export const ICON_REGISTRIES: ReadonlySet<string> = new Set([
   "src/modules/content/team/ui/TeamLinkGlyph.tsx",
   // The home page's steps and reasons (§714): its own table, so the public GLYPHS stays as it is (§707).
   "src/modules/home/ui/home-glyphs.ts",
+  // The site's menu (§NNN): each entry's picture, in every visitor's header and on «Ordinea meniului».
+  "src/modules/content/menu/ui/menu-glyphs.ts",
 ]);
 
 export const isIconRegistry = (file: string): boolean => ICON_REGISTRIES.has(file);

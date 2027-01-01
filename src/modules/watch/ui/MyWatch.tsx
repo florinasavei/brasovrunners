@@ -8,7 +8,7 @@ import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { getPathname } from "@/i18n/navigation";
 import { dayName } from "@/modules/training/ui/WeekNav";
-import { AskUs, LINK_SX, LinkCard, LinkFacts, type Press, UnlinkFold, type Words } from "@/modules/member-connections/ui/LinkCard";
+import { AskUs, LINK_SX, LinkCard, LinkFacts, type Press, ToSettings, UnlinkFold, type Words } from "@/modules/member-connections/ui/LinkCard";
 import CheckboxField from "@/shared/ui/CheckboxField";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
@@ -17,26 +17,45 @@ import type { WatchLink } from "../service";
 import { CALENDAR_THERE, WatchTick } from "./SendToWatch";
 
 /**
- * «Ceasul tău Garmin» (§1175): the way to link one's own watch — what comes from it, what goes to it, how it ends, and the conditions
- * they agree to first — then what its calendar has of theirs, and the coming fortnight with a tick at each run (§1188). The runs themselves
- * stand on their days (`WatchRunOnDay`) and in «Evidența mea». Nothing here waits for the maker: the page reads only what the site keeps.
+ * «Ceasul tău Garmin» (§1175) on «Antrenamente»: what its calendar has of theirs, the coming fortnight with a tick at each run (§1188), and
+ * the way to where the account is linked. The runs themselves stand on their days (`WatchRunOnDay`) and in «Evidența mea». Nothing here
+ * waits for the maker: the page reads only what the site keeps.
  */
-export default function MyWatch({ found, mayLink, link, unlink, choose, today, locale, t }: { found: WatchLink; mayLink: boolean; link: Press; unlink: Press; choose: Press; today: string } & Words) {
+export default function MyWatch({ found, mayLink, choose, today, locale, t }: { found: WatchLink; mayLink: boolean; choose: Press; today: string } & Words) {
   if (found.state === "none" && !mayLink) return null;
   return (
     <LinkCard of="watch" t={t}>
-      {found.state === "linked" ? (
-        <Standing found={found} choose={choose} today={today} locale={locale} t={t} />
-      ) : (
-        <>
-          {found.state === "lapsed" && (
-            <Alert severity="info" sx={{ mb: 1.5 }} data-testid="watch-lapsed">
-              {t("watch.lapsed")}
-            </Alert>
-          )}
-          {mayLink && <Offer link={link} locale={locale} t={t} />}
-        </>
+      {found.state === "linked" && <Standing found={found} choose={choose} today={today} locale={locale} t={t} />}
+      {found.state === "lapsed" && <Lapsed t={t} />}
+      {found.state === "none" && (
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          {t("watch.offer")}
+        </Typography>
       )}
+      <ToSettings of="watch" linked={found.state === "linked" || !mayLink} locale={locale} t={t} />
+    </LinkCard>
+  );
+}
+
+const Lapsed = ({ t }: { t: Words["t"] }) => (
+  <Alert severity="info" sx={{ mb: 1.5 }} data-testid="watch-lapsed">
+    {t("watch.lapsed")}
+  </Alert>
+);
+
+/** The same watch on «Setări» (§NNN): linked there — what comes from it, what goes to it, how it ends, and the conditions they agree to first — and unlinked there. */
+export function WatchAccount({ found, mayLink, link, unlink, locale, t }: { found: WatchLink; mayLink: boolean; link: Press; unlink: Press } & Words) {
+  if (found.state === "none" && !mayLink) return null;
+  return (
+    <LinkCard of="watch" linked={found.state === "linked"} t={t}>
+      {found.state === "lapsed" && <Lapsed t={t} />}
+      {found.state === "linked"
+        ? [found.grants.workouts ? "watch.sends" as const : "watch.noWorkouts" as const, found.grants.runs ? "watch.receives" as const : "watch.noRuns" as const].map((line) => (
+            <Typography variant="body2" key={line}>
+              {t(line)}
+            </Typography>
+          ))
+        : mayLink && <Offer link={link} locale={locale} t={t} />}
       {found.state === "none" ? <AskUs of="watch" locale={locale} t={t} /> : <UnlinkFold of="watch" unlink={unlink} locale={locale} t={t} />}
     </LinkCard>
   );

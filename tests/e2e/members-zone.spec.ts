@@ -49,13 +49,14 @@ test.describe("§524 the members' zone", () => {
     await expect(page.getByTestId("my-calendar")).toBeVisible();
     await expect(codes).toBeVisible();
     await expectCurrentInRow(page);
-    // Five entries («Antrenamente» and «Curse» since §1162, while the notice names them; «Antrenor» is no member's), and on the phone the codes link's accessible name is exactly the short word.
-    await expect(tabs.getByRole("link")).toHaveCount(5);
+    // Six entries («Antrenamente» and «Curse» since §1162, while the notice names them; «Setări» since §NNN; «Antrenor» is no member's), and on the phone the codes link's accessible name is exactly the short word.
+    await expect(tabs.getByRole("link")).toHaveCount(6);
     await expect(tabs.getByRole("link").nth(0)).toHaveText(/^Antrenamente/);
     await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Alergări de grup/);
     await expect(tabs.getByRole("link").nth(2)).toHaveText(/^Curse/);
     await expect(tabs.getByRole("link").nth(3)).toHaveText(/^Coduri/);
     await expect(tabs.getByRole("link").nth(4)).toHaveText(/^Magazin/);
+    await expect(tabs.getByRole("link").nth(5)).toHaveText(/^Setări/);
     if (test.info().project.name !== "desktop") {
       await expect(tabs.getByRole("link", { name: "Coduri", exact: true })).toBeVisible();
     }
@@ -83,6 +84,14 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/magazin$/);
     await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Magazin/ })).toHaveAttribute("aria-current", "page");
     await expectCurrentInRow(page);
+    // «Setări» (§NNN): who sees each thing of theirs, every word whole, and the row's last tab in view.
+    await tabs.getByRole("link", { name: /^Setări/ }).click();
+    await expect(page).toHaveURL(/\/ro\/zona-membri\/setari$/);
+    await expectCurrentInRow(page);
+    await expect(page.getByTestId("seen-by")).toHaveCount(5);
+    await expect(page.getByTestId("seen-workouts").getByTestId("seen-by")).toHaveText("Doar tu");
+    await expectWholeLabels(page.locator("#main"));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     await page.getByTestId("members-tabs").getByRole("link").nth(0).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
     await expect(page.getByTestId("training-empty").or(page.getByTestId("training-plan")).first()).toBeVisible();
