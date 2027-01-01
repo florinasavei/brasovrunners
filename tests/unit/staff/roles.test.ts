@@ -743,8 +743,8 @@ describe("BR-REQ-060-01 every capability × every role", () => {
     canHoldMemberTier: /**/ [true, false, false, false, false, false, false],
     canEditDiscountCodeWords: [false, false, true, false, false, true, true],
     // §683: the members' shop — the Administrator writes, the Organizer reads; Tehnic and the Redactor nothing.
-    // §1162: no role is a coach by itself, not even a Superadministrator: only the tick «Antrenor» makes one.
-    canCoach: /*              */ [false, false, false, false, false, false, false],
+    // §1162, §NNN: the tick «Antrenor» makes a coach below the Administrator; from there up the coach's side is the rank's.
+    canCoach: /*              */ [false, false, false, false, false, true, true],
     canManageShop: /*         */ [false, false, false, false, false, true, true],
     canReadShop: /*           */ [false, false, false, true, false, true, true],
     canSeeShopMemberAddresses: [false, false, false, true, false, true, true],
@@ -950,13 +950,13 @@ describe("BR-REQ-060-01 «Gestionează magazinul» — a grant on top of the rol
     for (const role of ORDER) expect(visibleAdminSections(without(role)), role).toEqual(visibleAdminSections(role));
   });
 
-  it("«Antrenor» (§1162) is the tick alone: held by any backoffice role, an Administrator's too, implied by none, granted by an Administrator and never on a member's row", () => {
+  it("«Antrenor» (§1162): the tick is held by any backoffice role, implied by none, granted by an Administrator and never on a member's row; an Administrator coaches without it (§NNN)", () => {
     const coach = (role: StaffRole): StaffActor => ({ role, permissions: new Set(["training.coach"] as const) });
     expect(ORDER.filter((role) => roles.impliesPermission(role, "training.coach"))).toEqual([]);
     expect(ORDER.map((role) => roles.canHoldPermission(role, "training.coach"))).toEqual([false, true, true, true, true, true, true]);
     for (const role of ORDER) {
       expect(roles.canCoach(coach(role)), role).toBe(role !== "MEMBER");
-      expect(roles.canCoach(holder(role)), role).toBe(false);
+      expect(roles.canCoach(holder(role)), role).toBe(role === "ADMIN" || role === "SUPERADMIN");
       // The grant opens the plans and nothing of the backoffice.
       expect(visibleAdminSections(coach(role)), role).toEqual(visibleAdminSections(role));
     }

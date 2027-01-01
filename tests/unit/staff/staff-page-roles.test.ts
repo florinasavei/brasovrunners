@@ -343,6 +343,18 @@ describe("BR-REQ-060-01 «Gestionează magazinul» on «Echipa» (§687)", () =>
     expect(row.filter((element) => element.props.testId === "staff-permission-coach").map((element) => element.props.label)).toEqual(["Antrenor"]);
   });
 
+  it("«Antrenor» asks first in the words of what it does: on an Administrator's row it only says who coaches, for they see that side anyway (§NNN)", async () => {
+    actor = member("reader", "SUPERADMIN");
+    const ticked = (id: string, role: StaffRole) => ({ ...member(id, role), permissions: new Set(["training.coach"]) }) as unknown as StaffUser;
+    team = [actor, member("m-plain", "CONTRIBUTOR"), ticked("m-coach", "CONTRIBUTOR"), member("m-admin", "ADMIN"), ticked("m-admin-coach", "ADMIN")];
+    const tree = elements(await StaffPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve({}) }));
+    const asks = (id: string) => (coachForm(elements(tree.find((element) => element.props["data-staff-id"] === id)))[0].props.confirm as { body: string }).body;
+    expect(asks("m-plain")).toContain("va putea scrie planuri de antrenament");
+    expect(asks("m-coach")).toContain("Planurile scrise se ascund");
+    expect(asks("m-admin")).toContain("o vede oricum, ca administrator");
+    expect(asks("m-admin-coach")).toContain("își păstrează planurile");
+  });
+
   it("a Superadministrator's own row offers them «Antrenor» and nothing else, under the line, asked first (§1173)", async () => {
     const own = (await render("SUPERADMIN")).rows.get("reader")!;
     const forms = own.filter((element) => typeof element.props.action === "function");

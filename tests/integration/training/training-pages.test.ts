@@ -52,7 +52,7 @@ const { default: WorkoutPage } = await import("@/app/[locale]/members-area/coach
 const { joinPlanAction, leavePlanAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
 const { createPlan, createWorkout, joinPlan, releasePlansOf, replyToLog, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
 const { LEGAL_TEMPLATES } = await import("@/modules/legal-documents/templates/catalogue");
-const { setStaffPermission } = await import("@/modules/staff-identity/service");
+const { changeStaffRole, setStaffPermission } = await import("@/modules/staff-identity/service");
 const { addRace } = await import("@/modules/member-races/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
 const { addDays, mondayOf } = await import("@/modules/training/domain/week");
@@ -137,16 +137,30 @@ describe("the training pages (§1162)", () => {
     expect(page).toContain("Primul semimaraton");
   });
 
-  it("the coaches' pages are a coach's: a member and an Administrator without the tick get a 404", async () => {
+  it("the coaches' pages are a coach's: a member and a colleague without the tick get a 404", async () => {
     await approve(true);
-    const [admin] = await db.insert(staffUsers).values({ email: "admin@example.test", displayName: "Admin", role: "SUPERADMIN" }).returning();
-    for (const id of [member.id, admin.id]) {
+    const [volunteer] = await db.insert(staffUsers).values({ email: "volunteer@example.test", displayName: "Volunteer", role: "MODERATOR" }).returning();
+    for (const id of [member.id, volunteer.id]) {
       state.cookie = id;
       await expect(CoachPage(at())).rejects.toThrow("NOT_FOUND");
       await expect(CoachPlanPage(at({ planId }))).rejects.toThrow("NOT_FOUND");
       await expect(WorkoutPage(asked({}, { id: workoutId }))).rejects.toThrow("NOT_FOUND");
       expect(await html(await TrainingPage(at()))).not.toContain("/zona-membri/antrenor");
     }
+  });
+
+  it("an Administrator opens them without the tick, and reads what any other coach does: nobody's name or words (§NNN)", async () => {
+    await approve(true);
+    await joinPlan(db, member, planId, joining(), now);
+    await writeLog(db, member, workoutId, { outcome: "partly", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
+    const [admin] = await db.insert(staffUsers).values({ email: "admin@example.test", displayName: "Admin", role: "ADMIN" }).returning();
+    state.cookie = admin.id;
+    expect(await html(await TrainingPage(at()))).toContain('href="/ro/zona-membri/antrenor"');
+    expect(await html(await CoachPage(at()))).toMatch(/data-testid="coach-other-plan"[\s\S]*Primul semimaraton/);
+    const page = await html(await CoachPlanPage(at({ planId })));
+    expect(page).toContain('data-testid="training-not-yours"');
+    for (const word of ["Membru Exemplu", "genunchiul"]) expect(page).not.toContain(word);
+    await expect(WorkoutPage(asked({}, { id: workoutId }))).rejects.toThrow("NOT_FOUND");
   });
 
   it("another coach reads the plan, a draft too, and copies it: no other press is on it, nobody's name or words, and its workout is not theirs to open (§1179)", async () => {
@@ -295,6 +309,7 @@ describe("the training pages (§1162)", () => {
     await replyToLog(db, coach, (await listOwnLogs(db, planId, member.id)).get(workoutId)?.id ?? "", { reply: "Odihnește-te două zile." }, now);
     state.cookie = coach.id;
     expect(await html(await CoachPlanPage(at({ planId })))).toContain("I-ai răspuns: Odihnește-te două zile.");
+    await changeStaffRole(db, admin, coach.id, "CONTRIBUTOR");
     await setStaffPermission(db, admin, { targetId: coach.id, permission: "training.coach", on: false, now });
 
     state.cookie = member.id;
@@ -311,7 +326,7 @@ describe("the training pages (§1162)", () => {
     expect(free).toContain('data-testid="training-no-coach"');
     // Nobody could join by it yet: whoever chooses who sees the plan leads it, and then has a link to send.
     expect(free).not.toContain('data-testid="send"');
-    expect(free).toContain("Grupa (1)");
+    expect(free).toContain("Cine e în plan (1)");
     expect(free).not.toMatch(/genunchiul|Membru Exemplu/);
 
     expect(await press(setPlanPublishedAction, { on: "1" })).toContain("training=published");

@@ -11,6 +11,7 @@ import { STAFF_ROLES, canManageStaff, type StaffRole } from "@/modules/staff-ide
  */
 let actor: StaffUser;
 let locale: "ro" | "en";
+let atEntra = false;
 let tiers: { id: string; nameRo: string; nameEn: string; descriptionRo: string | null; descriptionEn: string | null; glyph: string; hidden: boolean }[];
 
 vi.mock("next-intl/server", async () => {
@@ -30,7 +31,9 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/i18n/navigation", () => ({ getPathname: () => "/admin/staff" }));
 vi.mock("@/db/client", () => ({ getDb: () => ({}) }));
-vi.mock("@/shared/config/env", () => ({ env: { STAFF_AUTH_MODE: "dev-switcher" } }));
+const env = vi.hoisted(() => ({ STAFF_AUTH_MODE: "dev-switcher" }));
+vi.mock("@/shared/config/env", () => ({ env }));
+vi.mock("@/modules/staff-identity/members-sign-in", () => ({ membersSignInByEntra: async () => atEntra }));
 vi.mock("@/modules/staff-identity/session", () => ({ requireStaff: async () => actor }));
 vi.mock("@/modules/staff-identity/service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/modules/staff-identity/service")>()),
@@ -41,7 +44,8 @@ vi.mock("@/modules/content/member-tiers/repository", async (importOriginal) => (
   listAllMemberTiers: async () => tiers,
 }));
 vi.mock("@/modules/membership/repository", () => ({ listRequests: async () => [] }));
-vi.mock("@/modules/staff-identity/zitadel-users", () => ({ isZitadelInviteConfigured: () => false }));
+let key = false;
+vi.mock("@/modules/staff-identity/zitadel-users", () => ({ isZitadelInviteConfigured: () => key }));
 vi.mock("@/modules/diagnostics/invite-key", () => ({
   checkInviteKey: async () => ({ kind: "inapplicable" }),
   hasNoAccount: () => false,
@@ -134,11 +138,11 @@ describe("§817 «Nivel» in «Adaugă o persoană»", () => {
     const { plain } = await render("ADMIN");
     const form = elements(plain.find((element) => element.props["data-testid"] === "staff-invite-form")!, false);
     const gate = form.find((element) => element.type === OnlyForType)!;
-    expect(gate.props).toMatchObject({ type: "MEMBER", selectName: "role", initialType: "CONTRIBUTOR" });
+    expect(gate.props).toMatchObject({ type: "MEMBER", selectName: "role", initialType: "MEMBER" });
     expect(elements(gate.props.children, false).some((element) => element.type === MemberTierSelect)).toBe(true);
     const role = form.find((element) => element.props.name === "role" && element.props.select === true)!;
-    expect(role.props.defaultValue).toBe("CONTRIBUTOR");
-    // «Membru» is a role this reader may give.
+    // The form opens on «Membru», the many, who sign in at Microsoft Entra (§NNN), and a role this reader may give.
+    expect(role.props.defaultValue).toBe("MEMBER");
     expect(elements(role.props.children, false).map((option) => option.props.value)).toContain("MEMBER");
   });
 
@@ -189,5 +193,53 @@ describe("§817 «Nivel» in «Adaugă o persoană»", () => {
     expect(bulk.props.scope).toBe("members");
     const single = plain.find((element) => element.props["data-testid"] === "staff-invite-form")!;
     expect(single.props.scope).toBeUndefined();
+  });
+});
+
+/** The words under a node, as read. */
+const wordsOf = (node: ReactNode): string => (Array.isArray(node) ? node.map(wordsOf).join("") : isValidElement<Props>(node) ? wordsOf(node.props.children) : typeof node === "string" ? node : "");
+
+/**
+ * §NNN — under the role, through what the person signs in (the owner, 2027-01-01: «trebuie să știu dacă e prin zitadel sau prin azure Entra»,
+ * «aș lăsa Entra by default, ca să nu ne lovim de limitarea de la zitadel»): the form opens on «Membru», so on Microsoft Entra.
+ */
+describe("§NNN the sign-in door, under «Rol»", () => {
+  beforeEach(() => {
+    tiers = [];
+    env.STAFF_AUTH_MODE = "provider";
+    return () => {
+      env.STAFF_AUTH_MODE = "dev-switcher";
+      [key, atEntra] = [false, false];
+    };
+  });
+
+  /** Each door line of a form: the roles it is shown for (null: always), which door, and its words. */
+  async function doors(testId: string) {
+    const { plain } = await render("ADMIN");
+    const form = elements(plain.find((element) => element.props["data-testid"] === testId)!, false);
+    const lines = (tree: ReactElement<Props>[]) => tree.filter((element) => element.props["data-testid"] === "staff-door");
+    const gated = form.filter((element) => element.type === OnlyForType).flatMap((gate) => lines(elements(gate.props.children, false)).map((line) => ({ line, roles: [gate.props.type].flat() as StaffRole[] })));
+    return lines(form).map((line) => ({ roles: gated.find((entry) => entry.line === line)?.roles ?? null, door: line.props["data-door"], words: wordsOf(line.props.children) }));
+  }
+
+  it("a member's is Microsoft Entra and every team role's is Zitadel, each shown while its role is chosen", async () => {
+    [key, atEntra] = [true, true];
+    const [member, team, ...rest] = await doors("staff-invite-form");
+    expect(rest).toEqual([]);
+    expect(member).toEqual({ roles: ["MEMBER"], door: "doorEntra", words: "Intră prin Microsoft Entra, cu un cod primit pe email sau cu contul Google, fără parolă nouă." });
+    expect(team).toMatchObject({ roles: ["CONTRIBUTOR", "COPYWRITER", "MODERATOR", "DEV", "ADMIN"], door: "doorZitadel" });
+    expect(team.words).toContain("Zitadel trimite un email");
+    // «Adaugă mai mulți membri» adds members alone.
+    expect((await doors("staff-members-form")).map(({ roles, door }) => [roles, door])).toEqual([[null, "doorEntra"]]);
+  });
+
+  it("without the Zitadel key the team's account is made by hand, and it says so", async () => {
+    atEntra = true;
+    expect((await doors("staff-invite-form")).map(({ door }) => door)).toEqual(["doorEntra", "doorZitadelByHand"]);
+  });
+
+  it("while members still sign in at Zitadel, one line holds for every role", async () => {
+    key = true;
+    for (const form of ["staff-invite-form", "staff-members-form"]) expect((await doors(form)).map(({ roles, door }) => [roles, door]), form).toEqual([[null, "doorZitadel"]]);
   });
 });

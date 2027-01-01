@@ -76,9 +76,13 @@ describe("the training plans (§1162)", () => {
     expect(JSON.stringify(rows)).not.toContain("semimaraton");
   });
 
-  it("only the tick «Antrenor» writes a plan: not a member, not a volunteer, not a Superadministrator", async () => {
+  it("the tick «Antrenor» writes a plan, or an Administrator's rank (§NNN): not a member, not a volunteer", async () => {
+    const own = await createPlan(db, admin, PLAN, NOW);
+    expect(await findPlan(db, own)).toMatchObject({ coachStaffUserId: admin.id });
     const { planId, workoutId } = await runningPlan();
-    for (const actor of [member, admin, { ...otherCoach, permissions: new Set<StaffPermission>() }, { ...member, permissions: new Set<StaffPermission>(["training.coach"]) }]) {
+    // Another coach's stays that coach's, whatever the rank.
+    await expect(setPlanPublished(db, admin, planId, false, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    for (const actor of [member, { ...otherCoach, permissions: new Set<StaffPermission>() }, { ...member, permissions: new Set<StaffPermission>(["training.coach"]) }]) {
       await expect(createPlan(db, actor, PLAN, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
       await expect(createWorkout(db, actor, "library", WORKOUT, { now: NOW })).rejects.toMatchObject({ code: "FORBIDDEN" });
       await expect(setPlanPublished(db, actor, planId, false, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
@@ -113,6 +117,7 @@ describe("the training plans (§1162)", () => {
   it("a press under way when «Antrenor» is taken back changes nothing: the plan stays free, and no new one is made (§1167)", async () => {
     const { planId, workoutId } = await runningPlan();
     await joinPlan(db, member, planId, joining, NOW);
+    await changeStaffRole(db, acting(admin), coach.id, "CONTRIBUTOR");
     await setStaffPermission(db, acting(admin), { targetId: coach.id, permission: "training.coach", on: false, now: NOW });
     // `coach` is what their session answered before the untick: it still holds the permission.
     for (const press of [
@@ -175,6 +180,14 @@ describe("the training plans (§1162)", () => {
     for (const id of [planId, draft]) expect(await findPlan(db, id)).toMatchObject({ coachStaffUserId: null, publishedAt: null });
     expect(await findPlan(db, others)).toMatchObject({ coachStaffUserId: otherCoach.id, publishedAt: NOW });
     expect((await listPlansOfCoach(db, otherCoach.id)).map((plan) => plan.id).sort()).toEqual([planId, draft, others].sort());
+  });
+
+  it("an Administrator keeps their plans without the tick, and leaves them with the rank that stood for it (§NNN)", async () => {
+    const { planId } = await runningPlan();
+    await setStaffPermission(db, acting(admin), { targetId: coach.id, permission: "training.coach", on: false, now: NOW });
+    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: coach.id, publishedAt: NOW });
+    await changeStaffRole(db, acting(admin), coach.id, "MODERATOR");
+    expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: null, publishedAt: null });
   });
 
   it("a hidden plan stays with whoever is in it or wrote in it; out already, they delete what they wrote and it leaves their list (§1167)", async () => {

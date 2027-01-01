@@ -132,7 +132,7 @@ function roleOf(subject: StaffSubject): StaffRole {
  */
 const IMPLIED_FROM: Record<StaffPermission, StaffRole | null> = {
   "shop.manage": "ADMIN",
-  // Nobody's by rank (§1162): a coach reads what members write about their health, which no role alone opens.
+  // Nobody's by rank (§1162): the tick is who really coaches, and «Echipa» shows it. An Administrator opens the coach's side without it (`canCoach`).
   "training.coach": null,
 };
 
@@ -209,10 +209,11 @@ export function canOpenMembersZone(subject: StaffSubject): boolean {
 
 /**
  * **«Antrenor» (§1162)** — writing training plans in the members' zone and reading what the members of one's own plan wrote.
- * By the tick alone: an Administrator without it reads none of it. Which plan is whose is the service's question.
+ * By the tick, and from the Administrator up by rank (§NNN; the owner, 2027-01-01: «administratorul by default vede tot»). Which plan is
+ * whose is the service's question: what the members of a plan write is read by the coach who leads it, never by a rank.
  */
 export function canCoach(subject: StaffSubject): boolean {
-  return hasPermission(subject, "training.coach");
+  return atLeast(roleOf(subject), "ADMIN") || hasPermission(subject, "training.coach");
 }
 
 /**
