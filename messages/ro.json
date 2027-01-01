@@ -17889,6 +17889,12 @@
     "weeksCount": "{count, plural, one {# săptămână} few {# săptămâni} other {# de săptămâni}}",
     "weeks": "Săptămânile planului",
     "week": "Săptămâna {week} din {weeks}",
+    "whole": {
+      "week": "Săptămâna {week}",
+      "views": "Cum vezi planul",
+      "calendar": "Calendar",
+      "weeks": "Pe săptămâni"
+    },
     "weekBefore": "Săptămâna dinainte",
     "weekAfter": "Săptămâna următoare",
     "weekEmpty": "Niciun antrenament în săptămâna asta.",
@@ -17965,6 +17971,9 @@
         "4": "Greu",
         "5": "Foarte greu"
       },
+      "felt": "Cum l-ai simțit: {effort} · {level} din 5",
+      "effortHelp": "Cât de greu ți s-a părut, pe o scară de la 1 (foarte ușor) la 5 (foarte greu). „Potrivit” e la mijloc: nici ușor, nici greu. Îl alegi la „Cum a fost?”.",
+      "tip": "Spui dacă l-ai făcut, câți kilometri, cât de greu a fost și un rând despre el.",
       "note": "Un rând pentru {coach} (opțional)",
       "noteOwn": "Un rând pentru tine (opțional)",
       "save": "Salvează",
@@ -18108,6 +18117,7 @@
       "race": "Următoarea cursă: {race}",
       "empty": "Nimeni în plan încă.",
       "nothing": "N-a scris nimic săptămâna asta.",
+      "felt": "cum l-a simțit: {effort} ({level} din 5)",
       "attention": "O vorbă?",
       "notYours": "Cine e în plan și ce scrie vede doar {coach}.",
       "noCoach": "Planul nu are antrenor. Când îl salvezi sau alegi cine îl vede, devine al tău. Cine e în el intră din nou și își dă acordul pentru tine; până atunci nu vezi ce a scris.",
@@ -18131,6 +18141,18 @@
       "title": "Antrenamentul de la alergarea asta",
       "fromPlan": "Din planul „{plan}”"
     },
+    "by": {
+      "coach": "De la antrenor",
+      "plan": "Din plan",
+      "own": "Pus de mine",
+      "watch": "De pe ceas",
+      "race": "Din cursele mele",
+      "coachNamed": "De la antrenor: {coach}",
+      "coachYou": "De la antrenor: tu",
+      "legend": "Cine l-a pus și cine îl vede",
+      "ownSeen": "vezi doar tu",
+      "coachSeen": "antrenorul vede ce scrii la el"
+    },
     "yourRace": "Cursa ta:",
     "calendar": {
       "steps": "Luna de pe calendar",
@@ -18147,7 +18169,6 @@
       "freeDay": "Nimic pus în ziua asta.",
       "add": "Adaugă",
       "legend": "Ce înseamnă culorile",
-      "byWatch": "de pe ceas",
       "dayBefore": "Ziua dinainte",
       "dayAfter": "Ziua următoare",
       "wanted": "Curse dorite",
@@ -18174,7 +18195,6 @@
     },
     "mine": {
       "title": "Săptămâna mea",
-      "onlyYou": "Ce adaugi tu vezi doar tu.",
       "add": "Adaugă un antrenament",
       "back": "Înapoi la antrenamente",
       "state": "E făcut?",
@@ -18199,6 +18219,7 @@
       "action": "Distribuie",
       "copied": "Copiat. Lipește-l într-un mesaj.",
       "link": "Linkul",
+      "tip": "Trimiți antrenamentul cuiva: pe telefon alegi aplicația, pe calculator îi copiezi linkul.",
       "putIt": "Pune-l și la tine:",
       "plan": "Intră în plan:",
       "forYou": "Un antrenament pentru tine",

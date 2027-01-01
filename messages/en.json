@@ -17889,6 +17889,12 @@
     "weeksCount": "{count, plural, one {# week} other {# weeks}}",
     "weeks": "The plan's weeks",
     "week": "Week {week} of {weeks}",
+    "whole": {
+      "week": "Week {week}",
+      "views": "How you see the plan",
+      "calendar": "Calendar",
+      "weeks": "By week"
+    },
     "weekBefore": "The week before",
     "weekAfter": "The week after",
     "weekEmpty": "No workout this week.",
@@ -17965,6 +17971,9 @@
         "4": "Hard",
         "5": "Very hard"
       },
+      "felt": "How it felt: {effort} · {level} of 5",
+      "effortHelp": "How hard it felt to you, on a scale from 1 (very easy) to 5 (very hard). “Just right” is the middle: neither easy nor hard. You choose it under “How was it?”.",
+      "tip": "Say whether you did it, how many kilometres, how hard it felt and a line about it.",
       "note": "A line for {coach} (optional)",
       "noteOwn": "A line for yourself (optional)",
       "save": "Save",
@@ -18108,6 +18117,7 @@
       "race": "Next race: {race}",
       "empty": "Nobody in the plan yet.",
       "nothing": "Wrote nothing this week.",
+      "felt": "how it felt: {effort} ({level} of 5)",
       "attention": "A word?",
       "notYours": "Who is in the plan, and what they write, only {coach} sees.",
       "noCoach": "This plan has no coach. When you save it or choose who sees it, it becomes yours. Whoever is in it joins again and agrees to you reading; until then you do not see what they wrote.",
@@ -18131,6 +18141,18 @@
       "title": "The workout at this run",
       "fromPlan": "From the plan “{plan}”"
     },
+    "by": {
+      "coach": "From the coach",
+      "plan": "From a plan",
+      "own": "Added by me",
+      "watch": "From the watch",
+      "race": "From my races",
+      "coachNamed": "From the coach: {coach}",
+      "coachYou": "From the coach: you",
+      "legend": "Who added it and who sees it",
+      "ownSeen": "only you see it",
+      "coachSeen": "the coach sees what you write at it"
+    },
     "yourRace": "Your race:",
     "calendar": {
       "steps": "The month on the calendar",
@@ -18147,7 +18169,6 @@
       "freeDay": "Nothing on this day.",
       "add": "Add",
       "legend": "What the colours mean",
-      "byWatch": "from the watch",
       "dayBefore": "The day before",
       "dayAfter": "The next day",
       "wanted": "Races I want to run",
@@ -18174,7 +18195,6 @@
     },
     "mine": {
       "title": "My week",
-      "onlyYou": "What you add here, only you see.",
       "add": "Add a workout",
       "back": "Back to my training",
       "state": "Done yet?",
@@ -18199,6 +18219,7 @@
       "action": "Share",
       "copied": "Copied. Paste it into a message.",
       "link": "The link",
+      "tip": "Send the workout to somebody: on a phone you choose the app, on a computer you copy its link.",
       "putIt": "Put it on your calendar too:",
       "plan": "Join the plan:",
       "forYou": "A workout for you",

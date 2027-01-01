@@ -56,7 +56,7 @@ export default function LogForm({
   const askTime = start?.seconds !== undefined && (!measured || start.seconds !== null);
   return (
     <Box component="details" sx={PILL_FOLD_SX} data-testid="training-log">
-      <Typography component="summary" variant="body2" sx={{ fontWeight: 600 }}>
+      <Typography component="summary" variant="body2" title={t("log.tip")} sx={{ fontWeight: 600 }}>
         <RateReviewIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
         {t(written ? "log.change" : measured ? "log.comment" : "log.title")}
       </Typography>

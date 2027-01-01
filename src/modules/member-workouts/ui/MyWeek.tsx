@@ -13,13 +13,14 @@ import CalendarStepLink from "@/modules/events/ui/CalendarStepLink";
 import { addDays, daysBetween, isDay, mondayOf } from "@/modules/training/domain/week";
 import { surfaceWord } from "@/modules/training/surface-word";
 import KindMark from "@/modules/training/ui/KindMark";
+import PutByMark from "@/modules/training/ui/PutBy";
 import { dayName, weekDates } from "@/modules/training/ui/WeekNav";
 import { distanceWords, doneOfPlanned, type TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
 import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import { softCard } from "@/theme/surfaces";
 import { sumOfDays } from "../domain/week-sum";
-import type { DayEntry } from "../entries";
+import { type DayEntry, putBy } from "../entries";
 import { dayHref, editHref, type TrainingView, viewQuery } from "../views";
 import DayCards, { type CardsWith } from "./DayCards";
 
@@ -69,7 +70,7 @@ function WeekHead({ chosen, today, entries, watch, view, locale, t }: Omit<WeekO
 /** The way to put a workout on a day, where the day has room for the sign alone. */
 function AddOn({ day, view, locale, t }: { day: string; view: TrainingView; locale: Locale; t: TrainingWords }) {
   return (
-    <Link href={getPathname({ locale, href: { pathname: "/members-area/training/own", query: { day, ...viewQuery(view) } } })} prefetch={false} aria-label={t("addOn", { day: dayName(day, locale, "inline") })} data-add="">
+    <Link href={getPathname({ locale, href: { pathname: "/members-area/training/own", query: { day, ...viewQuery(view) } } })} prefetch={false} aria-label={t("addOn", { day: dayName(day, locale, "inline") })} title={t("addOn", { day: dayName(day, locale, "inline") })} data-add="">
       <AddIcon fontSize="small" aria-hidden="true" />
     </Link>
   );
@@ -97,10 +98,27 @@ export function MyWeekDays({ chosen, entries, watch, mayAdd, ...cards }: Pick<We
           </Box>
         );
       })}
+      <PutLegend coached={entries.some((entry) => putBy(entry) === "coach")} mayAdd={mayAdd} t={t} />
+    </Box>
+  );
+}
+
+/** What the two marks mean and who reads each (§NNN), under the week. */
+function PutLegend({ coached, mayAdd, t }: { coached: boolean; mayAdd: boolean; t: TrainingWords }) {
+  if (!coached && !mayAdd) return null;
+  return (
+    <Box component="ul" role="list" aria-label={t("by.legend")} sx={{ listStyle: "none", m: 0, mt: 1.5, p: 0, display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.75, "& > li": { display: "inline-flex", flexWrap: "wrap", alignItems: "center", columnGap: 0.75, fontSize: "0.75rem", color: "text.secondary" } }} data-testid="put-legend">
+      {coached && (
+        <li>
+          <PutByMark by="coach">{t("by.coach")}</PutByMark>
+          {t("by.coachSeen")}
+        </li>
+      )}
       {mayAdd && (
-        <Typography variant="caption" color="text.secondary">
-          {t("mine.onlyYou")}
-        </Typography>
+        <li>
+          <PutByMark by="own">{t("by.own")}</PutByMark>
+          {t("by.ownSeen")}
+        </li>
       )}
     </Box>
   );
@@ -119,7 +137,7 @@ export default function MyWeek({ chosen, today, entries, watch, mayAdd, editing,
       <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0, mt: 1, mx: -1 }}>
         {daysOf(chosen).map((day) => {
           const ofDay = entries.filter((entry) => entry.day === day);
-          const theirs = ofDay.filter(({ from }) => from.by === "own");
+          const pens = ofDay.some(({ from }) => from.by === "own");
           const name = day === today ? t("today", { day: dayName(day, locale, "inline") }) : dayName(day, locale);
           return (
             <Box component="li" key={day} data-testid="my-week-day" sx={ROW_SX} data-chosen={day === chosen || undefined} data-today={day === today || undefined}>
@@ -134,39 +152,40 @@ export default function MyWeek({ chosen, today, entries, watch, mayAdd, editing,
                     {t("calendar.free")}
                   </Box>
                 ) : (
-                  <Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: "grid", gap: 0.75 }}>
+                  <Box component="span" sx={{ flexGrow: 1, minWidth: 0, display: "grid", gridAutoRows: "1fr", gap: 0.75 }}>
                     {ofDay.map((entry) => (
                       <Line key={entry.id} entry={entry} locale={locale} t={t} />
                     ))}
                   </Box>
                 )}
-                {theirs.length === 0 && (ofDay.length > 0 || !mayAdd || day < today) && <ChevronRightIcon aria-hidden="true" sx={{ color: "text.disabled", fontSize: 20 }} />}
+                {!pens && (ofDay.length > 0 || !mayAdd || day < today) && <ChevronRightIcon aria-hidden="true" sx={{ color: "text.disabled", fontSize: 20 }} />}
               </Link>
               {mayAdd && ofDay.length === 0 && day >= today && <AddOn day={day} view="month" locale={locale} t={t} />}
-              {theirs.length > 0 && (
+              {pens && (
                 <Box component="span" sx={PENS_SX}>
-                  {theirs.map((entry) => (
-                    <Link key={entry.id} href={editHref(entry, locale)} prefetch={false} aria-label={`${t("change")}: ${entry.title}`} aria-current={entry.id === editing ? "true" : undefined}>
-                      <EditIcon fontSize="small" aria-hidden="true" />
-                    </Link>
-                  ))}
+                  {ofDay.map((entry) =>
+                    entry.from.by === "own" ? (
+                      <Link key={entry.id} href={editHref(entry, locale)} prefetch={false} aria-label={`${t("change")}: ${entry.title}`} title={t("change")} aria-current={entry.id === editing ? "true" : undefined}>
+                        <EditIcon fontSize="small" aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <span key={entry.id} />
+                    ),
+                  )}
                 </Box>
               )}
             </Box>
           );
         })}
       </Box>
-      {mayAdd && (
-        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
-          {t("mine.onlyYou")}
-        </Typography>
-      )}
+      <PutLegend coached={entries.some((entry) => putBy(entry) === "coach")} mayAdd={mayAdd} t={t} />
     </Card>
   );
 }
 
 function Line({ entry, locale, t }: { entry: DayEntry; locale: Locale; t: TrainingWords }) {
   const over = entry.state === "done" || entry.state === "partly";
+  const by = putBy(entry);
   const surface = entry.from.by === "own" ? entry.from.workout.surface : null;
   const facts = [...(surface ? [surfaceWord(surface, locale)] : []), ...(entry.metres > 0 ? [distanceWords(entry.metres, locale)] : []), ...(entry.state === "ahead" ? [] : [t(`state.${entry.state}`)])].join(" · ");
   return (
@@ -176,11 +195,10 @@ function Line({ entry, locale, t }: { entry: DayEntry; locale: Locale; t: Traini
         <Box component="span" sx={{ ...TWO_LINES_SX, fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, ...(entry.state === "skipped" ? { color: "text.secondary", textDecoration: "line-through" } : {}) }}>
           {entry.title}
         </Box>
-        {facts && (
-          <Box component="span" sx={{ display: "block", fontSize: "0.8125rem", color: "text.secondary" }}>
-            {facts}
-          </Box>
-        )}
+        <Box component="span" sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 0.75, rowGap: 0.25, mt: 0.25, fontSize: "0.8125rem", color: "text.secondary" }}>
+          <PutByMark by={by}>{t(`by.${by}`)}</PutByMark>
+          {facts && <span>{facts}</span>}
+        </Box>
       </Box>
       {over && <CheckCircleIcon aria-hidden="true" color="primary" sx={{ fontSize: 20 }} />}
     </Box>
@@ -204,11 +222,11 @@ const ROW_SX = {
   "& > a[data-add]": { flexGrow: 0, minWidth: 44, justifyContent: "center", color: "primary.main" },
 } as const;
 
-/** A pen for each of the day's own, beside the lines they stand on. */
+/** A pen beside each of the day's own: as many rows as the day has lines, as tall as each other there and here, so a pen never stands at a coach's. */
 const PENS_SX = {
   display: "grid",
-  // Each pen a circle, in the middle of its own workout's row.
-  alignContent: "space-around",
+  gridAutoRows: "1fr",
+  alignItems: "center",
   flexShrink: 0,
   "& > a": { display: "grid", placeItems: "center", minWidth: 44, minHeight: 44, borderRadius: "22px", color: "primary.main", WebkitTapHighlightColor: "transparent" },
   "& > a:hover, & > a[aria-current]": { bgcolor: "action.selected" },

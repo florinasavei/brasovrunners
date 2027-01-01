@@ -62,7 +62,7 @@ async function html(node: ReactNode): Promise<string> {
   const provider = createElement(NextIntlClientProvider, { locale: "ro", messages: ro } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
   const stream = await renderToReadableStream(provider);
   await stream.allReady;
-  return (await new Response(stream).text()).replace(/<!--.*?-->/g, "");
+  return (await new Response(stream).text()).replace(/<!--.*?-->/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
 }
 
 
@@ -251,7 +251,7 @@ describe("the training pages (§1162)", () => {
     expect(await html(await TrainingPage(at()))).not.toContain(planId);
     const byLink = await html(await PlanPage(at({ planId })));
     expect(byLink).toContain('data-testid="training-join"');
-    expect(byLink).toContain("Antrenor: Coach Exemplu · 3 săptămâni · doar cu linkul");
+    expect(byLink).toMatch(/Antrenor: Coach Exemplu · doar cu linkul<[\s\S]*data-testid="plan-head"[\s\S]*3 săptămâni/);
     expect(byLink).not.toContain("genunchiul");
     state.cookie = member.id;
     expect(await html(await TrainingPage(at()))).toContain('data-testid="training-own-plan"');
@@ -407,12 +407,68 @@ describe("the training pages (§1162)", () => {
     await joinPlan(db, member, planId, joining(), now);
     await addRace(db, member, { name: "Crosul Exemplu", raceOn: addDays(monday, 12), place: "", km: "10", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false }, { club: null, noticeDescribes: true, now });
     state.cookie = member.id;
-    expect(await html(await PlanPage(asked({ planId }, { week: "1" })))).not.toContain("Crosul Exemplu");
+    // The plan leads to it and its calendar has it, whatever week is open under them (§NNN); the week, on its own day alone.
+    const first = await html(await PlanPage(asked({ planId }, { week: "1" })));
+    expect(first).toMatch(/data-testid="plan-race"[\s\S]*Crosul Exemplu[\s\S]*data-testid="plan-calendar"[\s\S]*: Crosul Exemplu, 10 km, Cursă"/);
+    expect(first).not.toContain('data-testid="training-race"');
     const second = await html(await PlanPage(asked({ planId }, { week: "2" })));
     expect(second).toContain('data-testid="training-race"');
     expect(second).toContain("Crosul Exemplu · 10 km");
     state.cookie = coach.id;
     expect(await html(await CoachPlanPage(asked({ planId }, { week: "2" })))).not.toContain("Crosul Exemplu");
+  });
+
+  /** A plan's page, whole, for whoever is signed in: by its calendar, or as the tree. */
+  const whole = async (as: string, query: object = {}) => {
+    state.cookie = as;
+    const Page = as === member.id ? PlanPage : CoachPlanPage;
+    return html(await Page(asked({ planId }, query)));
+  };
+  /** The calendar's day by its number, from 0: what its cell holds. */
+  const dayOn = (page: string, day: number) => page.split('data-testid="plan-calendar"')[1].split("</table>")[0].split("<td").slice(1)[day];
+
+  it("a plan whole on a calendar up to its race: a day opens its week, a free one takes a workout from its coach alone (§NNN)", async () => {
+    await approve(true);
+    await createWorkout(db, coach, { planId, day: 19 }, { kind: "race", titleRo: "Crosul Exemplu", titleEn: "Example race", noteRo: "", noteEn: "", steps: "[]", plannedKm: "21,1", plannedMinutes: "" }, { now });
+    const page = await whole(coach.id);
+    expect(page).toMatch(/data-testid="plan-head"[\s\S]*3 săptămâni · 2 antrenamente/);
+    const daysLeft = (new Date(`${addDays(monday, 19)}T12:00:00Z`).getTime() - new Date(`${now.toISOString().slice(0, 10)}T12:00:00Z`).getTime()) / 86_400_000;
+    expect(page).toMatch(new RegExp(`data-testid="plan-race"[\\s\\S]*week=3#day-19"[\\s\\S]*Crosul Exemplu[\\s\\S]*21,1 km · peste ${daysLeft} `));
+    expect(page.split('data-testid="plan-calendar"')[1].split("</table>")[0].match(/<td/g)).toHaveLength(21);
+    expect(dayOn(page, 0)).toMatch(new RegExp(`<a aria-label="[^"]*: Intervale, [^"]* km" href="/ro/zona-membri/antrenor/${planId}\\?week=1#day-0"`));
+    expect(dayOn(page, 19)).toMatch(/aria-label="[^"]*: Crosul Exemplu, 21,1 km, Cursă"/);
+    expect(dayOn(page, 1)).toContain(`/zona-membri/antrenor/antrenament?plan=${planId}&amp;day=1"`);
+    // The week asked for is the one under it; a day asked for by its link stands in it.
+    const third = await whole(coach.id, { week: "3" });
+    expect(third).toContain('id="day-19"');
+    expect(third).not.toContain('id="day-0"');
+
+    // Its member has the same calendar with how each went, and nothing to put on it.
+    await joinPlan(db, member, planId, joining(), now);
+    const before = await whole(member.id);
+    expect(dayOn(before, 1)).not.toContain("<a");
+    await writeLog(db, member, workoutId, { outcome: "done", km: "9", effort: "", note: "" }, now);
+    expect(dayOn(await whole(member.id), 0)).toMatch(/aria-label="[^"]*: Intervale, 9 km, Făcut"/);
+    // The coach's own page tells nobody's: what one of them ran is under «Cine e în plan».
+    expect(dayOn(await whole(coach.id), 0)).not.toContain("Făcut");
+  });
+
+  it("the same plan as a tree: its weeks, in each its workouts, in each the steps; the pens are its coach's (§NNN)", async () => {
+    await approve(true);
+    const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Second", role: "ADMIN" }).returning();
+    await joinPlan(db, member, planId, joining(), now);
+    for (const [who, pens] of [[coach.id, true], [second.id, false], [member.id, false]] as const) {
+      const page = await whole(who, { view: "weeks", week: "1" });
+      expect(page.split('data-testid="plan-views"')[1]).toMatch(/^[\s\S]*?Calendar[\s\S]*?aria-current="page"[\s\S]*?Pe săptămâni/);
+      expect(page).not.toMatch(/data-testid="(?:plan-calendar|coach-day|training-log)"/);
+      const weeks = page.match(/<details[^>]*data-testid="plan-tree-week"[^>]*>/g) ?? [];
+      expect(weeks.map((week) => week.includes('open=""'))).toEqual([true, false, false]);
+      expect(page).toMatch(/data-testid="plan-tree-workout"[\s\S]*Intervale[\s\S]*2 × \(6 × \(400 m \+ 200 m pauză\)\)/);
+      expect(page.includes('aria-label="Schimbă: Intervale"'), who).toBe(pens);
+      expect(page.includes(`antrenament?plan=${planId}&amp;day=1"`), who).toBe(pens);
+    }
+    // What the address may not say is the calendar.
+    for (const view of ["tree", ["weeks", "calendar"]]) expect(await whole(member.id, { view })).toContain('data-testid="plan-calendar"');
   });
 
   it("the workout's form: a day of the plan, or refused past its end; the steps handed to the editor", async () => {

@@ -68,7 +68,7 @@ export default function PlanWeek({
       {days.map((day) => {
         const date = addDays(startsOn, day);
         return (
-          <Box key={day} component="section" id={`day-${day}`}>
+          <Box key={day} component="section" id={`day-${day}`} sx={{ scrollMarginTop: 72 }}>
             <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5, ...(date === today ? { color: "primary.main" } : {}) }}>
               {date === today ? t("today", { day: dayName(date, locale, "inline") }) : dayName(date, locale)}
             </Typography>
