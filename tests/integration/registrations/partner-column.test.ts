@@ -807,7 +807,8 @@ describe("§943 «Contact»: the telephone under the address, on every page of t
     const rows = await listRegistrationsForAdmin(db, { eventId: race.id }, { limit: 10, offset: 0, sort: "name", dir: "asc" }, new Date());
     expect(rows.map((row) => row.id)).toEqual([ana.id]);
     expect(Object.keys(rows[0])).not.toContain("phone");
-    expect(JSON.stringify(rows[0])).not.toContain("0722");
+    // The whole number, as typed or as digits: the row's random ids are hex, and one of them can spell «0722» by chance.
+    expect(JSON.stringify(rows[0])).not.toMatch(/0722 ?123 ?456/);
     expect((rows[0] as unknown as { phoneHeld: boolean }).phoneHeld).toBe(true);
   });
 
