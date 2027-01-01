@@ -91,11 +91,13 @@ test.describe("§524 the members' zone", () => {
     const calendar = page.getByTestId("my-calendar");
     const chosen = calendar.locator('td a[aria-current="true"]');
     await expect(chosen).toHaveAttribute("data-today", "true");
-    await expect(page.getByTestId("my-day").getByRole("heading")).toHaveText(/^Azi · /);
+    // The day's own heading: a workout on it has one of its own, in its card.
+    const day = page.getByTestId("my-day").getByRole("heading", { level: 2 });
+    await expect(day).toHaveText(/^Azi · /);
     await calendar.getByRole("link", { name: "Luna următoare" }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente\?day=\d{4}-\d{2}-01$/);
     await expect(chosen).toHaveText(/^1(?!\d)/);
-    await expect(page.getByTestId("my-day").getByRole("heading")).not.toHaveText(/^Azi · /);
+    await expect(day).not.toHaveText(/^Azi · /);
     await calendar.getByRole("link", { name: "Azi", exact: true }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
     await expect(chosen).toHaveAttribute("data-today", "true");
@@ -112,7 +114,7 @@ test.describe("§524 the members' zone", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     await views.getByRole("link", { name: "Zi", exact: true }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente\?view=day$/);
-    await expect(page.getByTestId("my-day").getByRole("heading").first()).toHaveText(/^Azi · /);
+    await expect(day).toHaveText(/^Azi · /);
     await views.getByRole("link", { name: "Lună", exact: true }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
     // A workout of their own (§1171): written as done, on its day, on the calendar and in «Evidența mea», then deleted — asked first.

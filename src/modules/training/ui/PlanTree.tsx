@@ -85,24 +85,24 @@ function Leaf({ workout, changeHref, startsOn, logs, locale, t }: Pick<Presses, 
   const total = workout.kind === "rest" ? null : totalWords(workout, workoutTotals(steps), locale, t);
   const outcome = logs.get(workout.id)?.outcome;
   const line = (
-    <>
-      <KindMark kind={workout.kind} size={32} />
-      <Box sx={{ minWidth: 0 }}>
-        <Typography component="h4" sx={{ fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, overflowWrap: "anywhere" }}>
-          {title}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {[dayName(addDays(startsOn, workout.day ?? 0), locale), ...(kind === title ? [] : [kind]), ...(total ? [total] : [])].join(" · ")}
-        </Typography>
-        {outcome && <GlyphChip {...LOG_LOOK[outcome]} label={t(`log.${outcome}`)} />}
-      </Box>
-    </>
+    <Box sx={{ minWidth: 0 }}>
+      <Typography component="h4" sx={{ fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, overflowWrap: "anywhere" }}>
+        {title}
+      </Typography>
+      <Typography variant="body2" color="text.secondary">
+        {[dayName(addDays(startsOn, workout.day ?? 0), locale), ...(kind === title ? [] : [kind]), ...(total ? [total] : [])].join(" · ")}
+      </Typography>
+      {outcome && <GlyphChip {...LOG_LOOK[outcome]} label={t(`log.${outcome}`)} />}
+    </Box>
   );
   return (
     <Box component="li" sx={{ display: "flex", alignItems: "flex-start", "&:not(:first-of-type)": { borderTop: 1, borderColor: "divider" } }} data-testid="plan-tree-workout">
       {steps.length > 0 || note ? (
         <Box component="details" sx={{ ...DISCLOSURE_SX, flexGrow: 1, minWidth: 0 }}>
-          <Box component="summary">{line}</Box>
+          <Box component="summary">
+            <KindMark kind={workout.kind} size={32} />
+            {line}
+          </Box>
           <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.25, pb: 1.5, pl: { sm: 7 } }}>
             <WorkoutBand steps={steps} label={t("steps.band")} />
             {note && (
@@ -115,7 +115,10 @@ function Leaf({ workout, changeHref, startsOn, logs, locale, t }: Pick<Presses, 
         </Box>
       ) : (
         // As far in as the lines that open, whose arrow stands before their mark.
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexGrow: 1, minWidth: 0, minHeight: 44, py: 1.25, pl: "calc(0.5em + 8px)" }}>{line}</Box>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexGrow: 1, minWidth: 0, minHeight: 44, py: 1.25, pl: "calc(0.5em + 8px)" }}>
+          <KindMark kind={workout.kind} size={32} />
+          {line}
+        </Box>
       )}
       {changeHref && (
         <Box sx={{ pt: 1 }}>

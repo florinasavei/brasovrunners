@@ -6,7 +6,7 @@ import ro from "../../../messages/ro.json";
 import SubNav from "@/shared/ui/SubNav";
 
 /**
- * BR-REQ-041-01 (§731) — the members' zone's three tabs say a shorter word below `sm`, so the row
+ * BR-REQ-041-01 (§731) — the members' zone's tabs say a shorter word below `sm`, so the row
  * fits 288 px and the current tab is in view; the full word is drawn from `sm` up. Both are in the
  * markup and the other is hidden by CSS, so nothing needs a script.
  */
@@ -29,11 +29,13 @@ describe("SubNav short words (§731)", () => {
 
   it("the catalogue has a short word for every tab, in both languages, and each is not longer than the full one", () => {
     for (const m of [ro, en]) {
-      for (const tab of ["codes", "shop", "runs"] as const) {
+      expect(Object.keys(m.Members.tabsShort).toSorted()).toEqual(Object.keys(m.Members.tabs).toSorted());
+      for (const tab of Object.keys(m.Members.tabs) as (keyof typeof m.Members.tabs)[]) {
         const short = m.Members.tabsShort[tab];
         expect(short.length).toBeGreaterThan(0);
         expect(short.length).toBeLessThanOrEqual(m.Members.tabs[tab].length);
-        expect(short.split(" ")).toHaveLength(1);
+        // One word, but for the club's runs: the owner named that tab in three, looking at it on a phone (§NNN).
+        if (tab !== "runs") expect(short.split(" ")).toHaveLength(1);
       }
     }
   });
