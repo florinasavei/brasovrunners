@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.39-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.40-2027-01-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.39-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.40-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34253,3 +34253,23 @@ Baseline `BR-V6.38-2027-01-01`.
 **Refused.** A second race of ten kilometres for the same morning: the year would count those kilometres twice. A column for the time of a best: the words already hold it, and the form would grow by a box few would fill. Reading the bests from Strava: what comes through a linked account may be shown only to its owner (§1172).
 
 Baseline `BR-V6.39-2027-01-01`.
+
+## 1185. A stopped save keeps what was typed, every date is typed day first, and two quiet corrections to the backoffice's pages (amending §345, §436 and §1136)
+
+**Found on 2026-12-30 and 2026-12-31**, while using the live site, and kept for the next release that had room for them.
+
+**A save the network stopped emptied the form.** The notice of §436 says «Ce ai completat a rămas» and offers «Trimite pe calea simplă», which sends the form as it stands. It stood empty: React puts a form back to its page's values once its action ends, whatever came of it, and only a refusal has values to give back (§315). So the boxes went back to how the page had opened, and the simple way would have sent them so. That one reset is now called off. It is heard on the form itself, because React runs it where its own handlers hear nothing, and a file already chosen stays chosen too.
+
+**Every date is typed day first.** A browser's own date box draws the digits in the browser's order, so 4 January reads «01/04/2027» in an English one (§1174). Four places still had it: the birth date under «Modifică datele», the club's founding day, the two days of «SEO», and the day on «Spune-ne ceva». The first three take the backoffice's picker (§345). The fourth is public, where no date library goes, and takes the registration form's box: the day in words under it, and a refusal under it when it cannot be read. A test keeps the browser's box out of `src`, but for the hidden one behind the calendar button (§793).
+
+**An empty answer took room.** The place an action's answer lands in (`#admin-alert`) stands empty on most visits, and a page's `Stack` gave it a gap of its own: 24 to 32 empty pixels under every backoffice title. It is out of the flow while it holds nothing. Hiding it was refused: a redirect lands on it, and it has to take the focus and be read aloud the moment it speaks.
+
+**«Monitoarele de producție» turned red after every press on «Sarcini».** The two actions of that page expired its path, and with it the calls of the scheduled jobs the page remembers, until the pinger's next one: a quarter of an hour by day, an hour at night. «Costuri» had the same and lost it in §1136. The redirect after the press draws the page from the database either way.
+
+**Words cut on a phone.** Every page of the members' zone and every kind of page of the site was opened at 360 pixels, in both languages, with its folds open, and measured for text whose end is hidden. The public pages had none. In the members' zone four names of boxes lost their end behind a «…»: «Secunde» in the three boxes of a time, «Ritm dorit (min/km)» beside it, «Câți km (opțional)» under «Cum a fost?», whose box was 130 pixels wide at any width, and in the month the kilometres of a race, which shared a seventh of the phone with a cup. The names now stand small over their boxes from the start, where a third more fits, the two boxes of «Cum a fost?» share their row, and the cup waits for a screen with room for it. In «Săptămâna mea» a name longer than its row takes a second line, where it used to be cut at the first. In the backoffice, «Pagini» scrolled 33 pixels sideways once its menu's order was open: the line that list speaks to a screen reader was hidden with `width: 1`, which MUI reads as the whole width. It, and the enlarged picture's title, take the one style the other hidden texts share.
+
+**A proof owed since §493.** The newsletter announces one new event a day, and two runs of the scheduled job that overlap are kept to it by a row they take in turn. The test that runs in one process could only show that a run asks again; one on two connections now shows who waits for whom, and fails on every run without that row.
+
+**Refused.** Shorter names for the boxes: they say what to write, and a name cut by its own box is the box's fault. Sending a stopped save again by itself (§436 stands: it may have gone through). Bounds on the two days of «SEO»: the server already answers only for the days Google keeps.
+
+Baseline `BR-V6.40-2027-01-01`.

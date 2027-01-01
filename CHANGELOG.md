@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.40-2027-01-01
+
+- **A stopped save keeps what you typed** — when the office network blocks a save, the boxes stay filled and «Trimite pe calea simplă» sends exactly that. Every date is typed day first in any browser, the empty gap under the backoffice's titles is gone, «Sarcini» no longer calls the monitors red after a press, and the members' boxes read whole on a phone. §1185.
 ## BR-V6.39-2027-01-01
 
 - **A best run on the way of a longer race** — «PB la 10 km: 48:20» written on a half marathon stands under «Recorduri personale», in the link's words and on its picture with its own time, not the race's; each record says its pace too, and the picture has room for three bests. §1184.

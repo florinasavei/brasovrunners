@@ -554,7 +554,9 @@ test.describe("BR-REQ-070-04 «Spune-ne ceva», the anonymous wizard (§676)", (
       const posted = page.locator('[name="event"]');
       await page.goto(`/ro/contact/spune-ne?tip=cum-a-fost&eveniment=nu-exista-${tag}&data=2026-10-04`);
       await expect(posted).toHaveValue("");
-      await expect(page.locator("#f-date")).toHaveValue("2026-10-04");
+      // Day first whatever the browser speaks (§1185), with the day in words under it.
+      await expect(page.locator("#f-date")).toHaveValue("04.10.2026");
+      await expect(page.locator("#f-date-helper-text")).toContainText("Duminică, 4 octombrie 2026");
       // …and one it publishes in the picker's window is preselected, whichever the database holds — the
       // options read from the server's own HTML, where the native select always is.
       const served = await (await page.request.get("/ro/contact/spune-ne?tip=cum-a-fost")).text();
@@ -569,7 +571,7 @@ test.describe("BR-REQ-070-04 «Spune-ne ceva», the anonymous wizard (§676)", (
       await expect(posted).toHaveCount(1);
       await expect(posted).toHaveValue(offered[0]);
       // The day picked goes into the address (§716), so the link can be shared with it chosen.
-      await page.locator("#f-date").fill("2026-10-05");
+      await page.locator("#f-date").fill("05.10.2026");
       await expect(page).toHaveURL(/[?&]data=2026-10-05(&|$)/);
 
       // An empty message: the browser lets spaces through, the server refuses them, and the form comes

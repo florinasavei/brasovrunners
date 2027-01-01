@@ -6,6 +6,7 @@ import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import Typography from "@mui/material/Typography";
 import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
+import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import type { ImageCrop } from "../domain/schema";
 import { cropGeometry, cropImageSx, cropWindowSx } from "./image-layout";
 import {
@@ -71,7 +72,7 @@ export default function PictureLightboxDialog({
       aria-labelledby={titleId}
       slotProps={{ paper: { sx: { bgcolor: "rgba(0, 0, 0, 0.92)", color: "common.white", backgroundImage: "none" } } }}
     >
-      <Box id={titleId} component="h2" sx={VISUALLY_HIDDEN}>
+      <Box id={titleId} component="h2" sx={SR_ONLY_SX}>
         {title}
       </Box>
       <ZoomLayer onClose={onClose} src={src} srcSet={srcSet} alt={alt} caption={caption} closeLabel={closeLabel} crop={crop} intrinsic={intrinsic} />
@@ -281,15 +282,3 @@ function ZoomLayer({
     </Box>
   );
 }
-
-const VISUALLY_HIDDEN = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  p: 0,
-  m: -1,
-  overflow: "hidden",
-  clip: "rect(0 0 0 0)",
-  whiteSpace: "nowrap",
-  border: 0,
-} as const;

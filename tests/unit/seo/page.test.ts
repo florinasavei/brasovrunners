@@ -1,4 +1,6 @@
+import { type ComponentProps, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import ro from "../../../messages/ro.json";
 import { phoneTables } from "../../helpers/phone-tables";
@@ -83,7 +85,9 @@ vi.mock("@/modules/seo/search-console", async (importOriginal) => ({
 const { default: SeoPage } = await import("@/app/[locale]/admin/seo/page");
 
 async function drawn(search: Record<string, string>): Promise<string> {
-  return renderToStaticMarkup(await SeoPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve(search) }));
+  // The two days' boxes read their own words from the provider, as the backoffice's layout gives them (`DateField`).
+  const props = { locale: "ro", messages: { Admin: { pickers: ro.Admin.pickers } } } as unknown as ComponentProps<typeof NextIntlClientProvider>;
+  return renderToStaticMarkup(createElement(NextIntlClientProvider, props, await SeoPage({ params: Promise.resolve({ locale: "ro" }), searchParams: Promise.resolve(search) })));
 }
 async function html(search: Record<string, string>): Promise<string> {
   return (await drawn(search)).replace(/<style\b[\s\S]*?<\/style>/g, "");

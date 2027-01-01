@@ -4,6 +4,7 @@ import { type AppEnvironment, markSubjectForEnvironment } from "@/infrastructure
 import { feedbackTags, tagSubject } from "@/modules/notifications/domain/subject-tags";
 import { canonicalizeEmail, InvalidEmailError } from "@/modules/participants/domain/canonical-email";
 import { catalogueOf } from "@/i18n/catalogue";
+import { normalizeTypedDate } from "@/shared/forms/pickers/wall-values";
 import { SAFETY_PROGRAMME } from "@/theme/brand";
 import { createTranslator } from "next-intl";
 
@@ -489,12 +490,13 @@ const optionalSlug = z
   .trim()
   .transform((value) => (value === "" ? null : value))
   .pipe(z.string().max(200).regex(SLUG).nullable());
+/** Typed day first, «04.01.2027» (`DayField`, §1185), or `2027-01-04`. */
 const optionalDay = z
   .string()
   .trim()
   .transform((value, context) => {
     if (value === "") return null;
-    const day = readDay(value);
+    const day = readDay(normalizeTypedDate(value));
     if (!day) context.addIssue({ code: "custom", message: "not a day" });
     return day;
   });

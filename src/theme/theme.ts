@@ -211,6 +211,18 @@ export const buildTheme = (options: ThemeOptions) => createTheme({
         },
 
         /**
+         * The place of an action's answer (`#admin-alert`), empty on most visits, is out of the flow while it holds
+         * nothing (§1185): a page's `Stack` gave it a gap of its own, 24 to 32 empty pixels under every backoffice title —
+         * and, where the page starts with it (nothing before it, `:not(* + *)`: Emotion warns of `:first-child` on every page in
+         * development), gave the next one a gap to keep from it.
+         * Not `display: none`: it stays the redirect's target, focusable, and a live region where it is one.
+         * `!important` because the `Stack`'s own margin sits in a later cascade layer (`modularCssLayers`), which
+         * outranks any selector here.
+         */
+        "#admin-alert:empty": { position: "absolute" },
+        "#admin-alert:empty:not(* + *) + *": { marginTop: "0 !important" },
+
+        /**
          * The site's motion, as named keyframes emitted once (`theme/motion.ts` says where
          * each is used and why every one of them sits behind `prefers-reduced-motion`).
          */

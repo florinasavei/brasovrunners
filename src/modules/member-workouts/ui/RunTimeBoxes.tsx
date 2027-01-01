@@ -1,6 +1,5 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { textFieldConstraints } from "@/shared/forms/constraints";
 import RecallField from "@/shared/forms/recall";
 import { RUN_TIME_LIMITS, RUN_TIME_ROW_SX, runTimeNames, runTimeParts } from "../run-time-boxes";
 
@@ -23,7 +22,8 @@ export default function RunTimeBoxes({ name, legend, words, total, scope, second
             size="small"
             label={words[part]}
             defaultValue={parts[part]}
-            {...textFieldConstraints({ type: "number", min: 0, max: RUN_TIME_LIMITS[part], step: 1 }, { inputMode: "numeric" })}
+            type="number"
+            slotProps={{ htmlInput: { inputMode: "numeric", min: 0, max: RUN_TIME_LIMITS[part], step: 1 }, inputLabel: { shrink: true } }}
           />
         ))}
       </Box>

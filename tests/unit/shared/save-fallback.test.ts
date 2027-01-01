@@ -217,7 +217,10 @@ describe("§436 the island offers the simple way and never sends it on its own",
   });
 
   it("the decision offers, never sends: a transport failure draws the notice and returns the state as it was", () => {
-    expect(guarded).toMatch(/if \(!transportFailureOf\(error\) \|\| !form\.current\) throw error;\s*setBlocked\(true\);\s*return previous;/);
+    expect(guarded).toMatch(/if \(!transportFailureOf\(error\) \|\| !form\.current\) throw error;\s*unanswered\.current = true;\s*setBlocked\(true\);\s*return previous;/);
+    // And keeps the boxes (§1185): React's own `reset` at the action's end is called off, once, on the element itself.
+    expect(guarded).toMatch(/if \(unanswered\.current\) event\.preventDefault\(\);\s*unanswered\.current = false;/);
+    expect(guarded).toContain('addEventListener("reset", keep)');
     expect(guarded).not.toContain("replayNatively");
     expect(guarded).not.toContain("describeSubmission");
   });
