@@ -137,7 +137,7 @@ function DayCell({ day, entries, chosen, today, locale, t }: { day: CalendarDay;
 
 const figure = (metres: number, locale: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: metres >= 100_000 ? 0 : 1 }).format(metres / 1000);
 
-/** One thing on a day: the kilometres on a phone — its glyph when it has none — and its name over them from `sm`. */
+/** One thing on a day: the kilometres on a phone — its glyph when it has none — and its name over them from `sm`, where a race's cup has room too. */
 function Pill({ entry, locale }: { entry: DayEntry; locale: string }) {
   const km = entry.metres > 0 ? figure(entry.metres, locale) : null;
   return (
@@ -146,7 +146,11 @@ function Pill({ entry, locale }: { entry: DayEntry; locale: string }) {
         {entry.title}
       </Box>
       <Box component="span" sx={{ display: "flex", alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }, gap: 0.375 }}>
-        {(km === null || entry.kind === "race") && <KindGlyph kind={entry.kind} size={12} />}
+        {(km === null || entry.kind === "race") && (
+          <Box component="span" sx={{ display: { xs: km === null ? "flex" : "none", sm: "flex" } }}>
+            <KindGlyph kind={entry.kind} size={12} />
+          </Box>
+        )}
         {km && (
           <span>
             {km}

@@ -17,6 +17,7 @@ import Typography from "@mui/material/Typography";
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useRecall } from "@/shared/forms/recall";
 import { ACTION_ICONS } from "@/shared/ui/action-icons";
+import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import { type MenuSectionKey, moveMenuEntry, sortByMenuOrder } from "../order";
 
 /** One entry of the menu, as the card shows it. A name, never an element, crosses from the server (§370). */
@@ -195,7 +196,7 @@ function MenuOrderListIsland({ entries, labels, mayEdit }: MenuOrderListProps) {
         })}
       </Stack>
       {/* What the last press did, said once to a screen reader; and a note while the new order is unsaved. */}
-      <Box role="status" aria-live="polite" sx={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>
+      <Box role="status" aria-live="polite" sx={SR_ONLY_SX}>
         {said}
       </Box>
       {mayEdit && changed && (
