@@ -178,7 +178,7 @@ describe("«Setări» in the members' zone (§1191)", () => {
     expect(seen(drawn)[1]).toEqual(["races", "1 din 4 bifate"]);
     expect(drawn).not.toContain("Crosul lui Dan");
     // In two lists, as on «Curse»; who sees the ones run is said once over them, while their page is open to nobody, and not at each.
-    expect(row(drawn, "races")).toMatch(/Curse dorite[\s\S]*Crosul de Aproape[\s\S]*Curse alergate \(2\)[\s\S]*Acum le vezi doar tu, și pe cele bifate: profilul tău nu e deschis altora\.[\s\S]*Crosul de Ieri/);
+    expect(row(drawn, "races")).toMatch(/Curse planificate[\s\S]*Crosul de Aproape[\s\S]*Curse alergate[\s\S]*Acum le vezi doar tu, și pe cele bifate: profilul tău nu e deschis altora\.[\s\S]*Crosul de Ieri/);
     expect(row(drawn, "races")).not.toContain('data-testid="tick-line"');
 
     await tickRaceAction(formOf({ raceId: near, what: "race", on: "on" })).catch(() => {});

@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { ahead } from "./support/dates";
+import { ahead, dmy, todayInBrasov, yearsBefore } from "./support/dates";
 import { hydrated, signIn } from "./support/featured-event";
 import { openFold } from "./support/fold";
 import { expectWholeLabels } from "./support/whole-labels";
@@ -225,10 +225,13 @@ test.describe("§524 the members' zone", () => {
     await page.getByLabel("Kilometri", { exact: true }).fill("21,6");
     await page.getByRole("button", { name: "Salvează cursa" }).click();
     await expect(page.getByTestId("race-outcome")).toHaveText(/Am salvat cursa/);
+    // A race is a line that opens (§1193).
     const card = page.getByTestId("own-race").filter({ hasText: race });
+    const opened = card.locator("details").first();
     await expect(card).toContainText("O vezi doar tu");
-    // «Publică» on the race itself (§1188): the press is the save, the page stays where it is, and the tick is there after a reload.
     await hydrated(page);
+    await openFold(opened);
+    // «Publică» on the race itself (§1188): the press is the save, the page stays where it is, and the tick is there after a reload.
     const shown = card.getByTestId("race-public").getByRole("checkbox");
     await expect(shown).toHaveAccessibleName(new RegExp(`^Publică ?: ${race}$`));
     await shown.scrollIntoViewIfNeeded();
@@ -237,16 +240,27 @@ test.describe("§524 the members' zone", () => {
     // By whom their page is open to just then: the runner's page has a spec of its own, on the same member.
     await expect(card).toContainText(/O văd ceilalți membri|O vede oricine/);
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThanOrEqual(1);
-    // «Calendar comun» holds it then (§1192): its month steps to the race's own, whose day leads to its card.
-    await page.getByTestId("race-views").getByRole("link", { name: /^Calendar comun/ }).click();
+    // «Cine unde merge» holds it then (§1192), closed until it is pressed.
     const common = page.getByTestId("common-race").filter({ hasText: race });
+    await expect(common).toBeHidden();
+    await openFold(page.getByTestId("races-common"));
+    await openFold(common.locator("details").first());
     await expect(common).toContainText("Mergi și tu");
-    await page.goto(`/ro/zona-membri/curse?view=all&month=${raceDay.slice(0, 7)}`);
-    await page.getByTestId("common-month").getByRole("link", { name: new RegExp(race) }).click();
-    await expect(common).toBeInViewport();
+    // A day of the month opens its race and brings it into view, and does again after it was closed by hand (§1193).
+    await page.goto(`/ro/zona-membri/curse?month=${raceDay.slice(0, 7)}`);
+    await hydrated(page);
+    const itsDay = page.getByTestId("races-month").getByRole("link", { name: new RegExp(race) });
+    for (let press = 1; press <= 2; press += 1) {
+      await expect(opened).not.toHaveAttribute("open");
+      await itsDay.click();
+      await expect(opened).toHaveAttribute("open");
+      await expect(shown).toBeInViewport();
+      await opened.locator("summary").first().click();
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     await page.goto("/ro/zona-membri/curse");
     await hydrated(page);
+    await openFold(opened);
     await expect(shown).toBeChecked();
     // With no signal it goes back to what is saved, and says why.
     const noSignalThere = (route: Route) => (route.request().method() === "POST" ? route.abort() : route.continue());
@@ -259,10 +273,10 @@ test.describe("§524 the members' zone", () => {
     await expect(card).toContainText("O vezi doar tu");
     await expect(card.getByTestId("race-public")).not.toHaveAttribute("aria-busy", "true");
     await page.goto("/ro/zona-membri/curse?view=all");
-    await expect(page.locator("#main")).not.toContainText(race);
+    await expect(page.getByTestId("races-common")).not.toContainText(race);
     // «Azi» steps back to this month, whose number for today is read on its blue.
-    await page.getByTestId("common-month").getByRole("link", { name: "Azi", exact: true }).click();
-    await expect(page.getByTestId("common-month").locator("[data-today] > [data-day]")).toHaveCSS("color", /^rgb\(25\d, 25\d, 2\d\d\)$/);
+    await page.getByTestId("races-month").getByRole("link", { name: "Azi", exact: true }).click();
+    await expect(page.getByTestId("races-month").locator("[data-today] > [data-day]")).toHaveCSS("color", /^rgb\(25\d, 25\d, 2\d\d\)$/);
     // Its day in the month has its cup, whole in a seventh of the phone (§1185), and it stands under the month too (§1188).
     await page.goto(`/ro/zona-membri/antrenamente?day=${raceDay}`);
     const onItsDay = chosen.locator('[data-state="race"]');
@@ -271,6 +285,7 @@ test.describe("§524 the members' zone", () => {
     if (test.info().project.name !== "desktop") expect(await onItsDay.evaluateAll((all) => all.map((one) => one.scrollWidth - one.clientWidth).filter((over) => over > 0))).toEqual([]);
     await expect(page.getByTestId("my-wanted")).toContainText(race);
     await page.goto("/ro/zona-membri/curse");
+    await openFold(opened);
     await card.getByRole("link", { name: `Schimbă ${race}` }).click();
     await page.getByRole("button", { name: "Șterge cursa" }).click();
     await expect(page.getByTestId("race-outcome")).toHaveText(/Am șters cursa/);
@@ -287,6 +302,62 @@ test.describe("§524 the members' zone", () => {
     await page.goto("/ro/admin");
     await expect(page).toHaveURL(/\/ro\/zona-membri$/);
   });
+});
+
+/**
+ * §1193 — the editions of a race (the owner: «când definesc o cursă să pot alege din anii precedenți, ca să pot seta "ediții"»).
+ */
+test("§1193 a race run again is filled in from its last year, and the two stand side by side", async ({ page }) => {
+  // Two runs write as the same member at once, so each has a race of its own.
+  const race = `Crosul reluat ${test.info().project.name}-${Date.now().toString(36)}`;
+  const last = yearsBefore(todayInBrasov(), 1);
+  await page.goto("/ro/autentificare?to=members");
+  await page.getByRole("button", { name: /Dev Member/ }).click();
+  await expect(page).toHaveURL(/\/ro\/zona-membri$/, { timeout: 30_000 });
+  const form = page.getByTestId("race-form");
+  const save = async () => {
+    await form.getByRole("button", { name: "Salvează cursa" }).click();
+    await expect(page.getByTestId("race-outcome")).toHaveText(/Am salvat cursa/);
+  };
+  await page.goto("/ro/zona-membri/curse?past=1");
+  await hydrated(page);
+  await form.getByLabel("Numele cursei").fill(`${race} ${last.slice(0, 4)}`);
+  await form.getByLabel("Ziua").fill(dmy(last));
+  await form.getByLabel("Kilometri", { exact: true }).fill("10");
+  for (const [box, value] of [["Minute", "50"], ["Secunde", "10"]]) await form.getByTestId("race-result").getByLabel(box, { exact: true }).fill(value);
+  await save();
+
+  await page.goto("/ro/zona-membri/curse?new=1");
+  await page.getByLabel("Ai mai alergat-o?").selectOption({ label: `${race} · ${last.slice(0, 4)}` });
+  await page.getByRole("button", { name: "Completează" }).click();
+  await expect(page.getByTestId("race-last-time")).toContainText("50:10");
+  await expect(form.getByLabel("Numele cursei")).toHaveValue(race);
+  await expect(form.getByLabel("Kilometri", { exact: true })).toHaveValue("10");
+  await expect(form.getByLabel("Ziua")).toHaveValue("");
+  await hydrated(page);
+  await form.getByLabel("Ziua").fill(dmy(ahead("2028-05-02")));
+  await form.getByTestId("race-wanted").getByLabel("Minute", { exact: true }).fill("47");
+  await save();
+
+  const own = page.getByTestId("own-race").filter({ hasText: race });
+  await expect(own.first()).toContainText("50:10. Obiectiv: cu 3:10 mai repede.");
+  await openFold(page.getByTestId("races-editions"));
+  const editions = page.getByTestId("race-editions").filter({ hasText: race });
+  await expect(editions.getByRole("row")).toHaveCount(3);
+  await expect(editions.getByRole("row").nth(1)).toContainText(/47:00[\s\S]*−3:10/);
+  await expect(editions.getByRole("row").nth(2)).toContainText("50:10");
+  // Whole on the narrowest phone: a card cuts what does not fit in it.
+  expect(await editions.evaluate((card) => card.scrollWidth - card.clientWidth)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+
+  for (const left of [1, 0]) {
+    if (left === 0) await openFold(page.getByTestId("races-past"));
+    await openFold(own.first().locator("details").first());
+    await own.first().getByRole("link", { name: /^Schimbă / }).click();
+    await page.getByRole("button", { name: "Șterge cursa" }).click();
+    await expect(page.getByTestId("race-outcome")).toHaveText(/Am șters cursa/);
+    await expect(own).toHaveCount(left);
+  }
 });
 
 /**

@@ -9,7 +9,7 @@ import type { RaceWords } from "../words";
 export type Readers = MemberProfile["shownTo"];
 
 /** Who sees one of theirs once it is ticked: whoever their page is open to, and of a race ahead the zone's people too, page or none. */
-function seenBy(readers: Readers, ahead: boolean) {
+export function seenBy(readers: Readers, ahead: boolean) {
   if (readers === "anyone") return "sees.anyone" as const;
   if (ahead) return "sees.members" as const;
   return readers === "members" ? ("sees.membersOnPage" as const) : ("sees.closed" as const);

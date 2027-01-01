@@ -95,6 +95,12 @@ export const PILL_FOLD_SX = {
   "&[open] > summary": { mb: 1 },
 } as const;
 
+/** A summary laid out by its own fold (`SectionFold`, a race's row): no marker and no arrow before its words; its caret stands at its end. */
+export const BARE_SUMMARY_SX = { cursor: "pointer", listStyle: "none", boxSizing: "border-box", "&::-webkit-details-marker": { display: "none" }, "&::marker": { content: '""' }, "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 } } as const;
+
+/** The caret that turns when the `<details>` whose summary it stands in opens — CSS alone, no script. */
+export const FOLD_CARET_SX = { color: "text.secondary", transition: "transform 120ms ease", flexShrink: 0, "[open] > summary &": { transform: "rotate(180deg)" } } as const;
+
 /** The same, addressed from the `<details>`: spread into a `Box component="details"`'s `sx`. */
 export const DISCLOSURE_SX = { "& > summary": DISCLOSURE_SUMMARY_SX, ...DISCLOSURE_OPEN_ARROW } as const;
 

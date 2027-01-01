@@ -29,6 +29,8 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   // The wanted time has the same three boxes (§1180), in the part above.
   const went = form.getByTestId("race-result");
   for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await went.getByLabel(box, { exact: true }).fill(value);
+  // What is not asked in sight is in a fold that says what it holds (§1193).
+  await openFold(form.getByTestId("race-more"));
   await form.getByLabel("Elevație (m)").fill("412");
   await form.getByLabel("Ritm (min/km)").fill("5:20");
   await form.getByLabel("Record personal").fill(best);
@@ -37,6 +39,7 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   const photo = await sharp({ create: { width: 1080, height: 1350, channels: 3, background: "#2255ee" } }).jpeg().toBuffer();
   await form.getByTestId("race-picture").locator('input[type="file"]').setInputFiles({ name: "IMG_0042.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(form.getByTestId("race-picture")).toContainText("Poza e încărcată", { timeout: 20_000 });
+  await openFold(form.getByTestId("race-who-sees"));
   await form.getByLabel("Publică").check();
   await noSidewaysScroll(page);
   await form.getByRole("button", { name: "Salvează cursa" }).click();
@@ -45,6 +48,7 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   // The page is made by the first choice; a second run of this spec finds it made and changes it, so both ways are one helper.
   const choose = async (where: string, audience: RegExp, says: string) => {
     const box = page.getByTestId(where);
+    if (where === "races-profile") await openFold(box);
     const change = box.locator("details").filter({ hasText: "Schimbă cine îl vede" });
     if ((await change.count()) > 0) await openFold(change);
     await box.getByLabel(audience).check();

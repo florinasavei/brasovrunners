@@ -4658,7 +4658,7 @@
         "stravaLink": "Privacy notice only: the section name “Your Strava runs”, in quotes. With it in the notice in force, members can link their Strava account; without it the button is not there.",
         "garminLink": "Privacy notice only: the section name “Your Garmin watch”, in quotes. With it in the notice in force, members can link their watch; without it the button is not there.",
         "runnerProfile": "Privacy notice only: the name “My runner profile”, in quotes. With it in the notice in force, members can add results, pictures and Strava links to their races and make themselves a profile.",
-        "wantedRaces": "Privacy notice only: the name “Races I want to run”, in quotes. With it in the notice in force, ticked races are on the profile before they are run too; without it, only after.",
+        "wantedRaces": "Privacy notice only: the name “Planned races”, in quotes. With it in the notice in force, ticked races are on the profile before they are run too; without it, only after.",
         "membershipRequests": "Privacy notice only: the title of the page “I want to be a member”, in quotes. With it in the notice in force, anyone may ask to become a member and each member sees their level; without it, neither.",
         "volunteers": "Privacy notice only: the form's name “I want to volunteer”, in quotes. With it in the notice in force, an event that takes volunteers shows its form and keeps the offers",
         "volunteerAgreement": "Privacy notice only: the title “Volunteer agreement”, in quotes. Without it in the notice in force, the volunteers' form, the agreement's link and “Signed on paper” are off",
@@ -17683,12 +17683,30 @@
   },
   "Races": {
     "title": "Races",
-    "mine": "Races I want to run",
-    "empty": "You have not added any race you want to run.",
+    "mine": "Planned races",
+    "empty": "You have no planned race yet.",
     "add": "Add a race",
+    "addHelp": "Write the name and the day; the rest, if you like.",
     "changing": "Change: {race}",
     "joining": "I'm going too: {race}",
-    "past": "Races I have run ({count})",
+    "again": "New edition: {race}",
+    "lastTime": "Last time: {day}, {time}. Write the new edition's day.",
+    "lastDay": "Last time: {day}. Write the new edition's day.",
+    "past": "Races I have run",
+    "next": "Next: {when}",
+    "filter": "Filter and sort",
+    "editions": "Editions",
+    "earlier": {
+      "label": "Have you run it before?",
+      "none": "No, it's the first time",
+      "fill": "Fill in",
+      "help": "Choose the race from an earlier year: its name, place and kilometres are filled in. Editions are matched by name."
+    },
+    "ofTheDay": {
+      "title": "From the day of the race",
+      "none": "None of your latest Strava runs is from the day of the race.",
+      "note": "Only you see them, and they do not go into the boxes. You write the official time."
+    },
     "goToo": "I'm going too",
     "goTooNamed": "I'm going too, to {race}",
     "change": "Change",
@@ -17738,10 +17756,8 @@
       "pictureTooMany": "You have too many unsaved pictures. Save the races you put them on.",
       "pictureHelp": "Add only pictures you have the right to show.",
       "shownAny": "Public",
-      "shownAnyHelp": "While it is ahead, it is in the “Shared calendar”, with your name, for members. It is on your profile too, before and after, seen by whoever you choose. With no tick, only you see it.",
+      "shownAnyHelp": "While it is ahead, it is under “Who is going where”, with your name, for members. It is on your profile too, before and after, seen by whoever you choose. With no tick, only you see it.",
       "unsent": "Could not send: there seems to be no signal. What you wrote is still here; press again.",
-      "partRace": "The race",
-      "partRaceHelp": "Only the name and the day are required.",
       "partGoal": "What I want",
       "partGoalHelp": "Write the time or the pace; the other comes from the kilometres.",
       "partSeen": "Who sees it",
@@ -17750,7 +17766,9 @@
       "goalPace": "Goal pace (min/km)",
       "goalIs": "That is {time} over the whole race ({km}), at {pace}.",
       "goalNeedsKm": "Write the race's kilometres too, so the time can be worked out.",
-      "paceShape": "Minutes and seconds per kilometre, for example 5:20"
+      "paceShape": "Minutes and seconds per kilometre, for example 5:20",
+      "partMore": "Place, elevation, kind",
+      "seenYou": "only you"
     },
     "outcome": {
       "saved": "The race is saved.",
@@ -17805,18 +17823,17 @@
       "anyone": "Anyone can see it, on your profile.",
       "closed": "Only you see it for now: your profile is not open to others."
     },
-    "views": {
-      "label": "Which races are shown",
-      "mine": "My races",
-      "all": "Shared calendar"
+    "month": {
+      "count": "{count, plural, one {# race} other {# races}}",
+      "none": "No races this month",
+      "yours": "Yours",
+      "others": "The others"
     },
     "common": {
-      "intro": "The club's races and those members ticked “Public”. Only members see them.",
+      "title": "Who is going where",
+      "intro": "The club's races and the public ones of its members.",
       "empty": "No races yet. Add one and tick “Public”: it appears here for every member.",
-      "count": "{count, plural, one {# race} other {# races}}",
-      "noneInMonth": "No races this month",
       "you": "You are going too",
-      "rest": "The others",
       "club": "The club's race",
       "nobody": "Nobody has said they are going yet.",
       "unseen": "The others do not see that you are going: you have not ticked “Public”.",
@@ -17825,7 +17842,7 @@
   },
   "RunnerProfile": {
     "title": "My runner profile",
-    "intro": "The races you tick, run and wanted, with times, pictures and links, on a page with your name.",
+    "intro": "The races you tick, run and planned, with times, pictures and links, on a page with your name.",
     "whoSees": "Who sees it",
     "audience": {
       "anyone": "Public: anyone with the link",
@@ -17861,6 +17878,19 @@
     "before": "In {year}: {time}",
     "beforeFaster": "In {year}: {time}. Now {by} faster.",
     "beforeSlower": "In {year}: {time}. Now {by} slower.",
+    "beforeWanted": "In {year}: {time}. Goal: {by} faster.",
+    "editions": {
+      "title": "Editions",
+      "intro": "The same race, year after year.",
+      "of": "The editions of {race}",
+      "edition": "Edition",
+      "difference": "Difference",
+      "wanted": "Goal time",
+      "best": "Best time here",
+      "faster": "{by} faster than in {year}",
+      "slower": "{by} slower than in {year}",
+      "same": "the same time as in {year}"
+    },
     "time": "Time",
     "racePage": "The race's page",
     "racePageNamed": "The page of {race}",
@@ -18220,7 +18250,7 @@
       "legend": "What the colours mean",
       "dayBefore": "The day before",
       "dayAfter": "The next day",
-      "wanted": "Races I want to run",
+      "wanted": "Planned races",
       "inDays": "in {count, plural, one {# day} other {# days}}",
       "moreWanted": "{count, plural, one {# more race} other {# more races}}"
     },
@@ -18295,7 +18325,7 @@
       "waiting": "Asking Strava…",
       "offer": "Link your Strava account and see your latest runs under “Training”. Only you see them.",
       "reads": "What we take: the day, the name, the distance, the time, the watch you ran with and who sees it on Strava.",
-      "how": "How: we ask Strava for them when you open “Training”. We do not keep them, and they do not count in “My record”.",
+      "how": "How: we ask Strava for them when you open “Training” or a race you have run. We do not keep them, and they do not count in “My record”.",
       "ends": "Changed your mind? Press “Unlink the account”, right here: we delete the link on the spot and tell you so.",
       "ask": "Questions? Write to us.",
       "link": "Link my Strava account",

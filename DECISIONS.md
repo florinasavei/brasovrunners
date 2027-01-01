@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.45-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.46-2027-01-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.45-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.46-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34417,3 +34417,27 @@ Today's number was grey on its blue circle on a day with nothing on it, here and
 In the site's menu «Alergări» wears the runner, not a second calendar.
 
 Baseline `BR-V6.45-2027-01-01`.
+
+## 1193. «Curse» is one month with parts that fold under it, a race a line that opens; and a race run again is an edition, which says how far it is from the year before
+
+**The owner, 2027-01-01:** «pe pagina asta de curse vreau mai multe secțiuni colapsabile și un calendar… nu înțeleg nimic din pagina asta»; «vreau să am serii la curse, gen când definesc o cursă să pot alege din anii precedenți, ca să pot seta "ediții" și să văd cu cât m-am îmbunătățit»; «ar trebui să pot importa din Strava»; «în loc de "curse dorite" zi "curse planificate"».
+
+**The page.** «Curse» had grown by a part at a time, each drawn open and each with a look of its own, and two views held the same races twice. It is one page now:
+
+- **The month is first**, at every width and with nothing to press for it: whoever's races they are, one's own filled and the others' public ones in outline (§1192). A day leads to its race, whose line opens. From a laptop's width the month stays at the left while the parts are read beside it.
+- **Under it, parts that fold**, all drawn alike — a picture, a name, how many, one line of what it holds: «Adaugă o cursă», «Curse planificate», the one that is open, «Curse alergate», «Ediții», «Cine unde merge» (what was the view «Calendar comun»), «Profilul meu de alergător». An address opens its part: a filter keeps its list open, a form that came back with something to mend is read at once.
+- **A race is one line:** its day, its name, in how many days or how long it is, whether others see it, and at its right the time wanted or run, with the pace. The goal and its passing times, the last year's time, its links, its ticks and «Schimbă» are inside, a press away. Nothing that was on the page is gone.
+- **The races ahead are «Curse planificate»** / “Planned races”, where they were «Curse dorite» / “Races I want to run”: here, under the month of «Antrenamente», on «Setări» and on the runner's page. The privacy notice quotes that heading by its marker (`{{wantedRaces}}`, §1183), so the one in force says the new name too, and not a word of its own changed.
+- **The form asks for three things in sight** — the name, the day, the kilometres — and folds the rest in four parts, a closed one saying what is written in it; «Ce vreau» is open before the race, «Cum a fost» after it.
+
+**The editions.** The editions of a race are the races a member wrote under one name, in different years. What a name changes from a year to the next is not of it: the year, and which edition it is («ediția a 5-a», «a V-a ediție», «5th edition»). The line that already set a race beside its last year (§1178) reads names the same way.
+
+- **«Ai mai alergat-o?»** stands above a race's boxes: each race of theirs once, as it was the last time. Chosen, it fills in the name, the place, the length, the climb, the kind and the page, says when it was run last and in what time, and waits for the day. It saves nothing by itself. Of a race being changed it keeps the day and what was written of it; where the two are known for one race already, and at a race of the club's, it is not asked.
+- **«Ediții»**, a part of «Curse» and a section of the runner's page: a line for each year, the latest first, with the day, the length, the time, the pace, and how far it is from the last edition that has a time. A race still ahead stands there with the time its runner wants. The best of them wears a cup, where all are over about the same distance.
+- **In the race's own line**, and on the runner's page: «În 2026: 48:30. Obiectiv: cu 1:30 mai repede.» A goal slower than the last time is not commented on.
+- **The runner's page reads what is ticked and nothing else:** an edition kept to oneself is neither shown nor counted with, and a goal is shown by its own tick.
+- **«Din ziua cursei»**, at the head of «Cum a fost» of a race whose day has come: the run their watch sent and the one Strava has of that day, the nearest to the race's length, with the way to each. For its runner alone.
+
+**Refused:** a page of its own for each part, for the races of one runner are a screen or two and the month is read beside them; every part closed at first, for what is ahead is what the page is opened for; a column that ties a race to the one before, for the name ties them and a race mistyped is mended by its name; filling the boxes from Strava, or a press that stores the link, for Strava's agreement lets a run be shown to its own runner and kept nowhere, while a race may be read by others — and the official time is the one on the results' list, not the watch's; reading Strava once more for a race older than the sixty runs it gives, which the privacy notice in force does not speak of.
+
+Baseline `BR-V6.46-2027-01-01`.

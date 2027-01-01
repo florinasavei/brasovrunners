@@ -3,7 +3,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
-import { BOXED_DISCLOSURE_SX, FOLD_GLYPH_INLINE_SX } from "./disclosure";
+import { BOXED_DISCLOSURE_SX, FOLD_CARET_SX, FOLD_GLYPH_INLINE_SX } from "./disclosure";
 import { HEADING_SX } from "./heading-scale";
 import { PANEL_GLYPHS, type PanelGlyphName } from "./panel-glyphs";
 import QuietHelp from "./QuietHelp";
@@ -52,14 +52,6 @@ const HELP_SUMMARY_SX = {
   listStyle: "none",
   "&::-webkit-details-marker": { display: "none" },
   "&::marker": { display: "none" },
-} as const;
-
-/** The caret that turns when the `<details>` it sits inside opens — CSS alone, no script. */
-const HELP_CARET_SX = {
-  color: "text.secondary",
-  transition: "transform 120ms ease",
-  flexShrink: 0,
-  "[open] > summary &": { transform: "rotate(180deg)" },
 } as const;
 
 type CommonProps = {
@@ -233,7 +225,7 @@ export default function Panel({
       <Box component="details" id={id} data-testid={testId} open={opensByItself(openWhen) || undefined}>
         <Box component="summary" sx={HELP_SUMMARY_SX}>
           {legendIcon === "info" && <InfoOutlinedIcon aria-hidden fontSize="small" sx={{ color: "text.secondary", flexShrink: 0 }} />}
-          <ExpandMoreIcon aria-hidden fontSize="small" sx={HELP_CARET_SX} />
+          <ExpandMoreIcon aria-hidden fontSize="small" sx={FOLD_CARET_SX} />
           <Typography component="span" variant="body2" color="text.secondary">
             {title}
             {aside ? <Box component="span" sx={{ ml: 0.5 }}>{aside}</Box> : null}

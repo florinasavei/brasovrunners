@@ -389,7 +389,7 @@ describe("a member's own page (§1176)", () => {
     expect(english).not.toMatch(/Elevație|Ritm|Pagina cursei/);
   });
 
-  it("the ticked races still ahead stand under «Curse dorite», the nearest first and in figures, with what is wanted of one only by its own tick (§1183)", async () => {
+  it("the ticked races still ahead stand under «Curse planificate», the nearest first and in figures, with what is wanted of one only by its own tick (§1183)", async () => {
     await approve(true);
     const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
     await addRace(db, ana, typed({ name: "Cursa Departe", raceOn: inDays(60), km: "10", place: "", goalTime: "0:45", link: "https://example.test/departe" }), own);
@@ -405,7 +405,7 @@ describe("a member's own page (§1176)", () => {
     const wantedNames = (drawn: string) => [...wantedOf(drawn).matchAll(/<h3[^>]*>([^<]*)</g)].map(([, name]) => name);
     const drawn = await page(address);
     expect(wantedNames(drawn)).toEqual(["Cursa Aproape", "Cursa Departe"]);
-    for (const words of ["Curse dorite", "21,1 km", "43 m", "4:44/km", "1:40:00", "șosea, pe echipe", "Poiana Exemplu", " · 10 km", 'href="https://example.test/departe"']) expect(wantedOf(drawn)).toContain(words);
+    for (const words of ["Curse planificate", "21,1 km", "43 m", "4:44/km", "1:40:00", "șosea, pe echipe", "Poiana Exemplu", " · 10 km", 'href="https://example.test/departe"']) expect(wantedOf(drawn)).toContain(words);
     expect(drawn).not.toMatch(/45:00|4:30\/km|Tainuita|Cursa lui Dan|Crosul anulat|ana@example\.test/);
     // Nothing run yet is no empty page, and the pen is its owner's alone.
     expect(drawn).not.toMatch(/profile-portfolio|profile-empty|Schimbă Cursa Aproape/);
@@ -425,7 +425,33 @@ describe("a member's own page (§1176)", () => {
     expect(wantedNames(run)).toEqual(["Cursa Departe"]);
     expect(named(run)).toEqual(["Cursa Aproape"]);
     state.language = "en";
-    expect(wantedOf(await page(address))).toContain("Races I want to run");
+    expect(wantedOf(await page(address))).toContain("Planned races");
+  });
+
+  it("a race they were at in more years than one is read year beside year under «Ediții», of what the page shows alone (§1193)", async () => {
+    await approve(true);
+    const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
+    const add = (name: string, raceOn: string, over: object = {}) => addRace(db, ana, typed({ name, raceOn, km: "10", ...over }), own);
+    await add("Crosul Exemplu", inDays(-430), { resultTime: "50:10" });
+    const last = await add("Crosul Exemplu, ediția a 9-a", inDays(-60), { resultTime: "48:30", shown: false });
+    const next = await add("Crosul Exemplu", inDays(310), { goalTime: "0:47" });
+    as(null);
+    const editions = (drawn: string) => /<section[^>]*data-testid="profile-editions"[\s\S]*?<\/section>/.exec(drawn)?.[0] ?? "";
+    const before = (drawn: string) => /data-testid="profile-wanted-before"[^>]*>([^<]*)</.exec(drawn)?.[1] ?? null;
+    const [first, then] = [inDays(-430).slice(0, 4), inDays(-60).slice(0, 4)];
+    const drawn = await page(address);
+    // The one kept to themselves is neither told nor counted with, and a goal without its own tick is not either.
+    expect(editions(drawn)).toMatch(/50:10/);
+    expect(drawn).not.toMatch(/48:30|47:00|Timp dorit/);
+    expect(before(drawn)).toBe(`În ${first}: 50:10`);
+
+    await saveRace(db, ana, last, typed({ name: "Crosul Exemplu, ediția a 9-a", raceOn: inDays(-60), km: "10", resultTime: "48:30" }), own);
+    await saveRace(db, ana, next, typed({ name: "Crosul Exemplu", raceOn: inDays(310), km: "10", goalTime: "0:47", goalShown: true }), own);
+    const whole = await page(address);
+    for (const words of ["Ediții", "47:00", "−1:30", "48:30", "−1:40", "50:10", `cu 1:40 mai repede decât în ${first}`]) expect(editions(whole), words).toContain(words);
+    expect(before(whole)).toBe(`În ${then}: 48:30. Obiectiv: cu 1:30 mai repede.`);
+    state.language = "en";
+    expect(editions(await page(address))).toContain(`1:40 faster than in ${first}`);
   });
 
   it("a notice that does not describe it: no page for anybody, no boxes, no picture — and what was shown can still be hidden", async () => {
