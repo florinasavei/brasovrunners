@@ -42,10 +42,10 @@ const WHOLE_ROW = { gridColumn: "1 / -1" } as const;
 
 /**
  * A race's boxes (§1162), in named parts (§1180; the owner: «la cursă și km, și elevație, și pace dorit, și timp dorit… și secțiuni»): the
- * race — its name, its day and its kilometres in sight (§NNN) —, what its runner wants of it, how it went, who sees it. Each part is a fold whose
+ * race — its name, its day and its kilometres in sight (§1193) —, what its runner wants of it, how it went, who sees it. Each part is a fold whose
  * closed line says what it holds: open are «Ce vreau» before the race and «Cum a fost» after it (`ran`). No script is needed but for the picture: the browser asks for the shape of each box, the service decides, and a refusal gives
  * back what was typed. A race of the club's is the event's: no boxes for its name, day, place or length. Both ticks start empty (the
- * owner: «dacă vrea»). `told` is what their watch and Strava have of the race's day, read beside the boxes of «Cum a fost» (§NNN).
+ * owner: «dacă vrea»). `told` is what their watch and Strava have of the race's day, read beside the boxes of «Cum a fost» (§1193).
  */
 export default async function RaceForm({ start, raceId, eventId, metres, ran, result, told, locale, t }: { start: RaceStart | null; raceId?: string; eventId?: string | null; /** A club race's length, whose box is not asked. */ metres: number | null; ran: boolean; result: RaceResultBoxes | null; told?: ReactNode; locale: Locale; t: RaceWords }) {
   const km = start?.metres ? new Intl.NumberFormat(locale, { maximumFractionDigits: 3, useGrouping: false }).format(start.metres / 1000) : "";

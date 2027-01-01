@@ -61,7 +61,7 @@ describe("a runner's history (§1178)", () => {
     expect(lastTimeAt([at("Crosul Exemplu", "2026-12-19", 1300, 5000), at("Crosul Exemplu", "2026-11-14", 1400, 5000)], at("Crosul Exemplu", "2026-12-19", 1300, 5000))).toBeNull();
   });
 
-  it("a race's name is the one it has every year: neither the year nor which edition it is (§NNN)", () => {
+  it("a race's name is the one it has every year: neither the year nor which edition it is (§1193)", () => {
     for (const typed of ["Semimaraton Exemplu", " Semimaraton  Exemplu 2026", "2026 – Semimaraton Exemplu", "Semimaraton Exemplu, ediția a 5-a", "Semimaraton Exemplu (ediţia a V-a, 2026)", "Semimaraton Exemplu - a 5-a ediție", "Semimaraton Exemplu: 5th edition", "Semimaraton Exemplu, edition 5"]) expect(withoutEdition(typed), typed).toBe("Semimaraton Exemplu");
     // A length, a day, a cup's own number and a season are of the name; and so is a year, where it is all there is.
     for (const typed of ["Exemplu 10 km", "Crosul 1 Decembrie", "Cupa Exemplu V", "Exemplu 2026x", "Ediția de iarnă", "2027"]) expect(withoutEdition(typed), typed).toBe(typed);
@@ -70,7 +70,7 @@ describe("a runner's history (§1178)", () => {
     expect([on("Crosul Exemplu", "2026-05-01"), on("Crosul de Iarnă", "2025-10-05")].map((other) => isEditionOf(on("Crosul Exemplu", "2026-10-04"), other))).toEqual([false, false]);
   });
 
-  it("each race once, as it was the last time, for the next edition to be told from (§NNN)", () => {
+  it("each race once, as it was the last time, for the next edition to be told from (§1193)", () => {
     const on = (id: string, name: string, raceOn: string) => ({ id, name, raceOn });
     expect(eachRaceOnce([on("1", "Crosul Exemplu 2026", "2026-10-04"), on("2", "Șaua Exemplu", "2024-05-01"), on("3", "Crosul Exemplu 2025", "2025-10-05"), on("4", "Semi Exemplu, ediția a 2-a", "2025-03-30")], "ro")).toEqual([
       { id: "1", name: "Crosul Exemplu", year: "2026" },
@@ -79,7 +79,7 @@ describe("a runner's history (§1178)", () => {
     ]);
   });
 
-  it("a race of more years than one is a series: each edition against the last one with a time, and the best of them (§NNN)", () => {
+  it("a race of more years than one is a series: each edition against the last one with a time, and the best of them (§1193)", () => {
     const at = (name: string, raceOn: string, resultSeconds: number | null, { metres = 10_000, goalSeconds = null }: { metres?: number | null; goalSeconds?: number | null } = {}) => ({ ...race(name, metres, resultSeconds), raceOn, goalSeconds });
     const read = (...races: ReturnType<typeof at>[]) => seriesOf(races, "2027-01-15").map(({ name, editions }) => [name, editions.map(({ race: { raceOn }, by, since, best }) => [raceOn.slice(0, 4), by, since, ...(best ? ["best"] : [])])]);
     const cross = [at("Crosul Exemplu 2024", "2024-10-06", 3185), at("Crosul Exemplu", "2026-10-04", 2910), at("Crosul Exemplu, ediția a 9-a", "2025-10-05", null), at("Crosul Exemplu", "2023-10-01", 3000)];

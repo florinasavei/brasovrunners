@@ -27,7 +27,7 @@ import { GoalTick, RaceTick, type Readers, seenBy } from "./RaceSeen";
 type Words = { t: RaceWords; tTraining: TrainingWords; tProfile: ProfileWords };
 
 /**
- * One of their own races as a line (§NNN): ahead, how far off it is and the time wanted under a flag; run, its time. Open, all that was written of
+ * One of their own races as a line (§1193): ahead, how far off it is and the time wanted under a flag; run, its time. Open, all that was written of
  * it, `before` — the last year they were at it —, who sees it (§1188) and the way to change it. `ofYear`: its year stands over the list.
  */
 export default function OwnRaceRow({ race, today, before, ofYear = false, readers, locale, t, tTraining, tProfile }: { race: OwnRace & RaceResult; today: string; before: string | null; ofYear?: boolean; readers: Readers; locale: Locale } & Words) {

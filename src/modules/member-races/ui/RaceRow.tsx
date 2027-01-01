@@ -6,7 +6,7 @@ import { BARE_SUMMARY_SX, FOLD_CARET_SX } from "@/shared/ui/disclosure";
 import DayTile, { type TileLook } from "./DayTile";
 
 /**
- * A race as one line that opens (§NNN; the owner, 2027-01-01: «nu înțeleg nimic din pagina asta»): its day, its name, `said` of it under the
+ * A race as one line that opens (§1193; the owner, 2027-01-01: «nu înțeleg nimic din pagina asta»): its day, its name, `said` of it under the
  * name and, `beside`, the one figure it is looked up for. All the rest, and every press, is inside. `at` is where a day of the month leads.
  */
 export default function RaceRow({ at, day, look, under, heading: Name, name, said, beside, locale, children, "data-testid": testId }: { at: string; day: string; look: TileLook; under: "month" | "weekday"; heading: "h3" | "h4"; name: string; said: ReactNode; beside?: ReactNode; locale: Locale; children: ReactNode; "data-testid": string }) {

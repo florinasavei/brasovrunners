@@ -8,7 +8,7 @@ import { TAP_TARGET } from "@/shared/ui/tap-target";
 import type { RaceWords } from "../words";
 
 /**
- * «Ai mai alergat-o?» (§NNN; the owner, 2027-01-01: «când definesc o cursă să pot alege din anii precedenți, ca să pot seta "ediții"»), above a
+ * «Ai mai alergat-o?» (§1193; the owner, 2027-01-01: «când definesc o cursă să pot alege din anii precedenți, ca să pot seta "ediții"»), above a
  * race's boxes: one of their own from an earlier year, which fills in what the race is. It asks for a page and saves nothing, so it needs no
  * script; `keep` is what the address already says of the form.
  */

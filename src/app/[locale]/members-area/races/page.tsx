@@ -65,7 +65,7 @@ import { deleteRaceAction } from "./actions";
  * `past`: a race already run, asked for from the runner's own page (§1176) — the form open, «Cum a fost» too. `sort` and the four after it are
  * «Curse alergate»'s (§1191): with a `sort` its part stands open, which is why every choice there carries one. `month` is the one on the calendar,
  * `view=all` opens «Cine unde merge» (§1192) and `new` is the empty form. `again`: one of their own from an earlier year, whose next edition
- * the form is for (§NNN).
+ * the form is for (§1193).
  */
 type Query = Partial<Record<"race" | "view" | "month" | "new" | "again" | "edit" | "like" | "event" | "past" | "sort" | "year" | "kind" | "distance" | "best", string | string[]>>;
 /** What `RaceFilters` and the orders write, and nothing else: changed together. */
@@ -96,7 +96,7 @@ async function racesOrAway(personId: string, locale: Locale, today: string, now:
   }
 }
 
-/** What their watch and Strava have of a race's day (§NNN); Strava is asked only while an account is linked, and the page never waits for it. */
+/** What their watch and Strava have of a race's day (§1193); Strava is asked only while an account is linked, and the page never waits for it. */
 async function toldOf(personId: string, day: string, now: Date) {
   const [db, strava] = [getDb(), stravaClient()];
   const [watch, linked] = await Promise.all([listWatchRuns(db, personId, day), strava !== null && hasStravaLink(db, personId)]);
@@ -104,7 +104,7 @@ async function toldOf(personId: string, day: string, now: Date) {
 }
 
 /**
- * «Curse» in the members' zone (§1162), on one page since §NNN (the owner, 2027-01-01: «pe pagina asta de curse vreau mai multe secțiuni
+ * «Curse» in the members' zone (§1162), on one page since §1193 (the owner, 2027-01-01: «pe pagina asta de curse vreau mai multe secțiuni
  * colapsabile și un calendar, man! nu înțeleg nimic din pagina asta»): the month of them all, and beside it — under it on a phone — one fold for each
  * thing: a race to add, the ones wanted, the ones run, their editions, who goes where (§1192) and the runner's own page. Each says on its
  * closed line what it holds, and a race is one line that opens. Drawn only while the privacy notice in force describes them (`parts.races`,

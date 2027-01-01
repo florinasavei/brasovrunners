@@ -25,7 +25,7 @@ const TABLE_SX = {
 } as const;
 
 /**
- * «Ediții» (§NNN; the owner, 2027-01-01: «vreau să am serii la curse… ca să pot seta "ediții" și să văd cu cât m-am îmbunătățit»): a race run in
+ * «Ediții» (§1193; the owner, 2027-01-01: «vreau să am serii la curse… ca să pot seta "ediții" și să văd cu cât m-am îmbunătățit»): a race run in
  * more years than one, a line for each, the latest first: its day and length, its time — or the one wanted of it, under a flag — with the pace
  * below, and how far it is from the year before. A minus is faster, as on any results sheet; what each sign says is in words too. Three columns
  * and no more: a phone's card holds no fourth.

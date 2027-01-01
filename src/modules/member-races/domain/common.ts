@@ -51,7 +51,7 @@ const lengthsOf = (all: readonly (number | null)[]) => [...new Set(all.filter((m
 export const ownAnchor = ({ id }: { id: string }) => `race-${id}`;
 export const commonAnchor = ({ id }: { id: string }) => `common-${id}`;
 
-/** A race on the month of «Curse» (§NNN): `at`, where its line stands. */
+/** A race on the month of «Curse» (§1193): `at`, where its line stands. */
 export type OnMonth = { id: string; at: string; name: string; raceOn: string; lengths: readonly number[]; mine: boolean };
 
 /** Every race its reader wrote, run or ahead, and the others' beside them: theirs first on a day of both, for a day leads to its first. */

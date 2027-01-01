@@ -428,7 +428,7 @@ describe("a member's own page (§1176)", () => {
     expect(wantedOf(await page(address))).toContain("Planned races");
   });
 
-  it("a race they were at in more years than one is read year beside year under «Ediții», of what the page shows alone (§NNN)", async () => {
+  it("a race they were at in more years than one is read year beside year under «Ediții», of what the page shows alone (§1193)", async () => {
     await approve(true);
     const address = await saveProfile(db, ana, "anyone", { noticeDescribes: true, now });
     const add = (name: string, raceOn: string, over: object = {}) => addRace(db, ana, typed({ name, raceOn, km: "10", ...over }), own);

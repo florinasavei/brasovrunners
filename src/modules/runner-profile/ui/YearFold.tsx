@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 
-/** One year of races, folded (§1176): the year, what its races came to, and under them the races — on a runner's own page and at «Curse alergate» (§NNN). */
+/** One year of races, folded (§1176): the year, what its races came to, and under them the races — on a runner's own page and at «Curse alergate» (§1193). */
 export default function YearFold({ year, line, open, large = false, children, "data-testid": testId }: { year: string; line: string; open: boolean; /** A page's own portfolio, where the years are its headings. */ large?: boolean; children: ReactNode; "data-testid": string }) {
   return (
     <Box component="details" open={open} sx={{ ...DISCLOSURE_SX, "&:not(:first-of-type)": { borderTop: 1, borderColor: "divider" } }} data-testid={testId}>

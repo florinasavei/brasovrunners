@@ -29,7 +29,7 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   // The wanted time has the same three boxes (§1180), in the part above.
   const went = form.getByTestId("race-result");
   for (const [box, value] of [["Ore", "1"], ["Minute", "52"], ["Secunde", "30"]]) await went.getByLabel(box, { exact: true }).fill(value);
-  // What is not asked in sight is in a fold that says what it holds (§NNN).
+  // What is not asked in sight is in a fold that says what it holds (§1193).
   await openFold(form.getByTestId("race-more"));
   await form.getByLabel("Elevație (m)").fill("412");
   await form.getByLabel("Ritm (min/km)").fill("5:20");

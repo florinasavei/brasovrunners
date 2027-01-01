@@ -17,7 +17,7 @@ import RaceRow, { ROWS_SX } from "./RaceRow";
 type Race = CommonRace<ShownMemberRace>;
 type With = { /** Whether a name may lead to its runner's page. */ profiles: boolean; locale: Locale; t: RaceWords; tProfile: ProfileWords };
 
-/** «Cine unde merge» (§1192, amended §NNN): by month, each race once, as a line with whoever goes; open, their names and goals, and the way to go too. */
+/** «Cine unde merge» (§1192, amended §1193): by month, each race once, as a line with whoever goes; open, their names and goals, and the way to go too. */
 export default function CommonRaces({ races, ...rest }: { races: readonly Race[] } & With) {
   const months = Map.groupBy(races, ({ raceOn }) => raceOn.slice(0, 7));
   return (

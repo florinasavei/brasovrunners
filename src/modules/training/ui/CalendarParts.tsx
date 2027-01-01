@@ -11,7 +11,7 @@ import type { TrainingWords } from "../workout-words";
 import KindMark, { KindGlyph, TINT } from "./KindMark";
 import { type PutBy, PutByGlyph } from "./PutBy";
 
-/** What the training calendars are made of: «Antrenamente»'s month (§1177) and a whole plan (§1190) look the same, a day for a day, and so does the month of «Curse» (§NNN). */
+/** What the training calendars are made of: «Antrenamente»'s month (§1177) and a whole plan (§1190) look the same, a day for a day, and so does the month of «Curse» (§1193). */
 
 /** How a thing on a day stands: what they said of it, or that their watch did it; still ahead; or its day gone by with nothing said (`open`). */
 export type DayState = LogOutcome | "ahead" | "open";
@@ -67,7 +67,7 @@ const figure = (metres: number, locale: string) => new Intl.NumberFormat(locale,
 const SHOWN = 2;
 
 /** `by`: who put it there, said where more than one may (§1190); a whole plan is its coach's. */
-export type OnDay = { id: string; kind: WorkoutKind; title: string; metres: number; state: DayState; byWatch?: boolean; by?: PutBy; /** Somebody else's race, on the month of «Curse» (§NNN). */ others?: boolean };
+export type OnDay = { id: string; kind: WorkoutKind; title: string; metres: number; state: DayState; byWatch?: boolean; by?: PutBy; /** Somebody else's race, on the month of «Curse» (§1193). */ others?: boolean };
 
 /** What stands on a day, in its cell: the first two, then how many more. */
 export function DayPills({ things, locale }: { things: readonly OnDay[]; locale: string }) {

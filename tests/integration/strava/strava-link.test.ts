@@ -309,7 +309,7 @@ describe("a member's own Strava account (§1172)", () => {
     expect(read).toContain("Cele private, pe care le vezi doar tu pe Strava, nu apar aici");
   });
 
-  it("at a race, the run of its day stands beside the boxes for its runner to read, and fills none (§NNN)", async () => {
+  it("at a race, the run of its day stands beside the boxes for its runner to read, and fills none (§1193)", async () => {
     await approve(true);
     const day = (back: number) => dayKey(new Date(now.getTime() - back * 24 * HOUR), "Europe/Bucharest");
     const race = async (name: string, raceOn: string, metres: number | null = 10_000) => (await db.insert(memberRaces).values({ staffUserId: ana, name, raceOn, metres, shown: true }).returning())[0].id;

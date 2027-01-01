@@ -15,10 +15,10 @@ import { beforeWords, type ProfileWords, raceDate } from "../words";
 import { RacePageLink, RacePen } from "./RaceLinks";
 
 /**
- * «Curse planificate», the owner's name for them since §NNN (§1183; the owner, 2026-12-31: «și bagă ca și curse dorite…», «la cursă și km, și elevație, și pace dorit, și timp dorit»):
+ * «Curse planificate», the owner's name for them since §1193 (§1183; the owner, 2026-12-31: «și bagă ca și curse dorite…», «la cursă și km, și elevație, și pace dorit, și timp dorit»):
  * the ticked races still ahead, the nearest first, each in the same figures its runner reads in the zone (`wantedFacts`, §1180) — the time
  * and the pace only where they ticked those too, for the read gives none otherwise. Under them the last year they were at it, among those they
- * `ran` (§NNN). Nothing, while no race is ahead.
+ * `ran` (§1193). Nothing, while no race is ahead.
  */
 export default async function ProfileWanted({ races, ran, editable, locale, t }: { races: readonly ShownMemberRace[]; ran: readonly ProfileRace[]; editable: boolean; locale: Locale; t: ProfileWords }) {
   if (races.length === 0) return null;

@@ -225,7 +225,7 @@ test.describe("§524 the members' zone", () => {
     await page.getByLabel("Kilometri", { exact: true }).fill("21,6");
     await page.getByRole("button", { name: "Salvează cursa" }).click();
     await expect(page.getByTestId("race-outcome")).toHaveText(/Am salvat cursa/);
-    // A race is a line that opens (§NNN).
+    // A race is a line that opens (§1193).
     const card = page.getByTestId("own-race").filter({ hasText: race });
     const opened = card.locator("details").first();
     await expect(card).toContainText("O vezi doar tu");
@@ -246,7 +246,7 @@ test.describe("§524 the members' zone", () => {
     await openFold(page.getByTestId("races-common"));
     await openFold(common.locator("details").first());
     await expect(common).toContainText("Mergi și tu");
-    // A day of the month opens its race and brings it into view, and does again after it was closed by hand (§NNN).
+    // A day of the month opens its race and brings it into view, and does again after it was closed by hand (§1193).
     await page.goto(`/ro/zona-membri/curse?month=${raceDay.slice(0, 7)}`);
     await hydrated(page);
     const itsDay = page.getByTestId("races-month").getByRole("link", { name: new RegExp(race) });
@@ -305,9 +305,9 @@ test.describe("§524 the members' zone", () => {
 });
 
 /**
- * §NNN — the editions of a race (the owner: «când definesc o cursă să pot alege din anii precedenți, ca să pot seta "ediții"»).
+ * §1193 — the editions of a race (the owner: «când definesc o cursă să pot alege din anii precedenți, ca să pot seta "ediții"»).
  */
-test("§NNN a race run again is filled in from its last year, and the two stand side by side", async ({ page }) => {
+test("§1193 a race run again is filled in from its last year, and the two stand side by side", async ({ page }) => {
   // Two runs write as the same member at once, so each has a race of its own.
   const race = `Crosul reluat ${test.info().project.name}-${Date.now().toString(36)}`;
   const last = yearsBefore(todayInBrasov(), 1);

@@ -84,7 +84,7 @@ export type Edition<Race> = { race: Race; by: number | null; since: string | nul
 export type Series<Race> = { name: string; editions: Edition<Race>[] };
 
 /**
- * The races their runner has been at in more years than one, or means to be (§NNN; the owner: «să am serii la curse… să văd cu cât m-am
+ * The races their runner has been at in more years than one, or means to be (§1193; the owner: «să am serii la curse… să văd cu cât m-am
  * îmbunătățit»): the nearest still ahead first, then the one run last; in each, the latest edition first. Told apart by name, as `lastTimeAt`
  * tells them, and only where there is a time to set beside another.
  */

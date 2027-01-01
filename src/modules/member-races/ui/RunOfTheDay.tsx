@@ -25,7 +25,7 @@ function figures({ metres, seconds }: { metres: number | null; seconds: number |
 const ROW_SX = { display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 2 } as const;
 
 /**
- * «Din ziua cursei» (§NNN; the owner: «ar trebui să pot importa din Strava»), at the head of «Cum a fost»: the run their watch sent and the one
+ * «Din ziua cursei» (§1193; the owner: «ar trebui să pot importa din Strava»), at the head of «Cum a fost»: the run their watch sent and the one
  * Strava has of that day, with the way to each, to be read beside the boxes. Strava's agreement and the privacy notice let a run be shown to
  * its own runner and kept nowhere, and a race may be read by others: so it fills no box and is saved with nothing, and the card says so.
  * Nothing, for a race whose day brought no run from a watch and whose runner has no Strava account linked.

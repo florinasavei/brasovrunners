@@ -8,7 +8,7 @@ import { softCard } from "@/theme/surfaces";
 import { BARE_SUMMARY_SX, FOLD_CARET_SX } from "./disclosure";
 
 /**
- * A part of a page that opens on a press (§NNN; the owner, 2027-01-01, of the members' «Curse»: «vreau mai multe secțiuni colapsabile»): its
+ * A part of a page that opens on a press (§1193; the owner, 2027-01-01, of the members' «Curse»: «vreau mai multe secțiuni colapsabile»): its
  * picture, its name, how many it holds, and one line saying what is inside — so a page of them closed is read at a glance. A `<details>`,
  * which needs no script; the whole head is the press.
  */

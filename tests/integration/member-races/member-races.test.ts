@@ -253,7 +253,7 @@ describe("the members' races (§1162)", () => {
     const all = await fold();
     expect(all.open).toBe(false);
     expect(all.names).toEqual(["Parc Exemplu", "Munte Exemplu", "Cros Exemplu", "Semi Exemplu"]);
-    // A fold for each year, the latest open (§NNN); its closed line says what the year came to.
+    // A fold for each year, the latest open (§1193); its closed line says what the year came to.
     const year = (daysAgo: number) => inDays(-daysAgo).slice(0, 4);
     const inYears = [...new Set([10, 30, 400, 800].map(year))];
     expect(all.years).toEqual(inYears.map((one, index) => [one, index === 0]));
@@ -272,7 +272,7 @@ describe("the members' races (§1162)", () => {
     expect(road.names).toEqual(["Semi Exemplu", "Cros Exemplu"]);
     expect(road.links).toContain("/ro/zona-membri/curse?sort=oldest#past-races");
     expect((await fold({ sort: "newest", year: year(800) })).names).toEqual(["Semi Exemplu"]);
-    // What is left out of the list still stands on the month, whose day leads to it with nothing narrowed (§NNN).
+    // What is left out of the list still stands on the month, whose day leads to it with nothing narrowed (§1193).
     const its = inDays(-400).slice(0, 7);
     expect(await page({ sort: "newest", year: year(800), month: its })).toContain(`href="/ro/zona-membri/curse?month=${its}#race-${cros}"`);
     expect(await page({ sort: "oldest", kind: "asfalt", month: its })).toContain(`href="#race-${cros}"`);
@@ -286,7 +286,7 @@ describe("the members' races (§1162)", () => {
     expect((await fold({ sort: "toString", kind: "înot", year: "1999" }))).toMatchObject({ open: false, names: all.names });
   });
 
-  it("the next edition of a race is written from an earlier one: what the race is, never its day or how it went, and nothing is saved (§NNN)", async () => {
+  it("the next edition of a race is written from an earlier one: what the race is, never its day or how it went, and nothing is saved (§1193)", async () => {
     await approve(true);
     const described = { ...own, profileDescribed: true };
     const ran = (name: string, daysAgo: number, over: object = {}) => addRace(db, ana, typed({ name, raceOn: inDays(-daysAgo), km: "10", resultTime: "50:10", ...over }), described);
@@ -332,7 +332,7 @@ describe("the members' races (§1162)", () => {
     expect(chooser(await page({ event: event.id }))).toBe("");
   });
 
-  it("a race run in more years than one says by how much it went faster, on its card and under «Ediții» (§NNN)", async () => {
+  it("a race run in more years than one says by how much it went faster, on its card and under «Ediții» (§1193)", async () => {
     await approve(true);
     const described = { ...own, profileDescribed: true };
     const ran = (name: string, daysAgo: number, resultTime: string) => addRace(db, ana, typed({ name, raceOn: inDays(-daysAgo), km: "10", resultTime }), described);
@@ -427,7 +427,7 @@ describe("the members' races (§1162)", () => {
     await addRace(db, dan, typed(), own);
   });
 
-  it("the page: the month of them all, my races in their part, and under «Cine unde merge» the club's and the shown ones, one line for a race two people wrote (§1192, §NNN)", async () => {
+  it("the page: the month of them all, my races in their part, and under «Cine unde merge» the club's and the shown ones, one line for a race two people wrote (§1192, §1193)", async () => {
     await approve(true);
     await clubRace();
     const mine = await addRace(db, ana, typed({ goalTime: "1:55", shown: true }), own);

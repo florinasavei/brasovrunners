@@ -29,7 +29,7 @@ describe("the common race calendar (§1192)", () => {
   });
 });
 
-describe("the month of «Curse» (§NNN)", () => {
+describe("the month of «Curse» (§1193)", () => {
   it("holds its reader's own races, run and ahead, then the others' they have not written down, each leading to its line", () => {
     const own = [race("7", "Crosul de Ieri", "2026-10-04", "ana", { metres: 5000 }), race("8", "Cursa Exemplu", "2027-04-11", "ana")];
     expect(onMonth(own, common([race("1", "Cursa Exemplu", "2027-04-11", "dan", { metres: 21100 })], own))).toEqual([

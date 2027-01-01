@@ -48,7 +48,7 @@ export function raceFacts(race: ProfileRace, locale: Locale, t: ProfileWords): s
 
 type Ran = Pick<ProfileRace, "name" | "raceOn" | "metres" | "resultSeconds" | "personalBest">;
 
-/** «În 2026: 1:40:28. Acum cu 2:18 mai repede.», or of a race still ahead «Obiectiv: cu 2:18 mai repede.» (§NNN) — or nothing, the first year at a race. `races` come the latest first. */
+/** «În 2026: 1:40:28. Acum cu 2:18 mai repede.», or of a race still ahead «Obiectiv: cu 2:18 mai repede.» (§1193) — or nothing, the first year at a race. `races` come the latest first. */
 export function beforeWords(races: readonly Ran[], race: Pick<Ran, "name" | "raceOn" | "metres"> & { resultSeconds?: number | null; goalSeconds?: number | null }, t: ProfileWords): string | null {
   const before = lastTimeAt(races, race);
   if (!before || before.resultSeconds === null) return null;

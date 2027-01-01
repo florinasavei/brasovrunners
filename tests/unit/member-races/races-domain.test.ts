@@ -34,7 +34,7 @@ describe("the members' races (§1162)", () => {
       expect(raceFieldsSchema.safeParse({ ...typed, ...wrong }).success, JSON.stringify(wrong)).toBe(false);
   });
 
-  it("of the day's runs, the race is the one nearest its length, or the longest where no length is written (§NNN)", () => {
+  it("of the day's runs, the race is the one nearest its length, or the longest where no length is written (§1193)", () => {
     const run = (id: string, day: string, metres: number | null) => ({ id, day, metres });
     const runs = [run("warm-up", "2026-10-04", 2100), run("unmeasured", "2026-10-04", null), run("race", "2026-10-04", 10_080), run("home", "2026-10-04", 12_500), run("eve", "2026-10-03", 10_000)];
     expect(runOfRace(runs, { raceOn: "2026-10-04", metres: 10_000 })?.id).toBe("race");

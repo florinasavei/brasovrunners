@@ -83,7 +83,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * A member's own page (§1176, amended §1178 and §1183; BR-REQ-038-01, -03): the bests they named, the races they still mean to run, the ones they
- * have been at in more years than one (§NNN), and the portfolio of those they ran, by year, each with its picture and what they wrote of it — every
+ * have been at in more years than one (§1193), and the portfolio of those they ran, by year, each with its picture and what they wrote of it — every
  * one of them ticked. For whom they chose; anybody else gets the 404 of a page that never was (`not-found.tsx`). Its owner reads who sees it now.
  */
 export default async function RunnerPage({ params, searchParams }: Props) {

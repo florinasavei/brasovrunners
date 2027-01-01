@@ -11,7 +11,7 @@ import type { OnMonth } from "../domain/common";
 import { kilometreWords, type RaceWords } from "../words";
 
 /**
- * The month of «Curse» (§1192, amended §NNN; the owner: «și un calendar, man!»), a day for a day as «Antrenamente» draws it: full orange is a race
+ * The month of «Curse» (§1192, amended §1193; the owner: «și un calendar, man!»), a day for a day as «Antrenamente» draws it: full orange is a race
  * of its reader's, run or ahead, an outline one of the others'. A day leads to its race's line on the same page, which opens
  * (`OpenFoldFromHash`): no answer from the server is waited for. `hrefOf` is another month's address, `lineOf` a race's.
  */
