@@ -15,10 +15,10 @@ import { workoutSign } from "./domain/sign";
  * there says the time alone — and, after the coach's words, where it came from and the way back to its day. Over there it stands among
  * the person's others, and it can be changed only here.
  */
-export function signed(workout: WatchWorkout, from: "own" | "plan", locale: Locale): WatchWorkout {
+export function signed(workout: WatchWorkout, from: "own" | "plan" | "race", locale: Locale): WatchWorkout {
   const t = createTranslator({ locale, messages: catalogueOf(locale), namespace: "Training" });
   const link = absoluteUrl(env.APP_BASE_URL, getPathname({ locale, href: { pathname: "/members-area/training", query: { day: workout.day } } }));
-  const origin = t(from === "own" ? "watch.fromYou" : "watch.fromPlan", { club: CLUB_NAME, link });
+  const origin = t(({ own: "watch.fromYou", plan: "watch.fromPlan", race: "watch.fromRace" } as const)[from], { club: CLUB_NAME, link });
   // A title that says its kilometres says them once.
   const far = /\d\s?km\b/i.test(workout.title) ? null : totalWords({ plannedMetres: workout.metres, plannedSeconds: null }, { metres: workoutTotals(workout.steps).metres, seconds: 0 }, locale, t as unknown as TrainingWords);
   return { ...workout, title: [`${workoutSign(workout.day)} ${workout.title}`, ...(far ? [far] : [])].join(" · "), note: workout.note ? `${workout.note}\n\n${origin}` : origin };

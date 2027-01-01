@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
@@ -8,10 +9,11 @@ import { listUpcomingEvents } from "@/modules/events/repository";
 import { noticeDescribesMemberRaces, noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { clubRacesOf } from "@/modules/member-races/club-races";
 import { RACE_OUTCOME_ANCHOR, type RaceOutcome } from "@/modules/member-races/outcome";
-import { addRace, deleteRace, saveRace } from "@/modules/member-races/service";
+import { addRace, deleteRace, saveRace, tickRace } from "@/modules/member-races/service";
 import { typedRunTime } from "@/modules/member-workouts/run-time-boxes";
 import { canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount } from "@/modules/staff-identity/session";
+import { tellWatchSoon } from "@/modules/watch/soon";
 import { env } from "@/shared/config/env";
 import { DomainError, isDomainError } from "@/shared/errors/domain-error";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
@@ -82,7 +84,21 @@ export async function saveRaceAction(_previous: FormOutcome | null, form: FormDa
   } catch (error) {
     return refused(error, form);
   }
+  tellWatchSoon(account.id);
   back(locale, "saved");
+}
+
+/** «Publică», or its goal's tick, on the race itself (§1188). The page is drawn again where it stands: the tick is the answer, and a race gone meanwhile has none. */
+export async function tickRaceAction(form: FormData): Promise<void> {
+  const { account } = await pressedBy(form);
+  const db = getDb();
+  const now = new Date();
+  try {
+    await tickRace(db, account, text(form, "raceId"), { what: text(form, "what") === "goal" ? "goal" : "race", on: form.get("on") === "on" }, { noticeDescribes: await noticeDescribesMemberRaces(db, now), now });
+  } catch (error) {
+    if (!isDomainError(error)) throw error;
+  }
+  refresh();
 }
 
 export async function deleteRaceAction(form: FormData): Promise<void> {
@@ -90,6 +106,7 @@ export async function deleteRaceAction(form: FormData): Promise<void> {
   let outcome: RaceOutcome = "deleted";
   try {
     await deleteRace(getDb(), account, text(form, "raceId"));
+    tellWatchSoon(account.id);
   } catch (error) {
     outcome = refusalOf(error);
   }

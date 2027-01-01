@@ -17660,7 +17660,7 @@
     "past": "Races I have run ({count})",
     "club": "The club's races",
     "whoGoes": "Who else is going",
-    "whoGoesEmpty": "Nobody yet. Tick that others may see one of your races and it shows up here.",
+    "whoGoesEmpty": "Nobody yet. Tick “Public” on a race of yours and it appears here.",
     "goToo": "I'm going too",
     "goTooNamed": "I'm going too, to {race}",
     "change": "Change",
@@ -17670,11 +17670,6 @@
     "cancelled": "Cancelled",
     "goalTime": "Goal: {time}",
     "goalFinish": "Goal: to finish",
-    "seen": "Other members see it",
-    "seenWithGoal": "Other members see it, with the goal",
-    "seenOnProfile": "Other members see it, and it is on your profile",
-    "seenOnProfileWithGoal": "Other members see it, and it is on your profile, with the goal",
-    "unseen": "Only you see it",
     "form": {
       "clubRace": "This is the club's race: its day and place come from its page. This does not sign you up; you do that on the race's page.",
       "name": "The race's name",
@@ -17714,7 +17709,7 @@
       "pictureFailed": "The picture could not be uploaded. Try again or choose another.",
       "pictureTooMany": "You have too many unsaved pictures. Save the races you put them on.",
       "pictureHelp": "Add only pictures you have the right to show.",
-      "shownAny": "Others see it too",
+      "shownAny": "Public",
       "shownAnyHelp": "While it is ahead, members see it, with your name. It is on your profile too, before and after, seen by whoever you choose. With no tick, only you see it.",
       "unsent": "Could not send: there seems to be no signal. What you wrote is still here; press again.",
       "partRace": "The race",
@@ -17736,7 +17731,6 @@
       "tooMany": "You have too many races. Delete an old one and try again.",
       "gone": "That race is no longer here."
     },
-    "onProfile": "It is on your profile",
     "elevation": "elevation {metres}",
     "at": {
       "km5": "{time} at 5 km",
@@ -17762,6 +17756,19 @@
       "half": "Half marathon",
       "marathon": "Marathon",
       "finish": "Finish, {km}"
+    },
+    "tick": {
+      "public": "Public",
+      "goal": "The goal too",
+      "unsent": "We could not save it: there seems to be no signal. Tick it again.",
+      "save": "Save"
+    },
+    "sees": {
+      "you": "Only you see it.",
+      "members": "The other members see it.",
+      "membersOnPage": "The other members see it, on your profile.",
+      "anyone": "Anyone can see it, on your profile.",
+      "closed": "Only you see it for now: your profile is not open to others."
     }
   },
   "RunnerProfile": {
@@ -17788,7 +17795,7 @@
     "change": "Change who sees it",
     "stopped": "An administrator stopped the profile: {reason}. Until they start it again, others do not see it.",
     "empty": "No race yet.",
-    "emptyOwn": "No race yet. Add one and tick “Others see it too”.",
+    "emptyOwn": "No races yet. Add one and tick “Public”.",
     "count": "{count, plural, one {# race} other {# races}}",
     "runsWith": "Runs with {short}",
     "bests": "Personal bests",
@@ -18136,7 +18143,10 @@
       "legend": "What the colours mean",
       "byWatch": "from the watch",
       "dayBefore": "The day before",
-      "dayAfter": "The next day"
+      "dayAfter": "The next day",
+      "wanted": "Races I want to run",
+      "inDays": "in {count, plural, one {# day} other {# days}}",
+      "moreWanted": "{count, plural, one {# more race} other {# more races}}"
     },
     "views": {
       "label": "How you see your training",
@@ -18220,7 +18230,7 @@
       "title": "Your Garmin watch",
       "offer": "Link your Garmin account: your workouts go to the watch by themselves, and your runs come here by themselves.",
       "takes": "What comes from the watch: the day, the name, the distance, the time and the watch model. Only you see them, and they count in “My record”.",
-      "gives": "What goes to the watch: the runs you have to do in the next 14 days, with their steps. The line you write for yourself does not go.",
+      "gives": "What goes to the watch: the runs you have to do in the next 14 days, with their steps, and the races you wrote down. You choose at each one, with a tick. The line you write for yourself does not go.",
       "ends": "Changed your mind? Press “Unlink the account”, right here: we delete the link and the runs that came from the watch.",
       "terms": "The conditions",
       "term1": "The link is free. You make it, for your own account, and you end it whenever you like.",
@@ -18235,10 +18245,10 @@
       "ahead": "You have {count, plural, one {# run} other {# runs}} in your Garmin Connect calendar for the next 14 days.",
       "sync": "Their title begins with the club and the day, for example {sign}. They show on the watch once you sync it with your phone.",
       "there": "In Garmin Connect",
-      "send": "Send to Garmin Connect",
+      "send": "Send now",
       "sendAgain": "Send again",
       "sending": "Sending…",
-      "soon": "It goes to Garmin Connect by itself {count, plural, one {# day} other {# days}} ahead.",
+      "soon": "It gets there {count, plural, one {# day} other {# days}} ahead.",
       "calendar": "Open the calendar in Garmin Connect",
       "fromYou": "Added by you in the {club} members' zone. Change it there and it changes here by itself: {link}",
       "fromPlan": "From your training plan in the {club} members' zone. See it there: {link}",
@@ -18256,7 +18266,16 @@
       "remove": "Take the run out",
       "removeBody": "It goes from the week and from “My record”. It stays in Garmin Connect.",
       "removeYes": "Yes, take it out",
-      "counted": "When a day has runs you wrote and runs from the watch, we count the larger sum."
+      "counted": "When a day has runs you wrote and runs from the watch, we count the larger sum.",
+      "tick": "In Garmin Connect",
+      "seeThere": "See it there",
+      "leaving": "Garmin did not answer now. It leaves there within the hour.",
+      "choose": "Choose what goes to Garmin Connect",
+      "chooseHelp": "What is not ticked stays only here. It saves by itself.",
+      "allOff": "No run of the next 14 days is ticked to go.",
+      "fromRace": "Your race from the {club} members' zone. Change it there and it changes here by itself: {link}",
+      "unsent": "We could not save it: there seems to be no signal. Tick it again.",
+      "save": "Save"
     }
   }
 }

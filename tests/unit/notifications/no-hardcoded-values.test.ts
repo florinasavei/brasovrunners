@@ -236,6 +236,8 @@ describe("§369 the club's name leaves the platform only through the constant", 
           // Where a workout in the watch's calendar came from (§1177): `watch/signed.ts` hands both the constant — `watch-link.test.ts` reads them filled.
           "Training.watch.fromYou",
           "Training.watch.fromPlan",
+          // And a race of theirs (§1188).
+          "Training.watch.fromRace",
         ].sort(),
       );
     }

@@ -7,10 +7,10 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "dev": "node scripts/dev.mjs",
-    "build": "node scripts/wait-for-migration.mjs && node scripts/sync-flags.mjs && next build",
+    "build": "node scripts/wait-for-migration.mjs && node scripts/sync-flags.mjs && NODE_OPTIONS=--max-old-space-size=6144 next build",
     "start": "next start",
     "lint": "eslint --cache --cache-location node_modules/.cache/eslint/",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=6144 tsc --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",

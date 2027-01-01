@@ -116,7 +116,8 @@ describe("everything between two days, in one shape", () => {
   it("their race first, then their plans' workouts in the page's language, then their own; none in the plan's drawer, nor out of the days", () => {
     const logs = new Map([["p", { workoutId: "p", outcome: "done", metres: 9500 } as TrainingLog]]);
     const plans = [{ plan, workouts: [planned("p", 2), planned("drawer", null), planned("far", 400)], logs }];
-    const races = [{ id: "race", name: "Crosul", raceOn: today, metres: 10_000 }, { id: "later", name: "Alta", raceOn: "2027-05-01", metres: null }];
+    const noGoal = { goalFinish: false, goalSeconds: null, resultSeconds: null };
+    const races = [{ id: "race", name: "Crosul", raceOn: today, metres: 10_000, ...noGoal }, { id: "later", name: "Alta", raceOn: "2027-05-01", metres: null, ...noGoal }];
     const all = { plans, races, own: [own("a", today)] };
     expect(said(all)).toEqual([
       ["race", "Crosul", "ahead", 10_000],
@@ -124,6 +125,8 @@ describe("everything between two days, in one shape", () => {
       ["a", ro.Training.kind.easy, "ahead", 8000],
     ]);
     expect(drawn({ ...all, locale: "en" })[1].title).toBe("Tempo run");
+    // Its time written, a race of today is run (§1188).
+    expect(said({ races: [{ ...races[0], resultSeconds: 2950 }] })).toEqual([["race", "Crosul", "done", 10_000]]);
   });
 
   it("one written as already done had no plan to keep to", () => {

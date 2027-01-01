@@ -32,14 +32,17 @@ import ProfileAudienceForm from "@/modules/runner-profile/ui/ProfileAudience";
 import ProfileState from "@/modules/runner-profile/ui/ProfileState";
 import ViewOnStrava from "@/modules/strava/ui/ViewOnStrava";
 import { isUuid } from "@/shared/ids";
+import type { MemberProfile } from "@/db/schema/member-profiles";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { FOLD_GLYPH_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
+import SavedTick from "@/shared/ui/SavedTick";
+import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openZone } from "../zone";
-import { deleteRaceAction } from "./actions";
+import { deleteRaceAction, tickRaceAction } from "./actions";
 
 /** `past`: a race already run, asked for from the runner's own page (§1176) — the form open, «Cum a fost» too. */
 type Query = Partial<Record<"race" | "edit" | "like" | "event" | "past", string | string[]>>;
@@ -121,6 +124,8 @@ export default async function RacesPage({ params, searchParams }: Props) {
   const groups = groupRaces(shown);
   const months = [...new Set(groups.map((group) => group.race.raceOn.slice(0, 7)))];
   const formAt = (query: Record<string, string>): FormHref => ({ pathname: "/members-area/races", query });
+  // Whoever their page is open to; one they have not made, keep to themselves, or that was stopped, is open to nobody.
+  const readers = described && profile && profile.stoppedAt === null ? profile.shownTo : "nobody";
   // Asked for a race by name, the form stands first on the page it opens; otherwise it waits in its fold under the list.
   const formFold = (
     <Box component="details" key={editing?.id ?? liked?.id ?? eventId ?? "new"} open={asked || undefined} sx={PUBLIC_FOLD_SX}>
@@ -155,7 +160,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
         ) : (
           <Box component="ul" sx={{ ...LIST_SX, mb: 1 }}>
             {ahead.map((race) => (
-              <OwnRaceCard key={race.id} race={race} ahead onProfile={described} editHref={formAt({ edit: race.id })} locale={locale} t={t} />
+              <OwnRaceCard key={race.id} race={race} ahead readers={readers} editHref={formAt({ edit: race.id })} locale={locale} t={t} />
             ))}
           </Box>
         )}
@@ -168,7 +173,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
             </Typography>
             <Box component="ul" sx={LIST_SX}>
               {past.map((race) => (
-                <OwnRaceCard key={race.id} race={race} onProfile={described} editHref={formAt({ edit: race.id })} locale={locale} t={t} />
+                <OwnRaceCard key={race.id} race={race} readers={readers} editHref={formAt({ edit: race.id })} locale={locale} t={t} />
               ))}
             </Box>
           </Box>
@@ -282,17 +287,38 @@ function RaceName({ race, locale }: { race: Pick<OwnRace, "name" | "slug" | "lin
   );
 }
 
-/** Who sees one of their own, in the words of its ticks: a race ahead the zone's people too, one run the profile's readers alone. */
-function seenBy(race: OwnRace, { ahead, onProfile, goal }: { ahead: boolean; onProfile: boolean; goal: boolean }) {
-  if (!race.shown) return "unseen" as const;
-  if (onProfile && !ahead) return "onProfile" as const;
-  const withGoal = race.goalShown && goal;
-  if (onProfile) return withGoal ? ("seenOnProfileWithGoal" as const) : ("seenOnProfile" as const);
-  return withGoal ? ("seenWithGoal" as const) : ("seen" as const);
+type Readers = MemberProfile["shownTo"];
+
+/** Who sees one of theirs once it is ticked: whoever their page is open to, and of a race ahead the zone's people too, page or none. */
+function seenBy(readers: Readers, ahead: boolean) {
+  if (readers === "anyone") return "sees.anyone" as const;
+  if (ahead) return "sees.members" as const;
+  return readers === "members" ? ("sees.membersOnPage" as const) : ("sees.closed" as const);
+}
+
+/** «Publică» on each of their own (§1188; the owner: «fiecare cursă trebuie să aleg dacă e publică sau nu»), and beside it, of one ahead, the tick of its goal. */
+function WhoSees({ race, ahead, goal, readers, locale, t }: { race: OwnRace; ahead: boolean; goal: boolean; readers: Readers; locale: Locale; t: RaceWords }) {
+  const words = { saving: t("saving"), unsent: t("tick.unsent"), save: t("tick.save") };
+  const of = <Box component="span" sx={SR_ONLY_SX}>{`: ${race.name}`}</Box>;
+  const about = { uiLocale: locale, raceId: race.id };
+  return (
+    <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", columnGap: 2, mt: 0.5 }} data-testid="race-seen">
+      <SavedTick action={tickRaceAction} fields={{ ...about, what: "race" }} name="on" on={race.shown} lines={{ on: t(seenBy(readers, ahead)), off: t("sees.you") }} words={words} data-testid="race-public">
+        {t("tick.public")}
+        {of}
+      </SavedTick>
+      {ahead && goal && race.shown && (
+        <SavedTick action={tickRaceAction} fields={{ ...about, what: "goal" }} name="on" on={race.goalShown} words={words} data-testid="race-goal-public">
+          {t("tick.goal")}
+          {of}
+        </SavedTick>
+      )}
+    </Box>
+  );
 }
 
 /** One of their own: a race still `ahead` in figures, with the goal's (§1180); one run, with how it went (§1176). */
-function OwnRaceCard({ race, ahead = false, onProfile = false, editHref, locale, t }: { race: OwnRace & RaceResult; ahead?: boolean; onProfile?: boolean; editHref: FormHref; locale: Locale; t: RaceWords }) {
+function OwnRaceCard({ race, ahead = false, readers, editHref, locale, t }: { race: OwnRace & RaceResult; ahead?: boolean; readers: Readers; editHref: FormHref; locale: Locale; t: RaceWords }) {
   const goal = goalWords(race, t);
   const facts = ahead ? wantedFacts(race, locale, t) : [];
   const result = [race.resultSeconds && resultClock(race.resultSeconds), race.kind, race.elevationMetres !== null && facts.length === 0 && t("elevation", { metres: metreWords(race.elevationMetres, locale) }), race.paceSeconds && paceOf(race.paceSeconds)].filter(Boolean).join(" · ");
@@ -312,10 +338,8 @@ function OwnRaceCard({ race, ahead = false, onProfile = false, editHref, locale,
           {race.personalBest && <GlyphChip glyph="tier:medal" color="success" label={race.personalBest} />}
           {race.cancelled && <GlyphChip glyph="cancelled" color="error" label={t("cancelled")} />}
           {goal && (race.goalSeconds === null || facts.length === 0) && <GlyphChip glyph="results" label={goal} />}
-          <Typography variant="body2" color="text.secondary">
-            {t(seenBy(race, { ahead, onProfile, goal: goal !== null }))}
-          </Typography>
         </Box>
+        <WhoSees race={race} ahead={ahead} goal={goal !== null} readers={readers} locale={locale} t={t} />
       </Box>
       <ButtonLink href={editHref} variant="outlined" aria-label={t("changeNamed", { race: race.name })} sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
         <EditIcon aria-hidden="true" sx={glyphSx("medium")} />

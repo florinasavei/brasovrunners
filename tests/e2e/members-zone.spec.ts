@@ -196,14 +196,38 @@ test.describe("§524 the members' zone", () => {
     const card = page.getByTestId("own-race").filter({ hasText: race });
     await expect(card).toContainText("O vezi doar tu");
     await expect(page.getByTestId("races-who-goes")).not.toContainText(race);
-    if (test.info().project.name !== "desktop") {
-      // Its day in the month says its kilometres whole, in a seventh of the phone (§1185); the other project may have a race there too.
-      await page.goto(`/ro/zona-membri/antrenamente?day=${raceDay}`);
-      const onItsDay = chosen.locator('[data-state="race"]');
-      await expect(onItsDay.first()).toHaveText(/21,6/);
-      expect(await onItsDay.evaluateAll((all) => all.map((one) => one.scrollWidth - one.clientWidth).filter((over) => over > 0))).toEqual([]);
-      await page.goto("/ro/zona-membri/curse");
-    }
+    // «Publică» on the race itself (§1188): the press is the save, the page stays where it is, and the tick is there after a reload.
+    await hydrated(page);
+    const shown = card.getByTestId("race-public").getByRole("checkbox");
+    await expect(shown).toHaveAccessibleName(new RegExp(`^Publică ?: ${race}$`));
+    await shown.scrollIntoViewIfNeeded();
+    const scrolled = await page.evaluate(() => window.scrollY);
+    await shown.check();
+    await expect(page.getByTestId("races-who-goes")).toContainText(race);
+    // By whom their page is open to just then: the runner's page has a spec of its own, on the same member.
+    await expect(card).toContainText(/O văd ceilalți membri|O vede oricine/);
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThanOrEqual(1);
+    await page.reload();
+    await hydrated(page);
+    await expect(shown).toBeChecked();
+    // With no signal it goes back to what is saved, and says why.
+    const noSignalThere = (route: Route) => (route.request().method() === "POST" ? route.abort() : route.continue());
+    await page.route("**/curse**", noSignalThere);
+    await shown.click();
+    await expect(card.getByRole("alert")).toHaveText(/pare că nu ai semnal/);
+    await expect(shown).toBeChecked();
+    await page.unroute("**/curse**", noSignalThere);
+    await shown.uncheck();
+    await expect(card).toContainText("O vezi doar tu");
+    await expect(page.getByTestId("races-who-goes")).not.toContainText(race);
+    // Its day in the month has its cup, whole in a seventh of the phone (§1185), and it stands under the month too (§1188).
+    await page.goto(`/ro/zona-membri/antrenamente?day=${raceDay}`);
+    const onItsDay = chosen.locator('[data-state="race"]');
+    await expect(onItsDay.first().locator("svg").first()).toBeVisible();
+    await expect(chosen).toHaveAccessibleName(new RegExp(`${race}, 21,6 km, Cursă`));
+    if (test.info().project.name !== "desktop") expect(await onItsDay.evaluateAll((all) => all.map((one) => one.scrollWidth - one.clientWidth).filter((over) => over > 0))).toEqual([]);
+    await expect(page.getByTestId("my-wanted")).toContainText(race);
+    await page.goto("/ro/zona-membri/curse");
     await card.getByRole("link", { name: `Schimbă ${race}` }).click();
     await page.getByRole("button", { name: "Șterge cursa" }).click();
     await expect(page.getByTestId("race-outcome")).toHaveText(/Am șters cursa/);

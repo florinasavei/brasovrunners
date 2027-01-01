@@ -42,12 +42,13 @@ export const memberWatchWorkouts = pgTable(
     connectionId: uuid("connection_id")
       .notNull()
       .references(() => memberConnections.id, { onDelete: "cascade" }),
-    /** Which of ours it is: `own:<id>` or `plan:<id>`. No reference on purpose: one deleted here is still to be taken back over there. */
+    /** Which of ours it is: `own:<id>`, `plan:<id>` or `race:<id>`. No reference on purpose: one deleted here is still to be taken back over there. */
     source: text("source").notNull(),
     day: date("day", { mode: "string" }).notNull(),
+    /** The maker's two names for it; both empty on one its person unticked, once nothing of it is over there (§1188). */
     workoutRef: text("workout_ref").notNull(),
     scheduleRef: text("schedule_ref").notNull(),
-    /** A digest of what was sent: once ours reads otherwise, it is sent again. */
+    /** A digest of what was sent: once ours reads otherwise, it is sent again. «off» (`KEPT_OUT`): its person unticked it, and it is not sent. */
     fingerprint: text("fingerprint").notNull(),
     sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
   },
