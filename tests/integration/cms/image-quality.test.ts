@@ -165,7 +165,7 @@ describe("§414 the quality beside the upload, and the ladder it leaves", () => 
     expect(await objectsOf(asset.keyPrefix)).toEqual([]);
   });
 
-  it("keeps every picture on Azure: in a text, in an album, in place of another (§NNN)", async () => {
+  it("keeps every picture on Azure: in a text, in an album, in place of another (§1186)", async () => {
     const prefixOf = async (id: string) => (await db.select().from(mediaAssets).where(eq(mediaAssets.id, id)))[0].keyPrefix;
     const inText = (await (await uploadBodyPicture(form(await photo(), "a.jpg", "low"))).json()) as { assetId: string; src: string };
     const prefix = await prefixOf(inText.assetId);

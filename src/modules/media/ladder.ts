@@ -145,7 +145,7 @@ export const CLOUDFLARE_KEY_PREFIX_PATTERN = "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a
 
 /**
  * Every prefix a picture may have been stored at, its own first: a move keeps the UUID and changes the one digit that says how it is kept
- * (4 without a ladder, 8 with it since §430, `a` on Azure since §NNN), so the old addresses are known from the new one and need no column.
+ * (4 without a ladder, 8 with it since §430, `a` on Azure since §1186), so the old addresses are known from the new one and need no column.
  * For a picture uploaded where it is, the older ones name directories that never existed.
  */
 export function keyPrefixesOf(keyPrefix: string): string[] {

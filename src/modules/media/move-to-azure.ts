@@ -15,7 +15,7 @@ import { azureKeyPrefixOf, CLOUDFLARE_KEY_PREFIX_PATTERN, isLadderKeyPrefix, lad
 import { bodyImageSrc, getStorage, isAzureStoreReady, objectKey, type Storage, type StoredVariant } from "./storage";
 
 /**
- * Every picture on Azure (§NNN; the owner, 2026-12-31 and 2027-01-01: «am zis ca pozele să stea în azure blob»). A new one goes there by
+ * Every picture on Azure (§1186; the owner, 2026-12-31 and 2027-01-01: «am zis ca pozele să stea în azure blob»). A new one goes there by
  * itself (`service.ts#newAssetKeyPrefix`); one still on Cloudflare is moved here, by the maintenance run, with nobody pressing anything.
  *
  * Its files are copied as they are to its Azure address, which is the old one with a digit changed (`ladder.ts`), so a run cut off halfway

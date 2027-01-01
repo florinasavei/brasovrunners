@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { azureKeyPrefixOf, isAzureKeyPrefix, isLadderKeyPrefix, ladderKeyPrefixOf, pictureSrcSet } from "@/modules/media/ladder";
 
 /**
- * BR-REQ-054-01, BR-REQ-050-03 (§1142, §NNN) — a picture kept on Azure, or still on Cloudflare. The address says which, so every reader,
+ * BR-REQ-054-01, BR-REQ-050-03 (§1142, §1186) — a picture kept on Azure, or still on Cloudflare. The address says which, so every reader,
  * writer and deleter of a picture goes to the right place without being told.
  */
 const UUID = "3f2a1b4c-0000-4abc-8def-000000000001";
@@ -105,7 +105,7 @@ describe("one store that knows two places (§1142)", () => {
     expect(put).toMatchObject({ method: "PUT", url: `${CONTAINER}/${there}` });
     expect(put.headers).toMatchObject({ authorization: "Bearer t1", "x-ms-blob-type": "BlockBlob", "content-type": "image/webp", "x-ms-blob-cache-control": "public, max-age=31536000, immutable" });
 
-    // It may have been moved from the bucket, where its old files stay as long as it does (§NNN).
+    // It may have been moved from the bucket, where its old files stay as long as it does (§1186).
     await deleteAssetObjects(store, azureKeyPrefixOf(UUID));
     expect(r2.sent.filter((one) => one.name === "delete").map((one) => one.key)).toEqual(expect.arrayContaining([here, objectKey(UUID, "thumb")]));
     expect(toAzure().filter((one) => one.method === "DELETE").length).toBeGreaterThan(2);
@@ -124,7 +124,7 @@ describe("one store that knows two places (§1142)", () => {
     await expect(getStorage().delete(key)).resolves.toBeUndefined();
   });
 
-  it("keeps a film's poster on Azure too, wherever the club has its container (§NNN)", async () => {
+  it("keeps a film's poster on Azure too, wherever the club has its container (§1186)", async () => {
     const { getStorage, objectKey } = await storageWith();
     const poster = objectKey("yt-dQw4w9WgXcQ", "web");
     expect(getStorage().publicUrl(poster)).toBe(`${CONTAINER}/${poster}`);

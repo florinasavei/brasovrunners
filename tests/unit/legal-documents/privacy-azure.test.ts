@@ -49,8 +49,8 @@ describe("§1145 the notice describes the club's private archive of photographs"
   });
 });
 
-/** §NNN — every photograph of the site is kept at Microsoft; Cloudflare is named for those it still has, until they are deleted there, and for its check of a form. */
-describe("§NNN the notice says where the site's photographs are", () => {
+/** §1186 — every photograph of the site is kept at Microsoft; Cloudflare is named for those it still has, until they are deleted there, and for its check of a form. */
+describe("§1186 the notice says where the site's photographs are", () => {
   it.each([
     ["ro", privacyNoticeRo, "Cloudflare, Inc. — fotografiile publicate înainte de mutarea lor la Microsoft, până le ștergem de acolo", "verificarea anti-roboți Turnstile"],
     ["en", privacyNoticeEn, "Cloudflare, Inc. — the photographs published before they moved to Microsoft, until we delete them there", "the Turnstile anti-bot check"],

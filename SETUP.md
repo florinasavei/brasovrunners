@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.40-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.41-2027-01-01 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.40-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.41-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -3085,7 +3085,7 @@ WHO=$(said identity show -g rg-brasovrunners-production -n id-brasovrunners-prod
 ## 53. Pozele pe Azure — where every picture of the site is kept
 
 Once a site has the place below, every picture uploaded to it goes there by itself, with nothing to choose, and the ones uploaded before are moved
-from Cloudflare by the maintenance run, twenty seconds' worth at a time (`DECISIONS.md` §NNN). A site without it keeps its pictures in Cloudflare's
+from Cloudflare by the maintenance run, twenty seconds' worth at a time (`DECISIONS.md` §1186). A site without it keeps its pictures in Cloudflare's
 bucket (§ 32), free up to 10 GB; the routes' GPX files and the saved copies of the pages are there on every site. It is paid from the club's credit:
 about 2 cents a gigabyte a month, and the first 100 GB read by visitors each month are free. **Making it is the owner's yes**, once for each
 environment. **Production has its place since 2026-12-31**; QA has none.
@@ -3099,7 +3099,7 @@ environment. **Production has its place since 2026-12-31**; QA has none.
 4. **Look**: upload a picture into an album; its address begins with the one above. `/admin/network` names both hosts.
 
 **Before pictures of people go there**, the club's privacy notice should say that the site's photographs are kept on Microsoft Azure: the template
-does since §NNN; the new version, in `/admin/legal`, is the club's to approve.
+does since §1186; the new version, in `/admin/legal`, is the club's to approve.
 
 **There is no way back by a setting**: with `AZURE_PICTURES_BASE_URL` gone, new pictures go to Cloudflare and every one already on Azure is a broken
 image. **A moved picture's old files stay in the bucket** until the picture is deleted, because its address may have been copied out of the site;

@@ -581,7 +581,7 @@ export type AuditAction =
   /** How many registrations one address may carry at one event (§389), from and to. */
   | "registrationsPerAddress.changed"
   /**
-   * The maintenance run moved pictures from Cloudflare to Azure (§NNN): how many, and how many are
+   * The maintenance run moved pictures from Cloudflare to Azure (§1186): how many, and how many are
    * left. About no single row, and nobody pressed anything, so `entity_id` and the actor are null.
    */
   | "media.moved_to_azure"

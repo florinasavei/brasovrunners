@@ -84,7 +84,7 @@ test.describe.serial("BR-REQ-054-01 the photo gallery", () => {
     // The page re-rendered with the photo in its grid, served from the local store.
     const thumb = page.locator("main img[src*='/api/media/']").first();
     await expect(thumb).toBeVisible({ timeout: 20_000 });
-    // Kept on Azure (§NNN), as its address says.
+    // Kept on Azure (§1186), as its address says.
     expect(await thumb.getAttribute("src")).toMatch(/\/[0-9a-f]{8}-[0-9a-f]{4}-a[0-9a-f]{3}-[0-9a-f-]{17}\/thumb\.webp$/);
 
     await page.getByRole("button", { name: "Trimite spre verificare" }).click();

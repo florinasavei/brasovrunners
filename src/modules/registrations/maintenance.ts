@@ -56,7 +56,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
   errorCount: number;
   prunedRows: number;
   orphanPicturesDeleted: number;
-  /** Pictures moved from Cloudflare to Azure this run (§NNN); zero for good once none is left. */
+  /** Pictures moved from Cloudflare to Azure this run (§1186); zero for good once none is left. */
   picturesMoved: number;
   remindersQueued: number;
   /** "Confirm your participation" messages queued this run (§104). */
@@ -467,7 +467,7 @@ export async function runRegistrationMaintenance<T extends Record<string, unknow
   }
 
   /**
-   * The pictures still on Cloudflare go to Azure (§NNN), last of all because copying files is the slowest thing here: twenty seconds at
+   * The pictures still on Cloudflare go to Azure (§1186), last of all because copying files is the slowest thing here: twenty seconds at
    * most, the rest at the next run. One read when none is left.
    */
   let picturesMoved = 0;

@@ -20,7 +20,7 @@ import { isAzureKeyPrefix, isLadderKeyPrefix, keyPrefixesOf, LADDER_WIDTHS } fro
  *   - `r2`: Cloudflare R2 through its S3 API, read back at `R2_PUBLIC_BASE_URL` — Cloudflare
  *     serves the image, never a function, and egress is free.
  *
- * Since §1142 `r2` has a second place beside it, the club's own container on Azure, and since §NNN every
+ * Since §1142 `r2` has a second place beside it, the club's own container on Azure, and since §1186 every
  * picture is kept there: the key says so (`isAzureKey`), so whoever reads, writes, deletes or draws a
  * picture asks this one store and never has to know. Everything else (a route's GPX, a saved copy of a
  * page) stays in the bucket. `local` and `fake` keep both.
@@ -81,7 +81,7 @@ export function objectKey(keyPrefix: string, variant: StoredVariant): string {
  * enough to get it. Deleting a key that was never written is a no-op on R2, on the disk and in
  * memory, and it spares every caller of a delete from having to know the picture's width.
  *
- * A picture that was moved, to its ladder's address (§430) or to Azure's (§NNN), left its files at
+ * A picture that was moved, to its ladder's address (§430) or to Azure's (§1186), left its files at
  * the old one, because an address may have been copied out of the site: they go when the picture
  * goes, so they are named here too.
  */
@@ -240,7 +240,7 @@ function r2Storage(): Storage {
 
 /**
  * Whether a key is a picture's kept on Azure (§1142): `<environment>/<prefix>/<file>`. A film's poster (`yt-<id>`, §403) carries no mark,
- * for its address is made from the film's: it is there wherever the club has its container (§NNN).
+ * for its address is made from the film's: it is there wherever the club has its container (§1186).
  */
 function isAzureKey(key: string): boolean {
   const prefix = key.split("/")[1] ?? "";
@@ -275,7 +275,7 @@ function twoStores(): Storage {
 }
 
 /**
- * Whether this site keeps its pictures on Azure (§1142, §NNN): the container is known and this host can prove who it is by itself. Vercel's
+ * Whether this site keeps its pictures on Azure (§1142, §1186): the container is known and this host can prove who it is by itself. Vercel's
  * spare cannot, so it shows Azure's pictures and takes none. A developer's disk and the tests' memory stand in for both places.
  */
 export function isAzureStoreReady(): boolean {
@@ -283,7 +283,7 @@ export function isAzureStoreReady(): boolean {
   return env.STORAGE_MODE === "r2" && azureContainer() !== null && azureProof(null) !== null;
 }
 
-/** Where a new picture goes, by the place's own name, for whoever uploads one (§NNN; the owner: «fii mai explicit, Azure Blob sau Cloudflare»). */
+/** Where a new picture goes, by the place's own name, for whoever uploads one (§1186; the owner: «fii mai explicit, Azure Blob sau Cloudflare»). */
 export const pictureStoreName = (): string => (isAzureStoreReady() ? "Azure Blob" : "Cloudflare");
 
 export function getStorage(): Storage {

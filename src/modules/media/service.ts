@@ -44,7 +44,7 @@ export function storedImageFacts(processed: ProcessedImage): StoredImageFacts {
 /**
  * A new asset's opaque prefix: a random UUID marked as carrying a ladder (`ladder.ts`
  * `isLadderKeyPrefix`), which is how a body's `<img>` knows it may ask for the smaller files,
- * and as kept on Azure (§NNN): every picture is, wherever the site has its container there, and in
+ * and as kept on Azure (§1186): every picture is, wherever the site has its container there, and in
  * Cloudflare's bucket elsewhere.
  */
 export function newAssetKeyPrefix(): string {

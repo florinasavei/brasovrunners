@@ -16,7 +16,7 @@ import type { BibPictureSlot } from "./bib-picture-frame";
  *
  * A design names a picture by its web variant's address, `…/<key prefix>/web.webp` (§249), so the
  * prefix is read back out of it: which asset it is, its small file, its size — what the crop box
- * needs to hold the place's shape. A picture that was moved (§430, §NNN) is found by its old address
+ * needs to hold the place's shape. A picture that was moved (§430, §1186) is found by its old address
  * too, in a design saved from a page open since before. One that no longer exists is simply absent: the editor shows
  * the place empty, so the next save drops it.
  *

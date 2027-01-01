@@ -62,7 +62,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // races no longer «never on the public pages», and a workout's link to the run on Strava.
   // And on purpose (§1183): that page holds the ticked races still ahead too ({{wantedRaces}}), a goal only by its own tick, in section 5;
   // the pictures of the members' races are kept at Microsoft, in section 5 and beside its name in section 6.
-  // And on purpose (§NNN): section 6, every photograph of the site at Microsoft, and what Cloudflare still has of those published before.
+  // And on purpose (§1186): section 6, every photograph of the site at Microsoft, and what Cloudflare still has of those published before.
   PRIVACY_NOTICE: {
     ro: "552013363a33359ad74d35afd17d753dc71eef7606e3d666cda0dc442d638d4b",
     en: "f5cce0a267efde13751213cea4ad29e20327038a26df5773559a771c5e3cb49a",

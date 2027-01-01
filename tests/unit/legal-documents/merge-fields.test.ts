@@ -186,7 +186,7 @@ describe("the declaration's merge fields", () => {
         // And the notice by one paragraph in section 5 and a line in section 7 for a member's own Strava account: what is read of it, that only the link is kept, how long (§1172).
         // And the notice by one paragraph in section 5 and a line in section 7 for a member's own watch: what comes from it and is kept, what goes to it, whose it is then, how long (§1175).
         // And the notice by one paragraph in section 5 and a line in section 7 for a member's own page: what is on it, who may open it, the pictures, how long (§1176).
-        // And the notice by section 6's two clauses on the site's photographs: at Microsoft, and what Cloudflare still has of them (§NNN).
+        // And the notice by section 6's two clauses on the site's photographs: at Microsoft, and what Cloudflare still has of them (§1186).
         const ceiling = key === "EVENT_DECLARATION" || key === "EVENT_DECLARATION_ROAD" ? 11700 : key === "PRIVACY_NOTICE" ? 39500 + 1500 + 1000 + 1000 + 3500 + 500 + 600 + 1500 + 300 + 1200 + 1200 + 300 + 1600 + 600 + 1700 + 100 + 300 + 1000 + 500 + 400 + 1100 + 900 + 400 + 300 + 800 + 900 + 1800 + 1500 + 300 : key === "TERMS" ? 12000 + 600 : 11000;
         expect(text.length, `${key} ${locale}`).toBeGreaterThan(key === "EVENT_DECLARATION" ? 1500 : 2500);
         expect(text.length, `${key} ${locale}`).toBeLessThan(ceiling);

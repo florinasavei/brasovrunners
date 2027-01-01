@@ -93,7 +93,7 @@ describe("§414 the ladder", () => {
   });
 });
 
-describe("§430, §NNN a picture's prefix, before and after a move", () => {
+describe("§430, §1186 a picture's prefix, before and after a move", () => {
   const UUID = "3f2a1b4c-0000-4abc-8def-000000000001";
 
   it("reads a picture on Cloudflare, with a ladder or from before it, and neither one on Azure nor a YouTube poster", () => {

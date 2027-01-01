@@ -23,7 +23,7 @@ import { isDomainError } from "@/shared/errors/domain-error";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-054-01 (§NNN, amending §430 and §1142) — every picture on Azure: the maintenance run moves what is still on Cloudflare.
+ * BR-REQ-054-01 (§1186, amending §430 and §1142) — every picture on Azure: the maintenance run moves what is still on Cloudflare.
  *
  * The two places have two hosts, as on the live site, so the test's addresses do too: what a text must end with is the whole new address.
  */
@@ -56,7 +56,7 @@ const docWith = (src: string) => ({
   ],
 });
 
-describe("BR-REQ-054-01 (§NNN) every picture on Azure", () => {
+describe("BR-REQ-054-01 (§1186) every picture on Azure", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let admin: StaffUser;

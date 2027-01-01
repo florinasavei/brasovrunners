@@ -59,7 +59,7 @@ const TOUCH_INTERVAL_HOURS = 1;
  */
 const keyPrefixNeedle = sql`'%' || CASE WHEN ${mediaAssets.keyPrefix} ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[48a]' THEN overlay(${mediaAssets.keyPrefix} placing '_' from 15 for 1) ELSE REPLACE(${mediaAssets.keyPrefix}, '_', '\\_') END || '%'`;
 
-/** Whether a text names the asset, at its address or at a former one (§430, §NNN). */
+/** Whether a text names the asset, at its address or at a former one (§430, §1186). */
 const names = (text: SQL): SQL => sql`(${text} LIKE ${keyPrefixNeedle} ESCAPE '\\')`;
 
 /**
@@ -334,7 +334,7 @@ export function totalMediaBytes(rows: readonly Pick<MediaAssetRow, "byteSize">[]
 
 /**
  * The same sum, asked of the database in one aggregate, for a page that does not list the rows —
- * Costuri's R2 line (§479), so only what is still in that bucket (§NNN). A lower bound for the same
+ * Costuri's R2 line (§479), so only what is still in that bucket (§1186). A lower bound for the same
  * reason as above: the recorded size is one variant per picture, not every object the bucket holds for it.
  */
 export async function storedMediaBytes<T extends Record<string, unknown>>(db: Database<T>): Promise<number> {

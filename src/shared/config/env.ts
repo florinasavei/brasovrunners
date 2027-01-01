@@ -293,7 +293,7 @@ export const envSchema = z
     R2_BUCKET: z.string().min(1).optional(),
     R2_PUBLIC_BASE_URL: z.url().optional(),
     /**
-     * Where every picture is kept (§1142, §NNN; `SETUP.md` §53): the club's own container on Azure, its whole public address. Written to with
+     * Where every picture is kept (§1142, §1186; `SETUP.md` §53): the club's own container on Azure, its whole public address. Written to with
      * no password, as the site's own identity (`AZURE_TENANT_ID`, `AZURE_VISITS_READER_CLIENT_ID`). Without it every upload goes to the
      * bucket. A value of the wrong shape counts as unset.
      */
