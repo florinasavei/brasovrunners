@@ -50,7 +50,7 @@ test.describe("§552 events and codes for the members alone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri$/, { timeout: 30_000 });
     await hydrated(page);
 
-    // The members' events are on «Alergări de grup» (§NNN), the codes a tab away at their own address.
+    // The members' events are on «Alergări de grup» (§1190), the codes a tab away at their own address.
     const runs = page.getByTestId("members-tabs").getByRole("link", { name: "Alergări de grup", exact: true });
     await runs.click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/alergari$/);

@@ -10,7 +10,7 @@ import { onPlanDay, type WholePlan } from "./whole-plan";
 import { dayName } from "./WeekNav";
 
 /**
- * A plan from its first day to its race on one calendar (§NNN): over each week its number and what it comes to, under it its seven days, each
+ * A plan from its first day to its race on one calendar (§1190): over each week its number and what it comes to, under it its seven days, each
  * workout as «Antrenamente»'s month draws it. A day that holds something opens its week under the calendar (`hrefOf`); a free one takes a
  * workout, for whoever writes the plan (`addHref`). `followed` is a plan its reader is in: then the looks say how each went.
  */

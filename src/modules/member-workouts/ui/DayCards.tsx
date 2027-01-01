@@ -33,7 +33,7 @@ export type CardsWith = {
   removeRun: Press;
   /** The workout of their own whose boxes are open in its place (§1181). */
   editing: string | null;
-  /** A day looked at has its workouts' steps unfolded on their cards; seven days under each other have them folded (§NNN). */
+  /** A day looked at has its workouts' steps unfolded on their cards; seven days under each other have them folded (§1190). */
   stepsOpen: boolean;
   /** Whether the notice in force describes their own workouts, and a workout's link to Strava (§1176). */
   described: boolean;

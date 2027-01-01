@@ -76,7 +76,7 @@ describe("the training plans (§1162)", () => {
     expect(JSON.stringify(rows)).not.toContain("semimaraton");
   });
 
-  it("the tick «Antrenor» writes a plan, or an Administrator's rank (§NNN): not a member, not a volunteer", async () => {
+  it("the tick «Antrenor» writes a plan, or an Administrator's rank (§1190): not a member, not a volunteer", async () => {
     const own = await createPlan(db, admin, PLAN, NOW);
     expect(await findPlan(db, own)).toMatchObject({ coachStaffUserId: admin.id });
     const { planId, workoutId } = await runningPlan();
@@ -182,7 +182,7 @@ describe("the training plans (§1162)", () => {
     expect((await listPlansOfCoach(db, otherCoach.id)).map((plan) => plan.id).sort()).toEqual([planId, draft, others].sort());
   });
 
-  it("an Administrator keeps their plans without the tick, and leaves them with the rank that stood for it (§NNN)", async () => {
+  it("an Administrator keeps their plans without the tick, and leaves them with the rank that stood for it (§1190)", async () => {
     const { planId } = await runningPlan();
     await setStaffPermission(db, acting(admin), { targetId: coach.id, permission: "training.coach", on: false, now: NOW });
     expect(await findPlan(db, planId)).toMatchObject({ coachStaffUserId: coach.id, publishedAt: NOW });

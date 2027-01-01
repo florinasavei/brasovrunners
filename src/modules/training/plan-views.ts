@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { weekOfPlan } from "./domain/week";
 
 /**
- * How a whole plan is looked at (§NNN; the owner, 2027-01-01: «aici trebuie să fac tree view și calendar pentru planul de antrenament până la
+ * How a whole plan is looked at (§1190; the owner, 2027-01-01: «aici trebuie să fac tree view și calendar pentru planul de antrenament până la
  * cursă»): on a calendar with one week's days under it, which is the page itself, or as a tree, its weeks one under the other.
  */
 export const PLAN_VIEWS = ["calendar", "weeks"] as const;

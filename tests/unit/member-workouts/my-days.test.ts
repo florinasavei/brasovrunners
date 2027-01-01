@@ -159,7 +159,7 @@ describe("everything between two days, in one shape", () => {
     expect(said({ races: [{ ...races[0], resultSeconds: 2950 }] })).toEqual([["race", "Crosul", "done", 10_000]]);
   });
 
-  it("each says who put it there: a plan's coach while the plan has one, they themselves, their watch, their «Curse» (§NNN)", () => {
+  it("each says who put it there: a plan's coach while the plan has one, they themselves, their watch, their «Curse» (§1190)", () => {
     const coached = { ...plan, coachStaffUserId: "coach", coachName: "Coach Exemplu" } as PlanCard;
     const of = (over: Partial<Parameters<typeof dayEntries>[0]>) => drawn(over).map((entry) => [entry.id, putBy(entry)]);
     const inPlan = (one: PlanCard) => [{ plan: one, workouts: [planned("p", 2)], logs: new Map() }];

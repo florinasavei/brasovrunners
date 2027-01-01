@@ -29,7 +29,7 @@ export type CardWorkout = Pick<TrainingWorkout, "id" | "kind" | "titleRo" | "tit
 /**
  * One workout of a plan (§1162), the same card for the member and for the coach — and for one a member put in themselves (§1171):
  * what kind, its name, how much it comes to, the band, the coach's words, and the steps in a fold of its own, open where the card is what the
- * page is about (`stepsOpen`, §NNN; the owner, of a card apart: «pașii sunt nested inside the training»). `put` is who put it on the day,
+ * page is about (`stepsOpen`, §1190; the owner, of a card apart: «pașii sunt nested inside the training»). `put` is who put it on the day,
  * `children` what is said of it; `actions` what each of them does with it, beside the steps; `corner` the one press in its corner. Opened by
  * its own link, it wears the ring of what was asked for.
  */

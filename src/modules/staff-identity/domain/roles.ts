@@ -209,7 +209,7 @@ export function canOpenMembersZone(subject: StaffSubject): boolean {
 
 /**
  * **«Antrenor» (§1162)** — writing training plans in the members' zone and reading what the members of one's own plan wrote.
- * By the tick, and from the Administrator up by rank (§NNN; the owner, 2027-01-01: «administratorul by default vede tot»). Which plan is
+ * By the tick, and from the Administrator up by rank (§1190; the owner, 2027-01-01: «administratorul by default vede tot»). Which plan is
  * whose is the service's question: what the members of a plan write is read by the coach who leads it, never by a rank.
  */
 export function canCoach(subject: StaffSubject): boolean {

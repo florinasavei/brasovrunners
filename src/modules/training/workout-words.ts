@@ -34,7 +34,7 @@ export function doneOfPlanned(done: number, reckoned: number, locale: string, t:
   return [...(done > 0 ? [t("total.done", { done: distanceWords(done, locale) })] : []), ...(planned > 0 ? [t("total.planned", { planned: distanceWords(planned, locale) })] : [])].join(" · ");
 }
 
-/** «8,2 km · 45 min · 5:29/km» (§1171): what was run, the pace reckoned from it; null when nothing was measured. How it felt is a line of its own (`EffortLine`, §NNN). */
+/** «8,2 km · 45 min · 5:29/km» (§1171): what was run, the pace reckoned from it; null when nothing was measured. How it felt is a line of its own (`EffortLine`, §1190). */
 export function ranWords({ metres, seconds = null }: { metres: number | null; seconds?: number | null }, locale: string): string | null {
   const parts = [
     ...(metres ? [distanceWords(metres, locale)] : []),

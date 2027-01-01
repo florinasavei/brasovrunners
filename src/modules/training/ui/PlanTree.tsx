@@ -21,7 +21,7 @@ import WorkoutSteps, { WorkoutBand } from "./WorkoutSteps";
 type Presses = { changeHref?: (workoutId: string) => string; addHref?: (day: number) => string };
 
 /**
- * A plan as a tree (§NNN): its weeks, in each its workouts, in each what the coach wrote and its steps. The asked week stands open, the rest
+ * A plan as a tree (§1190): its weeks, in each its workouts, in each what the coach wrote and its steps. The asked week stands open, the rest
  * say what they come to on their own line. Whoever writes the plan has a pen beside each workout (`changeHref`) and a place for one more at the
  * end of each week (`addHref`).
  */

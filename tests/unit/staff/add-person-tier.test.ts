@@ -141,7 +141,7 @@ describe("§817 «Nivel» in «Adaugă o persoană»", () => {
     expect(gate.props).toMatchObject({ type: "MEMBER", selectName: "role", initialType: "MEMBER" });
     expect(elements(gate.props.children, false).some((element) => element.type === MemberTierSelect)).toBe(true);
     const role = form.find((element) => element.props.name === "role" && element.props.select === true)!;
-    // The form opens on «Membru», the many, who sign in at Microsoft Entra (§NNN), and a role this reader may give.
+    // The form opens on «Membru», the many, who sign in at Microsoft Entra (§1190), and a role this reader may give.
     expect(role.props.defaultValue).toBe("MEMBER");
     expect(elements(role.props.children, false).map((option) => option.props.value)).toContain("MEMBER");
   });
@@ -200,10 +200,10 @@ describe("§817 «Nivel» in «Adaugă o persoană»", () => {
 const wordsOf = (node: ReactNode): string => (Array.isArray(node) ? node.map(wordsOf).join("") : isValidElement<Props>(node) ? wordsOf(node.props.children) : typeof node === "string" ? node : "");
 
 /**
- * §NNN — under the role, through what the person signs in (the owner, 2027-01-01: «trebuie să știu dacă e prin zitadel sau prin azure Entra»,
+ * §1190 — under the role, through what the person signs in (the owner, 2027-01-01: «trebuie să știu dacă e prin zitadel sau prin azure Entra»,
  * «aș lăsa Entra by default, ca să nu ne lovim de limitarea de la zitadel»): the form opens on «Membru», so on Microsoft Entra.
  */
-describe("§NNN the sign-in door, under «Rol»", () => {
+describe("§1190 the sign-in door, under «Rol»", () => {
   beforeEach(() => {
     tiers = [];
     env.STAFF_AUTH_MODE = "provider";

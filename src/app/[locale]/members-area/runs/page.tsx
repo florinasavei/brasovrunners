@@ -113,7 +113,7 @@ async function whoComesOrNone(runIds: readonly string[]): Promise<ReadonlyMap<st
 }
 
 /**
- * The members' zone, tab «Alergări de grup» (§715, §524, §552; named so and second since §NNN): «Alergări recurente», the runs of the
+ * The members' zone, tab «Alergări de grup» (§715, §524, §552; named so and second since §1190): «Alergări recurente», the runs of the
  * standing series left in the current week, then «Evenimente pentru membri» (§1161; the owner, 2026-12-29: «se vad ciudate alergarile astea»,
  * «doar cele pe saptamana in curs»). Both on the listing's own card (`EventCard`); a run that takes answers carries, at the card's foot, the
  * account's one tap (`ZoneRsvp`) and «Cine vine (N)» open. A week with no run left shows the next week that has one and says so.

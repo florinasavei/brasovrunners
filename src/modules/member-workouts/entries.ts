@@ -31,7 +31,7 @@ export type DayEntry = {
   from: { by: "race"; race: DayRace } | { by: "plan"; plan: PlanCard; workout: TrainingWorkout; log: TrainingLog | undefined } | { by: "own"; workout: MemberWorkout } | { by: "watch"; run: WatchRunRow };
 };
 
-/** Who put it there (§NNN): a plan's is its coach's, for as long as the plan has one. */
+/** Who put it there (§1190): a plan's is its coach's, for as long as the plan has one. */
 export const putBy = ({ from }: DayEntry): PutBy => (from.by === "plan" && coachOf(from.plan) ? "coach" : from.by);
 
 const RUNS: ReadonlySet<WorkoutKind> = new Set(["easy", "intervals", "tempo", "long", "race"]);

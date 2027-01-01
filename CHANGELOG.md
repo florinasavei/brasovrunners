@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.44-2027-01-01
+
+- **A training plan is seen whole, up to its race** — on a calendar with each week's kilometres, or as a tree of weeks, workouts and steps, for its coach and for whoever follows it. A workout's card holds its steps and says in whole words how it felt, with a «?» beside; the week, the month and the card say who put each workout there, «De la antrenor» or «Pus de mine». The members' zone opens on «Antrenamente», with «Alergări de grup» second, and every tab and view has its icon. An Administrator sees the coaches' side without being ticked as a coach, and «Adaugă o persoană» says through what the person will sign in. §1190.
 ## BR-V6.43-2027-01-01
 
 - **A workout is filled in by the watch and asks only for a comment** — a day still to come asks nothing, and a run that came from the watch asks only how it was; each run has its links to Garmin Connect and to Strava side by side, found even when it was renamed there, and says who sees it on Strava. «Săptămâna mea» stands above the day and its details; a workout says what it is run on («Asfalt», «Trail», «Mixt»); «Distribuie» shows the link and not only copies it. §1189.

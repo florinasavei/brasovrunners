@@ -20,7 +20,7 @@ import { askedView, editHref } from "../views";
  * the box, and the answer can be changed there, a comment with it (§1189); one their watch did (`run`, §1177) says so by itself, and one still
  * `ahead` is asked nothing. The pen in its corner opens all of it in its place (§1181). `back` is what a press needs to come back to this
  * day, `told` what Strava and the watch's calendar say of it (§1178), `send` the press that sends it to somebody, `put` that they put it
- * there and `stepsOpen` that its steps stand unfolded (§NNN).
+ * there and `stepsOpen` that its steps stand unfolded (§1190).
  */
 export default function OwnWorkoutCard({ workout, run, ahead, takeOut, back, put, told, send, stepsOpen, linkDescribed = false, locale, t }: { workout: MemberWorkout; run: WatchRunRow | null; ahead: boolean; takeOut: Press; back: Readonly<Record<string, string>>; put?: ReactNode; told?: ReactNode; send?: ReactNode; stepsOpen?: boolean; linkDescribed?: boolean; locale: Locale; t: TrainingWords }) {
   const title = workout.title ?? t(`kind.${workout.kind}`);

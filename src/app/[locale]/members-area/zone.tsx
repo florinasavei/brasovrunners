@@ -43,7 +43,7 @@ import { headingRule } from "@/theme/surfaces";
 import { signOutAction } from "../admin/actions";
 
 /**
- * The members' zone's parts (§715, §1162), in the owner's order since §NNN (2027-01-01: «tabul ăsta cu "alergări" ar trebui să fie al doilea
+ * The members' zone's parts (§715, §1162), in the owner's order since §1190 (2027-01-01: «tabul ăsta cu "alergări" ar trebui să fie al doilea
  * și să se numească "alergările de grup"»): their own training first, then the club's runs, their races, the coaches' tab, theirs alone —
  * before the codes, so a phone shows it without a swipe —, the codes and the shop. Each is a page at an address of its own, and the
  * zone's own (`/members-area`) draws the first of them (`page.tsx`). Below `sm` a long one says a shorter word (`tabsShort`, §731).
@@ -152,7 +152,7 @@ async function describedTabShown(describes: typeof noticeDescribesTrainingPlans,
   }
 }
 
-/** Whether the zone's first tab is «Antrenamente»: what its own address draws (`page.tsx`, §NNN). */
+/** Whether the zone's first tab is «Antrenamente»: what its own address draws (`page.tsx`, §1190). */
 export const trainingTabShown = (now: Date): Promise<boolean> => describedTabShown(noticeDescribesTrainingPlans, now);
 
 /** The member's own level in their language (§1165), or null: none given, or the notice in force does not say yet that they see it. */

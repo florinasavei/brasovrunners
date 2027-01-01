@@ -24,7 +24,7 @@ async function expectCurrentInRow(page: Page, row = page.getByTestId("members-ta
  * §524 — a club member signs in through the development switcher's «Dev Member», lands on the
  * members' zone with the club's words and the next runs, and is sent back there from `/admin`: the
  * backoffice is not theirs. (`signIn` in the support file waits for `/admin`, which a member never
- * reaches, so the member signs in here.) §NNN: the zone opens on its first tab, «Antrenamente», and the club's runs are the second,
+ * reaches, so the member signs in here.) §1190: the zone opens on its first tab, «Antrenamente», and the club's runs are the second,
  * «Alergări de grup». The open «Cine vine» under the next run, with real answers, is `rsvp.spec.ts` («§715 …»): it makes the run and the
  * answers.
  */
@@ -39,7 +39,7 @@ test.describe("§524 the members' zone", () => {
     await expect(page.getByTestId("members-greeting")).toContainText("Dev Member");
     await expect(page.getByTestId("members-backoffice")).toHaveCount(0);
 
-    // The tabs in the owner's order (§NNN), each at an address of its own, the zone's own drawing the first;
+    // The tabs in the owner's order (§1190), each at an address of its own, the zone's own drawing the first;
     // «Magazin» is drawn only once the privacy notice in force names the shop (BR-REQ-053-01).
     const tabs = page.getByTestId("members-tabs");
     // Below `sm` a tab says its short word (§731), so the names are matched by their first word.
@@ -258,7 +258,7 @@ test.describe("§524 the members' zone", () => {
     // The coaches' tab is a 404 for a member, its address typed by hand.
     expect((await page.request.get("/ro/zona-membri/antrenor")).status()).toBe(404);
 
-    // In English too, the zone's own address draws the first tab and the runs have their own (§NNN).
+    // In English too, the zone's own address draws the first tab and the runs have their own (§1190).
     await page.goto("/en/members-area");
     await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Training/ })).toHaveAttribute("aria-current", "page");
     await page.goto("/en/members-area/runs");

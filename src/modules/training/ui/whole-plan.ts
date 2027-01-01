@@ -7,7 +7,7 @@ import type { DayRace } from "./OnTheDay";
 import { plannedMetres } from "./PlanWeek";
 
 /**
- * What a whole plan is drawn from, as a calendar or as a tree (§NNN): `logs` are its reader's own words in it, `races` their own races, and
+ * What a whole plan is drawn from, as a calendar or as a tree (§1190): `logs` are its reader's own words in it, `races` their own races, and
  * `followed` says they are in it.
  */
 export type WholePlan = { startsOn: string; weeks: number; workouts: readonly TrainingWorkout[]; logs: ReadonlyMap<string, TrainingLog>; races?: readonly DayRace[]; followed: boolean; today: string; locale: Locale; t: TrainingWords };

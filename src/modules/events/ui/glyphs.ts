@@ -111,7 +111,7 @@ export const CHECKPOINT_GLYPH: Record<CheckpointKind, Glyph> = {
 };
 
 /**
- * How a page is looked at (§NNN; the owner, 2027-01-01: «pune iconițe pe tabs, reține că îmi plac iconițele»): a month, a week, a day, the
+ * How a page is looked at (§1190; the owner, 2027-01-01: «pune iconițe pe tabs, reține că îmi plac iconițele»): a month, a week, a day, the
  * weeks as a tree, a list. Beside the word on the chip that chooses the view («Lună», «Pe săptămâni»), the same picture on every page.
  */
 export const VIEW_GLYPH = {

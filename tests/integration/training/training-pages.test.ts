@@ -149,7 +149,7 @@ describe("the training pages (§1162)", () => {
     }
   });
 
-  it("an Administrator opens them without the tick, and reads what any other coach does: nobody's name or words (§NNN)", async () => {
+  it("an Administrator opens them without the tick, and reads what any other coach does: nobody's name or words (§1190)", async () => {
     await approve(true);
     await joinPlan(db, member, planId, joining(), now);
     await writeLog(db, member, workoutId, { outcome: "partly", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
@@ -407,7 +407,7 @@ describe("the training pages (§1162)", () => {
     await joinPlan(db, member, planId, joining(), now);
     await addRace(db, member, { name: "Crosul Exemplu", raceOn: addDays(monday, 12), place: "", km: "10", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false }, { club: null, noticeDescribes: true, now });
     state.cookie = member.id;
-    // The plan leads to it and its calendar has it, whatever week is open under them (§NNN); the week, on its own day alone.
+    // The plan leads to it and its calendar has it, whatever week is open under them (§1190); the week, on its own day alone.
     const first = await html(await PlanPage(asked({ planId }, { week: "1" })));
     expect(first).toMatch(/data-testid="plan-race"[\s\S]*Crosul Exemplu[\s\S]*data-testid="plan-calendar"[\s\S]*: Crosul Exemplu, 10 km, Cursă"/);
     expect(first).not.toContain('data-testid="training-race"');
@@ -427,7 +427,7 @@ describe("the training pages (§1162)", () => {
   /** The calendar's day by its number, from 0: what its cell holds. */
   const dayOn = (page: string, day: number) => page.split('data-testid="plan-calendar"')[1].split("</table>")[0].split("<td").slice(1)[day];
 
-  it("a plan whole on a calendar up to its race: a day opens its week, a free one takes a workout from its coach alone (§NNN)", async () => {
+  it("a plan whole on a calendar up to its race: a day opens its week, a free one takes a workout from its coach alone (§1190)", async () => {
     await approve(true);
     await createWorkout(db, coach, { planId, day: 19 }, { kind: "race", titleRo: "Crosul Exemplu", titleEn: "Example race", noteRo: "", noteEn: "", steps: "[]", plannedKm: "21,1", plannedMinutes: "" }, { now });
     const page = await whole(coach.id);
@@ -454,7 +454,7 @@ describe("the training pages (§1162)", () => {
     expect(dayOn(await whole(coach.id), 0)).not.toContain("Făcut");
   });
 
-  it("the same plan as a tree: its weeks, in each its workouts, in each the steps; the pens are its coach's (§NNN)", async () => {
+  it("the same plan as a tree: its weeks, in each its workouts, in each the steps; the pens are its coach's (§1190)", async () => {
     await approve(true);
     const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Second", role: "ADMIN" }).returning();
     await joinPlan(db, member, planId, joining(), now);

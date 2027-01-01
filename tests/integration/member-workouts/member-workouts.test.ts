@@ -204,10 +204,10 @@ describe("a member's own workouts (§1171)", () => {
     expect(days[6]).toMatch(/Crosul Exemplu[\s\S]*10 km/);
     // Each day's whole is one press away, on its own address.
     const [first, second, third, seventh] = await Promise.all([0, 1, 2, 6].map(async (index) => section(await page({ day: addDays(monday, index) }), "my-day")));
-    // How it felt is said whole, on a line of its own, with what the word means behind its «?» (§NNN).
+    // How it felt is said whole, on a line of its own, with what the word means behind its «?» (§1190).
     expect(first).toMatch(/>8,2 km · 45 min · 5:29\/km<[\s\S]*data-testid="training-felt"[^>]*>Cum l-ai simțit: Ușor · 2 din 5<[\s\S]*aria-label="Cât de greu ți s-a părut/);
     expect(second).toMatch(/>11,5 km<[\s\S]*data-testid="training-felt"[^>]*>Cum l-ai simțit: Potrivit · 3 din 5</);
-    // And who put each there, on its line of the week and on its card (§NNN).
+    // And who put each there, on its line of the week and on its card (§1190).
     const put = (markup: string) => [...markup.matchAll(/data-by="(\w+)"[\s\S]*?<span[^>]*>([^<]+)</g)].map(([, by, words]) => [by, words]);
     expect([0, 1, 6].map((index) => put(days[index])[0])).toEqual([["own", "Pus de mine"], ["coach", "De la antrenor"], ["race", "Din cursele mele"]]);
     expect([first, second].map((day) => put(day)[0])).toEqual([["own", "Pus de mine"], ["coach", "De la antrenor: Coach Exemplu"]]);
@@ -347,7 +347,7 @@ describe("a member's own workouts (§1171)", () => {
     for (const query of [{ day: monday, edit: other }, { day: addDays(monday, 1), edit: id }, { day: monday, edit: ["a"] }]) expect(await page(query)).not.toContain('data-testid="own-workout-form"');
   });
 
-  it("the chosen day's steps stand open in its workout's card (§NNN), the day under its week (§1189); the weeks either side are a press away (§1181)", async () => {
+  it("the chosen day's steps stand open in its workout's card (§1190), the day under its week (§1189); the weeks either side are a press away (§1181)", async () => {
     await approve(true);
     const steps = JSON.stringify([{ type: "step", kind: "warmup", length: { by: "time", seconds: 900 }, pace: null, note: null }, { type: "repeat", times: 2, items: [{ type: "step", kind: "run", length: { by: "time", seconds: 600 }, pace: { from: 275, to: 285 }, note: null }, { type: "step", kind: "walk", length: { by: "time", seconds: 180 }, pace: null, note: null }] }]);
     await addOwnWorkout(db, ana, typed({ title: "2 × 10 min", kind: "tempo", state: "ahead", km: "", time: "", steps }), kept);
