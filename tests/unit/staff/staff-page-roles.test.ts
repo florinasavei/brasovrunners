@@ -343,7 +343,7 @@ describe("BR-REQ-060-01 «Gestionează magazinul» on «Echipa» (§687)", () =>
     expect(row.filter((element) => element.props.testId === "staff-permission-coach").map((element) => element.props.label)).toEqual(["Antrenor"]);
   });
 
-  it("«Antrenor» asks first in the words of what it does: on an Administrator's row it only says who coaches, for they see that side anyway (§NNN)", async () => {
+  it("«Antrenor» asks first in the words of what it does: on an Administrator's row it only says who coaches, for they see that side anyway (§1190)", async () => {
     actor = member("reader", "SUPERADMIN");
     const ticked = (id: string, role: StaffRole) => ({ ...member(id, role), permissions: new Set(["training.coach"]) }) as unknown as StaffUser;
     team = [actor, member("m-plain", "CONTRIBUTOR"), ticked("m-coach", "CONTRIBUTOR"), member("m-admin", "ADMIN"), ticked("m-admin-coach", "ADMIN")];

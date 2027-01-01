@@ -171,7 +171,7 @@ describe("§687 «Gestionează magazinul» — a permission per person", () => {
     expect(canCoach((await getCurrentStaffUser())!)).toBe(true);
     expect(await setStaffPermission(db, superadmin, { ...own, on: false })).toEqual({ changed: true });
     expect(await grantsOf(superadmin.id)).toEqual([]);
-    // The tick says who coaches; the coach's side is theirs by rank (§NNN).
+    // The tick says who coaches; the coach's side is theirs by rank (§1190).
     expect(canCoach((await getCurrentStaffUser())!)).toBe(true);
     expect((await db.select().from(auditLogs)).map(({ action, actorStaffUserId, entityId }) => [action, actorStaffUserId, entityId])).toEqual([
       ["staff.permission.granted", superadmin.id, superadmin.id],

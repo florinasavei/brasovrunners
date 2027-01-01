@@ -17,7 +17,7 @@ export function PutByGlyph({ by, size }: { by: PutBy; size: number }) {
 }
 
 /**
- * Said on every line of «Săptămâna mea» and on the day's card (§NNN; the owner: «aici vreau să văd foarte clar ce e pus de antrenor și ce e pus de
+ * Said on every line of «Săptămâna mea» and on the day's card (§1190; the owner: «aici vreau să văd foarte clar ce e pus de antrenor și ce e pus de
  * mine»): the coach's is full, in the club's blue, and everything else a line around its words, so the two are told apart at a glance.
  */
 export default function PutByMark({ by, children }: { by: PutBy; children: string }) {

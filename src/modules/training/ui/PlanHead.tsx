@@ -12,7 +12,7 @@ import { raceOfPlan, type WholePlan } from "./whole-plan";
 
 const VIEW_GLYPH: Record<PlanView, GlyphName> = { calendar: "view:month", weeks: "view:tree" };
 
-/** What a whole plan comes to, the race it leads to with how far off it is, and the two ways to look at it (§NNN). */
+/** What a whole plan comes to, the race it leads to with how far off it is, and the two ways to look at it (§1190). */
 export default function PlanHead({ view, viewHref, hrefOf, ...plan }: WholePlan & { view: PlanView; viewHref: (view: PlanView) => string; hrefOf: (day: number) => string }) {
   const { startsOn, weeks, workouts, logs, today, locale, t } = plan;
   const last = addDays(startsOn, weeks * 7 - 1);

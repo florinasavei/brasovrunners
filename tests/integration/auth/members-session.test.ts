@@ -45,7 +45,7 @@ const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/r
 const { createProduct } = await import("@/modules/content/shop/service");
 const { placeOrder } = await import("@/modules/content/shop/orders");
 const { placeShopOrderAction } = await import("@/app/[locale]/members-area/actions");
-// The zone's own address draws its first tab (§NNN): «Antrenamente», or the runs while no notice in force describes the plans.
+// The zone's own address draws its first tab (§1190): «Antrenamente», or the runs while no notice in force describes the plans.
 const { default: MembersAreaPage } = await import("@/app/[locale]/members-area/page");
 const { default: CodesPage } = await import("@/app/[locale]/members-area/codes/page");
 const { default: RunsPage } = await import("@/app/[locale]/members-area/runs/page");
@@ -163,7 +163,7 @@ describe("§524 a member signs in and is no staff", () => {
 
   const hrefsOf = (html: string) => (html.match(/<nav [^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "");
 
-  it("§715, §NNN draws the tabs in the owner's order — the zone opens on the first — the shop only once the notice names it, each page asserting the door itself", async () => {
+  it("§715, §1190 draws the tabs in the owner's order — the zone opens on the first — the shop only once the notice names it, each page asserting the door itself", async () => {
     const { default: ShopPage } = await import("@/app/[locale]/members-area/shop/page");
     const params = { params: Promise.resolve({ locale: "ro" }) };
     // Signed out: every tab sends the stranger to the sign-in, not just the zone's own address.
@@ -197,7 +197,7 @@ describe("§524 a member signs in and is no staff", () => {
       const current = [...nav.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map((m) => m[0]);
       expect(current).toHaveLength(1);
       expect(current[0]).toContain(`href="${active}"`);
-      // A picture before every tab's words (§NNN; the owner: «pune iconițe pe tabs»).
+      // A picture before every tab's words (§1190; the owner: «pune iconițe pe tabs»).
       expect(nav.match(/<svg/g)).toHaveLength(6);
       expect(html).toContain('data-testid="members-sign-out"');
       expect(html.includes(ro.Members.upcomingTitle)).toBe(active === "/ro/zona-membri/alergari");

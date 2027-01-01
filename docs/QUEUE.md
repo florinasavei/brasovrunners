@@ -140,6 +140,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.44` | a training plan is seen whole up to its race, on a calendar or as a tree; a workout's card holds its steps, says how it felt and who put it there; the zone opens on «Antrenamente»; an Administrator sees the coach's side by rank; adding a person says through what they sign in (§1190) |
 | `BR-V6.43` | a run fills in its workout, which asks only for a comment, and leads to Garmin Connect and to Strava, with who sees it; the week stands above the day; a workout says what it is run on; «Distribuie» shows its link (§1189) |
 | `BR-V6.42` | a run done a day late finds its workout at the turn of the month too (§1187) · what goes to Garmin Connect is chosen run by run, each race has its own «Publică», and the races wanted stand in the calendar (§1188) |
 | `BR-V6.41` | every picture is kept on Azure, with nothing to choose, and the ones on Cloudflare move there by themselves (§1186) |

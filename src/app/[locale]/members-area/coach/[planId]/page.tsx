@@ -50,7 +50,7 @@ const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
 
 /**
  * One of the coach's own plans (§1162): the whole of it on a calendar up to its race, under it the chosen week's seven days to fill and the
- * group on that week; or as a tree of weeks (§NNN); then the plan's own boxes in folds. Another coach's is the same plan to read, and to copy
+ * group on that week; or as a tree of weeks (§1190); then the plan's own boxes in folds. Another coach's is the same plan to read, and to copy
  * (§1179): nothing in it can be pressed but the copy, and its group stays its coach's.
  */
 export default async function CoachPlanPage({ params, searchParams }: Props) {

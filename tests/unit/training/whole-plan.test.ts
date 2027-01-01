@@ -10,7 +10,7 @@ import ro from "../../../messages/ro.json";
 vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
 const { onPlanDay, raceOfPlan, stateOf } = await import("@/modules/training/ui/whole-plan");
 
-/** BR-REQ-060-01 (§NNN) — a whole plan, on a calendar or as a tree: which week is asked for, what stands on each day, and the race it leads to. */
+/** BR-REQ-060-01 (§1190) — a whole plan, on a calendar or as a tree: which week is asked for, what stands on each day, and the race it leads to. */
 const t = createTranslator({ locale: "ro", messages: ro as never, namespace: "Training" as never }) as unknown as TrainingWords;
 const workout = (id: string, day: number, over: Partial<TrainingWorkout> = {}) => ({ id, planId: "plan", day, kind: "easy", titleRo: "Ușor", titleEn: "Easy", steps: [], plannedMetres: 8000, plannedSeconds: null, ...over }) as TrainingWorkout;
 const race = (raceOn: string, name = "Crosul Exemplu"): DayRace => ({ id: `race-${raceOn}`, name, raceOn, metres: 10_000, goalFinish: false, goalSeconds: null, resultSeconds: null });

@@ -144,7 +144,7 @@ export async function listStaff<T extends Record<string, unknown>>(
  * revoke of a grant that is not there is nothing done and audits nothing. Each change that happened
  * is one audit row — the colleague's id and the permission, never a name or an address. «Antrenor» unticked leaves their
  * training plans hidden and without a coach (`releasePlansOf`, §1167), in the same transaction; an Administrator, who coaches by rank,
- * keeps theirs (§NNN).
+ * keeps theirs (§1190).
  */
 export async function setStaffPermission<T extends Record<string, unknown>>(
   db: Database<T>,
@@ -638,7 +638,7 @@ export async function changeStaffRole<T extends Record<string, unknown>>(
     role: a colleague made a club member keeps no grant (a member is no staff, §524), and one made an
     Administrator has the permission by rank — a grant left behind would come back, unseen, on a
     later demotion. Each removal is audited with the reason `role_change`. Whoever coaches no more — the tick went with the role, or the
-    rank that stood for it did (§NNN) — leaves the plans they led (§1167).
+    rank that stood for it did (§1190) — leaves the plans they led (§1167).
   */
   const now = new Date();
   return db.transaction(async (tx) => {

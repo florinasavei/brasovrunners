@@ -11,7 +11,7 @@ import Hint from "@/shared/ui/Hint";
 import { effortWord, type TrainingWords } from "../workout-words";
 
 /**
- * One line of what is said of a workout (§NNN; the owner: «ți-am zis că vreau iconițe și tooltips»): its glyph, its words and, behind a «?», what they
+ * One line of what is said of a workout (§1190; the owner: «ți-am zis că vreau iconițe și tooltips»): its glyph, its words and, behind a «?», what they
  * mean to whoever does not know. `quiet` is a line beside the point: where it comes from, what will happen by itself.
  */
 export default function FactLine({ glyph: Glyph, quiet = false, strong = false, help, testId, children }: { glyph: ComponentType<SvgIconProps>; quiet?: boolean; strong?: boolean; help?: string; testId?: string; children: ReactNode }) {
@@ -32,7 +32,7 @@ export default function FactLine({ glyph: Glyph, quiet = false, strong = false, 
 
 const FACES = { 1: SentimentVerySatisfiedIcon, 2: SentimentSatisfiedIcon, 3: SentimentNeutralIcon, 4: SentimentDissatisfiedIcon, 5: SentimentVeryDissatisfiedIcon } as const;
 
-/** How hard it felt, said whole (§NNN; the owner, of a bare word after the kilometres: «ce înseamnă acest "potrivit"»): its face, its word, its place out of five, and the scale behind the «?». */
+/** How hard it felt, said whole (§1190; the owner, of a bare word after the kilometres: «ce înseamnă acest "potrivit"»): its face, its word, its place out of five, and the scale behind the «?». */
 export function EffortLine({ effort, t }: { effort: number | null; t: TrainingWords }) {
   const level = effort as keyof typeof FACES | null;
   if (!level || !(level in FACES)) return null;

@@ -34,7 +34,7 @@ describe("SubNav short words (§731)", () => {
         const short = m.Members.tabsShort[tab];
         expect(short.length).toBeGreaterThan(0);
         expect(short.length).toBeLessThanOrEqual(m.Members.tabs[tab].length);
-        // One word, but for the club's runs: the owner named that tab in three, looking at it on a phone (§NNN).
+        // One word, but for the club's runs: the owner named that tab in three, looking at it on a phone (§1190).
         if (tab !== "runs") expect(short.split(" ")).toHaveLength(1);
       }
     }

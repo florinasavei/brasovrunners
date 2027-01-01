@@ -139,7 +139,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
 
   const t = await getTranslations("Admin");
   const words = await confirmWords();
-  /** One line under a role: the directory that signs its people in, named, and what they do there (§1160, §NNN). */
+  /** One line under a role: the directory that signs its people in, named, and what they do there (§1160, §1190). */
   const doorLine = (key: "doorEntra" | "doorZitadel" | "doorZitadelByHand") => (
     <Typography variant="body2" data-testid="staff-door" data-door={key}>
       {t.rich(`staff.${key}`, { name: (chunks) => <strong>{chunks}</strong> })}
@@ -303,7 +303,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
       </Box>
     );
 
-    /** «Antrenor» (§1162): on any colleague's row the reader manages, and on a Superadministrator's own (§1173). On an Administrator's it only says who coaches: they see that side by rank (§NNN). */
+    /** «Antrenor» (§1162): on any colleague's row the reader manages, and on a Superadministrator's own (§1173). On an Administrator's it only says who coaches: they see that side by rank (§1190). */
     const coachesByRank = canCoach(member.role);
     const coachTick = (own ? canTakePermission(actor, "training.coach") : canGrantPermission(actor, member.role, "training.coach")) && (
       <ActionForm
@@ -690,7 +690,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
               ))}
             </RecallField>
             {/*
-              Through what the chosen role signs in (§NNN; the owner, 2027-01-01: «trebuie să știu dacă e prin zitadel sau prin azure
+              Through what the chosen role signs in (§1190; the owner, 2027-01-01: «trebuie să știu dacă e prin zitadel sau prin azure
               Entra»). «Membru» is the role the form opens on, so Entra is the door unless a role of the team is chosen: Zitadel's
               free plan counts who signs in each day, and the members are the many.
             */}

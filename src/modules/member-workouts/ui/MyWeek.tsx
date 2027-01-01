@@ -103,7 +103,7 @@ export function MyWeekDays({ chosen, entries, watch, mayAdd, ...cards }: Pick<We
   );
 }
 
-/** What the two marks mean and who reads each (§NNN), under the week. */
+/** What the two marks mean and who reads each (§1190), under the week. */
 function PutLegend({ coached, mayAdd, t }: { coached: boolean; mayAdd: boolean; t: TrainingWords }) {
   if (!coached && !mayAdd) return null;
   return (
