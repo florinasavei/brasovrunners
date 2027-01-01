@@ -68,11 +68,11 @@ describe("Strava, asked for one athlete's own runs (§1172)", () => {
     const run = (over: object) => ({ id: 1, id_str: "1", name: "Tură", type: "Run", sport_type: "Run", start_date_local: "2026-12-29T07:10:00Z", distance: 8213.4, moving_time: 2705, device_name: "Garmin Forerunner 265", map: { summary_polyline: "secret-route" }, average_heartrate: 151, start_latlng: [45.6, 25.5], ...over });
     const { strava, asked } = clientAnswering({
       body: [
-        run({ id: Number("90071992547409931"), id_str: "90071992547409931" }),
+        run({ id: Number("90071992547409931"), id_str: "90071992547409931", visibility: "everyone" }),
         run({ id: 2, id_str: "2", sport_type: "Ride", name: "Pe bicicletă" }),
         // A hidden start is one second past midnight: the day is still right.
-        run({ id: 3, id_str: undefined, sport_type: "TrailRun", name: "Tâmpa", start_date_local: "2026-12-28T00:00:01Z", device_name: null }),
-        run({ id: 4, id_str: "4", sport_type: "VirtualRun", name: null, distance: 0, moving_time: 0, device_name: " " }),
+        run({ id: 3, id_str: undefined, sport_type: "TrailRun", name: "Tâmpa", start_date_local: "2026-12-28T00:00:01Z", device_name: null, visibility: "followers_only" }),
+        run({ id: 4, id_str: "4", sport_type: "VirtualRun", name: null, distance: 0, moving_time: 0, device_name: " ", visibility: "a word of next year's" }),
         { broken: true },
         ...[5, 6, 7].map((id) => run({ id, id_str: String(id) })),
       ],
@@ -83,10 +83,12 @@ describe("Strava, asked for one athlete's own runs (§1172)", () => {
     // Every run it answered with (§1178): a workout looks among all of them for its own, and the card shows the last five.
     expect(runs).toHaveLength(6);
     expect(runs.slice(0, 3)).toEqual([
-      { name: "Tură", day: "2026-12-29", metres: 8213, seconds: 2705, device: "Garmin Forerunner 265", url: "https://www.strava.com/activities/90071992547409931" },
-      { name: "Tâmpa", day: "2026-12-28", metres: 8213, seconds: 2705, device: null, url: "https://www.strava.com/activities/3" },
-      { name: "", day: "2026-12-29", metres: null, seconds: null, device: null, url: "https://www.strava.com/activities/4" },
+      { name: "Tură", day: "2026-12-29", metres: 8213, seconds: 2705, device: "Garmin Forerunner 265", url: "https://www.strava.com/activities/90071992547409931", seenBy: "everyone" },
+      { name: "Tâmpa", day: "2026-12-28", metres: 8213, seconds: 2705, device: null, url: "https://www.strava.com/activities/3", seenBy: "followers_only" },
+      { name: "", day: "2026-12-29", metres: null, seconds: null, device: null, url: "https://www.strava.com/activities/4", seenBy: null },
     ]);
+    // What Strava does not say is not guessed (§1189).
+    expect(runs[3].seenBy).toBeNull();
   });
 
   it("an access key Strava no longer takes, and a silence, are told apart", async () => {

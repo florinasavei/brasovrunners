@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.43-2027-01-01
+
+- **A workout is filled in by the watch and asks only for a comment** — a day still to come asks nothing, and a run that came from the watch asks only how it was; each run has its links to Garmin Connect and to Strava side by side, found even when it was renamed there, and says who sees it on Strava. «Săptămâna mea» stands above the day and its details; a workout says what it is run on («Asfalt», «Trail», «Mixt»); «Distribuie» shows the link and not only copies it. §1189.
 ## BR-V6.42-2027-01-01
 
 - **A run done a day late finds its workout at the turn of the month too** — a Sunday's workout run on the Monday says it was run even when the month shown ends that Sunday, and the Monday's own workout is not taken for done. §1187.

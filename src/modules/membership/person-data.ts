@@ -126,6 +126,7 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
     .select({
       day: memberWorkouts.day,
       kind: memberWorkouts.kind,
+      surface: memberWorkouts.surface,
       title: memberWorkouts.title,
       steps: memberWorkouts.steps,
       plannedMetres: memberWorkouts.plannedMetres,

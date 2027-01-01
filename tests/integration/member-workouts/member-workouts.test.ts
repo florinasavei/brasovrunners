@@ -105,7 +105,7 @@ describe("a member's own workouts (§1171)", () => {
   });
 
   /** One card of the page, from its mark to the next card's. */
-  const section = (markup: string, id: string) => markup.split(`data-testid="${id}"`)[1]?.split(/data-testid="my-(?:calendar|day|week|record|strava|watch)"/)[0] ?? "";
+  const section = (markup: string, id: string) => markup.split(`data-testid="${id}"`)[1]?.split(/data-testid="my-(?:calendar|day|week|steps|record|strava|watch)"/)[0] ?? "";
   const page = async (query: object = {}) => html(await TrainingPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
   const formPage = async (query: object) => html(await OwnPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
   const formOf = (fields: object) => {
@@ -336,13 +336,13 @@ describe("a member's own workouts (§1171)", () => {
     for (const query of [{ day: monday, edit: other }, { day: addDays(monday, 1), edit: id }, { day: monday, edit: ["a"] }]) expect(await page(query)).not.toContain('data-testid="own-workout-form"');
   });
 
-  it("the chosen day's steps stand unfolded under the week; the weeks either side are a press away (§1181)", async () => {
+  it("the chosen day's steps stand unfolded under it, the day under its week (§1189); the weeks either side are a press away (§1181)", async () => {
     await approve(true);
     const steps = JSON.stringify([{ type: "step", kind: "warmup", length: { by: "time", seconds: 900 }, pace: null, note: null }, { type: "repeat", times: 2, items: [{ type: "step", kind: "run", length: { by: "time", seconds: 600 }, pace: { from: 275, to: 285 }, note: null }, { type: "step", kind: "walk", length: { by: "time", seconds: 180 }, pace: null, note: null }] }]);
     await addOwnWorkout(db, ana, typed({ title: "2 × 10 min", kind: "tempo", state: "ahead", km: "", time: "", steps }), kept);
     const month = await page({ day: monday });
     expect(section(month, "my-day")).not.toContain("Pașii");
-    const under = month.split('data-testid="my-week"')[1].split('data-testid="my-steps"')[1]?.split('data-testid="my-record"')[0] ?? "";
+    const under = month.split('data-testid="my-week"')[1].split('data-testid="my-day"')[1].split('data-testid="my-steps"')[1]?.split('data-testid="my-record"')[0] ?? "";
     expect(under).toMatch(/Pașii[\s\S]*2 × 10 min[\s\S]*Încălzire[\s\S]*15 min[\s\S]*2 × \(10 min \+ 3 min mers\)[\s\S]*4:35–4:45\/km/);
     // By itself a day folds them on its card, as before.
     expect(await page({ view: "day", day: monday })).toMatch(/data-testid="my-day"[\s\S]*<summary[\s\S]*Pașii/);
@@ -352,6 +352,54 @@ describe("a member's own workouts (§1171)", () => {
       const step = week.match(new RegExp(`<a[^>]*aria-label="${name}"[^>]*>`))?.[0] ?? "";
       expect(step).toContain(addDays(monday, by) === today ? 'href="/ro/zona-membri/antrenamente"' : `href="/ro/zona-membri/antrenamente?day=${addDays(monday, by)}"`);
     }
+  });
+
+  it("what they run on is kept and said on the card, in the week and in what is sent, and never of strength or a rest (§1189)", async () => {
+    await approve(true);
+    const { id } = await addOwnWorkout(db, ana, typed({ day: today, title: "Tâmpa", state: "ahead", surface: "TRAIL" }), kept);
+    const ground = async () => (await findOwnWorkout(db, ana.id, id))?.surface;
+    expect(await ground()).toBe("TRAIL");
+    const read = await page();
+    expect(section(read, "my-day")).toContain("Ușor · Trail · 8,2 km");
+    expect(section(read, "my-week")).toContain("Trail · 8,2 km");
+    expect(await formPage({ id })).toMatch(/Pe ce alergi \(opțional\)[\s\S]*<option value="TRAIL" selected="">Trail<\/option>/);
+    // The link of «Distribuie» stands beside its button, hidden until the press, and brings the ground with the rest.
+    const link = section(read, "my-day").match(/<input[^>]*data-testid="send-link"[^>]*>/)?.[0] ?? "";
+    expect(link).toMatch(/hidden=""/);
+    const code = new URL(link.match(/value="([^"]+)"/)?.[1] ?? "").searchParams.get("w");
+    expect(await formPage({ w: code })).toContain('<option value="TRAIL" selected="">');
+
+    await expect(saveOwnWorkout(db, ana, id, typed({ surface: "SAND" }), kept)).rejects.toEqual(expect.objectContaining({ code: "VALIDATION_ERROR", fields: ["surface"] }));
+    for (const over of [{ kind: "strength" }, { kind: "rest" }, { surface: "" }]) {
+      await saveOwnWorkout(db, ana, id, typed({ surface: "TRAIL" }), kept);
+      expect(await ground()).toBe("TRAIL");
+      await saveOwnWorkout(db, ana, id, typed({ surface: "TRAIL", ...over }), kept);
+      expect(await ground(), JSON.stringify(over)).toBeNull();
+    }
+  });
+
+  it("one still to come is asked nothing; its day come it is, and what was answered is changed there (§1189)", async () => {
+    await approve(true);
+    const tomorrow = addDays(today, 1);
+    await addOwnWorkout(db, ana, typed({ day: tomorrow, title: "Lungă", state: "ahead" }), kept);
+    const coming = section(await page({ day: tomorrow }), "my-day");
+    expect(coming).toContain("Lungă");
+    // No watch linked: nothing is promised to come by itself either.
+    expect(coming).not.toMatch(/data-testid="(?:training-log|fills-itself)"/);
+
+    const { id } = await addOwnWorkout(db, ana, typed({ day: today, title: "Ușor", state: "ahead" }), kept);
+    expect(section(await page(), "my-day")).toMatch(/data-testid="training-log"[\s\S]*Cum a fost\?[\s\S]*value="8,2"[\s\S]*Comentariu \(opțional\)/);
+    await sentTo(logOwnWorkoutAction(formOf({ workoutId: id, mine: today, outcome: "partly", km: "6", timeMinutes: "33", effort: "3", note: "Vânt." })));
+    const after = section(await page(), "my-day");
+    expect(after).toMatch(/Schimbă ce ai scris[\s\S]*value="6"[\s\S]*value="33"[\s\S]*Vânt\./);
+    expect(after).toMatch(/<input[^>]*checked=""[^>]*value="partly"|<input[^>]*value="partly"[^>]*checked=""/);
+
+    // A plan's, the same: one of next week's, for this week's may be today's.
+    const { planId } = await planOfAna();
+    await createWorkout(db, coach, { planId, day: 8 }, { kind: "tempo", titleRo: "Tempo cu grupul", titleEn: "Tempo", noteRo: "", noteEn: "", steps: "[]", plannedKm: "9", plannedMinutes: "" }, { now });
+    const nextWeeks = section(await page({ day: addDays(monday, 8) }), "my-day");
+    expect(nextWeeks).toContain("Tempo cu grupul");
+    expect(nextWeeks).not.toContain('data-testid="training-log"');
   });
 
   it("a press on the plan's workout from a day comes back to that day", async () => {

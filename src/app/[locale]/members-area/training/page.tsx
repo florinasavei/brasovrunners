@@ -131,6 +131,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
     described: found.mayAdd,
     linkDescribed: found.linkDescribed,
     sending: found.watch.state === "linked" && found.watch.grants.workouts ? { there: new Set(found.watch.there), onTheWay: new Set(found.watch.onTheWay), off: new Set(found.watch.off), leaving: new Set(found.watch.leaving), send: sendToWatchAction, choose: chooseForWatchAction } : null,
+    runsCome: found.watch.state === "linked" && found.watch.grants.runs,
     strava: reading && found.linked ? { reading, planned: plannedAmong(around) } : null,
     locale,
     t,
@@ -153,8 +154,9 @@ export default async function TrainingPage({ params, searchParams }: Props) {
                   <>
                     <MyCalendar month={month} chosen={chosen} today={today} entries={entries} wanted={parts.races ? found.races.filter(({ raceOn, resultSeconds }) => raceOn >= today && resultSeconds === null) : []} watch={found.measured} locale={locale} t={t} />
                     <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", ...APART, gridColumn: { md: 2 }, gridRow: { md: "1 / span 2" } }}>
-                      <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />
+                      {/* The day under the week it is chosen in (§1189; the owner: «detaliile să fie jos, sub săptămâna mea»), its steps under it. */}
                       <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} editing={editing} locale={locale} t={t} />
+                      <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />
                       <MySteps entries={entries.filter((entry) => entry.day === chosen && entry.id !== editing)} locale={locale} t={t} />
                     </Box>
                   </>
@@ -170,7 +172,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
                   <MyWatch found={found.watch} mayLink={found.mayLinkWatch} link={linkWatchAction} unlink={unlinkWatchAction} choose={chooseForWatchAction} today={today} locale={locale} t={t} />
                   {reading && (
                     <Suspense fallback={<StravaWaiting t={t} />}>
-                      <MyStrava reading={reading} mayLink={found.mayLink} link={linkStravaAction} unlink={unlinkStravaAction} locale={locale} t={t} />
+                      <MyStrava reading={reading} watch={found.measured} mayLink={found.mayLink} link={linkStravaAction} unlink={unlinkStravaAction} locale={locale} t={t} />
                     </Suspense>
                   )}
                 </Box>

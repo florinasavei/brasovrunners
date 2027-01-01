@@ -97,12 +97,12 @@ export async function listWorkoutsThere<T extends Record<string, unknown>>(db: D
   return Map.groupBy(rows, (row) => row.connectionId);
 }
 
-export type WatchRunRow = Pick<MemberWatchRun, "id" | "day" | "name" | "metres" | "seconds" | "device">;
+export type WatchRunRow = Pick<MemberWatchRun, "id" | "providerRef" | "day" | "name" | "metres" | "seconds" | "device">;
 
 /** The runs this person's watch sent, from a day on, the newest first. */
 export async function listWatchRuns<T extends Record<string, unknown>>(db: Db<T>, personId: string, since: string): Promise<WatchRunRow[]> {
   return db
-    .select({ id: memberWatchRuns.id, day: memberWatchRuns.day, name: memberWatchRuns.name, metres: memberWatchRuns.metres, seconds: memberWatchRuns.seconds, device: memberWatchRuns.device })
+    .select({ id: memberWatchRuns.id, providerRef: memberWatchRuns.providerRef, day: memberWatchRuns.day, name: memberWatchRuns.name, metres: memberWatchRuns.metres, seconds: memberWatchRuns.seconds, device: memberWatchRuns.device })
     .from(memberWatchRuns)
     .innerJoin(memberConnections, eq(memberConnections.id, memberWatchRuns.connectionId))
     .where(and(watchLinkOf(personId), gte(memberWatchRuns.day, since)))

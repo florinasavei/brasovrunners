@@ -2,11 +2,13 @@ import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { z } from "zod";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { EVENT_SURFACES, type EventSurface } from "@/modules/events/domain/event-type";
 import { absoluteUrl } from "@/modules/events/share-links";
 import { isDay } from "@/modules/training/domain/week";
 import { type WorkoutItem, workoutTotals } from "@/modules/training/domain/workout";
 import { workoutStepsSchema } from "@/modules/training/domain/workout-schema";
 import { WORKOUT_KINDS, WORKOUT_TITLE_MAX, type WorkoutKind } from "@/modules/training/fields";
+import { surfaceWord } from "@/modules/training/surface-word";
 import type { Sending } from "@/modules/training/ui/SendButton";
 import { dayName } from "@/modules/training/ui/WeekNav";
 import { lengthWords, paceWords, totalWords, type TrainingWords } from "@/modules/training/workout-words";
@@ -18,7 +20,7 @@ import { env } from "@/shared/config/env";
  * form of a new workout with the boxes filled, and saves their own. How it went, the line for oneself and the name of who sends it are
  * not in it. A link anybody can write, so what comes out of it is read by the same rules as what is typed.
  */
-export type SentWorkout = { day: string; kind: WorkoutKind; title: string | null; plannedMetres: number | null; plannedSeconds: number | null; steps: WorkoutItem[] };
+export type SentWorkout = { day: string; kind: WorkoutKind; surface: EventSurface | null; title: string | null; plannedMetres: number | null; plannedSeconds: number | null; steps: WorkoutItem[] };
 
 /** A longer address is cut by the apps it is sent through. */
 export const SENT_CODE_MAX = 4000;
@@ -38,11 +40,11 @@ const USUAL = Buffer.from(
 );
 
 const amount = (most: number) => z.number().int().min(1).max(most).nullable();
-const sentSchema = z.object({ d: z.string().refine(isDay), k: z.enum(WORKOUT_KINDS), t: z.string().trim().max(WORKOUT_TITLE_MAX), m: amount(300_000), s: amount(6 * 86_400), p: workoutStepsSchema });
+const sentSchema = z.object({ d: z.string().refine(isDay), k: z.enum(WORKOUT_KINDS), t: z.string().trim().max(WORKOUT_TITLE_MAX), m: amount(300_000), s: amount(6 * 86_400), p: workoutStepsSchema, g: z.enum(EVENT_SURFACES).optional() });
 
 /** Null for one too long to send whole. */
-export function sentCode({ day, kind, title, plannedMetres, plannedSeconds, steps }: SentWorkout): string | null {
-  const code = deflateRawSync(JSON.stringify({ d: day, k: kind, t: title ?? "", m: plannedMetres, s: plannedSeconds, p: steps }), { dictionary: USUAL }).toString("base64url");
+export function sentCode({ day, kind, surface, title, plannedMetres, plannedSeconds, steps }: SentWorkout): string | null {
+  const code = deflateRawSync(JSON.stringify({ d: day, k: kind, t: title ?? "", m: plannedMetres, s: plannedSeconds, p: steps, ...(surface ? { g: surface } : {}) }), { dictionary: USUAL }).toString("base64url");
   return code.length > SENT_CODE_MAX ? null : code;
 }
 
@@ -51,8 +53,8 @@ export function readSentCode(code: unknown): SentWorkout | null {
   try {
     const read = sentSchema.safeParse(JSON.parse(inflateRawSync(Buffer.from(code, "base64url"), { dictionary: USUAL, maxOutputLength: 64_000 }).toString("utf8")));
     if (!read.success) return null;
-    const { d, k, t, m, s, p } = read.data;
-    return { day: d, kind: k, title: t || null, plannedMetres: m, plannedSeconds: s, steps: p };
+    const { d, k, t, m, s, p, g = null } = read.data;
+    return { day: d, kind: k, surface: g, title: t || null, plannedMetres: m, plannedSeconds: s, steps: p };
   } catch {
     return null;
   }
@@ -73,7 +75,7 @@ export function sendingOf(workout: SentWorkout & { title: string }, locale: Loca
   const total = totalWords(workout, workoutTotals(workout.steps), locale, t);
   const text = [
     workout.title,
-    [dayName(workout.day, locale), ...(total ? [total] : [])].join(" · "),
+    [dayName(workout.day, locale), ...(workout.surface ? [surfaceWord(workout.surface, locale)] : []), ...(total ? [total] : [])].join(" · "),
     ...workout.steps.map((item, index) => `${index + 1}. ${stepWords(item, locale, t)}`),
     "",
     t("send.putIt"),

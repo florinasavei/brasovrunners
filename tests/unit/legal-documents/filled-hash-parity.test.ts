@@ -63,10 +63,11 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§1183): that page holds the ticked races still ahead too ({{wantedRaces}}), a goal only by its own tick, in section 5;
   // the pictures of the members' races are kept at Microsoft, in section 5 and beside its name in section 6.
   // And on purpose (§1186): section 6, every photograph of the site at Microsoft, and what Cloudflare still has of those published before.
+  // And on purpose (§1189): in section 5, what a member runs on beside their workout's kind, and who sees a run of theirs on Strava.
   PRIVACY_NOTICE: {
-    ro: "552013363a33359ad74d35afd17d753dc71eef7606e3d666cda0dc442d638d4b",
-    en: "f5cce0a267efde13751213cea4ad29e20327038a26df5773559a771c5e3cb49a",
-    both: "b4ec6d748aee3b3a712fd9608eacaaf5306961391b5380efd87c1cc7f726f10e",
+    ro: "65747da811cdcdca8b47ff7e3c52df21dc706cbaf6e751ccec717f32826f23c6",
+    en: "89950820b3ff53bc4309a2f371de7271885472f51bd8791bb0f106cc242d1880",
+    both: "7ca5da0c4b5cb44ea843cee1c9faedc1703288b7f547c0293b35ea2e324fc726",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

@@ -69,7 +69,7 @@ vi.mock("next-intl/server", () => ({
 const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
 const { chooseForWatchAction, linkWatchAction, removeWatchRunAction, sendToWatchAction, unlinkWatchAction } = await import("@/app/[locale]/members-area/training/watch-actions");
 const { deleteRaceAction } = await import("@/app/[locale]/members-area/races/actions");
-const { deleteOwnWorkoutAction, saveOwnWorkoutAction } = await import("@/app/[locale]/members-area/training/own/actions");
+const { deleteOwnWorkoutAction, logWatchRunAction, saveOwnWorkoutAction } = await import("@/app/[locale]/members-area/training/own/actions");
 const { GET } = await import("@/app/api/watch/callback/route");
 const { POST } = await import("@/app/api/watch/[door]/route");
 const { openKeys, personKey, sealKeys, verifierOf, watchDoor } = await import("@/modules/watch/keys");
@@ -784,7 +784,9 @@ describe("a member's own watch (§1175)", () => {
       await bring(ran());
       const read = await page();
       expect(read).toMatch(/data-testid="workout-run"[\s\S]*8,2 km · 45 min/);
-      expect(read).toMatch(/data-testid="log-measured"[^>]*>Distanța și timpul le avem de pe ceas/);
+      // The watch has said how far and how long, so those are not asked; how it was and a comment are (§1189).
+      expect(read).toMatch(/Scrie un comentariu[\s\S]*data-testid="log-measured"[^>]*>Distanța și timpul au venit de pe ceas\.[\s\S]*name="effort"[\s\S]*Comentariu \(opțional\)/);
+      expect(read).not.toMatch(/name="(?:km|timeMinutes)"/);
       // Nothing is written for them: the run goes with the link, and the workout stands as it was.
       expect((await db.select().from(memberWorkouts))[0]).toMatchObject({ outcome: null, metres: null });
       expect(await sentTo(unlinkWatchAction(formOf()))).toBe(landed("watchUnlinked"));
@@ -794,8 +796,86 @@ describe("a member's own watch (§1175)", () => {
       const { workoutId } = await planWith(today);
       await linkOf(ana);
       await bring(ran({ name: null }));
-      expect(await page()).toMatch(/6 × 400 m[\s\S]*data-testid="workout-run"[\s\S]*8,2 km · 45 min/);
+      const inPlan = await page();
+      expect(inPlan).toMatch(/6 × 400 m[\s\S]*data-testid="workout-run"[\s\S]*8,2 km · 45 min/);
       expect(await db.select().from(trainingLogs).where(eq(trainingLogs.workoutId, workoutId))).toEqual([]);
+      // The coach sees only what is written, so the kilometres stay a box there, and the page says why (§1189).
+      expect(inPlan).toMatch(/data-testid="log-measured"[^>]*>Distanța și timpul de pe ceas le vezi doar tu\. Scrie kilometrii dacă vrei să-i vadă și Coach Exemplu\.[\s\S]*name="km"/);
+    });
+
+    it("lead to their own page at the maker's, and a coming day says they will come by themselves (§1189)", async () => {
+      await approve(true);
+      const link = await linkOf(ana);
+      const wayOf = (read: string) => read.match(/<a[^>]*data-testid="activity-there"[^>]*>/g) ?? [];
+      await bring(ran({ ref: "17000000001" }));
+      const alone = await page();
+      expect(wayOf(alone)).toHaveLength(1);
+      expect(wayOf(alone)[0]).toContain('href="https://connect.garmin.com/app/activity/17000000001"');
+      expect(alone).toMatch(/Vezi în Garmin Connect<span[^>]*>: Tură de probă</);
+      // The same way from the workout it did; a run its maker names otherwise has none, and is said all the same.
+      await own(ana, today, "Ușor");
+      expect(wayOf(await page())).toHaveLength(1);
+      await db.update(memberWatchRuns).set({ providerRef: "a-run/../elsewhere" });
+      const unnamed = await page();
+      expect(unnamed).toContain('data-testid="workout-run"');
+      expect(wayOf(unnamed)).toEqual([]);
+
+      const tomorrow = addDays(today, 1);
+      await own(ana, tomorrow, "Lungă");
+      const coming = async (over: object = {}) => (await page({ day: tomorrow, ...over })).match(/data-testid="(?:fills-itself|training-log)"/g);
+      expect(await coming()).toEqual(['data-testid="fills-itself"']);
+      // Not on each of a week's cards, and not when their runs were left unticked there.
+      expect((await page({ day: tomorrow, view: "week" })).match(/data-testid="fills-itself"/g)).toBeNull();
+      await db.update(memberConnections).set({ sealedKeys: sealKeys({ access: "a", refresh: "r", expiresAt: seconds(now.getTime() + 3_600_000), grants: { runs: false, workouts: true } }) }).where(eq(memberConnections.id, link.id));
+      expect(await coming()).toBeNull();
+    });
+
+    it("keep the workout they were sent for when their person renames them over there (§1189)", async () => {
+      await approve(true);
+      await linkOf(ana);
+      await own(ana, today, "Tempo");
+      await own(ana, today, "Ușor");
+      const sent = `${workoutSign(today)} Tempo · 8 km`;
+      await bring(ran({ name: sent }));
+      await bring(ran({ name: "Seara, pe lângă râu", metres: 8300 }));
+      expect(await runs()).toMatchObject([{ name: sent, metres: 8300 }]);
+      expect(await page()).toMatch(/Tempo<\/h4>[\s\S]*data-testid="workout-run"[\s\S]*8,3 km[\s\S]*Ușor<\/h4>/);
+      // One that never had the sign is called what they call it now, and one signed for another day by the new one.
+      await bring(ran({ ref: "r-2", name: "Ieri" }));
+      await bring(ran({ ref: "r-2", name: "Azi" }));
+      const again = `${workoutSign(addDays(today, -1))} Lungă`;
+      await bring(ran({ name: again }));
+      expect((await runs()).map(({ name }) => name).toSorted()).toEqual(["Azi", again].toSorted());
+    });
+
+    it("take a comment where there was no workout: it becomes one of theirs, done that day, the run standing for it (§1189)", async () => {
+      await approve(true);
+      await linkOf(ana);
+      await bring(ran());
+      const [{ id }] = await runs();
+      const alone = await page();
+      const card = alone.split('data-testid="watch-run"')[1].split('data-testid="my-')[0];
+      expect(card).toMatch(/Scrie un comentariu[\s\S]*name="effort"[\s\S]*Comentariu \(opțional\)/);
+      // It was run, so nobody is asked whether it was; and nothing it measured is asked.
+      expect(card).toMatch(/type="hidden" name="outcome" value="done"/);
+      expect(card).not.toMatch(/type="radio"|name="(?:km|timeMinutes)"/);
+      const said = { workoutId: id, mine: today, outcome: "done", effort: "2", note: "Cu Dan, pe lângă râu." };
+
+      state.cookie = dan;
+      expect(await sentTo(logWatchRunAction(formOf(said)))).toContain("training=gone");
+      state.cookie = ana;
+      expect(await sentTo(logWatchRunAction(formOf({ ...said, workoutId: "not-an-id" })))).toContain("training=gone");
+      expect(await db.select().from(memberWorkouts)).toEqual([]);
+
+      const landed = await sentTo(logWatchRunAction(formOf(said)));
+      const [workout] = await db.select().from(memberWorkouts);
+      expect(landed).toBe(`/ro/zona-membri/antrenamente?training=logged&day=${today}#workout-${workout.id}`);
+      // What the watch measured stays the watch's: it goes with the link, the words stay.
+      expect(workout).toMatchObject({ staffUserId: ana, day: today, kind: "easy", title: "Tură de probă", outcome: "done", effort: 2, metres: null, seconds: null, note: "Cu Dan, pe lângă râu." });
+      const read = await page();
+      expect(read).not.toContain('data-testid="watch-run"');
+      expect(read).toMatch(/Tură de probă<\/h4>[\s\S]*data-testid="workout-run"[\s\S]*8,2 km · 45 min[\s\S]*Cu Dan, pe lângă râu\./);
+      expect(read).toMatch(/data-testid="my-week-total"[^>]*>8,2 km/);
     });
 
     it("find their workout by its sign, a day late too, and the card says the day they were run (§1178)", async () => {

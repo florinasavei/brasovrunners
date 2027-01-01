@@ -1,0 +1,1 @@
+ALTER TABLE "member_workouts" ADD COLUMN "surface" "event_surface";

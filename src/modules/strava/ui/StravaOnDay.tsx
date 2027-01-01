@@ -2,12 +2,12 @@ import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import type { Words } from "@/modules/member-connections/ui/LinkCard";
-import { pairRuns, type Planned } from "@/modules/member-workouts/domain/pairs";
+import { pairToldTwice, type Planned } from "@/modules/member-workouts/domain/pairs";
 import { ranWords } from "@/modules/training/workout-words";
 import type { StravaRuns } from "../service";
 import ViewOnStrava from "./ViewOnStrava";
 
-/** Strava's own answer, asked once for the whole page, and the workouts its runs may be. */
+/** Strava's own answer, asked once for the whole page, and the workouts and the watch's runs its runs may be. */
 export type StravaDays = { reading: Promise<StravaRuns>; planned: readonly Planned[] };
 
 /**
@@ -15,13 +15,13 @@ export type StravaDays = { reading: Promise<StravaRuns>; planned: readonly Plann
  * for its owner while the page is open and kept nowhere, as Strava asks (§1172), so it fills no box and is in no sum. Nothing while Strava
  * is asked, when it is silent or has no such run; `told` when their watch already said how far and how long.
  */
-export default async function StravaOnDay({ strava, workoutId, told, locale, t }: { strava: StravaDays; workoutId: string; told: boolean } & Words) {
+export default async function StravaOnDay({ strava, id, of, told, locale, t }: { strava: StravaDays; id: string; of: string; told: boolean } & Words) {
   const found = await strava.reading;
   if (found.state !== "runs") return null;
-  const mine = pairRuns(
+  const mine = pairToldTwice(
     strava.planned,
-    found.runs.map(({ url, day, name }) => ({ id: url, day, name })),
-  ).get(workoutId);
+    found.runs.map(({ url, day, name, metres }) => ({ id: url, day, name, metres })),
+  ).get(id);
   const run = found.runs.find(({ url }) => url === mine);
   if (!run) return null;
   const facts = told ? null : [ranWords({ metres: run.metres, seconds: run.seconds, effort: null }, locale, t), run.device].filter(Boolean).join(" · ");
@@ -35,7 +35,7 @@ export default async function StravaOnDay({ strava, workoutId, told, locale, t }
           </Typography>
         </Box>
       )}
-      <ViewOnStrava href={run.url} />
+      <ViewOnStrava href={run.url} of={of} />
     </Box>
   );
 }

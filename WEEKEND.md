@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.42-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.43-2027-01-01 -->
 
 # WEEKEND.md — the pilot scope
 
-**Baseline `BR-V6.42-2027-01-01`** · [agent entry point](./CLAUDE.md) · [why](./DECISIONS.md)
+**Baseline `BR-V6.43-2027-01-01`** · [agent entry point](./CLAUDE.md) · [why](./DECISIONS.md)
 
 One weekend of AI-assisted building. This file says exactly what that weekend produces, in
 what order, and what it deliberately does not. When it conflicts with `SETUP.md` §29, this file
