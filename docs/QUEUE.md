@@ -140,6 +140,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.43` | a run fills in its workout, which asks only for a comment, and leads to Garmin Connect and to Strava, with who sees it; the week stands above the day; a workout says what it is run on; «Distribuie» shows its link (§1189) |
 | `BR-V6.42` | a run done a day late finds its workout at the turn of the month too (§1187) · what goes to Garmin Connect is chosen run by run, each race has its own «Publică», and the races wanted stand in the calendar (§1188) |
 | `BR-V6.41` | every picture is kept on Azure, with nothing to choose, and the ones on Cloudflare move there by themselves (§1186) |
 | `BR-V6.40` | a stopped save keeps what was typed, every date is typed day first, no empty gap under the backoffice's titles, «Sarcini» keeps the monitors' row, and no name of a box is cut on a member's phone (§1185) |

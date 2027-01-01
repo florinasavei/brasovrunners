@@ -79,7 +79,7 @@ export default function PlanWeek({
               {ofWeek
                 .filter((workout) => workout.day === day)
                 .map((workout) => (
-                  <PlanWorkout key={workout.id} workout={workout} log={logs.get(workout.id)} member={member} locale={locale} t={t} />
+                  <PlanWorkout key={workout.id} workout={workout} log={logs.get(workout.id)} ahead={date > today} member={member} locale={locale} t={t} />
                 ))}
             </Box>
           </Box>

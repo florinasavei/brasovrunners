@@ -193,7 +193,7 @@ describe("the training pages (§1162)", () => {
     // The page opens on today (§1177); the workout stands on its own day, a press away on the calendar and in the week.
     const mine = await html(await TrainingPage(asked({}, { day: monday })));
     expect(mine).toContain('data-testid="training-own-plan"');
-    expect(mine).toMatch(/data-testid="my-day"[\s\S]*data-testid="training-log"[\s\S]*data-testid="my-week"/);
+    expect(mine).toMatch(/data-testid="my-week"[\s\S]*data-testid="my-day"[\s\S]*data-testid="training-log"/);
     expect(mine).not.toContain('data-testid="training-plan"');
   });
 
@@ -300,7 +300,7 @@ describe("the training pages (§1162)", () => {
     state.cookie = member.id;
     const orphan = await html(await PlanPage(at({ planId })));
     expect(orphan).toContain('data-testid="training-no-coach"');
-    expect(orphan).toContain("Un rând pentru tine (opțional)");
+    expect(orphan).toContain("Comentariu (opțional)");
     expect(orphan).not.toContain("Coach Exemplu");
     // Said on a week with nothing in it too (§1167).
     const bare = await html(await PlanPage(asked({ planId }, { week: "2" })));

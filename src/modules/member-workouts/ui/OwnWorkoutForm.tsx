@@ -7,8 +7,10 @@ import Typography from "@mui/material/Typography";
 import { deleteOwnWorkoutAction, saveOwnWorkoutAction } from "@/app/[locale]/members-area/training/own/actions";
 import type { MemberWorkout } from "@/db/schema/member-workouts";
 import type { Locale } from "@/i18n/routing";
+import { EVENT_SURFACES } from "@/modules/events/domain/event-type";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { LOG_NOTE_MAX, WORKOUT_KINDS, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
+import { surfaceWord } from "@/modules/training/surface-word";
 import DayField from "@/modules/training/ui/DayField";
 import { kmAsTyped } from "@/modules/training/ui/LogForm";
 import { stepsEditorLabels } from "@/modules/training/ui/steps-editor-labels";
@@ -59,7 +61,7 @@ export default async function OwnWorkoutForm({ existing, sent = null, day, today
   const seconds = planned ? start?.plannedSeconds : existing?.seconds;
   const steps = readWorkoutSteps(start?.steps);
   const words = described
-    ? await refusalMessages({ day: t("workout.day"), kind: t("workout.kind"), title: t("mine.name"), state: t("mine.state"), km: t("workout.plannedKm"), time: t("mine.time"), effort: t("log.effort"), note: t("log.noteOwn"), stravaLink: t("log.strava"), steps: t("mine.steps") })
+    ? await refusalMessages({ day: t("workout.day"), kind: t("workout.kind"), surface: t("mine.surface"), title: t("mine.name"), state: t("mine.state"), km: t("workout.plannedKm"), time: t("mine.time"), effort: t("log.effort"), note: t("log.noteOwn"), stravaLink: t("log.strava"), steps: t("mine.steps") })
     : null;
   // The four answers this save can be refused with, not the backoffice's whole list (`Admin.errors`, 27 kB).
   const errors = { VALIDATION_ERROR: t("outcome.wrong"), CONFLICT: t("outcome.tooMany"), NOT_FOUND: t("outcome.gone"), FORBIDDEN: t("outcome.gone") };
@@ -70,8 +72,17 @@ export default async function OwnWorkoutForm({ existing, sent = null, day, today
           <input type="hidden" name="uiLocale" value={locale} />
           <input type="hidden" name="workoutId" value={existing?.id ?? ""} />
           <input type="hidden" name="view" value={view} />
-          {/* What is still ahead did not feel like anything yet: the box waits for a workout that was run. */}
-          <Box sx={{ display: "grid", gap: 2, mb: 2, maxWidth: 640, "&:has([name='state'][value='ahead']:checked) .when-run": { display: "none" } }}>
+          {/* What is still ahead did not feel like anything yet: the box waits for a workout that was run. Strength and a rest are on no ground. */}
+          <Box
+            sx={{
+              display: "grid",
+              gap: 2,
+              mb: 2,
+              maxWidth: 640,
+              "&:has([name='state'][value='ahead']:checked) .when-run": { display: "none" },
+              "&:has([name='kind'] :is([value='strength'], [value='rest']):checked) .when-a-run": { display: "none" },
+            }}
+          >
             <Box role="radiogroup" aria-label={t("mine.state")} sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
               {states.map((one) => (
                 <RadioField key={one} name="state" value={one} defaultChecked={one === state}>
@@ -93,6 +104,14 @@ export default async function OwnWorkoutForm({ existing, sent = null, day, today
             </Box>
             <Box sx={ROW_SX}>
               <RecallField name="km" label={t("workout.plannedKm")} defaultValue={kmAsTyped(metres, locale)} slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7, pattern: "[0-9]{1,3}([.,][0-9]{1,3})?" } }} sx={{ flex: "1 1 160px" }} />
+              <RecallField className="when-a-run" select name="surface" label={t("mine.surface")} defaultValue={start?.surface ?? ""} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ flex: "1 1 160px" }}>
+                <option value="">{t("log.effortNone")}</option>
+                {EVENT_SURFACES.map((surface) => (
+                  <option key={surface} value={surface}>
+                    {surfaceWord(surface, locale)}
+                  </option>
+                ))}
+              </RecallField>
             </Box>
             {/* The seconds are for a run that was run: nobody plans them. */}
             <RunTimeBoxes name="time" legend={t("mine.time")} words={{ hours: t("time.hours"), minutes: t("time.minutes"), seconds: t("time.seconds") }} total={seconds} secondsClass="when-run" />

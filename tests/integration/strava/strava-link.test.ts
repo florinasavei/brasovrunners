@@ -5,6 +5,7 @@ import { type ComponentProps, createElement, type ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { memberConnections } from "@/db/schema/member-connections";
+import { memberWatchRuns } from "@/db/schema/member-watch";
 import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUsers } from "@/db/schema/staff-users";
 import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
@@ -154,7 +155,7 @@ describe("a member's own Strava account (§1172)", () => {
     await approve(true);
     const offer = await page();
     expect(offer).toMatch(/Alergările tale din Strava[\s\S]*Leagă contul de Strava/);
-    expect(offer).toMatch(/ziua, numele, distanța, timpul și ceasul[\s\S]*Nu le păstrăm[\s\S]*Dezleagă contul[\s\S]*Scrie-ne/);
+    expect(offer).toMatch(/ziua, numele, distanța, timpul, ceasul cu care ai alergat și cine o vede pe Strava[\s\S]*Nu le păstrăm[\s\S]*Dezleagă contul[\s\S]*Scrie-ne/);
 
     const away = new URL(await sentTo(linkStravaAction(pressed())));
     expect(away.origin).toBe("https://www.strava.com");
@@ -258,6 +259,36 @@ describe("a member's own Strava account (§1172)", () => {
     const without = await page();
     expect(without).not.toContain('data-testid="strava-on-day"');
     expect(without).toMatch(/data-testid="my-day"[\s\S]*Tempo/);
+  });
+
+  it("the run their watch sent is the same run on Strava, whatever it is called there; each says who sees it and leads to both (§1189)", async () => {
+    await approve(true);
+    const today = dayKey(now, "Europe/Bucharest");
+    const ofToday = { ...TURN, start_date_local: `${today}T07:10:00Z` };
+    strava.runs = [
+      { ...ofToday, id: 1, id_str: "1", name: "Plimbare", distance: 3100, visibility: "only_me" },
+      { ...ofToday, id: 2, id_str: "2", name: "Un nume ales de ea", distance: 8240, visibility: "followers_only" },
+      { ...TURN, id: 3, id_str: "3", name: "Lungă", visibility: "everyone" },
+      { ...TURN, id: 4, id_str: "4", name: "Fără cuvânt" },
+    ];
+    await linkOf(ana, 5);
+    const [watch] = await db.insert(memberConnections).values({ staffUserId: ana, provider: "garmin", sealedKeys: "", checkedAt: now }).returning();
+    await db.insert(memberWatchRuns).values({ connectionId: watch.id, providerRef: "17000000001", day: today, name: "Brașov Alergare", metres: 8300, seconds: 2700, device: "Garmin Forerunner 265" });
+    await db.insert(memberWorkouts).values({ staffUserId: ana, day: today, kind: "tempo", title: "Tempo" });
+
+    const read = await page();
+    const card = read.split('data-testid="training-workout"')[1].split('data-testid="my-')[0];
+    expect(card).toContain('href="https://connect.garmin.com/app/activity/17000000001"');
+    // Strava's half is sent when it has answered, so it stands further down in what the server wrote.
+    const there = read.match(/data-testid="strava-on-day"[\s\S]*?View on Strava/g) ?? [];
+    expect(there).toHaveLength(1);
+    expect(there[0]).toContain('href="https://www.strava.com/activities/2"');
+
+    const rows = read.split('data-testid="strava-run"').slice(1);
+    const seen = (row: string) => row.match(/data-testid="strava-seen"[\s\S]*?<\/svg>([^<]+)</)?.[1] ?? null;
+    expect(rows.map(seen)).toEqual(["Privată", "Doar pentru urmăritorii tăi", "Publică", null]);
+    expect(rows.map((row) => row.includes('data-testid="activity-there"'))).toEqual([false, true, false, false]);
+    expect(read).toContain("Cele private, pe care le vezi doar tu pe Strava, nu apar aici");
   });
 
   it("the keys are changed only near their end, by one request however many ask at once", async () => {

@@ -12,6 +12,7 @@ const step = (kind: "warmup" | "run" | "walk" | "cooldown", seconds: number, pac
 const tempo: SentWorkout & { title: string } = {
   day: "2027-01-08",
   kind: "tempo",
+  surface: null,
   title: "Săptămâna 3: 2 × 10′ tempo",
   plannedMetres: 8800,
   plannedSeconds: 3060,
@@ -22,7 +23,7 @@ const packed = (value: unknown) => deflateRawSync(typeof value === "string" ? va
 
 describe("a workout sent to somebody (§1181)", () => {
   it("comes out of its link as it went in, whatever it leaves out", () => {
-    for (const workout of [tempo, { ...tempo, title: null, plannedMetres: null, plannedSeconds: null, steps: [] }]) {
+    for (const workout of [tempo, { ...tempo, surface: "TRAIL" as const }, { ...tempo, title: null, plannedMetres: null, plannedSeconds: null, steps: [] }]) {
       const code = sentCode(workout);
       expect(code).toMatch(/^[\w-]+$/);
       expect(readSentCode(code)).toEqual(workout);
@@ -38,7 +39,7 @@ describe("a workout sent to somebody (§1181)", () => {
     const code = sentCode(tempo) as string;
     const whole = { d: "2027-01-08", k: "tempo", t: "", m: null, s: null, p: [] };
     expect(readSentCode(packed(whole))).not.toBeNull();
-    const wrong = [undefined, "", ["a"], code.slice(0, -20), `${code}!`, "../../admin", "x".repeat(SENT_CODE_MAX + 1), packed("nu e json"), packed("a".repeat(100_000)), packed({ ...whole, d: "2027-02-30" }), packed({ ...whole, k: "party" }), packed({ ...whole, t: "t".repeat(200) }), packed({ ...whole, m: -5 }), packed({ ...whole, p: [{ type: "step", kind: "run", length: { by: "time", seconds: 1 } }] })];
+    const wrong = [undefined, "", ["a"], code.slice(0, -20), `${code}!`, "../../admin", "x".repeat(SENT_CODE_MAX + 1), packed("nu e json"), packed("a".repeat(100_000)), packed({ ...whole, d: "2027-02-30" }), packed({ ...whole, k: "party" }), packed({ ...whole, t: "t".repeat(200) }), packed({ ...whole, m: -5 }), packed({ ...whole, g: "SAND" }), packed({ ...whole, p: [{ type: "step", kind: "run", length: { by: "time", seconds: 1 } }] })];
     for (const value of wrong) expect(readSentCode(value), String(value).slice(0, 40)).toBeNull();
   });
 
@@ -56,6 +57,7 @@ describe("a workout sent to somebody (§1181)", () => {
     const url = new URL(sent?.url ?? "");
     expect(url.pathname).toBe("/ro/zona-membri/antrenamente/al-meu");
     expect(readSentCode(url.searchParams.get("w"))).toEqual(tempo);
+    expect(sendingOf({ ...tempo, surface: "TRAIL" }, "ro", words("ro"))?.text).toContain("\nVineri, 8 ian. · Trail · 8,8 km · 51 min\n");
     const english = sendingOf({ ...tempo, steps: [] }, "en", words("en"));
     expect(english?.text).toMatch(/· 8\.8 km · 51 min\n\nPut it on your calendar too:$/);
     expect(new URL(english?.url ?? "").pathname).toBe("/en/members-area/training/own");

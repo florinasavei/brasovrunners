@@ -151,6 +151,12 @@ test.describe("§524 the members' zone", () => {
     await workout.getByTestId("send").click();
     await expect(page.locator("html")).toHaveAttribute("data-shared", new RegExp(`^${run}\\n[^]+Pune-l și la tine:\\nhttp\\S+$`));
     const link = (await page.locator("html").getAttribute("data-shared"))?.split("\n").at(-1) ?? "";
+    // And the link stands under the button, all of it selected at a touch (§1189).
+    const shared = workout.getByTestId("send-link");
+    await expect(shared).toHaveValue(link);
+    await shared.focus();
+    expect(await shared.evaluate((box: HTMLInputElement) => [box.selectionStart, box.selectionEnd])).toEqual([0, link.length]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     const theirs = await (await browser.newContext({ locale: "ro-RO" })).newPage();
     await theirs.goto(link);
     await expect(theirs).toHaveURL(/\/ro\/autentificare\?/);
@@ -171,8 +177,16 @@ test.describe("§524 the members' zone", () => {
     await workout.getByRole("link", { name: `Schimbă: ${run}` }).click();
     await hydrated(page);
     await editing.getByLabel("Îl am de făcut").check();
+    // What it is run on (§1189): a box for a run alone, then said on its card.
+    const ground = editing.getByLabel("Pe ce alergi (opțional)");
+    const kind = editing.getByLabel("Felul", { exact: true });
+    await kind.selectOption({ label: "Forță" });
+    await expect(ground).toBeHidden();
+    await kind.selectOption({ label: "Ușor" });
+    await ground.selectOption({ label: "Trail" });
     await editing.getByRole("button", { name: "Salvează antrenamentul" }).click();
     await expect(page.getByTestId("training-outcome")).toHaveText(/Am salvat antrenamentul/);
+    await expect(workout).toContainText("Trail · 8,2 km");
     await openFold(workout.getByTestId("training-log"));
     await expectWholeLabels(workout.getByTestId("training-log"));
     await workout.getByRole("link", { name: `Schimbă: ${run}` }).click();

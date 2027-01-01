@@ -27,7 +27,9 @@ export const STRAVA_APPS_URL = `${SITE}/settings/apps`;
 
 /** `expiresAt` in seconds, as Strava writes it. */
 export type StravaKeys = { access: string; refresh: string; expiresAt: number };
-export type StravaRun = { name: string; day: string; metres: number | null; seconds: number | null; device: string | null; url: string };
+/** Who sees a run there, in Strava's own words; `SCOPE` brings none of the last. */
+export const SEEN_BY = ["everyone", "followers_only", "only_me"] as const;
+export type StravaRun = { name: string; day: string; metres: number | null; seconds: number | null; device: string | null; url: string; /** Null when Strava does not say. */ seenBy: (typeof SEEN_BY)[number] | null };
 
 /** `ended`: the key is dead — the person took their word back. `busy`: Strava's limit. `refused`: our own pair or the code. */
 export class StravaError extends Error {
@@ -53,6 +55,8 @@ const activity = z.object({
   distance: z.number().catch(0),
   moving_time: z.number().catch(0),
   device_name: z.string().nullish().catch(null),
+  /** In what Strava answers, though its reference names it only on what is written to it. */
+  visibility: z.enum(SEEN_BY).nullish().catch(null),
 });
 
 export function allowsRuns(scope: string | null): boolean {
@@ -123,6 +127,7 @@ export function createStravaClient({ clientId, clientSecret, fetchImpl = fetch }
           seconds: run.moving_time > 0 ? Math.round(run.moving_time) : null,
           device: run.device_name?.trim() || null,
           url: `${SITE}/activities/${run.id_str ?? run.id}`,
+          seenBy: run.visibility ?? null,
         }));
     },
   };
