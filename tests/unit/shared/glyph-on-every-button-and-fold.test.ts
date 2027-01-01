@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import DayTile from "@/modules/member-races/ui/DayTile";
 import { WORKOUT_KINDS } from "@/modules/training/fields";
 import KindMark from "@/modules/training/ui/KindMark";
 import Panel from "@/shared/ui/Panel";
@@ -137,9 +138,9 @@ function buttonsWithoutGlyph(file: string): string[] {
 /**
  * `Panel`'s own card summary draws `{heading}`, which holds the glyph — asserted below, where the
  * heading is built, rather than recognised here by a name. A workout's line in a whole plan (§1190) wears its
- * kind's own picture, `KindMark`, asserted below too.
+ * kind's own picture, `KindMark`, and a race's line (§1193) its day as a leaf of the calendar, `DayTile`; both asserted below too.
  */
-const SUMMARY_DRAWN_ELSEWHERE = new Set(["src/shared/ui/Panel.tsx:{heading}", "src/modules/training/ui/PlanTree.tsx:<KindMark kind={workout.kind}"]);
+const SUMMARY_DRAWN_ELSEWHERE = new Set(["src/shared/ui/Panel.tsx:{heading}", "src/modules/training/ui/PlanTree.tsx:<KindMark kind={workout.kind}", "src/modules/member-races/ui/RaceRow.tsx:<DayTile day={day}"]);
 
 const NOTHING_PASSED_ON: ReadonlySet<string> = new Set();
 
@@ -258,6 +259,12 @@ describe("§521 a glyph on every fold header", () => {
     const drawn = [...WORKOUT_KINDS].map((kind) => renderToStaticMarkup(createElement(KindMark, { kind })).match(/data-testid="(\w+Icon)"/)?.[1]);
     expect(drawn).not.toContain(undefined);
     expect(new Set(drawn).size).toBe(WORKOUT_KINDS.length);
+  });
+
+  it("draws a race's day as a leaf of the calendar, and says it whole to a screen reader (§1193)", () => {
+    const leaf = renderToStaticMarkup(createElement(DayTile, { day: "2027-01-17", look: "mine", under: "month", locale: "ro" }));
+    expect(leaf).toContain('<b aria-hidden="true">17</b>');
+    expect(leaf).toContain("17 ian. 2027");
   });
 
   it("draws the glyph, aria-hidden, before the words of a folded card and of a static one", () => {
