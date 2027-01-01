@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { theme } from "@/theme/theme";
 
 /**
- * BR-REQ-041-01 (§NNN) — the place of an action's answer, `#admin-alert`, is the second child of nearly every backoffice page's
+ * BR-REQ-041-01 (§1185) — the place of an action's answer, `#admin-alert`, is the second child of nearly every backoffice page's
  * `Stack`, empty on most visits: the `Stack` gave it a gap of its own, 24 to 32 empty pixels between the title and the page.
  * Out of the flow while it is empty, still there to land on and to speak. `tests/e2e/compact-page-head.spec.ts` measures it.
  */

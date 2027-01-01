@@ -23,7 +23,7 @@ function localeOf(form: FormData): Locale {
  * ladder. Administrator at the door, the service asserting the role again and writing the audit
  * row; lands back on the card, which says how many are left and goes once none are. The toast
  * carries the numbers only — how many converted, failed and left (§384). Nothing expires the page's path
- * (§NNN, `backToClubTodo`): the redirect reads how many are left from the database.
+ * (§1185, `backToClubTodo`): the redirect reads how many are left from the database.
  */
 export async function giveOlderPicturesLadderAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {
   const locale = localeOf(form);
@@ -61,7 +61,7 @@ function field(form: FormData, name: string): string {
  * panel's; a refusal of a one-button form (tick, move) comes back as `error=` for the panel's
  * banner, because those forms have no boxes to keep.
  *
- * The page's path is not expired (§NNN), as «Costuri» learned first (§1136): the redirect draws the page anew
+ * The page's path is not expired (§1185), as «Costuri» learned first (§1136): the redirect draws the page anew
  * from the database, and an expiry also threw away the calls of the scheduled jobs the page remembers — after
  * every press here «Monitoarele de producție» read «de rezolvat» until the pinger's next call.
  */

@@ -554,7 +554,7 @@ test.describe("BR-REQ-070-04 «Spune-ne ceva», the anonymous wizard (§676)", (
       const posted = page.locator('[name="event"]');
       await page.goto(`/ro/contact/spune-ne?tip=cum-a-fost&eveniment=nu-exista-${tag}&data=2026-10-04`);
       await expect(posted).toHaveValue("");
-      // Day first whatever the browser speaks (§NNN), with the day in words under it.
+      // Day first whatever the browser speaks (§1185), with the day in words under it.
       await expect(page.locator("#f-date")).toHaveValue("04.10.2026");
       await expect(page.locator("#f-date-helper-text")).toContainText("Duminică, 4 octombrie 2026");
       // …and one it publishes in the picker's window is preselected, whichever the database holds — the

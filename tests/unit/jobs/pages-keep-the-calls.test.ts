@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * BR-REQ-090-03 (§334, §1136, §NNN) — a page that reads the scheduled jobs' calls out of Next's cache never expires its own
+ * BR-REQ-090-03 (§334, §1136, §1185) — a page that reads the scheduled jobs' calls out of Next's cache never expires its own
  * path. `revalidatePath` makes everything such a page kept read as missing *there* (`jobs/schedule-cache.ts`): after every
  * press on «Sarcini» the row «Monitoarele de producție» was red, with both monitors calling on time.
  */

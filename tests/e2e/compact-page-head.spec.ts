@@ -36,10 +36,10 @@ async function fontSizeOf(page: Page, selector: string): Promise<number> {
 }
 
 /**
- * §NNN — the place an action's answer lands in is empty on most visits, and the page's `Stack` gave it a gap of its own: 48
+ * §1185 — the place an action's answer lands in is empty on most visits, and the page's `Stack` gave it a gap of its own: 48
  * pixels under the tabs where the page asks for 24, and as many above a page that starts with it.
  */
-test("the place of an action's answer takes no room while it is empty, and its own once it speaks (§NNN)", async ({ page }) => {
+test("the place of an action's answer takes no room while it is empty, and its own once it speaks (§1185)", async ({ page }) => {
   await signIn(page, "Dev Administrator");
   const around = () =>
     page.locator("#main #admin-alert").evaluate((place) => {

@@ -490,7 +490,7 @@ const optionalSlug = z
   .trim()
   .transform((value) => (value === "" ? null : value))
   .pipe(z.string().max(200).regex(SLUG).nullable());
-/** Typed day first, «04.01.2027» (`DayField`, §NNN), or `2027-01-04`. */
+/** Typed day first, «04.01.2027» (`DayField`, §1185), or `2027-01-04`. */
 const optionalDay = z
   .string()
   .trim()

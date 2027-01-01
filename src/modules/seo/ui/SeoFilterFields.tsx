@@ -24,7 +24,7 @@ function startGlyph(name: ActionIconName) {
  * «SEO»'s filter fields, inside the page's GET form (the newsletter's `SubscriberListFields` shape, §550): a client component only
  * because a field wears its glyph, and an icon element may not cross the server/client boundary (§370); the glyphs are asked of
  * the registry by name (§318). Text boxes and **native** selects, drawn on the server, so the form works before hydration and
- * with JavaScript off, and the backoffice's own day box (§345, §NNN): a browser's draws the digits in its own order. Days outside
+ * with JavaScript off, and the backoffice's own day box (§345, §1185): a browser's draws the digits in its own order. Days outside
  * what Google keeps are the server's to refuse (`parseSeoQuery`); every prop is a string.
  */
 export default function SeoFilterFields({
