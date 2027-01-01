@@ -17,6 +17,12 @@ export function sameNameKey(name: string): string {
     .replace(/[^\p{L}\p{N}]/gu, "");
 }
 
+/** Of a day's runs, the one that was the race (§1193): the nearest to its length, or the longest where no length is written. A warm-up is a run of that day too. */
+export function runOfRace<Run extends { day: string; metres: number | null }>(runs: readonly Run[], { raceOn, metres }: { raceOn: string; metres: number | null }): Run | null {
+  const apart = (run: Run) => (run.metres === null ? Number.MAX_VALUE : metres === null ? -run.metres : Math.abs(run.metres - metres));
+  return runs.filter(({ day }) => day === raceOn).toSorted((one, other) => apart(one) - apart(other))[0] ?? null;
+}
+
 export type ShownRace = {
   id: string;
   eventId: string | null;

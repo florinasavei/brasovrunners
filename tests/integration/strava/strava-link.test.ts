@@ -5,6 +5,7 @@ import { type ComponentProps, createElement, type ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { memberConnections } from "@/db/schema/member-connections";
+import { memberRaces } from "@/db/schema/member-races";
 import { memberWatchRuns } from "@/db/schema/member-watch";
 import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUsers } from "@/db/schema/staff-users";
@@ -52,6 +53,7 @@ vi.mock("next-intl/server", () => ({
 
 const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
 const { default: SettingsPage } = await import("@/app/[locale]/members-area/settings/page");
+const { default: RacesPage } = await import("@/app/[locale]/members-area/races/page");
 const { linkStravaAction, unlinkStravaAction } = await import("@/app/[locale]/members-area/training/strava-actions");
 const { GET } = await import("@/app/api/strava/callback/route");
 const { openKeys, sealAsk, sealKeys, stravaClient } = await import("@/modules/strava/keys");
@@ -305,6 +307,54 @@ describe("a member's own Strava account (§1172)", () => {
     expect(rows.map(seen)).toEqual(["Privată", "Doar pentru urmăritorii tăi", "Publică", null]);
     expect(rows.map((row) => row.includes('data-testid="activity-there"'))).toEqual([false, true, false, false]);
     expect(read).toContain("Cele private, pe care le vezi doar tu pe Strava, nu apar aici");
+  });
+
+  it("at a race, the run of its day stands beside the boxes for its runner to read, and fills none (§1193)", async () => {
+    await approve(true);
+    const day = (back: number) => dayKey(new Date(now.getTime() - back * 24 * HOUR), "Europe/Bucharest");
+    const race = async (name: string, raceOn: string, metres: number | null = 10_000) => (await db.insert(memberRaces).values({ staffUserId: ana, name, raceOn, metres, shown: true }).returning())[0].id;
+    const [ran, older, ahead] = [await race("Crosul Exemplu", day(1)), await race("Tura Exemplu", day(40)), await race("Gerul Exemplu", day(-30))];
+    strava.runs = [
+      { ...TURN, id: 1, id_str: "1", name: "Încălzire", start_date_local: `${day(1)}T07:10:00Z`, distance: 2100, moving_time: 800 },
+      { ...TURN, id: 2, id_str: "2", name: "Crosul", start_date_local: `${day(1)}T09:00:00Z`, distance: 10_080, moving_time: 2940 },
+    ];
+    const races = async (query: object) => html(await RacesPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
+    const beside = (drawn: string) => /data-testid="race-day-runs"[\s\S]*/.exec(drawn)?.[0] ?? "";
+    const written = (drawn: string) => ["resultTime", "pace", "stravaLink"].flatMap((name) => [...drawn.matchAll(new RegExp(`<input[^>]*name="${name}"[^>]*>`, "g"))].map(([tag]) => / value="([^"]*)"/.exec(tag)?.[1] ?? "")).join("");
+    // No account linked, or only looking at the list: nothing is asked of Strava.
+    expect(beside(await races({ edit: ran }))).toBe("");
+    await linkOf(ana, 5);
+    await races({});
+    expect(beside(await races({ edit: ahead }))).toBe("");
+    expect(asked).toEqual([]);
+
+    const read = await races({ edit: ran });
+    expect(asked).toEqual(["/api/v3/athlete/activities"]);
+    expect(beside(read)).toMatch(/Le vezi doar tu și nu intră în căsuțe\. Timpul oficial îl scrii tu\./);
+    expect(beside(read)).toMatch(/10,08 km · 49:00 · 4:52\/km · Garmin Forerunner 265[\s\S]*href="https:\/\/www\.strava\.com\/activities\/2"/);
+    expect(read).not.toContain("activities/1");
+    expect(written(read)).toBe("");
+    expect(await db.select().from(memberRaces).where(eq(memberRaces.id, ran))).toMatchObject([{ resultSeconds: null, paceSeconds: null, stravaLink: null }]);
+    expect(beside(await races({ edit: older }))).toContain("Printre ultimele tale alergări din Strava nu e niciuna din ziua cursei.");
+
+    // Their watch said how far and how long: Strava is then the way to the run alone, and the watch's page stands beside it.
+    const [watch] = await db.insert(memberConnections).values({ staffUserId: ana, provider: "garmin", sealedKeys: "", checkedAt: now }).returning();
+    await db.insert(memberWatchRuns).values({ connectionId: watch.id, providerRef: "17000000001", day: day(1), name: "Brașov Alergare", metres: 10_050, seconds: 2931, device: "Garmin Forerunner 265" });
+    const both = beside(await races({ edit: ran }));
+    expect(both).toMatch(/data-testid="race-day-watch"[\s\S]*?10,05 km · 48:51 · 4:52\/km/);
+    expect(both).toContain('href="https://connect.garmin.com/app/activity/17000000001"');
+    expect(both).toContain('href="https://www.strava.com/activities/2"');
+    expect(both).not.toContain("10,08 km");
+    // Silent, Strava costs its own line; and the race of one person is no way to the runs of another.
+    strava.silent = true;
+    expect(beside(await races({ edit: ran }))).toContain("10,05 km");
+    Object.assign(strava, { silent: false });
+    asked.length = 0;
+    state.cookie = dan;
+    await linkOf(dan, 5);
+    const dans = await races({ edit: ran });
+    expect(dans).not.toMatch(/race-day-runs|10,05 km|activities\/2/);
+    expect(asked).toEqual([]);
   });
 
   it("the keys are changed only near their end, by one request however many ask at once", async () => {
