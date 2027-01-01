@@ -149,7 +149,8 @@ in the `yarn test:fast` categories only (§ Test categories). Since §871 it run
 **directly** (`node scripts/test-categories.mjs direct <files…>`): `vitest related` followed every import and picked 299
 files, six minutes, for a three-function module; the direct ones took four seconds. And `yarn lint` keeps ESLint's cache in
 `node_modules/.cache/eslint/` (84 s cold, 5 s warm; no rule reads types, so a file is re-linted only when it changes);
-`yarn typecheck` was already incremental (`tsconfig.tsbuildinfo`, 70 s cold, 9 s warm). When a step is added to CI that a developer can run locally, it belongs inside `check`.
+`yarn typecheck` was already incremental (`tsconfig.tsbuildinfo`, 70 s cold, 9 s warm). Cold, it needs 4.5 GB, more than the 4 GB Node
+gives itself, which stopped a release on 2027-01-01: `yarn typecheck` and `yarn build`, which checks the types too, ask for 6 GB. When a step is added to CI that a developer can run locally, it belongs inside `check`.
 
 **A hook forgets git's own environment first (§553).** git exports `GIT_DIR` and `GIT_INDEX_FILE`
 into a hook, so everything `yarn check` starts inherits them: on 2026-09-28 a test's throwaway
