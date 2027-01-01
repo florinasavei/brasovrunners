@@ -34,9 +34,12 @@ export type DayEntry = {
 
 const RUNS: ReadonlySet<WorkoutKind> = new Set(["easy", "intervals", "tempo", "long", "race"]);
 
-/** The workouts among them, as a run from elsewhere is told apart by (`pairRuns`): one they say they skipped is nobody's run. */
+/**
+ * What a run from elsewhere may be (`pairToldTwice`): the workouts, one they say they skipped being nobody's run, and the runs only the watch
+ * knows, each found by its own distance alone.
+ */
 export const plannedAmong = (entries: readonly DayEntry[]): Planned[] =>
-  entries.flatMap(({ id, day, title, kind, state, from }) => (from.by === "own" || from.by === "plan" ? [{ id, day, title, runs: RUNS.has(kind) && state !== "skipped" }] : []));
+  entries.flatMap(({ id, day, title, kind, state, run, from }) => (from.by === "race" ? [] : [{ id, day, title, runs: from.by !== "watch" && RUNS.has(kind) && state !== "skipped", run }]));
 
 /** Everything between two days, in the order a day shows it: their races, their plans' workouts, their own, then the runs only the watch knows. */
 export function dayEntries({

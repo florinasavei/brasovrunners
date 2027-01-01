@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { fewLines } from "@/modules/content/shop/fields";
+import { EVENT_SURFACES } from "@/modules/events/domain/event-type";
 import { stravaActivityUrl } from "@/modules/registrations/social-links";
 import { dayBox, effortBox, kilometres, LOG_NOTE_MAX, LOG_OUTCOMES, stepsBox, WORKOUT_KINDS, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
 import { parseRunTime } from "./domain/run-time";
@@ -47,6 +48,12 @@ export const ownWorkoutFieldsSchema = z.object({
   ...facts,
   day: dayBox,
   kind: z.enum(WORKOUT_KINDS),
+  /** Empty is not said. */
+  surface: z
+    .enum(["", ...EVENT_SURFACES])
+    .optional()
+    .default("")
+    .transform((value) => value || null),
   /** Empty is the kind's own word. */
   title: z
     .string()

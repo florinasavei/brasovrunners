@@ -6,7 +6,7 @@ import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { noticeDescribesMemberWorkouts, noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { typedRunTime } from "@/modules/member-workouts/run-time-boxes";
-import { addOwnWorkout, deleteOwnWorkout, logOwnWorkout, saveOwnWorkout } from "@/modules/member-workouts/service";
+import { addOwnWorkout, deleteOwnWorkout, logOwnWorkout, logWatchRun, saveOwnWorkout } from "@/modules/member-workouts/service";
 import { askedView, viewQuery } from "@/modules/member-workouts/views";
 import { TRAINING_OUTCOME_ANCHOR, type TrainingOutcome } from "@/modules/training/outcome";
 import { tellWatchSoon } from "@/modules/watch/soon";
@@ -33,7 +33,7 @@ function refusalOf(error: unknown): TrainingOutcome {
   return error.code === "CONFLICT" ? "tooMany" : "gone";
 }
 
-const FIELDS = ["day", "kind", "title", "state", "km", "time", "effort", "note", "stravaLink", "steps"] as const;
+const FIELDS = ["day", "kind", "surface", "title", "state", "km", "time", "effort", "note", "stravaLink", "steps"] as const;
 
 /** What the notice in force describes now: the workouts themselves, and the link to Strava on one (§1176). */
 async function optionsAt(now: Date) {
@@ -60,17 +60,24 @@ export async function saveOwnWorkoutAction(_previous: FormOutcome | null, form: 
   back(locale, form, "workoutSaved", saved.day, `workout-${saved.id}`);
 }
 
-export async function logOwnWorkoutAction(form: FormData): Promise<void> {
+/** «Cum a fost?», of a workout of theirs or of a run only their watch knows: the id the form carries is that one's. */
+async function logged(form: FormData, write: typeof logOwnWorkout | typeof logWatchRun): Promise<void> {
   const { locale, account } = await pressedBy(form);
-  const db = getDb();
-  const now = new Date();
   let done: { id: string; day: string };
   try {
-    done = await logOwnWorkout(db, account, text(form, "workoutId"), Object.fromEntries((["outcome", "km", "time", "effort", "note", "stravaLink"] as const).map((name) => [name, typed(form, name)])), await optionsAt(now));
+    done = await write(getDb(), account, text(form, "workoutId"), Object.fromEntries((["outcome", "km", "time", "effort", "note", "stravaLink"] as const).map((name) => [name, typed(form, name)])), await optionsAt(new Date()));
   } catch (error) {
     return back(locale, form, refusalOf(error), mineOf(form));
   }
   back(locale, form, "logged", done.day, `workout-${done.id}`);
+}
+
+export async function logOwnWorkoutAction(form: FormData): Promise<void> {
+  await logged(form, logOwnWorkout);
+}
+
+export async function logWatchRunAction(form: FormData): Promise<void> {
+  await logged(form, logWatchRun);
 }
 
 export async function deleteOwnWorkoutAction(form: FormData): Promise<void> {

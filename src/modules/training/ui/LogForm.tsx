@@ -19,7 +19,8 @@ export type LogStart = { outcome: LogOutcome | null; metres: number | null; effo
 
 /**
  * «Cum a fost?» (§1162): three answers, and — if they like — the kilometres, how hard it felt and a line for the coach, for
- * themselves while the plan has none or on a workout of their own (§1171), which asks the time as well. Works with no script.
+ * themselves while the plan has none or on a workout of their own (§1171), which asks the time as well. Of a run their watch `measured` it asks
+ * only how it was and a comment (§NNN; the owner, of its empty boxes: «nu poți completa asta automat?»). Works with no script.
  */
 export default function LogForm({
   workoutId,
@@ -29,6 +30,8 @@ export default function LogForm({
   noteLabel,
   noteHelp,
   measured = false,
+  readBy,
+  over = false,
   locale,
   t,
 }: {
@@ -41,15 +44,21 @@ export default function LogForm({
   noteHelp?: string;
   /** Their watch sent the run, so its distance and its time are already here (§1177). */
   measured?: boolean;
+  /** The coach, who sees what is written and not what the watch measured: the kilometres stay a box for them. */
+  readBy?: string;
+  /** A run with no workout: there was nothing to do by halves. */
+  over?: boolean;
   locale: Locale;
   t: TrainingWords;
 }) {
   const written = start !== undefined && start.outcome !== null;
+  const askFar = !measured || readBy !== undefined || (start?.metres ?? null) !== null;
+  const askTime = start?.seconds !== undefined && (!measured || start.seconds !== null);
   return (
     <Box component="details" sx={PILL_FOLD_SX} data-testid="training-log">
       <Typography component="summary" variant="body2" sx={{ fontWeight: 600 }}>
         <RateReviewIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
-        {t(written ? "log.change" : "log.title")}
+        {t(written ? "log.change" : measured ? "log.comment" : "log.title")}
       </Typography>
       <Box component="form" action={action} sx={{ display: "grid", gap: 1.5, pb: 1 }}>
         <input type="hidden" name="uiLocale" value={locale} />
@@ -57,27 +66,33 @@ export default function LogForm({
         {Object.entries(hidden).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
-        <Box role="radiogroup" aria-label={t("log.title")} sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
-          {LOG_OUTCOMES.map((outcome) => (
-            <RadioField key={outcome} name="outcome" value={outcome} defaultChecked={(start?.outcome ?? "done") === outcome}>
-              {t(`log.${outcome}`)}
-            </RadioField>
-          ))}
-        </Box>
+        {over ? (
+          <input type="hidden" name="outcome" value="done" />
+        ) : (
+          <Box role="radiogroup" aria-label={t("log.title")} sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
+            {LOG_OUTCOMES.map((outcome) => (
+              <RadioField key={outcome} name="outcome" value={outcome} defaultChecked={(start?.outcome ?? "done") === outcome}>
+                {t(`log.${outcome}`)}
+              </RadioField>
+            ))}
+          </Box>
+        )}
         {measured && (
           <Typography variant="body2" color="text.secondary" data-testid="log-measured">
-            {t("log.measured")}
+            {readBy === undefined ? t("log.measured") : t("log.measuredCoach", { coach: readBy })}
           </Typography>
         )}
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, "& > *": { flex: "1 1 180px", maxWidth: { sm: 240 } } }}>
-          <TextField
-            name="km"
-            id={`km-${workoutId}`}
-            size="small"
-            label={t("log.km")}
-            defaultValue={kmAsTyped(start?.metres, locale)}
-            slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7, pattern: "[0-9]{1,3}([.,][0-9]{1,3})?" } }}
-          />
+          {askFar && (
+            <TextField
+              name="km"
+              id={`km-${workoutId}`}
+              size="small"
+              label={t("log.km")}
+              defaultValue={kmAsTyped(start?.metres, locale)}
+              slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7, pattern: "[0-9]{1,3}([.,][0-9]{1,3})?" } }}
+            />
+          )}
           <TextField
             select
             name="effort"
@@ -95,7 +110,7 @@ export default function LogForm({
             ))}
           </TextField>
         </Box>
-        {start?.seconds !== undefined && <RunTimeBoxes name="time" legend={t("mine.time")} words={{ hours: t("time.hours"), minutes: t("time.minutes"), seconds: t("time.seconds") }} total={start.seconds} scope={workoutId} />}
+        {askTime && <RunTimeBoxes name="time" legend={t("mine.time")} words={{ hours: t("time.hours"), minutes: t("time.minutes"), seconds: t("time.seconds") }} total={start.seconds} scope={workoutId} />}
         {start?.stravaLink !== undefined && (
           <TextField
             type="text"

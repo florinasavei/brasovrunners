@@ -1,6 +1,9 @@
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
+import GroupIcon from "@mui/icons-material/Group";
 import LinkIcon from "@mui/icons-material/Link";
+import LockIcon from "@mui/icons-material/Lock";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import PublicIcon from "@mui/icons-material/Public";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
@@ -8,7 +11,10 @@ import Typography from "@mui/material/Typography";
 import { formatCalendarDay } from "@/i18n/dates";
 import { STRAVA_APPS_URL, type StravaRun } from "@/infrastructure/strava/strava-client";
 import { AskUs, LINK_SX, LinkCard, LinkFacts, type Press, UnlinkFold, type Words } from "@/modules/member-connections/ui/LinkCard";
+import { sameRuns } from "@/modules/member-workouts/domain/pairs";
 import { ranWords, type TrainingWords } from "@/modules/training/workout-words";
+import type { WatchRunRow } from "@/modules/watch/repository";
+import { SeeActivity } from "@/modules/watch/ui/WatchRunOnDay";
 import { FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import type { StravaRuns } from "../service";
@@ -19,9 +25,10 @@ const RUNS_SHOWN = 5;
 
 /**
  * «Alergările tale din Strava» (§1172): the way to link one's own account, then the latest runs, as Strava gives them now. What
- * Strava's policy asks is said before the button — what is read, how, how it ends — and each run leads back to it by its own words.
+ * Strava's policy asks is said before the button — what is read, how, how it ends — and each run leads back to it by its own words, and
+ * to the maker of the `watch` that sent the same one (§NNN).
  */
-export default async function MyStrava({ reading, mayLink, link, unlink, locale, t }: { reading: Promise<StravaRuns>; mayLink: boolean; link: Press; unlink: Press } & Words) {
+export default async function MyStrava({ reading, watch, mayLink, link, unlink, locale, t }: { reading: Promise<StravaRuns>; watch: readonly WatchRunRow[]; mayLink: boolean; link: Press; unlink: Press } & Words) {
   const found = await reading;
   const over = found.state === "none" || found.state === "ended";
   if (over && !mayLink) return null;
@@ -32,7 +39,7 @@ export default async function MyStrava({ reading, mayLink, link, unlink, locale,
           {t("strava.ended")}
         </Alert>
       )}
-      {over ? <Offer link={link} locale={locale} t={t} /> : <Linked found={found} unlink={unlink} locale={locale} t={t} />}
+      {over ? <Offer link={link} locale={locale} t={t} /> : <Linked found={found} watch={watch} unlink={unlink} locale={locale} t={t} />}
     </LinkCard>
   );
 }
@@ -66,7 +73,11 @@ function Offer({ link, locale, t }: { link: Press } & Words) {
   );
 }
 
-function Linked({ found, unlink, locale, t }: { found: Extract<StravaRuns, { state: "runs" | "away" }>; unlink: Press } & Words) {
+function Linked({ found, watch, unlink, locale, t }: { found: Extract<StravaRuns, { state: "runs" | "away" }>; watch: readonly WatchRunRow[]; unlink: Press } & Words) {
+  const same = found.state === "away" ? null : sameRuns(
+    found.runs.map(({ url, day, metres }) => ({ id: url, day, metres })),
+    watch,
+  );
   return (
     <>
       {found.state === "away" ? (
@@ -78,11 +89,16 @@ function Linked({ found, unlink, locale, t }: { found: Extract<StravaRuns, { sta
           {t("strava.empty")}
         </Typography>
       ) : (
-        <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0 }}>
-          {found.runs.slice(0, RUNS_SHOWN).map((run) => (
-            <RunRow key={run.url} run={run} locale={locale} t={t} />
-          ))}
-        </Box>
+        <>
+          <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0 }}>
+            {found.runs.slice(0, RUNS_SHOWN).map((run) => (
+              <RunRow key={run.url} run={run} there={watch.find(({ id }) => id === same?.get(run.url))} locale={locale} t={t} />
+            ))}
+          </Box>
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+            {t("strava.hidden")}
+          </Typography>
+        </>
       )}
       <MuiLink href={STRAVA_APPS_URL} target="_blank" rel="noopener noreferrer" variant="body2" sx={LINK_SX}>
         {t("strava.account")}
@@ -93,8 +109,12 @@ function Linked({ found, unlink, locale, t }: { found: Extract<StravaRuns, { sta
   );
 }
 
-function RunRow({ run, locale, t }: { run: StravaRun } & Words) {
+/** Who sees a run on Strava (§NNN; the owner: «și aici trebuie să văd dacă sunt private sau nu»); the word is always there, the glyph beside it. */
+const SEEN_GLYPH = { everyone: PublicIcon, followers_only: GroupIcon, only_me: LockIcon } as const;
+
+function RunRow({ run, there, locale, t }: { run: StravaRun; there: WatchRunRow | undefined } & Words) {
   const facts = [ranWords({ metres: run.metres, seconds: run.seconds, effort: null }, locale, t), run.device].filter(Boolean).join(" · ");
+  const SeenGlyph = run.seenBy && SEEN_GLYPH[run.seenBy];
   return (
     <Box component="li" sx={{ display: "flex", gap: 1, py: 0.75, "&:not(:first-of-type)": { borderTop: 1, borderColor: "divider" } }} data-testid="strava-run">
       <DirectionsRunIcon aria-hidden="true" sx={{ ...FOLD_GLYPH_SX, mt: 0.25 }} />
@@ -104,7 +124,16 @@ function RunRow({ run, locale, t }: { run: StravaRun } & Words) {
           {run.name && ` · ${run.name}`}
         </Typography>
         {facts && <Typography variant="body2">{facts}</Typography>}
-        <ViewOnStrava href={run.url} />
+        {run.seenBy && SeenGlyph && (
+          <Typography variant="body2" color="text.secondary" sx={{ display: "flex", alignItems: "center", gap: 0.5 }} data-testid="strava-seen">
+            <SeenGlyph aria-hidden="true" sx={{ fontSize: "1rem" }} />
+            {t(`strava.seen.${run.seenBy}`)}
+          </Typography>
+        )}
+        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 2.5 }}>
+          <ViewOnStrava href={run.url} of={run.name || undefined} />
+          {there && <SeeActivity run={there} of={run.name} t={t} />}
+        </Box>
       </Box>
     </Box>
   );

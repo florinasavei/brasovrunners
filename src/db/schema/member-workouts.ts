@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { check, date, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { eventSurface } from "./events";
 import { staffUsers } from "./staff-users";
 
 /**
@@ -17,6 +18,8 @@ export const memberWorkouts = pgTable(
       .references(() => staffUsers.id, { onDelete: "cascade" }),
     day: date("day", { mode: "string" }).notNull(),
     kind: text("kind", { enum: ["easy", "intervals", "tempo", "long", "race", "strength", "rest"] }).notNull(),
+    /** What they run on (§NNN; the owner: «și tipul alergării, asta de mâine e pe trail»), in an event's own words; null is not said. */
+    surface: eventSurface("surface"),
     /** In the words its owner writes; null is the kind's own word. */
     title: text("title"),
     /** The steps, as a coach's workout keeps them (`training/domain/workout.ts`). */

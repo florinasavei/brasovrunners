@@ -47,7 +47,7 @@ export default function PlanAudience({ plan, today, locale, t }: { plan: PlanCar
           </Box>
         </Box>
       </Box>
-      {plan.coachStaffUserId !== null && <SendButton sending={sendingOfPlan(plan, locale, t, today)} label={t("send.action")} named={`${t("send.action")}: ${locale === "en" ? plan.titleEn : plan.titleRo}`} copiedLabel={t("send.copied")} variant="outlined" />}
+      {plan.coachStaffUserId !== null && <SendButton sending={sendingOfPlan(plan, locale, t, today)} label={t("send.action")} named={`${t("send.action")}: ${locale === "en" ? plan.titleEn : plan.titleRo}`} copiedLabel={t("send.copied")} linkLabel={t("send.link")} variant="outlined" />}
     </Box>
   );
 }

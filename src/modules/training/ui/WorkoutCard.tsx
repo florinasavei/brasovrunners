@@ -4,12 +4,14 @@ import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 import type { TrainingWorkout } from "@/db/schema/training";
+import type { EventSurface } from "@/modules/events/domain/event-type";
 import GlyphChip from "@/modules/events/ui/GlyphChip";
 import { FOLD_GLYPH_SX, PILL_FOLD_SX, PILL_ROW_SX } from "@/shared/ui/disclosure";
 import { featuredCard, softCard } from "@/theme/surfaces";
 import { workoutTotals } from "../domain/workout";
 import { readWorkoutSteps } from "../domain/workout-schema";
 import type { LogOutcome } from "../fields";
+import { surfaceWord } from "../surface-word";
 import { totalWords, type TrainingWords } from "../workout-words";
 import KindMark from "./KindMark";
 import WorkoutSteps, { WorkoutBand } from "./WorkoutSteps";
@@ -21,8 +23,8 @@ export const LOG_LOOK = {
   skipped: { glyph: "cancelled", color: "default" },
 } as const satisfies Record<LogOutcome, { glyph: Parameters<typeof GlyphChip>[0]["glyph"]; color: "success" | "warning" | "default" }>;
 
-/** What the card reads of a workout, a coach's or a member's own. */
-export type CardWorkout = Pick<TrainingWorkout, "id" | "kind" | "titleRo" | "titleEn" | "noteRo" | "noteEn" | "steps" | "plannedMetres" | "plannedSeconds">;
+/** What the card reads of a workout, a coach's or a member's own; what it is run on is said of their own alone (§NNN). */
+export type CardWorkout = Pick<TrainingWorkout, "id" | "kind" | "titleRo" | "titleEn" | "noteRo" | "noteEn" | "steps" | "plannedMetres" | "plannedSeconds"> & { surface?: EventSurface | null };
 
 /**
  * One workout of a plan (§1162), the same card for the member and for the coach — and for one a member put in themselves (§1171):
@@ -37,7 +39,7 @@ export default function WorkoutCard({ workout, locale, t, outcome, stepsApart = 
   const title = locale === "en" ? workout.titleEn : workout.titleRo;
   const kind = t(`kind.${workout.kind}`);
   // A title that is the kind's own word («Pauză», «Tempo») says it once.
-  const line = [...(kind === title ? [] : [kind]), ...(total ? [total] : [])].join(" · ");
+  const line = [...(kind === title ? [] : [kind]), ...(workout.surface ? [surfaceWord(workout.surface, locale)] : []), ...(total ? [total] : [])].join(" · ");
   const fold = steps.length > 0 && !stepsApart;
   const chip = outcome && <GlyphChip {...LOG_LOOK[outcome]} label={t(`log.${outcome}`)} testId="training-outcome-chip" />;
   return (

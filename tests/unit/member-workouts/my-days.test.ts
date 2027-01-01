@@ -2,7 +2,7 @@ import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import type { MemberWorkout } from "@/db/schema/member-workouts";
 import type { TrainingLog, TrainingWorkout } from "@/db/schema/training";
-import { type Measured, pairRuns, type Planned } from "@/modules/member-workouts/domain/pairs";
+import { type Measured, pairRuns, pairToldTwice, type Planned, sameRuns, type Told } from "@/modules/member-workouts/domain/pairs";
 import { sumOfDays } from "@/modules/member-workouts/domain/week-sum";
 import type { PlanCard } from "@/modules/training/repository";
 import type { TrainingWords } from "@/modules/training/workout-words";
@@ -34,6 +34,35 @@ describe("a run from the watch and the workout it did", () => {
     ["a sign of a day of rest alone: the same", [workout("rest", "Pauză", { day: "2027-01-05", runs: false }), workout("a", "Ușor")], [run("1", "[ABC-05-01-2027] Tempo")], [["a", "1"]]],
   ])("%s", (_, workouts, runs, pairs) => {
     expect([...pairRuns(workouts, runs)].toSorted()).toEqual(pairs);
+  });
+});
+
+describe("a run two services both tell of (§NNN)", () => {
+  const told = (id: string, metres: number | null, day = today): Told => ({ id, day, metres });
+  it.each<[string, Told[], Told[], [string, string][]]>([
+    ["the same day and nearly as far", [told("w", 9400)], [told("s", 9310)], [["w", "s"]]],
+    ["a short one within two hundred metres, a long one within a twentieth", [told("a", 2000), told("b", 30_000, "2027-01-07")], [told("1", 2190), told("2", 31_400, "2027-01-07")], [["a", "1"], ["b", "2"]]],
+    ["further apart than that, two runs", [told("a", 9400)], [told("1", 8700)], []],
+    ["another day's", [told("a", 9400)], [told("1", 9400, "2027-01-07")], []],
+    ["two of one day: the nearest first, each once", [told("a", 5000), told("b", 5150)], [told("1", 5140), told("2", 5020)], [["a", "2"], ["b", "1"]]],
+    ["one told once and another twice", [told("a", 5000)], [told("1", 5100), told("2", 5010)], [["a", "2"]]],
+    ["one nobody measured is nobody's", [told("a", null)], [told("1", null)], []],
+  ])("%s", (_, ones, others, pairs) => {
+    expect([...sameRuns(ones, others)].toSorted()).toEqual(pairs);
+  });
+
+  it("finds on Strava the run their watch measured whatever it is called there now, and the rest as before", () => {
+    const strava = [
+      { ...run("1", "Seara, cu câinele"), metres: 3100 },
+      { ...run("2", "Un nume ales de el"), metres: 8240 },
+      { ...run("3", "Lungă", "2027-01-08"), metres: 18_000 },
+    ];
+    const days = [workout("a", "Tempo", { run: told("", 8300) }), workout("b", "Lungă", { day: "2027-01-08" }), workout("alone", "Alergare", { runs: false, run: told("", 3050) })];
+    expect([...pairToldTwice(days, strava)].toSorted()).toEqual([["a", "2"], ["alone", "1"], ["b", "3"]]);
+    // The watch's run is not on Strava: another of that day is not said to be it.
+    expect([...pairToldTwice([workout("a", "Tempo", { run: told("", 8300) })], strava.slice(0, 1))]).toEqual([]);
+    // One the watch could not measure is found by its name or as the day's only one.
+    expect([...pairToldTwice([workout("a", "Tempo", { run: told("", null) })], strava.slice(0, 1))]).toEqual([["a", "1"]]);
   });
 });
 
@@ -77,6 +106,7 @@ describe("everything between two days, in one shape", () => {
     staffUserId: "ana",
     day,
     kind: "easy",
+    surface: null,
     title: null,
     steps: [],
     plannedMetres: 8000,
@@ -91,7 +121,7 @@ describe("everything between two days, in one shape", () => {
     updatedAt: new Date(0),
     ...over,
   });
-  const ran = (id: string, day: string, metres: number, name: string | null = null): WatchRunRow => ({ id, day, name, metres, seconds: 2700, device: null });
+  const ran = (id: string, day: string, metres: number, name: string | null = null): WatchRunRow => ({ id, providerRef: `ref-${id}`, day, name, metres, seconds: 2700, device: null });
   const plan = { id: "plan", startsOn: "2027-01-04", weeks: 2 } as PlanCard;
   const planned = (id: string, day: number | null, over: Partial<TrainingWorkout> = {}) => ({ id, planId: "plan", day, kind: "tempo", titleRo: "Tempo", titleEn: "Tempo run", steps: [], plannedMetres: 10_000, plannedSeconds: null, ...over }) as TrainingWorkout;
   const drawn = (over: Partial<Parameters<typeof dayEntries>[0]>) => dayEntries({ from: "2026-12-28", to: "2027-01-31", today, own: [], plans: [], races: [], watch: [], locale: "ro", t, ...over });

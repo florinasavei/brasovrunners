@@ -1,9 +1,13 @@
 import { and, count, eq } from "drizzle-orm";
 import type { z } from "zod";
+import { memberConnections } from "@/db/schema/member-connections";
+import { memberWatchRuns } from "@/db/schema/member-watch";
 import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUsers, type StaffUser } from "@/db/schema/staff-users";
 import type { Database } from "@/db/types";
 import { canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
+import { WORKOUT_TITLE_MAX } from "@/modules/training/fields";
+import { watchLinkOf } from "@/modules/watch/repository";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
 import { OWN_WORKOUTS_MAX, ownLogFieldsSchema, ownWorkoutFieldsSchema } from "./fields";
@@ -38,8 +42,8 @@ function wentAs({ outcome, km, time, effort, note, stravaLink }: z.output<typeof
 
 /** The form's one pair of boxes says what is planned while the workout is ahead, and what was run once it is over: then the plan stays as it was written. */
 function valuesOf(input: unknown, linkDescribed: boolean) {
-  const { state, day, kind, title, steps, ...facts } = parseOrThrow(ownWorkoutFieldsSchema, input);
-  const what = { day, kind, title, steps };
+  const { state, day, kind, surface, title, steps, ...facts } = parseOrThrow(ownWorkoutFieldsSchema, input);
+  const what = { day, kind, surface: kind === "strength" || kind === "rest" ? null : surface, title, steps };
   return state === "ahead"
     ? { ...what, plannedMetres: facts.km, plannedSeconds: facts.time, outcome: null, metres: null, seconds: null, effort: null, note: facts.note, stravaLink: null }
     : { ...what, ...wentAs({ ...facts, outcome: state }, linkDescribed) };
@@ -84,6 +88,23 @@ export async function saveOwnWorkout<T extends Record<string, unknown>>(db: Db<T
 export async function logOwnWorkout<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, workoutId: string, input: unknown, { noticeDescribes, linkDescribed = false, now }: Options): Promise<{ id: string; day: string }> {
   assertMember(actor, noticeDescribes);
   return write(db, actor, workoutId, wentAs(parseOrThrow(ownLogFieldsSchema, input), linkDescribed), now);
+}
+
+/**
+ * A comment on a run only their watch knows (§NNN; the owner: «trebuie să am ceva gen comentariu la activitate»): kept as a workout of theirs,
+ * done that day under the run's own name, and the run then stands for it. What the watch measured is not copied (§1177).
+ */
+export async function logWatchRun<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, runId: string, input: Readonly<Record<string, unknown>>, options: Options): Promise<{ id: string; day: string }> {
+  const [run] = isUuid(runId)
+    ? await db
+        .select({ day: memberWatchRuns.day, name: memberWatchRuns.name })
+        .from(memberWatchRuns)
+        .innerJoin(memberConnections, eq(memberConnections.id, memberWatchRuns.connectionId))
+        .where(and(eq(memberWatchRuns.id, runId), watchLinkOf(actor.id)))
+    : [];
+  if (!run) throw new DomainError("NOT_FOUND", "no such run");
+  const { outcome, ...facts } = input;
+  return addOwnWorkout(db, actor, { ...facts, state: outcome, day: run.day, kind: "easy", title: (run.name ?? "").slice(0, WORKOUT_TITLE_MAX) }, options);
 }
 
 /** Always allowed, whatever the notice in force says: a person may take out what they wrote. */
