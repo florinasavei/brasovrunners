@@ -327,7 +327,7 @@ describe("BR-REQ-050-01 the CMS edits event fields and nothing else", () => {
       "/members-area/join",
       "/members-area/races",
       "/members-area/runs",
-      // What they choose about all of it: the linked accounts and who sees what (§NNN).
+      // What they choose about all of it: the linked accounts and who sees what (§1191).
       "/members-area/settings",
       "/members-area/shop",
       // The training plans (§1162): the member's.

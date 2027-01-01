@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { inOrder, RACE_ORDERS, readRaceOrder } from "@/modules/member-races/domain/order";
 
-/** BR-REQ-041-01 (§NNN) — the order a member reads the races they ran in, as the address asks for it. */
+/** BR-REQ-041-01 (§1191) — the order a member reads the races they ran in, as the address asks for it. */
 const race = (name: string, raceOn: string, km: number | null, resultSeconds: number | null = null, paceSeconds: number | null = null) => ({ name, raceOn, metres: km === null ? null : km * 1000, resultSeconds, paceSeconds });
 const races = [
   race("semi", "2025-03-30", 21.1, 6000),
@@ -13,7 +13,7 @@ const races = [
 ];
 const names = (order: (typeof RACE_ORDERS)[number]) => inOrder(races, order).map(({ name }) => name);
 
-describe("the order of «Curse alergate» (§NNN)", () => {
+describe("the order of «Curse alergate» (§1191)", () => {
   it("by the day, the distance or the pace; what is not written stands last, and of two alike the later is first", () => {
     expect(names("newest")).toEqual(["munte", "fără nimic", "cros", "semi", "parc"]);
     expect(names("oldest")).toEqual(["parc", "semi", "cros", "fără nimic", "munte"]);

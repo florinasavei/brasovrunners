@@ -22,7 +22,7 @@ function back(locale: Locale, address: string, profile: ProfileOutcome): never {
   redirect(getPathname({ locale, href: { pathname: "/runners/[address]", params: { address }, query: { profile } } }));
 }
 
-/** «Setări» again, at what the save did (§NNN). */
+/** «Setări» again, at what the save did (§1191). */
 function toSettings(locale: Locale, profile: ProfileOutcome): never {
   redirect(`${getPathname({ locale, href: { pathname: "/members-area/settings", query: { profile } } })}#${PROFILE_OUTCOME_ANCHOR}`);
 }

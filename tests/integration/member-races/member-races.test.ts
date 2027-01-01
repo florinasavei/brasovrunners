@@ -230,7 +230,7 @@ describe("the members' races (§1162)", () => {
     expect(ran).toMatch(/<details[^>]*data-testid="race-wanted"/);
   });
 
-  it("the races already run are narrowed and put in order, each choice a link that keeps the others and leaves the list open (§NNN)", async () => {
+  it("the races already run are narrowed and put in order, each choice a link that keeps the others and leaves the list open (§1191)", async () => {
     await approve(true);
     const ran = (name: string, daysAgo: number, over: object) => addRace(db, ana, typed({ name, raceOn: inDays(-daysAgo), ...over }), { ...own, profileDescribed: true });
     await ran("Cros Exemplu", 400, { km: "5", kind: "asfalt", resultTime: "25:00" });
@@ -340,7 +340,7 @@ describe("the members' races (§1162)", () => {
     await addRace(db, dan, typed(), own);
   });
 
-  it("the page: my races on their own, and on «Calendar comun» the club's and the shown ones, one card for a race two people wrote (§NNN)", async () => {
+  it("the page: my races on their own, and on «Calendar comun» the club's and the shown ones, one card for a race two people wrote (§1192)", async () => {
     await approve(true);
     await clubRace();
     const mine = await addRace(db, ana, typed({ goalTime: "1:55", shown: true }), own);

@@ -16,7 +16,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-041-01, BR-REQ-053-01, BR-REQ-060-01 (§NNN) — «Setări» in the members' zone: who sees each thing of theirs as it stands now, and the
+ * BR-REQ-041-01, BR-REQ-053-01, BR-REQ-060-01 (§1191) — «Setări» in the members' zone: who sees each thing of theirs as it stands now, and the
  * choice where there is one — the page's audience saved from here and back here, a tick at each race —, for its reader alone, and only the parts
  * the privacy notice in force describes. The linked accounts have tests of their own (`strava-link.test.ts`, `watch-link.test.ts`). Everybody
  * and every race here is made up.
@@ -66,7 +66,7 @@ type Person = { id: string; role: StaffRole; displayName: string };
 const now = new Date();
 const inDays = (days: number) => dayKey(new Date(now.getTime() + days * 86_400_000), "Europe/Bucharest");
 
-describe("«Setări» in the members' zone (§NNN)", () => {
+describe("«Setări» in the members' zone (§1191)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let ana: Person;

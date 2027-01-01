@@ -11,7 +11,7 @@ import type { ProfileWords } from "../words";
 
 /**
  * Who sees a member's page, as its owner chooses it (§1176): three radios and a save, with no script. `now` is null before their first save,
- * which makes the page. A save opens the page, unless it was made on «Setări» (`onSettings`, §NNN), where the next choice is.
+ * which makes the page. A save opens the page, unless it was made on «Setări» (`onSettings`, §1191), where the next choice is.
  */
 export default function ProfileAudienceForm({ now, onSettings = false, locale, t }: { now: ProfileAudience | null; onSettings?: boolean; locale: Locale; t: ProfileWords }) {
   return (

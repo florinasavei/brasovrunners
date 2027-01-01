@@ -51,7 +51,7 @@ export default async function MyStrava({ reading, watch, mayLink, locale, t }: {
 }
 
 /**
- * The same account on «Setări» (§NNN): linked there and unlinked there. What Strava's policy asks is said before the button — what is read,
+ * The same account on «Setări» (§1191): linked there and unlinked there. What Strava's policy asks is said before the button — what is read,
  * how, how it ends. Strava itself is asked nothing: whether the account is linked is the site's own word.
  */
 export function StravaAccount({ linked, mayLink, link, unlink, locale, t }: { linked: boolean; mayLink: boolean; link: Press; unlink: Press } & Words) {

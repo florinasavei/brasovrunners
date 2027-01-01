@@ -12,7 +12,7 @@ import type { ComponentType } from "react";
 import type { MenuSectionKey } from "../order";
 
 /**
- * Each entry of the site's menu and its picture (§NNN; the owner, 2027-01-01: «reține că îmi plac iconițele»): the same one in the header, in
+ * Each entry of the site's menu and its picture (§1191; the owner, 2027-01-01: «reține că îmi plac iconițele»): the same one in the header, in
  * the phone's ☰ and on «Ordinea meniului», where the club arranges them. A custom page is a page. One file per glyph (§90) and nothing of the
  * backoffice's table: every visitor's header reads this.
  */

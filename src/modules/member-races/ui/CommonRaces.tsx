@@ -17,7 +17,7 @@ import { GoToo, RaceName } from "./RaceLine";
 
 type Race = CommonRace<ShownMemberRace>;
 
-/** The common calendar as a list (§NNN): by month, each race once, with who goes and the way to go too. `profiles`: whether a name may lead to its runner's page. */
+/** The common calendar as a list (§1192): by month, each race once, with who goes and the way to go too. `profiles`: whether a name may lead to its runner's page. */
 export default function CommonRaces({ races, profiles, locale, t }: { races: readonly Race[]; profiles: boolean; locale: Locale; t: RaceWords }) {
   const months = Map.groupBy(races, ({ raceOn }) => raceOn.slice(0, 7));
   return (

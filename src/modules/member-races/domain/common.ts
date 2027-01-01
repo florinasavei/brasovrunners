@@ -4,13 +4,13 @@ type Written = ShownRace & { place: string | null; metres: number | null; link: 
 type OfTheClub = { id: string; name: string; raceOn: string; place: string | null; metres: number | null; slug: string };
 
 /**
- * A race on the members' common calendar (§NNN), told once: what it is, and who goes. `clubId` is the event of a race the site lists now; `mine`,
+ * A race on the members' common calendar (§1192), told once: what it is, and who goes. `clubId` is the event of a race the site lists now; `mine`,
  * whether its reader wrote it down, `named`, whether the others read their name here. `lengths`, every length somebody runs there.
  */
 export type CommonRace<T extends Written> = { id: string; clubId: string | null; name: string; raceOn: string; place: string | null; lengths: number[]; link: string | null; slug: string | null; cancelled: boolean; people: T[]; mine: boolean; named: boolean };
 
 /**
- * The club's coming races and the ones members ticked «Publică», by day (§NNN). A race of the club's that somebody typed by hand, on its day and
+ * The club's coming races and the ones members ticked «Publică», by day (§1192). A race of the club's that somebody typed by hand, on its day and
  * under its name, is the club's; what the first to write a race left out is taken from the next who did not. `own` is the reader's, ticked or
  * not: it only says «mergi și tu» to them, and puts nothing here.
  */

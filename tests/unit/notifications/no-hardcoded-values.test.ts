@@ -366,7 +366,7 @@ describe("§887 the club's short mark, card example, safety form, slug, bucket a
         // «Aleargă cu BVR», under the name on a member's page (§1178)
         "RunnerProfile.runsWith",
         "RunnerProfile.now.members",
-        // the same answer on «Setări», «Cine ce vede» (§NNN)
+        // the same answer on «Setări», «Cine ce vede» (§1191)
         "Members.settings.who.members",
       ].sort(),
     );

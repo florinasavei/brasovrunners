@@ -22,7 +22,7 @@ export function ChoiceRow({ glyph: Glyph, label, testId, children }: { glyph: Co
 }
 
 /**
- * What narrows a runner's races (§1178), on their page and at their own «Curse alergate» (§NNN): every choice a link, so each has an address
+ * What narrows a runner's races (§1178), on their page and at their own «Curse alergate» (§1191): every choice a link, so each has an address
  * and works with no script. Of a few races there is nothing to narrow. `byYear`: the years too, where no fold holds them.
  */
 export default async function RaceFilters({ races, filter, byYear = false, at, testId, locale }: { races: readonly Filtered[]; filter: RaceFilter; byYear?: boolean; at: (chosen: RaceFilter) => string; testId: string; locale: Locale }) {

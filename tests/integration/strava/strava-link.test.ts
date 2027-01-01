@@ -15,7 +15,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-053-01, BR-REQ-060-01 (§1172) — a member's own Strava account: linked by them alone, on «Setări» (§NNN), under a notice that says
+ * BR-REQ-053-01, BR-REQ-060-01 (§1172) — a member's own Strava account: linked by them alone, on «Setări» (§1191), under a notice that says
  * so; its runs drawn for them on «Antrenamente» and kept nowhere; its keys sealed, changed by one request at a time, and gone when either
  * side ends it. Strava here is a made-up one, and so is every run.
  */
@@ -155,7 +155,7 @@ describe("a member's own Strava account (§1172)", () => {
 
   it("the whole way: asked on «Setări», agreed at Strava, linked, read on «Antrenamente», ended on «Setări»", async () => {
     await approve(true);
-    // «Antrenamente» says it can be linked and leads to where; what is read, how and how it ends stands beside the button itself (§NNN).
+    // «Antrenamente» says it can be linked and leads to where; what is read, how and how it ends stands beside the button itself (§1191).
     const before = await page();
     expect(before).toMatch(/<a [^>]*href="\/ro\/zona-membri\/setari#my-strava"[^>]*>[\s\S]*?Leagă contul de Strava/);
     expect(before).not.toMatch(/Nu le păstrăm|data-testid="strava-unlink"/);

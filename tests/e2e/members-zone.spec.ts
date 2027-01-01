@@ -49,7 +49,7 @@ test.describe("§524 the members' zone", () => {
     await expect(page.getByTestId("my-calendar")).toBeVisible();
     await expect(codes).toBeVisible();
     await expectCurrentInRow(page);
-    // Six entries («Antrenamente» and «Curse» since §1162, while the notice names them; «Setări» since §NNN; «Antrenor» is no member's), and on the phone the codes link's accessible name is exactly the short word.
+    // Six entries («Antrenamente» and «Curse» since §1162, while the notice names them; «Setări» since §1191; «Antrenor» is no member's), and on the phone the codes link's accessible name is exactly the short word.
     await expect(tabs.getByRole("link")).toHaveCount(6);
     await expect(tabs.getByRole("link").nth(0)).toHaveText(/^Antrenamente/);
     await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Alergări de grup/);
@@ -84,7 +84,7 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/magazin$/);
     await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Magazin/ })).toHaveAttribute("aria-current", "page");
     await expectCurrentInRow(page);
-    // «Setări» (§NNN): who sees each thing of theirs, every word whole, and the row's last tab in view.
+    // «Setări» (§1191): who sees each thing of theirs, every word whole, and the row's last tab in view.
     await tabs.getByRole("link", { name: /^Setări/ }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/setari$/);
     await expectCurrentInRow(page);
@@ -237,7 +237,7 @@ test.describe("§524 the members' zone", () => {
     // By whom their page is open to just then: the runner's page has a spec of its own, on the same member.
     await expect(card).toContainText(/O văd ceilalți membri|O vede oricine/);
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThanOrEqual(1);
-    // «Calendar comun» holds it then (§NNN): its month steps to the race's own, whose day leads to its card.
+    // «Calendar comun» holds it then (§1192): its month steps to the race's own, whose day leads to its card.
     await page.getByTestId("race-views").getByRole("link", { name: /^Calendar comun/ }).click();
     const common = page.getByTestId("common-race").filter({ hasText: race });
     await expect(common).toContainText("Mergi și tu");

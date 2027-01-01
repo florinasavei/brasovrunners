@@ -12,7 +12,7 @@ import type { ShownMemberRace } from "../repository";
 import { kilometreWords, type RaceWords } from "../words";
 
 /**
- * The common calendar's month (§NNN), a day for a day as «Antrenamente» draws it: full orange is a race its reader goes to, an outline one they
+ * The common calendar's month (§1192), a day for a day as «Antrenamente» draws it: full orange is a race its reader goes to, an outline one they
  * may. A day leads to its race in the list beside it, on the same page, so it needs no script and no answer from the server.
  */
 export default function CommonMonth({ month, today, races, hrefOf, locale, t, tTraining }: { month: YearMonth; today: string; races: readonly CommonRace<ShownMemberRace>[]; hrefOf: (month: string) => string; locale: Locale; t: RaceWords; tTraining: TrainingWords }) {

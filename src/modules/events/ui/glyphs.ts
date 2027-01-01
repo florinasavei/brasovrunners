@@ -125,7 +125,7 @@ export const VIEW_GLYPH = {
   list: FormatListBulletedIcon,
 } as const satisfies Record<string, Glyph>;
 
-/** The order a member reads their own races in (§NNN): the latest or the first at the top, the longest, the quickest. */
+/** The order a member reads their own races in (§1191): the latest or the first at the top, the longest, the quickest. */
 export const ORDER_GLYPH = {
   newest: ArrowDownwardIcon,
   oldest: ArrowUpwardIcon,

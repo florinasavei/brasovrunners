@@ -8,6 +8,10 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.45-2027-01-01
+
+- **«Setări» in the members' zone** — one tab where a member links and unlinks Strava and the Garmin watch, and reads who sees each thing of theirs: the runner's page, the races, their runs, what they write at a plan, their name under «Cine vine». The page's audience and each race's tick are chosen there too. «Curse alergate» is narrowed by year, kind, best and distance, and read newest, oldest, longest or fastest first. Every entry of the site's menu has its icon. §1191.
+- **«Calendar comun» at «Curse» in the members' zone** — the club's races and the ones members ticked «Publică», on a month and as a list, each once, with who goes and «Merg și eu». §1192.
 ## BR-V6.44-2027-01-01
 
 - **A training plan is seen whole, up to its race** — on a calendar with each week's kilometres, or as a tree of weeks, workouts and steps, for its coach and for whoever follows it. A workout's card holds its steps and says in whole words how it felt, with a «?» beside; the week, the month and the card say who put each workout there, «De la antrenor» or «Pus de mine». The members' zone opens on «Antrenamente», with «Alergări de grup» second, and every tab and view has its icon. An Administrator sees the coaches' side without being ticked as a coach, and «Adaugă o persoană» says through what the person will sign in. §1190.

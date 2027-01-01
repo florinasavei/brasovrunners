@@ -77,7 +77,7 @@ describe("§537 the public menu's order", () => {
   });
 });
 
-describe("§NNN a picture on every entry of the menu", () => {
+describe("§1191 a picture on every entry of the menu", () => {
   it("draws each entry's own before its name, a page's for a custom page, and says none of them aloud", async () => {
     const { menuGlyph } = await import("@/modules/content/menu/ui/menu-glyphs");
     const { MENU_SECTION_KEYS, pageMenuKey } = await import("@/modules/content/menu/order");

@@ -1,4 +1,4 @@
-/** The orders a member may read the races they ran in (§NNN; the owner, 2027-01-01: «la curse alergate vreau să am ceva filtrare și sortare»). */
+/** The orders a member may read the races they ran in (§1191; the owner, 2027-01-01: «la curse alergate vreau să am ceva filtrare și sortare»). */
 export const RACE_ORDERS = ["newest", "oldest", "longest", "fastest"] as const;
 export type RaceOrder = (typeof RACE_ORDERS)[number];
 

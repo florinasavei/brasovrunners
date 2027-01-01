@@ -272,7 +272,7 @@ export const ICON_REGISTRIES: ReadonlySet<string> = new Set([
   "src/modules/content/team/ui/TeamLinkGlyph.tsx",
   // The home page's steps and reasons (§714): its own table, so the public GLYPHS stays as it is (§707).
   "src/modules/home/ui/home-glyphs.ts",
-  // The site's menu (§NNN): each entry's picture, in every visitor's header and on «Ordinea meniului».
+  // The site's menu (§1191): each entry's picture, in every visitor's header and on «Ordinea meniului».
   "src/modules/content/menu/ui/menu-glyphs.ts",
 ]);
 

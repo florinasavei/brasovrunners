@@ -17,7 +17,7 @@ import { softCard } from "@/theme/surfaces";
 
 /**
  * The pieces every linked account's card is made of (§1172, §1175): «Alergările tale din Strava» and «Ceasul tău Garmin». What an account
- * brings stands on «Antrenamente»; it is linked and unlinked on «Setări» alone (§NNN), its conditions beside the press.
+ * brings stands on «Antrenamente»; it is linked and unlinked on «Setări» alone (§1191), its conditions beside the press.
  */
 export type Press = (form: FormData) => Promise<void>;
 export type Words = { locale: Locale; t: TrainingWords };

@@ -71,7 +71,7 @@ async function settingsOrAway(personId: string, locale: Locale, now: Date) {
 }
 
 /**
- * «Setări» in the members' zone (§NNN; the owner: «vreau o pagină de setări aici ca să pot lega/dezlega conturile de Strava și de Garmin», «și
+ * «Setări» in the members' zone (§1191; the owner: «vreau o pagină de setări aici ca să pot lega/dezlega conturile de Strava și de Garmin», «și
  * vreau să aleg cine vede alergările, profilul, și chestiile mele»): the accounts linked with the site, then «Cine ce vede» — each thing of
  * theirs, who sees it now, and the choice beside it where there is one. What nobody may choose is said too: a thing left out would be a question.
  * A part the privacy notice in force does not describe is not drawn (BR-REQ-053-01), as on its own tab.

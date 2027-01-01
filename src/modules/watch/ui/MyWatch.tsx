@@ -43,7 +43,7 @@ const Lapsed = ({ t }: { t: Words["t"] }) => (
   </Alert>
 );
 
-/** The same watch on «Setări» (§NNN): linked there — what comes from it, what goes to it, how it ends, and the conditions they agree to first — and unlinked there. */
+/** The same watch on «Setări» (§1191): linked there — what comes from it, what goes to it, how it ends, and the conditions they agree to first — and unlinked there. */
 export function WatchAccount({ found, mayLink, link, unlink, locale, t }: { found: WatchLink; mayLink: boolean; link: Press; unlink: Press } & Words) {
   if (found.state === "none" && !mayLink) return null;
   return (

@@ -289,7 +289,7 @@ export default function SiteNav({
               tabIndex={folded ? -1 : 0}
             >
               <Box component="span" aria-current={item.current ? "page" : undefined} sx={entrySx(item.current)}>
-                {/* From `lg` up (§NNN): below it a picture's width would put an entry of the row behind the menu (§262), which shows every one. */}
+                {/* From `lg` up (§1191): below it a picture's width would put an entry of the row behind the menu (§262), which shows every one. */}
                 <Glyph aria-hidden="true" sx={{ display: { xs: "none", lg: "inline-block" }, fontSize: 20, mr: 0.5 }} />
                 {item.label}
               </Box>

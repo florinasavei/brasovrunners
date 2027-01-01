@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { commonRaces } from "@/modules/member-races/domain/common";
 
-/** BR-REQ-039-01 (§NNN) — the members' common calendar: each race once, who goes to it, and what its reader has to do with it. */
+/** BR-REQ-039-01 (§1192) — the members' common calendar: each race once, who goes to it, and what its reader has to do with it. */
 const race = (id: string, name: string, raceOn: string, personId: string, over: object = {}) => ({ id, name, raceOn, personId, eventId: null as string | null, place: null as string | null, metres: null as number | null, link: null as string | null, slug: null as string | null, cancelled: false, ...over });
 const club = [{ id: "cross", name: "Crosul Clubului", raceOn: "2027-05-01", place: "Sub Tâmpa", metres: 10000, slug: "crosul" }];
 const common = (shown: ReturnType<typeof race>[], own: ReturnType<typeof race>[] = []) => commonRaces({ shown, club, own, reader: "ana" });
 
-describe("the common race calendar (§NNN)", () => {
+describe("the common race calendar (§1192)", () => {
   it("holds the club's races and the members' by day, each once, and nobody's name at one nobody shows", () => {
     const races = common([race("1", "Cursa de Toamnă", "2027-09-11", "dan"), race("2", "Cursa Exemplu", "2027-04-11", "dan"), race("3", "cursa  exemplu!", "2027-04-11", "ana")]);
     expect(races.map(({ name, people }) => [name, people.map(({ personId }) => personId)])).toEqual([["Cursa Exemplu", ["dan", "ana"]], ["Crosul Clubului", []], ["Cursa de Toamnă", ["dan"]]]);

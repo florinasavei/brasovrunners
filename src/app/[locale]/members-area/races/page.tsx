@@ -53,8 +53,8 @@ import { deleteRaceAction } from "./actions";
 
 /**
  * `past`: a race already run, asked for from the runner's own page (§1176) — the form open, «Cum a fost» too. `sort` and the four after it are
- * «Curse alergate»'s (§NNN): with a `sort` its fold stands open, which is why every choice there carries one.
- * `view=all` is the common calendar, `month` the one on it, and `new` the empty form, asked for from there (§NNN).
+ * «Curse alergate»'s (§1191): with a `sort` its fold stands open, which is why every choice there carries one.
+ * `view=all` is the common calendar, `month` the one on it, and `new` the empty form, asked for from there (§1192).
  */
 type Query = Partial<Record<"race" | "view" | "month" | "new" | "edit" | "like" | "event" | "past" | "sort" | "year" | "kind" | "distance" | "best", string | string[]>>;
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Query> };
@@ -87,7 +87,7 @@ async function racesOrAway(personId: string, locale: Locale, today: string, now:
 }
 
 /**
- * «Curse» in the members' zone (§1162), looked at two ways since §NNN (the owner: «un bucket de competiții definit la comun, cumva trebuie să
+ * «Curse» in the members' zone (§1162), looked at two ways since §1192 (the owner: «un bucket de competiții definit la comun, cumva trebuie să
  * vedem cine la ce curse merge»): «Cursele mele», the member's own, and «Calendar comun», the club's races and the ones members ticked
  * «Publică», each once, with who goes. Drawn only while the privacy notice in force describes
  * them (`parts.races`, BR-REQ-053-01).

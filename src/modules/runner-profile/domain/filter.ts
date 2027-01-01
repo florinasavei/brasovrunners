@@ -2,7 +2,7 @@ import { DISTANCE_BANDS, type DistanceBand, distanceBand } from "@/modules/event
 
 /**
  * What the races on a runner's page are narrowed by (§1178; the owner, 2026-12-31: «vreau tree view pe ani și filtre»): a word of what each
- * was, how long it was, whether it was a best, and its year — offered at «Curse alergate» (§NNN), since a page has its years as folds. One
+ * was, how long it was, whether it was a best, and its year — offered at «Curse alergate» (§1191), since a page has its years as folds. One
  * choice of each, held in the address, and each narrows what the others left.
  */
 export type RaceFilter = { kind: string | null; distance: DistanceBand | null; best: boolean; year: string | null };

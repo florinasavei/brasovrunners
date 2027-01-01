@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { filterQuery, narrowed, NO_RACE_FILTER, raceChoices, readRaceFilter } from "@/modules/runner-profile/domain/filter";
 
-/** BR-REQ-041-01 (§1178, §NNN) — what a runner's races are narrowed by, on their page and at «Curse alergate», read from the page's address. */
+/** BR-REQ-041-01 (§1178, §1191) — what a runner's races are narrowed by, on their page and at «Curse alergate», read from the page's address. */
 const race = (kind: string | null, km: number | null, personalBest: string | null = null, year = "2026") => ({ raceOn: `${year}-05-10`, kind, metres: km === null ? null : km * 1000, personalBest });
 const races = [race("5K, asfalt", 5.02, "PB la 5 km"), race("trail", 7.15), race(" Trail ,semimaraton", 21.75), race("semimaraton, asfalt", 21.35, "PB la semimaraton"), race(null, null), race("pistă", 25.69, "  ")];
 const none = NO_RACE_FILTER;
@@ -39,7 +39,7 @@ describe("the portfolio's filters (§1178)", () => {
     expect(raceChoices(Array.from({ length: 24 }, (_, index) => race(`fel ${index % 12}`, 10)), none).kinds).toHaveLength(8);
   });
 
-  it("offers the years where there are more than one, the latest first, and narrows by one (§NNN)", () => {
+  it("offers the years where there are more than one, the latest first, and narrows by one (§1191)", () => {
     const all = [race("trail", 20, null, "2025"), race("trail", 21), race("asfalt", 10, "PB la 10 km", "2025"), race("asfalt", 10)];
     const years = (filter: object) => raceChoices(all, { ...none, ...filter }).years.map(({ value, count, on }) => `${value} ${count}${on ? " x" : ""}`);
     expect(years({})).toEqual(["2026 2", "2025 2"]);

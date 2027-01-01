@@ -21,7 +21,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-053-01, BR-REQ-060-01 (§1175) — a member's own watch: linked by them alone, on «Setări» (§NNN), under a notice that says so and
+ * BR-REQ-053-01, BR-REQ-060-01 (§1175) — a member's own watch: linked by them alone, on «Setări» (§1191), under a notice that says so and
  * once they agreed to the conditions; their coming runs in its calendar, under the club's sign and their day (§1178), and nothing else of theirs; the runs it sends drawn
  * for them — on the workout they did, when that day has one (§1177) — added up once, and gone with the link. Which of their runs go is theirs to
  * tick, and the races they wrote go with them (§1188). The maker here is a made-up one, and so is every run.
@@ -258,7 +258,7 @@ describe("a member's own watch (§1175)", () => {
     it("the whole way: the conditions, the maker's page, the link, the calendar filled, the end", async () => {
       await approve(true);
       await own(ana, addDays(today, 1), "Tâmpa, ușor", { note: "M-a durut genunchiul." });
-      // «Antrenamente» leads to where it is linked; the facts and the conditions stand there, beside the button (§NNN).
+      // «Antrenamente» leads to where it is linked; the facts and the conditions stand there, beside the button (§1191).
       const before = await page();
       expect(before).toMatch(/<a [^>]*href="\/ro\/zona-membri\/setari#my-watch"[^>]*>[\s\S]*?Leagă contul Garmin/);
       expect(before).not.toMatch(/Sunt de acord cu condițiile|data-testid="watch-unlink"/);

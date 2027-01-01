@@ -17,7 +17,7 @@ export type Seen = "anyone" | "members" | "you" | "coach" | "each";
 const GLYPH = { anyone: PublicIcon, members: GroupsIcon, you: LockIcon, coach: SportsIcon, each: TuneIcon } as const;
 
 /**
- * One line of «Cine ce vede» (§NNN; the owner: «vreau să aleg cine vede alergările, profilul, și chestiile mele»): the thing, who sees it now
+ * One line of «Cine ce vede» (§1191; the owner: «vreau să aleg cine vede alergările, profilul, și chestiile mele»): the thing, who sees it now
  * — a glyph and the words —, a sentence, and under it the choice where there is one.
  */
 export default function SeenRow({ glyph: Glyph, title, seen, who, children, testId }: { glyph: ComponentType<SvgIconProps>; title: string; seen: Seen; who: string; children: ReactNode; testId: string }) {

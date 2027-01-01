@@ -46,7 +46,7 @@ import { signOutAction } from "../admin/actions";
 /**
  * The members' zone's parts (§715, §1162), in the owner's order since §1190 (2027-01-01: «tabul ăsta cu "alergări" ar trebui să fie al doilea
  * și să se numească "alergările de grup"»): their own training first, then the club's runs, their races, the coaches' tab, theirs alone —
- * before the codes, so a phone shows it without a swipe —, the codes, the shop and «Setări» (§NNN). Each is a page at an address of its own,
+ * before the codes, so a phone shows it without a swipe —, the codes, the shop and «Setări» (§1191). Each is a page at an address of its own,
  * and the zone's own (`/members-area`) draws the first of them (`page.tsx`). Below `sm` a long one says a shorter word (`tabsShort`, §731).
  */
 export const ZONE_TABS = ["training", "runs", "races", "coach", "codes", "shop", "settings"] as const;
