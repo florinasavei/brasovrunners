@@ -206,7 +206,9 @@ describe("a member's own workouts (§1171)", () => {
     const [first, second, third, seventh] = await Promise.all([0, 1, 2, 6].map(async (index) => section(await page({ day: addDays(monday, index) }), "my-day")));
     expect(first).toContain("8,2 km · 45 min · 5:29/km · Ușor");
     expect(second).toContain("11,5 km · Potrivit");
-    expect(third).toContain('data-testid="training-log"');
+    // Wednesday's is still to do: it asks how it went once its day has come, so not on a Monday or a Tuesday (§1189).
+    expect(third).toContain("5 km");
+    expect(third.includes('data-testid="training-log"')).toBe(addDays(monday, 2) <= today);
     expect(seventh).toContain("Crosul Exemplu · 10 km");
     // The month says the same of the same days, in words for whoever does not see it.
     const month = section(week, "my-calendar");
