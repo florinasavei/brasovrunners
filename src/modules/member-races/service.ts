@@ -118,6 +118,23 @@ export async function saveRace<T extends Record<string, unknown>>(db: Db<T>, act
   await dropFiles(gone);
 }
 
+/**
+ * «Publică», ticked on the race itself (§NNN; the owner: «fiecare cursă trebuie să aleg dacă e publică sau nu»), or its goal's tick beside it:
+ * nothing else of the race changes. Unticked, the goal is no longer shown either, and waits for its own tick again. Taken back whatever
+ * the notice in force says, as a race is deleted; shown only while it describes them.
+ */
+export async function tickRace<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, raceId: string, { what, on }: { what: "race" | "goal"; on: boolean }, options: { noticeDescribes: boolean; now: Date }): Promise<void> {
+  assertMember(actor, options.noticeDescribes || !on);
+  if (!isUuid(raceId)) throw new DomainError("NOT_FOUND", "no such race");
+  const ticks = what === "goal" ? { goalShown: on } : on ? { shown: true } : { shown: false, goalShown: false };
+  const changed = await db
+    .update(memberRaces)
+    .set({ ...ticks, updatedAt: options.now })
+    .where(and(eq(memberRaces.id, raceId), eq(memberRaces.staffUserId, actor.id), what === "goal" && on ? eq(memberRaces.shown, true) : undefined))
+    .returning({ id: memberRaces.id });
+  if (changed.length === 0) throw new DomainError("NOT_FOUND", "no such race");
+}
+
 /** Always allowed, whatever the notice in force says: a person may take out what they wrote. */
 export async function deleteRace<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, raceId: string): Promise<void> {
   if (!isUuid(raceId)) throw new DomainError("NOT_FOUND", "no such race");

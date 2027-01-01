@@ -211,7 +211,7 @@ describe("a member's own workouts (§1171)", () => {
     // The month says the same of the same days, in words for whoever does not see it.
     const month = section(week, "my-calendar");
     expect(month).toMatch(/<a[^>]*aria-label="[^"]*: Tâmpa, seara, 8,2 km, Făcut"/);
-    expect(month).toMatch(/<a[^>]*aria-label="[^"]*: Crosul Exemplu, 10 km, (De făcut|Făcut)"/);
+    expect(month).toMatch(/<a[^>]*aria-label="[^"]*: Crosul Exemplu, 10 km, Cursă"/);
     // 8,2 run and never planned, 11,5 of 12 in the plan, 5 still ahead.
     expect(week).toMatch(/data-testid="my-week-total"[^>]*>19,7 km din 25 km</);
     expect(week).toMatch(/data-testid="my-record"/);
@@ -237,6 +237,35 @@ describe("a member's own workouts (§1171)", () => {
     const read = await html(await CoachPlanPage({ params: Promise.resolve({ locale: "ro", planId }) } as never));
     expect(read).toContain("Ana Exemplu");
     expect(read).not.toMatch(/Tâmpa, seara|Crosul Exemplu/);
+  });
+
+  it("the races they want stand under the month, the nearest first, each with its day and how far off it is (§NNN)", async () => {
+    await approve(true);
+    await addOwnWorkout(db, ana, typed(), kept);
+    expect(await page()).not.toContain('data-testid="my-wanted"');
+    const want = (name: string, inDays: number, over: object = {}) => addRace(db, ana, { name, raceOn: addDays(today, inDays), place: "", km: "10", link: "", goalTime: "", goalFinish: false, shown: false, goalShown: false, ...over }, { club: null, noticeDescribes: true, profileDescribed: true, now });
+    await want("Departe", 40, { km: "" });
+    await want("Trecută", -3);
+    await want("Mâine", 1, { goalTime: "0:50:00" });
+    await want("Alergată azi", 0, { resultTime: "49:10" });
+    await want("Peste cinci", 5);
+    const list = section(await page(), "my-wanted");
+    expect([...list.matchAll(/<b>([^<]*)</g)].map(([, name]) => name)).toEqual(["Mâine", "Peste cinci", "Departe"]);
+    expect([...list.matchAll(/<small>([^<]*)</g)].map(([, line]) => line.split(" · ").slice(1).join(" · "))).toEqual(["10 km · Mâine", "10 km · peste 5 zile", "peste 40 de zile"]);
+    expect(list).toContain(`href="/ro/zona-membri/antrenamente?day=${addDays(today, 5)}"`);
+    expect(list).not.toContain("Încă");
+    await want("Foarte departe", 200);
+    const more = section(await page({ day: addDays(today, 70) }), "my-wanted");
+    expect(more.match(/<b>/g)).toHaveLength(3);
+    expect(more).toMatch(/href="\/ro\/zona-membri\/curse"[^>]*>Încă 1 cursă</);
+    // On its day it says what they want of it, with no watch to send it to.
+    const day = section(await page({ day: addDays(today, 1) }), "my-day");
+    expect(day).toMatch(/Mâine · 10 km[\s\S]*data-testid="training-race-goal"[^>]*>Obiectiv: 50:00 · 5:00\/km</);
+    expect(day).not.toContain('data-testid="watch-tick"');
+    // Theirs alone.
+    state.cookie = dan.id;
+    await addOwnWorkout(db, dan, typed(), kept);
+    expect(await page()).not.toContain('data-testid="my-wanted"');
   });
 
   it("looked at by the week or by the day, each day whole, and a press comes back to the same view (§1178)", async () => {

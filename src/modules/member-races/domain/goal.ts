@@ -4,6 +4,8 @@
  * race; the others are reckoned from it and the race's kilometres. Pure: the boxes in the browser, the save and the pages read the same.
  */
 
+import { PACE_MAX, PACE_MIN, type WorkoutItem } from "@/modules/training/domain/workout";
+
 /** The distances a road time is said at, in metres: «1:40 la semimaraton». */
 export const ROAD_DISTANCES = { km5: 5_000, km10: 10_000, half: 21_097.5, marathon: 42_195 } as const;
 export type RoadDistance = keyof typeof ROAD_DISTANCES;
@@ -38,6 +40,17 @@ export function goalAsSaid(seconds: number, metres: number | null): { seconds: n
   // The whole minute nearest to it, if that is what comes to the time kept: asked that way round, no second is lost between the two.
   const there = Math.round(atThatPace(seconds, metres, ROAD_DISTANCES[over]) / 60) * 60;
   return atThatPace(there, ROAD_DISTANCES[over], metres) === seconds ? { seconds: there, over } : { seconds, over: null };
+}
+
+/** How far either side of the pace wanted a watch stays quiet: one told a single pace would beep the whole way. */
+const EITHER_SIDE = 5;
+
+/** The race as a watch leads it (§NNN): one run of its whole length at the pace its goal comes to. None without both, or where that is no runner's pace: then its kilometres go alone. */
+export function raceStep(seconds: number | null, metres: number | null): WorkoutItem[] {
+  if (seconds === null || metres === null) return [];
+  const pace = atThatPace(seconds, metres, 1000);
+  if (pace < PACE_MIN || pace > PACE_MAX) return [];
+  return [{ type: "step", kind: "run", length: { by: "distance", metres }, pace: { from: Math.max(PACE_MIN, pace - EITHER_SIDE), to: Math.min(PACE_MAX, pace + EITHER_SIDE) }, note: null }];
 }
 
 export type Passing = { metres: number; seconds: number; at: "half" | "marathon" | "finish" | null };

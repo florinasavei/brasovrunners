@@ -1,3 +1,4 @@
+import ChecklistIcon from "@mui/icons-material/Checklist";
 import GavelIcon from "@mui/icons-material/Gavel";
 import LinkIcon from "@mui/icons-material/Link";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
@@ -6,25 +7,26 @@ import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { getPathname } from "@/i18n/navigation";
+import { dayName } from "@/modules/training/ui/WeekNav";
 import { AskUs, LINK_SX, LinkCard, LinkFacts, type Press, UnlinkFold, type Words } from "@/modules/member-connections/ui/LinkCard";
 import CheckboxField from "@/shared/ui/CheckboxField";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { workoutSign } from "../domain/sign";
 import type { WatchLink } from "../service";
-import { CALENDAR_THERE } from "./SendToWatch";
+import { CALENDAR_THERE, WatchTick } from "./SendToWatch";
 
 /**
  * «Ceasul tău Garmin» (§1175): the way to link one's own watch — what comes from it, what goes to it, how it ends, and the conditions
- * they agree to first — then what its calendar has of theirs. The runs themselves stand on their days (`WatchRunOnDay`) and in «Evidența
- * mea». Nothing here waits for the maker: the page reads only what the site keeps.
+ * they agree to first — then what its calendar has of theirs, and the coming fortnight with a tick at each run (§NNN). The runs themselves
+ * stand on their days (`WatchRunOnDay`) and in «Evidența mea». Nothing here waits for the maker: the page reads only what the site keeps.
  */
-export default function MyWatch({ found, mayLink, link, unlink, today, locale, t }: { found: WatchLink; mayLink: boolean; link: Press; unlink: Press; today: string } & Words) {
+export default function MyWatch({ found, mayLink, link, unlink, choose, today, locale, t }: { found: WatchLink; mayLink: boolean; link: Press; unlink: Press; choose: Press; today: string } & Words) {
   if (found.state === "none" && !mayLink) return null;
   return (
     <LinkCard of="watch" t={t}>
       {found.state === "linked" ? (
-        <Standing found={found} today={today} t={t} />
+        <Standing found={found} choose={choose} today={today} locale={locale} t={t} />
       ) : (
         <>
           {found.state === "lapsed" && (
@@ -71,14 +73,15 @@ function Offer({ link, locale, t }: { link: Press } & Words) {
 }
 
 /** What the watch's calendar has of theirs, and which of the two boxes they left unticked on the maker's page. */
-function Standing({ found, today, t }: { found: Extract<WatchLink, { state: "linked" }>; today: string; t: Words["t"] }) {
+function Standing({ found, choose, today, locale, t }: { found: Extract<WatchLink, { state: "linked" }>; choose: Press; today: string } & Words) {
   const { grants } = found;
   const [ahead, onTheWay] = [found.there.length, found.onTheWay.length];
+  const off = new Set(found.off);
   const lines = grants.workouts
     ? [
         ...(ahead > 0 ? [t("watch.ahead", { count: ahead }), t("watch.sync", { sign: workoutSign(today) })] : []),
         ...(onTheWay > 0 ? [t("watch.onTheWay", { count: onTheWay })] : []),
-        ...(ahead + onTheWay === 0 ? [t("watch.nothing")] : []),
+        ...(ahead + onTheWay === 0 ? [t(found.ahead.length > 0 ? "watch.allOff" : "watch.nothing")] : []),
       ]
     : [t("watch.noWorkouts")];
   return (
@@ -93,6 +96,26 @@ function Standing({ found, today, t }: { found: Extract<WatchLink, { state: "lin
           {t("watch.calendar")}
           <OpenInNewIcon aria-hidden="true" sx={{ fontSize: "1rem" }} />
         </MuiLink>
+      )}
+      {grants.workouts && found.ahead.length > 0 && (
+        <Box component="details" sx={DISCLOSURE_SX} data-testid="watch-choose">
+          <Typography component="summary" variant="body2" sx={{ fontWeight: 600 }}>
+            <ChecklistIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
+            {t("watch.choose")}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t("watch.chooseHelp")}
+          </Typography>
+          <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0 }}>
+            {found.ahead.map(({ source, day, title }) => (
+              <li key={source}>
+                <WatchTick source={source} goes={!off.has(source)} choose={choose} locale={locale} t={t}>
+                  {`${dayName(day, locale)}: ${title}`}
+                </WatchTick>
+              </li>
+            ))}
+          </Box>
+        </Box>
       )}
     </Box>
   );

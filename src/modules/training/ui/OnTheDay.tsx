@@ -7,6 +7,7 @@ import { writeLogAction } from "@/app/[locale]/members-area/training/actions";
 import type { TrainingLog, TrainingWorkout } from "@/db/schema/training";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import GoalLine from "@/modules/member-races/ui/GoalLine";
 import { RunLine, type RunTold, TakeOutRun } from "@/modules/watch/ui/WatchRunOnDay";
 import { softCard } from "@/theme/surfaces";
 import { distanceWords, ranWords, type TrainingWords } from "../workout-words";
@@ -17,19 +18,23 @@ import WorkoutCard from "./WorkoutCard";
 /** What stands on a day, drawn the same on a plan's week and on «Săptămâna mea» (§1162, §1171). */
 
 /** A race the member wrote in «Curse», on its day: theirs, read by nobody else here. */
-export type DayRace = { id: string; name: string; raceOn: string; metres: number | null };
+export type DayRace = { id: string; name: string; raceOn: string; metres: number | null; goalFinish: boolean; goalSeconds: number | null; resultSeconds: number | null };
 
-export function RaceOnDay({ race, locale, t }: { race: DayRace; locale: Locale; t: TrainingWords }) {
+/** With what they want of it (§NNN), and under it what their watch's calendar says of it. */
+export function RaceOnDay({ race, locale, t, children }: { race: DayRace; locale: Locale; t: TrainingWords; children?: ReactNode }) {
   return (
-    <Card variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 }, borderColor: "secondary.main", display: "flex", alignItems: "center", gap: 1.5 }} data-testid="training-race">
+    <Card variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 }, borderColor: "secondary.main", display: "flex", alignItems: "flex-start", gap: 1.5 }} data-testid="training-race">
       <KindMark kind="race" />
       <Box sx={{ minWidth: 0 }}>
         <Typography variant="body2" color="text.secondary">
           {t("yourRace")}
         </Typography>
-        <MuiLink href={getPathname({ locale, href: "/members-area/races" })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44, mt: -1, mb: -1, fontWeight: 700, overflowWrap: "anywhere" }}>
+        {/* A finger's height by its padding, so that a name of two rows keeps the room both take. */}
+        <MuiLink href={getPathname({ locale, href: "/members-area/races" })} sx={{ display: "block", width: "fit-content", py: 1.25, my: -1, fontWeight: 700, overflowWrap: "anywhere" }}>
           {[race.name, ...(race.metres ? [distanceWords(race.metres, locale)] : [])].join(" · ")}
         </MuiLink>
+        <GoalLine race={race} locale={locale} />
+        {children}
       </Box>
     </Card>
   );

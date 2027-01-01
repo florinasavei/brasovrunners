@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { mediaAssets } from "@/db/schema/gallery";
 import { memberConnections } from "@/db/schema/member-connections";
 import { type MemberProfile, memberProfiles } from "@/db/schema/member-profiles";
@@ -215,7 +215,8 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
     .select({ day: memberWatchWorkouts.day, sentAt: memberWatchWorkouts.sentAt })
     .from(memberWatchWorkouts)
     .innerJoin(memberConnections, eq(memberConnections.id, memberWatchWorkouts.connectionId))
-    .where(inArray(memberConnections.staffUserId, ids))
+    // One they unticked names nothing over there: it was not sent, or was taken back (§NNN).
+    .where(and(inArray(memberConnections.staffUserId, ids), ne(memberWatchWorkouts.workoutRef, "")))
     .orderBy(asc(memberWatchWorkouts.day), asc(memberWatchWorkouts.id));
   return { accounts, requests, plans, workouts, ownWorkouts, races: races.map((race) => ({ ...race, picture: race.picture && getStorage().publicUrl(objectKey(race.picture, "web")) })), profile, orders, links, watchRuns, watchWorkouts };
 }

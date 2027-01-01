@@ -46,7 +46,7 @@ import { DENSITY } from "@/theme/density";
 import { softCard } from "@/theme/surfaces";
 import ZoneFrame, { frameParts, openZone } from "../zone";
 import { linkStravaAction, unlinkStravaAction } from "./strava-actions";
-import { linkWatchAction, removeWatchRunAction, sendToWatchAction, unlinkWatchAction } from "./watch-actions";
+import { chooseForWatchAction, linkWatchAction, removeWatchRunAction, sendToWatchAction, unlinkWatchAction } from "./watch-actions";
 
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Partial<Record<"training" | "day" | "week" | "view" | "edit", string | string[]>>> };
 
@@ -130,7 +130,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
     stepsApart: view === "month",
     described: found.mayAdd,
     linkDescribed: found.linkDescribed,
-    sending: found.watch.state === "linked" && found.watch.grants.workouts ? { there: new Set(found.watch.there), onTheWay: new Set(found.watch.onTheWay), send: sendToWatchAction } : null,
+    sending: found.watch.state === "linked" && found.watch.grants.workouts ? { there: new Set(found.watch.there), onTheWay: new Set(found.watch.onTheWay), off: new Set(found.watch.off), leaving: new Set(found.watch.leaving), send: sendToWatchAction, choose: chooseForWatchAction } : null,
     strava: reading && found.linked ? { reading, planned: plannedAmong(around) } : null,
     locale,
     t,
@@ -151,7 +151,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
               <Box sx={{ display: "grid", ...APART, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 8fr) minmax(0, 5fr)" }, gridTemplateRows: { md: view === "day" ? "auto" : "auto 1fr" }, alignItems: "start", ...ABOVE_NEXT }}>
                 {view === "month" && (
                   <>
-                    <MyCalendar month={month} chosen={chosen} today={today} entries={entries} watch={found.measured} locale={locale} t={t} />
+                    <MyCalendar month={month} chosen={chosen} today={today} entries={entries} wanted={parts.races ? found.races.filter(({ raceOn, resultSeconds }) => raceOn >= today && resultSeconds === null) : []} watch={found.measured} locale={locale} t={t} />
                     <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", ...APART, gridColumn: { md: 2 }, gridRow: { md: "1 / span 2" } }}>
                       <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />
                       <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} editing={editing} locale={locale} t={t} />
@@ -167,7 +167,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
                 {view === "day" && <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />}
                 <MyRecord record={found.record} byWatch={found.byWatch} locale={locale} t={t} />
                 <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: view === "week" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))" }, ...APART, alignItems: "start", gridColumn: { md: view === "week" ? 2 : "1 / -1" } }}>
-                  <MyWatch found={found.watch} mayLink={found.mayLinkWatch} link={linkWatchAction} unlink={unlinkWatchAction} today={today} locale={locale} t={t} />
+                  <MyWatch found={found.watch} mayLink={found.mayLinkWatch} link={linkWatchAction} unlink={unlinkWatchAction} choose={chooseForWatchAction} today={today} locale={locale} t={t} />
                   {reading && (
                     <Suspense fallback={<StravaWaiting t={t} />}>
                       <MyStrava reading={reading} mayLink={found.mayLink} link={linkStravaAction} unlink={unlinkStravaAction} locale={locale} t={t} />

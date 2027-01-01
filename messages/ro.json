@@ -17660,7 +17660,7 @@
     "past": "Curse alergate ({count})",
     "club": "Cursele clubului",
     "whoGoes": "Cine mai merge",
-    "whoGoesEmpty": "Încă nimeni. Bifează la o cursă de-a ta că o văd ceilalți și apare aici.",
+    "whoGoesEmpty": "Încă nimeni. Bifează „Publică” la o cursă de-a ta și apare aici.",
     "goToo": "Merg și eu",
     "goTooNamed": "Merg și eu la {race}",
     "change": "Schimbă",
@@ -17670,11 +17670,6 @@
     "cancelled": "Anulată",
     "goalTime": "Obiectiv: {time}",
     "goalFinish": "Obiectiv: s-o termin",
-    "seen": "O văd ceilalți membri",
-    "seenWithGoal": "O văd ceilalți membri, cu obiectivul",
-    "seenOnProfile": "O văd ceilalți membri și apare pe profilul tău",
-    "seenOnProfileWithGoal": "O văd ceilalți membri și apare pe profilul tău, cu obiectivul",
-    "unseen": "O vezi doar tu",
     "form": {
       "clubRace": "Cursa e a clubului: data și locul le luăm din pagina ei. Asta nu te înscrie; înscrierea se face pe pagina cursei.",
       "name": "Numele cursei",
@@ -17714,7 +17709,7 @@
       "pictureFailed": "Nu am putut încărca poza. Încearcă din nou sau alege alta.",
       "pictureTooMany": "Ai prea multe poze nesalvate. Salvează cursele la care le-ai pus.",
       "pictureHelp": "Pune doar poze pe care ai dreptul să le arăți.",
-      "shownAny": "O văd și ceilalți",
+      "shownAny": "Publică",
       "shownAnyHelp": "Cât e în față, o văd membrii, cu numele tău. Apare și pe profilul tău, înainte și după, iar acela îl vede cine alegi tu. Fără bifă, o vezi doar tu.",
       "unsent": "Nu am putut trimite: pare că nu ai semnal. Ce ai scris a rămas aici; apasă din nou.",
       "partRace": "Cursa",
@@ -17736,7 +17731,6 @@
       "tooMany": "Ai prea multe curse. Șterge una veche și încearcă din nou.",
       "gone": "Cursa asta nu mai e aici."
     },
-    "onProfile": "Apare pe profilul tău",
     "elevation": "elevație {metres}",
     "at": {
       "km5": "{time} la 5 km",
@@ -17762,6 +17756,19 @@
       "half": "Semimaraton",
       "marathon": "Maraton",
       "finish": "Sosire, {km}"
+    },
+    "tick": {
+      "public": "Publică",
+      "goal": "Și obiectivul",
+      "unsent": "N-am putut salva: pare că nu ai semnal. Bifează din nou.",
+      "save": "Salvează"
+    },
+    "sees": {
+      "you": "O vezi doar tu.",
+      "members": "O văd ceilalți membri.",
+      "membersOnPage": "O văd ceilalți membri, pe profilul tău.",
+      "anyone": "O vede oricine, pe profilul tău.",
+      "closed": "Deocamdată o vezi doar tu: profilul tău nu e deschis altora."
     }
   },
   "RunnerProfile": {
@@ -17788,7 +17795,7 @@
     "change": "Schimbă cine îl vede",
     "stopped": "Un administrator a oprit profilul: {reason}. Până îl repornește, ceilalți nu îl văd.",
     "empty": "Nicio cursă încă.",
-    "emptyOwn": "Nicio cursă încă. Adaugă una și bifează „O văd și ceilalți”.",
+    "emptyOwn": "Nicio cursă încă. Adaugă una și bifează „Publică”.",
     "count": "{count, plural, one {# cursă} few {# curse} other {# de curse}}",
     "runsWith": "Aleargă cu {short}",
     "bests": "Recorduri personale",
@@ -18136,7 +18143,10 @@
       "legend": "Ce înseamnă culorile",
       "byWatch": "de pe ceas",
       "dayBefore": "Ziua dinainte",
-      "dayAfter": "Ziua următoare"
+      "dayAfter": "Ziua următoare",
+      "wanted": "Curse dorite",
+      "inDays": "peste {count, plural, one {# zi} few {# zile} other {# de zile}}",
+      "moreWanted": "Încă {count, plural, one {# cursă} few {# curse} other {# de curse}}"
     },
     "views": {
       "label": "Cum vezi antrenamentele",
@@ -18220,7 +18230,7 @@
       "title": "Ceasul tău Garmin",
       "offer": "Leagă-ți contul Garmin: antrenamentele ajung singure pe ceas, iar alergările vin singure aici.",
       "takes": "Ce vine de la ceas: ziua, numele, distanța, timpul și modelul ceasului. Le vezi doar tu și intră în „Evidența mea”.",
-      "gives": "Ce pleacă spre ceas: alergările pe care le ai de făcut în următoarele 14 zile, cu pașii lor. Rândul scris pentru tine nu pleacă.",
+      "gives": "Ce pleacă spre ceas: alergările pe care le ai de făcut în următoarele 14 zile, cu pașii lor, și cursele pe care le ai trecut. La fiecare alegi cu o bifă. Rândul scris pentru tine nu pleacă.",
       "ends": "Te răzgândești? Apeși „Dezleagă contul”, tot aici: ștergem legătura și alergările venite de la ceas.",
       "terms": "Condițiile",
       "term1": "Legătura e gratuită. O faci tu, pentru contul tău, și o oprești când vrei.",
@@ -18235,10 +18245,10 @@
       "ahead": "Ai {count, plural, one {# alergare} few {# alergări} other {# de alergări}} în calendarul tău din Garmin Connect pentru următoarele 14 zile.",
       "sync": "Titlul lor începe cu clubul și ziua, de exemplu {sign}. Pe ceas apar după ce îl sincronizezi cu telefonul.",
       "there": "E în Garmin Connect",
-      "send": "Trimite în Garmin Connect",
+      "send": "Trimite acum",
       "sendAgain": "Trimite din nou",
-      "sending": "Îl trimitem…",
-      "soon": "Pleacă singur în Garmin Connect cu {count, plural, one {# zi} few {# zile} other {# de zile}} înainte.",
+      "sending": "Se trimite…",
+      "soon": "Ajunge acolo cu {count, plural, one {# zi} few {# zile} other {# de zile}} înainte.",
       "calendar": "Deschide calendarul din Garmin Connect",
       "fromYou": "Pus de tine în zona membrilor {club}. Îl schimbi acolo și se schimbă singur și aici: {link}",
       "fromPlan": "Din planul tău de antrenament din zona membrilor {club}. Îl vezi acolo: {link}",
@@ -18256,7 +18266,16 @@
       "remove": "Scoate alergarea",
       "removeBody": "Dispare din săptămână și din „Evidența mea”. În Garmin Connect rămâne.",
       "removeYes": "Da, scoate-o",
-      "counted": "Când o zi are și alergări scrise de tine, și venite de la ceas, socotim suma mai mare."
+      "counted": "Când o zi are și alergări scrise de tine, și venite de la ceas, socotim suma mai mare.",
+      "tick": "În Garmin Connect",
+      "seeThere": "Vezi acolo",
+      "leaving": "Garmin n-a răspuns acum. Dispare de acolo în cel mult o oră.",
+      "choose": "Alege ce pleacă în Garmin Connect",
+      "chooseHelp": "Ce nu e bifat rămâne doar aici. Se salvează singur.",
+      "allOff": "Nicio alergare din următoarele 14 zile nu e bifată să plece.",
+      "fromRace": "Cursa ta din zona membrilor {club}. O schimbi acolo și se schimbă singură și aici: {link}",
+      "unsent": "N-am putut salva: pare că nu ai semnal. Bifează din nou.",
+      "save": "Salvează"
     }
   }
 }

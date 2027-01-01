@@ -1,11 +1,15 @@
 import { and, asc, between, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { events, eventTranslations } from "@/db/schema/events";
 import { memberConnections } from "@/db/schema/member-connections";
+import { memberRaces } from "@/db/schema/member-races";
 import { type MemberWatchRun, memberWatchRuns, memberWatchWorkouts } from "@/db/schema/member-watch";
 import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUsers } from "@/db/schema/staff-users";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import type { Database } from "@/db/types";
 import { catalogueOf } from "@/i18n/catalogue";
+import { raceStep } from "@/modules/member-races/domain/goal";
+import { raceDay, raceFacts } from "@/modules/member-races/repository";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { addDays } from "@/modules/training/domain/week";
 import { type DueWorkout, WATCH_DAYS, WATCH_KINDS, type WorkoutThere } from "./domain/differences";
@@ -17,15 +21,16 @@ type Db<T extends Record<string, unknown>> = Database<T>;
 export const watchLinkOf = (personId: string) => and(eq(memberConnections.staffUserId, personId), eq(memberConnections.provider, "garmin"));
 
 /**
- * Each of these people's running workouts from today on, as far as the watch is told: their own, and those of the plans they are in now —
- * a plan hidden since too, for they still see it. In the language they chose. Their own line («Un rând pentru tine») is not read here: it
- * can be about their health, and goes nowhere.
+ * Each of these people's runs still to do from today on, as far as the watch is told — or `days` ahead: their own, those of the plans they
+ * are in now — a plan hidden since too, for they still see it — and the races they wrote in «Curse» (§NNN; the owner: «și să am cursele dorite
+ * în calendar»). In the language they chose. Their own line («Un rând pentru tine») is not read here: it can be about their health, and goes
+ * nowhere.
  */
-export async function listDueWorkouts<T extends Record<string, unknown>>(db: Db<T>, personIds: readonly string[], today: string): Promise<Map<string, DueWorkout[]>> {
+export async function listDueWorkouts<T extends Record<string, unknown>>(db: Db<T>, personIds: readonly string[], today: string, days: number = WATCH_DAYS): Promise<Map<string, DueWorkout[]>> {
   if (personIds.length === 0) return new Map();
-  const until = addDays(today, WATCH_DAYS - 1);
+  const until = addDays(today, days - 1);
   const planDay = sql<string>`(${trainingPlans.startsOn} + ${trainingWorkouts.day})::text`;
-  const [own, inPlans] = await Promise.all([
+  const [own, inPlans, races] = await Promise.all([
     db
       .select({ workout: memberWorkouts, locale: staffUsers.preferredLocale })
       .from(memberWorkouts)
@@ -41,26 +46,35 @@ export async function listDueWorkouts<T extends Record<string, unknown>>(db: Db<
       .leftJoin(trainingLogs, and(eq(trainingLogs.workoutId, trainingWorkouts.id), eq(trainingLogs.staffUserId, trainingEnrolments.staffUserId)))
       .where(and(inArray(trainingEnrolments.staffUserId, [...personIds]), isNull(trainingEnrolments.leftAt), between(planDay, today, until), inArray(trainingWorkouts.kind, [...WATCH_KINDS])))
       .orderBy(asc(planDay), asc(trainingWorkouts.id)),
+    db
+      .select({ personId: memberRaces.staffUserId, id: memberRaces.id, name: raceFacts.name, day: raceDay, metres: memberRaces.metres, goalSeconds: memberRaces.goalSeconds, resultSeconds: memberRaces.resultSeconds, cancelled: raceFacts.cancelled, locale: staffUsers.preferredLocale })
+      .from(memberRaces)
+      .innerJoin(staffUsers, eq(staffUsers.id, memberRaces.staffUserId))
+      .leftJoin(events, eq(events.id, memberRaces.eventId))
+      .leftJoin(eventTranslations, and(eq(eventTranslations.eventId, memberRaces.eventId), eq(eventTranslations.locale, staffUsers.preferredLocale)))
+      .where(and(inArray(memberRaces.staffUserId, [...personIds]), between(raceDay, today, until)))
+      .orderBy(asc(raceDay), asc(memberRaces.id)),
   ]);
   const byPerson = new Map<string, DueWorkout[]>(personIds.map((id) => [id, []]));
-  for (const { workout, locale } of own)
+  for (const { workout, locale } of own) {
+    const title = workout.title ?? catalogueOf(locale).Training.kind[workout.kind];
     byPerson.get(workout.staffUserId)?.push({
       source: `own:${workout.id}`,
+      title,
       open: workout.outcome === null,
-      workout: signed(
-        { day: workout.day, title: workout.title ?? catalogueOf(locale).Training.kind[workout.kind], note: null, steps: readWorkoutSteps(workout.steps), metres: workout.plannedMetres, seconds: workout.plannedSeconds },
-        "own",
-        locale,
-      ),
+      workout: signed({ day: workout.day, title, note: null, steps: readWorkoutSteps(workout.steps), metres: workout.plannedMetres, seconds: workout.plannedSeconds }, "own", locale),
     });
-  for (const { personId, workout, day, locale, outcome } of inPlans)
+  }
+  for (const { personId, workout, day, locale, outcome } of inPlans) {
+    const title = locale === "en" ? workout.titleEn : workout.titleRo;
     byPerson.get(personId)?.push({
       source: `plan:${workout.id}`,
+      title,
       open: outcome === null,
       workout: signed(
         {
           day,
-          title: locale === "en" ? workout.titleEn : workout.titleRo,
+          title,
           note: locale === "en" ? workout.noteEn : workout.noteRo,
           steps: readWorkoutSteps(workout.steps),
           metres: workout.plannedMetres,
@@ -70,10 +84,13 @@ export async function listDueWorkouts<T extends Record<string, unknown>>(db: Db<
         locale,
       ),
     });
+  }
+  for (const { personId, id, name, day, metres, goalSeconds, resultSeconds, locale, cancelled } of races)
+    if (!cancelled) byPerson.get(personId)?.push({ source: `race:${id}`, title: name, open: resultSeconds === null, workout: signed({ day, title: name, note: null, steps: raceStep(goalSeconds, metres), metres, seconds: null }, "race", locale) });
   return byPerson;
 }
 
-/** What these links' watches were already given. */
+/** What these links' watches were already given, and what their people keep out of them (`KEPT_OUT`). */
 export async function listWorkoutsThere<T extends Record<string, unknown>>(db: Db<T>, connectionIds: readonly string[]): Promise<Map<string, WorkoutThere[]>> {
   if (connectionIds.length === 0) return new Map();
   const rows = await db.select().from(memberWatchWorkouts).where(inArray(memberWatchWorkouts.connectionId, [...connectionIds]));

@@ -69,6 +69,8 @@ function createFakeNextCache() {
       for (const [key, entry] of entries) if (entry.tags.includes(tag)) entries.delete(key);
     },
     revalidatePath(): void {},
+    /** The page drawn again after a press: no test has a router to do it. */
+    refresh(): void {},
     updateTag(tag: string): void {
       exports.revalidateTag(tag);
     },

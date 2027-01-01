@@ -43,10 +43,11 @@ vi.mock("next-intl/server", () => ({
 
 
 const { default: RacesPage } = await import("@/app/[locale]/members-area/races/page");
-const { saveRaceAction, deleteRaceAction } = await import("@/app/[locale]/members-area/races/actions");
+const { saveRaceAction, deleteRaceAction, tickRaceAction } = await import("@/app/[locale]/members-area/races/actions");
 const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
 const { createPlan, joinPlan, setPlanPublished } = await import("@/modules/training/service");
-const { addRace, saveRace, deleteRace } = await import("@/modules/member-races/service");
+const { addRace, saveRace, deleteRace, tickRace } = await import("@/modules/member-races/service");
+const { saveProfile } = await import("@/modules/runner-profile/service");
 const { listOwnRaces, listShownRaces } = await import("@/modules/member-races/repository");
 const { RACES_PER_PERSON_MAX } = await import("@/modules/member-races/fields");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
@@ -118,6 +119,72 @@ describe("the members' races (§1162)", () => {
     expect(await listShownRaces(db, "ro", inDays(61))).toEqual([]);
     expect(await listShownRaces(db, "ro", inDays(0), [dan.id])).toEqual([]);
     expect(await listShownRaces(db, "ro", inDays(0), [])).toEqual([]);
+  });
+
+  it("«Publică» ticked on the race itself: that race alone, its goal by its own tick, and nobody else's (§NNN)", async () => {
+    await approve(true);
+    const id = await addRace(db, ana, typed({ goalTime: "1:55" }), own);
+    const other = await addRace(db, ana, typed({ name: "Cealaltă", raceOn: inDays(70) }), own);
+    const press = (raceId: string, what: "race" | "goal", on: boolean) => {
+      const form = new FormData();
+      for (const [name, value] of Object.entries({ uiLocale: "ro", raceId, what, ...(on ? { on: "on" } : {}) })) form.set(name, value);
+      return tickRaceAction(form);
+    };
+    const ticks = async () => (await listOwnRaces(db, ana.id, "ro")).map(({ name, shown, goalShown }) => [name, shown, goalShown]);
+    // The goal's is not one without the race's.
+    await press(id, "goal", true);
+    expect(await ticks()).toEqual([["Cursa Exemplu", false, false], ["Cealaltă", false, false]]);
+    await press(id, "race", true);
+    await press(id, "goal", true);
+    expect(await ticks()).toEqual([["Cursa Exemplu", true, true], ["Cealaltă", false, false]]);
+    expect(await listShownRaces(db, "ro", inDays(0))).toMatchObject([{ name: "Cursa Exemplu", goalSeconds: 6900 }]);
+    // Nothing else of it changed.
+    expect((await listOwnRaces(db, ana.id, "ro"))[0]).toMatchObject({ raceOn: inDays(60), place: "București", metres: 21100, goalSeconds: 6900 });
+
+    state.cookie = dan.id;
+    await press(id, "race", false);
+    await press(other, "race", true);
+    expect(await ticks()).toEqual([["Cursa Exemplu", true, true], ["Cealaltă", false, false]]);
+    await expect(tickRace(db, dan, id, { what: "race", on: false }, { noticeDescribes: true, now })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(tickRace(db, ana, "not-an-id", { what: "race", on: true }, { noticeDescribes: true, now })).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    // Unticked, its goal goes with it and waits for its own tick again.
+    state.cookie = ana.id;
+    await press(id, "race", false);
+    await press(id, "race", true);
+    expect(await ticks()).toEqual([["Cursa Exemplu", true, false], ["Cealaltă", false, false]]);
+
+    // Under a notice that does not describe them nothing more is shown, and what was can still be taken back.
+    await expect(tickRace(db, ana, other, { what: "race", on: true }, { noticeDescribes: false, now })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await tickRace(db, ana, id, { what: "race", on: false }, { noticeDescribes: false, now });
+    expect(await ticks()).toEqual([["Cursa Exemplu", false, false], ["Cealaltă", false, false]]);
+  });
+
+  it("each race says who sees it, by its tick and by whom the page is open to (§NNN)", async () => {
+    await approve(true);
+    await addRace(db, ana, typed({ name: "Cu obiectiv", goalTime: "1:55", shown: true }), own);
+    await addRace(db, ana, typed({ name: "Doar a mea", raceOn: inDays(61) }), own);
+    await addRace(db, ana, typed({ name: "Alergată", raceOn: inDays(-30), shown: true }), own);
+    const cards = async () => {
+      const drawn = (await page()).split('data-testid="own-race"').slice(1).map((card) => card.split("</li>")[0]);
+      return Object.fromEntries(["Cu obiectiv", "Doar a mea", "Alergată"].map((name) => [name, drawn.find((card) => card.includes(`>${name}<`)) ?? ""]));
+    };
+    const box = (card: string, testId: string) => / checked=""/.test(/<input[^>]*type="checkbox"[^>]*>/.exec(card.split(`data-testid="${testId}"`)[1] ?? "")?.[0] ?? "");
+    const closed = await cards();
+    expect([box(closed["Cu obiectiv"], "race-public"), box(closed["Cu obiectiv"], "race-goal-public"), box(closed["Doar a mea"], "race-public"), box(closed["Alergată"], "race-public")]).toEqual([true, false, false, true]);
+    expect(closed["Cu obiectiv"]).toContain("O văd ceilalți membri.");
+    expect(closed["Doar a mea"]).toContain("O vezi doar tu.");
+    expect(closed["Alergată"]).toContain("Deocamdată o vezi doar tu: profilul tău nu e deschis altora.");
+    // The goal's tick is there only beside a goal, of a race that is shown and still ahead.
+    expect(Object.entries(closed).filter(([, card]) => card.includes('data-testid="race-goal-public"')).map(([name]) => name)).toEqual(["Cu obiectiv"]);
+
+    const owner = { ...ana, displayName: "Ana Exemplu" };
+    await saveProfile(db, owner, "members", { noticeDescribes: true, now });
+    expect((await cards())["Alergată"]).toContain("O văd ceilalți membri, pe profilul tău.");
+    await saveProfile(db, owner, "anyone", { noticeDescribes: true, now });
+    const open = await cards();
+    for (const name of ["Cu obiectiv", "Alergată"]) expect(open[name]).toContain("O vede oricine, pe profilul tău.");
+    expect(open["Doar a mea"]).toContain("O vezi doar tu.");
   });
 
   it("a goal is written by its time, by a road distance's or by its pace, and kept as the time over the whole race (§1180)", async () => {
@@ -252,10 +319,12 @@ describe("the members' races (§1162)", () => {
     const like = await page({ like: other });
     expect(like).toContain('value="Trail Exemplu"');
     expect(like).not.toContain("4:00");
-    expect(like.match(/<input[^>]*type="checkbox"[^>]*checked/g)).toBeNull();
+    // The race's own boxes, not the ticks on the cards (§NNN).
+    const boxes = (at: string) => at.split('data-testid="race-form"')[1].split("</form>")[0];
+    expect(boxes(like).match(/<input[^>]*type="checkbox"[^>]*checked/g)).toBeNull();
     // Somebody else's race is never opened to be changed.
-    expect(await page({ edit: other })).not.toContain('name="raceId"');
-    expect(await page({ edit: mine })).toContain(`name="raceId" value="${mine}"`);
+    expect(boxes(await page({ edit: other }))).not.toContain('name="raceId"');
+    expect(boxes(await page({ edit: mine }))).toContain(`name="raceId" value="${mine}"`);
   });
 
   it("a press saves for whoever is signed in, says what happened by a code, and picks a club race only from the ones listed", async () => {

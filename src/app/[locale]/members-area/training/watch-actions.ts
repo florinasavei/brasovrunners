@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
@@ -10,7 +11,7 @@ import { askedView, viewQuery } from "@/modules/member-workouts/views";
 import { isDay } from "@/modules/training/domain/week";
 import { TRAINING_OUTCOME_ANCHOR, type TrainingOutcome } from "@/modules/training/outcome";
 import { verifierOf, watchAdapter, watchCallback } from "@/modules/watch/keys";
-import { removeWatchRun, sendToWatch, unlinkWatch } from "@/modules/watch/service";
+import { chooseForWatch, removeWatchRun, sendToWatch, unlinkWatch } from "@/modules/watch/service";
 import type { Locale } from "@/i18n/routing";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { pressedBy } from "./pressed-by";
@@ -66,4 +67,16 @@ export async function sendToWatchAction(form: FormData): Promise<void> {
     training = "gone";
   }
   back(locale, form, training);
+}
+
+/** Their tick on one of their coming runs (§NNN). The page is drawn again where it stands: the tick is the answer, and one that is no longer theirs to choose has none. */
+export async function chooseForWatchAction(form: FormData): Promise<void> {
+  const { account } = await pressedBy(form);
+  const source = form.get("source");
+  try {
+    await chooseForWatch(getDb(), watchAdapter(), account.id, typeof source === "string" ? source : "", form.get("goes") === "on", new Date());
+  } catch (error) {
+    if (!isDomainError(error)) throw error;
+  }
+  refresh();
 }

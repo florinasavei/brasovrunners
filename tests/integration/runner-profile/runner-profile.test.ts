@@ -411,8 +411,9 @@ describe("a member's own page (§1176)", () => {
     as(ana);
     expect(await page(address)).toContain('aria-label="Schimbă Cursa Aproape"');
     const zone = await racesPage();
-    expect(zone).toContain("O văd ceilalți membri și apare pe profilul tău, cu obiectivul");
-    expect(zone).toMatch(/O văd ceilalți membri și apare pe profilul tău</);
+    // The page is open to anyone here, so a ticked race is anyone's to see.
+    expect(zone.match(/O vede oricine, pe profilul tău\./g)?.length).toBeGreaterThanOrEqual(2);
+    expect(zone).toContain("O vezi doar tu.");
 
     // One of today's waits here until its time is written; then it is among the ones run, once.
     await saveRace(db, ana, near, typed({ name: "Cursa Aproape", raceOn: inDays(0) }), own);

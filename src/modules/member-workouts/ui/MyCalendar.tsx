@@ -3,12 +3,15 @@ import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
-import { capitalizeFirst, intlLocale } from "@/i18n/dates";
+import { getPathname } from "@/i18n/navigation";
+import { capitalizeFirst, formatCalendarDay, intlLocale } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
 import { type CalendarDay, monthGrid, monthParam, shiftMonth, type YearMonth } from "@/modules/events/domain/calendar";
 import CalendarStepLink from "@/modules/events/ui/CalendarStepLink";
 import CalendarSwipe from "@/modules/events/ui/CalendarSwipe";
-import { KindGlyph, TINT } from "@/modules/training/ui/KindMark";
+import { daysBetween } from "@/modules/training/domain/week";
+import type { DayRace } from "@/modules/training/ui/OnTheDay";
+import KindMark, { KindGlyph, TINT } from "@/modules/training/ui/KindMark";
 import { dayName } from "@/modules/training/ui/WeekNav";
 import { distanceWords, doneOfPlanned, type TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
@@ -27,8 +30,9 @@ function besides(month: YearMonth, by: number, today: string): string {
  * The month (§1177; the owner: «aici aș vrea să văd și un calendar»): every day with what is on it — on a phone the kilometres alone, from
  * `sm` the workout's name over them and, at the end of each row, what the week comes to. Full is run, faint is still ahead. A day is a
  * link that opens it under the calendar, so the calendar works with no script; a swipe steps the month, as on the club's own (§475).
+ * Under it the races they want (`wanted`), whatever month is on (§NNN).
  */
-export default function MyCalendar({ month, chosen, today, entries, watch, locale, t }: { month: YearMonth; chosen: string; today: string; entries: readonly DayEntry[]; watch: readonly WatchRunRow[]; locale: Locale; t: TrainingWords }) {
+export default function MyCalendar({ month, chosen, today, entries, wanted, watch, locale, t }: { month: YearMonth; chosen: string; today: string; entries: readonly DayEntry[]; wanted: readonly DayRace[]; watch: readonly WatchRunRow[]; locale: Locale; t: TrainingWords }) {
   const weeks = monthGrid(month);
   const intl = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", ...options });
   const title = capitalizeFirst(intl({ month: "long", year: "numeric" }).format(new Date(Date.UTC(month.year, month.month - 1, 1, 12))), locale);
@@ -96,9 +100,69 @@ export default function MyCalendar({ month, chosen, today, entries, watch, local
         </Box>
       </CalendarSwipe>
       <Legend watch={watch.length > 0} t={t} />
+      <Wanted races={wanted} today={today} locale={locale} t={t} />
     </Card>
   );
 }
+
+const howFarOff = (days: number, t: TrainingWords) => (days === 0 ? t("calendar.today") : days === 1 ? t("calendar.tomorrow") : t("calendar.inDays", { count: days }));
+
+/** How many of the races they want stand under the calendar before the rest is only counted. */
+const WANTED_SHOWN = 3;
+
+/**
+ * «Curse dorite» under the month (§NNN; the owner: «și să am cursele dorite în calendar»): the nearest first, each with its day and how far off it
+ * is, and each the way to that day — a race of April is in the calendar in January too.
+ */
+function Wanted({ races, today, locale, t }: { races: readonly DayRace[]; today: string; locale: Locale; t: TrainingWords }) {
+  if (races.length === 0) return null;
+  const more = races.length - WANTED_SHOWN;
+  return (
+    <Box component="section" aria-labelledby="my-wanted" sx={{ mt: 1.5, pt: 1, borderTop: 1, borderColor: "divider" }} data-testid="my-wanted">
+      <Typography id="my-wanted" variant="h3" sx={{ fontSize: "0.9375rem", fontWeight: 700, px: { xs: 1, sm: 0 } }}>
+        {t("calendar.wanted")}
+      </Typography>
+      <Box component="ul" role="list" sx={WANTED_SX}>
+        {races.slice(0, WANTED_SHOWN).map((race) => (
+          <li key={race.id}>
+            <Link href={dayHref(race.raceOn, today, locale)} prefetch={false} scroll={false}>
+              <KindMark kind="race" size={32} />
+              <span>
+                <b>{race.name}</b>
+                <small>
+                  {[
+                    formatCalendarDay(race.raceOn, { locale, year: race.raceOn.slice(0, 4) !== today.slice(0, 4) }),
+                    ...(race.metres ? [distanceWords(race.metres, locale)] : []),
+                    howFarOff(daysBetween(today, race.raceOn), t),
+                  ].join(" · ")}
+                </small>
+              </span>
+            </Link>
+          </li>
+        ))}
+        {more > 0 && (
+          <li>
+            <Link href={getPathname({ locale, href: "/members-area/races" })} prefetch={false}>
+              {t("calendar.moreWanted", { count: more })}
+            </Link>
+          </li>
+        )}
+      </Box>
+    </Box>
+  );
+}
+
+const WANTED_SX = {
+  listStyle: "none",
+  m: 0,
+  p: 0,
+  "& a": { display: "flex", alignItems: "center", gap: 1, minHeight: 52, py: 0.5, px: 1, mx: { sm: -1 }, borderRadius: "12px", color: "text.primary", textDecoration: "none", WebkitTapHighlightColor: "transparent" },
+  "& a:hover": { bgcolor: "action.hover" },
+  "& a:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
+  "& a > span": { minWidth: 0 },
+  "& b": { display: "block", fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, overflowWrap: "anywhere" },
+  "& small": { display: "block", fontSize: "0.8125rem", color: "text.secondary" },
+} as const;
 
 /** What the week comes to: run, and under it what was planned. */
 function WeekSum({ done, planned, locale, t }: { done: number; planned: number; locale: Locale; t: TrainingWords }) {
@@ -121,7 +185,7 @@ const SHOWN = 2;
 function DayCell({ day, entries, chosen, today, locale, t }: { day: CalendarDay; entries: readonly DayEntry[]; chosen: boolean; today: string; locale: Locale; t: TrainingWords }) {
   const isToday = day.key === today;
   const name = isToday ? t("today", { day: dayName(day.key, locale, "inline") }) : dayName(day.key, locale);
-  const said = entries.map((entry) => [entry.title, ...(entry.metres > 0 ? [distanceWords(entry.metres, locale)] : []), t(`state.${entry.state}`)].join(", "));
+  const said = entries.map((entry) => [entry.title, ...(entry.metres > 0 ? [distanceWords(entry.metres, locale)] : []), t(entry.kind === "race" ? "kind.race" : `state.${entry.state}`)].join(", "));
   return (
     <td>
       <Link href={dayHref(day.key, today, locale)} prefetch={false} scroll={false} aria-label={`${name}: ${said.length > 0 ? said.join("; ") : t("calendar.free")}`} aria-current={chosen ? "true" : undefined} data-today={isToday || undefined} data-out={!day.inMonth || undefined}>
@@ -137,27 +201,28 @@ function DayCell({ day, entries, chosen, today, locale, t }: { day: CalendarDay;
 
 const figure = (metres: number, locale: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: metres >= 100_000 ? 0 : 1 }).format(metres / 1000);
 
-/** One thing on a day: the kilometres on a phone — its glyph when it has none — and its name over them from `sm`, where a race's cup has room too. */
+/** One thing on a day: the kilometres on a phone — its glyph when it has none, and for a race its cup, which says more — and its name over them from `sm`. */
 function Pill({ entry, locale }: { entry: DayEntry; locale: string }) {
   const km = entry.metres > 0 ? figure(entry.metres, locale) : null;
+  const race = entry.kind === "race";
   return (
-    <Box component="span" data-state={entry.kind === "race" ? "race" : entry.state} sx={PILL_SX}>
+    <Box component="span" data-state={race ? "race" : entry.state} sx={PILL_SX}>
       <Box component="span" sx={{ display: { xs: "none", sm: "block" }, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis" }}>
         {entry.title}
       </Box>
       <Box component="span" sx={{ display: "flex", alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }, gap: 0.375 }}>
-        {(km === null || entry.kind === "race") && (
-          <Box component="span" sx={{ display: { xs: km === null ? "flex" : "none", sm: "flex" } }}>
+        {(km === null || race) && (
+          <Box component="span" sx={{ display: "flex", "& > svg": { fontSize: { xs: race ? 16 : 12, sm: 12 } } }}>
             <KindGlyph kind={entry.kind} size={12} />
           </Box>
         )}
         {km && (
-          <span>
+          <Box component="span" sx={race ? { display: { xs: "none", sm: "inline" } } : undefined}>
             {km}
             <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
               {" km"}
             </Box>
-          </span>
+          </Box>
         )}
         {entry.run && <WatchIcon aria-hidden="true" sx={{ display: { xs: "none", sm: "block" }, fontSize: 12, ml: "auto" }} />}
       </Box>
