@@ -43,7 +43,7 @@ vi.mock("next-intl/server", () => ({
   },
 }));
 
-const { default: RunsPage } = await import("@/app/[locale]/members-area/page");
+const { default: RunsPage } = await import("@/app/[locale]/members-area/runs/page");
 const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
 const { default: PlanPage } = await import("@/app/[locale]/members-area/training/[planId]/page");
 const { default: CoachPage } = await import("@/app/[locale]/members-area/coach/page");
@@ -66,7 +66,7 @@ async function html(node: ReactNode): Promise<string> {
 }
 
 
-/** One date of a standing weekly run, tomorrow: what the zone's «Alergări» draws, in this week or the next. */
+/** One date of a standing weekly run, tomorrow: what the zone's «Alergări de grup» draws, in this week or the next. */
 async function seedRun(db: TestDatabase, status: "PUBLISHED" | "DRAFT" = "PUBLISHED"): Promise<string> {
   const [event] = await db
     .insert(events)

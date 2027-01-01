@@ -19,7 +19,7 @@ import { fakeNextCache } from "../../helpers/next-cache";
 
 /**
  * §822 (BR-REQ-060-01, BR-REQ-039-01; amends §812 and §815) — «Vin!» in the members' zone. A signed-in member answers a run's «Vii?» with one
- * press in «Alergări»: the action reads the account from the session and nothing about the person from the form, answers as
+ * press in «Alergări de grup»: the action reads the account from the session and nothing about the person from the form, answers as
  * `source: "account"` (verified: counted at once, no email), shows a name only on the person's own tick and only through the service's
  * rule, takes the answer back on «Nu mai vin», and refuses a run that does not take answers without an error page. The page draws the row
  * only under a run that takes answers, with this account's own state read live. Real database (PGlite), the real session, the real service.
@@ -99,8 +99,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 const { answerAsMemberAction, leaveAsMemberAction, setNameAsMemberAction } = await import("@/app/[locale]/members-area/runs/actions");
-// «Alergări» is the zone's own address since the zone opens on the runs (§715 amended).
-const { default: RunsPage } = await import("@/app/[locale]/members-area/page");
+const { default: RunsPage } = await import("@/app/[locale]/members-area/runs/page");
 
 const DAY = 86_400_000;
 let db: TestDatabase;
@@ -225,7 +224,7 @@ describe("§822 the zone's «Vin!» — who answers is the session's", () => {
     const eventId = await seed("Alergarea de joi");
     state.cookie = member.id;
     const to = await redirectedTo(answerAsMemberAction(press(eventId)));
-    expect(to).toBe(`/ro/zona-membri?vin=went#vin-${eventId}`);
+    expect(to).toBe(`/ro/zona-membri/alergari?vin=went#vin-${eventId}`);
 
     const [row] = await answers();
     // Unticked, the account's name is not stored either: it is the person's to show, never to keep (§143, §396).
@@ -260,7 +259,7 @@ describe("§822 the zone's «Vin!» — who answers is the session's", () => {
   it("answers in the page's language: the address goes back to the zone in that language", async () => {
     const eventId = await seed("Alergarea de joi");
     state.cookie = member.id;
-    expect(await redirectedTo(answerAsMemberAction(formOf({ uiLocale: "en", eventId })))).toBe(`/en/members-area?vin=went#vin-${eventId}`);
+    expect(await redirectedTo(answerAsMemberAction(formOf({ uiLocale: "en", eventId })))).toBe(`/en/members-area/runs?vin=went#vin-${eventId}`);
     expect((await answers())[0].locale).toBe("en");
   });
 
@@ -295,7 +294,7 @@ describe("§822 the zone's «Vin!» — who answers is the session's", () => {
     for (const eventId of [notTicked, started, cancelled, registration, membersOnly, "11111111-1111-4111-8111-111111111111", "not-a-uuid", ""]) {
       const to = await redirectedTo(answerAsMemberAction(press(eventId)));
       // The run's row is not drawn any more, so the page lands on the sentence, not on a row that is gone.
-      expect(to, eventId).toBe("/ro/zona-membri?vin=closed#vin-outcome");
+      expect(to, eventId).toBe("/ro/zona-membri/alergari?vin=closed#vin-outcome");
     }
     expect(await answers()).toHaveLength(0);
   });
@@ -315,12 +314,12 @@ describe("§822 the zone's «Vin!» — who answers is the session's", () => {
     await redirectedTo(answerAsMemberAction(press(eventId)));
     expect(await answers()).toHaveLength(2);
 
-    expect(await redirectedTo(leaveAsMemberAction(press(eventId)))).toBe(`/ro/zona-membri?vin=left#vin-${eventId}`);
+    expect(await redirectedTo(leaveAsMemberAction(press(eventId)))).toBe(`/ro/zona-membri/alergari?vin=left#vin-${eventId}`);
     const rows = await answers();
     expect(rows).toHaveLength(1);
     expect(rows[0].canonicalEmail).toBe("alt.membru@dev.test");
     // Taking back what was never given is not an error — and not «left» either: nothing was taken back.
-    expect(await redirectedTo(leaveAsMemberAction(press(eventId)))).toBe(`/ro/zona-membri#vin-${eventId}`);
+    expect(await redirectedTo(leaveAsMemberAction(press(eventId)))).toBe(`/ro/zona-membri/alergari#vin-${eventId}`);
     expect(await answers()).toHaveLength(1);
   });
 
@@ -329,7 +328,7 @@ describe("§822 the zone's «Vin!» — who answers is the session's", () => {
     state.cookie = member.id;
     await redirectedTo(answerAsMemberAction(press(eventId)));
     await approveNotice(false, 2);
-    expect(await redirectedTo(leaveAsMemberAction(press("not-a-uuid")))).toBe("/ro/zona-membri");
+    expect(await redirectedTo(leaveAsMemberAction(press("not-a-uuid")))).toBe("/ro/zona-membri/alergari");
     expect(await answers()).toHaveLength(1);
     expect(await redirectedTo(leaveAsMemberAction(press(eventId)))).toMatch(/vin=left#vin-/);
     expect(await answers()).toHaveLength(0);
@@ -372,7 +371,7 @@ const rowOf = (html: string, eventId: string) => {
   return html.slice(start, next === -1 ? undefined : next);
 };
 
-describe("§822 «Alergări» draws the row only under a run that takes answers", () => {
+describe("§822 «Alergări de grup» draws the row only under a run that takes answers", () => {
   it("draws «Vin!» with the tick off and the account's name under it, and the count of those who come", async () => {
     const eventId = await seed("Alergarea de joi");
     await answerRsvp(db, eventId, identityOf("account", { email: other.email, displayName: other.displayName, showName: false, locale: "ro" }), new Date());
@@ -493,7 +492,7 @@ describe("§827 the zone's name tick", () => {
   it("shows the account's name on the tick — recorded under the notice in force — and lands on the row with «shown»", async () => {
     const eventId = await answered();
     await approveNotice(true, 2);
-    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true)))).toBe(`/ro/zona-membri?vin=shown#vin-${eventId}`);
+    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true)))).toBe(`/ro/zona-membri/alergari?vin=shown#vin-${eventId}`);
     expect((await answers())[0]).toMatchObject({ showName: true, displayName: "Ana Membru", privacyNoticeVersion: 2 });
     expect(await publicRead(eventId)).toEqual({ count: 1, names: ["Ana Membru"], others: 0 });
     // The row now draws the tick ticked, and the box «Numele tău» prefilled with the name the answer holds: the person is shown what it publishes.
@@ -506,14 +505,14 @@ describe("§827 the zone's name tick", () => {
   it("hides it on the untick, keeps the name stored and says «hidden» — and the next tick shows it again", async () => {
     const eventId = await answered();
     await redirectedTo(setNameAsMemberAction(tick(eventId, true)));
-    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, false)))).toBe(`/ro/zona-membri?vin=hidden#vin-${eventId}`);
+    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, false)))).toBe(`/ro/zona-membri/alergari?vin=hidden#vin-${eventId}`);
     expect((await answers())[0]).toMatchObject({ showName: false, displayName: "Ana Membru" });
     expect(await publicRead(eventId)).toEqual({ count: 1, names: [], others: 1 });
     const row = rowOf(await runs(), eventId)!;
     expect(row).not.toMatch(/<input[^>]*name="showName"[^>]*checked/);
     expect(row).toContain("numele rămâne păstrat");
     // The next tick posts what the prefilled box holds; a bare one would publish a name not shown (§812), and is refused.
-    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true)))).toBe("/ro/zona-membri?vin=name#vin-outcome");
+    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true)))).toBe("/ro/zona-membri/alergari?vin=name#vin-outcome");
     expect((await publicRead(eventId)).names).toEqual([]);
     await redirectedTo(setNameAsMemberAction(tick(eventId, true, { name: "Ana Membru" })));
     expect((await publicRead(eventId)).names).toEqual(["Ana Membru"]);
@@ -524,11 +523,11 @@ describe("§827 the zone's name tick", () => {
     const eventId = await answered();
     const row = rowOf(await runs(), eventId)!;
     expect(row).toContain('name="name"');
-    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true)))).toBe("/ro/zona-membri?vin=name#vin-outcome");
+    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true)))).toBe("/ro/zona-membri/alergari?vin=name#vin-outcome");
     expect((await answers())[0]).toMatchObject({ showName: false, displayName: null });
     expect(await runs({ vin: "name" })).toContain("Scrie numele cu care vrei să apari.");
     // With a typed name it goes through.
-    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true, { name: "  Ana  M. " })))).toBe(`/ro/zona-membri?vin=shown#vin-${eventId}`);
+    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true, { name: "  Ana  M. " })))).toBe(`/ro/zona-membri/alergari?vin=shown#vin-${eventId}`);
     expect((await answers())[0]).toMatchObject({ showName: true, displayName: "Ana M." });
   });
 
@@ -541,7 +540,7 @@ describe("§827 the zone's name tick", () => {
     expect(row).toMatch(/<input[^>]*name="name"[^>]*value="Ana"|<input[^>]*value="Ana"[^>]*name="name"/);
     expect(row).toContain("Cu bifa apari ca „Ana”");
     // A stale tab's bare tick: refused, nothing public, the account's name not lent.
-    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true)))).toBe("/ro/zona-membri?vin=name#vin-outcome");
+    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true)))).toBe("/ro/zona-membri/alergari?vin=name#vin-outcome");
     expect((await answers())[0]).toMatchObject({ showName: false, displayName: "Ana" });
     await redirectedTo(setNameAsMemberAction(tick(eventId, true, { name: "Ana" })));
     expect((await answers())[0]).toMatchObject({ showName: true, displayName: "Ana" });
@@ -568,15 +567,15 @@ describe("§827 the zone's name tick", () => {
   it("says «none» for an account with no answer (a stale page) or a malformed event, and «closed» once the run stops taking answers — but never refuses an untick", async () => {
     const eventId = await seed("Alergarea de joi");
     state.cookie = member.id;
-    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true)))).toBe("/ro/zona-membri?vin=none#vin-outcome");
-    expect(await redirectedTo(setNameAsMemberAction(tick("not-a-uuid", true)))).toBe("/ro/zona-membri?vin=none#vin-outcome");
+    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true)))).toBe("/ro/zona-membri/alergari?vin=none#vin-outcome");
+    expect(await redirectedTo(setNameAsMemberAction(tick("not-a-uuid", true)))).toBe("/ro/zona-membri/alergari?vin=none#vin-outcome");
     await redirectedTo(answerAsMemberAction(press(eventId)));
     await redirectedTo(setNameAsMemberAction(tick(eventId, true)));
     await db.update(events).set({ rsvpEnabled: false }).where(eq(events.id, eventId));
     // An untick always works, even for a run the club has since unticked.
-    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, false)))).toBe(`/ro/zona-membri?vin=hidden#vin-${eventId}`);
+    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, false)))).toBe(`/ro/zona-membri/alergari?vin=hidden#vin-${eventId}`);
     // Turning it on again: closed, nothing written.
-    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true, { name: "Ana Membru" })))).toBe("/ro/zona-membri?vin=closed#vin-outcome");
+    expect(await redirectedTo(setNameAsMemberAction(tick(eventId, true, { name: "Ana Membru" })))).toBe("/ro/zona-membri/alergari?vin=closed#vin-outcome");
     expect((await answers())[0].showName).toBe(false);
   });
 
@@ -592,7 +591,7 @@ describe("§827 the zone's name tick", () => {
 });
 
 /**
- * §715 amended (the owner, 2026-10-19: «And it should be a lot easier for BVR members to see this») — the zone opens on «Alergări», and under
+ * §715 amended (the owner, 2026-10-19: «And it should be a lot easier for BVR members to see this») — under
  * each run that takes answers «Cine vine (N)» is open, not a fold: the names of those who ticked and «și încă N». The same disclosure as the
  * event page (§143, §812) — being a member shows no more. The next run is the first card and featured; the page reads the answers once.
  */

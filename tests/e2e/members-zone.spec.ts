@@ -24,9 +24,9 @@ async function expectCurrentInRow(page: Page, row = page.getByTestId("members-ta
  * §524 — a club member signs in through the development switcher's «Dev Member», lands on the
  * members' zone with the club's words and the next runs, and is sent back there from `/admin`: the
  * backoffice is not theirs. (`signIn` in the support file waits for `/admin`, which a member never
- * reaches, so the member signs in here.) §715 amended: the zone opens on «Alergări», the tabs run
- * «Alergări» · «Coduri de reducere» · «Magazin», and the runs' old address redirects to the zone. The open
- * «Cine vine» under the next run, with real answers, is `rsvp.spec.ts` («§715 …»): it makes the run and the answers.
+ * reaches, so the member signs in here.) §NNN: the zone opens on its first tab, «Antrenamente», and the club's runs are the second,
+ * «Alergări de grup». The open «Cine vine» under the next run, with real answers, is `rsvp.spec.ts` («§715 …»): it makes the run and the
+ * answers.
  */
 test.describe("§524 the members' zone", () => {
   test("a member lands on the zone and /admin sends them back to it", async ({ page, browser }) => {
@@ -39,19 +39,20 @@ test.describe("§524 the members' zone", () => {
     await expect(page.getByTestId("members-greeting")).toContainText("Dev Member");
     await expect(page.getByTestId("members-backoffice")).toHaveCount(0);
 
-    // The tabs (§715 amended), in the owner's order — the zone opens on «Alergări», its own address — each an address of its own;
+    // The tabs in the owner's order (§NNN), each at an address of its own, the zone's own drawing the first;
     // «Magazin» is drawn only once the privacy notice in force names the shop (BR-REQ-053-01).
     const tabs = page.getByTestId("members-tabs");
     // Below `sm` a tab says its short word (§731), so the names are matched by their first word.
     const codes = tabs.getByRole("link", { name: /^Coduri/ });
-    const runs = tabs.getByRole("link", { name: /^Alergări/ });
-    await expect(runs).toHaveAttribute("aria-current", "page");
+    const runs = tabs.getByRole("link", { name: "Alergări de grup", exact: true });
+    await expect(tabs.getByRole("link", { name: /^Antrenamente/ })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("my-calendar")).toBeVisible();
     await expect(codes).toBeVisible();
     await expectCurrentInRow(page);
-    // Five entries («Antrenamente» and «Curse» since §1162, while the notice names them; «Antrenor» is no member's), «Alergări» first, and on the phone the codes link's accessible name is exactly the short word.
+    // Five entries («Antrenamente» and «Curse» since §1162, while the notice names them; «Antrenor» is no member's), and on the phone the codes link's accessible name is exactly the short word.
     await expect(tabs.getByRole("link")).toHaveCount(5);
-    await expect(tabs.getByRole("link").nth(0)).toHaveText(/^Alergări/);
-    await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Antrenamente/);
+    await expect(tabs.getByRole("link").nth(0)).toHaveText(/^Antrenamente/);
+    await expect(tabs.getByRole("link").nth(1)).toHaveText(/^Alergări de grup/);
     await expect(tabs.getByRole("link").nth(2)).toHaveText(/^Curse/);
     await expect(tabs.getByRole("link").nth(3)).toHaveText(/^Coduri/);
     await expect(tabs.getByRole("link").nth(4)).toHaveText(/^Magazin/);
@@ -62,7 +63,13 @@ test.describe("§524 the members' zone", () => {
       const box = await tabs.getByRole("link", { name }).boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
     }
-    // The runs are what the zone shows first: their section is on the landing, and the codes' are not.
+    // The runs are a tab away: their section is there, and the codes' are not.
+    await expect(page.getByTestId("members-upcoming")).toHaveCount(0);
+    await runs.click();
+    await expect(page).toHaveURL(/\/ro\/zona-membri\/alergari$/);
+    await expect(runs).toHaveAttribute("aria-current", "page");
+    await hydrated(page);
+    await expectCurrentInRow(page);
     await expect(page.getByTestId("members-upcoming")).toBeVisible();
     await expect(page.getByTestId("members-codes").or(page.getByTestId("members-codes-empty"))).toHaveCount(0);
     // A card's «Cine vine» is never a fold here (with no run answered, there is none to draw).
@@ -76,7 +83,7 @@ test.describe("§524 the members' zone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri\/magazin$/);
     await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Magazin/ })).toHaveAttribute("aria-current", "page");
     await expectCurrentInRow(page);
-    await page.getByTestId("members-tabs").getByRole("link").nth(1).click();
+    await page.getByTestId("members-tabs").getByRole("link").nth(0).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente$/);
     await expect(page.getByTestId("training-empty").or(page.getByTestId("training-plan")).first()).toBeVisible();
     await expectCurrentInRow(page);
@@ -248,18 +255,12 @@ test.describe("§524 the members' zone", () => {
     await expect(page.getByTestId("own-race").filter({ hasText: race })).toHaveCount(0);
     // The coaches' tab is a 404 for a member, its address typed by hand.
     expect((await page.request.get("/ro/zona-membri/antrenor")).status()).toBe(404);
-    await page.getByTestId("members-tabs").getByRole("link", { name: /^Alergări/ }).click();
-    await expect(page).toHaveURL(/\/ro\/zona-membri$/);
-    await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Alergări/ })).toHaveAttribute("aria-current", "page");
-    await expectCurrentInRow(page);
-    await expect(page.getByTestId("members-upcoming")).toBeVisible();
 
-    // Every address made before the zone opened on the runs still works: the runs' old one is a permanent redirect to the zone.
-    await page.goto("/ro/zona-membri/alergari");
-    await expect(page).toHaveURL(/\/ro\/zona-membri$/);
-    await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Alergări/ })).toHaveAttribute("aria-current", "page");
+    // In English too, the zone's own address draws the first tab and the runs have their own (§NNN).
+    await page.goto("/en/members-area");
+    await expect(page.getByTestId("members-tabs").getByRole("link", { name: /^Training/ })).toHaveAttribute("aria-current", "page");
     await page.goto("/en/members-area/runs");
-    await expect(page).toHaveURL(/\/en\/members-area$/);
+    await expect(page.getByTestId("members-tabs").getByRole("link", { name: "Group runs", exact: true })).toHaveAttribute("aria-current", "page");
 
     await page.goto("/ro/admin");
     await expect(page).toHaveURL(/\/ro\/zona-membri$/);

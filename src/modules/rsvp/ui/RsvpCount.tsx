@@ -43,7 +43,7 @@ export async function readRsvpsOf(eventId: string): Promise<PublicRsvps | null> 
  *
  * **`open`: the members' zone's card (§715 amended; the owner, 2026-10-19: «And it should be a lot easier for BVR members to see this»)**
  * — the same bar, the same people glyph, the same rows and «și încă N», but not a fold: a heading and the list, always showing, under each
- * run in «Alergări» (`members-area/page.tsx`), which hands every card the one read it made for the page (`readPublicRsvpsFor`) and so never
+ * run in «Alergări de grup» (`members-area/runs/page.tsx`), which hands every card the one read it made for the page (`readPublicRsvpsFor`) and so never
  * asks per card. The anchor carries the event's id (many cards, one page). The heading is an `h4`, one level under the run's own title (`h3`), and the region is named by the run's title and the heading together — «Alergarea de joi Cine vine (3)» — so a screen reader's list of regions says which run each belongs to. The disclosure is the event page's, not wider: the names are
  * those the cached read gives — a confirmed answer whose person ticked, under a notice that describes «Vin!» — and being a member shows
  * no more (§143, §812). Nobody has answered: nothing is drawn, the row above it already says so and invites the first answer.

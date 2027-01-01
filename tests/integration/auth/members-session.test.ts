@@ -26,6 +26,8 @@ const state = vi.hoisted(() => ({ db: undefined as unknown, cookie: undefined as
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined), set: () => {}, delete: () => {} }),
 }));
+// «Antrenamente»'s month steps by a swipe, which needs a router to be there (§1177).
+vi.mock("next/navigation", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/navigation")>()), useRouter: () => ({ push() {}, refresh() {}, prefetch() {} }) }));
 vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
 vi.mock("@/db/client", () => ({ getDb: () => state.db }));
 vi.mock("@/app/[locale]/admin/actions", () => ({ signOutAction: async () => {} }));
@@ -43,10 +45,11 @@ const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/r
 const { createProduct } = await import("@/modules/content/shop/service");
 const { placeOrder } = await import("@/modules/content/shop/orders");
 const { placeShopOrderAction } = await import("@/app/[locale]/members-area/actions");
-// The zone's own address draws «Alergări» since the zone opens on the runs (§715 amended); the codes have a page of their own.
+// The zone's own address draws its first tab (§NNN): «Antrenamente», or the runs while no notice in force describes the plans.
 const { default: MembersAreaPage } = await import("@/app/[locale]/members-area/page");
 const { default: CodesPage } = await import("@/app/[locale]/members-area/codes/page");
-const { default: MovedRunsPage } = await import("@/app/[locale]/members-area/runs/page");
+const { default: RunsPage } = await import("@/app/[locale]/members-area/runs/page");
+const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
 
 /** Where a Next `redirect()` pointed, read from the error it throws. */
 async function redirectedTo(promise: Promise<unknown>): Promise<string> {
@@ -160,17 +163,17 @@ describe("§524 a member signs in and is no staff", () => {
 
   const hrefsOf = (html: string) => (html.match(/<nav [^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "");
 
-  it("§715 draws the tabs in the owner's order — the zone opens on «Alergări» — the shop only once the notice names it, each page asserting the door itself", async () => {
+  it("§715, §NNN draws the tabs in the owner's order — the zone opens on the first — the shop only once the notice names it, each page asserting the door itself", async () => {
     const { default: ShopPage } = await import("@/app/[locale]/members-area/shop/page");
     const params = { params: Promise.resolve({ locale: "ro" }) };
     // Signed out: every tab sends the stranger to the sign-in, not just the zone's own address.
-    for (const Page of [MembersAreaPage, CodesPage, ShopPage]) expect(await redirectedTo(Page(params))).toBe("/ro/autentificare?to=members");
+    for (const Page of [MembersAreaPage, TrainingPage, RunsPage, CodesPage, ShopPage]) expect(await redirectedTo(Page(params))).toBe("/ro/autentificare?to=members");
 
     state.cookie = member.id;
-    // No notice naming the shop in force: no «Magazin» tab, and its address is a 404 (BR-REQ-053-01).
-    for (const [Page, active] of [[MembersAreaPage, "/ro/zona-membri"], [CodesPage, "/ro/zona-membri/coduri"]] as const) {
+    // No notice naming the shop or the plans in force: neither tab, and the shop's address is a 404 (BR-REQ-053-01); the runs are then the first.
+    for (const [Page, active] of [[MembersAreaPage, "/ro/zona-membri/alergari"], [RunsPage, "/ro/zona-membri/alergari"], [CodesPage, "/ro/zona-membri/coduri"]] as const) {
       const nav = hrefsOf(renderToStaticMarkup(await Page(params)));
-      expect([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri", "/ro/zona-membri/coduri"]);
+      expect([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri/alergari", "/ro/zona-membri/coduri"]);
       expect([...nav.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map((m) => m[0])[0]).toContain(`href="${active}"`);
     }
     await expect(ShopPage(params)).rejects.toMatchObject({ digest: expect.stringContaining("404") });
@@ -178,50 +181,35 @@ describe("§524 a member signs in and is no staff", () => {
     await approveShopNotice();
     // A product on offer, so the shop's own section is drawn rather than its empty sentence.
     await onOffer();
-    // The platform's notice names the training plans too (§1162): «Antrenamente» right after the runs; «Antrenor» is no member's.
-    // Each part's own marker: the next runs, the codes (or their empty sentence), the shop's section.
+    // The platform's notice names the training plans too (§1162): «Antrenamente» is the first, and what the zone's own address draws; «Antrenor» is no member's.
+    // Each part's own marker: their calendar, the next runs, the codes (or their empty sentence), the shop's section.
     const pages = [
-      [MembersAreaPage, "/ro/zona-membri", /data-testid="members-upcoming"/],
+      [TrainingPage, "/ro/zona-membri/antrenamente", /data-testid="my-calendar"/],
+      [RunsPage, "/ro/zona-membri/alergari", /data-testid="members-upcoming"/],
       [CodesPage, "/ro/zona-membri/coduri", /data-testid="members-codes(-empty)?"/],
       [ShopPage, "/ro/zona-membri/magazin", /data-testid="members-shop"/],
     ] as const;
-    for (const [Page, active] of pages) {
+    for (const [Page, active] of [[MembersAreaPage, "/ro/zona-membri/antrenamente"] as const, ...pages]) {
       const html = await markup(await Page(params));
       const nav = hrefsOf(html);
-      expect([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri", "/ro/zona-membri/antrenamente", "/ro/zona-membri/curse", "/ro/zona-membri/coduri", "/ro/zona-membri/magazin"]);
-      expect(nav.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, "|").split("|").filter(Boolean)).toEqual([ro.Members.tabs.runs, ro.Members.tabsShort.runs, ro.Members.tabs.training, ro.Members.tabsShort.training, ro.Members.tabs.races, ro.Members.tabsShort.races, ro.Members.tabs.codes, ro.Members.tabsShort.codes, ro.Members.tabs.shop, ro.Members.tabsShort.shop]); // the full word and the short one (§731)
+      expect([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri/antrenamente", "/ro/zona-membri/alergari", "/ro/zona-membri/curse", "/ro/zona-membri/coduri", "/ro/zona-membri/magazin"]);
+      expect(nav.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, "|").split("|").filter(Boolean)).toEqual([ro.Members.tabs.training, ro.Members.tabsShort.training, "Alergări de grup", "Alergări de grup", ro.Members.tabs.races, ro.Members.tabsShort.races, ro.Members.tabs.codes, ro.Members.tabsShort.codes, ro.Members.tabs.shop, ro.Members.tabsShort.shop]); // the full word and the short one (§731)
       const current = [...nav.matchAll(/<a [^>]*aria-current="page"[^>]*>/g)].map((m) => m[0]);
       expect(current).toHaveLength(1);
       expect(current[0]).toContain(`href="${active}"`);
+      // A picture before every tab's words (§NNN; the owner: «pune iconițe pe tabs»).
+      expect(nav.match(/<svg/g)).toHaveLength(5);
       expect(html).toContain('data-testid="members-sign-out"');
-      expect(html.includes(ro.Members.upcomingTitle)).toBe(active === "/ro/zona-membri");
+      expect(html.includes(ro.Members.upcomingTitle)).toBe(active === "/ro/zona-membri/alergari");
       // Each tab's own part is on its own page and on no other: a tab is a page, not a section of one long page.
       for (const [, tab, own] of pages) expect(own.test(html), `${tab} drawn on ${active}`).toBe(tab === active);
     }
-    // The addresses: the zone's own is «Alergări»; the codes' and the runs' old one are the file-system names (`routing.ts`) in English, «coduri» and «alergari» in Română.
+    // The addresses: the file-system names (`routing.ts`) in English, «coduri» and «alergari» in Română.
     expect(getPathname({ locale: "en", href: "/members-area" })).toBe("/en/members-area");
     expect(getPathname({ locale: "en", href: "/members-area/codes" })).toBe("/en/members-area/codes");
     expect(getPathname({ locale: "ro", href: "/members-area/codes" })).toBe("/ro/zona-membri/coduri");
     expect(getPathname({ locale: "en", href: "/members-area/runs" })).toBe("/en/members-area/runs");
-  });
-
-  it("§715 keeps the runs' old address working: a permanent redirect to the zone, in the page's language, carrying only what a press said", async () => {
-    const permanent = async (search?: { vin?: string }) => {
-      try {
-        await MovedRunsPage({ params: Promise.resolve({ locale: "ro" }), searchParams: search ? Promise.resolve(search) : undefined });
-      } catch (error) {
-        const [kind, , url, status] = ((error as { digest?: string }).digest ?? "").split(";");
-        return { kind, url, status };
-      }
-      throw new Error("expected a redirect");
-    };
-    expect(await permanent()).toEqual({ kind: "NEXT_REDIRECT", url: "/ro/zona-membri", status: "308" });
-    expect(await permanent({ vin: "went" })).toEqual({ kind: "NEXT_REDIRECT", url: "/ro/zona-membri?vin=went", status: "308" });
-    // Anything else in the query is dropped, a value the page does not know too.
-    expect((await permanent({ vin: "whatever" })).url).toBe("/ro/zona-membri");
-    // The sign-in's landing for a member, the members' page's button and the backoffice's bounce are all the zone's own address.
-    state.cookie = member.id;
-    expect(await markup(await MembersAreaPage({ params: Promise.resolve({ locale: "ro" }) }))).toContain('data-testid="members-upcoming"');
+    expect(getPathname({ locale: "ro", href: "/members-area/runs" })).toBe("/ro/zona-membri/alergari");
   });
 
   it("§715 keeps «Magazin» for a member with an order while no notice names the shop: the tab, their orders and nothing to buy", async () => {
@@ -233,7 +221,7 @@ describe("§524 a member signs in and is no staff", () => {
     const params = { params: Promise.resolve({ locale: "ro" }) };
     for (const Page of [MembersAreaPage, ShopPage]) {
       const nav = hrefsOf(await markup(await Page(params)));
-      expect([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri", "/ro/zona-membri/coduri", "/ro/zona-membri/magazin"]);
+      expect([...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri/alergari", "/ro/zona-membri/coduri", "/ro/zona-membri/magazin"]);
     }
     const html = await markup(await ShopPage(params));
     expect(html).toContain('data-testid="members-orders"');
@@ -257,7 +245,7 @@ describe("§524 a member signs in and is no staff", () => {
     // In the zone's frame, with no «Magazin» tab to lead back here and nothing of the shop itself.
     expect(html).toContain('data-testid="members-greeting"');
     expect(html).toContain('data-testid="members-sign-out"');
-    expect([...hrefsOf(html).matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri", "/ro/zona-membri/coduri"]);
+    expect([...hrefsOf(html).matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["/ro/zona-membri/alergari", "/ro/zona-membri/coduri"]);
     expect(html).not.toContain('data-testid="members-shop"');
     // Only for that request: with no answer in the address, or none the page knows, it is still a 404.
     const notFound = { digest: expect.stringContaining("404") };
@@ -273,8 +261,8 @@ describe("§524 a member signs in and is no staff", () => {
     await saveMembersText(db, { actor: admin, text: "zone", fields: { zoneRoBody: doc("Vorbele clubului."), zoneEnBody: doc("The club's words.") } });
     await approveShopNotice();
     state.cookie = member.id;
-    for (const Page of [MembersAreaPage, CodesPage, ShopPage]) {
-      const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "ro" }) }));
+    for (const Page of [MembersAreaPage, RunsPage, CodesPage, ShopPage]) {
+      const html = await markup(await Page({ params: Promise.resolve({ locale: "ro" }) }));
       expect(html).toContain("Vorbele clubului.");
       expect(html.indexOf("Vorbele clubului.")).toBeLessThan(html.indexOf('data-testid="members-tabs"'));
     }
@@ -284,8 +272,8 @@ describe("§524 a member signs in and is no staff", () => {
     const { default: ShopPage } = await import("@/app/[locale]/members-area/shop/page");
     state.cookie = admin.id;
     await approveShopNotice();
-    for (const Page of [ShopPage, CodesPage, MembersAreaPage]) {
-      const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "ro" }) }));
+    for (const Page of [ShopPage, CodesPage, RunsPage, MembersAreaPage]) {
+      const html = await markup(await Page({ params: Promise.resolve({ locale: "ro" }) }));
       expect(html).not.toMatch(/href="\/ro\/admin/);
     }
     expect(renderToStaticMarkup(await ShopPage({ params: Promise.resolve({ locale: "ro" }) }))).toContain(ro.Members.shopEmpty);

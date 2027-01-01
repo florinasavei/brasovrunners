@@ -17431,7 +17431,7 @@
     "tabs": {
       "codes": "Discount codes",
       "shop": "Shop",
-      "runs": "Runs",
+      "runs": "Group runs",
       "training": "Training",
       "races": "Races",
       "coach": "Coach"
@@ -17439,7 +17439,7 @@
     "tabsShort": {
       "codes": "Codes",
       "shop": "Shop",
-      "runs": "Runs",
+      "runs": "Group runs",
       "training": "Training",
       "races": "Races",
       "coach": "Coach"

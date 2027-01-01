@@ -43,21 +43,17 @@ import { headingRule } from "@/theme/surfaces";
 import { signOutAction } from "../admin/actions";
 
 /**
- * The members' zone's three parts (§715), amended: the zone opens on the runs (the owner, 2026-10-19: «And it should be a lot easier for
- * BVR members to see this» — who comes to the next runs). The order is «Alergări», «Coduri de reducere», «Magazin»; «Alergări» is the
- * zone's own address (`/members-area`), drawn directly: every link made before the tabs and since — the sign-in's landing, the
- * members' page's button — arrives at the runs, the codes have an address of their own (`/members-area/codes`) and the old
- * `/members-area/runs` answers with a permanent redirect to the zone. The zone drew all of it on one long page, and a member after the
- * shop scrolled past the rest. Below `sm` each tab says a shorter word (`tabsShort`, §731): the three full ones with their glyphs need
- * about 350 px in a 288-px row, and the current tab sat past the edge, so a member did not see where they were.
+ * The members' zone's parts (§715, §1162), in the owner's order since §NNN (2027-01-01: «tabul ăsta cu "alergări" ar trebui să fie al doilea
+ * și să se numească "alergările de grup"»): their own training first, then the club's runs, their races, the coaches' tab, theirs alone —
+ * before the codes, so a phone shows it without a swipe —, the codes and the shop. Each is a page at an address of its own, and the
+ * zone's own (`/members-area`) draws the first of them (`page.tsx`). Below `sm` a long one says a shorter word (`tabsShort`, §731).
  */
-/** «Antrenamente» and «Antrenor» since §1162: the plans right after the runs, then the coaches' own, theirs alone — before the codes, so a phone shows it without a swipe. */
-export const ZONE_TABS = ["runs", "training", "races", "coach", "codes", "shop"] as const;
+export const ZONE_TABS = ["training", "runs", "races", "coach", "codes", "shop"] as const;
 export type ZoneTab = (typeof ZONE_TABS)[number];
 
 const TAB_ROUTE = {
-  runs: "/members-area",
   training: "/members-area/training",
+  runs: "/members-area/runs",
   races: "/members-area/races",
   codes: "/members-area/codes",
   shop: "/members-area/shop",
@@ -101,7 +97,7 @@ export async function openZone(rawLocale: string, back: SignInBack | null = null
  * The coaches' door (§1162): the zone's, and the tick «Antrenor» — anybody else gets a 404, on every page of the tab (BR-REQ-060-01).
  * A coach is a colleague who reads members' words, so the team's undertaking is asked here as in the backoffice (§1006, §1167). It is
  * accepted in the backoffice, which a session from the members' door does not open (§1160): sent there, that coach came straight back
- * to «Alergări» with no word, so the tab itself says where to sign in (§1167).
+ * to the zone with no word, so the tab itself says where to sign in (§1167).
  */
 export async function openCoachZone(rawLocale: string): ReturnType<typeof openZone> {
   const opened = await openZone(rawLocale);
@@ -156,6 +152,9 @@ async function describedTabShown(describes: typeof noticeDescribesTrainingPlans,
   }
 }
 
+/** Whether the zone's first tab is «Antrenamente»: what its own address draws (`page.tsx`, §NNN). */
+export const trainingTabShown = (now: Date): Promise<boolean> => describedTabShown(noticeDescribesTrainingPlans, now);
+
 /** The member's own level in their language (§1165), or null: none given, or the notice in force does not say yet that they see it. */
 async function ownTier(tierId: string | null, locale: Locale, now: Date): Promise<TierView | null> {
   if (tierId === null || !(await describedTabShown(noticeDescribesMembershipRequests, now))) return null;
@@ -193,7 +192,7 @@ async function ownPage(accountId: string, now: Date): Promise<OwnPage> {
  * what decides the tab itself, in the same round as these (§715), so the frame does not ask twice.
  */
 export async function frameParts(account: Pick<Account, "id" | "memberTierId">, locale: Locale, now: Date, shop?: boolean): Promise<FrameParts> {
-  const [words, shown, training, races, tier, profile] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), describedTabShown(noticeDescribesTrainingPlans, now), describedTabShown(noticeDescribesMemberRaces, now), ownTier(account.memberTierId, locale, now), ownPage(account.id, now)]);
+  const [words, shown, training, races, tier, profile] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), trainingTabShown(now), describedTabShown(noticeDescribesMemberRaces, now), ownTier(account.memberTierId, locale, now), ownPage(account.id, now)]);
   return { words, shop: shown, training, races, tier, profile };
 }
 
@@ -213,7 +212,7 @@ export default function ZoneFrame({
   parts: FrameParts;
   children: ReactNode;
 }) {
-  const glyphs = { runs: <DirectionsRunIcon />, training: <EventNoteIcon />, races: <EmojiEventsIcon />, codes: <LocalOfferIcon />, shop: <StorefrontIcon />, coach: <SportsIcon /> } as const;
+  const glyphs = { training: <EventNoteIcon />, runs: <DirectionsRunIcon />, races: <EmojiEventsIcon />, codes: <LocalOfferIcon />, shop: <StorefrontIcon />, coach: <SportsIcon /> } as const;
   const shown: Partial<Record<ZoneTab, boolean>> = { shop: parts.shop, training: parts.training, races: parts.races, coach: canCoach(account) };
   const tabs = ZONE_TABS.filter((tab) => shown[tab] ?? true);
   return (

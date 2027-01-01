@@ -17431,7 +17431,7 @@
     "tabs": {
       "codes": "Coduri de reducere",
       "shop": "Magazin",
-      "runs": "Alergări",
+      "runs": "Alergări de grup",
       "training": "Antrenamente",
       "races": "Curse",
       "coach": "Antrenor"
@@ -17439,7 +17439,7 @@
     "tabsShort": {
       "codes": "Coduri",
       "shop": "Magazin",
-      "runs": "Alergări",
+      "runs": "Alergări de grup",
       "training": "Antrenamente",
       "races": "Curse",
       "coach": "Antrenor"
