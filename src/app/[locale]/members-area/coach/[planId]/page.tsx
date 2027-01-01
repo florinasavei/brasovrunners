@@ -12,17 +12,22 @@ import { getDb } from "@/db/client";
 import { CLUB_TIME_ZONE, formatCalendarDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
-import { addDays, weekOfPlan } from "@/modules/training/domain/week";
+import { addDays } from "@/modules/training/domain/week";
 import { listShownRaces } from "@/modules/member-races/repository";
 import { goalWords } from "@/modules/member-races/words";
+import { askedPlanView, askedPlanWeek, type PlanAt, planHref } from "@/modules/training/plan-views";
 import { coachOf, findPlan, listGroup, listWorkoutsOfPlan } from "@/modules/training/repository";
 import DayField from "@/modules/training/ui/DayField";
 import GroupWeek from "@/modules/training/ui/GroupWeek";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import PlanAudience from "@/modules/training/ui/PlanAudience";
+import PlanCalendar from "@/modules/training/ui/PlanCalendar";
 import PlanForm from "@/modules/training/ui/PlanForm";
+import PlanHead from "@/modules/training/ui/PlanHead";
+import PlanTree from "@/modules/training/ui/PlanTree";
 import { weekTotalWords } from "@/modules/training/ui/PlanWeek";
 import WeekNav, { dayName } from "@/modules/training/ui/WeekNav";
+import type { WholePlan } from "@/modules/training/ui/whole-plan";
 import WorkoutCard from "@/modules/training/ui/WorkoutCard";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
@@ -35,7 +40,7 @@ import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openCoachZone } from "../../zone";
 import { copyPlanAction, deletePlanAction, deleteWorkoutAction } from "../../training/actions";
 
-type Props = { params: Promise<{ locale: string; planId: string }>; searchParams?: Promise<{ training?: string | string[]; week?: string | string[] }> };
+type Props = { params: Promise<{ locale: string; planId: string }>; searchParams?: Promise<{ training?: string | string[]; week?: string | string[]; view?: string | string[] }> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
 export const dynamic = "force-dynamic";
@@ -44,8 +49,9 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
 
 /**
- * One of the coach's own plans (§1162): the week's seven days to fill, the group on that week, then the plan's own boxes in folds. Another
- * coach's is the same weeks to read, and to copy (§1179): nothing in it can be pressed but the copy, and its group stays its coach's.
+ * One of the coach's own plans (§1162): the whole of it on a calendar up to its race, under it the chosen week's seven days to fill and the
+ * group on that week; or as a tree of weeks (§1190); then the plan's own boxes in folds. Another coach's is the same plan to read, and to copy
+ * (§1179): nothing in it can be pressed but the copy, and its group stays its coach's.
  */
 export default async function CoachPlanPage({ params, searchParams }: Props) {
   const { locale: rawLocale, planId } = await params;
@@ -72,8 +78,14 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
     races.set(race.personId, [race.name, formatCalendarDay(race.raceOn, { locale, position: "inline" }), goalWords(race, tRaces)].filter(Boolean).join(" · "));
   }
   const query = (await searchParams) ?? {};
-  const asked = typeof query.week === "string" && /^\d{1,2}$/.test(query.week) ? Number(query.week) - 1 : null;
-  const week = asked !== null && asked >= 0 && asked < plan.weeks ? asked : weekOfPlan(plan.startsOn, plan.weeks, today);
+  const week = askedPlanWeek(query.week, plan, today);
+  const view = askedPlanView(query.view);
+  const href = (at: PlanAt) => planHref("/members-area/coach/[planId]", plan.id, at, locale);
+  const dayHref = (day: number) => href({ week: Math.floor(day / 7), anchor: `day-${day}` });
+  const whole: WholePlan = { startsOn: plan.startsOn, weeks: plan.weeks, workouts, logs: new Map(), followed: false, today, locale, t };
+  const addHref = another ? undefined : (day: number) => getPathname({ locale, href: { pathname: "/members-area/coach/workout", query: { plan: plan.id, day: String(day) } } });
+  const changeHref = another ? undefined : (workoutId: string) => getPathname({ locale, href: { pathname: "/members-area/coach/workout", query: { id: workoutId } } });
+  const title = locale === "en" ? plan.titleEn : plan.titleRo;
   const shown = plan.publishedAt !== null;
   const description = locale === "en" ? plan.descriptionEn : plan.descriptionRo;
   const hidden = (
@@ -90,7 +102,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
       </MuiLink>
       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, mb: 1.5 }}>
         <Typography variant="h2" sx={{ fontSize: "1.375rem", overflowWrap: "anywhere" }}>
-          {locale === "en" ? plan.titleEn : plan.titleRo}
+          {title}
         </Typography>
         {another && <GlyphChip glyph={shown ? "done" : "planned"} color={shown ? "success" : "default"} label={t(shown ? "audience.chipMembers" : "audience.chipLink")} />}
       </Box>
@@ -107,73 +119,78 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
           )}
         </Box>
       )}
-      <WeekNav
-        startsOn={plan.startsOn}
-        week={week}
-        weeks={plan.weeks}
-        locale={locale}
-        t={t}
-        hrefOf={(to) => getPathname({ locale, href: { pathname: "/members-area/coach/[planId]", params: { planId: plan.id }, query: { week: String(to + 1) } } })}
-      />
-      <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-        {weekTotalWords(workouts.filter((workout) => Math.floor((workout.day ?? -7) / 7) === week), new Map(), locale, t)}
-      </Typography>
-      <Box sx={{ ...SECTION_SX, display: "grid", gap: 1.5 }}>
-        {Array.from({ length: 7 }, (_, index) => week * 7 + index).map((day) => {
-          const name = dayName(addDays(plan.startsOn, day), locale);
-          return (
-            <Box key={day} component="section" id={`day-${day}`} sx={{ borderTop: 1, borderColor: "divider", pt: 1, scrollMarginTop: 16 }} data-testid="coach-day">
-              <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
-                <Typography variant="h3" sx={{ fontSize: "0.9375rem", fontWeight: 700 }}>
-                  {name}
-                </Typography>
-                {!another && (
-                  <ButtonLink href={{ pathname: "/members-area/coach/workout", query: { plan: plan.id, day: String(day) } }} size="small" aria-label={t("addOn", { day: name })} sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
-                    <AddIcon aria-hidden="true" sx={glyphSx("small")} />
-                    {t("add")}
-                  </ButtonLink>
-                )}
-              </Box>
-              <Box sx={{ display: "grid", gap: 1 }}>
-                {workouts
-                  .filter((workout) => workout.day === day)
-                  .map((workout) => (
-                    <WorkoutCard key={workout.id} workout={workout} locale={locale} t={t}>
-                      {!another && (
-                        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-                          <ButtonLink href={{ pathname: "/members-area/coach/workout", query: { id: workout.id } }} size="small" variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
-                            <EditIcon aria-hidden="true" sx={glyphSx("small")} />
-                            {t("change")}
-                          </ButtonLink>
-                          <Box component="form" action={deleteWorkoutAction}>
-                            {hidden}
-                            <input type="hidden" name="workoutId" value={workout.id} />
-                            <input type="hidden" name="week" value={week} />
-                            <SubmitButton label={t("remove")} pendingLabel={t("saving")} variant="text" color="error" size="medium">
-                              <DeleteIcon />
-                            </SubmitButton>
-                          </Box>
-                        </Box>
-                      )}
-                    </WorkoutCard>
-                  ))}
-              </Box>
-            </Box>
-          );
-        })}
-      </Box>
-      <Box component="section" id="group" aria-labelledby="group-title" sx={{ ...SECTION_SX, scrollMarginTop: 16 }}>
-        <Typography id="group-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
-          {t("group.title", { count: plan.members })}
-        </Typography>
-        {leads ? (
-          <GroupWeek planId={plan.id} readerId={account.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} races={races} today={today} locale={locale} t={t} />
-        ) : (
-          <Typography variant="body2" data-testid={another ? "training-not-yours" : "training-no-coach"}>
-            {another ? t("group.notYours", { coach: another.name }) : t("group.noCoach")}
-          </Typography>
-        )}
-      </Box>
+      <PlanHead {...whole} view={view} viewHref={(one) => href({ week, view: one })} hrefOf={dayHref} />
+      {view === "weeks" ? (
+        <Box sx={SECTION_SX}>
+          <PlanTree {...whole} week={week} changeHref={changeHref} addHref={addHref} />
+        </Box>
+      ) : (
+        <>
+          <PlanCalendar {...whole} label={title} week={week} hrefOf={dayHref} addHref={addHref} />
+          <Box component="section" id="week" aria-label={t("week", { week: week + 1, weeks: plan.weeks })} sx={{ mt: 2, scrollMarginTop: 72 }}>
+            <WeekNav startsOn={plan.startsOn} week={week} weeks={plan.weeks} locale={locale} t={t} hrefOf={(to) => href({ week: to, anchor: "week" })} />
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
+              {weekTotalWords(workouts.filter((workout) => Math.floor((workout.day ?? -7) / 7) === week), whole.logs, locale, t)}
+            </Typography>
+          </Box>
+          <Box sx={{ ...SECTION_SX, display: "grid", gap: 1.5 }}>
+            {Array.from({ length: 7 }, (_, index) => week * 7 + index).map((day) => {
+              const name = dayName(addDays(plan.startsOn, day), locale);
+              return (
+                <Box key={day} component="section" id={`day-${day}`} sx={{ borderTop: 1, borderColor: "divider", pt: 1, scrollMarginTop: 72 }} data-testid="coach-day">
+                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+                    <Typography variant="h3" sx={{ fontSize: "0.9375rem", fontWeight: 700 }}>
+                      {name}
+                    </Typography>
+                    {!another && (
+                      <ButtonLink href={{ pathname: "/members-area/coach/workout", query: { plan: plan.id, day: String(day) } }} size="small" aria-label={t("addOn", { day: name })} sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
+                        <AddIcon aria-hidden="true" sx={glyphSx("small")} />
+                        {t("add")}
+                      </ButtonLink>
+                    )}
+                  </Box>
+                  <Box sx={{ display: "grid", gap: 1 }}>
+                    {workouts
+                      .filter((workout) => workout.day === day)
+                      .map((workout) => (
+                        <WorkoutCard key={workout.id} workout={workout} locale={locale} t={t}>
+                          {!another && (
+                            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                              <ButtonLink href={{ pathname: "/members-area/coach/workout", query: { id: workout.id } }} size="small" variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
+                                <EditIcon aria-hidden="true" sx={glyphSx("small")} />
+                                {t("change")}
+                              </ButtonLink>
+                              <Box component="form" action={deleteWorkoutAction}>
+                                {hidden}
+                                <input type="hidden" name="workoutId" value={workout.id} />
+                                <input type="hidden" name="week" value={week} />
+                                <SubmitButton label={t("remove")} pendingLabel={t("saving")} variant="text" color="error" size="medium">
+                                  <DeleteIcon />
+                                </SubmitButton>
+                              </Box>
+                            </Box>
+                          )}
+                        </WorkoutCard>
+                      ))}
+                  </Box>
+                </Box>
+              );
+            })}
+          </Box>
+          <Box component="section" id="group" aria-labelledby="group-title" sx={{ ...SECTION_SX, scrollMarginTop: 16 }}>
+            <Typography id="group-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
+              {t("group.title", { count: plan.members })}
+            </Typography>
+            {leads ? (
+              <GroupWeek planId={plan.id} readerId={account.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} races={races} today={today} locale={locale} t={t} />
+            ) : (
+              <Typography variant="body2" data-testid={another ? "training-not-yours" : "training-no-coach"}>
+                {another ? t("group.notYours", { coach: another.name }) : t("group.noCoach")}
+              </Typography>
+            )}
+          </Box>
+        </>
+      )}
       <Box sx={{ ...SECTION_SX, display: "grid", gap: 1 }}>
         {!another && (
           <Box component="details" sx={PUBLIC_FOLD_SX}>

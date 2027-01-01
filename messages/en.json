@@ -4284,8 +4284,9 @@
       "role": "Role",
       "preferredLocale": "Preferred language",
       "invite": "Add",
-      "inviteHelp": "Adds the address to the team list and emails the invitation. The sign-in account is created by itself only with the Zitadel key set; until then, in the Zitadel console.",
-      "inviteHelpSends": "Adds the address to the team list, creates their sign-in account and emails them the invitation and the password link.",
+      "doorEntra": "They sign in through <name>Microsoft Entra</name>, with a code sent by email or with their Google account, no new password.",
+      "doorZitadel": "They sign in through <name>Zitadel</name>, with a password: Zitadel sends an email, to set it.",
+      "doorZitadelByHand": "They sign in through <name>Zitadel</name>, with a password. The account is made in the Zitadel console until the key is set.",
       "inviteSent": "Added. They get two emails: one from Zitadel now, with the “Accept invite” button, for the password, and, a minute and a half later, one from us, with the steps.",
       "inviteExists": "Added. They already had a Zitadel account, without a password: two emails still, one from Zitadel now, with a new code, and, a minute and a half later, one from us, with the steps.",
       "inviteReady": "Added. They already have a Zitadel account with a password: only our email goes, with the steps, and they sign in with the password they have.",
@@ -4389,9 +4390,11 @@
         "coachPlans": "Coach",
         "coachGrantTitle": "Make them a coach?",
         "coachGrantBody": "{name} will be able to write training plans in the members' area and will read what the members who join their plans write. Their role stays the same.",
+        "coachGrantBodyByRank": "{name} shows as a coach in this list. They see the coaches' side of the members' area anyway, as an administrator.",
         "coachGrant": "Make them a coach",
         "coachRevokeTitle": "No longer a coach?",
         "coachRevokeBody": "{name} no longer sees the “Coach” tab, nor what members write. Their plans are hidden; another coach can take them over.",
+        "coachRevokeBodyByRank": "{name} no longer shows as a coach. As an administrator, they still see the coaches' side and keep their plans.",
         "coachRevoke": "No longer a coach"
       },
       "teamAgreement": {
@@ -17428,7 +17431,7 @@
     "tabs": {
       "codes": "Discount codes",
       "shop": "Shop",
-      "runs": "Runs",
+      "runs": "Group runs",
       "training": "Training",
       "races": "Races",
       "coach": "Coach"
@@ -17436,7 +17439,7 @@
     "tabsShort": {
       "codes": "Codes",
       "shop": "Shop",
-      "runs": "Runs",
+      "runs": "Group runs",
       "training": "Training",
       "races": "Races",
       "coach": "Coach"
@@ -17886,6 +17889,12 @@
     "weeksCount": "{count, plural, one {# week} other {# weeks}}",
     "weeks": "The plan's weeks",
     "week": "Week {week} of {weeks}",
+    "whole": {
+      "week": "Week {week}",
+      "views": "How you see the plan",
+      "calendar": "Calendar",
+      "weeks": "By week"
+    },
     "weekBefore": "The week before",
     "weekAfter": "The week after",
     "weekEmpty": "No workout this week.",
@@ -17962,6 +17971,9 @@
         "4": "Hard",
         "5": "Very hard"
       },
+      "felt": "How it felt: {effort} · {level} of 5",
+      "effortHelp": "How hard it felt to you, on a scale from 1 (very easy) to 5 (very hard). “Just right” is the middle: neither easy nor hard. You choose it under “How was it?”.",
+      "tip": "Say whether you did it, how many kilometres, how hard it felt and a line about it.",
       "note": "A line for {coach} (optional)",
       "noteOwn": "A line for yourself (optional)",
       "save": "Save",
@@ -18028,7 +18040,7 @@
       "chipLink": "By link only",
       "chipMembers": "All members",
       "byLink": "by its link only",
-      "link": "Only who has the link: a team or one person",
+      "link": "Only who has the link: one person or a team",
       "members": "All members, in their list of plans",
       "help": "Coaches see every plan. Whoever opens the link signs in, reads the plan and presses “{join}”.",
       "save": "Save"
@@ -18100,11 +18112,12 @@
       "wrong": "A number, for example 400 or 1.5."
     },
     "group": {
-      "title": "The group ({count})",
+      "title": "Who is in the plan ({count})",
       "count": "{count, plural, one {# member} few {# members} other {# members}}",
       "race": "Next race: {race}",
       "empty": "Nobody in the plan yet.",
       "nothing": "Wrote nothing this week.",
+      "felt": "how it felt: {effort} ({level} of 5)",
       "attention": "A word?",
       "notYours": "Who is in the plan, and what they write, only {coach} sees.",
       "noCoach": "This plan has no coach. When you save it or choose who sees it, it becomes yours. Whoever is in it joins again and agrees to you reading; until then you do not see what they wrote.",
@@ -18114,8 +18127,8 @@
       "send": "Save the reply"
     },
     "copy": {
-      "fold": "Copy the plan for another group",
-      "help": "The same workouts, from another date. The people are not copied.",
+      "fold": "Copy the plan for somebody else",
+      "help": "The same workouts, from another date; then change them for your runner. Who is in this plan is not copied.",
       "action": "Copy"
     },
     "delete": {
@@ -18127,6 +18140,18 @@
     "onRun": {
       "title": "The workout at this run",
       "fromPlan": "From the plan “{plan}”"
+    },
+    "by": {
+      "coach": "From the coach",
+      "plan": "From a plan",
+      "own": "Added by me",
+      "watch": "From the watch",
+      "race": "From my races",
+      "coachNamed": "From the coach: {coach}",
+      "coachYou": "From the coach: you",
+      "legend": "Who added it and who sees it",
+      "ownSeen": "only you see it",
+      "coachSeen": "the coach sees what you write at it"
     },
     "yourRace": "Your race:",
     "calendar": {
@@ -18144,7 +18169,6 @@
       "freeDay": "Nothing on this day.",
       "add": "Add",
       "legend": "What the colours mean",
-      "byWatch": "from the watch",
       "dayBefore": "The day before",
       "dayAfter": "The next day",
       "wanted": "Races I want to run",
@@ -18171,7 +18195,6 @@
     },
     "mine": {
       "title": "My week",
-      "onlyYou": "What you add here, only you see.",
       "add": "Add a workout",
       "back": "Back to my training",
       "state": "Done yet?",
@@ -18196,6 +18219,7 @@
       "action": "Share",
       "copied": "Copied. Paste it into a message.",
       "link": "The link",
+      "tip": "Send the workout to somebody: on a phone you choose the app, on a computer you copy its link.",
       "putIt": "Put it on your calendar too:",
       "plan": "Join the plan:",
       "forYou": "A workout for you",

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.43-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.44-2027-01-01 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V6.43-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.44-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -1180,7 +1180,10 @@ of the same actor. Only a backoffice role below the rung that already implies it
 (`canHoldPermission`): never a member (§524), never the Administrator or the Superadministrator,
 who have it by rank. It is granted on «Echipa» by whoever manages that person's row
 (`canGrantPermission` = `canManageMember` and `canHoldPermission`, §450), never on one's own row but
-for «Antrenor» on a Superadministrator's (`canTakePermission`, §1173); each change is one audit row,
+for «Antrenor» on a Superadministrator's (`canTakePermission`, §1173) — the one permission no rank
+implies, since it says who really coaches: an Administrator opens the coach's side by `canCoach`
+without it, and reads there what any coach reads, never what the people in another's plan wrote
+(§1190); each change is one audit row,
 and a role change drops every grant the new role may not hold, in the same transaction. A grant
 is never a way to a member's or participant's address: the address columns stay the role's (§550's `canSeeShopMemberAddresses`).
 

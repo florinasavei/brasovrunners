@@ -4,6 +4,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { WORKOUT_KINDS } from "@/modules/training/fields";
+import KindMark from "@/modules/training/ui/KindMark";
 import Panel from "@/shared/ui/Panel";
 import { PANEL_GLYPHS } from "@/shared/ui/panel-glyphs";
 import { WITHOUT_GLYPH } from "./glyph-allowlist";
@@ -134,9 +136,10 @@ function buttonsWithoutGlyph(file: string): string[] {
 
 /**
  * `Panel`'s own card summary draws `{heading}`, which holds the glyph — asserted below, where the
- * heading is built, rather than recognised here by a name.
+ * heading is built, rather than recognised here by a name. A workout's line in a whole plan (§1190) wears its
+ * kind's own picture, `KindMark`, asserted below too.
  */
-const SUMMARY_DRAWN_ELSEWHERE = new Set(["src/shared/ui/Panel.tsx:{heading}"]);
+const SUMMARY_DRAWN_ELSEWHERE = new Set(["src/shared/ui/Panel.tsx:{heading}", "src/modules/training/ui/PlanTree.tsx:<KindMark kind={workout.kind}"]);
 
 const NOTHING_PASSED_ON: ReadonlySet<string> = new Set();
 
@@ -249,6 +252,12 @@ describe("§521 a glyph on every fold header", () => {
     expect(panel).toMatch(/variant\?: "card";[\s\S]*?glyph: PanelGlyphName;/);
     expect(panel).toMatch(/variant: "help";\s*glyph\?: undefined;/);
     expect(panel).toMatch(/const heading = \(\s*<>\s*\{Glyph && <Glyph aria-hidden sx=\{FOLD_GLYPH_INLINE_SX\} \/>\}\s*\{title\}/);
+  });
+
+  it("draws a picture of its own for every kind of workout (§1190)", () => {
+    const drawn = [...WORKOUT_KINDS].map((kind) => renderToStaticMarkup(createElement(KindMark, { kind })).match(/data-testid="(\w+Icon)"/)?.[1]);
+    expect(drawn).not.toContain(undefined);
+    expect(new Set(drawn).size).toBe(WORKOUT_KINDS.length);
   });
 
   it("draws the glyph, aria-hidden, before the words of a folded card and of a static one", () => {

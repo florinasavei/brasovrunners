@@ -13,7 +13,7 @@ import { wantsAWord } from "../domain/attention";
 import { addDays } from "../domain/week";
 import { LOG_NOTE_MAX } from "../fields";
 import type { GroupMember } from "../repository";
-import { distanceWords, type TrainingWords } from "../workout-words";
+import { distanceWords, effortWord, type TrainingWords } from "../workout-words";
 import { weekTotalWords } from "./PlanWeek";
 import { dayName } from "./WeekNav";
 import { LOG_LOOK } from "./WorkoutCard";
@@ -68,7 +68,7 @@ export default function GroupWeek({ planId, readerId, startsOn, week, workouts, 
                       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1, rowGap: 0.25 }}>
                         <GlyphChip {...LOG_LOOK[log.outcome]} label={t(`log.${log.outcome}`)} />
                         <Typography variant="body2">
-                          {[dayName(addDays(startsOn, workout.day ?? 0), locale), locale === "en" ? workout.titleEn : workout.titleRo, ...(log.metres ? [distanceWords(log.metres, locale)] : []), ...(log.effort ? [t(`log.efforts.${log.effort as 1 | 2 | 3 | 4 | 5}`)] : [])].join(" · ")}
+                          {[dayName(addDays(startsOn, workout.day ?? 0), locale), locale === "en" ? workout.titleEn : workout.titleRo, ...(log.metres ? [distanceWords(log.metres, locale)] : []), ...(log.effort ? [t("group.felt", { effort: effortWord(log.effort, t), level: log.effort })] : [])].join(" · ")}
                         </Typography>
                       </Box>
                       {log.note && (

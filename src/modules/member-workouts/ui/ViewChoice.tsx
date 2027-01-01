@@ -9,7 +9,7 @@ export default function ViewChoice({ view, chosen, today, locale, t }: { view: T
   return (
     <Box role="group" aria-label={t("views.label")} sx={{ display: "flex", flexWrap: "wrap", columnGap: 0.75 }} data-testid="training-views">
       {TRAINING_VIEWS.map((one) => (
-        <ChipLink key={one} href={dayHref(chosen, today, locale, one)} label={t(`views.${one}`)} active={one === view} current={one === view ? "page" : undefined} keepScroll />
+        <ChipLink key={one} href={dayHref(chosen, today, locale, one)} label={t(`views.${one}`)} glyph={`view:${one}`} active={one === view} current={one === view ? "page" : undefined} keepScroll />
       ))}
     </Box>
   );

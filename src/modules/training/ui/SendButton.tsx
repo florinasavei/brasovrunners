@@ -19,7 +19,7 @@ const LINK_BOX_SX = { flex: "1 0 100%", width: 1, minWidth: 0, minHeight: 44, px
  * button. `navigator.share` is called in the press itself, with nothing awaited before it (§140). Either way the link then stands under the
  * button (§1189; the owner: «să-mi arăți link-ul, nu doar să copiezi!»), in a box that selects all of it at a touch.
  */
-export default function SendButton({ sending, label, named, copiedLabel, linkLabel, variant = "text" }: { sending: Sending; label: string; named: string; copiedLabel: string; linkLabel: string; variant?: "text" | "outlined" }) {
+export default function SendButton({ sending, label, named, tip, copiedLabel, linkLabel, variant = "text" }: { sending: Sending; label: string; named: string; tip?: string; copiedLabel: string; linkLabel: string; variant?: "text" | "outlined" }) {
   const [copied, setCopied] = useState(false);
   const [shown, setShown] = useState(false);
   return (
@@ -29,6 +29,7 @@ export default function SendButton({ sending, label, named, copiedLabel, linkLab
         variant={variant}
         size="small"
         aria-label={copied ? copiedLabel : named}
+        title={tip}
         aria-live="polite"
         sx={{ gap: 1, px: 1.75, borderRadius: "22px" }}
         onClick={async () => {

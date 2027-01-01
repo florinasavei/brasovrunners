@@ -1,4 +1,3 @@
-import WatchIcon from "@mui/icons-material/Watch";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
@@ -11,13 +10,13 @@ import CalendarStepLink from "@/modules/events/ui/CalendarStepLink";
 import CalendarSwipe from "@/modules/events/ui/CalendarSwipe";
 import { daysBetween } from "@/modules/training/domain/week";
 import type { DayRace } from "@/modules/training/ui/OnTheDay";
-import KindMark, { KindGlyph, TINT } from "@/modules/training/ui/KindMark";
+import { calendarSx, DayLegend, DayPills, RaceLink, WeekdayHeads } from "@/modules/training/ui/CalendarParts";
 import { dayName } from "@/modules/training/ui/WeekNav";
-import { distanceWords, doneOfPlanned, type TrainingWords } from "@/modules/training/workout-words";
+import { distanceWords, doneOfPlanned, howFarOff, type TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
 import { softCard } from "@/theme/surfaces";
 import { sumOfDays } from "../domain/week-sum";
-import type { DayEntry, EntryState } from "../entries";
+import { type DayEntry, putBy } from "../entries";
 import { dayHref } from "../views";
 
 /** The month beside: the day it opens on is today when today is in it, else its first. */
@@ -34,9 +33,7 @@ function besides(month: YearMonth, by: number, today: string): string {
  */
 export default function MyCalendar({ month, chosen, today, entries, wanted, watch, locale, t }: { month: YearMonth; chosen: string; today: string; entries: readonly DayEntry[]; wanted: readonly DayRace[]; watch: readonly WatchRunRow[]; locale: Locale; t: TrainingWords }) {
   const weeks = monthGrid(month);
-  const intl = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", ...options });
-  const title = capitalizeFirst(intl({ month: "long", year: "numeric" }).format(new Date(Date.UTC(month.year, month.month - 1, 1, 12))), locale);
-  const weekday = (index: number, style: "narrow" | "short" | "long") => capitalizeFirst(intl({ weekday: style }).format(new Date(Date.UTC(2024, 0, 1 + index, 12))), locale);
+  const title = capitalizeFirst(new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(Date.UTC(month.year, month.month - 1, 1, 12))), locale);
   const byDay = Map.groupBy(entries, (entry) => entry.day);
   const sums = entries.flatMap(({ sum }) => (sum ? [sum] : []));
   const measured = watch.map(({ day, metres }) => ({ day, metres: metres ?? 0 }));
@@ -67,16 +64,7 @@ export default function MyCalendar({ month, chosen, today, entries, wanted, watc
         <Box component="table" aria-labelledby="my-calendar" sx={TABLE_SX}>
           <thead>
             <tr>
-              {Array.from({ length: 7 }, (_, index) => (
-                <th key={index} scope="col" abbr={weekday(index, "long")}>
-                  <Box component="span" sx={{ display: { sm: "none" } }}>
-                    {weekday(index, "narrow")}
-                  </Box>
-                  <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
-                    {weekday(index, "short")}
-                  </Box>
-                </th>
-              ))}
+              <WeekdayHeads locale={locale} />
               <Box component="th" scope="col" sx={{ ...WIDE_ONLY, textAlign: "right", pr: 1 }}>
                 {t("calendar.total")}
               </Box>
@@ -99,13 +87,11 @@ export default function MyCalendar({ month, chosen, today, entries, wanted, watc
           </tbody>
         </Box>
       </CalendarSwipe>
-      <Legend watch={watch.length > 0} t={t} />
+      <DayLegend by={(["coach", "own", "watch"] as const).filter((one) => (one === "watch" ? watch.length > 0 : entries.some((entry) => putBy(entry) === one)))} t={t} />
       <Wanted races={wanted} today={today} locale={locale} t={t} />
     </Card>
   );
 }
-
-const howFarOff = (days: number, t: TrainingWords) => (days === 0 ? t("calendar.today") : days === 1 ? t("calendar.tomorrow") : t("calendar.inDays", { count: days }));
 
 /** How many of the races they want stand under the calendar before the rest is only counted. */
 const WANTED_SHOWN = 3;
@@ -122,47 +108,29 @@ function Wanted({ races, today, locale, t }: { races: readonly DayRace[]; today:
       <Typography id="my-wanted" variant="h3" sx={{ fontSize: "0.9375rem", fontWeight: 700, px: { xs: 1, sm: 0 } }}>
         {t("calendar.wanted")}
       </Typography>
-      <Box component="ul" role="list" sx={WANTED_SX}>
+      <Box component="ul" role="list" sx={{ listStyle: "none", m: 0, p: 0 }}>
         {races.slice(0, WANTED_SHOWN).map((race) => (
           <li key={race.id}>
-            <Link href={dayHref(race.raceOn, today, locale)} prefetch={false} scroll={false}>
-              <KindMark kind="race" size={32} />
-              <span>
-                <b>{race.name}</b>
-                <small>
-                  {[
-                    formatCalendarDay(race.raceOn, { locale, year: race.raceOn.slice(0, 4) !== today.slice(0, 4) }),
-                    ...(race.metres ? [distanceWords(race.metres, locale)] : []),
-                    howFarOff(daysBetween(today, race.raceOn), t),
-                  ].join(" · ")}
-                </small>
-              </span>
-            </Link>
+            <RaceLink
+              href={dayHref(race.raceOn, today, locale)}
+              name={race.name}
+              facts={[formatCalendarDay(race.raceOn, { locale, year: race.raceOn.slice(0, 4) !== today.slice(0, 4) }), ...(race.metres ? [distanceWords(race.metres, locale)] : []), howFarOff(daysBetween(today, race.raceOn), t)]}
+            />
           </li>
         ))}
         {more > 0 && (
-          <li>
+          <Box component="li" sx={MORE_SX}>
             <Link href={getPathname({ locale, href: "/members-area/races" })} prefetch={false}>
               {t("calendar.moreWanted", { count: more })}
             </Link>
-          </li>
+          </Box>
         )}
       </Box>
     </Box>
   );
 }
 
-const WANTED_SX = {
-  listStyle: "none",
-  m: 0,
-  p: 0,
-  "& a": { display: "flex", alignItems: "center", gap: 1, minHeight: 52, py: 0.5, px: 1, mx: { sm: -1 }, borderRadius: "12px", color: "text.primary", textDecoration: "none", WebkitTapHighlightColor: "transparent" },
-  "& a:hover": { bgcolor: "action.hover" },
-  "& a:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
-  "& a > span": { minWidth: 0 },
-  "& b": { display: "block", fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, overflowWrap: "anywhere" },
-  "& small": { display: "block", fontSize: "0.8125rem", color: "text.secondary" },
-} as const;
+const MORE_SX = { "& > a": { display: "flex", alignItems: "center", minHeight: 52, px: 1, mx: { sm: -1 }, borderRadius: "12px", color: "text.primary", textDecoration: "none", "&:hover": { bgcolor: "action.hover" } } } as const;
 
 /** What the week comes to: run, and under it what was planned. */
 function WeekSum({ done, planned, locale, t }: { done: number; planned: number; locale: Locale; t: TrainingWords }) {
@@ -179,149 +147,28 @@ function WeekSum({ done, planned, locale, t }: { done: number; planned: number; 
   );
 }
 
-/** How many of a day's things a cell shows before it counts the rest. */
-const SHOWN = 2;
-
 function DayCell({ day, entries, chosen, today, locale, t }: { day: CalendarDay; entries: readonly DayEntry[]; chosen: boolean; today: string; locale: Locale; t: TrainingWords }) {
   const isToday = day.key === today;
   const name = isToday ? t("today", { day: dayName(day.key, locale, "inline") }) : dayName(day.key, locale);
-  const said = entries.map((entry) => [entry.title, ...(entry.metres > 0 ? [distanceWords(entry.metres, locale)] : []), t(entry.kind === "race" ? "kind.race" : `state.${entry.state}`)].join(", "));
+  const said = entries.map((entry) => [entry.title, ...(entry.metres > 0 ? [distanceWords(entry.metres, locale)] : []), t(entry.kind === "race" ? "kind.race" : `state.${entry.state}`), t(`by.${putBy(entry)}`)].join(", "));
   return (
     <td>
       <Link href={dayHref(day.key, today, locale)} prefetch={false} scroll={false} aria-label={`${name}: ${said.length > 0 ? said.join("; ") : t("calendar.free")}`} aria-current={chosen ? "true" : undefined} data-today={isToday || undefined} data-out={!day.inMonth || undefined}>
         <span data-day="">{day.day}</span>
-        {entries.slice(0, SHOWN).map((entry) => (
-          <Pill key={entry.id} entry={entry} locale={locale} />
-        ))}
-        {entries.length > SHOWN && <span data-more="">+{entries.length - SHOWN}</span>}
+        <DayPills things={entries.map((entry) => ({ ...entry, byWatch: entry.run !== null, by: putBy(entry) }))} locale={locale} />
       </Link>
     </td>
   );
 }
 
-const figure = (metres: number, locale: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: metres >= 100_000 ? 0 : 1 }).format(metres / 1000);
-
-/** One thing on a day: the kilometres on a phone — its glyph when it has none, and for a race its cup, which says more — and its name over them from `sm`. */
-function Pill({ entry, locale }: { entry: DayEntry; locale: string }) {
-  const km = entry.metres > 0 ? figure(entry.metres, locale) : null;
-  const race = entry.kind === "race";
-  return (
-    <Box component="span" data-state={race ? "race" : entry.state} sx={PILL_SX}>
-      <Box component="span" sx={{ display: { xs: "none", sm: "block" }, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis" }}>
-        {entry.title}
-      </Box>
-      <Box component="span" sx={{ display: "flex", alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }, gap: 0.375 }}>
-        {(km === null || race) && (
-          <Box component="span" sx={{ display: "flex", "& > svg": { fontSize: { xs: race ? 16 : 12, sm: 12 } } }}>
-            <KindGlyph kind={entry.kind} size={12} />
-          </Box>
-        )}
-        {km && (
-          <Box component="span" sx={race ? { display: { xs: "none", sm: "inline" } } : undefined}>
-            {km}
-            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
-              {" km"}
-            </Box>
-          </Box>
-        )}
-        {entry.run && <WatchIcon aria-hidden="true" sx={{ display: { xs: "none", sm: "block" }, fontSize: 12, ml: "auto" }} />}
-      </Box>
-    </Box>
-  );
-}
-
-/** What the looks mean, for whoever sees them the first time. */
-function Legend({ watch, t }: { watch: boolean; t: TrainingWords }) {
-  const sample = (state: EntryState | "race") => <Box component="span" data-state={state} sx={{ ...PILL_SX, display: "inline-block", width: 18, height: 10, minHeight: 0, m: 0, p: 0 }} />;
-  return (
-    <Box component="ul" role="list" aria-label={t("calendar.legend")} sx={{ listStyle: "none", m: 0, mt: 1, p: 0, px: { xs: 1, sm: 0 }, display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.5, "& > li": { display: "inline-flex", alignItems: "center", gap: 0.75, fontSize: "0.75rem", color: "text.secondary" } }}>
-      <li>
-        {sample("done")} {t("state.done")}
-      </li>
-      <li>
-        {sample("ahead")} {t("state.ahead")}
-      </li>
-      <li>
-        {sample("race")} {t("kind.race")}
-      </li>
-      {watch && (
-        <Box component="li" sx={WIDE_ONLY_FLEX}>
-          <WatchIcon aria-hidden="true" sx={{ fontSize: 14 }} /> {t("calendar.byWatch")}
-        </Box>
-      )}
-    </Box>
-  );
-}
-
 const WIDE_ONLY = { display: { xs: "none", sm: "table-cell" } } as const;
-const WIDE_ONLY_FLEX = { display: { xs: "none !important", sm: "inline-flex !important" } } as const;
 
 const TODAY_SX = { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 44, minHeight: 44, px: 1, borderRadius: 5, color: "primary.main", fontWeight: 600, fontSize: "0.875rem", textDecoration: "none", "&:hover": { bgcolor: "action.hover" } } as const;
 
-/** A full pill is run; a faint one is ahead; a dashed one is a day gone by with nothing said of it; a struck one was skipped. */
-const PILL_SX = {
-  position: "relative",
-  display: "flex",
-  flexDirection: { xs: "row", sm: "column" },
-  alignItems: { xs: "center", sm: "flex-start" },
-  justifyContent: "center",
-  gap: { xs: 0.25, sm: 0 },
-  minHeight: 20,
-  boxSizing: "border-box",
-  px: { xs: 0.25, sm: 0.75 },
-  py: { xs: 0, sm: 0.375 },
-  borderRadius: { xs: 2.5, sm: 1.5 },
-  border: 1,
-  borderColor: "transparent",
-  fontSize: { xs: "0.75rem", sm: "0.6875rem" },
-  fontWeight: { xs: 700, sm: 500 },
-  lineHeight: 1.3,
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  maxWidth: "100%",
-  textAlign: "left",
-  "& > span": { maxWidth: "100%", width: { sm: "100%" } },
-  "&[data-state=done]": { bgcolor: "primary.main", color: "primary.contrastText" },
-  "&[data-state=partly]": { bgcolor: "primary.main", color: "primary.contrastText", opacity: 0.75 },
-  "&[data-state=ahead]": { bgcolor: TINT.blue, borderColor: TINT.blueEdge, color: "text.primary" },
-  "&[data-state=open]": { borderColor: "text.disabled", borderStyle: "dashed", color: "text.secondary" },
-  "&[data-state=skipped]": { borderColor: "divider", color: "text.secondary", textDecoration: "line-through" },
-  "&[data-state=race]": { bgcolor: "secondary.main", color: "secondary.contrastText" },
-} as const;
-
+/** The month's own beside the shared look: the week's sum at the end of its row, and another month's day told by its number, what stands on it being as real as the rest. */
 const TABLE_SX = {
-  width: "100%",
-  tableLayout: "fixed",
-  borderCollapse: "separate",
-  borderSpacing: 0,
-  "& th": { fontSize: "0.75rem", fontWeight: 600, color: "text.secondary", py: 0.75, textTransform: { sm: "capitalize" } },
-  "& td": { p: 0, height: { xs: 60, sm: 92 }, verticalAlign: "top" },
-  // The chosen week is one soft band, end to end.
-  "& td:first-of-type": { borderRadius: "14px 0 0 14px" },
-  "& td:last-of-type": { borderRadius: "0 14px 14px 0" },
+  ...calendarSx({ xs: 60, sm: 92 }),
   "@media (max-width:599.95px)": { "& td:nth-last-of-type(2)": { borderRadius: "0 14px 14px 0" } },
-  "& a": {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: { xs: "stretch" },
-    gap: "2px",
-    height: "100%",
-    minHeight: { xs: 60, sm: 92 },
-    boxSizing: "border-box",
-    p: { xs: "2px", sm: "4px" },
-    borderRadius: "14px",
-    border: "2px solid transparent",
-    color: "text.primary",
-    textDecoration: "none",
-    WebkitTapHighlightColor: "transparent",
-  },
-  "& a:hover": { bgcolor: "action.hover" },
-  "& a[aria-current]": { borderColor: "primary.main", bgcolor: "background.paper" },
-  "& a:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 1 },
-  // Another month's day is told by its number: what stands on it is as real as the rest.
   "& a[data-out] > [data-day]": { opacity: 0.5 },
   "& td[data-sum]": { verticalAlign: "middle", pr: 1 },
-  "& [data-day]": { alignSelf: "center", display: "grid", placeItems: "center", width: 26, height: 26, borderRadius: "50%", fontSize: "0.875rem", fontVariantNumeric: "tabular-nums" },
-  "& a[data-today] [data-day]": { bgcolor: "primary.main", color: "primary.contrastText", fontWeight: 700 },
-  "& [data-more]": { alignSelf: "center", fontSize: "0.6875rem", color: "text.secondary", lineHeight: 1.1 },
 } as const;

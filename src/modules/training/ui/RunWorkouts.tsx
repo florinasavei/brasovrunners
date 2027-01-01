@@ -7,7 +7,7 @@ import type { RunWorkout } from "../repository";
 import type { TrainingWords } from "../workout-words";
 import WorkoutCard from "./WorkoutCard";
 
-/** What the coach put on a club run (§1162), at the foot of its card in «Alergări»: the same card as in a plan, with the way to the plan it comes from. */
+/** What the coach put on a club run (§1162), at the foot of its card in «Alergări de grup»: the same card as in a plan, with the way to the plan it comes from. */
 export default function RunWorkouts({ workouts, locale, t }: { workouts: readonly RunWorkout[]; locale: Locale; t: TrainingWords }) {
   return (
     <Box sx={{ display: "grid", gap: 1, my: 1 }} data-testid="run-workouts">

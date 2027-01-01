@@ -68,7 +68,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 const { answerAsMemberAction } = await import("@/app/[locale]/members-area/runs/actions");
-const { default: RunsPage } = await import("@/app/[locale]/members-area/page"); // the runs are the zone's own page since §715 was amended (lane 73)
+const { default: RunsPage } = await import("@/app/[locale]/members-area/runs/page");
 
 const DAY = 86_400_000;
 let db: TestDatabase;
@@ -169,7 +169,7 @@ const answers = () => db.select().from(eventRsvps);
 const press = (eventId: string, extra: Record<string, string> = {}) => formOf({ uiLocale: "ro", eventId, ...extra });
 
 /**
- * §831 (BR-REQ-060-01, BR-REQ-039-01; amends §812 and §796) — the member mark on the zone's door of «Vin!». An answer an account gives from «Alergări» is
+ * §831 (BR-REQ-060-01, BR-REQ-039-01; amends §812 and §796) — the member mark on the zone's door of «Vin!». An answer an account gives from «Alergări de grup» is
  * marked `ACCOUNT` **by the server, from the account's role**: every role the club's accounts have is at least a member (the owner, 2026-10-19: «organizatorii
  * și administratorii sunt peste membri»), and nothing the form posts — a tick, a kind, a role — can make it «declared» or take the mark away. The row says
  * «Membru» as a fact, with no box. Real database (PGlite), the real session, the real service; the other doors are `member-mark.test.ts`.

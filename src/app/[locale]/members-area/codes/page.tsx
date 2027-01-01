@@ -38,14 +38,13 @@ async function codesOrAway(now: Date, account: { role: Parameters<typeof canHold
 }
 
 /**
- * The members' zone (§524) and its second tab, «Coduri de reducere» (§715, §552): the partners' codes
- * for the members alone (§517), at `/members-area/codes` — until the zone opened on the runs it was the zone's own address. The runs
- * are the zone's own page (`page.tsx`), the shop is `shop/page.tsx`; the frame, the door (`openZone`) and the sign-out are `zone.tsx`.
+ * The members' zone (§524), tab «Coduri de reducere» (§715, §552): the partners' codes for the members alone (§517), at
+ * `/members-area/codes`; the frame, the door (`openZone`) and the sign-out are `zone.tsx`.
  *
  * The door is asserted here, on this page, as on every tab (`openZone`, BR-REQ-060-01): a hidden tab
  * is not a lock. The account, never the staff session: a member (`MEMBER`) and every colleague open
  * it (`canOpenMembersZone`). Signed out, the visitor is sent to the sign-in in the members' words
- * (`?to=members`), which lands on the zone's own address, `/members-area` («Alergări»), a tab away from here; where this deployment has no sign-in at all, the answer is
+ * (`?to=members`), which lands on the zone's own address, `/members-area`, a tab away from here; where this deployment has no sign-in at all, the answer is
  * 404, the backoffice's rule. The page is `force-dynamic`, `noindex`, listed in `private-paths.ts`
  * (a `no-store`, `noindex` header) and `robots.txt`; a member who types `/admin` is redirected
  * by the backoffice's layout to that same zone address.

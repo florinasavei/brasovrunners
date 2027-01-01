@@ -113,7 +113,7 @@ function Linked({ found, watch, unlink, locale, t }: { found: Extract<StravaRuns
 const SEEN_GLYPH = { everyone: PublicIcon, followers_only: GroupIcon, only_me: LockIcon } as const;
 
 function RunRow({ run, there, locale, t }: { run: StravaRun; there: WatchRunRow | undefined } & Words) {
-  const facts = [ranWords({ metres: run.metres, seconds: run.seconds, effort: null }, locale, t), run.device].filter(Boolean).join(" · ");
+  const facts = [ranWords(run, locale), run.device].filter(Boolean).join(" · ");
   const SeenGlyph = run.seenBy && SEEN_GLYPH[run.seenBy];
   return (
     <Box component="li" sx={{ display: "flex", gap: 1, py: 0.75, "&:not(:first-of-type)": { borderTop: 1, borderColor: "divider" } }} data-testid="strava-run">

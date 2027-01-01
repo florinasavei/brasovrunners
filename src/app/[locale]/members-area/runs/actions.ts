@@ -14,7 +14,7 @@ import { isDomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
 
 /**
- * The members' zone's one tap on «Alergări» (§822): «Vin!» and «Nu mai vin» on a run that takes answers.
+ * The members' zone's one tap on «Alergări de grup» (§822): «Vin!» and «Nu mai vin» on a run that takes answers.
  *
  * **Who answers is read here, from the session, and nowhere else** (BR-REQ-060-01): the form carries the event, the page's language
  * and the person's tick «Vreau să apar cu numele» — never an address, never a name, never a role. The door is the zone's own
@@ -23,7 +23,7 @@ import { isUuid } from "@/shared/ids";
  * the service's (`answerRsvp`, `withdrawRsvp`) as `source: "account"` — verified, so counted at once and no email — and the service
  * asserts `rsvpOffered` again, so a stale page cannot answer for a run that has since started or stopped taking answers (§812).
  *
- * Each press ends in a redirect back to the zone with one language-neutral code (`?vin=`, `zone-outcome.ts`) and the row's own anchor,
+ * Each press ends in a redirect back to the tab with one language-neutral code (`?vin=`, `zone-outcome.ts`) and the row's own anchor,
  * as the shop's verbs do (§683): it works with JavaScript off, the page is read again live, and nothing typed travels in the address.
  */
 
@@ -37,11 +37,11 @@ function text(form: FormData, name: string): string {
 }
 
 /**
- * The zone again, with what happened said once. At the pressed row — unless the press was refused (`isRefusedZoneOutcome`: the run no longer
- * takes answers, the name tick had no name, no answer was found): the page lands on the sentence itself. With no outcome (nothing was taken back) the zone is simply shown again.
+ * The tab again, with what happened said once. At the pressed row — unless the press was refused (`isRefusedZoneOutcome`: the run no longer
+ * takes answers, the name tick had no name, no answer was found): the page lands on the sentence itself. With no outcome (nothing was taken back) the tab is simply shown again.
  */
 function back(locale: Locale, outcome: ZoneRsvpOutcome | null, eventId: string): never {
-  const path = getPathname({ locale, href: outcome ? { pathname: "/members-area", query: { vin: outcome } } : "/members-area" });
+  const path = getPathname({ locale, href: outcome ? { pathname: "/members-area/runs", query: { vin: outcome } } : "/members-area/runs" });
   const anchor = outcome !== null && isRefusedZoneOutcome(outcome) ? `#${ZONE_RSVP_OUTCOME_ANCHOR}` : isUuid(eventId) ? `#${zoneRsvpAnchor(eventId)}` : "";
   redirect(`${path}${anchor}`);
 }

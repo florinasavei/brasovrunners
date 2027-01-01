@@ -50,7 +50,11 @@ test.describe("§552 events and codes for the members alone", () => {
     await expect(page).toHaveURL(/\/ro\/zona-membri$/, { timeout: 30_000 });
     await hydrated(page);
 
-    // The zone opens on «Alergări» (§715 amended): the members' events are on the landing, the codes a tab away at their own address.
+    // The members' events are on «Alergări de grup» (§1190), the codes a tab away at their own address.
+    const runs = page.getByTestId("members-tabs").getByRole("link", { name: "Alergări de grup", exact: true });
+    await runs.click();
+    await expect(page).toHaveURL(/\/ro\/zona-membri\/alergari$/);
+    await hydrated(page);
     await expect(page.getByTestId("members-events")).toBeVisible();
     await expect(page.getByTestId("member-code")).toHaveCount(0);
     await page.getByTestId("members-tabs").getByRole("link", { name: /^Coduri/ }).click();
@@ -65,8 +69,8 @@ test.describe("§552 events and codes for the members alone", () => {
     const box = await copy.boundingBox();
     expect(Math.round((box?.height ?? 0) * 10) / 10).toBeGreaterThanOrEqual(44);
 
-    await page.getByTestId("members-tabs").getByRole("link", { name: "Alergări" }).click();
-    await expect(page).toHaveURL(/\/ro\/zona-membri$/);
+    await runs.click();
+    await expect(page).toHaveURL(/\/ro\/zona-membri\/alergari$/);
     await hydrated(page);
     const events = page.getByTestId("members-events");
     await expect(events.getByRole("heading", { name: "Evenimente pentru membri" })).toBeVisible();

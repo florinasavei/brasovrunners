@@ -20,7 +20,7 @@ import { CLUB_SHORT_NAME } from "@/theme/brand";
 
 /**
  * «Vin!» in the members' zone (§822; the owner, 2026-10-18: «I want the flow to be super easy, also later to integrate with the member
- * zone») — one row under a run in «Alergări» that takes answers: «N vin», and for the signed-in account one press, «Vin!», or, once it
+ * zone») — one row under a run in «Alergări de grup» that takes answers: «N vin», and for the signed-in account one press, «Vin!», or, once it
  * has answered, «Tu vii ✓» with «Nu mai vin». No form to fill: the account is the address and the name.
  *
  * A Server Component with plain props (the page decides whether the run is offered — `readPublicComing`, the one gate — and reads
