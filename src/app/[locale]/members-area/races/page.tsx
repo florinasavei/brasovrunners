@@ -6,27 +6,29 @@ import SortIcon from "@mui/icons-material/Sort";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
-import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { notFound, unstable_rethrow } from "next/navigation";
 import type { ReactNode } from "react";
 import { getDb } from "@/db/client";
-import { capitalizeFirst, CLUB_TIME_ZONE, formatCalendarDay } from "@/i18n/dates";
+import { CLUB_TIME_ZONE, formatCalendarDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { dayKey } from "@/modules/events/domain/calendar";
+import { currentMonth, dayKey, parseMonth } from "@/modules/events/domain/calendar";
 import { listUpcomingEvents } from "@/modules/events/repository";
 import GlyphChip from "@/modules/events/ui/GlyphChip";
 import { clubRacesOf } from "@/modules/member-races/club-races";
+import { commonRaces } from "@/modules/member-races/domain/common";
 import { inOrder, RACE_ORDERS, type RaceOrder, readRaceOrder } from "@/modules/member-races/domain/order";
-import { groupRaces } from "@/modules/member-races/domain/races";
 import { RACE_OUTCOME_ANCHOR, readRaceOutcome } from "@/modules/member-races/outcome";
 import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { listOwnRaces, listShownRaces, type OwnRace, type RaceResult } from "@/modules/member-races/repository";
+import CommonMonth from "@/modules/member-races/ui/CommonMonth";
+import CommonRaces from "@/modules/member-races/ui/CommonRaces";
 import RaceForm, { type RaceStart } from "@/modules/member-races/ui/RaceForm";
 import RaceGoal, { wantedFacts } from "@/modules/member-races/ui/RaceGoal";
+import { RaceName } from "@/modules/member-races/ui/RaceLine";
 import { GoalTick, RaceTick, type Readers } from "@/modules/member-races/ui/RaceSeen";
 import { goalWords, kilometreWords, metreWords, paceOf, type RaceWords, resultClock } from "@/modules/member-races/words";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
@@ -44,6 +46,7 @@ import { FOLD_GLYPH_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
 import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
+import { HEADER_CLEARANCE_PX } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openZone } from "../zone";
 import { deleteRaceAction } from "./actions";
@@ -51,8 +54,9 @@ import { deleteRaceAction } from "./actions";
 /**
  * `past`: a race already run, asked for from the runner's own page (§1176) — the form open, «Cum a fost» too. `sort` and the four after it are
  * «Curse alergate»'s (§NNN): with a `sort` its fold stands open, which is why every choice there carries one.
+ * `view=all` is the common calendar, `month` the one on it, and `new` the empty form, asked for from there (§NNN).
  */
-type Query = Partial<Record<"race" | "edit" | "like" | "event" | "past" | "sort" | "year" | "kind" | "distance" | "best", string | string[]>>;
+type Query = Partial<Record<"race" | "view" | "month" | "new" | "edit" | "like" | "event" | "past" | "sort" | "year" | "kind" | "distance" | "best", string | string[]>>;
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Query> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
@@ -83,8 +87,9 @@ async function racesOrAway(personId: string, locale: Locale, today: string, now:
 }
 
 /**
- * «Curse» in the members' zone (§1162): the member's own races and goals, the club's races to pick from, and «Cine mai merge»
- * — the races other people here ticked to show, each once, by month. Drawn only while the privacy notice in force describes
+ * «Curse» in the members' zone (§1162), looked at two ways since §NNN (the owner: «un bucket de competiții definit la comun, cumva trebuie să
+ * vedem cine la ce curse merge»): «Cursele mele», the member's own, and «Calendar comun», the club's races and the ones members ticked
+ * «Publică», each once, with who goes. Drawn only while the privacy notice in force describes
  * them (`parts.races`, BR-REQ-053-01).
  */
 export default async function RacesPage({ params, searchParams }: Props) {
@@ -94,7 +99,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
   const now = new Date();
   const today = dayKey(now, CLUB_TIME_ZONE);
   const query = await searchParams;
-  const [format, t, tProfile, tZone, parts, found] = await Promise.all([getFormatter({ locale }), getTranslations("Races"), getTranslations("RunnerProfile"), getTranslations("Members"), frameParts(account, locale, now), racesOrAway(account.id, locale, today, now, query?.edit)]);
+  const [t, tTraining, tProfile, tZone, parts, found] = await Promise.all([getTranslations("Races"), getTranslations("Training"), getTranslations("RunnerProfile"), getTranslations("Members"), frameParts(account, locale, now), racesOrAway(account.id, locale, today, now, query?.edit)]);
   if (!parts.races) notFound();
   const outcome = readRaceOutcome(query?.race);
   const frame = (children: ReactNode) => (
@@ -129,11 +134,53 @@ export default async function RacesPage({ params, searchParams }: Props) {
   // Of somebody else's race only what it is, never their goal or their ticks.
   const start: RaceStart | null = editing ?? (picked ? { ...picked, link: null } : liked ? { name: liked.name, raceOn: liked.raceOn, place: liked.place, metres: liked.metres, link: liked.link } : null);
   const ran = editing ? editing.raceOn < today : query?.past === "1" && start === null;
-  const asked = start !== null || ran;
-  const ownKeys = new Set(groupRaces(own).map((group) => group.key));
-  const freeClub = club.filter((race) => !ownKeys.has(race.id));
-  const groups = groupRaces(shown);
-  const months = [...new Set(groups.map((group) => group.race.raceOn.slice(0, 7)))];
+  const asked = start !== null || ran || query?.new === "1";
+  const common = commonRaces({ shown, club, own, reader: account.id });
+  const commonAt = (month?: string) => getPathname({ locale, href: { pathname: "/members-area/races", query: { view: "all", ...(month ? { month } : {}) } } });
+  const view = query?.view === "all" && !asked ? "all" : "mine";
+  const views = (
+    <Box role="group" aria-label={t("views.label")} sx={{ display: "flex", flexWrap: "wrap", columnGap: 0.75, mb: 1 }} data-testid="race-views">
+      <ChipLink href={getPathname({ locale, href: "/members-area/races" })} label={`${t("views.mine")} · ${ahead.length}`} glyph="person" active={view === "mine"} current={view === "mine" ? "page" : undefined} keepScroll />
+      <ChipLink href={commonAt()} label={`${t("views.all")} · ${common.length}`} glyph="view:month" active={view === "all"} current={view === "all" ? "page" : undefined} keepScroll />
+    </Box>
+  );
+  if (view === "all") {
+    const nearest = common[0]?.raceOn;
+    const month = query?.month ? parseMonth(query.month, now, CLUB_TIME_ZONE) : nearest ? { year: Number(nearest.slice(0, 4)), month: Number(nearest.slice(5, 7)) } : currentMonth(now, CLUB_TIME_ZONE);
+    return frame(
+      <>
+        {views}
+        <Box component="section" aria-labelledby="common-calendar" sx={SECTION_SX}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 2, rowGap: 1, mb: 1.5 }}>
+            <Box sx={{ flex: "1 1 260px", minWidth: 0 }}>
+              <Typography id="common-calendar" variant="h2" sx={{ fontSize: "1.25rem", mb: 0.25 }}>
+                {t("views.all")}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {t("common.intro")}
+              </Typography>
+            </Box>
+            <ButtonLink href={{ pathname: "/members-area/races", query: { new: "1" } }} variant="contained" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
+              <AddIcon aria-hidden="true" sx={glyphSx("medium")} />
+              {t("add")}
+            </ButtonLink>
+          </Box>
+          <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" }, alignItems: "start" }}>
+            <Box sx={{ minWidth: 0, position: { md: "sticky" }, top: { md: HEADER_CLEARANCE_PX.sm + 8 } }}>
+              <CommonMonth month={month} today={today} races={common} hrefOf={commonAt} locale={locale} t={t} tTraining={tTraining} />
+            </Box>
+            {common.length === 0 ? (
+              <Typography color="text.secondary" data-testid="common-empty">
+                {t("common.empty")}
+              </Typography>
+            ) : (
+              <CommonRaces races={common} profiles={described} locale={locale} t={t} />
+            )}
+          </Box>
+        </Box>
+      </>,
+    );
+  }
   const formAt = (query: Record<string, string>): FormHref => ({ pathname: "/members-area/races", query });
   // Whoever their page is open to; one they have not made, keep to themselves, or that was stopped, is open to nobody.
   const readers = described && profile && profile.stoppedAt === null ? profile.shownTo : "nobody";
@@ -159,6 +206,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
 
   return frame(
     <>
+      {views}
       {asked && <Box sx={{ mb: 2 }}>{formFold}</Box>}
       <Box component="section" aria-labelledby="my-races" sx={SECTION_SX}>
         <Typography id="my-races" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
@@ -216,70 +264,6 @@ export default async function RacesPage({ params, searchParams }: Props) {
         </Box>
       )}
 
-      {freeClub.length > 0 && (
-        <Box component="section" aria-labelledby="club-races" sx={SECTION_SX}>
-          <Typography id="club-races" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
-            {t("club")}
-          </Typography>
-          <Box component="ul" sx={LIST_SX}>
-            {freeClub.map((race) => (
-              <Card key={race.id} component="li" variant="outlined" sx={ROW_SX}>
-                <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
-                  <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>{race.name}</Typography>
-                  <Facts race={race} locale={locale} />
-                </Box>
-                <GoToo href={formAt({ event: race.id })} race={race.name} t={t} />
-              </Card>
-            ))}
-          </Box>
-        </Box>
-      )}
-
-      <Box component="section" aria-labelledby="who-goes" sx={SECTION_SX} data-testid="races-who-goes">
-        <Typography id="who-goes" variant="h2" sx={{ fontSize: "1.25rem", mb: 0.5 }}>
-          {t("whoGoes")}
-        </Typography>
-        {groups.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            {t("whoGoesEmpty")}
-          </Typography>
-        ) : (
-          months.map((month) => (
-            <Box key={month} sx={{ mt: 1.5 }}>
-              <Typography variant="h3" sx={{ fontSize: "1rem", fontWeight: 700, mb: 0.75 }}>
-                {capitalizeFirst(format.dateTime(new Date(`${month}-01T12:00:00Z`), { timeZone: "UTC", month: "long", year: "numeric" }), locale)}
-              </Typography>
-              <Box component="ul" sx={LIST_SX}>
-                {groups
-                  .filter((group) => group.race.raceOn.startsWith(month))
-                  .map(({ key, race, people }) => (
-                    <Card key={key} component="li" variant="outlined" sx={ROW_SX} data-testid="race-group">
-                      <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
-                        <RaceName race={race} locale={locale} />
-                        <Facts race={race} locale={locale} />
-                        <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, mt: 0.5 }}>
-                          {people.map((one) => (
-                            <Typography key={one.id} component="li" variant="body2" sx={{ overflowWrap: "anywhere" }}>
-                              {described && one.profile ? (
-                                <MuiLink href={getPathname({ locale, href: { pathname: "/runners/[address]", params: { address: one.profile } } })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
-                                  {one.personName}
-                                </MuiLink>
-                              ) : (
-                                one.personName
-                              )}
-                              {[...(one.metres && one.metres !== race.metres ? [kilometreWords(one.metres, locale)] : []), goalWords(one, t)].filter(Boolean).map((fact) => ` · ${fact}`)}
-                            </Typography>
-                          ))}
-                        </Box>
-                      </Box>
-                      {!ownKeys.has(key) && !race.cancelled && <GoToo href={formAt({ like: race.id })} race={race.name} t={t} />}
-                    </Card>
-                  ))}
-              </Box>
-            </Box>
-          ))
-        )}
-      </Box>
     </>,
   );
 }
@@ -291,22 +275,6 @@ function Facts({ race, locale }: { race: RaceFacts; locale: Locale }) {
   return (
     <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
       {[formatCalendarDay(race.raceOn, { locale }), ...(race.place ? [race.place] : []), ...(race.metres ? [kilometreWords(race.metres, locale)] : [])].join(" · ")}
-    </Typography>
-  );
-}
-
-/** The race's name: a link to the event's page, or to the address a member gave — opened beside the page, trusted with nothing. */
-function RaceName({ race, locale }: { race: Pick<OwnRace, "name" | "slug" | "link">; locale: Locale }) {
-  const href = race.slug ? getPathname({ locale, href: { pathname: "/events/[slug]", params: { slug: race.slug } } }) : race.link;
-  return (
-    <Typography sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>
-      {href ? (
-        <MuiLink href={href} color="inherit" sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }} {...(race.slug ? {} : { target: "_blank", rel: "noopener noreferrer nofollow ugc" })}>
-          {race.name}
-        </MuiLink>
-      ) : (
-        race.name
-      )}
     </Typography>
   );
 }
@@ -359,14 +327,5 @@ function OwnRaceCard({ race, ahead = false, readers, editHref, locale, t }: { ra
         {t("change")}
       </ButtonLink>
     </Card>
-  );
-}
-
-function GoToo({ href, race, t }: { href: FormHref; race: string; t: RaceWords }) {
-  return (
-    <ButtonLink href={href} variant="outlined" aria-label={t("goTooNamed", { race })} sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
-      <AddIcon aria-hidden="true" sx={glyphSx("medium")} />
-      {t("goToo")}
-    </ButtonLink>
   );
 }

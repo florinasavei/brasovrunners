@@ -227,7 +227,6 @@ test.describe("§524 the members' zone", () => {
     await expect(page.getByTestId("race-outcome")).toHaveText(/Am salvat cursa/);
     const card = page.getByTestId("own-race").filter({ hasText: race });
     await expect(card).toContainText("O vezi doar tu");
-    await expect(page.getByTestId("races-who-goes")).not.toContainText(race);
     // «Publică» on the race itself (§1188): the press is the save, the page stays where it is, and the tick is there after a reload.
     await hydrated(page);
     const shown = card.getByTestId("race-public").getByRole("checkbox");
@@ -235,11 +234,18 @@ test.describe("§524 the members' zone", () => {
     await shown.scrollIntoViewIfNeeded();
     const scrolled = await page.evaluate(() => window.scrollY);
     await shown.check();
-    await expect(page.getByTestId("races-who-goes")).toContainText(race);
     // By whom their page is open to just then: the runner's page has a spec of its own, on the same member.
     await expect(card).toContainText(/O văd ceilalți membri|O vede oricine/);
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrolled)).toBeLessThanOrEqual(1);
-    await page.reload();
+    // «Calendar comun» holds it then (§NNN): its month steps to the race's own, whose day leads to its card.
+    await page.getByTestId("race-views").getByRole("link", { name: /^Calendar comun/ }).click();
+    const common = page.getByTestId("common-race").filter({ hasText: race });
+    await expect(common).toContainText("Mergi și tu");
+    await page.goto(`/ro/zona-membri/curse?view=all&month=${raceDay.slice(0, 7)}`);
+    await page.getByTestId("common-month").getByRole("link", { name: new RegExp(race) }).click();
+    await expect(common).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    await page.goto("/ro/zona-membri/curse");
     await hydrated(page);
     await expect(shown).toBeChecked();
     // With no signal it goes back to what is saved, and says why.
@@ -251,7 +257,12 @@ test.describe("§524 the members' zone", () => {
     await page.unroute("**/curse**", noSignalThere);
     await shown.uncheck();
     await expect(card).toContainText("O vezi doar tu");
-    await expect(page.getByTestId("races-who-goes")).not.toContainText(race);
+    await expect(card.getByTestId("race-public")).not.toHaveAttribute("aria-busy", "true");
+    await page.goto("/ro/zona-membri/curse?view=all");
+    await expect(page.locator("#main")).not.toContainText(race);
+    // «Azi» steps back to this month, whose number for today is read on its blue.
+    await page.getByTestId("common-month").getByRole("link", { name: "Azi", exact: true }).click();
+    await expect(page.getByTestId("common-month").locator("[data-today] > [data-day]")).toHaveCSS("color", /^rgb\(25\d, 25\d, 2\d\d\)$/);
     // Its day in the month has its cup, whole in a seventh of the phone (§1185), and it stands under the month too (§1188).
     await page.goto(`/ro/zona-membri/antrenamente?day=${raceDay}`);
     const onItsDay = chosen.locator('[data-state="race"]');

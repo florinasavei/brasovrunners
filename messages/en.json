@@ -17689,9 +17689,6 @@
     "changing": "Change: {race}",
     "joining": "I'm going too: {race}",
     "past": "Races I have run ({count})",
-    "club": "The club's races",
-    "whoGoes": "Who else is going",
-    "whoGoesEmpty": "Nobody yet. Tick “Public” on a race of yours and it appears here.",
     "goToo": "I'm going too",
     "goTooNamed": "I'm going too, to {race}",
     "change": "Change",
@@ -17741,7 +17738,7 @@
       "pictureTooMany": "You have too many unsaved pictures. Save the races you put them on.",
       "pictureHelp": "Add only pictures you have the right to show.",
       "shownAny": "Public",
-      "shownAnyHelp": "While it is ahead, members see it, with your name. It is on your profile too, before and after, seen by whoever you choose. With no tick, only you see it.",
+      "shownAnyHelp": "While it is ahead, it is in the “Shared calendar”, with your name, for members. It is on your profile too, before and after, seen by whoever you choose. With no tick, only you see it.",
       "unsent": "Could not send: there seems to be no signal. What you wrote is still here; press again.",
       "partRace": "The race",
       "partRaceHelp": "Only the name and the day are required.",
@@ -17807,6 +17804,23 @@
       "membersOnPage": "The other members see it, on your profile.",
       "anyone": "Anyone can see it, on your profile.",
       "closed": "Only you see it for now: your profile is not open to others."
+    },
+    "views": {
+      "label": "Which races are shown",
+      "mine": "My races",
+      "all": "Shared calendar"
+    },
+    "common": {
+      "intro": "The club's races and those members ticked “Public”. Only members see them.",
+      "empty": "No races yet. Add one and tick “Public”: it appears here for every member.",
+      "count": "{count, plural, one {# race} other {# races}}",
+      "noneInMonth": "No races this month",
+      "you": "You are going too",
+      "rest": "The others",
+      "club": "The club's race",
+      "nobody": "Nobody has said they are going yet.",
+      "unseen": "The others do not see that you are going: you have not ticked “Public”.",
+      "goes": "Who is going to {race}"
     }
   },
   "RunnerProfile": {

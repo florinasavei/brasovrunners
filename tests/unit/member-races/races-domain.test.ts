@@ -35,10 +35,10 @@ describe("the members' races (§1162)", () => {
   });
 
   it("offers the club's coming races alone, soonest first, on the event's own day", () => {
-    const event = (id: string, over: object) => ({ id, type: "RACE", eventStatus: "SCHEDULED", title: id, startsAt: new Date("2027-04-10T22:30:00Z"), timezone: "Europe/Bucharest", locationName: null, distanceMeters: 0, ...over });
+    const event = (id: string, over: object) => ({ id, type: "RACE", eventStatus: "SCHEDULED", title: id, startsAt: new Date("2027-04-10T22:30:00Z"), timezone: "Europe/Bucharest", locationName: null, distanceMeters: 0, slug: `${id}-page`, ...over });
     expect(clubRacesOf([event("late", { startsAt: new Date("2027-09-01T07:00:00Z") }), event("night", {}), event("run", { type: "GROUP_RUN" }), event("off", { eventStatus: "CANCELLED" })])).toEqual([
-      { id: "night", name: "night", raceOn: "2027-04-11", place: null, metres: null },
-      { id: "late", name: "late", raceOn: "2027-09-01", place: null, metres: null },
+      { id: "night", name: "night", raceOn: "2027-04-11", place: null, metres: null, slug: "night-page" },
+      { id: "late", name: "late", raceOn: "2027-09-01", place: null, metres: null, slug: "late-page" },
     ]);
   });
 

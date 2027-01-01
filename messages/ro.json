@@ -17689,9 +17689,6 @@
     "changing": "Schimbă: {race}",
     "joining": "Merg și eu: {race}",
     "past": "Curse alergate ({count})",
-    "club": "Cursele clubului",
-    "whoGoes": "Cine mai merge",
-    "whoGoesEmpty": "Încă nimeni. Bifează „Publică” la o cursă de-a ta și apare aici.",
     "goToo": "Merg și eu",
     "goTooNamed": "Merg și eu la {race}",
     "change": "Schimbă",
@@ -17741,7 +17738,7 @@
       "pictureTooMany": "Ai prea multe poze nesalvate. Salvează cursele la care le-ai pus.",
       "pictureHelp": "Pune doar poze pe care ai dreptul să le arăți.",
       "shownAny": "Publică",
-      "shownAnyHelp": "Cât e în față, o văd membrii, cu numele tău. Apare și pe profilul tău, înainte și după, iar acela îl vede cine alegi tu. Fără bifă, o vezi doar tu.",
+      "shownAnyHelp": "Cât e în față, apare în „Calendar comun”, cu numele tău, pentru membri. Apare și pe profilul tău, înainte și după, iar acela îl vede cine alegi tu. Fără bifă, o vezi doar tu.",
       "unsent": "Nu am putut trimite: pare că nu ai semnal. Ce ai scris a rămas aici; apasă din nou.",
       "partRace": "Cursa",
       "partRaceHelp": "Obligatorii sunt doar numele și ziua.",
@@ -17807,6 +17804,23 @@
       "membersOnPage": "O văd ceilalți membri, pe profilul tău.",
       "anyone": "O vede oricine, pe profilul tău.",
       "closed": "Deocamdată o vezi doar tu: profilul tău nu e deschis altora."
+    },
+    "views": {
+      "label": "Ce curse se văd",
+      "mine": "Cursele mele",
+      "all": "Calendar comun"
+    },
+    "common": {
+      "intro": "Cursele clubului și cele la care membrii au bifat „Publică”. Le văd doar membrii.",
+      "empty": "Încă nicio cursă. Adaugă una și bifează „Publică”: apare aici pentru toți membrii.",
+      "count": "{count, plural, one {# cursă} few {# curse} other {# de curse}}",
+      "noneInMonth": "Nicio cursă luna asta",
+      "you": "Mergi și tu",
+      "rest": "Celelalte",
+      "club": "Cursa clubului",
+      "nobody": "Încă n-a spus nimeni că merge.",
+      "unseen": "Ceilalți nu văd că mergi: n-ai bifat „Publică”.",
+      "goes": "Cine merge la {race}"
     }
   },
   "RunnerProfile": {

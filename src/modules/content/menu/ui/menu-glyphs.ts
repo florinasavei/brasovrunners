@@ -1,6 +1,6 @@
 import ArticleIcon from "@mui/icons-material/Article";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import EventIcon from "@mui/icons-material/Event";
+import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import GroupsIcon from "@mui/icons-material/Groups";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
@@ -17,7 +17,7 @@ import type { MenuSectionKey } from "../order";
  * backoffice's table: every visitor's header reads this.
  */
 const GLYPHS: Record<MenuSectionKey, ComponentType<SvgIconProps>> = {
-  events: EventIcon,
+  events: DirectionsRunIcon,
   calendar: CalendarMonthIcon,
   contact: MailOutlineIcon,
   gallery: PhotoLibraryIcon,

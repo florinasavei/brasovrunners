@@ -3,14 +3,13 @@ import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { getPathname } from "@/i18n/navigation";
-import { capitalizeFirst, formatCalendarDay, intlLocale } from "@/i18n/dates";
+import { formatCalendarDay } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
 import { type CalendarDay, monthGrid, monthParam, shiftMonth, type YearMonth } from "@/modules/events/domain/calendar";
-import CalendarStepLink from "@/modules/events/ui/CalendarStepLink";
 import CalendarSwipe from "@/modules/events/ui/CalendarSwipe";
 import { daysBetween } from "@/modules/training/domain/week";
 import type { DayRace } from "@/modules/training/ui/OnTheDay";
-import { calendarSx, DayLegend, DayPills, RaceLink, WeekdayHeads } from "@/modules/training/ui/CalendarParts";
+import { calendarSx, DayLegend, DayPills, MonthHead, RaceLink, WeekdayHeads } from "@/modules/training/ui/CalendarParts";
 import { dayName } from "@/modules/training/ui/WeekNav";
 import { distanceWords, doneOfPlanned, howFarOff, type TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
@@ -33,35 +32,16 @@ function besides(month: YearMonth, by: number, today: string): string {
  */
 export default function MyCalendar({ month, chosen, today, entries, wanted, watch, locale, t }: { month: YearMonth; chosen: string; today: string; entries: readonly DayEntry[]; wanted: readonly DayRace[]; watch: readonly WatchRunRow[]; locale: Locale; t: TrainingWords }) {
   const weeks = monthGrid(month);
-  const title = capitalizeFirst(new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(Date.UTC(month.year, month.month - 1, 1, 12))), locale);
   const byDay = Map.groupBy(entries, (entry) => entry.day);
   const sums = entries.flatMap(({ sum }) => (sum ? [sum] : []));
   const measured = watch.map(({ day, metres }) => ({ day, metres: metres ?? 0 }));
   const inMonth = sumOfDays(weeks.flat().filter((day) => day.inMonth).map((day) => day.key), sums, measured);
   const [before, after] = [dayHref(besides(month, -1, today), today, locale), dayHref(besides(month, 1, today), today, locale)];
   return (
-    <Card component="section" aria-labelledby="my-calendar" variant="outlined" sx={{ ...softCard, p: { xs: 1, sm: 2 } }} data-testid="my-calendar">
-      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, pl: { xs: 1, sm: 0 }, mb: { xs: 0.5, sm: 1 } }}>
-        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography id="my-calendar" variant="h2" sx={{ fontSize: { xs: "1.25rem", sm: "1.5rem" }, fontWeight: 700, lineHeight: 1.2 }}>
-            {title}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" data-testid="my-month-total">
-            {doneOfPlanned(inMonth.done, inMonth.planned, locale, t) ?? t("calendar.nothing")}
-          </Typography>
-        </Box>
-        <Box component="nav" aria-label={t("calendar.steps")} sx={{ display: "flex", alignItems: "center" }}>
-          <CalendarStepLink href={before} label={t("calendar.before")} direction="previous" />
-          <Box component="span" sx={{ "& > a": TODAY_SX }}>
-            <Link href={dayHref(today, today, locale)} prefetch={false} scroll={false}>
-              {t("calendar.today")}
-            </Link>
-          </Box>
-          <CalendarStepLink href={after} label={t("calendar.after")} direction="next" />
-        </Box>
-      </Box>
+    <Card component="section" aria-labelledby="my-month" variant="outlined" sx={{ ...softCard, p: { xs: 1, sm: 2 } }} data-testid="my-calendar">
+      <MonthHead id="my-month" month={month} under={doneOfPlanned(inMonth.done, inMonth.planned, locale, t) ?? t("calendar.nothing")} before={before} after={after} today={dayHref(today, today, locale)} locale={locale} t={t} />
       <CalendarSwipe previousHref={before} nextHref={after}>
-        <Box component="table" aria-labelledby="my-calendar" sx={TABLE_SX}>
+        <Box component="table" aria-labelledby="my-month" sx={TABLE_SX}>
           <thead>
             <tr>
               <WeekdayHeads locale={locale} />
@@ -162,8 +142,6 @@ function DayCell({ day, entries, chosen, today, locale, t }: { day: CalendarDay;
 }
 
 const WIDE_ONLY = { display: { xs: "none", sm: "table-cell" } } as const;
-
-const TODAY_SX = { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 44, minHeight: 44, px: 1, borderRadius: 5, color: "primary.main", fontWeight: 600, fontSize: "0.875rem", textDecoration: "none", "&:hover": { bgcolor: "action.hover" } } as const;
 
 /** The month's own beside the shared look: the week's sum at the end of its row, and another month's day told by its number, what stands on it being as real as the rest. */
 const TABLE_SX = {

@@ -26,6 +26,7 @@ vi.mock("next/navigation", async (original) => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
+  useRouter: () => ({ push() {} }),
 }));
 vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
 vi.mock("@/db/client", () => ({ getDb: () => state.db }));
@@ -214,7 +215,7 @@ describe("the members' races (§1162)", () => {
     const card = drawn.slice(drawn.indexOf('data-testid="own-race"'), drawn.indexOf('data-testid="races-profile"'));
     for (const said of ["Distanță", "21,6 km", "Elevație", "43 m", "Ritm dorit", "4:44/km", "Timp dorit", "1:42:23", "1:40:00 la semimaraton", "semimaraton, pe echipe", "Timpi de trecere", "Sosire, 21,6 km"]) expect(card, said).toContain(said);
     // The others read the goal as its runner said it.
-    expect(drawn).toContain("Ana Exemplu · Obiectiv: 1:40:00 la semimaraton · 4:44/km");
+    expect(await page({ view: "all" })).toContain("Obiectiv: 1:40:00 la semimaraton · 4:44/km");
     // Its form gives it back the same way, with the pace beside it; how it went waits in a fold.
     const form = await page({ edit: id });
     expect(form).toMatch(/name="goalTime"[^>]*value="1"|value="1"[^>]*name="goalTime"/);
@@ -339,7 +340,7 @@ describe("the members' races (§1162)", () => {
     await addRace(db, dan, typed(), own);
   });
 
-  it("the page: my races, the club's to pick, and «Cine mai merge» with one card for a race two people wrote", async () => {
+  it("the page: my races on their own, and on «Calendar comun» the club's and the shown ones, one card for a race two people wrote (§NNN)", async () => {
     await approve(true);
     await clubRace();
     const mine = await addRace(db, ana, typed({ goalTime: "1:55", shown: true }), own);
@@ -349,12 +350,34 @@ describe("the members' races (§1162)", () => {
     const drawn = await page();
     expect(drawn).toContain("/ro/zona-membri/curse");
     expect(drawn.match(/data-testid="own-race"/g)).toHaveLength(1);
-    expect(drawn.match(/data-testid="race-group"/g)).toHaveLength(2);
-    expect(drawn).toContain("Crosul clubului");
-    expect(drawn).toContain("Dan Exemplu · Obiectiv: s-o termin");
-    expect(drawn).not.toContain("Ana Exemplu · ");
-    expect(drawn).not.toContain("Trail Secret");
-    expect(drawn).not.toContain("4:00");
+    expect(drawn).not.toContain('data-testid="common-race"');
+    expect(drawn).toContain("Cursele mele · 1");
+    expect(drawn).toContain("Calendar comun · 3");
+
+    const all = await page({ view: "all" });
+    expect(all).not.toContain('data-testid="own-race"');
+    const cards = all.split('data-testid="common-race"').slice(1);
+    // Written in the same instant, either of the two names may be the first's.
+    expect(cards.map((card) => [/>Crosul clubului</, />cursa\s+exemplu</i, />Trail Exemplu</].findIndex((name) => name.test(card)))).toEqual([0, 1, 2]);
+    // The club's: nobody yet, and picked as the event it is.
+    expect(cards[0]).toContain("Încă n-a spus nimeni că merge.");
+    expect(cards[0]).toContain("/ro/zona-membri/curse?event=");
+    // Mine and his: both names, his goal alone, for mine has no tick, and the link only he gave.
+    for (const said of ["Mergi și tu", "Ana Exemplu", "Dan Exemplu", "Obiectiv: s-o termin", "https://example.test/cursa"]) expect(cards[1], said).toContain(said);
+    expect(cards[1]).not.toContain("1:55");
+    expect(cards[1]).not.toContain("Merg și eu");
+    expect(cards[2]).toContain(`/ro/zona-membri/curse?like=${other}`);
+    expect(all).not.toContain("Trail Secret");
+    expect(all).not.toContain("4:00");
+    // The month opens on the nearest race, whose day leads to its card.
+    const anchor = / id="(race-[^"]+)"/.exec(all)?.[1];
+    expect(all).toContain(`href="#${anchor}"`);
+    expect(all).toMatch(/data-state="(race|others)"/);
+    // «Adaugă o cursă» from there opens the empty form, its ticks empty.
+    expect(all).toContain("/ro/zona-membri/curse?new=1");
+    const fresh = await page({ new: "1", view: "all" });
+    expect(fresh.split('data-testid="race-form"')[1].split("</form>")[0].match(/<input[^>]*type="checkbox"[^>]*checked/g)).toBeNull();
+    expect(fresh).toMatch(/<details[^>]* open=""/);
 
     // «Merg și eu» fills in what the race is and nothing of what the other person said of it.
     const like = await page({ like: other });
