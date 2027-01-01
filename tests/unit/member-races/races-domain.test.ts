@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clubRacesOf } from "@/modules/member-races/club-races";
-import { groupRaces, parseGoalTime, sameNameKey } from "@/modules/member-races/domain/races";
+import { groupRaces, parseGoalTime, runOfRace, sameNameKey } from "@/modules/member-races/domain/races";
 import { raceFieldsSchema } from "@/modules/member-races/fields";
 import { readRaceOutcome } from "@/modules/member-races/outcome";
 
@@ -32,6 +32,15 @@ describe("the members' races (§1162)", () => {
     expect(raceFieldsSchema.parse({ ...typed, link: "https://example.test/cursa" }).link).toBe("https://example.test/cursa");
     for (const wrong of [{ name: " " }, { raceOn: "2027-02-30" }, { km: "mult" }, { goalTime: "repede" }, { link: "http://example.test" }, { link: "javascript:alert(1)" }, { link: "https://ana:parola@example.test" }])
       expect(raceFieldsSchema.safeParse({ ...typed, ...wrong }).success, JSON.stringify(wrong)).toBe(false);
+  });
+
+  it("of the day's runs, the race is the one nearest its length, or the longest where no length is written (§NNN)", () => {
+    const run = (id: string, day: string, metres: number | null) => ({ id, day, metres });
+    const runs = [run("warm-up", "2026-10-04", 2100), run("unmeasured", "2026-10-04", null), run("race", "2026-10-04", 10_080), run("home", "2026-10-04", 12_500), run("eve", "2026-10-03", 10_000)];
+    expect(runOfRace(runs, { raceOn: "2026-10-04", metres: 10_000 })?.id).toBe("race");
+    expect(runOfRace(runs, { raceOn: "2026-10-04", metres: null })?.id).toBe("home");
+    expect(runOfRace([runs[1]], { raceOn: "2026-10-04", metres: 10_000 })?.id).toBe("unmeasured");
+    expect(runOfRace(runs, { raceOn: "2026-10-05", metres: 10_000 })).toBeNull();
   });
 
   it("offers the club's coming races alone, soonest first, on the event's own day", () => {

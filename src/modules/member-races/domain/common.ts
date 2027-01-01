@@ -47,5 +47,15 @@ export function commonRaces<T extends Written>({ shown, club, own, reader }: { s
 
 const lengthsOf = (all: readonly (number | null)[]) => [...new Set(all.filter((metres) => metres !== null))].sort((one, other) => one - other);
 
-/** Where a race stands on the page: what a day of its calendar leads to. */
-export const raceAnchor = ({ id }: { id: string }) => `race-${id}`;
+/** Where a race stands on the page, one's own and one of the others': what a day of the month leads to. The same race may stand in both lists. */
+export const ownAnchor = ({ id }: { id: string }) => `race-${id}`;
+export const commonAnchor = ({ id }: { id: string }) => `common-${id}`;
+
+/** A race on the month of «Curse» (§NNN): `at`, where its line stands. */
+export type OnMonth = { id: string; at: string; name: string; raceOn: string; lengths: readonly number[]; mine: boolean };
+
+/** Every race its reader wrote, run or ahead, and the others' beside them: theirs first on a day of both, for a day leads to its first. */
+export const onMonth = (own: readonly { id: string; name: string; raceOn: string; metres: number | null }[], common: readonly (Omit<OnMonth, "at"> & object)[]): OnMonth[] => [
+  ...own.map(({ id, name, raceOn, metres }) => ({ id, at: ownAnchor({ id }), name, raceOn, lengths: lengthsOf([metres]), mine: true })),
+  ...common.filter(({ mine }) => !mine).map(({ id, name, raceOn, lengths }) => ({ id, at: commonAnchor({ id }), name, raceOn, lengths, mine: false })),
+];

@@ -290,7 +290,7 @@ export const GARMIN_LINK_MERGE_FIELD = "garminLink";
 export const RUNNER_PROFILE_MERGE_FIELD = "runnerProfile";
 
 /**
- * The privacy notice's marker for the races a member still means to run, on that page (§1183): «Curse dorite» of the page, quoted, in the
+ * The privacy notice's marker for the races a member still means to run, on that page (§1183): «Curse planificate» of the page (its name since §NNN), quoted, in the
  * paragraph of `{{runnerProfile}}`, which then says that a ticked race is there before it is run too, and its goal only with a tick of its
  * own. The same gate: the page draws none of them before the notice in force names both in every language (`describesWantedRaces`).
  */

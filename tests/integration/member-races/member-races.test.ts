@@ -212,22 +212,23 @@ describe("the members' races (§1162)", () => {
     const described = { ...own, profileDescribed: true };
     const id = await addRace(db, ana, typed({ name: "Semimaraton Exemplu", km: "21,6", elevation: "43", kind: "semimaraton, pe echipe", goalTime: "1:40:00", goalOver: "half", shown: true, goalShown: true }), described);
     const drawn = await page();
-    const card = drawn.slice(drawn.indexOf('data-testid="own-race"'), drawn.indexOf('data-testid="races-profile"'));
+    const card = drawn.slice(drawn.indexOf('data-testid="own-race"'), drawn.indexOf('data-testid="races-common"'));
     for (const said of ["Distanță", "21,6 km", "Elevație", "43 m", "Ritm dorit", "4:44/km", "Timp dorit", "1:42:23", "1:40:00 la semimaraton", "semimaraton, pe echipe", "Timpi de trecere", "Sosire, 21,6 km"]) expect(card, said).toContain(said);
     // The others read the goal as its runner said it.
-    expect(await page({ view: "all" })).toContain("Obiectiv: 1:40:00 la semimaraton · 4:44/km");
-    // Its form gives it back the same way, with the pace beside it; how it went waits in a fold.
+    expect(drawn.slice(drawn.indexOf('data-testid="races-common"'))).toContain("Obiectiv: 1:40:00 la semimaraton · 4:44/km");
+    // Its form gives it back the same way, with the pace beside it; how it went waits in its fold, and so does who sees it, which its line says.
     const form = await page({ edit: id });
     expect(form).toMatch(/name="goalTime"[^>]*value="1"|value="1"[^>]*name="goalTime"/);
     expect(form).toMatch(/<option value="half" selected/);
     expect(form).toMatch(/name="goalPace"[^>]*value="4:44"|value="4:44"[^>]*name="goalPace"/);
     expect(form).toContain("Adică 1:42:23 pe toată cursa (21,6 km), la 4:44/km.");
-    expect(form).toMatch(/<details[^>]*data-testid="race-result"/);
-    expect(form).toMatch(/<section[^>]*data-testid="race-wanted"/);
+    const open = (drawn: string) => ["race-more", "race-wanted", "race-result", "race-who-sees"].filter((part) => / open=""/.test(new RegExp(`<details[^>]*data-testid="${part}"[^>]*>`).exec(drawn)?.[0] ?? ""));
+    expect(open(form)).toEqual(["race-wanted"]);
+    expect(form).toMatch(/data-testid="race-who-sees"[\s\S]*?Cine o vede<span[^>]*>Publică</);
     // Of a race already run it is the other way round.
     const ran = await page({ past: "1" });
-    expect(ran).toMatch(/<section[^>]*data-testid="race-result"/);
-    expect(ran).toMatch(/<details[^>]*data-testid="race-wanted"/);
+    expect(open(ran)).toEqual(["race-result"]);
+    expect(ran).toMatch(/data-testid="race-who-sees"[\s\S]*?Cine o vede<span[^>]*>doar tu</);
   });
 
   it("the races already run are narrowed and put in order, each choice a link that keeps the others and leaves the list open (§1191)", async () => {
@@ -240,35 +241,117 @@ describe("the members' races (§1162)", () => {
     const fold = async (query: object = {}) => {
       const drawn = (await page(query)).split('data-testid="races-past"');
       const [, tag] = /<details([^>]*)$/.exec(drawn[0]) ?? [];
-      const held = drawn[1].split("</details>")[0];
+      const held = drawn[1].split('data-testid="races-common"')[0];
       const links = [...held.matchAll(/<a[^>]*href="([^"]*)"[^>]*>/g)].map((match) => match[1].replaceAll("&amp;", "&"));
-      return { open: / open=""/.test(`${tag}${held.slice(0, held.indexOf(">"))}`), held, links, names: [...drawn[1].matchAll(/>((?:Cros|Munte|Semi|Parc) Exemplu)</g)].map((match) => match[1]) };
+      const years = [...held.matchAll(/<details([^>]*data-testid="races-year"[^>]*)>[\s\S]*?<h3[^>]*>([^<]*)<\/h3>/g)].map(([, attributes, year]) => [year, / open=""/.test(attributes)]);
+      return { open: / open=""/.test(`${tag}${held.slice(0, held.indexOf(">"))}`), held, links, years, names: [...held.matchAll(/>((?:Cros|Munte|Semi|Parc) Exemplu)</g)].map((match) => match[1]) };
     };
     // Three races are read at a glance: nothing to choose.
-    expect((await fold()).held).not.toMatch(/data-testid="races-(order|filters)"/);
+    expect((await fold()).held).not.toMatch(/data-testid="races-(sorting|order|filters)"/);
 
     await ran("Parc Exemplu", 10, { km: "", kind: "trail" });
     const all = await fold();
     expect(all.open).toBe(false);
     expect(all.names).toEqual(["Parc Exemplu", "Munte Exemplu", "Cros Exemplu", "Semi Exemplu"]);
-    for (const word of ["Cele mai noi", "Cele mai vechi", "Cele mai lungi", "Cele mai rapide", "Trail · 2", "Asfalt · 2", `${inDays(-800).slice(0, 4)} · 1`]) expect(all.held, word).toContain(word);
+    // A fold for each year, the latest open (§NNN); its closed line says what the year came to.
+    const year = (daysAgo: number) => inDays(-daysAgo).slice(0, 4);
+    const inYears = [...new Set([10, 30, 400, 800].map(year))];
+    expect(all.years).toEqual(inYears.map((one, index) => [one, index === 0]));
+    expect(all.held).toContain(`${year(10)}: `);
+    for (const word of ["Cele mai noi", "Cele mai vechi", "Cele mai lungi", "Cele mai rapide", "Trail · 2", "Asfalt · 2", `${year(800)} · 1`]) expect(all.held, word).toContain(word);
     expect(all.links).toContain("/ro/zona-membri/curse?sort=longest#past-races");
     expect(all.links).toContain("/ro/zona-membri/curse?sort=newest&kind=trail#past-races");
 
     const longest = await fold({ sort: "longest" });
-    expect(longest).toMatchObject({ open: true, names: ["Munte Exemplu", "Semi Exemplu", "Cros Exemplu", "Parc Exemplu"] });
+    // By its length or its speed a list has no years over it, so each race says its own.
+    expect(longest).toMatchObject({ open: true, years: [], names: ["Munte Exemplu", "Semi Exemplu", "Cros Exemplu", "Parc Exemplu"] });
+    expect(longest.held).toMatch(new RegExp(`<h3>Semi Exemplu</h3><small>${year(800)} · `));
     expect((await fold({ sort: "fastest" })).names).toEqual(["Semi Exemplu", "Cros Exemplu", "Munte Exemplu", "Parc Exemplu"]);
     // A choice keeps the order it was made under, and is taken back by its own chip or by the one for all.
     const road = await fold({ sort: "oldest", kind: "asfalt" });
     expect(road.names).toEqual(["Semi Exemplu", "Cros Exemplu"]);
     expect(road.links).toContain("/ro/zona-membri/curse?sort=oldest#past-races");
-    expect((await fold({ sort: "newest", year: inDays(-800).slice(0, 4) })).names).toEqual(["Semi Exemplu"]);
+    expect((await fold({ sort: "newest", year: year(800) })).names).toEqual(["Semi Exemplu"]);
+    // The month being looked at stays where it is.
+    expect((await fold({ sort: "oldest", month: "2027-04" })).links).toContain("/ro/zona-membri/curse?month=2027-04&sort=longest#past-races");
     // Nothing both trail and a best: said, with the way back.
     const none = await fold({ sort: "newest", kind: "trail", best: "1" });
     expect(none.names).toEqual([]);
     expect(none.held).toContain('role="status"');
     // An address that asks for what no race has asks for nothing.
     expect((await fold({ sort: "toString", kind: "înot", year: "1999" }))).toMatchObject({ open: false, names: all.names });
+  });
+
+  it("the next edition of a race is written from an earlier one: what the race is, never its day or how it went, and nothing is saved (§NNN)", async () => {
+    await approve(true);
+    const described = { ...own, profileDescribed: true };
+    const ran = (name: string, daysAgo: number, over: object = {}) => addRace(db, ana, typed({ name, raceOn: inDays(-daysAgo), km: "10", resultTime: "50:10", ...over }), described);
+    const last = await ran("Crosul Exemplu 2026", 80, { place: "Râșnov", elevation: "320", kind: "asfalt", link: "https://example.test/cros", resultTime: "48:30", personalBest: "PB la 10 km", stravaLink: "https://www.strava.com/activities/1", shown: true });
+    await ran("Crosul Exemplu 2025", 450);
+    const other = await ran("Tura Exemplu", 30, { resultTime: "" });
+    const dans = await addRace(db, dan, typed({ name: "Cursa lui Dan", raceOn: inDays(-20) }), described);
+    const chooser = (drawn: string) => /<form[^>]*data-testid="race-earlier"[\s\S]*?<\/form>/.exec(drawn)?.[0] ?? "";
+    const offered = (drawn: string) => [...chooser(drawn).matchAll(/<option value="([^"]*)"( selected="")?>([^<]*)</g)].map(([, value, chosen, words]) => [value, words, Boolean(chosen)]);
+    const box = (drawn: string, name: string) => new RegExp(`<input[^>]*name="${name}"[^>]*>`).exec(drawn.slice(drawn.indexOf("</form>")))?.[0].match(/ value="([^"]*)"/)?.[1] ?? "";
+    const year = (daysAgo: number) => inDays(-daysAgo).slice(0, 4);
+
+    // Each race once, whichever years it was run in; it asks for a page and changes nothing.
+    const fresh = await page({ new: "1" });
+    expect(offered(fresh)).toEqual([["", "Nu, e prima dată", true], [last, `Crosul Exemplu · ${year(80)}`, false], [other, `Tura Exemplu · ${year(30)}`, false]]);
+    expect(chooser(fresh)).toMatch(/^<form[^>]*method="get"|^<form[^>]*action="\/ro\/zona-membri\/curse"/);
+
+    const next = await page({ again: last });
+    expect(next).toContain("Ediție nouă: Crosul Exemplu");
+    expect(offered(next).filter(([, , chosen]) => chosen)).toEqual([[last, `Crosul Exemplu · ${year(80)}`, true]]);
+    expect(next).toMatch(/data-testid="race-last-time"[\s\S]*?, 48:30\. Scrie ziua ediției noi\./);
+    expect(["name", "raceOn", "km", "elevation", "place", "kind", "link"].map((name) => box(next, name))).toEqual(["Crosul Exemplu", "", "10", "320", "Râșnov", "asfalt", "https://example.test/cros"]);
+    expect(["personalBest", "stravaLink", "pace"].map((name) => box(next, name))).toEqual(["", "", ""]);
+    expect(await listOwnRaces(db, ana.id, "ro")).toHaveLength(3);
+    // One with no time says the day alone.
+    expect(await page({ again: other })).toMatch(/data-testid="race-last-time"[\s\S]*?Ultima dată: [^,:]*\. Scrie ziua/);
+    // Somebody else's race, or none at all, fills in nothing and the form stands open.
+    for (const again of [dans, "nu-e-o-cursa", ""]) {
+      const drawn = await page({ again });
+      expect(drawn).not.toMatch(/data-testid="race-last-time"|Ediție nouă|value="Cursa lui Dan"/);
+      expect(offered(drawn)).toHaveLength(3);
+    }
+
+    // A race being changed is asked too, and keeps its day and what was written of it; one known as an edition already is not.
+    const winter = await addRace(db, ana, typed({ name: "Gerul", raceOn: inDays(40), km: "", place: "București" }), own);
+    const changing = await page({ edit: winter, again: last });
+    expect(chooser(changing)).toContain(`name="edit" value="${winter}"`);
+    expect(["name", "raceOn", "km", "place"].map((name) => box(changing, name))).toEqual(["Crosul Exemplu", inDays(40).split("-").reverse().join("."), "10", "București"]);
+    expect(chooser(await page({ edit: winter }))).not.toBe("");
+    expect(chooser(await page({ edit: last }))).toBe("");
+    // A race of the club's is its event's.
+    const event = await clubRace();
+    expect(chooser(await page({ event: event.id }))).toBe("");
+  });
+
+  it("a race run in more years than one says by how much it went faster, on its card and under «Ediții» (§NNN)", async () => {
+    await approve(true);
+    const described = { ...own, profileDescribed: true };
+    const ran = (name: string, daysAgo: number, resultTime: string) => addRace(db, ana, typed({ name, raceOn: inDays(-daysAgo), km: "10", resultTime }), described);
+    await ran("Crosul Exemplu", 430, "50:10");
+    await ran("Tura Exemplu", 30, "1:10:00");
+    const editions = (drawn: string) => /<details[^>]*data-testid="races-editions"[\s\S]*?<\/details>/.exec(drawn)?.[0] ?? "";
+    expect(editions(await page())).toBe("");
+
+    await ran("Crosul Exemplu, ediția a 9-a", 60, "48:30");
+    const ahead = await addRace(db, ana, typed({ name: "Crosul Exemplu", raceOn: inDays(310), km: "10", goalTime: "0:47" }), own);
+    const drawn = await page();
+    const [before, last] = [inDays(-430).slice(0, 4), inDays(-60).slice(0, 4)];
+    const said = [...drawn.matchAll(/data-testid="race-before"[^>]*>([^<]*)</g)].map(([, words]) => words);
+    expect(said).toEqual([`În ${last}: 48:30. Obiectiv: cu 1:30 mai repede.`, `În ${before}: 50:10. Acum cu 1:40 mai repede.`]);
+    const fold = editions(drawn);
+    expect(fold).toMatch(/Ediții<span[^>]*>1</);
+    expect(fold.match(/data-testid="race-editions"/g)).toHaveLength(1);
+    expect([...fold.matchAll(/<th[^>]*scope="row"[^>]*><span[^>]*>(\d{4})</g)].map(([, year]) => year)).toEqual([inDays(310), inDays(-60), inDays(-430)].map((day) => day.slice(0, 4)));
+    for (const words of ["47:00", "4:42/km", "Timp dorit", "−1:30", `cu 1:30 mai repede decât în ${last}`, "48:30", "Cel mai bun timp aici", "−1:40", `cu 1:40 mai repede decât în ${before}`, "50:10", "5:01/km"]) expect(fold, words).toContain(words);
+    expect(fold).not.toContain("Tura Exemplu");
+    // A goal slower than the last time is a race run for its own sake: the last time alone is said.
+    await saveRace(db, ana, ahead, typed({ name: "Crosul Exemplu", raceOn: inDays(310), km: "10", goalTime: "0:55" }), own);
+    expect(await page()).toContain(`data-testid="race-before">În ${last}: 48:30<`);
   });
 
   it("nobody changes or deletes somebody else's race, and an account's deletion takes its own", async () => {
@@ -340,22 +423,23 @@ describe("the members' races (§1162)", () => {
     await addRace(db, dan, typed(), own);
   });
 
-  it("the page: my races on their own, and on «Calendar comun» the club's and the shown ones, one card for a race two people wrote (§1192)", async () => {
+  it("the page: the month of them all, my races in their part, and under «Cine unde merge» the club's and the shown ones, one line for a race two people wrote (§1192, §NNN)", async () => {
     await approve(true);
     await clubRace();
     const mine = await addRace(db, ana, typed({ goalTime: "1:55", shown: true }), own);
     await addRace(db, dan, typed({ name: "cursa  exemplu", goalFinish: true, shown: true, goalShown: true, link: "https://example.test/cursa" }), own);
     await addRace(db, dan, typed({ name: "Trail Secret", raceOn: inDays(90) }), own);
     const other = await addRace(db, dan, typed({ name: "Trail Exemplu", raceOn: inDays(90), shown: true, goalTime: "4:00" }), own);
-    const drawn = await page();
-    expect(drawn).toContain("/ro/zona-membri/curse");
-    expect(drawn.match(/data-testid="own-race"/g)).toHaveLength(1);
-    expect(drawn).not.toContain('data-testid="common-race"');
-    expect(drawn).toContain("Cursele mele · 1");
-    expect(drawn).toContain("Calendar comun · 3");
-
-    const all = await page({ view: "all" });
-    expect(all).not.toContain('data-testid="own-race"');
+    const all = await page();
+    expect(all).toContain("/ro/zona-membri/curse");
+    expect(all.match(/data-testid="own-race"/g)).toHaveLength(1);
+    // Each part says on its closed line how many it holds; only the races wanted stand open, and an address opens another.
+    const parts = (drawn: string) => ["races-wanted", "races-past", "races-editions", "races-common", "races-profile"].flatMap((part) => {
+      const [whole, count] = new RegExp(`<details[^>]*data-testid="${part}"[^>]*>[\\s\\S]*?<h2[^>]*>[^<]*(?:<span[^>]*>(\\d+)</span>)?`).exec(drawn) ?? [];
+      return whole ? [[part, count, / open=""/.test(whole.slice(0, whole.indexOf(">")))]] : [];
+    });
+    expect(parts(all).slice(0, 2)).toEqual([["races-wanted", "1", true], ["races-common", "3", false]]);
+    expect(parts(await page({ view: "all" }))[1]).toEqual(["races-common", "3", true]);
     const cards = all.split('data-testid="common-race"').slice(1);
     // Written in the same instant, either of the two names may be the first's.
     expect(cards.map((card) => [/>Crosul clubului</, />cursa\s+exemplu</i, />Trail Exemplu</].findIndex((name) => name.test(card)))).toEqual([0, 1, 2]);
@@ -369,15 +453,20 @@ describe("the members' races (§1162)", () => {
     expect(cards[2]).toContain(`/ro/zona-membri/curse?like=${other}`);
     expect(all).not.toContain("Trail Secret");
     expect(all).not.toContain("4:00");
-    // The month opens on the nearest race, whose day leads to its card.
-    const anchor = / id="(race-[^"]+)"/.exec(all)?.[1];
-    expect(all).toContain(`href="#${anchor}"`);
-    expect(all).toMatch(/data-state="(race|others)"/);
-    // «Adaugă o cursă» from there opens the empty form, its ticks empty.
-    expect(all).toContain("/ro/zona-membri/curse?new=1");
-    const fresh = await page({ new: "1", view: "all" });
+    // The month opens on the nearest race: the club's, an outline, whose day leads to its line there; on its own month mine is full, and leads to mine.
+    const days = (drawn: string) => [...drawn.slice(drawn.indexOf('data-testid="races-month"'), drawn.indexOf('id="add-race"')).matchAll(/<a href="#([^"]+)"[^>]*>[\s\S]*?<\/a>/g)].map(([cell, to]) => [to, /data-state="(race|others)"/.exec(cell)?.[1]]);
+    const clubs = / id="(common-[0-9a-f-]{36})"/.exec(all)?.[1];
+    expect(days(all)).toContainEqual([clubs, "others"]);
+    const mineOnMonth = await page({ month: inDays(60).slice(0, 7), sort: "oldest" });
+    expect(days(mineOnMonth)).toContainEqual([`race-${mine}`, "race"]);
+    expect(mineOnMonth).toContain(`id="race-${mine}"`);
+    // A month stepped keeps what else the address asks.
+    expect(mineOnMonth).toMatch(/href="\/ro\/zona-membri\/curse\?month=\d{4}-\d{2}&amp;sort=oldest"/);
+    // The form waits closed on the page, its ticks empty; asked for, it stands open and first.
+    const fresh = await page({ new: "1" });
     expect(fresh.split('data-testid="race-form"')[1].split("</form>")[0].match(/<input[^>]*type="checkbox"[^>]*checked/g)).toBeNull();
-    expect(fresh).toMatch(/<details[^>]* open=""/);
+    expect([all, fresh].map((drawn) => / open=""/.test(/<details[^>]*id="add-race"[^>]*>/.exec(drawn)?.[0] ?? ""))).toEqual([false, true]);
+    expect(fresh.indexOf('id="add-race"')).toBeLessThan(fresh.indexOf('data-testid="races-month"'));
 
     // «Merg și eu» fills in what the race is and nothing of what the other person said of it.
     const like = await page({ like: other });

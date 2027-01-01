@@ -77,7 +77,7 @@ export default function MyCalendar({ month, chosen, today, entries, wanted, watc
 const WANTED_SHOWN = 3;
 
 /**
- * «Curse dorite» under the month (§1188; the owner: «și să am cursele dorite în calendar»): the nearest first, each with its day and how far off it
+ * «Curse planificate» under the month (§1188; the owner: «și să am cursele dorite în calendar»): the nearest first, each with its day and how far off it
  * is, and each the way to that day — a race of April is in the calendar in January too.
  */
 function Wanted({ races, today, locale, t }: { races: readonly DayRace[]; today: string; locale: Locale; t: TrainingWords }) {

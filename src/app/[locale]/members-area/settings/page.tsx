@@ -151,7 +151,7 @@ export default async function MemberSettingsPage({ params, searchParams }: Props
                   </Typography>
                   {[
                     { title: tRaces("mine"), those: ahead },
-                    { title: tRaces("past", { count: ran.length }), those: ran, help: readers === "nobody" ? t("settings.racesClosed") : null },
+                    { title: tRaces("past"), those: ran, help: readers === "nobody" ? t("settings.racesClosed") : null },
                   ].map(({ title, those, help }) => those.length > 0 && (
                     <Box key={title} sx={{ mt: 1 }}>
                       <Typography variant="h4" sx={{ fontSize: "0.875rem", fontWeight: 700 }}>

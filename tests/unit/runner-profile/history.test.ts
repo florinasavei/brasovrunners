@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nameAddress, withoutDrawnLetters } from "@/modules/runner-profile/domain/address";
-import { bestsOf, lastTimeAt, paceOfBest, sumOfRaces } from "@/modules/runner-profile/domain/history";
+import { bestsOf, eachRaceOnce, isEditionOf, lastTimeAt, paceOfBest, seriesOf, sumOfRaces, withoutEdition } from "@/modules/runner-profile/domain/history";
 
 /** BR-REQ-038-01 (§1178) — a runner's page: what its races come to, which of them are bests, and the address that is a name. */
 const race = (name: string, metres: number | null, resultSeconds: number | null, personalBest: string | null = null, elevationMetres: number | null = null) => ({ name, metres, resultSeconds, personalBest, elevationMetres });
@@ -59,6 +59,47 @@ describe("a runner's history (§1178)", () => {
     expect(lastTimeAt(races, races[4])).toBeNull();
     // Twice in one year is one year.
     expect(lastTimeAt([at("Crosul Exemplu", "2026-12-19", 1300, 5000), at("Crosul Exemplu", "2026-11-14", 1400, 5000)], at("Crosul Exemplu", "2026-12-19", 1300, 5000))).toBeNull();
+  });
+
+  it("a race's name is the one it has every year: neither the year nor which edition it is (§NNN)", () => {
+    for (const typed of ["Semimaraton Exemplu", " Semimaraton  Exemplu 2026", "2026 – Semimaraton Exemplu", "Semimaraton Exemplu, ediția a 5-a", "Semimaraton Exemplu (ediţia a V-a, 2026)", "Semimaraton Exemplu - a 5-a ediție", "Semimaraton Exemplu: 5th edition", "Semimaraton Exemplu, edition 5"]) expect(withoutEdition(typed), typed).toBe("Semimaraton Exemplu");
+    // A length, a day, a cup's own number and a season are of the name; and so is a year, where it is all there is.
+    for (const typed of ["Exemplu 10 km", "Crosul 1 Decembrie", "Cupa Exemplu V", "Exemplu 2026x", "Ediția de iarnă", "2027"]) expect(withoutEdition(typed), typed).toBe(typed);
+    const on = (name: string, raceOn: string) => ({ name, raceOn });
+    expect(isEditionOf(on("Crosul Exemplu 2026", "2026-10-04"), on("crosul exemplu, ediția a 4-a", "2025-10-05"))).toBe(true);
+    expect([on("Crosul Exemplu", "2026-05-01"), on("Crosul de Iarnă", "2025-10-05")].map((other) => isEditionOf(on("Crosul Exemplu", "2026-10-04"), other))).toEqual([false, false]);
+  });
+
+  it("each race once, as it was the last time, for the next edition to be told from (§NNN)", () => {
+    const on = (id: string, name: string, raceOn: string) => ({ id, name, raceOn });
+    expect(eachRaceOnce([on("1", "Crosul Exemplu 2026", "2026-10-04"), on("2", "Șaua Exemplu", "2024-05-01"), on("3", "Crosul Exemplu 2025", "2025-10-05"), on("4", "Semi Exemplu, ediția a 2-a", "2025-03-30")], "ro")).toEqual([
+      { id: "1", name: "Crosul Exemplu", year: "2026" },
+      { id: "4", name: "Semi Exemplu", year: "2025" },
+      { id: "2", name: "Șaua Exemplu", year: "2024" },
+    ]);
+  });
+
+  it("a race of more years than one is a series: each edition against the last one with a time, and the best of them (§NNN)", () => {
+    const at = (name: string, raceOn: string, resultSeconds: number | null, { metres = 10_000, goalSeconds = null }: { metres?: number | null; goalSeconds?: number | null } = {}) => ({ ...race(name, metres, resultSeconds), raceOn, goalSeconds });
+    const read = (...races: ReturnType<typeof at>[]) => seriesOf(races, "2027-01-15").map(({ name, editions }) => [name, editions.map(({ race: { raceOn }, by, since, best }) => [raceOn.slice(0, 4), by, since, ...(best ? ["best"] : [])])]);
+    const cross = [at("Crosul Exemplu 2024", "2024-10-06", 3185), at("Crosul Exemplu", "2026-10-04", 2910), at("Crosul Exemplu, ediția a 9-a", "2025-10-05", null), at("Crosul Exemplu", "2023-10-01", 3000)];
+    // The year with no time is stepped over, a slower year says so, and the first has nothing before it.
+    expect(read(...cross)).toEqual([["Crosul Exemplu", [["2026", -275, "2024", "best"], ["2025", null, null], ["2024", 185, "2023"], ["2023", null, null]]]]);
+    // One still ahead is measured by what its runner wants of it, and is never the best; it goes before the ones that are only behind.
+    const ahead = at("Crosul Exemplu", "2027-10-03", null, { goalSeconds: 2820 });
+    const winter = [at("Gerul Exemplu", "2027-01-30", null), at("Gerul Exemplu", "2026-01-31", 6270, { metres: 21_600 })];
+    const spring = [at("Alergarea Exemplu", "2026-12-05", 1300), at("Alergarea Exemplu", "2025-12-06", 1300)];
+    const all = read(...spring, ...cross, ahead, ...winter);
+    expect(all.map(([name]) => name)).toEqual(["Gerul Exemplu", "Crosul Exemplu", "Alergarea Exemplu"]);
+    expect(all[1][1][0]).toEqual(["2027", -90, "2026"]);
+    expect(all[0][1]).toEqual([["2027", null, null], ["2026", null, null]]);
+    expect(all[2][1]).toEqual([["2026", 0, "2025", "best"], ["2025", null, null, "best"]]);
+    // Two lengths under one name are not set against each other, and no time is the best of both.
+    expect(read(at("Trail Exemplu", "2026-06-01", 9000, { metres: 30_000 }), at("Trail Exemplu", "2025-06-01", 4000, { metres: 12_000 }))).toEqual([["Trail Exemplu", [["2026", null, null], ["2025", null, null]]]]);
+    // One year, twice in one, or never a time: nothing to read beside another.
+    expect(read(at("O dată", "2026-06-01", 3000))).toEqual([]);
+    expect(read(at("De două ori", "2026-06-01", 3000), at("De două ori", "2026-09-01", 2900))).toEqual([]);
+    expect(read(at("Fără timp", "2026-06-01", null), at("Fără timp", "2027-06-01", null, { goalSeconds: 3000 }))).toEqual([]);
   });
 
   it("an address is the name; only one that ends in drawn letters is read as an old one", () => {

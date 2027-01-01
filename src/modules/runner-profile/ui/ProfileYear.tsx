@@ -1,14 +1,13 @@
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import type { Locale } from "@/i18n/routing";
 import { resultClock } from "@/modules/member-races/words";
-import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import type { ProfileRace } from "../repository";
 import { beforeWords, type ProfileWords, raceDate, raceFacts, racePage, sumWords } from "../words";
 import ProfileRaceCard, { Best } from "./ProfileRaceCard";
+import YearFold from "./YearFold";
 
 type Props = { year: string; races: readonly ProfileRace[]; all: readonly ProfileRace[]; open: boolean; first: boolean; list: boolean; editable: boolean; locale: Locale; t: ProfileWords };
 
@@ -16,18 +15,7 @@ type Props = { year: string; races: readonly ProfileRace[]; all: readonly Profil
 export default function ProfileYear({ year, races, all, open, first, list, editable, locale, t }: Props) {
   const named = { "aria-labelledby": `year-${year}` };
   return (
-    <Box component="details" open={open} sx={{ ...DISCLOSURE_SX, "&:not(:first-of-type)": { borderTop: 1, borderColor: "divider" } }} data-testid="profile-year">
-      <Box component="summary">
-        <CalendarMonthIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
-        <Box sx={{ minWidth: 0 }}>
-          <Typography id={`year-${year}`} component="h3" sx={{ fontSize: "1.375rem", fontWeight: 700, lineHeight: 1.3 }}>
-            {year}
-          </Typography>
-          <Typography component="p" sx={{ overflowWrap: "anywhere" }} data-testid="profile-year-sum">
-            {sumWords(races, locale, t).join(" · ")}
-          </Typography>
-        </Box>
-      </Box>
+    <YearFold year={year} line={sumWords(races, locale, t).join(" · ")} open={open} large data-testid="profile-year">
       {list ? (
         <Box component="ul" role="list" {...named} sx={{ listStyle: "none", m: 0, ml: 0.5, mb: 2, p: 0, pl: { xs: 1.5, sm: 2.5 }, borderLeft: 2, borderColor: "divider", maxWidth: 860 }}>
           {races.map((race) => (
@@ -41,7 +29,7 @@ export default function ProfileYear({ year, races, all, open, first, list, edita
           ))}
         </Box>
       )}
-    </Box>
+    </YearFold>
   );
 }
 

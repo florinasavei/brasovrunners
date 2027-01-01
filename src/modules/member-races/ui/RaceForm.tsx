@@ -1,6 +1,8 @@
 import SaveIcon from "@mui/icons-material/Save";
 import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import { saveRaceAction } from "@/app/[locale]/members-area/races/actions";
+import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/routing";
 import RunTimeBoxes from "@/modules/member-workouts/ui/RunTimeBoxes";
 import { STRAVA_LINK_MAX } from "@/modules/member-workouts/fields";
@@ -15,7 +17,7 @@ import SubmitButton from "@/shared/ui/SubmitButton";
 import { ROAD_DISTANCE_NAMES } from "../domain/goal";
 import { RACE_BEST_MAX, RACE_KIND_MAX, RACE_LINK_MAX, RACE_NAME_MAX, RACE_PLACE_MAX } from "../fields";
 import type { RaceResult } from "../repository";
-import type { RaceWords } from "../words";
+import { goalWords, metreWords, type RaceWords, resultClock } from "../words";
 import GoalBoxes from "./GoalBoxes";
 import RacePictureField from "./RacePictureField";
 
@@ -36,19 +38,16 @@ export type RaceStart = {
 export type RaceResultBoxes = { picture: { assetId: string; webUrl: string } | null };
 
 const PAIR_SX = { display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "1fr 1fr" } } as const;
-/** «Cursa»: whole rows on a phone, but for the two figures side by side; from a tablet up, six columns shared out. */
-const FACTS_SX = { display: "grid", gap: 2, gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(6, minmax(0, 1fr))" } } as const;
-const wide = (columns: number) => ({ gridColumn: { xs: "1 / -1", sm: `span ${columns}` } }) as const;
-const FIGURE = { gridColumn: { sm: "span 2" } } as const;
+const WHOLE_ROW = { gridColumn: "1 / -1" } as const;
 
 /**
  * A race's boxes (§1162), in named parts (§1180; the owner: «la cursă și km, și elevație, și pace dorit, și timp dorit… și secțiuni»): the
- * race, what its runner wants of it, how it went, who sees it. Before the race «Cum a fost» waits in a fold, after it «Ce vreau» does
- * (`ran`). No script is needed but for the picture: the browser asks for the shape of each box, the service decides, and a refusal gives
+ * race — its name, its day and its kilometres in sight (§NNN) —, what its runner wants of it, how it went, who sees it. Each part is a fold whose
+ * closed line says what it holds: open are «Ce vreau» before the race and «Cum a fost» after it (`ran`). No script is needed but for the picture: the browser asks for the shape of each box, the service decides, and a refusal gives
  * back what was typed. A race of the club's is the event's: no boxes for its name, day, place or length. Both ticks start empty (the
- * owner: «dacă vrea»).
+ * owner: «dacă vrea»). `told` is what their watch and Strava have of the race's day, read beside the boxes of «Cum a fost» (§NNN).
  */
-export default async function RaceForm({ start, raceId, eventId, metres, ran, result, locale, t }: { start: RaceStart | null; raceId?: string; eventId?: string | null; /** A club race's length, whose box is not asked. */ metres: number | null; ran: boolean; result: RaceResultBoxes | null; locale: Locale; t: RaceWords }) {
+export default async function RaceForm({ start, raceId, eventId, metres, ran, result, told, locale, t }: { start: RaceStart | null; raceId?: string; eventId?: string | null; /** A club race's length, whose box is not asked. */ metres: number | null; ran: boolean; result: RaceResultBoxes | null; told?: ReactNode; locale: Locale; t: RaceWords }) {
   const km = start?.metres ? new Intl.NumberFormat(locale, { maximumFractionDigits: 3, useGrouping: false }).format(start.metres / 1000) : "";
   const words = await refusalMessages({
     name: t("form.name"),
@@ -69,7 +68,7 @@ export default async function RaceForm({ start, raceId, eventId, metres, ran, re
   });
   const errors = { VALIDATION_ERROR: t("outcome.wrong"), CONFLICT: t("outcome.tooMany"), NOT_FOUND: t("outcome.gone"), FORBIDDEN: t("outcome.gone") };
   const goal = (
-    <Panel key="goal" {...(ran ? { collapsible: true } : { variant: "section" as const })} level={3} glyph="timing" title={t("form.partGoal")} intro={t("form.partGoalHelp")} data-testid="race-wanted">
+    <Panel key="goal" collapsible openWhen={{ primary: !ran }} level={3} glyph="timing" title={t("form.partGoal")} aside={start && goalWords({ goalFinish: start.goalFinish ?? false, goalSeconds: start.goalSeconds ?? null, metres: null }, t)} intro={t("form.partGoalHelp")} data-testid="race-wanted">
       <GoalBoxes
         seconds={start?.goalSeconds ?? null}
         metres={eventId ? metres : (start?.metres ?? null)}
@@ -95,7 +94,8 @@ export default async function RaceForm({ start, raceId, eventId, metres, ran, re
     </Panel>
   );
   const went = result && (
-    <Panel key="went" {...(ran ? { variant: "section" as const } : { collapsible: true })} level={3} glyph="raceDay" title={t("form.result")} intro={t("form.resultHelp")} data-testid="race-result">
+    <Panel key="went" collapsible openWhen={{ primary: ran }} level={3} glyph="raceDay" title={t("form.result")} aside={start?.resultSeconds && resultClock(start.resultSeconds)} intro={t("form.resultHelp")} data-testid="race-result">
+      {told}
       <Box sx={{ display: "grid", gap: 2 }}>
         <RunTimeBoxes name="resultTime" legend={t("form.resultTime")} words={{ hours: t("form.hours"), minutes: t("form.minutes"), seconds: t("form.seconds") }} total={start?.resultSeconds} />
         <Box sx={PAIR_SX}>
@@ -110,31 +110,36 @@ export default async function RaceForm({ start, raceId, eventId, metres, ran, re
       </Box>
     </Panel>
   );
+  const more = [start?.place, start?.elevationMetres && metreWords(start.elevationMetres, locale), start?.kind].filter(Boolean).join(" · ");
   return (
     <KeptForm action={saveRaceAction} messages={{ errors, fields: words.fields, fieldsIntro: words.fieldsIntro, fieldError: words.fieldError, unsent: t("form.unsent") }} data-testid="race-form">
-      <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 3, pt: 1 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 2, pt: 1 }}>
         <input type="hidden" name="uiLocale" value={locale} />
         {raceId && <input type="hidden" name="raceId" value={raceId} />}
         {eventId && <input type="hidden" name="eventId" value={eventId} />}
-        <Panel variant="section" level={3} glyph="finishLine" title={t("form.partRace")} intro={t(eventId ? "form.clubRace" : "form.partRaceHelp")}>
-          <Box sx={FACTS_SX}>
-            {!eventId && (
-              <>
-                <RecallField name="name" label={t("form.name")} required defaultValue={start?.name ?? ""} slotProps={{ htmlInput: { maxLength: RACE_NAME_MAX } }} sx={wide(4)} />
-                <Box sx={wide(2)}>
-                  <DayField name="raceOn" label={t("form.day")} defaultValue={start?.raceOn ?? ""} locale={locale} />
-                </Box>
-                <RecallField name="km" label={t("form.km")} defaultValue={km} slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7, pattern: "[0-9]{1,3}([.,][0-9]{1,3})?", title: t("form.kmHelp") } }} sx={FIGURE} />
-              </>
-            )}
-            {result && <RecallField name="elevation" label={t("form.elevation")} defaultValue={start?.elevationMetres ?? ""} slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 5, pattern: "[0-9]{1,5}" } }} sx={FIGURE} />}
-            {!eventId && <RecallField name="place" label={t("form.place")} defaultValue={start?.place ?? ""} slotProps={{ htmlInput: { maxLength: RACE_PLACE_MAX } }} sx={wide(2)} />}
-            {result && <RecallField name="kind" label={t("form.kind")} helperText={t("form.kindHelp")} defaultValue={start?.kind ?? ""} slotProps={{ htmlInput: { maxLength: RACE_KIND_MAX } }} sx={wide(eventId ? 4 : 3)} />}
-            {!eventId && <RecallField type="url" name="link" label={t("form.link")} placeholder="https://" defaultValue={start?.link ?? ""} slotProps={{ htmlInput: { maxLength: RACE_LINK_MAX, pattern: "https://.+", title: t("form.linkHelp") } }} sx={wide(result ? 3 : 6)} />}
+        {eventId ? (
+          <Typography variant="body2" color="text.secondary">
+            {t("form.clubRace")}
+          </Typography>
+        ) : (
+          <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" } }}>
+            <RecallField name="name" label={t("form.name")} required defaultValue={start?.name ?? ""} slotProps={{ htmlInput: { maxLength: RACE_NAME_MAX } }} sx={WHOLE_ROW} />
+            <DayField name="raceOn" label={t("form.day")} defaultValue={start?.raceOn ?? ""} locale={locale} />
+            <RecallField name="km" label={t("form.km")} defaultValue={km} slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7, pattern: "[0-9]{1,3}([.,][0-9]{1,3})?", title: t("form.kmHelp") } }} />
           </Box>
-        </Panel>
+        )}
+        {(!eventId || result) && (
+          <Panel collapsible level={3} glyph="place" title={t("form.partMore")} aside={more} data-testid="race-more">
+            <Box sx={PAIR_SX}>
+              {!eventId && <RecallField name="place" label={t("form.place")} defaultValue={start?.place ?? ""} slotProps={{ htmlInput: { maxLength: RACE_PLACE_MAX } }} />}
+              {result && <RecallField name="elevation" label={t("form.elevation")} defaultValue={start?.elevationMetres ?? ""} slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 5, pattern: "[0-9]{1,5}" } }} />}
+              {result && <RecallField name="kind" label={t("form.kind")} helperText={t("form.kindHelp")} defaultValue={start?.kind ?? ""} slotProps={{ htmlInput: { maxLength: RACE_KIND_MAX } }} />}
+              {!eventId && <RecallField type="url" name="link" label={t("form.link")} placeholder="https://" defaultValue={start?.link ?? ""} slotProps={{ htmlInput: { maxLength: RACE_LINK_MAX, pattern: "https://.+", title: t("form.linkHelp") } }} />}
+            </Box>
+          </Panel>
+        )}
         {ran ? [went, goal] : [goal, went]}
-        <Panel variant="section" level={3} glyph="preview" title={t("form.partSeen")} intro={t(result ? "form.shownAnyHelp" : "form.shownHelp")}>
+        <Panel collapsible level={3} glyph="preview" title={t("form.partSeen")} aside={start?.shown ? t("tick.public") : t("form.seenYou")} intro={t(result ? "form.shownAnyHelp" : "form.shownHelp")} data-testid="race-who-sees">
           <CheckboxField name="shown" defaultChecked={start?.shown ?? false}>
             {t(result ? "form.shownAny" : "form.shown")}
           </CheckboxField>

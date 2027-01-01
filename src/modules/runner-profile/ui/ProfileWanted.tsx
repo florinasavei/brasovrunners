@@ -10,15 +10,17 @@ import { goalWords, kilometreWords } from "@/modules/member-races/words";
 import { FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import FactTiles from "@/shared/ui/FactTiles";
 import { softCard } from "@/theme/surfaces";
-import { type ProfileWords, raceDate } from "../words";
+import type { ProfileRace } from "../repository";
+import { beforeWords, type ProfileWords, raceDate } from "../words";
 import { RacePageLink, RacePen } from "./RaceLinks";
 
 /**
- * «Curse dorite» (§1183; the owner, 2026-12-31: «și bagă ca și curse dorite…», «la cursă și km, și elevație, și pace dorit, și timp dorit»):
+ * «Curse planificate», the owner's name for them since §NNN (§1183; the owner, 2026-12-31: «și bagă ca și curse dorite…», «la cursă și km, și elevație, și pace dorit, și timp dorit»):
  * the ticked races still ahead, the nearest first, each in the same figures its runner reads in the zone (`wantedFacts`, §1180) — the time
- * and the pace only where they ticked those too, for the read gives none otherwise. Nothing, while no race is ahead.
+ * and the pace only where they ticked those too, for the read gives none otherwise. Under them the last year they were at it, among those they
+ * `ran` (§NNN). Nothing, while no race is ahead.
  */
-export default async function ProfileWanted({ races, editable, locale, t }: { races: readonly ShownMemberRace[]; editable: boolean; locale: Locale; t: ProfileWords }) {
+export default async function ProfileWanted({ races, ran, editable, locale, t }: { races: readonly ShownMemberRace[]; ran: readonly ProfileRace[]; editable: boolean; locale: Locale; t: ProfileWords }) {
   if (races.length === 0) return null;
   const tRaces = await getTranslations({ locale, namespace: "Races" });
   return (
@@ -30,6 +32,7 @@ export default async function ProfileWanted({ races, editable, locale, t }: { ra
       <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gap: 1.5, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" } }}>
         {races.map((race) => {
           const facts = wantedFacts(race, locale, tRaces);
+          const before = beforeWords(ran, race, t);
           return (
             <Card key={race.id} component="li" variant="outlined" sx={{ ...softCard, position: "relative", p: { xs: 1.5, sm: 2 } }} data-testid="profile-wanted-race">
               <Typography variant="h3" sx={{ fontSize: "1.0625rem", fontWeight: 700, lineHeight: 1.3, overflowWrap: "anywhere", pr: editable ? 5 : 0 }}>
@@ -48,6 +51,11 @@ export default async function ProfileWanted({ races, editable, locale, t }: { ra
                 <Box sx={{ mt: 1 }}>
                   <FactTiles facts={facts} />
                 </Box>
+              )}
+              {before && (
+                <Typography variant="body2" sx={{ mt: 1 }} data-testid="profile-wanted-before">
+                  {before}
+                </Typography>
               )}
               <RacePageLink race={race} locale={locale} t={t} />
               {editable && <RacePen race={race} t={t} />}

@@ -24,7 +24,7 @@ const GLYPH = { anyone: PublicIcon, members: GroupsIcon, nobody: LockIcon } as c
 
 /**
  * What a page's owner is told of it (§1176), on the page itself and on «Curse»: who sees it now, the link to send while somebody may
- * open it, and the choice in its fold. `onPage` is the page itself, which needs no button to itself.
+ * open it, and the choice in its fold. `onPage` is the page itself, which needs no button to itself; on «Curse» the fold it stands in says who sees it.
  */
 export default function ProfileState({ profile, onPage = false, locale, t }: { profile: MemberProfile; onPage?: boolean; locale: Locale; t: ProfileWords }) {
   const Glyph = GLYPH[profile.shownTo];
@@ -36,10 +36,12 @@ export default function ProfileState({ profile, onPage = false, locale, t }: { p
       {profile.stoppedReason !== null ? (
         <Alert severity="warning">{t("stopped", { reason: profile.stoppedReason })}</Alert>
       ) : (
-        <Typography sx={{ display: "flex", alignItems: "center", gap: 1, fontWeight: 600 }}>
-          <Glyph aria-hidden="true" sx={FOLD_GLYPH_SX} />
-          {t(`now.${profile.shownTo}`, { short: CLUB_SHORT_NAME })}
-        </Typography>
+        onPage && (
+          <Typography sx={{ display: "flex", alignItems: "center", gap: 1, fontWeight: 600 }}>
+            <Glyph aria-hidden="true" sx={FOLD_GLYPH_SX} />
+            {t(`now.${profile.shownTo}`, { short: CLUB_SHORT_NAME })}
+          </Typography>
+        )
       )}
       {sent && (
         <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>

@@ -22,7 +22,7 @@ export function racePage(race: Pick<ProfileRace, "slug" | "link">, locale: Local
 }
 
 /** What some races come to, each figure only where something was written: «18 curse», «326 km», «37 h 12 min», «10.847 m elevație». */
-export function sumWords(races: readonly ProfileRace[], locale: Locale, t: ProfileWords): string[] {
+export function sumWords(races: readonly Pick<ProfileRace, "metres" | "resultSeconds" | "elevationMetres">[], locale: Locale, t: ProfileWords): string[] {
   const { metres, seconds, elevationMetres } = sumOfRaces(races);
   return [
     t("count", { count: races.length }),
@@ -46,11 +46,16 @@ export function raceFacts(race: ProfileRace, locale: Locale, t: ProfileWords): s
   return [run, race.elevationMetres !== null ? t("elevationOf", { metres: metreWords(race.elevationMetres, locale) }) : ""].filter(Boolean);
 }
 
-/** «În 2026: 1:40:28. Acum cu 2:18 mai repede.» — or nothing, the first year at a race. */
-export function beforeWords(races: readonly ProfileRace[], race: ProfileRace, t: ProfileWords): string | null {
+type Ran = Pick<ProfileRace, "name" | "raceOn" | "metres" | "resultSeconds" | "personalBest">;
+
+/** «În 2026: 1:40:28. Acum cu 2:18 mai repede.», or of a race still ahead «Obiectiv: cu 2:18 mai repede.» (§NNN) — or nothing, the first year at a race. `races` come the latest first. */
+export function beforeWords(races: readonly Ran[], race: Pick<Ran, "name" | "raceOn" | "metres"> & { resultSeconds?: number | null; goalSeconds?: number | null }, t: ProfileWords): string | null {
   const before = lastTimeAt(races, race);
   if (!before || before.resultSeconds === null) return null;
-  const said = { year: before.raceOn.slice(0, 4), time: resultClock(before.resultSeconds) };
-  const by = (race.resultSeconds ?? before.resultSeconds) - before.resultSeconds;
-  return by === 0 ? t("before", said) : t(by < 0 ? "beforeFaster" : "beforeSlower", { ...said, by: resultClock(Math.abs(by)) });
+  const said = { year: yearOf(before), time: resultClock(before.resultSeconds) };
+  const ran = race.resultSeconds ?? null;
+  const by = (ran ?? race.goalSeconds ?? before.resultSeconds) - before.resultSeconds;
+  // A goal slower than the last time is a race run for its own sake: nobody is told so.
+  if (by === 0 || (ran === null && by > 0)) return t("before", said);
+  return t(ran === null ? "beforeWanted" : by < 0 ? "beforeFaster" : "beforeSlower", { ...said, by: resultClock(Math.abs(by)) });
 }

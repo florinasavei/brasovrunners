@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { RUN_TIME_LIMITS, RUN_TIME_ROW_SX, runTimeNames, runTimeParts } from "@/modules/member-workouts/run-time-boxes";
 import { formatPace, parsePace } from "@/modules/training/domain/workout";
 import { useRecall } from "@/shared/forms/recall";
+import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { atThatPace, goalAsSaid, goalFrom, metresTyped, ROAD_DISTANCE_NAMES, ROAD_DISTANCES, type RoadDistance } from "../domain/goal";
 import { kilometreWords, paceOf, resultClock } from "../words";
 
@@ -96,7 +97,7 @@ function Boxes({ seconds, metres, ofEvent, locale, words }: Parameters<typeof Go
             ))}
           </Box>
         </Box>
-        <TextField select name="goalOver" id={recall.idOf("goalOver")} label={words.over} size="small" value={typed.over} onChange={({ target }) => write({ over: target.value as Typed["over"] })} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}>
+        <TextField select name="goalOver" id={recall.idOf("goalOver")} label={words.over} size="small" value={typed.over} onChange={({ target }) => write({ over: target.value as Typed["over"] })} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ "& select": { ...TAP_TARGET, boxSizing: "border-box" } }}>
           <option value="">{words.whole}</option>
           {ROAD_DISTANCE_NAMES.map((name) => (
             <option key={name} value={name}>
