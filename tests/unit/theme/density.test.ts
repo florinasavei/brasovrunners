@@ -226,6 +226,8 @@ const CONVERTED_SITES: Array<{ file: string; prop: string; step: DensityStep; sm
   { file: "src/app/[locale]/members-area/coach/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/members-area/coach/[planId]/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   { file: "src/app/[locale]/members-area/races/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
+  // What a member chooses about all of it (§1191): the same gap.
+  { file: "src/app/[locale]/members-area/settings/page.tsx", prop: "mb", step: "sectionGap", sm: 3, xsBefore: 3 },
   // A member's own page (§1176), born on the scale: the zone's container and section gap, the cards a section's step apart, and
   // the short answer to a visitor signed out. New, so xsBefore is sm.
   { file: "src/app/[locale]/runners/[address]/page.tsx", prop: "py", step: "pagePadY", sm: 3, xsBefore: 3 },

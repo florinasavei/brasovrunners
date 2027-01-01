@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.44-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.45-2027-01-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.44-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.45-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34375,3 +34375,45 @@ Baseline `BR-V6.43-2027-01-01`.
 **Verified** with a made-up plan, made-up runs and a made-up watch, looked at on a phone and on a laptop, in both languages.
 
 Baseline `BR-V6.44-2027-01-01`.
+
+## 1191. «Setări» in the members' zone: Strava and the watch are linked and unlinked there, and each thing of a member's says who sees it, with the choice beside it; «Curse alergate» is narrowed and put in order; every entry of the site's menu has its picture (amending §571, §1172, §1175, §1176, §1178 and §1188)
+
+**The owner, 2027-01-01,** with the zone's head in front of them: «vreau o pagină de setări aici ca să pot lega/dezlega conturile de Strava și de Garmin: și vreau să aleg cine vede alergările, profilul, și chestiile mele»; of their races: «și aici la curse alergate vreau să am ceva filtrare și sortare»; of every tab and menu: «reține că îmi plac iconițele».
+
+**Why.** The two accounts were linked and unlinked at the bottom of «Antrenamente», under a month, a week, a day and the record, so whoever looked for them did not find them. Who sees what was answered in four places — the page's audience above «Curse», a tick at each race, a sentence under a plan's join, another under the week — and for some things nowhere: nobody could read in one look what of theirs the others see. «Curse alergate» was one list, the latest first, however long it grew. And the site's own menu was the one left with words alone.
+
+**Decided, «Setări».** «Setări», with a gear, is the last tab of the zone. It has two parts.
+
+**«Conturi legate»**: Strava and the Garmin watch, each on its card, which says whether it is linked, what the site reads and how the link ends. An account is linked there and unlinked there, and both answers are told there. «Antrenamente» keeps what an account brings — the runs, the calendar on the watch, the tick at each workout — and a link to the card on «Setări». The conditions of the watch and the facts about Strava stand beside the button that agrees to them, as the privacy notice says they do. Opening «Setări» asks nothing of Strava or of the watch's maker: that an account is linked is the site's own word.
+
+**«Cine ce vede»**: each thing of theirs, who sees it now with a picture and in words, and the choice under it where there is one. The runner's page: everybody with the link, the members, themselves alone, saved there and told there. Their races: how many are ticked, and the tick of «Curse» at each, in two lists as there, the ones ahead and the ones run. Their own runs and workouts: themselves alone, and no coach either. What they write at a plan: they and the plan's coach, by name, until they leave it. Their name under «Cine vine»: chosen at each run. What cannot be chosen is said too, for a thing left out would be a question.
+
+**Decided, «Curse alergate».** What narrows a runner's page narrows this list too — what a race was run on, a best, how long it was — and, since it has no folds for them, the years. Four orders: newest, oldest, longest, fastest, the last by the pace; a race that does not say what is asked stands after the ones that do. Every choice is a link, so it is kept by the back button and can be sent, and the fold stays open while something is chosen. Under four races there is nothing to choose and nothing is shown.
+
+**Decided, the site's menu.** Each entry has its picture, one table for the header, the phone's ☰ and «Ordinea meniului»: a custom page is a page. On the row they stand from 1200 px up: narrower, the room they take would put an entry or two behind the menu (§262), which has every one with its picture.
+
+**Not decided here:** letting others see one's own runs. The privacy notice says they are seen by their owner alone, and the agreements with Strava and with the watch's maker leave no room to show others what came from either. It needs the owner's word on a sentence in the notice and on a place in the database, and could only ever be about what a person types.
+
+**Refused:** a switch for everything at once, since a race and a page are chosen for different reasons; a copy of each choice with its own words, since the same tick and the same radios are drawn in both places; and the tab while the notice in force describes neither the plans nor the races, when it would have nothing to choose.
+
+**Verified** with made-up people, races and accounts and the sample menu, looked at on a phone and on a laptop, in both languages.
+
+Baseline `BR-V6.45-2027-01-01`.
+
+## 1192. «Curse» has a calendar the members share: the club's races and the ones they ticked «Publică», each once, with who goes
+
+**The owner, 2027-01-01:** «doar pentru membri, trebuie să fie un bucket de competiții definit la comun, cumva trebuie să vedem cine la ce curse merge»; «calendar competițional comun pentru membri».
+
+**Decision.** «Curse» is looked at two ways, by two links at its top with how many races each holds: «Cursele mele», what a member wrote, and «Calendar comun» (`?view=all`), the club's coming races and every race still ahead that a member ticked «Publică». It takes the place of the two lists under a member's own races, «Cursele clubului» and «Cine mai merge» (amending §1162).
+
+- **A month**, drawn as «Antrenamente» draws its own (§1177), opens on the nearest race. Full orange is a race its reader goes to, an outline another. A day with a race leads to its card beside it, on the same page.
+- **The list**, by month: the race once, its day, place and lengths, its page, who goes, with the goal where its own tick shows it, and «Merg și eu», which fills in the form. A race of the club's typed by hand, on its day and under its name, is the club's.
+- **Nobody's race enters by itself.** «Publică» stays empty until its owner ticks it, and its help names the calendar; a race kept to oneself is marked «Mergi și tu» to its owner alone, with the words that the others do not see it. Only what the privacy notice in force names is shown: the name, the day, the place, the length, the link and the goal — not the climb or the kind.
+
+**Refused:** a list somebody keeps for the club, which nobody would keep; anything new in the database, for the ticks already say it; filters, until there are races enough to need them.
+
+Today's number was grey on its blue circle on a day with nothing on it, here and in a plan's calendar (§1190): it is white on all of them.
+
+In the site's menu «Alergări» wears the runner, not a second calendar.
+
+Baseline `BR-V6.45-2027-01-01`.

@@ -34,6 +34,7 @@ vi.mock("next/navigation", async (original) => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
+  useRouter: () => ({ push() {} }),
 }));
 vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
 vi.mock("@/db/client", () => ({ getDb: () => state.db }));
@@ -592,9 +593,9 @@ describe("a member's own page (§1176)", () => {
     expect(mine).toContain(`href="/ro/alergatori/${address}"`);
     expect(mine).toContain('data-testid="profile-state"');
     as(dan);
-    expect(await racesPage()).toMatch(new RegExp(`href="/ro/alergatori/${address}"[^>]*>Ana Exemplu<`));
+    expect(await racesPage({ view: "all" })).toMatch(new RegExp(`href="/ro/alergatori/${address}"[^>]*><span>Ana Exemplu<`));
     await saveProfile(db, ana, "nobody", { noticeDescribes: true, now });
-    const hidden = await racesPage();
+    const hidden = await racesPage({ view: "all" });
     expect(hidden).toContain("Ana Exemplu");
     expect(hidden).not.toContain(address);
   });

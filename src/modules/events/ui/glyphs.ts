@@ -1,5 +1,7 @@
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import AltRouteIcon from "@mui/icons-material/AltRoute";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
@@ -27,6 +29,7 @@ import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
 import ScheduleIcon from "@mui/icons-material/Schedule";
 import ScienceIcon from "@mui/icons-material/Science";
+import SpeedIcon from "@mui/icons-material/Speed";
 import SportsScoreIcon from "@mui/icons-material/SportsScore";
 import StraightenIcon from "@mui/icons-material/Straighten";
 import TerrainIcon from "@mui/icons-material/Terrain";
@@ -122,6 +125,14 @@ export const VIEW_GLYPH = {
   list: FormatListBulletedIcon,
 } as const satisfies Record<string, Glyph>;
 
+/** The order a member reads their own races in (§1191): the latest or the first at the top, the longest, the quickest. */
+export const ORDER_GLYPH = {
+  newest: ArrowDownwardIcon,
+  oldest: ArrowUpwardIcon,
+  longest: StraightenIcon,
+  fastest: SpeedIcon,
+} as const satisfies Record<string, Glyph>;
+
 /**
  * Every glyph by a name a Server Component can hand to `GlyphChip`: `type:RACE`,
  * `surface:TRAIL`, `difficulty:EASY`, `cost:FREE`,
@@ -172,6 +183,7 @@ export const GLYPHS = {
   // A member's level (§811), the club's pick from a closed set: `tier:star`, `tier:medal`… (`tier-glyphs.ts`).
   ...prefixed("tier", TIER_GLYPH),
   ...prefixed("view", VIEW_GLYPH),
+  ...prefixed("order", ORDER_GLYPH),
   special: AutoAwesomeIcon,
   // The repeat chip on a listing card (§486) — the single date of a series, the series card and
   // the featured card alike: a wheel of arrows, «ca o rotiță» (the owner), not the calendar

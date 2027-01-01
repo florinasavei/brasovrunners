@@ -4,6 +4,7 @@ import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import EventNoteIcon from "@mui/icons-material/EventNote";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import LogoutIcon from "@mui/icons-material/Logout";
+import SettingsIcon from "@mui/icons-material/Settings";
 import SportsIcon from "@mui/icons-material/Sports";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import Alert from "@mui/material/Alert";
@@ -45,10 +46,10 @@ import { signOutAction } from "../admin/actions";
 /**
  * The members' zone's parts (§715, §1162), in the owner's order since §1190 (2027-01-01: «tabul ăsta cu "alergări" ar trebui să fie al doilea
  * și să se numească "alergările de grup"»): their own training first, then the club's runs, their races, the coaches' tab, theirs alone —
- * before the codes, so a phone shows it without a swipe —, the codes and the shop. Each is a page at an address of its own, and the
- * zone's own (`/members-area`) draws the first of them (`page.tsx`). Below `sm` a long one says a shorter word (`tabsShort`, §731).
+ * before the codes, so a phone shows it without a swipe —, the codes, the shop and «Setări» (§1191). Each is a page at an address of its own,
+ * and the zone's own (`/members-area`) draws the first of them (`page.tsx`). Below `sm` a long one says a shorter word (`tabsShort`, §731).
  */
-export const ZONE_TABS = ["training", "runs", "races", "coach", "codes", "shop"] as const;
+export const ZONE_TABS = ["training", "runs", "races", "coach", "codes", "shop", "settings"] as const;
 export type ZoneTab = (typeof ZONE_TABS)[number];
 
 const TAB_ROUTE = {
@@ -58,6 +59,7 @@ const TAB_ROUTE = {
   codes: "/members-area/codes",
   shop: "/members-area/shop",
   coach: "/members-area/coach",
+  settings: "/members-area/settings",
 } as const satisfies Record<ZoneTab, string>;
 
 /** The «Members» words, read by the page that draws the frame, which needs them too. */
@@ -171,6 +173,9 @@ async function ownTier(tierId: string | null, locale: Locale, now: Date): Promis
 /** What the frame shows around a part: the club's words above the tabs and whether «Magazin» is one of them. `tier` is the member's own level (§1165, amending §817), theirs alone and only once the notice in force says they see it. */
 export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean; races: boolean; tier?: TierView | null; profile?: OwnPage };
 
+/** «Setări» chooses about what the other tabs hold, so with neither of them there is nothing to choose. */
+export const settingsTabShown = ({ training, races }: Pick<FrameParts, "training" | "races">): boolean => training || races;
+
 /** Their own page (§1176): its address, `"none"` before they made it, null while the notice in force does not describe it. */
 type OwnPage = { address: string } | "none" | null;
 
@@ -212,8 +217,8 @@ export default function ZoneFrame({
   parts: FrameParts;
   children: ReactNode;
 }) {
-  const glyphs = { training: <EventNoteIcon />, runs: <DirectionsRunIcon />, races: <EmojiEventsIcon />, codes: <LocalOfferIcon />, shop: <StorefrontIcon />, coach: <SportsIcon /> } as const;
-  const shown: Partial<Record<ZoneTab, boolean>> = { shop: parts.shop, training: parts.training, races: parts.races, coach: canCoach(account) };
+  const glyphs = { training: <EventNoteIcon />, runs: <DirectionsRunIcon />, races: <EmojiEventsIcon />, codes: <LocalOfferIcon />, shop: <StorefrontIcon />, coach: <SportsIcon />, settings: <SettingsIcon /> } as const;
+  const shown: Partial<Record<ZoneTab, boolean>> = { shop: parts.shop, training: parts.training, races: parts.races, coach: canCoach(account), settings: settingsTabShown(parts) };
   const tabs = ZONE_TABS.filter((tab) => shown[tab] ?? true);
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>

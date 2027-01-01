@@ -77,6 +77,23 @@ describe("§537 the public menu's order", () => {
   });
 });
 
+describe("§1191 a picture on every entry of the menu", () => {
+  it("draws each entry's own before its name, a page's for a custom page, and says none of them aloud", async () => {
+    const { menuGlyph } = await import("@/modules/content/menu/ui/menu-glyphs");
+    const { MENU_SECTION_KEYS, pageMenuKey } = await import("@/modules/content/menu/order");
+    const own = MENU_SECTION_KEYS.map(menuGlyph);
+    expect(new Set(own).size).toBe(MENU_SECTION_KEYS.length);
+    expect(own).not.toContain(menuGlyph(pageMenuKey(DESPRE)));
+    // A key that is not a section is a page, whatever the object it is looked up in carries.
+    expect(menuGlyph("toString")).toBe(menuGlyph(pageMenuKey(DESPRE)));
+
+    const markup = await html(createElement(SiteNav, { showGallery: true, showTeam: true, showFaq: true, showContact: true, showTools: true, showAbout: true, pages: [{ id: DESPRE, slug: "despre", title: "Despre" }] }));
+    const entries = [...markup.matchAll(/<a[^>]*href="[^"]+"[^>]*>(.*?)<\/a>/g)].map((match) => match[1]);
+    expect(entries.length).toBeGreaterThan(MENU_SECTION_KEYS.length);
+    for (const entry of entries) expect(entry).toMatch(/<svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>[^<]+</);
+  });
+});
+
 describe("§571 the club's one menu order", () => {
   const pages = [
     { id: DESPRE, slug: "despre", title: "Despre" },

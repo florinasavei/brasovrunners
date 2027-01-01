@@ -9,11 +9,15 @@ import { CLUB_SHORT_NAME } from "@/theme/brand";
 import { PROFILE_AUDIENCES, type ProfileAudience } from "../service";
 import type { ProfileWords } from "../words";
 
-/** Who sees a member's page, as its owner chooses it (§1176): three radios and a save, with no script. `now` is null before their first save, which makes the page. */
-export default function ProfileAudienceForm({ now, locale, t }: { now: ProfileAudience | null; locale: Locale; t: ProfileWords }) {
+/**
+ * Who sees a member's page, as its owner chooses it (§1176): three radios and a save, with no script. `now` is null before their first save,
+ * which makes the page. A save opens the page, unless it was made on «Setări» (`onSettings`, §1191), where the next choice is.
+ */
+export default function ProfileAudienceForm({ now, onSettings = false, locale, t }: { now: ProfileAudience | null; onSettings?: boolean; locale: Locale; t: ProfileWords }) {
   return (
     <Box component="form" action={saveProfileAction} sx={{ display: "grid", gap: 1, maxWidth: 640 }} data-testid="profile-audience">
       <input type="hidden" name="uiLocale" value={locale} />
+      {onSettings && <input type="hidden" name="from" value="settings" />}
       <Box role="radiogroup" aria-label={t("whoSees")}>
         {PROFILE_AUDIENCES.map((audience) => (
           <RadioField key={audience} name="shownTo" value={audience} defaultChecked={audience === (now ?? "nobody")}>

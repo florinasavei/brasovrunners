@@ -10,7 +10,7 @@ import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { formatCalendarDay } from "@/i18n/dates";
 import { STRAVA_APPS_URL, type StravaRun } from "@/infrastructure/strava/strava-client";
-import { AskUs, LINK_SX, LinkCard, LinkFacts, type Press, UnlinkFold, type Words } from "@/modules/member-connections/ui/LinkCard";
+import { AskUs, LINK_SX, LinkCard, LinkFacts, type Press, ToSettings, UnlinkFold, type Words } from "@/modules/member-connections/ui/LinkCard";
 import { sameRuns } from "@/modules/member-workouts/domain/pairs";
 import { ranWords, type TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
@@ -24,11 +24,10 @@ import ViewOnStrava from "./ViewOnStrava";
 const RUNS_SHOWN = 5;
 
 /**
- * «Alergările tale din Strava» (§1172): the way to link one's own account, then the latest runs, as Strava gives them now. What
- * Strava's policy asks is said before the button — what is read, how, how it ends — and each run leads back to it by its own words, and
- * to the maker of the `watch` that sent the same one (§1189).
+ * «Alergările tale din Strava» (§1172) on «Antrenamente»: the latest runs, as Strava gives them now, and the way to where the account is
+ * linked. Each run leads back to Strava by its own words, and to the maker of the `watch` that sent the same one (§1189).
  */
-export default async function MyStrava({ reading, watch, mayLink, link, unlink, locale, t }: { reading: Promise<StravaRuns>; watch: readonly WatchRunRow[]; mayLink: boolean; link: Press; unlink: Press } & Words) {
+export default async function MyStrava({ reading, watch, mayLink, locale, t }: { reading: Promise<StravaRuns>; watch: readonly WatchRunRow[]; mayLink: boolean } & Words) {
   const found = await reading;
   const over = found.state === "none" || found.state === "ended";
   if (over && !mayLink) return null;
@@ -39,7 +38,38 @@ export default async function MyStrava({ reading, watch, mayLink, link, unlink, 
           {t("strava.ended")}
         </Alert>
       )}
-      {over ? <Offer link={link} locale={locale} t={t} /> : <Linked found={found} watch={watch} unlink={unlink} locale={locale} t={t} />}
+      {over ? (
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          {t("strava.offer")}
+        </Typography>
+      ) : (
+        <Linked found={found} watch={watch} locale={locale} t={t} />
+      )}
+      <ToSettings of="strava" linked={!over} locale={locale} t={t} />
+    </LinkCard>
+  );
+}
+
+/**
+ * The same account on «Setări» (§1191): linked there and unlinked there. What Strava's policy asks is said before the button — what is read,
+ * how, how it ends. Strava itself is asked nothing: whether the account is linked is the site's own word.
+ */
+export function StravaAccount({ linked, mayLink, link, unlink, locale, t }: { linked: boolean; mayLink: boolean; link: Press; unlink: Press } & Words) {
+  if (!linked && !mayLink) return null;
+  return (
+    <LinkCard of="strava" linked={linked} t={t}>
+      {linked ? (
+        <>
+          <Typography variant="body2">{t("strava.standing")}</Typography>
+          <MuiLink href={STRAVA_APPS_URL} target="_blank" rel="noopener noreferrer" variant="body2" sx={LINK_SX}>
+            {t("strava.account")}
+            <OpenInNewIcon aria-hidden="true" sx={{ fontSize: "1rem" }} />
+          </MuiLink>
+          <UnlinkFold of="strava" unlink={unlink} locale={locale} t={t} />
+        </>
+      ) : (
+        <Offer link={link} locale={locale} t={t} />
+      )}
     </LinkCard>
   );
 }
@@ -73,7 +103,7 @@ function Offer({ link, locale, t }: { link: Press } & Words) {
   );
 }
 
-function Linked({ found, watch, unlink, locale, t }: { found: Extract<StravaRuns, { state: "runs" | "away" }>; watch: readonly WatchRunRow[]; unlink: Press } & Words) {
+function Linked({ found, watch, locale, t }: { found: Extract<StravaRuns, { state: "runs" | "away" }>; watch: readonly WatchRunRow[] } & Words) {
   const same = found.state === "away" ? null : sameRuns(
     found.runs.map(({ url, day, metres }) => ({ id: url, day, metres })),
     watch,
@@ -100,11 +130,6 @@ function Linked({ found, watch, unlink, locale, t }: { found: Extract<StravaRuns
           </Typography>
         </>
       )}
-      <MuiLink href={STRAVA_APPS_URL} target="_blank" rel="noopener noreferrer" variant="body2" sx={LINK_SX}>
-        {t("strava.account")}
-        <OpenInNewIcon aria-hidden="true" sx={{ fontSize: "1rem" }} />
-      </MuiLink>
-      <UnlinkFold of="strava" unlink={unlink} locale={locale} t={t} />
     </>
   );
 }

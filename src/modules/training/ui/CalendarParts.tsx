@@ -1,16 +1,50 @@
 import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { capitalizeFirst, intlLocale } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
+import type { YearMonth } from "@/modules/events/domain/calendar";
+import CalendarStepLink from "@/modules/events/ui/CalendarStepLink";
 import type { LogOutcome, WorkoutKind } from "../fields";
 import type { TrainingWords } from "../workout-words";
 import KindMark, { KindGlyph, TINT } from "./KindMark";
 import { type PutBy, PutByGlyph } from "./PutBy";
 
-/** What the training calendars are made of: «Antrenamente»'s month (§1177) and a whole plan (§1190) look the same, a day for a day. */
+/** What the training calendars are made of: «Antrenamente»'s month (§1177) and a whole plan (§1190) look the same, a day for a day, and so does the members' common calendar (§1192). */
 
 /** How a thing on a day stands: what they said of it, or that their watch did it; still ahead; or its day gone by with nothing said (`open`). */
 export type DayState = LogOutcome | "ahead" | "open";
+
+/** «Aprilie 2027». */
+export const monthName = ({ year, month }: YearMonth, locale: Locale) => capitalizeFirst(new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(Date.UTC(year, month - 1, 1, 12))), locale);
+
+/** A month's name and, `under` it, what it holds, beside the arrows to the months around it and the way back to today's: each an address. */
+export function MonthHead({ id, level = "h2", month, under, before, after, today, locale, t }: { id: string; level?: "h2" | "h3"; month: YearMonth; under: ReactNode; before: string; after: string; today: string; locale: Locale; t: TrainingWords }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, pl: { xs: 1, sm: 0 }, mb: { xs: 0.5, sm: 1 } }}>
+      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+        <Typography id={id} variant={level} sx={{ fontSize: { xs: "1.25rem", sm: "1.5rem" }, fontWeight: 700, lineHeight: 1.2 }}>
+          {monthName(month, locale)}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" data-testid={`${id}-total`}>
+          {under}
+        </Typography>
+      </Box>
+      <Box component="nav" aria-label={t("calendar.steps")} sx={{ display: "flex", alignItems: "center" }}>
+        <CalendarStepLink href={before} label={t("calendar.before")} direction="previous" scroll={false} />
+        <Box component="span" sx={{ "& > a": TODAY_SX }}>
+          <Link href={today} prefetch={false} scroll={false}>
+            {t("calendar.today")}
+          </Link>
+        </Box>
+        <CalendarStepLink href={after} label={t("calendar.after")} direction="next" scroll={false} />
+      </Box>
+    </Box>
+  );
+}
+
+const TODAY_SX = { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 44, minHeight: 44, px: 1, borderRadius: 5, color: "primary.main", fontWeight: 600, fontSize: "0.875rem", textDecoration: "none", "&:hover": { bgcolor: "action.hover" } } as const;
 
 /** Monday to Sunday over the columns: a letter on a phone, the short name from `sm`; the whole one is read out. */
 export function WeekdayHeads({ locale }: { locale: Locale }) {
@@ -33,7 +67,7 @@ const figure = (metres: number, locale: string) => new Intl.NumberFormat(locale,
 const SHOWN = 2;
 
 /** `by`: who put it there, said where more than one may (§1190); a whole plan is its coach's. */
-export type OnDay = { id: string; kind: WorkoutKind; title: string; metres: number; state: DayState; byWatch?: boolean; by?: PutBy };
+export type OnDay = { id: string; kind: WorkoutKind; title: string; metres: number; state: DayState; byWatch?: boolean; by?: PutBy; /** A race of the common calendar its reader has not put down (§1192). */ others?: boolean };
 
 /** What stands on a day, in its cell: the first two, then how many more. */
 export function DayPills({ things, locale }: { things: readonly OnDay[]; locale: string }) {
@@ -48,12 +82,12 @@ export function DayPills({ things, locale }: { things: readonly OnDay[]; locale:
 }
 
 /** One thing on a day: the kilometres on a phone — its glyph when it has none, and for a race its cup, which says more — and its name over them from `sm`. */
-function Pill({ kind, title, metres, state, byWatch = false, by, locale }: OnDay & { locale: string }) {
+function Pill({ kind, title, metres, state, byWatch = false, by, others = false, locale }: OnDay & { locale: string }) {
   const km = metres > 0 ? figure(metres, locale) : null;
   const race = kind === "race";
   const marks = [...(by === "coach" || by === "own" ? [by] : []), ...(byWatch ? (["watch"] as const) : [])];
   return (
-    <Box component="span" data-state={race ? "race" : state} sx={PILL_SX}>
+    <Box component="span" data-state={race ? (others ? "others" : "race") : state} sx={PILL_SX}>
       <Box component="span" sx={{ display: { xs: "none", sm: "block" }, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis" }}>
         {title}
       </Box>
@@ -87,25 +121,28 @@ function Pill({ kind, title, metres, state, byWatch = false, by, locale }: OnDay
 const FACTS_SX = { display: "flex", flexWrap: { sm: "wrap" }, alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }, columnGap: 0.375, height: { sm: "1.3em" }, overflow: "hidden" } as const;
 
 /** What the looks mean, for whoever sees them the first time. */
-export function DayLegend({ by = [], t }: { by?: readonly ("coach" | "own" | "watch")[]; t: TrainingWords }) {
-  const sample = (state: DayState | "race") => <Box component="span" data-state={state} sx={{ ...PILL_SX, display: "inline-block", width: 18, height: 10, minHeight: 0, m: 0, p: 0 }} />;
+export function Legend({ label, looks, children }: { label: string; looks: readonly { state: DayState | "race" | "others"; word: string }[]; children?: ReactNode }) {
   return (
-    <Box component="ul" role="list" aria-label={t("calendar.legend")} sx={{ listStyle: "none", m: 0, mt: 1, p: 0, px: { xs: 1, sm: 0 }, display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.5, "& > li": { display: "inline-flex", alignItems: "center", gap: 0.75, fontSize: "0.75rem", color: "text.secondary" } }}>
-      <li>
-        {sample("done")} {t("state.done")}
-      </li>
-      <li>
-        {sample("ahead")} {t("state.ahead")}
-      </li>
-      <li>
-        {sample("race")} {t("kind.race")}
-      </li>
+    <Box component="ul" role="list" aria-label={label} sx={{ listStyle: "none", m: 0, mt: 1, p: 0, px: { xs: 1, sm: 0 }, display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.5, "& > li": { display: "inline-flex", alignItems: "center", gap: 0.75, fontSize: "0.75rem", color: "text.secondary" } }}>
+      {looks.map(({ state, word }) => (
+        <li key={state}>
+          <Box component="span" data-state={state} sx={{ ...PILL_SX, display: "inline-block", width: 18, height: 10, minHeight: 0, m: 0, p: 0 }} /> {word}
+        </li>
+      ))}
+      {children}
+    </Box>
+  );
+}
+
+export function DayLegend({ by = [], t }: { by?: readonly ("coach" | "own" | "watch")[]; t: TrainingWords }) {
+  return (
+    <Legend label={t("calendar.legend")} looks={[{ state: "done", word: t("state.done") }, { state: "ahead", word: t("state.ahead") }, { state: "race", word: t("kind.race") }]}>
       {by.map((one) => (
         <Box component="li" key={one} sx={{ display: { xs: "none !important", sm: "inline-flex !important" } }}>
           <PutByGlyph by={one} size={14} /> {t(`by.${one}`)}
         </Box>
       ))}
-    </Box>
+    </Legend>
   );
 }
 
@@ -163,6 +200,7 @@ const PILL_SX = {
   "&[data-state=open]": { borderColor: "text.disabled", borderStyle: "dashed", color: "text.secondary" },
   "&[data-state=skipped]": { borderColor: "divider", color: "text.secondary", textDecoration: "line-through" },
   "&[data-state=race]": { bgcolor: "secondary.main", color: "secondary.contrastText" },
+  "&[data-state=others]": { borderColor: "secondary.main", color: "text.primary" },
 } as const;
 
 /** The table, with its days `height` tall: a day is what fills its cell, a link or (`data-free`) a day with nothing to open. */
@@ -196,6 +234,7 @@ export const calendarSx = (height: { xs: number; sm: number }) =>
     "& td > a[aria-current]": { borderColor: "primary.main", bgcolor: "background.paper" },
     "& td > a:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 1 },
     "& [data-day]": { alignSelf: "center", display: "grid", placeItems: "center", width: 26, height: 26, borderRadius: "50%", fontSize: "0.875rem", fontVariantNumeric: "tabular-nums" },
-    "& [data-today] > [data-day]": { bgcolor: "primary.main", color: "primary.contrastText", fontWeight: 700 },
+    // Named twice, so that no calendar's own ink for a free day takes today's number off its blue.
+    "& td > [data-today][data-today] > [data-day]": { bgcolor: "primary.main", color: "primary.contrastText", fontWeight: 700 },
     "& [data-more]": { alignSelf: "center", fontSize: "0.6875rem", color: "text.secondary", lineHeight: 1.1 },
   }) as const;
