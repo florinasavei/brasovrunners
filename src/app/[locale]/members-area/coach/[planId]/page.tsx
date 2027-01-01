@@ -13,7 +13,7 @@ import { CLUB_TIME_ZONE, formatCalendarDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
 import { whyAWordNow } from "@/modules/training/domain/attention";
-import { addDays } from "@/modules/training/domain/week";
+import { addDays, toRepeat } from "@/modules/training/domain/week";
 import { listShownRaces } from "@/modules/member-races/repository";
 import { goalWords } from "@/modules/member-races/words";
 import { askedPlanView, askedPlanWeek, type PlanAt, planHref } from "@/modules/training/plan-views";
@@ -41,7 +41,7 @@ import SubmitButton from "@/shared/ui/SubmitButton";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openCoachZone } from "../../zone";
-import { copyPlanAction, deletePlanAction, deleteWorkoutAction } from "../../training/actions";
+import { copyPlanAction, deletePlanAction, deleteWorkoutAction, repeatWeekAction } from "../../training/actions";
 
 type Props = { params: Promise<{ locale: string; planId: string }>; searchParams?: Promise<{ training?: string | string[]; week?: string | string[]; view?: string | string[]; who?: string | string[] }> };
 
@@ -148,6 +148,16 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
             <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
               {weekTotalWords(workouts.filter((workout) => Math.floor((workout.day ?? -7) / 7) === week), whole.logs, locale, t)}
             </Typography>
+            {!another && week + 1 < plan.weeks && toRepeat(workouts, week).length > 0 && (
+              <Box component="form" action={repeatWeekAction} sx={{ display: "flex", mb: 1.5 }} data-testid="repeat-week">
+                {hidden}
+                <input type="hidden" name="week" value={week} />
+                {who && <input type="hidden" name="who" value={who} />}
+                <SubmitButton label={t("repeatWeek", { week: week + 2 })} pendingLabel={t("saving")} variant="outlined" size="medium">
+                  <ContentCopyIcon />
+                </SubmitButton>
+              </Box>
+            )}
           </Box>
           <Box sx={{ ...SECTION_SX, display: "grid", gap: 1.5 }}>
             {Array.from({ length: 7 }, (_, index) => week * 7 + index).map((day) => {

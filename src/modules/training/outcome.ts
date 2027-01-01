@@ -15,6 +15,7 @@ export const TRAINING_OUTCOMES = [
   "deleted",
   "workoutSaved",
   "workoutDeleted",
+  "weekRepeated",
   "replied",
   "consentMissing",
   "hasPeople",

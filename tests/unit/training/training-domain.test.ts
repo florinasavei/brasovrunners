@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { whyAWord, whyAWordNow } from "@/modules/training/domain/attention";
-import { addDays, isDay, mondayOf, planPhase, weekOfPlan } from "@/modules/training/domain/week";
+import { addDays, isDay, mondayOf, planPhase, toRepeat, weekOfPlan } from "@/modules/training/domain/week";
 import { formatPace, looksLikeSteps, parsePace, stepShade, workoutBand, type WorkoutItem, workoutTotals } from "@/modules/training/domain/workout";
 import { readWorkoutSteps, workoutStepsSchema } from "@/modules/training/domain/workout-schema";
 import { workoutFieldsSchema } from "@/modules/training/fields";
@@ -78,6 +78,15 @@ describe("a plan's weeks (§1162)", () => {
   it("knows the week a day is in, the first before the start and the last after the end", () => {
     expect(["2026-12-29", "2027-01-04", "2027-01-11", "2027-06-01"].map((day) => weekOfPlan("2027-01-04", 8, day))).toEqual([0, 0, 1, 7]);
     expect(["2026-12-29", "2027-02-28", "2027-03-01"].map((day) => planPhase("2027-01-04", 8, day))).toEqual(["ahead", "running", "ended"]);
+  });
+});
+
+describe("a week in the next one too (§NNN)", () => {
+  it("takes what stands on that week, on the days still free in the next one, and never its race", () => {
+    const week = [{ day: 0, kind: "easy" }, { day: 2, kind: "intervals" }, { day: 2, kind: "strength" }, { day: 5, kind: "rest" }, { day: 6, kind: "race" }, { day: 9, kind: "long" }, { day: null, kind: "easy" }];
+    expect(toRepeat(week, 0).map(({ day, kind }) => `${day} ${kind}`)).toEqual(["0 easy", "5 rest"]);
+    expect(toRepeat(week, 1).map(({ day }) => day)).toEqual([9]);
+    expect(toRepeat(week, 2)).toEqual([]);
   });
 });
 

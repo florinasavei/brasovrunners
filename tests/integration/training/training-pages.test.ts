@@ -49,7 +49,7 @@ const { default: PlanPage } = await import("@/app/[locale]/members-area/training
 const { default: CoachPage } = await import("@/app/[locale]/members-area/coach/page");
 const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
 const { default: WorkoutPage } = await import("@/app/[locale]/members-area/coach/workout/page");
-const { joinPlanAction, leavePlanAction, replyToLogAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
+const { joinPlanAction, leavePlanAction, repeatWeekAction, replyToLogAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
 const { createPlan, createWorkout, joinPlan, releasePlansOf, replyToLog, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
 const { LEGAL_TEMPLATES } = await import("@/modules/legal-documents/templates/catalogue");
 const { changeStaffRole, setStaffPermission } = await import("@/modules/staff-identity/service");
@@ -540,6 +540,42 @@ describe("the training pages (§1162)", () => {
     }
     // What the address may not say is the calendar.
     for (const view of ["tree", ["weeks", "calendar"]]) expect(await whole(member.id, { view })).toContain('data-testid="plan-calendar"');
+  });
+
+  it("a week goes into the next one with one press, which opens filled; nothing to copy or no week after it, no press; another coach has none (§NNN)", async () => {
+    await approve(true);
+    state.cookie = coach.id;
+    const press = (week: string) => CoachPlanPage(asked({ planId }, { week })).then(html).then((page) => /data-testid="repeat-week"[\s\S]*?<\/form>/.exec(page)?.[0]);
+    expect(await press("1")).toContain("Copiază în săptămâna 2");
+    expect(await press("2")).toBeUndefined();
+    const form = new FormData();
+    for (const [name, value] of Object.entries({ uiLocale: "ro", planId, week: "0" })) form.set(name, value);
+    await expect(repeatWeekAction(form)).rejects.toMatchObject({ digest: expect.stringContaining(`/ro/zona-membri/antrenor/${planId}?training=weekRepeated&week=2#week`) });
+    expect(await press("1")).toBeUndefined();
+    expect(await press("2")).toContain("Copiază în săptămâna 3");
+    form.set("week", "1");
+    await expect(repeatWeekAction(form)).rejects.toMatchObject({ digest: expect.stringContaining("week=3#week") });
+    expect(await press("3")).toBeUndefined();
+    const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Second", role: "CONTRIBUTOR" }).returning();
+    await db.insert(staffUserPermissions).values({ staffUserId: second.id, permission: "training.coach", grantedAt: now });
+    state.cookie = second.id;
+    expect(await press("3")).toBeUndefined();
+    await expect(repeatWeekAction(form)).rejects.toMatchObject({ digest: expect.stringContaining("training=gone") });
+  });
+
+  it("a coach writes in Romanian: the English boxes are closed under what is in them, and with no plan yet the boxes of the first are open (§NNN)", async () => {
+    await approve(true);
+    state.cookie = coach.id;
+    const fold = (page: string) => /<details[^>]*data-testid="in-english"[^>]*>[\s\S]*?<\/summary>/.exec(page)?.[0] ?? "";
+    const empty = fold(await html(await WorkoutPage(asked({}, { plan: planId, day: "1" }))));
+    expect(empty).toContain("În engleză: traducem noi");
+    expect(empty).not.toMatch(/<details[^>]* open/);
+    expect(fold(await html(await WorkoutPage(asked({}, { id: workoutId }))))).toContain("În engleză: Intervals");
+    const opened = (page: string) => /<details[^>]*data-testid="coach-new-plan"[^>]*>/.exec(page)?.[0].includes(" open");
+    expect(opened(await html(await CoachPage(at())))).toBe(false);
+    const [admin] = await db.insert(staffUsers).values({ email: "admin@example.test", displayName: "Admin", role: "ADMIN" }).returning();
+    state.cookie = admin.id;
+    expect(opened(await html(await CoachPage(at())))).toBe(true);
   });
 
   it("the workout's form: a day of the plan, or refused past its end; the steps handed to the editor", async () => {

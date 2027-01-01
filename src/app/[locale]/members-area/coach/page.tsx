@@ -100,7 +100,7 @@ export default async function CoachPage({ params, searchParams }: Props) {
             <PlanRow key={plan.id} plan={plan} readerId={account.id} locale={locale} t={t} />
           ))}
         </Box>
-        <Box component="details" sx={PUBLIC_FOLD_SX} data-testid="coach-new-plan">
+        <Box component="details" open={plans.length === 0} sx={PUBLIC_FOLD_SX} data-testid="coach-new-plan">
           <Typography component="summary" sx={{ fontWeight: 600 }}>
             <AddIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
             {t("newPlan")}

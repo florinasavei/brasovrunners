@@ -8,7 +8,7 @@ import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } fro
 import type { StaffPermission, StaffRole } from "@/modules/staff-identity/domain/roles";
 import { changeStaffRole, revokeStaffUser, setStaffPermission } from "@/modules/staff-identity/service";
 import { activePlanIdsOf, findPlan, listCoached, listGroup, listLibrary, listOwnLogs, listPlansForMember, listPlansOfCoach, listPlansOfOtherCoaches, listWorkoutsOfPlan } from "@/modules/training/repository";
-import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, releasePlansOf, replyToLog, savePlan, saveWorkout, setPlanPublished, writeLog } from "@/modules/training/service";
+import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, releasePlansOf, repeatWeek, replyToLog, savePlan, saveWorkout, setPlanPublished, writeLog } from "@/modules/training/service";
 import { fillEnglish } from "@/modules/training/translate";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
@@ -334,6 +334,25 @@ describe("the training plans (§1162)", () => {
     await setPlanPublished(db, coach, planId, false, NOW);
     expect(await findPlan(db, await copyPlan(db, otherCoach, planId, "2027-04-07", NOW))).toMatchObject({ startsOn: "2027-04-05", coachStaffUserId: otherCoach.id, publishedAt: null });
     await expect(copyPlan(db, member, planId, "2027-03-03", NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("a week is copied into the next one, on its free days: a second press adds nothing, what was written stays where it was, and it is the plan's own coach who does it (§NNN)", async () => {
+    const { planId, workoutId } = await runningPlan();
+    await createWorkout(db, coach, { planId, day: 6 }, { ...WORKOUT, kind: "race", titleRo: "Cursa" }, { now: NOW });
+    await createWorkout(db, coach, { planId, day: 4 }, { ...WORKOUT, titleRo: "Lung" }, { now: NOW });
+    await createWorkout(db, coach, { planId, day: 11 }, { ...WORKOUT, titleRo: "Pus deja" }, { now: NOW });
+    await joinPlan(db, member, planId, joining, NOW);
+    await writeLog(db, member, workoutId, LOG, NOW);
+    for (const added of [1, 0]) expect(await repeatWeek(db, coach, planId, 0, NOW)).toBe(added);
+    const days = async () => (await listWorkoutsOfPlan(db, planId)).map(({ day, titleRo }) => `${day} ${titleRo}`);
+    expect(await days()).toEqual(["2 Ușor", "4 Lung", "6 Cursa", "9 Ușor", "11 Pus deja"]);
+    // A workout of its own: changed there, the first week's keeps its words and what the member wrote.
+    const copied = (await listWorkoutsOfPlan(db, planId)).find(({ day }) => day === 9);
+    await saveWorkout(db, coach, copied?.id ?? "", 9, { ...WORKOUT, titleRo: "Ușor, mai lung", plannedKm: "8" }, { now: NOW });
+    expect((await listWorkoutsOfPlan(db, planId)).find(({ id }) => id === workoutId)).toMatchObject({ day: 2, titleRo: "Ușor", plannedMetres: 6000 });
+    expect([...(await listOwnLogs(db, planId, member.id)).keys()]).toEqual([workoutId]);
+    for (const week of [3, -1, 1.5]) await expect(repeatWeek(db, coach, planId, week, NOW)).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["week"] });
+    for (const who of [otherCoach, member]) await expect(repeatWeek(db, who, planId, 0, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
   it("every coach finds the others' plans, drafts too, each under its coach; theirs to change stay their own (§1179)", async () => {

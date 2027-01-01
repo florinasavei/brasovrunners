@@ -18,6 +18,7 @@ import {
   deleteWorkout,
   joinPlan,
   leavePlan,
+  repeatWeek,
   replyToLog,
   savePlan,
   saveWorkout,
@@ -247,6 +248,21 @@ export async function deleteWorkoutAction(form: FormData): Promise<void> {
     outcome = refusalOf(error, "hasWords");
   }
   back(locale, planId === "" ? { at: "coach" } : { at: "coachPlan", planId, week: weekOf(form) }, outcome);
+}
+
+/** «Copiază în săptămâna 3» (§NNN): that week opens, filled, to be changed there. */
+export async function repeatWeekAction(form: FormData): Promise<void> {
+  const locale = toLocale(form.get("uiLocale"));
+  const coach = await coachOrNothing(locale);
+  const planId = text(form, "planId");
+  const week = weekOf(form) ?? -1;
+  let outcome: TrainingOutcome = "weekRepeated";
+  try {
+    await repeatWeek(getDb(), coach, planId, week, new Date());
+  } catch (error) {
+    outcome = refusalOf(error, "wrong");
+  }
+  back(locale, outcome === "gone" ? { at: "coach" } : { at: "coachPlan", planId, week: isTrainingRefusal(outcome) ? week : week + 1, who: isUuid(text(form, "who")) ? text(form, "who") : undefined, anchor: "week" }, outcome);
 }
 
 export async function replyToLogAction(form: FormData): Promise<void> {
