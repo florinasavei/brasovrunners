@@ -7,7 +7,7 @@ import { writeChoiceToAddress } from "./feedback-address";
 
 /**
  * Writes the event and the day a person picks into the address (§716): the event's native select, when the
- * list is short or before the filtering island runs, and the day's box, typed day first (§NNN). It draws
+ * list is short or before the filtering island runs, and the day's box, typed day first (§1185). It draws
  * nothing: two listeners on the form it sits in. The filtering island writes its own choice.
  */
 export default function FeedbackAddressSync({ formId }: { formId: string }) {

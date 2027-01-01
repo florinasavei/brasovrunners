@@ -40,7 +40,7 @@ describe("a day in the members' zone", () => {
     expect(raceFieldsSchema.parse({ name: "Cursa", raceOn: "11.04.2027", goalFinish: false, shown: false, goalShown: false }).raceOn).toBe("2027-04-11");
   });
 
-  it("may be left out, and says a refusal the page hands it, for a form without a recall of its own (§NNN)", () => {
+  it("may be left out, and says a refusal the page hands it, for a form without a recall of its own (§1185)", () => {
     const words = ro.Training.dayBox;
     const box = (props: object) => renderToStaticMarkup(createElement(DayFieldIsland, { name: "date", id: "f-date", label: "X", defaultValue: "", help: "Orice zi.", locale: "ro", words, ...props }));
     expect(box({})).toMatch(/<input[^>]* required=""/);
@@ -52,7 +52,7 @@ describe("a day in the members' zone", () => {
     expect(refused).toContain('value="31.02.2026"');
   });
 
-  it("no page of the site draws the browser's own date box (§NNN)", () => {
+  it("no page of the site draws the browser's own date box (§1185)", () => {
     const root = path.resolve(__dirname, "../../..");
     const files = readdirSync(path.join(root, "src"), { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".tsx")).map((file) => `src/${file.split(path.sep).join("/")}`);
     expect(files.length).toBeGreaterThan(500);

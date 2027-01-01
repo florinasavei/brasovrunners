@@ -31,7 +31,7 @@ function field(form: FormData, name: string): string {
  * panel's; a refusal of a one-button form (tick, move) comes back as `error=` for the panel's
  * banner, because those forms have no boxes to keep.
  *
- * The page's path is not expired (§NNN), as «Costuri» learned first (§1136): the redirect draws the page anew
+ * The page's path is not expired (§1185), as «Costuri» learned first (§1136): the redirect draws the page anew
  * from the database, and an expiry also threw away the calls of the scheduled jobs the page remembers — after
  * every press here «Monitoarele de producție» read «de rezolvat» until the pinger's next call.
  */

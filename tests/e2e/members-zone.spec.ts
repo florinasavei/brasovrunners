@@ -167,7 +167,7 @@ test.describe("§524 the members' zone", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     await editing.getByRole("link", { name: "Renunță" }).click();
     await expect(editing).toHaveCount(0);
-    // Put back among those to run, its card asks «Cum a fost?», in boxes whose names read whole (§NNN).
+    // Put back among those to run, its card asks «Cum a fost?», in boxes whose names read whole (§1185).
     await workout.getByRole("link", { name: `Schimbă: ${run}` }).click();
     await hydrated(page);
     await editing.getByLabel("Îl am de făcut").check();
@@ -197,7 +197,7 @@ test.describe("§524 the members' zone", () => {
     await expect(card).toContainText("O vezi doar tu");
     await expect(page.getByTestId("races-who-goes")).not.toContainText(race);
     if (test.info().project.name !== "desktop") {
-      // Its day in the month says its kilometres whole, in a seventh of the phone (§NNN); the other project may have a race there too.
+      // Its day in the month says its kilometres whole, in a seventh of the phone (§1185); the other project may have a race there too.
       await page.goto(`/ro/zona-membri/antrenamente?day=${raceDay}`);
       const onItsDay = chosen.locator('[data-state="race"]');
       await expect(onItsDay.first()).toHaveText(/21,6/);

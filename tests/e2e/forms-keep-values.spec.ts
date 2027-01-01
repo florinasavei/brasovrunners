@@ -44,7 +44,7 @@ test.describe("§315 a refused form keeps what was typed", () => {
 });
 
 /*
-  §436, §NNN — a save the network stopped keeps its boxes. React empties a form when its action ends, whatever came of it:
+  §436, §1185 — a save the network stopped keeps its boxes. React empties a form when its action ends, whatever came of it:
   under «Ce ai completat a rămas» the boxes were back to how the page had opened, and «Trimite pe calea simplă» would have
   sent them so. The network here refuses what an office's proxy refuses, the scripted save; the plain form's own post is
   answered by the spec, so nobody is added and no email leaves.

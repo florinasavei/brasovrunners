@@ -147,7 +147,7 @@ test.describe("§265 the configuration panels", () => {
     await page.goto("/ro/admin/settings/contact?saved=contactRecipients#contact-recipients");
     await expect(page).toHaveURL(/\/ro\/admin\/pages\/contact\?saved=contactRecipients#contact-recipients$/);
 
-    // On a phone the menu's order, open, stays inside the screen: the line it speaks to a screen reader takes no room (§NNN).
+    // On a phone the menu's order, open, stays inside the screen: the line it speaks to a screen reader takes no room (§1185).
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/ro/admin/pages");
     await openFold(main.getByTestId("menu-order"));

@@ -1455,7 +1455,7 @@ export default async function RegistrationDetailPage({ params, searchParams }: P
                         helperText={tr("registrations.answers.displayNameHelp")}
                         slotProps={{ htmlInput: { maxLength: 120 } }}
                       />
-                      {/* Day first in every browser (§345, §NNN), as the same date was typed in the form; posts `YYYY-MM-DD` as before. */}
+                      {/* Day first in every browser (§345, §1185), as the same date was typed in the form; posts `YYYY-MM-DD` as before. */}
                       <DateField name="birthDate" label={answerLabels.birthDate} defaultValue={answerValues.birthDate} />
                       <RecallField name="sex" select label={answerLabels.sex} defaultValue={answerValues.sex} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}>
                         <option value="">{tr("registrations.answers.none")}</option>

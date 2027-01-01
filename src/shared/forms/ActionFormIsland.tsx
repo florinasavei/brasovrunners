@@ -115,7 +115,7 @@ export function useKeptForm(action: ActionFormAction, fieldError: string, scope:
   const lastSubmitter = useRef<HTMLElement | null>(null);
   // The network refused the save; the simple way is offered, never taken on its own (§436).
   const [blocked, setBlocked] = useState(false);
-  // The press that just ended never got its answer: its boxes are not to be emptied (§NNN, below).
+  // The press that just ended never got its answer: its boxes are not to be emptied (§1185, below).
   const unanswered = useRef(false);
 
   /*
@@ -140,7 +140,7 @@ export function useKeptForm(action: ActionFormAction, fieldError: string, scope:
     React empties a form when its action ends, whatever came of it (`form.reset()`): every box goes back to what the page
     gave it. After a refusal the page gives it the recalled value (§315); after a stopped save there is nothing to recall,
     so the boxes went back to how the page opened — under «Ce ai completat a rămas», and with «Trimite pe calea simplă»
-    about to send them so (§NNN). That one reset is called off, which keeps a chosen file too; a `reset` can be. Heard on
+    about to send them so (§1185). That one reset is called off, which keeps a chosen file too; a `reset` can be. Heard on
     the element itself: React runs it inside its own commit, when its handlers are deaf.
   */
   useEffect(() => {
