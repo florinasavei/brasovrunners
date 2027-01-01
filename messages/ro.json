@@ -17434,7 +17434,8 @@
       "runs": "Alergări de grup",
       "training": "Antrenamente",
       "races": "Curse",
-      "coach": "Antrenor"
+      "coach": "Antrenor",
+      "settings": "Setări"
     },
     "tabsShort": {
       "codes": "Coduri",
@@ -17442,7 +17443,34 @@
       "runs": "Alergări de grup",
       "training": "Antrenamente",
       "races": "Curse",
-      "coach": "Antrenor"
+      "coach": "Antrenor",
+      "settings": "Setări"
+    },
+    "settings": {
+      "accounts": "Conturi legate",
+      "accountsHelp": "Le legi și le dezlegi de aici, oricând.",
+      "seen": "Cine ce vede",
+      "seenHelp": "Ce pui în zona membrilor pornește doar pentru tine. Tu alegi ce văd ceilalți.",
+      "who": {
+        "anyone": "Oricine are linkul",
+        "members": "Doar membrii {short}",
+        "you": "Doar tu",
+        "coach": "Tu și antrenorul planului",
+        "each": "Alegi la fiecare"
+      },
+      "races": "Cursele mele",
+      "racesCount": "{shown} din {all} bifate",
+      "racesHelp": "Cele bifate apar pe profilul tău. Pe cele care urmează le văd și membrii, cu numele tău.",
+      "racesNone": "Nu ai trecut încă nicio cursă.",
+      "racesChoose": "Alege la fiecare cursă",
+      "racesClosed": "Acum le vezi doar tu, și pe cele bifate: profilul tău nu e deschis altora.",
+      "workouts": "Alergările și antrenamentele mele",
+      "workoutsHelp": "Ce pui tu, ce vine de pe ceas și din Strava. Nici antrenorii nu le văd. Când apeși „Distribuie”, cine are linkul vede doar antrenamentul, nu și cum a fost.",
+      "plans": "Ce scriu la un plan de antrenament",
+      "plansHelp": "Antrenorul vede dacă l-ai făcut, câți kilometri scrii, cum l-ai simțit și rândul pentru el. Ce vine de pe ceas nu vede. Când ieși din plan, nu mai vede nimic.",
+      "plansNone": "Acum nu ești în niciun plan.",
+      "coming": "Numele meu la „Cine vine”",
+      "comingHelp": "Îl bifezi la fiecare alergare de grup."
     },
     "codesEmpty": "Niciun cod de reducere deocamdată. Clubul le pune aici când are unul de la un partener.",
     "shopEmpty": "Magazinul clubului nu are produse acum și nu ai nicio comandă.",
@@ -17661,9 +17689,6 @@
     "changing": "Schimbă: {race}",
     "joining": "Merg și eu: {race}",
     "past": "Curse alergate ({count})",
-    "club": "Cursele clubului",
-    "whoGoes": "Cine mai merge",
-    "whoGoesEmpty": "Încă nimeni. Bifează „Publică” la o cursă de-a ta și apare aici.",
     "goToo": "Merg și eu",
     "goTooNamed": "Merg și eu la {race}",
     "change": "Schimbă",
@@ -17713,7 +17738,7 @@
       "pictureTooMany": "Ai prea multe poze nesalvate. Salvează cursele la care le-ai pus.",
       "pictureHelp": "Pune doar poze pe care ai dreptul să le arăți.",
       "shownAny": "Publică",
-      "shownAnyHelp": "Cât e în față, o văd membrii, cu numele tău. Apare și pe profilul tău, înainte și după, iar acela îl vede cine alegi tu. Fără bifă, o vezi doar tu.",
+      "shownAnyHelp": "Cât e în față, apare în „Calendar comun”, cu numele tău, pentru membri. Apare și pe profilul tău, înainte și după, iar acela îl vede cine alegi tu. Fără bifă, o vezi doar tu.",
       "unsent": "Nu am putut trimite: pare că nu ai semnal. Ce ai scris a rămas aici; apasă din nou.",
       "partRace": "Cursa",
       "partRaceHelp": "Obligatorii sunt doar numele și ziua.",
@@ -17766,12 +17791,36 @@
       "unsent": "N-am putut salva: pare că nu ai semnal. Bifează din nou.",
       "save": "Salvează"
     },
+    "order": {
+      "label": "Ordinea",
+      "newest": "Cele mai noi",
+      "oldest": "Cele mai vechi",
+      "longest": "Cele mai lungi",
+      "fastest": "Cele mai rapide"
+    },
     "sees": {
       "you": "O vezi doar tu.",
       "members": "O văd ceilalți membri.",
       "membersOnPage": "O văd ceilalți membri, pe profilul tău.",
       "anyone": "O vede oricine, pe profilul tău.",
       "closed": "Deocamdată o vezi doar tu: profilul tău nu e deschis altora."
+    },
+    "views": {
+      "label": "Ce curse se văd",
+      "mine": "Cursele mele",
+      "all": "Calendar comun"
+    },
+    "common": {
+      "intro": "Cursele clubului și cele la care membrii au bifat „Publică”. Le văd doar membrii.",
+      "empty": "Încă nicio cursă. Adaugă una și bifează „Publică”: apare aici pentru toți membrii.",
+      "count": "{count, plural, one {# cursă} few {# curse} other {# de curse}}",
+      "noneInMonth": "Nicio cursă luna asta",
+      "you": "Mergi și tu",
+      "rest": "Celelalte",
+      "club": "Cursa clubului",
+      "nobody": "Încă n-a spus nimeni că merge.",
+      "unseen": "Ceilalți nu văd că mergi: n-ai bifat „Publică”.",
+      "goes": "Cine merge la {race}"
     }
   },
   "RunnerProfile": {
@@ -18004,7 +18053,7 @@
       "wrong": "Ceva nu e scris bine. Verifică și încearcă din nou.",
       "gone": "Nu mai e aici sau nu e al tău.",
       "tooMany": "Ai prea multe antrenamente salvate. Șterge din cele vechi și încearcă din nou.",
-      "stravaLinked": "Gata, contul tău de Strava e legat. Alergările sunt mai jos.",
+      "stravaLinked": "Gata, contul tău de Strava e legat. Alergările sunt la „Antrenamente”.",
       "stravaUnlinked": "Contul de Strava nu mai e legat. Am șters legătura.",
       "stravaUnlinkedHere": "Am șters legătura de la noi, dar Strava nu a răspuns. Scoate site-ul și de acolo: în Strava, la Setări, Aplicațiile mele.",
       "stravaDenied": "Nu ai dat voie în Strava, așa că nu am legat nimic.",
@@ -18236,12 +18285,17 @@
       "weeks": "Săptămână cu săptămână",
       "empty": "Aici se adună kilometrii tăi, după primul antrenament făcut."
     },
+    "links": {
+      "linked": "Legat",
+      "settings": "Setări: conturi legate"
+    },
     "strava": {
       "title": "Alergările tale din Strava",
+      "standing": "Îți vezi ultimele alergări la „Antrenamente”. Le vezi doar tu.",
       "waiting": "Întrebăm Strava…",
-      "offer": "Leagă-ți contul de Strava și îți vezi aici ultimele alergări. Le vezi doar tu.",
+      "offer": "Leagă-ți contul de Strava și îți vezi ultimele alergări la „Antrenamente”. Le vezi doar tu.",
       "reads": "Ce luăm: ziua, numele, distanța, timpul, ceasul cu care ai alergat și cine o vede pe Strava.",
-      "how": "Cum: le cerem de la Strava când deschizi pagina. Nu le păstrăm și nu intră în „Evidența mea”.",
+      "how": "Cum: le cerem de la Strava când deschizi „Antrenamente”. Nu le păstrăm și nu intră în „Evidența mea”.",
       "ends": "Te răzgândești? Apeși „Dezleagă contul”, tot aici: ștergem legătura pe loc și îți confirmăm.",
       "ask": "Întrebări? Scrie-ne.",
       "link": "Leagă contul de Strava",
@@ -18257,13 +18311,15 @@
       "hidden": "Cele private, pe care le vezi doar tu pe Strava, nu apar aici: Strava nu ni le trimite.",
       "account": "Contul tău din Strava",
       "unlink": "Dezleagă contul",
-      "unlinkBody": "Nu mai vezi alergările aici. Din Strava nu se șterge nimic.",
+      "unlinkBody": "Nu mai vezi alergările pe site. Din Strava nu se șterge nimic.",
       "unlinkYes": "Da, dezleagă-l",
       "unlinking": "Îl dezlegăm…"
     },
     "watch": {
       "title": "Ceasul tău Garmin",
-      "offer": "Leagă-ți contul Garmin: antrenamentele ajung singure pe ceas, iar alergările vin singure aici.",
+      "offer": "Leagă-ți contul Garmin: antrenamentele ajung singure pe ceas, iar alergările vin singure pe site.",
+      "sends": "Antrenamentele pleacă singure spre ceas. La fiecare alegi cu o bifă.",
+      "receives": "Alergările vin singure de la ceas. Le vezi doar tu.",
       "takes": "Ce vine de la ceas: ziua, numele, distanța, timpul și modelul ceasului. Le vezi doar tu și intră în „Evidența mea”.",
       "gives": "Ce pleacă spre ceas: alergările pe care le ai de făcut în următoarele 14 zile, cu pașii lor, și cursele pe care le ai trecut. La fiecare alegi cu o bifă. Rândul scris pentru tine nu pleacă.",
       "ends": "Te răzgândești? Apeși „Dezleagă contul”, tot aici: ștergem legătura și alergările venite de la ceas.",

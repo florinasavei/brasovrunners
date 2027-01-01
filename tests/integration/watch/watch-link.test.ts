@@ -21,8 +21,8 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-053-01, BR-REQ-060-01 (§1175) — a member's own watch: linked by them alone, under a notice that says so and once they agreed to
- * the conditions; their coming runs in its calendar, under the club's sign and their day (§1178), and nothing else of theirs; the runs it sends drawn
+ * BR-REQ-053-01, BR-REQ-060-01 (§1175) — a member's own watch: linked by them alone, on «Setări» (§1191), under a notice that says so and
+ * once they agreed to the conditions; their coming runs in its calendar, under the club's sign and their day (§1178), and nothing else of theirs; the runs it sends drawn
  * for them — on the workout they did, when that day has one (§1177) — added up once, and gone with the link. Which of their runs go is theirs to
  * tick, and the races they wrote go with them (§1188). The maker here is a made-up one, and so is every run.
  */
@@ -67,6 +67,7 @@ vi.mock("next-intl/server", () => ({
 }));
 
 const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
+const { default: SettingsPage } = await import("@/app/[locale]/members-area/settings/page");
 const { chooseForWatchAction, linkWatchAction, removeWatchRunAction, sendToWatchAction, unlinkWatchAction } = await import("@/app/[locale]/members-area/training/watch-actions");
 const { deleteRaceAction } = await import("@/app/[locale]/members-area/races/actions");
 const { deleteOwnWorkoutAction, logWatchRunAction, saveOwnWorkoutAction } = await import("@/app/[locale]/members-area/training/own/actions");
@@ -205,6 +206,7 @@ describe("a member's own watch (§1175)", () => {
   afterEach(() => vi.restoreAllMocks());
 
   const page = async (query: object = {}) => html(await TrainingPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
+  const settings = async (query: object = {}) => html(await SettingsPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
   const formOf = (fields: Record<string, string> = {}) => {
     const form = new FormData();
     for (const [name, value] of Object.entries({ uiLocale: state.language, ...fields })) form.set(name, value);
@@ -228,7 +230,7 @@ describe("a member's own watch (§1175)", () => {
     return response.headers.get("location");
   };
   const yes = (who: string, over: object = {}) => ({ state: sealAsk("watch", { who, locale: "ro" }, now), code: "the-code", ...over });
-  const landed = (outcome: string) => `/ro/zona-membri/antrenamente?training=${outcome}#training-outcome`;
+  const landed = (outcome: string) => `/ro/zona-membri/setari?training=${outcome}#training-outcome`;
   const links = () => db.select().from(memberConnections);
   const runs = () => db.select().from(memberWatchRuns);
   const there = () => db.select().from(memberWatchWorkouts);
@@ -256,7 +258,12 @@ describe("a member's own watch (§1175)", () => {
     it("the whole way: the conditions, the maker's page, the link, the calendar filled, the end", async () => {
       await approve(true);
       await own(ana, addDays(today, 1), "Tâmpa, ușor", { note: "M-a durut genunchiul." });
-      const offer = await page();
+      // «Antrenamente» leads to where it is linked; the facts and the conditions stand there, beside the button (§1191).
+      const before = await page();
+      expect(before).toMatch(/<a [^>]*href="\/ro\/zona-membri\/setari#my-watch"[^>]*>[\s\S]*?Leagă contul Garmin/);
+      expect(before).not.toMatch(/Sunt de acord cu condițiile|data-testid="watch-unlink"/);
+      const offer = await settings();
+      expect(offer).not.toMatch(/data-testid="watch-(?:linked|unlink|settings)"/);
       expect(offer).toMatch(/Ceasul tău Garmin[\s\S]*ziua, numele, distanța, timpul și modelul ceasului[\s\S]*următoarele 14 zile[\s\S]*Dezleagă contul/);
       expect(offer).toMatch(/fără nicio garanție[\s\S]*Garmin International, Inc\.[\s\S]*href="\/ro\/confidentialitate"[\s\S]*Sunt de acord cu condițiile[\s\S]*Leagă contul Garmin[\s\S]*Scrie-ne/);
 
@@ -276,7 +283,8 @@ describe("a member's own watch (§1175)", () => {
       // Nothing of the maker's can be read in the row — not the keys, not who they are over there.
       expect(JSON.stringify(link)).not.toMatch(/access-1|refresh-1|person-of-the-maker/);
       expect(openKeys(link.sealedKeys)).toMatchObject({ access: "access-1", refresh: "refresh-1", grants: { runs: true, workouts: true } });
-      expect(await page({ training: "watchLinked" })).toMatch(/ceasul tău Garmin e legat[\s\S]*1 alergare e pe drum spre ceas/);
+      expect(await settings({ training: "watchLinked" })).toMatch(/ceasul tău Garmin e legat[\s\S]*data-testid="watch-linked"[\s\S]*Antrenamentele pleacă singure spre ceas\.[\s\S]*Alergările vin singure de la ceas\.[\s\S]*data-testid="watch-unlink"/);
+      expect(await page()).toContain("1 alergare e pe drum spre ceas");
 
       await afterwards();
       expect(maker.titles()).toEqual([`${addDays(today, 1)} Tâmpa, ușor`]);
@@ -318,13 +326,14 @@ describe("a member's own watch (§1175)", () => {
 
     it("without the notice, the pair or the club's half of the code nothing is offered and nothing linked; what is linked can still be ended", async () => {
       await approve(false);
-      expect(await page()).not.toContain('data-testid="my-watch"');
+      for (const where of [page, settings]) expect(await where()).not.toContain('data-testid="my-watch"');
       await expect(linkWatchAction(formOf({ agree: "on" }))).rejects.toThrow("NOT_FOUND");
       expect(await answered(yes(ana))).toBe(landed("watchFailed"));
       expect(await links()).toEqual([]);
 
       await linkOf(ana);
-      expect(await page()).toMatch(/data-testid="watch-standing"[\s\S]*data-testid="watch-unlink"/);
+      expect(await page()).toContain('data-testid="watch-standing"');
+      expect(await settings()).toContain('data-testid="watch-unlink"');
 
       for (const missing of [{ pair: false }, { maker: null }]) {
         Object.assign(state, { pair: true, maker: maker.adapter }, missing);
@@ -485,7 +494,7 @@ describe("a member's own watch (§1175)", () => {
       await expect(sendToWatch(db, maker.adapter, dan, `own:${id}`, now)).rejects.toMatchObject({ code: "NOT_FOUND" });
       await linkOf(dan, { person: "somebody-else" });
       state.cookie = dan;
-      expect(await sentTo(sendToWatchAction(formOf({ source: `own:${id}` })))).toBe(landed("gone"));
+      expect(await sentTo(sendToWatchAction(formOf({ source: `own:${id}` })))).toBe("/ro/zona-membri/antrenamente?training=gone#training-outcome");
       await db.delete(memberConnections);
       await linkOf(ana, { grants: { runs: true, workouts: false } });
       await expect(sendToWatch(db, maker.adapter, ana, `own:${id}`, now)).rejects.toMatchObject({ code: "NOT_FOUND" });
@@ -533,7 +542,7 @@ describe("a member's own watch (§1175)", () => {
       maker.is.grants = { runs: true, workouts: false };
       await syncWatches(db, maker.adapter, now, JOB);
       expect(maker.titles()).toEqual([]);
-      expect(await page()).toContain("La Garmin e scoasă bifa pentru antrenamente");
+      for (const where of [page, settings]) expect(await where()).toContain("La Garmin e scoasă bifa pentru antrenamente");
       maker.asked.length = 0;
       expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(0);
       expect(maker.asked).toEqual([]);
@@ -990,7 +999,8 @@ describe("a member's own watch (§1175)", () => {
       expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(1);
       expect(await readWatchLink(db, ana, now)).toEqual({ state: "lapsed" });
       const read = await page();
-      expect(read).toMatch(/data-testid="watch-lapsed"[\s\S]*Leagă contul Garmin[\s\S]*data-testid="watch-unlink"/);
+      expect(read).toMatch(/data-testid="watch-lapsed"[\s\S]*Leagă contul Garmin/);
+      expect(await settings()).toMatch(/data-testid="watch-lapsed"[\s\S]*Leagă contul Garmin[\s\S]*data-testid="watch-unlink"/);
       expect(read).toMatch(/data-testid="workout-run"[\s\S]*8,2 km · 45 min/);
       // Nothing to try with, so nobody is asked again; an end told now takes the rest.
       maker.asked.length = 0;
@@ -1041,8 +1051,10 @@ describe("a member's own watch (§1175)", () => {
   it("reads in English on the English page", async () => {
     await approve(true);
     state.language = "en";
-    expect(await page()).toMatch(/Your Garmin watch[\s\S]*I agree to the conditions[\s\S]*Link my Garmin account/);
+    expect(await page()).toMatch(/Your Garmin watch[\s\S]*Link my Garmin account/);
+    expect(await settings()).toMatch(/Your Garmin watch[\s\S]*I agree to the conditions[\s\S]*Link my Garmin account/);
     await linkOf(ana);
+    expect(await settings()).toMatch(/data-testid="watch-linked"[\s\S]*Your runs come from the watch by themselves\./);
     await bring(ran({ name: null, device: null }));
     const read = await page();
     expect(read).toMatch(/data-testid="watch-run"[\s\S]*>Run<[\s\S]*8\.2 km · 45 min · 5:28\/km · Garmin</);

@@ -7,6 +7,7 @@ export const initialsOf = (name: string): string => {
 };
 
 const SIZES = {
+  small: { width: 28, height: 28, fontSize: "0.6875rem" },
   medium: { width: { xs: 44, sm: 56 }, height: { xs: 44, sm: 56 }, fontSize: { xs: "1rem", sm: "1.25rem" } },
   large: { width: { xs: 64, sm: 80 }, height: { xs: 64, sm: 80 }, fontSize: { xs: "1.5rem", sm: "1.875rem" } },
 } as const;

@@ -44,8 +44,7 @@ import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import { softCard } from "@/theme/surfaces";
 import ZoneFrame, { frameParts, openZone } from "../zone";
-import { linkStravaAction, unlinkStravaAction } from "./strava-actions";
-import { chooseForWatchAction, linkWatchAction, removeWatchRunAction, sendToWatchAction, unlinkWatchAction } from "./watch-actions";
+import { chooseForWatchAction, removeWatchRunAction, sendToWatchAction } from "./watch-actions";
 
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Partial<Record<"training" | "day" | "week" | "view" | "edit", string | string[]>>> };
 
@@ -168,10 +167,10 @@ export default async function TrainingPage({ params, searchParams }: Props) {
                 {view === "day" && <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />}
                 <MyRecord record={found.record} byWatch={found.byWatch} locale={locale} t={t} />
                 <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: view === "week" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))" }, ...APART, alignItems: "start", gridColumn: { md: view === "week" ? 2 : "1 / -1" } }}>
-                  <MyWatch found={found.watch} mayLink={found.mayLinkWatch} link={linkWatchAction} unlink={unlinkWatchAction} choose={chooseForWatchAction} today={today} locale={locale} t={t} />
+                  <MyWatch found={found.watch} mayLink={found.mayLinkWatch} choose={chooseForWatchAction} today={today} locale={locale} t={t} />
                   {reading && (
                     <Suspense fallback={<StravaWaiting t={t} />}>
-                      <MyStrava reading={reading} watch={found.measured} mayLink={found.mayLink} link={linkStravaAction} unlink={unlinkStravaAction} locale={locale} t={t} />
+                      <MyStrava reading={reading} watch={found.measured} mayLink={found.mayLink} locale={locale} t={t} />
                     </Suspense>
                   )}
                 </Box>

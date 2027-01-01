@@ -2,23 +2,15 @@
 
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
-import ArticleIcon from "@mui/icons-material/Article";
-import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
-import EventIcon from "@mui/icons-material/Event";
-import GroupsIcon from "@mui/icons-material/Groups";
-import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
-import MailOutlineIcon from "@mui/icons-material/MailOutlined";
-import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import type { SvgIconProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
-import { type ComponentType, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRecall } from "@/shared/forms/recall";
-import { ACTION_ICONS } from "@/shared/ui/action-icons";
 import { SR_ONLY_SX } from "@/shared/ui/sr-only";
-import { type MenuSectionKey, moveMenuEntry, sortByMenuOrder } from "../order";
+import { moveMenuEntry, sortByMenuOrder } from "../order";
+import { menuGlyph } from "./menu-glyphs";
 
 /** One entry of the menu, as the card shows it. A name, never an element, crosses from the server (§370). */
 export type MenuOrderEntry = {
@@ -43,24 +35,6 @@ export type MenuOrderLabels = {
   movedTo: string;
   unsaved: string;
 };
-
-/** Each section's picture — the same subjects «Pagini standard» draws; a custom page is a page. */
-const GLYPHS: Record<MenuSectionKey, ComponentType<SvgIconProps>> = {
-  events: EventIcon,
-  calendar: CalendarMonthIcon,
-  contact: MailOutlineIcon,
-  gallery: PhotoLibraryIcon,
-  team: GroupsIcon,
-  faq: HelpOutlineIcon,
-  // «Unelte»: the hourglass — time, which its pace calculator works out — asked from the action table by name (§694).
-  tools: ACTION_ICONS.tools,
-  // «Despre noi» (§1063): the «i» its card wears on «Pagini standard».
-  about: ACTION_ICONS.about,
-};
-
-function glyphOf(entry: MenuOrderEntry): ComponentType<SvgIconProps> {
-  return entry.custom ? ArticleIcon : (GLYPHS[entry.key as MenuSectionKey] ?? ArticleIcon);
-}
 
 /**
  * «Ordinea meniului» (§571): every entry of the site menu in the club's order, with «Sus» and
@@ -122,7 +96,7 @@ function MenuOrderListIsland({ entries, labels, mayEdit }: MenuOrderListProps) {
         {order.map((key, index) => {
           const entry = byKey.get(key);
           if (!entry) return null;
-          const Glyph = glyphOf(entry);
+          const Glyph = menuGlyph(entry.key);
           return (
             <Box
               component="li"

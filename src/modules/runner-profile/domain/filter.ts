@@ -2,12 +2,13 @@ import { DISTANCE_BANDS, type DistanceBand, distanceBand } from "@/modules/event
 
 /**
  * What the races on a runner's page are narrowed by (§1178; the owner, 2026-12-31: «vreau tree view pe ani și filtre»): a word of what each
- * was, how long it was, and whether it was a best. One choice of each, held in the address, and each narrows what the others left.
+ * was, how long it was, whether it was a best, and its year — offered at «Curse alergate» (§1191), since a page has its years as folds. One
+ * choice of each, held in the address, and each narrows what the others left.
  */
-export type RaceFilter = { kind: string | null; distance: DistanceBand | null; best: boolean };
-export const NO_RACE_FILTER: RaceFilter = { kind: null, distance: null, best: false };
+export type RaceFilter = { kind: string | null; distance: DistanceBand | null; best: boolean; year: string | null };
+export const NO_RACE_FILTER: RaceFilter = { kind: null, distance: null, best: false, year: null };
 
-type Filtered = { kind: string | null; metres: number | null; personalBest: string | null };
+export type Filtered = { raceOn: string; kind: string | null; metres: number | null; personalBest: string | null };
 
 const plain = (word: string) => word.trim().replace(/\s+/g, " ");
 const spelled = (word: string) => plain(word).toLocaleLowerCase("ro");
@@ -20,9 +21,10 @@ const wordsOf = (race: Filtered) => written(race).map(spelled);
 const bandOf = ({ metres }: Filtered) => (metres === null ? null : distanceBand(Math.max(1, Math.round(metres / 1000)) * 1000));
 
 const wasBest = (race: Filtered) => Boolean(race.personalBest?.trim());
+const yearOf = ({ raceOn }: Filtered) => raceOn.slice(0, 4);
 
-export function narrowed<Race extends Filtered>(races: readonly Race[], { kind, distance, best }: RaceFilter): Race[] {
-  return races.filter((race) => (kind === null || wordsOf(race).includes(kind)) && (distance === null || bandOf(race) === distance) && (!best || wasBest(race)));
+export function narrowed<Race extends Filtered>(races: readonly Race[], { kind, distance, best, year }: RaceFilter): Race[] {
+  return races.filter((race) => (kind === null || wordsOf(race).includes(kind)) && (distance === null || bandOf(race) === distance) && (!best || wasBest(race)) && (year === null || yearOf(race) === year));
 }
 
 type Query = { [name: string]: string | string[] | undefined };
@@ -31,11 +33,16 @@ type Query = { [name: string]: string | string[] | undefined };
 export function readRaceFilter(query: Query | undefined, races: readonly Filtered[]): RaceFilter {
   const asked = (name: string) => [query?.[name]].flat()[0] ?? "";
   const kind = spelled(asked("kind"));
-  return { kind: races.some((race) => wordsOf(race).includes(kind)) ? kind : null, distance: DISTANCE_BANDS.find((band) => band === asked("distance")) ?? null, best: asked("best") === "1" };
+  return {
+    kind: races.some((race) => wordsOf(race).includes(kind)) ? kind : null,
+    distance: DISTANCE_BANDS.find((band) => band === asked("distance")) ?? null,
+    best: asked("best") === "1",
+    year: races.some((race) => yearOf(race) === asked("year")) ? asked("year") : null,
+  };
 }
 
 /** The filter as its address carries it: nothing for what is not chosen. */
-export const filterQuery = ({ kind, distance, best }: RaceFilter): Record<string, string> => ({ ...(kind !== null ? { kind } : {}), ...(distance !== null ? { distance } : {}), ...(best ? { best: "1" } : {}) });
+export const filterQuery = ({ kind, distance, best, year }: RaceFilter): Record<string, string> => ({ ...(kind !== null ? { kind } : {}), ...(distance !== null ? { distance } : {}), ...(best ? { best: "1" } : {}), ...(year !== null ? { year } : {}) });
 
 export type RaceChoice = { on: boolean; count: number };
 const KINDS_MOST = 8;
@@ -60,9 +67,11 @@ export function raceChoices(races: readonly Filtered[], filter: RaceFilter) {
     .slice(0, KINDS_MOST);
   const bands = DISTANCE_BANDS.filter((band) => races.some((race) => bandOf(race) === band));
   const bests = races.filter(wasBest).length;
+  const years = [...new Set(races.map(yearOf))].sort().reverse();
   return {
     kinds: offered(kinds.map(({ value, label }) => ({ value, label, on: value === filter.kind, count: left("kind", value) }))),
     distances: offered(bands.length > 1 || filter.distance !== null ? bands.map((value) => ({ value, on: value === filter.distance, count: left("distance", value) })) : []),
     best: offered(filter.best || divides(bests, 1) ? [{ value: true, on: filter.best, count: left("best", true) }] : []),
+    years: offered(years.length > 1 ? years.map((value) => ({ value, on: value === filter.year, count: left("year", value) })) : []),
   };
 }

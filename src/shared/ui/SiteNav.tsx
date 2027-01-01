@@ -11,6 +11,7 @@ import { useLayoutEffect, useRef, useState, type ComponentProps, type MouseEvent
 import { Link } from "@/i18n/navigation";
 import { prefetchFor } from "@/i18n/prefetch";
 import { pageMenuKey, sortByMenuOrder } from "@/modules/content/menu/order";
+import { menuGlyph } from "@/modules/content/menu/ui/menu-glyphs";
 import { DURATION, EASE, HOVER_OK } from "@/theme/motion";
 import { useSignedIn } from "./use-signed-in";
 
@@ -266,6 +267,7 @@ export default function SiteNav({
     >
       {items.map((item, index) => {
         const folded = index >= visibleCount;
+        const Glyph = menuGlyph(item.key);
         return (
           <Box
             key={item.key}
@@ -287,6 +289,8 @@ export default function SiteNav({
               tabIndex={folded ? -1 : 0}
             >
               <Box component="span" aria-current={item.current ? "page" : undefined} sx={entrySx(item.current)}>
+                {/* From `lg` up (§1191): below it a picture's width would put an entry of the row behind the menu (§262), which shows every one. */}
+                <Glyph aria-hidden="true" sx={{ display: { xs: "none", lg: "inline-block" }, fontSize: 20, mr: 0.5 }} />
                 {item.label}
               </Box>
             </Link>
@@ -374,19 +378,15 @@ export default function SiteNav({
         onClose={close}
         slotProps={{ list: { "aria-labelledby": "site-nav-more" } }}
       >
-        {overflow.map((item) => (
-          <MenuItem
-            key={item.key}
-            component={Link}
-            href={item.href}
-            prefetch={prefetchFor(item.href)}
-            selected={item.current}
-            onClick={close}
-            sx={{ minHeight: 44 }}
-          >
-            {item.label}
-          </MenuItem>
-        ))}
+        {overflow.map((item) => {
+          const Glyph = menuGlyph(item.key);
+          return (
+            <MenuItem key={item.key} component={Link} href={item.href} prefetch={prefetchFor(item.href)} selected={item.current} onClick={close} sx={{ minHeight: 44 }}>
+              <Glyph aria-hidden="true" sx={{ fontSize: 22, mr: 1.5, color: "primary.main" }} />
+              {item.label}
+            </MenuItem>
+          );
+        })}
       </Menu>
     </Box>
   );
