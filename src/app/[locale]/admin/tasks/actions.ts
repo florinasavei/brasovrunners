@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
@@ -31,6 +30,10 @@ function field(form: FormData, name: string): string {
  * on the Organizer's list. A success says so in a toast (§384) and the URL carries `saved=` like every other
  * panel's; a refusal of a one-button form (tick, move) comes back as `error=` for the panel's
  * banner, because those forms have no boxes to keep.
+ *
+ * The page's path is not expired (§NNN), as «Costuri» learned first (§1136): the redirect draws the page anew
+ * from the database, and an expiry also threw away the calls of the scheduled jobs the page remembers — after
+ * every press here «Monitoarele de producție» read «de rezolvat» until the pinger's next call.
  */
 async function backToClubTodo(form: FormData, outcome: { saved?: string; error?: string }): Promise<never> {
   const locale = localeOf(form);
@@ -48,7 +51,6 @@ async function backToClubTodo(form: FormData, outcome: { saved?: string; error?:
       },
     },
   });
-  revalidatePath(getPathname({ locale, href: "/admin/tasks" }));
   redirect(`${path}#club-todo`);
 }
 

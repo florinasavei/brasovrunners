@@ -17702,7 +17702,7 @@
       "pace": "Pace (min/km)",
       "paceHelp": "For example 5:20. Empty, it is not shown.",
       "personalBest": "Personal best",
-      "personalBestHelp": "For example: 10 km PB",
+      "personalBestHelp": "For example: 10 km PB. From within a longer race, with its own time: 10 km PB: 48:20",
       "stravaLink": "Strava link",
       "stravaLinkHelp": "The run's address on strava.com. Open the app's short link in a browser and copy the address from there.",
       "picture": "Picture",

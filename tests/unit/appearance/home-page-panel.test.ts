@@ -1,6 +1,8 @@
-import { createElement, type ReactNode } from "react";
+import { type ComponentProps, createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
+import ro from "../../../messages/ro.json";
 
 /**
  * §717 — «Pagina principală»'s panel as the Administrator opens it: one fold per part of the page,
@@ -39,7 +41,9 @@ const { DEFAULT_HOME_PAGE_SETTING } = await import("@/modules/appearance/domain/
 
 const draw = async (setting: typeof DEFAULT_HOME_PAGE_SETTING) => {
   const element = await HomePagePanel({ locale: "ro", state: { setting, updatedAt: null }, mayEdit: true, pages: [], openWhen: { primary: true } });
-  return renderToStaticMarkup(element);
+  // The founding day's box reads its own words from the provider, as the backoffice's layout gives them (`DateField`).
+  const props = { locale: "ro", messages: { Admin: { pickers: ro.Admin.pickers } } } as unknown as ComponentProps<typeof NextIntlClientProvider>;
+  return renderToStaticMarkup(createElement(NextIntlClientProvider, props, element));
 };
 
 /** The fold with this id: its opening tag up to its first closing `</summary>`. */

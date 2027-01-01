@@ -30,11 +30,9 @@ meargă multi-account»). So no open work lives in a conversation alone:
 - **Waiting on the owner:** the rows of § Waiting on the owner below (last reviewed 2026-10-10). Three small word fixes from
   2026-11-17 are done only when asked: the member tick's confirmations on an elite registration, the order of the volunteers'
   plan's summary, and `docs/WHERE-THINGS-LIVE.md`'s §949 row.
-- **Later:** the e2e specs on written 2027 dates want a dates-from-today helper; pass `now` through
-  `readRegistrationTokenContext`, `openRefusalsWhere` and the guardian rule; the concurrency suite fails on a seeded
-  database; a nightly `yarn test:clock`; a guard for computed `COLOR[...]` keys; the «Invitații fără răspuns» line has
-  no order and takes its titles from the registrations' locale; `SubNavCurrent` and `ScrollRow` both watch a scrolling
-  row (one helper later); about 170 throwaway local test databases.
+- **Later:** pass `now` through `readRegistrationTokenContext`, `openRefusalsWhere` and the guardian rule; the concurrency
+  suite fails on a seeded database; a guard for computed `COLOR[...]` keys; `SubNavCurrent` and
+  `ScrollRow` both watch a scrolling row (one helper later); about 170 throwaway local test databases.
 
 ### How a change is made here (the owner's standing rules, all still in force)
 
@@ -103,7 +101,6 @@ way into the backoffice, not even to a colleague (§684).
 | Item | Waits for |
 | --- | --- |
 | The contract steps the night left: `events.event_difficulty` leaves the schema (§526: nothing reads it since `BR-V2.16`; every save still writes a word into it for a rollback), and the minimum-age CHECK tightens from 0 to 14 (§515) | a contract-only release after `BR-V2.16` is the rollback floor (`AGENTS.md` §7.6) |
-| A two-connection proof that the newsletter's daily new-event alert is sent once under two overlapping runs (§493: the in-process test proves the re-check, not the row lock) | a slot in `tests/concurrency` |
 
 ## Waiting on the owner
 
@@ -134,15 +131,16 @@ way into the backoffice, not even to a colleague (§684).
 - [ ] Three questions put to the owner on 2026-10-01, unanswered: when the club gives a place directly (§637, the desk's «Dă-i un loc»), should the waiting list be the only door (every newcomer queues even when nobody waits)?; should the «Cine vine» fold's title read «Cine vine (133 confirmați · 17 în curs)»?; should the pending group on the public list get a switch of its own, like the waiting list's?
 - [x] «Liste suplimentare» — the owner, 2026-10-02: «trebuie să pot pe viitor suporta faza cu „liste suplimentare”». Not a second list: people on the event's list who take none of its places and are counted only where the club says so. Built as «Lista ascunsă» (§643, the hidden list's own decision in BR-V2.63): the mark on a registration, the invitation straight onto it, the event's «Folosește lista ascunsă» with its own race numbers, and the two ticks «Arată public numărătoarea» / «Numără și lista ascunsă». Nothing left to design unless the owner wants a second ordered list.
 - [ ] A raise on a weekly series' source date is copied into the dates the series generates afterwards (the offer-any-time decision's open question): should a supplementary place stay on that one date only? The race is not a series; decide before a series needs the verb.
-- [ ] «Ce îi spui» — a short line in the backoffice on what to tell a person who asks about their state (the public words per state), so volunteers answer the same way. The owner's wish from 2026-10-02's conversation; words only.
+- [x] (§655, `BR-V2.66`) «Ce îi spui» — a short line in the backoffice on what to tell a person who asks about their state (the public words per state), so volunteers answer the same way. The owner's wish from 2026-10-02's conversation; words only.
 - [ ] A last-call email the club sends by hand before a deadline («mai ai N ore să semnezi»), distinct from the automatic reminders (§81); and «Confirmă pe hârtie» usable before race day for a signed paper brought to the club — both asked for in passing on 2026-10-02, neither designed.
-- [ ] Words: the public refusal page says «48 h de la formular» where the deadline is from the email's departure (§513); the hold-lapsed email's subject could name the person; the templates email's button label; a manual waiting-list resend still opens with «te-am adăugat pe lista de așteptare» (§641, the resend decision's nit). One words-only branch.
-- [ ] A sideways scrollbar above a wide table as well as under it — the owner, 2026-11-17, for later: «vreau ca in tabele sa am scroll orizontal si sus si jos, sa nu trebuiasca sa ma duc in partea de jos a paginii ca sa scrolez orizontal». On every backoffice list drawn as a table wider than the screen (the registrations list, «Voluntari» and the rest), the table scrolls sideways from a bar above its header too, the two bars in step, so nobody goes to the foot of a long list to reach the columns on the right. Not designed yet: one change in the lists' shared table, no dependency.
+- [x] (§654, `BR-V2.66`) Words: the public refusal page says «48 h de la formular» where the deadline is from the email's departure (§513); the hold-lapsed email's subject could name the person; the templates email's button label; a manual waiting-list resend still opens with «te-am adăugat pe lista de așteptare» (§641, the resend decision's nit). One words-only branch.
+- [x] (§977) A sideways scrollbar above a wide table as well as under it — the owner, 2026-11-17, for later: «vreau ca in tabele sa am scroll orizontal si sus si jos, sa nu trebuiasca sa ma duc in partea de jos a paginii ca sa scrolez orizontal». On every backoffice list drawn as a table wider than the screen (the registrations list, «Voluntari» and the rest), the table scrolls sideways from a bar above its header too, the two bars in step, so nobody goes to the foot of a long list to reach the columns on the right.
 
 ## Released
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.39` | a best run on the way of a longer race says its own time (§1184) |
 | `BR-V6.38` | a training plan for a team or for one person: found by its link alone or by every member, as its coach chooses (§1182) · a runner's page holds the races they still mean to run, once the privacy notice says so; the notice names where the race pictures are kept (§1183) |
 | `BR-V6.37` | every coach reads and copies every training plan, drafts too; who is in one and what they write stays with its own coach (§1179) · a runner's link shows whose it is with a picture; a wanted race has its pace, climb and passing times; the sums stand at their year (§1180) · a workout of one's own changed where it stands, its steps under the week, arrows on the phone, and a workout shared whole in its link (§1181) |
 | `BR-V6.36` | a runner's page as a portfolio of races by year, with totals, bests and filters, at an address that is the name alone; «Antrenamente» by month, week or day, workouts sent to Garmin Connect by a press under a sign with their day, Strava's run said on its workout, and a time typed in three boxes (§1178) |

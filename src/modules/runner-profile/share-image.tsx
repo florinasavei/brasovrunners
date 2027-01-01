@@ -23,7 +23,7 @@ import { latestYear, type ProfileWords, sumWords } from "./words";
  */
 export const PROFILE_CARD = { width: 1200, height: 630 } as const;
 /** Raised when the drawing itself changes, so that whoever keeps a page's old picture asks for the new one. */
-const LOOK = 1;
+const LOOK = 2;
 /** A race's picture has this shape (4:5): four of them fill the card's height two by two, one alone fills it whole. */
 const PICTURES = { width: 504, height: 630 } as const;
 const PAD = 56;
@@ -56,7 +56,8 @@ async function words({ name, races }: Card, locale: Locale, t: ProfileWords): Pr
   // Only letters the fonts have: for any other, an emoji above all, Satori asks a server outside.
   const who = clampTitle(bibFooterText(name), 44);
   const { year, ran } = latestYear(races);
-  const bests = bestsOf(races).slice(0, 2);
+  // Three fit under a name that stands on one line.
+  const bests = bestsOf(races).slice(0, nameSize(who) > 48 ? 3 : 2);
   const image = new ImageResponse(
     (
       <div style={{ ...PROFILE_CARD, display: "flex", backgroundImage: `linear-gradient(135deg, ${COLOR.blueInk} 0%, ${COLOR.blue} 100%)`, color: COLOR.surface, fontFamily: "Roboto, sans-serif" }}>

@@ -20,7 +20,6 @@ import {
   dayBefore,
   filtered,
   firstDirection,
-  googleToday,
   parseSeoQuery,
   SEO_DEVICES,
   SEO_DIMENSIONS,
@@ -293,6 +292,7 @@ export default async function SeoPage({ params, searchParams }: Props) {
               active={query.period === period}
               current={query.period === period ? "page" : undefined}
               keepScroll
+              wrap={period === "custom"}
             />
           ))}
           {calendar.filter((period) => !oneDay(period)).map(calendarChip)}
@@ -318,8 +318,8 @@ export default async function SeoPage({ params, searchParams }: Props) {
                 value: query.device,
                 options: [{ value: "", label: t("seo.filters.deviceAll") }, ...SEO_DEVICES.map((device) => ({ value: device, label: t(`seo.devices.${device}`) }))],
               }}
-              from={{ label: t("seo.filters.from"), value: query.period === "custom" ? query.from : "", min: dayBefore(now, 486), max: googleToday(now) }}
-              to={{ label: t("seo.filters.to"), value: query.period === "custom" ? query.to : "", min: dayBefore(now, 486), max: googleToday(now) }}
+              from={{ label: t("seo.filters.from"), value: query.period === "custom" ? query.from : "" }}
+              to={{ label: t("seo.filters.to"), value: query.period === "custom" ? query.to : "" }}
             />
             <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
               <GlyphButton icon="filter" type="submit" variant="contained" sx={TAP_TARGET}>

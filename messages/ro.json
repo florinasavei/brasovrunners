@@ -17702,7 +17702,7 @@
       "pace": "Ritm (min/km)",
       "paceHelp": "De exemplu 5:20. Gol, nu apare.",
       "personalBest": "Record personal",
-      "personalBestHelp": "De exemplu: PB la 10 km",
+      "personalBestHelp": "De exemplu: PB la 10 km. Dacă e dintr-o cursă mai lungă, cu timpul lui: PB la 10 km: 48:20",
       "stravaLink": "Link de Strava",
       "stravaLinkHelp": "Adresa alergării de pe strava.com. Linkul scurt din aplicație deschide-l în browser și copiază adresa de acolo.",
       "picture": "Poza",
