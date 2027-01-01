@@ -17,6 +17,7 @@ import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { WORKOUT_KINDS, WORKOUT_NOTE_MAX, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
 import { planHref } from "@/modules/training/plan-views";
 import { findPlan, findWorkout, listLibrary } from "@/modules/training/repository";
+import EnglishFold from "@/modules/training/ui/EnglishFold";
 import { stepsEditorLabels } from "@/modules/training/ui/steps-editor-labels";
 import { dayName } from "@/modules/training/ui/WeekNav";
 import WorkoutStepsEditor from "@/modules/training/ui/WorkoutStepsEditor";
@@ -39,7 +40,6 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const idOf = (value: string | string[] | undefined) => (typeof value === "string" && isUuid(value) ? value : null);
 const RUNS_OFFERED = 60;
-const PAIR_SX = { display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 } as const;
 
 /**
  * One workout's form (§1162): `?id=` an existing one, `?plan=&day=` a new one on a day, nothing — a new one for the library.
@@ -149,20 +149,18 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
               </RecallField>
             )}
           </Box>
-          <Box sx={PAIR_SX}>
-            <RecallField name="titleRo" label={t("form.titleRo")} required fullWidth defaultValue={start?.titleRo ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_TITLE_MAX, lang: "ro" } }} />
-            <RecallField name="titleEn" label={t("form.titleEn")} helperText={t("form.englishHelp")} fullWidth defaultValue={start?.titleEn ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_TITLE_MAX, lang: "en" } }} />
-          </Box>
+          <RecallField name="titleRo" label={t("form.titleRo")} required fullWidth defaultValue={start?.titleRo ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_TITLE_MAX, lang: "ro" } }} />
           <Box component="section" aria-labelledby="steps-title">
             <Typography id="steps-title" variant="h3" sx={{ fontSize: "1.0625rem", fontWeight: 700, mb: 1 }}>
               {t("workout.steps")}
             </Typography>
             <WorkoutStepsEditor steps={steps} labels={stepsEditorLabels(t)} />
           </Box>
-          <Box sx={PAIR_SX}>
-            <RecallField name="noteRo" label={t("workout.noteRo")} multiline minRows={2} fullWidth defaultValue={start?.noteRo ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_NOTE_MAX, lang: "ro" } }} />
+          <RecallField name="noteRo" label={t("workout.noteRo")} multiline minRows={2} fullWidth defaultValue={start?.noteRo ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_NOTE_MAX, lang: "ro" } }} />
+          <EnglishFold title={start?.titleEn} t={t}>
+            <RecallField name="titleEn" label={t("form.titleEn")} helperText={t("form.englishHelp")} fullWidth defaultValue={start?.titleEn ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_TITLE_MAX, lang: "en" } }} />
             <RecallField name="noteEn" label={t("workout.noteEn")} multiline minRows={2} fullWidth defaultValue={start?.noteEn ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_NOTE_MAX, lang: "en" } }} />
-          </Box>
+          </EnglishFold>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
             <RecallField name="plannedKm" label={t("workout.plannedKm")} helperText={reckoned ? t("workout.reckoned", { total: reckoned }) : t("workout.plannedHelp")} defaultValue={start?.plannedMetres ? String(start.plannedMetres / 1000).replace(".", locale === "ro" ? "," : ".") : ""} slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7 } }} sx={{ flex: "1 1 200px", maxWidth: { sm: 300 } }} />
             <RecallField name="plannedMinutes" label={t("workout.plannedMinutes")} defaultValue={start?.plannedSeconds ? String(Math.round(start.plannedSeconds / 60)) : ""} slotProps={{ htmlInput: { inputMode: "numeric", maxLength: 4 } }} sx={{ flex: "1 1 160px", maxWidth: { sm: 220 } }} />

@@ -7,6 +7,8 @@ import Box from "@mui/material/Box";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
 import type { ComponentType, ReactNode } from "react";
+import { capitalizeFirst } from "@/i18n/dates";
+import type { Locale } from "@/i18n/routing";
 import Hint from "@/shared/ui/Hint";
 import { effortWord, type TrainingWords } from "../workout-words";
 
@@ -32,13 +34,18 @@ export default function FactLine({ glyph: Glyph, quiet = false, strong = false, 
 
 const FACES = { 1: SentimentVerySatisfiedIcon, 2: SentimentSatisfiedIcon, 3: SentimentNeutralIcon, 4: SentimentDissatisfiedIcon, 5: SentimentVeryDissatisfiedIcon } as const;
 
-/** How hard it felt, said whole (§1190; the owner, of a bare word after the kilometres: «ce înseamnă acest "potrivit"»): its face, its word, its place out of five, and the scale behind the «?». */
-export function EffortLine({ effort, t }: { effort: number | null; t: TrainingWords }) {
+/**
+ * How hard it felt, said whole (§1190; the owner, of a bare word after the kilometres: «ce înseamnă acest "potrivit"»): its face, its word, its
+ * place out of five, and the scale behind the «?». `theirs`, the reader's language, where a coach reads it of somebody else (§NNN).
+ */
+export function EffortLine({ effort, theirs, t }: { effort: number | null; theirs?: Locale; t: TrainingWords }) {
   const level = effort as keyof typeof FACES | null;
   if (!level || !(level in FACES)) return null;
+  const said = { effort: effortWord(level, t), level };
+  if (theirs) return <FactLine glyph={FACES[level]}>{capitalizeFirst(t("group.felt", said), theirs)}</FactLine>;
   return (
     <FactLine glyph={FACES[level]} strong help={t("log.effortHelp")} testId="training-felt">
-      {t("log.felt", { effort: effortWord(level, t), level })}
+      {t("log.felt", said)}
     </FactLine>
   );
 }

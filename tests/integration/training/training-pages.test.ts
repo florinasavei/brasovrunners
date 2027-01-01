@@ -49,7 +49,7 @@ const { default: PlanPage } = await import("@/app/[locale]/members-area/training
 const { default: CoachPage } = await import("@/app/[locale]/members-area/coach/page");
 const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
 const { default: WorkoutPage } = await import("@/app/[locale]/members-area/coach/workout/page");
-const { joinPlanAction, leavePlanAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
+const { joinPlanAction, leavePlanAction, repeatWeekAction, replyToLogAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
 const { createPlan, createWorkout, joinPlan, releasePlansOf, replyToLog, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
 const { LEGAL_TEMPLATES } = await import("@/modules/legal-documents/templates/catalogue");
 const { changeStaffRole, setStaffPermission } = await import("@/modules/staff-identity/service");
@@ -135,6 +135,7 @@ describe("the training pages (§1162)", () => {
     const page = await html(await CoachPage(at()));
     expect(page).toContain('data-testid="training-not-open"');
     expect(page).toContain("Primul semimaraton");
+    expect(page).not.toContain('data-testid="coach-people"');
   });
 
   it("the coaches' pages are a coach's: a member and a colleague without the tick get a 404", async () => {
@@ -353,6 +354,7 @@ describe("the training pages (§1162)", () => {
     await writeLog(db, member, workoutId, { outcome: "done", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
     state.cookie = coach.id;
     expect(await html(await CoachPlanPage(at({ planId })))).not.toContain("genunchiul");
+    expect(await html(await CoachPage(at()))).not.toMatch(/genunchiul|Membru Exemplu/);
   });
 
   it("a coach who owes the team's undertaking is sent to it from the tab, and a press does nothing until they accept (§1006, §1167)", async () => {
@@ -450,8 +452,76 @@ describe("the training pages (§1162)", () => {
     expect(dayOn(before, 1)).not.toContain("<a");
     await writeLog(db, member, workoutId, { outcome: "done", km: "9", effort: "", note: "" }, now);
     expect(dayOn(await whole(member.id), 0)).toMatch(/aria-label="[^"]*: Intervale, 9 km, Făcut"/);
-    // The coach's own page tells nobody's: what one of them ran is under «Cine e în plan».
+    // One person's plan is that person's: its coach has the same marks. In a group's nobody's stand for the group's (§NNN).
+    expect(dayOn(await whole(coach.id), 0)).toMatch(/aria-label="[^"]*: Intervale, 9 km, Făcut"/);
+    const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Second", role: "MEMBER" }).returning();
+    await joinPlan(db, { id: second.id, role: "MEMBER" }, planId, joining(), now);
     expect(dayOn(await whole(coach.id), 0)).not.toContain("Făcut");
+  });
+
+  it("«Pe cine antrenezi» stands first for a coach: everybody in their plans, the week each had, why one is worth a word, their line and the box to answer in; nobody else's people (§NNN)", async () => {
+    await approve(true);
+    state.cookie = coach.id;
+    expect(await html(await CoachPage(at()))).toContain('data-testid="coach-people-empty"');
+    await joinPlan(db, member, planId, joining(), now);
+    await writeLog(db, member, workoutId, { outcome: "partly", km: "5", effort: "", note: "M-a durut genunchiul." }, now);
+    const page = await html(await CoachPage(at()));
+    expect(page).toMatch(/data-testid="coach-people"[\s\S]*data-testid="coach-person"[\s\S]*Membru Exemplu<[\s\S]*Ți-a scris<[\s\S]*făcut 1 din 1 · 5 km din [\s\S]*M-a durut genunchiul\.[\s\S]*data-testid="training-answer"[\s\S]*data-testid="coach-plan"/);
+    // The name opens the plan as they have it, the day that day of it.
+    expect(page).toContain(`href="/ro/zona-membri/antrenor/${planId}?who=${member.id}&amp;week=1"`);
+    expect(page).toMatch(new RegExp(`<a aria-label="Membru Exemplu, luni, [^"]*: Intervale, 5 km, Pe jumătate" href="[^"]*who=${member.id}&amp;week=1#day-0"`));
+    // The week before: still theirs, the plan to start, and nobody is worth a word of a week gone by.
+    const before = await html(await CoachPage(asked({}, { from: addDays(monday, -3) })));
+    expect(before).toMatch(/Membru Exemplu<[\s\S]*începe luni, /);
+    expect(before).not.toMatch(/Ți-a scris|genunchiul/);
+    // What is no day is this week's.
+    expect(await html(await CoachPage(asked({}, { from: "azi" })))).toContain("Ți-a scris<");
+
+    const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Second", role: "CONTRIBUTOR" }).returning();
+    await db.insert(staffUserPermissions).values({ staffUserId: second.id, permission: "training.coach", grantedAt: now });
+    state.cookie = second.id;
+    expect(await html(await CoachPage(at()))).not.toMatch(/Membru Exemplu|genunchiul/);
+    state.cookie = member.id;
+    await press(leavePlanAction, {});
+    state.cookie = coach.id;
+    expect(await html(await CoachPage(at()))).not.toMatch(/Membru Exemplu|genunchiul/);
+  });
+
+  it("an answer given from there, from one person's plan or from the group's week comes back to that very place (§NNN)", async () => {
+    await approve(true);
+    await joinPlan(db, member, planId, joining(), now);
+    await writeLog(db, member, workoutId, { outcome: "done", km: "", effort: "", note: "A mers." }, now);
+    const logId = (await listOwnLogs(db, planId, member.id)).get(workoutId)?.id ?? "";
+    state.cookie = coach.id;
+    const reply = { logId, reply: "Bravo." };
+    expect(await press(replyToLogAction, { ...reply, planId: "", from: monday, who: member.id })).toBe(`/ro/zona-membri/antrenor?training=replied&from=${monday}#person-${member.id}`);
+    expect(await press(replyToLogAction, { ...reply, week: "0", who: member.id })).toBe(`/ro/zona-membri/antrenor/${planId}?training=replied&week=1&who=${member.id}#week`);
+    expect(await press(replyToLogAction, { ...reply, week: "0", who: "https://example.test", from: "azi" })).toBe(`/ro/zona-membri/antrenor/${planId}?training=replied&week=1#group`);
+    const page = await html(await CoachPage(at()));
+    expect(page).toContain("I-ai răspuns: Bravo.");
+    expect(page).not.toContain("Ți-a scris<");
+  });
+
+  it("a coach follows one of a group by name, through the calendar, the days and the tree: that one's marks and words alone; a name from outside opens the group (§NNN)", async () => {
+    await approve(true);
+    const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Al Doilea", role: "MEMBER" }).returning();
+    for (const [id, note] of [[member.id, "M-a durut genunchiul."], [second.id, "A mers bine."]] as const) {
+      await joinPlan(db, { id, role: "MEMBER" }, planId, joining(), now);
+      await writeLog(db, { id, role: "MEMBER" }, workoutId, { outcome: id === member.id ? "partly" : "done", km: "5", effort: "4", note }, now);
+    }
+    const group = await whole(coach.id);
+    expect(group).toMatch(/data-testid="coach-followed"[\s\S]*aria-current="page"[\s\S]*Toată grupa[\s\S]*Al Doilea[\s\S]*Membru Exemplu/);
+    expect(group.match(/data-testid="training-group-member"/g)).toHaveLength(2);
+    const one = await whole(coach.id, { who: member.id });
+    expect(dayOn(one, 0)).toMatch(/aria-label="[^"]*: Intervale, 5 km, Pe jumătate"[^>]* href="[^"]*who=/);
+    expect(one).toMatch(/data-testid="training-workout"[\s\S]*Cum l-a simțit: Greu \(4 din 5\)[\s\S]*data-testid="training-their-word"[^>]*><b>Membru Exemplu:<\/b> M-a durut genunchiul\.[\s\S]*data-testid="training-answer"/);
+    expect(one).toContain(ro.Training.coached.shared);
+    expect(one).not.toMatch(/A mers bine|data-testid="training-group-member"/);
+    expect(await whole(coach.id, { who: member.id, view: "weeks" })).toMatch(/data-testid="plan-tree-workout"[\s\S]*Pe jumătate/);
+    for (const who of [coach.id, "nimeni", [member.id, second.id]]) expect((await whole(coach.id, { who })).match(/data-testid="training-group-member"/g)).toHaveLength(2);
+    // Another coach who types the name reads the plan, and of nobody in it.
+    const [third] = await db.insert(staffUsers).values({ email: "third@example.test", displayName: "Third", role: "ADMIN" }).returning();
+    expect(await whole(third.id, { who: member.id })).not.toMatch(/genunchiul|Membru Exemplu|data-testid="coach-followed"/);
   });
 
   it("the same plan as a tree: its weeks, in each its workouts, in each the steps; the pens are its coach's (§1190)", async () => {
@@ -470,6 +540,42 @@ describe("the training pages (§1162)", () => {
     }
     // What the address may not say is the calendar.
     for (const view of ["tree", ["weeks", "calendar"]]) expect(await whole(member.id, { view })).toContain('data-testid="plan-calendar"');
+  });
+
+  it("a week goes into the next one with one press, which opens filled; nothing to copy or no week after it, no press; another coach has none (§NNN)", async () => {
+    await approve(true);
+    state.cookie = coach.id;
+    const press = (week: string) => CoachPlanPage(asked({ planId }, { week })).then(html).then((page) => /data-testid="repeat-week"[\s\S]*?<\/form>/.exec(page)?.[0]);
+    expect(await press("1")).toContain("Copiază în săptămâna 2");
+    expect(await press("2")).toBeUndefined();
+    const form = new FormData();
+    for (const [name, value] of Object.entries({ uiLocale: "ro", planId, week: "0" })) form.set(name, value);
+    await expect(repeatWeekAction(form)).rejects.toMatchObject({ digest: expect.stringContaining(`/ro/zona-membri/antrenor/${planId}?training=weekRepeated&week=2#week`) });
+    expect(await press("1")).toBeUndefined();
+    expect(await press("2")).toContain("Copiază în săptămâna 3");
+    form.set("week", "1");
+    await expect(repeatWeekAction(form)).rejects.toMatchObject({ digest: expect.stringContaining("week=3#week") });
+    expect(await press("3")).toBeUndefined();
+    const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Second", role: "CONTRIBUTOR" }).returning();
+    await db.insert(staffUserPermissions).values({ staffUserId: second.id, permission: "training.coach", grantedAt: now });
+    state.cookie = second.id;
+    expect(await press("3")).toBeUndefined();
+    await expect(repeatWeekAction(form)).rejects.toMatchObject({ digest: expect.stringContaining("training=gone") });
+  });
+
+  it("a coach writes in Romanian: the English boxes are closed under what is in them, and with no plan yet the boxes of the first are open (§NNN)", async () => {
+    await approve(true);
+    state.cookie = coach.id;
+    const fold = (page: string) => /<details[^>]*data-testid="in-english"[^>]*>[\s\S]*?<\/summary>/.exec(page)?.[0] ?? "";
+    const empty = fold(await html(await WorkoutPage(asked({}, { plan: planId, day: "1" }))));
+    expect(empty).toContain("În engleză: traducem noi");
+    expect(empty).not.toMatch(/<details[^>]* open/);
+    expect(fold(await html(await WorkoutPage(asked({}, { id: workoutId }))))).toContain("În engleză: Intervals");
+    const opened = (page: string) => /<details[^>]*data-testid="coach-new-plan"[^>]*>/.exec(page)?.[0].includes(" open");
+    expect(opened(await html(await CoachPage(at())))).toBe(false);
+    const [admin] = await db.insert(staffUsers).values({ email: "admin@example.test", displayName: "Admin", role: "ADMIN" }).returning();
+    state.cookie = admin.id;
+    expect(opened(await html(await CoachPage(at())))).toBe(true);
   });
 
   it("the workout's form: a day of the plan, or refused past its end; the steps handed to the editor", async () => {

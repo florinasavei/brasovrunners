@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { wantsAWord } from "@/modules/training/domain/attention";
-import { addDays, isDay, mondayOf, planPhase, weekOfPlan } from "@/modules/training/domain/week";
+import { whyAWord, whyAWordNow } from "@/modules/training/domain/attention";
+import { addDays, isDay, mondayOf, planPhase, toRepeat, weekOfPlan } from "@/modules/training/domain/week";
 import { formatPace, looksLikeSteps, parsePace, stepShade, workoutBand, type WorkoutItem, workoutTotals } from "@/modules/training/domain/workout";
 import { readWorkoutSteps, workoutStepsSchema } from "@/modules/training/domain/workout-schema";
 import { workoutFieldsSchema } from "@/modules/training/fields";
@@ -81,13 +81,35 @@ describe("a plan's weeks (§1162)", () => {
   });
 });
 
+describe("a week in the next one too (§NNN)", () => {
+  it("takes what stands on that week, on the days still free in the next one, and never its race", () => {
+    const week = [{ day: 0, kind: "easy" }, { day: 2, kind: "intervals" }, { day: 2, kind: "strength" }, { day: 5, kind: "rest" }, { day: 6, kind: "race" }, { day: 9, kind: "long" }, { day: null, kind: "easy" }];
+    expect(toRepeat(week, 0).map(({ day, kind }) => `${day} ${kind}`)).toEqual(["0 easy", "5 rest"]);
+    expect(toRepeat(week, 1).map(({ day }) => day)).toEqual([9]);
+    expect(toRepeat(week, 2)).toEqual([]);
+  });
+});
+
 describe("who is worth a word (§1162)", () => {
   const log = (over: object) => ({ outcome: "done" as const, effort: null, note: null, reply: null, ...over });
   it("something skipped, very hard or written and not answered; two past workouts with nothing; never a plain «Făcut»", () => {
-    expect(wantsAWord([{ past: true, log: log({}) }])).toBe(false);
-    for (const over of [{ outcome: "skipped" }, { outcome: "partly" }, { effort: 5 }, { note: "genunchiul" }]) expect(wantsAWord([{ past: true, log: log(over) }]), JSON.stringify(over)).toBe(true);
-    expect(wantsAWord([{ past: true, log: log({ outcome: "skipped", reply: "Odihnește-te." }) }])).toBe(false);
-    expect(wantsAWord([{ past: true, log: undefined }, { past: false, log: undefined }])).toBe(false);
-    expect(wantsAWord([{ past: true, log: undefined }, { past: true, log: undefined }])).toBe(true);
+    expect(whyAWord([{ past: true, log: log({}) }])).toBeNull();
+    for (const [over, why] of [[{ outcome: "skipped" }, "skipped"], [{ outcome: "partly" }, "partly"], [{ effort: 5 }, "hard"], [{ note: "genunchiul" }, "wrote"]] as const) expect(whyAWord([{ past: true, log: log(over) }]), JSON.stringify(over)).toBe(why);
+    expect(whyAWord([{ past: true, log: log({ outcome: "skipped", reply: "Odihnește-te." }) }])).toBeNull();
+    expect(whyAWord([{ past: true, log: undefined }, { past: false, log: undefined }])).toBeNull();
+    expect(whyAWord([{ past: true, log: undefined }, { past: true, log: undefined }])).toBe("silent");
+  });
+
+  it("says the reason that matters most, a line they wrote before a tick (§NNN)", () => {
+    expect(whyAWord([{ past: true, log: log({ outcome: "skipped" }) }, { past: true, log: log({ note: "Mă doare gamba." }) }])).toBe("wrote");
+  });
+
+  it("over everybody a coach has, the silence of the last seven days and a line unanswered for two weeks, whatever the day of the week (§NNN)", () => {
+    const today = "2027-01-11";
+    const at = (day: string, over?: object) => ({ day, log: over && log(over) });
+    expect(whyAWordNow([at("2027-01-03", { note: "Mă doare gamba." })], today)).toBe("wrote");
+    expect(whyAWordNow([at("2026-12-28", { note: "Mă doare gamba." })], today)).toBeNull();
+    expect(whyAWordNow([at("2027-01-07"), at("2027-01-09")], today)).toBe("silent");
+    expect(whyAWordNow([at("2027-01-02"), at("2027-01-04"), at("2027-01-11"), at("2027-01-13")], today)).toBeNull();
   });
 });

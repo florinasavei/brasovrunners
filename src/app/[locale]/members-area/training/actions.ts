@@ -18,6 +18,7 @@ import {
   deleteWorkout,
   joinPlan,
   leavePlan,
+  repeatWeek,
   replyToLog,
   savePlan,
   saveWorkout,
@@ -28,6 +29,7 @@ import { fillEnglish } from "@/modules/training/translate";
 import { tellWatchSoon } from "@/modules/watch/soon";
 import { env } from "@/shared/config/env";
 import { isDomainError } from "@/shared/errors/domain-error";
+import { isUuid } from "@/shared/ids";
 import { type FormOutcome, refused } from "@/shared/forms/outcome";
 
 /**
@@ -60,12 +62,12 @@ async function coachOrNothing(locale: Locale) {
   return account;
 }
 
-type Screen = { at: "plan"; planId: string; week?: number; anchor?: string } | { at: "plans"; day?: string; view?: TrainingView; anchor?: string } | { at: "coachPlan"; planId: string; week?: number; anchor?: string } | { at: "coach" };
+type Screen = { at: "plan"; planId: string; week?: number; anchor?: string } | { at: "plans"; day?: string; view?: TrainingView; anchor?: string } | { at: "coachPlan"; planId: string; week?: number; who?: string; anchor?: string } | { at: "coach"; from?: string; anchor?: string };
 
 function back(locale: Locale, screen: Screen, outcome: TrainingOutcome): never {
   // A plan's page counts its weeks; «Antrenamente» is named by the day (§1177) and how it is looked at (§1178).
   const place = "day" in screen && screen.day ? { ...viewQuery(screen.view ?? "month"), day: screen.day } : "week" in screen && screen.week !== undefined && screen.week >= 0 ? { week: String(screen.week + 1) } : {};
-  const query = { training: outcome, ...place };
+  const query = { training: outcome, ...place, ...("who" in screen && screen.who ? { who: screen.who } : {}), ...("from" in screen && screen.from ? { from: screen.from } : {}) };
   const path =
     screen.at === "plans"
       ? getPathname({ locale, href: { pathname: "/members-area/training", query } })
@@ -248,15 +250,33 @@ export async function deleteWorkoutAction(form: FormData): Promise<void> {
   back(locale, planId === "" ? { at: "coach" } : { at: "coachPlan", planId, week: weekOf(form) }, outcome);
 }
 
+/** «Copiază în săptămâna 3» (§NNN): that week opens, filled, to be changed there. */
+export async function repeatWeekAction(form: FormData): Promise<void> {
+  const locale = toLocale(form.get("uiLocale"));
+  const coach = await coachOrNothing(locale);
+  const planId = text(form, "planId");
+  const week = weekOf(form) ?? -1;
+  let outcome: TrainingOutcome = "weekRepeated";
+  try {
+    await repeatWeek(getDb(), coach, planId, week, new Date());
+  } catch (error) {
+    outcome = refusalOf(error, "wrong");
+  }
+  back(locale, outcome === "gone" ? { at: "coach" } : { at: "coachPlan", planId, week: isTrainingRefusal(outcome) ? week : week + 1, who: isUuid(text(form, "who")) ? text(form, "who") : undefined, anchor: "week" }, outcome);
+}
+
 export async function replyToLogAction(form: FormData): Promise<void> {
   const locale = toLocale(form.get("uiLocale"));
   const coach = await coachOrNothing(locale);
   const planId = text(form, "planId");
+  const who = isUuid(text(form, "who")) ? text(form, "who") : undefined;
+  const from = text(form, "from");
   let outcome: TrainingOutcome = "replied";
   try {
     await replyToLog(getDb(), coach, text(form, "logId"), { reply: text(form, "reply") }, new Date());
   } catch (error) {
     outcome = refusalOf(error, "gone");
   }
-  back(locale, { at: "coachPlan", planId, week: weekOf(form), anchor: "group" }, outcome);
+  // Answered from «Pe cine antrenezi» (§NNN), from a person's own plan or from the group's week: back to that very place.
+  back(locale, isDay(from) ? { at: "coach", from, anchor: who ? `person-${who}` : "people" } : { at: "coachPlan", planId, week: weekOf(form), who, anchor: who ? "week" : "group" }, outcome);
 }

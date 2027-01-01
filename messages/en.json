@@ -17977,6 +17977,7 @@
     "weekBefore": "The week before",
     "weekAfter": "The week after",
     "weekEmpty": "No workout this week.",
+    "repeatWeek": "Copy to week {week}",
     "today": "Today, {day}",
     "backToPlans": "All plans",
     "backToMine": "My plans",
@@ -18076,6 +18077,7 @@
       "deleted": "The plan is deleted.",
       "workoutSaved": "The workout is saved.",
       "workoutDeleted": "The workout is deleted.",
+      "weekRepeated": "The workouts are copied. What you change in this week stays here.",
       "replied": "Your reply is saved.",
       "consentMissing": "Tick that you agree with what the coach sees.",
       "hasPeople": "Somebody is in the plan or wrote in it, so it is not deleted. You can take it off the members' list.",
@@ -18140,6 +18142,8 @@
       "titleRo": "Title, in Romanian",
       "titleEn": "Title, in English",
       "englishHelp": "Leave it empty and we translate it.",
+      "english": "In English: {title}",
+      "englishEmpty": "In English: we translate it",
       "descriptionRo": "Who it is for and what it helps with, in Romanian",
       "descriptionEn": "Who it is for and what it helps with, in English",
       "startsOn": "First week",
@@ -18196,13 +18200,35 @@
       "empty": "Nobody in the plan yet.",
       "nothing": "Wrote nothing this week.",
       "felt": "how it felt: {effort} ({level} of 5)",
-      "attention": "A word?",
       "notYours": "Who is in the plan, and what they write, only {coach} sees.",
       "noCoach": "This plan has no coach. When you save it or choose who sees it, it becomes yours. Whoever is in it joins again and agrees to you reading; until then you do not see what they wrote.",
       "reply": "Reply",
       "replied": "You replied: {reply}",
       "replyLabel": "A line for {name}",
       "send": "Save the reply"
+    },
+    "coached": {
+      "title": "Who you coach",
+      "empty": "Nobody yet. Send a plan's link: whoever joins it shows up here, with what they did each day.",
+      "done": "{done} of {count} done",
+      "starts": "starts {day}",
+      "choose": "Whose plan you see",
+      "all": "The whole group",
+      "shared": "The plan belongs to the group: what you change here changes for everybody.",
+      "why": {
+        "wrote": "Wrote to you",
+        "skipped": "Skipped one",
+        "partly": "Did half of one",
+        "hard": "Found it very hard",
+        "silent": "Has said nothing"
+      },
+      "whyTip": {
+        "wrote": "There is a line you have not answered yet.",
+        "skipped": "They skipped a workout and you have not answered yet.",
+        "partly": "They did only half of a workout and you have not answered yet.",
+        "hard": "A workout felt very hard to them and you have not answered yet.",
+        "silent": "At least two past workouts have no answer."
+      }
     },
     "copy": {
       "fold": "Copy the plan for somebody else",

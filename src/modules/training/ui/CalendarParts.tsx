@@ -6,6 +6,7 @@ import { capitalizeFirst, intlLocale } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
 import type { YearMonth } from "@/modules/events/domain/calendar";
 import CalendarStepLink from "@/modules/events/ui/CalendarStepLink";
+import { addDays } from "../domain/week";
 import type { LogOutcome, WorkoutKind } from "../fields";
 import type { TrainingWords } from "../workout-words";
 import KindMark, { KindGlyph, TINT } from "./KindMark";
@@ -19,26 +20,33 @@ export type DayState = LogOutcome | "ahead" | "open";
 /** «Aprilie 2027». */
 export const monthName = ({ year, month }: YearMonth, locale: Locale) => capitalizeFirst(new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(Date.UTC(year, month - 1, 1, 12))), locale);
 
+type Steps = { before: string; after: string; today: string };
+
 /** A month's name and, `under` it, what it holds, beside the arrows to the months around it and the way back to today's: each an address. */
-export function MonthHead({ id, level = "h2", month, under, before, after, today, locale, t }: { id: string; level?: "h2" | "h3"; month: YearMonth; under: ReactNode; before: string; after: string; today: string; locale: Locale; t: TrainingWords }) {
+export function MonthHead({ month, locale, t, ...rest }: Steps & { id: string; level?: "h2" | "h3"; month: YearMonth; under: ReactNode; locale: Locale; t: TrainingWords }) {
+  return <StepHead {...rest} name={monthName(month, locale)} words={{ steps: t("calendar.steps"), before: t("calendar.before"), after: t("calendar.after"), today: t("calendar.today") }} />;
+}
+
+/** What is looked at, by `name`, and the ways around it: a month's, or a coach's week (§NNN). */
+export function StepHead({ id, level = "h2", name, under, before, after, today, words }: Steps & { id: string; level?: "h2" | "h3"; name: string; under: ReactNode; words: { steps: string; before: string; after: string; today: string } }) {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, pl: { xs: 1, sm: 0 }, mb: { xs: 0.5, sm: 1 } }}>
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
         <Typography id={id} variant={level} sx={{ fontSize: { xs: "1.25rem", sm: "1.5rem" }, fontWeight: 700, lineHeight: 1.2 }}>
-          {monthName(month, locale)}
+          {name}
         </Typography>
         <Typography variant="body2" color="text.secondary" data-testid={`${id}-total`}>
           {under}
         </Typography>
       </Box>
-      <Box component="nav" aria-label={t("calendar.steps")} sx={{ display: "flex", alignItems: "center" }}>
-        <CalendarStepLink href={before} label={t("calendar.before")} direction="previous" scroll={false} />
+      <Box component="nav" aria-label={words.steps} sx={{ display: "flex", alignItems: "center" }}>
+        <CalendarStepLink href={before} label={words.before} direction="previous" scroll={false} />
         <Box component="span" sx={{ "& > a": TODAY_SX }}>
           <Link href={today} prefetch={false} scroll={false}>
-            {t("calendar.today")}
+            {words.today}
           </Link>
         </Box>
-        <CalendarStepLink href={after} label={t("calendar.after")} direction="next" scroll={false} />
+        <CalendarStepLink href={after} label={words.after} direction="next" scroll={false} />
       </Box>
     </Box>
   );
@@ -46,8 +54,8 @@ export function MonthHead({ id, level = "h2", month, under, before, after, today
 
 const TODAY_SX = { display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 44, minHeight: 44, px: 1, borderRadius: 5, color: "primary.main", fontWeight: 600, fontSize: "0.875rem", textDecoration: "none", "&:hover": { bgcolor: "action.hover" } } as const;
 
-/** Monday to Sunday over the columns: a letter on a phone, the short name from `sm`; the whole one is read out. */
-export function WeekdayHeads({ locale }: { locale: Locale }) {
+/** Monday to Sunday over the columns: a letter on a phone, the short name from `sm`; the whole one is read out. `from`, a Monday, where the columns are one week's own days. */
+export function WeekdayHeads({ locale, from, today }: { locale: Locale; from?: string; today?: string }) {
   const weekday = (index: number, style: "narrow" | "short" | "long") => capitalizeFirst(new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", weekday: style }).format(new Date(Date.UTC(2024, 0, 1 + index, 12))), locale);
   return Array.from({ length: 7 }, (_, index) => (
     <th key={index} scope="col" abbr={weekday(index, "long")}>
@@ -57,6 +65,11 @@ export function WeekdayHeads({ locale }: { locale: Locale }) {
       <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
         {weekday(index, "short")}
       </Box>
+      {from && (
+        <span data-day="" data-today={addDays(from, index) === today || undefined}>
+          {Number(addDays(from, index).slice(8))}
+        </span>
+      )}
     </th>
   ));
 }
