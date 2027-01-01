@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.38-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.39-2027-01-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.38-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.39-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34239,3 +34239,17 @@ Baseline `BR-V6.38-2027-01-01`.
 **Refused.** A tick of its own for the page, beside «O văd și ceilalți»: three ticks for one race, when who opens the page is already its owner's choice. The passing times on the page: they are the runner's own to run by, in the zone.
 
 Baseline `BR-V6.38-2027-01-01`.
+
+## 1184. A best run on the way of a longer race says its own time (amending §1178 and §1180)
+
+**The owner, on 2026-12-31 and 2027-01-01:** «și pune-mi și PB-urile de la 10K! de ce lipsește asta?», then, with their best ten kilometres on the screen: «aparent tot la Sepsi a fost PB», a race twice as long as that; and of the records on the page: «la PB-uri pune și pace-ul».
+
+**Decision.** A race keeps one box for a best, in its runner's own words (§1176). Words that end in a time («PB la 10 km: 48:20») now name a best run on the way of the race: under «Recorduri personale», in the words a messenger shows under the page's link and on its picture it stands with that time and at the distance the words name, instead of the race's time and length. The race itself says the words as they were typed. It is beaten like any other: by the same words at the same distance with a faster time. Two figures are minutes and seconds, as a results sheet writes them.
+
+**Each record says its pace** beside its time: the one its runner wrote at the race, or the time over the distance. The race's own pace is never lent to a best run on its way.
+
+**The link's picture draws three bests** where the name stands on one line, not two: with a third one named, the longest would have left it.
+
+**Refused.** A second race of ten kilometres for the same morning: the year would count those kilometres twice. A column for the time of a best: the words already hold it, and the form would grow by a box few would fill. Reading the bests from Strava: what comes through a linked account may be shown only to its owner (§1172).
+
+Baseline `BR-V6.39-2027-01-01`.
