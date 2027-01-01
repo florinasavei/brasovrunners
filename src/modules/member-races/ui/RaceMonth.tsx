@@ -13,9 +13,9 @@ import { kilometreWords, type RaceWords } from "../words";
 /**
  * The month of «Curse» (§1192, amended §NNN; the owner: «și un calendar, man!»), a day for a day as «Antrenamente» draws it: full orange is a race
  * of its reader's, run or ahead, an outline one of the others'. A day leads to its race's line on the same page, which opens
- * (`OpenFoldFromHash`): no answer from the server is waited for.
+ * (`OpenFoldFromHash`): no answer from the server is waited for. `hrefOf` is another month's address, `lineOf` a race's.
  */
-export default function RaceMonth({ month, today, races, hrefOf, locale, t, tTraining }: { month: YearMonth; today: string; races: readonly OnMonth[]; hrefOf: (month: string) => string; locale: Locale; t: RaceWords; tTraining: TrainingWords }) {
+export default function RaceMonth({ month, today, races, hrefOf, lineOf, locale, t, tTraining }: { month: YearMonth; today: string; races: readonly OnMonth[]; hrefOf: (month: string) => string; lineOf: (at: string) => string; locale: Locale; t: RaceWords; tTraining: TrainingWords }) {
   const byDay = Map.groupBy(races, (race) => race.raceOn);
   const count = races.filter(({ raceOn }) => raceOn.startsWith(monthParam(month))).length;
   const [before, after] = [-1, 1].map((by) => hrefOf(monthParam(shiftMonth(month, by))));
@@ -44,7 +44,7 @@ export default function RaceMonth({ month, today, races, hrefOf, locale, t, tTra
                   return (
                     <td key={key}>
                       {held.length > 0 ? (
-                        <a href={`#${held[0].at}`} aria-label={`${dayName(key, locale)}: ${held.map((race) => [race.name, ...race.lengths.map((metres) => kilometreWords(metres, locale)), t(race.mine ? "month.yours" : "month.others")].join(", ")).join("; ")}`} {...marked}>
+                        <a href={lineOf(held[0].at)} aria-label={`${dayName(key, locale)}: ${held.map((race) => [race.name, ...race.lengths.map((metres) => kilometreWords(metres, locale)), t(race.mine ? "month.yours" : "month.others")].join(", ")).join("; ")}`} {...marked}>
                           {face}
                         </a>
                       ) : (

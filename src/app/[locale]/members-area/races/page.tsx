@@ -23,7 +23,7 @@ import { currentMonth, dayKey, parseMonth } from "@/modules/events/domain/calend
 import { listUpcomingEvents } from "@/modules/events/repository";
 import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { clubRacesOf } from "@/modules/member-races/club-races";
-import { commonRaces, onMonth } from "@/modules/member-races/domain/common";
+import { commonRaces, onMonth, ownAnchor } from "@/modules/member-races/domain/common";
 import { inOrder, RACE_ORDERS, readRaceOrder } from "@/modules/member-races/domain/order";
 import { RACE_OUTCOME_ANCHOR, readRaceOutcome } from "@/modules/member-races/outcome";
 import { listOwnRaces, listShownRaces } from "@/modules/member-races/repository";
@@ -154,6 +154,8 @@ export default async function RacesPage({ params, searchParams }: Props) {
     return getPathname({ locale, href: { pathname: "/members-area/races", query: { ...Object.fromEntries(kept), ...change } } });
   };
   const pastAt = (change: Record<string, string>) => `${at(change, CHOICES)}#past-races`;
+  // A race the list leaves out just now still stands on the month: its day leads to the page with nothing narrowed.
+  const leftOut = past.filter((race) => !ranShown.includes(race)).map(ownAnchor);
   const editing = own.find((race) => race.id === query?.edit);
   const liked = editing ? undefined : shown.find((race) => race.id === query?.like);
   const eventId = editing ? editing.eventId : (liked?.eventId ?? club.find((race) => race.id === query?.event)?.id ?? null);
@@ -226,7 +228,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
       {asked && <Box sx={{ mb: 1.5 }}>{form}</Box>}
       <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" }, alignItems: "start", mb: { xs: DENSITY.sectionGap, sm: 3 } }}>
         <Box sx={{ minWidth: 0, position: { md: "sticky" }, top: { md: HEADER_CLEARANCE_PX.sm + 8 } }}>
-          <RaceMonth month={month} today={today} races={onMonth(own, common)} hrefOf={(month) => at({ month })} locale={locale} t={t} tTraining={tTraining} />
+          <RaceMonth month={month} today={today} races={onMonth(own, common)} hrefOf={(month) => at({ month })} lineOf={(line) => `${leftOut.includes(line) ? at({}, CHOICES) : ""}#${line}`} locale={locale} t={t} tTraining={tTraining} />
         </Box>
         <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: "minmax(0, 1fr)" }}>
           {!asked && form}

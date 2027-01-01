@@ -234,7 +234,7 @@ describe("the members' races (§1162)", () => {
   it("the races already run are narrowed and put in order, each choice a link that keeps the others and leaves the list open (§1191)", async () => {
     await approve(true);
     const ran = (name: string, daysAgo: number, over: object) => addRace(db, ana, typed({ name, raceOn: inDays(-daysAgo), ...over }), { ...own, profileDescribed: true });
-    await ran("Cros Exemplu", 400, { km: "5", kind: "asfalt", resultTime: "25:00" });
+    const cros = await ran("Cros Exemplu", 400, { km: "5", kind: "asfalt", resultTime: "25:00" });
     await ran("Munte Exemplu", 30, { km: "21,1", kind: "trail", resultTime: "2:30:00" });
     await ran("Semi Exemplu", 800, { km: "21,1", kind: "asfalt", resultTime: "1:45:00", personalBest: "PB la semimaraton" });
     await addRace(db, ana, typed({ name: "Cursă viitoare" }), own);
@@ -272,6 +272,10 @@ describe("the members' races (§1162)", () => {
     expect(road.names).toEqual(["Semi Exemplu", "Cros Exemplu"]);
     expect(road.links).toContain("/ro/zona-membri/curse?sort=oldest#past-races");
     expect((await fold({ sort: "newest", year: year(800) })).names).toEqual(["Semi Exemplu"]);
+    // What is left out of the list still stands on the month, whose day leads to it with nothing narrowed (§NNN).
+    const its = inDays(-400).slice(0, 7);
+    expect(await page({ sort: "newest", year: year(800), month: its })).toContain(`href="/ro/zona-membri/curse?month=${its}#race-${cros}"`);
+    expect(await page({ sort: "oldest", kind: "asfalt", month: its })).toContain(`href="#race-${cros}"`);
     // The month being looked at stays where it is.
     expect((await fold({ sort: "oldest", month: "2027-04" })).links).toContain("/ro/zona-membri/curse?month=2027-04&sort=longest#past-races");
     // Nothing both trail and a best: said, with the way back.
