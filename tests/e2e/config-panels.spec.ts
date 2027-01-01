@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { confirmDialog } from "./support/confirm";
 import { hydrated, signIn } from "./support/featured-event";
+import { openFold } from "./support/fold";
 
 /**
  * BR-REQ-090-04, BR-REQ-090-05, `DECISIONS.md` §265 — the configuration screens are panels.
@@ -145,6 +146,12 @@ test.describe("§265 the configuration panels", () => {
     // The old address, a fragment and a query with it, lands on the new one (a 308 from the proxy).
     await page.goto("/ro/admin/settings/contact?saved=contactRecipients#contact-recipients");
     await expect(page).toHaveURL(/\/ro\/admin\/pages\/contact\?saved=contactRecipients#contact-recipients$/);
+
+    // On a phone the menu's order, open, stays inside the screen: the line it speaks to a screen reader takes no room (§NNN).
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/ro/admin/pages");
+    await openFold(main.getByTestId("menu-order"));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 
   test("the anti-bot switch is the Superadministrator's to press (§450)", async ({ page }) => {

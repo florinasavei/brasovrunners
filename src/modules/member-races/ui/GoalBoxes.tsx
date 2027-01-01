@@ -74,7 +74,7 @@ function Boxes({ seconds, metres, ofEvent, locale, words }: Parameters<typeof Go
   const said = whole === "km" ? words.needsKm : whole === null || race === null ? "" : words.is.replace("{time}", resultClock(whole)).replace("{km}", kilometreWords(race, locale)).replace("{pace}", paceOf((whole * 1000) / race));
   return (
     <Box ref={root} data-testid="race-goal-boxes">
-      <Box sx={{ display: "grid", gap: 1.5, alignItems: "end", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr)" } }}>
+      <Box sx={{ display: "grid", gap: 1.5, alignItems: "end", gridTemplateColumns: { xs: "repeat(auto-fit, minmax(130px, 1fr))", sm: "minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr)" } }}>
         <Box component="fieldset" sx={{ border: 0, p: 0, m: 0, minWidth: 0, gridColumn: { xs: "1 / -1", sm: "auto" } }}>
           <Typography component="legend" variant="caption" color="text.secondary" sx={{ p: 0, mb: 0.75 }}>
             {words.time}
@@ -91,7 +91,7 @@ function Boxes({ seconds, metres, ofEvent, locale, words }: Parameters<typeof Go
                 value={typed[part]}
                 error={recall.named("goalTime")}
                 onChange={({ target }) => write({ [part]: target.value, by: "time" })}
-                slotProps={{ htmlInput: { inputMode: "numeric", min: 0, max: RUN_TIME_LIMITS[part], step: 1 } }}
+                slotProps={{ htmlInput: { inputMode: "numeric", min: 0, max: RUN_TIME_LIMITS[part], step: 1 }, inputLabel: { shrink: true } }}
               />
             ))}
           </Box>
@@ -112,7 +112,7 @@ function Boxes({ seconds, metres, ofEvent, locale, words }: Parameters<typeof Go
           value={typed.pace}
           error={recall.named("goalPace")}
           onChange={({ target }) => write({ pace: target.value, by: "pace" })}
-          slotProps={{ htmlInput: { inputMode: "text", maxLength: 5, pattern: "[0-9]{1,2}[:.,][0-5][0-9]", title: words.paceHelp } }}
+          slotProps={{ htmlInput: { inputMode: "text", maxLength: 5, pattern: "[0-9]{1,2}[:.,][0-5][0-9]", title: words.paceHelp }, inputLabel: { shrink: true } }}
         />
       </Box>
       <input type="hidden" name="goalBy" value={typed.by} />

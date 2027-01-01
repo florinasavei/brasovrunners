@@ -69,7 +69,7 @@ export default function LogForm({
             {t("log.measured")}
           </Typography>
         )}
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, "& > *": { flex: "1 1 180px", maxWidth: { sm: 240 } } }}>
           <TextField
             name="km"
             id={`km-${workoutId}`}
@@ -77,7 +77,6 @@ export default function LogForm({
             label={t("log.km")}
             defaultValue={kmAsTyped(start?.metres, locale)}
             slotProps={{ htmlInput: { inputMode: "decimal", maxLength: 7, pattern: "[0-9]{1,3}([.,][0-9]{1,3})?" } }}
-            sx={{ width: 130 }}
           />
           <TextField
             select
@@ -87,7 +86,6 @@ export default function LogForm({
             label={t("log.effort")}
             defaultValue={start?.effort ? String(start.effort) : ""}
             slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
-            sx={{ minWidth: 180 }}
           >
             <option value="">{t("log.effortNone")}</option>
             {(["1", "2", "3", "4", "5"] as const).map((effort) => (
