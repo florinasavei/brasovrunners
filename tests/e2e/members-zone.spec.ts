@@ -198,7 +198,8 @@ test.describe("§524 the members' zone", () => {
     await expect(page.getByTestId("races-who-goes")).not.toContainText(race);
     // «Publică» on the race itself (§NNN): the press is the save, the page stays where it is, and the tick is there after a reload.
     await hydrated(page);
-    const shown = card.getByRole("checkbox", { name: `Publică: ${race}` });
+    const shown = card.getByTestId("race-public").getByRole("checkbox");
+    await expect(shown).toHaveAccessibleName(new RegExp(`^Publică ?: ${race}$`));
     await shown.scrollIntoViewIfNeeded();
     const scrolled = await page.evaluate(() => window.scrollY);
     await shown.check();
