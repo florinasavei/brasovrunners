@@ -5,6 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import CheckboxField from "@/shared/ui/CheckboxField";
 import ActionForm from "@/shared/forms/ActionForm";
+import DateField from "@/shared/forms/pickers/DateField";
 import RecallField, { RecallDetails } from "@/shared/forms/recall";
 import { refusalMessages } from "@/shared/forms/refusal-messages";
 import { hasLocale } from "next-intl";
@@ -1454,13 +1455,8 @@ export default async function RegistrationDetailPage({ params, searchParams }: P
                         helperText={tr("registrations.answers.displayNameHelp")}
                         slotProps={{ htmlInput: { maxLength: 120 } }}
                       />
-                      <RecallField
-                        name="birthDate"
-                        type="date"
-                        label={answerLabels.birthDate}
-                        defaultValue={answerValues.birthDate}
-                        slotProps={{ inputLabel: { shrink: true } }}
-                      />
+                      {/* Day first in every browser (§345, §NNN), as the same date was typed in the form; posts `YYYY-MM-DD` as before. */}
+                      <DateField name="birthDate" label={answerLabels.birthDate} defaultValue={answerValues.birthDate} />
                       <RecallField name="sex" select label={answerLabels.sex} defaultValue={answerValues.sex} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}>
                         <option value="">{tr("registrations.answers.none")}</option>
                         {SEX_CHOICES.map((sex) => (

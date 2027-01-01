@@ -2,6 +2,7 @@
 
 import InputAdornment from "@mui/material/InputAdornment";
 import TextField from "@mui/material/TextField";
+import DateField from "@/shared/forms/pickers/DateField";
 import { ACTION_ICONS, type ActionIconName } from "@/shared/ui/action-icons";
 
 type Option = { value: string; label: string };
@@ -22,8 +23,9 @@ function startGlyph(name: ActionIconName) {
 /**
  * «SEO»'s filter fields, inside the page's GET form (the newsletter's `SubscriberListFields` shape, §550): a client component only
  * because a field wears its glyph, and an icon element may not cross the server/client boundary (§370); the glyphs are asked of
- * the registry by name (§318). Text boxes, **native** selects and native date fields, drawn on the server, so the form works
- * before hydration and with JavaScript off; every prop is a string.
+ * the registry by name (§318). Text boxes and **native** selects, drawn on the server, so the form works before hydration and
+ * with JavaScript off, and the backoffice's own day box (§345, §NNN): a browser's draws the digits in its own order. Days outside
+ * what Google keeps are the server's to refuse (`parseSeoQuery`); every prop is a string.
  */
 export default function SeoFilterFields({
   search,
@@ -41,8 +43,8 @@ export default function SeoFilterFields({
   pageOp: Select;
   country: Select;
   device: Select;
-  from: { label: string; value: string; min: string; max: string };
-  to: { label: string; value: string; min: string; max: string };
+  from: { label: string; value: string };
+  to: { label: string; value: string };
 }) {
   const select = (field: Select, name: string, sx: object) => (
     <TextField
@@ -75,17 +77,8 @@ export default function SeoFilterFields({
       sx={{ minWidth: 200, flex: "2 1 220px" }}
     />
   );
-  const day = (field: { label: string; value: string; min: string; max: string }, name: string) => (
-    <TextField
-      size="small"
-      name={name}
-      id={`seo-${name}`}
-      type="date"
-      label={field.label}
-      defaultValue={field.value}
-      slotProps={{ htmlInput: { min: field.min, max: field.max }, inputLabel: { shrink: true } }}
-      sx={{ minWidth: 160, flex: "1 1 160px", maxWidth: { sm: 200 } }}
-    />
+  const day = (field: { label: string; value: string }, name: string) => (
+    <DateField size="small" name={name} label={field.label} defaultValue={field.value} clearable={false} sx={{ minWidth: 160, flex: "1 1 160px", maxWidth: { sm: 200 } }} />
   );
   const OP_SX = { minWidth: 150, flex: "1 1 150px", maxWidth: { sm: 190 } };
   const SELECT_SX = { minWidth: 170, flex: "1 1 170px", maxWidth: { sm: 240 } };

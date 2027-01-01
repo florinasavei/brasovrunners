@@ -31,6 +31,7 @@ import { MAX_STRIP_PICTURES } from "@/modules/home/domain/photo-strip";
 import TranslateAllButton from "@/modules/translate/ui/TranslateAllButton";
 import { getStorage, isStorageConfigured, objectKey } from "@/modules/media/storage";
 import ActionForm from "@/shared/forms/ActionForm";
+import DateField from "@/shared/forms/pickers/DateField";
 import RecallField, { RecallCheckbox, RecallRadio } from "@/shared/forms/recall";
 import { refusalMessages } from "@/shared/forms/refusal-messages";
 import { confirmWords } from "@/shared/feedback/confirm-words";
@@ -525,14 +526,12 @@ export default async function HomePagePanel({ locale, state, mayEdit, pages, sav
                 data-testid="home-page-numbers"
               >
                 <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-                  <RecallField
+                  <DateField
                     name={FOUNDED_ON_FIELD}
-                    type="date"
-                    fullWidth
                     label={t("homePage.numbers.foundedOn")}
                     defaultValue={setting.numbers.foundedOn ?? ""}
                     helperText={t("homePage.numbers.foundedOnHelp")}
-                    slotProps={{ inputLabel: { shrink: true } }}
+                    sx={{ width: "100%" }}
                   />
                   <RecallField
                     name={ACTIVE_RUNNERS_FIELD}

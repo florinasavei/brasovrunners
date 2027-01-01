@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./support/featured-event";
 
 /**
  * §569 (amending §292) — the compact page head, measured on the built pages. The owner,
@@ -33,6 +34,34 @@ const PHONES = [
 async function fontSizeOf(page: Page, selector: string): Promise<number> {
   return page.locator(selector).first().evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
 }
+
+/**
+ * §NNN — the place an action's answer lands in is empty on most visits, and the page's `Stack` gave it a gap of its own: 48
+ * pixels under the tabs where the page asks for 24, and as many above a page that starts with it.
+ */
+test("the place of an action's answer takes no room while it is empty, and its own once it speaks (§NNN)", async ({ page }) => {
+  await signIn(page, "Dev Administrator");
+  const around = () =>
+    page.locator("#main #admin-alert").evaluate((place) => {
+      const shown = (element: Element | null) => element !== null && element.getBoundingClientRect().height > 0;
+      let [before, after] = [place.previousElementSibling, place.nextElementSibling];
+      while (before && !shown(before)) before = before.previousElementSibling;
+      while (after && !shown(after)) after = after.nextElementSibling;
+      const top = before ? before.getBoundingClientRect().bottom : (place.parentElement as Element).getBoundingClientRect().top;
+      return { empty: place.matches(":empty"), room: Math.round((after as Element).getBoundingClientRect().top - top) };
+    });
+  // Under the page's own tabs: one gap, not two.
+  await page.goto("/ro/admin/pages/contact");
+  await expect.poll(around).toEqual({ empty: true, room: 24 });
+  // First on its page: none.
+  await page.goto("/ro/admin/gallery");
+  await expect.poll(around).toEqual({ empty: true, room: 0 });
+  // With an answer in it, it stands between them as it always did.
+  await page.goto("/ro/admin/gallery?error=NOT_FOUND");
+  const spoken = await around();
+  expect(spoken.empty).toBe(false);
+  expect(spoken.room).toBeGreaterThan(48);
+});
 
 test.describe("§569 the compact page head", () => {
   for (const phone of PHONES) {
