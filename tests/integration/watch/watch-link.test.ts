@@ -77,7 +77,7 @@ const { sealAsk } = await import("@/modules/member-connections/ask");
 const { joinPlan, leavePlan, writeLog } = await import("@/modules/training/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
 const { addDays, mondayOf } = await import("@/modules/training/domain/week");
-const { dayKey } = await import("@/modules/events/domain/calendar");
+const { dayKey, monthGrid } = await import("@/modules/events/domain/calendar");
 
 async function html(node: ReactNode): Promise<string> {
   const provider = createElement(NextIntlClientProvider, { locale: state.language, messages: messages[state.language] } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
@@ -607,6 +607,26 @@ describe("a member's own watch (§1175)", () => {
       expect(read.split('data-testid="workout-run"')[1]).toContain(at);
       // Today's own is not taken for run by it.
       expect(await page()).not.toMatch(/data-testid="(?:workout|watch)-run"/);
+    });
+
+    it("find it past the edge of the month shown too: run the day after its last row, or on its first day for the day before (§NNN)", async () => {
+      await approve(true);
+      await linkOf(ana);
+      const [year, month] = addDays(`${today.slice(0, 7)}-01`, -40).split("-").map(Number);
+      const rows = monthGrid({ year, month }).flat();
+      const [first, last] = [rows[0].key, rows[rows.length - 1].key];
+      const inMonth = rows.filter((row) => row.inMonth).map(({ key }) => key);
+      await own(ana, last, "Tempo");
+      await bring(ran({ ref: "after-the-last", day: addDays(last, 1), name: `${workoutSign(last)} Tempo` }));
+      expect(await page({ day: inMonth[inMonth.length - 1], view: "week" })).toMatch(/Tempo[\s\S]*data-testid="workout-run"[\s\S]*8,2 km · 45 min/);
+
+      await own(ana, addDays(first, -1), "Lungă");
+      await own(ana, first, "Ușor");
+      await bring(ran({ ref: "on-the-first", day: first, name: `${workoutSign(addDays(first, -1))} Lungă` }));
+      // The first day's own is not taken for run by it, as on any other day.
+      const read = await page({ day: inMonth[0], view: "week" });
+      expect(read).toContain("Ușor");
+      expect(read).not.toMatch(/data-testid="(?:workout|watch)-run"/);
     });
 
     it("are taken at the secret address alone, from the maker alone, and answered «yes» only once they are written", async () => {

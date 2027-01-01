@@ -29,7 +29,7 @@ import { signInBackOf } from "@/modules/staff-identity/domain/landing";
 import { stravaClient } from "@/modules/strava/keys";
 import { hasStravaLink, readStravaRuns } from "@/modules/strava/service";
 import MyStrava, { StravaWaiting } from "@/modules/strava/ui/MyStrava";
-import { planPhase } from "@/modules/training/domain/week";
+import { addDays, planPhase } from "@/modules/training/domain/week";
 import { planLine } from "@/modules/training/plan-words";
 import { activePlanIdsOf, listOwnLogs, listPlansForMember, listWorkoutsOfPlan, type PlanCard } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
@@ -113,11 +113,14 @@ export default async function TrainingPage({ params, searchParams }: Props) {
   // Every day the month's rows show, its neighbours' too: the chosen week is always one of them.
   const shown = monthGrid(month).flat();
   const [first, last] = [shown[0].key, shown[shown.length - 1].key];
-  const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), trainingOrAway(account.id, locale, today, [first, last], now)]);
+  // And a week more on each side, read but not drawn: a run done a day late stands for a workout of the row before, or after (§NNN).
+  const [from, to] = [addDays(first, -7), addDays(last, 7)];
+  const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), trainingOrAway(account.id, locale, today, [from, to], now)]);
   if (!parts.training) notFound();
   const inPlan = found !== "away" && found.own.length > 0;
   const reading = found !== "away" && (found.mayLink || found.linked) ? readStravaRuns(getDb(), stravaClient(), account.id, now) : null;
-  const entries = found === "away" ? [] : dayEntries({ from: first, to: last, today, own: found.ownWorkouts, plans: found.own, races: parts.races ? found.races : [], watch: found.measured, locale, t });
+  const around = found === "away" ? [] : dayEntries({ from, to, today, own: found.ownWorkouts, plans: found.own, races: parts.races ? found.races : [], watch: found.measured, locale, t });
+  const entries = around.filter(({ day }) => day >= first && day <= last);
   const editing = typeof query?.edit === "string" ? query.edit : null;
   const cards: CardsWith | null = found === "away" ? null : {
     today,
@@ -128,7 +131,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
     described: found.mayAdd,
     linkDescribed: found.linkDescribed,
     sending: found.watch.state === "linked" && found.watch.grants.workouts ? { there: new Set(found.watch.there), onTheWay: new Set(found.watch.onTheWay), send: sendToWatchAction } : null,
-    strava: reading && found.linked ? { reading, planned: plannedAmong(entries) } : null,
+    strava: reading && found.linked ? { reading, planned: plannedAmong(around) } : null,
     locale,
     t,
   };

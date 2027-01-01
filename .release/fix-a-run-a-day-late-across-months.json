@@ -1,0 +1,13 @@
+{
+  "branch": "fix/a-run-a-day-late-across-months",
+  "decisionsTitle": "A run done a day late finds its workout past the edge of the month shown (amending §1178)",
+  "decisionsSection": "**Found on 2027-01-01 by the morning's run of the suite with the clock moved**, at one month ahead: on 1 February 2027 the test of a run done a day late failed. The test was right and the page was wrong.\n\n**What happened.** «Antrenamente» reads the days its month's rows show and matches, among those, each run with the workout its sign names (§1178). January 2027 ends on a Sunday, so its rows end with the month. A workout of that Sunday, run on the Monday, had its run one day past what was read: it stayed «open». On February's page it was the other way round: the run was on the first day shown and its workout on the day before, which was not read; the sign then named nobody, and the run was taken for the Monday's own workout, which had not been run.\n\n**Decided:** the page reads a week more on each side of its rows, matches over all of it, and draws only its rows. Strava's runs are matched over the same days. A run more than a week late under its sign is still its own day's, as one with no sign.\n\n**Refused:** asking the database for the workout of each sign that names a day out of sight. One more question on every visit, for a case the week beside answers.\n\n**Verified** by a test that takes a month two months back and both its edges, whatever the day it runs on, and by the suite's own with the clock at 1 February and 1 March 2027.",
+  "changelogLine": "- **A run done a day late finds its workout at the turn of the month too** — a Sunday's workout run on the Monday says it was run even when the month shown ends that Sunday, and the Monday's own workout is not taken for done. §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-053-01",
+      "text": "Amends criterion 102. Given a workout on the last day the month's rows show and its run, under its sign, on the day after, when a member opens that month, then the workout says it was run; and given a run on the first day shown whose sign names the day before, then no workout of the first day is taken for run by it, and it is not drawn there as a run of its own. Verified by integration `watch/watch-link.test.ts` (2027-01-01, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "batchLine": "a run done a day late finds its workout at the turn of the month too"
+}
