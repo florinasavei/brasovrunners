@@ -8,6 +8,10 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.42-2027-01-01
+
+- **A run done a day late finds its workout at the turn of the month too** — a Sunday's workout run on the Monday says it was run even when the month shown ends that Sunday, and the Monday's own workout is not taken for done. §1187.
+- **What goes to Garmin Connect is chosen run by run, and each race says on its card whether it is public** — untick a run on its day, or in the watch's card, and it leaves Garmin's calendar and stays only here; the races written in «Curse» go there too, led at the pace wanted; «Publică» stands on each race, with who sees it; and under the month's calendar are the races wanted, with how many days are left. Each tick saves by itself. §1188.
 ## BR-V6.41-2027-01-01
 
 - **Every picture is kept on Azure** — wherever it is uploaded, with nothing to choose, and the ones that were on Cloudflare move there by themselves in the maintenance run, the old addresses still answering. An album asks only whether its photos are on the site, with the place named («Pe site (Azure Blob)»), or on Google Photos. §1186.

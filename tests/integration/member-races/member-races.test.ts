@@ -121,7 +121,7 @@ describe("the members' races (§1162)", () => {
     expect(await listShownRaces(db, "ro", inDays(0), [])).toEqual([]);
   });
 
-  it("«Publică» ticked on the race itself: that race alone, its goal by its own tick, and nobody else's (§NNN)", async () => {
+  it("«Publică» ticked on the race itself: that race alone, its goal by its own tick, and nobody else's (§1188)", async () => {
     await approve(true);
     const id = await addRace(db, ana, typed({ goalTime: "1:55" }), own);
     const other = await addRace(db, ana, typed({ name: "Cealaltă", raceOn: inDays(70) }), own);
@@ -160,7 +160,7 @@ describe("the members' races (§1162)", () => {
     expect(await ticks()).toEqual([["Cursa Exemplu", false, false], ["Cealaltă", false, false]]);
   });
 
-  it("each race says who sees it, by its tick and by whom the page is open to (§NNN)", async () => {
+  it("each race says who sees it, by its tick and by whom the page is open to (§1188)", async () => {
     await approve(true);
     await addRace(db, ana, typed({ name: "Cu obiectiv", goalTime: "1:55", shown: true }), own);
     await addRace(db, ana, typed({ name: "Doar a mea", raceOn: inDays(61) }), own);
@@ -319,7 +319,7 @@ describe("the members' races (§1162)", () => {
     const like = await page({ like: other });
     expect(like).toContain('value="Trail Exemplu"');
     expect(like).not.toContain("4:00");
-    // The race's own boxes, not the ticks on the cards (§NNN).
+    // The race's own boxes, not the ticks on the cards (§1188).
     const boxes = (at: string) => at.split('data-testid="race-form"')[1].split("</form>")[0];
     expect(boxes(like).match(/<input[^>]*type="checkbox"[^>]*checked/g)).toBeNull();
     // Somebody else's race is never opened to be changed.

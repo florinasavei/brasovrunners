@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.41-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.42-2027-01-01 -->
 
 # Running this locally
 
-**Baseline `BR-V6.41-2027-01-01`** · [agent entry point](../CLAUDE.md) · [pilot scope](../WEEKEND.md)
+**Baseline `BR-V6.42-2027-01-01`** · [agent entry point](../CLAUDE.md) · [pilot scope](../WEEKEND.md)
 
 Everything here is a command that exists today. If a command is in this file it is in
 `package.json`; if it is not, it has not been built yet.

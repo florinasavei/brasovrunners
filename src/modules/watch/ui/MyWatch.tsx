@@ -18,7 +18,7 @@ import { CALENDAR_THERE, WatchTick } from "./SendToWatch";
 
 /**
  * «Ceasul tău Garmin» (§1175): the way to link one's own watch — what comes from it, what goes to it, how it ends, and the conditions
- * they agree to first — then what its calendar has of theirs, and the coming fortnight with a tick at each run (§NNN). The runs themselves
+ * they agree to first — then what its calendar has of theirs, and the coming fortnight with a tick at each run (§1188). The runs themselves
  * stand on their days (`WatchRunOnDay`) and in «Evidența mea». Nothing here waits for the maker: the page reads only what the site keeps.
  */
 export default function MyWatch({ found, mayLink, link, unlink, choose, today, locale, t }: { found: WatchLink; mayLink: boolean; link: Press; unlink: Press; choose: Press; today: string } & Words) {

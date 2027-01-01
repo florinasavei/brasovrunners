@@ -38,7 +38,7 @@ describe("the watch's calendar against the site's", () => {
     expect(differences([], [gone, past], today)).toEqual({ send: [], takeBack: [gone], forget: [past] });
   });
 
-  it("one unticked is taken back once and never sent, whatever becomes of it while it is to come (§NNN)", () => {
+  it("one unticked is taken back once and never sent, whatever becomes of it while it is to come (§1188)", () => {
     const still = unticked("own:1", easy, true);
     expect(differences([due("own:1", easy), due("plan:2", long)], [still], today)).toEqual({ send: [due("plan:2", long)], takeBack: [still], forget: [] });
     // Nothing of it over there: at rest, as it is or changed, moved, or moved past the days the watch is told of.

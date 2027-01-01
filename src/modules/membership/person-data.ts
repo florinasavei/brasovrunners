@@ -215,7 +215,7 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
     .select({ day: memberWatchWorkouts.day, sentAt: memberWatchWorkouts.sentAt })
     .from(memberWatchWorkouts)
     .innerJoin(memberConnections, eq(memberConnections.id, memberWatchWorkouts.connectionId))
-    // One they unticked names nothing over there: it was not sent, or was taken back (§NNN).
+    // One they unticked names nothing over there: it was not sent, or was taken back (§1188).
     .where(and(inArray(memberConnections.staffUserId, ids), ne(memberWatchWorkouts.workoutRef, "")))
     .orderBy(asc(memberWatchWorkouts.day), asc(memberWatchWorkouts.id));
   return { accounts, requests, plans, workouts, ownWorkouts, races: races.map((race) => ({ ...race, picture: race.picture && getStorage().publicUrl(objectKey(race.picture, "web")) })), profile, orders, links, watchRuns, watchWorkouts };

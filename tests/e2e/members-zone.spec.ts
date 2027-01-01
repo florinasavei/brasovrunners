@@ -196,7 +196,7 @@ test.describe("§524 the members' zone", () => {
     const card = page.getByTestId("own-race").filter({ hasText: race });
     await expect(card).toContainText("O vezi doar tu");
     await expect(page.getByTestId("races-who-goes")).not.toContainText(race);
-    // «Publică» on the race itself (§NNN): the press is the save, the page stays where it is, and the tick is there after a reload.
+    // «Publică» on the race itself (§1188): the press is the save, the page stays where it is, and the tick is there after a reload.
     await hydrated(page);
     const shown = card.getByTestId("race-public").getByRole("checkbox");
     await expect(shown).toHaveAccessibleName(new RegExp(`^Publică ?: ${race}$`));
@@ -220,7 +220,7 @@ test.describe("§524 the members' zone", () => {
     await shown.uncheck();
     await expect(card).toContainText("O vezi doar tu");
     await expect(page.getByTestId("races-who-goes")).not.toContainText(race);
-    // Its day in the month has its cup, whole in a seventh of the phone (§1185), and it stands under the month too (§NNN).
+    // Its day in the month has its cup, whole in a seventh of the phone (§1185), and it stands under the month too (§1188).
     await page.goto(`/ro/zona-membri/antrenamente?day=${raceDay}`);
     const onItsDay = chosen.locator('[data-state="race"]');
     await expect(onItsDay.first().locator("svg").first()).toBeVisible();

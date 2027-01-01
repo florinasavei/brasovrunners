@@ -45,7 +45,7 @@ export function goalAsSaid(seconds: number, metres: number | null): { seconds: n
 /** How far either side of the pace wanted a watch stays quiet: one told a single pace would beep the whole way. */
 const EITHER_SIDE = 5;
 
-/** The race as a watch leads it (§NNN): one run of its whole length at the pace its goal comes to. None without both, or where that is no runner's pace: then its kilometres go alone. */
+/** The race as a watch leads it (§1188): one run of its whole length at the pace its goal comes to. None without both, or where that is no runner's pace: then its kilometres go alone. */
 export function raceStep(seconds: number | null, metres: number | null): WorkoutItem[] {
   if (seconds === null || metres === null) return [];
   const pace = atThatPace(seconds, metres, 1000);

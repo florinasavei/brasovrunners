@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { goalWords } from "../words";
 
-/** What its runner wants of a race, in one line on its day (§NNN); nothing where they wrote none. */
+/** What its runner wants of a race, in one line on its day (§1188); nothing where they wrote none. */
 export default async function GoalLine({ race, locale }: { race: Parameters<typeof goalWords>[0]; locale: Locale }) {
   const goal = goalWords(race, await getTranslations({ locale, namespace: "Races" }));
   return goal ? (

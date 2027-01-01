@@ -24,7 +24,7 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
  * BR-REQ-053-01, BR-REQ-060-01 (§1175) — a member's own watch: linked by them alone, under a notice that says so and once they agreed to
  * the conditions; their coming runs in its calendar, under the club's sign and their day (§1178), and nothing else of theirs; the runs it sends drawn
  * for them — on the workout they did, when that day has one (§1177) — added up once, and gone with the link. Which of their runs go is theirs to
- * tick, and the races they wrote go with them (§NNN). The maker here is a made-up one, and so is every run.
+ * tick, and the races they wrote go with them (§1188). The maker here is a made-up one, and so is every run.
  */
 const messages = { ro, en } as const;
 const state = vi.hoisted(() => ({
@@ -545,7 +545,7 @@ describe("a member's own watch (§1175)", () => {
     });
   });
 
-  describe("which of them go is theirs to tick (§NNN)", () => {
+  describe("which of them go is theirs to tick (§1188)", () => {
     const tick = (source: string, goes: boolean) => chooseForWatchAction(formOf({ source, ...(goes ? { goes: "on" } : {}) }));
     /** The ticks drawn for one of their runs: on its day, in the watch's card, or in both; null where there is none. */
     function ticks(drawn: string, source: string): boolean[] {
@@ -813,7 +813,7 @@ describe("a member's own watch (§1175)", () => {
       expect(await page()).not.toMatch(/data-testid="(?:workout|watch)-run"/);
     });
 
-    it("find it past the edge of the month shown too: run the day after its last row, or on its first day for the day before (§NNN)", async () => {
+    it("find it past the edge of the month shown too: run the day after its last row, or on its first day for the day before (§1187)", async () => {
       await approve(true);
       await linkOf(ana);
       const [year, month] = addDays(`${today.slice(0, 7)}-01`, -40).split("-").map(Number);

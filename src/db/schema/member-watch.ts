@@ -45,7 +45,7 @@ export const memberWatchWorkouts = pgTable(
     /** Which of ours it is: `own:<id>`, `plan:<id>` or `race:<id>`. No reference on purpose: one deleted here is still to be taken back over there. */
     source: text("source").notNull(),
     day: date("day", { mode: "string" }).notNull(),
-    /** The maker's two names for it; both empty on one its person unticked, once nothing of it is over there (§NNN). */
+    /** The maker's two names for it; both empty on one its person unticked, once nothing of it is over there (§1188). */
     workoutRef: text("workout_ref").notNull(),
     scheduleRef: text("schedule_ref").notNull(),
     /** A digest of what was sent: once ours reads otherwise, it is sent again. «off» (`KEPT_OUT`): its person unticked it, and it is not sent. */

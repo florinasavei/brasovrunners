@@ -125,7 +125,7 @@ describe("everything between two days, in one shape", () => {
       ["a", ro.Training.kind.easy, "ahead", 8000],
     ]);
     expect(drawn({ ...all, locale: "en" })[1].title).toBe("Tempo run");
-    // Its time written, a race of today is run (§NNN).
+    // Its time written, a race of today is run (§1188).
     expect(said({ races: [{ ...races[0], resultSeconds: 2950 }] })).toEqual([["race", "Crosul", "done", 10_000]]);
   });
 

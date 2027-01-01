@@ -113,7 +113,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
   // Every day the month's rows show, its neighbours' too: the chosen week is always one of them.
   const shown = monthGrid(month).flat();
   const [first, last] = [shown[0].key, shown[shown.length - 1].key];
-  // And a week more on each side, read but not drawn: a run done a day late stands for a workout of the row before, or after (§NNN).
+  // And a week more on each side, read but not drawn: a run done a day late stands for a workout of the row before, or after (§1187).
   const [from, to] = [addDays(first, -7), addDays(last, 7)];
   const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), trainingOrAway(account.id, locale, today, [from, to], now)]);
   if (!parts.training) notFound();

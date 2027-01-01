@@ -20,7 +20,7 @@ import WorkoutCard from "./WorkoutCard";
 /** A race the member wrote in «Curse», on its day: theirs, read by nobody else here. */
 export type DayRace = { id: string; name: string; raceOn: string; metres: number | null; goalFinish: boolean; goalSeconds: number | null; resultSeconds: number | null };
 
-/** With what they want of it (§NNN), and under it what their watch's calendar says of it. */
+/** With what they want of it (§1188), and under it what their watch's calendar says of it. */
 export function RaceOnDay({ race, locale, t, children }: { race: DayRace; locale: Locale; t: TrainingWords; children?: ReactNode }) {
   return (
     <Card variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 }, borderColor: "secondary.main", display: "flex", alignItems: "flex-start", gap: 1.5 }} data-testid="training-race">

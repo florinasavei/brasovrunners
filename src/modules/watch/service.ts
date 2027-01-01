@@ -338,7 +338,7 @@ export async function sendToWatch<T extends Record<string, unknown>>(db: Db<T>, 
 const CHOSEN_AHEAD_DAYS = 3660;
 
 /**
- * Their tick on one of their coming runs (§NNN; the owner: «let people choose what to sync, they can toggle individual training on and off»):
+ * Their tick on one of their coming runs (§1188; the owner: «let people choose what to sync, they can toggle individual training on and off»):
  * every one goes until they untick it. The choice is kept first, in the row that says what is over there — so a silent maker changes
  * nothing of it — and then done while they wait, or by the job.
  */

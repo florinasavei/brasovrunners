@@ -15,7 +15,7 @@ import { CHECKBOX_TAP_TARGET } from "./tap-target";
 export type SavedTickWords = { saving: string; unsent: string; save: string };
 
 /**
- * A real tick box that saves itself (§NNN): the press is the change, with no button beside it and no page drawn again from its top. The tick
+ * A real tick box that saves itself (§1188): the press is the change, with no button beside it and no page drawn again from its top. The tick
  * shows at once, with the club's runner beside it until the action — which asks for the page again, `refresh()` — has answered; then the
  * page's own word, `on`, takes over, so what the server refused goes back by itself. A press the phone had no signal for goes back too, and
  * says so. `lines` is what the tick means as it stands. With no script it is a plain form, with its button.

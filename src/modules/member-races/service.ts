@@ -119,7 +119,7 @@ export async function saveRace<T extends Record<string, unknown>>(db: Db<T>, act
 }
 
 /**
- * «Publică», ticked on the race itself (§NNN; the owner: «fiecare cursă trebuie să aleg dacă e publică sau nu»), or its goal's tick beside it:
+ * «Publică», ticked on the race itself (§1188; the owner: «fiecare cursă trebuie să aleg dacă e publică sau nu»), or its goal's tick beside it:
  * nothing else of the race changes. Unticked, the goal is no longer shown either, and waits for its own tick again. Taken back whatever
  * the notice in force says, as a race is deleted; shown only while it describes them.
  */

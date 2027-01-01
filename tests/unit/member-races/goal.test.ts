@@ -26,7 +26,7 @@ describe("a race's goal (§1180)", () => {
     expect(goalFrom({ time: null, over: "half", pace: null, by: "time" }, null)).toBeNull();
   });
 
-  it("as a watch leads it: one run of the whole race, its pace with room either side; its kilometres alone with no goal, or at no runner's pace (§NNN)", () => {
+  it("as a watch leads it: one run of the whole race, its pace with room either side; its kilometres alone with no goal, or at no runner's pace (§1188)", () => {
     expect(raceStep(3000, 10_000)).toEqual([{ type: "step", kind: "run", length: { by: "distance", metres: 10_000 }, pace: { from: 295, to: 305 }, note: null }]);
     expect(raceStep(null, 10_000)).toEqual([]);
     expect(raceStep(3000, null)).toEqual([]);

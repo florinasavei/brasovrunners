@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.41-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.42-2027-01-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.41-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.42-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34293,3 +34293,39 @@ Baseline `BR-V6.40-2027-01-01`.
 **Refused.** Keeping the choice with Azure as its first answer: a picture sent to Cloudflare on purpose would be moved that same night. A button for the move: one more thing to press once. Deleting the old files with the move: every address copied out of the site would break.
 
 Baseline `BR-V6.41-2027-01-01`.
+
+## 1187. A run done a day late finds its workout past the edge of the month shown (amending §1178)
+
+**Found on 2027-01-01 by the morning's run of the suite with the clock moved**, at one month ahead: on 1 February 2027 the test of a run done a day late failed. The test was right and the page was wrong.
+
+**What happened.** «Antrenamente» reads the days its month's rows show and matches, among those, each run with the workout its sign names (§1178). January 2027 ends on a Sunday, so its rows end with the month. A workout of that Sunday, run on the Monday, had its run one day past what was read: it stayed «open». On February's page it was the other way round: the run was on the first day shown and its workout on the day before, which was not read; the sign then named nobody, and the run was taken for the Monday's own workout, which had not been run.
+
+**Decided:** the page reads a week more on each side of its rows, matches over all of it, and draws only its rows. Strava's runs are matched over the same days. A run more than a week late under its sign is still its own day's, as one with no sign.
+
+**Refused:** asking the database for the workout of each sign that names a day out of sight. One more question on every visit, for a case the week beside answers.
+
+**Verified** by a test that takes a month two months back and both its edges, whatever the day it runs on, and by the suite's own with the clock at 1 February and 1 March 2027.
+
+Baseline `BR-V6.42-2027-01-01`.
+
+## 1188. Each run has a tick for Garmin Connect, each race one for «Publică», and the races wanted stand in the calendar (amending §1162, §1175, §1176, §1177 and §1178)
+
+**The owner, 2027-01-01:** «I wanna let people choose what to sync, they can toggle individual training on and off»; «și gen fiecare cursă trebe să aleg dacă e publică sau nu, și să am cursele dorite în calendar».
+
+**Why.** Every coming run went to the watch's calendar; the only way to keep one out was to delete it here or to end the whole link. A race was shown to others by a tick inside its form, two presses away, and its card only told in a sentence what that tick had done. And in the month a race was, on a phone, a number of kilometres like any run's, while one of April was nowhere to be seen in January.
+
+**Decided, the watch.** Every coming run still goes by itself, until its person unticks it: «În Garmin Connect» stands on its card, on its day, and the same tick for each run of the fortnight in «Ceasul tău Garmin», under «Alege ce pleacă în Garmin Connect». Unticked, a run is taken back at once and not sent again, renamed or moved; ticked again, it goes. One further than the fortnight can be chosen already. The choice is written before the maker is asked for anything, so a silent maker changes nothing of it: the card says so and the job finishes the work. It is a row of `member_watch_workouts` whose digest reads «off» (`KEPT_OUT`): no new column, and it ends with the link. That row outlives its day by a year, for a run moved weeks ahead is out of sight until its days come.
+
+**Decided, the races in the watch's calendar.** A race its runner wrote in «Curse» goes as their runs do, within the same fourteen days and by the same tick: one run of the whole distance at the pace its goal comes to, five seconds either side, or its kilometres alone where there is no goal. §1175 had left races out, as «run by their own plan»; a coach's race in a plan still does not go. The privacy notice in force says that the runs they have to do in the next fourteen days go, with their day, title, steps, distance and time, and a race is one: no new notice is needed, and the card's own words now name the races.
+
+**Decided, «Publică».** Each race in «Curse», ahead or run, carries the tick itself, and one still ahead with a goal carries the goal's tick beside it. A line under it says who sees it by that tick: its owner alone, the club's members, or anyone, by whom the runner's page is open to; of a race already run, on a page open to nobody, it says that too. The two ticks are the form's own two columns, and nothing that was hidden is shown by this. What was shown can be hidden whatever the notice in force says.
+
+**Decided, the calendar.** On a phone a race's day shows its cup, and under the month stand «Curse dorite»: the nearest three, each with its day, its kilometres and how many days are left, each leading to its day, and the rest counted, with the way to «Curse». On its day the race says its goal. One whose time is written is run, and is wanted no more.
+
+**Decided, a tick that saves itself** (`shared/ui/SavedTick`): a real tick box, with no button beside it. It changes at the press, the club's runner stands beside it until the answer, and the page is drawn again where it stands (Next's `refresh()`), so nothing scrolls or jumps. What the server refuses goes back by itself; a press with no signal goes back and says why; with no script it is a form with its button.
+
+**Refused:** one switch for all of it — ending the link is that, and so is the box on Garmin's own page; a column for the choice, when the list of what was sent can say what was not; and sending a race earlier than the fortnight, which the notice does not describe.
+
+**Verified** with a made-up maker and made-up data: the ticks pressed in a browser at a phone's width — saved, there after a reload, the page not moved, back with its reason when the signal was gone — and the pages looked at on a phone and on a laptop.
+
+Baseline `BR-V6.42-2027-01-01`.

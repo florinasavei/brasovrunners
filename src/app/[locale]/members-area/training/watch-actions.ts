@@ -69,7 +69,7 @@ export async function sendToWatchAction(form: FormData): Promise<void> {
   back(locale, form, training);
 }
 
-/** Their tick on one of their coming runs (§NNN). The page is drawn again where it stands: the tick is the answer, and one that is no longer theirs to choose has none. */
+/** Their tick on one of their coming runs (§1188). The page is drawn again where it stands: the tick is the answer, and one that is no longer theirs to choose has none. */
 export async function chooseForWatchAction(form: FormData): Promise<void> {
   const { account } = await pressedBy(form);
   const source = form.get("source");

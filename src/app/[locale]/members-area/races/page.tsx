@@ -296,7 +296,7 @@ function seenBy(readers: Readers, ahead: boolean) {
   return readers === "members" ? ("sees.membersOnPage" as const) : ("sees.closed" as const);
 }
 
-/** «Publică» on each of their own (§NNN; the owner: «fiecare cursă trebuie să aleg dacă e publică sau nu»), and beside it, of one ahead, the tick of its goal. */
+/** «Publică» on each of their own (§1188; the owner: «fiecare cursă trebuie să aleg dacă e publică sau nu»), and beside it, of one ahead, the tick of its goal. */
 function WhoSees({ race, ahead, goal, readers, locale, t }: { race: OwnRace; ahead: boolean; goal: boolean; readers: Readers; locale: Locale; t: RaceWords }) {
   const words = { saving: t("saving"), unsent: t("tick.unsent"), save: t("tick.save") };
   const of = <Box component="span" sx={SR_ONLY_SX}>{`: ${race.name}`}</Box>;

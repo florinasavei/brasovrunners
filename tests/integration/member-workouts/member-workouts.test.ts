@@ -239,7 +239,7 @@ describe("a member's own workouts (§1171)", () => {
     expect(read).not.toMatch(/Tâmpa, seara|Crosul Exemplu/);
   });
 
-  it("the races they want stand under the month, the nearest first, each with its day and how far off it is (§NNN)", async () => {
+  it("the races they want stand under the month, the nearest first, each with its day and how far off it is (§1188)", async () => {
     await approve(true);
     await addOwnWorkout(db, ana, typed(), kept);
     expect(await page()).not.toContain('data-testid="my-wanted"');

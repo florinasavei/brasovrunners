@@ -30,7 +30,7 @@ function besides(month: YearMonth, by: number, today: string): string {
  * The month (§1177; the owner: «aici aș vrea să văd și un calendar»): every day with what is on it — on a phone the kilometres alone, from
  * `sm` the workout's name over them and, at the end of each row, what the week comes to. Full is run, faint is still ahead. A day is a
  * link that opens it under the calendar, so the calendar works with no script; a swipe steps the month, as on the club's own (§475).
- * Under it the races they want (`wanted`), whatever month is on (§NNN).
+ * Under it the races they want (`wanted`), whatever month is on (§1188).
  */
 export default function MyCalendar({ month, chosen, today, entries, wanted, watch, locale, t }: { month: YearMonth; chosen: string; today: string; entries: readonly DayEntry[]; wanted: readonly DayRace[]; watch: readonly WatchRunRow[]; locale: Locale; t: TrainingWords }) {
   const weeks = monthGrid(month);
@@ -111,7 +111,7 @@ const howFarOff = (days: number, t: TrainingWords) => (days === 0 ? t("calendar.
 const WANTED_SHOWN = 3;
 
 /**
- * «Curse dorite» under the month (§NNN; the owner: «și să am cursele dorite în calendar»): the nearest first, each with its day and how far off it
+ * «Curse dorite» under the month (§1188; the owner: «și să am cursele dorite în calendar»): the nearest first, each with its day and how far off it
  * is, and each the way to that day — a race of April is in the calendar in January too.
  */
 function Wanted({ races, today, locale, t }: { races: readonly DayRace[]; today: string; locale: Locale; t: TrainingWords }) {

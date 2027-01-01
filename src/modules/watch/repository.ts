@@ -22,7 +22,7 @@ export const watchLinkOf = (personId: string) => and(eq(memberConnections.staffU
 
 /**
  * Each of these people's runs still to do from today on, as far as the watch is told — or `days` ahead: their own, those of the plans they
- * are in now — a plan hidden since too, for they still see it — and the races they wrote in «Curse» (§NNN; the owner: «și să am cursele dorite
+ * are in now — a plan hidden since too, for they still see it — and the races they wrote in «Curse» (§1188; the owner: «și să am cursele dorite
  * în calendar»). In the language they chose. Their own line («Un rând pentru tine») is not read here: it can be about their health, and goes
  * nowhere.
  */

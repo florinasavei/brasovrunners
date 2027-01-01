@@ -88,7 +88,7 @@ export async function saveRaceAction(_previous: FormOutcome | null, form: FormDa
   back(locale, "saved");
 }
 
-/** «Publică», or its goal's tick, on the race itself (§NNN). The page is drawn again where it stands: the tick is the answer, and a race gone meanwhile has none. */
+/** «Publică», or its goal's tick, on the race itself (§1188). The page is drawn again where it stands: the tick is the answer, and a race gone meanwhile has none. */
 export async function tickRaceAction(form: FormData): Promise<void> {
   const { account } = await pressedBy(form);
   const db = getDb();
