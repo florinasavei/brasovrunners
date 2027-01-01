@@ -8,7 +8,7 @@ import { sealAsk, stravaCallback, stravaClient } from "@/modules/strava/keys";
 import { unlinkStrava } from "@/modules/strava/service";
 import { pressedBy } from "./pressed-by";
 
-/** The two presses of «Alergările tale din Strava» (§1172): away to Strava's own page, where the person agrees, and the end of the link. */
+/** The two presses of «Activitățile tale din Strava» (§1172): away to Strava's own page, where the person agrees, and the end of the link. */
 export async function linkStravaAction(form: FormData): Promise<void> {
   const { locale, account } = await pressedBy(form);
   const now = new Date();

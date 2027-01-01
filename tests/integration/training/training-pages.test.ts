@@ -3,8 +3,10 @@ import { type ComponentProps, createElement, type ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eventTranslations, events } from "@/db/schema/events";
+import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
 import { staffUsers } from "@/db/schema/staff-users";
+import { trainingEnrolments } from "@/db/schema/training";
 import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
 import en from "../../../messages/en.json";
@@ -49,14 +51,14 @@ const { default: PlanPage } = await import("@/app/[locale]/members-area/training
 const { default: CoachPage } = await import("@/app/[locale]/members-area/coach/page");
 const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
 const { default: WorkoutPage } = await import("@/app/[locale]/members-area/coach/workout/page");
-const { joinPlanAction, leavePlanAction, repeatWeekAction, replyToLogAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
+const { joinPlanAction, leavePlanAction, repeatWeekAction, replyToLogAction, setOwnSeenAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
 const { createPlan, createWorkout, joinPlan, releasePlansOf, replyToLog, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
 const { LEGAL_TEMPLATES } = await import("@/modules/legal-documents/templates/catalogue");
 const { changeStaffRole, setStaffPermission } = await import("@/modules/staff-identity/service");
 const { addRace } = await import("@/modules/member-races/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
 const { addDays, mondayOf } = await import("@/modules/training/domain/week");
-const { findPlan, listOwnLogs } = await import("@/modules/training/repository");
+const { activePlansOf, findPlan, listOwnLogs } = await import("@/modules/training/repository");
 
 async function html(node: ReactNode): Promise<string> {
   const provider = createElement(NextIntlClientProvider, { locale: "ro", messages: ro } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
@@ -100,8 +102,10 @@ describe("the training pages (§1162)", () => {
   });
   afterAll(async () => close());
 
-  async function approve(describes: boolean) {
-    const body = (from: LegalDocumentBody) => (describes ? from : (JSON.parse(JSON.stringify(from).replaceAll("{{trainingPlans}}", "")) as LegalDocumentBody));
+  /** The notice in force, with the plans in it or not, and without the other parts named. */
+  async function approve(describes: boolean, ...without: string[]) {
+    const gone = describes ? without : ["trainingPlans", ...without];
+    const body = (from: LegalDocumentBody) => JSON.parse(gone.reduce((text, marker) => text.replaceAll(`{{${marker}}}`, ""), JSON.stringify(from))) as LegalDocumentBody;
     const translations = [
       { locale: "ro" as const, title: "C", body: body(privacyNoticeRo) },
       { locale: "en" as const, title: "P", body: body(privacyNoticeEn) },
@@ -522,6 +526,77 @@ describe("the training pages (§1162)", () => {
     // Another coach who types the name reads the plan, and of nobody in it.
     const [third] = await db.insert(staffUsers).values({ email: "third@example.test", displayName: "Third", role: "ADMIN" }).returning();
     expect(await whole(third.id, { who: member.id })).not.toMatch(/genunchiul|Membru Exemplu|data-testid="coach-followed"/);
+  });
+
+  /** The gym they put in alone on the plan's first Wednesday, with a line for themselves. */
+  const putInAlone = () => db.insert(memberWorkouts).values({ staffUserId: member.id, day: addDays(monday, 2), kind: "strength", title: "Picioare", outcome: "done", seconds: 2400, effort: 4, note: "M-a durut genunchiul." });
+  const formOf = (fields: Record<string, string>) => {
+    const form = new FormData();
+    for (const [name, value] of Object.entries({ uiLocale: "ro", planId, ...fields })) form.set(name, value);
+    return form;
+  };
+
+  it("what a member puts in alone is on their coach's pages by their tick alone, said to be theirs; never their line, how it felt, or anything once it is taken back (§NNN)", async () => {
+    await approve(true);
+    await joinPlan(db, member, planId, joining(), now);
+    await putInAlone();
+    // The plan they are in asks them, by the coach's name; not ticked, they alone see it.
+    expect(await whole(member.id)).toMatch(/data-testid="own-seen"[\s\S]*Coach Exemplu vede și ce îmi pun eu în calendar: sală, yoga, alergări[\s\S]*Acum le vezi doar tu\./);
+    const coached = async () => {
+      state.cookie = coach.id;
+      return { week: await html(await CoachPage(at())), plan: await whole(coach.id), followed: await whole(coach.id, { who: member.id }) };
+    };
+    for (const page of Object.values(await coached())) expect(page).not.toMatch(/Picioare|Pus de alergător/);
+
+    state.cookie = member.id;
+    await setOwnSeenAction(formOf({ on: "on" }));
+    const mine = await html(await TrainingPage(at()));
+    expect(mine).toMatch(/data-testid="put-legend"[\s\S]*Pus de mine[\s\S]*vezi tu și antrenorul planului[\s\S]*href="\/ro\/zona-membri\/setari#who-sees"/);
+    const seen = await coached();
+    expect(seen.week).toMatch(/aria-label="Membru Exemplu, miercuri, [^"]*: Picioare, Făcut, Pus de alergător"/);
+    expect(dayOn(seen.plan, 2)).toMatch(/aria-label="[^"]*: Picioare, Făcut, Pus de alergător"/);
+    expect(seen.plan).toMatch(/data-testid="coach-own"[\s\S]*Picioare<[\s\S]*Pus de alergător[\s\S]*Sală, forță · 40 min · Făcut/);
+    for (const page of Object.values(seen)) expect(page).not.toMatch(/genunchiul|Cum l-a simțit/);
+
+    // In a group it is on that one's card, and the group's days have nobody's.
+    const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Al Doilea", role: "MEMBER" }).returning();
+    await joinPlan(db, { id: second.id, role: "MEMBER" }, planId, joining(), now);
+    const group = await whole(coach.id);
+    expect(dayOn(group, 2)).not.toContain("Picioare");
+    const cards = group.split('data-testid="training-group-member"').slice(1);
+    expect(cards.map((card) => [card.includes("Membru Exemplu"), card.includes("Picioare")])).toEqual(expect.arrayContaining([[true, true], [false, false]]));
+    expect(await whole(coach.id, { who: second.id })).not.toContain("Picioare");
+
+    // Another coach reads the plan, and nothing of anybody in it.
+    const [third] = await db.insert(staffUsers).values({ email: "third@example.test", displayName: "Third", role: "ADMIN" }).returning();
+    expect(await whole(third.id, { who: member.id })).not.toMatch(/Picioare|Membru Exemplu/);
+
+    state.cookie = member.id;
+    await setOwnSeenAction(formOf({}));
+    for (const page of Object.values(await coached())) expect(page).not.toContain("Picioare");
+  });
+
+  it("the second tick at the door is there, and counts, only under a notice that says what the coach would see (§NNN)", async () => {
+    await approve(true);
+    const door = await whole(member.id);
+    // Not asked of anybody: the plan is theirs without it.
+    expect(door.match(/<input(?=[^>]*name="ownSeen")[^>]*>/)?.[0]).not.toMatch(/required|checked/);
+    expect(await press(joinPlanAction, { consent: "on", coachId: coach.id, ownSeen: "on" })).toContain("training=joined");
+    expect(await activePlansOf(db, member.id)).toEqual(new Map([[planId, { ownSeen: true }]]));
+  });
+
+  it("a notice that says nothing of it: no tick, a press that sends one opens nothing, and a tick given before shows nothing (§NNN)", async () => {
+    await approve(true, "ownWorkoutsSeen");
+    expect(await whole(member.id)).not.toContain('name="ownSeen"');
+    expect(await press(joinPlanAction, { consent: "on", coachId: coach.id, ownSeen: "on" })).toContain("training=joined");
+    await setOwnSeenAction(formOf({ on: "on" }));
+    expect(await activePlansOf(db, member.id)).toEqual(new Map([[planId, { ownSeen: false }]]));
+    expect(await whole(member.id)).not.toContain('data-testid="own-seen"');
+
+    await db.update(trainingEnrolments).set({ ownSeenAt: now });
+    await putInAlone();
+    state.cookie = coach.id;
+    for (const page of [await html(await CoachPage(at())), await whole(coach.id)]) expect(page).not.toContain("Picioare");
   });
 
   it("the same plan as a tree: its weeks, in each its workouts, in each the steps; the pens are its coach's (§1190)", async () => {

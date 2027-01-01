@@ -8,6 +8,11 @@ export function memberWorkoutsClause(locale: string): string {
   return locale === "en" ? `“${en.Training.mine.title}”` : `„${ro.Training.mine.title}”`;
 }
 
-export function memberWorkoutsMergeValues(locale: string): { memberWorkouts: string } {
-  return { memberWorkouts: memberWorkoutsClause(locale) };
+/** …and its `{{ownWorkoutsSeen}}` (§NNN): the mark they wear on their coach's pages. */
+export function ownWorkoutsSeenClause(locale: string): string {
+  return locale === "en" ? `“${en.Training.by.ownOfRunner}”` : `„${ro.Training.by.ownOfRunner}”`;
+}
+
+export function memberWorkoutsMergeValues(locale: string): { memberWorkouts: string; ownWorkoutsSeen: string } {
+  return { memberWorkouts: memberWorkoutsClause(locale), ownWorkoutsSeen: ownWorkoutsSeenClause(locale) };
 }

@@ -1,10 +1,11 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
+import { noticeDescribesOwnWorkoutsSeen, noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
 import { askedView, type TrainingView, viewQuery } from "@/modules/member-workouts/views";
 import { canCoach, canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount, teamAgreementOwedFor } from "@/modules/staff-identity/session";
@@ -22,6 +23,7 @@ import {
   replyToLog,
   savePlan,
   saveWorkout,
+  setOwnSeen,
   setPlanPublished,
   writeLog,
 } from "@/modules/training/service";
@@ -95,15 +97,30 @@ export async function joinPlanAction(form: FormData): Promise<void> {
   const locale = toLocale(form.get("uiLocale"));
   const account = await accountOrSignIn(locale);
   const planId = text(form, "planId");
+  const db = getDb();
   const now = new Date();
   let outcome: TrainingOutcome = "joined";
   try {
-    await joinPlan(getDb(), account, planId, { consented: form.get("consent") === "on", coachId: text(form, "coachId"), noticeDescribes: await noticeDescribesTrainingPlans(getDb(), now) }, now);
+    const [noticeDescribes, mayShowOwn] = await Promise.all([noticeDescribesTrainingPlans(db, now), noticeDescribesOwnWorkoutsSeen(db, now)]);
+    await joinPlan(db, account, planId, { consented: form.get("consent") === "on", coachId: text(form, "coachId"), noticeDescribes, ownSeen: mayShowOwn && form.get("ownSeen") === "on" }, now);
   } catch (error) {
     outcome = refusalOf(error, "gone");
   }
   if (outcome === "joined") tellWatchSoon(account.id);
   back(locale, outcome === "gone" ? { at: "plans" } : { at: "plan", planId }, outcome);
+}
+
+/** «Antrenorul vede și ce îmi pun eu» (§NNN), where it stands: the page drawn again is the answer, as at a race's «Publică» (§1188). */
+export async function setOwnSeenAction(form: FormData): Promise<void> {
+  const account = await accountOrSignIn(toLocale(form.get("uiLocale")));
+  const db = getDb();
+  const now = new Date();
+  try {
+    await setOwnSeen(db, account, text(form, "planId"), form.get("on") === "on", { noticeDescribes: await noticeDescribesOwnWorkoutsSeen(db, now), now });
+  } catch (error) {
+    if (!isDomainError(error)) throw error;
+  }
+  refresh();
 }
 
 export async function leavePlanAction(form: FormData): Promise<void> {

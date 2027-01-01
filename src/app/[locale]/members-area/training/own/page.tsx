@@ -13,18 +13,19 @@ import { readSentCode } from "@/modules/member-workouts/sent-workout";
 import OwnWorkoutForm from "@/modules/member-workouts/ui/OwnWorkoutForm";
 import { askedView, dayHref } from "@/modules/member-workouts/views";
 import { signInBackOf } from "@/modules/staff-identity/domain/landing";
+import { asWorkout, readSport } from "@/modules/strava/ui/sports";
 import { isDay } from "@/modules/training/domain/week";
 import { isUuid } from "@/shared/ids";
 import ZoneFrame, { frameParts, openZone } from "../../zone";
 
-type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Partial<Record<"id" | "day" | "view" | "w", string | string[]>>> };
+type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Partial<Record<"id" | "day" | "sport" | "view" | "w", string | string[]>>> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * A workout a member puts in for themselves (§1171): `?day=` a new one, `?w=` one somebody sent them (§1181), `?id=` one of theirs —
+ * A workout a member puts in for themselves (§1171): `?day=` a new one, `?sport=` what it is when it comes from their Strava card (§NNN), `?w=` one somebody sent them (§1181), `?id=` one of theirs —
  * anybody else's is a 404, as one that never was; on the calendar it is changed in its place. 404 while the privacy notice in force does
  * not describe them (BR-REQ-053-01), but for one already kept, which can still be deleted. `?view=` is how the calendar was looked at, and
  * will be again (§1178).
@@ -44,6 +45,7 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
   const asked = sent ? (sent.day < today ? undefined : sent.day) : query.day;
   const day = existing?.day ?? (typeof asked === "string" && isDay(asked) ? asked : today);
   const view = askedView(query.view);
+  const sport = existing || sent ? null : readSport(query.sport);
   const [t, tZone, parts] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now)]);
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="training" parts={parts}>
@@ -58,7 +60,7 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
           {t(sent ? "send.how" : "send.broken")}
         </Alert>
       )}
-      <OwnWorkoutForm existing={existing} sent={sent} day={day} today={today} view={view} described={described} linkDescribed={linkDescribed} locale={locale} t={t} />
+      <OwnWorkoutForm existing={existing} sent={sent} begun={sport && asWorkout(sport, locale, t)} day={day} today={today} view={view} described={described} linkDescribed={linkDescribed} locale={locale} t={t} />
     </ZoneFrame>
   );
 }

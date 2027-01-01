@@ -4,13 +4,14 @@ import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import type { SeenOnDay } from "@/modules/member-workouts/seen";
 import Initials from "@/shared/ui/Initials";
 import { whyAWordNow, WORDS_DAYS } from "../domain/attention";
 import { addDays, daysBetween, mondayOf } from "../domain/week";
 import { planHref } from "../plan-views";
 import type { Coached, CoachedPlan } from "../repository";
 import { distanceWords, type TrainingWords } from "../workout-words";
-import { calendarSx, DayPills, Legend, StepHead, WeekdayHeads } from "./CalendarParts";
+import { calendarSx, DayPills, Legend, PutLooks, StepHead, WeekdayHeads } from "./CalendarParts";
 import FactLine from "./FactLine";
 import { weekTotalWords } from "./PlanWeek";
 import ReplyBox from "./ReplyBox";
@@ -27,9 +28,9 @@ const WORDS_SHOWN = 3;
  * «Pe cine antrenezi» (§NNN; the owner, 2027-01-01: «vreau să văd mai ușor și perspectiva unui antrenor și ce oameni antrenez și cum merg
  * antrenamentele lor»): everybody in a plan the reader leads, one under the other, each with the week's seven days as the calendars draw them,
  * what it comes to, and what they wrote, to answer on the spot. Whoever is worth a word stands first, and it says why. A name opens the plan as that person has it,
- * a day that day of it.
+ * a day that day of it. `seen`: what they put in alone and let their coach see, the gym included.
  */
-export default function CoachedWeek({ people, monday, today, readerId, locale, t }: { people: readonly Coached[]; monday: string; today: string; readerId: string; locale: Locale; t: TrainingWords }) {
+export default function CoachedWeek({ people, seen, monday, today, readerId, locale, t }: { people: readonly Coached[]; seen: readonly SeenOnDay[]; monday: string; today: string; readerId: string; locale: Locale; t: TrainingWords }) {
   const thisWeek = mondayOf(today);
   const at = (day: string) => getPathname({ locale, href: { pathname: "/members-area/coach", query: day === thisWeek ? {} : { from: day } } });
   const sunday = addDays(monday, 6);
@@ -102,10 +103,13 @@ export default function CoachedWeek({ people, monday, today, readerId, locale, t
                   <tr>
                     {Array.from({ length: 7 }, (_, index) => {
                       const day = addDays(monday, index);
-                      const things = person.plans.flatMap((plan) => onPlanDay(daysBetween(plan.startsOn, day), { ...plan, followed: true, today, locale }).map((thing) => ({ ...thing, plan })));
+                      const things = [
+                        ...person.plans.flatMap((plan) => onPlanDay(daysBetween(plan.startsOn, day), { ...plan, followed: true, today, locale }).map((thing) => ({ ...thing, plan }))),
+                        ...seen.filter((one) => one.personId === person.id && one.day === day).map((thing) => ({ ...thing, plan: first })),
+                      ];
                       if (things.length === 0) return <td key={index} />;
                       const { plan } = things[0];
-                      const said = things.map(({ title, metres, kind, state }) => [title, ...(metres > 0 ? [distanceWords(metres, locale)] : []), ...(kind === "rest" ? [] : [t(`state.${state}`)])].join(", "));
+                      const said = things.map(({ title, metres, kind, state, by }) => [title, ...(metres > 0 ? [distanceWords(metres, locale)] : []), ...(kind === "rest" ? [] : [t(`state.${state}`)]), ...(by === "own" ? [t("by.ownOfRunner")] : [])].join(", "));
                       const number = daysBetween(plan.startsOn, day);
                       return (
                         <td key={index}>
@@ -137,7 +141,9 @@ export default function CoachedWeek({ people, monday, today, readerId, locale, t
               );
             })}
           </Box>
-          <Legend label={t("calendar.legend")} looks={(["done", "partly", "skipped", "open", "ahead"] as const).map((state) => ({ state, word: t(`state.${state}`) }))} />
+          <Legend label={t("calendar.legend")} looks={(["done", "partly", "skipped", "open", "ahead"] as const).map((state) => ({ state, word: t(`state.${state}`) }))}>
+            {seen.length > 0 && <PutLooks by={["ownOfRunner"]} t={t} />}
+          </Legend>
         </>
       )}
     </Box>
@@ -162,6 +168,8 @@ const PEOPLE_SX = {
   "& [data-person] a": { py: 1.25, my: -1, color: "primary.main", fontWeight: 700, overflowWrap: "anywhere" },
   "& [data-person] > b": { display: "block", fontSize: "0.875rem", fontWeight: 600 },
   "& [data-person] > small": { display: "block", fontSize: "0.8125rem", color: "text.secondary", overflowWrap: "anywhere" },
+  // A height is a table's least and a grid's whole: two things on a day would be cut to it.
+  "& td": { p: 0 },
   "& td > a": { justifyContent: "center" },
-  "& td[data-words]": { gridColumn: { xs: "1 / -1", md: "2 / -1" }, height: "auto", pt: 0.5, px: { md: 0.75 } },
+  "& td[data-words]": { gridColumn: { xs: "1 / -1", md: "2 / -1" }, pt: 0.5, px: { md: 0.75 } },
 } as const;

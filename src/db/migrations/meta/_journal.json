@@ -1653,6 +1653,13 @@
       "when": 1798807121563,
       "tag": "0245_workout_surface",
       "breakpoints": true
+    },
+    {
+      "idx": 236,
+      "version": "7",
+      "when": 1798835113498,
+      "tag": "0246_gym_in_the_calendar",
+      "breakpoints": true
     }
   ]
 }

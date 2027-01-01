@@ -9,7 +9,7 @@ import type { MemberWorkout } from "@/db/schema/member-workouts";
 import type { Locale } from "@/i18n/routing";
 import { EVENT_SURFACES } from "@/modules/events/domain/event-type";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
-import { LOG_NOTE_MAX, WORKOUT_KINDS, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
+import { isRunKind, LOG_NOTE_MAX, WORKOUT_KINDS, WORKOUT_TITLE_MAX, type WorkoutKind } from "@/modules/training/fields";
 import { surfaceWord } from "@/modules/training/surface-word";
 import DayField from "@/modules/training/ui/DayField";
 import { kmAsTyped } from "@/modules/training/ui/LogForm";
@@ -31,11 +31,15 @@ import { type TrainingView, viewQuery } from "../views";
 import RunTimeBoxes from "./RunTimeBoxes";
 
 const ROW_SX = { display: "flex", flexWrap: "wrap", gap: 2 } as const;
+/** Only what is run is on a ground. */
+const NO_RUN_SX = { [`&:has([name='kind'] :is(${WORKOUT_KINDS.filter((kind) => !isRunKind(kind)).map((kind) => `[value='${kind}']`).join(", ")}):checked) .when-a-run`]: { display: "none" } } as const;
 
 type Props = {
   existing?: MemberWorkout;
   /** One somebody sent them, still nobody's here: the boxes start with it. */
   sent?: SentWorkout | null;
+  /** What it is, said before the boxes open (§NNN). */
+  begun?: { kind: WorkoutKind; title: string | null } | null;
   day: string;
   today: string;
   view: TrainingView;
@@ -51,7 +55,7 @@ type Props = {
  * is there (§1181). The kilometres and the time are planned or run by what the first question answers. While the privacy notice in force
  * does not describe the workouts, one already kept can still be deleted, and nothing else (BR-REQ-053-01).
  */
-export default async function OwnWorkoutForm({ existing, sent = null, day, today, view, described, linkDescribed, locale, t }: Props) {
+export default async function OwnWorkoutForm({ existing, sent = null, begun = null, day, today, view, described, linkDescribed, locale, t }: Props) {
   const state: OwnState = existing ? (existing.outcome ?? "ahead") : sent || day > today ? "ahead" : "done";
   const planned = state === "ahead";
   // A new one is either done or to be done; the rest is said of one that is already here.
@@ -72,7 +76,7 @@ export default async function OwnWorkoutForm({ existing, sent = null, day, today
           <input type="hidden" name="uiLocale" value={locale} />
           <input type="hidden" name="workoutId" value={existing?.id ?? ""} />
           <input type="hidden" name="view" value={view} />
-          {/* What is still ahead did not feel like anything yet: the box waits for a workout that was run. Strength and a rest are on no ground. */}
+          {/* What is still ahead did not feel like anything yet: the box waits for a workout that was run. */}
           <Box
             sx={{
               display: "grid",
@@ -80,7 +84,7 @@ export default async function OwnWorkoutForm({ existing, sent = null, day, today
               mb: 2,
               maxWidth: 640,
               "&:has([name='state'][value='ahead']:checked) .when-run": { display: "none" },
-              "&:has([name='kind'] :is([value='strength'], [value='rest']):checked) .when-a-run": { display: "none" },
+              ...NO_RUN_SX,
             }}
           >
             <Box role="radiogroup" aria-label={t("mine.state")} sx={{ display: "flex", flexWrap: "wrap", columnGap: 2 }}>
@@ -94,7 +98,7 @@ export default async function OwnWorkoutForm({ existing, sent = null, day, today
               <Box sx={{ flex: "1 1 160px" }}>
                 <DayField name="day" label={t("workout.day")} defaultValue={day} locale={locale} />
               </Box>
-              <RecallField select name="kind" label={t("workout.kind")} defaultValue={start?.kind ?? "easy"} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ flex: "1 1 160px" }}>
+              <RecallField select name="kind" label={t("workout.kind")} defaultValue={(start ?? begun)?.kind ?? "easy"} slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ flex: "1 1 160px" }}>
                 {WORKOUT_KINDS.map((kind) => (
                   <option key={kind} value={kind}>
                     {t(`kind.${kind}`)}
@@ -124,7 +128,7 @@ export default async function OwnWorkoutForm({ existing, sent = null, day, today
               ))}
             </RecallField>
             {linkDescribed && <RecallField className="when-run" name="stravaLink" label={t("log.strava")} helperText={t("log.stravaHelp")} defaultValue={existing?.stravaLink ?? ""} slotProps={{ htmlInput: { inputMode: "url", maxLength: STRAVA_LINK_MAX } }} />}
-            <RecallField name="title" label={t("mine.name")} defaultValue={start?.title ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_TITLE_MAX } }} />
+            <RecallField name="title" label={t("mine.name")} defaultValue={(start ?? begun)?.title ?? ""} slotProps={{ htmlInput: { maxLength: WORKOUT_TITLE_MAX } }} />
             <RecallField name="note" label={t("log.noteOwn")} helperText={t("mine.noteHelp")} multiline minRows={2} defaultValue={existing?.note ?? ""} slotProps={{ htmlInput: { maxLength: LOG_NOTE_MAX } }} />
             <Box component="details" open={steps.length > 0 || undefined} sx={{ ...DISCLOSURE_SX, ...REFUSAL_UNFOLDED_SX }}>
               <Typography component="summary" variant="body2" sx={{ fontWeight: 600 }}>

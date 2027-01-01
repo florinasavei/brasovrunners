@@ -17,8 +17,11 @@ export const WORKOUT_TITLE_MAX = 80;
 export const WORKOUT_NOTE_MAX = 600;
 export const LOG_NOTE_MAX = 300;
 
-export const WORKOUT_KINDS = ["easy", "intervals", "tempo", "long", "race", "strength", "rest"] as const;
+export const WORKOUT_KINDS = ["easy", "intervals", "tempo", "long", "race", "strength", "yoga", "other", "rest"] as const;
 export type WorkoutKind = (typeof WORKOUT_KINDS)[number];
+/** What is run. The gym, yoga, another sport and a rest (§NNN) are on no ground, have no pace, are no watch's run, and their kilometres are in no sum of the run ones. */
+const RUN_KINDS: ReadonlySet<WorkoutKind> = new Set(["easy", "intervals", "tempo", "long", "race"]);
+export const isRunKind = (kind: WorkoutKind): boolean => RUN_KINDS.has(kind);
 export const LOG_OUTCOMES = ["done", "partly", "skipped"] as const;
 export type LogOutcome = (typeof LOG_OUTCOMES)[number];
 

@@ -64,10 +64,12 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // the pictures of the members' races are kept at Microsoft, in section 5 and beside its name in section 6.
   // And on purpose (§1186): section 6, every photograph of the site at Microsoft, and what Cloudflare still has of those published before.
   // And on purpose (§1189): in section 5, what a member runs on beside their workout's kind, and who sees a run of theirs on Strava.
+  // And on purpose (§NNN): in section 5, every sport of a member's Strava account ({{stravaSports}}), and what the coach of a plan sees of
+  // the workouts a member puts in alone, once they tick it ({{ownWorkoutsSeen}}).
   PRIVACY_NOTICE: {
-    ro: "65747da811cdcdca8b47ff7e3c52df21dc706cbaf6e751ccec717f32826f23c6",
-    en: "89950820b3ff53bc4309a2f371de7271885472f51bd8791bb0f106cc242d1880",
-    both: "7ca5da0c4b5cb44ea843cee1c9faedc1703288b7f547c0293b35ea2e324fc726",
+    ro: "adcd4de4b1013c3155f86254942d972cc598269b4f9a43584a56f8526009b5b4",
+    en: "f331b1b4b8de50fc7d32b84d1ad89ccbaf7f20161bb289040b9d5aedb8cc3412",
+    both: "3c38957979d7ea2458a61a6f9947a670a4d9d25749cafe3423d617a17d37222f",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

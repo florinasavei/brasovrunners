@@ -4655,7 +4655,9 @@
         "trainingPlans": "Doar în nota de confidențialitate: numele secțiunii „Antrenamente”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată planurile de antrenament",
         "memberRaces": "Doar în nota de confidențialitate: numele secțiunii „Curse”, între ghilimele. Cu el în nota în vigoare, zona membrilor arată «Curse»; fără el, tabul nu apare.",
         "memberWorkouts": "Doar în nota de confidențialitate: numele secțiunii „Săptămâna mea”, între ghilimele. Cu el în nota în vigoare, membrii își pun și singuri antrenamente; fără el, butonul nu apare.",
-        "stravaLink": "Doar în nota de confidențialitate: numele secțiunii „Alergările tale din Strava”, între ghilimele. Cu el în nota în vigoare, membrii își pot lega contul de Strava; fără el, butonul nu apare.",
+        "ownWorkoutsSeen": "Doar în nota de confidențialitate: semnul „Pus de alergător”, între ghilimele. Cu el în nota în vigoare, un membru poate bifa ca antrenorul să vadă și ce își pune el; fără el, bifa nu apare.",
+        "stravaLink": "Doar în nota de confidențialitate: numele secțiunii „Activitățile tale din Strava”, între ghilimele. Cu el în nota în vigoare, membrii își pot lega contul de Strava; fără el, butonul nu apare.",
+        "stravaSports": "Doar în nota de confidențialitate: titlul „Ce vrei să vezi” de la Strava, între ghilimele. Cu el în nota în vigoare, apar și sala, yoga, bicicleta și restul; fără el, doar alergările.",
         "garminLink": "Doar în nota de confidențialitate: numele secțiunii „Ceasul tău Garmin”, între ghilimele. Cu el în nota în vigoare, membrii își pot lega ceasul; fără el, butonul nu apare.",
         "runnerProfile": "Doar în nota de confidențialitate: numele „Profilul meu de alergător”, între ghilimele. Cu el în nota în vigoare, membrii pot pune la curse rezultate, poze și linkuri de Strava și își pot face profil.",
         "wantedRaces": "Doar în nota de confidențialitate: numele „Curse planificate”, între ghilimele. Cu el în nota în vigoare, cursele bifate apar pe profil și înainte să fie alergate; fără el, doar după.",
@@ -17465,7 +17467,7 @@
       "racesChoose": "Alege la fiecare cursă",
       "racesClosed": "Acum le vezi doar tu, și pe cele bifate: profilul tău nu e deschis altora.",
       "workouts": "Alergările și antrenamentele mele",
-      "workoutsHelp": "Ce pui tu, ce vine de pe ceas și din Strava. Nici antrenorii nu le văd. Când apeși „Distribuie”, cine are linkul vede doar antrenamentul, nu și cum a fost.",
+      "workoutsHelp": "Ce pui tu, ce vine de pe ceas și din Strava. Când apeși „Distribuie”, cine are linkul vede doar antrenamentul, nu și cum a fost.",
       "plans": "Ce scriu la un plan de antrenament",
       "plansHelp": "Antrenorul vede dacă l-ai făcut, câți kilometri scrii, cum l-ai simțit și rândul pentru el. Ce vine de pe ceas nu vede. Când ieși din plan, nu mai vede nimic.",
       "plansNone": "Acum nu ești în niciun plan.",
@@ -17993,7 +17995,9 @@
       "tempo": "Tempo",
       "long": "Alergare lungă",
       "race": "Cursă",
-      "strength": "Forță",
+      "strength": "Sală, forță",
+      "yoga": "Yoga, mobilitate",
+      "other": "Alt sport",
       "rest": "Pauză"
     },
     "steps": {
@@ -18021,6 +18025,11 @@
       "already": "{coach} vede și ce ai scris deja în planul ăsta. Dacă nu vrei, șterge întâi ce ai scris, mai jos.",
       "consent": "Sunt de acord ca {coach} să citească ce scriu, inclusiv dacă scriu ceva despre sănătatea mea.",
       "action": "Vreau planul ăsta"
+    },
+    "ownSeen": {
+      "label": "{coach} vede și ce îmi pun eu în calendar: sală, yoga, alergări",
+      "on": "{coach} vede ziua, felul, numele, kilometrii, timpul și dacă l-ai făcut. Nu vede rândul tău, cum l-ai simțit, nici ce vine de pe ceas sau din Strava.",
+      "off": "Acum le vezi doar tu. Bifează ca {coach} să țină cont de ele când îți scrie planul."
     },
     "leave": {
       "fold": "Ies din plan",
@@ -18085,7 +18094,7 @@
       "wrong": "Ceva nu e scris bine. Verifică și încearcă din nou.",
       "gone": "Nu mai e aici sau nu e al tău.",
       "tooMany": "Ai prea multe antrenamente salvate. Șterge din cele vechi și încearcă din nou.",
-      "stravaLinked": "Gata, contul tău de Strava e legat. Alergările sunt la „Antrenamente”.",
+      "stravaLinked": "Gata, contul tău de Strava e legat. Activitățile sunt la „Antrenamente”.",
       "stravaUnlinked": "Contul de Strava nu mai e legat. Am șters legătura.",
       "stravaUnlinkedHere": "Am șters legătura de la noi, dar Strava nu a răspuns. Scoate site-ul și de acolo: în Strava, la Setări, Aplicațiile mele.",
       "stravaDenied": "Nu ai dat voie în Strava, așa că nu am legat nimic.",
@@ -18249,12 +18258,14 @@
       "coach": "De la antrenor",
       "plan": "Din plan",
       "own": "Pus de mine",
+      "ownOfRunner": "Pus de alergător",
       "watch": "De pe ceas",
       "race": "Din cursele mele",
       "coachNamed": "De la antrenor: {coach}",
       "coachYou": "De la antrenor: tu",
       "legend": "Cine l-a pus și cine îl vede",
       "ownSeen": "vezi doar tu",
+      "ownSeenCoach": "vezi tu și antrenorul planului",
       "coachSeen": "antrenorul vede ce scrii la el"
     },
     "yourRace": "Cursa ta:",
@@ -18327,7 +18338,7 @@
       "putIt": "Pune-l și la tine:",
       "plan": "Intră în plan:",
       "forYou": "Un antrenament pentru tine",
-      "how": "Cineva ți-a trimis antrenamentul ăsta. Alege ziua și salvează-l: apare în calendarul tău și îl vezi doar tu.",
+      "how": "Cineva ți-a trimis antrenamentul ăsta. Alege ziua și salvează-l: apare în calendarul tău, printre cele puse de tine.",
       "broken": "Linkul nu e întreg. Cere-l din nou sau scrie antrenamentul mai jos."
     },
     "record": {
@@ -18345,28 +18356,37 @@
       "settings": "Setări: conturi legate"
     },
     "strava": {
-      "title": "Alergările tale din Strava",
-      "standing": "Îți vezi ultimele alergări la „Antrenamente”. Le vezi doar tu.",
+      "title": "Activitățile tale din Strava",
+      "standing": "Îți vezi ultimele activități la „Antrenamente”. Le vezi doar tu.",
       "waiting": "Întrebăm Strava…",
-      "offer": "Leagă-ți contul de Strava și îți vezi ultimele alergări la „Antrenamente”. Le vezi doar tu.",
-      "reads": "Ce luăm: ziua, numele, distanța, timpul, ceasul cu care ai alergat și cine o vede pe Strava.",
+      "offer": "Leagă-ți contul de Strava și îți vezi ultimele activități la „Antrenamente”. Le vezi doar tu.",
+      "reads": "Ce luăm: ziua, felul, numele, distanța, timpul, ceasul și cine o vede pe Strava.",
       "how": "Cum: le cerem de la Strava când deschizi „Antrenamente” sau o cursă pe care ai alergat-o. Nu le păstrăm și nu intră în „Evidența mea”.",
       "ends": "Te răzgândești? Apeși „Dezleagă contul”, tot aici: ștergem legătura pe loc și îți confirmăm.",
       "ask": "Întrebări? Scrie-ne.",
       "link": "Leagă contul de Strava",
       "linking": "Te ducem la Strava…",
-      "ended": "Strava nu ne mai lasă la alergările tale, așa că am șters legătura. O poți face din nou.",
+      "ended": "Strava nu ne mai lasă la activitățile tale, așa că am șters legătura. O poți face din nou.",
       "away": "Strava nu a răspuns acum. Reîncarcă pagina peste câteva minute.",
-      "empty": "Nicio alergare recentă. Cele ținute în Strava doar pentru tine nu apar aici.",
+      "empty": "Nimic recent. Cele ținute în Strava doar pentru tine nu apar aici.",
       "seen": {
         "everyone": "Publică",
         "followers_only": "Doar pentru urmăritorii tăi",
         "only_me": "Privată"
       },
       "hidden": "Cele private, pe care le vezi doar tu pe Strava, nu apar aici: Strava nu ni le trimite.",
+      "show": "Ce vrei să vezi",
+      "sports": {
+        "ride": "Bicicletă",
+        "swim": "Înot",
+        "hike": "Drumeție, mers",
+        "ski": "Schi"
+      },
+      "put": "Pune în calendar",
+      "there": "E în calendar",
       "account": "Contul tău din Strava",
       "unlink": "Dezleagă contul",
-      "unlinkBody": "Nu mai vezi alergările pe site. Din Strava nu se șterge nimic.",
+      "unlinkBody": "Nu mai vezi activitățile pe site. Din Strava nu se șterge nimic.",
       "unlinkYes": "Da, dezleagă-l",
       "unlinking": "Îl dezlegăm…"
     },

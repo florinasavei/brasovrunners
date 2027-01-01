@@ -11,7 +11,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { dayKey, monthGrid } from "@/modules/events/domain/calendar";
-import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescribesRunnerProfile, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
+import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescribesOwnWorkoutsSeen, noticeDescribesRunnerProfile, noticeDescribesStravaLink, noticeDescribesStravaSports } from "@/modules/legal-documents/repository";
 import { listOwnRaces } from "@/modules/member-races/repository";
 import { recordSince, trainingRecord, withWatch } from "@/modules/member-workouts/domain/record";
 import { listOwnWorkouts, listRuns } from "@/modules/member-workouts/repository";
@@ -20,7 +20,7 @@ import type { CardsWith } from "@/modules/member-workouts/ui/DayCards";
 import MyCalendar from "@/modules/member-workouts/ui/MyCalendar";
 import MyDay from "@/modules/member-workouts/ui/MyDay";
 import MyRecord from "@/modules/member-workouts/ui/MyRecord";
-import MyWeek, { askedDay, MyWeekDays } from "@/modules/member-workouts/ui/MyWeek";
+import MyWeek, { askedDay, MyWeekDays, type OwnSeen } from "@/modules/member-workouts/ui/MyWeek";
 import ViewChoice from "@/modules/member-workouts/ui/ViewChoice";
 import { askedView } from "@/modules/member-workouts/views";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
@@ -30,7 +30,7 @@ import { hasStravaLink, readStravaRuns } from "@/modules/strava/service";
 import MyStrava, { StravaWaiting } from "@/modules/strava/ui/MyStrava";
 import { addDays, planPhase } from "@/modules/training/domain/week";
 import { planLine } from "@/modules/training/plan-words";
-import { activePlanIdsOf, listOwnLogs, listPlansForMember, listWorkoutsOfPlan, type PlanCard } from "@/modules/training/repository";
+import { activePlansOf, coachOf, listOwnLogs, listPlansForMember, listWorkoutsOfPlan, type PlanCard } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import type { TrainingWords } from "@/modules/training/workout-words";
 import { watchAdapter } from "@/modules/watch/keys";
@@ -52,23 +52,24 @@ type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Parti
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-async function trainingOrAway(personId: string, locale: Locale, today: string, [first, last]: readonly [string, string], now: Date) {
+async function trainingOrAway(personId: string, locale: Locale, today: string, { from, to, since }: { from: string; to: string; since: string }, now: Date) {
   try {
     const db = getDb();
     const strava = stravaClient() !== null;
-    const since = recordSince(today);
-    const [plans, mine, races, ownWorkouts, runs, measured, watch, mayLinkWatch, mayAdd, linkDescribed, mayLink, linked] = await Promise.all([
+    const [plans, mine, races, ownWorkouts, runs, measured, watch, mayLinkWatch, mayAdd, mayShowOwn, linkDescribed, mayLink, everySport, linked] = await Promise.all([
       listPlansForMember(db, personId),
-      activePlanIdsOf(db, personId),
+      activePlansOf(db, personId),
       listOwnRaces(db, personId, locale),
-      listOwnWorkouts(db, personId, first, last),
+      listOwnWorkouts(db, personId, from, to),
       listRuns(db, personId, since),
-      listWatchRuns(db, personId, first < since ? first : since),
+      listWatchRuns(db, personId, from),
       readWatchLink(db, personId, now),
       watchAdapter() !== null && noticeDescribesGarminLink(db, now),
       noticeDescribesMemberWorkouts(db, now),
+      noticeDescribesOwnWorkoutsSeen(db, now),
       noticeDescribesRunnerProfile(db, now),
       strava && noticeDescribesStravaLink(db, now),
+      strava && noticeDescribesStravaSports(db, now),
       strava && hasStravaLink(db, personId),
     ]);
     const own = await Promise.all(
@@ -79,8 +80,10 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, [
           return { plan, workouts, logs };
         }),
     );
+    const coached = own.filter(({ plan }) => coachOf(plan) !== null);
+    const ownSeen: OwnSeen = !mayShowOwn || coached.length === 0 ? null : coached.some(({ plan }) => mine.get(plan.id)?.ownSeen) ? "coach" : "you";
     const counted = measured.filter(({ day }) => day >= since).map(({ day, metres }) => ({ day, metres: metres ?? 0 }));
-    return { own, ownWorkouts, record: trainingRecord(withWatch(runs, counted), today), byWatch: counted.length > 0, measured, watch, mayLinkWatch, mayAdd, linkDescribed, mayLink, linked, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
+    return { own, ownWorkouts, ownSeen, record: trainingRecord(withWatch(runs, counted), today), byWatch: counted.length > 0, measured, watch, mayLinkWatch, mayAdd, linkDescribed, mayLink, everySport, linked, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -113,11 +116,15 @@ export default async function TrainingPage({ params, searchParams }: Props) {
   const [first, last] = [shown[0].key, shown[shown.length - 1].key];
   // And a week more on each side, read but not drawn: a run done a day late stands for a workout of the row before, or after (§1187).
   const [from, to] = [addDays(first, -7), addDays(last, 7)];
-  const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), trainingOrAway(account.id, locale, today, [from, to], now)]);
+  // As far back as the record goes: what Strava tells of is as old as that, and is looked up among the days it may already be on (§NNN).
+  const since = recordSince(today);
+  const back = from < since ? from : since;
+  const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), trainingOrAway(account.id, locale, today, { from: back, to, since }, now)]);
   if (!parts.training) notFound();
   const inPlan = found !== "away" && found.own.length > 0;
-  const reading = found !== "away" && (found.mayLink || found.linked) ? readStravaRuns(getDb(), stravaClient(), account.id, now) : null;
-  const around = found === "away" ? [] : dayEntries({ from, to, today, own: found.ownWorkouts, plans: found.own, races: parts.races ? found.races : [], watch: found.measured, locale, t });
+  const reading = found !== "away" && (found.mayLink || found.linked) ? readStravaRuns(getDb(), stravaClient(), account.id, now, { everySport: found.everySport }) : null;
+  const all = found === "away" ? [] : dayEntries({ from: back, to, today, own: found.ownWorkouts, plans: found.own, races: parts.races ? found.races : [], watch: found.measured, locale, t });
+  const around = all.filter(({ day }) => day >= from);
   const entries = around.filter(({ day }) => day >= first && day <= last);
   const editing = typeof query?.edit === "string" ? query.edit : null;
   const cards: CardsWith | null = found === "away" ? null : {
@@ -154,14 +161,14 @@ export default async function TrainingPage({ params, searchParams }: Props) {
                     <MyCalendar month={month} chosen={chosen} today={today} entries={entries} wanted={parts.races ? found.races.filter(({ raceOn, resultSeconds }) => raceOn >= today && resultSeconds === null) : []} watch={found.measured} locale={locale} t={t} />
                     <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", ...APART, gridColumn: { md: 2 }, gridRow: { md: "1 / span 2" } }}>
                       {/* The day under the week it is chosen in (§1189; the owner: «detaliile să fie jos, sub săptămâna mea»), its steps on its card (§1190). */}
-                      <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} editing={editing} locale={locale} t={t} />
+                      <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} ownSeen={found.ownSeen} editing={editing} locale={locale} t={t} />
                       <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />
                     </Box>
                   </>
                 )}
                 {view === "week" && (
                   <Box sx={{ minWidth: 0, gridRow: { md: "1 / span 2" } }}>
-                    <MyWeekDays chosen={chosen} entries={entries} watch={found.measured} mayAdd={found.mayAdd} {...cards} />
+                    <MyWeekDays chosen={chosen} entries={entries} watch={found.measured} mayAdd={found.mayAdd} ownSeen={found.ownSeen} {...cards} />
                   </Box>
                 )}
                 {view === "day" && <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />}
@@ -170,7 +177,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
                   <MyWatch found={found.watch} mayLink={found.mayLinkWatch} choose={chooseForWatchAction} today={today} locale={locale} t={t} />
                   {reading && (
                     <Suspense fallback={<StravaWaiting t={t} />}>
-                      <MyStrava reading={reading} watch={found.measured} mayLink={found.mayLink} locale={locale} t={t} />
+                      <MyStrava reading={reading} watch={found.measured} calendar={found.mayAdd ? { has: new Set(all.map(({ day, kind }) => `${day} ${kind}`)), today, view } : null} mayLink={found.mayLink} locale={locale} t={t} />
                     </Suspense>
                   )}
                 </Box>

@@ -2,13 +2,15 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { auditLogs } from "@/db/schema/audit-logs";
 import { events } from "@/db/schema/events";
+import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
 import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
+import { listSeenByCoach } from "@/modules/member-workouts/repository";
 import type { StaffPermission, StaffRole } from "@/modules/staff-identity/domain/roles";
 import { changeStaffRole, revokeStaffUser, setStaffPermission } from "@/modules/staff-identity/service";
-import { activePlanIdsOf, findPlan, listCoached, listGroup, listLibrary, listOwnLogs, listPlansForMember, listPlansOfCoach, listPlansOfOtherCoaches, listWorkoutsOfPlan } from "@/modules/training/repository";
-import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, releasePlansOf, repeatWeek, replyToLog, savePlan, saveWorkout, setPlanPublished, writeLog } from "@/modules/training/service";
+import { activePlansOf, findPlan, listCoached, listGroup, listLibrary, listOwnLogs, listPlansForMember, listPlansOfCoach, listPlansOfOtherCoaches, listWorkoutsOfPlan } from "@/modules/training/repository";
+import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, releasePlansOf, repeatWeek, replyToLog, savePlan, saveWorkout, setOwnSeen, setPlanPublished, writeLog } from "@/modules/training/service";
 import { fillEnglish } from "@/modules/training/translate";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
@@ -247,7 +249,7 @@ describe("the training plans (§1162)", () => {
     await joinPlan(db, member, planId, joining, NOW);
     await joinPlan(db, member, planId, joining, NOW);
     expect(await db.select().from(trainingEnrolments)).toHaveLength(1);
-    expect(await activePlanIdsOf(db, member.id)).toEqual(new Set([planId]));
+    expect(await activePlansOf(db, member.id)).toEqual(new Map([[planId, { ownSeen: false }]]));
   });
 
   it("a plan in nobody's list is joined by whoever has its link, and is then in theirs alone; one nobody leads by nobody (§1182)", async () => {
@@ -296,6 +298,47 @@ describe("the training plans (§1162)", () => {
     expect((await listOwnLogs(db, planId, member.id)).size).toBe(1);
     await joinPlan(db, member, planId, joining, NOW);
     expect((await listGroup(db, planId))[0].logs.size).toBe(1);
+  });
+
+  it("what somebody puts in alone is read by the coach of their plan once they tick it there, and while they are in it; never their line, how it felt or a link (§NNN)", async () => {
+    const { planId } = await runningPlan();
+    const gym = { day: "2027-01-07", kind: "strength" as const, title: "Picioare", outcome: "done" as const, seconds: 2400, effort: 4, note: "M-a durut genunchiul.", stravaLink: "https://www.strava.com/activities/1" };
+    await db.insert(memberWorkouts).values([
+      { ...gym, staffUserId: member.id },
+      { ...gym, staffUserId: member.id, day: "2027-02-20" },
+      { ...gym, staffUserId: other.id, title: "A altcuiva" },
+    ]);
+    for (const who of [member, other]) await joinPlan(db, who, planId, joining, NOW);
+    const readBy = (who: Person) => listSeenByCoach(db, who.id, { from: "2027-01-04", to: "2027-01-31" });
+    const tick = (who: Person, on: boolean, noticeDescribes = true) => setOwnSeen(db, who, planId, on, { noticeDescribes, now: NOW });
+    expect(await readBy(coach)).toEqual([]);
+
+    await expect(tick(member, true, false)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(tick(otherCoach, true)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(setOwnSeen(db, member, "x", true, { noticeDescribes: true, now: NOW })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await tick(member, true);
+    expect(await activePlansOf(db, member.id)).toEqual(new Map([[planId, { ownSeen: true }]]));
+    expect(await readBy(coach)).toEqual([{ id: expect.any(String), personId: member.id, day: "2027-01-07", kind: "strength", title: "Picioare", plannedMetres: null, plannedSeconds: null, outcome: "done", metres: null, seconds: 2400 }]);
+    for (const who of [otherCoach, admin, member, other]) expect(await readBy(who)).toEqual([]);
+    // Taken back whenever they want, whatever the notice says by then.
+    await tick(member, false, false);
+    expect(await readBy(coach)).toEqual([]);
+
+    // Given at the door as well. Out of the plan it is over, and coming back asks again.
+    await leavePlan(db, other, planId, false, NOW);
+    await joinPlan(db, other, planId, { ...joining, ownSeen: true }, NOW);
+    expect((await readBy(coach)).map(({ title }) => title)).toEqual(["A altcuiva"]);
+    await leavePlan(db, other, planId, false, NOW);
+    expect(await readBy(coach)).toEqual([]);
+    await joinPlan(db, other, planId, joining, NOW);
+    expect(await readBy(coach)).toEqual([]);
+
+    // It was this coach they ticked it for: whoever takes the plan over reads nothing.
+    await tick(other, true);
+    await db.transaction((tx) => releasePlansOf(tx, coach.id, NOW));
+    expect(await readBy(coach)).toEqual([]);
+    await setPlanPublished(db, otherCoach, planId, true, NOW);
+    expect(await readBy(otherCoach)).toEqual([]);
   });
 
   it("leaving with the tick deletes what that person wrote in that plan, and nobody else's", async () => {

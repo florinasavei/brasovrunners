@@ -369,7 +369,7 @@ describe("a member's own workouts (§1171)", () => {
     }
   });
 
-  it("what they run on is kept and said on the card, in the week and in what is sent, and never of strength or a rest (§1189)", async () => {
+  it("what they run on is kept and said on the card, in the week and in what is sent, and never of what is not run (§1189)", async () => {
     await approve(true);
     const { id } = await addOwnWorkout(db, ana, typed({ day: today, title: "Tâmpa", state: "ahead", surface: "TRAIL" }), kept);
     const ground = async () => (await findOwnWorkout(db, ana.id, id))?.surface;
@@ -385,12 +385,48 @@ describe("a member's own workouts (§1171)", () => {
     expect(await formPage({ w: code })).toContain('<option value="TRAIL" selected="">');
 
     await expect(saveOwnWorkout(db, ana, id, typed({ surface: "SAND" }), kept)).rejects.toEqual(expect.objectContaining({ code: "VALIDATION_ERROR", fields: ["surface"] }));
-    for (const over of [{ kind: "strength" }, { kind: "rest" }, { surface: "" }]) {
+    for (const over of [{ kind: "strength" }, { kind: "yoga" }, { kind: "other" }, { kind: "rest" }, { surface: "" }]) {
       await saveOwnWorkout(db, ana, id, typed({ surface: "TRAIL" }), kept);
       expect(await ground()).toBe("TRAIL");
       await saveOwnWorkout(db, ana, id, typed({ surface: "TRAIL", ...over }), kept);
       expect(await ground(), JSON.stringify(over)).toBeNull();
     }
+  });
+
+  it("the gym, yoga and another sport stand on their day with how long they took, with no pace, and in no sum of the kilometres run (§NNN)", async () => {
+    await approve(true);
+    for (const [index, over] of [{}, { kind: "other", title: "Bicicletă", km: "30", time: "90" }, { kind: "yoga", km: "", time: "40" }].entries()) await addOwnWorkout(db, ana, typed(over), { ...kept, now: new Date(now.getTime() + index) });
+    const read = await page({ day: monday });
+    expect(read).toMatch(/data-testid="my-week-total"[^>]*>8,2 km alergați</);
+    expect(section(read, "my-week")).toMatch(/Bicicletă[\s\S]*30 km · Făcut[\s\S]*Yoga, mobilitate[\s\S]*Făcut/);
+    const figures = [...section(read, "my-day").matchAll(/data-testid="training-ran"[^>]*>([^<]+)</g)].map(([, words]) => words);
+    expect(figures).toEqual(["8,2 km · 45 min · 5:29/km", "30 km · 1 h 30 min", "40 min"]);
+    // A rest gone by is nobody's answer to wait for; the same day's run is.
+    for (const kind of ["rest", "easy"] as const) await db.insert(memberWorkouts).values({ staffUserId: ana.id, day: addDays(monday, -2), kind });
+    const before = section(await page({ day: addDays(monday, -2) }), "my-week");
+    expect(before).toMatch(/Ușor[\s\S]*Fără răspuns/);
+    expect(before.match(/Fără răspuns/g)).toHaveLength(1);
+    // Counted as trained, at nothing run.
+    expect(await listRuns(db, ana.id, monday)).toEqual(expect.arrayContaining([{ day: monday, metres: 8200, aside: false }, { day: monday, metres: 0, aside: true }]));
+    expect(section(read, "my-record")).toMatch(/8,2 km[\s\S]*3 antrenamente/);
+  });
+
+  it("what they did on Strava opens the boxes with its day and its kind, and with nothing else of it (§NNN)", async () => {
+    await approve(true);
+    const begun = async (sport: string) => {
+      const form = await formPage({ day: monday, sport });
+      const value = (name: string) => / value="([^"]*)"/.exec(new RegExp(`<input(?=[^>]*name="${name}")[^>]*>`).exec(form)?.[0] ?? "")?.[1] ?? "";
+      return [/<option value="(\w+)" selected=""/.exec(form)?.[1], value("title"), value("km"), value("day")];
+    };
+    const [year, month, day] = monday.split("-");
+    const typedDay = `${day}.${month}.${year}`;
+    expect(await begun("gym")).toEqual(["strength", "", "", typedDay]);
+    expect(await begun("yoga")).toEqual(["yoga", "", "", typedDay]);
+    expect(await begun("ride")).toEqual(["other", "Bicicletă", "", typedDay]);
+    expect(await begun("other")).toEqual(["other", "", "", typedDay]);
+    // An address typed by hand is a run's form, as ever.
+    expect(await begun("karting")).toEqual(["easy", "", "", typedDay]);
+    expect(await listOwnWorkouts(db, ana.id, monday, monday)).toEqual([]);
   });
 
   it("one still to come is asked nothing; its day come it is, and what was answered is changed there (§1189)", async () => {
@@ -502,8 +538,8 @@ describe("a member's own workouts (§1171)", () => {
     const week = await page();
     expect(week).toContain("My week");
     expect(week).toContain("My record");
-    expect(week).toContain("Strength");
+    expect(week).toContain("Gym, strength");
     expect(week).toContain("/en/members-area/training/own?day=");
-    expect(week).not.toMatch(/Săptămâna|Evidența|Forță/);
+    expect(week).not.toMatch(/Săptămâna|Evidența|forță/);
   });
 });

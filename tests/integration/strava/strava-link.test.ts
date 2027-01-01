@@ -89,8 +89,9 @@ describe("a member's own Strava account (§1172)", () => {
   });
   afterAll(async () => close());
 
-  async function approve(describes: boolean) {
-    const body = (from: LegalDocumentBody) => (describes ? from : (JSON.parse(JSON.stringify(from).replaceAll("{{stravaLink}}", "")) as LegalDocumentBody));
+  /** The notice in force, without the parts named. */
+  async function approve(...without: string[]) {
+    const body = (from: LegalDocumentBody) => JSON.parse(without.reduce((text, marker) => text.replaceAll(`{{${marker}}}`, ""), JSON.stringify(from))) as LegalDocumentBody;
     const translations = [
       { locale: "ro" as const, title: "C", body: body(privacyNoticeRo) },
       { locale: "en" as const, title: "P", body: body(privacyNoticeEn) },
@@ -156,15 +157,15 @@ describe("a member's own Strava account (§1172)", () => {
     db.insert(memberConnections).values({ staffUserId: who, provider: "strava", sealedKeys: sealKeys({ access: `access-of-${who}`, refresh: "refresh-0", expiresAt: seconds(new Date(now.getTime() + hoursLeft * HOUR)) }), checkedAt });
 
   it("the whole way: asked on «Setări», agreed at Strava, linked, read on «Antrenamente», ended on «Setări»", async () => {
-    await approve(true);
+    await approve();
     // «Antrenamente» says it can be linked and leads to where; what is read, how and how it ends stands beside the button itself (§1191).
     const before = await page();
     expect(before).toMatch(/<a [^>]*href="\/ro\/zona-membri\/setari#my-strava"[^>]*>[\s\S]*?Leagă contul de Strava/);
     expect(before).not.toMatch(/Nu le păstrăm|data-testid="strava-unlink"/);
     const offer = await settings();
-    expect(offer).toMatch(/id="my-strava"[\s\S]*Alergările tale din Strava[\s\S]*Leagă contul de Strava/);
+    expect(offer).toMatch(/id="my-strava"[\s\S]*Activitățile tale din Strava[\s\S]*Leagă contul de Strava/);
     expect(offer).not.toMatch(/data-testid="strava-(?:linked|unlink|settings)"/);
-    expect(offer).toMatch(/ziua, numele, distanța, timpul, ceasul cu care ai alergat și cine o vede pe Strava[\s\S]*Nu le păstrăm[\s\S]*Dezleagă contul[\s\S]*Scrie-ne/);
+    expect(offer).toMatch(/ziua, felul, numele, distanța, timpul, ceasul și cine o vede pe Strava[\s\S]*Nu le păstrăm[\s\S]*Dezleagă contul[\s\S]*Scrie-ne/);
 
     const away = new URL(await sentTo(linkStravaAction(pressed())));
     expect(away.origin).toBe("https://www.strava.com");
@@ -180,7 +181,7 @@ describe("a member's own Strava account (§1172)", () => {
     // Told where it was linked, with the way to end it; what the site knows by itself, so Strava is asked nothing for it.
     asked.length = 0;
     const standing = await settings({ training: "stravaLinked" });
-    expect(standing).toMatch(/id="training-outcome"[\s\S]*contul tău de Strava e legat\. Alergările sunt la „Antrenamente”\.[\s\S]*data-testid="strava-linked"[\s\S]*Le vezi doar tu\.[\s\S]*href="https:\/\/www\.strava\.com\/settings\/apps"[\s\S]*data-testid="strava-unlink"/);
+    expect(standing).toMatch(/id="training-outcome"[\s\S]*contul tău de Strava e legat\. Activitățile sunt la „Antrenamente”\.[\s\S]*data-testid="strava-linked"[\s\S]*Le vezi doar tu\.[\s\S]*href="https:\/\/www\.strava\.com\/settings\/apps"[\s\S]*data-testid="strava-unlink"/);
     expect(standing).not.toMatch(/Leagă contul de Strava|Tură de probă/);
     expect(asked).toEqual([]);
 
@@ -199,7 +200,7 @@ describe("a member's own Strava account (§1172)", () => {
   });
 
   it("an answer that is not theirs, is old, says no or leaves the runs unticked links nothing", async () => {
-    await approve(true);
+    await approve();
     for (const [query, outcome] of [
       [yes(dan), "stravaFailed"],
       [yes(ana, { state: "made-up" }), "stravaFailed"],
@@ -219,7 +220,7 @@ describe("a member's own Strava account (§1172)", () => {
   });
 
   it("without the notice, or without the club's own pair, nothing is offered and nothing linked; what is linked can still be ended", async () => {
-    await approve(false);
+    await approve("stravaLink");
     for (const where of [page, settings]) expect(await where()).not.toContain('data-testid="my-strava"');
     await expect(linkStravaAction(pressed())).rejects.toThrow("NOT_FOUND");
     expect(await answered(yes(ana))).toBe(landed("stravaFailed"));
@@ -237,7 +238,7 @@ describe("a member's own Strava account (§1172)", () => {
   });
 
   it("a run of the day tells on its workout how it went, asked once, written nowhere and added to nothing (§1178)", async () => {
-    await approve(true);
+    await approve();
     const today = dayKey(now, "Europe/Bucharest");
     const workout = async (over: Partial<typeof memberWorkouts.$inferInsert> = {}) => {
       await db.delete(memberWorkouts);
@@ -280,7 +281,7 @@ describe("a member's own Strava account (§1172)", () => {
   });
 
   it("the run their watch sent is the same run on Strava, whatever it is called there; each says who sees it and leads to both (§1189)", async () => {
-    await approve(true);
+    await approve();
     const today = dayKey(now, "Europe/Bucharest");
     const ofToday = { ...TURN, start_date_local: `${today}T07:10:00Z` };
     strava.runs = [
@@ -309,8 +310,52 @@ describe("a member's own Strava account (§1172)", () => {
     expect(read).toContain("Cele private, pe care le vezi doar tu pe Strava, nu apar aici");
   });
 
+  it("every sport they did stands there, the runs alone ticked at first; what is not a run goes into the calendar by its day and kind, and says when it is there (§NNN)", async () => {
+    await approve();
+    await linkOf(ana, 5);
+    const gym = { ...TURN, id: 3, id_str: "3", name: "Picioare", sport_type: "WeightTraining", distance: 0, moving_time: 2400, device_name: null };
+    strava.runs = [
+      TURN,
+      { ...TURN, id: 2, id_str: "2", name: "Pe deal", sport_type: "TrailRun" },
+      gym,
+      { ...TURN, id: 4, id_str: "4", name: "Întinderi", sport_type: "Yoga", distance: 0, moving_time: 1800, device_name: null },
+      { ...TURN, id: 5, id_str: "5", name: "La Râșnov", sport_type: "Ride", distance: 30_000, moving_time: 5400, device_name: null },
+      // The card keeps five of a sport; the sixth costs the others nothing.
+      ...[6, 7, 8, 9, 10].map((id) => ({ ...gym, id, id_str: String(id), name: `Sala ${id}`, start_date_local: "2026-12-20T07:10:00Z" })),
+    ];
+    const read = await page();
+    expect(asked).toEqual(["/api/v3/athlete/activities"]);
+    const boxes = [...read.matchAll(/<input(?=[^>]*name="sport")([^>]*)>[\s\S]*?<\/svg>([^<]+)</g)].map(([, box, words]) => [/value="(\w+)"/.exec(box)?.[1], / checked=""/.test(box), words]);
+    expect(boxes).toEqual([["run", true, "Alergare (1)"], ["trail", true, "Trail (1)"], ["gym", false, "Sală, forță (5)"], ["yoga", false, "Yoga, mobilitate (1)"], ["ride", false, "Bicicletă (1)"]]);
+    const rows = read.split('data-testid="strava-run"').slice(1);
+    expect(rows).toHaveLength(9);
+    // What was not run says what it was, and has no pace.
+    expect(rows[2]).toMatch(/Picioare<[\s\S]*>Sală, forță · 40 min</);
+    expect(rows[4]).toMatch(/La Râșnov<[\s\S]*>Bicicletă · 30 km · 1 h 30 min</);
+    const put = (row: string) => row.match(/<a(?=[^>]*data-testid="strava-(?:put|there)")[^>]*href="([^"]+)"/)?.[1].replaceAll("&amp;", "&") ?? null;
+    expect(rows.slice(0, 5).map(put)).toEqual([null, null, ...["gym", "yoga", "ride"].map((sport) => `/ro/zona-membri/antrenamente/al-meu?day=2026-12-29&sport=${sport}`)]);
+
+    // Once it is there, the way is to its day.
+    await db.insert(memberWorkouts).values({ staffUserId: ana, day: "2026-12-29", kind: "strength", outcome: "done" });
+    const after = (await page()).split('data-testid="strava-run"').slice(1);
+    expect(after[2]).toMatch(/data-testid="strava-there"[\s\S]*E în calendar/);
+    expect(put(after[2])).toContain("day=2026-12-29");
+    expect(after[3]).toContain('data-testid="strava-put"');
+    // Nothing of Strava's is in it, nor in any sum.
+    expect(await db.select().from(memberWorkouts)).toMatchObject([{ title: null, metres: null, seconds: null, note: null, stravaLink: null }]);
+  });
+
+  it("under a notice that names the runs alone, the runs alone are there, with nothing to choose (§NNN)", async () => {
+    await approve("stravaSports");
+    await linkOf(ana, 5);
+    strava.runs = [TURN, { ...TURN, id: 3, id_str: "3", name: "Picioare", sport_type: "WeightTraining" }];
+    const read = await page();
+    expect(read.match(/data-testid="strava-run"/g)).toHaveLength(1);
+    expect(read).not.toMatch(/Picioare|data-testid="strava-(?:sports|put)"/);
+  });
+
   it("at a race, the run of its day stands beside the boxes for its runner to read, and fills none (§1193)", async () => {
-    await approve(true);
+    await approve();
     const day = (back: number) => dayKey(new Date(now.getTime() - back * 24 * HOUR), "Europe/Bucharest");
     const race = async (name: string, raceOn: string, metres: number | null = 10_000) => (await db.insert(memberRaces).values({ staffUserId: ana, name, raceOn, metres, shown: true }).returning())[0].id;
     const [ran, older, ahead] = [await race("Crosul Exemplu", day(1)), await race("Tura Exemplu", day(40)), await race("Gerul Exemplu", day(-30))];
@@ -375,7 +420,7 @@ describe("a member's own Strava account (§1172)", () => {
   });
 
   it("ended at Strava, it ends here too; a Strava that does not answer ends nothing", async () => {
-    await approve(true);
+    await approve();
     await linkOf(ana, 0);
     strava.silent = true;
     expect(await page()).toContain("Strava nu a răspuns acum");
@@ -426,7 +471,7 @@ describe("a member's own Strava account (§1172)", () => {
   });
 
   it("is nobody else's, and goes with the account", async () => {
-    await approve(true);
+    await approve();
     await linkOf(ana, 5);
     state.cookie = dan;
     const read = await page();
@@ -440,15 +485,15 @@ describe("a member's own Strava account (§1172)", () => {
   });
 
   it("reads in English on the English page", async () => {
-    await approve(true);
+    await approve();
     state.language = "en";
-    expect(await page()).toMatch(/Your Strava runs[\s\S]*Link my Strava account/);
-    expect(await settings()).toMatch(/Linked accounts[\s\S]*Your Strava runs[\s\S]*Link my Strava account/);
+    expect(await page()).toMatch(/Your Strava activities[\s\S]*Link my Strava account/);
+    expect(await settings()).toMatch(/Linked accounts[\s\S]*Your Strava activities[\s\S]*Link my Strava account/);
     await linkOf(ana, 5);
     expect(await settings()).toMatch(/data-testid="strava-linked"[\s\S]*Only you see them\./);
     const read = await page();
     expect(read).toContain("View on Strava");
     expect(read).toContain("8.2 km");
-    expect(read).not.toMatch(/Alergările|Dezleagă|dec\./);
+    expect(read).not.toMatch(/Alergările|Activitățile|Dezleagă|dec\./);
   });
 });

@@ -2,9 +2,9 @@ import { addDays, mondayOf } from "@/modules/training/domain/week";
 
 /**
  * «Evidența mea» (§1171): the kilometres somebody ran — in the workouts they put in themselves and in their plans' — by the week,
- * the month and the year of a day. A workout with no distance (strength, a run nobody measured) is counted, at nothing. Pure.
+ * the month and the year of a day. A workout with no distance (the gym, a run nobody measured) is counted, at nothing. Pure.
  */
-export type Run = { day: string; metres: number; /** Trained and not run (strength): a watch's runs never take its place. */ aside?: boolean };
+export type Run = { day: string; metres: number; /** Trained and not run (the gym, yoga, a ride): a watch's runs never take its place. */ aside?: boolean };
 export type RecordSum = { metres: number; workouts: number };
 export type RecordWeek = RecordSum & { monday: string };
 export type TrainingRecord = { week: RecordSum; month: RecordSum; year: RecordSum; weeks: RecordWeek[] };
