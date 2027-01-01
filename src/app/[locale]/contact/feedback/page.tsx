@@ -76,6 +76,7 @@ import { parseInterestSince } from "@/modules/registrations/interest-box";
 import { readFormDraft } from "@/modules/registrations/form-draft";
 import BotCheck from "@/modules/registrations/ui/BotCheck";
 import { BOT_CHECK_ERROR_ATTRIBUTE, BOT_CHECK_SLOT_SX } from "@/modules/registrations/domain/turnstile-widget";
+import DayField from "@/modules/training/ui/DayField";
 import CheckboxField from "@/shared/ui/CheckboxField";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { INLINE_TAP_TARGET, TAP_TARGET } from "@/shared/ui/tap-target";
@@ -541,13 +542,15 @@ async function BranchForm({
               nativePicker
             ))}
           {withDate && (
-            <TextField
-              {...box("date", t("dateHelp"))}
-              defaultValue={kept("date") ?? query.date ?? ""}
-              type="date"
+            <DayField
+              id={fieldId("date")}
+              name="date"
+              required={false}
               label={t("date")}
-              fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
+              help={t("dateHelp")}
+              refusal={invalid.has("date") ? t("errors.field") : undefined}
+              defaultValue={kept("date") ?? query.date ?? ""}
+              locale={locale}
             />
           )}
           {fields.includes("rating") && (

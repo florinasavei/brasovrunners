@@ -137,6 +137,12 @@ describe("§676 the forms", () => {
     const input = parse({ branch: "howItWent", event: "", date: "", rating: "4", message: "Bine.", reasons: ["moved", "time"], reasonOther: "", email: "" });
     expect(input).toMatchObject({ rating: 4, reasons: ["time", "moved"], event: null, date: null });
     expect(feedbackFields.safeParse({ locale: "ro", branch: "howItWent", event: "", date: "", rating: "6", message: "x", reasons: [], reasonOther: "", email: "" }).success).toBe(false);
+    // The day as its box types it, day first (§1185), or as the address carries it; a day no calendar has is refused.
+    for (const typed of ["04.10.2026", " 4.10.2026 ", "2026-10-04"]) {
+      expect(parse({ branch: "howItWent", event: "", date: typed, rating: "4", message: "Bine.", reasons: [], reasonOther: "", email: "" }), typed).toMatchObject({ date: "2026-10-04" });
+    }
+    const impossible = feedbackFields.safeParse({ locale: "ro", branch: "howItWent", event: "", date: "31.02.2026", rating: "4", message: "x", reasons: [], reasonOther: "", email: "" });
+    expect(impossible.success).toBe(false);
   });
 });
 

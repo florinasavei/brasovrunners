@@ -44,6 +44,48 @@ test.describe("§315 a refused form keeps what was typed", () => {
 });
 
 /*
+  §436, §1185 — a save the network stopped keeps its boxes. React empties a form when its action ends, whatever came of it:
+  under «Ce ai completat a rămas» the boxes were back to how the page had opened, and «Trimite pe calea simplă» would have
+  sent them so. The network here refuses what an office's proxy refuses, the scripted save; the plain form's own post is
+  answered by the spec, so nobody is added and no email leaves.
+*/
+test.describe("§436 a save the network stopped", () => {
+  test("keeps every box as typed, and the simple way sends exactly that", async ({ page }) => {
+    await signIn(page, "Dev Superadministrator");
+    await page.goto("/ro/admin/staff");
+    await hydrated(page);
+    const panel = page.getByTestId("staff-invite");
+    await openFold(panel);
+    const address = panel.getByLabel(/Adresă de email/);
+    const name = panel.getByLabel(/^Nume/);
+    await address.fill("ioana.proba@club.example");
+    await name.fill("Ioana Probă");
+
+    const posted: string[] = [];
+    await page.route("**/admin/staff**", async (route) => {
+      const request = route.request();
+      if (request.method() !== "POST") return route.continue();
+      if (request.headers()["next-action"]) return route.abort();
+      posted.push(request.postDataBuffer()?.toString("utf8") ?? "");
+      return route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>primit</title>" });
+    });
+    await panel.getByRole("button", { name: "Adaugă" }).click();
+    await confirmDialog(page);
+
+    const stopped = panel.getByTestId("save-blocked");
+    await expect(stopped).toBeVisible();
+    await expect(address).toHaveValue("ioana.proba@club.example");
+    await expect(name).toHaveValue("Ioana Probă");
+
+    await stopped.getByTestId("save-simple").click();
+    await expect(page).toHaveTitle("primit");
+    expect(posted).toHaveLength(1);
+    expect(posted[0]).toContain("ioana.proba@club.example");
+    expect(posted[0]).toContain("Ioana Probă");
+  });
+});
+
+/*
   With JavaScript off (§315), which until now was checked only by hand — and the version guard
   (§36), the hole the review found there.
 

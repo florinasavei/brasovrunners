@@ -1,6 +1,6 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { confirmDialog } from "./support/confirm";
-import { signIn } from "./support/featured-event";
+import { fillDateField, signIn } from "./support/featured-event";
 import { openFold } from "./support/fold";
 
 /**
@@ -38,7 +38,10 @@ async function setHome(browser: Browser, choice: "on" | "off", lower = false, sp
     await sections.getByTestId("home-page-special-first").locator("input").setChecked(specialFirst);
     const numbers = panel.getByTestId("home-page-numbers");
     await openFold(numbers);
-    await numbers.locator('input[name="foundedOn"]').fill(lower ? "2015-04-01" : "");
+    const founded = numbers.locator('input[name="foundedOn"]');
+    if (lower) await fillDateField(numbers, "Data înființării clubului", "2015-04-01");
+    else if (await founded.inputValue()) await numbers.getByRole("button", { name: "Golire conținut" }).click();
+    await expect(founded).toHaveValue(lower ? "2015-04-01" : "");
     await panel.getByRole("button", { name: "Salvează pagina principală" }).click();
     await confirmDialog(page, "Salvezi pagina principală?");
     await expect(page.locator("#admin-alert").getByText("Pagina principală a fost salvată", { exact: false })).toBeVisible();

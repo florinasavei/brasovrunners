@@ -171,7 +171,7 @@ function Line({ entry, locale, t }: { entry: DayEntry; locale: Locale; t: Traini
     <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
       <KindMark kind={entry.from.by === "watch" ? "watch" : entry.kind} size={32} />
       <Box component="span" sx={{ minWidth: 0, flexGrow: 1 }}>
-        <Box component="span" sx={{ display: "block", fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...(entry.state === "skipped" ? { color: "text.secondary", textDecoration: "line-through" } : {}) }}>
+        <Box component="span" sx={{ ...TWO_LINES_SX, fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, ...(entry.state === "skipped" ? { color: "text.secondary", textDecoration: "line-through" } : {}) }}>
           {entry.title}
         </Box>
         {facts && (
@@ -184,6 +184,9 @@ function Line({ entry, locale, t }: { entry: DayEntry; locale: Locale; t: Traini
     </Box>
   );
 }
+
+/** A name takes a second line where the first is a phone's, and only past that the «…». */
+const TWO_LINES_SX = { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden", overflowWrap: "anywhere" } as const;
 
 const DATE_SX = { position: "relative", width: 40, flexShrink: 0, display: "grid", justifyItems: "center", fontSize: "0.75rem", lineHeight: 1.15, color: "text.secondary", "& > b": { fontSize: "1.125rem", color: "text.primary", fontVariantNumeric: "tabular-nums" } } as const;
 

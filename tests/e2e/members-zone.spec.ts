@@ -1,5 +1,8 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { ahead } from "./support/dates";
 import { hydrated, signIn } from "./support/featured-event";
+import { openFold } from "./support/fold";
+import { expectWholeLabels } from "./support/whole-labels";
 
 /**
  * §731 — the current tab's box is inside the row's box (the row scrolls sideways, so a tab past the edge is
@@ -110,6 +113,7 @@ test.describe("§524 the members' zone", () => {
     await page.getByTestId("my-day").getByRole("link", { name: "Adaugă un antrenament", exact: true }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/antrenamente\/al-meu\?day=/);
     await hydrated(page);
+    await expectWholeLabels(page.locator("#main"));
     await page.getByLabel("Kilometri (opțional)").fill("8,2");
     // The time in its own boxes, none of them guessed at (§1178).
     await page.getByLabel("Minute", { exact: true }).fill("45");
@@ -163,6 +167,14 @@ test.describe("§524 the members' zone", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     await editing.getByRole("link", { name: "Renunță" }).click();
     await expect(editing).toHaveCount(0);
+    // Put back among those to run, its card asks «Cum a fost?», in boxes whose names read whole (§1185).
+    await workout.getByRole("link", { name: `Schimbă: ${run}` }).click();
+    await hydrated(page);
+    await editing.getByLabel("Îl am de făcut").check();
+    await editing.getByRole("button", { name: "Salvează antrenamentul" }).click();
+    await expect(page.getByTestId("training-outcome")).toHaveText(/Am salvat antrenamentul/);
+    await openFold(workout.getByTestId("training-log"));
+    await expectWholeLabels(workout.getByTestId("training-log"));
     await workout.getByRole("link", { name: `Schimbă: ${run}` }).click();
     await page.getByTestId("own-workout-delete").locator("summary").click();
     await page.getByRole("button", { name: "Da, șterge-l" }).click();
@@ -174,13 +186,24 @@ test.describe("§524 the members' zone", () => {
     await expectCurrentInRow(page);
     const race = `Cursa e2e ${test.info().project.name}`;
     await page.locator("summary", { hasText: "Adaugă o cursă" }).click();
+    await expectWholeLabels(page.getByTestId("race-form"));
     await page.getByLabel("Numele cursei").fill(race);
-    await page.getByLabel("Ziua").fill("2099-05-02");
+    const raceDay = ahead("2028-05-02");
+    await page.getByLabel("Ziua").fill(raceDay);
+    await page.getByLabel("Kilometri", { exact: true }).fill("21,6");
     await page.getByRole("button", { name: "Salvează cursa" }).click();
     await expect(page.getByTestId("race-outcome")).toHaveText(/Am salvat cursa/);
     const card = page.getByTestId("own-race").filter({ hasText: race });
     await expect(card).toContainText("O vezi doar tu");
     await expect(page.getByTestId("races-who-goes")).not.toContainText(race);
+    if (test.info().project.name !== "desktop") {
+      // Its day in the month says its kilometres whole, in a seventh of the phone (§1185); the other project may have a race there too.
+      await page.goto(`/ro/zona-membri/antrenamente?day=${raceDay}`);
+      const onItsDay = chosen.locator('[data-state="race"]');
+      await expect(onItsDay.first()).toHaveText(/21,6/);
+      expect(await onItsDay.evaluateAll((all) => all.map((one) => one.scrollWidth - one.clientWidth).filter((over) => over > 0))).toEqual([]);
+      await page.goto("/ro/zona-membri/curse");
+    }
     await card.getByRole("link", { name: `Schimbă ${race}` }).click();
     await page.getByRole("button", { name: "Șterge cursa" }).click();
     await expect(page.getByTestId("race-outcome")).toHaveText(/Am șters cursa/);
