@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.40-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.41-2027-01-01 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.40-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.41-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -3082,26 +3082,28 @@ WHO=$(said identity show -g rg-brasovrunners-production -n id-brasovrunners-prod
 
 **To stop reading it**, delete `AZURE_BILLING_PROFILE` from the live app: the card says it is not read here, and no email is sent.
 
-## 53. Pozele pe Azure — the second place for an event's pictures and the galleries
+## 53. Pozele pe Azure — where every picture of the site is kept
 
-Every picture goes to Cloudflare, free up to 10 GB. Beside an upload in an event's texts, on its cover and in an album, «Unde se păstrează» also
-offers **Azure**, greyed until the steps below are done (`DECISIONS.md` §1142); from then on a member's own race pictures go there by themselves
-(§1180). It is paid from the club's credit: about 2 cents a gigabyte a month, and the first 100 GB read by visitors each month are free. **Making it is
-the owner's yes**, once for each environment. **Production has its place since 2026-12-31**, used once step 3 is done; QA has none.
+Once a site has the place below, every picture uploaded to it goes there by itself, with nothing to choose, and the ones uploaded before are moved
+from Cloudflare by the maintenance run, twenty seconds' worth at a time (`DECISIONS.md` §1186). A site without it keeps its pictures in Cloudflare's
+bucket (§ 32), free up to 10 GB; the routes' GPX files and the saved copies of the pages are there on every site. It is paid from the club's credit:
+about 2 cents a gigabyte a month, and the first 100 GB read by visitors each month are free. **Making it is the owner's yes**, once for each
+environment. **Production has its place since 2026-12-31**; QA has none.
 
-1. **Say so in the file**: `param pictures = true` in `infra/qa.bicepparam`, later in `infra/production.bicepparam`; commit it.
+1. **Say so in the file**: `param pictures = true` in `infra/qa.bicepparam`, as in `infra/production.bicepparam`; commit it.
 2. **Make it**: `yarn infra qa` lists what would be made — a storage account, its container `pictures` and one right for the site's identity — then
    `yarn infra qa --apply`; production wants `--yes` too. Never beside a release (`infra/README.md`).
 3. **Tell the site**: on the portal, the storage account → «Containers» → `pictures` → «Properties» → «URL». That address goes into the site's own
    settings on App Service as `AZURE_PICTURES_BASE_URL`. No key and no password: the site writes as the identity it reads the visits with (§50), and
    anybody may open a picture by its address, never list them.
-4. **Look**: upload a picture into an album with «Azure» chosen; the picture's address begins with the one above. `/admin/network` names both hosts.
+4. **Look**: upload a picture into an album; its address begins with the one above. `/admin/network` names both hosts.
 
-**Before pictures of people go there**, the club's privacy notice should say that photographs may be kept on Microsoft Azure too: a new version in
-`/admin/legal`, the club's to approve.
+**Before pictures of people go there**, the club's privacy notice should say that the site's photographs are kept on Microsoft Azure: the template
+does since §1186; the new version, in `/admin/legal`, is the club's to approve.
 
-**To stop using it**, never delete `AZURE_PICTURES_BASE_URL` while a picture is there: it is where those pictures are read from. Choosing
-Cloudflare beside an upload is enough. Pictures already stored stay where they are, wherever that is.
+**There is no way back by a setting**: with `AZURE_PICTURES_BASE_URL` gone, new pictures go to Cloudflare and every one already on Azure is a broken
+image. **A moved picture's old files stay in the bucket** until the picture is deleted, because its address may have been copied out of the site;
+deleting them all at once is the owner's yes.
 
 ## 54. Poze private — the club's originals on Azure, for its Administrators alone
 

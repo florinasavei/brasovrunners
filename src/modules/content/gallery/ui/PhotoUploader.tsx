@@ -2,13 +2,17 @@
 
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormLabel from "@mui/material/FormLabel";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
 import Typography from "@mui/material/Typography";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { prepareImageUpload } from "@/modules/media/browser-shrink";
 import GalleryPicker, { type GalleryPickerLabels, type StoredPicture } from "@/modules/media/ui/GalleryPicker";
 import ImageQualityChoice, { type ImageQualityLabels, useImageQuality } from "@/modules/media/ui/ImageQualityChoice";
-import PictureStoreChoice, { type PictureStoreLabels, storeOfUpload } from "@/modules/media/ui/PictureStoreChoice";
 import {
   type ChosenFacts,
   type ChosenFactsLabels,
@@ -49,9 +53,8 @@ export default function PhotoUploader({
     done: string;
     failed: string;
     quality: ImageQualityLabels;
-    /** «Unde stau pozele» (§1142): Cloudflare, Azure, or Google Photos. */
-    store: PictureStoreLabels;
-    google: { label: string; note: string; goToLink: string };
+    /** «Unde stau pozele» (§1142): on the site, or in an album of their own on Google Photos. */
+    place: { legend: string; here: string; google: string; note: string; goToLink: string };
     chosen: ChosenFactsLabels;
     stored: StoredFactsLabels;
     /** «Din galerie» (§485) words, raw with `{name}`. */
@@ -110,7 +113,6 @@ export default function PhotoUploader({
       body.append("file", prepared.blob, file.name.replace(/\.[^.]+$/, "") + ".webp");
       body.append("originalFilename", file.name);
       body.append("quality", quality);
-      body.append("store", storeOfUpload(labels.store));
       const response = await fetch(uploadUrl, { method: "POST", body });
       if (!response.ok) return false;
       const answer = (await response.json()) as { stored?: StoredFacts };
@@ -135,16 +137,23 @@ export default function PhotoUploader({
           if (event.target.files && event.target.files.length > 0) void upload(event.target.files);
         }}
       />
-      <Box sx={{ mb: 1 }}>
-        <PictureStoreChoice labels={labels.store} disabled={busy} google={{ label: labels.google.label, chosen: google, onChoose: setGoogle }} />
-      </Box>
+      <FormControl component="fieldset" disabled={busy} data-testid="album-place" sx={{ minWidth: 0, mb: 1 }}>
+        <FormLabel component="legend" sx={{ typography: "body2", fontWeight: 600 }}>
+          {labels.place.legend}
+        </FormLabel>
+        {/* No `name`, as the quality's: nothing rides along with the album's form. The whole row is the target (BR-REQ-041-01 criterion 6). */}
+        <RadioGroup row value={google ? "google" : "here"} onChange={(event) => setGoogle(event.target.value === "google")}>
+          <FormControlLabel value="here" control={<Radio size="small" />} label={labels.place.here} sx={{ minHeight: 44, mr: 2 }} />
+          <FormControlLabel value="google" control={<Radio size="small" />} label={labels.place.google} sx={{ minHeight: 44, mr: 2 }} />
+        </RadioGroup>
+      </FormControl>
       {google && (
         <Box data-testid="album-google-photos">
           <Typography variant="body2" sx={{ mb: 1 }}>
-            {labels.google.note}
+            {labels.place.note}
           </Typography>
           <Button variant="contained" onClick={goToLink} startIcon={<EditGlyph fontSize="small" />} sx={{ minHeight: 44 }}>
-            {labels.google.goToLink}
+            {labels.place.goToLink}
           </Button>
         </Box>
       )}

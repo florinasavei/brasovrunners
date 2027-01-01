@@ -111,9 +111,6 @@ const SENTENCES: Readonly<Record<string, { count?: string; values?: Readonly<Rec
   eventCancelled: {},
   eventSeriesNotified: { values: { dates: "applied" } },
   eventSeriesCancelled: { values: { dates: "applied" } },
-  // A press of the older pictures' button (§430): how many got their ladder, and how many are left.
-  picturesLaddered: { count: "count", values: { left: "left" } },
-  picturesLadderedFailed: { count: "count", values: { left: "left", failed: "failed" } },
   // The desk's spares a print reserved (§444): how many, and the first and last number.
   sparesReserved: { count: "count", values: { from: "from", to: "to" } },
   // A send of invitations that added supplementary places (§647): how many invited, and the capacity now.

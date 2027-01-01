@@ -17,7 +17,6 @@ import {
   type StoredFacts,
   type StoredFactsLabels,
 } from "@/modules/media/ui/stored-facts";
-import PictureStoreChoice, { type PictureStoreLabels, storeOfUpload } from "@/modules/media/ui/PictureStoreChoice";
 import { uploadPicture } from "@/modules/media/ui/upload-picture";
 import { recalledJson, useRecall } from "@/shared/forms/recall";
 import GlyphButton from "@/shared/ui/GlyphButton";
@@ -35,8 +34,6 @@ export type TeamPhotoLabels = {
   help: string;
   /** Quality labels (§414). */
   quality: ImageQualityLabels;
-  /** «Unde se păstrează» (§1142), where the caller offers it: an event's cover. */
-  store?: PictureStoreLabels;
   /** «Din galerie» and its picker's words (§485). */
   fromGallery: string;
   gallery: GalleryPickerLabels;
@@ -149,7 +146,7 @@ function PhotoField({ photo: initial, crop: initialCrop, labels, inputId, fieldP
     setStored(null);
     setPicked(null);
     try {
-      const uploaded = await uploadPicture(file, setChosen, quality, storeOfUpload(labels.store));
+      const uploaded = await uploadPicture(file, setChosen, quality);
       take({ id: uploaded.assetId, src: uploaded.src, preview: uploaded.src, width: uploaded.width, height: uploaded.height });
       setStored(uploaded.stored ?? null);
       setState("idle");
@@ -249,7 +246,6 @@ function PhotoField({ photo: initial, crop: initialCrop, labels, inputId, fieldP
       )}
       <Box sx={{ mt: 1 }}>
         <ImageQualityChoice value={quality} onChange={setQuality} labels={labels.quality} disabled={state === "uploading"} />
-        {labels.store && <PictureStoreChoice labels={labels.store} disabled={state === "uploading"} />}
       </Box>
       {chosen && (
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }} aria-live="polite" data-testid={`${inputId}-chosen`}>

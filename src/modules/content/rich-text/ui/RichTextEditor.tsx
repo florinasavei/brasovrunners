@@ -67,7 +67,6 @@ import {
   type StoredFacts,
   type StoredFactsLabels,
 } from "@/modules/media/ui/stored-facts";
-import PictureStoreChoice, { type PictureStoreLabels, storeOfUpload } from "@/modules/media/ui/PictureStoreChoice";
 import { uploadPicture } from "@/modules/media/ui/upload-picture";
 import { recalledJson, useRecall } from "@/shared/forms/recall";
 import ToolbarButton from "@/shared/ui/ToolbarButton";
@@ -286,8 +285,6 @@ function RichTextEditorIsland({
     imageFailed: string;
     /** The choice beside the upload and what the picture became (§414). */
     imageQuality: ImageQualityLabels;
-    /** «Unde se păstrează» (§1142), in an event's texts alone. */
-    imageStore?: PictureStoreLabels;
     imageChoose: string;
     imageChosen: ChosenFactsLabels;
     /** With `{width}` and `{height}`: the selected picture's stored size (§437). */
@@ -701,7 +698,7 @@ function RichTextEditorIsland({
     setChosen(null);
     setPicked(null);
     try {
-      const uploaded = await uploadPicture(file, setChosen, undefined, storeOfUpload(labels.imageStore));
+      const uploaded = await uploadPicture(file, setChosen);
       setStored(uploaded.stored ?? null);
       // The shape chosen in the bar, as a crop of the stored photograph (§454); «Liber» is none.
       const shape = uploadShapeRef.current;
@@ -739,7 +736,7 @@ function RichTextEditorIsland({
     setPosterStored(null);
     setPosterChosen(null);
     try {
-      const uploaded = await uploadPicture(file, setPosterChosen, undefined, storeOfUpload(labels.imageStore));
+      const uploaded = await uploadPicture(file, setPosterChosen);
       editor
         ?.chain()
         .focus()
@@ -785,7 +782,7 @@ function RichTextEditorIsland({
     setChosen(null);
     setPicked(null);
     try {
-      const uploaded = await uploadPicture(file, setChosen, undefined, storeOfUpload(labels.imageStore));
+      const uploaded = await uploadPicture(file, setChosen);
       setStored(uploaded.stored ?? null);
       setStoredShape("free");
       if (editor) {
@@ -1197,7 +1194,6 @@ function RichTextEditorIsland({
             data-testid="rich-text-image-bar"
           >
             <ImageQualityChoice value={imageQuality} onChange={setImageQuality} labels={labels.imageQuality} />
-            {labels.imageStore && <PictureStoreChoice labels={labels.imageStore} />}
             {/* The shape it goes in with (§454): a crop of the stored photograph, never its pixels. */}
             <UploadShapeChoice
               value={uploadShape}
@@ -1901,7 +1897,6 @@ function RichTextEditorIsland({
               labels={labels.imageQuality}
               disabled={posterState === "uploading"}
             />
-            {labels.imageStore && <PictureStoreChoice labels={labels.imageStore} disabled={posterState === "uploading"} />}
             <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}>
               <Button
                 size="small"

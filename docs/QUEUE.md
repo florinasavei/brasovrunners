@@ -140,6 +140,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.41` | every picture is kept on Azure, with nothing to choose, and the ones on Cloudflare move there by themselves (§1186) |
 | `BR-V6.40` | a stopped save keeps what was typed, every date is typed day first, no empty gap under the backoffice's titles, «Sarcini» keeps the monitors' row, and no name of a box is cut on a member's phone (§1185) |
 | `BR-V6.39` | a best run on the way of a longer race says its own time (§1184) |
 | `BR-V6.38` | a training plan for a team or for one person: found by its link alone or by every member, as its coach chooses (§1182) · a runner's page holds the races they still mean to run, once the privacy notice says so; the notice names where the race pictures are kept (§1183) |

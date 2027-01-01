@@ -4,10 +4,11 @@ import { describe, expect, it } from "vitest";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import {
   coverMagnification,
-  FORMER_KEY_PREFIX_PATTERN,
-  formerKeyPrefixOf,
+  azureKeyPrefixOf,
+  CLOUDFLARE_KEY_PREFIX_PATTERN,
   IMAGE_QUALITIES,
   isLadderKeyPrefix,
+  keyPrefixesOf,
   LADDER_WIDTHS,
   ladderKeyPrefixOf,
   ladderWidths,
@@ -92,32 +93,34 @@ describe("§414 the ladder", () => {
   });
 });
 
-describe("§430 an older picture's prefix, before and after its ladder", () => {
-  const older = new RegExp(FORMER_KEY_PREFIX_PATTERN);
+describe("§430, §1186 a picture's prefix, before and after a move", () => {
+  const UUID = "3f2a1b4c-0000-4abc-8def-000000000001";
 
-  it("reads a version-4 UUID as an older picture, and neither a ladder nor a YouTube poster", () => {
-    expect(older.test(OLD_PREFIX)).toBe(true);
-    for (let index = 0; index < 20; index += 1) expect(older.test(crypto.randomUUID())).toBe(true);
-    expect(older.test(LADDER_PREFIX)).toBe(false);
-    expect(older.test("yt-dQw4w9WgXcQ")).toBe(false);
-    expect(older.test(`${OLD_PREFIX}x`)).toBe(false);
+  it("reads a picture on Cloudflare, with a ladder or from before it, and neither one on Azure nor a YouTube poster", () => {
+    const onCloudflare = new RegExp(CLOUDFLARE_KEY_PREFIX_PATTERN);
+    for (const prefix of [OLD_PREFIX, LADDER_PREFIX, crypto.randomUUID()]) expect(onCloudflare.test(prefix), prefix).toBe(true);
+    for (const prefix of [azureKeyPrefixOf(UUID), "yt-dQw4w9WgXcQ", `${OLD_PREFIX}x`]) expect(onCloudflare.test(prefix), prefix).toBe(false);
   });
 
-  it("derives the old address from the new one and back, so the old files need no column", () => {
-    for (let index = 0; index < 20; index += 1) {
-      const uuid = crypto.randomUUID();
-      expect(formerKeyPrefixOf(ladderKeyPrefixOf(uuid))).toBe(uuid);
-    }
-    expect(formerKeyPrefixOf(LADDER_PREFIX)).toBe("3f2a1b4c-0000-4abc-8def-000000000001");
+  it("knows every former address from the present one, so the old files need no column", () => {
+    const ladder = ladderKeyPrefixOf(UUID);
+    expect(keyPrefixesOf(UUID)).toEqual([UUID]);
+    expect(keyPrefixesOf(ladder)).toEqual([ladder, UUID]);
+    // Moved from version 4 or from version 8, the address on Azure is the same one.
+    expect(azureKeyPrefixOf(ladder)).toBe(azureKeyPrefixOf(UUID));
+    expect(keyPrefixesOf(azureKeyPrefixOf(UUID))).toEqual([azureKeyPrefixOf(UUID), ladder, UUID]);
+    expect(keyPrefixesOf("yt-dQw4w9WgXcQ")).toEqual(["yt-dQw4w9WgXcQ"]);
   });
 
-  it("names a laddered picture's old two files among its own, and nothing more for an older one", () => {
-    const keys = assetObjectKeys(LADDER_PREFIX).map((key) => key.split("/").slice(-2).join("/"));
-    const former = formerKeyPrefixOf(LADDER_PREFIX);
-    expect(keys).toContain(`${former}/web.webp`);
-    expect(keys).toContain(`${former}/thumb.webp`);
-    expect(keys).toHaveLength(2 + LADDER_WIDTHS.length + 2);
-    expect(assetObjectKeys(OLD_PREFIX).map((key) => key.split("/").pop())).toEqual(["web.webp", "thumb.webp"]);
+  it("names a moved picture's old files among its own, and nothing more for one never moved", () => {
+    const names = (prefix: string) => assetObjectKeys(prefix).map((key) => key.split("/").slice(-2).join("/"));
+    const whole = 2 + LADDER_WIDTHS.length;
+    expect(names(LADDER_PREFIX)).toHaveLength(whole + 2);
+    expect(names(LADDER_PREFIX)).toContain(`${UUID}/thumb.webp`);
+    const onAzure = names(azureKeyPrefixOf(UUID));
+    expect(onAzure).toHaveLength(whole * 2 + 2);
+    for (const file of [`${LADDER_PREFIX}/480w.webp`, `${UUID}/web.webp`]) expect(onAzure).toContain(file);
+    expect(names(OLD_PREFIX).map((key) => key.split("/").pop())).toEqual(["web.webp", "thumb.webp"]);
   });
 });
 

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.40-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.41-2027-01-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.40-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.41-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34273,3 +34273,23 @@ Baseline `BR-V6.39-2027-01-01`.
 **Refused.** Shorter names for the boxes: they say what to write, and a name cut by its own box is the box's fault. Sending a stopped save again by itself (§436 stands: it may have gone through). Bounds on the two days of «SEO»: the server already answers only for the days Google keeps.
 
 Baseline `BR-V6.40-2027-01-01`.
+
+## 1186. Every picture is kept on Azure, with nothing to choose, and the ones on Cloudflare move there by themselves (amending §430, §1142 and §1180)
+
+**The owner, on 2026-12-31, twice, and on 2027-01-01:** «vezi ca pozele să fie în Azure Blob, boss!», «am zis ca pozele să stea în Azure Blob!!!», «am zis că pozele să fie pe Azure Blob». Until now only the members' race pictures went there by themselves (§1180); an event's pictures and an album's were asked about beside each upload, Cloudflare unless said (§1142), and everything else went to Cloudflare.
+
+**Decision, one place.** A picture uploaded anywhere on the site is kept in the club's container on Azure: in a text, on a cover, in an album, on «Echipa», in the shop, on a race number, on the volunteers' plan, on a member's race, and a film's poster too. «Unde se păstrează» is gone from beside the uploads, and an album asks only whether its photos are on the site or on Google Photos; the first answer names the place, «Pe site (Azure Blob)» (the owner, of its first words, «Aici, pe site»: «fii mai explicit, Azure Blob sau Cloudflare»). A site without a container (QA, a developer's own) keeps its pictures in the bucket as before. What is not a picture (a route's GPX, the saved copies of the pages) stays on Cloudflare.
+
+**Decision, the move.** The maintenance run, which already looks after the pictures (§73), copies those still on Cloudflare, twenty seconds' worth at a time, the oldest first: each file as it is, to an address that is the old one with a digit changed, so a run cut off halfway is simply repeated. Then one transaction moves the picture's row and rewrites its whole address in every text that carries it, the version of each rewritten row up by one, so an editor open on it is refused at save instead of writing the old address back. A picture that cannot be read stays where it is, drawn as before, and is tried again. Each run that moved something leaves one line in the trail, and once nothing is left it is one read a run. Nobody presses anything: «as vrea ca totul să fie low maintenance».
+
+**The old files stay** where they were until their picture is deleted: an address may have been copied out of the site, and a newsletter already sent shows it. A text saved with an old address still counts as using the picture.
+
+**Out:** the button on «De făcut» that gave the pictures from before §414 their smaller sizes (§430). The live site had none left, and the move gives them to any it meets.
+
+**Measured on 2027-01-01.** The live site had 18 pictures on Azure and 30 on Cloudflare, 18 MB of masters. One picture was answered in 0.15 to 0.18 s from Azure and in 0.14 to 0.35 s from Cloudflare. The cost is about 2 cents a gigabyte a month, from the club's credit, with 100 GB of reading a month free.
+
+**The privacy notice first.** The template says in section 6 that the site's photographs are kept at Microsoft, in Warsaw, and that Cloudflare still has those published before they moved, until the club deletes them there. The club approves that version before this release, not after it.
+
+**Refused.** Keeping the choice with Azure as its first answer: a picture sent to Cloudflare on purpose would be moved that same night. A button for the move: one more thing to press once. Deleting the old files with the move: every address copied out of the site would break.
+
+Baseline `BR-V6.41-2027-01-01`.

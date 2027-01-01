@@ -38,13 +38,25 @@ describe("§1155 the notice says how long the hosting's log is kept", () => {
  */
 describe("§1145 the notice describes the club's private archive of photographs", () => {
   it.each([
-    ["ro", privacyNoticeRo, "într-o arhivă privată", "le văd doar administratorii clubului", "arhiva privată de fotografii a clubului, în Varșovia (secțiunea 4)", "una ștearsă din arhiva privată (secțiunea 4) mai poate fi readusă șapte zile"],
-    ["en", privacyNoticeEn, "in a private archive", "only the club's administrators see them", "the club's private archive of photographs, in Warsaw (section 4)", "one deleted from the private archive (section 4) can be brought back for seven days"],
+    ["ro", privacyNoticeRo, "într-o arhivă privată", "le văd doar administratorii clubului", "fotografiile site-ului, în Varșovia: galeria, evenimentele și echipa, pozele de la cursele membrilor (secțiunea 5) și arhiva privată a clubului (secțiunea 4)", "una ștearsă din arhiva privată (secțiunea 4) mai poate fi readusă șapte zile"],
+    ["en", privacyNoticeEn, "in a private archive", "only the club's administrators see them", "the site's photographs, in Warsaw: the gallery, the events and the team, the pictures of the members' races (section 5) and the club's private archive (section 4)", "one deleted from the private archive (section 4) can be brought back for seven days"],
   ] as const)("%s: in sections 4, 6 and 7", (_locale, body, kept, seen, where, gone) => {
     const section = (number: number) => body.sections.find((s) => s.heading?.startsWith(`${number}. `))?.paragraphs.join("\n") ?? "";
     expect(section(4)).toContain(kept);
     expect(section(4)).toContain(seen);
     expect(section(6)).toContain(where);
     expect(section(7)).toContain(gone);
+  });
+});
+
+/** §1186 — every photograph of the site is kept at Microsoft; Cloudflare is named for those it still has, until they are deleted there, and for its check of a form. */
+describe("§1186 the notice says where the site's photographs are", () => {
+  it.each([
+    ["ro", privacyNoticeRo, "Cloudflare, Inc. — fotografiile publicate înainte de mutarea lor la Microsoft, până le ștergem de acolo", "verificarea anti-roboți Turnstile"],
+    ["en", privacyNoticeEn, "Cloudflare, Inc. — the photographs published before they moved to Microsoft, until we delete them there", "the Turnstile anti-bot check"],
+  ] as const)("%s: at Microsoft, and what is left at Cloudflare", (_locale, body, left, check) => {
+    const processors = body.sections.find((s) => s.heading?.startsWith("6. "))?.paragraphs.join("\n") ?? "";
+    expect(processors).toContain(left);
+    expect(processors).toContain(check);
   });
 });

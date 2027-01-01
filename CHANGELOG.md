@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.41-2027-01-01
+
+- **Every picture is kept on Azure** — wherever it is uploaded, with nothing to choose, and the ones that were on Cloudflare move there by themselves in the maintenance run, the old addresses still answering. An album asks only whether its photos are on the site, with the place named («Pe site (Azure Blob)»), or on Google Photos. §1186.
 ## BR-V6.40-2027-01-01
 
 - **A stopped save keeps what you typed** — when the office network blocks a save, the boxes stay filled and «Trimite pe calea simplă» sends exactly that. Every date is typed day first in any browser, the empty gap under the backoffice's titles is gone, «Sarcini» no longer calls the monitors red after a press, and the members' boxes read whole on a phone. §1185.
