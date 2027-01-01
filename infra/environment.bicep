@@ -33,7 +33,7 @@ param alerts bool = false
 @description('The visit counter behind «SEO» → «Vizitatori», and who may read it.')
 param visits bool = false
 
-@description('A place for pictures on Azure beside Cloudflare\'s (SETUP.md § 53). Needs visits: the site writes there as that identity.')
+@description('Where the site keeps its pictures, in place of Cloudflare (SETUP.md § 53). Needs visits: the site writes there as that identity.')
 param pictures bool = false
 
 @description('The club\'s private photographs, the files as they came, for the site\'s Administrators alone (SETUP.md § 54). Needs visits, as above.')

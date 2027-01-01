@@ -5,7 +5,7 @@ import { type BlobContainer, blobUrl, deleteBlob, getBlob, putBlob } from "@/inf
 import { azureProof } from "@/infrastructure/azure/identity";
 import { isRouteGpxKey, routeGpxHeaders } from "@/modules/events/domain/route-gpx";
 import { env } from "@/shared/config/env";
-import { formerKeyPrefixOf, isAzureKeyPrefix, isLadderKeyPrefix, LADDER_WIDTHS } from "./ladder";
+import { isAzureKeyPrefix, isLadderKeyPrefix, keyPrefixesOf, LADDER_WIDTHS } from "./ladder";
 
 /**
  * Where a photo's bytes live, behind the four-method adapter of AGENTS.md §17 — three of
@@ -20,9 +20,10 @@ import { formerKeyPrefixOf, isAzureKeyPrefix, isLadderKeyPrefix, LADDER_WIDTHS }
  *   - `r2`: Cloudflare R2 through its S3 API, read back at `R2_PUBLIC_BASE_URL` — Cloudflare
  *     serves the image, never a function, and egress is free.
  *
- * Since §1142 `r2` has a second place beside it, the club's own container on Azure, for the pictures
- * whose upload chose it: the key says which (`isAzureKeyPrefix`), so whoever reads, writes, deletes
- * or draws a picture asks this one store and never has to know. `local` and `fake` keep both.
+ * Since §1142 `r2` has a second place beside it, the club's own container on Azure, and since §1186 every
+ * picture is kept there: the key says so (`isAzureKey`), so whoever reads, writes, deletes or draws a
+ * picture asks this one store and never has to know. Everything else (a route's GPX, a saved copy of a
+ * page) stays in the bucket. `local` and `fake` keep both.
  *
  * `unconfigured` is the fourth state and not an implementation: a deployed environment whose
  * five `R2_*` variables are not all set has no storage, and asking for one is refused with the
@@ -79,27 +80,21 @@ export function objectKey(keyPrefix: string, variant: StoredVariant): string {
  * ladder (§414) — a key for every rung the ladder has, whether or not this picture was wide
  * enough to get it. Deleting a key that was never written is a no-op on R2, on the disk and in
  * memory, and it spares every caller of a delete from having to know the picture's width.
+ *
+ * A picture that was moved, to its ladder's address (§430) or to Azure's (§1186), left its files at
+ * the old one, because an address may have been copied out of the site: they go when the picture
+ * goes, so they are named here too.
  */
 export function assetObjectKeys(keyPrefix: string): string[] {
-  const keys = [objectKey(keyPrefix, "web"), objectKey(keyPrefix, "thumb")];
-  if (isLadderKeyPrefix(keyPrefix)) {
-    keys.push(...LADDER_WIDTHS.map((width) => objectKey(keyPrefix, width)));
-    // A picture on Azure was never anywhere else (§1142).
-    if (isAzureKeyPrefix(keyPrefix)) return keys;
-    /*
-      A picture that got its ladder from the one-off button (§430) kept its two old files at its
-      old address, because an address may have been copied out of the site; they go when the
-      picture goes. For a picture uploaded with its ladder these two keys were never written.
-    */
-    const former = formerKeyPrefixOf(keyPrefix);
-    keys.push(objectKey(former, "web"), objectKey(former, "thumb"));
-  }
-  return keys;
+  return keyPrefixesOf(keyPrefix).flatMap((prefix) => {
+    const variants: StoredVariant[] = isLadderKeyPrefix(prefix) ? ["web", "thumb", ...LADDER_WIDTHS] : ["web", "thumb"];
+    return variants.map((variant) => objectKey(prefix, variant));
+  });
 }
 
 /** Remove every object of an asset, best effort: the row is already gone (§66 "rows first"). */
 export async function deleteAssetObjects(storage: Storage, keyPrefix: string): Promise<void> {
-  for (const key of assetObjectKeys(keyPrefix)) await storage.delete(key).catch(() => undefined);
+  await Promise.all(assetObjectKeys(keyPrefix).map((key) => storage.delete(key).catch(() => undefined)));
 }
 
 const LOCAL_ROOT = path.join(process.cwd(), ".media");
@@ -144,7 +139,7 @@ const fakeObjects: Map<string, { body: Buffer; contentType: string }> = ((
 
 /**
  * A miss in the fake store, read from `.media/` on the disk when the end-to-end server says so
- * (`E2E_FAKE_MEDIA_FROM_DISK`, §430) — a spec's fixture of a picture no upload makes any more.
+ * (`E2E_FAKE_MEDIA_FROM_DISK`, §430) — a spec's fixture of a file it did not upload.
  * Read-only: a put or a delete touches only the Map, so the disk holds what the spec wrote.
  */
 async function fakeObject(key: string): Promise<{ body: Buffer; contentType: string } | null> {
@@ -243,9 +238,13 @@ function r2Storage(): Storage {
   };
 }
 
-/** Whether a key is a picture's kept on Azure (§1142): `<environment>/<prefix>/<file>`. */
+/**
+ * Whether a key is a picture's kept on Azure (§1142): `<environment>/<prefix>/<file>`. A film's poster (`yt-<id>`, §403) carries no mark,
+ * for its address is made from the film's: it is there wherever the club has its container (§1186).
+ */
 function isAzureKey(key: string): boolean {
-  return isAzureKeyPrefix(key.split("/")[1] ?? "");
+  const prefix = key.split("/")[1] ?? "";
+  return isAzureKeyPrefix(prefix) || (prefix.startsWith("yt-") && azureContainer() !== null);
 }
 
 /** A container of the club's on Azure and who may write in it, or null while a variable is missing: the public pictures' (`SETUP.md` §53) unless another's address is given. */
@@ -276,13 +275,16 @@ function twoStores(): Storage {
 }
 
 /**
- * Whether an upload may choose Azure here (§1142): the container is known and this host can prove who it is by itself. Vercel's spare
- * cannot, so it shows Azure's pictures and takes none. A developer's disk and the tests' memory stand in for both places.
+ * Whether this site keeps its pictures on Azure (§1142, §1186): the container is known and this host can prove who it is by itself. Vercel's
+ * spare cannot, so it shows Azure's pictures and takes none. A developer's disk and the tests' memory stand in for both places.
  */
 export function isAzureStoreReady(): boolean {
   if (env.STORAGE_MODE === "local" || env.STORAGE_MODE === "fake") return true;
   return env.STORAGE_MODE === "r2" && azureContainer() !== null && azureProof(null) !== null;
 }
+
+/** Where a new picture goes, by the place's own name, for whoever uploads one (§1186; the owner: «fii mai explicit, Azure Blob sau Cloudflare»). */
+export const pictureStoreName = (): string => (isAzureStoreReady() ? "Azure Blob" : "Cloudflare");
 
 export function getStorage(): Storage {
   switch (env.STORAGE_MODE) {

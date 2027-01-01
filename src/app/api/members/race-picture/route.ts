@@ -4,7 +4,7 @@ import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/reposito
 import { MAX_UPLOAD_BYTES } from "@/modules/media/images";
 import { MEMBER_PICTURE_NAME, MEMBER_PICTURES_WAITING_MAX, memberPicturesWaiting } from "@/modules/media/references";
 import { uploadBodyImage } from "@/modules/media/service";
-import { isAzureStoreReady, isStorageConfigured } from "@/modules/media/storage";
+import { isStorageConfigured } from "@/modules/media/storage";
 import { canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount } from "@/modules/staff-identity/session";
 import { env } from "@/shared/config/env";
@@ -37,7 +37,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!(file instanceof File)) return refuse(400, "VALIDATION_ERROR");
   if (file.size > MAX_UPLOAD_BYTES) return refuse(413, "VALIDATION_ERROR");
   try {
-    const { assetId, src } = await uploadBodyImage(db, { actorId: account.id, file: Buffer.from(await file.arrayBuffer()), originalFilename: MEMBER_PICTURE_NAME, store: isAzureStoreReady() ? "azure" : "cloudflare" });
+    const { assetId, src } = await uploadBodyImage(db, { actorId: account.id, file: Buffer.from(await file.arrayBuffer()), originalFilename: MEMBER_PICTURE_NAME });
     return NextResponse.json({ assetId, src }, { status: 201 });
   } catch (error) {
     if (isDomainError(error)) return refuse(400, error.code);

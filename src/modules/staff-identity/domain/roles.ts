@@ -1230,7 +1230,7 @@ export function canManagePlatform(subject: StaffSubject): boolean {
  * (§100, §280), the deadlines, the per-address limit and when email leaves ("Termene", §377,
  * §513), the club's notices and
  * email texts, who receives the contact form and the club's copies, "Trimite acum" within the
- * allowance (§80), giving older pictures their sizes (§414). Each changes what the club promises,
+ * allowance (§80). Each changes what the club promises,
  * says or pays; none of them can stop the platform — those are `canManagePlatform`.
  */
 export function canManageClubSettings(subject: StaffSubject): boolean {

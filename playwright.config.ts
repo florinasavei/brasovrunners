@@ -90,8 +90,8 @@ const suiteServer = {
     E2E_STUB_YOUTUBE_POSTER: "true",
     /**
      * Under CI's `APP_ENV=test` the server's store is a Map the specs cannot reach; this lets a
-     * miss there read `.media/` on the disk, where `older-pictures.spec.ts` writes a picture as
-     * the site stored one before §414 (`env.ts`, `E2E_FAKE_MEDIA_FROM_DISK`, §430).
+     * miss there read `.media/` on the disk, where `route-checkpoints.spec.ts` writes its route's
+     * GPX (`env.ts`, `E2E_FAKE_MEDIA_FROM_DISK`, §430).
      */
     E2E_FAKE_MEDIA_FROM_DISK: "true",
     /**
