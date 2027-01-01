@@ -1,5 +1,4 @@
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import { Suspense } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { Press } from "@/modules/member-connections/ui/LinkCard";
@@ -50,7 +49,17 @@ export default function DayCards({ day, entries, today, view, removeRun, editing
     <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.5 }}>
       {entries.map((entry) => {
         const { id, from, run } = entry;
-        if (from.by === "race") return <RaceOnDay key={id} race={from.race} locale={locale} t={t} />;
+        // A plan's own race is none of these: only one written in «Curse» goes to the watch, so only that one has a tick.
+        const onWatch = sending && from.by !== "watch" && (from.by === "race" || WATCH_KINDS.some((kind) => kind === entry.kind)) && (
+          <SendToWatch source={`${from.by}:${id}`} title={entry.title} ahead={entry.state === "ahead"} far={tooFar} sending={sending} back={back} locale={locale} t={t} />
+        );
+        if (from.by === "race") {
+          return (
+            <RaceOnDay key={id} race={from.race} locale={locale} t={t}>
+              {onWatch}
+            </RaceOnDay>
+          );
+        }
         if (from.by === "watch") return <WatchRunOnDay key={id} run={from.run} takeOut={removeRun} back={back} locale={locale} t={t} />;
         if (from.by === "own" && id === editing) return <OwnWorkoutEditing key={id} workout={from.workout} title={entry.title} today={today} view={view} described={described} linkDescribed={linkDescribed} locale={locale} t={t} />;
         const { plannedMetres, plannedSeconds, steps } = from.workout;
@@ -65,12 +74,7 @@ export default function DayCards({ day, entries, today, view, removeRun, editing
                 <StravaOnDay strava={strava} workoutId={id} told={run !== null || Boolean(written)} locale={locale} t={t} />
               </Suspense>
             )}
-            {sending && !tooFar && <SendToWatch source={`${from.by}:${id}`} sending={sending} back={back} locale={locale} t={t} />}
-            {sending && tooFar && entry.state === "ahead" && WATCH_KINDS.some((kind) => kind === entry.kind) && (
-              <Typography variant="body2" color="text.secondary">
-                {t("watch.soon", { count: WATCH_DAYS })}
-              </Typography>
-            )}
+            {onWatch}
           </>
         );
         if (from.by === "own") return <OwnWorkoutCard key={id} workout={from.workout} run={run} takeOut={removeRun} back={back} told={told} send={send} stepsApart={stepsApart} linkDescribed={linkDescribed} locale={locale} t={t} />;

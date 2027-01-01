@@ -9,7 +9,7 @@ import { canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/do
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
 import { type WatchAdapter, WatchError, type WatchGrants, type WatchNews } from "./adapter";
-import { type Differences, differences, fingerprintOf } from "./domain/differences";
+import { type Differences, differences, fingerprintOf, KEPT_OUT } from "./domain/differences";
 import { type KeptKeys, openKeys, personKey, sealKeys } from "./keys";
 import { listDueWorkouts, listWorkoutsThere, watchLinkOf } from "./repository";
 
@@ -217,8 +217,7 @@ async function settle<T extends Record<string, unknown>>(db: Db<T>, watch: Watch
       return true;
     }
     const { send, takeBack, forget } = (await differencesOf(db, [link], today)).get(link.id) as Differences;
-    const drop = (ids: string[]) => db.delete(memberWatchWorkouts).where(inArray(memberWatchWorkouts.id, ids));
-    if (forget.length > 0) await drop(forget.map(({ id }) => id));
+    if (forget.length > 0) await db.delete(memberWatchWorkouts).where(inArray(memberWatchWorkouts.id, forget.map(({ id }) => id)));
     if (!keys.grants.workouts) return true;
     const { access } = keys;
     // One that would not go must not be sent beside itself.
@@ -226,14 +225,18 @@ async function settle<T extends Record<string, unknown>>(db: Db<T>, watch: Watch
     for (const { id, source, workoutRef, scheduleRef } of takeBack)
       await unlessRefused(async () => {
         await watch.takeBack(access, { workoutRef, scheduleRef });
-        await drop([id]);
+        await noLongerThere(db, id);
         kept.delete(source);
       });
     for (const { source, workout } of send.filter((one) => !kept.has(one.source))) {
       if (Date.now() > until) break;
       await unlessRefused(async () => {
-        const sent = await watch.send(access, workout);
-        await db.insert(memberWatchWorkouts).values({ ...sent, connectionId: link.id, source, day: workout.day, fingerprint: fingerprintOf(workout), sentAt: new Date() });
+        const sent = { ...(await watch.send(access, workout)), sentAt: new Date() };
+        await db
+          .insert(memberWatchWorkouts)
+          .values({ ...sent, connectionId: link.id, source, day: workout.day, fingerprint: fingerprintOf(workout) })
+          // Unticked while it was on its way: the «no» stays, and learns what there is to take back.
+          .onConflictDoUpdate({ target: [memberWatchWorkouts.connectionId, memberWatchWorkouts.source], set: sent });
       });
     }
     return true;
@@ -246,6 +249,17 @@ async function settle<T extends Record<string, unknown>>(db: Db<T>, watch: Watch
   } finally {
     await db.update(memberConnections).set({ renewingUntil: null }).where(mine);
   }
+}
+
+/** Taken back over there: its row goes — but for one its person unticked, meanwhile too, whose row stays as their «no» with nothing left to take back. */
+async function noLongerThere<T extends Record<string, unknown>>(db: Db<T>, id: string): Promise<void> {
+  const row = eq(memberWatchWorkouts.id, id);
+  const stays = await db
+    .update(memberWatchWorkouts)
+    .set({ workoutRef: "", scheduleRef: "" })
+    .where(and(row, eq(memberWatchWorkouts.fingerprint, KEPT_OUT)))
+    .returning({ id: memberWatchWorkouts.id });
+  if (stays.length === 0) await db.delete(memberWatchWorkouts).where(and(row, ne(memberWatchWorkouts.fingerprint, KEPT_OUT)));
 }
 
 /** One workout the maker will not take must not hold back the ones after it. */
@@ -266,8 +280,15 @@ async function lapse<T extends Record<string, unknown>>(db: Db<T>, linkId: strin
   await db.update(memberConnections).set({ sealedKeys: "" }).where(eq(memberConnections.id, linkId));
 }
 
-/** The coming workouts by their `source`: `there`, the ones the watch's calendar has as they are now; `onTheWay`, the ones still to go. */
-export type WatchLink = { state: "none" } | { state: "lapsed" } | { state: "linked"; grants: WatchGrants; there: string[]; onTheWay: string[] };
+/** One that goes, or may go, in the days the watch is told of: what it is called here, and its day. */
+export type ComingRun = { source: string; day: string; title: string };
+
+/**
+ * The coming workouts by their `source`: `there`, the ones the watch's calendar has as they are now; `onTheWay`, the ones still to go;
+ * `off`, the ones their person unticked, and of those `leaving`, still over there until the maker answers. `ahead`: what there is to choose
+ * from in the days the watch is told of, the soonest first.
+ */
+export type WatchLink = { state: "none" } | { state: "lapsed" } | { state: "linked"; grants: WatchGrants; there: string[]; onTheWay: string[]; off: string[]; leaving: string[]; ahead: ComingRun[] };
 
 export async function readWatchLink<T extends Record<string, unknown>>(db: Db<T>, personId: string, now: Date): Promise<WatchLink> {
   const [link] = await db.select(linkColumns).from(memberConnections).where(watchLinkOf(personId));
@@ -275,10 +296,24 @@ export async function readWatchLink<T extends Record<string, unknown>>(db: Db<T>
   const keys = openKeys(link.sealedKeys);
   if (!keys) return { state: "lapsed" };
   const today = dayKey(now, CLUB_TIME_ZONE);
-  const [there, found] = await Promise.all([listWorkoutsThere(db, [link.id]), differencesOf(db, [link], today)]);
-  const { send, takeBack, forget } = found.get(link.id) as Differences;
-  const leaving = new Set([...takeBack, ...forget].map(({ id }) => id));
-  return { state: "linked", grants: keys.grants, there: (there.get(link.id) ?? []).filter(({ id }) => !leaving.has(id)).map(({ source }) => source), onTheWay: send.map(({ source }) => source) };
+  const [dueOf, rowsOf] = await Promise.all([listDueWorkouts(db, [personId], today), listWorkoutsThere(db, [link.id])]);
+  const [due, rows] = [dueOf.get(personId) ?? [], rowsOf.get(link.id) ?? []];
+  const { send, takeBack, forget } = differences(due, rows, today);
+  const gone = new Set([...takeBack, ...forget].map(({ id }) => id));
+  const off = rows.filter(({ fingerprint }) => fingerprint === KEPT_OUT);
+  const sources = (of: ReadonlyArray<{ source: string }>) => of.map(({ source }) => source);
+  return {
+    state: "linked",
+    grants: keys.grants,
+    there: sources(rows.filter((row) => !gone.has(row.id) && !off.includes(row))),
+    onTheWay: sources(send),
+    off: sources(off),
+    leaving: sources(off.filter(({ workoutRef }) => workoutRef !== "")),
+    ahead: due
+      .filter(({ open }) => open)
+      .map(({ source, title, workout }) => ({ source, day: workout.day, title }))
+      .toSorted((a, b) => a.day.localeCompare(b.day)),
+  };
 }
 
 /**
@@ -297,6 +332,33 @@ export async function sendToWatch<T extends Record<string, unknown>>(db: Db<T>, 
   await syncWatches(db, watch, now, { personId, forMs: AT_WORK_MS.waited });
   const after = await readWatchLink(db, personId, now);
   return after.state === "linked" && after.there.includes(source) ? "sent" : "later";
+}
+
+/** How far ahead somebody may say of a run that it stays here: as far as the calendar opens. */
+const CHOSEN_AHEAD_DAYS = 3660;
+
+/**
+ * Their tick on one of their coming runs (§1188; the owner: «let people choose what to sync, they can toggle individual training on and off»):
+ * every one goes until they untick it. The choice is kept first, in the row that says what is over there — so a silent maker changes
+ * nothing of it — and then done while they wait, or by the job.
+ */
+export async function chooseForWatch<T extends Record<string, unknown>>(db: Db<T>, watch: WatchAdapter | null, personId: string, source: string, goes: boolean, now: Date): Promise<void> {
+  const [link] = await db.select(linkColumns).from(memberConnections).where(watchLinkOf(personId));
+  const may = watch !== null && link !== undefined && openKeys(link.sealedKeys)?.grants.workouts === true;
+  const one = may ? (await listDueWorkouts(db, [personId], dayKey(now, CLUB_TIME_ZONE), CHOSEN_AHEAD_DAYS)).get(personId)?.find((due) => due.open && due.source === source) : undefined;
+  if (!one) throw new DomainError("NOT_FOUND", "no such workout to choose");
+  const unticked = and(eq(memberWatchWorkouts.connectionId, link.id), eq(memberWatchWorkouts.source, source), eq(memberWatchWorkouts.fingerprint, KEPT_OUT));
+  if (goes) {
+    // With nothing of it over there it is one never sent; what has not been taken back yet reads as changed, so it is, and goes anew.
+    await db.delete(memberWatchWorkouts).where(and(unticked, eq(memberWatchWorkouts.workoutRef, "")));
+    await db.update(memberWatchWorkouts).set({ fingerprint: "" }).where(unticked);
+  } else {
+    await db
+      .insert(memberWatchWorkouts)
+      .values({ connectionId: link.id, source, day: one.workout.day, workoutRef: "", scheduleRef: "", fingerprint: KEPT_OUT, sentAt: now })
+      .onConflictDoUpdate({ target: [memberWatchWorkouts.connectionId, memberWatchWorkouts.source], set: { fingerprint: KEPT_OUT } });
+  }
+  await syncWatches(db, watch, now, { personId, forMs: AT_WORK_MS.waited });
 }
 
 /** Out of the week and the record alone: the person's own copy at the maker stays theirs. */

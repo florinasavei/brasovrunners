@@ -82,7 +82,7 @@ export function dayEntries({
   const stateOf = (outcome: LogOutcome | null | undefined, day: string, run: WatchRunRow | null): EntryState => outcome ?? (run ? "done" : day < today ? "open" : "ahead");
   const metresOf = (state: EntryState, written: number | null | undefined, planned: number, run: WatchRunRow | null) => (state === "done" || state === "partly" ? Math.max(written ?? 0, run?.metres ?? 0) || planned : planned);
   return [
-    ...races.filter((race) => within(race.raceOn)).map((race): DayEntry => ({ id: race.id, day: race.raceOn, kind: "race", title: race.name, state: race.raceOn < today ? "done" : "ahead", metres: race.metres ?? 0, run: null, sum: null, from: { by: "race", race } })),
+    ...races.filter((race) => within(race.raceOn)).map((race): DayEntry => ({ id: race.id, day: race.raceOn, kind: "race", title: race.name, state: race.raceOn < today || race.resultSeconds !== null ? "done" : "ahead", metres: race.metres ?? 0, run: null, sum: null, from: { by: "race", race } })),
     ...inPlans.map(({ plan, workout, day, log, title }): DayEntry => {
       const run = runOf(workout.id);
       const state = stateOf(log?.outcome, day, run);

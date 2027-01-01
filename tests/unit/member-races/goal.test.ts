@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { atThatPace, goalAsSaid, goalFrom, metresTyped, passingTimes, ROAD_DISTANCES } from "@/modules/member-races/domain/goal";
+import { atThatPace, goalAsSaid, goalFrom, metresTyped, passingTimes, raceStep, ROAD_DISTANCES } from "@/modules/member-races/domain/goal";
+import { PACE_MAX, PACE_MIN } from "@/modules/training/domain/workout";
 import { clubRaceFieldsSchema, raceFieldsSchema } from "@/modules/member-races/fields";
 import { resultClock } from "@/modules/member-races/words";
 
@@ -23,6 +24,17 @@ describe("a race's goal (§1180)", () => {
     expect(goalFrom({ time: null, over: null, pace: 284, by: "pace" }, null)).toBe("km");
     expect(goalFrom({ time: 6000, over: "half", pace: null, by: "time" }, null)).toBe("km");
     expect(goalFrom({ time: null, over: "half", pace: null, by: "time" }, null)).toBeNull();
+  });
+
+  it("as a watch leads it: one run of the whole race, its pace with room either side; its kilometres alone with no goal, or at no runner's pace (§1188)", () => {
+    expect(raceStep(3000, 10_000)).toEqual([{ type: "step", kind: "run", length: { by: "distance", metres: 10_000 }, pace: { from: 295, to: 305 }, note: null }]);
+    expect(raceStep(null, 10_000)).toEqual([]);
+    expect(raceStep(3000, null)).toEqual([]);
+    // At the edges the room stays inside them; past them there is nothing to lead by.
+    expect(raceStep(PACE_MIN * 10, 10_000)).toMatchObject([{ pace: { from: PACE_MIN, to: PACE_MIN + 5 } }]);
+    expect(raceStep(PACE_MAX * 10, 10_000)).toMatchObject([{ pace: { from: PACE_MAX - 5, to: PACE_MAX } }]);
+    expect(raceStep((PACE_MIN - 1) * 10, 10_000)).toEqual([]);
+    expect(raceStep((PACE_MAX + 1) * 10, 10_000)).toEqual([]);
   });
 
   it("every round time at a road distance comes back as it was said, over a race a little longer or a little shorter", () => {

@@ -105,8 +105,6 @@ jobs:
           # The same key at every build, or a form left open across a release is refused.
           NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
           NEXT_TELEMETRY_DISABLED: "1"
-          # The type check needs more memory than Node gives itself here.
-          NODE_OPTIONS: --max-old-space-size=5120
         run: yarn build
 
       # Next leaves `public/` and the static files out of the server it packs. An archive inside the zip: the packed server holds links,

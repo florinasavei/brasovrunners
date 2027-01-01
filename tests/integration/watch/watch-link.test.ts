@@ -4,7 +4,9 @@ import { NextRequest } from "next/server";
 import { type ComponentProps, createElement, type ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { events, eventTranslations } from "@/db/schema/events";
 import { memberConnections } from "@/db/schema/member-connections";
+import { memberRaces } from "@/db/schema/member-races";
 import { memberWatchRuns, memberWatchWorkouts } from "@/db/schema/member-watch";
 import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
@@ -21,8 +23,8 @@ import { createTestDatabase, resetTables, type TestDatabase } from "../../helper
 /**
  * BR-REQ-053-01, BR-REQ-060-01 (§1175) — a member's own watch: linked by them alone, under a notice that says so and once they agreed to
  * the conditions; their coming runs in its calendar, under the club's sign and their day (§1178), and nothing else of theirs; the runs it sends drawn
- * for them — on the workout they did, when that day has one (§1177) — added up once, and gone with the link. The maker here is a made-up
- * one, and so is every run.
+ * for them — on the workout they did, when that day has one (§1177) — added up once, and gone with the link. Which of their runs go is theirs to
+ * tick, and the races they wrote go with them (§1188). The maker here is a made-up one, and so is every run.
  */
 const messages = { ro, en } as const;
 const state = vi.hoisted(() => ({
@@ -65,19 +67,20 @@ vi.mock("next-intl/server", () => ({
 }));
 
 const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
-const { linkWatchAction, removeWatchRunAction, sendToWatchAction, unlinkWatchAction } = await import("@/app/[locale]/members-area/training/watch-actions");
+const { chooseForWatchAction, linkWatchAction, removeWatchRunAction, sendToWatchAction, unlinkWatchAction } = await import("@/app/[locale]/members-area/training/watch-actions");
+const { deleteRaceAction } = await import("@/app/[locale]/members-area/races/actions");
 const { deleteOwnWorkoutAction, saveOwnWorkoutAction } = await import("@/app/[locale]/members-area/training/own/actions");
 const { GET } = await import("@/app/api/watch/callback/route");
 const { POST } = await import("@/app/api/watch/[door]/route");
 const { openKeys, personKey, sealKeys, verifierOf, watchDoor } = await import("@/modules/watch/keys");
-const { KEYS_CHANGED_EVERY_DAYS, readWatchLink, receiveWatchNews, sendToWatch, syncWatches } = await import("@/modules/watch/service");
+const { chooseForWatch, KEYS_CHANGED_EVERY_DAYS, readWatchLink, receiveWatchNews, sendToWatch, syncWatches } = await import("@/modules/watch/service");
 const { workoutSign } = await import("@/modules/watch/domain/sign");
 const { listWatchRuns } = await import("@/modules/watch/repository");
 const { sealAsk } = await import("@/modules/member-connections/ask");
 const { joinPlan, leavePlan, writeLog } = await import("@/modules/training/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
 const { addDays, mondayOf } = await import("@/modules/training/domain/week");
-const { dayKey } = await import("@/modules/events/domain/calendar");
+const { dayKey, monthGrid } = await import("@/modules/events/domain/calendar");
 
 async function html(node: ReactNode): Promise<string> {
   const provider = createElement(NextIntlClientProvider, { locale: state.language, messages: messages[state.language] } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
@@ -107,6 +110,7 @@ function typed({ day, title }: { day: string; title: string }): string {
 function makeMaker() {
   const calendar = new Map<string, WatchWorkout>();
   const asked: string[] = [];
+  let made = 0;
   const is = { silent: false, ended: false, person: "person-of-the-maker", grants: { runs: true, workouts: true } as WatchGrants, takes: Number.POSITIVE_INFINITY, refuses: "", keeps: "", slow: false, given: 0 };
   const keys = (): WatchKeys => {
     is.given += 1;
@@ -144,9 +148,10 @@ function makeMaker() {
       if (!is.grants.workouts) throw new WatchError("denied", "the box is unticked");
       if (calendar.size >= is.takes) throw new WatchError("busy", "too many");
       if (typed(workout) === is.refuses) throw new WatchError("refused", "not this one");
-      const workoutRef = `w${asked.length}`;
+      made += 1;
+      const workoutRef = `w${made}`;
       calendar.set(workoutRef, workout);
-      return { workoutRef, scheduleRef: `s${asked.length}` };
+      return { workoutRef, scheduleRef: `s${made}` };
     },
     async takeBack(_, { workoutRef }) {
       const there = calendar.get(workoutRef);
@@ -442,16 +447,16 @@ describe("a member's own watch (§1175)", () => {
       const press = (fields: Record<string, string> = {}) => sentTo(sendToWatchAction(formOf({ source: `own:${id}`, mine: day, ...fields })));
       const before = await page({ day });
       expect(before.match(/data-testid="send-to-watch"/g)).toHaveLength(1);
-      expect(before).toMatch(/data-testid="send-to-watch"[\s\S]*Trimite în Garmin Connect/);
-      expect(before).not.toContain("E în Garmin Connect");
+      expect(before).toMatch(/data-testid="send-to-watch"[\s\S]*Trimite acum/);
+      expect(before).not.toContain("Vezi acolo");
 
       expect(await press({ view: "week" })).toBe(`/ro/zona-membri/antrenamente?training=watchSent&view=week&day=${day}#training-outcome`);
       expect(maker.titles()).toEqual([`${day} Tâmpa`]);
-      expect(await page({ day, training: "watchSent" })).toMatch(/Antrenamentul e în Garmin Connect\.[\s\S]*data-testid="send-to-watch"[\s\S]*href="https:\/\/connect\.garmin\.com\/app\/calendar"[\s\S]*E în Garmin Connect[\s\S]*Trimite din nou/);
+      expect(await page({ day, training: "watchSent" })).toMatch(/Antrenamentul e în Garmin Connect\.[\s\S]*href="https:\/\/connect\.garmin\.com\/app\/calendar"[\s\S]*Vezi acolo[\s\S]*data-testid="send-to-watch"[\s\S]*Trimite din nou/);
       // One further than two weeks says when it goes; strength is no run and says nothing.
       const far = await page({ day: addDays(today, 14) });
       expect(far).not.toContain('data-testid="send-to-watch"');
-      expect(far).toContain("Pleacă singur în Garmin Connect cu 14 zile înainte.");
+      expect(far).toContain("Ajunge acolo cu 14 zile înainte.");
 
       // Deleted over there, and sent again: once, never beside itself.
       maker.asked.length = 0;
@@ -540,6 +545,205 @@ describe("a member's own watch (§1175)", () => {
     });
   });
 
+  describe("which of them go is theirs to tick (§1188)", () => {
+    const tick = (source: string, goes: boolean) => chooseForWatchAction(formOf({ source, ...(goes ? { goes: "on" } : {}) }));
+    /** The ticks drawn for one of their runs: on its day, in the watch's card, or in both; null where there is none. */
+    function ticks(drawn: string, source: string): boolean[] {
+      const forms = drawn.match(/<form[^>]*data-testid="watch-tick"[\s\S]*?<\/form>/g) ?? [];
+      return forms.filter((form) => form.includes(`value="${source}"`)).map((form) => / checked=""/.test(/<input[^>]*type="checkbox"[^>]*>/.exec(form)?.[0] ?? ""));
+    }
+    const race = async (over: Partial<typeof memberRaces.$inferInsert> = {}) => (await db.insert(memberRaces).values({ staffUserId: ana, name: "Crosul Exemplu", raceOn: addDays(today, 5), metres: 10_000, ...over }).returning())[0].id;
+
+    it("unticked it is taken back and stays here, renamed and moved too; ticked again it goes", async () => {
+      await approve(true);
+      await linkOf(ana);
+      const day = addDays(today, 1);
+      const id = await own(ana, day, "Tâmpa");
+      const source = `own:${id}`;
+      const kept = `own:${await own(ana, today, "Azi")}`;
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(ticks(await page({ day }), source)).toEqual([true, true]);
+
+      await tick(source, false);
+      expect(maker.titles()).toEqual([`${today} Azi`]);
+      expect(await readWatchLink(db, ana, now)).toMatchObject({ there: [kept], onTheWay: [], off: [source], leaving: [] });
+      const read = await page({ day });
+      expect(ticks(read, source)).toEqual([false, false]);
+      expect(ticks(read, kept)).toEqual([true]);
+      // Nothing of it is over there: no way to it, and nothing to send.
+      expect(read).not.toMatch(/Vezi acolo|data-testid="send-to-watch"/);
+      await expect(sendToWatch(db, maker.adapter, ana, source, now)).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+      await db.update(memberWorkouts).set({ title: "Tâmpa, tare", day: addDays(today, 3) }).where(eq(memberWorkouts.id, id));
+      maker.asked.length = 0;
+      expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(0);
+      expect(maker.asked).toEqual([]);
+      // Unticked twice is unticked once.
+      await tick(source, false);
+      expect(maker.asked).toEqual([]);
+      await tick(source, true);
+      expect(maker.titles()).toEqual([`${today} Azi`, `${addDays(today, 3)} Tâmpa, tare`]);
+      expect(await there()).toHaveLength(2);
+      expect(await readWatchLink(db, ana, now)).toMatchObject({ onTheWay: [], off: [] });
+    });
+
+    it("the choice stands while the maker is silent: said so, done by the job; ticked back meanwhile, it stays over there once", async () => {
+      await approve(true);
+      await linkOf(ana);
+      const day = addDays(today, 1);
+      const source = `own:${await own(ana, day, "Tâmpa")}`;
+      await syncWatches(db, maker.adapter, now, JOB);
+      maker.is.silent = true;
+      await tick(source, false);
+      expect(await readWatchLink(db, ana, now)).toMatchObject({ there: [], off: [source], leaving: [source] });
+      const read = await page({ day });
+      expect(ticks(read, source)).toEqual([false, false]);
+      expect(read).toContain("Garmin n-a răspuns acum. Dispare de acolo în cel mult o oră.");
+      maker.is.silent = false;
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toEqual([]);
+      expect(await page({ day })).not.toContain("Garmin n-a răspuns acum");
+
+      await tick(source, true);
+      maker.is.silent = true;
+      await tick(source, false);
+      await tick(source, true);
+      maker.is.silent = false;
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toEqual([`${day} Tâmpa`]);
+      expect(await there()).toHaveLength(1);
+    });
+
+    it("unticked while it is on its way, it is taken back as soon as it got there", async () => {
+      await linkOf(ana);
+      const source = `own:${await own(ana, today, "Tâmpa")}`;
+      maker.is.slow = true;
+      const going = syncWatches(db, maker.adapter, now, JOB);
+      while (!maker.asked.includes("send Tâmpa")) await new Promise((resolve) => setTimeout(resolve, 1));
+      await chooseForWatch(db, maker.adapter, ana, source, false, now);
+      await going;
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toEqual([]);
+      expect(await readWatchLink(db, ana, now)).toMatchObject({ there: [], onTheWay: [], off: [source], leaving: [] });
+    });
+
+    it("one further than the fortnight is chosen now and kept to when its days come, moved again too", async () => {
+      await approve(true);
+      await linkOf(ana);
+      const day = addDays(today, 20);
+      const id = await own(ana, day, "Departe");
+      const source = `own:${id}`;
+      const before = await page({ day });
+      expect(ticks(before, source)).toEqual([true]);
+      expect(before).toContain("Ajunge acolo cu 14 zile înainte.");
+      await tick(source, false);
+      const after = await page({ day });
+      expect(ticks(after, source)).toEqual([false]);
+      expect(after).not.toContain("Ajunge acolo");
+      const inDays = (days: number) => new Date(now.getTime() + days * DAY);
+      const later = inDays(10);
+      await syncWatches(db, maker.adapter, later, JOB);
+      expect(maker.titles()).toEqual([]);
+      await chooseForWatch(db, maker.adapter, ana, source, true, later);
+      expect(maker.titles()).toEqual([`${day} Departe`]);
+      await chooseForWatch(db, maker.adapter, ana, source, false, later);
+      // Moved out of sight, its first day gone by, and come into sight again.
+      await db.update(memberWorkouts).set({ day: addDays(today, 50) }).where(eq(memberWorkouts.id, id));
+      for (const days of [22, 40]) await syncWatches(db, maker.adapter, inDays(days), JOB);
+      expect(maker.titles()).toEqual([]);
+      expect(await there()).toHaveLength(1);
+      await syncWatches(db, maker.adapter, inDays(400), JOB);
+      expect(await there()).toEqual([]);
+    });
+
+    it("nobody else's press, and none for what does not go: nothing is written, and the page is only drawn again", async () => {
+      await approve(true);
+      await linkOf(ana);
+      const id = await own(ana, today, "Azi");
+      const wrong = [
+        `own:${await own(ana, today, "Forță", { kind: "strength" })}`,
+        `own:${await own(ana, today, "Făcută", { outcome: "done", metres: 5000 })}`,
+        `own:${await own(ana, addDays(today, -1), "Ieri")}`,
+        `own:${await own(dan, today, "A lui Dan")}`,
+        `plan:${id}`,
+        "own:",
+        "",
+      ];
+      for (const source of wrong)
+        for (const goes of [false, true]) await expect(chooseForWatch(db, maker.adapter, ana, source, goes, now), source).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await tick(wrong[0], false);
+      await expect(chooseForWatch(db, maker.adapter, dan, `own:${id}`, false, now)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await expect(chooseForWatch(db, null, ana, `own:${id}`, false, now)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      await db.delete(memberConnections);
+      await linkOf(ana, { grants: { runs: true, workouts: false } });
+      await expect(chooseForWatch(db, maker.adapter, ana, `own:${id}`, false, now)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      expect(await page()).not.toContain('data-testid="watch-tick"');
+      expect(await there()).toEqual([]);
+      expect(maker.asked).toEqual([]);
+    });
+
+    it("the watch's card has each run of the fortnight with its tick, and says when none is ticked", async () => {
+      await approve(true);
+      await linkOf(ana);
+      const first = `own:${await own(ana, today, "Azi")}`;
+      const second = `race:${await race()}`;
+      await own(ana, addDays(today, 14), "Prea departe");
+      await own(ana, today, "Forță", { kind: "strength" });
+      await syncWatches(db, maker.adapter, now, JOB);
+      const fold = (drawn: string) => /<details[^>]*data-testid="watch-choose"[\s\S]*?<\/details>/.exec(drawn)?.[0] ?? "";
+      const all = fold(await page());
+      expect(all).toMatch(/Alege ce pleacă în Garmin Connect[\s\S]*: Azi<[\s\S]*: Crosul Exemplu</);
+      expect(all.match(/type="checkbox"/g)).toHaveLength(2);
+      await tick(first, false);
+      await tick(second, false);
+      const none = await page();
+      expect([...ticks(fold(none), first), ...ticks(fold(none), second)]).toEqual([false, false]);
+      expect(none).toContain("Nicio alergare din următoarele 14 zile nu e bifată să plece.");
+      expect(none).not.toContain('data-testid="watch-calendar"');
+      expect(maker.titles()).toEqual([]);
+    });
+
+    it("a race they wrote goes as well, led at the pace its goal comes to, until it is cancelled or deleted", async () => {
+      await approve(true);
+      await linkOf(ana);
+      const day = addDays(today, 5);
+      const id = await race({ goalSeconds: 3000 });
+      await race({ name: "Fără obiectiv", raceOn: addDays(today, 6), metres: null });
+      await race({ name: "Prea departe", raceOn: addDays(today, 14) });
+      await race({ staffUserId: dan, name: "A lui Dan" });
+      const [event] = await db.insert(events).values({ type: "RACE", startsAt: new Date(`${addDays(today, 7)}T08:00:00Z`), registrationMode: "NONE", editorialStatus: "PUBLISHED", publishedAt: now, locationName: "Sub Tâmpa", distanceMeters: 10_000 }).returning();
+      await db.insert(eventTranslations).values([{ eventId: event.id, locale: "ro", slug: "crosul", title: "Crosul clubului", excerpt: "x" }, { eventId: event.id, locale: "en", slug: "the-cross", title: "The club's cross", excerpt: "x" }]);
+      await race({ eventId: event.id, name: "Numele vechi", raceOn: addDays(today, 7) });
+
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toEqual([`${day} Crosul Exemplu`, `${addDays(today, 6)} Fără obiectiv`, `${addDays(today, 7)} Crosul clubului`]);
+      const sent = [...maker.calendar.values()].find((one) => typed(one) === "Crosul Exemplu");
+      expect(sent).toMatchObject({ title: `${workoutSign(day)} Crosul Exemplu · 10 km`, metres: 10_000, seconds: null, steps: [{ type: "step", kind: "run", length: { by: "distance", metres: 10_000 }, pace: { from: 295, to: 305 }, note: null }] });
+      expect(sent?.note).toMatch(new RegExp(`^Cursa ta din zona membrilor [\\s\\S]*/ro/zona-membri/antrenamente\\?day=${day}$`));
+      // On its day: what they want of it, its tick, and the way to it over there.
+      const read = await page({ day });
+      expect(read).toMatch(/data-testid="training-race"[\s\S]*data-testid="training-race-goal"[^>]*>Obiectiv: 50:00 · 5:00\/km<[\s\S]*Vezi acolo/);
+      expect(ticks(read, `race:${id}`)).toEqual([true, true]);
+
+      await db.update(staffUsers).set({ preferredLocale: "en" }).where(eq(staffUsers.id, ana));
+      await db.update(events).set({ eventStatus: "CANCELLED" }).where(eq(events.id, event.id));
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.titles()).toEqual([`${day} Crosul Exemplu`, `${addDays(today, 6)} Fără obiectiv`]);
+      expect([...maker.calendar.values()][0].note).toMatch(/^Your race from the [\s\S]*\/en\//);
+      // Its time written, it is run: what the watch says of it stays, and nothing is left to choose.
+      await db.update(memberRaces).set({ resultSeconds: 2950 }).where(eq(memberRaces.id, id));
+      maker.asked.length = 0;
+      await syncWatches(db, maker.adapter, now, JOB);
+      expect(maker.asked).toEqual([]);
+      await expect(chooseForWatch(db, maker.adapter, ana, `race:${id}`, false, now)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      expect(ticks(await page({ day }), `race:${id}`)).toEqual([]);
+
+      await sentTo(deleteRaceAction(formOf({ raceId: id })));
+      await afterwards();
+      expect(maker.titles()).toEqual([`${addDays(today, 6)} Fără obiectiv`]);
+    });
+  });
+
   describe("the runs that come from it", () => {
     it("stand on their day with the watch's name, are added up once, and are nobody else's", async () => {
       await approve(true);
@@ -607,6 +811,26 @@ describe("a member's own watch (§1175)", () => {
       expect(read.split('data-testid="workout-run"')[1]).toContain(at);
       // Today's own is not taken for run by it.
       expect(await page()).not.toMatch(/data-testid="(?:workout|watch)-run"/);
+    });
+
+    it("find it past the edge of the month shown too: run the day after its last row, or on its first day for the day before (§1187)", async () => {
+      await approve(true);
+      await linkOf(ana);
+      const [year, month] = addDays(`${today.slice(0, 7)}-01`, -40).split("-").map(Number);
+      const rows = monthGrid({ year, month }).flat();
+      const [first, last] = [rows[0].key, rows[rows.length - 1].key];
+      const inMonth = rows.filter((row) => row.inMonth).map(({ key }) => key);
+      await own(ana, last, "Tempo");
+      await bring(ran({ ref: "after-the-last", day: addDays(last, 1), name: `${workoutSign(last)} Tempo` }));
+      expect(await page({ day: inMonth[inMonth.length - 1], view: "week" })).toMatch(/Tempo[\s\S]*data-testid="workout-run"[\s\S]*8,2 km · 45 min/);
+
+      await own(ana, addDays(first, -1), "Lungă");
+      await own(ana, first, "Ușor");
+      await bring(ran({ ref: "on-the-first", day: first, name: `${workoutSign(addDays(first, -1))} Lungă` }));
+      // The first day's own is not taken for run by it, as on any other day.
+      const read = await page({ day: inMonth[0], view: "week" });
+      expect(read).toContain("Ușor");
+      expect(read).not.toMatch(/data-testid="(?:workout|watch)-run"/);
     });
 
     it("are taken at the secret address alone, from the maker alone, and answered «yes» only once they are written", async () => {

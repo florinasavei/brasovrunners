@@ -37,7 +37,7 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   const photo = await sharp({ create: { width: 1080, height: 1350, channels: 3, background: "#2255ee" } }).jpeg().toBuffer();
   await form.getByTestId("race-picture").locator('input[type="file"]').setInputFiles({ name: "IMG_0042.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(form.getByTestId("race-picture")).toContainText("Poza e încărcată", { timeout: 20_000 });
-  await form.getByLabel("O văd și ceilalți").check();
+  await form.getByLabel("Publică").check();
   await noSidewaysScroll(page);
   await form.getByRole("button", { name: "Salvează cursa" }).click();
   await expect(page.getByTestId("race-outcome")).toHaveText(/Am salvat cursa/);

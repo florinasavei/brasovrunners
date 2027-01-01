@@ -307,6 +307,8 @@ describe("BR-REQ-070-01 everything held about a person", () => {
       const [watch] = await db.insert(memberConnections).values({ staffUserId: who.id, provider: "garmin", sealedKeys: `cheile lui ${who.displayName}`, providerPerson: `cheile lui ${who.displayName}`, connectedAt: later, checkedAt: later }).returning();
       await db.insert(memberWatchRuns).values({ connectionId: watch.id, providerRef: "1", day: "2026-09-04", name: `Ceasul lui ${who.displayName}`, metres: 5100, seconds: 1800, device: "Garmin Forerunner 255", receivedAt: NOW });
       await db.insert(memberWatchWorkouts).values({ connectionId: watch.id, source: "own:1", day: "2026-09-05", workoutRef: "w", scheduleRef: "s", fingerprint: "f", sentAt: NOW });
+      // One they unticked never went there (§1188).
+      await db.insert(memberWatchWorkouts).values({ connectionId: watch.id, source: "own:2", day: "2026-09-06", workoutRef: "", scheduleRef: "", fingerprint: "off", sentAt: NOW });
     }
     await db.insert(shopOrders).values({ memberStaffUserId: ana.id, memberName: "Ana Pop", productTitleRo: "Tricou", productTitleEn: "T-shirt", quantity: 1, unitPriceBani: 4500 });
 
