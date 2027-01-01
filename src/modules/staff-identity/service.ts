@@ -11,6 +11,7 @@ import { assertRoomToSendNow, outboxIdsForKey } from "@/modules/notifications/se
 import { DomainError } from "@/shared/errors/domain-error";
 import {
   canAssignRole,
+  canCoach,
   canGrantPermission,
   canHoldMemberTier,
   canHoldPermission,
@@ -142,7 +143,8 @@ export async function listStaff<T extends Record<string, unknown>>(
  * role change is not, but for a Superadministrator's own «Antrenor» (`canTakePermission`, §1173). Idempotent: a second grant is the row already there and audits nothing; a
  * revoke of a grant that is not there is nothing done and audits nothing. Each change that happened
  * is one audit row — the colleague's id and the permission, never a name or an address. «Antrenor» unticked leaves their
- * training plans hidden and without a coach (`releasePlansOf`, §1167), in the same transaction.
+ * training plans hidden and without a coach (`releasePlansOf`, §1167), in the same transaction; an Administrator, who coaches by rank,
+ * keeps theirs (§1190).
  */
 export async function setStaffPermission<T extends Record<string, unknown>>(
   db: Database<T>,
@@ -169,7 +171,7 @@ export async function setStaffPermission<T extends Record<string, unknown>>(
       ? await insertStaffPermission(tx, { staffUserId: target.id, permission: input.permission, grantedByStaffUserId: actor.id, now })
       : (await deleteStaffPermissions(tx, target.id, input.permission)).length > 0;
     if (changed) {
-      if (!input.on && input.permission === "training.coach") await releasePlansOf(tx, target.id, now);
+      if (!input.on && input.permission === "training.coach" && !canCoach(lockedRole)) await releasePlansOf(tx, target.id, now);
       await recordAuditEvent(tx, {
         actorStaffUserId: actor.id,
         action: input.on ? "staff.permission.granted" : "staff.permission.revoked",
@@ -635,7 +637,8 @@ export async function changeStaffRole<T extends Record<string, unknown>>(
     The person's grants go with a role that may not hold them (§687), in the same transaction as the
     role: a colleague made a club member keeps no grant (a member is no staff, §524), and one made an
     Administrator has the permission by rank — a grant left behind would come back, unseen, on a
-    later demotion. Each removal is audited with the reason `role_change`; with «Antrenor» go the plans they led (§1167).
+    later demotion. Each removal is audited with the reason `role_change`. Whoever coaches no more — the tick went with the role, or the
+    rank that stood for it did (§1190) — leaves the plans they led (§1167).
   */
   const now = new Date();
   return db.transaction(async (tx) => {
@@ -659,7 +662,6 @@ export async function changeStaffRole<T extends Record<string, unknown>>(
       if (canHoldPermission(role, permission)) continue;
       const removed = await deleteStaffPermissions(tx, targetId, permission);
       if (removed.length === 0) continue;
-      if (permission === "training.coach") await releasePlansOf(tx, targetId, now);
       await recordAuditEvent(tx, {
         actorStaffUserId: actor.id,
         action: "staff.permission.revoked",
@@ -669,6 +671,8 @@ export async function changeStaffRole<T extends Record<string, unknown>>(
         now,
       });
     }
+    const after = await findStaffUserById(tx, targetId);
+    if (!after || !canCoach(after)) await releasePlansOf(tx, targetId, now);
     return updated;
   });
 }

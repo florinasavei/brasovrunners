@@ -20,6 +20,9 @@ export function timeWords(seconds: number): string {
   return minutes === 0 ? `${Math.floor(whole / 3600)} h` : `${Math.floor(whole / 3600)} h ${minutes} min`;
 }
 
+/** «azi», «mâine», «peste 28 de zile»: how far off a race is, counted in days. */
+export const howFarOff = (days: number, t: TrainingWords): string => (days === 0 ? t("calendar.today") : days === 1 ? t("calendar.tomorrow") : t("calendar.inDays", { count: days }));
+
 /** «11,2 km din 31 km», the plan alone before anything is written, or both told apart once more was run than planned. */
 export function doneOfPlanned(done: number, reckoned: number, locale: string, t: TrainingWords): string | null {
   // To the half kilometre: the plan's figure is reckoned, and a sum to the metre would pretend otherwise. Never rounded under what
@@ -31,16 +34,17 @@ export function doneOfPlanned(done: number, reckoned: number, locale: string, t:
   return [...(done > 0 ? [t("total.done", { done: distanceWords(done, locale) })] : []), ...(planned > 0 ? [t("total.planned", { planned: distanceWords(planned, locale) })] : [])].join(" · ");
 }
 
-/** «8,2 km · 45 min · 5:29/km · Ușor» (§1171): what was run, the pace reckoned from it; null when nothing was measured. */
-export function ranWords({ metres, seconds = null, effort }: { metres: number | null; seconds?: number | null; effort: number | null }, locale: string, t: TrainingWords): string | null {
+/** «8,2 km · 45 min · 5:29/km» (§1171): what was run, the pace reckoned from it; null when nothing was measured. How it felt is a line of its own (`EffortLine`, §1190). */
+export function ranWords({ metres, seconds = null }: { metres: number | null; seconds?: number | null }, locale: string): string | null {
   const parts = [
     ...(metres ? [distanceWords(metres, locale)] : []),
     ...(seconds ? [timeWords(seconds)] : []),
     ...(metres && seconds ? [`${formatPace(seconds / (metres / 1000))}/km`] : []),
-    ...(effort ? [t(`log.efforts.${effort as 1 | 2 | 3 | 4 | 5}`)] : []),
   ];
   return parts.length > 0 ? parts.join(" · ") : null;
 }
+
+export const effortWord = (effort: number, t: TrainingWords): string => t(`log.efforts.${effort as 1 | 2 | 3 | 4 | 5}`);
 
 export function lengthWords(step: WorkoutStep, locale: string, t: TrainingWords): string {
   const { length } = step;

@@ -1,3 +1,7 @@
+import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
+import EventNoteIcon from "@mui/icons-material/EventNote";
+import NotesIcon from "@mui/icons-material/Notes";
+import ReplyIcon from "@mui/icons-material/Reply";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import MuiLink from "@mui/material/Link";
@@ -11,6 +15,7 @@ import GoalLine from "@/modules/member-races/ui/GoalLine";
 import { RunLine, type RunTold, TakeOutRun } from "@/modules/watch/ui/WatchRunOnDay";
 import { softCard } from "@/theme/surfaces";
 import { distanceWords, ranWords, type TrainingWords } from "../workout-words";
+import FactLine, { EffortLine } from "./FactLine";
 import KindMark from "./KindMark";
 import LogForm from "./LogForm";
 import WorkoutCard from "./WorkoutCard";
@@ -46,18 +51,20 @@ export type PlanMember = { planId: string; coach: { id: string; name: string } |
  * A plan's workout as somebody reads it: the card, what they wrote, the coach's line back and — `member`, whoever is in the plan —
  * the boxes to write in. `back` is the day chosen on «Antrenamente», and how it was seen, when the press came from there, and brings them
  * back to it; `run` the run their watch sent for it; `told` what Strava and the watch's calendar say of it (§1178); `send` the press that
- * sends it to somebody, and `stepsApart` that the page says its steps elsewhere (§1181). One still `ahead` is not asked how it was (§1189).
+ * sends it to somebody, `put` who put it there and `stepsOpen` that its steps stand unfolded (§1190). One still `ahead` is not asked how it
+ * was (§1189).
  */
-export function PlanWorkout({ workout, log, run = null, ahead, member, plan, back, told, send, stepsApart, locale, t }: { workout: TrainingWorkout; log: TrainingLog | undefined; run?: RunTold | null; ahead: boolean; member: PlanMember | null; plan?: string; back?: Readonly<Record<string, string>>; told?: ReactNode; send?: ReactNode; stepsApart?: boolean; locale: Locale; t: TrainingWords }) {
+export function PlanWorkout({ workout, log, run = null, ahead, member, plan, put, back, told, send, stepsOpen, locale, t }: { workout: TrainingWorkout; log: TrainingLog | undefined; run?: RunTold | null; ahead: boolean; member: PlanMember | null; plan?: string; put?: ReactNode; back?: Readonly<Record<string, string>>; told?: ReactNode; send?: ReactNode; stepsOpen?: boolean; locale: Locale; t: TrainingWords }) {
   const coach = member?.coach ?? null;
-  const ran = log ? ranWords(log, locale, t) : null;
+  const ran = log ? ranWords(log, locale) : null;
   return (
     <WorkoutCard
       workout={workout}
       locale={locale}
       t={t}
       outcome={log?.outcome ?? (run ? "done" : undefined)}
-      stepsApart={stepsApart}
+      stepsOpen={stepsOpen}
+      put={put}
       actions={
         <>
           {member && workout.kind !== "rest" && (!ahead || log || run) && (
@@ -79,27 +86,28 @@ export function PlanWorkout({ workout, log, run = null, ahead, member, plan, bac
       }
     >
       {plan && (
-        <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
+        <FactLine glyph={EventNoteIcon} quiet>
           {t("onRun.fromPlan", { plan })}
-        </Typography>
+        </FactLine>
       )}
-      {run && <RunLine run={run} on={back?.mine} locale={locale} t={t} />}
+      {run && <RunLine run={run} on={back?.mine} locale={locale} />}
       {told}
       {ran && (
-        <Typography variant="body2" sx={{ fontWeight: 600 }} data-testid="training-ran">
+        <FactLine glyph={DirectionsRunIcon} strong testId="training-ran">
           {ran}
-        </Typography>
+        </FactLine>
       )}
+      <EffortLine effort={log?.effort ?? null} t={t} />
       {log?.note && (
-        <Typography variant="body2" sx={{ overflowWrap: "anywhere", whiteSpace: "pre-line" }}>
+        <FactLine glyph={NotesIcon}>
           <b>{t("log.you")}</b> {log.note}
-        </Typography>
+        </FactLine>
       )}
       {log?.reply && (
-        <Typography variant="body2" sx={{ overflowWrap: "anywhere", whiteSpace: "pre-line" }} data-testid="training-reply">
+        <FactLine glyph={ReplyIcon} testId="training-reply">
           {/* Signed by whoever wrote it: an answer from before the plan changed hands never gets the new coach's name. */}
           <b>{coach && coach.id === log.repliedByStaffUserId ? coach.name : t("coach")}:</b> {log.reply}
-        </Typography>
+        </FactLine>
       )}
     </WorkoutCard>
   );

@@ -105,7 +105,7 @@ describe("a member's own workouts (§1171)", () => {
   });
 
   /** One card of the page, from its mark to the next card's. */
-  const section = (markup: string, id: string) => markup.split(`data-testid="${id}"`)[1]?.split(/data-testid="my-(?:calendar|day|week|steps|record|strava|watch)"/)[0] ?? "";
+  const section = (markup: string, id: string) => markup.split(`data-testid="${id}"`)[1]?.split(/data-testid="my-(?:calendar|day|week|record|strava|watch)"/)[0] ?? "";
   const page = async (query: object = {}) => html(await TrainingPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
   const formPage = async (query: object) => html(await OwnPage({ params: Promise.resolve({ locale: state.language }), searchParams: Promise.resolve(query) }));
   const formOf = (fields: object) => {
@@ -204,24 +204,33 @@ describe("a member's own workouts (§1171)", () => {
     expect(days[6]).toMatch(/Crosul Exemplu[\s\S]*10 km/);
     // Each day's whole is one press away, on its own address.
     const [first, second, third, seventh] = await Promise.all([0, 1, 2, 6].map(async (index) => section(await page({ day: addDays(monday, index) }), "my-day")));
-    expect(first).toContain("8,2 km · 45 min · 5:29/km · Ușor");
-    expect(second).toContain("11,5 km · Potrivit");
+    // How it felt is said whole, on a line of its own, with what the word means behind its «?» (§1190).
+    expect(first).toMatch(/>8,2 km · 45 min · 5:29\/km<[\s\S]*data-testid="training-felt"[^>]*>Cum l-ai simțit: Ușor · 2 din 5<[\s\S]*aria-label="Cât de greu ți s-a părut/);
+    expect(second).toMatch(/>11,5 km<[\s\S]*data-testid="training-felt"[^>]*>Cum l-ai simțit: Potrivit · 3 din 5</);
+    // And who put each there, on its line of the week and on its card (§1190).
+    const put = (markup: string) => [...markup.matchAll(/data-by="(\w+)"[\s\S]*?<span[^>]*>([^<]+)</g)].map(([, by, words]) => [by, words]);
+    expect([0, 1, 6].map((index) => put(days[index])[0])).toEqual([["own", "Pus de mine"], ["coach", "De la antrenor"], ["race", "Din cursele mele"]]);
+    expect([first, second].map((day) => put(day)[0])).toEqual([["own", "Pus de mine"], ["coach", "De la antrenor: Coach Exemplu"]]);
+    expect(section(week, "my-week")).toMatch(/data-testid="put-legend"[\s\S]*De la antrenor[\s\S]*antrenorul vede ce scrii la el[\s\S]*Pus de mine[\s\S]*vezi doar tu/);
     // Wednesday's is still to do: it asks how it went once its day has come, so not on a Monday or a Tuesday (§1189).
     expect(third).toContain("5 km");
     expect(third.includes('data-testid="training-log"')).toBe(addDays(monday, 2) <= today);
     expect(seventh).toContain("Crosul Exemplu · 10 km");
     // The month says the same of the same days, in words for whoever does not see it.
     const month = section(week, "my-calendar");
-    expect(month).toMatch(/<a[^>]*aria-label="[^"]*: Tâmpa, seara, 8,2 km, Făcut"/);
-    expect(month).toMatch(/<a[^>]*aria-label="[^"]*: Crosul Exemplu, 10 km, Cursă"/);
+    expect(month).toMatch(/<a[^>]*aria-label="[^"]*: Tâmpa, seara, 8,2 km, Făcut, Pus de mine"/);
+    expect(month).toMatch(/<a[^>]*aria-label="[^"]*: Crosul Exemplu, 10 km, Cursă, Din cursele mele"/);
     // 8,2 run and never planned, 11,5 of 12 in the plan, 5 still ahead.
     expect(week).toMatch(/data-testid="my-week-total"[^>]*>19,7 km din 25 km</);
     expect(week).toMatch(/data-testid="my-record"/);
     expect(week).toContain("19,7 km");
     expect(week).not.toContain("Alergarea lui Dan");
-    // Dan ran and planned nothing: his line names no plan (§1172).
+    // Dan ran and planned nothing: his line names no plan (§1172), nor the week a coach he does not have.
     state.cookie = dan.id;
-    expect(await page()).toMatch(/data-testid="my-week-total"[^>]*>20 km alergați</);
+    const dans = await page();
+    expect(dans).toMatch(/data-testid="my-week-total"[^>]*>20 km alergați</);
+    expect(section(dans, "my-week")).toContain('data-testid="put-legend"');
+    expect(section(dans, "my-week")).not.toContain("De la antrenor");
     state.cookie = ana.id;
     // The plan's own card is below, its workouts already on the week.
     expect(week).toContain('data-testid="training-own-plan"');
@@ -283,7 +292,7 @@ describe("a member's own workouts (§1171)", () => {
     expect(week).not.toMatch(/data-testid="my-(?:calendar|day)"/);
     const days = week.split('data-testid="my-week-day"').slice(1);
     expect(days).toHaveLength(7);
-    expect(days[0]).toMatch(/data-testid="training-workout"[\s\S]*Tâmpa, seara[\s\S]*8,2 km · 45 min · 5:29\/km · Ușor/);
+    expect(days[0]).toMatch(/data-testid="training-workout"[\s\S]*Tâmpa, seara[\s\S]*8,2 km · 45 min · 5:29\/km<[\s\S]*Ușor · 2 din 5/);
     expect(days[1]).toMatch(/data-testid="training-workout"[\s\S]*Alergare lungă/);
     expect(week).toMatch(/data-testid="my-week-total"[^>]*>8,2 km din 20 km</);
     expect(week).toContain(`view=week&amp;day=${addDays(monday, -7)}`);
@@ -338,17 +347,21 @@ describe("a member's own workouts (§1171)", () => {
     for (const query of [{ day: monday, edit: other }, { day: addDays(monday, 1), edit: id }, { day: monday, edit: ["a"] }]) expect(await page(query)).not.toContain('data-testid="own-workout-form"');
   });
 
-  it("the chosen day's steps stand unfolded under it, the day under its week (§1189); the weeks either side are a press away (§1181)", async () => {
+  it("the chosen day's steps stand open in its workout's card (§1190), the day under its week (§1189); the weeks either side are a press away (§1181)", async () => {
     await approve(true);
     const steps = JSON.stringify([{ type: "step", kind: "warmup", length: { by: "time", seconds: 900 }, pace: null, note: null }, { type: "repeat", times: 2, items: [{ type: "step", kind: "run", length: { by: "time", seconds: 600 }, pace: { from: 275, to: 285 }, note: null }, { type: "step", kind: "walk", length: { by: "time", seconds: 180 }, pace: null, note: null }] }]);
     await addOwnWorkout(db, ana, typed({ title: "2 × 10 min", kind: "tempo", state: "ahead", km: "", time: "", steps }), kept);
     const month = await page({ day: monday });
-    expect(section(month, "my-day")).not.toContain("Pașii");
-    const under = month.split('data-testid="my-week"')[1].split('data-testid="my-day"')[1].split('data-testid="my-steps"')[1]?.split('data-testid="my-record"')[0] ?? "";
-    expect(under).toMatch(/Pașii[\s\S]*2 × 10 min[\s\S]*Încălzire[\s\S]*15 min[\s\S]*2 × \(10 min \+ 3 min mers\)[\s\S]*4:35–4:45\/km/);
-    // By itself a day folds them on its card, as before.
-    expect(await page({ view: "day", day: monday })).toMatch(/data-testid="my-day"[\s\S]*<summary[\s\S]*Pașii/);
-    expect(await page({ day: addDays(monday, 1) })).not.toContain('data-testid="my-steps"');
+    const folds = (markup: string) => markup.match(/<details[^>]*data-testid="workout-steps"[^>]*>/g) ?? [];
+    for (const day of [month, await page({ view: "day", day: monday })]) {
+      expect(month.indexOf('data-testid="my-week"')).toBeLessThan(month.indexOf('data-testid="my-day"'));
+      const card = section(day, "my-day").split('data-testid="training-workout"')[1];
+      expect(card).toMatch(/2 × 10 min[\s\S]*<summary[\s\S]*Pașii[\s\S]*Încălzire[\s\S]*15 min[\s\S]*2 × \(10 min \+ 3 min mers\)[\s\S]*4:35–4:45\/km/);
+      expect(folds(card)).toEqual([expect.stringContaining('open=""')]);
+    }
+    // Where seven days stand one under the other, each card keeps its own folded.
+    expect(folds(await page({ view: "week", day: monday }))).toEqual([expect.not.stringContaining('open=""')]);
+    expect(folds(await page({ day: addDays(monday, 1) }))).toEqual([]);
     const week = section(month, "my-week");
     for (const [name, by] of [["Săptămâna dinainte", -7], ["Săptămâna următoare", 7]] as const) {
       const step = week.match(new RegExp(`<a[^>]*aria-label="${name}"[^>]*>`))?.[0] ?? "";

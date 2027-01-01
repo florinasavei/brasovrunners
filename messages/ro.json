@@ -4284,8 +4284,9 @@
       "role": "Rol",
       "preferredLocale": "Limbă preferată",
       "invite": "Adaugă",
-      "inviteHelp": "Adaugă adresa pe lista echipei și trimite invitația pe email. Contul de autentificare se creează singur doar cu cheia Zitadel pusă; până atunci, din consola Zitadel.",
-      "inviteHelpSends": "Adaugă adresa pe lista echipei, îi creează contul de autentificare și îi trimite pe email invitația și linkul pentru parolă.",
+      "doorEntra": "Intră prin <name>Microsoft Entra</name>, cu un cod primit pe email sau cu contul Google, fără parolă nouă.",
+      "doorZitadel": "Intră prin <name>Zitadel</name>, cu parolă: Zitadel trimite un email, ca să și-o pună.",
+      "doorZitadelByHand": "Intră prin <name>Zitadel</name>, cu parolă. Contul se face din consola Zitadel, până e pusă cheia.",
       "inviteSent": "Adăugat. Primește două emailuri: unul de la Zitadel acum, cu butonul „Acceptare invitație”, pentru parolă, și, după un minut și jumătate, unul de la noi, cu pașii.",
       "inviteExists": "Adăugat. Avea deja cont la Zitadel, fără parolă: primește tot două emailuri, unul de la Zitadel acum, cu un cod nou, și, după un minut și jumătate, unul de la noi, cu pașii.",
       "inviteReady": "Adăugat. Are deja cont la Zitadel, cu parolă: primește doar emailul nostru, cu pașii, și intră cu parola pe care o are.",
@@ -4389,9 +4390,11 @@
         "coachPlans": "Antrenor",
         "coachGrantTitle": "Îi dai rolul de antrenor?",
         "coachGrantBody": "{name} va putea scrie planuri de antrenament în zona membrilor și va citi ce scriu membrii care intră în ele. Rolul din echipă rămâne același.",
+        "coachGrantBodyByRank": "{name} apare ca antrenor în lista aceasta. Partea de antrenor din zona membrilor o vede oricum, ca administrator.",
         "coachGrant": "Dă-i rolul",
         "coachRevokeTitle": "Îi iei rolul de antrenor?",
         "coachRevokeBody": "{name} nu mai vede tabul «Antrenor» și nici ce scriu membrii. Planurile scrise se ascund; alt antrenor le poate prelua.",
+        "coachRevokeBodyByRank": "{name} nu mai apare ca antrenor. Ca administrator, vede în continuare partea de antrenor și își păstrează planurile.",
         "coachRevoke": "Ia-i rolul"
       },
       "teamAgreement": {
@@ -17428,7 +17431,7 @@
     "tabs": {
       "codes": "Coduri de reducere",
       "shop": "Magazin",
-      "runs": "Alergări",
+      "runs": "Alergări de grup",
       "training": "Antrenamente",
       "races": "Curse",
       "coach": "Antrenor"
@@ -17436,7 +17439,7 @@
     "tabsShort": {
       "codes": "Coduri",
       "shop": "Magazin",
-      "runs": "Alergări",
+      "runs": "Alergări de grup",
       "training": "Antrenamente",
       "races": "Curse",
       "coach": "Antrenor"
@@ -17886,6 +17889,12 @@
     "weeksCount": "{count, plural, one {# săptămână} few {# săptămâni} other {# de săptămâni}}",
     "weeks": "Săptămânile planului",
     "week": "Săptămâna {week} din {weeks}",
+    "whole": {
+      "week": "Săptămâna {week}",
+      "views": "Cum vezi planul",
+      "calendar": "Calendar",
+      "weeks": "Pe săptămâni"
+    },
     "weekBefore": "Săptămâna dinainte",
     "weekAfter": "Săptămâna următoare",
     "weekEmpty": "Niciun antrenament în săptămâna asta.",
@@ -17962,6 +17971,9 @@
         "4": "Greu",
         "5": "Foarte greu"
       },
+      "felt": "Cum l-ai simțit: {effort} · {level} din 5",
+      "effortHelp": "Cât de greu ți s-a părut, pe o scară de la 1 (foarte ușor) la 5 (foarte greu). „Potrivit” e la mijloc: nici ușor, nici greu. Îl alegi la „Cum a fost?”.",
+      "tip": "Spui dacă l-ai făcut, câți kilometri, cât de greu a fost și un rând despre el.",
       "note": "Un rând pentru {coach} (opțional)",
       "noteOwn": "Un rând pentru tine (opțional)",
       "save": "Salvează",
@@ -18028,7 +18040,7 @@
       "chipLink": "Doar cu linkul",
       "chipMembers": "Toți membrii",
       "byLink": "doar cu linkul",
-      "link": "Doar cine are linkul: o echipă sau un singur om",
+      "link": "Doar cine are linkul: un singur om sau o echipă",
       "members": "Toți membrii, în lista lor de planuri",
       "help": "Antrenorii văd orice plan. Cine deschide linkul intră în contul lui, citește planul și apasă „{join}”.",
       "save": "Salvează"
@@ -18100,11 +18112,12 @@
       "wrong": "Un număr, de exemplu 400 sau 1,5."
     },
     "group": {
-      "title": "Grupa ({count})",
+      "title": "Cine e în plan ({count})",
       "count": "{count, plural, one {# membru} few {# membri} other {# de membri}}",
       "race": "Următoarea cursă: {race}",
       "empty": "Nimeni în plan încă.",
       "nothing": "N-a scris nimic săptămâna asta.",
+      "felt": "cum l-a simțit: {effort} ({level} din 5)",
       "attention": "O vorbă?",
       "notYours": "Cine e în plan și ce scrie vede doar {coach}.",
       "noCoach": "Planul nu are antrenor. Când îl salvezi sau alegi cine îl vede, devine al tău. Cine e în el intră din nou și își dă acordul pentru tine; până atunci nu vezi ce a scris.",
@@ -18114,8 +18127,8 @@
       "send": "Salvează răspunsul"
     },
     "copy": {
-      "fold": "Copiază planul pentru altă grupă",
-      "help": "Aceleași antrenamente, de la altă dată. Oamenii nu se copiază.",
+      "fold": "Copiază planul pentru altcineva",
+      "help": "Aceleași antrenamente, de la altă dată; le schimbi apoi pentru omul tău. Cine e în planul ăsta nu se copiază.",
       "action": "Copiază"
     },
     "delete": {
@@ -18127,6 +18140,18 @@
     "onRun": {
       "title": "Antrenamentul de la alergarea asta",
       "fromPlan": "Din planul „{plan}”"
+    },
+    "by": {
+      "coach": "De la antrenor",
+      "plan": "Din plan",
+      "own": "Pus de mine",
+      "watch": "De pe ceas",
+      "race": "Din cursele mele",
+      "coachNamed": "De la antrenor: {coach}",
+      "coachYou": "De la antrenor: tu",
+      "legend": "Cine l-a pus și cine îl vede",
+      "ownSeen": "vezi doar tu",
+      "coachSeen": "antrenorul vede ce scrii la el"
     },
     "yourRace": "Cursa ta:",
     "calendar": {
@@ -18144,7 +18169,6 @@
       "freeDay": "Nimic pus în ziua asta.",
       "add": "Adaugă",
       "legend": "Ce înseamnă culorile",
-      "byWatch": "de pe ceas",
       "dayBefore": "Ziua dinainte",
       "dayAfter": "Ziua următoare",
       "wanted": "Curse dorite",
@@ -18171,7 +18195,6 @@
     },
     "mine": {
       "title": "Săptămâna mea",
-      "onlyYou": "Ce adaugi tu vezi doar tu.",
       "add": "Adaugă un antrenament",
       "back": "Înapoi la antrenamente",
       "state": "E făcut?",
@@ -18196,6 +18219,7 @@
       "action": "Distribuie",
       "copied": "Copiat. Lipește-l într-un mesaj.",
       "link": "Linkul",
+      "tip": "Trimiți antrenamentul cuiva: pe telefon alegi aplicația, pe calculator îi copiezi linkul.",
       "putIt": "Pune-l și la tine:",
       "plan": "Intră în plan:",
       "forYou": "Un antrenament pentru tine",

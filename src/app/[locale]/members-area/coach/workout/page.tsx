@@ -15,6 +15,7 @@ import { addDays } from "@/modules/training/domain/week";
 import { workoutTotals } from "@/modules/training/domain/workout";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { WORKOUT_KINDS, WORKOUT_NOTE_MAX, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
+import { planHref } from "@/modules/training/plan-views";
 import { findPlan, findWorkout, listLibrary } from "@/modules/training/repository";
 import { stepsEditorLabels } from "@/modules/training/ui/steps-editor-labels";
 import { dayName } from "@/modules/training/ui/WeekNav";
@@ -92,11 +93,11 @@ export default async function WorkoutPage({ params, searchParams }: Props) {
   // A run already over, or past the list, stays chosen until the coach takes it off.
   const keptRun = existing?.eventId && !runs.some((run) => run.id === existing.eventId) ? existing.eventId : null;
   const steps = readWorkoutSteps(start?.steps);
-  const backHref = plan ? { pathname: "/members-area/coach/[planId]" as const, params: { planId: plan.id }, query: { week: String(Math.floor((day ?? 0) / 7) + 1) } } : ("/members-area/coach" as const);
+  const backHref = plan ? planHref("/members-area/coach/[planId]", plan.id, { week: Math.floor((day ?? 0) / 7), anchor: `day-${day ?? 0}` }, locale) : getPathname({ locale, href: "/members-area/coach" });
   const reckoned = totalWords({ plannedMetres: null, plannedSeconds: null }, workoutTotals(steps), locale, t);
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="coach" parts={parts}>
-      <MuiLink href={getPathname({ locale, href: backHref })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
+      <MuiLink href={backHref} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>
         {t(plan ? "backToPlan" : "backToMine")}
       </MuiLink>
       <Typography variant="h2" sx={{ fontSize: "1.375rem" }}>

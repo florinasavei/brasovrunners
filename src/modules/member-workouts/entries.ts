@@ -2,9 +2,11 @@ import type { MemberWorkout } from "@/db/schema/member-workouts";
 import type { TrainingLog, TrainingWorkout } from "@/db/schema/training";
 import { addDays } from "@/modules/training/domain/week";
 import type { LogOutcome, WorkoutKind } from "@/modules/training/fields";
-import type { PlanCard } from "@/modules/training/repository";
+import { coachOf, type PlanCard } from "@/modules/training/repository";
+import type { DayState } from "@/modules/training/ui/CalendarParts";
 import type { DayRace } from "@/modules/training/ui/OnTheDay";
 import { plannedMetres } from "@/modules/training/ui/PlanWeek";
+import type { PutBy } from "@/modules/training/ui/PutBy";
 import type { TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
 import { pairRuns, type Planned } from "./domain/pairs";
@@ -12,9 +14,6 @@ import type { DaySum } from "./domain/week-sum";
 
 /** A plan somebody is in, with its workouts and what they wrote at them. */
 export type OwnPlan = { plan: PlanCard; workouts: readonly TrainingWorkout[]; logs: ReadonlyMap<string, TrainingLog> };
-
-/** How it stands: what they said of it, or that their watch did it; still ahead; or its day gone by with nothing said (`open`). */
-export type EntryState = LogOutcome | "ahead" | "open";
 
 /**
  * One thing on one day of «Antrenamente», in one shape whoever put it there (§1177): the calendar, the day and the week draw the same list.
@@ -25,12 +24,15 @@ export type DayEntry = {
   day: string;
   kind: WorkoutKind;
   title: string;
-  state: EntryState;
+  state: DayState;
   metres: number;
   run: WatchRunRow | null;
   sum: DaySum | null;
   from: { by: "race"; race: DayRace } | { by: "plan"; plan: PlanCard; workout: TrainingWorkout; log: TrainingLog | undefined } | { by: "own"; workout: MemberWorkout } | { by: "watch"; run: WatchRunRow };
 };
+
+/** Who put it there (§1190): a plan's is its coach's, for as long as the plan has one. */
+export const putBy = ({ from }: DayEntry): PutBy => (from.by === "plan" && coachOf(from.plan) ? "coach" : from.by);
 
 const RUNS: ReadonlySet<WorkoutKind> = new Set(["easy", "intervals", "tempo", "long", "race"]);
 
@@ -82,8 +84,8 @@ export function dayEntries({
   );
   const runOf = (id: string) => measured.find((run) => run.id === pairs.get(id)) ?? null;
   const taken = new Set(pairs.values());
-  const stateOf = (outcome: LogOutcome | null | undefined, day: string, run: WatchRunRow | null): EntryState => outcome ?? (run ? "done" : day < today ? "open" : "ahead");
-  const metresOf = (state: EntryState, written: number | null | undefined, planned: number, run: WatchRunRow | null) => (state === "done" || state === "partly" ? Math.max(written ?? 0, run?.metres ?? 0) || planned : planned);
+  const stateOf = (outcome: LogOutcome | null | undefined, day: string, run: WatchRunRow | null): DayState => outcome ?? (run ? "done" : day < today ? "open" : "ahead");
+  const metresOf = (state: DayState, written: number | null | undefined, planned: number, run: WatchRunRow | null) => (state === "done" || state === "partly" ? Math.max(written ?? 0, run?.metres ?? 0) || planned : planned);
   return [
     ...races.filter((race) => within(race.raceOn)).map((race): DayEntry => ({ id: race.id, day: race.raceOn, kind: "race", title: race.name, state: race.raceOn < today || race.resultSeconds !== null ? "done" : "ahead", metres: race.metres ?? 0, run: null, sum: null, from: { by: "race", race } })),
     ...inPlans.map(({ plan, workout, day, log, title }): DayEntry => {

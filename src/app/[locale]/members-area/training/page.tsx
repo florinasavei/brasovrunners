@@ -20,7 +20,6 @@ import type { CardsWith } from "@/modules/member-workouts/ui/DayCards";
 import MyCalendar from "@/modules/member-workouts/ui/MyCalendar";
 import MyDay from "@/modules/member-workouts/ui/MyDay";
 import MyRecord from "@/modules/member-workouts/ui/MyRecord";
-import MySteps from "@/modules/member-workouts/ui/MySteps";
 import MyWeek, { askedDay, MyWeekDays } from "@/modules/member-workouts/ui/MyWeek";
 import ViewChoice from "@/modules/member-workouts/ui/ViewChoice";
 import { askedView } from "@/modules/member-workouts/views";
@@ -124,10 +123,11 @@ export default async function TrainingPage({ params, searchParams }: Props) {
   const editing = typeof query?.edit === "string" ? query.edit : null;
   const cards: CardsWith | null = found === "away" ? null : {
     today,
+    reader: account.id,
     view,
     removeRun: removeWatchRunAction,
     editing,
-    stepsApart: view === "month",
+    stepsOpen: view !== "week",
     described: found.mayAdd,
     linkDescribed: found.linkDescribed,
     sending: found.watch.state === "linked" && found.watch.grants.workouts ? { there: new Set(found.watch.there), onTheWay: new Set(found.watch.onTheWay), off: new Set(found.watch.off), leaving: new Set(found.watch.leaving), send: sendToWatchAction, choose: chooseForWatchAction } : null,
@@ -154,10 +154,9 @@ export default async function TrainingPage({ params, searchParams }: Props) {
                   <>
                     <MyCalendar month={month} chosen={chosen} today={today} entries={entries} wanted={parts.races ? found.races.filter(({ raceOn, resultSeconds }) => raceOn >= today && resultSeconds === null) : []} watch={found.measured} locale={locale} t={t} />
                     <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", ...APART, gridColumn: { md: 2 }, gridRow: { md: "1 / span 2" } }}>
-                      {/* The day under the week it is chosen in (§1189; the owner: «detaliile să fie jos, sub săptămâna mea»), its steps under it. */}
+                      {/* The day under the week it is chosen in (§1189; the owner: «detaliile să fie jos, sub săptămâna mea»), its steps on its card (§1190). */}
                       <MyWeek chosen={chosen} today={today} entries={entries} watch={found.measured} mayAdd={found.mayAdd} editing={editing} locale={locale} t={t} />
                       <MyDay day={chosen} entries={entries.filter((entry) => entry.day === chosen)} mayAdd={found.mayAdd} {...cards} />
-                      <MySteps entries={entries.filter((entry) => entry.day === chosen && entry.id !== editing)} locale={locale} t={t} />
                     </Box>
                   </>
                 )}

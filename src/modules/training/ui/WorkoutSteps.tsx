@@ -11,7 +11,7 @@ export function WorkoutBand({ steps, label }: { steps: readonly WorkoutItem[]; l
   const parts = workoutBand(steps);
   if (parts.length === 0) return null;
   return (
-    <Box role="img" aria-label={label} sx={{ display: "flex", height: 14, borderRadius: 7, overflow: "hidden", border: 1, borderColor: "divider" }} data-testid="workout-band">
+    <Box role="img" aria-label={label} title={label} sx={{ display: "flex", height: 14, borderRadius: 7, overflow: "hidden", border: 1, borderColor: "divider" }} data-testid="workout-band">
       {parts.map((part, index) => (
         <Box key={index} sx={{ flex: `${part.weight} 1 0`, minWidth: 0, bgcolor: "primary.main", opacity: SHADE_OPACITY[part.shade] }} />
       ))}

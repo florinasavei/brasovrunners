@@ -208,9 +208,7 @@ export const routing = defineRouting({
     "/members-area/join": { ro: "/zona-membri/cerere", en: "/members-area/join" },
     "/members-area": { ro: "/zona-membri", en: "/members-area" },
     /**
-     * The zone's other tabs (§715, amended: the zone opens on «Alergări»): «Alergări» is the zone's own address — the zone opens on the runs — and the
-     * codes, the shop each have one of their own, under the private segment. `/members-area/runs` was the runs' address before
-     * the zone opened on them: it stays, as a permanent redirect to the zone (`runs/page.tsx`), so no link made before breaks.
+     * The zone's tabs (§715, §1162), each at an address of its own under the private segment; the zone's own, above, draws the first of them (§1190).
      */
     "/members-area/codes": { ro: "/zona-membri/coduri", en: "/members-area/codes" },
     "/members-area/shop": { ro: "/zona-membri/magazin", en: "/members-area/shop" },

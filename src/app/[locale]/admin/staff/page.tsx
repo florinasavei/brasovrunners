@@ -21,7 +21,7 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { assignableRoles, canGrantPermission, canHoldMemberTier, canManageMember, canManageStaff, canTakePermission, holdsGrant, impliesPermission, isBackofficeRole, STAFF_ROLES } from "@/modules/staff-identity/domain/roles";
+import { assignableRoles, canCoach, canGrantPermission, canHoldMemberTier, canManageMember, canManageStaff, canTakePermission, holdsGrant, impliesPermission, isBackofficeRole, STAFF_ROLES } from "@/modules/staff-identity/domain/roles";
 import { STAFF_ROLE_LABEL } from "@/modules/staff-identity/domain/staff-labels";
 import { requireStaff } from "@/modules/staff-identity/session";
 import { membersSignInByEntra } from "@/modules/staff-identity/members-sign-in";
@@ -139,6 +139,14 @@ export default async function StaffPage({ params, searchParams }: Props) {
 
   const t = await getTranslations("Admin");
   const words = await confirmWords();
+  /** One line under a role: the directory that signs its people in, named, and what they do there (§1160, §1190). */
+  const doorLine = (key: "doorEntra" | "doorZitadel" | "doorZitadelByHand") => (
+    <Typography variant="body2" data-testid="staff-door" data-door={key}>
+      {t.rich(`staff.${key}`, { name: (chunks) => <strong>{chunks}</strong> })}
+    </Typography>
+  );
+  const teamDoor = doorLine(invitesSend ? "doorZitadel" : "doorZitadelByHand");
+  const membersDoor = membersAtEntra ? doorLine("doorEntra") : teamDoor;
   const staff = await listStaff(getDb(), actor);
   /*
     The team's undertaking (§1006), on every row for the Administrators who read this page: «Acceptat — versiunea N, <data>, ca
@@ -295,14 +303,15 @@ export default async function StaffPage({ params, searchParams }: Props) {
       </Box>
     );
 
-    /** «Antrenor» (§1162): on any colleague's row the reader manages, an Administrator's too — no role has it by rank — and on a Superadministrator's own (§1173). */
+    /** «Antrenor» (§1162): on any colleague's row the reader manages, and on a Superadministrator's own (§1173). On an Administrator's it only says who coaches: they see that side by rank (§1190). */
+    const coachesByRank = canCoach(member.role);
     const coachTick = (own ? canTakePermission(actor, "training.coach") : canGrantPermission(actor, member.role, "training.coach")) && (
       <ActionForm
         action={setStaffPermissionAction}
         confirm={
           coach
-            ? { title: t("staff.permissions.coachRevokeTitle"), body: t("staff.permissions.coachRevokeBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachRevoke"), cancelLabel: words.cancel, destructive: true }
-            : { title: t("staff.permissions.coachGrantTitle"), body: t("staff.permissions.coachGrantBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachGrant"), cancelLabel: words.cancel }
+            ? { title: t("staff.permissions.coachRevokeTitle"), body: t(coachesByRank ? "staff.permissions.coachRevokeBodyByRank" : "staff.permissions.coachRevokeBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachRevoke"), cancelLabel: words.cancel, destructive: true }
+            : { title: t("staff.permissions.coachGrantTitle"), body: t(coachesByRank ? "staff.permissions.coachGrantBodyByRank" : "staff.permissions.coachGrantBody", { name: member.displayName }), confirmLabel: t("staff.permissions.coachGrant"), cancelLabel: words.cancel }
         }
         data-testid="staff-permission-coach-form"
       >
@@ -669,7 +678,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
             <RecallField
               name="role"
               label={t("staff.role")}
-              defaultValue="CONTRIBUTOR"
+              defaultValue="MEMBER"
               select
               required={staffInviteConstraints("role").required}
               helperText={t("staff.roleHelp")}
@@ -681,13 +690,30 @@ export default async function StaffPage({ params, searchParams }: Props) {
               ))}
             </RecallField>
             {/*
+              Through what the chosen role signs in (§1190; the owner, 2027-01-01: «trebuie să știu dacă e prin zitadel sau prin azure
+              Entra»). «Membru» is the role the form opens on, so Entra is the door unless a role of the team is chosen: Zitadel's
+              free plan counts who signs in each day, and the members are the many.
+            */}
+            {membersAtEntra ? (
+              <>
+                <OnlyForType type="MEMBER" selectName="role" initialType="MEMBER">
+                  {membersDoor}
+                </OnlyForType>
+                <OnlyForType type={offered.filter(isBackofficeRole)} selectName="role" initialType="MEMBER">
+                  {teamDoor}
+                </OnlyForType>
+              </>
+            ) : (
+              teamDoor
+            )}
+            {/*
               «Nivel» (§811, §817), under the role: a club member's level chosen in the same step, shown while the role is «Membru»
               and only once the club named a level the press may give (the page is the Administrator's, so the select is too — the
               service asserts both again). The same select as a member's row and «Adaugă mai mulți membri» (`MemberTierSelect`);
               the level is the staff's label, so the invitation email does not mention it.
             */}
             {offered.includes("MEMBER") && givableTiers.length > 0 && (
-              <OnlyForType type="MEMBER" selectName="role" initialType="CONTRIBUTOR">
+              <OnlyForType type="MEMBER" selectName="role" initialType="MEMBER">
                 <MemberTierSelect
                   tiers={givableTiers}
                   noneLabel={t("staff.memberTierNone")}
@@ -718,11 +744,8 @@ export default async function StaffPage({ params, searchParams }: Props) {
           </Stack>
         </ActionForm>
 
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-          {invitesSend ? t("staff.inviteHelpSends") : t("staff.inviteHelp")}
-        </Typography>
         {/*
-          Without the key, "Adaugă" cannot create the account — and the sentence above used to
+          Without the key, "Adaugă" cannot create the account — and a sentence here used to
           tell the invitee to make one themselves on the sign-in page (§176; the owner: "that
           invitation email code does not work, I am still asked to sign in but I don't have the
           option to create an account").
@@ -778,6 +801,7 @@ export default async function StaffPage({ params, searchParams }: Props) {
               minRows={4}
               required
             />
+            {membersDoor}
             <RecallField name="preferredLocale" label={t("staff.preferredLocale")} defaultValue="ro" select>
               {routing.locales.map((value) => (
                 <MenuItem key={value} value={value}>

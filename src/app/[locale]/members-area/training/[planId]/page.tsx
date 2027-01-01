@@ -12,11 +12,15 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
 import { listOwnRaces } from "@/modules/member-races/repository";
-import { weekOfPlan } from "@/modules/training/domain/week";
+import { askedPlanView, askedPlanWeek, type PlanAt, planHref } from "@/modules/training/plan-views";
 import { activePlanIdsOf, coachOf, findPlan, listOwnLogs, listWorkoutsOfPlan } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
+import PlanCalendar from "@/modules/training/ui/PlanCalendar";
+import PlanHead from "@/modules/training/ui/PlanHead";
+import PlanTree from "@/modules/training/ui/PlanTree";
 import PlanWeek, { weekTotalWords } from "@/modules/training/ui/PlanWeek";
 import WeekNav from "@/modules/training/ui/WeekNav";
+import type { WholePlan } from "@/modules/training/ui/whole-plan";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import { signInBackOf } from "@/modules/staff-identity/domain/landing";
 import { isUuid } from "@/shared/ids";
@@ -27,14 +31,14 @@ import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openZone } from "../../zone";
 import { joinPlanAction, leavePlanAction } from "../actions";
 
-type Props = { params: Promise<{ locale: string; planId: string }>; searchParams?: Promise<{ training?: string | string[]; week?: string | string[] }> };
+type Props = { params: Promise<{ locale: string; planId: string }>; searchParams?: Promise<{ training?: string | string[]; week?: string | string[]; view?: string | string[] }> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * One plan (§1162), a week at a time: read by any member before they choose it, from their list or by its link alone (§1182) — its id is
+ * One plan (§1162), whole on a calendar up to its race with the chosen week under it, or as a tree of weeks (§1190): read by any member before they choose it, from their list or by its link alone (§1182) — its id is
  * one nobody guesses, so whoever asks for it was given it —, written in by whoever is in it. The door in
  * says what the coach reads, with the tick (`joinPlan`); the way out offers to delete what was written, and somebody out
  * already with words left in it still finds the press that deletes them (§1167).
@@ -54,13 +58,19 @@ export default async function PlanPage({ params, searchParams }: Props) {
   // One nobody leads stays readable by the people in it and by whoever wrote in it: their own words are on it.
   if (!parts.training || !plan || !(open || joined || logs.size > 0)) notFound();
   const byLink = plan.publishedAt === null;
-  const [workouts, races] = await Promise.all([listWorkoutsOfPlan(db, plan.id), joined && parts.races ? listOwnRaces(db, account.id, locale) : []]);
+  const [workouts, ownRaces] = await Promise.all([listWorkoutsOfPlan(db, plan.id), joined && parts.races ? listOwnRaces(db, account.id, locale) : []]);
+  const races = ownRaces.filter((race) => !race.cancelled);
   const today = dayKey(now, CLUB_TIME_ZONE);
   const query = (await searchParams) ?? {};
-  const asked = typeof query.week === "string" && /^\d{1,2}$/.test(query.week) ? Number(query.week) - 1 : null;
-  const week = asked !== null && asked >= 0 && asked < plan.weeks ? asked : weekOfPlan(plan.startsOn, plan.weeks, today);
+  const week = askedPlanWeek(query.week, plan, today);
+  const view = askedPlanView(query.view);
+  const href = (at: PlanAt) => planHref("/members-area/training/[planId]", plan.id, at, locale);
+  const dayHref = (day: number) => href({ week: Math.floor(day / 7), anchor: `day-${day}` });
+  const whole: WholePlan = { startsOn: plan.startsOn, weeks: plan.weeks, workouts, logs, races, followed: joined || logs.size > 0, today, locale, t };
+  const title = locale === "en" ? plan.titleEn : plan.titleRo;
   const coachName = plan.coachName ?? t("coach");
   const description = locale === "en" ? plan.descriptionEn : plan.descriptionRo;
+  const about = [...(plan.coachName ? [t("ledBy", { coach: plan.coachName })] : []), ...(open && byLink ? [t("audience.byLink")] : [])].join(" · ");
   const total = weekTotalWords(workouts.filter((workout) => Math.floor((workout.day ?? -7) / 7) === week), logs, locale, t);
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="training" parts={parts}>
@@ -69,11 +79,13 @@ export default async function PlanPage({ params, searchParams }: Props) {
         {t("backToPlans")}
       </MuiLink>
       <Typography variant="h2" sx={{ fontSize: "1.375rem" }}>
-        {locale === "en" ? plan.titleEn : plan.titleRo}
+        {title}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        {[...(plan.coachName ? [t("ledBy", { coach: plan.coachName })] : []), t("weeksCount", { count: plan.weeks }), ...(open && byLink ? [t("audience.byLink")] : [])].join(" · ")}
-      </Typography>
+      {about && (
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+          {about}
+        </Typography>
+      )}
       {description && (
         <Typography variant="body1" sx={{ mb: 2, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
           {description}
@@ -103,23 +115,26 @@ export default async function PlanPage({ params, searchParams }: Props) {
           </Box>
         </Card>
       )}
-      <Box sx={{ mb: 1.5 }}>
-        <WeekNav
-          startsOn={plan.startsOn}
-          week={week}
-          weeks={plan.weeks}
-          locale={locale}
-          t={t}
-          hrefOf={(to) => getPathname({ locale, href: { pathname: "/members-area/training/[planId]", params: { planId: plan.id }, query: { week: String(to + 1) } } })}
-        />
-        {total && (
-          <Typography variant="body2" sx={{ fontWeight: 600 }} data-testid="training-total">
-            {total}
-          </Typography>
-        )}
-      </Box>
+      <PlanHead {...whole} view={view} viewHref={(one) => href({ week, view: one })} hrefOf={dayHref} />
       <Box sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }}>
-        <PlanWeek startsOn={plan.startsOn} week={week} workouts={workouts} logs={logs} races={races.filter((race) => !race.cancelled)} member={joined ? { planId: plan.id, coach: coachOf(plan) } : null} today={today} locale={locale} t={t} />
+        {view === "weeks" ? (
+          <PlanTree {...whole} week={week} />
+        ) : (
+          <>
+            <PlanCalendar {...whole} label={title} week={week} hrefOf={dayHref} />
+            <Box component="section" id="week" aria-label={t("week", { week: week + 1, weeks: plan.weeks })} sx={{ mt: 2, scrollMarginTop: 72 }}>
+              <Box sx={{ mb: 1.5 }}>
+                <WeekNav startsOn={plan.startsOn} week={week} weeks={plan.weeks} locale={locale} t={t} hrefOf={(to) => href({ week: to, anchor: "week" })} />
+                {total && (
+                  <Typography variant="body2" sx={{ fontWeight: 600 }} data-testid="training-total">
+                    {total}
+                  </Typography>
+                )}
+              </Box>
+              <PlanWeek startsOn={plan.startsOn} week={week} workouts={workouts} logs={logs} races={races} member={joined ? { planId: plan.id, coach: coachOf(plan) } : null} today={today} locale={locale} t={t} />
+            </Box>
+          </>
+        )}
       </Box>
       {joined && (
         <Box component="details" sx={{ ...DISCLOSURE_SX, mb: 2 }} data-testid="training-leave">

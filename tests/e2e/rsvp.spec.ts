@@ -601,17 +601,17 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await page.getByRole("button", { name: "Salvează", exact: true }).click();
     await page.waitForURL(/saved=event/);
 
-    // A member signs in through the development switcher and opens «Alergări».
+    // A member signs in through the development switcher and opens «Alergări de grup».
     const memberContext = await browser.newContext();
     const member = await memberContext.newPage();
     await member.goto("/ro/autentificare?to=members");
     await member.getByRole("button", { name: /Dev Member/ }).click();
     await expect(member).toHaveURL(/\/ro\/zona-membri$/, { timeout: 30_000 });
-    await member.goto("/ro/zona-membri");
+    await member.goto("/ro/zona-membri/alergari");
     await hydrated(member);
     const row = member.locator(`#vin-${eventId}`);
     await expect(async () => {
-      await member.goto("/ro/zona-membri");
+      await member.goto("/ro/zona-membri/alergari");
       await expect(row).toHaveCount(1, { timeout: 1_000 });
     }).toPass({ timeout: 20_000, intervals: [1_000] });
     await expect(row).toHaveAttribute("data-going", "false");
@@ -699,7 +699,7 @@ test.describe.serial("§811 «Vin!» on a turn-up event", () => {
     await expect(member.getByTestId("rsvp-others")).toHaveText("și încă 1, fără nume");
 
     // One press back.
-    await member.goto("/ro/zona-membri");
+    await member.goto("/ro/zona-membri/alergari");
     await hydrated(member);
     await member.locator(`#vin-${eventId}`).getByRole("button", { name: "Nu mai vin", exact: true }).click();
     await member.waitForURL(/vin=left/);

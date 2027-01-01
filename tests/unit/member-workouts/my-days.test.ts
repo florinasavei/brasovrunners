@@ -10,7 +10,7 @@ import type { WatchRunRow } from "@/modules/watch/repository";
 import ro from "../../../messages/ro.json";
 
 vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signOut: async () => {} }));
-const { dayEntries } = await import("@/modules/member-workouts/entries");
+const { dayEntries, putBy } = await import("@/modules/member-workouts/entries");
 const { askedDay } = await import("@/modules/member-workouts/ui/MyWeek");
 
 /** BR-REQ-053-01 (§1177) — a member's days: which run did which workout, what some days come to, and which day the page opens on. */
@@ -157,6 +157,16 @@ describe("everything between two days, in one shape", () => {
     expect(drawn({ ...all, locale: "en" })[1].title).toBe("Tempo run");
     // Its time written, a race of today is run (§1188).
     expect(said({ races: [{ ...races[0], resultSeconds: 2950 }] })).toEqual([["race", "Crosul", "done", 10_000]]);
+  });
+
+  it("each says who put it there: a plan's coach while the plan has one, they themselves, their watch, their «Curse» (§1190)", () => {
+    const coached = { ...plan, coachStaffUserId: "coach", coachName: "Coach Exemplu" } as PlanCard;
+    const of = (over: Partial<Parameters<typeof dayEntries>[0]>) => drawn(over).map((entry) => [entry.id, putBy(entry)]);
+    const inPlan = (one: PlanCard) => [{ plan: one, workouts: [planned("p", 2)], logs: new Map() }];
+    const race = { id: "race", name: "Crosul", raceOn: today, metres: 10_000, goalFinish: false, goalSeconds: null, resultSeconds: null };
+    expect(of({ plans: inPlan(coached), races: [race], own: [own("a", "2027-01-08")], watch: [ran("r", "2027-01-05", 8240)] }).toSorted()).toEqual([["a", "own"], ["p", "coach"], ["r", "watch"], ["race", "race"]]);
+    // Nobody leads it any more: it is the plan's, and no coach is named.
+    expect(of({ plans: inPlan({ ...coached, coachStaffUserId: null, coachName: null } as PlanCard) })).toEqual([["p", "plan"]]);
   });
 
   it("one written as already done had no plan to keep to", () => {

@@ -1,12 +1,16 @@
+import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import AltRouteIcon from "@mui/icons-material/AltRoute";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import CalendarViewWeekIcon from "@mui/icons-material/CalendarViewWeek";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DirectionsIcon from "@mui/icons-material/Directions";
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import EventBusyIcon from "@mui/icons-material/EventBusy";
+import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import GroupsIcon from "@mui/icons-material/Groups";
 import HandshakeIcon from "@mui/icons-material/Handshake";
 import HikingIcon from "@mui/icons-material/Hiking";
@@ -27,6 +31,7 @@ import SportsScoreIcon from "@mui/icons-material/SportsScore";
 import StraightenIcon from "@mui/icons-material/Straighten";
 import TerrainIcon from "@mui/icons-material/Terrain";
 import TimerIcon from "@mui/icons-material/Timer";
+import TodayIcon from "@mui/icons-material/Today";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import TuneIcon from "@mui/icons-material/Tune";
 import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
@@ -106,6 +111,18 @@ export const CHECKPOINT_GLYPH: Record<CheckpointKind, Glyph> = {
 };
 
 /**
+ * How a page is looked at (§1190; the owner, 2027-01-01: «pune iconițe pe tabs, reține că îmi plac iconițele»): a month, a week, a day, the
+ * weeks as a tree, a list. Beside the word on the chip that chooses the view («Lună», «Pe săptămâni»), the same picture on every page.
+ */
+export const VIEW_GLYPH = {
+  month: CalendarMonthIcon,
+  week: CalendarViewWeekIcon,
+  day: TodayIcon,
+  tree: AccountTreeIcon,
+  list: FormatListBulletedIcon,
+} as const satisfies Record<string, Glyph>;
+
+/**
  * Every glyph by a name a Server Component can hand to `GlyphChip`: `type:RACE`,
  * `surface:TRAIL`, `difficulty:EASY`, `cost:FREE`,
  * `special` for an edition apart (§168), and
@@ -154,6 +171,7 @@ export const GLYPHS = {
   ...prefixed("checkpoint", CHECKPOINT_GLYPH),
   // A member's level (§811), the club's pick from a closed set: `tier:star`, `tier:medal`… (`tier-glyphs.ts`).
   ...prefixed("tier", TIER_GLYPH),
+  ...prefixed("view", VIEW_GLYPH),
   special: AutoAwesomeIcon,
   // The repeat chip on a listing card (§486) — the single date of a series, the series card and
   // the featured card alike: a wheel of arrows, «ca o rotiță» (the owner), not the calendar

@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.43-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.44-2027-01-01 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.43-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.44-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34351,3 +34351,27 @@ Baseline `BR-V6.42-2027-01-01`.
 **Verified** with a made-up watch, a made-up Strava and made-up runs, pressed in a browser at a phone's width and looked at on a phone and on a laptop.
 
 Baseline `BR-V6.43-2027-01-01`.
+
+## 1190. A training plan is seen whole up to its race, on a calendar or as a tree; a workout's card holds its steps, says how it felt and who put it there; the zone opens on «Antrenamente»; an Administrator sees the coach's side by rank; adding a person says through what they sign in (amending §830, §1160, §1162, §1173, §1177, §1181 and §1189)
+
+**The owner, 2027-01-01,** of a plan's page: «aici trebuie să fac tree view și calendar pentru planul de antrenament până la cursă»; of a workout's day: «astea două carduri trebuie să fie legate, de fapt pașii sunt nested inside the training», «ce înseamnă acest "potrivit"? Ți-am zis că vreau iconițe și tooltips»; of «Săptămâna mea»: «și aici vreau să văd foarte clar ce e pus de antrenor și ce e pus de mine»; of the zone's tabs: «tabul ăsta cu "alergări" ar trebui să fie al doilea și să se numească "alergările de grup"», «și pune iconițe pe tabs»; of «Echipa»: «de ce ai făcut pe toată lumea antrenor?», «administratorul by default vede tot, deci ar trebui să vadă și view-ul de antrenor și cel de alergător»; of «Adaugă o persoană»: «trebuie să știu dacă e prin Zitadel sau prin Azure Entra», «aș lăsa Entra by default».
+
+**Why.** A plan was read one week at a time, and no page said how far off its race was. A workout's steps stood in a card of their own, apart from the workout; a bare word after the kilometres said how it had felt; and a week mixed what a coach had put there with what its person had, with nothing to tell them apart. The Administrators had been given «Antrenor» only so that the coaches' pages would open, and «Echipa» read as if everybody coached. Whoever added a person could not say through what they would sign in.
+
+**Decided, a plan whole.** A plan's page, its coach's and its member's, opens with what all of it comes to, the race it leads to and how far off it is, and two ways to look at it. «Calendar» runs from the plan's first day to its last, each week under its number and its kilometres; a day opens its week under the calendar, and a free one takes a workout from the plan's coach. «Pe săptămâni» is a tree: the weeks, in each its workouts, in each the coach's words and the steps, with a pen beside each for its coach. For whoever is in the plan the calendar says how each went, as «Antrenamente» does, whose month is made of the same parts. The race is the last one the coach put in the plan, else the reader's own last one on its days.
+
+**Decided, a workout's card.** Its steps are in it, open on the day looked at and folded where seven days stand one under the other; the card apart (§1181, §1189) is gone. What is said of a workout is a line each, with its glyph: what was run, how it felt — «Cum l-ai simțit: Potrivit · 3 din 5», with a face, and the scale behind its «?» — and the comment.
+
+**Decided, who put it there.** Every workout says so, in the week, on its card, and on the month from a tablet up, in the words of its cell on any screen: «De la antrenor», full, in the club's blue; «Pus de mine», «De pe ceas», «Din cursele mele», a line around the words. Under the week stands who reads each: a coach reads what is written at a plan's workout, and one's own are one's own alone (§1171). A plan nobody leads any more says «Din plan».
+
+**Decided, the zone's tabs.** «Antrenamente», «Alergări de grup», «Curse», «Antrenor», «Coduri de reducere», «Magazin», each with its glyph, as every choice of a view has. The zone's own address draws the first of them, or the runs while no notice in force describes the plans; the runs have their own address again.
+
+**Decided, the coaches.** The tick «Antrenor» says who coaches. From the Administrator up the coach's pages open by rank, without it, and an Administrator whose tick is taken off keeps the plans they lead. What the people in a plan write, and who they are, is read by the plan's own coach alone, whatever the rank (§1162, §1179).
+
+**Decided, adding a person.** «Adaugă o persoană» opens on «Membru», and under the role the form says the door: Microsoft Entra for a member, Zitadel for the team (§1160). «Adaugă mai mulți membri» says it too.
+
+**Refused:** a list of who coaches whom — the owner: «nu trebuie să știm cine antrenează pe cine»; the members' names on the whole calendar, which the coach's page has under it, week by week; and a colour for each person who puts a workout, for two are told apart at a glance and five are not.
+
+**Verified** with a made-up plan, made-up runs and a made-up watch, looked at on a phone and on a laptop, in both languages.
+
+Baseline `BR-V6.44-2027-01-01`.

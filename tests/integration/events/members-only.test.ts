@@ -60,7 +60,7 @@ const { generateMetadata: twinMetadata, default: LiveEventDetailPage } = await i
 const { submitRegistrationAction } = await import("@/app/[locale]/events/[slug]/register/actions");
 const { default: RegisterPage } = await import("@/app/[locale]/events/[slug]/register/page");
 const { default: GroupRunDeclarationPage } = await import("@/app/[locale]/events/[slug]/declaration/page");
-const { default: MembersAreaPage } = await import("@/app/[locale]/members-area/page");
+const { default: RunsPage } = await import("@/app/[locale]/members-area/runs/page");
 const { default: EventCard } = await import("@/modules/events/ui/EventCard");
 const { default: StartList } = await import("@/modules/events/ui/StartList");
 const { default: EventFeedbackButton } = await import("@/modules/feedback/ui/EventFeedbackButton");
@@ -384,7 +384,7 @@ describe("§552 events for the members alone", () => {
       });
       state.cookie = member.id;
       // The zone lists what is ahead by the real clock: it is opened at NOW, before both dates (§712).
-      const cards = elementsOf(await atTheClock(NOW, () => MembersAreaPage({ params: Promise.resolve({ locale: "ro" }) })), EventCard);
+      const cards = elementsOf(await atTheClock(NOW, () => RunsPage({ params: Promise.resolve({ locale: "ro" }) })), EventCard);
       expect(cards).toHaveLength(1);
       expect((cards[0].props.event as { slug: string }).slug).toBe("crosul-membrilor");
       expect(slugs(cards[0].props.seriesDates as { slug: string }[])).toEqual(["crosul-membrilor", "crosul-membrilor-2"]);

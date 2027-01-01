@@ -45,8 +45,8 @@ export default async function ProfilePortfolio({ races, query, address, editable
           {t("portfolio")}
         </Typography>
         <Box role="group" aria-label={`${t("pictures")} / ${t("list")}`} sx={ROW_SX}>
-          <ChipLink href={at(filter, false)} label={t("pictures")} active={!list} current={list ? undefined : "page"} keepScroll />
-          <ChipLink href={at(filter, true)} label={t("list")} active={list} current={list ? "page" : undefined} keepScroll />
+          <ChipLink href={at(filter, false)} label={t("pictures")} glyph="album" active={!list} current={list ? undefined : "page"} keepScroll />
+          <ChipLink href={at(filter, true)} label={t("list")} glyph="view:list" active={list} current={list ? "page" : undefined} keepScroll />
         </Box>
       </Box>
       {(races.length > 3 || narrowing) && chips.length > 0 && (
