@@ -16,6 +16,9 @@
  *      and waits for it;
  *   7. waits until production's `/api/health` reports the new baseline.
  *
+ * A change of screens alone is published before its browser tests, which then run on `main` (§NNN, `docs-check.yml`): this says
+ * where, and does not wait for them.
+ *
  * Both production waits say every two minutes what production answers — nothing, another build,
  * or a body with no baseline — and a STOP says which (§658).
  *
@@ -143,14 +146,15 @@ async function settledChecks(pr, { tolerate } = {}) {
   // The checks GitHub requires on the base must have registered before a reading can settle (§853): right after the landing push
   // the CI workflow takes a minute to appear, and a reading of Vercel's status alone is green and means nothing.
   const expected = (requiredContexts(pr, "qa") ?? []).filter((name) => name !== skip);
+  // Every ten seconds since §NNN: the two equal readings came up to a minute after the last check had ended.
   const waited = await waitForSettledChecks(read, {
     sleep,
-    every: 30,
-    polls: 180,
-    maxEmpty: 20,
+    every: 10,
+    polls: 540, // ninety minutes
+    maxEmpty: 60, // ten minutes without one check
     expected,
     onPending: (pending, i) => {
-      if (i % 4 === 0) console.log(`  waiting on ${pending.length} check(s): ${pending.join(", ")}`);
+      if (i % 12 === 0) console.log(`  waiting on ${pending.length} check(s): ${pending.join(", ")}`);
     },
   });
   if (waited.status === "no-checks") stop(`PR #${pr} reported no checks for ten minutes`);
@@ -370,5 +374,12 @@ if (live.status !== "expected") {
 // One deep call, now that the new build answers: the database, the schema and the jobs (§577).
 const report = (await health(BASE, { deep: true })).body || live.body;
 console.log(`production: ${report.match(/"status":"[a-z]+"/)?.[0] ?? "?"} ${NEW}`);
+// A tree already tested is through main's run in a minute, before production answers; the browser tests of a change of screens alone are not.
+const mainRun = pushRunOf("docs-check.yml", releaseMerge);
+if (mainRun && String(mainRun.status).toLowerCase() !== "completed") {
+  const later = `https://github.com/${REPO}/actions/runs/${mainRun.databaseId}`;
+  console.log(`its checks on main still run: ${later}`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `later=${later}\n`);
+}
 clock.end();
 measured("released");

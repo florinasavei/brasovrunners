@@ -56,15 +56,30 @@ jobs:
   # Anything that goes wrong here answers "not tested", so the failure mode is a full run — and
   # `continue-on-error` keeps a failure of this job (checkout, a runner) from turning an
   # otherwise green run red, which would stop `yarn ship` on a tree that passed.
+  #
+  # **The road for screens (§NNN).** A merge that only changes what a person sees (`scripts/screens-only.mjs`, the copy of the
+  # branch it goes into) is published before its browser tests: `later` leaves them out of every run but `main`'s, which runs
+  # them on the published tree. Everything else still passes first, cut into more runners because the browser tests leave them
+  # free, and the tree is recorded as `screens-tree-…`, which the runs up to `main` take for `checked`. The road is open only
+  # while `main`'s newest finished run is green: a red one there is the browser tests' own alarm, and until it is mended every
+  # change waits for them. Whatever cannot be answered here is the long road.
   tested-tree:
     runs-on: ubuntu-latest
     continue-on-error: true
     outputs:
       tree: ${{ steps.tree.outputs.tree }}
+      # `true`: everything passed on this tree, the browser tests too.
       tested: ${{ steps.tree.outputs.tested }}
+      # `true`: everything but the browser tests passed on it, and it only changes screens.
+      checked: ${{ steps.tree.outputs.checked }}
+      # `true`: the browser tests of this tree run after it is published.
+      later: ${{ steps.tree.outputs.later }}
     steps:
       - uses: actions/checkout@v7
-      - name: Has this tree already passed?
+        with:
+          # The merge and its two parents: what it changes is read against the first.
+          fetch-depth: 2
+      - name: Has this tree already passed, and which road is it on?
         id: tree
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,21 +91,52 @@ jobs:
           if [ "$FULL" = "true" ]; then
             echo "tested=false" >> "$GITHUB_OUTPUT"; echo "asked to run everything"; exit 0
           fi
-          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=tested-tree-$tree&per_page=30" \
-            --jq '.artifacts[] | select(.expired == false and (.created_at | fromdateiso8601) > (now - 86400) and .workflow_run.id != null and .workflow_run.repository_id != null and .workflow_run.head_repository_id == .workflow_run.repository_id) | .workflow_run.id' \
-            2>/dev/null) || runs=""
-          for id in $runs; do
-            path=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" \
-              --jq 'select(.head_repository.id == .repository.id) | .path' 2>/dev/null) || continue
-            case "$path" in
-              .github/workflows/docs-check.yml|.github/workflows/docs-check.yml@*)
-                echo "tested=true" >> "$GITHUB_OUTPUT"
-                echo "::notice::this tree passed docs-check and every e2e shard in run $id; not testing it again"
-                exit 0 ;;
-            esac
-          done
+          # The run of this workflow, on a branch of this repository, that recorded this tree under the name $1 in the last day.
+          recorded() {
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$1-$tree&per_page=30" \
+              --jq '.artifacts[] | select(.expired == false and (.created_at | fromdateiso8601) > (now - 86400) and .workflow_run.id != null and .workflow_run.repository_id != null and .workflow_run.head_repository_id == .workflow_run.repository_id) | .workflow_run.id' \
+              2>/dev/null) || runs=""
+            for id in $runs; do
+              path=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" \
+                --jq 'select(.head_repository.id == .repository.id) | .path' 2>/dev/null) || continue
+              case "$path" in
+                .github/workflows/docs-check.yml|.github/workflows/docs-check.yml@*) echo "$id"; return 0 ;;
+              esac
+            done
+            return 1
+          }
+          if run=$(recorded tested-tree); then
+            echo "tested=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::this tree passed docs-check and every e2e shard in run $run; not testing it again"
+            exit 0
+          fi
           echo "tested=false" >> "$GITHUB_OUTPUT"
-          echo "no record of this tree: running everything"
+          road=long
+          if run=$(recorded screens-tree); then
+            road=screens
+            echo "checked=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::this tree passed docs-check in run $run and only changes screens; not checking it again"
+          elif git show "HEAD^1:scripts/screens-only.mjs" > "$RUNNER_TEMP/screens-only.mjs" 2>/dev/null && git rev-parse -q --verify "HEAD^2" > /dev/null; then
+            node "$RUNNER_TEMP/screens-only.mjs" "HEAD^1" HEAD > "$RUNNER_TEMP/road.txt" || echo long > "$RUNNER_TEMP/road.txt"
+            cat "$RUNNER_TEMP/road.txt"
+            published=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/docs-check.yml/runs?branch=main&event=push&status=completed&per_page=1" \
+              --jq '.workflow_runs[0].conclusion' 2>/dev/null) || published=""
+            if [ "$(head -n 1 "$RUNNER_TEMP/road.txt")" != "screens" ]; then
+              echo "more than screens changed"
+            elif [ "$published" != "success" ]; then
+              echo "::notice::only screens changed, but main's own run is not green (${published:-no answer}): the browser tests run first"
+            else
+              road=screens
+            fi
+          fi
+          if [ "$road" != "screens" ]; then
+            echo "the long road: running everything"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "only screens changed, and they are published: the browser tests run now"
+          else
+            echo "later=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::only screens changed: the browser tests run on main, after they are published"
+          fi
 
   # **`yarn check`, as two kinds of job (2026-10-20).** The hook runs `yarn check` = `yarn check:static`
   # (docs, secrets, migrations, types, lint) followed by `yarn test`. CI runs the same two commands and
@@ -103,12 +149,17 @@ jobs:
   # must run, not be skipped — a job skipped because its need failed also reads as passed.
   checks:
     needs: tested-tree
-    if: ${{ !cancelled() && needs.tested-tree.outputs.tested != 'true' }}
+    if: ${{ !cancelled() && needs.tested-tree.outputs.tested != 'true' && needs.tested-tree.outputs.checked != 'true' }}
     runs-on: ubuntu-latest
-    # About five minutes when well: the static checks, the build and the start. A job with no ceiling
+    # About seven minutes when well: the static checks, the build and the start. A job with no ceiling
     # waits GitHub's six hours; the V2.13 night lost an hour per shard to one hung spec before anybody
     # saw it (§531).
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Everything in turn on one runner, or, on the road for screens, side by side on three (§NNN).
+        part: ${{ fromJSON(needs.tested-tree.outputs.later == 'true' && '["types", "lint", "build"]' || '["all"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -129,15 +180,24 @@ jobs:
       # The static half of `yarn check` (.githooks/pre-commit runs the whole): the tests are the
       # `unit` shards below, so the two halves together are exactly the hook's command (SETUP.md §8).
       - run: yarn check:static
+        if: matrix.part == 'all'
+
+      # The same command in its two parts, for the road for screens: `types` and `lint` together are `check:static`, word for word.
+      - run: yarn docs:check && yarn secrets:check && yarn migrations:check && yarn typecheck
+        if: matrix.part == 'types'
+      - run: yarn lint
+        if: matrix.part == 'lint'
 
       # The fork check (§882): the identity built from a made-up club's folder, none of this club's words
       # in it. A step of this job rather than a job of its own — the job names are required checks — and
       # outside `yarn test`, whose shards read the real club.
       - name: Fork check
+        if: matrix.part == 'all' || matrix.part == 'build'
         run: yarn test:fork
 
       # The club's Azure as code (§1130) has to compile. GitHub's Linux machines carry Bicep, and nothing here signs in to Azure.
       - name: infra/ compiles
+        if: matrix.part == 'all' || matrix.part == 'build'
         run: for file in infra/*.bicepparam; do echo "$file" && bicep build-params "$file" --stdout > /dev/null || exit 1; done
 
       # The build's own cache (§276): a Turbopack build that does not start from nothing. It
@@ -146,6 +206,7 @@ jobs:
       # @vercel/turbopack-next/internal/font/google/font". Every face is a file in
       # `src/theme/fonts/` since §460, so the build makes no request to Google at all.
       - uses: actions/cache@v6
+        if: matrix.part == 'all' || matrix.part == 'build'
         with:
           path: .next/cache
           key: next-${{ runner.os }}-${{ hashFiles('yarn.lock') }}-${{ github.sha }}
@@ -163,8 +224,10 @@ jobs:
       # This is the one build of a run that reads the types too, the routes' own among them, which Next writes as it builds (§1194):
       # the browser tests' builds, below, are told not to (`TYPES_CHECKED`).
       - name: Build
+        if: matrix.part == 'all' || matrix.part == 'build'
         run: yarn build || (echo "::warning::the build failed once; retrying" && yarn build)
       - name: Verify the app serves on PORT
+        if: matrix.part == 'all' || matrix.part == 'build'
         run: |
           PORT=3999 yarn start &
           for i in $(seq 1 30); do
@@ -182,10 +245,13 @@ jobs:
   # takes the i-th of n slices of the files, the union of the shards is exactly `yarn test`, and
   # each runner's workers are capped at its cores (`vitest.config.mts`). Nothing is skipped.
   # It needs no database service: PGlite runs PostgreSQL in process.
+  #
+  # Twelve on the road for screens (§NNN), where no browser shard takes a runner: about three minutes in place of seven and a
+  # half, the same tests. More would wait for the lint, which takes as long.
   unit:
-    name: unit ${{ matrix.shard }}/4
+    name: unit ${{ matrix.shard }}/${{ strategy.job-total }}
     needs: tested-tree
-    if: ${{ !cancelled() && needs.tested-tree.outputs.tested != 'true' }}
+    if: ${{ !cancelled() && needs.tested-tree.outputs.tested != 'true' && needs.tested-tree.outputs.checked != 'true' }}
     runs-on: ubuntu-latest
     # About eight minutes a shard when well; the ceiling turns a hung worker into a red check.
     timeout-minutes: 25
@@ -193,9 +259,9 @@ jobs:
       # Every shard reports: one red shard should not hide what the others would have found.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(needs.tested-tree.outputs.later == 'true' && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]' || '[1, 2, 3, 4]') }}
     env:
-      SHARD_TOTAL: 4
+      SHARD_TOTAL: ${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@v7
       - run: npm install --global corepack@0.37.0 && corepack enable
@@ -206,7 +272,7 @@ jobs:
       # Node 25 and later ship without Corepack: install the pinned one into the Node selected above.
       - run: npm install --global corepack@0.37.0 && corepack enable
       - run: yarn install --immutable
-      - name: Unit and database tests, shard ${{ matrix.shard }} of 4
+      - name: Unit and database tests, shard ${{ matrix.shard }} of ${{ strategy.job-total }}
         run: yarn test --shard=${{ matrix.shard }}/$SHARD_TOTAL
 
   # The job name is the required status check in branch protection. Do not rename it.
@@ -215,7 +281,7 @@ jobs:
   # had when it was one job — what a reader of the pull request, `yarn ship` (`HOUSE_CHECKS`) and
   # the branch-protection rule see does not depend on how the work is cut. `always()` so a red
   # shard makes this red rather than skipped: a skipped check reads as passed. Green without
-  # running anything only when `tested-tree` found this tree passed.
+  # running anything only when `tested-tree` found this tree passed, here or on the road for screens.
   docs-check:
     needs: [tested-tree, checks, unit]
     if: always()
@@ -223,8 +289,8 @@ jobs:
     steps:
       - name: The static checks and every test shard passed, or this tree already had
         run: |
-          echo "tested before: ${{ needs.tested-tree.outputs.tested }}; checks: ${{ needs.checks.result }}; unit shards: ${{ needs.unit.result }}"
-          test "${{ needs.tested-tree.outputs.tested }}" = "true" || { test "${{ needs.checks.result }}" = "success" && test "${{ needs.unit.result }}" = "success"; }
+          echo "tested before: ${{ needs.tested-tree.outputs.tested }}; checked before: ${{ needs.tested-tree.outputs.checked }}; checks: ${{ needs.checks.result }}; unit shards: ${{ needs.unit.result }}"
+          test "${{ needs.tested-tree.outputs.tested }}" = "true" || test "${{ needs.tested-tree.outputs.checked }}" = "true" || { test "${{ needs.checks.result }}" = "success" && test "${{ needs.unit.result }}" = "success"; }
 
   # Separate job because it needs a real PostgreSQL and a browser, which `checks` must
   # not require — that one gates every commit and has to run on a bare machine.
@@ -245,7 +311,7 @@ jobs:
   e2e-shard:
     name: e2e ${{ matrix.shard }}/14
     needs: tested-tree
-    if: ${{ !cancelled() && needs.tested-tree.outputs.tested != 'true' }}
+    if: ${{ !cancelled() && needs.tested-tree.outputs.tested != 'true' && needs.tested-tree.outputs.later != 'true' }}
     runs-on: ubuntu-latest
     # About nine minutes a shard, two of them setup and build. The ceiling turns a hang — V2.13's Turnstile spec
     # waited out 90-second timeouts for an hour per shard — into a red check within half an hour.
@@ -353,7 +419,8 @@ jobs:
   # The shards' verdict as one check named `e2e`, as it was before sharding — what a reader of
   # the pull request, `yarn ship` and any branch-protection rule see does not depend on the
   # number of shards. `always()` so a red shard makes this red rather than skipped: a skipped
-  # check reads as passed. Green without shards only when `tested-tree` found this tree passed.
+  # check reads as passed. Green without shards only when `tested-tree` found this tree passed, or
+  # leaves them for `main`, after the screens are published (§NNN).
   e2e:
     needs: [tested-tree, e2e-shard]
     if: always()
@@ -361,23 +428,24 @@ jobs:
     steps:
       - name: Every shard passed, or this tree already had
         run: |
-          echo "tested before: ${{ needs.tested-tree.outputs.tested }}; shards: ${{ needs.e2e-shard.result }}"
-          test "${{ needs.tested-tree.outputs.tested }}" = "true" || test "${{ needs.e2e-shard.result }}" = "success"
+          echo "tested before: ${{ needs.tested-tree.outputs.tested }}; after publishing: ${{ needs.tested-tree.outputs.later }}; shards: ${{ needs.e2e-shard.result }}"
+          test "${{ needs.tested-tree.outputs.tested }}" = "true" || test "${{ needs.tested-tree.outputs.later }}" = "true" || test "${{ needs.e2e-shard.result }}" = "success"
 
   # The record `tested-tree` reads (§504): a one-line artifact named after the tree, uploaded only
   # when `yarn check` (the static half and the four `unit` shards, as `docs-check` reports them),
   # the build and every e2e shard — both projects, and the concurrency suite on shard 1 — passed on it. A failed upload is not a failed run: the next run of the same tree
-  # simply tests it again.
+  # simply tests it again. On the road for screens the record has another name, `screens-tree`: it never says that the browser
+  # tests passed, which `main`'s run does after them (§NNN).
   record-tested-tree:
     needs: [tested-tree, docs-check, e2e-shard]
-    if: ${{ always() && needs.tested-tree.outputs.tree != '' && needs.docs-check.result == 'success' && needs.e2e-shard.result == 'success' }}
+    if: ${{ always() && needs.tested-tree.outputs.tree != '' && needs.docs-check.result == 'success' && (needs.e2e-shard.result == 'success' || (needs.tested-tree.outputs.later == 'true' && needs.tested-tree.outputs.checked != 'true')) }}
     runs-on: ubuntu-latest
     steps:
       - run: echo "tree ${{ needs.tested-tree.outputs.tree }} passed in run ${{ github.run_id }} (${{ github.event_name }} ${{ github.sha }})" > tested-tree.txt
       - uses: actions/upload-artifact@v7
         continue-on-error: true
         with:
-          name: tested-tree-${{ needs.tested-tree.outputs.tree }}
+          name: ${{ needs.e2e-shard.result == 'success' && 'tested-tree' || 'screens-tree' }}-${{ needs.tested-tree.outputs.tree }}
           path: tested-tree.txt
           # The shortest GitHub keeps an artifact; `tested-tree` trusts it 24 hours by `created_at`.
           retention-days: 1

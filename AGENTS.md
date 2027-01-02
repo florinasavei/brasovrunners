@@ -594,7 +594,9 @@ tracked `.githooks`, whose `pre-commit` runs `yarn check` and blocks a failing c
 runs the same `yarn check` — its static half (`yarn check:static`) on one runner and `yarn test`
 on four shards (`--shard=i/4`, the union exactly the suite), the verdict reported as the one check
 `docs-check` — so the two cannot drift as `check` grows (BR-REQ-090-02): what is split is the
-runner, never the command.
+runner, never the command. A change of screens alone (`scripts/screens-only.mjs`: words, colours,
+layout, never registrations, emails, the database or the legal texts) passes the same `yarn check`
+and the build before it merges, and its browser tests run on `main` after it is published (§NNN).
 Hooks need no dependency: husky and lint-staged are deliberately not installed (§1.5
 priority 4 and 6). `--no-verify` exists for emergencies and does not bypass CI. The one
 documented exception is the landing commit of a batch (`docs/DISPATCHER.md` § Land a batch):

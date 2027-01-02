@@ -612,13 +612,31 @@ carries a newer baseline than `qa`'s) ships as it is.
    pushed to the branch, then runs `yarn ship`: the pull request's checks on the landed tree, the
    merge into `qa`, `qa`'s run, the `qa → main` release PR (merged when GitHub's required checks and the house's four
    are green; a Vercel status is never waited on, §703), the production migration approved,
-   and production's `/api/health` reporting the new baseline. About half an hour (23 to 43 minutes,
-   fifteen releases of December 2026).
+   and production's `/api/health` reporting the new baseline. About a quarter of an hour (eighteen
+   minutes on 2 January 2027, before §NNN took two off), and about ten minutes for a change of
+   screens alone (below).
 3. It ends with a comment on the pull request: "Released BR-V2.NN…" or "The release stopped",
    followed, when ship itself stopped, by ship's reason. The run's **Summary** page says, in a
    table, each step's outcome and ship's minutes. The comment and the label's removal are made
    with the run's own token, so a stopped release loses its label and the label can be ticked
    again (`DECISIONS.md` §658) — a run started by hand under **Actions** has no label to remove.
+
+### A change of screens alone: about ten minutes
+
+There is nothing to choose. The job `tested-tree` reads the change itself (`scripts/screens-only.mjs`,
+`DECISIONS.md` §NNN): when it only changes words, colours or layout, beside documents and tests, the
+release does not wait for the browser tests. They run on `main` once the change is live, and the
+closing comment links that run. Everything else, the 18 000 other tests and the build, still passes
+before.
+
+- **What keeps the long road:** registrations, emails, the database, the legal texts, who may open a
+  page, what a press calls, a shared piece that runs in the browser (every form is made of them), and
+  any file the script does not know. The job's log names the files that kept it long.
+- **What it costs:** a screen broken in a way only a browser sees stands for some minutes. GitHub
+  emails whoever merged that the run on `main` failed.
+- **After a red run on `main`** every change waits for its browser tests again, until one there is
+  green. Mend it at once; the mend takes the long road and opens the short one. Was it only a flake:
+  open the run → **Re-run failed jobs**.
 
 While ship waits for production — first for the baseline production runs, at the end for the new
 one — its log says what production answers every two minutes, one of three lines:

@@ -377,12 +377,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           OUTCOME: ${{ job.status }}
           TO: ${{ steps.land.outputs.to }}
+          # Set by ship when main's own run is not over, as after a change of screens alone, whose browser tests run there (§NNN).
+          LATER: ${{ steps.ship.outputs.later }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           LABELLED: ${{ github.event_name == 'pull_request' }}
           TIMES: ${{ runner.temp }}/ship-times.jsonl
         run: |
           if [ "$OUTCOME" = "success" ]; then
-            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Released ${TO:-the release}: production reports it. $RUN_URL" || true
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Released ${TO:-the release}: production reports it. $RUN_URL${LATER:+. Its checks on main still run: $LATER}" || true
           else
             # Ship's STOP, when it stopped there: its first line is the times file's last outcome,
             # which says whether production did not answer or answered with another build.
