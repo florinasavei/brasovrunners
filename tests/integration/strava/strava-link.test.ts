@@ -313,15 +313,18 @@ describe("a member's own Strava account (§1172)", () => {
   it("every sport they did stands there, the runs alone ticked at first; what is not a run goes into the calendar by its day and kind, and says when it is there (§NNN)", async () => {
     await approve();
     await linkOf(ana, 5);
-    const gym = { ...TURN, id: 3, id_str: "3", name: "Picioare", sport_type: "WeightTraining", distance: 0, moving_time: 2400, device_name: null };
+    // Days before today, whatever today is: the calendar is read as far back as the record goes, no further.
+    const [lately, earlier] = [3, 12].map((days) => dayKey(new Date(now.getTime() - days * 24 * HOUR), "Europe/Bucharest"));
+    const turn = { ...TURN, start_date_local: `${lately}T07:10:00Z` };
+    const gym = { ...turn, id: 3, id_str: "3", name: "Picioare", sport_type: "WeightTraining", distance: 0, moving_time: 2400, device_name: null };
     strava.runs = [
-      TURN,
-      { ...TURN, id: 2, id_str: "2", name: "Pe deal", sport_type: "TrailRun" },
+      turn,
+      { ...turn, id: 2, id_str: "2", name: "Pe deal", sport_type: "TrailRun" },
       gym,
-      { ...TURN, id: 4, id_str: "4", name: "Întinderi", sport_type: "Yoga", distance: 0, moving_time: 1800, device_name: null },
-      { ...TURN, id: 5, id_str: "5", name: "La Râșnov", sport_type: "Ride", distance: 30_000, moving_time: 5400, device_name: null },
+      { ...turn, id: 4, id_str: "4", name: "Întinderi", sport_type: "Yoga", distance: 0, moving_time: 1800, device_name: null },
+      { ...turn, id: 5, id_str: "5", name: "La Râșnov", sport_type: "Ride", distance: 30_000, moving_time: 5400, device_name: null },
       // The card keeps five of a sport; the sixth costs the others nothing.
-      ...[6, 7, 8, 9, 10].map((id) => ({ ...gym, id, id_str: String(id), name: `Sala ${id}`, start_date_local: "2026-12-20T07:10:00Z" })),
+      ...[6, 7, 8, 9, 10].map((id) => ({ ...gym, id, id_str: String(id), name: `Sala ${id}`, start_date_local: `${earlier}T07:10:00Z` })),
     ];
     const read = await page();
     expect(asked).toEqual(["/api/v3/athlete/activities"]);
@@ -333,13 +336,13 @@ describe("a member's own Strava account (§1172)", () => {
     expect(rows[2]).toMatch(/Picioare<[\s\S]*>Sală, forță · 40 min</);
     expect(rows[4]).toMatch(/La Râșnov<[\s\S]*>Bicicletă · 30 km · 1 h 30 min</);
     const put = (row: string) => row.match(/<a(?=[^>]*data-testid="strava-(?:put|there)")[^>]*href="([^"]+)"/)?.[1].replaceAll("&amp;", "&") ?? null;
-    expect(rows.slice(0, 5).map(put)).toEqual([null, null, ...["gym", "yoga", "ride"].map((sport) => `/ro/zona-membri/antrenamente/al-meu?day=2026-12-29&sport=${sport}`)]);
+    expect(rows.slice(0, 5).map(put)).toEqual([null, null, ...["gym", "yoga", "ride"].map((sport) => `/ro/zona-membri/antrenamente/al-meu?day=${lately}&sport=${sport}`)]);
 
     // Once it is there, the way is to its day.
-    await db.insert(memberWorkouts).values({ staffUserId: ana, day: "2026-12-29", kind: "strength", outcome: "done" });
+    await db.insert(memberWorkouts).values({ staffUserId: ana, day: lately, kind: "strength", outcome: "done" });
     const after = (await page()).split('data-testid="strava-run"').slice(1);
     expect(after[2]).toMatch(/data-testid="strava-there"[\s\S]*E în calendar/);
-    expect(put(after[2])).toContain("day=2026-12-29");
+    expect(put(after[2])).toContain(`day=${lately}`);
     expect(after[3]).toContain('data-testid="strava-put"');
     // Nothing of Strava's is in it, nor in any sum.
     expect(await db.select().from(memberWorkouts)).toMatchObject([{ title: null, metres: null, seconds: null, note: null, stravaLink: null }]);
