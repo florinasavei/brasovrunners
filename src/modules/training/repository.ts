@@ -159,6 +159,59 @@ export async function listGroup<T extends Record<string, unknown>>(db: Db<T>, pl
   return people.map((person) => ({ ...person, logs: new Map(rows.filter(({ log }) => log.staffUserId === person.id).map(({ log }) => [log.workoutId, log])) }));
 }
 
+export type CoachedPlan = Pick<TrainingPlan, "id" | "titleRo" | "titleEn" | "startsOn" | "weeks"> & { workouts: TrainingWorkout[]; logs: Map<string, TrainingLog> };
+export type Coached = { id: string; name: string; plans: CoachedPlan[] };
+
+/**
+ * «Pe cine antrenezi» (§1194): everybody in a plan this coach leads **now**, by name, with what those plans hold from `from` to `to` and what
+ * they wrote of it. A plan over before `from` is left out; one still to start is there, with no workout on these days. The coach is part of
+ * the query, so no caller can ask for somebody else's people; whoever left a plan is in no row (§1162).
+ */
+export async function listCoached<T extends Record<string, unknown>>(db: Db<T>, coachId: string, { from, to }: { from: string; to: string }): Promise<Coached[]> {
+  const rows = await db
+    .select({
+      id: staffUsers.id,
+      name: staffUsers.displayName,
+      plan: { id: trainingPlans.id, titleRo: trainingPlans.titleRo, titleEn: trainingPlans.titleEn, startsOn: trainingPlans.startsOn, weeks: trainingPlans.weeks },
+    })
+    .from(trainingEnrolments)
+    .innerJoin(trainingPlans, eq(trainingPlans.id, trainingEnrolments.planId))
+    .innerJoin(staffUsers, eq(staffUsers.id, trainingEnrolments.staffUserId))
+    .where(and(eq(trainingPlans.coachStaffUserId, coachId), isNull(trainingEnrolments.leftAt), sql`${trainingPlans.startsOn} + ${trainingPlans.weeks} * 7 > ${from}::date`))
+    .orderBy(asc(staffUsers.displayName), asc(trainingPlans.startsOn), asc(trainingPlans.titleRo));
+  if (rows.length === 0) return [];
+  const workouts = await db
+    .select({ workout: trainingWorkouts })
+    .from(trainingWorkouts)
+    .innerJoin(trainingPlans, eq(trainingPlans.id, trainingWorkouts.planId))
+    .where(and(inArray(trainingPlans.id, [...new Set(rows.map(({ plan }) => plan.id))]), sql`${trainingPlans.startsOn} + ${trainingWorkouts.day} between ${from}::date and ${to}::date`))
+    .orderBy(asc(trainingWorkouts.day), asc(trainingWorkouts.createdAt));
+  const logs =
+    workouts.length === 0
+      ? []
+      : await db
+          .select()
+          .from(trainingLogs)
+          .where(
+            and(
+              inArray(
+                trainingLogs.workoutId,
+                workouts.map(({ workout }) => workout.id),
+              ),
+              inArray(trainingLogs.staffUserId, [...new Set(rows.map(({ id }) => id))]),
+            ),
+          );
+  const people = new Map<string, Coached>();
+  for (const { id, name, plan } of rows) {
+    const ofPlan = workouts.filter(({ workout }) => workout.planId === plan.id).map(({ workout }) => workout);
+    const theirs = new Map(logs.filter((log) => log.staffUserId === id && ofPlan.some((workout) => workout.id === log.workoutId)).map((log) => [log.workoutId, log]));
+    const person = people.get(id) ?? { id, name, plans: [] };
+    person.plans.push({ ...plan, workouts: ofPlan, logs: theirs });
+    people.set(id, person);
+  }
+  return [...people.values()];
+}
+
 export async function countActiveMembers<T extends Record<string, unknown>>(db: Db<T>, planId: string): Promise<number> {
   const [row] = await db.select({ n: count() }).from(trainingEnrolments).where(and(eq(trainingEnrolments.planId, planId), isNull(trainingEnrolments.leftAt)));
   return row?.n ?? 0;

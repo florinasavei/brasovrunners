@@ -9,6 +9,7 @@ import { canCoach, canOpenMembersZone, type StaffActor } from "@/modules/staff-i
 import { findStaffUserById, lockStaffUserRole } from "@/modules/staff-identity/repository";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
+import { toRepeat } from "./domain/week";
 import { copyFieldsSchema, logFieldsSchema, planFieldsSchema, replyFieldsSchema, workoutFieldsSchema } from "./fields";
 import { countActiveMembers } from "./repository";
 
@@ -148,6 +149,20 @@ export async function copyPlan<T extends Record<string, unknown>>(db: Db<T>, act
     if (workouts.length > 0) await tx.insert(trainingWorkouts).values(workouts.map((workout) => copyOf(workout, { planId: copy.id, day: workout.day }, actor, now)));
     await recordAuditEvent(tx, { actorStaffUserId: actor.id, action: "training.plan.copied", entityType: "training_plan", entityId: copy.id, metadata: { from: plan.id, workouts: workouts.length }, now });
     return copy.id;
+  });
+}
+
+/**
+ * A week's workouts in the next one too (§1194), on the days still free there, for the coach to change where they now are: a plan is mostly the
+ * week before with a little more. Nothing already written is touched, so a second press adds nothing. A workout of its own each: a log stays on the one it was written at.
+ */
+export async function repeatWeek<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, week: number, now: Date): Promise<number> {
+  return db.transaction(async (tx) => {
+    const plan = await lockOwnPlan(tx, actor, planId);
+    if (!Number.isInteger(week) || week < 0 || week + 1 >= plan.weeks) throw new DomainError("VALIDATION_ERROR", "no week after this one", ["week"]);
+    const fresh = toRepeat(await tx.select().from(trainingWorkouts).where(eq(trainingWorkouts.planId, plan.id)), week);
+    if (fresh.length > 0) await tx.insert(trainingWorkouts).values(fresh.map((workout) => copyOf(workout, { planId: plan.id, day: workout.day + 7 }, actor, now)));
+    return fresh.length;
   });
 }
 

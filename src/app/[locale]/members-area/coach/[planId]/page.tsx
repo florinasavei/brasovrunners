@@ -12,11 +12,13 @@ import { getDb } from "@/db/client";
 import { CLUB_TIME_ZONE, formatCalendarDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
-import { addDays } from "@/modules/training/domain/week";
+import { whyAWordNow } from "@/modules/training/domain/attention";
+import { addDays, toRepeat } from "@/modules/training/domain/week";
 import { listShownRaces } from "@/modules/member-races/repository";
 import { goalWords } from "@/modules/member-races/words";
 import { askedPlanView, askedPlanWeek, type PlanAt, planHref } from "@/modules/training/plan-views";
 import { coachOf, findPlan, listGroup, listWorkoutsOfPlan } from "@/modules/training/repository";
+import CoachedOne from "@/modules/training/ui/CoachedOne";
 import DayField from "@/modules/training/ui/DayField";
 import GroupWeek from "@/modules/training/ui/GroupWeek";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
@@ -24,8 +26,10 @@ import PlanAudience from "@/modules/training/ui/PlanAudience";
 import PlanCalendar from "@/modules/training/ui/PlanCalendar";
 import PlanForm from "@/modules/training/ui/PlanForm";
 import PlanHead from "@/modules/training/ui/PlanHead";
+import PlanSeenBy from "@/modules/training/ui/PlanSeenBy";
 import PlanTree from "@/modules/training/ui/PlanTree";
 import { weekTotalWords } from "@/modules/training/ui/PlanWeek";
+import RunnersWord from "@/modules/training/ui/RunnersWord";
 import WeekNav, { dayName } from "@/modules/training/ui/WeekNav";
 import type { WholePlan } from "@/modules/training/ui/whole-plan";
 import WorkoutCard from "@/modules/training/ui/WorkoutCard";
@@ -33,14 +37,13 @@ import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { FOLD_GLYPH_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
 import { isUuid } from "@/shared/ids";
-import GlyphChip from "@/modules/events/ui/GlyphChip";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openCoachZone } from "../../zone";
-import { copyPlanAction, deletePlanAction, deleteWorkoutAction } from "../../training/actions";
+import { copyPlanAction, deletePlanAction, deleteWorkoutAction, repeatWeekAction } from "../../training/actions";
 
-type Props = { params: Promise<{ locale: string; planId: string }>; searchParams?: Promise<{ training?: string | string[]; week?: string | string[]; view?: string | string[] }> };
+type Props = { params: Promise<{ locale: string; planId: string }>; searchParams?: Promise<{ training?: string | string[]; week?: string | string[]; view?: string | string[]; who?: string | string[] }> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
 export const dynamic = "force-dynamic";
@@ -50,7 +53,8 @@ const SECTION_SX = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
 
 /**
  * One of the coach's own plans (§1162): the whole of it on a calendar up to its race, under it the chosen week's seven days to fill and the
- * group on that week; or as a tree of weeks (§1190); then the plan's own boxes in folds. Another coach's is the same plan to read, and to copy
+ * group on that week; or as a tree of weeks (§1190); then the plan's own boxes in folds. Chosen by name (`?who=`), or the only one in it, a person
+ * is followed through all of it: what they did is on the calendar, what they wrote on each day, with the box to answer in (§1194). Another coach's is the same plan to read, and to copy
  * (§1179): nothing in it can be pressed but the copy, and its group stays its coach's.
  */
 export default async function CoachPlanPage({ params, searchParams }: Props) {
@@ -80,13 +84,15 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   const query = (await searchParams) ?? {};
   const week = askedPlanWeek(query.week, plan, today);
   const view = askedPlanView(query.view);
-  const href = (at: PlanAt) => planHref("/members-area/coach/[planId]", plan.id, at, locale);
+  // Somebody in the plan now, or nobody: `group` is read for its coach alone. One person's plan is that person's without being asked.
+  const followed = group.length === 1 ? group[0] : (group.find(({ id }) => id === query.who) ?? null);
+  const who = group.length > 1 ? followed?.id : undefined;
+  const href = (at: PlanAt) => planHref("/members-area/coach/[planId]", plan.id, { who, ...at }, locale);
   const dayHref = (day: number) => href({ week: Math.floor(day / 7), anchor: `day-${day}` });
-  const whole: WholePlan = { startsOn: plan.startsOn, weeks: plan.weeks, workouts, logs: new Map(), followed: false, today, locale, t };
+  const whole: WholePlan = { startsOn: plan.startsOn, weeks: plan.weeks, workouts, logs: followed?.logs ?? new Map(), followed: followed !== null, today, locale, t };
   const addHref = another ? undefined : (day: number) => getPathname({ locale, href: { pathname: "/members-area/coach/workout", query: { plan: plan.id, day: String(day) } } });
   const changeHref = another ? undefined : (workoutId: string) => getPathname({ locale, href: { pathname: "/members-area/coach/workout", query: { id: workoutId } } });
   const title = locale === "en" ? plan.titleEn : plan.titleRo;
-  const shown = plan.publishedAt !== null;
   const description = locale === "en" ? plan.descriptionEn : plan.descriptionRo;
   const hidden = (
     <>
@@ -104,7 +110,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
         <Typography variant="h2" sx={{ fontSize: "1.375rem", overflowWrap: "anywhere" }}>
           {title}
         </Typography>
-        {another && <GlyphChip glyph={shown ? "done" : "planned"} color={shown ? "success" : "default"} label={t(shown ? "audience.chipMembers" : "audience.chipLink")} />}
+        {another && <PlanSeenBy published={plan.publishedAt !== null} t={t} />}
       </Box>
       {!another && <PlanAudience plan={plan} today={today} locale={locale} t={t} />}
       {another && (
@@ -119,6 +125,16 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
           )}
         </Box>
       )}
+      {group.length > 0 && (
+        <CoachedOne
+          group={group}
+          followed={followed}
+          why={followed && whyAWordNow(workouts.filter(({ kind }) => kind !== "rest").map((workout) => ({ day: addDays(plan.startsOn, workout.day ?? 0), log: followed.logs.get(workout.id) })), today)}
+          race={followed ? races.get(followed.id) : undefined}
+          hrefOf={(one) => href({ week, view, who: one })}
+          t={t}
+        />
+      )}
       <PlanHead {...whole} view={view} viewHref={(one) => href({ week, view: one })} hrefOf={dayHref} />
       {view === "weeks" ? (
         <Box sx={SECTION_SX}>
@@ -132,6 +148,16 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
             <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
               {weekTotalWords(workouts.filter((workout) => Math.floor((workout.day ?? -7) / 7) === week), whole.logs, locale, t)}
             </Typography>
+            {!another && week + 1 < plan.weeks && toRepeat(workouts, week).length > 0 && (
+              <Box component="form" action={repeatWeekAction} sx={{ display: "flex", mb: 1.5 }} data-testid="repeat-week">
+                {hidden}
+                <input type="hidden" name="week" value={week} />
+                {who && <input type="hidden" name="who" value={who} />}
+                <SubmitButton label={t("repeatWeek", { week: week + 2 })} pendingLabel={t("saving")} variant="outlined" size="medium">
+                  <ContentCopyIcon />
+                </SubmitButton>
+              </Box>
+            )}
           </Box>
           <Box sx={{ ...SECTION_SX, display: "grid", gap: 1.5 }}>
             {Array.from({ length: 7 }, (_, index) => week * 7 + index).map((day) => {
@@ -153,7 +179,10 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
                     {workouts
                       .filter((workout) => workout.day === day)
                       .map((workout) => (
-                        <WorkoutCard key={workout.id} workout={workout} locale={locale} t={t}>
+                        <WorkoutCard key={workout.id} workout={workout} outcome={followed?.logs.get(workout.id)?.outcome} locale={locale} t={t}>
+                          {followed && workout.kind !== "rest" && (
+                            <RunnersWord log={followed.logs.get(workout.id)} past={addDays(plan.startsOn, day) < today} name={followed.name} readerId={account.id} back={{ planId: plan.id, week: String(week), who: followed.id }} locale={locale} t={t} />
+                          )}
                           {!another && (
                             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
                               <ButtonLink href={{ pathname: "/members-area/coach/workout", query: { id: workout.id } }} size="small" variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
@@ -177,18 +206,20 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
               );
             })}
           </Box>
-          <Box component="section" id="group" aria-labelledby="group-title" sx={{ ...SECTION_SX, scrollMarginTop: 16 }}>
-            <Typography id="group-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
-              {t("group.title", { count: plan.members })}
-            </Typography>
-            {leads ? (
-              <GroupWeek planId={plan.id} readerId={account.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} races={races} today={today} locale={locale} t={t} />
-            ) : (
-              <Typography variant="body2" data-testid={another ? "training-not-yours" : "training-no-coach"}>
-                {another ? t("group.notYours", { coach: another.name }) : t("group.noCoach")}
+          {!followed && (
+            <Box component="section" id="group" aria-labelledby="group-title" sx={{ ...SECTION_SX, scrollMarginTop: 16 }}>
+              <Typography id="group-title" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
+                {t("group.title", { count: plan.members })}
               </Typography>
-            )}
-          </Box>
+              {leads ? (
+                <GroupWeek planId={plan.id} readerId={account.id} startsOn={plan.startsOn} week={week} workouts={workouts} group={group} races={races} today={today} whoHref={(one) => href({ week, who: one })} locale={locale} t={t} />
+              ) : (
+                <Typography variant="body2" data-testid={another ? "training-not-yours" : "training-no-coach"}>
+                  {another ? t("group.notYours", { coach: another.name }) : t("group.noCoach")}
+                </Typography>
+              )}
+            </Box>
+          )}
         </>
       )}
       <Box sx={{ ...SECTION_SX, display: "grid", gap: 1 }}>

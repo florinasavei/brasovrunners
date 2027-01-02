@@ -140,6 +140,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.47` | The people a coach trains first, a week copied into the next, a plan's visibility in plain words, and a commit's types read once (§1194) |
 | `BR-V6.46` | «Curse» as one month with folding parts, a race's editions, and the run of its day beside it (§1193) |
 | `BR-V6.45` | «Setări» in the members' zone: Strava and the watch are linked and unlinked there, and each thing of a member's says who sees it, with the choice beside it; «Curse alergate» is narrowed and put in order; every entry of the site's menu has its picture (§1191) · the members' common race calendar (§1192) |
 | `BR-V6.44` | a training plan is seen whole up to its race, on a calendar or as a tree; a workout's card holds its steps, says how it felt and who put it there; the zone opens on «Antrenamente»; an Administrator sees the coach's side by rank; adding a person says through what they sign in (§1190) |

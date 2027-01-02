@@ -17,6 +17,7 @@ import { activePlanIdsOf, coachOf, findPlan, listOwnLogs, listWorkoutsOfPlan } f
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import PlanCalendar from "@/modules/training/ui/PlanCalendar";
 import PlanHead from "@/modules/training/ui/PlanHead";
+import PlanSeenBy from "@/modules/training/ui/PlanSeenBy";
 import PlanTree from "@/modules/training/ui/PlanTree";
 import PlanWeek, { weekTotalWords } from "@/modules/training/ui/PlanWeek";
 import WeekNav from "@/modules/training/ui/WeekNav";
@@ -70,7 +71,6 @@ export default async function PlanPage({ params, searchParams }: Props) {
   const title = locale === "en" ? plan.titleEn : plan.titleRo;
   const coachName = plan.coachName ?? t("coach");
   const description = locale === "en" ? plan.descriptionEn : plan.descriptionRo;
-  const about = [...(plan.coachName ? [t("ledBy", { coach: plan.coachName })] : []), ...(open && byLink ? [t("audience.byLink")] : [])].join(" · ");
   const total = weekTotalWords(workouts.filter((workout) => Math.floor((workout.day ?? -7) / 7) === week), logs, locale, t);
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="training" parts={parts}>
@@ -81,11 +81,14 @@ export default async function PlanPage({ params, searchParams }: Props) {
       <Typography variant="h2" sx={{ fontSize: "1.375rem" }}>
         {title}
       </Typography>
-      {about && (
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          {about}
-        </Typography>
-      )}
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1, rowGap: 0.5, mb: 1, "&:empty": { display: "none" } }}>
+        {plan.coachName && (
+          <Typography variant="body2" color="text.secondary">
+            {t("ledBy", { coach: plan.coachName })}
+          </Typography>
+        )}
+        {open && byLink && <PlanSeenBy published={false} t={t} />}
+      </Box>
       {description && (
         <Typography variant="body1" sx={{ mb: 2, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
           {description}

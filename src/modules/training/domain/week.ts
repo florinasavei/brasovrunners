@@ -35,6 +35,12 @@ export function weekOfPlan(startsOn: string, weeks: number, today: string): numb
   return Math.min(Math.max(Math.floor(daysBetween(startsOn, today) / 7), 0), weeks - 1);
 }
 
+/** What of a week goes in the next one too (§1194): all but its race, on the days with nothing on them there. */
+export function toRepeat<W extends { day: number | null; kind: string }>(workouts: readonly W[], week: number): (W & { day: number })[] {
+  const taken = new Set(workouts.map(({ day }) => day));
+  return workouts.filter((workout): workout is W & { day: number } => workout.day !== null && workout.kind !== "race" && Math.floor(workout.day / 7) === week && !taken.has(workout.day + 7));
+}
+
 export type PlanPhase = "ahead" | "running" | "ended";
 
 export function planPhase(startsOn: string, weeks: number, today: string): PlanPhase {
