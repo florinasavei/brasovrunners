@@ -315,7 +315,7 @@ describe("a member's own Strava account (§1172)", () => {
     expect(rows.map(seen)).toEqual(["Privată", "Doar pentru urmăritorii tăi", "Publică", null]);
     expect(rows.map((row) => row.includes('data-testid="activity-there"'))).toEqual([false, true, false, false]);
     expect(read).toContain("Cele private, pe care le vezi doar tu pe Strava, nu apar aici");
-    // And when Strava was asked (§NNN).
+    // And when Strava was asked (§1199).
     expect(read).toMatch(/Citite de la Strava: [^<]* la \d{2}:\d{2}\. Cele private/);
   });
 
@@ -442,7 +442,7 @@ describe("a member's own Strava account (§1172)", () => {
   };
   const SIGNED = (day: string) => `[${CLUB_SHORT_NAME}-${day.split("-").reverse().join("-")}]`;
 
-  it("a workout's words go under its run there at its runner's press alone, as they were shown, and what they wrote there stays (§NNN)", async () => {
+  it("a workout's words go under its run there at its runner's press alone, as they were shown, and what they wrote there stays (§1199)", async () => {
     await approve();
     const today = dayKey(now, "Europe/Bucharest");
     const wrote = new Date(now.getTime() - HOUR);
@@ -482,7 +482,7 @@ describe("a member's own Strava account (§1172)", () => {
     expect(fold(await page())).toMatchObject({ seen: "Textul îl văd urmăritorii tăi de pe Strava.", boxes: { activity: "7" } });
   });
 
-  it("of a plan's workout its name and the runner's own comment go there, never the coach's words (§NNN)", async () => {
+  it("of a plan's workout its name and the runner's own comment go there, never the coach's words (§1199)", async () => {
     await approve();
     const today = dayKey(now, "Europe/Bucharest");
     const monday = mondayOf(today);
@@ -497,7 +497,7 @@ describe("a member's own Strava account (§1172)", () => {
     expect(fold(await page())).toMatchObject({ words: `${SIGNED(today)} Intervals\nAm dus-o.\nUpdated: ${whenWords(said, "en")} · ${CLUB_NAME}`, seen: "Whoever sees your run on Strava sees the text." });
   });
 
-  it("whoever linked their account before is asked by Strava first; the permission lasts as long as the link, its new keys included (§NNN)", async () => {
+  it("whoever linked their account before is asked by Strava first; the permission lasts as long as the link, its new keys included (§1199)", async () => {
     await approve();
     const today = dayKey(now, "Europe/Bucharest");
     await db.insert(memberWorkouts).values({ staffUserId: ana, day: today, kind: "easy", outcome: "done", note: "Bine." });
@@ -536,7 +536,7 @@ describe("a member's own Strava account (§1172)", () => {
     expect(await links()).toHaveLength(1);
   });
 
-  it("under a notice that does not name it, Strava is not asked for it, and there is no press (§NNN)", async () => {
+  it("under a notice that does not name it, Strava is not asked for it, and there is no press (§1199)", async () => {
     await approve("stravaWriting");
     const today = dayKey(now, "Europe/Bucharest");
     await db.insert(memberWorkouts).values({ staffUserId: ana, day: today, kind: "easy", outcome: "done" });

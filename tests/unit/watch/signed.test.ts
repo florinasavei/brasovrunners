@@ -34,7 +34,7 @@ describe("a workout under the club's sign", () => {
     expect(signed({ ...tempo, title: "6 × 400 m" }, "own", "ro").title).toBe(`${sign} 6 × 400 m · 10 km`);
   });
 
-  it("says when it left on a line of its own, the last, in the same language and by the club's clock (§NNN)", () => {
+  it("says when it left on a line of its own, the last, in the same language and by the club's clock (§1199)", () => {
     const at = new Date("2027-01-02T10:45:00Z");
     const own = signed(tempo, "own", "ro");
     expect(stamped(own, "ro", at)).toEqual({ ...own, note: `${own.note}\nActualizat: sâm., 2 ian. 2027, la 12:45` });

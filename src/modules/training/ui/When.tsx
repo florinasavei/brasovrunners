@@ -8,7 +8,7 @@ import FactLine from "./FactLine";
 export type Written = { createdAt: Date; updatedAt: Date };
 
 /**
- * When a workout, a race or a whole plan last changed (§NNN; the owner, 2027-01-02: «timestamps … to know when something had been updated»); of
+ * When a workout, a race or a whole plan last changed (§1199; the owner, 2027-01-02: «timestamps … to know when something had been updated»); of
  * one nobody changed since, when it was put there.
  */
 export function WhenLine({ of: { createdAt, updatedAt }, locale, t }: { of: Written; locale: string; t: TrainingWords }) {

@@ -12,7 +12,7 @@ export function stravaClient(): StravaClient | null {
 /** Where Strava sends the person back: inside the callback domain its application names. */
 export const stravaCallback = (): string => `${env.APP_BASE_URL}/api/strava/callback`;
 
-/** Somebody's keys, and whether they let the site write there too (§NNN): Strava says it once, when they agree, and never with a new key. */
+/** Somebody's keys, and whether they let the site write there too (§1199): Strava says it once, when they agree, and never with a new key. */
 export type LinkKeys = StravaKeys & { writes: boolean };
 
 export function sealKeys({ access, refresh, expiresAt, writes }: LinkKeys): string {

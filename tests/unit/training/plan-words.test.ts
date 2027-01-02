@@ -41,7 +41,7 @@ describe("§1182 a plan is sent by its link", () => {
   });
 });
 
-describe("§NNN the race a plan leads to", () => {
+describe("§1199 the race a plan leads to", () => {
   const facts = (over: Partial<Parameters<typeof raceFactsOf>[0]> = {}, today = "2027-01-02", locale: "ro" | "en" = "ro") => raceFactsOf({ raceOn: "2027-03-07", metres: 21_100, ...over }, { today, position: "inline", locale, t: words(locale) });
 
   it("says its day, its length and how far off it is; the year where it is another one, and no length where none was written", () => {

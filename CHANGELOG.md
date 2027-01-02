@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.52-2027-01-02
+
+- **Members' zone: when things changed, and a plan's race** — every workout, race and plan says when it was added and when it was last updated, and every comment and answer the hour it was written; what goes to Garmin Connect carries the moment it left, and the Strava card says when it was read. «Scrie și pe Strava» on a workout done puts its name, its runner's comment and when it last changed into the description of their run there, at their press alone; it appears once the privacy notice in force names `{{stravaWriting}}`. A coach chooses the race a plan leads to out of «Curse»: the plan shows it with the days left, and the race links back to the plan. §1199.
 ## BR-V6.51-2027-01-02
 
 - **Members' zone: the calendar explains its signs above the days** — each one drawn as it stands on a day, and only the ones that are on that month; on a laptop a mouse over a sign says it whole. On the Strava card «Alergare pe asfalt» and «Alergare trail» stand apart: a tick box, a heading and the latest five of each. §1198.

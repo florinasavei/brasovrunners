@@ -15,7 +15,7 @@ const { onPlanDay, raceOfPlan, racesOnDays, stateOf, writtenOf } = await import(
 const t = createTranslator({ locale: "ro", messages: ro as never, namespace: "Training" as never }) as unknown as TrainingWords;
 const workout = (id: string, day: number, over: Partial<TrainingWorkout> = {}) => ({ id, planId: "plan", day, kind: "easy", titleRo: "Ușor", titleEn: "Easy", steps: [], plannedMetres: 8000, plannedSeconds: null, ...over }) as TrainingWorkout;
 const race = (raceOn: string, name = "Crosul Exemplu"): DayRace => ({ id: `race-${raceOn}`, name, raceOn, metres: 10_000, goalFinish: false, goalSeconds: null, resultSeconds: null });
-/** The one its coach chose (§NNN), on the last Saturday of the plan. */
+/** The one its coach chose (§1199), on the last Saturday of the plan. */
 const chosen = (over: Partial<RaceAtPlan> = {}): RaceAtPlan => ({ id: "goal", personId: "coach", eventId: null, name: "Semimaratonul Exemplu", raceOn: "2027-01-23", metres: 21_100, cancelled: false, shown: true, href: "/curse#race-goal", mine: true, alone: false, ...over });
 const plan = (over: Partial<WholePlan> = {}): WholePlan => ({ startsOn: "2027-01-04", weeks: 3, workouts: [], logs: new Map(), races: [], followed: false, today: "2027-01-06", locale: "ro", t, ...over });
 
@@ -66,13 +66,13 @@ describe("the race it leads to", () => {
     expect(raceOfPlan(plan())).toBeNull();
   });
 
-  it("is the one its coach chose before any other, on the plan's days or after them (§NNN)", () => {
+  it("is the one its coach chose before any other, on the plan's days or after them (§1199)", () => {
     const others = { workouts: [workout("test", 5, { kind: "race", titleRo: "Test" })], races: [race("2027-01-24")] };
     expect(raceOfPlan(plan({ ...others, race: chosen() }))).toEqual({ day: 19, name: "Semimaratonul Exemplu", metres: 21_100 });
     expect(raceOfPlan(plan({ ...others, race: chosen({ raceOn: "2027-02-14", metres: null }) }))).toEqual({ day: 41, name: "Semimaratonul Exemplu", metres: 0 });
   });
 
-  it("chosen, it stands on its day once: not beside the reader's own line of it, nor beside the coach's race workout of that day, and not once it is off (§NNN)", () => {
+  it("chosen, it stands on its day once: not beside the reader's own line of it, nor beside the coach's race workout of that day, and not once it is off (§1199)", () => {
     const days = plan();
     const own = (over: object = {}) => ({ ...race("2027-01-23", "semimaratonul  exemplu"), eventId: null, ...over });
     expect(racesOnDays([], null, days)).toEqual([]);
@@ -85,7 +85,7 @@ describe("the race it leads to", () => {
   });
 });
 
-describe("when it last changed (§NNN)", () => {
+describe("when it last changed (§1199)", () => {
   it("is the last of its own change and its workouts', and it was put there when the plan was", () => {
     const at = (hour: number) => new Date(Date.UTC(2027, 0, 2, hour));
     const written = (from: number, to: number) => ({ createdAt: at(from), updatedAt: at(to) });

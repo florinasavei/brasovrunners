@@ -4,7 +4,7 @@ import { type ShownRace, sameRace } from "@/modules/member-races/domain/races";
 import type { PlanToRace } from "../plan-race";
 import type { TrainingWords } from "../workout-words";
 
-/** From a race to the plans that lead to it (§NNN); `of` is the race as each who goes wrote it. Nothing where no plan does. */
+/** From a race to the plans that lead to it (§1199); `of` is the race as each who goes wrote it. Nothing where no plan does. */
 export default function PlansTo({ plans, of, t }: { plans: readonly PlanToRace[]; of: readonly Pick<ShownRace, "eventId" | "raceOn" | "name">[]; t: TrainingWords }) {
   return plans
     .filter(({ race }) => of.some((one) => sameRace(one, race)))

@@ -29,7 +29,7 @@ describe("the members' races (§1162)", () => {
 
   const wanted = (id: string, personId: string, over: Partial<RaceToChoose> = {}): RaceToChoose => ({ id, personId, eventId: null, name: "Cursa Brașov", raceOn: "2027-04-11", metres: 21_100, cancelled: false, ...over });
 
-  it("two people's lines are one race by the club's event, or by the day and the name (§NNN)", () => {
+  it("two people's lines are one race by the club's event, or by the day and the name (§1199)", () => {
     const ana = wanted("1", "ana");
     expect(sameRace(ana, wanted("2", "dan", { name: "cursa brasov!" }))).toBe(true);
     expect(sameRace(ana, wanted("2", "dan", { raceOn: "2027-04-12" }))).toBe(false);
@@ -37,7 +37,7 @@ describe("the members' races (§1162)", () => {
     expect(sameRace(wanted("1", "ana", { eventId: "event" }), wanted("2", "dan", { eventId: "event", name: "The Cross" }))).toBe(true);
   });
 
-  it("a plan may lead to a race still ahead: the coach's own first, then each of the others' once (§NNN)", () => {
+  it("a plan may lead to a race still ahead: the coach's own first, then each of the others' once (§1199)", () => {
     const own = [wanted("mine", "coach"), wanted("run", "coach", { raceOn: "2026-10-04" }), wanted("off", "coach", { name: "Anulata", cancelled: true })];
     const shown = [
       wanted("mine", "coach"),

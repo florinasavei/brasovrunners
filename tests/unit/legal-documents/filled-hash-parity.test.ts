@@ -68,7 +68,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // the workouts a member puts in alone, once they tick it ({{ownWorkoutsSeen}}).
   // And on purpose (§1196): in section 5's paragraph on a member's own page, the workouts they did, once they tick that ({{profileWorkouts}}), and
   // a picture of their own beside their name ({{memberPicture}}).
-  // And on purpose (§NNN): in section 5, what a member puts under a run of theirs on Strava by their own press ({{stravaWriting}}).
+  // And on purpose (§1199): in section 5, what a member puts under a run of theirs on Strava by their own press ({{stravaWriting}}).
   PRIVACY_NOTICE: {
     ro: "d4a7a01c6a8a9e7bd424d627a1f3a3a0bb1e64b2904cfffcf681e18c1e60a96a",
     en: "7705b84f0e9475c838357b6ccb2bec0c510c1ba2cc3279fed20f2b97e15339d0",

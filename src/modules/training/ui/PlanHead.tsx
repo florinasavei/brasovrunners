@@ -14,8 +14,8 @@ import { raceOfPlan, type WholePlan } from "./whole-plan";
 const VIEW_GLYPH: Record<PlanView, GlyphName> = { calendar: "view:month", weeks: "view:tree" };
 
 /**
- * What a whole plan comes to, when it last changed (§NNN), the race it leads to with how far off it is, and the two ways to look at it (§1190). The
- * race its coach chose (§NNN) leads to where it stands at «Curse»; one found on the plan's days, to its day.
+ * What a whole plan comes to, when it last changed (§1199), the race it leads to with how far off it is, and the two ways to look at it (§1190). The
+ * race its coach chose (§1199) leads to where it stands at «Curse»; one found on the plan's days, to its day.
  */
 export default function PlanHead({ written, view, viewHref, hrefOf, ...plan }: WholePlan & { written: Written; view: PlanView; viewHref: (view: PlanView) => string; hrefOf: (day: number) => string }) {
   const { startsOn, weeks, workouts, logs, race: chosen, today, locale, t } = plan;

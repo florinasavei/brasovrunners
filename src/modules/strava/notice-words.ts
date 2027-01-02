@@ -13,7 +13,7 @@ export function stravaSportsClause(locale: string): string {
   return locale === "en" ? `“${en.Training.strava.show}”` : `„${ro.Training.strava.show}”`;
 }
 
-/** …and its `{{stravaWriting}}` (§NNN): the press on a workout done. */
+/** …and its `{{stravaWriting}}` (§1199): the press on a workout done. */
 export function stravaWritingClause(locale: string): string {
   return locale === "en" ? `“${en.Training.strava.write.title}”` : `„${ro.Training.strava.write.title}”`;
 }

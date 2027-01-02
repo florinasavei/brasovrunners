@@ -162,7 +162,7 @@ const planFields = (form: FormData) => ({
   descriptionEn: text(form, "descriptionEn"),
   startsOn: text(form, "startsOn"),
   weeks: text(form, "weeks"),
-  // Without the box the plan keeps the race it has (§NNN).
+  // Without the box the plan keeps the race it has (§1199).
   ...(form.has("raceId") ? { raceId: text(form, "raceId") } : {}),
 });
 

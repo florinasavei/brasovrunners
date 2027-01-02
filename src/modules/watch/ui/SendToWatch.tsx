@@ -15,7 +15,7 @@ import { WATCH_DAYS } from "../domain/differences";
 /** The person's own calendar on the maker's site; it asks them to sign in there if they are not. */
 export const CALENDAR_THERE = "https://connect.garmin.com/app/calendar";
 
-/** Which of their coming runs the watch's calendar has, by `source`, and since when (§NNN), which they unticked, and the two presses: one sends one now, one chooses. */
+/** Which of their coming runs the watch's calendar has, by `source`, and since when (§1199), which they unticked, and the two presses: one sends one now, one chooses. */
 export type Sending = { there: ReadonlyMap<string, Date>; onTheWay: ReadonlySet<string>; off: ReadonlySet<string>; leaving: ReadonlySet<string>; send: Press; choose: Press };
 
 /** The tick that says whether one of their runs goes to the watch's calendar (§1188), the same on its day and in the watch's own card. */

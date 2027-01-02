@@ -8,7 +8,7 @@ import { z } from "zod";
  *   lives six hours and a refresh key. A new refresh key kills the old one at once.
  * - They may untick what we asked for, so the scope that came back is read (`allowsRuns`).
  * - `activity:read` is what they let their followers see, never one they keep to themselves.
- * - `activity:write` changes what they let us see (§NNN): a description here, at its person's press, and nothing else.
+ * - `activity:write` changes what they let us see (§1199): a description here, at its person's press, and nothing else.
  * - `/oauth/revoke`, with the application's own pair as Basic, ends the link; it answers 200 for a key it does not know too.
  *
  * Its agreement lets an activity be shown to that athlete and kept nowhere. So nothing here is stored or cached, and of all that Strava
@@ -158,7 +158,7 @@ export function createStravaClient({ clientId, clientSecret, fetchImpl = fetch }
           seenBy: done.visibility ?? null,
         }));
     },
-    /** What its person wrote under one of theirs (§NNN); "" for nothing. */
+    /** What its person wrote under one of theirs (§1199); "" for nothing. */
     description: async (access: string, id: string): Promise<string> => (await read(await withKey(access, `/activities/${id}`), described)).description ?? "",
     async describe(access: string, id: string, description: string): Promise<void> {
       await withKey(access, `/activities/${id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ description }) });

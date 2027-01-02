@@ -31,7 +31,7 @@ type Words = { t: RaceWords; tTraining: TrainingWords; tProfile: ProfileWords };
 
 /**
  * One of their own races as a line (§1193): ahead, how far off it is and the time wanted under a flag; run, its time. Open, all that was written of
- * it, `before` — the last year they were at it —, the `plans` that lead to it and when it last changed (§NNN), who sees it (§1188) and the way to change it. `ofYear`: its year stands over the list.
+ * it, `before` — the last year they were at it —, the `plans` that lead to it and when it last changed (§1199), who sees it (§1188) and the way to change it. `ofYear`: its year stands over the list.
  */
 export default function OwnRaceRow({ race, today, before, plans, ofYear = false, readers, locale, t, tTraining, tProfile }: { race: OwnRace & RaceResult & Written; today: string; before: string | null; plans: readonly PlanToRace[]; ofYear?: boolean; readers: Readers; locale: Locale } & Words) {
   const ahead = race.raceOn >= today;

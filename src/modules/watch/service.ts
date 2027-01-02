@@ -289,7 +289,7 @@ async function lapse<T extends Record<string, unknown>>(db: Db<T>, linkId: strin
 export type ComingRun = { source: string; day: string; title: string };
 
 /**
- * The coming workouts by their `source`: `there`, the ones the watch's calendar has as they are now, `sentAt` when each went (§NNN); `onTheWay`, the ones still to go;
+ * The coming workouts by their `source`: `there`, the ones the watch's calendar has as they are now, `sentAt` when each went (§1199); `onTheWay`, the ones still to go;
  * `off`, the ones their person unticked, and of those `leaving`, still over there until the maker answers. `ahead`: what there is to choose
  * from in the days the watch is told of, the soonest first.
  */

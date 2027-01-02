@@ -2,7 +2,7 @@ import { type TrainingWords, whenWords } from "@/modules/training/workout-words"
 import { workoutSign } from "@/modules/watch/domain/sign";
 import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 
-/** What of a workout stands in the description of its run on Strava (§NNN): `at` is when it, or what its runner wrote of it, last changed. */
+/** What of a workout stands in the description of its run on Strava (§1199): `at` is when it, or what its runner wrote of it, last changed. */
 export type ToldThere = { day: string; title: string; note: string | null; at: Date };
 
 /** Long enough for a title, a comment and the words around them (`WORKOUT_TITLE_MAX`, `LOG_NOTE_MAX`). */

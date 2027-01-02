@@ -27,7 +27,7 @@ describe("Strava, asked for one athlete's own activities (§1172)", () => {
     expect(url.href).not.toContain("a-secret");
   });
 
-  it("asks to write there too only when it is told to (§NNN)", () => {
+  it("asks to write there too only when it is told to (§1199)", () => {
     const scope = (writing: boolean) => new URL(clientAnswering().strava.authorizeUrl({ state: "sealed", callback: "https://example.test/api/strava/callback", writing })).searchParams.get("scope");
     expect([false, true].map(scope)).toEqual(["activity:read", "activity:read,activity:write"]);
   });
@@ -106,7 +106,7 @@ describe("Strava, asked for one athlete's own activities (§1172)", () => {
     expect(all.filter(isRun).map(({ sport }) => sport)).toEqual(["run", "run", "trail"]);
   });
 
-  it("reads what stands under one activity and puts the whole of it back, and nothing else of it (§NNN)", async () => {
+  it("reads what stands under one activity and puts the whole of it back, and nothing else of it (§1199)", async () => {
     const { strava, asked } = clientAnswering({ body: { id: 2, description: "Frig.", map: { polyline: "secret-route" } } }, { body: { id: 2, description: null } }, { body: { id: 2 } }, { status: 404 }, { status: 401 });
     expect(await strava.description("access-1", "2")).toBe("Frig.");
     expect(await strava.description("access-1", "2")).toBe("");

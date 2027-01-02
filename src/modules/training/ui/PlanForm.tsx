@@ -17,7 +17,7 @@ import DayField from "./DayField";
 import EnglishFold from "./EnglishFold";
 
 /**
- * A plan's own boxes (§1162): its name, who it is for, from when, how many weeks, and the race it leads to (§NNN). English left empty is translated at the
+ * A plan's own boxes (§1162): its name, who it is for, from when, how many weeks, and the race it leads to (§1199). English left empty is translated at the
  * save. `races` is what there is to choose from, null while the privacy notice in force describes no races; `race` the one chosen already, where this
  * coach may read it.
  */

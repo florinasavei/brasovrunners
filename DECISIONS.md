@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.51-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.52-2027-01-02 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.51-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.52-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34553,3 +34553,30 @@ Baseline `BR-V6.50-2027-01-02`.
 **Refused:** one choice out of the two in place of two boxes, which would never show both at once as §1195 asked; words in the days themselves, for which a phone has no room, and «km» after every figure, which would not fit a 360-pixel phone beside «12,4».
 
 Baseline `BR-V6.51-2027-01-02`.
+
+## 1199. Each workout, race and plan of the members' zone says when it was put there and when it last changed; a workout's words go under its run on Strava at its runner's press; and a training plan leads to a race chosen out of «Curse»
+
+**The owner (2 January 2027):** «I also need timestamps and comments on Strava, Garmin and on our platform to know when something had been updated»; and then: «Și vreau să pot lega planul de antrenament de o anumită cursă». Asked about the database before anything was written («o coloană nouă la planuri, doar adăugată, nimic șters»), they said yes.
+
+**When something changed.**
+
+- **On the site.** A workout of a plan, one of their own, a race at «Curse» and a whole plan say «Adăugat: sâm., 2 ian. 2027, la 12:45» and, once changed, «Actualizat: …» in its place. A plan counts its workouts in: one put in, changed or taken out is a change of the plan. Under a comment and under the coach's answer stands the hour each was written at. Every table of the zone kept these moments already; they are only said now.
+- **Garmin.** A workout that goes to the watch's calendar has, as the last line of its note, the moment it left: whatever is changed here is taken back and sent again by itself (§1175), so that moment is when what stands there last changed. On the workout's own card here stands «Trimis: …», and under a run that came from the watch «Venit de la ceas: …». The comparison that decides what is sent again does not read the moment, or every workout would go every quarter of an hour; it counts what the note says more (`STAMPS`), so the coming fortnight's workouts go once more with this release, and get the line.
+- **Strava.** The card says when Strava was read; the hour of an activity is not shown, for the notice in force does not list it among what is read. On a workout done whose run Strava has stands «Scrie și pe Strava»: the words as they would stand there — the workout's sign and name (§1178), the runner's own comment, «Actualizat: sâm., 2 ian. 2027, la 14:06» with the club's name —, who sees them there, and the press. They go into the description of the run.
+
+**What goes under a run on Strava, and how.**
+
+- **Nothing by itself.** What stands on Strava may be read by anybody, and the comment may be about somebody's health, so each time it is their press, on the very words they were shown; the words the press carries are those, not a later state of the workout. The coach's words and answer never go.
+- **What they wrote there stays.** The description is read, our words take the place of those put there before — found by the sign on their first line and the club's name at the end of their last — or are added after the rest, and the whole goes back. Nothing read is kept, and the site does not remember that it wrote. Words whose last line was changed over there are their owner's now: ours are added beside them, never over them.
+- **Another permission.** Strava asks for `activity:write` apart from `activity:read`. It is asked for only while the privacy notice in force names `{{stravaWriting}}` (BR-REQ-053-01), beside `{{stravaLink}}`; whoever linked their account before sees «Dă voie în Strava» in the press's place, once. Strava says what was ticked when somebody agrees and never again with a new key, so the answer is sealed beside the keys and goes over to each new pair (`LinkKeys.writes`); there is no new column. Their key opens their own activities and no others, which is all the check there is on which run it is.
+- **Strava's side.** Its agreement lets an application offer «to upload activities or information to the Strava Platform»; its API has no way to write a comment on an activity, so the description is the place.
+
+**Refused, for Strava:** writing it by itself after each save, which would publish what was written for oneself; a box to change the words in before they go, which would make two texts of one comment — it is changed at the workout; a tick «e deja pe Strava», which the site could only keep by storing what it did there.
+
+**A plan's race.** «Cursa pentru care e planul (opțional)» in the plan's form offers the coach's own races still ahead and, apart, the ones the members show in the common calendar, each once. Its day, its length and its name are read from «Curse» every time (`training_plans.race_id`, no copy of anything), so a race moved by a week is moved at the plan. The plan says it over its weeks, with the days left, and in the lists; its day wears it on the calendar, in the week and in the tree, unless the coach has put a race workout there or the reader wrote the same race themselves. From the race, at «Curse», a link leads to the plan. Where a coach chose none, the plan's last race workout stands for it, as before (§1190).
+
+**Who reads it.** What the privacy notice says of a race holds here too (BR-REQ-053-01): one its writer has not ticked «Publică» is read at the plan by them alone, and the page tells them so, «vezi doar tu»; the others see the plan without it. The form says it where the race is chosen. A coach cannot choose somebody else's race that is not shown, nor find out by trying that there is one; one that was shown when it was chosen stays at the plan and is no longer told. Another coach's copy of the plan keeps the race only where that coach may read it, and only when the copy begins before it. A race deleted leaves the plan as it was, with no race.
+
+**Refused:** the race's day and kilometres written again at the plan, which would be wrong after the first change; a race ticked «Publică» by the save of a plan, for the tick is its writer's own word; a line for every change ever made, where the last one is what was asked; the moment beside each workout of a calendar or a list, where it would stand between the reader and the workout.
+
+Baseline `BR-V6.52-2027-01-02`.

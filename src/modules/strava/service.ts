@@ -12,7 +12,7 @@ import { type LinkKeys, openKeys, sealKeys } from "./keys";
 /**
  * A member's Strava account beside their training (§1172): linked by them, read when they open the page, ended by them. Only the
  * keys are kept; an activity goes from Strava to its owner's page and nowhere else — Strava's agreement forbids storing it, adding it
- * up or showing it to anybody else, so «Evidența mea» never counts one. What goes the other way goes by its owner's press alone (§NNN).
+ * up or showing it to anybody else, so «Evidența mea» never counts one. What goes the other way goes by its owner's press alone (§1199).
  */
 type Db<T extends Record<string, unknown>> = Database<T>;
 type Link = Pick<MemberConnection, "id" | "sealedKeys">;
@@ -21,7 +21,7 @@ type Link = Pick<MemberConnection, "id" | "sealedKeys">;
  * `ended`: they took their word back at Strava, and the link here is gone with it. `away`: Strava did not answer. `all`: their runs and, while
  * the privacy notice in force describes them, every other sport (§1195), as Strava orders them.
  */
-export type StravaRuns = { state: "none" } | { state: "runs"; runs: StravaActivity[]; all: StravaActivity[]; /** When they were read (§NNN). */ readAt: Date; /** Whether their person let the site write there. */ writes: boolean } | { state: "ended" } | { state: "away" };
+export type StravaRuns = { state: "none" } | { state: "runs"; runs: StravaActivity[]; all: StravaActivity[]; /** When they were read (§1199). */ readAt: Date; /** Whether their person let the site write there. */ writes: boolean } | { state: "ended" } | { state: "away" };
 
 /** Longer than one answer of Strava's may take (`strava-client.ts`). */
 const RENEWING_MS = 20_000;
@@ -36,7 +36,7 @@ export async function hasStravaLink<T extends Record<string, unknown>>(db: Db<T>
 }
 
 /** Their word given at Strava, changed for keys. Only while the privacy notice in force describes the link (BR-REQ-053-01). */
-export async function linkStrava<T extends Record<string, unknown>>(db: Db<T>, strava: StravaClient, actor: Pick<StaffUser, "id"> & StaffActor, code: string, { noticeDescribes, writes = false, now }: { noticeDescribes: boolean; /** They let the site write there too (§NNN). */ writes?: boolean; now: Date }): Promise<void> {
+export async function linkStrava<T extends Record<string, unknown>>(db: Db<T>, strava: StravaClient, actor: Pick<StaffUser, "id"> & StaffActor, code: string, { noticeDescribes, writes = false, now }: { noticeDescribes: boolean; /** They let the site write there too (§1199). */ writes?: boolean; now: Date }): Promise<void> {
   if (!canOpenMembersZone(actor)) throw new DomainError("FORBIDDEN", "only the members' zone links accounts");
   if (!noticeDescribes) throw new DomainError("FORBIDDEN", "the privacy notice in force does not describe the link with Strava");
   const fresh = { sealedKeys: sealKeys({ ...(await strava.exchange(code)), writes }), renewingUntil: null, connectedAt: now, checkedAt: now };
@@ -130,7 +130,7 @@ export async function readStravaRuns<T extends Record<string, unknown>>(db: Db<T
 }
 
 /**
- * The words they were shown, into the description of a run of theirs on Strava (§NNN): only at their press, and only for whoever let the site write
+ * The words they were shown, into the description of a run of theirs on Strava (§1199): only at their press, and only for whoever let the site write
  * there. What they wrote there stays, so it is read first, and kept nowhere. Their key opens their own activities and no others. False when
  * Strava did not take them; pressed again, they stand there once.
  */

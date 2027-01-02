@@ -422,7 +422,7 @@ describe("the members' races (§1162)", () => {
     expect(drawn).not.toContain("1:55:30");
   });
 
-  it("a race of theirs says when they wrote it and, once changed, when (§NNN)", async () => {
+  it("a race of theirs says when they wrote it and, once changed, when (§1199)", async () => {
     await approve(true);
     const id = await addRace(db, ana, typed(), own);
     const when = async () => /data-testid="own-race"[\s\S]*?data-testid="when-changed"[^>]*>([^<]*)</.exec(await page())?.[1];

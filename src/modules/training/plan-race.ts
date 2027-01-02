@@ -11,7 +11,7 @@ import { mayReadRace, onRaceEvent, raceFacts } from "@/modules/member-races/repo
 import { inPlanNow } from "./repository";
 
 /**
- * The race a plan leads to (§NNN; the owner, 2027-01-02: «vreau să pot lega planul de antrenament de o anumită cursă»): one that somebody wrote at
+ * The race a plan leads to (§1199; the owner, 2027-01-02: «vreau să pot lega planul de antrenament de o anumită cursă»): one that somebody wrote at
  * «Curse», read from there every time, so a day or a length changed there is changed at the plan. It is told to whoever may read it there and to
  * nobody else (`mayReadRace`): of a race not ticked «Publică» the privacy notice says that its writer alone sees it (BR-REQ-053-01).
  */

@@ -5,7 +5,7 @@ import { raceFactsOf } from "../plan-words";
 import type { TrainingWords } from "../workout-words";
 import FactLine from "./FactLine";
 
-/** The race a plan leads to (§NNN) on one line: on the plan's card in a list, and in its week of the plan's tree. */
+/** The race a plan leads to (§1199) on one line: on the plan's card in a list, and in its week of the plan's tree. */
 export default function PlanRaceLine({ race, today, locale, t }: { race: PlanRace | undefined; today: string; locale: Locale; t: TrainingWords }) {
   if (!race) return null;
   return (

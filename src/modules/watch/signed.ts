@@ -27,7 +27,7 @@ export function signed(workout: WatchWorkout, from: "own" | "plan" | "race", loc
 }
 
 /**
- * The same, with the moment it leaves under its words (§NNN; the owner: «timestamps … on Garmin»): one changed here is taken back and sent anew, so it is
+ * The same, with the moment it leaves under its words (§1199; the owner: «timestamps … on Garmin»): one changed here is taken back and sent anew, so it is
  * when what stands there was last changed.
  */
 export function stamped(workout: WatchWorkout, locale: Locale, at: Date): WatchWorkout {

@@ -19,7 +19,7 @@ export type DueWorkout = { source: string; title: string; locale: Locale; open: 
 export type WorkoutThere = { id: string; source: string; day: string; workoutRef: string; scheduleRef: string; fingerprint: string; sentAt: Date };
 export type Differences = { send: DueWorkout[]; takeBack: WorkoutThere[]; forget: WorkoutThere[] };
 
-/** What is added to every workout as it leaves (`stamped`, §NNN) is no part of what it says, so it is counted here: one more, and all that is ahead goes once again. */
+/** What is added to every workout as it leaves (`stamped`, §1199) is no part of what it says, so it is counted here: one more, and all that is ahead goes once again. */
 const STAMPS = 1;
 export const fingerprintOf = (workout: WatchWorkout): string => createHash("sha256").update(`${STAMPS}${JSON.stringify(workout)}`).digest("base64url");
 

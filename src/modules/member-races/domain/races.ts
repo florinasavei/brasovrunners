@@ -39,7 +39,7 @@ export function sameRace(one: Pick<ShownRace, "eventId" | "raceOn" | "name">, ot
 export type RaceToChoose = ShownRace & { metres: number | null; cancelled: boolean };
 
 /**
- * The races a plan may lead to (§NNN): the ones still ahead, whoever writes the plan their own first, then the others' of the common calendar, each
+ * The races a plan may lead to (§1199): the ones still ahead, whoever writes the plan their own first, then the others' of the common calendar, each
  * once. `chosen`, the one it leads to now, stands for itself and not through somebody else's line of the same race.
  */
 export function racesToChoose({ own, shown, today, chosen }: { own: readonly RaceToChoose[]; shown: readonly RaceToChoose[]; today: string; chosen: string | null }): { own: RaceToChoose[]; common: RaceToChoose[] } {

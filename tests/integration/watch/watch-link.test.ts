@@ -374,7 +374,7 @@ describe("a member's own watch (§1175)", () => {
       await own(dan, today, "A lui Dan");
       const inPlan = addDays(today, 3);
       const { planId, workoutId } = await planWith(inPlan);
-      // The way back is the last of its words; the moment it left is on the line under them (§NNN).
+      // The way back is the last of its words; the moment it left is on the line under them (§1199).
       const from = (day: string) => new RegExp(`^https?://[^ ]+/ro/zona-membri/antrenamente\\?day=${day}\nActualizat: [^\n]* la \\d{2}:\\d{2}$`);
 
       expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(1);
@@ -392,7 +392,7 @@ describe("a member's own watch (§1175)", () => {
       expect(origin.slice(origin.indexOf("http"))).toMatch(from(inPlan));
       expect(JSON.stringify(sent)).not.toMatch(/genunchiul/);
 
-      // Nothing differs: nothing is asked. What was sent says when it was, and the clock alone is no difference (§NNN).
+      // Nothing differs: nothing is asked. What was sent says when it was, and the clock alone is no difference (§1199).
       maker.asked.length = 0;
       expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(0);
       expect(maker.asked).toEqual([]);
@@ -466,7 +466,7 @@ describe("a member's own watch (§1175)", () => {
       expect(await press({ view: "week" })).toBe(`/ro/zona-membri/antrenamente?training=watchSent&view=week&day=${day}#training-outcome`);
       expect(maker.titles()).toEqual([`${day} Tâmpa`]);
       expect(await page({ day, training: "watchSent" })).toMatch(/Antrenamentul e în Garmin Connect\.[\s\S]*href="https:\/\/connect\.garmin\.com\/app\/calendar"[\s\S]*Vezi acolo[\s\S]*data-testid="send-to-watch"[\s\S]*Trimite din nou/);
-      // And since when it is there (§NNN).
+      // And since when it is there (§1199).
       const [{ sentAt }] = await there();
       expect(before).not.toContain("Trimis: ");
       expect(await page({ day })).toContain(`Trimis: ${whenWords(sentAt, "ro")}<`);
@@ -770,7 +770,7 @@ describe("a member's own watch (§1175)", () => {
       expect(await bring(ran({ name: "Tâmpa, cu Dan" }))).toBe(200);
       expect(await runs()).toMatchObject([{ providerRef: "r-1", name: "Tâmpa, cu Dan", metres: 8240, day: today }]);
       expect(await page()).toMatch(/data-testid="watch-run"[\s\S]*Tâmpa, cu Dan[\s\S]*8,2 km · 45 min · 5:28\/km · Garmin Forerunner 255/);
-      // When it came is said under it, there and on the workout it did (§NNN).
+      // When it came is said under it, there and on the workout it did (§1199).
       const came = async () => `Venit de la ceas: ${whenWords((await runs())[0].receivedAt, "ro")}<`;
       expect(await page()).toContain(await came());
 

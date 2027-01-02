@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.51-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.52-2027-01-02 -->
 
 # Brașov Runners — Repository and Platform Setup
 
-**Baseline `BR-V6.51-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.52-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Step-by-step setup for the repository, QA/production flow, staff authentication, CMS, participant email actions, registration, waiting list, and providers.
@@ -3132,7 +3132,7 @@ right back.
 
 «Antrenamente» in the members' zone can show each member their own latest runs from Strava (`DECISIONS.md` §1172): asked when they open the page, shown
 to them alone, kept nowhere. It appears once both are there: the club's application at Strava, below, and a privacy notice in force that names
-`{{stravaLink}}`, approved in `/admin/legal` — the club's to approve, never an AI agent's. «Scrie și pe Strava» on a workout done (§NNN) appears once the
+`{{stravaLink}}`, approved in `/admin/legal` — the club's to approve, never an AI agent's. «Scrie și pe Strava» on a workout done (§1199) appears once the
 notice names `{{stravaWriting}}` too; whoever linked their account before is then asked by Strava, once, to let the site write there.
 
 1. **Make the application** at [strava.com/settings/api](https://www.strava.com/settings/api), signed in with an account that has Strava's paid

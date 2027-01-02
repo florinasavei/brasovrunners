@@ -17,7 +17,7 @@ export function planLine(plan: PlanCard, locale: Locale, t: TrainingWords, today
   return [...(plan.coachName ? [t("ledBy", { coach: plan.coachName })] : []), when].join(" · ");
 }
 
-/** What is said after the name of the race a plan leads to: its day — with the year, where it is not the one we are in —, its length, how far off it is or that it is off; `alone`, that nobody else reads it here (§NNN). */
+/** What is said after the name of the race a plan leads to: its day — with the year, where it is not the one we are in —, its length, how far off it is or that it is off; `alone`, that nobody else reads it here (§1199). */
 export function raceFactsOf(race: { raceOn: string; metres: number | null; cancelled?: boolean; alone?: boolean }, { today, position, locale, t }: { today: string; position: "start" | "inline"; locale: Locale; t: TrainingWords }): string[] {
   const { raceOn, metres, cancelled, alone } = race;
   const far = cancelled ? t("race.cancelled") : raceOn >= today && howFarOff(daysBetween(today, raceOn), t);

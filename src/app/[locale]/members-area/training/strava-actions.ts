@@ -14,7 +14,7 @@ import { backOnDay, pressedBy } from "./pressed-by";
 
 /**
  * The presses of «Activitățile tale din Strava» (§1172): away to Strava's own page, where the person agrees — to the writing too while the
- * privacy notice in force describes it —, the end of the link, and a workout's words under its run there (§NNN).
+ * privacy notice in force describes it —, the end of the link, and a workout's words under its run there (§1199).
  */
 export async function linkStravaAction(form: FormData): Promise<void> {
   const { locale, account } = await pressedBy(form);

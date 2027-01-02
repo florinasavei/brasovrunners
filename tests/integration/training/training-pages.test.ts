@@ -467,7 +467,7 @@ describe("the training pages (§1162)", () => {
     expect(dayOn(await whole(coach.id), 0)).not.toContain("Făcut");
   });
 
-  /** The coach writes a race at «Curse» and the plan leads to it (§NNN): on the last Saturday of its three weeks. */
+  /** The coach writes a race at «Curse» and the plan leads to it (§1199): on the last Saturday of its three weeks. */
   async function leadingTo(shown: boolean): Promise<string> {
     const raceId = await addRace(db, coach, { name: "Semimaratonul Exemplu", raceOn: addDays(monday, 19), place: "", km: "21,1", link: "", goalTime: "1:55:30", goalFinish: false, shown, goalShown: false }, { club: null, noticeDescribes: true, now });
     await savePlan(db, coach, planId, 1, { titleRo: "Primul semimaraton", titleEn: "First half", descriptionRo: "", descriptionEn: "", startsOn: monday, weeks: "3", raceId }, now);
@@ -480,7 +480,7 @@ describe("the training pages (§1162)", () => {
   /** From one mark to the next, of what a page drew. */
   const part = (page: string, from: string, to = "data-testid=") => (page.split(from)[1] ?? "").split(to)[0];
 
-  it("the race its coach chose stands over the plan, on its day and in the lists, and from «Curse» the way is back to the plan (§NNN)", async () => {
+  it("the race its coach chose stands over the plan, on its day and in the lists, and from «Curse» the way is back to the plan (§1199)", async () => {
     await approve(true);
     const raceId = await leadingTo(true);
     const days = daysBetween(today, addDays(monday, 19));
@@ -512,7 +512,7 @@ describe("the training pages (§1162)", () => {
     expect(form).toMatch(new RegExp(`<optgroup label="Cursele tale"><option value="${raceId}" selected="">Semimaratonul Exemplu · [^<]* · 21,1 km</option></optgroup>`));
   });
 
-  it("a race not ticked «Publică» is read at the plan by the coach who wrote it, told so, and by nobody else (§NNN, BR-REQ-053-01)", async () => {
+  it("a race not ticked «Publică» is read at the plan by the coach who wrote it, told so, and by nobody else (§1199, BR-REQ-053-01)", async () => {
     await approve(true);
     await leadingTo(false);
     await joinPlan(db, member, planId, joining(), now);
@@ -528,7 +528,7 @@ describe("the training pages (§1162)", () => {
     expect(await html(await CoachPage(at()))).not.toContain("Semimaratonul Exemplu");
   });
 
-  it("under a notice that says nothing of the members' races, no plan says its race and none is chosen; the save leaves it where it was (§NNN, BR-REQ-053-01)", async () => {
+  it("under a notice that says nothing of the members' races, no plan says its race and none is chosen; the save leaves it where it was (§1199, BR-REQ-053-01)", async () => {
     await approve(true, "memberRaces");
     const raceId = await leadingTo(true);
     const page = await whole(coach.id);
@@ -539,7 +539,7 @@ describe("the training pages (§1162)", () => {
     expect(await findPlan(db, planId)).toMatchObject({ raceId, titleRo: "Alt nume" });
   });
 
-  it("each workout says when it was put there and, once changed, when; the plan the last change in it; a line and its answer, when each was written (§NNN)", async () => {
+  it("each workout says when it was put there and, once changed, when; the plan the last change in it; a line and its answer, when each was written (§1199)", async () => {
     await approve(true);
     await joinPlan(db, member, planId, joining(), now);
     const later = (minutes: number) => new Date(now.getTime() + minutes * 60_000);

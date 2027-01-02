@@ -78,7 +78,7 @@ export async function releasePlansOf<T extends Record<string, unknown>>(tx: Tran
   await tx.update(trainingPlans).set({ coachStaffUserId: null, publishedAt: null, updatedAt: now }).where(eq(trainingPlans.coachStaffUserId, coachId));
 }
 
-/** A race this coach may read — their own, or one shown to the zone —, or the one the plan already leads to (§NNN). */
+/** A race this coach may read — their own, or one shown to the zone —, or the one the plan already leads to (§1199). */
 async function assertRace<T extends Record<string, unknown>>(tx: Transaction<T>, actor: Actor, raceId: string | null | undefined, had: string | null): Promise<void> {
   if (!raceId || raceId === had) return;
   const [race] = await tx.select({ id: memberRaces.id }).from(memberRaces).where(and(eq(memberRaces.id, raceId), mayReadRace(actor.id))).for("share");
@@ -143,7 +143,7 @@ export async function deletePlan<T extends Record<string, unknown>>(db: Db<T>, a
   });
 }
 
-/** «Copiază planul»: the same workouts for the next group, from another Monday, as a draft of this coach's. Any coach's plan may be copied, a draft too (§1179). Its race comes along where this coach may read it and the copy begins before it (§NNN). */
+/** «Copiază planul»: the same workouts for the next group, from another Monday, as a draft of this coach's. Any coach's plan may be copied, a draft too (§1179). Its race comes along where this coach may read it and the copy begins before it (§1199). */
 export async function copyPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, startsOn: string, now: Date): Promise<string> {
   assertCoach(actor);
   const from = parseOrThrow(copyFieldsSchema, { startsOn });
@@ -258,7 +258,7 @@ export async function deleteWorkout<T extends Record<string, unknown>>(db: Db<T>
     const [written] = await tx.select({ id: trainingLogs.id }).from(trainingLogs).where(eq(trainingLogs.workoutId, workout.id)).limit(1);
     if (written) throw new DomainError("CONFLICT", "members wrote about this workout");
     await tx.delete(trainingWorkouts).where(eq(trainingWorkouts.id, workout.id));
-    // A plan with one workout less is a plan changed (§NNN): the others say it by their own rows.
+    // A plan with one workout less is a plan changed (§1199): the others say it by their own rows.
     if (workout.planId !== null) await tx.update(trainingPlans).set({ updatedAt: now }).where(eq(trainingPlans.id, workout.planId));
     await recordAuditEvent(tx, { actorStaffUserId: actor.id, action: "training.workout.deleted", entityType: "training_workout", entityId: workout.id, metadata: { planId: workout.planId }, now });
   });

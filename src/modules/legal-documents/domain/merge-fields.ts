@@ -282,7 +282,7 @@ export const STRAVA_LINK_MERGE_FIELD = "stravaLink";
 export const STRAVA_SPORTS_MERGE_FIELD = "stravaSports";
 
 /**
- * The privacy notice's marker for what goes the other way (§NNN): «Scrie și pe Strava» of a workout done, quoted, in the paragraph of
+ * The privacy notice's marker for what goes the other way (§1199): «Scrie și pe Strava» of a workout done, quoted, in the paragraph of
  * `{{stravaLink}}`, which then says what is put under a run there, that it is shown first, and who sees it. The same gate: Strava is not asked for
  * that permission, and no such press is drawn, before the notice in force names both in every language (`describesStravaWriting`).
  */
@@ -1145,7 +1145,7 @@ export function describesStravaSports(body: unknown): boolean {
   return describesStravaLink(body) && mergeFieldsIn(body).has(STRAVA_SPORTS_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes what a member puts under a run of theirs there (§NNN): it names `{{stravaWriting}}` beside `{{stravaLink}}`. Pure. */
+/** Whether a privacy notice describes what a member puts under a run of theirs there (§1199): it names `{{stravaWriting}}` beside `{{stravaLink}}`. Pure. */
 export function describesStravaWriting(body: unknown): boolean {
   return describesStravaLink(body) && mergeFieldsIn(body).has(STRAVA_WRITING_MERGE_FIELD);
 }

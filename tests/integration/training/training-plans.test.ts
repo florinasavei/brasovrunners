@@ -392,7 +392,7 @@ describe("the training plans (§1162)", () => {
     return plan ? (await racesOfPlans(db, [plan], who.id, "ro")).get(plan.raceId) : undefined;
   };
 
-  it("a plan leads to a race its coach may read, their own or one shown to the zone; nobody else's is taken, and none of it is told (§NNN, BR-REQ-053-01)", async () => {
+  it("a plan leads to a race its coach may read, their own or one shown to the zone; nobody else's is taken, and none of it is told (§1199, BR-REQ-053-01)", async () => {
     const own = await race(coach);
     const planId = await createPlan(db, coach, { ...PLAN, raceId: own }, NOW);
     expect(await findPlan(db, planId)).toMatchObject({ raceId: own });
@@ -413,7 +413,7 @@ describe("the training plans (§1162)", () => {
     expect(await ledTo(planId, member)).toMatchObject({ id: shown, shown: false });
   });
 
-  it("what changes at the race is changed at the plan; a form without the box leaves it, an empty one takes it off, and a race deleted leaves the plan (§NNN)", async () => {
+  it("what changes at the race is changed at the plan; a form without the box leaves it, an empty one takes it off, and a race deleted leaves the plan (§1199)", async () => {
     const own = await race(coach);
     const planId = await createPlan(db, coach, { ...PLAN, raceId: own }, NOW);
     await db.update(memberRaces).set({ raceOn: "2027-03-14", metres: 10_000 }).where(eq(memberRaces.id, own));
@@ -427,7 +427,7 @@ describe("the training plans (§1162)", () => {
     expect(await findPlan(db, planId)).toMatchObject({ raceId: null, titleRo: PLAN.titleRo });
   });
 
-  it("from a race, a person is led to the plans they may find: the ones shown to every member, and the ones they lead or are in; and only of a race told to them (§NNN)", async () => {
+  it("from a race, a person is led to the plans they may find: the ones shown to every member, and the ones they lead or are in; and only of a race told to them (§1199)", async () => {
     const own = await race(coach);
     const planId = await createPlan(db, coach, { ...PLAN, raceId: own }, NOW);
     const found = async (who: Person) => (await listPlansToRaces(db, who.id, "ro")).map(({ title, href, race: to }) => [title, href, to.id]);
@@ -445,7 +445,7 @@ describe("the training plans (§1162)", () => {
     expect(await found(member)).toEqual([]);
   });
 
-  it("a copy leads to the same race where its coach may read it and it is still ahead of the copy (§NNN)", async () => {
+  it("a copy leads to the same race where its coach may read it and it is still ahead of the copy (§1199)", async () => {
     const own = await race(coach);
     const planId = await createPlan(db, coach, { ...PLAN, raceId: own }, NOW);
     const copied = async (who: Person, startsOn: string) => (await findPlan(db, await copyPlan(db, who, planId, startsOn, NOW)))?.raceId;
@@ -454,7 +454,7 @@ describe("the training plans (§1162)", () => {
     expect(await copied(otherCoach, "2027-02-01")).toBe(own);
   });
 
-  it("a workout put in, changed or taken out is a change of the plan, and says when (§NNN)", async () => {
+  it("a workout put in, changed or taken out is a change of the plan, and says when (§1199)", async () => {
     const at = (hours: number) => new Date(NOW.getTime() + hours * 3_600_000);
     const { planId, workoutId } = await runningPlan();
     await saveWorkout(db, coach, workoutId, 2, WORKOUT, { now: at(1) });

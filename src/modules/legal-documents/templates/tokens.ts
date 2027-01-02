@@ -406,7 +406,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: STRAVA_SPORTS_MERGE_FIELD,
     example: inBoth((locale) => stravaSportsClause(locale)),
   },
-  // …and for what goes under a run there (§NNN): the press's own words, and the switch for it.
+  // …and for what goes under a run there (§1199): the press's own words, and the switch for it.
   {
     token: `{{${STRAVA_WRITING_MERGE_FIELD}}}`,
     messageKey: STRAVA_WRITING_MERGE_FIELD,

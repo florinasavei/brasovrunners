@@ -25,7 +25,7 @@ export type RunTold = WatchRunRow & { takeOut: Press };
 /** «8,3 km · 45:45 min · 5:30/km · Garmin Forerunner 265»: what was measured, the watch named beside it. */
 const told = (run: WatchRunRow, locale: string) => [ranWords(run, locale), run.device ?? "Garmin"].filter(Boolean).join(" · ");
 
-/** When it reached the site (§NNN), the last time where its maker told it again. */
+/** When it reached the site (§1199), the last time where its maker told it again. */
 const came = (run: WatchRunRow, locale: string, t: TrainingWords) => <UnderLine>{t("when.came", { when: whenWords(run.receivedAt, locale) })}</UnderLine>;
 
 /** The run's page on the maker's site, where its person sees it signed in; null for one the maker names otherwise. */

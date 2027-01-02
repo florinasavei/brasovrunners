@@ -12,16 +12,16 @@ import type { Written } from "./When";
 
 /**
  * What a whole plan is drawn from, as a calendar or as a tree (§1190): `logs` are its reader's own words in it, `races` the ones on its days
- * (`racesOnDays`), `race` the one it leads to (§NNN), and `followed` says they are in it. Read by its coach, the words are those of whoever is followed, and `seen` what that person put in alone (§1195).
+ * (`racesOnDays`), `race` the one it leads to (§1199), and `followed` says they are in it. Read by its coach, the words are those of whoever is followed, and `seen` what that person put in alone (§1195).
  */
 export type WholePlan = { startsOn: string; weeks: number; workouts: readonly TrainingWorkout[]; logs: ReadonlyMap<string, TrainingLog>; races?: readonly DayRace[]; race?: RaceAtPlan | null; seen?: readonly SeenOnDay[]; followed: boolean; today: string; locale: Locale; t: TrainingWords };
 
 export const titleOf = (workout: Pick<TrainingWorkout, "titleRo" | "titleEn">, locale: Locale): string => (locale === "en" ? workout.titleEn : workout.titleRo);
 
-/** When the plan was written and when it last changed (§NNN): itself, or a workout in it. */
+/** When the plan was written and when it last changed (§1199): itself, or a workout in it. */
 export const writtenOf = (plan: Written, workouts: readonly Written[]): Written => ({ createdAt: plan.createdAt, updatedAt: workouts.reduce((last, { updatedAt }) => (updatedAt > last ? updatedAt : last), plan.updatedAt) });
 
-/** The races on a plan's days: its reader's own, and the plan's (§NNN) where the same one is not among them and its coach has put no race workout on that day. */
+/** The races on a plan's days: its reader's own, and the plan's (§1199) where the same one is not among them and its coach has put no race workout on that day. */
 export function racesOnDays(own: readonly (DayRace & Pick<ShownRace, "eventId">)[], race: RaceAtPlan | null, { startsOn, workouts }: Pick<WholePlan, "startsOn" | "workouts">): DayRace[] {
   if (!race || race.cancelled || own.some((one) => sameRace(one, race))) return [...own];
   if (workouts.some(({ kind, day }) => kind === "race" && day === daysBetween(startsOn, race.raceOn))) return [...own];
@@ -49,7 +49,7 @@ export function onPlanDay(day: number, plan: Omit<WholePlan, "t">): OnDay[] {
   ];
 }
 
-/** The race a plan leads to: the one its coach chose (§NNN), else the last race workout in it, else the last of the reader's own on its days. */
+/** The race a plan leads to: the one its coach chose (§1199), else the last race workout in it, else the last of the reader's own on its days. */
 export function raceOfPlan({ startsOn, weeks, workouts, races = [], race, locale }: Omit<WholePlan, "t">): { day: number; name: string; metres: number } | null {
   if (race) return { day: daysBetween(startsOn, race.raceOn), name: race.name, metres: race.metres ?? 0 };
   const planned = workouts.findLast(({ kind }) => kind === "race");

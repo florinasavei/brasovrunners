@@ -19,7 +19,7 @@ import GoToo from "./GoToo";
 import RaceRow, { ROWS_SX } from "./RaceRow";
 
 type Race = CommonRace<ShownMemberRace>;
-type With = { /** Whether a name may lead to its runner's page. */ profiles: boolean; /** By person, of those who put one (§1196). */ pictures: Pictures | null; /** The ones that lead to a race (§NNN). */ plans: readonly PlanToRace[]; locale: Locale; t: RaceWords; tTraining: TrainingWords; tProfile: ProfileWords };
+type With = { /** Whether a name may lead to its runner's page. */ profiles: boolean; /** By person, of those who put one (§1196). */ pictures: Pictures | null; /** The ones that lead to a race (§1199). */ plans: readonly PlanToRace[]; locale: Locale; t: RaceWords; tTraining: TrainingWords; tProfile: ProfileWords };
 
 /** «Cine unde merge» (§1192, amended §1193): by month, each race once, as a line with whoever goes; open, their names and goals, and the way to go too. */
 export default function CommonRaces({ races, ...rest }: { races: readonly Race[] } & With) {
@@ -99,7 +99,7 @@ function CommonRow({ race, profiles, pictures, plans, locale, t, tTraining, tPro
   );
 }
 
-/** One who goes: their mark, their name — to their page, where it is open —, their own length where the race has several, their goal where they tick it. `at`: a plan may lead to the race as they wrote it (§NNN). */
+/** One who goes: their mark, their name — to their page, where it is open —, their own length where the race has several, their goal where they tick it. `at`: a plan may lead to the race as they wrote it (§1199). */
 function Person({ one, at, picture, length, profile, locale, t }: { one: ShownMemberRace; at: string | undefined; picture: string | undefined; length: boolean; profile: string | null; locale: Locale; t: RaceWords }) {
   const said = [length && one.metres !== null && kilometreWords(one.metres, locale), goalWords(one, t)].filter(Boolean).join(" · ");
   const words = (

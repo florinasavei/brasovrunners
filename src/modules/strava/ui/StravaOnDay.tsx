@@ -10,7 +10,7 @@ import ViewOnStrava from "./ViewOnStrava";
 
 /**
  * Strava's own answer, asked once for the whole page, and the workouts and the watch's runs its runs may be. `writing` is null until the
- * privacy notice in force describes it (§NNN): the press that writes there, and the one that asks for the permission first.
+ * privacy notice in force describes it (§1199): the press that writes there, and the one that asks for the permission first.
  */
 export type StravaDays = { reading: Promise<StravaRuns>; planned: readonly Planned[]; writing: { write: Press; allow: Press } | null };
 

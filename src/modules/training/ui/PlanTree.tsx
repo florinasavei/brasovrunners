@@ -35,7 +35,7 @@ export default function PlanTree({ week: asked, changeHref, addHref, ...plan }: 
         const ofWeek = workouts.filter(({ day }) => day !== null && Math.floor(day / 7) === week);
         const count = ofWeek.filter(({ kind }) => kind !== "rest").length;
         const total = weekTotalWords(ofWeek, logs, locale, t);
-        // The race its coach chose, in its week, unless they put a race workout there (§NNN).
+        // The race its coach chose, in its week, unless they put a race workout there (§1199).
         const raced = ofWeek.some(({ kind }) => kind === "race");
         const chosen = !raced && race && !race.cancelled && Math.floor(daysBetween(startsOn, race.raceOn) / 7) === week ? race : undefined;
         const free = Array.from({ length: 7 }, (_, index) => week * 7 + index).find((day) => !ofWeek.some((workout) => workout.day === day)) ?? week * 7;

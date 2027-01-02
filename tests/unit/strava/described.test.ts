@@ -7,13 +7,13 @@ import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 
-/** BR-REQ-060-01 (§NNN) — what a workout says under its run on Strava, and where it goes among what the run's owner wrote there. */
+/** BR-REQ-060-01 (§1199) — what a workout says under its run on Strava, and where it goes among what the run's owner wrote there. */
 const t = (locale: "ro" | "en") => createTranslator({ locale, messages: { ro, en }[locale], namespace: "Training" }) as unknown as TrainingWords;
 const AT = new Date("2027-01-02T12:06:00Z");
 const told = { day: "2027-01-02", title: "Tempo 4 × 2 km", note: "Bine, ultimul mai greu.", at: AT };
 const sign = `[${CLUB_SHORT_NAME}-02-01-2027]`;
 
-describe("a workout's words under its run on Strava (§NNN)", () => {
+describe("a workout's words under its run on Strava (§1199)", () => {
   it("are its sign and name, the comment, and when it last changed, in the reader's language", () => {
     expect(wordsThere(told, "ro", t("ro"))).toBe(`${sign} Tempo 4 × 2 km\nBine, ultimul mai greu.\nActualizat: sâm., 2 ian. 2027, la 14:06 · ${CLUB_NAME}`);
     expect(wordsThere({ ...told, note: null }, "en", t("en"))).toBe(`${sign} Tempo 4 × 2 km\nUpdated: Sat, 2 Jan 2027, at 14:06 · ${CLUB_NAME}`);

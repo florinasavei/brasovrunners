@@ -10,7 +10,7 @@ import { SEEN_GLYPH } from "./sports";
 import { runThere, type StravaDays } from "./StravaOnDay";
 
 /**
- * «Scrie și pe Strava» (§NNN; the owner, 2027-01-02: «I also need timestamps and comments on Strava»), on a workout whose run Strava has: the very
+ * «Scrie și pe Strava» (§1199; the owner, 2027-01-02: «I also need timestamps and comments on Strava»), on a workout whose run Strava has: the very
  * words that go under that run, who sees them there, and the press that puts them. Nothing goes by itself. Whoever linked their account before the
  * site could write is asked by Strava first, once. `typed` is the link they put on the workout themselves.
  */

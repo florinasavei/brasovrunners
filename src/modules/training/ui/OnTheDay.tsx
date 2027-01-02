@@ -22,7 +22,7 @@ import WorkoutCard from "./WorkoutCard";
 
 /** What stands on a day, drawn the same on a plan's week and on «Săptămâna mea» (§1162, §1171). */
 
-/** A race the member wrote in «Curse», on its day: theirs, read by nobody else here. Or, `ofPlan`, the one the plan leads to (§NNN), and where it stands at «Curse» for them. */
+/** A race the member wrote in «Curse», on its day: theirs, read by nobody else here. Or, `ofPlan`, the one the plan leads to (§1199), and where it stands at «Curse» for them. */
 export type DayRace = { id: string; name: string; raceOn: string; metres: number | null; goalFinish: boolean; goalSeconds: number | null; resultSeconds: number | null; ofPlan?: { href: string | null } };
 
 /** With what they want of it (§1188), and under it what their watch's calendar says of it. */
