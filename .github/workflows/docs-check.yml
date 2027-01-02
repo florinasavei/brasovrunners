@@ -294,7 +294,6 @@ jobs:
 
       # Chromium is about 170 MB and the same bytes every run (§276): cached on the resolved
       # Playwright version, so it is downloaded when the dependency changes and not before.
-      # The system libraries still install — they are apt packages, not a download we own.
       - name: Playwright's version, for the cache key
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -303,18 +302,12 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-      # Only Chromium, and only its dependencies: the full install pulls three browsers.
-      - run: yarn playwright install --with-deps chromium
+      # Only Chromium: the full install pulls three browsers. And nothing from Ubuntu's package archive (§NNN, amending
+      # §940): the runner's image ships a Chrome, so the libraries are there, and what apt added were nine fonts that no
+      # page of the site uses. Each shard waited for them, ten seconds or, on 2027-01-02, two and a half minutes, and a
+      # release waits for its slowest shard. A library really missing fails the first test.
+      - run: yarn playwright install chromium
         if: steps.pw-cache.outputs.cache-hit != 'true'
-      # With the browser cached, what is left are apt packages. The runner's image already carries Chromium's
-      # libraries; what apt adds are nine font packages. On 2026-11-11 the runners could not resolve Ubuntu's
-      # package hosts for over two hours: every shard stopped here ten minutes in, before any test ran, four times.
-      # So the step is bounded and its failure is a warning — a library really missing fails the first test.
-      - name: Chromium's system packages (bounded; a warning when the package archive does not answer)
-        if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: |
-          timeout 150 yarn playwright install-deps chromium \
-            || echo "::warning::playwright install-deps did not finish: the package archive did not answer. Continuing with the image's own libraries."
 
       - run: yarn db:migrate
 
