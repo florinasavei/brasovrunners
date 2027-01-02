@@ -14,7 +14,7 @@ import { groupRunTrailRo } from "@/modules/legal-documents/templates/group-run-d
  * Romanian document, use "teren accidentat"». The Romanian templates, their titles and every sentence
  * of the Romanian catalogue say «eveniment montan» and «teren accidentat»; the «Trail» left is UI and not
  * a document: the surface's own pill (`Event.surface.TRAIL`) and, on the Strava card of the members' zone,
- * the owner's own «alergare trail» beside «alergare pe asfalt» (§NNN). The code keeps its names
+ * the owner's own «alergare trail» beside «alergare pe asfalt» (§1198). The code keeps its names
  * (`EVENT_DECLARATION`, `TRAIL`), and English keeps "trail" as its word for the ground.
  */
 const TRAIL = /(^|[^\p{L}])trail($|[^\p{L}])/iu;

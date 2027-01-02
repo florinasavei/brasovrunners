@@ -310,7 +310,7 @@ describe("a member's own Strava account (§1172)", () => {
     expect(read).toContain("Cele private, pe care le vezi doar tu pe Strava, nu apar aici");
   });
 
-  it("every sport they did stands there under its own name, the road's runs apart from the trail's (§NNN), the runs alone ticked at first; what is not a run goes into the calendar by its day and kind, and says when it is there (§1195)", async () => {
+  it("every sport they did stands there under its own name, the road's runs apart from the trail's (§1198), the runs alone ticked at first; what is not a run goes into the calendar by its day and kind, and says when it is there (§1195)", async () => {
     await approve();
     await linkOf(ana, 5);
     // Days before today, whatever today is: the calendar is read as far back as the record goes, no further.
@@ -352,7 +352,7 @@ describe("a member's own Strava account (§1172)", () => {
     expect(await db.select().from(memberWorkouts)).toMatchObject([{ title: null, metres: null, seconds: null, note: null, stravaLink: null }]);
   });
 
-  it("under a notice that names the runs alone, the runs alone are there (§1195), with nothing to choose until some were on a trail (§NNN)", async () => {
+  it("under a notice that names the runs alone, the runs alone are there (§1195), with nothing to choose until some were on a trail (§1198)", async () => {
     await approve("stravaSports");
     await linkOf(ana, 5);
     strava.runs = [TURN, { ...TURN, id: 3, id_str: "3", name: "Picioare", sport_type: "WeightTraining" }];

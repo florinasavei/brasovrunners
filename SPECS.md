@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.50-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.51-2027-01-02 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.50-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.51-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -3840,6 +3840,8 @@ format was what stood in the way (`DECISIONS.md` §58, following §51 and §46).
 282. Given a workout of the kind «Sală, forță», «Yoga, mobilitate» or «Alt sport», a member's own or a plan's, then it has no ground and no pace, is not sent to a watch and is not taken for a run that came from one, and its kilometres stand on its own line alone: the week's total, a plan's total and «Evidența mea» add up what was run. Verified by integration `member-workouts/member-workouts.test.ts` (2027-01-02, `DECISIONS.md` §1195).
 283. Given a privacy notice in force that names `{{memberPicture}}`, when a member puts a picture beside their name, then it must be one they sent themselves, anything else being refused; it stands for their initials in the zone's head, at «Cine unde merge», for the coach of a plan they are on and on their own page, for whoever reads the name there, and only their own mark leads to where it is changed; another put in its place, or none, takes the one before with its files, unless a race of theirs shows it. Verified by integration `runner-profile/own-picture-and-workouts.test.ts` and end to end by `runner-profile.spec.ts` (2027-01-02, `DECISIONS.md` §1196).
 284. Given a member who has a page, when they tick «Arată pe profilul meu și ultimele antrenamente făcute», then whoever the page is open to reads on it the last six workouts they put in themselves and did, the latest first: the day, the kind, the kilometres and the time; never the name, the line, how it felt or the link of one, one skipped or still ahead, or anything that came from Strava or from a watch. With the tick cleared they are gone at the next opening; with none to show, their owner alone reads why. Verified by integration `runner-profile/own-picture-and-workouts.test.ts` (2027-01-02, `DECISIONS.md` §1196).
+285. The month of «Antrenamente», a whole plan, a coach's week and the month of «Curse» say what their signs mean before the first day: each look that is on that calendar, drawn as a day draws it, and on a phone each kind shown by its glyph alone, by its word; a calendar with nothing on it says nothing (2027-01-02, `DECISIONS.md` §1198).
+286. Amends criterion 281: the card of «Antrenamente» keeps what Strava answers with apart by sport, runs on the road and runs on a trail being two of them: each under its own name, the road first, with its own latest five, newest first; the tick boxes are there as soon as there are two sports, the two kinds of run ticked at first (2027-01-02, `DECISIONS.md` §1198).
 
 **Verification:** integration `auth/role-boundaries.test.ts`, `cms/crud.test.ts`, `registrations/test-kind.test.ts`; unit `staff/roles.test.ts`, `staff/zitadel-users.test.ts`, `registrations/row-verbs.test.ts`; e2e `cms-publish.spec.ts`
 

@@ -11,7 +11,7 @@ vi.mock("@/auth", () => ({ auth: async () => null, signIn: async () => {}, signO
 vi.mock("next/navigation", async (original) => ({ ...(await original<typeof import("next/navigation")>()), useRouter: () => ({ push: () => {}, prefetch: () => {} }) }));
 const { default: MyCalendar } = await import("@/modules/member-workouts/ui/MyCalendar");
 
-/** BR-REQ-060-01 (§NNN) — what the signs of a training calendar mean is said over its days, and of the signs that are on it alone. */
+/** BR-REQ-060-01 (§1198) — what the signs of a training calendar mean is said over its days, and of the signs that are on it alone. */
 const words = (locale: "ro" | "en") => createTranslator({ locale, messages: (locale === "ro" ? ro : en) as never, namespace: "Training" as never }) as unknown as TrainingWords;
 const thing = (kind: OnDay["kind"], state: OnDay["state"], metres = 0, others = false) => ({ kind, state, metres, others });
 const legend = (things: Parameters<typeof Legend>[0]["things"], locale: "ro" | "en" = "ro", named?: Parameters<typeof Legend>[0]["words"]) =>

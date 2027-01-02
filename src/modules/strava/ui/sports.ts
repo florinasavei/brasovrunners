@@ -27,7 +27,7 @@ export const SPORT_GLYPH = {
 /** What a sport is in the calendar. */
 const KIND = { run: "easy", trail: "easy", gym: "strength", yoga: "yoga", ride: "other", swim: "other", hike: "other", ski: "other", other: "other" } as const satisfies Record<Sport, WorkoutKind>;
 
-/** Its word: the calendar's own where the calendar has it, so each is said in one place. A run is said with what it is on (§NNN; the owner: «filtrele astea trebuie să fie alergare asfalt vs alergare trail»). */
+/** Its word: the calendar's own where the calendar has it, so each is said in one place. A run is said with what it is on (§1198; the owner: «filtrele astea trebuie să fie alergare asfalt vs alergare trail»). */
 export function sportWord(sport: Sport, t: TrainingWords): string {
   return sport === "gym" || sport === "yoga" || sport === "other" ? t(`kind.${KIND[sport]}`) : t(`strava.sports.${sport}`);
 }

@@ -28,7 +28,7 @@ function besides(month: YearMonth, by: number, today: string): string {
  * The month (§1177; the owner: «aici aș vrea să văd și un calendar»): every day with what is on it — on a phone the kilometres alone, from
  * `sm` the workout's name over them and, at the end of each row, what the week comes to. Full is run, faint is still ahead. A day is a
  * link that opens it under the calendar, so the calendar works with no script; a swipe steps the month, as on the club's own (§475).
- * What its signs mean stands over the days (§NNN), and under them the races they want (`wanted`), whatever month is on (§1188).
+ * What its signs mean stands over the days (§1198), and under them the races they want (`wanted`), whatever month is on (§1188).
  */
 export default function MyCalendar({ month, chosen, today, entries, wanted, watch, locale, t }: { month: YearMonth; chosen: string; today: string; entries: readonly DayEntry[]; wanted: readonly DayRace[]; watch: readonly WatchRunRow[]; locale: Locale; t: TrainingWords }) {
   const weeks = monthGrid(month);

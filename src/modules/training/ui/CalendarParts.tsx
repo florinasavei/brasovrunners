@@ -139,7 +139,7 @@ const LOOKS = ["done", "partly", "skipped", "open", "ahead", "race", "others"] a
 const lookOf = ({ kind, state, others }: Pick<OnDay, "kind" | "state" | "others">): Look => (kind === "race" ? (others ? "others" : "race") : state);
 
 /**
- * What the signs mean, over the days they stand on (§NNN; the owner, of a month on their phone: «I am not sure what these bullets mean»): of `things`, what
+ * What the signs mean, over the days they stand on (§1198; the owner, of a month on their phone: «I am not sure what these bullets mean»): of `things`, what
  * the calendar holds, each look as a day wears it, its kilometres or a race's cup in it, then the glyphs that stand alone on a phone, by their
  * word. A sign that is not there is not explained, and with none there is nothing here. `words`: what a look is called where it is not by its own name.
  */

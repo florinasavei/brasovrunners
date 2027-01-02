@@ -35,7 +35,7 @@ export type IntoCalendar = { has: ReadonlySet<string>; today: string; view: Trai
  * linked. Each leads back to Strava by its own words, and a run to the maker of the `watch` that sent the same one (§1189). Whoever does
  * other sports has a tick box for each (§1195; the owner: «să ai filtru pe alergare și trail running by default, dar vreau să îmi văd și alte
  * activități»), and `calendar` takes one of them in. Each stands under its own name with its own latest, the road's runs apart from the
- * trail's (§NNN; the owner: «vreau să fie separate, nu combinate»).
+ * trail's (§1198; the owner: «vreau să fie separate, nu combinate»).
  */
 export default async function MyStrava({ reading, watch, calendar, mayLink, locale, t }: { reading: Promise<StravaRuns>; watch: readonly WatchRunRow[]; calendar: IntoCalendar | null; mayLink: boolean } & Words) {
   const found = await reading;
