@@ -17886,7 +17886,7 @@
       "label": "Show my latest workouts on my profile too",
       "shows": "the day, the kind, the kilometres and the time",
       "on": "Only those you put in yourself: {shows}. Never your line, how it felt, or what comes from the watch or from Strava.",
-      "off": "None shows now."
+      "off": "No workout shows now."
     },
     "pictures": "Cards",
     "list": "List",

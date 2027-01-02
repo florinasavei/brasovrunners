@@ -27,5 +27,5 @@ const CIRCLE_SX = {
   flexShrink: 0,
   "& > a": { position: "relative", display: "block", borderRadius: "50%", textDecoration: "none", WebkitTapHighlightColor: "transparent" },
   "& > a:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 },
-  "& svg": { position: "absolute", right: -4, bottom: -4, boxSizing: "border-box", width: 22, height: 22, p: "3px", borderRadius: "50%", bgcolor: "background.paper", color: "primary.main", border: 1, borderColor: "divider" },
+  "& svg": { position: "absolute", right: -4, bottom: -4, boxSizing: "border-box", width: 24, height: 24, p: "3px", borderRadius: "50%", bgcolor: "background.paper", color: "primary.main", border: 1, borderColor: "divider" },
 } as const;

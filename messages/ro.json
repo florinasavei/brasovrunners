@@ -17886,7 +17886,7 @@
       "label": "Arată pe profilul meu și ultimele antrenamente făcute",
       "shows": "ziua, felul, kilometrii și timpul",
       "on": "Doar cele pe care ți le-ai pus singur: {shows}. Niciodată rândul tău, cum l-ai simțit sau ce vine de pe ceas ori din Strava.",
-      "off": "Acum nu apare niciunul."
+      "off": "Acum nu apare niciun antrenament."
     },
     "pictures": "Carduri",
     "list": "Listă",
