@@ -7,14 +7,16 @@ import type { TrainingWorkout } from "@/db/schema/training";
 import GlyphChip from "@/modules/events/ui/GlyphChip";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import RoundLink from "@/shared/ui/RoundLink";
-import { addDays } from "../domain/week";
+import { addDays, daysBetween } from "../domain/week";
 import { workoutTotals } from "../domain/workout";
 import { readWorkoutSteps } from "../domain/workout-schema";
 import { totalWords } from "../workout-words";
 import KindMark, { KindGlyph } from "./KindMark";
+import PlanRaceLine from "./PlanRaceLine";
 import { weekTotalWords } from "./PlanWeek";
 import { titleOf, type WholePlan } from "./whole-plan";
 import { dayName, weekDates } from "./WeekNav";
+import { WhenLine } from "./When";
 import { LOG_LOOK } from "./WorkoutCard";
 import WorkoutSteps, { WorkoutBand } from "./WorkoutSteps";
 
@@ -26,13 +28,16 @@ type Presses = { changeHref?: (workoutId: string) => string; addHref?: (day: num
  * end of each week (`addHref`).
  */
 export default function PlanTree({ week: asked, changeHref, addHref, ...plan }: WholePlan & Presses & { week: number }) {
-  const { startsOn, weeks, workouts, logs, locale, t } = plan;
+  const { startsOn, weeks, workouts, logs, race, today, locale, t } = plan;
   return (
     <Box data-testid="plan-tree">
       {Array.from({ length: weeks }, (_, week) => {
         const ofWeek = workouts.filter(({ day }) => day !== null && Math.floor(day / 7) === week);
         const count = ofWeek.filter(({ kind }) => kind !== "rest").length;
         const total = weekTotalWords(ofWeek, logs, locale, t);
+        // The race its coach chose, in its week, unless they put a race workout there (§1199).
+        const raced = ofWeek.some(({ kind }) => kind === "race");
+        const chosen = !raced && race && !race.cancelled && Math.floor(daysBetween(startsOn, race.raceOn) / 7) === week ? race : undefined;
         const free = Array.from({ length: 7 }, (_, index) => week * 7 + index).find((day) => !ofWeek.some((workout) => workout.day === day)) ?? week * 7;
         return (
           <Box component="details" key={week} open={week === asked} sx={{ ...DISCLOSURE_SX, "&:not(:first-of-type)": { borderTop: 1, borderColor: "divider" } }} data-testid="plan-tree-week">
@@ -41,7 +46,7 @@ export default function PlanTree({ week: asked, changeHref, addHref, ...plan }: 
               <Box sx={{ minWidth: 0 }}>
                 <Typography component="h3" sx={{ display: "flex", alignItems: "center", gap: 0.75, fontWeight: 700 }}>
                   {t("whole.week", { week: week + 1 })}
-                  {ofWeek.some(({ kind }) => kind === "race") && (
+                  {(raced || chosen) && (
                     <Box component="span" sx={{ display: "flex", color: "secondary.main" }}>
                       <KindGlyph kind="race" size={18} />
                     </Box>
@@ -53,7 +58,7 @@ export default function PlanTree({ week: asked, changeHref, addHref, ...plan }: 
               </Box>
             </Box>
             <Box component="ul" role="list" sx={{ listStyle: "none", m: 0, mb: 1.5, ml: 0.5, p: 0, pl: { xs: 1, sm: 2.5 }, borderLeft: 2, borderColor: "divider", maxWidth: 860 }}>
-              {ofWeek.length === 0 && (
+              {ofWeek.length === 0 && !chosen && (
                 <Typography component="li" variant="body2" color="text.secondary" sx={{ py: 1 }}>
                   {t("weekEmpty")}
                 </Typography>
@@ -61,6 +66,11 @@ export default function PlanTree({ week: asked, changeHref, addHref, ...plan }: 
               {ofWeek.map((workout) => (
                 <Leaf key={workout.id} workout={workout} changeHref={changeHref} {...plan} />
               ))}
+              {chosen && (
+                <Box component="li" sx={{ py: 1 }}>
+                  <PlanRaceLine race={chosen} today={today} locale={locale} t={t} />
+                </Box>
+              )}
               {addHref && (
                 <Box component="li" sx={{ display: "flex", alignItems: "center", color: "primary.main" }}>
                   <RoundLink href={addHref(free)} label={`${t("mine.add")}: ${t("whole.week", { week: week + 1 })}`}>
@@ -111,6 +121,7 @@ function Leaf({ workout, changeHref, startsOn, logs, locale, t }: Pick<Presses, 
               </Typography>
             )}
             <WorkoutSteps steps={steps} locale={locale} t={t} />
+            <WhenLine of={workout} locale={locale} t={t} />
           </Box>
         </Box>
       ) : (

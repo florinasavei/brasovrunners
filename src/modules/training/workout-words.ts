@@ -1,4 +1,5 @@
 import type { getTranslations } from "next-intl/server";
+import { CLUB_TIME_ZONE, formatDay } from "@/i18n/dates";
 import { formatPace, type WorkoutItem, type WorkoutStep, type WorkoutTotals } from "./domain/workout";
 
 /**
@@ -43,6 +44,9 @@ export function ranWords({ metres, seconds = null, paced = true }: { metres: num
   ];
   return parts.length > 0 ? parts.join(" · ") : null;
 }
+
+/** «sâm., 2 ian. 2027, la 12:45»: when something was written or sent (§1199), by the club's clock; `apart`, on a line of its own. */
+export const whenWords = (at: Date, locale: string, { apart = false }: { apart?: boolean } = {}): string => formatDay(at, { locale, timeZone: CLUB_TIME_ZONE, style: "short", withTime: true, position: apart ? "start" : "inline" });
 
 export const effortWord = (effort: number, t: TrainingWords): string => t(`log.efforts.${effort as 1 | 2 | 3 | 4 | 5}`);
 

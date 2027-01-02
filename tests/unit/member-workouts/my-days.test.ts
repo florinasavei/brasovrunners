@@ -121,7 +121,7 @@ describe("everything between two days, in one shape", () => {
     updatedAt: new Date(0),
     ...over,
   });
-  const ran = (id: string, day: string, metres: number, name: string | null = null): WatchRunRow => ({ id, providerRef: `ref-${id}`, day, name, metres, seconds: 2700, device: null });
+  const ran = (id: string, day: string, metres: number, name: string | null = null): WatchRunRow => ({ id, providerRef: `ref-${id}`, day, name, metres, seconds: 2700, device: null, receivedAt: new Date(0) });
   const plan = { id: "plan", startsOn: "2027-01-04", weeks: 2 } as PlanCard;
   const planned = (id: string, day: number | null, over: Partial<TrainingWorkout> = {}) => ({ id, planId: "plan", day, kind: "tempo", titleRo: "Tempo", titleEn: "Tempo run", steps: [], plannedMetres: 10_000, plannedSeconds: null, ...over }) as TrainingWorkout;
   const drawn = (over: Partial<Parameters<typeof dayEntries>[0]>) => dayEntries({ from: "2026-12-28", to: "2027-01-31", today, own: [], plans: [], races: [], watch: [], locale: "ro", t, ...over });

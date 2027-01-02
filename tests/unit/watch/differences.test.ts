@@ -5,8 +5,8 @@ import { type DueWorkout, differences, fingerprintOf, KEPT_OUT, type WorkoutTher
 /** BR-REQ-053-01 (§1175) — what is left to do until a watch's calendar says what the site does, and never more than that. */
 const today = "2027-01-04";
 const run = (day: string, title: string, over: Partial<WatchWorkout> = {}): WatchWorkout => ({ day, title, note: null, steps: [], metres: 8000, seconds: null, ...over });
-const due = (source: string, workout: WatchWorkout, open = true): DueWorkout => ({ source, title: workout.title, open, workout });
-const there = (source: string, workout: WatchWorkout): WorkoutThere => ({ id: `row-${source}`, source, day: workout.day, workoutRef: "w", scheduleRef: "s", fingerprint: fingerprintOf(workout) });
+const due = (source: string, workout: WatchWorkout, open = true): DueWorkout => ({ source, title: workout.title, locale: "ro", open, workout });
+const there = (source: string, workout: WatchWorkout): WorkoutThere => ({ id: `row-${source}`, source, day: workout.day, workoutRef: "w", scheduleRef: "s", fingerprint: fingerprintOf(workout), sentAt: new Date(0) });
 /** One its person unticked: still over there, or with nothing left to take back. */
 const unticked = (source: string, workout: WatchWorkout, still = false): WorkoutThere => ({ ...there(source, workout), ...(still ? {} : { workoutRef: "", scheduleRef: "" }), fingerprint: KEPT_OUT });
 const easy = run("2027-01-05", "Ușor");

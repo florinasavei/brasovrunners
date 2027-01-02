@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import type { Press } from "@/modules/member-connections/ui/LinkCard";
 import FactLine, { DoneLine, EffortLine } from "@/modules/training/ui/FactLine";
 import LogForm from "@/modules/training/ui/LogForm";
+import { WhenLine } from "@/modules/training/ui/When";
 import WorkoutCard from "@/modules/training/ui/WorkoutCard";
 import type { TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
@@ -57,11 +58,12 @@ export default function OwnWorkoutCard({ workout, run, ahead, takeOut, back, put
         </>
       }
     >
-      {run && <RunLine run={run} on={workout.day} locale={locale} />}
+      {run && <RunLine run={run} on={workout.day} locale={locale} t={t} />}
       <DoneLine kind={workout.kind} done={workout} locale={locale} />
       <EffortLine effort={workout.effort} t={t} />
       {told}
       {workout.note && <FactLine glyph={NotesIcon}>{workout.note}</FactLine>}
+      <WhenLine of={workout} locale={locale} t={t} />
     </WorkoutCard>
   );
 }

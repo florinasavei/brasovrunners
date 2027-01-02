@@ -162,6 +162,8 @@ const planFields = (form: FormData) => ({
   descriptionEn: text(form, "descriptionEn"),
   startsOn: text(form, "startsOn"),
   weeks: text(form, "weeks"),
+  // Without the box the plan keeps the race it has (§1199).
+  ...(form.has("raceId") ? { raceId: text(form, "raceId") } : {}),
 });
 
 export async function savePlanAction(_previous: FormOutcome | null, form: FormData): Promise<FormOutcome | null> {

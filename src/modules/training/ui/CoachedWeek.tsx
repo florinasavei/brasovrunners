@@ -16,6 +16,7 @@ import { calendarSx, DayPills, Legend, PutLooks, StepHead, WeekdayHeads } from "
 import FactLine from "./FactLine";
 import { weekTotalWords } from "./PlanWeek";
 import ReplyBox from "./ReplyBox";
+import { SaidAt } from "./When";
 import { dayName, weekDates } from "./WeekNav";
 import { onPlanDay, titleOf } from "./whole-plan";
 import WhyAWord from "./WhyAWord";
@@ -136,6 +137,7 @@ export default function CoachedWeek({ people, pictures, seen, monday, today, rea
                                 {dayName(day, locale)}, {titleOf(workout, locale)}:
                               </b>{" "}
                               {log.note}
+                              <SaidAt at={log.updatedAt} locale={locale} />
                             </FactLine>
                             <ReplyBox log={log} name={person.name} readerId={readerId} back={{ from: monday, who: person.id }} locale={locale} t={t} />
                           </Box>

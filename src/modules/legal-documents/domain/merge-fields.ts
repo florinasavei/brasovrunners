@@ -282,6 +282,13 @@ export const STRAVA_LINK_MERGE_FIELD = "stravaLink";
 export const STRAVA_SPORTS_MERGE_FIELD = "stravaSports";
 
 /**
+ * The privacy notice's marker for what goes the other way (§1199): «Scrie și pe Strava» of a workout done, quoted, in the paragraph of
+ * `{{stravaLink}}`, which then says what is put under a run there, that it is shown first, and who sees it. The same gate: Strava is not asked for
+ * that permission, and no such press is drawn, before the notice in force names both in every language (`describesStravaWriting`).
+ */
+export const STRAVA_WRITING_MERGE_FIELD = "stravaWriting";
+
+/**
  * The privacy notice's marker for a coach's sight of what a member puts in for themselves (§1195): «Pus de alergător» of the coach's pages,
  * quoted, in the paragraph of `{{memberWorkouts}}`, which then says what the coach of a plan sees of them, by whose tick and until when. The
  * same gate: no tick and no coach's sight before the notice in force names both in every language (`describesOwnWorkoutsSeen`).
@@ -826,6 +833,7 @@ export const MERGE_FIELDS = [
   OWN_WORKOUTS_SEEN_MERGE_FIELD,
   STRAVA_LINK_MERGE_FIELD,
   STRAVA_SPORTS_MERGE_FIELD,
+  STRAVA_WRITING_MERGE_FIELD,
   GARMIN_LINK_MERGE_FIELD,
   RUNNER_PROFILE_MERGE_FIELD,
   WANTED_RACES_MERGE_FIELD,
@@ -1135,6 +1143,11 @@ export function describesStravaLink(body: unknown): boolean {
 /** Whether a privacy notice describes every sport of that account, and not its runs alone (§1195): it names `{{stravaSports}}` beside `{{stravaLink}}`. Pure. */
 export function describesStravaSports(body: unknown): boolean {
   return describesStravaLink(body) && mergeFieldsIn(body).has(STRAVA_SPORTS_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes what a member puts under a run of theirs there (§1199): it names `{{stravaWriting}}` beside `{{stravaLink}}`. Pure. */
+export function describesStravaWriting(body: unknown): boolean {
+  return describesStravaLink(body) && mergeFieldsIn(body).has(STRAVA_WRITING_MERGE_FIELD);
 }
 
 /** Whether a privacy notice describes a member's own watch (§1175): it names `{{garminLink}}`. Pure. */

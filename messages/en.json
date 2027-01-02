@@ -4658,6 +4658,7 @@
         "ownWorkoutsSeen": "Privacy notice only: the mark “Added by the runner”, in quotes. With it in the notice in force, a member can tick that the coach also sees what they add; without it the tick is not there.",
         "stravaLink": "Privacy notice only: the section name “Your Strava activities”, in quotes. With it in the notice in force, members can link their Strava account; without it the button is not there.",
         "stravaSports": "Privacy notice only: the heading “What you want to see” of the Strava card, in quotes. With it in the notice in force, the gym, yoga, cycling and the rest show too; without it, runs alone.",
+        "stravaWriting": "Privacy notice only: the button “Write it on Strava too” of a workout done, in quotes. With it in the notice in force, the button is there; without it, it is not.",
         "garminLink": "Privacy notice only: the section name “Your Garmin watch”, in quotes. With it in the notice in force, members can link their watch; without it the button is not there.",
         "runnerProfile": "Privacy notice only: the name “My runner profile”, in quotes. With it in the notice in force, members can add results, pictures and Strava links to their races and make themselves a profile.",
         "wantedRaces": "Privacy notice only: the name “Planned races”, in quotes. With it in the notice in force, ticked races are on the profile before they are run too; without it, only after.",
@@ -18117,6 +18118,8 @@
       "stravaDenied": "You did not agree in Strava, so nothing was linked.",
       "stravaUnticked": "Nothing was linked: the box for your activities was unticked in Strava. Leave it ticked and try again.",
       "stravaFailed": "We could not link your Strava account. Try again.",
+      "stravaWritten": "Done, the text is in the run's description on Strava.",
+      "stravaSilent": "Strava did not answer. Try again in a few minutes.",
       "watchLinked": "Done, your Garmin watch is linked. Your workouts are on their way to it.",
       "watchUnlinked": "Your Garmin account is no longer linked. We deleted the link and the runs that came from the watch.",
       "watchUnlinkedHere": "We deleted the link and the runs on our side, but Garmin did not answer. Remove the site there too, in your Garmin Connect account.",
@@ -18176,7 +18179,13 @@
       "startsOnHelp": "Any day in it: the plan starts on the Monday.",
       "weeks": "How many weeks",
       "create": "Make the plan",
-      "save": "Save the plan"
+      "save": "Save the plan",
+      "race": "The race the plan is for (optional)",
+      "raceHelp": "Its day and distance come by themselves from “Races”. Not in the list? Write it there first. While your race is not “Public”, only you see it here.",
+      "raceNone": "No race",
+      "raceOwn": "Your races",
+      "raceCommon": "From the common calendar",
+      "raceKept": "The race chosen before"
     },
     "workout": {
       "new": "New workout",
@@ -18379,6 +18388,7 @@
       "offer": "Link your Strava account and see your latest activities under “Training”. Only you see them.",
       "reads": "What we take: the day, the kind, the name, the distance, the time, the watch and who sees it on Strava.",
       "how": "How: we ask Strava for them when you open “Training” or a race you have run. We do not keep them, and they do not count in “My record”.",
+      "writes": "What we write: nothing by itself. Only the text you see first, when you press “Write it on Strava too” on a workout you did.",
       "ends": "Changed your mind? Press “Unlink the account”, right here: we delete the link on the spot and tell you so.",
       "ask": "Questions? Write to us.",
       "link": "Link my Strava account",
@@ -18403,6 +18413,21 @@
       },
       "put": "Add to my calendar",
       "there": "In your calendar",
+      "write": {
+        "title": "Write it on Strava too",
+        "tip": "Puts the workout's name, your comment and when it changed into the run's description on Strava.",
+        "what": "The text goes into the run's description on Strava. What you wrote there stays, and the text put there from here last time is replaced.",
+        "seen": {
+          "everyone": "Anybody sees the text: the run is public on Strava.",
+          "followers_only": "Your followers on Strava see the text.",
+          "only_me": "Only you see the text, on Strava.",
+          "unsaid": "Whoever sees your run on Strava sees the text."
+        },
+        "yes": "Yes, write it on Strava",
+        "pending": "Writing on Strava…",
+        "first": "Strava asks for your permission first. You give it only once.",
+        "allow": "Allow it on Strava"
+      },
       "account": "Your Strava account",
       "unlink": "Unlink the account",
       "unlinkBody": "You no longer see your activities on the site. Nothing is deleted in Strava.",
@@ -18462,6 +18487,18 @@
       "fromRace": "Your race from the {club} members' zone. Change it there and it changes here by itself: {link}",
       "unsent": "We could not save it: there seems to be no signal. Tick it again.",
       "save": "Save"
+    },
+    "when": {
+      "changed": "Updated: {when}",
+      "put": "Added: {when}",
+      "sent": "Sent: {when}",
+      "came": "Came from the watch: {when}",
+      "read": "Read from Strava: {when}."
+    },
+    "race": {
+      "ofPlan": "The plan's race",
+      "plan": "Training plan: {plan}",
+      "cancelled": "cancelled"
     }
   }
 }

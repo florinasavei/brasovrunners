@@ -61,6 +61,7 @@ export async function listDueWorkouts<T extends Record<string, unknown>>(db: Db<
     byPerson.get(workout.staffUserId)?.push({
       source: `own:${workout.id}`,
       title,
+      locale,
       open: workout.outcome === null,
       workout: signed({ day: workout.day, title, note: null, steps: readWorkoutSteps(workout.steps), metres: workout.plannedMetres, seconds: workout.plannedSeconds }, "own", locale),
     });
@@ -70,6 +71,7 @@ export async function listDueWorkouts<T extends Record<string, unknown>>(db: Db<
     byPerson.get(personId)?.push({
       source: `plan:${workout.id}`,
       title,
+      locale,
       open: outcome === null,
       workout: signed(
         {
@@ -86,7 +88,7 @@ export async function listDueWorkouts<T extends Record<string, unknown>>(db: Db<
     });
   }
   for (const { personId, id, name, day, metres, goalSeconds, resultSeconds, locale, cancelled } of races)
-    if (!cancelled) byPerson.get(personId)?.push({ source: `race:${id}`, title: name, open: resultSeconds === null, workout: signed({ day, title: name, note: null, steps: raceStep(goalSeconds, metres), metres, seconds: null }, "race", locale) });
+    if (!cancelled) byPerson.get(personId)?.push({ source: `race:${id}`, title: name, locale, open: resultSeconds === null, workout: signed({ day, title: name, note: null, steps: raceStep(goalSeconds, metres), metres, seconds: null }, "race", locale) });
   return byPerson;
 }
 
@@ -97,12 +99,12 @@ export async function listWorkoutsThere<T extends Record<string, unknown>>(db: D
   return Map.groupBy(rows, (row) => row.connectionId);
 }
 
-export type WatchRunRow = Pick<MemberWatchRun, "id" | "providerRef" | "day" | "name" | "metres" | "seconds" | "device">;
+export type WatchRunRow = Pick<MemberWatchRun, "id" | "providerRef" | "day" | "name" | "metres" | "seconds" | "device" | "receivedAt">;
 
 /** The runs this person's watch sent, from a day on, the newest first. */
 export async function listWatchRuns<T extends Record<string, unknown>>(db: Db<T>, personId: string, since: string): Promise<WatchRunRow[]> {
   return db
-    .select({ id: memberWatchRuns.id, providerRef: memberWatchRuns.providerRef, day: memberWatchRuns.day, name: memberWatchRuns.name, metres: memberWatchRuns.metres, seconds: memberWatchRuns.seconds, device: memberWatchRuns.device })
+    .select({ id: memberWatchRuns.id, providerRef: memberWatchRuns.providerRef, day: memberWatchRuns.day, name: memberWatchRuns.name, metres: memberWatchRuns.metres, seconds: memberWatchRuns.seconds, device: memberWatchRuns.device, receivedAt: memberWatchRuns.receivedAt })
     .from(memberWatchRuns)
     .innerJoin(memberConnections, eq(memberConnections.id, memberWatchRuns.connectionId))
     .where(and(watchLinkOf(personId), gte(memberWatchRuns.day, since)))

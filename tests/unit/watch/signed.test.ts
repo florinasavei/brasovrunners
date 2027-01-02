@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { WatchWorkout } from "@/modules/watch/adapter";
 import { signedDay, workoutSign } from "@/modules/watch/domain/sign";
-import { signed } from "@/modules/watch/signed";
+import { signed, stamped } from "@/modules/watch/signed";
 import { env } from "@/shared/config/env";
 import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 
@@ -32,6 +32,14 @@ describe("a workout under the club's sign", () => {
     expect(signed({ ...tempo, title: "Tempo 10km" }, "own", "ro").title).toBe(`${sign} Tempo 10km`);
     // «400 m» is a rep, not how far the whole is.
     expect(signed({ ...tempo, title: "6 × 400 m" }, "own", "ro").title).toBe(`${sign} 6 × 400 m · 10 km`);
+  });
+
+  it("says when it left on a line of its own, the last, in the same language and by the club's clock (§1199)", () => {
+    const at = new Date("2027-01-02T10:45:00Z");
+    const own = signed(tempo, "own", "ro");
+    expect(stamped(own, "ro", at)).toEqual({ ...own, note: `${own.note}\nActualizat: sâm., 2 ian. 2027, la 12:45` });
+    expect(stamped(signed({ ...tempo, note: "Easy." }, "plan", "en"), "en", at).note).toMatch(/^Easy\.\n\n[\s\S]*\?day=2027-01-06\nUpdated: [^\n]*2 Jan 2027[^\n]*12:45$/);
+    expect(stamped(tempo, "ro", at).note).toBe("Actualizat: sâm., 2 ian. 2027, la 12:45");
   });
 });
 

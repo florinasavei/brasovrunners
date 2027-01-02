@@ -1,6 +1,6 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
-import { planLine, sendingOfPlan } from "@/modules/training/plan-words";
+import { planLine, raceFactsOf, sendingOfPlan } from "@/modules/training/plan-words";
 import type { PlanCard } from "@/modules/training/repository";
 import type { TrainingWords } from "@/modules/training/workout-words";
 import en from "../../../messages/en.json";
@@ -38,5 +38,21 @@ describe("§1182 a plan is sent by its link", () => {
   it("under way, says the week it is in; left without a coach, names nobody", () => {
     expect(planLine(PLAN, "ro", words("ro"), "2027-01-12")).toMatch(/^Antrenor: Coach Exemplu · .*2.*6/);
     expect(planLine({ ...PLAN, coachName: null } as PlanCard, "ro", words("ro"), "2026-12-31")).toBe("6 săptămâni · începe luni, 4 ian. 2027");
+  });
+});
+
+describe("§1199 the race a plan leads to", () => {
+  const facts = (over: Partial<Parameters<typeof raceFactsOf>[0]> = {}, today = "2027-01-02", locale: "ro" | "en" = "ro") => raceFactsOf({ raceOn: "2027-03-07", metres: 21_100, ...over }, { today, position: "inline", locale, t: words(locale) });
+
+  it("says its day, its length and how far off it is; the year where it is another one, and no length where none was written", () => {
+    expect(facts()).toEqual(["duminică, 7 mar.", "21,1 km", "peste 64 de zile"]);
+    expect(facts({ metres: null }, "2026-12-31")).toEqual(["duminică, 7 mar. 2027", "peste 66 de zile"]);
+    expect(facts({}, "2027-01-02", "en")).toHaveLength(3);
+  });
+
+  it("run already, it is no days off; off, it says so instead; read by its writer alone, it says that", () => {
+    expect(facts({}, "2027-03-08")).toEqual(["duminică, 7 mar.", "21,1 km"]);
+    expect(facts({ cancelled: true })).toEqual(["duminică, 7 mar.", "21,1 km", ro.Training.race.cancelled]);
+    expect(facts({ alone: true }).at(-1)).toBe(ro.Training.by.ownSeen);
   });
 });

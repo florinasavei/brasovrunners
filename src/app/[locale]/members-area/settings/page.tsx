@@ -19,7 +19,7 @@ import { CLUB_TIME_ZONE, formatCalendarDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
-import { noticeDescribesGarminLink, noticeDescribesOwnWorkoutsSeen, noticeDescribesProfileWorkouts, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
+import { noticeDescribesGarminLink, noticeDescribesOwnWorkoutsSeen, noticeDescribesProfileWorkouts, noticeDescribesStravaLink, noticeDescribesStravaWriting } from "@/modules/legal-documents/repository";
 import { LINK_SX } from "@/modules/member-connections/ui/LinkCard";
 import SeenRow from "@/modules/member-connections/ui/SeenRow";
 import { listOwnRaces } from "@/modules/member-races/repository";
@@ -58,10 +58,11 @@ async function settingsOrAway(personId: string, locale: Locale, now: Date) {
   try {
     const db = getDb();
     const strava = stravaClient() !== null;
-    const [watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile, plans, mine, mayShowOwn, mayShowDone] = await Promise.all([
+    const [watch, mayLinkWatch, mayLinkStrava, mayWriteStrava, linkedStrava, races, profile, plans, mine, mayShowOwn, mayShowDone] = await Promise.all([
       readWatchLink(db, personId, now),
       watchAdapter() !== null && noticeDescribesGarminLink(db, now),
       strava && noticeDescribesStravaLink(db, now),
+      strava && noticeDescribesStravaWriting(db, now),
       strava && hasStravaLink(db, personId),
       listOwnRaces(db, personId, locale),
       findOwnProfile(db, personId),
@@ -70,7 +71,7 @@ async function settingsOrAway(personId: string, locale: Locale, now: Date) {
       noticeDescribesOwnWorkoutsSeen(db, now),
       noticeDescribesProfileWorkouts(db, now),
     ]);
-    return { watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile: profile ?? null, plans: plans.filter((plan) => mine.has(plan.id)).map((plan) => ({ ...plan, ownSeen: mine.get(plan.id)?.ownSeen ?? false })), mayShowOwn, mayShowDone };
+    return { watch, mayLinkWatch, mayLinkStrava, mayWriteStrava, linkedStrava, races, profile: profile ?? null, plans: plans.filter((plan) => mine.has(plan.id)).map((plan) => ({ ...plan, ownSeen: mine.get(plan.id)?.ownSeen ?? false })), mayShowOwn, mayShowDone };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -112,7 +113,7 @@ export default async function MemberSettingsPage({ params, searchParams }: Props
       </Alert>,
     );
   }
-  const { watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile, plans, mayShowOwn, mayShowDone } = found;
+  const { watch, mayLinkWatch, mayLinkStrava, mayWriteStrava, linkedStrava, races, profile, plans, mayShowOwn, mayShowDone } = found;
   const coached = plans.filter((plan) => coachOf(plan) !== null);
   const readers = profile && profile.stoppedAt === null ? profile.shownTo : "nobody";
   const workoutsShown = mayShowDone && profile !== null && profile.workoutsShownAt !== null;
@@ -128,7 +129,7 @@ export default async function MemberSettingsPage({ params, searchParams }: Props
       {parts.training && (linkedStrava || mayLinkStrava || watch.state !== "none" || mayLinkWatch) && (
         <Section id="accounts" title={t("settings.accounts")} help={t("settings.accountsHelp")}>
           <Box sx={PAIRS_SX}>
-            <StravaAccount linked={linkedStrava} mayLink={mayLinkStrava} link={linkStravaAction} unlink={unlinkStravaAction} locale={locale} t={tTraining} />
+            <StravaAccount linked={linkedStrava} mayLink={mayLinkStrava} mayWrite={mayWriteStrava} link={linkStravaAction} unlink={unlinkStravaAction} locale={locale} t={tTraining} />
             <WatchAccount found={watch} mayLink={mayLinkWatch} link={linkWatchAction} unlink={unlinkWatchAction} locale={locale} t={tTraining} />
           </Box>
         </Section>

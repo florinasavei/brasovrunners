@@ -12,14 +12,17 @@ export function stravaClient(): StravaClient | null {
 /** Where Strava sends the person back: inside the callback domain its application names. */
 export const stravaCallback = (): string => `${env.APP_BASE_URL}/api/strava/callback`;
 
-export function sealKeys({ access, refresh, expiresAt }: StravaKeys): string {
-  return ask.sealFor("strava-keys", { access, refresh, expiresAt: String(expiresAt) });
+/** Somebody's keys, and whether they let the site write there too (§1199): Strava says it once, when they agree, and never with a new key. */
+export type LinkKeys = StravaKeys & { writes: boolean };
+
+export function sealKeys({ access, refresh, expiresAt, writes }: LinkKeys): string {
+  return ask.sealFor("strava-keys", { access, refresh, expiresAt: String(expiresAt), ...(writes ? { writes: "yes" } : {}) });
 }
 
 /** Null for keys sealed before the deployment's secret was changed: that link can only be made again. */
-export function openKeys(sealed: string): StravaKeys | null {
+export function openKeys(sealed: string): LinkKeys | null {
   const kept = ask.openFor("strava-keys", sealed);
-  return kept?.access && kept.refresh ? { access: kept.access, refresh: kept.refresh, expiresAt: Number(kept.expiresAt) } : null;
+  return kept?.access && kept.refresh ? { access: kept.access, refresh: kept.refresh, expiresAt: Number(kept.expiresAt), writes: kept.writes === "yes" } : null;
 }
 
 export const sealAsk = (asked: { who: string; locale: Locale }, now: Date): string => ask.sealAsk("strava", asked, now);

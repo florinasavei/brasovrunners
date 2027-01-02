@@ -4,8 +4,10 @@ import { Suspense } from "react";
 import { logWatchRunAction } from "@/app/[locale]/members-area/training/own/actions";
 import type { Locale } from "@/i18n/routing";
 import type { Press } from "@/modules/member-connections/ui/LinkCard";
+import { wordsThere } from "@/modules/strava/described";
 import StravaOnDay, { type StravaDays } from "@/modules/strava/ui/StravaOnDay";
 import ViewOnStrava from "@/modules/strava/ui/ViewOnStrava";
+import WriteOnStrava from "@/modules/strava/ui/WriteOnStrava";
 import { daysBetween } from "@/modules/training/domain/week";
 import { coachOf } from "@/modules/training/repository";
 import FactLine from "@/modules/training/ui/FactLine";
@@ -20,6 +22,7 @@ import WatchRunOnDay, { SeeActivity } from "@/modules/watch/ui/WatchRunOnDay";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
 import { type DayEntry, putBy } from "../entries";
 import { sendingOf } from "../sent-workout";
+import { toldThere } from "../told-there";
 import { type TrainingView, viewQuery } from "../views";
 import OwnWorkoutCard from "./OwnWorkoutCard";
 import OwnWorkoutEditing from "./OwnWorkoutEditing";
@@ -71,6 +74,8 @@ export default function DayCards({ day, entries, today, reader, view, removeRun,
         }
         const typed = from.by === "own" ? from.workout.stravaLink : null;
         const written = from.by === "own" ? from.workout.metres : from.by === "plan" ? from.log?.metres : null;
+        // Strava knows nothing of a day to come, nor of a workout they say they skipped.
+        const onStrava = strava !== null && day <= today && entry.state !== "skipped" ? strava : null;
         // The ways to the run itself, side by side: the watch's at once, Strava's when it answers.
         const links = (
           <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 2.5, "&:not(:has(a))": { display: "none" } }}>
@@ -78,11 +83,9 @@ export default function DayCards({ day, entries, today, reader, view, removeRun,
             {typed ? (
               <ViewOnStrava href={typed} of={entry.title} />
             ) : (
-              strava &&
-              day <= today &&
-              entry.state !== "skipped" && (
+              onStrava && (
                 <Suspense fallback={null}>
-                  <StravaOnDay strava={strava} id={id} of={entry.title} told={run !== null || Boolean(written)} locale={locale} />
+                  <StravaOnDay strava={onStrava} id={id} of={entry.title} told={run !== null || Boolean(written)} locale={locale} />
                 </Suspense>
               )
             )}
@@ -96,7 +99,17 @@ export default function DayCards({ day, entries, today, reader, view, removeRun,
         const { plannedMetres, plannedSeconds, steps } = from.workout;
         const surface = from.by === "own" ? from.workout.surface : null;
         const leaving = entry.kind === "rest" ? null : sendingOf({ day, kind: entry.kind, surface, title: entry.title, plannedMetres, plannedSeconds, steps: readWorkoutSteps(steps) }, locale, t);
-        const send = leaving && <SendButton sending={leaving} label={t("send.action")} tip={t("send.tip")} named={`${t("send.action")}: ${entry.title}`} copiedLabel={t("send.copied")} linkLabel={t("send.link")} />;
+        const tell = onStrava?.writing ? toldThere(entry) : null;
+        const send = (
+          <>
+            {onStrava && tell && (
+              <Suspense fallback={null}>
+                <WriteOnStrava strava={onStrava} id={id} typed={typed} words={wordsThere(tell, locale, t)} back={back} locale={locale} t={t} />
+              </Suspense>
+            )}
+            {leaving && <SendButton sending={leaving} label={t("send.action")} tip={t("send.tip")} named={`${t("send.action")}: ${entry.title}`} copiedLabel={t("send.copied")} linkLabel={t("send.link")} />}
+          </>
+        );
         const ahead = day > today;
         const told = (
           <>

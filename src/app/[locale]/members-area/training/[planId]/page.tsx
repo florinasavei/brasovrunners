@@ -13,6 +13,7 @@ import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
 import { noticeDescribesOwnWorkoutsSeen } from "@/modules/legal-documents/repository";
 import { listOwnRaces } from "@/modules/member-races/repository";
+import { raceAtPlan, racesOfPlans } from "@/modules/training/plan-race";
 import { askedPlanView, askedPlanWeek, type PlanAt, planHref } from "@/modules/training/plan-views";
 import { activePlansOf, coachOf, findPlan, listOwnLogs, listWorkoutsOfPlan } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
@@ -23,7 +24,7 @@ import PlanSeenBy from "@/modules/training/ui/PlanSeenBy";
 import PlanTree from "@/modules/training/ui/PlanTree";
 import PlanWeek, { weekTotalWords } from "@/modules/training/ui/PlanWeek";
 import WeekNav from "@/modules/training/ui/WeekNav";
-import type { WholePlan } from "@/modules/training/ui/whole-plan";
+import { racesOnDays, type WholePlan, writtenOf } from "@/modules/training/ui/whole-plan";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import { signInBackOf } from "@/modules/staff-identity/domain/landing";
 import { isUuid } from "@/shared/ids";
@@ -62,15 +63,20 @@ export default async function PlanPage({ params, searchParams }: Props) {
   // One nobody leads stays readable by the people in it and by whoever wrote in it: their own words are on it.
   if (!parts.training || !plan || !(open || joined || logs.size > 0)) notFound();
   const byLink = plan.publishedAt === null;
-  const [workouts, ownRaces] = await Promise.all([listWorkoutsOfPlan(db, plan.id), joined && parts.races ? listOwnRaces(db, account.id, locale) : []]);
-  const races = ownRaces.filter((race) => !race.cancelled);
+  const [workouts, ownRaces, led] = await Promise.all([listWorkoutsOfPlan(db, plan.id), joined && parts.races ? listOwnRaces(db, account.id, locale) : [], parts.races ? racesOfPlans(db, [plan], account.id, locale) : null]);
   const today = dayKey(now, CLUB_TIME_ZONE);
+  const race = raceAtPlan(led?.get(plan.raceId), ownRaces, { readerId: account.id, today, locale });
+  const races = racesOnDays(
+    ownRaces.filter((one) => !one.cancelled),
+    race,
+    { startsOn: plan.startsOn, workouts },
+  );
   const query = (await searchParams) ?? {};
   const week = askedPlanWeek(query.week, plan, today);
   const view = askedPlanView(query.view);
   const href = (at: PlanAt) => planHref("/members-area/training/[planId]", plan.id, at, locale);
   const dayHref = (day: number) => href({ week: Math.floor(day / 7), anchor: `day-${day}` });
-  const whole: WholePlan = { startsOn: plan.startsOn, weeks: plan.weeks, workouts, logs, races, followed: joined || logs.size > 0, today, locale, t };
+  const whole: WholePlan = { startsOn: plan.startsOn, weeks: plan.weeks, workouts, logs, races, race, followed: joined || logs.size > 0, today, locale, t };
   const title = locale === "en" ? plan.titleEn : plan.titleRo;
   const coachName = plan.coachName ?? t("coach");
   const description = locale === "en" ? plan.descriptionEn : plan.descriptionRo;
@@ -126,7 +132,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
           </Box>
         </Card>
       )}
-      <PlanHead {...whole} view={view} viewHref={(one) => href({ week, view: one })} hrefOf={dayHref} />
+      <PlanHead {...whole} written={writtenOf(plan, workouts)} view={view} viewHref={(one) => href({ week, view: one })} hrefOf={dayHref} />
       <Box sx={{ mb: { xs: DENSITY.sectionGap, sm: 3 } }}>
         {view === "weeks" ? (
           <PlanTree {...whole} week={week} />
