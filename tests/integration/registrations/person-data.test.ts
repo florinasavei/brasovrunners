@@ -315,7 +315,7 @@ describe("BR-REQ-070-01 everything held about a person", () => {
 
     const { membersZone } = await exportPersonData(db, admin, canonicalLookupOf("Ana.Pop@gmail.com"), NOW);
     expect(membersZone).toMatchObject({
-      // With the address their own picture opens at (§NNN).
+      // With the address their own picture opens at (§1196).
       accounts: [{ email: "ana.pop+alergare@gmail.com", displayName: "Ana Pop", role: "MEMBER", picture: expect.stringContaining(`poza-${ana.id}/web.webp`) }],
       requests: [{ email: "ana.pop+nou@gmail.com", about: "Alerg de doi ani." }],
       plans: [{ plan: "Primul semimaraton", joinedAt: NOW, leftAt: null }],

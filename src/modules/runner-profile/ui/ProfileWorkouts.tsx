@@ -15,7 +15,7 @@ import type { ProfileWords } from "../words";
 export const WORKOUTS_SHOWN = 6;
 
 /**
- * «Ultimele antrenamente» (§NNN; the owner: «și vreau să aleg cine vede alergările, profilul, și chestiile mele»): what they did and put in alone,
+ * «Ultimele antrenamente» (§1196; the owner: «și vreau să aleg cine vede alergările, profilul, și chestiile mele»): what they did and put in alone,
  * once they ticked it on «Setări» — the day, the kind, the kilometres and the time, as the privacy notice names them, and nothing reckoned from
  * them. While there is none, only the page's owner reads why.
  */

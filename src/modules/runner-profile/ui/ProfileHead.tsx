@@ -8,7 +8,7 @@ import OwnCircle from "./OwnCircle";
 
 /**
  * Whose page it is, and nothing more (§1178, amended §1180): what the races come to stands at the year they were run in (the owner, 2026-12-31: «e
- * pe an sau pe ce e?»). Their own picture, where they put one (§NNN); `change`, for its owner alone, is the word of the way to change it.
+ * pe an sau pe ce e?»). Their own picture, where they put one (§1196); `change`, for its owner alone, is the word of the way to change it.
  */
 export default function ProfileHead({ name, picture, change, locale, t }: { name: string; picture: string | null; change: string | null; locale: Locale; t: ProfileWords }) {
   return (

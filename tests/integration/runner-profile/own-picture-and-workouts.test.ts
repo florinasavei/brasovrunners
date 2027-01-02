@@ -20,7 +20,7 @@ import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
 
 /**
- * BR-REQ-038-01, BR-REQ-053-01, BR-REQ-060-01 (§NNN) — what a member adds to their name and to their page by themselves: a picture beside the
+ * BR-REQ-038-01, BR-REQ-053-01, BR-REQ-060-01 (§1196) — what a member adds to their name and to their page by themselves: a picture beside the
  * name, put and taken off by them alone and drawn wherever the name has a mark; and the workouts they did, on the page by their own tick, with
  * nothing of them but the day, the kind, the kilometres and the time. Neither under a notice that does not describe it. Everybody here is made up.
  */
@@ -76,7 +76,7 @@ type Person = { id: string; role: StaffRole; displayName: string };
 const now = new Date();
 const inDays = (days: number) => dayKey(new Date(now.getTime() + days * 86_400_000), "Europe/Bucharest");
 
-describe("a member's own picture, and the workouts on their page (§NNN)", () => {
+describe("a member's own picture, and the workouts on their page (§1196)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   let ana: Person;

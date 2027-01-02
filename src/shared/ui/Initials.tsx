@@ -15,7 +15,7 @@ export type InitialsSize = keyof typeof SIZES;
 
 /**
  * Who it is about, as a round mark beside their name: the members' zone (§1171, §1194) and a runner's own page (§1178) — their own `picture`, where
- * they put one (§NNN), else their initials. The name says it, so no screen reader does.
+ * they put one (§1196), else their initials. The name says it, so no screen reader does.
  */
 export default function Initials({ of: name, picture, size = "medium" }: { of: string; picture?: string | null; size?: InitialsSize }) {
   return (

@@ -14,7 +14,7 @@ import { getCurrentStaffUser } from "@/modules/staff-identity/session";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { pressedBy } from "../members-area/training/pressed-by";
 
-/** The presses about a member's own page (§1176): its owner's choice of who sees it and of what is on it, their picture (§NNN), and an Administrator's stop. Who presses is the session's word; the service asks again. */
+/** The presses about a member's own page (§1176): its owner's choice of who sees it and of what is on it, their picture (§1196), and an Administrator's stop. Who presses is the session's word; the service asks again. */
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
   return typeof value === "string" ? value : "";
@@ -48,7 +48,7 @@ export async function saveProfileAction(form: FormData): Promise<void> {
   back(locale, address, "saved");
 }
 
-/** «Arată pe profilul meu și ultimele antrenamente» (§NNN), where it stands: the page drawn again is the answer, as at a race's «Publică» (§1188). */
+/** «Arată pe profilul meu și ultimele antrenamente» (§1196), where it stands: the page drawn again is the answer, as at a race's «Publică» (§1188). */
 export async function setWorkoutsShownAction(form: FormData): Promise<void> {
   const { account } = await pressedBy(form);
   const db = getDb();
@@ -61,7 +61,7 @@ export async function setWorkoutsShownAction(form: FormData): Promise<void> {
   refresh();
 }
 
-/** Whether the picture that was sent is now theirs (§NNN): the one answer the field that sent it waits for. */
+/** Whether the picture that was sent is now theirs (§1196): the one answer the field that sent it waits for. */
 export async function putOwnPictureAction(form: FormData): Promise<boolean> {
   const { account } = await pressedBy(form);
   const db = getDb();

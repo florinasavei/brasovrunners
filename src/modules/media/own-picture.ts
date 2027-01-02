@@ -6,7 +6,7 @@ import { isUuid } from "@/shared/ids";
 import { deleteAssetsNoLongerReferenced } from "./references";
 import { deleteAssetObjects, getStorage } from "./storage";
 
-/** A picture a member put on something of theirs — a race (§1176), themselves (§NNN) — and the one a save took off it. */
+/** A picture a member put on something of theirs — a race (§1176), themselves (§1196) — and the one a save took off it. */
 type Db<T extends Record<string, unknown>> = Database<T>;
 
 /** A picture is put there by whoever uploaded it: an id typed into the form shows nobody else's. */

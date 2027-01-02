@@ -16,7 +16,7 @@ import GoToo from "./GoToo";
 import RaceRow, { ROWS_SX } from "./RaceRow";
 
 type Race = CommonRace<ShownMemberRace>;
-type With = { /** Whether a name may lead to its runner's page. */ profiles: boolean; /** By person, of those who put one (§NNN). */ pictures: Pictures | null; locale: Locale; t: RaceWords; tProfile: ProfileWords };
+type With = { /** Whether a name may lead to its runner's page. */ profiles: boolean; /** By person, of those who put one (§1196). */ pictures: Pictures | null; locale: Locale; t: RaceWords; tProfile: ProfileWords };
 
 /** «Cine unde merge» (§1192, amended §1193): by month, each race once, as a line with whoever goes; open, their names and goals, and the way to go too. */
 export default function CommonRaces({ races, ...rest }: { races: readonly Race[] } & With) {

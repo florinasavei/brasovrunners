@@ -8,7 +8,7 @@ import FilePickButton from "@/shared/ui/FilePickButton";
 
 export type OwnPictureWords = Record<"pick" | "busy" | "kept" | "failed" | "tooMany" | "help", string>;
 
-/** One's own picture, chosen, sent and put beside one's name at one press (§NNN): a race's waits for the form's save, this one has no form. `has`: the page was drawn with one. */
+/** One's own picture, chosen, sent and put beside one's name at one press (§1196): a race's waits for the form's save, this one has no form. `has`: the page was drawn with one. */
 export default function OwnPicturePick({ action, has, locale, words }: { /** Whether it was kept. */ action: (form: FormData) => Promise<boolean>; has: boolean; locale: string; words: OwnPictureWords }) {
   const [answer, setAnswer] = useState<"kept" | "failed" | "tooMany" | null>(null);
   const [busy, start] = useTransition();

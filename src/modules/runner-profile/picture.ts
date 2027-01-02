@@ -9,7 +9,7 @@ import { canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/do
 import { DomainError } from "@/shared/errors/domain-error";
 
 /**
- * A member's own picture (§NNN; the owner: «și vreau să-mi pot pune o poză de profil aici»): beside their name wherever the members' zone draws
+ * A member's own picture (§1196; the owner: «și vreau să-mi pot pune o poză de profil aici»): beside their name wherever the members' zone draws
  * a mark for it, and on their own page. Put and taken off by them alone; the file is kept as a race's picture is (§1176).
  */
 type Db<T extends Record<string, unknown>> = Database<T>;

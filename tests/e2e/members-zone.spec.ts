@@ -88,7 +88,7 @@ test.describe("§524 the members' zone", () => {
     await tabs.getByRole("link", { name: /^Setări/ }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/setari$/);
     await expectCurrentInRow(page);
-    // Their picture (§NNN), their page, the races, the workouts, the plans, «Cine vine».
+    // Their picture (§1196), their page, the races, the workouts, the plans, «Cine vine».
     await expect(page.getByTestId("seen-by")).toHaveCount(6);
     await expect(page.getByTestId("seen-workouts").getByTestId("seen-by")).toHaveText("Doar tu");
     await expectWholeLabels(page.locator("#main"));

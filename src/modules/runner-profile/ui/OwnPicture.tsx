@@ -7,7 +7,7 @@ import Initials from "@/shared/ui/Initials";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import OwnPicturePick from "./OwnPicturePick";
 
-/** «Poza mea» of «Setări» (§NNN): how it looks now, one press to choose another, one to take it off. The words of a picture are a race's own (`RacePictureField`). */
+/** «Poza mea» of «Setări» (§1196): how it looks now, one press to choose another, one to take it off. The words of a picture are a race's own (`RacePictureField`). */
 export default function OwnPicture({ name, picture, kept, locale, t }: { name: string; picture: string | null; /** What is said once it is on. */ kept: string; locale: Locale; t: RaceWords }) {
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1.5, rowGap: 1, mt: 0.5 }} data-testid="own-picture">

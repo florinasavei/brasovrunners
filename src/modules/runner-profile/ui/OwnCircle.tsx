@@ -9,7 +9,7 @@ import Initials, { type InitialsSize } from "@/shared/ui/Initials";
 export const OWN_PICTURE_ANCHOR = "picture";
 
 /**
- * One's own mark, as its owner sees it (§NNN; the owner, of this very circle: «și vreau să-mi pot pune o poză de profil aici»): a press leads to
+ * One's own mark, as its owner sees it (§1196; the owner, of this very circle: «și vreau să-mi pot pune o poză de profil aici»): a press leads to
  * where the picture is put, and a small camera at its edge says so. A plain link, so no tab of the zone carries a script for it.
  */
 export default function OwnCircle({ name, picture, size, label, locale }: { name: string; picture: string | null; size?: InitialsSize; label: string; locale: Locale }) {
