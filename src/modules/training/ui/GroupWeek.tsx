@@ -18,7 +18,7 @@ import { LOG_LOOK } from "./WorkoutCard";
 /**
  * «Grupa» (§1162): everybody in the plan, a card each, on the week shown — the kilometres, what they ticked, what they
  * wrote, the next race they chose to show (`races`, by person: its words), and one line back. Whoever is worth a word stands first, and says why (`whyAWord`). Read by the plan's coach alone,
- * `readerId`; a name leads to the plan as that person has it (`whoHref`, §NNN).
+ * `readerId`; a name leads to the plan as that person has it (`whoHref`, §1194).
  */
 export default function GroupWeek({ planId, readerId, startsOn, week, workouts, group, races, today, whoHref, locale, t }: { planId: string; readerId: string; startsOn: string; week: number; workouts: readonly TrainingWorkout[]; group: readonly GroupMember[]; races: ReadonlyMap<string, string>; today: string; whoHref: (who: string) => string; locale: Locale; t: TrainingWords }) {
   const ofWeek = workouts.filter((workout) => workout.day !== null && workout.kind !== "rest" && Math.floor(workout.day / 7) === week);

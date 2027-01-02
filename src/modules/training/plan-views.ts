@@ -18,7 +18,7 @@ export function askedPlanWeek(value: unknown, plan: { startsOn: string; weeks: n
 
 /** A plan's page as its coach has it, or as its member does. */
 export type PlanPage = "/members-area/coach/[planId]" | "/members-area/training/[planId]";
-/** `who`: one of the people in it, as its coach follows them (§NNN). */
+/** `who`: one of the people in it, as its coach follows them (§1194). */
 export type PlanAt = { week: number; view?: PlanView; who?: string; anchor?: string };
 
 export function planHref(pathname: PlanPage, planId: string, { week, view, who, anchor }: PlanAt, locale: Locale): string {

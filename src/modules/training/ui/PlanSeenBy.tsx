@@ -2,7 +2,7 @@ import GlyphChip from "@/modules/events/ui/GlyphChip";
 import type { TrainingWords } from "../workout-words";
 
 /**
- * Who sees a plan, said beside its name (§NNN; the owner, of «Doar cu linkul» under a clock: «ce înseamnă, e vizibilitate?»): the eye, the
+ * Who sees a plan, said beside its name (§1194; the owner, of «Doar cu linkul» under a clock: «ce înseamnă, e vizibilitate?»): the eye, the
  * whole sentence its coach's own choice says (`PlanAudience`), and what it comes to on hover and on a tap.
  */
 export default function PlanSeenBy({ published, t }: { published: boolean; t: TrainingWords }) {

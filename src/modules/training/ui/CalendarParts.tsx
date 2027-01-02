@@ -27,7 +27,7 @@ export function MonthHead({ month, locale, t, ...rest }: Steps & { id: string; l
   return <StepHead {...rest} name={monthName(month, locale)} words={{ steps: t("calendar.steps"), before: t("calendar.before"), after: t("calendar.after"), today: t("calendar.today") }} />;
 }
 
-/** What is looked at, by `name`, and the ways around it: a month's, or a coach's week (§NNN). */
+/** What is looked at, by `name`, and the ways around it: a month's, or a coach's week (§1194). */
 export function StepHead({ id, level = "h2", name, under, before, after, today, words }: Steps & { id: string; level?: "h2" | "h3"; name: string; under: ReactNode; words: { steps: string; before: string; after: string; today: string } }) {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, pl: { xs: 1, sm: 0 }, mb: { xs: 0.5, sm: 1 } }}>

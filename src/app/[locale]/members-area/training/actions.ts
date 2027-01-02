@@ -250,7 +250,7 @@ export async function deleteWorkoutAction(form: FormData): Promise<void> {
   back(locale, planId === "" ? { at: "coach" } : { at: "coachPlan", planId, week: weekOf(form) }, outcome);
 }
 
-/** «Copiază în săptămâna 3» (§NNN): that week opens, filled, to be changed there. */
+/** «Copiază în săptămâna 3» (§1194): that week opens, filled, to be changed there. */
 export async function repeatWeekAction(form: FormData): Promise<void> {
   const locale = toLocale(form.get("uiLocale"));
   const coach = await coachOrNothing(locale);
@@ -277,6 +277,6 @@ export async function replyToLogAction(form: FormData): Promise<void> {
   } catch (error) {
     outcome = refusalOf(error, "gone");
   }
-  // Answered from «Pe cine antrenezi» (§NNN), from a person's own plan or from the group's week: back to that very place.
+  // Answered from «Pe cine antrenezi» (§1194), from a person's own plan or from the group's week: back to that very place.
   back(locale, isDay(from) ? { at: "coach", from, anchor: who ? `person-${who}` : "people" } : { at: "coachPlan", planId, week: weekOf(form), who, anchor: who ? "week" : "group" }, outcome);
 }

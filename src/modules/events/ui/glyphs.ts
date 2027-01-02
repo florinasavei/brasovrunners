@@ -137,7 +137,7 @@ export const ORDER_GLYPH = {
   fastest: SpeedIcon,
 } as const satisfies Record<string, Glyph>;
 
-/** Why somebody is worth a word from their coach (§NNN): a line they wrote, a day not run, one stopped half way, one that felt very hard, or silence. */
+/** Why somebody is worth a word from their coach (§1194): a line they wrote, a day not run, one stopped half way, one that felt very hard, or silence. */
 export const WORD_GLYPH = {
   wrote: ChatBubbleOutlineIcon,
   skipped: EventBusyIcon,
@@ -226,7 +226,7 @@ export const GLYPHS = {
   done: CheckCircleIcon,
   cancelled: EventBusyIcon,
   planned: ScheduleIcon,
-  // Who sees a thing (§NNN): the eye the choice itself wears (`PlanAudience`), never a clock or a tick.
+  // Who sees a thing (§1194): the eye the choice itself wears (`PlanAudience`), never a clock or a tick.
   seenBy: VisibilityIcon,
   // «Toate evenimentele» on the calendar's kind chips (`KindChips.tsx`, public); the backoffice's «placed by the club» chip draws it through `StatusChip` (§707).
   club: GroupsIcon,

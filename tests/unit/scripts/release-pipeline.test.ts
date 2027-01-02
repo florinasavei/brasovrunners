@@ -121,7 +121,7 @@ describe("§504 docs-check: one tree, tested once", () => {
     expect(shards).toMatch(/- run: yarn test:concurrency\n\s+if: matrix\.shard == 1\n/);
   });
 
-  // 84 of a build's 90 seconds, fifteen times over on one commit (§NNN).
+  // 84 of a build's 90 seconds, fifteen times over on one commit (§1194).
   it("reads a commit's types once: in `checks`, whose build reads the routes' own too, and in none of the other builds", () => {
     const config = readFileSync("next.config.ts", "utf8");
     expect(config).toContain('const TYPES_CHECKED = process.env.TYPES_CHECKED === "1";');

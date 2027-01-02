@@ -61,7 +61,7 @@ function PlanRow({ plan, readerId, locale, t }: { plan: PlanCard; readerId: stri
 
 /**
  * «Antrenor» (§1162), the coaches' own tab, drawn for nobody else (`openCoachZone`): first the people they coach and how each one's week goes
- * (§NNN), then their plans, a new one, the other coaches' to read and copy (§1179), and the library every coach shares. It works before the privacy notice describes the plans, so the plans are ready on the day it does;
+ * (§1194), then their plans, a new one, the other coaches' to read and copy (§1179), and the library every coach shares. It works before the privacy notice describes the plans, so the plans are ready on the day it does;
  * until then no member sees one and this page says so.
  */
 export default async function CoachPage({ params, searchParams }: Props) {
