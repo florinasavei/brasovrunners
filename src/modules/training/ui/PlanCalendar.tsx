@@ -4,7 +4,7 @@ import Link from "next/link";
 import { intlLocale } from "@/i18n/dates";
 import { addDays } from "../domain/week";
 import { distanceWords } from "../workout-words";
-import { calendarSx, DayLegend, DayPills, WeekdayHeads } from "./CalendarParts";
+import { calendarSx, DayPills, Legend, PutLooks, WeekdayHeads } from "./CalendarParts";
 import { weekTotalWords } from "./PlanWeek";
 import { onPlanDay, type WholePlan } from "./whole-plan";
 import { dayName } from "./WeekNav";
@@ -30,7 +30,7 @@ export default function PlanCalendar({ label, week: chosen, hrefOf, addHref, ...
         <span data-day="" data-month={opens || undefined}>
           {opens ? monthToo.format(new Date(`${date}T12:00:00Z`)) : number}
         </span>
-        <DayPills things={things} locale={locale} />
+        <DayPills things={things} locale={locale} t={t} />
       </>
     );
     const marked = { "data-today": isToday || undefined };
@@ -55,6 +55,9 @@ export default function PlanCalendar({ label, week: chosen, hrefOf, addHref, ...
   };
   return (
     <>
+      <Legend things={Array.from({ length: weeks * 7 }, (_, day) => onPlanDay(day, plan)).flat()} t={t}>
+        {seen.length > 0 && <PutLooks by={["ownOfRunner"]} t={t} />}
+      </Legend>
       <Box component="table" aria-label={label} sx={PLAN_SX} data-testid="plan-calendar">
         <thead>
           <tr>
@@ -82,7 +85,6 @@ export default function PlanCalendar({ label, week: chosen, hrefOf, addHref, ...
           );
         })}
       </Box>
-      {followed && <DayLegend by={seen.length > 0 ? ["ownOfRunner"] : []} t={t} />}
     </>
   );
 }

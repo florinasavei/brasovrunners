@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.50-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.51-2027-01-02 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.50-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.51-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34539,3 +34539,17 @@ Baseline `BR-V6.49-2027-01-02`.
 **Refused.** A label to ask for the short road: it is one more thing to know, and a wrong one would publish what was not meant. The browser tests of the changed pages alone: which page a shared piece breaks is what nobody knows beforehand. Publishing with no check at all, the hotfix's way: it is for a site that is down. Fewer browser tests: they are the ones that see what the others cannot.
 
 Baseline `BR-V6.50-2027-01-02`.
+
+## 1198. What a training calendar's signs mean is said over its days, and Strava's road runs stand apart from its trail runs
+
+**The owner, of the month on their phone (2 January 2027):** «I am not sure what these bullets mean»; of the boxes on «Activitățile tale din Strava»: «Filtrele astea trebe sa fie alergat asfalt vs alergare trail», and then: «Vrau să fie separate, nu combinate».
+
+**What was wrong.** The month of «Antrenamente» did explain its signs, but under its last row, where the bar at the foot of a phone covers it, by three small coloured marks that looked like nothing on the days; a day gone by with no answer, and a glyph standing where a workout has no kilometres, were not explained at all.
+
+**Decision.** The explanation stands over the days, under the month's name, on all four calendars that share the look: the month, a whole plan, a coach's week, «Curse». Each look is drawn as a day wears it, with «km» in it, since a bare figure on a phone is kilometres, or with a race's cup; after them, on a phone, each kind that shows by its glyph alone, by its word («Alergare lungă», «Sală, forță»). Only what is on that calendar is named, and an empty one explains nothing. A mouse over a sign is told the whole of it: the workout, how far, how it stands.
+
+**Strava's runs** are «Alergare pe asfalt» and «Alergare trail» (“Road running”, “Trail running”), two sports like any other on the card: each has its own tick box, its own name over its own list and its own latest five, where before one list by date held the two and five runs on the road left no room for the trail's. Somebody who only runs has the two boxes as well, once some of it was on a trail. What Strava calls a run with no more said of it is counted on the road. The word «trail» in Romanian is the owner's own here; the documents keep «teren accidentat» (§564).
+
+**Refused:** one choice out of the two in place of two boxes, which would never show both at once as §1195 asked; words in the days themselves, for which a phone has no room, and «km» after every figure, which would not fit a 360-pixel phone beside «12,4».
+
+Baseline `BR-V6.51-2027-01-02`.

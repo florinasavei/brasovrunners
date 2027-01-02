@@ -9,7 +9,7 @@ import { type CalendarDay, monthGrid, monthParam, shiftMonth, type YearMonth } f
 import CalendarSwipe from "@/modules/events/ui/CalendarSwipe";
 import { daysBetween } from "@/modules/training/domain/week";
 import type { DayRace } from "@/modules/training/ui/OnTheDay";
-import { calendarSx, DayLegend, DayPills, MonthHead, RaceLink, WeekdayHeads } from "@/modules/training/ui/CalendarParts";
+import { calendarSx, DayPills, Legend, MonthHead, PutLooks, RaceLink, WeekdayHeads } from "@/modules/training/ui/CalendarParts";
 import { dayName } from "@/modules/training/ui/WeekNav";
 import { distanceWords, doneOfPlanned, howFarOff, type TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
@@ -28,7 +28,7 @@ function besides(month: YearMonth, by: number, today: string): string {
  * The month (§1177; the owner: «aici aș vrea să văd și un calendar»): every day with what is on it — on a phone the kilometres alone, from
  * `sm` the workout's name over them and, at the end of each row, what the week comes to. Full is run, faint is still ahead. A day is a
  * link that opens it under the calendar, so the calendar works with no script; a swipe steps the month, as on the club's own (§475).
- * Under it the races they want (`wanted`), whatever month is on (§1188).
+ * What its signs mean stands over the days (§1198), and under them the races they want (`wanted`), whatever month is on (§1188).
  */
 export default function MyCalendar({ month, chosen, today, entries, wanted, watch, locale, t }: { month: YearMonth; chosen: string; today: string; entries: readonly DayEntry[]; wanted: readonly DayRace[]; watch: readonly WatchRunRow[]; locale: Locale; t: TrainingWords }) {
   const weeks = monthGrid(month);
@@ -40,6 +40,9 @@ export default function MyCalendar({ month, chosen, today, entries, wanted, watc
   return (
     <Card component="section" aria-labelledby="my-month" variant="outlined" sx={{ ...softCard, p: { xs: 1, sm: 2 } }} data-testid="my-calendar">
       <MonthHead id="my-month" month={month} under={doneOfPlanned(inMonth.done, inMonth.planned, locale, t) ?? t("calendar.nothing")} before={before} after={after} today={dayHref(today, today, locale)} locale={locale} t={t} />
+      <Legend things={entries} t={t}>
+        <PutLooks by={(["coach", "own", "watch"] as const).filter((one) => entries.some((entry) => (one === "watch" ? entry.run !== null : putBy(entry) === one)))} t={t} />
+      </Legend>
       <CalendarSwipe previousHref={before} nextHref={after}>
         <Box component="table" aria-labelledby="my-month" sx={TABLE_SX}>
           <thead>
@@ -67,7 +70,6 @@ export default function MyCalendar({ month, chosen, today, entries, wanted, watc
           </tbody>
         </Box>
       </CalendarSwipe>
-      <DayLegend by={(["coach", "own", "watch"] as const).filter((one) => (one === "watch" ? watch.length > 0 : entries.some((entry) => putBy(entry) === one)))} t={t} />
       <Wanted races={wanted} today={today} locale={locale} t={t} />
     </Card>
   );
@@ -135,7 +137,7 @@ function DayCell({ day, entries, chosen, today, locale, t }: { day: CalendarDay;
     <td>
       <Link href={dayHref(day.key, today, locale)} prefetch={false} scroll={false} aria-label={`${name}: ${said.length > 0 ? said.join("; ") : t("calendar.free")}`} aria-current={chosen ? "true" : undefined} data-today={isToday || undefined} data-out={!day.inMonth || undefined}>
         <span data-day="">{day.day}</span>
-        <DayPills things={entries.map((entry) => ({ ...entry, byWatch: entry.run !== null, by: putBy(entry) }))} locale={locale} />
+        <DayPills things={entries.map((entry) => ({ ...entry, byWatch: entry.run !== null, by: putBy(entry) }))} locale={locale} t={t} />
       </Link>
     </td>
   );

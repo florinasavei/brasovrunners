@@ -3,7 +3,7 @@ import Card from "@mui/material/Card";
 import type { Locale } from "@/i18n/routing";
 import { monthGrid, monthParam, shiftMonth, type YearMonth } from "@/modules/events/domain/calendar";
 import CalendarSwipe from "@/modules/events/ui/CalendarSwipe";
-import { calendarSx, DayPills, Legend, MonthHead, WeekdayHeads } from "@/modules/training/ui/CalendarParts";
+import { calendarSx, DayPills, Legend, MonthHead, type OnDay, WeekdayHeads } from "@/modules/training/ui/CalendarParts";
 import { dayName } from "@/modules/training/ui/WeekNav";
 import type { TrainingWords } from "@/modules/training/workout-words";
 import { softCard } from "@/theme/surfaces";
@@ -17,11 +17,13 @@ import { kilometreWords, type RaceWords } from "../words";
  */
 export default function RaceMonth({ month, today, races, hrefOf, lineOf, locale, t, tTraining }: { month: YearMonth; today: string; races: readonly OnMonth[]; hrefOf: (month: string) => string; lineOf: (at: string) => string; locale: Locale; t: RaceWords; tTraining: TrainingWords }) {
   const byDay = Map.groupBy(races, (race) => race.raceOn);
+  const weeks = monthGrid(month);
   const count = races.filter(({ raceOn }) => raceOn.startsWith(monthParam(month))).length;
   const [before, after] = [-1, 1].map((by) => hrefOf(monthParam(shiftMonth(month, by))));
   return (
     <Card component="section" aria-labelledby="races-month" variant="outlined" sx={{ ...softCard, p: { xs: 1, sm: 2 } }} data-testid="races-month">
       <MonthHead id="races-month" month={month} under={count > 0 ? t("month.count", { count }) : t("month.none")} before={before} after={after} today={hrefOf(today.slice(0, 7))} locale={locale} t={tTraining} />
+      <Legend things={weeks.flat().flatMap(({ key }) => byDay.get(key) ?? []).map(onDay)} words={{ race: t("month.yours"), others: t("month.others") }} t={tTraining} />
       <CalendarSwipe previousHref={before} nextHref={after}>
         <Box component="table" aria-labelledby="races-month" sx={TABLE_SX}>
           <thead>
@@ -30,7 +32,7 @@ export default function RaceMonth({ month, today, races, hrefOf, lineOf, locale,
             </tr>
           </thead>
           <tbody>
-            {monthGrid(month).map((week) => (
+            {weeks.map((week) => (
               <tr key={week[0].key}>
                 {week.map(({ key, day, inMonth }) => {
                   const held = byDay.get(key) ?? [];
@@ -38,7 +40,7 @@ export default function RaceMonth({ month, today, races, hrefOf, lineOf, locale,
                   const face = (
                     <>
                       <span data-day="">{day}</span>
-                      <DayPills things={held.map((race) => ({ id: race.at, kind: "race", title: race.name, metres: race.lengths.length === 1 ? race.lengths[0] : 0, state: "ahead", others: !race.mine }))} locale={locale} />
+                      <DayPills things={held.map(onDay)} locale={locale} t={tTraining} />
                     </>
                   );
                   return (
@@ -60,9 +62,10 @@ export default function RaceMonth({ month, today, races, hrefOf, lineOf, locale,
           </tbody>
         </Box>
       </CalendarSwipe>
-      <Legend label={tTraining("calendar.legend")} looks={[{ state: "race", word: t("month.yours") }, { state: "others", word: t("month.others") }]} />
     </Card>
   );
 }
+
+const onDay = (race: OnMonth): OnDay => ({ id: race.at, kind: "race", title: race.name, metres: race.lengths.length === 1 ? race.lengths[0] : 0, state: "ahead", others: !race.mine });
 
 const TABLE_SX = { ...calendarSx({ xs: 48, sm: 72 }), "& [data-out] > [data-day]": { opacity: 0.5 }, "& td > [data-free] > [data-day]": { color: "text.secondary" } } as const;

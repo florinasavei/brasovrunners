@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.51-2027-01-02
+
+- **Members' zone: the calendar explains its signs above the days** — each one drawn as it stands on a day, and only the ones that are on that month; on a laptop a mouse over a sign says it whole. On the Strava card «Alergare pe asfalt» and «Alergare trail» stand apart: a tick box, a heading and the latest five of each. §1198.
 ## BR-V6.50-2027-01-02
 
 - **A change of words, colours or layout is live in about ten minutes.** Its browser tests run right after it is published, and everything else still passes before. What touches registrations, emails, the database or the legal texts waits for all of them, as ever; every release is some two minutes shorter. §1197.
