@@ -516,7 +516,8 @@ Rules:
 - Strava support is an outbound profile link only, not OAuth or activity synchronization.
 
 A club member with an account has a page of their own first (`DECISIONS.md` §1176): the past races they choose, each with its result, its
-links and one picture, shown to nobody but them, to the club's members, or to anyone with the link. The profile of a participant
+links and one picture, and by a tick of theirs their last workouts, shown to nobody but them, to the club's members, or to anyone with
+the link; a picture of their own stands beside their name (§NNN). The profile of a participant
 without an account stays M4.
 
 ### BR-BUS-039 — Public participant list

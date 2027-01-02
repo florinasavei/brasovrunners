@@ -13,6 +13,16 @@ export function wantedRacesClause(locale: string): string {
   return locale === "en" ? `“${en.Races.mine}”` : `„${ro.Races.mine}”`;
 }
 
-export function runnerProfileMergeValues(locale: string): { runnerProfile: string; wantedRaces: string } {
-  return { runnerProfile: runnerProfileClause(locale), wantedRaces: wantedRacesClause(locale) };
+/** What `{{profileWorkouts}}` becomes there (§NNN): what the tick itself says the page shows of a workout. */
+export function profileWorkoutsClause(locale: string): string {
+  return (locale === "en" ? en : ro).RunnerProfile.workouts.shows;
+}
+
+/** …and `{{memberPicture}}` (§NNN), in the middle of its sentence. */
+export function memberPictureClause(locale: string): string {
+  return locale === "en" ? "a picture of their own" : "o poză a lui";
+}
+
+export function runnerProfileMergeValues(locale: string): { runnerProfile: string; wantedRaces: string; profileWorkouts: string; memberPicture: string } {
+  return { runnerProfile: runnerProfileClause(locale), wantedRaces: wantedRacesClause(locale), profileWorkouts: profileWorkoutsClause(locale), memberPicture: memberPictureClause(locale) };
 }

@@ -370,7 +370,8 @@ V1 profiles:
 - are public by direct URL but excluded from the public sitemap and served with `noindex, nofollow` in V1.
 
 A club member with an account has a page of their own first (`DECISIONS.md` §1176): the past races they choose, each with its result, its
-links and one picture, for nobody but them, for the club's members, or for anyone with the link.
+links and one picture, and by a tick of theirs their last workouts, for nobody but them, for the club's members, or for anyone with
+the link.
 
 ## Scope and milestones
 

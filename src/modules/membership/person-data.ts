@@ -19,7 +19,7 @@ import { addDays } from "@/modules/training/domain/week";
  * What the site holds about somebody as a person with an account (§1167; art. 15 GDPR) — a part of «Toate datele unei
  * persoane» (§322): the account, whatever its role; a membership request still waiting (§1165); and all the members' zone keeps
  * of theirs — the plans they were in, what they wrote at each workout and the answer to it (§1162), the workouts they put in
- * themselves (§1171), their races, goals and results and the page made of them (§1163, §1176), their shop orders (§683), and that
+ * themselves (§1171), their races, goals and results and the page made of them (§1163, §1176), their picture (§NNN), their shop orders (§683), and that
  * an account of theirs elsewhere is linked, never its keys (§1172) — with the runs their watch sent and which workouts went to it
  * (§1175). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
  *
@@ -27,7 +27,7 @@ import { addDays } from "@/modules/training/domain/week";
  * canonical form (AGENTS.md §10.4) — a club's few hundred rows, for a request that is rare. The caller has asserted the reader.
  */
 export type MembersZoneData = {
-  accounts: Array<{ email: string; displayName: string; role: StaffUser["role"]; tier: string | null; preferredLocale: string; invitedAt: Date; firstSignedInAt: Date | null }>;
+  accounts: Array<{ email: string; displayName: string; role: StaffUser["role"]; tier: string | null; preferredLocale: string; picture: string | null; invitedAt: Date; firstSignedInAt: Date | null }>;
   requests: Array<{ email: string; displayName: string; tier: string | null; about: string | null; preferredLocale: string; createdAt: Date }>;
   plans: Array<{ plan: string; consentedAt: Date; ownSeenAt: Date | null; joinedAt: Date; leftAt: Date | null }>;
   workouts: Array<{ plan: string; workout: string; day: string; outcome: string; metres: number | null; effort: number | null; note: string | null; reply: string | null; repliedAt: Date | null; createdAt: Date; updatedAt: Date }>;
@@ -44,6 +44,9 @@ export type MembersZoneData = {
 export function membersZoneRows(zone: MembersZoneData): number {
   return Object.values(zone).reduce((total, rows) => total + rows.length, 0);
 }
+
+/** Where a picture of theirs is opened, from what the row keeps of it. */
+const pictureAddress = (keyPrefix: string | null): string | null => keyPrefix && getStorage().publicUrl(objectKey(keyPrefix, "web"));
 
 function isAddressOf(canonicalEmail: string) {
   return ({ email }: { email: string }) => {
@@ -66,11 +69,13 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
         role: staffUsers.role,
         tier: memberTiers.nameRo,
         preferredLocale: staffUsers.preferredLocale,
+        picture: mediaAssets.keyPrefix,
         invitedAt: staffUsers.invitedAt,
         firstSignedInAt: staffUsers.firstSignedInAt,
       })
       .from(staffUsers)
       .leftJoin(memberTiers, eq(memberTiers.id, staffUsers.memberTierId))
+      .leftJoin(mediaAssets, eq(mediaAssets.id, staffUsers.pictureAssetId))
       .orderBy(asc(staffUsers.invitedAt), asc(staffUsers.id))
   ).filter(theirs);
   const requests = (
@@ -90,7 +95,7 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
 
   const ids = accountRows.map((account) => account.id);
   // The row's own id is the site's, not theirs: it joins the rest and stays out of the answer.
-  const accounts = accountRows.map(({ email, displayName, role, tier, preferredLocale, invitedAt, firstSignedInAt }) => ({ email, displayName, role, tier, preferredLocale, invitedAt, firstSignedInAt }));
+  const accounts = accountRows.map(({ email, displayName, role, tier, preferredLocale, picture, invitedAt, firstSignedInAt }) => ({ email, displayName, role, tier, preferredLocale, picture: pictureAddress(picture), invitedAt, firstSignedInAt }));
   if (ids.length === 0) return { accounts, requests, plans: [], workouts: [], ownWorkouts: [], races: [], profile: [], orders: [], links: [], watchRuns: [], watchWorkouts: [] };
 
   const plans = await db
@@ -173,6 +178,7 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
     .select({
       address: memberProfiles.address,
       shownTo: memberProfiles.shownTo,
+      workoutsShownAt: memberProfiles.workoutsShownAt,
       stoppedAt: memberProfiles.stoppedAt,
       stoppedReason: memberProfiles.stoppedReason,
       createdAt: memberProfiles.createdAt,
@@ -219,5 +225,5 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
     // One they unticked names nothing over there: it was not sent, or was taken back (§1188).
     .where(and(inArray(memberConnections.staffUserId, ids), ne(memberWatchWorkouts.workoutRef, "")))
     .orderBy(asc(memberWatchWorkouts.day), asc(memberWatchWorkouts.id));
-  return { accounts, requests, plans, workouts, ownWorkouts, races: races.map((race) => ({ ...race, picture: race.picture && getStorage().publicUrl(objectKey(race.picture, "web")) })), profile, orders, links, watchRuns, watchWorkouts };
+  return { accounts, requests, plans, workouts, ownWorkouts, races: races.map((race) => ({ ...race, picture: pictureAddress(race.picture) })), profile, orders, links, watchRuns, watchWorkouts };
 }

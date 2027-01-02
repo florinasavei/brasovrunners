@@ -58,6 +58,18 @@ export async function saveProfile<T extends Record<string, unknown>>(db: Db<T>, 
   throw new DomainError("CONFLICT", "no free address for a profile");
 }
 
+/** «Pe profilul meu apar și antrenamentele» (§NNN), ticked or taken back; the latter whatever the notice in force says. Only who has a page has the tick. */
+export async function setWorkoutsShown<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, on: boolean, { noticeDescribes, now }: { noticeDescribes: boolean; now: Date }): Promise<void> {
+  if (!canOpenMembersZone(actor)) throw new DomainError("FORBIDDEN", "only the members' zone has profiles");
+  if (on && !noticeDescribes) throw new DomainError("FORBIDDEN", "the privacy notice in force does not describe the workouts on a profile");
+  const changed = await db
+    .update(memberProfiles)
+    .set({ workoutsShownAt: on ? now : null, updatedAt: now })
+    .where(eq(memberProfiles.staffUserId, actor.id))
+    .returning({ id: memberProfiles.staffUserId });
+  if (changed.length === 0) throw new DomainError("NOT_FOUND", "no such profile");
+}
+
 /** Stopped with a reason, or let go again with none; audited by whose page and never by its words. */
 export async function moderateProfile<T extends Record<string, unknown>>(db: Db<T>, actor: Pick<StaffUser, "id"> & StaffActor, personId: string, stop: { reason: unknown } | null, now: Date): Promise<void> {
   if (!canManageStaff(actor)) throw new DomainError("FORBIDDEN", "only an Administrator stops a profile");

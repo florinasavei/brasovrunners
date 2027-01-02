@@ -16,8 +16,8 @@ export const maxDuration = 60;
 const refuse = (status: number, error: string) => NextResponse.json({ error }, { status });
 
 /**
- * A member's picture for a race of theirs (§1176): the file alone, kept on Azure wherever the club has a place there (§1180; the owner,
- * 2026-12-31: «vezi ca pozele să fie în azure blob»), else as every picture of the site; the race's own save puts it on the race, and asks
+ * A member's picture, for a race of theirs (§1176) or beside their own name (§NNN): the file alone, kept on Azure wherever the club has a place there (§1180; the owner,
+ * 2026-12-31: «vezi ca pozele să fie în azure blob»), else as every picture of the site; the save that puts it somewhere asks
  * whose it is. An account of the club's only, a few waiting at a time, and nothing before the privacy notice in
  * force describes it (BR-REQ-053-01).
  */

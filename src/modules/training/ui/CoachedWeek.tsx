@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { SeenOnDay } from "@/modules/member-workouts/seen";
+import type { Pictures } from "@/modules/runner-profile/picture";
 import Initials from "@/shared/ui/Initials";
 import { whyAWordNow, WORDS_DAYS } from "../domain/attention";
 import { addDays, daysBetween, mondayOf } from "../domain/week";
@@ -30,7 +31,7 @@ const WORDS_SHOWN = 3;
  * what it comes to, and what they wrote, to answer on the spot. Whoever is worth a word stands first, and it says why. A name opens the plan as that person has it,
  * a day that day of it. `seen`: what they put in alone and let their coach see, the gym included.
  */
-export default function CoachedWeek({ people, seen, monday, today, readerId, locale, t }: { people: readonly Coached[]; seen: readonly SeenOnDay[]; monday: string; today: string; readerId: string; locale: Locale; t: TrainingWords }) {
+export default function CoachedWeek({ people, pictures, seen, monday, today, readerId, locale, t }: { people: readonly Coached[]; /** By person, of those who put one (§NNN). */ pictures: Pictures | null; seen: readonly SeenOnDay[]; monday: string; today: string; readerId: string; locale: Locale; t: TrainingWords }) {
   const thisWeek = mondayOf(today);
   const at = (day: string) => getPathname({ locale, href: { pathname: "/members-area/coach", query: day === thisWeek ? {} : { from: day } } });
   const sunday = addDays(monday, 6);
@@ -84,7 +85,7 @@ export default function CoachedWeek({ people, seen, monday, today, readerId, loc
                   <tr>
                     <th colSpan={7} scope="rowgroup">
                       <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
-                        <Initials of={person.name} size="small" />
+                        <Initials of={person.name} picture={pictures?.get(person.id)} size="small" />
                         <Box component="span" sx={{ minWidth: 0 }} data-person="">
                           <span>
                             <Link href={whoHref(first, person.id, daysBetween(first.startsOn, monday))} prefetch={false}>

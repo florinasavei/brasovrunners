@@ -4661,6 +4661,8 @@
         "garminLink": "Privacy notice only: the section name “Your Garmin watch”, in quotes. With it in the notice in force, members can link their watch; without it the button is not there.",
         "runnerProfile": "Privacy notice only: the name “My runner profile”, in quotes. With it in the notice in force, members can add results, pictures and Strava links to their races and make themselves a profile.",
         "wantedRaces": "Privacy notice only: the name “Planned races”, in quotes. With it in the notice in force, ticked races are on the profile before they are run too; without it, only after.",
+        "profileWorkouts": "Privacy notice only: what the profile shows of a workout. With it in the notice in force, a member can tick that their latest workouts show on their profile; without it the tick is not there.",
+        "memberPicture": "Privacy notice only: the words “a picture of their own”. With them in the notice in force, a member can put a picture beside their name; without them the initials stay.",
         "membershipRequests": "Privacy notice only: the title of the page “I want to be a member”, in quotes. With it in the notice in force, anyone may ask to become a member and each member sees their level; without it, neither.",
         "volunteers": "Privacy notice only: the form's name “I want to volunteer”, in quotes. With it in the notice in force, an event that takes volunteers shows its form and keeps the offers",
         "volunteerAgreement": "Privacy notice only: the title “Volunteer agreement”, in quotes. Without it in the notice in force, the volunteers' form, the agreement's link and “Signed on paper” are off",
@@ -17448,6 +17450,10 @@
       "coach": "Coach",
       "settings": "Settings"
     },
+    "ownPicture": {
+      "add": "Add your picture",
+      "change": "Change your picture"
+    },
     "settings": {
       "accounts": "Linked accounts",
       "accountsHelp": "Link and unlink them here, whenever you like.",
@@ -17460,6 +17466,9 @@
         "coach": "You and the plan's coach",
         "each": "You choose at each one"
       },
+      "picture": "My picture",
+      "pictureHelp": "It stands beside your name in the members' area and on your profile. Take it off whenever you like.",
+      "pictureKept": "Your picture is on.",
       "races": "My races",
       "racesCount": "{shown} of {all} ticked",
       "racesHelp": "The ticked ones show on your profile. The ones ahead are seen by the members too, with your name.",
@@ -17871,6 +17880,14 @@
     "runsWith": "Runs with {short}",
     "bests": "Personal bests",
     "portfolio": "Race portfolio",
+    "workouts": {
+      "title": "Latest workouts",
+      "none": "The workouts you did and put in your calendar yourself show here.",
+      "label": "Show my latest workouts on my profile too",
+      "shows": "the day, the kind, the kilometres and the time",
+      "on": "Only those you put in yourself: {shows}. Never your line, how it felt, or what comes from the watch or from Strava.",
+      "off": "None shows now."
+    },
     "pictures": "Cards",
     "list": "List",
     "filters": "Race filters",

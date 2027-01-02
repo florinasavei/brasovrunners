@@ -1,11 +1,10 @@
 import { and, count, eq } from "drizzle-orm";
 import type { z } from "zod";
-import { mediaAssets } from "@/db/schema/gallery";
 import { memberRaces } from "@/db/schema/member-races";
 import { staffUsers, type StaffUser } from "@/db/schema/staff-users";
 import type { Database } from "@/db/types";
+import { assertOwnPicture, dropFiles, takenOff } from "@/modules/media/own-picture";
 import { deleteAssetsNoLongerReferenced } from "@/modules/media/references";
-import { deleteAssetObjects, getStorage } from "@/modules/media/storage";
 import { canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
@@ -52,25 +51,6 @@ function resultOf(input: unknown, { profileDescribed = false }: ResultOptions) {
   if (!profileDescribed) return null;
   const { resultTime, elevation, kind, pace, personalBest, stravaLink, pictureAssetId } = parseOrThrow(raceResultSchema, input);
   return { resultSeconds: resultTime, elevationMetres: elevation, kind, paceSeconds: pace, personalBest, stravaLink, pictureAssetId };
-}
-
-/** A picture is put on a race by whoever uploaded it: an id typed into the form shows nobody else's. */
-async function assertOwnPicture<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, assetId: string | null | undefined): Promise<void> {
-  if (!assetId) return;
-  const [own] = await db.select({ id: mediaAssets.id }).from(mediaAssets).where(and(eq(mediaAssets.id, assetId), eq(mediaAssets.createdByStaffUserId, actor.id)));
-  if (!own) throw new DomainError("VALIDATION_ERROR", "not a picture of theirs", ["pictureAssetId"]);
-}
-
-/** The picture a save took off a race: its row goes with the save, unless something else still shows it. */
-async function takenOff<T extends Record<string, unknown>>(db: Db<T>, before: string | null, after: string | null | undefined): Promise<string[]> {
-  return before !== null && after !== undefined && after !== before ? deleteAssetsNoLongerReferenced(db, [before]) : [];
-}
-
-/** The files of a picture taken off a race, once its row is gone. */
-async function dropFiles(keyPrefixes: readonly string[]): Promise<void> {
-  if (keyPrefixes.length === 0) return;
-  const storage = getStorage();
-  for (const prefix of keyPrefixes) await deleteAssetObjects(storage, prefix);
 }
 
 export async function addRace<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, input: unknown, options: { club: ClubRace | null; noticeDescribes: boolean; now: Date } & ResultOptions): Promise<string> {
