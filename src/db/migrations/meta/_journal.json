@@ -1660,6 +1660,13 @@
       "when": 1798835113498,
       "tag": "0246_gym_in_the_calendar",
       "breakpoints": true
+    },
+    {
+      "idx": 237,
+      "version": "7",
+      "when": 1798870750629,
+      "tag": "0247_own_picture_and_workouts_shown",
+      "breakpoints": true
     }
   ]
 }

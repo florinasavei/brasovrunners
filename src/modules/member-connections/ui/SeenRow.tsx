@@ -20,10 +20,10 @@ const GLYPH = { anyone: PublicIcon, members: GroupsIcon, you: LockIcon, coach: S
  * One line of «Cine ce vede» (§1191; the owner: «vreau să aleg cine vede alergările, profilul, și chestiile mele»): the thing, who sees it now
  * — a glyph and the words —, a sentence, and under it the choice where there is one.
  */
-export default function SeenRow({ glyph: Glyph, title, seen, who, children, testId }: { glyph: ComponentType<SvgIconProps>; title: string; seen: Seen; who: string; children: ReactNode; testId: string }) {
+export default function SeenRow({ id, glyph: Glyph, title, seen, who, children, testId }: { /** Where a link from elsewhere leads. */ id?: string; glyph: ComponentType<SvgIconProps>; title: string; seen: Seen; who: string; children: ReactNode; testId: string }) {
   const Who = GLYPH[seen];
   return (
-    <Card component="li" variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 }, display: "flex", alignItems: "flex-start", gap: 1.5 }} data-testid={testId}>
+    <Card component="li" id={id} variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 }, display: "flex", alignItems: "flex-start", gap: 1.5 }} data-testid={testId}>
       <Box aria-hidden="true" sx={{ width: 40, height: 40, borderRadius: "12px", display: "grid", placeItems: "center", flexShrink: 0, bgcolor: TINT.blue, color: "primary.main" }}>
         <Glyph sx={{ fontSize: 22 }} />
       </Box>

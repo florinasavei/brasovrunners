@@ -88,7 +88,8 @@ test.describe("§524 the members' zone", () => {
     await tabs.getByRole("link", { name: /^Setări/ }).click();
     await expect(page).toHaveURL(/\/ro\/zona-membri\/setari$/);
     await expectCurrentInRow(page);
-    await expect(page.getByTestId("seen-by")).toHaveCount(5);
+    // Their picture (§1196), their page, the races, the workouts, the plans, «Cine vine».
+    await expect(page.getByTestId("seen-by")).toHaveCount(6);
     await expect(page.getByTestId("seen-workouts").getByTestId("seen-by")).toHaveText("Doar tu");
     await expectWholeLabels(page.locator("#main"));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);

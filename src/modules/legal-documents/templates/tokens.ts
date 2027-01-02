@@ -34,6 +34,8 @@ import {
   GARMIN_LINK_MERGE_FIELD,
   RUNNER_PROFILE_MERGE_FIELD,
   WANTED_RACES_MERGE_FIELD,
+  PROFILE_WORKOUTS_MERGE_FIELD,
+  MEMBER_PICTURE_MERGE_FIELD,
   MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -73,7 +75,7 @@ import { memberRacesClause } from "@/modules/member-races/notice-words";
 import { memberWorkoutsClause, ownWorkoutsSeenClause } from "@/modules/member-workouts/notice-words";
 import { stravaLinkClause, stravaSportsClause } from "@/modules/strava/notice-words";
 import { garminLinkClause } from "@/modules/watch/notice-words";
-import { runnerProfileClause, wantedRacesClause } from "@/modules/runner-profile/notice-words";
+import { memberPictureClause, profileWorkoutsClause, runnerProfileClause, wantedRacesClause } from "@/modules/runner-profile/notice-words";
 import { membershipRequestsClause } from "@/modules/membership/notice-words";
 import { trainingPlansClause } from "@/modules/training/notice-words";
 import { volunteerAgreementClause, volunteerMinorsClause, volunteerProfileClause, volunteersClause, volunteersListClause } from "@/modules/volunteers/notice-words";
@@ -420,6 +422,18 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${WANTED_RACES_MERGE_FIELD}}}`,
     messageKey: WANTED_RACES_MERGE_FIELD,
     example: inBoth((locale) => wantedRacesClause(locale)),
+  },
+  // …for their own workouts on that page (§1196): what it shows of one, and the switch for the tick and for drawing them.
+  {
+    token: `{{${PROFILE_WORKOUTS_MERGE_FIELD}}}`,
+    messageKey: PROFILE_WORKOUTS_MERGE_FIELD,
+    example: inBoth((locale) => profileWorkoutsClause(locale)),
+  },
+  // …and for their own picture (§1196): its words, and the switch for taking and drawing one.
+  {
+    token: `{{${MEMBER_PICTURE_MERGE_FIELD}}}`,
+    messageKey: MEMBER_PICTURE_MERGE_FIELD,
+    example: inBoth((locale) => memberPictureClause(locale)),
   },
   // …and for a membership request (§1165): the request page's title, and the switch for asking and for the member's own level.
   {

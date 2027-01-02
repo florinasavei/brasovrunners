@@ -11,12 +11,24 @@ const SIZES = {
   medium: { width: { xs: 44, sm: 56 }, height: { xs: 44, sm: 56 }, fontSize: { xs: "1rem", sm: "1.25rem" } },
   large: { width: { xs: 64, sm: 80 }, height: { xs: 64, sm: 80 }, fontSize: { xs: "1.5rem", sm: "1.875rem" } },
 } as const;
+export type InitialsSize = keyof typeof SIZES;
 
-/** Who it is about, as a round mark beside their name: the members' zone's head (§1171) and a runner's own page (§1178). The name says it, so no screen reader does. */
-export default function Initials({ of: name, size = "medium" }: { of: string; size?: keyof typeof SIZES }) {
+/**
+ * Who it is about, as a round mark beside their name: the members' zone (§1171, §1194) and a runner's own page (§1178) — their own `picture`, where
+ * they put one (§1196), else their initials. The name says it, so no screen reader does.
+ */
+export default function Initials({ of: name, picture, size = "medium" }: { of: string; picture?: string | null; size?: InitialsSize }) {
   return (
-    <Box aria-hidden="true" sx={{ ...SIZES[size], borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0, bgcolor: "primary.main", color: "primary.contrastText", fontWeight: 700 }}>
-      {initialsOf(name)}
+    <Box aria-hidden="true" sx={{ ...SIZES[size], borderRadius: "50%", overflow: "hidden", display: "grid", placeItems: "center", flexShrink: 0, bgcolor: "primary.main", color: "primary.contrastText", fontWeight: 700 }}>
+      {picture ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a stored variant, as every picture of the site
+        <img src={picture} alt="" decoding="async" style={FILLS} />
+      ) : (
+        initialsOf(name)
+      )}
     </Box>
   );
 }
+
+/** The circle whole; of a tall picture its upper part, where a face is. */
+const FILLS = { width: "100%", height: "100%", minHeight: 0, objectFit: "cover", objectPosition: "50% 25%" } as const;

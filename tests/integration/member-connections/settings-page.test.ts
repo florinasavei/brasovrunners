@@ -118,13 +118,14 @@ describe("«Setări» in the members' zone (§1191)", () => {
   }
   /** Each thing of theirs and who sees it, as the page says it, in order. */
   const seen = (drawn: string) => [...drawn.matchAll(/data-testid="seen-(\w+)"[\s\S]*?data-testid="seen-by"[^>]*><svg[\s\S]*?<\/svg>([^<]*)</g)].map(([, what, who]) => [what, who]);
+  const seenBy = (drawn: string, what: string) => seen(drawn).find(([one]) => one === what)?.[1];
   const row = (drawn: string, what: string) => drawn.split(`data-testid="seen-${what}"`)[1].split(/data-testid="seen-(?!by)/)[0];
   const members = `Doar membrii ${CLUB_SHORT_NAME}`;
 
   it("with nothing of theirs yet, says of each thing who sees it; the page's choice stands open, and nobody else's name is on it", async () => {
     await approve();
     const drawn = await page();
-    expect(seen(drawn)).toEqual([["profile", "Doar tu"], ["races", "Alegi la fiecare"], ["workouts", "Doar tu"], ["plans", "Doar tu"], ["coming", "Alegi la fiecare"]]);
+    expect(seen(drawn)).toEqual([["picture", members], ["profile", "Doar tu"], ["races", "Alegi la fiecare"], ["workouts", "Doar tu"], ["plans", "Doar tu"], ["coming", "Alegi la fiecare"]]);
     expect(row(drawn, "profile")).toMatch(/<details[^>]* open=""[\s\S]*Cine îl vede[\s\S]*name="from" value="settings"/);
     expect(row(drawn, "profile").match(/name="shownTo"/g)).toHaveLength(3);
     expect(row(drawn, "races")).toContain("Nu ai trecut încă nicio cursă.");
@@ -143,13 +144,13 @@ describe("«Setări» in the members' zone (§1191)", () => {
     expect(await save("members")).toBe("/ro/zona-membri/setari?profile=saved#profile-outcome");
     const drawn = await page({ profile: "saved" });
     expect(drawn).toMatch(/id="profile-outcome"[\s\S]*Am salvat\./);
-    expect(seen(drawn)[0]).toEqual(["profile", members]);
+    expect(seenBy(drawn, "profile")).toBe(members);
     // Chosen once, the choice is a press away.
     expect(row(drawn, "profile")).toMatch(/<details(?![^>]* open)[^>]*>[\s\S]*Schimbă cine îl vede/);
     expect(row(drawn, "profile")).toMatch(/<input(?=[^>]*value="members")(?=[^>]*checked)[^>]*>/);
 
     await save("anyone");
-    expect(seen(await page())[0]).toEqual(["profile", "Oricine are linkul"]);
+    expect(seenBy(await page(), "profile")).toBe("Oricine are linkul");
     expect(await save("everybody")).toBe("/ro/zona-membri/setari?profile=wrong#profile-outcome");
     expect(await page({ profile: "wrong" })).toContain("N-am salvat.");
     expect((await db.select().from(memberProfiles)).map((profile) => profile.shownTo)).toEqual(["anyone"]);
@@ -159,7 +160,7 @@ describe("«Setări» in the members' zone (§1191)", () => {
 
     await moderateProfile(db, coach, ana.id, { reason: "o poză a altcuiva" }, now);
     const stopped = await page();
-    expect(seen(stopped)[0]).toEqual(["profile", "Doar tu"]);
+    expect(seenBy(stopped, "profile")).toBe("Doar tu");
     expect(row(stopped, "profile")).toContain("Un administrator a oprit profilul: o poză a altcuiva.");
   });
 
@@ -175,7 +176,7 @@ describe("«Setări» in the members' zone (§1191)", () => {
     const drawn = await page();
     const races = (of: string) => [...row(of, "races").matchAll(/<input(?=[^>]*type="checkbox")([^>]*)>[\s\S]*?>(Crosul [^<·]*)</g)].map(([, box, name]) => [name, / checked=""/.test(box)]);
     expect(races(drawn)).toEqual([["Crosul de Aproape", false], ["Crosul de Departe", false], ["Crosul de Ieri", true], ["Crosul de Demult", false]]);
-    expect(seen(drawn)[1]).toEqual(["races", "1 din 4 bifate"]);
+    expect(seenBy(drawn, "races")).toBe("1 din 4 bifate");
     expect(drawn).not.toContain("Crosul lui Dan");
     // In two lists, as on «Curse»; who sees the ones run is said once over them, while their page is open to nobody, and not at each.
     expect(row(drawn, "races")).toMatch(/Curse planificate[\s\S]*Crosul de Aproape[\s\S]*Curse alergate[\s\S]*Acum le vezi doar tu, și pe cele bifate: profilul tău nu e deschis altora\.[\s\S]*Crosul de Ieri/);
@@ -184,7 +185,7 @@ describe("«Setări» in the members' zone (§1191)", () => {
     await tickRaceAction(formOf({ raceId: near, what: "race", on: "on" })).catch(() => {});
     const after = await page();
     expect(races(after)[0]).toEqual(["Crosul de Aproape", true]);
-    expect(seen(after)[1]).toEqual(["races", "2 din 4 bifate"]);
+    expect(seenBy(after, "races")).toBe("2 din 4 bifate");
     await saveProfileAction(formOf({ shownTo: "members", from: "settings" })).catch(() => {});
     expect(row(await page(), "races")).not.toContain("profilul tău nu e deschis altora");
   });
@@ -193,21 +194,21 @@ describe("«Setări» in the members' zone (§1191)", () => {
     await approve();
     const [plan] = await db.insert(trainingPlans).values({ coachStaffUserId: coach.id, titleRo: "Primul semimaraton", titleEn: "First half", startsOn: mondayOf(inDays(-7)), weeks: 3, publishedAt: now }).returning();
     // One they could join is nobody's to read from them.
-    expect(seen(await page())[3]).toEqual(["plans", "Doar tu"]);
+    expect(seenBy(await page(), "plans")).toBe("Doar tu");
     await joinPlan(db, ana, plan.id, { consented: true, coachId: coach.id, noticeDescribes: true }, now);
     const drawn = await page();
-    expect(seen(drawn)[3]).toEqual(["plans", "Tu și antrenorul planului"]);
+    expect(seenBy(drawn, "plans")).toBe("Tu și antrenorul planului");
     expect(row(drawn, "plans")).toMatch(new RegExp(`href="/ro/zona-membri/antrenamente/${plan.id}"[^>]*>Primul semimaraton · Antrenor: Coach Exemplu<`));
     // What they put in alone stays their own until they tick it, here or on the plan (§1195).
-    expect(seen(drawn)[2]).toEqual(["workouts", "Doar tu"]);
+    expect(seenBy(drawn, "workouts")).toBe("Doar tu");
     expect(row(drawn, "workouts")).toMatch(/data-testid="own-seen"[\s\S]*Coach Exemplu vede și ce îmi pun eu în calendar: sală, yoga, alergări/);
     await setOwnSeen(db, ana, plan.id, true, { noticeDescribes: true, now });
     const ticked = await page();
-    expect(seen(ticked)[2]).toEqual(["workouts", "Tu și antrenorul planului"]);
+    expect(seenBy(ticked, "workouts")).toBe("Tu și antrenorul planului");
     expect(row(ticked, "workouts")).toMatch(/Nu vede rândul tău, cum l-ai simțit, nici ce vine de pe ceas sau din Strava\./);
     await leavePlan(db, ana, plan.id, false, now);
     const left = await page();
-    expect([seen(left)[2], seen(left)[3]]).toEqual([["workouts", "Doar tu"], ["plans", "Doar tu"]]);
+    expect([seenBy(left, "workouts"), seenBy(left, "plans")]).toEqual(["Doar tu", "Doar tu"]);
     expect(left).not.toContain('data-testid="own-seen"');
   });
 
@@ -216,16 +217,16 @@ describe("«Setări» in the members' zone (§1191)", () => {
     const [plan] = await db.insert(trainingPlans).values({ coachStaffUserId: coach.id, titleRo: "Primul semimaraton", titleEn: "First half", startsOn: mondayOf(inDays(-7)), weeks: 3, publishedAt: now }).returning();
     await joinPlan(db, ana, plan.id, { consented: true, coachId: coach.id, noticeDescribes: true, ownSeen: true }, now);
     const drawn = await page();
-    expect(seen(drawn)[2]).toEqual(["workouts", "Doar tu"]);
+    expect(seenBy(drawn, "workouts")).toBe("Doar tu");
     expect(drawn).not.toContain('data-testid="own-seen"');
   });
 
   it("says nothing of what the notice in force does not describe; with neither the plans nor the races in it there is no tab and no page", async () => {
-    await approve("memberRaces", "runnerProfile");
+    await approve("memberRaces", "runnerProfile", "memberPicture");
     expect(seen(await page()).map(([what]) => what)).toEqual(["workouts", "plans", "coming"]);
     await resetNotice();
     await approve("trainingPlans");
-    expect(seen(await page()).map(([what]) => what)).toEqual(["profile", "races", "coming"]);
+    expect(seen(await page()).map(([what]) => what)).toEqual(["picture", "profile", "races", "coming"]);
     await resetNotice();
     await approve("trainingPlans", "memberRaces", "runnerProfile");
     await expect(page()).rejects.toThrow("NOT_FOUND");
@@ -242,7 +243,7 @@ describe("«Setări» in the members' zone (§1191)", () => {
     await saveProfileAction(formOf({ shownTo: "members" })).catch(() => {});
     state.language = "en";
     const drawn = await page();
-    expect(seen(drawn)).toEqual([["profile", `${CLUB_SHORT_NAME} members only`], ["races", "You choose at each one"], ["workouts", "Only you"], ["plans", "Only you"], ["coming", "You choose at each one"]]);
+    expect(seen(drawn)).toEqual([["picture", `${CLUB_SHORT_NAME} members only`], ["profile", `${CLUB_SHORT_NAME} members only`], ["races", "You choose at each one"], ["workouts", "Only you"], ["plans", "Only you"], ["coming", "You choose at each one"]]);
     expect(drawn.replace(/<[^>]+>/g, " ")).not.toMatch(/Setări|Cine|Doar|Alegi|Cursele|antrenor/i);
     state.cookie = undefined;
     expect(await sentTo(page())).toBe("/en/sign-in?to=members");

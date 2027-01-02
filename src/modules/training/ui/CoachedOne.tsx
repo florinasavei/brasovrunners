@@ -11,7 +11,7 @@ import WhyAWord from "./WhyAWord";
  * Whose plan its coach is looking at (§1194): everybody in it as chips, the whole group first, and under them the one followed, with the next race
  * they chose to show. One person's plan asks nothing. In a group's, a change is everybody's, and it says so.
  */
-export default function CoachedOne({ group, followed, why, race, hrefOf, t }: { group: readonly GroupMember[]; followed: GroupMember | null; why: WordReason | null; race?: string; hrefOf: (who: string | undefined) => string; t: TrainingWords }) {
+export default function CoachedOne({ group, followed, picture, why, race, hrefOf, t }: { group: readonly GroupMember[]; followed: GroupMember | null; /** Of the one followed (§1196). */ picture?: string; why: WordReason | null; race?: string; hrefOf: (who: string | undefined) => string; t: TrainingWords }) {
   return (
     <Box sx={{ mb: 1.5 }} data-testid="coach-followed">
       {group.length > 1 && (
@@ -24,7 +24,7 @@ export default function CoachedOne({ group, followed, why, race, hrefOf, t }: { 
       )}
       {followed && (
         <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1, mt: 0.5 }}>
-          <Initials of={followed.name} size="small" />
+          <Initials of={followed.name} picture={picture} size="small" />
           <Box sx={{ minWidth: 0 }}>
             <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1, minHeight: 28 }}>
               <Typography component="h3" sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>

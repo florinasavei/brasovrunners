@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.48-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.49-2027-01-02 -->
 
 # Brașov Runners Platform
 
-**Baseline `BR-V6.48-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.49-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 > **Write code once, run forever, always vibe.**
 
@@ -370,7 +370,8 @@ V1 profiles:
 - are public by direct URL but excluded from the public sitemap and served with `noindex, nofollow` in V1.
 
 A club member with an account has a page of their own first (`DECISIONS.md` §1176): the past races they choose, each with its result, its
-links and one picture, for nobody but them, for the club's members, or for anyone with the link.
+links and one picture, and by a tick of theirs their last workouts, for nobody but them, for the club's members, or for anyone with
+the link.
 
 ## Scope and milestones
 
