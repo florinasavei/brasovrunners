@@ -9,6 +9,8 @@ import { createClock, formatDuration, waitForRun } from "../../../scripts/ship-c
  * Since 2026-10-20 `yarn check` runs as two kinds of job — `checks` (`yarn check:static`, the build)
  * and four `unit` shards (`yarn test --shard=i/4`) — whose joint verdict is the one check `docs-check`:
  * the same command as the hook's, cut into runners, never into other commands (BR-REQ-090-02).
+ * §1197 — a change of screens alone is published before its browser tests, cut into more runners, and recorded under a name of
+ * its own (`later`, `checked`, `screens-tree`); which changes those are is `screens-only.test.ts`'s.
  *
  * GitHub cannot run here, so the workflow is held to the lines that make it safe: a skip only by a
  * job's condition (a skipped *workflow* stays "Pending" on a required check, a skipped *job*
@@ -27,7 +29,8 @@ function job(name: string): string {
   return next === -1 ? rest : rest.slice(0, next + 1);
 }
 
-const SKIP_WHEN_TESTED = "if: ${{ !cancelled() && needs.tested-tree.outputs.tested != 'true' }}";
+const SKIP_WHEN_CHECKED = "if: ${{ !cancelled() && needs.tested-tree.outputs.tested != 'true' && needs.tested-tree.outputs.checked != 'true' }}";
+const SKIP_WHEN_TESTED_OR_LATER = "if: ${{ !cancelled() && needs.tested-tree.outputs.tested != 'true' && needs.tested-tree.outputs.later != 'true' }}";
 
 describe("§504 docs-check: one tree, tested once", () => {
   it("always runs as a workflow — no path or branch filter on a pull request — and asks for no write", () => {
@@ -39,7 +42,8 @@ describe("§504 docs-check: one tree, tested once", () => {
 
   it("keeps the two check names ship and branch protection read, each the verdict of its jobs", () => {
     // The hook's `yarn check` is `check:static` followed by `test`: CI runs exactly those two — and, beside them in the
-    // `checks` job, the fork check (§882), which `yarn test` cannot run because it reads a made-up club's folder.
+    // `checks` job, the fork check (§882), which `yarn test` cannot run because it reads a made-up club's folder. The road
+    // for screens runs `check:static`'s own two parts on two runners (§1197, `screens-only.test.ts`).
     expect(job("checks")).toMatch(/run: yarn check:static\n/);
     expect(job("unit")).toContain("run: yarn test --shard=${{ matrix.shard }}/$SHARD_TOTAL");
     expect(workflow.match(/run: yarn (check|test)\b[^\n]*/g)).toEqual(["run: yarn check:static", "run: yarn test:fork", "run: yarn test --shard=${{ matrix.shard }}/$SHARD_TOTAL", "run: yarn test:concurrency", "run: yarn test:e2e --shard=${{ matrix.shard }}/$SHARD_TOTAL"]);
@@ -57,7 +61,9 @@ describe("§504 docs-check: one tree, tested once", () => {
   it("names the tree it tested and trusts only this workflow's record from this repository", () => {
     const gate = job("tested-tree");
     expect(gate).toContain("tree=$(git rev-parse 'HEAD^{tree}')");
-    expect(gate).toContain("actions/artifacts?name=tested-tree-$tree");
+    expect(gate).toContain("actions/artifacts?name=$1-$tree");
+    expect(gate).toContain("if run=$(recorded tested-tree); then");
+    expect(gate).toContain("if run=$(recorded screens-tree); then");
     expect(gate).toContain(".expired == false");
     // Trusted for 24 hours at most: the e2e seed builds its events relative to today.
     expect(gate).toContain("(.created_at | fromdateiso8601) > (now - 86400)");
@@ -67,41 +73,51 @@ describe("§504 docs-check: one tree, tested once", () => {
     // Any failure of the lookup is "not tested": the failure mode is a full run.
     expect(gate).toContain('2>/dev/null) || runs=""');
     expect(gate.match(/tested=true/g)).toHaveLength(1);
+    // The record of the road for screens says «checked», never «tested»: the browser tests have not run.
+    expect(gate.match(/checked=true/g)).toHaveLength(1);
+    expect(gate.indexOf("recorded screens-tree")).toBeLessThan(gate.indexOf("checked=true"));
     // By hand, the whole run again.
     expect(gate).toContain('if [ "$FULL" = "true" ]');
   });
 
   it("skips the heavy jobs only by their own condition, and runs them if the gate failed", () => {
-    for (const name of ["checks", "unit", "e2e-shard"]) {
+    for (const [name, condition] of [
+      ["checks", SKIP_WHEN_CHECKED],
+      ["unit", SKIP_WHEN_CHECKED],
+      ["e2e-shard", SKIP_WHEN_TESTED_OR_LATER],
+    ]) {
       expect(job(name)).toContain("needs: tested-tree");
-      expect(job(name)).toContain(SKIP_WHEN_TESTED);
+      expect(job(name)).toContain(condition);
     }
   });
 
-  it("calls docs-check green only when the static checks and every unit shard passed, or the tree was already tested", () => {
+  it("calls docs-check green only when the static checks and every unit shard passed, now or before on this tree", () => {
     expect(job("docs-check")).toContain(
-      'test "${{ needs.tested-tree.outputs.tested }}" = "true" || { test "${{ needs.checks.result }}" = "success" && test "${{ needs.unit.result }}" = "success"; }',
+      'test "${{ needs.tested-tree.outputs.tested }}" = "true" || test "${{ needs.tested-tree.outputs.checked }}" = "true" || { test "${{ needs.checks.result }}" = "success" && test "${{ needs.unit.result }}" = "success"; }',
     );
     const unit = job("unit");
-    expect(unit).toContain("shard: [1, 2, 3, 4]");
-    expect(unit).toContain("name: unit ${{ matrix.shard }}/4");
+    // Four beside the browser shards; twelve where those run after publishing. The total is the matrix's own, so a shard is never left out.
+    expect(unit).toContain("shard: ${{ fromJSON(needs.tested-tree.outputs.later == 'true' && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]' || '[1, 2, 3, 4]') }}");
+    expect(unit).toContain("name: unit ${{ matrix.shard }}/${{ strategy.job-total }}");
+    expect(unit).toContain("SHARD_TOTAL: ${{ strategy.job-total }}\n");
+    expect(job("checks")).toContain("part: ${{ fromJSON(needs.tested-tree.outputs.later == 'true' && '[\"types\", \"lint\", \"build\"]' || '[\"all\"]') }}");
     expect(unit).toContain("fail-fast: false");
     // PGlite runs PostgreSQL in process: no database service on these runners.
     expect(unit).not.toContain("services:");
   });
 
-  it("calls e2e green without shards only when the tree was already tested", () => {
+  it("calls e2e green without shards only when the tree was already tested, or its screens are tested after they are published", () => {
     expect(job("e2e")).toContain(
-      'test "${{ needs.tested-tree.outputs.tested }}" = "true" || test "${{ needs.e2e-shard.result }}" = "success"',
+      'test "${{ needs.tested-tree.outputs.tested }}" = "true" || test "${{ needs.tested-tree.outputs.later }}" = "true" || test "${{ needs.e2e-shard.result }}" = "success"',
     );
   });
 
   it("records the tree only when yarn check and every shard passed, and a failed record fails nothing", () => {
     const record = job("record-tested-tree");
     expect(record).toContain("needs: [tested-tree, docs-check, e2e-shard]");
-    expect(record).toContain("needs.docs-check.result == 'success'");
-    expect(record).toContain("needs.e2e-shard.result == 'success'");
-    expect(record).toContain("name: tested-tree-${{ needs.tested-tree.outputs.tree }}");
+    expect(record).toContain("needs.docs-check.result == 'success' && (needs.e2e-shard.result == 'success' || (needs.tested-tree.outputs.later == 'true' && needs.tested-tree.outputs.checked != 'true'))");
+    // «tested-tree» is written only after every browser shard passed; without them the record is «screens-tree» (§1197).
+    expect(record).toContain("name: ${{ needs.e2e-shard.result == 'success' && 'tested-tree' || 'screens-tree' }}-${{ needs.tested-tree.outputs.tree }}");
     expect(record).toMatch(/uses: actions\/upload-artifact@v7\n\s+continue-on-error: true\n/);
     // The record expires after a day, the shortest GitHub keeps one; never the old fortnight.
     expect(record).toMatch(/^\s+retention-days: 1$/m);
@@ -128,6 +144,7 @@ describe("§504 docs-check: one tree, tested once", () => {
     expect(config).toContain("typescript: { ignoreBuildErrors: TYPES_CHECKED },");
     expect(job("checks")).toContain("run: yarn check:static\n");
     expect(job("checks")).toContain("run: yarn build || ");
+    expect(job("checks")).toMatch(/- name: Build\n {8}if: matrix\.part == 'all' \|\| matrix\.part == 'build'\n/);
     expect(job("checks")).not.toMatch(/^ +TYPES_CHECKED:/m);
     expect(job("e2e-shard")).toMatch(/^ {6}TYPES_CHECKED: "1"$/m);
     expect(workflow.match(/^ +TYPES_CHECKED:/gm)).toHaveLength(1);

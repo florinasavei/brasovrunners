@@ -390,4 +390,31 @@ describe("§535 yarn batch:merge resolves the conflicts every batch has, and sto
     expect(again.stdout).not.toContain("yarn install");
     expect(calls().trim()).toBe("install --immutable --mode=skip-build");
   });
+
+  it("reads the types of a tree it merged, and nothing where the branch already had everything (§1197)", () => {
+    const { dir, git, put } = repo();
+    put("package.json", '{\n  "name": "t",\n  "private": true,\n  "scripts": { "typecheck": "true", "migrations:check": "true" }\n}\n');
+    put(".gitignore", ".fake-bin/\n.yarn-calls.txt\n");
+    git("add", "-A");
+    git("commit", "-qm", "base");
+    git("checkout", "-qb", "feat/mine");
+    put("notes.txt", "mine\n");
+    git("add", "-A");
+    git("commit", "-qm", "mine");
+    const { env, calls } = withFakeYarn(dir);
+
+    const nothing = spawnSync("node", [MERGE, "qa", "--no-probe"], { cwd: dir, encoding: "utf8", env });
+    expect(nothing.status, nothing.stderr + nothing.stdout).toBe(0);
+    expect(nothing.stdout).toContain("nothing was merged");
+    expect(calls()).toBe("");
+
+    git("checkout", "-q", "qa");
+    put("other.txt", "qa\n");
+    git("add", "-A");
+    git("commit", "-qm", "qa moved");
+    git("checkout", "-q", "feat/mine");
+    const merged = spawnSync("node", [MERGE, "qa", "--no-probe"], { cwd: dir, encoding: "utf8", env });
+    expect(merged.status, merged.stderr + merged.stdout).toBe(0);
+    expect(calls().trim().split(/\r?\n/).map((line) => line.trim())).toEqual(["migrations:check", "typecheck"]);
+  });
 });

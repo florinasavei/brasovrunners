@@ -140,6 +140,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.50` | a change of screens alone is published before its browser tests, and every release is two minutes shorter (§1197) |
 | `BR-V6.49` | a member's own picture beside their name, and their latest workouts on their page by their own tick (§1196) |
 | `BR-V6.48` | Every sport from Strava with runs ticked at first, the gym and yoga in the calendar, and a coach who sees them by the runner's own tick (§1195) |
 | `BR-V6.47` | The people a coach trains first, a week copied into the next, a plan's visibility in plain words, and a commit's types read once (§1194) |

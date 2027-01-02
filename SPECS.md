@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.49-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.50-2027-01-02 -->
 
 # Brașov Runners — Requirements and Acceptance Criteria
 
-**Baseline `BR-V6.49-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.50-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Product owner, project manager, QA, developers, and AI agents.
@@ -4237,6 +4237,8 @@ When nothing needs changing, the page says "nothing to change" and no audit row 
 30. Given the smoke of a deployment (`scripts/smoke.mjs`), when a question gets no answer within its fifteen seconds or the connection fails, then the same question is put again, three times in all, before the site is called out of reach; an answer, whatever its status, is judged as it comes and never asked for again. Verification: unit `tests/unit/scripts/smoke-root.test.ts` (2026-12-24, `DECISIONS.md` §1132).
 31. Given a release of production, when the new build answers, then the workflow opens every page of the sitemap once, one at a time and for four minutes at most; a page that does not answer is named in the log and the run stays green. Verified by unit `scripts/warm.test.ts` (2026-12-27, `DECISIONS.md` §1147).
 32. Given one commit, then its types are read by `yarn check:static` and by the build of the job `checks`, and by no other build: the browser shards and the site's own build set `TYPES_CHECKED=1`, which `next.config.ts` reads, while a build without it reads them. The browser suite runs whole on fourteen shards. Verified by unit `scripts/release-pipeline.test.ts` (2027-01-02, `DECISIONS.md` §1194).
+33. Given a merge that only changes documents, tests, pictures, words, and files that draw (`scripts/screens-only.mjs`), while `main`'s newest finished run of docs-check is green, then the browser tests are left out of every run but `main`'s, which runs them on the published tree; all of `yarn check` and the build pass before the merge, on fifteen runners, and the tree is recorded as `screens-tree`, never as tested. A file the script does not name, one that draws from the registrations or the emails, a shared piece that runs in the browser, a page whose guard, redirect or action changed, and words named for a registration, an email or a legal text keep every test before it. The script's copy is the one of the branch the change goes into, and no answer is the long road. Amends criterion 13. Verified by unit `scripts/screens-only.test.ts` and `scripts/release-pipeline.test.ts` (2027-01-02, `DECISIONS.md` §1197).
+34. Given `yarn batch:merge` on a branch that already has everything it was asked to merge, then it reads no migration and no type again; given a branch it did merge into, then it reads both, as criterion 18 has it. Verified by unit `scripts/release-from-branch.test.ts` (2027-01-02, `DECISIONS.md` §1197).
 
 **Verification:** repository settings audit; CI configuration; `.githooks/pre-commit` and `.github/workflows/docs-check.yml` compared
 
