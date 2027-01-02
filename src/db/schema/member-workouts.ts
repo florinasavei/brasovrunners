@@ -6,8 +6,9 @@ import { staffUsers } from "./staff-users";
 /**
  * The workouts a member puts in for themselves (§1171; the owner, 2026-12-30: «trebuie să-mi pot pune și singur antrenamente… și
  * să-mi fac tracking»): one row from the plan to the run — what they mean to do, then how it went. Apart from the coaches' plans
- * (`training.ts`) on purpose: no coach, no other member and no colleague has a query that reads this table, so theirs alone is
- * the shape of the data and not a condition somebody may forget. It can say something about their health; gone with the account.
+ * (`training.ts`) on purpose: no other member and no colleague has a query that reads this table, so theirs alone is the shape of the
+ * data and not a condition somebody may forget. One query reads it for somebody else (`listSeenByCoach`, §1195): what they did and how long,
+ * for the coach of a plan they are in, once they ticked it there. It can say something about their health; gone with the account.
  */
 export const memberWorkouts = pgTable(
   "member_workouts",
@@ -17,7 +18,7 @@ export const memberWorkouts = pgTable(
       .notNull()
       .references(() => staffUsers.id, { onDelete: "cascade" }),
     day: date("day", { mode: "string" }).notNull(),
-    kind: text("kind", { enum: ["easy", "intervals", "tempo", "long", "race", "strength", "rest"] }).notNull(),
+    kind: text("kind", { enum: ["easy", "intervals", "tempo", "long", "race", "strength", "yoga", "other", "rest"] }).notNull(),
     /** What they run on (§1189; the owner: «și tipul alergării, asta de mâine e pe trail»), in an event's own words; null is not said. */
     surface: eventSurface("surface"),
     /** In the words its owner writes; null is the kind's own word. */
@@ -40,7 +41,7 @@ export const memberWorkouts = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    check("member_workouts_kind_known", sql`${t.kind} IN ('easy', 'intervals', 'tempo', 'long', 'race', 'strength', 'rest')`),
+    check("member_workouts_kind_known", sql`${t.kind} IN ('easy', 'intervals', 'tempo', 'long', 'race', 'strength', 'yoga', 'other', 'rest')`),
     check("member_workouts_title_present", sql`${t.title} IS NULL OR length(btrim(${t.title})) > 0`),
     check("member_workouts_steps_list", sql`jsonb_typeof(${t.steps}) = 'array'`),
     check("member_workouts_planned_positive", sql`(${t.plannedMetres} IS NULL OR ${t.plannedMetres} > 0) AND (${t.plannedSeconds} IS NULL OR ${t.plannedSeconds} > 0)`),

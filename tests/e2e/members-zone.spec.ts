@@ -198,7 +198,7 @@ test.describe("§524 the members' zone", () => {
     // What it is run on (§1189): a box for a run alone, then said on its card.
     const ground = editing.getByLabel("Pe ce alergi (opțional)");
     const kind = editing.getByLabel("Felul", { exact: true });
-    await kind.selectOption({ label: "Forță" });
+    await kind.selectOption({ label: "Sală, forță" });
     await expect(ground).toBeHidden();
     await kind.selectOption({ label: "Ușor" });
     await ground.selectOption({ label: "Trail" });

@@ -53,7 +53,7 @@ export const trainingWorkouts = pgTable(
     day: integer("day"),
     /** A club run whose card in the members' zone shows this workout too; null for none, and once the run is gone. */
     eventId: uuid("event_id").references(() => events.id, { onDelete: "set null" }),
-    kind: text("kind", { enum: ["easy", "intervals", "tempo", "long", "race", "strength", "rest"] }).notNull(),
+    kind: text("kind", { enum: ["easy", "intervals", "tempo", "long", "race", "strength", "yoga", "other", "rest"] }).notNull(),
     titleRo: text("title_ro").notNull(),
     titleEn: text("title_en").notNull(),
     noteRo: text("note_ro"),
@@ -68,7 +68,7 @@ export const trainingWorkouts = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    check("training_workouts_kind_known", sql`${t.kind} IN ('easy', 'intervals', 'tempo', 'long', 'race', 'strength', 'rest')`),
+    check("training_workouts_kind_known", sql`${t.kind} IN ('easy', 'intervals', 'tempo', 'long', 'race', 'strength', 'yoga', 'other', 'rest')`),
     check("training_workouts_day_with_plan", sql`(${t.planId} IS NULL) = (${t.day} IS NULL)`),
     check("training_workouts_day_range", sql`${t.day} IS NULL OR ${t.day} BETWEEN 0 AND 209`),
     check("training_workouts_titles_present", sql`length(btrim(${t.titleRo})) > 0 AND length(btrim(${t.titleEn})) > 0`),
@@ -94,6 +94,8 @@ export const trainingEnrolments = pgTable(
       .references(() => staffUsers.id, { onDelete: "cascade" }),
     /** The tick «antrenorul vede ce scriu» — no enrolment without it — and the notice the person had in front of them. */
     consentedAt: timestamp("consented_at", { withTimezone: true }).notNull(),
+    /** The second tick, theirs to give and take back (§1195): the coach also sees the workouts they put in by themselves, on the plan's days. Null is not given. */
+    ownSeenAt: timestamp("own_seen_at", { withTimezone: true }),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull(),
     /** Out of the plan: from here the coach reads nothing the member wrote. */
     leftAt: timestamp("left_at", { withTimezone: true }),

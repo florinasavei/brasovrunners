@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { allowsRuns, createStravaClient, StravaError } from "@/infrastructure/strava/strava-client";
+import { allowsRuns, createStravaClient, isRun, StravaError } from "@/infrastructure/strava/strava-client";
 
 /** BR-REQ-053-01 (§1172) — what is asked of Strava, what is read of its answer, and which refusal means that the person ended the link. */
 type Asked = { url: string; init: RequestInit };
@@ -19,7 +19,7 @@ const posted = ({ init }: Asked) => Object.fromEntries(init.body as URLSearchPar
 const kind = (expected: StravaError["kind"]) => expect.objectContaining({ kind: expected });
 const invalid = (resource: string) => ({ message: "Bad Request", errors: [{ resource, field: "x", code: "invalid" }] });
 
-describe("Strava, asked for one athlete's own runs (§1172)", () => {
+describe("Strava, asked for one athlete's own activities (§1172)", () => {
   it("sends the person to Strava's own page with the one permission it needs, and never the secret", () => {
     const url = new URL(clientAnswering().strava.authorizeUrl({ state: "sealed", callback: "https://example.test/api/strava/callback" }));
     expect(`${url.origin}${url.pathname}`).toBe("https://www.strava.com/oauth/authorize");
@@ -64,7 +64,7 @@ describe("Strava, asked for one athlete's own runs (§1172)", () => {
     for (let i = 0; i < 3; i += 1) await expect(strava.renew("r")).rejects.toEqual(kind("unavailable"));
   });
 
-  it("keeps of a run what the page says, and nothing of a ride, a map or a pulse", async () => {
+  it("keeps of each what the page says, whatever the sport (§1195), and nothing of a map or a pulse", async () => {
     const run = (over: object) => ({ id: 1, id_str: "1", name: "Tură", type: "Run", sport_type: "Run", start_date_local: "2026-12-29T07:10:00Z", distance: 8213.4, moving_time: 2705, device_name: "Garmin Forerunner 265", map: { summary_polyline: "secret-route" }, average_heartrate: 151, start_latlng: [45.6, 25.5], ...over });
     const { strava, asked } = clientAnswering({
       body: [
@@ -77,24 +77,33 @@ describe("Strava, asked for one athlete's own runs (§1172)", () => {
         ...[5, 6, 7].map((id) => run({ id, id_str: String(id) })),
       ],
     });
-    const runs = await strava.runs("access-1");
+    const all = await strava.activities("access-1");
     expect(asked[0].url).toBe("https://www.strava.com/api/v3/athlete/activities?per_page=60");
     expect(asked[0].init.headers).toEqual({ authorization: "Bearer access-1" });
-    // Every run it answered with (§1178): a workout looks among all of them for its own, and the card shows the last five.
-    expect(runs).toHaveLength(6);
-    expect(runs.slice(0, 3)).toEqual([
-      { name: "Tură", day: "2026-12-29", metres: 8213, seconds: 2705, device: "Garmin Forerunner 265", url: "https://www.strava.com/activities/90071992547409931", seenBy: "everyone" },
-      { name: "Tâmpa", day: "2026-12-28", metres: 8213, seconds: 2705, device: null, url: "https://www.strava.com/activities/3", seenBy: "followers_only" },
-      { name: "", day: "2026-12-29", metres: null, seconds: null, device: null, url: "https://www.strava.com/activities/4", seenBy: null },
+    // All it answered with (§1178): a workout looks among them for its own, and the card shows the last of each sport.
+    expect(all).toHaveLength(7);
+    expect(all.slice(0, 4)).toEqual([
+      { sport: "run", name: "Tură", day: "2026-12-29", metres: 8213, seconds: 2705, device: "Garmin Forerunner 265", url: "https://www.strava.com/activities/90071992547409931", seenBy: "everyone" },
+      { sport: "ride", name: "Pe bicicletă", day: "2026-12-29", metres: 8213, seconds: 2705, device: "Garmin Forerunner 265", url: "https://www.strava.com/activities/2", seenBy: null },
+      { sport: "trail", name: "Tâmpa", day: "2026-12-28", metres: 8213, seconds: 2705, device: null, url: "https://www.strava.com/activities/3", seenBy: "followers_only" },
+      { sport: "run", name: "", day: "2026-12-29", metres: null, seconds: null, device: null, url: "https://www.strava.com/activities/4", seenBy: null },
     ]);
     // What Strava does not say is not guessed (§1189).
-    expect(runs[3].seenBy).toBeNull();
+    expect(all[4].seenBy).toBeNull();
+  });
+
+  it("names each sport in the site's few words; one Strava adds tomorrow is another sport, never a run (§1195)", async () => {
+    const named = { Run: "run", VirtualRun: "run", TrailRun: "trail", WeightTraining: "gym", Workout: "gym", Crossfit: "gym", Yoga: "yoga", Pilates: "yoga", MountainBikeRide: "ride", Swim: "swim", Hike: "hike", Walk: "hike", BackcountrySki: "ski", Badminton: "other", "A sport of next year's": "other" };
+    const { strava } = clientAnswering({ body: Object.keys(named).map((sport_type, id) => ({ id, name: "", sport_type, start_date_local: "2026-12-29T07:10:00Z", distance: 0, moving_time: 3600 })) });
+    const all = await strava.activities("a");
+    expect(all.map(({ sport }) => sport)).toEqual(Object.values(named));
+    expect(all.filter(isRun).map(({ sport }) => sport)).toEqual(["run", "run", "trail"]);
   });
 
   it("an access key Strava no longer takes, and a silence, are told apart", async () => {
     const { strava } = clientAnswering({ status: 401 }, { status: 500 });
-    await expect(strava.runs("a")).rejects.toEqual(kind("ended"));
-    await expect(strava.runs("a")).rejects.toEqual(kind("unavailable"));
+    await expect(strava.activities("a")).rejects.toEqual(kind("ended"));
+    await expect(strava.activities("a")).rejects.toEqual(kind("unavailable"));
   });
 
   it("ends a link with the application's own pair", async () => {

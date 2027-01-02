@@ -1,4 +1,3 @@
-import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import EditIcon from "@mui/icons-material/Edit";
 import NotesIcon from "@mui/icons-material/Notes";
 import { logOwnWorkoutAction } from "@/app/[locale]/members-area/training/own/actions";
@@ -6,10 +5,10 @@ import type { MemberWorkout } from "@/db/schema/member-workouts";
 import type { Locale } from "@/i18n/routing";
 import type { ReactNode } from "react";
 import type { Press } from "@/modules/member-connections/ui/LinkCard";
-import FactLine, { EffortLine } from "@/modules/training/ui/FactLine";
+import FactLine, { DoneLine, EffortLine } from "@/modules/training/ui/FactLine";
 import LogForm from "@/modules/training/ui/LogForm";
 import WorkoutCard from "@/modules/training/ui/WorkoutCard";
-import { ranWords, type TrainingWords } from "@/modules/training/workout-words";
+import type { TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
 import { RunLine, TakeOutRun } from "@/modules/watch/ui/WatchRunOnDay";
 import RoundLink from "@/shared/ui/RoundLink";
@@ -24,7 +23,6 @@ import { askedView, editHref } from "../views";
  */
 export default function OwnWorkoutCard({ workout, run, ahead, takeOut, back, put, told, send, stepsOpen, linkDescribed = false, locale, t }: { workout: MemberWorkout; run: WatchRunRow | null; ahead: boolean; takeOut: Press; back: Readonly<Record<string, string>>; put?: ReactNode; told?: ReactNode; send?: ReactNode; stepsOpen?: boolean; linkDescribed?: boolean; locale: Locale; t: TrainingWords }) {
   const title = workout.title ?? t(`kind.${workout.kind}`);
-  const ran = ranWords(workout, locale);
   const said = workout.outcome !== null;
   return (
     <WorkoutCard
@@ -60,11 +58,7 @@ export default function OwnWorkoutCard({ workout, run, ahead, takeOut, back, put
       }
     >
       {run && <RunLine run={run} on={workout.day} locale={locale} />}
-      {ran && (
-        <FactLine glyph={DirectionsRunIcon} strong testId="training-ran">
-          {ran}
-        </FactLine>
-      )}
+      <DoneLine kind={workout.kind} done={workout} locale={locale} />
       <EffortLine effort={workout.effort} t={t} />
       {told}
       {workout.note && <FactLine glyph={NotesIcon}>{workout.note}</FactLine>}

@@ -1,18 +1,20 @@
 import AddIcon from "@mui/icons-material/Add";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import EditIcon from "@mui/icons-material/Edit";
+import TuneIcon from "@mui/icons-material/Tune";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
+import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { intlLocale } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import CalendarStepLink from "@/modules/events/ui/CalendarStepLink";
+import { LINK_SX } from "@/modules/member-connections/ui/LinkCard";
 import { addDays, daysBetween, isDay, mondayOf } from "@/modules/training/domain/week";
 import { surfaceWord } from "@/modules/training/surface-word";
-import KindMark from "@/modules/training/ui/KindMark";
+import DayLine from "@/modules/training/ui/DayLine";
 import PutByMark from "@/modules/training/ui/PutBy";
 import { dayName, weekDates } from "@/modules/training/ui/WeekNav";
 import { distanceWords, doneOfPlanned, type TrainingWords } from "@/modules/training/workout-words";
@@ -24,7 +26,9 @@ import { type DayEntry, putBy } from "../entries";
 import { dayHref, editHref, type TrainingView, viewQuery } from "../views";
 import DayCards, { type CardsWith } from "./DayCards";
 
-type WeekOf = { chosen: string; today: string; entries: readonly DayEntry[]; watch: readonly WatchRunRow[]; mayAdd: boolean; locale: Locale; t: TrainingWords };
+/** Who sees what they put in alone (§1195): a coach by their own tick, or nobody; null where there is nothing to choose. */
+export type OwnSeen = "you" | "coach" | null;
+type WeekOf = { chosen: string; today: string; entries: readonly DayEntry[]; watch: readonly WatchRunRow[]; mayAdd: boolean; ownSeen: OwnSeen; locale: Locale; t: TrainingWords };
 
 const daysOf = (chosen: string) => Array.from({ length: 7 }, (_, index) => addDays(mondayOf(chosen), index));
 
@@ -32,7 +36,7 @@ const daysOf = (chosen: string) => Array.from({ length: 7 }, (_, index) => addDa
  * Its name, its dates between the weeks either side, and its kilometres as a bar filling up. Under the month the arrows are there too (§1181;
  * the owner, of a phone: «nu pot vedea cum să schimb săptămâna»), and leave the reader where they are.
  */
-function WeekHead({ chosen, today, entries, watch, view, locale, t }: Omit<WeekOf, "mayAdd"> & { view: TrainingView }) {
+function WeekHead({ chosen, today, entries, watch, view, locale, t }: Omit<WeekOf, "mayAdd" | "ownSeen"> & { view: TrainingView }) {
   const days = daysOf(chosen);
   const { done, planned } = sumOfDays(days, entries.flatMap(({ sum }) => (sum ? [sum] : [])), watch.map(({ day, metres }) => ({ day, metres: metres ?? 0 })));
   const total = doneOfPlanned(done, planned, locale, t);
@@ -77,7 +81,7 @@ function AddOn({ day, view, locale, t }: { day: string; view: TrainingView; loca
 }
 
 /** The week looked at by itself (§1178): its seven days one under the other, each with all it holds, as the day chosen in the month has. */
-export function MyWeekDays({ chosen, entries, watch, mayAdd, ...cards }: Pick<WeekOf, "chosen" | "entries" | "watch" | "mayAdd"> & CardsWith) {
+export function MyWeekDays({ chosen, entries, watch, mayAdd, ownSeen, ...cards }: Pick<WeekOf, "chosen" | "entries" | "watch" | "mayAdd" | "ownSeen"> & CardsWith) {
   const { today, view, locale, t } = cards;
   return (
     <Box component="section" aria-labelledby="my-week" sx={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 1.5 }} data-testid="my-week">
@@ -98,13 +102,13 @@ export function MyWeekDays({ chosen, entries, watch, mayAdd, ...cards }: Pick<We
           </Box>
         );
       })}
-      <PutLegend coached={entries.some((entry) => putBy(entry) === "coach")} mayAdd={mayAdd} t={t} />
+      <PutLegend coached={entries.some((entry) => putBy(entry) === "coach")} mayAdd={mayAdd} ownSeen={ownSeen} locale={locale} t={t} />
     </Box>
   );
 }
 
-/** What the two marks mean and who reads each (§1190), under the week. */
-function PutLegend({ coached, mayAdd, t }: { coached: boolean; mayAdd: boolean; t: TrainingWords }) {
+/** What the two marks mean and who reads each (§1190), under the week; where the coach may be shown theirs too, the way to choose it (§1195). */
+function PutLegend({ coached, mayAdd, ownSeen, locale, t }: { coached: boolean; mayAdd: boolean; ownSeen: OwnSeen; locale: Locale; t: TrainingWords }) {
   if (!coached && !mayAdd) return null;
   return (
     <Box component="ul" role="list" aria-label={t("by.legend")} sx={{ listStyle: "none", m: 0, mt: 1.5, p: 0, display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.75, "& > li": { display: "inline-flex", flexWrap: "wrap", alignItems: "center", columnGap: 0.75, fontSize: "0.75rem", color: "text.secondary" } }} data-testid="put-legend">
@@ -117,7 +121,13 @@ function PutLegend({ coached, mayAdd, t }: { coached: boolean; mayAdd: boolean; 
       {mayAdd && (
         <li>
           <PutByMark by="own">{t("by.own")}</PutByMark>
-          {t("by.ownSeen")}
+          {t(ownSeen === "coach" ? "by.ownSeenCoach" : "by.ownSeen")}
+          {ownSeen && (
+            <MuiLink href={`${getPathname({ locale, href: "/members-area/settings" })}#who-sees`} aria-label={`${t("change")}: ${t("by.own")}`} sx={{ ...LINK_SX, my: -1.5 }} data-testid="own-seen-choose">
+              <TuneIcon aria-hidden="true" sx={{ fontSize: 16 }} />
+              {t("change")}
+            </MuiLink>
+          )}
         </li>
       )}
     </Box>
@@ -129,7 +139,7 @@ function PutLegend({ coached, mayAdd, t }: { coached: boolean; mayAdd: boolean; 
  * the week as a bar filling up. A line opens its day under the week (§1189); an empty one ahead takes a workout with one press, and the pen
  * beside one of their own opens its boxes in its place on its day (§1181; the owner: «aș vrea un pen icon ca să editez de aici»).
  */
-export default function MyWeek({ chosen, today, entries, watch, mayAdd, editing, locale, t }: WeekOf & { editing: string | null }) {
+export default function MyWeek({ chosen, today, entries, watch, mayAdd, ownSeen, editing, locale, t }: WeekOf & { editing: string | null }) {
   const weekday = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", weekday: "short" });
   return (
     <Card component="section" aria-labelledby="my-week" variant="outlined" sx={{ ...softCard, p: { xs: 1.5, sm: 2 } }} data-testid="my-week">
@@ -178,35 +188,17 @@ export default function MyWeek({ chosen, today, entries, watch, mayAdd, editing,
           );
         })}
       </Box>
-      <PutLegend coached={entries.some((entry) => putBy(entry) === "coach")} mayAdd={mayAdd} t={t} />
+      <PutLegend coached={entries.some((entry) => putBy(entry) === "coach")} mayAdd={mayAdd} ownSeen={ownSeen} locale={locale} t={t} />
     </Card>
   );
 }
 
 function Line({ entry, locale, t }: { entry: DayEntry; locale: Locale; t: TrainingWords }) {
-  const over = entry.state === "done" || entry.state === "partly";
   const by = putBy(entry);
   const surface = entry.from.by === "own" ? entry.from.workout.surface : null;
   const facts = [...(surface ? [surfaceWord(surface, locale)] : []), ...(entry.metres > 0 ? [distanceWords(entry.metres, locale)] : []), ...(entry.state === "ahead" ? [] : [t(`state.${entry.state}`)])].join(" · ");
-  return (
-    <Box component="span" sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
-      <KindMark kind={entry.from.by === "watch" ? "watch" : entry.kind} size={32} />
-      <Box component="span" sx={{ minWidth: 0, flexGrow: 1 }}>
-        <Box component="span" sx={{ ...TWO_LINES_SX, fontSize: "0.9375rem", fontWeight: 600, lineHeight: 1.3, ...(entry.state === "skipped" ? { color: "text.secondary", textDecoration: "line-through" } : {}) }}>
-          {entry.title}
-        </Box>
-        <Box component="span" sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 0.75, rowGap: 0.25, mt: 0.25, fontSize: "0.8125rem", color: "text.secondary" }}>
-          <PutByMark by={by}>{t(`by.${by}`)}</PutByMark>
-          {facts && <span>{facts}</span>}
-        </Box>
-      </Box>
-      {over && <CheckCircleIcon aria-hidden="true" color="primary" sx={{ fontSize: 20 }} />}
-    </Box>
-  );
+  return <DayLine kind={entry.from.by === "watch" ? "watch" : entry.kind} title={entry.title} by={by} put={t(`by.${by}`)} facts={facts} state={entry.state} />;
 }
-
-/** A name takes a second line where the first is a phone's, and only past that the «…». */
-const TWO_LINES_SX = { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden", overflowWrap: "anywhere" } as const;
 
 const DATE_SX = { position: "relative", width: 40, flexShrink: 0, display: "grid", justifyItems: "center", fontSize: "0.75rem", lineHeight: 1.15, color: "text.secondary", "& > b": { fontSize: "1.125rem", color: "text.primary", fontVariantNumeric: "tabular-nums" } } as const;
 

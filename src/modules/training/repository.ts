@@ -110,13 +110,13 @@ export async function listLibrary<T extends Record<string, unknown>>(db: Db<T>):
   return db.select().from(trainingWorkouts).where(isNull(trainingWorkouts.planId)).orderBy(asc(trainingWorkouts.titleRo));
 }
 
-/** The plans this person is in now, by id. */
-export async function activePlanIdsOf<T extends Record<string, unknown>>(db: Db<T>, personId: string): Promise<Set<string>> {
+/** The plans this person is in now, by id, and whether its coach also sees what they put in by themselves (§1195). */
+export async function activePlansOf<T extends Record<string, unknown>>(db: Db<T>, personId: string): Promise<Map<string, { ownSeen: boolean }>> {
   const rows = await db
-    .select({ planId: trainingEnrolments.planId })
+    .select({ planId: trainingEnrolments.planId, ownSeenAt: trainingEnrolments.ownSeenAt })
     .from(trainingEnrolments)
     .where(and(eq(trainingEnrolments.staffUserId, personId), isNull(trainingEnrolments.leftAt)));
-  return new Set(rows.map((row) => row.planId));
+  return new Map(rows.map(({ planId, ownSeenAt }) => [planId, { ownSeen: ownSeenAt !== null }]));
 }
 
 /** What this person wrote about a plan's workouts, by workout: theirs to read whether they are still in it or not. */

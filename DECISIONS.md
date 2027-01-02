@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.47-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.48-2027-01-02 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.47-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.48-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34469,3 +34469,30 @@ Baseline `BR-V6.46-2027-01-01`.
 **Refused:** a page of its own for each person, for the plan as they have it is that page; a score or a place among the others, for a coach reads days; copying a week into every week to come at once, for the kilometres grow from one to the next; building once and handing the build to the shards, for the build is now the short part of a shard and sending its folder to fourteen machines is not free; leaving the types to `check:static` alone, for the routes' own types are read by a build or by nobody; fewer browser tests, which is where the bugs a unit test cannot see are found.
 
 Baseline `BR-V6.47-2027-01-02`.
+
+## 1195. Every sport from Strava, runs ticked at first; the gym, yoga and another sport go into the calendar; and a coach sees what somebody puts there alone once that person ticks it
+
+**The owner, 2027-01-01:** «aș vrea să iau din Strava orice activitate, dar să ai filtru pe alergare și trail running by default, dar vreau să îmi văd și alte activități, gen yoga, sală etc.»; and then: «și vreau să-mi pun în calendar și astea de la sală, ca să le vadă antrenorul meu».
+
+**Every sport.** The card «Activitățile tale din Strava» (§1172) kept the runs alone out of what Strava answers. It shows the last five of each sport now: runs on the road, trail, the gym, yoga, a ride, a swim, a hike, skiing, and «Alt sport» for the sixty-odd names Strava has and for those it adds. Each sport there is has a tick box with how many, and only «Alergare» and «Trail» start ticked. The boxes work in the page's own style, with no script and no second question to Strava. Whoever only runs sees no boxes at all.
+
+- What is not a run shows how long it took, and how far where it has a distance, never a pace.
+- A workout, a race and the watch's runs are looked up among the runs alone, as before.
+- Still kept nowhere: Strava's agreement lets an activity be shown to that athlete and to nobody else (§1172).
+
+**Into the calendar.** Two kinds are new beside «Sală, forță»: «Yoga, mobilitate» and «Alt sport», in a coach's plan as well. «Pune în calendar», on an activity that is not a run, opens the form of a new workout on its day with the kind chosen, and its owner writes the rest: what Strava measured goes into no box. Once a workout of that kind is on that day the same place says «E în calendar» and leads there.
+
+- What is not run is on no ground, has no pace, is not sent to a watch, and its kilometres are in no sum of the run ones: 30 km on a bicycle in «Evidența mea» would say that somebody ran them.
+
+**What the coach sees.** Until now nobody but its owner could read a workout put in alone; that was the shape of the data (§1171). Whoever is in a plan may open theirs to that plan's coach, by a tick of their own: «{coach} vede și ce îmi pun eu în calendar: sală, yoga, alergări», when they join, on the plan's page and in «Setări».
+
+- The coach sees the day, the kind, the name, the kilometres, the time and whether it was done, on «Pe cine antrenezi», on the plan's calendar, on its days and in «Grupa», each marked «Pus de alergător».
+- Never the line somebody writes for themselves, how it felt, a link, or anything from a watch or from Strava. The query does not read those columns, so no page can show them.
+- The coach, the plan, its being still joined and the tick are all in that one query. Cleared, or out of the plan, it is over at once; a plan that changes hands asks again, as §1167 has it for the words.
+- It can say something about somebody's health, so it is its own consent, apart from the one a plan asks for, and off until given. The privacy notice says both things (`{{stravaSports}}`, `{{ownWorkoutsSeen}}`), and neither shows before the notice in force does.
+
+**The browser checks wait for no font (amending §940).** Each of the fourteen machines asked Ubuntu's package archive for nine fonts before its first test: Japanese, Chinese and Thai ones and two fallback sets that no page of the site uses. It took ten to thirty seconds on most and two and a half minutes, the step's whole limit, on one machine of the release of BR-V6.47, which waited for it. The step is gone: the runner's image ships a Chrome, so Chromium's libraries are there, and one really missing fails the first test. The two nightly runs keep theirs, where nobody waits.
+
+**Refused.** Opening it to every coach of the club, or by the plan's own consent: joining a plan says nothing about what somebody does outside it. Saving the activity itself from Strava: its agreement forbids it. A page of its own for the other sports: the calendar is where a week is looked at whole.
+
+Baseline `BR-V6.48-2027-01-02`.

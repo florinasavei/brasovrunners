@@ -1,8 +1,10 @@
+import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import SentimentDissatisfiedIcon from "@mui/icons-material/SentimentDissatisfied";
 import SentimentNeutralIcon from "@mui/icons-material/SentimentNeutral";
 import SentimentSatisfiedIcon from "@mui/icons-material/SentimentSatisfied";
 import SentimentVeryDissatisfiedIcon from "@mui/icons-material/SentimentVeryDissatisfied";
 import SentimentVerySatisfiedIcon from "@mui/icons-material/SentimentVerySatisfied";
+import TimerIcon from "@mui/icons-material/Timer";
 import Box from "@mui/material/Box";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
@@ -10,7 +12,8 @@ import type { ComponentType, ReactNode } from "react";
 import { capitalizeFirst } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
 import Hint from "@/shared/ui/Hint";
-import { effortWord, type TrainingWords } from "../workout-words";
+import { isRunKind, type WorkoutKind } from "../fields";
+import { effortWord, ranWords, type TrainingWords } from "../workout-words";
 
 /**
  * One line of what is said of a workout (§1190; the owner: «ți-am zis că vreau iconițe și tooltips»): its glyph, its words and, behind a «?», what they
@@ -29,6 +32,19 @@ export default function FactLine({ glyph: Glyph, quiet = false, strong = false, 
         </Box>
       )}
     </Box>
+  );
+}
+
+/** What came of a workout in figures, and the pace of one that is run (§1195); nothing where nothing was measured. */
+export function DoneLine({ kind, done, locale }: { kind: WorkoutKind; done: { metres: number | null; seconds?: number | null }; locale: string }) {
+  const running = isRunKind(kind);
+  const words = ranWords({ ...done, paced: running }, locale);
+  return (
+    words && (
+      <FactLine glyph={running ? DirectionsRunIcon : TimerIcon} strong testId="training-ran">
+        {words}
+      </FactLine>
+    )
   );
 }
 

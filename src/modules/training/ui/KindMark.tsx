@@ -2,9 +2,11 @@ import BoltIcon from "@mui/icons-material/Bolt";
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import FitnessCenterIcon from "@mui/icons-material/FitnessCenter";
+import HotelIcon from "@mui/icons-material/Hotel";
 import RouteIcon from "@mui/icons-material/Route";
 import SelfImprovementIcon from "@mui/icons-material/SelfImprovement";
 import SpeedIcon from "@mui/icons-material/Speed";
+import SportsHandballIcon from "@mui/icons-material/SportsHandball";
 import WatchIcon from "@mui/icons-material/Watch";
 import Box from "@mui/material/Box";
 import type { WorkoutKind } from "../fields";
@@ -17,7 +19,9 @@ const GLYPH = {
   long: RouteIcon,
   race: EmojiEventsIcon,
   strength: FitnessCenterIcon,
-  rest: SelfImprovementIcon,
+  yoga: SelfImprovementIcon,
+  other: SportsHandballIcon,
+  rest: HotelIcon,
   watch: WatchIcon,
 } as const;
 

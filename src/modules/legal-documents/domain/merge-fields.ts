@@ -267,12 +267,26 @@ export const MEMBER_RACES_MERGE_FIELD = "memberRaces";
 export const MEMBER_WORKOUTS_MERGE_FIELD = "memberWorkouts";
 
 /**
- * The privacy notice's marker for a member's own Strava account (§1172): «Alergările tale din Strava» of the members' zone, quoted, in
+ * The privacy notice's marker for a member's own Strava account (§1172): «Activitățile tale din Strava» of the members' zone, quoted, in
  * section 5's paragraph that says what is read of it, for whom, that nothing is kept but the link, and what Strava does by itself, and
  * its line in section 7. The same gate: no account is linked before the notice in force names it in every language
  * (`describesStravaLink`).
  */
 export const STRAVA_LINK_MERGE_FIELD = "stravaLink";
+
+/**
+ * The privacy notice's marker for what is taken of that account (§1195): «Ce vrei să vezi» of its card, quoted, in the paragraph of
+ * `{{stravaLink}}`, which then says that every sport comes from Strava and that its owner chooses among them. The same gate: runs alone are
+ * shown before the notice in force names both in every language (`describesStravaSports`).
+ */
+export const STRAVA_SPORTS_MERGE_FIELD = "stravaSports";
+
+/**
+ * The privacy notice's marker for a coach's sight of what a member puts in for themselves (§1195): «Pus de alergător» of the coach's pages,
+ * quoted, in the paragraph of `{{memberWorkouts}}`, which then says what the coach of a plan sees of them, by whose tick and until when. The
+ * same gate: no tick and no coach's sight before the notice in force names both in every language (`describesOwnWorkoutsSeen`).
+ */
+export const OWN_WORKOUTS_SEEN_MERGE_FIELD = "ownWorkoutsSeen";
 
 /**
  * The privacy notice's marker for a member's own watch (§1175): «Ceasul tău Garmin» of the members' zone, quoted, in section 5's paragraph
@@ -796,7 +810,9 @@ export const MERGE_FIELDS = [
   TRAINING_PLANS_MERGE_FIELD,
   MEMBER_RACES_MERGE_FIELD,
   MEMBER_WORKOUTS_MERGE_FIELD,
+  OWN_WORKOUTS_SEEN_MERGE_FIELD,
   STRAVA_LINK_MERGE_FIELD,
+  STRAVA_SPORTS_MERGE_FIELD,
   GARMIN_LINK_MERGE_FIELD,
   RUNNER_PROFILE_MERGE_FIELD,
   WANTED_RACES_MERGE_FIELD,
@@ -1091,9 +1107,19 @@ export function describesMemberWorkouts(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBER_WORKOUTS_MERGE_FIELD);
 }
 
+/** Whether a privacy notice says that a coach may see them, once ticked (§1195): it names `{{ownWorkoutsSeen}}` beside `{{memberWorkouts}}`. Pure. */
+export function describesOwnWorkoutsSeen(body: unknown): boolean {
+  return describesMemberWorkouts(body) && mergeFieldsIn(body).has(OWN_WORKOUTS_SEEN_MERGE_FIELD);
+}
+
 /** Whether a privacy notice describes a member's own Strava account (§1172): it names `{{stravaLink}}`. Pure. */
 export function describesStravaLink(body: unknown): boolean {
   return mergeFieldsIn(body).has(STRAVA_LINK_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes every sport of that account, and not its runs alone (§1195): it names `{{stravaSports}}` beside `{{stravaLink}}`. Pure. */
+export function describesStravaSports(body: unknown): boolean {
+  return describesStravaLink(body) && mergeFieldsIn(body).has(STRAVA_SPORTS_MERGE_FIELD);
 }
 
 /** Whether a privacy notice describes a member's own watch (§1175): it names `{{garminLink}}`. Pure. */

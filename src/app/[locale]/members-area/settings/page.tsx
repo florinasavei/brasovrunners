@@ -18,7 +18,7 @@ import { CLUB_TIME_ZONE, formatCalendarDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
-import { noticeDescribesGarminLink, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
+import { noticeDescribesGarminLink, noticeDescribesOwnWorkoutsSeen, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
 import { LINK_SX } from "@/modules/member-connections/ui/LinkCard";
 import SeenRow from "@/modules/member-connections/ui/SeenRow";
 import { listOwnRaces } from "@/modules/member-races/repository";
@@ -30,8 +30,9 @@ import ProfileAudienceForm from "@/modules/runner-profile/ui/ProfileAudience";
 import { stravaClient } from "@/modules/strava/keys";
 import { hasStravaLink } from "@/modules/strava/service";
 import { StravaAccount } from "@/modules/strava/ui/MyStrava";
-import { activePlanIdsOf, coachOf, listPlansForMember } from "@/modules/training/repository";
+import { activePlansOf, coachOf, listPlansForMember } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
+import OwnSeenTick from "@/modules/training/ui/OwnSeenTick";
 import { watchAdapter } from "@/modules/watch/keys";
 import { readWatchLink } from "@/modules/watch/service";
 import { WatchAccount } from "@/modules/watch/ui/MyWatch";
@@ -52,7 +53,7 @@ async function settingsOrAway(personId: string, locale: Locale, now: Date) {
   try {
     const db = getDb();
     const strava = stravaClient() !== null;
-    const [watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile, plans, mine] = await Promise.all([
+    const [watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile, plans, mine, mayShowOwn] = await Promise.all([
       readWatchLink(db, personId, now),
       watchAdapter() !== null && noticeDescribesGarminLink(db, now),
       strava && noticeDescribesStravaLink(db, now),
@@ -60,9 +61,10 @@ async function settingsOrAway(personId: string, locale: Locale, now: Date) {
       listOwnRaces(db, personId, locale),
       findOwnProfile(db, personId),
       listPlansForMember(db, personId),
-      activePlanIdsOf(db, personId),
+      activePlansOf(db, personId),
+      noticeDescribesOwnWorkoutsSeen(db, now),
     ]);
-    return { watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile: profile ?? null, plans: plans.filter((plan) => mine.has(plan.id)) };
+    return { watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile: profile ?? null, plans: plans.filter((plan) => mine.has(plan.id)).map((plan) => ({ ...plan, ownSeen: mine.get(plan.id)?.ownSeen ?? false })), mayShowOwn };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -104,7 +106,9 @@ export default async function MemberSettingsPage({ params, searchParams }: Props
       </Alert>,
     );
   }
-  const { watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile, plans } = found;
+  const { watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile, plans, mayShowOwn } = found;
+  const coached = plans.filter((plan) => coachOf(plan) !== null);
+  const workoutsSeen = mayShowOwn && coached.some((plan) => plan.ownSeen) ? "coach" : "you";
   const readers = profile && profile.stoppedAt === null ? profile.shownTo : "nobody";
   const shown = races.filter((race) => race.shown).length;
   // The ones ahead, the nearest at the top, then the ones run, the latest at the top: as «Curse» has them.
@@ -183,14 +187,15 @@ export default async function MemberSettingsPage({ params, searchParams }: Props
             </SeenRow>
           )}
           {parts.training && (
-            <SeenRow glyph={DirectionsRunIcon} title={t("settings.workouts")} seen="you" who={who("you")} testId="seen-workouts">
+            <SeenRow glyph={DirectionsRunIcon} title={t("settings.workouts")} seen={workoutsSeen} who={who(workoutsSeen)} testId="seen-workouts">
               <Typography variant="body2" color="text.secondary">
                 {t("settings.workoutsHelp")}
               </Typography>
+              {mayShowOwn && coached.map((plan) => <OwnSeenTick key={plan.id} planId={plan.id} coach={coachOf(plan)?.name ?? ""} on={plan.ownSeen} locale={locale} t={tTraining} />)}
             </SeenRow>
           )}
           {parts.training && (
-            <SeenRow glyph={EventNoteIcon} title={t("settings.plans")} seen={plans.some((plan) => coachOf(plan)) ? "coach" : "you"} who={who(plans.some((plan) => coachOf(plan)) ? "coach" : "you")} testId="seen-plans">
+            <SeenRow glyph={EventNoteIcon} title={t("settings.plans")} seen={coached.length > 0 ? "coach" : "you"} who={who(coached.length > 0 ? "coach" : "you")} testId="seen-plans">
               <Typography variant="body2" color="text.secondary">
                 {t(plans.length === 0 ? "settings.plansNone" : "settings.plansHelp")}
               </Typography>

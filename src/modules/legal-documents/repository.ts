@@ -26,12 +26,14 @@ import {
   describesRelayQueue,
   describesRaffle,
   describesStravaLink,
+  describesStravaSports,
   describesGarminLink,
   describesRunnerProfile,
   describesWantedRaces,
   describesMembersShop,
   describesMemberRaces,
   describesMemberWorkouts,
+  describesOwnWorkoutsSeen,
   describesMembershipRequests,
   describesTrainingPlans,
   describesVolunteerAgreement,
@@ -409,10 +411,22 @@ export async function noticeDescribesMemberWorkouts<T extends Record<string, unk
   return notices.every((notice) => notice !== undefined && describesMemberWorkouts(notice.body));
 }
 
+/** The same for a coach's sight of them (§1195, `describesOwnWorkoutsSeen`): the tick that gives it, and the coach's pages that read them. */
+export async function noticeDescribesOwnWorkoutsSeen<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesOwnWorkoutsSeen(notice.body));
+}
+
 /** The same for a member's own Strava account (§1172, `describesStravaLink`): the card that offers the link, the press and Strava's answer. */
 export async function noticeDescribesStravaLink<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesStravaLink(notice.body));
+}
+
+/** The same for every sport of that account (§1195, `describesStravaSports`): until then its card shows runs alone. */
+export async function noticeDescribesStravaSports<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesStravaSports(notice.body));
 }
 
 /** The same for a member's own watch (§1175, `describesGarminLink`): the card that offers the link, the press and the maker's answer. */
