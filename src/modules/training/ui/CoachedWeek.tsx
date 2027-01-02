@@ -41,7 +41,16 @@ export default function CoachedWeek({ people, pictures, seen, monday, today, rea
       const ofWeek = written.filter(({ day }) => day >= monday && day <= sunday);
       // The week's own lines, and on the week we are in those of the two before it that still wait.
       const words = written.filter(({ day, log }) => log?.note && (day >= monday || (monday === thisWeek && log.reply === null))).reverse();
-      return { person, ofWeek, words, why: monday === thisWeek ? whyAWordNow(written, today) : null };
+      // The plan these days are on, or the next one there is.
+      const first = person.plans.find((plan) => plan.startsOn <= sunday) ?? person.plans[0];
+      const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index)).map((day) => ({
+        day,
+        things: [
+          ...person.plans.flatMap((plan) => onPlanDay(daysBetween(plan.startsOn, day), { ...plan, followed: true, today, locale }).map((thing) => ({ ...thing, plan }))),
+          ...seen.filter((one) => one.personId === person.id && one.day === day).map((thing) => ({ ...thing, plan: first })),
+        ],
+      }));
+      return { person, ofWeek, words, first, days, why: monday === thisWeek ? whyAWordNow(written, today) : null };
     })
     .sort((a, b) => Number(b.why !== null) - Number(a.why !== null));
   const whoHref = (plan: CoachedPlan, who: string, day: number, anchor?: string) => planHref("/members-area/coach/[planId]", plan.id, { week: Math.min(Math.max(Math.floor(day / 7), 0), plan.weeks - 1), who, anchor }, locale);
@@ -62,13 +71,16 @@ export default function CoachedWeek({ people, pictures, seen, monday, today, rea
         </Typography>
       ) : (
         <>
+          <Legend things={rows.flatMap(({ days }) => days.flatMap(({ things }) => things))} t={t}>
+            {seen.length > 0 && <PutLooks by={["ownOfRunner"]} t={t} />}
+          </Legend>
           <Box component="table" aria-labelledby="coach-people" sx={PEOPLE_SX}>
             <thead>
               <tr>
                 <WeekdayHeads locale={locale} from={monday} today={today} />
               </tr>
             </thead>
-            {rows.map(({ person, ofWeek, words, why }) => {
+            {rows.map(({ person, ofWeek, words, first, days, why }) => {
               const done = ofWeek.filter(({ log }) => log && log.outcome !== "skipped").length;
               const logs = new Map(ofWeek.flatMap(({ workout, log }) => (log ? [[workout.id, log] as const] : [])));
               const total = weekTotalWords(
@@ -78,8 +90,6 @@ export default function CoachedWeek({ people, pictures, seen, monday, today, rea
                 t,
               );
               const facts = [...(ofWeek.length > 0 ? [t("coached.done", { done, count: ofWeek.length })] : []), ...(total ? [total] : [])];
-              // The plan these days are on, or the next one there is.
-              const first = person.plans.find((plan) => plan.startsOn <= sunday) ?? person.plans[0];
               return (
                 <tbody key={person.id} id={`person-${person.id}`} data-testid="coach-person">
                   <tr>
@@ -102,20 +112,15 @@ export default function CoachedWeek({ people, pictures, seen, monday, today, rea
                     </th>
                   </tr>
                   <tr>
-                    {Array.from({ length: 7 }, (_, index) => {
-                      const day = addDays(monday, index);
-                      const things = [
-                        ...person.plans.flatMap((plan) => onPlanDay(daysBetween(plan.startsOn, day), { ...plan, followed: true, today, locale }).map((thing) => ({ ...thing, plan }))),
-                        ...seen.filter((one) => one.personId === person.id && one.day === day).map((thing) => ({ ...thing, plan: first })),
-                      ];
-                      if (things.length === 0) return <td key={index} />;
+                    {days.map(({ day, things }) => {
+                      if (things.length === 0) return <td key={day} />;
                       const { plan } = things[0];
                       const said = things.map(({ title, metres, kind, state, by }) => [title, ...(metres > 0 ? [distanceWords(metres, locale)] : []), ...(kind === "rest" ? [] : [t(`state.${state}`)]), ...(by === "own" ? [t("by.ownOfRunner")] : [])].join(", "));
                       const number = daysBetween(plan.startsOn, day);
                       return (
-                        <td key={index}>
+                        <td key={day}>
                           <Link href={whoHref(plan, person.id, number, `day-${number}`)} prefetch={false} aria-label={`${person.name}, ${dayName(day, locale, "inline")}: ${said.join("; ")}`}>
-                            <DayPills things={things} locale={locale} />
+                            <DayPills things={things} locale={locale} t={t} />
                           </Link>
                         </td>
                       );
@@ -142,9 +147,6 @@ export default function CoachedWeek({ people, pictures, seen, monday, today, rea
               );
             })}
           </Box>
-          <Legend label={t("calendar.legend")} looks={(["done", "partly", "skipped", "open", "ahead"] as const).map((state) => ({ state, word: t(`state.${state}`) }))}>
-            {seen.length > 0 && <PutLooks by={["ownOfRunner"]} t={t} />}
-          </Legend>
         </>
       )}
     </Box>

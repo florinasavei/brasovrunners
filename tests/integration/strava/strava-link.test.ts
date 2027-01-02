@@ -329,7 +329,7 @@ describe("a member's own Strava account (§1172)", () => {
     const read = await page();
     expect(asked).toEqual(["/api/v3/athlete/activities"]);
     const boxes = [...read.matchAll(/<input(?=[^>]*name="sport")([^>]*)>[\s\S]*?<\/svg>([^<]+)</g)].map(([, box, words]) => [/value="(\w+)"/.exec(box)?.[1], / checked=""/.test(box), words]);
-    expect(boxes).toEqual([["run", true, "Alergare (1)"], ["trail", true, "Trail (1)"], ["gym", false, "Sală, forță (5)"], ["yoga", false, "Yoga, mobilitate (1)"], ["ride", false, "Bicicletă (1)"]]);
+    expect(boxes).toEqual([["run", true, "Alergare pe asfalt (1)"], ["trail", true, "Alergare trail (1)"], ["gym", false, "Sală, forță (5)"], ["yoga", false, "Yoga, mobilitate (1)"], ["ride", false, "Bicicletă (1)"]]);
     const rows = read.split('data-testid="strava-run"').slice(1);
     expect(rows).toHaveLength(9);
     // What was not run says what it was, and has no pace.

@@ -164,7 +164,7 @@ function BySport({ shown, rows, locale, t }: { shown: readonly StravaActivity[];
               <CheckboxField key={sport} name="sport" value={sport} defaultChecked={isRun({ sport }) || !shown.some(isRun)}>
                 <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, fontSize: "0.875rem" }}>
                   <Glyph aria-hidden="true" sx={{ fontSize: 18, color: "primary.main" }} />
-                  {`${sportWord(sport, locale, t)} (${many})`}
+                  {`${sportWord(sport, t)} (${many})`}
                 </Box>
               </CheckboxField>
             )
@@ -182,7 +182,7 @@ const UNTICKED_SX = Object.fromEntries(SPORTS.map((sport: Sport) => [`&:has([nam
 const SEEN_GLYPH = { everyone: PublicIcon, followers_only: GroupIcon, only_me: LockIcon } as const;
 
 function ActivityRow({ done, there, calendar, locale, t }: { done: StravaActivity; there: WatchRunRow | undefined; calendar: IntoCalendar | null } & Words) {
-  const facts = [done.sport !== "run" && sportWord(done.sport, locale, t), ranWords({ ...done, paced: isRun(done) }, locale), done.device].filter(Boolean).join(" · ");
+  const facts = [done.sport !== "run" && sportWord(done.sport, t), ranWords({ ...done, paced: isRun(done) }, locale), done.device].filter(Boolean).join(" · ");
   const Glyph = SPORT_GLYPH[done.sport];
   const SeenGlyph = done.seenBy && SEEN_GLYPH[done.seenBy];
   return (
@@ -215,7 +215,7 @@ function ActivityRow({ done, there, calendar, locale, t }: { done: StravaActivit
  * chosen. The day and the kind alone: how long and how far are for its owner to write, since what Strava gives is kept nowhere.
  */
 function ToCalendar({ done, has, today, view, locale, t }: { done: StravaActivity } & IntoCalendar & Words) {
-  const already = has.has(`${done.day} ${asWorkout(done.sport, locale, t).kind}`);
+  const already = has.has(`${done.day} ${asWorkout(done.sport, t).kind}`);
   const Glyph = already ? EventAvailableIcon : AddIcon;
   const href = already ? dayHref(done.day, today, locale, view) : getPathname({ locale, href: { pathname: "/members-area/training/own", query: { day: done.day, sport: done.sport, ...viewQuery(view) } } });
   const words = t(already ? "strava.there" : "strava.put");

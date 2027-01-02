@@ -1,0 +1,13 @@
+{
+  "branch": "feat/calendar-signs-explained-and-road-or-trail",
+  "decisionsTitle": "What a training calendar's signs mean is said over its days, and Strava's runs are told apart as road and trail",
+  "decisionsSection": "**The owner, of the month on their phone (2 January 2027):** «I am not sure what these bullets mean»; of the boxes on «Activitățile tale din Strava»: «Filtrele astea trebe sa fie alergat asfalt vs alergare trail».\n\n**What was wrong.** The month of «Antrenamente» did explain its signs, but under its last row, where the bar at the foot of a phone covers it, by three small coloured marks that looked like nothing on the days; a day gone by with no answer, and a glyph standing where a workout has no kilometres, were not explained at all.\n\n**Decision.** The explanation stands over the days, under the month's name, on all four calendars that share the look: the month, a whole plan, a coach's week, «Curse». Each look is drawn as a day wears it, with «km» in it, since a bare figure on a phone is kilometres, or with a race's cup; after them, on a phone, each kind that shows by its glyph alone, by its word («Alergare lungă», «Sală, forță»). Only what is on that calendar is named, and an empty one explains nothing. A mouse over a sign is told the whole of it: the workout, how far, how it stands.\n\n**Strava's boxes** say «Alergare pe asfalt» and «Alergare trail» (“Road run”, “Trail run”), and so does a trail run's own line. What Strava calls a run with no more said of it is counted on the road.\n\n**Refused:** words in the days themselves, for which a phone has no room, and «km» after every figure, which would not fit a 360-pixel phone beside «12,4».",
+  "changelogLine": "- **Members' zone: the calendar explains its signs above the days** — each one drawn as it stands on a day, and only the ones that are on that month; on a laptop a mouse over a sign says it whole. The Strava boxes read «Alergare pe asfalt» and «Alergare trail». §NNN.",
+  "specsCriteria": [
+    {
+      "requirement": "BR-REQ-060-01",
+      "text": "The month of «Antrenamente», a whole plan, a coach's week and the month of «Curse» say what their signs mean before the first day: each look that is on that calendar, drawn as a day draws it, and on a phone each kind shown by its glyph alone, by its word; a calendar with nothing on it says nothing (2027-01-02, `DECISIONS.md` §NNN)."
+    }
+  ],
+  "batchLine": "a training calendar's signs explained above its days; Strava's runs as road and trail"
+}
