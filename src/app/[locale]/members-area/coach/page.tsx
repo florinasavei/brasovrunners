@@ -11,22 +11,23 @@ import { getDb } from "@/db/client";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
-import { addDays, mondayOf } from "@/modules/training/domain/week";
+import { addDays, isDay, mondayOf } from "@/modules/training/domain/week";
 import { workoutTotals } from "@/modules/training/domain/workout";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
-import { coachOf, listLibrary, listPlansOfCoach, listPlansOfOtherCoaches, type PlanCard } from "@/modules/training/repository";
+import { coachOf, listCoached, listLibrary, listPlansOfCoach, listPlansOfOtherCoaches, type PlanCard } from "@/modules/training/repository";
+import CoachedWeek, { coachedDays } from "@/modules/training/ui/CoachedWeek";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import PlanForm from "@/modules/training/ui/PlanForm";
+import PlanSeenBy from "@/modules/training/ui/PlanSeenBy";
 import { totalWords, type TrainingWords } from "@/modules/training/workout-words";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
 import { FOLD_GLYPH_SX, PUBLIC_FOLD_SX } from "@/shared/ui/disclosure";
-import GlyphChip from "@/modules/events/ui/GlyphChip";
 import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import ZoneFrame, { frameParts, openCoachZone } from "../zone";
 
-type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ training?: string | string[] }> };
+type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<{ training?: string | string[]; from?: string | string[] }> };
 
 /** Reads the session, so it is never prerendered or cached (AGENTS.md §14.5). */
 export const dynamic = "force-dynamic";
@@ -49,7 +50,7 @@ function PlanRow({ plan, readerId, locale, t }: { plan: PlanCard; readerId: stri
           {facts.join(" · ")}
         </Typography>
       </Box>
-      <GlyphChip glyph={plan.publishedAt ? "done" : "planned"} color={plan.publishedAt ? "success" : "default"} label={t(plan.publishedAt ? "audience.chipMembers" : "audience.chipLink")} />
+      <PlanSeenBy published={plan.publishedAt !== null} t={t} />
       <ButtonLink href={{ pathname: "/members-area/coach/[planId]", params: { planId: plan.id } }} variant="outlined" sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
         <Glyph aria-hidden="true" sx={glyphSx("medium")} />
         {t(another ? "see" : "open")}
@@ -59,8 +60,8 @@ function PlanRow({ plan, readerId, locale, t }: { plan: PlanCard; readerId: stri
 }
 
 /**
- * «Antrenor» (§1162), the coaches' own tab, drawn for nobody else (`openCoachZone`): their plans, a new one, the other coaches' to
- * read and copy (§1179), and the library every coach shares. It works before the privacy notice describes the plans, so the plans are ready on the day it does;
+ * «Antrenor» (§1162), the coaches' own tab, drawn for nobody else (`openCoachZone`): first the people they coach and how each one's week goes
+ * (§1194), then their plans, a new one, the other coaches' to read and copy (§1179), and the library every coach shares. It works before the privacy notice describes the plans, so the plans are ready on the day it does;
  * until then no member sees one and this page says so.
  */
 export default async function CoachPage({ params, searchParams }: Props) {
@@ -69,16 +70,22 @@ export default async function CoachPage({ params, searchParams }: Props) {
   const { locale, account } = opened;
   const now = new Date();
   const db = getDb();
+  const query = (await searchParams) ?? {};
+  const today = dayKey(now, CLUB_TIME_ZONE);
+  const monday = mondayOf(typeof query.from === "string" && isDay(query.from) ? query.from : today);
   const [t, tZone, parts, plans, others, library] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), listPlansOfCoach(db, account.id), listPlansOfOtherCoaches(db, account.id), listLibrary(db)]);
-  const nextMonday = addDays(mondayOf(dayKey(now, CLUB_TIME_ZONE)), 7);
+  const nextMonday = addDays(mondayOf(today), 7);
+  // Nobody's name or words before the notice in force describes the plans (BR-REQ-053-01).
+  const people = parts.training && plans.length > 0 ? await listCoached(db, account.id, coachedDays(monday)) : null;
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="coach" parts={parts}>
-      <OutcomeAlert value={(await searchParams)?.training} t={t} />
+      <OutcomeAlert value={query.training} t={t} />
       {!parts.training && (
         <Alert severity="info" sx={{ mb: 2 }} data-testid="training-not-open">
           {t("notOpen")}
         </Alert>
       )}
+      {people && <CoachedWeek people={people} monday={monday} today={today} readerId={account.id} locale={locale} t={t} />}
       <Box component="section" aria-labelledby="coach-plans" sx={SECTION_SX}>
         <Typography id="coach-plans" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
           {t("myPlans")}
@@ -93,7 +100,7 @@ export default async function CoachPage({ params, searchParams }: Props) {
             <PlanRow key={plan.id} plan={plan} readerId={account.id} locale={locale} t={t} />
           ))}
         </Box>
-        <Box component="details" sx={PUBLIC_FOLD_SX} data-testid="coach-new-plan">
+        <Box component="details" open={plans.length === 0} sx={PUBLIC_FOLD_SX} data-testid="coach-new-plan">
           <Typography component="summary" sx={{ fontWeight: 600 }}>
             <AddIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
             {t("newPlan")}

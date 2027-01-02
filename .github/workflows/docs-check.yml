@@ -159,6 +159,9 @@ jobs:
       # Twice before failing: the one failure this had was a fetch to Google's font service,
       # gone since the fonts live in the repository (§460). The retry stays as cheap insurance —
       # a release held up by somebody else's bad minute is worse than a minute spent retrying.
+      #
+      # This is the one build of a run that reads the types too, the routes' own among them, which Next writes as it builds (§1194):
+      # the browser tests' builds, below, are told not to (`TYPES_CHECKED`).
       - name: Build
         run: yarn build || (echo "::warning::the build failed once; retrying" && yarn build)
       - name: Verify the app serves on PORT
@@ -226,12 +229,13 @@ jobs:
   # Separate job because it needs a real PostgreSQL and a browser, which `checks` must
   # not require — that one gates every commit and has to run on a bare machine.
   #
-  # **Sharded (§431), twelve on every run, both projects (§504).** §209 ran the desktop project
+  # **Sharded (§431), fourteen on every run, both projects (§504).** §209 ran the desktop project
   # alone on a pull request and both on a push, and §431 split that into four and eight shards.
   # Now the pull request is the one run that tests a tree — the push to `qa`, the release PR and
   # the push to `main` find it recorded and skip — so it runs the whole suite, both viewports,
-  # on twelve runners (eight until 2026-10-20, when the longest of them, sixteen minutes, was the last
-  # job of every pull request), beside the four `unit` shards. They carry equal minutes and not equal
+  # on fourteen runners (eight until 2026-10-20, when the longest of them, sixteen minutes, was the last
+  # job of every pull request; twelve until 2027-01-01), beside `checks` and the four `unit` shards: nineteen of
+  # the twenty jobs GitHub runs at once for us, so no fifteenth. They carry equal minutes and not equal
   # numbers of tests since 2026-12-28 (`PWTEST_SHARD_WEIGHTS`, below).
   #
   # §212 and §276 refused parallel specs because they share ONE database and ONE seeded event.
@@ -239,18 +243,18 @@ jobs:
   # PostgreSQL service, migrated and seeded from nothing, and inside it the specs still run one
   # at a time (`workers: 1` in CI). What two specs could interleave on before, they still cannot.
   e2e-shard:
-    name: e2e ${{ matrix.shard }}/12
+    name: e2e ${{ matrix.shard }}/14
     needs: tested-tree
     if: ${{ !cancelled() && needs.tested-tree.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
-    # About eleven minutes a shard, three of them setup and build. The ceiling turns a hang — V2.13's Turnstile spec
+    # About nine minutes a shard, two of them setup and build. The ceiling turns a hang — V2.13's Turnstile spec
     # waited out 90-second timeouts for an hour per shard — into a red check within half an hour.
     timeout-minutes: 30
     strategy:
       # Every shard reports: one red shard should not hide what the others would have found.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     services:
       postgres:
         image: postgres:17.6-alpine
@@ -267,14 +271,16 @@ jobs:
     env:
       APP_ENV: test
       DATABASE_URL: postgres://brasov_runners:local_only_not_a_secret@localhost:5432/brasov_runners
-      SHARD_TOTAL: 12
+      SHARD_TOTAL: 14
+      # The suite's own `yarn build`, in `webServer`: its types are read by the `checks` job (§1194, `next.config.ts`).
+      TYPES_CHECKED: "1"
       # How much of the suite each shard takes. Equal numbers of tests are not equal minutes: run after
       # run one shard took four minutes and another twelve, and every pull request and every release
       # waited for the twelve (six runs, 2026-12-28). Playwright reads one number a shard; the variable
       # is its own and not in its documentation (`filterForShard`). The cutting is still `--shard`'s, so
       # a wrong number costs minutes and never a test, and a version that stops reading it goes back to
       # equal numbers. When the shards drift apart again: each test's time is in their logs (`list`).
-      PWTEST_SHARD_WEIGHTS: "157:119:157:87:78:86:128:123:152:87:71:93"
+      PWTEST_SHARD_WEIGHTS: "128:124:146:81:62:95:72:87:90:155:98:62:76:72"
     steps:
       - uses: actions/checkout@v7
       - run: npm install --global corepack@0.37.0 && corepack enable
@@ -337,7 +343,7 @@ jobs:
       # (`fullyParallel` makes the slice per test, not per file; a `describe.serial` group stays in one
       # slice). The union
       # of the shards is exactly the suite `yarn test:e2e` runs locally. Nothing is skipped.
-      - name: End-to-end, shard ${{ matrix.shard }} of 12, both projects
+      - name: End-to-end, shard ${{ matrix.shard }} of 14, both projects
         run: yarn test:e2e --shard=${{ matrix.shard }}/$SHARD_TOTAL
 
       - if: failure()

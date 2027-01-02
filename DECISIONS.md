@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.46-2027-01-01 -->
+<!-- PROJECT_BASELINE: BR-V6.47-2027-01-02 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.46-2027-01-01`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.47-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34441,3 +34441,31 @@ Baseline `BR-V6.45-2027-01-01`.
 **Refused:** a page of its own for each part, for the races of one runner are a screen or two and the month is read beside them; every part closed at first, for what is ahead is what the page is opened for; a column that ties a race to the one before, for the name ties them and a race mistyped is mended by its name; filling the boxes from Strava, or a press that stores the link, for Strava's agreement lets a run be shown to its own runner and kept nowhere, while a race may be read by others — and the official time is the one on the results' list, not the watch's; reading Strava once more for a race older than the sixty runs it gives, which the privacy notice in force does not speak of.
 
 Baseline `BR-V6.46-2027-01-01`.
+
+## 1194. A coach opens on the people they train and copies a week with one press; a plan says who sees it in a whole sentence; and a commit's types are read once, so a release waits less
+
+**The owner, 2027-01-01:** «vreau să văd mai ușor și perspectiva unui antrenor și ce oameni antrenez și cum merg antrenamentele lor»; of the chip «Doar cu linkul» beside their plan, drawn with a clock: «ce înseamnă „Doar cu linkul”, e vizibilitate sau ce?»; and, earlier the same day: «cumva mi se pare că testele durează prea mult».
+
+**The people first.** «Antrenor» opened on the plans, and what somebody did was at the bottom of a plan's page, a week and a plan at a time. It opens now on «Pe cine antrenezi»: everybody in a plan the reader leads, one under the other, each with the week's seven days as the calendars draw them (§1190), how much of it is done, what they wrote and the box to answer in, and the arrows to the weeks around it. On a laptop the days stand beside the name, on a phone under it.
+
+- **Who stands first, and why.** «O vorbă?» said that somebody is worth a word and left the coach to look for the reason. The chip says it: «Ți-a scris», «A sărit unul», «Unul pe jumătate», «I-a fost foarte greu», «Nu a spus nimic», the whole sentence on hover and on a tap, here and on a plan's page. Here it is reckoned over the last seven days and, for a line with no answer, over two weeks, so that a Monday does not start with nobody.
+- **A plan as one of them has it.** A name opens the plan with that person's marks on its calendar and its tree, and their words on its days (`?who=`). A plan with one person in it, which is how most of them are, opens so without being asked. In a group's, the page says that a change there is everybody's.
+- **Nothing new is read.** It is what §1162 and §1167 let a coach read, in one place: the words of the people in their own plans, while they are in them, and while the privacy notice in force describes the plans. The coach is part of the query (`listCoached`), so no page can ask for another coach's people.
+
+**A plan filled faster.** The owner, the same evening: «Vreau să mă pregătesc să îi arăt Amaliei ca și antrenor în curând cum arată platforma». The coach's road was walked from nothing, on a phone and on a laptop: a plan, its workouts, the link, the runner's side, the answer. All of it works; two things made it long.
+
+- **A week is mostly the one before it, with a little more**, and every workout of every week was a form of its own: twelve weeks of four runs were forty-eight of them. «Copiază în săptămâna 3» stands under each week, puts its workouts in the next one and opens it, and there the coach changes what differs. Only the days with nothing on them are filled, so nothing written is ever replaced and a second press does nothing. A race is not copied. Each copy is a workout of its own, so a log stays on the day it was written at.
+- **A coach writes in Romanian and the save translates** (`fillEnglish`, §1162), yet half the boxes of both forms were the English ones, which on a phone is half the page. They are closed now, in a fold that says what is in them, «În engleză: Easy run», or «În engleză: traducem noi»: a title changed in Romanian alone is still seen. A save that names one of them opens it.
+- With no plan yet, «Plan nou» is open: it is the one thing to do there.
+
+**Who sees a plan.** The chip said half a sentence, and its picture was the one of a thing still to come. It is the plan's visibility (§1182), so it says so: an eye, «Îl vede doar cine are linkul» or «Îl văd toți membrii» — the words the coach's own choice has («Cine vede planul») — and, on hover and on a tap, what that comes to: whether the plan is in the members' list, and that coaches and administrators see it either way. It is one piece (`PlanSeenBy`) in the three places that name a plan: «Antrenor», another coach's plan, and the plan as a member opens it from its link.
+
+**The checks.** A run of `docs-check` took thirteen minutes, as long as the longest of its browser shards, and a release waits for one. Read from the logs of two green runs: of a shard's thirteen minutes, two and a half were its own `yarn build`, and 84 of a build's 90 seconds were Next reading the types of the whole application. Twelve shards, the `checks` job and the site's own build on Azure read the same commit's types, fourteen times, after `yarn check:static` had read them already.
+
+- **The types of a commit are read once:** by `yarn check:static`, and by the one build of `checks`, which also reads the types Next writes for the routes as it builds, and those exist nowhere before. The other builds are told that (`TYPES_CHECKED=1`, read in `next.config.ts`). Nothing reaches `qa` or `main` without `checks`, so nothing is sent to a site unread. A build by hand, with no variable, reads them as ever.
+- **Fourteen browser shards in place of twelve**, cut anew by each test's own time in the same logs (`PWTEST_SHARD_WEIGHTS`): the longest carries about seven minutes of tests, where it carried nine and a half. With `checks` and the four `unit` shards they are nineteen of the twenty jobs GitHub runs at once for this account, so a fifteenth would only wait in line.
+- Every test still runs, on every run.
+
+**Refused:** a page of its own for each person, for the plan as they have it is that page; a score or a place among the others, for a coach reads days; copying a week into every week to come at once, for the kilometres grow from one to the next; building once and handing the build to the shards, for the build is now the short part of a shard and sending its folder to fourteen machines is not free; leaving the types to `check:static` alone, for the routes' own types are read by a build or by nobody; fewer browser tests, which is where the bugs a unit test cannot see are found.
+
+Baseline `BR-V6.47-2027-01-02`.
