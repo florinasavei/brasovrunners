@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.49-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.50-2027-01-02 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.49-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.50-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34518,3 +34518,24 @@ Baseline `BR-V6.48-2027-01-02`.
 **Verified** with made-up people and a drawn face, on a phone and on a laptop, in both languages: the upload from the circle to the page somebody else opens, the week of a coach, the races of the others, and a page with the tick and without it.
 
 Baseline `BR-V6.49-2027-01-02`.
+
+## 1197. A change of screens alone is published before its browser tests: about ten minutes in place of eighteen (amending §504)
+
+**The owner, 2027-01-01:** «Real talk: vreau să pot să fac mai ușor și mai rapid schimbări de UI». Asked the next morning whether the browser tests of a change of screens may run after it is published, and told what it costs, they said «Da, drum scurt»: for words, colours and layout alone; what touches registrations, emails, the database or the legal texts keeps the long road.
+
+**What a release spends.** The one of BR-V6.48 took eighteen minutes from the label to production. Ten of them were the checks on the landed tree, and those ended with the slowest browser shard. A minute and three quarters went on reading the types of a branch that already had all of `qa`, right before the same checks read them again. Production's own build and start took three.
+
+**The road for screens.** `scripts/screens-only.mjs` reads what a merge changes and says `screens` or `long`. A screen is a file it names: the theme, the shared pieces, a module's `ui/`, a page, the words. The documents, the tests and the pictures are on either road. Everything else is long, and so is a file nobody thought of.
+
+- **Kept long though it draws:** the frame around every page, the legal texts, signing in, asking to join; whatever draws from the registrations or the emails; a shared piece that runs in the browser, for every form is made of those and only a browser says whether they work; a page whose guard, redirect or action changed; words whose key names a registration, an email or a legal text.
+- **Before it is published** it passes all that `yarn check` runs, and the build. The browser shards leave the runners free, so the tests run on twelve in place of four, and the types, the lint and the build side by side: by the last runs' own times, under four minutes.
+- **After it is published** the browser tests run on `main`, whole. The tree is recorded as `screens-tree-…` until then, never as tested.
+- **A red run on `main` closes the road.** The gate reads `main`'s newest finished run, and while that is not green every change waits for its browser tests again. So nothing piles up on a broken screen, and the mend itself is tested first.
+- **A change of the tests alone runs them first**, for that is the whole of it; one of the documents alone is published as screens are.
+- **The branch does not judge itself.** The gate runs the copy of the script that the branch a change goes into has.
+
+**Every release is shorter too.** `yarn batch:merge` checks the tree only when it merged something, and `yarn ship` reads the checks every ten seconds in place of thirty. The nightly date check (§878) is due at 21:47 UTC in place of 00:47: GitHub started it six to seven hours late, every day, and it then held nine of the twenty runners for half an hour of the morning, which the release before this one waited through.
+
+**Refused.** A label to ask for the short road: it is one more thing to know, and a wrong one would publish what was not meant. The browser tests of the changed pages alone: which page a shared piece breaks is what nobody knows beforehand. Publishing with no check at all, the hotfix's way: it is for a site that is down. Fewer browser tests: they are the ones that see what the others cannot.
+
+Baseline `BR-V6.50-2027-01-02`.

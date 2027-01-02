@@ -57,7 +57,7 @@ jobs:
   # `continue-on-error` keeps a failure of this job (checkout, a runner) from turning an
   # otherwise green run red, which would stop `yarn ship` on a tree that passed.
   #
-  # **The road for screens (§NNN).** A merge that only changes what a person sees (`scripts/screens-only.mjs`, the copy of the
+  # **The road for screens (§1197).** A merge that only changes what a person sees (`scripts/screens-only.mjs`, the copy of the
   # branch it goes into) is published before its browser tests: `later` leaves them out of every run but `main`'s, which runs
   # them on the published tree. Everything else still passes first, cut into more runners because the browser tests leave them
   # free, and the tree is recorded as `screens-tree-…`, which the runs up to `main` take for `checked`. The road is open only
@@ -158,7 +158,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Everything in turn on one runner, or, on the road for screens, side by side on three (§NNN).
+        # Everything in turn on one runner, or, on the road for screens, side by side on three (§1197).
         part: ${{ fromJSON(needs.tested-tree.outputs.later == 'true' && '["types", "lint", "build"]' || '["all"]') }}
     steps:
       - uses: actions/checkout@v7
@@ -246,7 +246,7 @@ jobs:
   # each runner's workers are capped at its cores (`vitest.config.mts`). Nothing is skipped.
   # It needs no database service: PGlite runs PostgreSQL in process.
   #
-  # Twelve on the road for screens (§NNN), where no browser shard takes a runner: about three minutes in place of seven and a
+  # Twelve on the road for screens (§1197), where no browser shard takes a runner: about three minutes in place of seven and a
   # half, the same tests. More would wait for the lint, which takes as long.
   unit:
     name: unit ${{ matrix.shard }}/${{ strategy.job-total }}
@@ -420,7 +420,7 @@ jobs:
   # the pull request, `yarn ship` and any branch-protection rule see does not depend on the
   # number of shards. `always()` so a red shard makes this red rather than skipped: a skipped
   # check reads as passed. Green without shards only when `tested-tree` found this tree passed, or
-  # leaves them for `main`, after the screens are published (§NNN).
+  # leaves them for `main`, after the screens are published (§1197).
   e2e:
     needs: [tested-tree, e2e-shard]
     if: always()
@@ -435,7 +435,7 @@ jobs:
   # when `yarn check` (the static half and the four `unit` shards, as `docs-check` reports them),
   # the build and every e2e shard — both projects, and the concurrency suite on shard 1 — passed on it. A failed upload is not a failed run: the next run of the same tree
   # simply tests it again. On the road for screens the record has another name, `screens-tree`: it never says that the browser
-  # tests passed, which `main`'s run does after them (§NNN).
+  # tests passed, which `main`'s run does after them (§1197).
   record-tested-tree:
     needs: [tested-tree, docs-check, e2e-shard]
     if: ${{ always() && needs.tested-tree.outputs.tree != '' && needs.docs-check.result == 'success' && (needs.e2e-shard.result == 'success' || (needs.tested-tree.outputs.later == 'true' && needs.tested-tree.outputs.checked != 'true')) }}

@@ -391,7 +391,7 @@ describe("§535 yarn batch:merge resolves the conflicts every batch has, and sto
     expect(calls().trim()).toBe("install --immutable --mode=skip-build");
   });
 
-  it("reads the types of a tree it merged, and nothing where the branch already had everything (§NNN)", () => {
+  it("reads the types of a tree it merged, and nothing where the branch already had everything (§1197)", () => {
     const { dir, git, put } = repo();
     put("package.json", '{\n  "name": "t",\n  "private": true,\n  "scripts": { "typecheck": "true", "migrations:check": "true" }\n}\n');
     put(".gitignore", ".fake-bin/\n.yarn-calls.txt\n");

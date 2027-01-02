@@ -3,7 +3,7 @@
  * Ship one small batch to production, end to end — the release step of `docs/DISPATCHER.md`.
  *
  * Usage: yarn ship <batch PR> <new baseline> <previous baseline> "<release title>"
- *        yarn ship 163 BR-V6.49-2027-01-02 BR-V1.81-2026-09-24 "the listing cards and the partner marker"
+ *        yarn ship 163 BR-V6.50-2027-01-02 BR-V1.81-2026-09-24 "the listing cards and the partner marker"
  *
  *   1. waits until production reports the previous baseline: one release at a time;
  *   2. waits for the batch PR's checks to settle (§426), stops unless green, merges it into `qa`
@@ -16,7 +16,7 @@
  *      and waits for it;
  *   7. waits until production's `/api/health` reports the new baseline.
  *
- * A change of screens alone is published before its browser tests, which then run on `main` (§NNN, `docs-check.yml`): this says
+ * A change of screens alone is published before its browser tests, which then run on `main` (§1197, `docs-check.yml`): this says
  * where, and does not wait for them.
  *
  * Both production waits say every two minutes what production answers — nothing, another build,
@@ -146,7 +146,7 @@ async function settledChecks(pr, { tolerate } = {}) {
   // The checks GitHub requires on the base must have registered before a reading can settle (§853): right after the landing push
   // the CI workflow takes a minute to appear, and a reading of Vercel's status alone is green and means nothing.
   const expected = (requiredContexts(pr, "qa") ?? []).filter((name) => name !== skip);
-  // Every ten seconds since §NNN: the two equal readings came up to a minute after the last check had ended.
+  // Every ten seconds since §1197: the two equal readings came up to a minute after the last check had ended.
   const waited = await waitForSettledChecks(read, {
     sleep,
     every: 10,

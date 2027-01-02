@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.49-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.50-2027-01-02 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V6.49-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.50-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -596,7 +596,7 @@ on four shards (`--shard=i/4`, the union exactly the suite), the verdict reporte
 `docs-check` — so the two cannot drift as `check` grows (BR-REQ-090-02): what is split is the
 runner, never the command. A change of screens alone (`scripts/screens-only.mjs`: words, colours,
 layout, never registrations, emails, the database or the legal texts) passes the same `yarn check`
-and the build before it merges, and its browser tests run on `main` after it is published (§NNN).
+and the build before it merges, and its browser tests run on `main` after it is published (§1197).
 Hooks need no dependency: husky and lint-staged are deliberately not installed (§1.5
 priority 4 and 6). `--no-verify` exists for emergencies and does not bypass CI. The one
 documented exception is the landing commit of a batch (`docs/DISPATCHER.md` § Land a batch):

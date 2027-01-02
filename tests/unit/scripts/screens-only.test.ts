@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { changedKeys, roadOf, whyLong } from "../../../scripts/screens-only.mjs";
 
 /**
- * §NNN — which road a change takes to production. A change of what a person sees is published before its browser tests, which
+ * §1197 — which road a change takes to production. A change of what a person sees is published before its browser tests, which
  * then run on `main`; the owner's yes is for words, colours and layout, and never for what touches registrations, emails,
  * the database or the legal texts (BR-REQ-090-02). So every file nobody named a screen has to come out `long`.
  */
@@ -11,7 +11,7 @@ const sides = (before: string | null, after: string | null) => (side: "before" |
 /** A file changed by one line that means nothing to the rule. */
 const touched = (file: string, text = "export const a = 1;\n") => whyLong(file, sides(text, `${text}// another line\n`));
 
-describe("§NNN what is a screen", () => {
+describe("§1197 what is a screen", () => {
   it.each([
     "src/theme/brand.ts",
     "src/theme/density.ts",
@@ -89,7 +89,7 @@ describe("§NNN what is a screen", () => {
   });
 });
 
-describe("§NNN the words", () => {
+describe("§1197 the words", () => {
   const ro = { Training: { title: "Antrenamente", days: ["luni", "marți"] }, Registration: { title: "Înscriere" }, Admin: { emails: { title: "Emailuri" }, legal: { tokens: { a: "x" } } } };
   const changed = (change: (words: typeof ro) => void) => {
     const words = structuredClone(ro);
@@ -112,7 +112,7 @@ describe("§NNN the words", () => {
   });
 });
 
-describe("§NNN the road of a whole change", () => {
+describe("§1197 the road of a whole change", () => {
   const read = (side: "before" | "after", file: string) => (side === "before" ? `old ${file}` : `new ${file}`);
 
   it("is for screens only when every file is one, and names those that are not", () => {
@@ -136,7 +136,7 @@ describe("§NNN the road of a whole change", () => {
   });
 });
 
-describe("§NNN docs-check.yml: the road for screens", () => {
+describe("§1197 docs-check.yml: the road for screens", () => {
   const workflow = readFileSync(".github/workflows/docs-check.yml", "utf8").replace(/\r\n/g, "\n");
   const gate = workflow.slice(workflow.indexOf("\n  tested-tree:\n"), workflow.indexOf("\n  checks:\n"));
 

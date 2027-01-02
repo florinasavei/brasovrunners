@@ -2,7 +2,7 @@
 
 # Runbooks
 
-**Baseline `BR-V6.49-2027-01-02`** · versioned with the whole set · [changelog](../CHANGELOG.md)
+**Baseline `BR-V6.50-2027-01-02`** · versioned with the whole set · [changelog](../CHANGELOG.md)
 
 
 | Runbook | When |
@@ -613,7 +613,7 @@ carries a newer baseline than `qa`'s) ships as it is.
    merge into `qa`, `qa`'s run, the `qa → main` release PR (merged when GitHub's required checks and the house's four
    are green; a Vercel status is never waited on, §703), the production migration approved,
    and production's `/api/health` reporting the new baseline. About a quarter of an hour (eighteen
-   minutes on 2 January 2027, before §NNN took two off), and about ten minutes for a change of
+   minutes on 2 January 2027, before §1197 took two off), and about ten minutes for a change of
    screens alone (below).
 3. It ends with a comment on the pull request: "Released BR-V2.NN…" or "The release stopped",
    followed, when ship itself stopped, by ship's reason. The run's **Summary** page says, in a
@@ -624,7 +624,7 @@ carries a newer baseline than `qa`'s) ships as it is.
 ### A change of screens alone: about ten minutes
 
 There is nothing to choose. The job `tested-tree` reads the change itself (`scripts/screens-only.mjs`,
-`DECISIONS.md` §NNN): when it only changes words, colours or layout, beside documents and tests, the
+`DECISIONS.md` §1197): when it only changes words, colours or layout, beside documents and tests, the
 release does not wait for the browser tests. They run on `main` once the change is live, and the
 closing comment links that run. Everything else, the 18 000 other tests and the build, still passes
 before.

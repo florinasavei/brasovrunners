@@ -9,7 +9,7 @@ import { createClock, formatDuration, waitForRun } from "../../../scripts/ship-c
  * Since 2026-10-20 `yarn check` runs as two kinds of job — `checks` (`yarn check:static`, the build)
  * and four `unit` shards (`yarn test --shard=i/4`) — whose joint verdict is the one check `docs-check`:
  * the same command as the hook's, cut into runners, never into other commands (BR-REQ-090-02).
- * §NNN — a change of screens alone is published before its browser tests, cut into more runners, and recorded under a name of
+ * §1197 — a change of screens alone is published before its browser tests, cut into more runners, and recorded under a name of
  * its own (`later`, `checked`, `screens-tree`); which changes those are is `screens-only.test.ts`'s.
  *
  * GitHub cannot run here, so the workflow is held to the lines that make it safe: a skip only by a
@@ -43,7 +43,7 @@ describe("§504 docs-check: one tree, tested once", () => {
   it("keeps the two check names ship and branch protection read, each the verdict of its jobs", () => {
     // The hook's `yarn check` is `check:static` followed by `test`: CI runs exactly those two — and, beside them in the
     // `checks` job, the fork check (§882), which `yarn test` cannot run because it reads a made-up club's folder. The road
-    // for screens runs `check:static`'s own two parts on two runners (§NNN, `screens-only.test.ts`).
+    // for screens runs `check:static`'s own two parts on two runners (§1197, `screens-only.test.ts`).
     expect(job("checks")).toMatch(/run: yarn check:static\n/);
     expect(job("unit")).toContain("run: yarn test --shard=${{ matrix.shard }}/$SHARD_TOTAL");
     expect(workflow.match(/run: yarn (check|test)\b[^\n]*/g)).toEqual(["run: yarn check:static", "run: yarn test:fork", "run: yarn test --shard=${{ matrix.shard }}/$SHARD_TOTAL", "run: yarn test:concurrency", "run: yarn test:e2e --shard=${{ matrix.shard }}/$SHARD_TOTAL"]);
@@ -116,7 +116,7 @@ describe("§504 docs-check: one tree, tested once", () => {
     const record = job("record-tested-tree");
     expect(record).toContain("needs: [tested-tree, docs-check, e2e-shard]");
     expect(record).toContain("needs.docs-check.result == 'success' && (needs.e2e-shard.result == 'success' || (needs.tested-tree.outputs.later == 'true' && needs.tested-tree.outputs.checked != 'true'))");
-    // «tested-tree» is written only after every browser shard passed; without them the record is «screens-tree» (§NNN).
+    // «tested-tree» is written only after every browser shard passed; without them the record is «screens-tree» (§1197).
     expect(record).toContain("name: ${{ needs.e2e-shard.result == 'success' && 'tested-tree' || 'screens-tree' }}-${{ needs.tested-tree.outputs.tree }}");
     expect(record).toMatch(/uses: actions\/upload-artifact@v7\n\s+continue-on-error: true\n/);
     // The record expires after a day, the shortest GitHub keeps one; never the old fortnight.

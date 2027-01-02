@@ -234,7 +234,7 @@ for (const [ref, where] of [["origin/main", "production"], ["origin/qa", "QA"]])
 }
 
 // The tree the merges made still holds together — only in the repository's own checkout, and only where one was made: a branch
-// that already had everything is the tree its own checks read, and every release waited a minute and a half for that again (§NNN).
+// that already had everything is the tree its own checks read, and every release waited a minute and a half for that again (§1197).
 if (git("rev-parse", "HEAD").trim() === startedAt) {
   console.log("nothing was merged: this tree is the branch's own, which its checks read");
 } else if (CHECKS && existsSync("package.json") && /"typecheck"\s*:/.test(readFileSync("package.json", "utf8"))) {

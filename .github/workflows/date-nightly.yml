@@ -20,7 +20,7 @@ name: date-nightly
 on:
   schedule:
     # 21:47 UTC — 23:47 in Brașov in winter, 00:47 in summer, off the top of the hour, when GitHub's scheduler is busiest. It was
-    # due at 00:47 UTC and started between 07:13 and 07:42 UTC on each of the five days it was read (§NNN): GitHub is six to seven
+    # due at 00:47 UTC and started between 07:13 and 07:42 UTC on each of the five days it was read (§1197): GitHub is six to seven
     # hours late with what is due after midnight, and this then held nine of the twenty runners for half an hour of the club's
     # morning, while a release waited for them. Away from e2e-dev-nightly's 01:37, so the two do not wait for runners together.
     - cron: "47 21 * * *"

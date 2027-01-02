@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Which road a change takes to production (§NNN): `screens` when it only changes what a person sees (words, colours, layout),
+ * Which road a change takes to production (§1197): `screens` when it only changes what a person sees (words, colours, layout),
  * `long` for anything else. On the road for screens everything `yarn check` runs, and the build, still pass before the change
  * is published; only the browser tests wait until after it, on `main` (`.github/workflows/docs-check.yml`).
  *

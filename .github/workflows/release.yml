@@ -377,7 +377,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           OUTCOME: ${{ job.status }}
           TO: ${{ steps.land.outputs.to }}
-          # Set by ship when main's own run is not over, as after a change of screens alone, whose browser tests run there (§NNN).
+          # Set by ship when main's own run is not over, as after a change of screens alone, whose browser tests run there (§1197).
           LATER: ${{ steps.ship.outputs.later }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           LABELLED: ${{ github.event_name == 'pull_request' }}
