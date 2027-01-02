@@ -385,7 +385,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: MEMBER_WORKOUTS_MERGE_FIELD,
     example: inBoth((locale) => memberWorkoutsClause(locale)),
   },
-  // …and for a coach's sight of them (§NNN): the mark they wear there, and the switch for the tick and for that sight.
+  // …and for a coach's sight of them (§1195): the mark they wear there, and the switch for the tick and for that sight.
   {
     token: `{{${OWN_WORKOUTS_SEEN_MERGE_FIELD}}}`,
     messageKey: OWN_WORKOUTS_SEEN_MERGE_FIELD,
@@ -397,7 +397,7 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: STRAVA_LINK_MERGE_FIELD,
     example: inBoth((locale) => stravaLinkClause(locale)),
   },
-  // …and for every sport of it (§NNN): the words over the choice, and the switch for anything but a run.
+  // …and for every sport of it (§1195): the words over the choice, and the switch for anything but a run.
   {
     token: `{{${STRAVA_SPORTS_MERGE_FIELD}}}`,
     messageKey: STRAVA_SPORTS_MERGE_FIELD,

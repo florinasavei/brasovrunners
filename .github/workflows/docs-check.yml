@@ -302,7 +302,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-      # Only Chromium: the full install pulls three browsers. And nothing from Ubuntu's package archive (§NNN, amending
+      # Only Chromium: the full install pulls three browsers. And nothing from Ubuntu's package archive (§1195, amending
       # §940): the runner's image ships a Chrome, so the libraries are there, and what apt added were nine fonts that no
       # page of the site uses. Each shard waited for them, ten seconds or, on 2027-01-02, two and a half minutes, and a
       # release waits for its slowest shard. A library really missing fails the first test.

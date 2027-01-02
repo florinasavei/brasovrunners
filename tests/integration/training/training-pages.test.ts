@@ -536,7 +536,7 @@ describe("the training pages (§1162)", () => {
     return form;
   };
 
-  it("what a member puts in alone is on their coach's pages by their tick alone, said to be theirs; never their line, how it felt, or anything once it is taken back (§NNN)", async () => {
+  it("what a member puts in alone is on their coach's pages by their tick alone, said to be theirs; never their line, how it felt, or anything once it is taken back (§1195)", async () => {
     await approve(true);
     await joinPlan(db, member, planId, joining(), now);
     await putInAlone();
@@ -576,7 +576,7 @@ describe("the training pages (§1162)", () => {
     for (const page of Object.values(await coached())) expect(page).not.toContain("Picioare");
   });
 
-  it("the second tick at the door is there, and counts, only under a notice that says what the coach would see (§NNN)", async () => {
+  it("the second tick at the door is there, and counts, only under a notice that says what the coach would see (§1195)", async () => {
     await approve(true);
     const door = await whole(member.id);
     // Not asked of anybody: the plan is theirs without it.
@@ -585,7 +585,7 @@ describe("the training pages (§1162)", () => {
     expect(await activePlansOf(db, member.id)).toEqual(new Map([[planId, { ownSeen: true }]]));
   });
 
-  it("a notice that says nothing of it: no tick, a press that sends one opens nothing, and a tick given before shows nothing (§NNN)", async () => {
+  it("a notice that says nothing of it: no tick, a press that sends one opens nothing, and a tick given before shows nothing (§1195)", async () => {
     await approve(true, "ownWorkoutsSeen");
     expect(await whole(member.id)).not.toContain('name="ownSeen"');
     expect(await press(joinPlanAction, { consent: "on", coachId: coach.id, ownSeen: "on" })).toContain("training=joined");

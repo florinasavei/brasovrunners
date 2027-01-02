@@ -15,7 +15,7 @@ export function plannedMetres(workout: Pick<TrainingWorkout, "plannedMetres" | "
   return workout.plannedMetres ?? Math.round(workoutTotals(readWorkoutSteps(workout.steps)).metres);
 }
 
-/** The kilometres run and to run: a ride's are its own (§NNN). */
+/** The kilometres run and to run: a ride's are its own (§1195). */
 export function weekTotalWords(workouts: readonly TrainingWorkout[], logs: ReadonlyMap<string, TrainingLog>, locale: string, t: TrainingWords): string | null {
   const runs = workouts.filter(({ kind }) => isRunKind(kind));
   return doneOfPlanned(

@@ -31,7 +31,7 @@ const seen = { id: memberWorkouts.id, personId: memberWorkouts.staffUserId, day:
 export type SeenWorkout = Pick<MemberWorkout, Exclude<keyof typeof seen, "personId">> & { personId: string };
 
 /**
- * What the people this coach leads **now** put in by themselves between two days (§NNN): of whoever ticked it at one of the coach's plans. The
+ * What the people this coach leads **now** put in by themselves between two days (§1195): of whoever ticked it at one of the coach's plans. The
  * coach, the plan and the tick are all in the query, so that clearing the tick, or leaving, closes it at once and no caller can ask for anybody
  * else's. Never the line they wrote for themselves, how it felt, a link, or anything a watch or Strava told.
  */

@@ -78,7 +78,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   const another = coach !== null && !leads ? coach : null;
   const [workouts, group] = await Promise.all([listWorkoutsOfPlan(db, plan.id), leads && parts.training ? listGroup(db, plan.id) : []]);
   const today = dayKey(now, CLUB_TIME_ZONE);
-  // What they put in alone on the plan's days, of whoever ticked it (§NNN): the gym counts when a week is written.
+  // What they put in alone on the plan's days, of whoever ticked it (§1195): the gym counts when a week is written.
   const seen = group.length > 0 && (await noticeDescribesOwnWorkoutsSeen(db, now)) ? seenOnDays(await listSeenByCoach(db, account.id, { from: plan.startsOn, to: addDays(plan.startsOn, plan.weeks * 7 - 1) }), today, locale, t) : [];
   // The next race each of them ticked to show to everybody in the zone (§1162) — a coach reads no other.
   const [tRaces, coming] = await Promise.all([getTranslations("Races"), parts.races ? listShownRaces(db, locale, today, group.map((member) => member.id)) : []]);

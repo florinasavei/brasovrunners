@@ -64,7 +64,7 @@ describe("Strava, asked for one athlete's own activities (§1172)", () => {
     for (let i = 0; i < 3; i += 1) await expect(strava.renew("r")).rejects.toEqual(kind("unavailable"));
   });
 
-  it("keeps of each what the page says, whatever the sport (§NNN), and nothing of a map or a pulse", async () => {
+  it("keeps of each what the page says, whatever the sport (§1195), and nothing of a map or a pulse", async () => {
     const run = (over: object) => ({ id: 1, id_str: "1", name: "Tură", type: "Run", sport_type: "Run", start_date_local: "2026-12-29T07:10:00Z", distance: 8213.4, moving_time: 2705, device_name: "Garmin Forerunner 265", map: { summary_polyline: "secret-route" }, average_heartrate: 151, start_latlng: [45.6, 25.5], ...over });
     const { strava, asked } = clientAnswering({
       body: [
@@ -92,7 +92,7 @@ describe("Strava, asked for one athlete's own activities (§1172)", () => {
     expect(all[4].seenBy).toBeNull();
   });
 
-  it("names each sport in the site's few words; one Strava adds tomorrow is another sport, never a run (§NNN)", async () => {
+  it("names each sport in the site's few words; one Strava adds tomorrow is another sport, never a run (§1195)", async () => {
     const named = { Run: "run", VirtualRun: "run", TrailRun: "trail", WeightTraining: "gym", Workout: "gym", Crossfit: "gym", Yoga: "yoga", Pilates: "yoga", MountainBikeRide: "ride", Swim: "swim", Hike: "hike", Walk: "hike", BackcountrySki: "ski", Badminton: "other", "A sport of next year's": "other" };
     const { strava } = clientAnswering({ body: Object.keys(named).map((sport_type, id) => ({ id, name: "", sport_type, start_date_local: "2026-12-29T07:10:00Z", distance: 0, moving_time: 3600 })) });
     const all = await strava.activities("a");

@@ -38,7 +38,7 @@ type Props = {
   existing?: MemberWorkout;
   /** One somebody sent them, still nobody's here: the boxes start with it. */
   sent?: SentWorkout | null;
-  /** What it is, said before the boxes open (§NNN). */
+  /** What it is, said before the boxes open (§1195). */
   begun?: { kind: WorkoutKind; title: string | null } | null;
   day: string;
   today: string;

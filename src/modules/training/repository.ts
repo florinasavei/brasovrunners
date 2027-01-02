@@ -110,7 +110,7 @@ export async function listLibrary<T extends Record<string, unknown>>(db: Db<T>):
   return db.select().from(trainingWorkouts).where(isNull(trainingWorkouts.planId)).orderBy(asc(trainingWorkouts.titleRo));
 }
 
-/** The plans this person is in now, by id, and whether its coach also sees what they put in by themselves (§NNN). */
+/** The plans this person is in now, by id, and whether its coach also sees what they put in by themselves (§1195). */
 export async function activePlansOf<T extends Record<string, unknown>>(db: Db<T>, personId: string): Promise<Map<string, { ownSeen: boolean }>> {
   const rows = await db
     .select({ planId: trainingEnrolments.planId, ownSeenAt: trainingEnrolments.ownSeenAt })

@@ -308,7 +308,7 @@ export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, act
 }
 
 /**
- * «Antrenorul vede și ce îmi pun singur» (§NNN; the owner: «ca să le vadă antrenorul meu»), ticked or cleared by whoever is in the plan. Cleared at any
+ * «Antrenorul vede și ce îmi pun singur» (§1195; the owner: «ca să le vadă antrenorul meu»), ticked or cleared by whoever is in the plan. Cleared at any
  * time; ticked only while the privacy notice in force describes it (BR-REQ-053-01). Gone with the enrolment: the next coach is asked for again.
  */
 export async function setOwnSeen<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, on: boolean, { noticeDescribes, now }: { noticeDescribes: boolean; now: Date }): Promise<void> {

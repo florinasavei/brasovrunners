@@ -157,7 +157,7 @@ export function DayLegend({ by = [], t }: { by?: readonly PutLook[]; t: Training
   );
 }
 
-/** Who put a thing on its day, in a legend: from `sm`, where the day has room for the glyph. `ownOfRunner` is how somebody's own reads to their coach (§NNN). */
+/** Who put a thing on its day, in a legend: from `sm`, where the day has room for the glyph. `ownOfRunner` is how somebody's own reads to their coach (§1195). */
 export function PutLooks({ by, t }: { by: readonly PutLook[]; t: TrainingWords }) {
   return by.map((one) => (
     <Box component="li" key={one} sx={{ display: { xs: "none !important", sm: "inline-flex !important" } }}>

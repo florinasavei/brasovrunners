@@ -393,7 +393,7 @@ describe("a member's own workouts (§1171)", () => {
     }
   });
 
-  it("the gym, yoga and another sport stand on their day with how long they took, with no pace, and in no sum of the kilometres run (§NNN)", async () => {
+  it("the gym, yoga and another sport stand on their day with how long they took, with no pace, and in no sum of the kilometres run (§1195)", async () => {
     await approve(true);
     for (const [index, over] of [{}, { kind: "other", title: "Bicicletă", km: "30", time: "90" }, { kind: "yoga", km: "", time: "40" }].entries()) await addOwnWorkout(db, ana, typed(over), { ...kept, now: new Date(now.getTime() + index) });
     const read = await page({ day: monday });
@@ -411,7 +411,7 @@ describe("a member's own workouts (§1171)", () => {
     expect(section(read, "my-record")).toMatch(/8,2 km[\s\S]*3 antrenamente/);
   });
 
-  it("what they did on Strava opens the boxes with its day and its kind, and with nothing else of it (§NNN)", async () => {
+  it("what they did on Strava opens the boxes with its day and its kind, and with nothing else of it (§1195)", async () => {
     await approve(true);
     const begun = async (sport: string) => {
       const form = await formPage({ day: monday, sport });

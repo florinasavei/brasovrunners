@@ -8,7 +8,7 @@ export function memberWorkoutsClause(locale: string): string {
   return locale === "en" ? `“${en.Training.mine.title}”` : `„${ro.Training.mine.title}”`;
 }
 
-/** …and its `{{ownWorkoutsSeen}}` (§NNN): the mark they wear on their coach's pages. */
+/** …and its `{{ownWorkoutsSeen}}` (§1195): the mark they wear on their coach's pages. */
 export function ownWorkoutsSeenClause(locale: string): string {
   return locale === "en" ? `“${en.Training.by.ownOfRunner}”` : `„${ro.Training.by.ownOfRunner}”`;
 }

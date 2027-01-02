@@ -8,7 +8,7 @@ export function stravaLinkClause(locale: string): string {
   return locale === "en" ? `“${en.Training.strava.title}”` : `„${ro.Training.strava.title}”`;
 }
 
-/** …and its `{{stravaSports}}` (§NNN): the card's words over the choice of sports. */
+/** …and its `{{stravaSports}}` (§1195): the card's words over the choice of sports. */
 export function stravaSportsClause(locale: string): string {
   return locale === "en" ? `“${en.Training.strava.show}”` : `„${ro.Training.strava.show}”`;
 }

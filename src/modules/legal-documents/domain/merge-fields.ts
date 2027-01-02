@@ -275,14 +275,14 @@ export const MEMBER_WORKOUTS_MERGE_FIELD = "memberWorkouts";
 export const STRAVA_LINK_MERGE_FIELD = "stravaLink";
 
 /**
- * The privacy notice's marker for what is taken of that account (§NNN): «Ce vrei să vezi» of its card, quoted, in the paragraph of
+ * The privacy notice's marker for what is taken of that account (§1195): «Ce vrei să vezi» of its card, quoted, in the paragraph of
  * `{{stravaLink}}`, which then says that every sport comes from Strava and that its owner chooses among them. The same gate: runs alone are
  * shown before the notice in force names both in every language (`describesStravaSports`).
  */
 export const STRAVA_SPORTS_MERGE_FIELD = "stravaSports";
 
 /**
- * The privacy notice's marker for a coach's sight of what a member puts in for themselves (§NNN): «Pus de alergător» of the coach's pages,
+ * The privacy notice's marker for a coach's sight of what a member puts in for themselves (§1195): «Pus de alergător» of the coach's pages,
  * quoted, in the paragraph of `{{memberWorkouts}}`, which then says what the coach of a plan sees of them, by whose tick and until when. The
  * same gate: no tick and no coach's sight before the notice in force names both in every language (`describesOwnWorkoutsSeen`).
  */
@@ -1107,7 +1107,7 @@ export function describesMemberWorkouts(body: unknown): boolean {
   return mergeFieldsIn(body).has(MEMBER_WORKOUTS_MERGE_FIELD);
 }
 
-/** Whether a privacy notice says that a coach may see them, once ticked (§NNN): it names `{{ownWorkoutsSeen}}` beside `{{memberWorkouts}}`. Pure. */
+/** Whether a privacy notice says that a coach may see them, once ticked (§1195): it names `{{ownWorkoutsSeen}}` beside `{{memberWorkouts}}`. Pure. */
 export function describesOwnWorkoutsSeen(body: unknown): boolean {
   return describesMemberWorkouts(body) && mergeFieldsIn(body).has(OWN_WORKOUTS_SEEN_MERGE_FIELD);
 }
@@ -1117,7 +1117,7 @@ export function describesStravaLink(body: unknown): boolean {
   return mergeFieldsIn(body).has(STRAVA_LINK_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes every sport of that account, and not its runs alone (§NNN): it names `{{stravaSports}}` beside `{{stravaLink}}`. Pure. */
+/** Whether a privacy notice describes every sport of that account, and not its runs alone (§1195): it names `{{stravaSports}}` beside `{{stravaLink}}`. Pure. */
 export function describesStravaSports(body: unknown): boolean {
   return describesStravaLink(body) && mergeFieldsIn(body).has(STRAVA_SPORTS_MERGE_FIELD);
 }

@@ -198,7 +198,7 @@ describe("«Setări» in the members' zone (§1191)", () => {
     const drawn = await page();
     expect(seen(drawn)[3]).toEqual(["plans", "Tu și antrenorul planului"]);
     expect(row(drawn, "plans")).toMatch(new RegExp(`href="/ro/zona-membri/antrenamente/${plan.id}"[^>]*>Primul semimaraton · Antrenor: Coach Exemplu<`));
-    // What they put in alone stays their own until they tick it, here or on the plan (§NNN).
+    // What they put in alone stays their own until they tick it, here or on the plan (§1195).
     expect(seen(drawn)[2]).toEqual(["workouts", "Doar tu"]);
     expect(row(drawn, "workouts")).toMatch(/data-testid="own-seen"[\s\S]*Coach Exemplu vede și ce îmi pun eu în calendar: sală, yoga, alergări/);
     await setOwnSeen(db, ana, plan.id, true, { noticeDescribes: true, now });
@@ -211,7 +211,7 @@ describe("«Setări» in the members' zone (§1191)", () => {
     expect(left).not.toContain('data-testid="own-seen"');
   });
 
-  it("offers no such tick while the notice in force does not describe it, and says that only they see it (§NNN)", async () => {
+  it("offers no such tick while the notice in force does not describe it, and says that only they see it (§1195)", async () => {
     await approve("ownWorkoutsSeen");
     const [plan] = await db.insert(trainingPlans).values({ coachStaffUserId: coach.id, titleRo: "Primul semimaraton", titleEn: "First half", startsOn: mondayOf(inDays(-7)), weeks: 3, publishedAt: now }).returning();
     await joinPlan(db, ana, plan.id, { consented: true, coachId: coach.id, noticeDescribes: true, ownSeen: true }, now);

@@ -35,7 +35,7 @@ export default function FactLine({ glyph: Glyph, quiet = false, strong = false, 
   );
 }
 
-/** What came of a workout in figures, and the pace of one that is run (§NNN); nothing where nothing was measured. */
+/** What came of a workout in figures, and the pace of one that is run (§1195); nothing where nothing was measured. */
 export function DoneLine({ kind, done, locale }: { kind: WorkoutKind; done: { metres: number | null; seconds?: number | null }; locale: string }) {
   const running = isRunKind(kind);
   const words = ranWords({ ...done, paced: running }, locale);

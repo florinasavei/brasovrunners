@@ -13,7 +13,7 @@ import type { WorkoutKind } from "@/modules/training/fields";
 import { surfaceWord } from "@/modules/training/surface-word";
 import type { TrainingWords } from "@/modules/training/workout-words";
 
-/** Each sport's picture (§NNN): the gym's and yoga's are the ones their kind wears in the calendar (`KindMark`). */
+/** Each sport's picture (§1195): the gym's and yoga's are the ones their kind wears in the calendar (`KindMark`). */
 export const SPORT_GLYPH = {
   run: DirectionsRunIcon,
   trail: TerrainIcon,
@@ -36,7 +36,7 @@ export function sportWord(sport: Sport, locale: Locale, t: TrainingWords): strin
   return sport === "gym" || sport === "yoga" || sport === "other" ? t(`kind.${KIND[sport]}`) : t(`strava.sports.${sport}`);
 }
 
-/** The boxes a sport starts a new workout with (§NNN): its kind, and for one the calendar has no kind for, its word as the title. */
+/** The boxes a sport starts a new workout with (§1195): its kind, and for one the calendar has no kind for, its word as the title. */
 export function asWorkout(sport: Sport, locale: Locale, t: TrainingWords): { kind: WorkoutKind; title: string | null } {
   const kind = KIND[sport];
   return { kind, title: kind === "other" && sport !== "other" ? sportWord(sport, locale, t) : null };

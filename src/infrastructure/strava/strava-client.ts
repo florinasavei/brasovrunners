@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Strava's API, for one athlete's own activities (§1172, §NNN). Read from Strava's own pages (developers.strava.com and strava.com/legal,
+ * Strava's API, for one athlete's own activities (§1172, §1195). Read from Strava's own pages (developers.strava.com and strava.com/legal,
  * 2026-12-30), not from memory:
  *
  * - The person agrees on `/oauth/authorize` and comes back with a `code`, changed once on `/oauth/token` for an access key that
@@ -21,7 +21,7 @@ const TIMEOUT_MS = 6_000;
 /** Enough of a rider's week to find their runs in. */
 const ACTIVITIES_ASKED = 60;
 
-/** What they did, in the site's own few words (§NNN; the owner: «aș vrea să iau din Strava orice activitate»). */
+/** What they did, in the site's own few words (§1195; the owner: «aș vrea să iau din Strava orice activitate»). */
 export const SPORTS = ["run", "trail", "gym", "yoga", "ride", "swim", "hike", "ski", "other"] as const;
 export type Sport = (typeof SPORTS)[number];
 /** Strava's names for them (its `SportType`, 2027-01-01). It has some sixty and adds to them: one that is not here is `other`. */

@@ -26,7 +26,7 @@ import { type DayEntry, putBy } from "../entries";
 import { dayHref, editHref, type TrainingView, viewQuery } from "../views";
 import DayCards, { type CardsWith } from "./DayCards";
 
-/** Who sees what they put in alone (§NNN): a coach by their own tick, or nobody; null where there is nothing to choose. */
+/** Who sees what they put in alone (§1195): a coach by their own tick, or nobody; null where there is nothing to choose. */
 export type OwnSeen = "you" | "coach" | null;
 type WeekOf = { chosen: string; today: string; entries: readonly DayEntry[]; watch: readonly WatchRunRow[]; mayAdd: boolean; ownSeen: OwnSeen; locale: Locale; t: TrainingWords };
 
@@ -107,7 +107,7 @@ export function MyWeekDays({ chosen, entries, watch, mayAdd, ownSeen, ...cards }
   );
 }
 
-/** What the two marks mean and who reads each (§1190), under the week; where the coach may be shown theirs too, the way to choose it (§NNN). */
+/** What the two marks mean and who reads each (§1190), under the week; where the coach may be shown theirs too, the way to choose it (§1195). */
 function PutLegend({ coached, mayAdd, ownSeen, locale, t }: { coached: boolean; mayAdd: boolean; ownSeen: OwnSeen; locale: Locale; t: TrainingWords }) {
   if (!coached && !mayAdd) return null;
   return (

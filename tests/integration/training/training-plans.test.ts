@@ -300,7 +300,7 @@ describe("the training plans (§1162)", () => {
     expect((await listGroup(db, planId))[0].logs.size).toBe(1);
   });
 
-  it("what somebody puts in alone is read by the coach of their plan once they tick it there, and while they are in it; never their line, how it felt or a link (§NNN)", async () => {
+  it("what somebody puts in alone is read by the coach of their plan once they tick it there, and while they are in it; never their line, how it felt or a link (§1195)", async () => {
     const { planId } = await runningPlan();
     const gym = { day: "2027-01-07", kind: "strength" as const, title: "Picioare", outcome: "done" as const, seconds: 2400, effort: 4, note: "M-a durut genunchiul.", stravaLink: "https://www.strava.com/activities/1" };
     await db.insert(memberWorkouts).values([

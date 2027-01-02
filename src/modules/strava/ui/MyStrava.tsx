@@ -35,7 +35,7 @@ export type IntoCalendar = { has: ReadonlySet<string>; today: string; view: Trai
 /**
  * «Activitățile tale din Strava» (§1172) on «Antrenamente»: the latest ones, as Strava gives them now, and the way to where the account is
  * linked. Each leads back to Strava by its own words, and a run to the maker of the `watch` that sent the same one (§1189). Whoever does
- * other sports has a tick box for each (§NNN; the owner: «să ai filtru pe alergare și trail running by default, dar vreau să îmi văd și alte
+ * other sports has a tick box for each (§1195; the owner: «să ai filtru pe alergare și trail running by default, dar vreau să îmi văd și alte
  * activități»), and `calendar` takes one of them in.
  */
 export default async function MyStrava({ reading, watch, calendar, mayLink, locale, t }: { reading: Promise<StravaRuns>; watch: readonly WatchRunRow[]; calendar: IntoCalendar | null; mayLink: boolean } & Words) {
@@ -211,7 +211,7 @@ function ActivityRow({ done, there, calendar, locale, t }: { done: StravaActivit
 }
 
 /**
- * Into the calendar with one press (§NNN; the owner: «și vreau să-mi pun în calendar și astea de la sală»): the boxes of a new workout on its day, its kind
+ * Into the calendar with one press (§1195; the owner: «și vreau să-mi pun în calendar și astea de la sală»): the boxes of a new workout on its day, its kind
  * chosen. The day and the kind alone: how long and how far are for its owner to write, since what Strava gives is kept nowhere.
  */
 function ToCalendar({ done, has, today, view, locale, t }: { done: StravaActivity } & IntoCalendar & Words) {

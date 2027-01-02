@@ -18,7 +18,7 @@ type Link = Pick<MemberConnection, "id" | "sealedKeys">;
 
 /**
  * `ended`: they took their word back at Strava, and the link here is gone with it. `away`: Strava did not answer. `all`: their runs and, while
- * the privacy notice in force describes them, every other sport (§NNN), as Strava orders them.
+ * the privacy notice in force describes them, every other sport (§1195), as Strava orders them.
  */
 export type StravaRuns = { state: "none" } | { state: "runs"; runs: StravaActivity[]; all: StravaActivity[] } | { state: "ended" } | { state: "away" };
 

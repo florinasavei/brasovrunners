@@ -82,7 +82,7 @@ export function dayEntries({
   );
   const runOf = (id: string) => measured.find((run) => run.id === pairs.get(id)) ?? null;
   const taken = new Set(pairs.values());
-  // A ride's kilometres stand on its own line and in no sum of the run ones (§NNN).
+  // A ride's kilometres stand on its own line and in no sum of the run ones (§1195).
   const sumOf = (kind: WorkoutKind, sum: DaySum) => (isRunKind(kind) ? sum : null);
   // Nobody is asked how a rest went.
   const stateOf = (kind: WorkoutKind, outcome: LogOutcome | null | undefined, day: string, run: WatchRunRow | null): DayState => outcome ?? (run ? "done" : kind !== "rest" && day < today ? "open" : "ahead");

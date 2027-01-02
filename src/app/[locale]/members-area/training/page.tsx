@@ -116,7 +116,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
   const [first, last] = [shown[0].key, shown[shown.length - 1].key];
   // And a week more on each side, read but not drawn: a run done a day late stands for a workout of the row before, or after (§1187).
   const [from, to] = [addDays(first, -7), addDays(last, 7)];
-  // As far back as the record goes: what Strava tells of is as old as that, and is looked up among the days it may already be on (§NNN).
+  // As far back as the record goes: what Strava tells of is as old as that, and is looked up among the days it may already be on (§1195).
   const since = recordSince(today);
   const back = from < since ? from : since;
   const [t, tZone, parts, found] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), trainingOrAway(account.id, locale, today, { from: back, to, since }, now)]);

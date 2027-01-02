@@ -110,7 +110,7 @@ export async function joinPlanAction(form: FormData): Promise<void> {
   back(locale, outcome === "gone" ? { at: "plans" } : { at: "plan", planId }, outcome);
 }
 
-/** «Antrenorul vede și ce îmi pun eu» (§NNN), where it stands: the page drawn again is the answer, as at a race's «Publică» (§1188). */
+/** «Antrenorul vede și ce îmi pun eu» (§1195), where it stands: the page drawn again is the answer, as at a race's «Publică» (§1188). */
 export async function setOwnSeenAction(form: FormData): Promise<void> {
   const account = await accountOrSignIn(toLocale(form.get("uiLocale")));
   const db = getDb();

@@ -411,7 +411,7 @@ export async function noticeDescribesMemberWorkouts<T extends Record<string, unk
   return notices.every((notice) => notice !== undefined && describesMemberWorkouts(notice.body));
 }
 
-/** The same for a coach's sight of them (§NNN, `describesOwnWorkoutsSeen`): the tick that gives it, and the coach's pages that read them. */
+/** The same for a coach's sight of them (§1195, `describesOwnWorkoutsSeen`): the tick that gives it, and the coach's pages that read them. */
 export async function noticeDescribesOwnWorkoutsSeen<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesOwnWorkoutsSeen(notice.body));
@@ -423,7 +423,7 @@ export async function noticeDescribesStravaLink<T extends Record<string, unknown
   return notices.every((notice) => notice !== undefined && describesStravaLink(notice.body));
 }
 
-/** The same for every sport of that account (§NNN, `describesStravaSports`): until then its card shows runs alone. */
+/** The same for every sport of that account (§1195, `describesStravaSports`): until then its card shows runs alone. */
 export async function noticeDescribesStravaSports<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesStravaSports(notice.body));

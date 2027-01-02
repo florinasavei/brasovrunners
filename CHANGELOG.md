@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.48-2027-01-02
+
+- **Every sport from Strava, and the gym in the calendar**: the card on «Antrenamente» shows yoga, the gym, rides and the rest beside the runs, with a tick for each, runs and trail ticked at first; «Pune în calendar» opens a new workout with the day and the kind chosen. «Yoga, mobilitate» and «Alt sport» are kinds of a workout, for coaches too. And whoever is in a plan can let its coach see what they put in the calendar themselves, by a tick they can take back at any time. §1195.
 ## BR-V6.47-2027-01-02
 
 - **«Antrenor» opens on the people you coach**: everybody in your plans, each one's week on one line, why somebody is worth a word, what they wrote and the box to answer in; a name opens the plan as that person has it. «Copiază în săptămâna 2» puts a week's workouts in the next one, to change what differs, and the English boxes are closed, because the site translates. A training plan says who sees it in a whole sentence, under an eye. And the checks of a release are some minutes shorter. §1194.

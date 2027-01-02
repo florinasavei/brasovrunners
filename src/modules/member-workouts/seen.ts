@@ -3,7 +3,7 @@ import type { OnDay } from "@/modules/training/ui/CalendarParts";
 import { ranWords, type TrainingWords } from "@/modules/training/workout-words";
 import type { SeenWorkout } from "./repository";
 
-/** What somebody put in alone, as their coach's pages draw it (§NNN): a thing on a day, and its figures in words. */
+/** What somebody put in alone, as their coach's pages draw it (§1195): a thing on a day, and its figures in words. */
 export type SeenOnDay = OnDay & { day: string; personId: string; facts: string };
 
 export function seenOnDays(those: readonly SeenWorkout[], today: string, locale: Locale, t: TrainingWords): SeenOnDay[] {

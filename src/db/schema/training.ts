@@ -94,7 +94,7 @@ export const trainingEnrolments = pgTable(
       .references(() => staffUsers.id, { onDelete: "cascade" }),
     /** The tick «antrenorul vede ce scriu» — no enrolment without it — and the notice the person had in front of them. */
     consentedAt: timestamp("consented_at", { withTimezone: true }).notNull(),
-    /** The second tick, theirs to give and take back (§NNN): the coach also sees the workouts they put in by themselves, on the plan's days. Null is not given. */
+    /** The second tick, theirs to give and take back (§1195): the coach also sees the workouts they put in by themselves, on the plan's days. Null is not given. */
     ownSeenAt: timestamp("own_seen_at", { withTimezone: true }),
     joinedAt: timestamp("joined_at", { withTimezone: true }).notNull(),
     /** Out of the plan: from here the coach reads nothing the member wrote. */

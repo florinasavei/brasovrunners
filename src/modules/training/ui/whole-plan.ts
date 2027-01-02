@@ -9,7 +9,7 @@ import { plannedMetres } from "./PlanWeek";
 
 /**
  * What a whole plan is drawn from, as a calendar or as a tree (§1190): `logs` are its reader's own words in it, `races` their own races, and
- * `followed` says they are in it. Read by its coach, the words are those of whoever is followed, and `seen` what that person put in alone (§NNN).
+ * `followed` says they are in it. Read by its coach, the words are those of whoever is followed, and `seen` what that person put in alone (§1195).
  */
 export type WholePlan = { startsOn: string; weeks: number; workouts: readonly TrainingWorkout[]; logs: ReadonlyMap<string, TrainingLog>; races?: readonly DayRace[]; seen?: readonly SeenOnDay[]; followed: boolean; today: string; locale: Locale; t: TrainingWords };
 
