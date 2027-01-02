@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.47-2027-01-02
+
+- **«Antrenor» opens on the people you coach**: everybody in your plans, each one's week on one line, why somebody is worth a word, what they wrote and the box to answer in; a name opens the plan as that person has it. «Copiază în săptămâna 2» puts a week's workouts in the next one, to change what differs, and the English boxes are closed, because the site translates. A training plan says who sees it in a whole sentence, under an eye. And the checks of a release are some minutes shorter. §1194.
 ## BR-V6.46-2027-01-01
 
 - **«Curse» in the members' zone is one month with parts that fold under it**, a race a line that opens; **«Ediții»**, there and on a runner's page — a race run again is filled in from its last year, and each year says by how much it was faster; beside «Cum a fost», the run of the race's day from the watch and from Strava. §1193.

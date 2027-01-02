@@ -28,7 +28,7 @@ export function whyAWord(week: readonly WeekEntry[]): WordReason | null {
 export const WORDS_DAYS = 14;
 
 /**
- * The same over everybody a coach has (§NNN): the last seven days whatever the day, so that a Monday does not start with nobody, and a line
+ * The same over everybody a coach has (§1194): the last seven days whatever the day, so that a Monday does not start with nobody, and a line
  * left without an answer for two weeks.
  */
 export function whyAWordNow(entries: readonly (Pick<WeekEntry, "log"> & { day: string })[], today: string): WordReason | null {

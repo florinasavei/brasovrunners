@@ -129,7 +129,7 @@ function standaloneAddress() {
 }
 
 /**
- * The types of a commit are read once (§NNN): by `yarn check:static`, and by the one build of the `checks` job, which also reads the types Next
+ * The types of a commit are read once (§1194): by `yarn check:static`, and by the one build of the `checks` job, which also reads the types Next
  * writes for the routes. The fourteen builds of the browser tests and the site's own build are of that same commit, and the reading was
  * 84 of their 90 seconds. A build by hand, with no variable, reads them as ever.
  */

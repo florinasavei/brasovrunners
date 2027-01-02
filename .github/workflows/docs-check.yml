@@ -160,7 +160,7 @@ jobs:
       # gone since the fonts live in the repository (§460). The retry stays as cheap insurance —
       # a release held up by somebody else's bad minute is worse than a minute spent retrying.
       #
-      # This is the one build of a run that reads the types too, the routes' own among them, which Next writes as it builds (§NNN):
+      # This is the one build of a run that reads the types too, the routes' own among them, which Next writes as it builds (§1194):
       # the browser tests' builds, below, are told not to (`TYPES_CHECKED`).
       - name: Build
         run: yarn build || (echo "::warning::the build failed once; retrying" && yarn build)
@@ -272,7 +272,7 @@ jobs:
       APP_ENV: test
       DATABASE_URL: postgres://brasov_runners:local_only_not_a_secret@localhost:5432/brasov_runners
       SHARD_TOTAL: 14
-      # The suite's own `yarn build`, in `webServer`: its types are read by the `checks` job (§NNN, `next.config.ts`).
+      # The suite's own `yarn build`, in `webServer`: its types are read by the `checks` job (§1194, `next.config.ts`).
       TYPES_CHECKED: "1"
       # How much of the suite each shard takes. Equal numbers of tests are not equal minutes: run after
       # run one shard took four minutes and another twelve, and every pull request and every release

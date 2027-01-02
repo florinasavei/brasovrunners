@@ -141,7 +141,7 @@ describe("the training plans (§1162)", () => {
     await expect(savePlan(db, coach, planId, 1, PLAN, NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it("«Pe cine antrenezi»: the people in the plans this coach leads now, by name, with those days' workouts and their own words; never another coach's, one who left, or a plan over by then (§NNN)", async () => {
+  it("«Pe cine antrenezi»: the people in the plans this coach leads now, by name, with those days' workouts and their own words; never another coach's, one who left, or a plan over by then (§1194)", async () => {
     const { planId, workoutId } = await runningPlan();
     const later = await createWorkout(db, coach, { planId, day: 9 }, WORKOUT, { now: NOW });
     const second = await createPlan(db, coach, { ...PLAN, titleRo: "Al doilea", startsOn: "2027-01-11" }, NOW);
@@ -379,7 +379,7 @@ describe("the training plans (§1162)", () => {
     await expect(copyPlan(db, member, planId, "2027-03-03", NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it("a week is copied into the next one, on its free days: a second press adds nothing, what was written stays where it was, and it is the plan's own coach who does it (§NNN)", async () => {
+  it("a week is copied into the next one, on its free days: a second press adds nothing, what was written stays where it was, and it is the plan's own coach who does it (§1194)", async () => {
     const { planId, workoutId } = await runningPlan();
     await createWorkout(db, coach, { planId, day: 6 }, { ...WORKOUT, kind: "race", titleRo: "Cursa" }, { now: NOW });
     await createWorkout(db, coach, { planId, day: 4 }, { ...WORKOUT, titleRo: "Lung" }, { now: NOW });

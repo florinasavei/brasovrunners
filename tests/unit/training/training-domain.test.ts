@@ -81,7 +81,7 @@ describe("a plan's weeks (§1162)", () => {
   });
 });
 
-describe("a week in the next one too (§NNN)", () => {
+describe("a week in the next one too (§1194)", () => {
   it("takes what stands on that week, on the days still free in the next one, and never its race", () => {
     const week = [{ day: 0, kind: "easy" }, { day: 2, kind: "intervals" }, { day: 2, kind: "strength" }, { day: 5, kind: "rest" }, { day: 6, kind: "race" }, { day: 9, kind: "long" }, { day: null, kind: "easy" }];
     expect(toRepeat(week, 0).map(({ day, kind }) => `${day} ${kind}`)).toEqual(["0 easy", "5 rest"]);
@@ -100,11 +100,11 @@ describe("who is worth a word (§1162)", () => {
     expect(whyAWord([{ past: true, log: undefined }, { past: true, log: undefined }])).toBe("silent");
   });
 
-  it("says the reason that matters most, a line they wrote before a tick (§NNN)", () => {
+  it("says the reason that matters most, a line they wrote before a tick (§1194)", () => {
     expect(whyAWord([{ past: true, log: log({ outcome: "skipped" }) }, { past: true, log: log({ note: "Mă doare gamba." }) }])).toBe("wrote");
   });
 
-  it("over everybody a coach has, the silence of the last seven days and a line unanswered for two weeks, whatever the day of the week (§NNN)", () => {
+  it("over everybody a coach has, the silence of the last seven days and a line unanswered for two weeks, whatever the day of the week (§1194)", () => {
     const today = "2027-01-11";
     const at = (day: string, over?: object) => ({ day, log: over && log(over) });
     expect(whyAWordNow([at("2027-01-03", { note: "Mă doare gamba." })], today)).toBe("wrote");

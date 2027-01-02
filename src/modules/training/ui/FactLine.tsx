@@ -52,7 +52,7 @@ const FACES = { 1: SentimentVerySatisfiedIcon, 2: SentimentSatisfiedIcon, 3: Sen
 
 /**
  * How hard it felt, said whole (§1190; the owner, of a bare word after the kilometres: «ce înseamnă acest "potrivit"»): its face, its word, its
- * place out of five, and the scale behind the «?». `theirs`, the reader's language, where a coach reads it of somebody else (§NNN).
+ * place out of five, and the scale behind the «?». `theirs`, the reader's language, where a coach reads it of somebody else (§1194).
  */
 export function EffortLine({ effort, theirs, t }: { effort: number | null; theirs?: Locale; t: TrainingWords }) {
   const level = effort as keyof typeof FACES | null;

@@ -163,7 +163,7 @@ export type CoachedPlan = Pick<TrainingPlan, "id" | "titleRo" | "titleEn" | "sta
 export type Coached = { id: string; name: string; plans: CoachedPlan[] };
 
 /**
- * «Pe cine antrenezi» (§NNN): everybody in a plan this coach leads **now**, by name, with what those plans hold from `from` to `to` and what
+ * «Pe cine antrenezi» (§1194): everybody in a plan this coach leads **now**, by name, with what those plans hold from `from` to `to` and what
  * they wrote of it. A plan over before `from` is left out; one still to start is there, with no workout on these days. The coach is part of
  * the query, so no caller can ask for somebody else's people; whoever left a plan is in no row (§1162).
  */

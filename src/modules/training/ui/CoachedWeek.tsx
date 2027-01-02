@@ -25,7 +25,7 @@ export const coachedDays = (monday: string) => ({ from: addDays(monday, -WORDS_D
 const WORDS_SHOWN = 3;
 
 /**
- * «Pe cine antrenezi» (§NNN; the owner, 2027-01-01: «vreau să văd mai ușor și perspectiva unui antrenor și ce oameni antrenez și cum merg
+ * «Pe cine antrenezi» (§1194; the owner, 2027-01-01: «vreau să văd mai ușor și perspectiva unui antrenor și ce oameni antrenez și cum merg
  * antrenamentele lor»): everybody in a plan the reader leads, one under the other, each with the week's seven days as the calendars draw them,
  * what it comes to, and what they wrote, to answer on the spot. Whoever is worth a word stands first, and it says why. A name opens the plan as that person has it,
  * a day that day of it. `seen`: what they put in alone and let their coach see, the gym included.

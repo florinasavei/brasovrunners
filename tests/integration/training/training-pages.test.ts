@@ -456,14 +456,14 @@ describe("the training pages (§1162)", () => {
     expect(dayOn(before, 1)).not.toContain("<a");
     await writeLog(db, member, workoutId, { outcome: "done", km: "9", effort: "", note: "" }, now);
     expect(dayOn(await whole(member.id), 0)).toMatch(/aria-label="[^"]*: Intervale, 9 km, Făcut"/);
-    // One person's plan is that person's: its coach has the same marks. In a group's nobody's stand for the group's (§NNN).
+    // One person's plan is that person's: its coach has the same marks. In a group's nobody's stand for the group's (§1194).
     expect(dayOn(await whole(coach.id), 0)).toMatch(/aria-label="[^"]*: Intervale, 9 km, Făcut"/);
     const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Second", role: "MEMBER" }).returning();
     await joinPlan(db, { id: second.id, role: "MEMBER" }, planId, joining(), now);
     expect(dayOn(await whole(coach.id), 0)).not.toContain("Făcut");
   });
 
-  it("«Pe cine antrenezi» stands first for a coach: everybody in their plans, the week each had, why one is worth a word, their line and the box to answer in; nobody else's people (§NNN)", async () => {
+  it("«Pe cine antrenezi» stands first for a coach: everybody in their plans, the week each had, why one is worth a word, their line and the box to answer in; nobody else's people (§1194)", async () => {
     await approve(true);
     state.cookie = coach.id;
     expect(await html(await CoachPage(at()))).toContain('data-testid="coach-people-empty"');
@@ -491,7 +491,7 @@ describe("the training pages (§1162)", () => {
     expect(await html(await CoachPage(at()))).not.toMatch(/Membru Exemplu|genunchiul/);
   });
 
-  it("an answer given from there, from one person's plan or from the group's week comes back to that very place (§NNN)", async () => {
+  it("an answer given from there, from one person's plan or from the group's week comes back to that very place (§1194)", async () => {
     await approve(true);
     await joinPlan(db, member, planId, joining(), now);
     await writeLog(db, member, workoutId, { outcome: "done", km: "", effort: "", note: "A mers." }, now);
@@ -506,7 +506,7 @@ describe("the training pages (§1162)", () => {
     expect(page).not.toContain("Ți-a scris<");
   });
 
-  it("a coach follows one of a group by name, through the calendar, the days and the tree: that one's marks and words alone; a name from outside opens the group (§NNN)", async () => {
+  it("a coach follows one of a group by name, through the calendar, the days and the tree: that one's marks and words alone; a name from outside opens the group (§1194)", async () => {
     await approve(true);
     const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Al Doilea", role: "MEMBER" }).returning();
     for (const [id, note] of [[member.id, "M-a durut genunchiul."], [second.id, "A mers bine."]] as const) {
@@ -617,7 +617,7 @@ describe("the training pages (§1162)", () => {
     for (const view of ["tree", ["weeks", "calendar"]]) expect(await whole(member.id, { view })).toContain('data-testid="plan-calendar"');
   });
 
-  it("a week goes into the next one with one press, which opens filled; nothing to copy or no week after it, no press; another coach has none (§NNN)", async () => {
+  it("a week goes into the next one with one press, which opens filled; nothing to copy or no week after it, no press; another coach has none (§1194)", async () => {
     await approve(true);
     state.cookie = coach.id;
     const press = (week: string) => CoachPlanPage(asked({ planId }, { week })).then(html).then((page) => /data-testid="repeat-week"[\s\S]*?<\/form>/.exec(page)?.[0]);
@@ -638,7 +638,7 @@ describe("the training pages (§1162)", () => {
     await expect(repeatWeekAction(form)).rejects.toMatchObject({ digest: expect.stringContaining("training=gone") });
   });
 
-  it("a coach writes in Romanian: the English boxes are closed under what is in them, and with no plan yet the boxes of the first are open (§NNN)", async () => {
+  it("a coach writes in Romanian: the English boxes are closed under what is in them, and with no plan yet the boxes of the first are open (§1194)", async () => {
     await approve(true);
     state.cookie = coach.id;
     const fold = (page: string) => /<details[^>]*data-testid="in-english"[^>]*>[\s\S]*?<\/summary>/.exec(page)?.[0] ?? "";

@@ -153,7 +153,7 @@ export async function copyPlan<T extends Record<string, unknown>>(db: Db<T>, act
 }
 
 /**
- * A week's workouts in the next one too (§NNN), on the days still free there, for the coach to change where they now are: a plan is mostly the
+ * A week's workouts in the next one too (§1194), on the days still free there, for the coach to change where they now are: a plan is mostly the
  * week before with a little more. Nothing already written is touched, so a second press adds nothing. A workout of its own each: a log stays on the one it was written at.
  */
 export async function repeatWeek<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, week: number, now: Date): Promise<number> {
