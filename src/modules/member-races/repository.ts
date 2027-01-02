@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, or, sql } from "drizzle-orm";
 import { eventTranslations, events } from "@/db/schema/events";
 import { memberProfiles } from "@/db/schema/member-profiles";
 import { type MemberRace, memberRaces } from "@/db/schema/member-races";
@@ -37,6 +37,9 @@ export const raceFacts = {
 
 export const onRaceEvent = (locale: Locale) => and(eq(eventTranslations.eventId, memberRaces.eventId), eq(eventTranslations.locale, locale));
 
+/** Whose race may be told to this person by its name: their own, and one its writer ticked «Publică» (§1162, §1188). */
+export const mayReadRace = (personId: string) => or(eq(memberRaces.staffUserId, personId), eq(memberRaces.shown, true));
+
 export type OwnRace = {
   id: string;
   personId: string;
@@ -58,7 +61,7 @@ export type RaceResult = Pick<MemberRace, "resultSeconds" | "elevationMetres" | 
 /** `profile`: the end of their page's address, where the zone's people may open it (§1176). The climb and the kind are the race's, for that page (§1183). */
 export type ShownMemberRace = OwnRace & Pick<MemberRace, "elevationMetres" | "kind"> & { personName: string; profile: string | null };
 
-export async function listOwnRaces<T extends Record<string, unknown>>(db: Db<T>, personId: string, locale: Locale): Promise<Array<OwnRace & RaceResult>> {
+export async function listOwnRaces<T extends Record<string, unknown>>(db: Db<T>, personId: string, locale: Locale): Promise<Array<OwnRace & RaceResult & Pick<MemberRace, "createdAt" | "updatedAt">>> {
   return db
     .select({
       ...raceFacts,
@@ -71,6 +74,8 @@ export async function listOwnRaces<T extends Record<string, unknown>>(db: Db<T>,
       personalBest: memberRaces.personalBest,
       stravaLink: memberRaces.stravaLink,
       pictureAssetId: memberRaces.pictureAssetId,
+      createdAt: memberRaces.createdAt,
+      updatedAt: memberRaces.updatedAt,
     })
     .from(memberRaces)
     .leftJoin(events, eq(events.id, memberRaces.eventId))

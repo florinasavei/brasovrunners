@@ -308,6 +308,8 @@ describe("a member's own Strava account (§1172)", () => {
     expect(rows.map(seen)).toEqual(["Privată", "Doar pentru urmăritorii tăi", "Publică", null]);
     expect(rows.map((row) => row.includes('data-testid="activity-there"'))).toEqual([false, true, false, false]);
     expect(read).toContain("Cele private, pe care le vezi doar tu pe Strava, nu apar aici");
+    // And when Strava was asked (§NNN).
+    expect(read).toMatch(/Citite de la Strava: [^<]* la \d{2}:\d{2}\. Cele private/);
   });
 
   it("every sport they did stands there under its own name, the road's runs apart from the trail's (§1198), the runs alone ticked at first; what is not a run goes into the calendar by its day and kind, and says when it is there (§1195)", async () => {

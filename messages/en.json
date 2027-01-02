@@ -18176,7 +18176,13 @@
       "startsOnHelp": "Any day in it: the plan starts on the Monday.",
       "weeks": "How many weeks",
       "create": "Make the plan",
-      "save": "Save the plan"
+      "save": "Save the plan",
+      "race": "The race the plan is for (optional)",
+      "raceHelp": "Its day and distance come by themselves from “Races”. Not in the list? Write it there first. While your race is not “Public”, only you see it here.",
+      "raceNone": "No race",
+      "raceOwn": "Your races",
+      "raceCommon": "From the common calendar",
+      "raceKept": "The race chosen before"
     },
     "workout": {
       "new": "New workout",
@@ -18462,6 +18468,18 @@
       "fromRace": "Your race from the {club} members' zone. Change it there and it changes here by itself: {link}",
       "unsent": "We could not save it: there seems to be no signal. Tick it again.",
       "save": "Save"
+    },
+    "when": {
+      "changed": "Updated: {when}",
+      "put": "Added: {when}",
+      "sent": "Sent: {when}",
+      "came": "Came from the watch: {when}",
+      "read": "Read from Strava: {when}."
+    },
+    "race": {
+      "ofPlan": "The plan's race",
+      "plan": "Training plan: {plan}",
+      "cancelled": "cancelled"
     }
   }
 }

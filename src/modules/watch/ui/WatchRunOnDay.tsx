@@ -11,7 +11,8 @@ import { LINK_SX, type Press, type Words } from "@/modules/member-connections/ui
 import KindMark from "@/modules/training/ui/KindMark";
 import PutByMark from "@/modules/training/ui/PutBy";
 import FactLine from "@/modules/training/ui/FactLine";
-import { ranWords, type TrainingWords } from "@/modules/training/workout-words";
+import { UnderLine } from "@/modules/training/ui/When";
+import { ranWords, type TrainingWords, whenWords } from "@/modules/training/workout-words";
 import { FOLD_GLYPH_SX, PILL_FOLD_SX, PILL_ROW_SX } from "@/shared/ui/disclosure";
 import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import SubmitButton from "@/shared/ui/SubmitButton";
@@ -23,6 +24,9 @@ export type RunTold = WatchRunRow & { takeOut: Press };
 
 /** «8,3 km · 45:45 min · 5:30/km · Garmin Forerunner 265»: what was measured, the watch named beside it. */
 const told = (run: WatchRunRow, locale: string) => [ranWords(run, locale), run.device ?? "Garmin"].filter(Boolean).join(" · ");
+
+/** When it reached the site (§NNN), the last time where its maker told it again. */
+const came = (run: WatchRunRow, locale: string, t: TrainingWords) => <UnderLine>{t("when.came", { when: whenWords(run.receivedAt, locale) })}</UnderLine>;
 
 /** The run's page on the maker's site, where its person sees it signed in; null for one the maker names otherwise. */
 export const activityThere = (ref: string): string | null => (/^\d+$/.test(ref) ? `https://connect.garmin.com/app/activity/${ref}` : null);
@@ -53,6 +57,7 @@ export default function WatchRunOnDay({ run, takeOut, back, links, comment, loca
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ fontSize: "1.0625rem", fontWeight: 700, lineHeight: 1.3, overflowWrap: "anywhere" }}>{run.name ?? t("watch.run")}</Typography>
           <Typography variant="body2">{told(run, locale)}</Typography>
+          {came(run, locale, t)}
           <Box sx={{ mt: 0.75 }}>
             <PutByMark by="watch">{t("by.watch")}</PutByMark>
           </Box>
@@ -68,10 +73,11 @@ export default function WatchRunOnDay({ run, takeOut, back, links, comment, loca
 }
 
 /** The same run, said on the workout it did (§1177); with its own day when that is not the workout's, `on` (§1178). */
-export function RunLine({ run, on, locale }: { run: WatchRunRow; on?: string; locale: Words["locale"] }) {
+export function RunLine({ run, on, locale, t }: { run: WatchRunRow; on?: string } & Words) {
   return (
     <FactLine glyph={WatchIcon} strong testId="workout-run">
       {[...(on && on !== run.day ? [formatCalendarDay(run.day, { locale, year: false, position: "start" })] : []), told(run, locale)].join(" · ")}
+      {came(run, locale, t)}
     </FactLine>
   );
 }

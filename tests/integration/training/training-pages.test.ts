@@ -51,14 +51,17 @@ const { default: PlanPage } = await import("@/app/[locale]/members-area/training
 const { default: CoachPage } = await import("@/app/[locale]/members-area/coach/page");
 const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
 const { default: WorkoutPage } = await import("@/app/[locale]/members-area/coach/workout/page");
+const { default: RacesPage } = await import("@/app/[locale]/members-area/races/page");
 const { joinPlanAction, leavePlanAction, repeatWeekAction, replyToLogAction, setOwnSeenAction, setPlanPublishedAction } = await import("@/app/[locale]/members-area/training/actions");
-const { createPlan, createWorkout, joinPlan, releasePlansOf, replyToLog, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
+const { createPlan, createWorkout, joinPlan, releasePlansOf, replyToLog, savePlan, saveWorkout, setPlanPublished, writeLog } = await import("@/modules/training/service");
 const { LEGAL_TEMPLATES } = await import("@/modules/legal-documents/templates/catalogue");
 const { changeStaffRole, setStaffPermission } = await import("@/modules/staff-identity/service");
 const { addRace } = await import("@/modules/member-races/service");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
-const { addDays, mondayOf } = await import("@/modules/training/domain/week");
+const { addDays, daysBetween, mondayOf } = await import("@/modules/training/domain/week");
+const { dayKey } = await import("@/modules/events/domain/calendar");
 const { activePlansOf, findPlan, listOwnLogs } = await import("@/modules/training/repository");
+const { whenWords } = await import("@/modules/training/workout-words");
 
 async function html(node: ReactNode): Promise<string> {
   const provider = createElement(NextIntlClientProvider, { locale: "ro", messages: ro } as unknown as ComponentProps<typeof NextIntlClientProvider>, node);
@@ -90,7 +93,9 @@ describe("the training pages (§1162)", () => {
   let db: TestDatabase;
   let close: () => Promise<void>;
   const now = new Date();
-  const monday = mondayOf(now.toISOString().slice(0, 10));
+  // The club's day, as the pages read it: for two hours after midnight the world's is still yesterday.
+  const today = dayKey(now, "Europe/Bucharest");
+  const monday = mondayOf(today);
   let coach: { id: string; role: "ADMIN"; permissions: ReadonlySet<"training.coach"> };
   let member: { id: string; role: "MEMBER" };
   let planId: string;
@@ -438,8 +443,7 @@ describe("the training pages (§1162)", () => {
     await createWorkout(db, coach, { planId, day: 19 }, { kind: "race", titleRo: "Crosul Exemplu", titleEn: "Example race", noteRo: "", noteEn: "", steps: "[]", plannedKm: "21,1", plannedMinutes: "" }, { now });
     const page = await whole(coach.id);
     expect(page).toMatch(/data-testid="plan-head"[\s\S]*3 săptămâni · 2 antrenamente/);
-    const daysLeft = (new Date(`${addDays(monday, 19)}T12:00:00Z`).getTime() - new Date(`${now.toISOString().slice(0, 10)}T12:00:00Z`).getTime()) / 86_400_000;
-    expect(page).toMatch(new RegExp(`data-testid="plan-race"[\\s\\S]*week=3#day-19"[\\s\\S]*Crosul Exemplu[\\s\\S]*21,1 km · peste ${daysLeft} `));
+    expect(page).toMatch(new RegExp(`data-testid="plan-race"[\\s\\S]*week=3#day-19"[\\s\\S]*Crosul Exemplu[\\s\\S]*21,1 km · peste ${daysBetween(today, addDays(monday, 19))} `));
     expect(page.split('data-testid="plan-calendar"')[1].split("</table>")[0].match(/<td/g)).toHaveLength(21);
     // On a Monday that day is today, and its link says so between its name and its address.
     expect(dayOn(page, 0)).toMatch(new RegExp(`<a aria-label="[^"]*: Intervale, [^"]* km"[^>]* href="/ro/zona-membri/antrenor/${planId}\\?week=1#day-0"`));
@@ -461,6 +465,103 @@ describe("the training pages (§1162)", () => {
     const [second] = await db.insert(staffUsers).values({ email: "second@example.test", displayName: "Second", role: "MEMBER" }).returning();
     await joinPlan(db, { id: second.id, role: "MEMBER" }, planId, joining(), now);
     expect(dayOn(await whole(coach.id), 0)).not.toContain("Făcut");
+  });
+
+  /** The coach writes a race at «Curse» and the plan leads to it (§NNN): on the last Saturday of its three weeks. */
+  async function leadingTo(shown: boolean): Promise<string> {
+    const raceId = await addRace(db, coach, { name: "Semimaratonul Exemplu", raceOn: addDays(monday, 19), place: "", km: "21,1", link: "", goalTime: "1:55:30", goalFinish: false, shown, goalShown: false }, { club: null, noticeDescribes: true, now });
+    await savePlan(db, coach, planId, 1, { titleRo: "Primul semimaraton", titleEn: "First half", descriptionRo: "", descriptionEn: "", startsOn: monday, weeks: "3", raceId }, now);
+    return raceId;
+  }
+  const races = async (as: string, query: object = {}) => {
+    state.cookie = as;
+    return html(await RacesPage(asked({}, query)));
+  };
+  /** From one mark to the next, of what a page drew. */
+  const part = (page: string, from: string, to = "data-testid=") => (page.split(from)[1] ?? "").split(to)[0];
+
+  it("the race its coach chose stands over the plan, on its day and in the lists, and from «Curse» the way is back to the plan (§NNN)", async () => {
+    await approve(true);
+    const raceId = await leadingTo(true);
+    const days = daysBetween(today, addDays(monday, 19));
+    // Each is led to where it stands at «Curse» for them: among the coach's own, and among everybody's for the others.
+    for (const [as, href] of [[coach.id, `/ro/zona-membri/curse#race-${raceId}`], [member.id, `/ro/zona-membri/curse?view=all#common-${raceId}`]] as const) {
+      const page = await whole(as, { week: "3" });
+      const head = part(page, 'data-testid="plan-race"', 'data-testid="plan-views"');
+      expect(head).toMatch(new RegExp(`href="${href.replace("?", "\\?")}"[\\s\\S]*Semimaratonul Exemplu[\\s\\S]*21,1 km · peste ${days} `));
+      expect(dayOn(page, 19)).toMatch(/aria-label="[^"]*: Semimaratonul Exemplu, 21,1 km, Cursă"/);
+      expect(part(page, 'data-testid="training-race"', "</a>")).toMatch(/Cursa planului[\s\S]*Semimaratonul Exemplu · 21,1 km/);
+      // Everybody reads it, so nobody is told that they alone do; what the coach wants of it is theirs to show, and was not ticked.
+      expect(head).not.toContain("vezi doar tu");
+      expect(page).not.toContain("1:55:30");
+    }
+    state.cookie = member.id;
+    expect(part(await html(await TrainingPage(at())), 'data-testid="plan-leads-to"')).toMatch(/Semimaratonul Exemplu[\s\S]*21,1 km/);
+    state.cookie = coach.id;
+    expect(part(await html(await CoachPage(at())), 'data-testid="plan-leads-to"')).toMatch(/Semimaratonul Exemplu[\s\S]*21,1 km/);
+    expect(part(await whole(coach.id, { view: "weeks" }), 'data-testid="plan-leads-to"')).toContain("Semimaratonul Exemplu");
+
+    const ways = (page: string) => [...page.matchAll(/<a[^>]*data-testid="race-plan"[^>]*>[\s\S]*?<\/a>/g)].map(([link]) => [/href="([^"]+)"/.exec(link)?.[1], link.replace(/<[^>]+>/g, "")]);
+    const said = "Plan de antrenament: Primul semimaraton";
+    // Once on the coach's own line, and once under «Cine unde merge», where the others find it.
+    expect(ways(await races(coach.id))).toEqual([[`/ro/zona-membri/antrenor/${planId}`, said], [`/ro/zona-membri/antrenor/${planId}`, said]]);
+    expect(ways(await races(member.id, { view: "all" }))).toEqual([[`/ro/zona-membri/antrenamente/${planId}`, said]]);
+
+    // The coach chooses it in the plan's form, where it stands chosen.
+    const form = part(await whole(coach.id), 'data-testid="training-plan-form"', "</form>");
+    expect(form).toMatch(new RegExp(`<optgroup label="Cursele tale"><option value="${raceId}" selected="">Semimaratonul Exemplu · [^<]* · 21,1 km</option></optgroup>`));
+  });
+
+  it("a race not ticked «Publică» is read at the plan by the coach who wrote it, told so, and by nobody else (§NNN, BR-REQ-053-01)", async () => {
+    await approve(true);
+    await leadingTo(false);
+    await joinPlan(db, member, planId, joining(), now);
+    const [admin] = await db.insert(staffUsers).values({ email: "admin@example.test", displayName: "Admin", role: "ADMIN" }).returning();
+    expect(part(await whole(coach.id), 'data-testid="plan-race"', 'data-testid="plan-views"')).toMatch(/Semimaratonul Exemplu[\s\S]*vezi doar tu/);
+    for (const as of [member.id, admin.id]) {
+      for (const view of ["calendar", "weeks"]) expect(await whole(as, { view, week: "3" })).not.toContain("Semimaratonul Exemplu");
+      expect(await races(as, { view: "all" })).not.toMatch(/Semimaratonul Exemplu|race-plan/);
+      state.cookie = as;
+      expect(await html(await TrainingPage(at()))).not.toContain("Semimaratonul Exemplu");
+    }
+    state.cookie = admin.id;
+    expect(await html(await CoachPage(at()))).not.toContain("Semimaratonul Exemplu");
+  });
+
+  it("under a notice that says nothing of the members' races, no plan says its race and none is chosen; the save leaves it where it was (§NNN, BR-REQ-053-01)", async () => {
+    await approve(true, "memberRaces");
+    const raceId = await leadingTo(true);
+    const page = await whole(coach.id);
+    expect(page).toContain('data-testid="training-plan-form"');
+    expect(page).not.toMatch(/Semimaratonul Exemplu|name="raceId"/);
+    expect(await whole(member.id)).not.toContain("Semimaratonul Exemplu");
+    await savePlan(db, coach, planId, 2, { titleRo: "Alt nume", titleEn: "Another name", descriptionRo: "", descriptionEn: "", startsOn: monday, weeks: "3" }, now);
+    expect(await findPlan(db, planId)).toMatchObject({ raceId, titleRo: "Alt nume" });
+  });
+
+  it("each workout says when it was put there and, once changed, when; the plan the last change in it; a line and its answer, when each was written (§NNN)", async () => {
+    await approve(true);
+    await joinPlan(db, member, planId, joining(), now);
+    const later = (minutes: number) => new Date(now.getTime() + minutes * 60_000);
+    const shown = async (as: string) => {
+      const page = await whole(as, { week: "1" });
+      const day = as === member.id ? 'data-testid="training-workout"' : 'data-testid="coach-day"';
+      return [part(page, 'data-testid="plan-head"', 'data-testid="plan-views"'), page.split(day)[1]].map((drawn) => /data-testid="when-changed"[^>]*>([^<]*)</.exec(drawn)?.[1]);
+    };
+    const [put, changed] = [`Adăugat: ${whenWords(now, "ro")}`, `Actualizat: ${whenWords(later(30), "ro")}`];
+    for (const as of [member.id, coach.id]) expect(await shown(as)).toEqual([put, put]);
+    await saveWorkout(db, coach, workoutId, 0, { kind: "intervals", titleRo: "Intervale", titleEn: "Intervals", noteRo: "Pe pistă.", noteEn: "On the track.", steps: INTERVALS, plannedKm: "", plannedMinutes: "" }, { now: later(30) });
+    for (const as of [member.id, coach.id]) expect(await shown(as)).toEqual([changed, changed]);
+
+    await writeLog(db, member, workoutId, { outcome: "done", km: "9", effort: "", note: "A mers bine." }, later(60));
+    const log = (await listOwnLogs(db, planId, member.id)).get(workoutId);
+    await replyToLog(db, coach, log?.id ?? "", { reply: "Bravo." }, later(90));
+    const saidAt = (minutes: number) => `data-testid="said-at">${whenWords(later(minutes), "ro", { apart: true })}<`;
+    for (const as of [member.id, coach.id]) {
+      const page = await whole(as, { week: "1" });
+      expect(page).toMatch(new RegExp(`A mers bine\\.<small[^>]*${saidAt(60)}`));
+      expect(page).toMatch(new RegExp(`Bravo\\.<small[^>]*${saidAt(90)}`));
+    }
   });
 
   it("«Pe cine antrenezi» stands first for a coach: everybody in their plans, the week each had, why one is worth a word, their line and the box to answer in; nobody else's people (§1194)", async () => {

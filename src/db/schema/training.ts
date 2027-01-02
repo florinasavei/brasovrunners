@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { check, date, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { events } from "./events";
+import { memberRaces } from "./member-races";
 import { staffUsers } from "./staff-users";
 
 /**
@@ -26,6 +27,8 @@ export const trainingPlans = pgTable(
     /** Always a Monday: a workout's `day` counts from it. */
     startsOn: date("starts_on", { mode: "string" }).notNull(),
     weeks: integer("weeks").notNull(),
+    /** The race it leads to (§NNN): its coach's own, or one whoever wrote it shows to the zone. Null for none, and once that race is deleted. */
+    raceId: uuid("race_id").references(() => memberRaces.id, { onDelete: "set null" }),
     /** In every member's list from here; null: only whoever has its link finds it (§1182). Every coach reads it either way (§1179). */
     publishedAt: timestamp("published_at", { withTimezone: true }),
     version: integer("version").notNull().default(1),

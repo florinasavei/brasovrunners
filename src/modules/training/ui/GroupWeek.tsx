@@ -14,6 +14,7 @@ import DayLine from "./DayLine";
 import { weekTotalWords } from "./PlanWeek";
 import ReplyBox from "./ReplyBox";
 import { dayName } from "./WeekNav";
+import { SaidAt } from "./When";
 import WhyAWord from "./WhyAWord";
 import { LOG_LOOK } from "./WorkoutCard";
 
@@ -75,6 +76,7 @@ export default function GroupWeek({ planId, readerId, startsOn, week, workouts, 
                       {log.note && (
                         <Typography variant="body2" sx={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
                           „{log.note}”
+                          <SaidAt at={log.updatedAt} locale={locale} />
                         </Typography>
                       )}
                       <ReplyBox log={log} name={member.name} readerId={readerId} back={{ planId, week: String(week) }} locale={locale} t={t} />

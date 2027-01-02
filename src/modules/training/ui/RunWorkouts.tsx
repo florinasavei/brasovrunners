@@ -5,6 +5,7 @@ import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { RunWorkout } from "../repository";
 import type { TrainingWords } from "../workout-words";
+import { WhenLine } from "./When";
 import WorkoutCard from "./WorkoutCard";
 
 /** What the coach put on a club run (§1162), at the foot of its card in «Alergări de grup»: the same card as in a plan, with the way to the plan it comes from. */
@@ -16,6 +17,7 @@ export default function RunWorkouts({ workouts, locale, t }: { workouts: readonl
       </Typography>
       {workouts.map(({ workout, plan }) => (
         <WorkoutCard key={workout.id} workout={workout} locale={locale} t={t}>
+          <WhenLine of={workout} locale={locale} t={t} />
           {plan && (
             <MuiLink variant="body2" href={getPathname({ locale, href: { pathname: "/members-area/training/[planId]", params: { planId: plan.id } } })} sx={{ display: "inline-flex", alignItems: "center", minHeight: 44, overflowWrap: "anywhere" }}>
               {t("onRun.fromPlan", { plan: locale === "en" ? plan.titleEn : plan.titleRo })}

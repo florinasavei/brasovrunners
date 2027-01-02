@@ -13,6 +13,7 @@ import { type Differences, differences, fingerprintOf, KEPT_OUT } from "./domain
 import { signedDay } from "./domain/sign";
 import { type KeptKeys, openKeys, personKey, sealKeys } from "./keys";
 import { listDueWorkouts, listWorkoutsThere, watchLinkOf } from "./repository";
+import { stamped } from "./signed";
 
 /**
  * A member's own watch beside their training (§1175): linked by them, their coming workouts sent to its calendar, their runs received from
@@ -231,10 +232,11 @@ async function settle<T extends Record<string, unknown>>(db: Db<T>, watch: Watch
         await noLongerThere(db, id);
         kept.delete(source);
       });
-    for (const { source, workout } of send.filter((one) => !kept.has(one.source))) {
+    for (const { source, workout, locale } of send.filter((one) => !kept.has(one.source))) {
       if (Date.now() > until) break;
       await unlessRefused(async () => {
-        const sent = { ...(await watch.send(access, workout)), sentAt: new Date() };
+        const sentAt = new Date();
+        const sent = { ...(await watch.send(access, stamped(workout, locale, sentAt))), sentAt };
         await db
           .insert(memberWatchWorkouts)
           .values({ ...sent, connectionId: link.id, source, day: workout.day, fingerprint: fingerprintOf(workout) })
@@ -287,11 +289,11 @@ async function lapse<T extends Record<string, unknown>>(db: Db<T>, linkId: strin
 export type ComingRun = { source: string; day: string; title: string };
 
 /**
- * The coming workouts by their `source`: `there`, the ones the watch's calendar has as they are now; `onTheWay`, the ones still to go;
+ * The coming workouts by their `source`: `there`, the ones the watch's calendar has as they are now, `sentAt` when each went (§NNN); `onTheWay`, the ones still to go;
  * `off`, the ones their person unticked, and of those `leaving`, still over there until the maker answers. `ahead`: what there is to choose
  * from in the days the watch is told of, the soonest first.
  */
-export type WatchLink = { state: "none" } | { state: "lapsed" } | { state: "linked"; grants: WatchGrants; there: string[]; onTheWay: string[]; off: string[]; leaving: string[]; ahead: ComingRun[] };
+export type WatchLink = { state: "none" } | { state: "lapsed" } | { state: "linked"; grants: WatchGrants; there: string[]; sentAt: ReadonlyMap<string, Date>; onTheWay: string[]; off: string[]; leaving: string[]; ahead: ComingRun[] };
 
 export async function readWatchLink<T extends Record<string, unknown>>(db: Db<T>, personId: string, now: Date): Promise<WatchLink> {
   const [link] = await db.select(linkColumns).from(memberConnections).where(watchLinkOf(personId));
@@ -305,10 +307,12 @@ export async function readWatchLink<T extends Record<string, unknown>>(db: Db<T>
   const gone = new Set([...takeBack, ...forget].map(({ id }) => id));
   const off = rows.filter(({ fingerprint }) => fingerprint === KEPT_OUT);
   const sources = (of: ReadonlyArray<{ source: string }>) => of.map(({ source }) => source);
+  const there = rows.filter((row) => !gone.has(row.id) && !off.includes(row));
   return {
     state: "linked",
     grants: keys.grants,
-    there: sources(rows.filter((row) => !gone.has(row.id) && !off.includes(row))),
+    there: sources(there),
+    sentAt: new Map(there.map(({ source, sentAt }) => [source, sentAt])),
     onTheWay: sources(send),
     off: sources(off),
     leaving: sources(off.filter(({ workoutRef }) => workoutRef !== "")),

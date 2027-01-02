@@ -1,16 +1,19 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { events } from "@/db/schema/events";
+import { memberRaces } from "@/db/schema/member-races";
 import type { StaffUser } from "@/db/schema/staff-users";
 import { trainingEnrolments, trainingLogs, type TrainingPlan, trainingPlans, type TrainingWorkout, trainingWorkouts } from "@/db/schema/training";
 import type { Database, Transaction } from "@/db/types";
 import { recordAuditEvent } from "@/modules/audit/repository";
+import { mayReadRace } from "@/modules/member-races/repository";
 import { canCoach, canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
 import { findStaffUserById, lockStaffUserRole } from "@/modules/staff-identity/repository";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
 import { toRepeat } from "./domain/week";
 import { copyFieldsSchema, logFieldsSchema, planFieldsSchema, replyFieldsSchema, workoutFieldsSchema } from "./fields";
+import { racesOfPlans } from "./plan-race";
 import { countActiveMembers } from "./repository";
 
 /**
@@ -75,11 +78,19 @@ export async function releasePlansOf<T extends Record<string, unknown>>(tx: Tran
   await tx.update(trainingPlans).set({ coachStaffUserId: null, publishedAt: null, updatedAt: now }).where(eq(trainingPlans.coachStaffUserId, coachId));
 }
 
+/** A race this coach may read — their own, or one shown to the zone —, or the one the plan already leads to (§NNN). */
+async function assertRace<T extends Record<string, unknown>>(tx: Transaction<T>, actor: Actor, raceId: string | null | undefined, had: string | null): Promise<void> {
+  if (!raceId || raceId === had) return;
+  const [race] = await tx.select({ id: memberRaces.id }).from(memberRaces).where(and(eq(memberRaces.id, raceId), mayReadRace(actor.id))).for("share");
+  if (!race) throw new DomainError("VALIDATION_ERROR", "no such race for this coach to read", ["raceId"]);
+}
+
 export async function createPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, input: unknown, now: Date): Promise<string> {
   assertCoach(actor);
   const fields = parseOrThrow(planFieldsSchema, input);
   return db.transaction(async (tx) => {
     await holdCoach(tx, actor);
+    await assertRace(tx, actor, fields.raceId, null);
     const [plan] = await tx.insert(trainingPlans).values({ ...fields, coachStaffUserId: actor.id, createdAt: now, updatedAt: now }).returning({ id: trainingPlans.id });
     await recordAuditEvent(tx, { actorStaffUserId: actor.id, action: "training.plan.created", entityType: "training_plan", entityId: plan.id, metadata: { weeks: fields.weeks }, now });
     return plan.id;
@@ -95,6 +106,7 @@ export async function savePlan<T extends Record<string, unknown>>(db: Db<T>, act
     if (plan.version !== expectedVersion) throw new DomainError("CONFLICT", "the plan was saved meanwhile");
     const [last] = await tx.select({ day: sql<number | null>`max(${trainingWorkouts.day})` }).from(trainingWorkouts).where(eq(trainingWorkouts.planId, plan.id));
     if (last?.day != null && last.day >= fields.weeks * 7) throw new DomainError("VALIDATION_ERROR", "a workout is on a week past the new end", ["weeks"]);
+    await assertRace(tx, actor, fields.raceId, plan.raceId);
     await askAgainUnder(tx, plan, actor, now);
     await tx.update(trainingPlans).set({ ...fields, coachStaffUserId: actor.id, version: plan.version + 1, updatedAt: now }).where(eq(trainingPlans.id, plan.id));
     await recordAuditEvent(tx, { actorStaffUserId: actor.id, action: "training.plan.saved", entityType: "training_plan", entityId: plan.id, metadata: { weeks: fields.weeks }, now });
@@ -131,7 +143,7 @@ export async function deletePlan<T extends Record<string, unknown>>(db: Db<T>, a
   });
 }
 
-/** «Copiază planul»: the same workouts for the next group, from another Monday, as a draft of this coach's. Any coach's plan may be copied, a draft too (§1179). */
+/** «Copiază planul»: the same workouts for the next group, from another Monday, as a draft of this coach's. Any coach's plan may be copied, a draft too (§1179). Its race comes along where this coach may read it and the copy begins before it (§NNN). */
 export async function copyPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, startsOn: string, now: Date): Promise<string> {
   assertCoach(actor);
   const from = parseOrThrow(copyFieldsSchema, { startsOn });
@@ -141,9 +153,11 @@ export async function copyPlan<T extends Record<string, unknown>>(db: Db<T>, act
     const [plan] = await tx.select().from(trainingPlans).where(eq(trainingPlans.id, planId));
     if (!plan) throw new DomainError("NOT_FOUND", "no such plan");
     const { titleRo, titleEn, descriptionRo, descriptionEn, weeks } = plan;
+    const race = (await racesOfPlans(tx, [plan], actor.id, "ro")).get(plan.raceId);
+    const raceId = race && race.raceOn >= from.startsOn ? race.id : null;
     const [copy] = await tx
       .insert(trainingPlans)
-      .values({ titleRo, titleEn, descriptionRo, descriptionEn, weeks, ...from, coachStaffUserId: actor.id, createdAt: now, updatedAt: now })
+      .values({ titleRo, titleEn, descriptionRo, descriptionEn, weeks, raceId, ...from, coachStaffUserId: actor.id, createdAt: now, updatedAt: now })
       .returning({ id: trainingPlans.id });
     const workouts = await tx.select().from(trainingWorkouts).where(eq(trainingWorkouts.planId, plan.id));
     if (workouts.length > 0) await tx.insert(trainingWorkouts).values(workouts.map((workout) => copyOf(workout, { planId: copy.id, day: workout.day }, actor, now)));
@@ -244,6 +258,8 @@ export async function deleteWorkout<T extends Record<string, unknown>>(db: Db<T>
     const [written] = await tx.select({ id: trainingLogs.id }).from(trainingLogs).where(eq(trainingLogs.workoutId, workout.id)).limit(1);
     if (written) throw new DomainError("CONFLICT", "members wrote about this workout");
     await tx.delete(trainingWorkouts).where(eq(trainingWorkouts.id, workout.id));
+    // A plan with one workout less is a plan changed (§NNN): the others say it by their own rows.
+    if (workout.planId !== null) await tx.update(trainingPlans).set({ updatedAt: now }).where(eq(trainingPlans.id, workout.planId));
     await recordAuditEvent(tx, { actorStaffUserId: actor.id, action: "training.workout.deleted", entityType: "training_workout", entityId: workout.id, metadata: { planId: workout.planId }, now });
   });
 }

@@ -15,7 +15,7 @@ import { isRun, SPORTS, type Sport, STRAVA_APPS_URL, type StravaActivity } from 
 import { AskUs, LINK_SX, LinkCard, LinkFacts, type Press, ToSettings, UnlinkFold, type Words } from "@/modules/member-connections/ui/LinkCard";
 import { sameRuns } from "@/modules/member-workouts/domain/pairs";
 import { dayHref, type TrainingView, viewQuery } from "@/modules/member-workouts/views";
-import { ranWords, type TrainingWords } from "@/modules/training/workout-words";
+import { ranWords, type TrainingWords, whenWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
 import { SeeActivity } from "@/modules/watch/ui/WatchRunOnDay";
 import CheckboxField from "@/shared/ui/CheckboxField";
@@ -156,7 +156,7 @@ function Linked({ found, watch, calendar, locale, t }: { found: Extract<StravaRu
         })}
       </Box>
       <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-        {t("strava.hidden")}
+        {[t("when.read", { when: whenWords(found.readAt, locale) }), t("strava.hidden")].join(" ")}
       </Typography>
     </>
   );

@@ -18176,7 +18176,13 @@
       "startsOnHelp": "Orice zi din ea: planul începe lunea.",
       "weeks": "Câte săptămâni",
       "create": "Fă planul",
-      "save": "Salvează planul"
+      "save": "Salvează planul",
+      "race": "Cursa pentru care e planul (opțional)",
+      "raceHelp": "Ziua și kilometrii vin singure din „Curse”. Nu e în listă? O scrii întâi acolo. Cât timp cursa ta nu e „Publică”, aici o vezi doar tu.",
+      "raceNone": "Fără cursă",
+      "raceOwn": "Cursele tale",
+      "raceCommon": "Din calendarul comun",
+      "raceKept": "Cursa aleasă dinainte"
     },
     "workout": {
       "new": "Antrenament nou",
@@ -18462,6 +18468,18 @@
       "fromRace": "Cursa ta din zona membrilor {club}. O schimbi acolo și se schimbă singură și aici: {link}",
       "unsent": "N-am putut salva: pare că nu ai semnal. Bifează din nou.",
       "save": "Salvează"
+    },
+    "when": {
+      "changed": "Actualizat: {when}",
+      "put": "Adăugat: {when}",
+      "sent": "Trimis: {when}",
+      "came": "Venit de la ceas: {when}",
+      "read": "Citite de la Strava: {when}."
+    },
+    "race": {
+      "ofPlan": "Cursa planului",
+      "plan": "Plan de antrenament: {plan}",
+      "cancelled": "anulată"
     }
   }
 }

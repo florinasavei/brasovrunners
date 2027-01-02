@@ -20,7 +20,7 @@ type Link = Pick<MemberConnection, "id" | "sealedKeys">;
  * `ended`: they took their word back at Strava, and the link here is gone with it. `away`: Strava did not answer. `all`: their runs and, while
  * the privacy notice in force describes them, every other sport (§1195), as Strava orders them.
  */
-export type StravaRuns = { state: "none" } | { state: "runs"; runs: StravaActivity[]; all: StravaActivity[] } | { state: "ended" } | { state: "away" };
+export type StravaRuns = { state: "none" } | { state: "runs"; runs: StravaActivity[]; all: StravaActivity[]; /** When they were read (§NNN). */ readAt: Date } | { state: "ended" } | { state: "away" };
 
 /** Longer than one answer of Strava's may take (`strava-client.ts`). */
 const RENEWING_MS = 20_000;
@@ -95,7 +95,7 @@ export async function readStravaRuns<T extends Record<string, unknown>>(db: Db<T
   const read = async (client: StravaClient, access: string): Promise<StravaRuns> => {
     const all = await client.activities(access);
     const runs = all.filter(isRun);
-    return { state: "runs", runs, all: everySport ? all : runs };
+    return { state: "runs", runs, all: everySport ? all : runs, readAt: now };
   };
   try {
     const [link] = await db.select({ id: memberConnections.id, sealedKeys: memberConnections.sealedKeys }).from(memberConnections).where(theirs(personId));

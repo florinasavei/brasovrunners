@@ -47,6 +47,7 @@ const { default: RacesPage } = await import("@/app/[locale]/members-area/races/p
 const { saveRaceAction, deleteRaceAction, tickRaceAction } = await import("@/app/[locale]/members-area/races/actions");
 const { default: CoachPlanPage } = await import("@/app/[locale]/members-area/coach/[planId]/page");
 const { createPlan, joinPlan, setPlanPublished } = await import("@/modules/training/service");
+const { whenWords } = await import("@/modules/training/workout-words");
 const { addRace, saveRace, deleteRace, tickRace } = await import("@/modules/member-races/service");
 const { saveProfile } = await import("@/modules/runner-profile/service");
 const { listOwnRaces, listShownRaces } = await import("@/modules/member-races/repository");
@@ -413,12 +414,22 @@ describe("the members' races (§1162)", () => {
     await setPlanPublished(db, coach, planId, true, now);
     await joinPlan(db, ana, planId, { consented: true, coachId: coach.id, noticeDescribes: true }, now);
     await addRace(db, ana, typed({ name: "Cursa Tainuita", raceOn: inDays(20) }), own);
-    await addRace(db, ana, typed({ shown: true, goalTime: "1:55" }), own);
+    await addRace(db, ana, typed({ shown: true, goalTime: "1:55:30" }), own);
     state.cookie = row.id;
     const drawn = await html(await CoachPlanPage({ params: Promise.resolve({ locale: "ro", planId }), searchParams: Promise.resolve({}) }));
     expect(drawn).toContain("Următoarea cursă: Cursa Exemplu");
     expect(drawn).not.toContain("Cursa Tainuita");
-    expect(drawn).not.toContain("1:55");
+    expect(drawn).not.toContain("1:55:30");
+  });
+
+  it("a race of theirs says when they wrote it and, once changed, when (§NNN)", async () => {
+    await approve(true);
+    const id = await addRace(db, ana, typed(), own);
+    const when = async () => /data-testid="own-race"[\s\S]*?data-testid="when-changed"[^>]*>([^<]*)</.exec(await page())?.[1];
+    expect(await when()).toBe(`Adăugat: ${whenWords(now, "ro")}`);
+    const later = new Date(now.getTime() + 3_600_000);
+    await tickRace(db, ana, id, { what: "race", on: true }, { noticeDescribes: true, now: later });
+    expect(await when()).toBe(`Actualizat: ${whenWords(later, "ro")}`);
   });
 
   it("an account holds so many races and no more", async () => {
@@ -430,10 +441,11 @@ describe("the members' races (§1162)", () => {
   it("the page: the month of them all, my races in their part, and under «Cine unde merge» the club's and the shown ones, one line for a race two people wrote (§1192, §1193)", async () => {
     await approve(true);
     await clubRace();
-    const mine = await addRace(db, ana, typed({ goalTime: "1:55", shown: true }), own);
+    // With their seconds: the page says hours too, and «14:00» holds a «4:00».
+    const mine = await addRace(db, ana, typed({ goalTime: "1:55:30", shown: true }), own);
     await addRace(db, dan, typed({ name: "cursa  exemplu", goalFinish: true, shown: true, goalShown: true, link: "https://example.test/cursa" }), own);
     await addRace(db, dan, typed({ name: "Trail Secret", raceOn: inDays(90) }), own);
-    const other = await addRace(db, dan, typed({ name: "Trail Exemplu", raceOn: inDays(90), shown: true, goalTime: "4:00" }), own);
+    const other = await addRace(db, dan, typed({ name: "Trail Exemplu", raceOn: inDays(90), shown: true, goalTime: "4:00:30" }), own);
     const all = await page();
     expect(all).toContain("/ro/zona-membri/curse");
     expect(all.match(/data-testid="own-race"/g)).toHaveLength(1);
@@ -452,11 +464,11 @@ describe("the members' races (§1162)", () => {
     expect(cards[0]).toContain("/ro/zona-membri/curse?event=");
     // Mine and his: both names, his goal alone, for mine has no tick, and the link only he gave.
     for (const said of ["Mergi și tu", "Ana Exemplu", "Dan Exemplu", "Obiectiv: s-o termin", "https://example.test/cursa"]) expect(cards[1], said).toContain(said);
-    expect(cards[1]).not.toContain("1:55");
+    expect(cards[1]).not.toContain("1:55:30");
     expect(cards[1]).not.toContain("Merg și eu");
     expect(cards[2]).toContain(`/ro/zona-membri/curse?like=${other}`);
     expect(all).not.toContain("Trail Secret");
-    expect(all).not.toContain("4:00");
+    expect(all).not.toContain("4:00:30");
     // The month opens on the nearest race: the club's, an outline, whose day leads to its line there; on its own month mine is full, and leads to mine.
     const days = (drawn: string) => [...drawn.slice(drawn.indexOf('data-testid="races-month"'), drawn.indexOf('id="add-race"')).matchAll(/<a href="#([^"]+)"[^>]*>[\s\S]*?<\/a>/g)].map(([cell, to]) => [to, /data-state="(race|others)"/.exec(cell)?.[1]]);
     const clubs = / id="(common-[0-9a-f-]{36})"/.exec(all)?.[1];
@@ -475,7 +487,7 @@ describe("the members' races (§1162)", () => {
     // «Merg și eu» fills in what the race is and nothing of what the other person said of it.
     const like = await page({ like: other });
     expect(like).toContain('value="Trail Exemplu"');
-    expect(like).not.toContain("4:00");
+    expect(like).not.toContain("4:00:30");
     // The race's own boxes, not the ticks on the cards (§1188).
     const boxes = (at: string) => at.split('data-testid="race-form"')[1].split("</form>")[0];
     expect(boxes(like).match(/<input[^>]*type="checkbox"[^>]*checked/g)).toBeNull();
