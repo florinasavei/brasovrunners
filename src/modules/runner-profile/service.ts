@@ -58,7 +58,7 @@ export async function saveProfile<T extends Record<string, unknown>>(db: Db<T>, 
   throw new DomainError("CONFLICT", "no free address for a profile");
 }
 
-/** «Pe profilul meu apar și antrenamentele» (§NNN), ticked or taken back; the latter whatever the notice in force says. Only who has a page has the tick. */
+/** «Pe profilul meu apar și antrenamentele» (§1196), ticked or taken back; the latter whatever the notice in force says. Only who has a page has the tick. */
 export async function setWorkoutsShown<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, on: boolean, { noticeDescribes, now }: { noticeDescribes: boolean; now: Date }): Promise<void> {
   if (!canOpenMembersZone(actor)) throw new DomainError("FORBIDDEN", "only the members' zone has profiles");
   if (on && !noticeDescribes) throw new DomainError("FORBIDDEN", "the privacy notice in force does not describe the workouts on a profile");

@@ -71,7 +71,7 @@ async function wantedOn(personId: string, locale: Locale, ran: Awaited<ReturnTyp
   return (await noticeDescribesWantedRaces(db, now)) ? listWantedRaces(db, personId, locale, dayKey(now, CLUB_TIME_ZONE), ran) : [];
 }
 
-/** …and the latest workouts they did, as they ticked and while that notice says so (§NNN); null where the page has none of it. */
+/** …and the latest workouts they did, as they ticked and while that notice says so (§1196); null where the page has none of it. */
 async function workoutsOn({ staffUserId, workoutsShownAt }: Profile) {
   const [db, now] = [getDb(), new Date()];
   return workoutsShownAt !== null && (await noticeDescribesProfileWorkouts(db, now)) ? listOnProfile(db, staffUserId, dayKey(now, CLUB_TIME_ZONE), WORKOUTS_SHOWN) : null;
@@ -92,7 +92,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * A member's own page (§1176, amended §1178 and §1183; BR-REQ-038-01, -03): the bests they named, the races they still mean to run, the latest
- * workouts they did (§NNN), the races they have been at in more years than one (§1193), and the portfolio of those they ran, by year, each with its
+ * workouts they did (§1196), the races they have been at in more years than one (§1193), and the portfolio of those they ran, by year, each with its
  * picture and what they wrote of it — every one of them ticked. For whom they chose; anybody else gets the 404 of a page that never was
  * (`not-found.tsx`). Its owner reads who sees it now.
  */

@@ -5,7 +5,7 @@ import { openFold } from "./support/fold";
 
 /**
  * §1176, §1178 — «Profilul meu de alergător», in the browser: a member writes how a past race went, with its picture and its links, and ticks
- * that others see it; makes their page, at their name, and chooses who opens it; puts their own picture, from the circle beside their name (§NNN); and somebody who has only the link reads the page, its
+ * that others see it; makes their page, at their name, and chooses who opens it; puts their own picture, from the circle beside their name (§1196); and somebody who has only the link reads the page, its
  * best leading to its race, makes the picture larger, turns to the list and back, and then, when it is the members' or its owner's alone, the 404 of a page that is not there. The local seed approves every platform template (§29), so the notice in force names `{{runnerProfile}}`.
  */
 async function noSidewaysScroll(page: Page) {
@@ -62,7 +62,7 @@ test("§1176 a member's own page: a past race with its picture, opened by whom t
   const address = new URL(page.url()).pathname;
   await noSidewaysScroll(page);
 
-  // Their own picture (§NNN): a press on the circle beside their name, the file chosen, and it is on. Never taken off here: the other run of this spec is the same member.
+  // Their own picture (§1196): a press on the circle beside their name, the file chosen, and it is on. Never taken off here: the other run of this spec is the same member.
   await page.getByTestId("own-circle").click();
   await expect(page).toHaveURL(/\/ro\/zona-membri\/setari#picture$/);
   await hydrated(page);

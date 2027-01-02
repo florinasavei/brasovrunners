@@ -66,7 +66,7 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // And on purpose (§1189): in section 5, what a member runs on beside their workout's kind, and who sees a run of theirs on Strava.
   // And on purpose (§1195): in section 5, every sport of a member's Strava account ({{stravaSports}}), and what the coach of a plan sees of
   // the workouts a member puts in alone, once they tick it ({{ownWorkoutsSeen}}).
-  // And on purpose (§NNN): in section 5's paragraph on a member's own page, the workouts they did, once they tick that ({{profileWorkouts}}), and
+  // And on purpose (§1196): in section 5's paragraph on a member's own page, the workouts they did, once they tick that ({{profileWorkouts}}), and
   // a picture of their own beside their name ({{memberPicture}}).
   PRIVACY_NOTICE: {
     ro: "4b42820c8811a5cc32e5f3a83acbe23f368562754cbc3cae2597a8fef05ec0ce",

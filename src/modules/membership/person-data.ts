@@ -19,7 +19,7 @@ import { addDays } from "@/modules/training/domain/week";
  * What the site holds about somebody as a person with an account (§1167; art. 15 GDPR) — a part of «Toate datele unei
  * persoane» (§322): the account, whatever its role; a membership request still waiting (§1165); and all the members' zone keeps
  * of theirs — the plans they were in, what they wrote at each workout and the answer to it (§1162), the workouts they put in
- * themselves (§1171), their races, goals and results and the page made of them (§1163, §1176), their picture (§NNN), their shop orders (§683), and that
+ * themselves (§1171), their races, goals and results and the page made of them (§1163, §1176), their picture (§1196), their shop orders (§683), and that
  * an account of theirs elsewhere is linked, never its keys (§1172) — with the runs their watch sent and which workouts went to it
  * (§1175). A coach is not named (art. 15(4)): the answer is their coach's, and that is what the person reads.
  *

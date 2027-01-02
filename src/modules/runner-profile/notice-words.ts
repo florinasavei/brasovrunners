@@ -13,12 +13,12 @@ export function wantedRacesClause(locale: string): string {
   return locale === "en" ? `“${en.Races.mine}”` : `„${ro.Races.mine}”`;
 }
 
-/** What `{{profileWorkouts}}` becomes there (§NNN): what the tick itself says the page shows of a workout. */
+/** What `{{profileWorkouts}}` becomes there (§1196): what the tick itself says the page shows of a workout. */
 export function profileWorkoutsClause(locale: string): string {
   return (locale === "en" ? en : ro).RunnerProfile.workouts.shows;
 }
 
-/** …and `{{memberPicture}}` (§NNN), in the middle of its sentence. */
+/** …and `{{memberPicture}}` (§1196), in the middle of its sentence. */
 export function memberPictureClause(locale: string): string {
   return locale === "en" ? "a picture of their own" : "o poză a lui";
 }

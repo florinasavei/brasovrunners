@@ -311,14 +311,14 @@ export const RUNNER_PROFILE_MERGE_FIELD = "runnerProfile";
 export const WANTED_RACES_MERGE_FIELD = "wantedRaces";
 
 /**
- * The privacy notice's marker for the workouts a member puts in alone, on that page (§NNN): what the tick says the page shows of one, in the
+ * The privacy notice's marker for the workouts a member puts in alone, on that page (§1196): what the tick says the page shows of one, in the
  * paragraph of `{{runnerProfile}}`, which then says by whose tick and what is never there. The same gate: no tick, and none drawn, before the
  * notice in force names both in every language (`describesProfileWorkouts`).
  */
 export const PROFILE_WORKOUTS_MERGE_FIELD = "profileWorkouts";
 
 /**
- * …and for their own picture (§NNN), in the same paragraph: where it stands and that they take it off whenever they like. The same gate: none is
+ * …and for their own picture (§1196), in the same paragraph: where it stands and that they take it off whenever they like. The same gate: none is
  * taken and none is drawn before the notice in force names both in every language (`describesMemberPicture`).
  */
 export const MEMBER_PICTURE_MERGE_FIELD = "memberPicture";
@@ -1152,12 +1152,12 @@ export function describesWantedRaces(body: unknown): boolean {
   return describesRunnerProfile(body) && mergeFieldsIn(body).has(WANTED_RACES_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes their own workouts on that page (§NNN): it names `{{profileWorkouts}}` beside `{{runnerProfile}}`. Pure. */
+/** Whether a privacy notice describes their own workouts on that page (§1196): it names `{{profileWorkouts}}` beside `{{runnerProfile}}`. Pure. */
 export function describesProfileWorkouts(body: unknown): boolean {
   return describesRunnerProfile(body) && mergeFieldsIn(body).has(PROFILE_WORKOUTS_MERGE_FIELD);
 }
 
-/** Whether a privacy notice describes a member's own picture (§NNN): it names `{{memberPicture}}` beside `{{runnerProfile}}`. Pure. */
+/** Whether a privacy notice describes a member's own picture (§1196): it names `{{memberPicture}}` beside `{{runnerProfile}}`. Pure. */
 export function describesMemberPicture(body: unknown): boolean {
   return describesRunnerProfile(body) && mergeFieldsIn(body).has(MEMBER_PICTURE_MERGE_FIELD);
 }

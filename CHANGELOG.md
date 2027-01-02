@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.49-2027-01-02
+
+- **Your own picture, and your latest workouts on your page** — in the members' zone the circle with your initials is now where you put a picture of yours: press it, choose the file, done. It shows beside your name for the members, for your coach and on your runner's page. And on «Setări» a tick puts the last six workouts you did on that page: the day, the kind, the kilometres and the time, never your notes, nor anything from Strava or from your watch. Both start once the club approves the privacy notice that names them. §1196.
 ## BR-V6.48-2027-01-02
 
 - **Every sport from Strava, and the gym in the calendar**: the card on «Antrenamente» shows yoga, the gym, rides and the rest beside the runs, with a tick for each, runs and trail ticked at first; «Pune în calendar» opens a new workout with the day and the kind chosen. «Yoga, mobilitate» and «Alt sport» are kinds of a workout, for coaches too. And whoever is in a plan can let its coach see what they put in the calendar themselves, by a tick they can take back at any time. §1195.

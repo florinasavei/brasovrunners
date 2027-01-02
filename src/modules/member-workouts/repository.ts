@@ -54,7 +54,7 @@ const RUN = ["done", "partly"] as const;
 export type WorkoutOnProfile = Pick<MemberWorkout, "id" | "day" | "kind" | "metres" | "seconds">;
 
 /**
- * The latest workouts somebody did, for their own page (§NNN), the last one first. Their tick is in the query, so that clearing it closes them at
+ * The latest workouts somebody did, for their own page (§1196), the last one first. Their tick is in the query, so that clearing it closes them at
  * once and no caller can ask for anybody's without it. The day, the kind, the kilometres and the time as they typed them: never the name they gave
  * it, their line, how it felt, a link, or anything a watch or Strava told. None still ahead: a page does not say where somebody is going to be.
  */

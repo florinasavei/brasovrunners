@@ -31,7 +31,7 @@ const WORDS_SHOWN = 3;
  * what it comes to, and what they wrote, to answer on the spot. Whoever is worth a word stands first, and it says why. A name opens the plan as that person has it,
  * a day that day of it. `seen`: what they put in alone and let their coach see, the gym included.
  */
-export default function CoachedWeek({ people, pictures, seen, monday, today, readerId, locale, t }: { people: readonly Coached[]; /** By person, of those who put one (§NNN). */ pictures: Pictures | null; seen: readonly SeenOnDay[]; monday: string; today: string; readerId: string; locale: Locale; t: TrainingWords }) {
+export default function CoachedWeek({ people, pictures, seen, monday, today, readerId, locale, t }: { people: readonly Coached[]; /** By person, of those who put one (§1196). */ pictures: Pictures | null; seen: readonly SeenOnDay[]; monday: string; today: string; readerId: string; locale: Locale; t: TrainingWords }) {
   const thisWeek = mondayOf(today);
   const at = (day: string) => getPathname({ locale, href: { pathname: "/members-area/coach", query: day === thisWeek ? {} : { from: day } } });
   const sunday = addDays(monday, 6);

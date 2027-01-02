@@ -54,7 +54,7 @@ export const staffUsers = pgTable(
     memberTierId: uuid("member_tier_id").references((): AnyPgColumn => memberTiers.id, { onDelete: "set null" }),
 
     /**
-     * Their own picture (§NNN), beside their name in the members' zone and on their own page; null until they put one. No foreign key,
+     * Their own picture (§1196), beside their name in the members' zone and on their own page; null until they put one. No foreign key,
      * as an event's cover has none (`events.ts`): the two schema files would import each other. `media/references.ts` counts it instead.
      */
     pictureAssetId: uuid("picture_asset_id"),

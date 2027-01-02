@@ -193,7 +193,7 @@ async function ownPage(accountId: string, now: Date): Promise<OwnPage> {
   }
 }
 
-/** Their own picture (§NNN), or that they put none yet; null while the notice in force does not describe one. */
+/** Their own picture (§1196), or that they put none yet; null while the notice in force does not describe one. */
 type OwnPicture = { url: string | null } | null;
 
 async function ownPicture(accountId: string, now: Date): Promise<OwnPicture> {

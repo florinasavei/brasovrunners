@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.48-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.49-2027-01-02 -->
 
 # Brașov Runners — Agent and Engineering Guide
 
-**Baseline `BR-V6.48-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.49-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > Canonical architecture, implementation, security, testing, deployment, CMS, registration, and AI-review rules for every developer or coding agent working in this repository.
@@ -1553,10 +1553,10 @@ Where it says something else than the list above, it is what holds for that page
 
 - one per account that opens the members' zone, made by its owner's first save and kept to themselves until they choose: only them, the
   club's members, or anyone with the link. The Administrators do not read a page kept to oneself;
-- on it, the account's name, with the picture its owner put beside it (§NNN), and the races they ticked: those run, each with what they
+- on it, the account's name, with the picture its owner put beside it (§1196), and the races they ticked: those run, each with what they
   wrote of it — the time, the distance, the elevation, the pace, the kind, the personal best, their run's address on strava.com, the
   race's page — and one picture they uploaded, and those still ahead, what is wanted of one only by its own tick (§1183); and, by one
-  tick of theirs, the last workouts they put in themselves and did, the day, the kind, the kilometres and the time alone (§NNN). Never an
+  tick of theirs, the last workouts they put in themselves and did, the day, the kind, the kilometres and the time alone (§1196). Never an
   email address, a registration, anything else of a workout, one still ahead, or a number read from their Strava account or their watch
   (§1172);
 - a 404 for whoever may not read it; a visitor signed out at a page of the members' is asked to sign in, and not told whose it is;
@@ -1974,7 +1974,7 @@ staff_users
 - role AUTHOR|EDITOR|ADMIN NOT NULL
 - invited_at timestamptz NOT NULL
 - first_signed_in_at timestamptz null
-- picture_asset_id uuid null          -- the picture beside their name (§NNN); no foreign key, `media/references.ts` keeps the file
+- picture_asset_id uuid null          -- the picture beside their name (§1196); no foreign key, `media/references.ts` keeps the file
 - created_at timestamptz
 - updated_at timestamptz
 ```
@@ -2484,7 +2484,7 @@ member_profiles
 - staff_user_id PRIMARY KEY, gone with the account
 - address UNIQUE
 - shown_to nobody | members | anyone DEFAULT nobody
-- workouts_shown_at null               -- their tick for the last workouts on it (§NNN)
+- workouts_shown_at null               -- their tick for the last workouts on it (§1196)
 - stopped_at null, stopped_reason null (both or neither)
 - created_at
 - updated_at

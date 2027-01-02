@@ -8,7 +8,7 @@ import { staffUsers } from "./staff-users";
  * să-mi fac tracking»): one row from the plan to the run — what they mean to do, then how it went. Apart from the coaches' plans
  * (`training.ts`) on purpose: no other member and no colleague has a query that reads this table, so theirs alone is the shape of the
  * data and not a condition somebody may forget. Two queries read it for somebody else, each once its owner ticked it: `listSeenByCoach` (§1195),
- * what they did and how long, for the coach of a plan they are in, and `listOnProfile` (§NNN), the latest done, for whoever their own page is open
+ * what they did and how long, for the coach of a plan they are in, and `listOnProfile` (§1196), the latest done, for whoever their own page is open
  * to. It can say something about their health; gone with the account.
  */
 export const memberWorkouts = pgTable(

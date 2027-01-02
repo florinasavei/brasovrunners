@@ -423,13 +423,13 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: WANTED_RACES_MERGE_FIELD,
     example: inBoth((locale) => wantedRacesClause(locale)),
   },
-  // …for their own workouts on that page (§NNN): what it shows of one, and the switch for the tick and for drawing them.
+  // …for their own workouts on that page (§1196): what it shows of one, and the switch for the tick and for drawing them.
   {
     token: `{{${PROFILE_WORKOUTS_MERGE_FIELD}}}`,
     messageKey: PROFILE_WORKOUTS_MERGE_FIELD,
     example: inBoth((locale) => profileWorkoutsClause(locale)),
   },
-  // …and for their own picture (§NNN): its words, and the switch for taking and drawing one.
+  // …and for their own picture (§1196): its words, and the switch for taking and drawing one.
   {
     token: `{{${MEMBER_PICTURE_MERGE_FIELD}}}`,
     messageKey: MEMBER_PICTURE_MERGE_FIELD,

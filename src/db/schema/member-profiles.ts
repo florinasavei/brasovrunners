@@ -15,7 +15,7 @@ export const memberProfiles = pgTable(
     /** The end of the page's address: the name as it was then, and a number for the next one of the same name (§1178). Never changed after, or a link sent to a friend would die. */
     address: text("address").notNull().unique(),
     shownTo: text("shown_to", { enum: ["nobody", "members", "anyone"] }).notNull().default("nobody"),
-    /** Since when the workouts they put in alone are on the page too, once done (§NNN); null is a tick they never gave, or took back. */
+    /** Since when the workouts they put in alone are on the page too, once done (§1196); null is a tick they never gave, or took back. */
     workoutsShownAt: timestamp("workouts_shown_at", { withTimezone: true }),
     /** Stopped by an Administrator, and why: the member reads the reason, everybody else finds no page. */
     stoppedAt: timestamp("stopped_at", { withTimezone: true }),

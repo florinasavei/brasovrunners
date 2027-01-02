@@ -182,12 +182,12 @@ const referencedSomewhere = sql`(
   OR EXISTS (SELECT 1 FROM ${newsletterSends} WHERE ${names(sql`${newsletterSends.body}::text`)})
   -- A picture a member put on a race of theirs (§1176), by id, shown to others or not.
   OR EXISTS (SELECT 1 FROM ${memberRaces} WHERE ${memberRaces.pictureAssetId} = ${mediaAssets.id})
-  -- A member's own picture (§NNN), by id: no foreign key either, so this is what keeps it.
+  -- A member's own picture (§1196), by id: no foreign key either, so this is what keeps it.
   OR EXISTS (SELECT 1 FROM ${staffUsers} WHERE ${staffUsers.pictureAssetId} = ${mediaAssets.id})
 )`;
 
 /**
- * The file name kept for a picture a member put on a race (§1176) or beside their own name (§NNN): the same for every one, so nothing of their phone's own name is
+ * The file name kept for a picture a member put on a race (§1176) or beside their own name (§1196): the same for every one, so nothing of their phone's own name is
  * stored, and the one mark that keeps their pictures, saved on a race or not yet, out of the club's list of pictures and out of every
  * «Din galerie».
  */
