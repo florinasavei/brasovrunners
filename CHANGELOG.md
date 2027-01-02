@@ -8,6 +8,9 @@ own tags once code exists (`README.md` § Versioning).
 Format: one entry per baseline, three parts: what changed, which documents, why (pointing at
 the `DECISIONS.md` section). Keep entries short; the detail lives in `DECISIONS.md`.
 
+## BR-V6.50-2027-01-02
+
+- **A change of words, colours or layout is live in about ten minutes.** Its browser tests run right after it is published, and everything else still passes before. What touches registrations, emails, the database or the legal texts waits for all of them, as ever; every release is some two minutes shorter. §1197.
 ## BR-V6.49-2027-01-02
 
 - **Your own picture, and your latest workouts on your page** — in the members' zone the circle with your initials is now where you put a picture of yours: press it, choose the file, done. It shows beside your name for the members, for your coach and on your runner's page. And on «Setări» a tick puts the last six workouts you did on that page: the day, the kind, the kilometres and the time, never your notes, nor anything from Strava or from your watch. Both start once the club approves the privacy notice that names them. §1196.

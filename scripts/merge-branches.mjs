@@ -15,7 +15,8 @@
  * yarn.lock changed (a typecheck against the pre-merge modules fails); on a rebuilt journal the
  * snapshots re-linked and the newest refreshed by a throwaway `drizzle-kit generate` (`--no-probe`
  * skips it); the migrations production and QA applied must be unchanged; `yarn migrations:check`
- * and `yarn typecheck` must pass (`--no-checks` skips them). A failure stops with the merges committed.
+ * and `yarn typecheck` must pass (`--no-checks` skips them, and so does a run that merged nothing).
+ * A failure stops with the merges committed.
  *
  * Two siblings with the same migration number have no rule: renumber one by hand. It does not cut
  * the batch branch; check that out from `origin/qa` first.
@@ -232,8 +233,11 @@ for (const [ref, where] of [["origin/main", "production"], ["origin/qa", "QA"]])
   console.log(`journal: every migration ${where} has is unchanged`);
 }
 
-// The tree the merges made still holds together — only in the repository's own checkout.
-if (CHECKS && existsSync("package.json") && /"typecheck"\s*:/.test(readFileSync("package.json", "utf8"))) {
+// The tree the merges made still holds together — only in the repository's own checkout, and only where one was made: a branch
+// that already had everything is the tree its own checks read, and every release waited a minute and a half for that again (§1197).
+if (git("rev-parse", "HEAD").trim() === startedAt) {
+  console.log("nothing was merged: this tree is the branch's own, which its checks read");
+} else if (CHECKS && existsSync("package.json") && /"typecheck"\s*:/.test(readFileSync("package.json", "utf8"))) {
   for (const script of ["migrations:check", "typecheck"]) {
     const r = spawnSync("yarn", [script], { encoding: "utf8", stdio: "inherit", shell: process.platform === "win32", timeout: 600_000 });
     if (r.status !== 0) stop(`yarn ${script} fails on the merged tree — the merges are committed; fix it on this branch, commit, and run this again`);
