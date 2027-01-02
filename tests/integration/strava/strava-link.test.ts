@@ -310,7 +310,7 @@ describe("a member's own Strava account (§1172)", () => {
     expect(read).toContain("Cele private, pe care le vezi doar tu pe Strava, nu apar aici");
   });
 
-  it("every sport they did stands there, the runs alone ticked at first; what is not a run goes into the calendar by its day and kind, and says when it is there (§1195)", async () => {
+  it("every sport they did stands there under its own name, the road's runs apart from the trail's (§1198), the runs alone ticked at first; what is not a run goes into the calendar by its day and kind, and says when it is there (§1195)", async () => {
     await approve();
     await linkOf(ana, 5);
     // Days before today, whatever today is: the calendar is read as far back as the record goes, no further.
@@ -323,38 +323,47 @@ describe("a member's own Strava account (§1172)", () => {
       gym,
       { ...turn, id: 4, id_str: "4", name: "Întinderi", sport_type: "Yoga", distance: 0, moving_time: 1800, device_name: null },
       { ...turn, id: 5, id_str: "5", name: "La Râșnov", sport_type: "Ride", distance: 30_000, moving_time: 5400, device_name: null },
-      // The card keeps five of a sport; the sixth costs the others nothing.
+      // The card keeps five of a sport; the sixth costs the others nothing, and runs on the road cost the trail's none.
       ...[6, 7, 8, 9, 10].map((id) => ({ ...gym, id, id_str: String(id), name: `Sala ${id}`, start_date_local: `${earlier}T07:10:00Z` })),
+      ...[11, 12, 13, 14, 15].map((id) => ({ ...turn, id, id_str: String(id), name: `Tura ${id}`, start_date_local: `${earlier}T07:10:00Z` })),
     ];
     const read = await page();
     expect(asked).toEqual(["/api/v3/athlete/activities"]);
     const boxes = [...read.matchAll(/<input(?=[^>]*name="sport")([^>]*)>[\s\S]*?<\/svg>([^<]+)</g)].map(([, box, words]) => [/value="(\w+)"/.exec(box)?.[1], / checked=""/.test(box), words]);
-    expect(boxes).toEqual([["run", true, "Alergare (1)"], ["trail", true, "Trail (1)"], ["gym", false, "Sală, forță (5)"], ["yoga", false, "Yoga, mobilitate (1)"], ["ride", false, "Bicicletă (1)"]]);
-    const rows = read.split('data-testid="strava-run"').slice(1);
-    expect(rows).toHaveLength(9);
-    // What was not run says what it was, and has no pace.
-    expect(rows[2]).toMatch(/Picioare<[\s\S]*>Sală, forță · 40 min</);
-    expect(rows[4]).toMatch(/La Râșnov<[\s\S]*>Bicicletă · 30 km · 1 h 30 min</);
+    expect(boxes).toEqual([["run", true, "Alergare pe asfalt (5)"], ["trail", true, "Alergare trail (1)"], ["gym", false, "Sală, forță (5)"], ["yoga", false, "Yoga, mobilitate (1)"], ["ride", false, "Bicicletă (1)"]]);
+    // A list for each, under its name, the latest first in every one of them.
+    const lists = (drawn: string) => drawn.split('data-testid="strava-sport"').slice(1).map((list) => ({ name: list.match(/<\/svg>([^<]+)<\/h3>/)?.[1], rows: list.split('data-testid="strava-run"').slice(1) }));
+    const theirs = lists(read);
+    expect(theirs.map(({ name, rows }) => [name, rows.length])).toEqual([["Alergare pe asfalt", 5], ["Alergare trail", 1], ["Sală, forță", 5], ["Yoga, mobilitate", 1], ["Bicicletă", 1]]);
+    expect(theirs[1].rows[0]).toContain("Pe deal");
+    // What was not run has no pace.
+    expect(theirs[2].rows[0]).toMatch(/Picioare<[\s\S]*>40 min</);
+    expect(theirs[4].rows[0]).toMatch(/La Râșnov<[\s\S]*>30 km · 1 h 30 min</);
     const put = (row: string) => row.match(/<a(?=[^>]*data-testid="strava-(?:put|there)")[^>]*href="([^"]+)"/)?.[1].replaceAll("&amp;", "&") ?? null;
-    expect(rows.slice(0, 5).map(put)).toEqual([null, null, ...["gym", "yoga", "ride"].map((sport) => `/ro/zona-membri/antrenamente/al-meu?day=${lately}&sport=${sport}`)]);
+    expect(theirs.map(({ rows }) => put(rows[0]))).toEqual([null, null, ...["gym", "yoga", "ride"].map((sport) => `/ro/zona-membri/antrenamente/al-meu?day=${lately}&sport=${sport}`)]);
 
     // Once it is there, the way is to its day.
     await db.insert(memberWorkouts).values({ staffUserId: ana, day: lately, kind: "strength", outcome: "done" });
-    const after = (await page()).split('data-testid="strava-run"').slice(1);
-    expect(after[2]).toMatch(/data-testid="strava-there"[\s\S]*E în calendar/);
-    expect(put(after[2])).toContain(`day=${lately}`);
-    expect(after[3]).toContain('data-testid="strava-put"');
+    const [, , gyms, yogas] = lists(await page()).map(({ rows }) => rows[0]);
+    expect(gyms).toMatch(/data-testid="strava-there"[\s\S]*E în calendar/);
+    expect(put(gyms)).toContain(`day=${lately}`);
+    expect(yogas).toContain('data-testid="strava-put"');
     // Nothing of Strava's is in it, nor in any sum.
     expect(await db.select().from(memberWorkouts)).toMatchObject([{ title: null, metres: null, seconds: null, note: null, stravaLink: null }]);
   });
 
-  it("under a notice that names the runs alone, the runs alone are there, with nothing to choose (§1195)", async () => {
+  it("under a notice that names the runs alone, the runs alone are there (§1195), with nothing to choose until some were on a trail (§1198)", async () => {
     await approve("stravaSports");
     await linkOf(ana, 5);
     strava.runs = [TURN, { ...TURN, id: 3, id_str: "3", name: "Picioare", sport_type: "WeightTraining" }];
     const read = await page();
     expect(read.match(/data-testid="strava-run"/g)).toHaveLength(1);
     expect(read).not.toMatch(/Picioare|data-testid="strava-(?:sports|put)"/);
+
+    strava.runs.push({ ...TURN, id: 4, id_str: "4", name: "Pe deal", sport_type: "TrailRun" });
+    const both = await page();
+    expect([...both.matchAll(/<input(?=[^>]*name="sport")[^>]*value="(\w+)"/g)].map(([, sport]) => sport)).toEqual(["run", "trail"]);
+    expect(both).not.toContain("Picioare");
   });
 
   it("at a race, the run of its day stands beside the boxes for its runner to read, and fills none (§1193)", async () => {

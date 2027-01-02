@@ -7,8 +7,8 @@ import type { Locale } from "@/i18n/routing";
 import type { YearMonth } from "@/modules/events/domain/calendar";
 import CalendarStepLink from "@/modules/events/ui/CalendarStepLink";
 import { addDays } from "../domain/week";
-import type { LogOutcome, WorkoutKind } from "../fields";
-import type { TrainingWords } from "../workout-words";
+import { type LogOutcome, WORKOUT_KINDS, type WorkoutKind } from "../fields";
+import { distanceWords, type TrainingWords } from "../workout-words";
 import KindMark, { KindGlyph, TINT } from "./KindMark";
 import { type PutBy, PutByGlyph } from "./PutBy";
 
@@ -83,24 +83,25 @@ const SHOWN = 2;
 export type OnDay = { id: string; kind: WorkoutKind; title: string; metres: number; state: DayState; byWatch?: boolean; by?: PutBy; /** Somebody else's race, on the month of «Curse» (§1193). */ others?: boolean };
 
 /** What stands on a day, in its cell: the first two, then how many more. */
-export function DayPills({ things, locale }: { things: readonly OnDay[]; locale: string }) {
+export function DayPills({ things, locale, t }: { things: readonly OnDay[]; locale: string; t: TrainingWords }) {
   return (
     <>
       {things.slice(0, SHOWN).map((thing) => (
-        <Pill key={thing.id} {...thing} locale={locale} />
+        <Pill key={thing.id} {...thing} locale={locale} t={t} />
       ))}
       {things.length > SHOWN && <span data-more="">+{things.length - SHOWN}</span>}
     </>
   );
 }
 
-/** One thing on a day: the kilometres on a phone — its glyph when it has none, and for a race its cup, which says more — and its name over them from `sm`. */
-function Pill({ kind, title, metres, state, byWatch = false, by, others = false, locale }: OnDay & { locale: string }) {
+/** One thing on a day: the kilometres on a phone — its glyph when it has none, and for a race its cup, which says more — and its name over them from `sm`. A mouse over it is told the whole. */
+function Pill({ kind, title, metres, state, byWatch = false, by, others = false, locale, t }: OnDay & { locale: string; t: TrainingWords }) {
   const km = metres > 0 ? figure(metres, locale) : null;
   const race = kind === "race";
   const marks = [...(by === "coach" || by === "own" ? [by] : []), ...(byWatch ? (["watch"] as const) : [])];
+  const whole = [title, ...(km ? [distanceWords(metres, locale)] : []), t(race ? "kind.race" : `state.${state}`)].join(" · ");
   return (
-    <Box component="span" data-state={race ? (others ? "others" : "race") : state} sx={PILL_SX}>
+    <Box component="span" title={whole} data-state={lookOf({ kind, state, others })} sx={PILL_SX}>
       <Box component="span" sx={{ display: { xs: "none", sm: "block" }, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis" }}>
         {title}
       </Box>
@@ -133,14 +134,33 @@ function Pill({ kind, title, metres, state, byWatch = false, by, others = false,
 /** One line and no more: where a cell is too narrow for who put it there, the glyph goes under the line whole, and is not seen, in place of half of it. */
 const FACTS_SX = { display: "flex", flexWrap: { sm: "wrap" }, alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }, columnGap: 0.375, height: { sm: "1.3em" }, overflow: "hidden" } as const;
 
-/** What the looks mean, for whoever sees them the first time. */
-export function Legend({ label, looks, children }: { label: string; looks: readonly { state: DayState | "race" | "others"; word: string }[]; children?: ReactNode }) {
+type Look = DayState | "race" | "others";
+const LOOKS = ["done", "partly", "skipped", "open", "ahead", "race", "others"] as const satisfies readonly Look[];
+const lookOf = ({ kind, state, others }: Pick<OnDay, "kind" | "state" | "others">): Look => (kind === "race" ? (others ? "others" : "race") : state);
+
+/**
+ * What the signs mean, over the days they stand on (§1198; the owner, of a month on their phone: «I am not sure what these bullets mean»): of `things`, what
+ * the calendar holds, each look as a day wears it, its kilometres or a race's cup in it, then the glyphs that stand alone on a phone, by their
+ * word. A sign that is not there is not explained, and with none there is nothing here. `words`: what a look is called where it is not by its own name.
+ */
+export function Legend({ things, words = {}, t, children }: { things: readonly Pick<OnDay, "kind" | "metres" | "state" | "others">[]; words?: Partial<Record<Look, string>>; t: TrainingWords; children?: ReactNode }) {
+  if (things.length === 0) return null;
+  const looks = LOOKS.filter((look) => things.some((thing) => lookOf(thing) === look));
+  const kinds = WORKOUT_KINDS.filter((kind) => kind !== "race" && things.some((thing) => thing.kind === kind && thing.metres === 0));
   return (
-    <Box component="ul" role="list" aria-label={label} sx={{ listStyle: "none", m: 0, mt: 1, p: 0, px: { xs: 1, sm: 0 }, display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.5, "& > li": { display: "inline-flex", alignItems: "center", gap: 0.75, fontSize: "0.75rem", color: "text.secondary" } }}>
-      {looks.map(({ state, word }) => (
-        <li key={state}>
-          <Box component="span" data-state={state} sx={{ ...PILL_SX, display: "inline-block", width: 18, height: 10, minHeight: 0, m: 0, p: 0 }} /> {word}
+    <Box component="ul" role="list" aria-label={t("calendar.legend")} sx={LEGEND_SX} data-testid="day-legend">
+      {looks.map((look) => (
+        <li key={look}>
+          <Box component="span" aria-hidden="true" data-state={look} sx={SAMPLE_SX}>
+            {look === "race" || look === "others" ? <KindGlyph kind="race" size={14} /> : "km"}
+          </Box>{" "}
+          {words[look] ?? t(look === "race" || look === "others" ? "kind.race" : `state.${look}`)}
         </li>
+      ))}
+      {kinds.map((kind) => (
+        <Box component="li" key={kind} sx={{ display: { sm: "none !important" } }}>
+          <KindGlyph kind={kind} size={16} /> {t(`kind.${kind}`)}
+        </Box>
       ))}
       {children}
     </Box>
@@ -148,14 +168,6 @@ export function Legend({ label, looks, children }: { label: string; looks: reado
 }
 
 type PutLook = "coach" | "own" | "watch" | "ownOfRunner";
-
-export function DayLegend({ by = [], t }: { by?: readonly PutLook[]; t: TrainingWords }) {
-  return (
-    <Legend label={t("calendar.legend")} looks={[{ state: "done", word: t("state.done") }, { state: "ahead", word: t("state.ahead") }, { state: "race", word: t("kind.race") }]}>
-      <PutLooks by={by} t={t} />
-    </Legend>
-  );
-}
 
 /** Who put a thing on its day, in a legend: from `sm`, where the day has room for the glyph. `ownOfRunner` is how somebody's own reads to their coach (§1195). */
 export function PutLooks({ by, t }: { by: readonly PutLook[]; t: TrainingWords }) {
@@ -222,6 +234,10 @@ const PILL_SX = {
   "&[data-state=race]": { bgcolor: "secondary.main", color: "secondary.contrastText" },
   "&[data-state=others]": { borderColor: "secondary.main", color: "text.primary" },
 } as const;
+
+const LEGEND_SX = { listStyle: "none", m: 0, mb: 1, p: 0, px: { xs: 1, sm: 0 }, display: "flex", flexWrap: "wrap", columnGap: 1.5, rowGap: 0.5, "& > li": { display: "inline-flex", alignItems: "center", gap: 0.75, fontSize: "0.75rem", color: "text.secondary" } } as const;
+/** A look in the legend: a day's own pill, as a phone draws it at every width. */
+const SAMPLE_SX = { ...PILL_SX, display: "inline-flex", flexDirection: "row", alignItems: "center", flexShrink: 0, minWidth: 30, px: 0.75, py: 0, borderRadius: 2.5, fontSize: "0.6875rem", fontWeight: 700 } as const;
 
 /** The table, with its days `height` tall: a day is what fills its cell, a link or (`data-free`) a day with nothing to open. */
 export const calendarSx = (height: { xs: number; sm: number }) =>

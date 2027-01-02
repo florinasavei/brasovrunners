@@ -60,7 +60,7 @@ export default async function OwnWorkoutPage({ params, searchParams }: Props) {
           {t(sent ? "send.how" : "send.broken")}
         </Alert>
       )}
-      <OwnWorkoutForm existing={existing} sent={sent} begun={sport && asWorkout(sport, locale, t)} day={day} today={today} view={view} described={described} linkDescribed={linkDescribed} locale={locale} t={t} />
+      <OwnWorkoutForm existing={existing} sent={sent} begun={sport && asWorkout(sport, t)} day={day} today={today} view={view} described={described} linkDescribed={linkDescribed} locale={locale} t={t} />
     </ZoneFrame>
   );
 }

@@ -18394,6 +18394,8 @@
       "hidden": "Private ones, which only you see on Strava, do not show here: Strava does not send them to us.",
       "show": "What you want to see",
       "sports": {
+        "run": "Road running",
+        "trail": "Trail running",
         "ride": "Bike ride",
         "swim": "Swim",
         "hike": "Hike, walk",
