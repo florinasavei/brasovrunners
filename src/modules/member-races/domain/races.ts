@@ -31,6 +31,26 @@ export type ShownRace = {
   personId: string;
 };
 
+/** Whether two people wrote the same race: the same event of the club's, or the same day under the same name. */
+export function sameRace(one: Pick<ShownRace, "eventId" | "raceOn" | "name">, other: Pick<ShownRace, "eventId" | "raceOn" | "name">): boolean {
+  return (one.eventId !== null && one.eventId === other.eventId) || (one.raceOn === other.raceOn && sameNameKey(one.name) === sameNameKey(other.name));
+}
+
+export type RaceToChoose = ShownRace & { metres: number | null; cancelled: boolean };
+
+/**
+ * The races a plan may lead to (§1199): the ones still ahead, whoever writes the plan their own first, then the others' of the common calendar, each
+ * once. `chosen`, the one it leads to now, stands for itself and not through somebody else's line of the same race.
+ */
+export function racesToChoose({ own, shown, today, chosen }: { own: readonly RaceToChoose[]; shown: readonly RaceToChoose[]; today: string; chosen: string | null }): { own: RaceToChoose[]; common: RaceToChoose[] } {
+  const ahead = (races: readonly RaceToChoose[]) => races.filter(({ raceOn, cancelled }) => raceOn >= today && !cancelled);
+  const mine = ahead(own);
+  const others = ahead(shown).filter(({ id }) => !own.some((race) => race.id === id));
+  const first = others.toSorted((one, other) => Number(other.id === chosen) - Number(one.id === chosen));
+  const once = first.filter((race, index) => race.id === chosen || (!mine.some((one) => sameRace(one, race)) && first.findIndex((one) => sameRace(one, race)) === index));
+  return { own: mine, common: others.filter((race) => once.includes(race)) };
+}
+
 export type RaceGroup<T extends ShownRace> = { key: string; race: T; people: T[] };
 
 /**

@@ -189,7 +189,8 @@ describe("the declaration's merge fields", () => {
         // And the notice by section 6's two clauses on the site's photographs: at Microsoft, and what Cloudflare still has of them (§1186).
         // And the notice by sentences in two paragraphs of section 5: every sport of a member's Strava account, and their own workouts seen by a coach once ticked (§1195).
         // And the notice by two sentences in section 5's paragraph on a member's own page: the workouts on it once ticked, and a picture beside their name (§1196).
-        const ceiling = key === "EVENT_DECLARATION" || key === "EVENT_DECLARATION_ROAD" ? 11700 : key === "PRIVACY_NOTICE" ? 39500 + 1500 + 1000 + 1000 + 3500 + 500 + 600 + 1500 + 300 + 1200 + 1200 + 300 + 1600 + 600 + 1700 + 100 + 300 + 1000 + 500 + 400 + 1100 + 900 + 400 + 300 + 800 + 900 + 1800 + 1500 + 300 + 600 + 400 : key === "TERMS" ? 12000 + 600 : 11000;
+        // And the notice by four sentences in section 5's paragraph on a member's Strava account: what their own press puts under a run there (§1199).
+        const ceiling = key === "EVENT_DECLARATION" || key === "EVENT_DECLARATION_ROAD" ? 11700 : key === "PRIVACY_NOTICE" ? 39500 + 1500 + 1000 + 1000 + 3500 + 500 + 600 + 1500 + 300 + 1200 + 1200 + 300 + 1600 + 600 + 1700 + 100 + 300 + 1000 + 500 + 400 + 1100 + 900 + 400 + 300 + 800 + 900 + 1800 + 1500 + 300 + 600 + 400 + 500 : key === "TERMS" ? 12000 + 600 : 11000;
         expect(text.length, `${key} ${locale}`).toBeGreaterThan(key === "EVENT_DECLARATION" ? 1500 : 2500);
         expect(text.length, `${key} ${locale}`).toBeLessThan(ceiling);
       }

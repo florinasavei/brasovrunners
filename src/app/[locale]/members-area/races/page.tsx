@@ -49,6 +49,7 @@ import { beforeWords, raceDate, sumWords, yearOf } from "@/modules/runner-profil
 import { stravaClient } from "@/modules/strava/keys";
 import { hasStravaLink, readStravaRuns } from "@/modules/strava/service";
 import { daysBetween } from "@/modules/training/domain/week";
+import { listPlansToRaces } from "@/modules/training/plan-race";
 import { howFarOff } from "@/modules/training/workout-words";
 import { listWatchRuns } from "@/modules/watch/repository";
 import { isUuid } from "@/shared/ids";
@@ -80,17 +81,18 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 async function racesOrAway(personId: string, locale: Locale, today: string, now: Date, edited: string | string[] | undefined) {
   try {
     const db = getDb();
-    const [own, shown, upcoming, described, profile, picture] = await Promise.all([
+    const [own, shown, upcoming, described, profile, plans, picture] = await Promise.all([
       listOwnRaces(db, personId, locale),
       listShownRaces(db, locale, today),
       listUpcomingEvents(db, locale, now),
       noticeDescribesRunnerProfile(db, now),
       findOwnProfile(db, personId),
+      listPlansToRaces(db, personId, locale),
       typeof edited === "string" && isUuid(edited) ? findRacePicture(db, personId, edited) : null,
     ]);
     const day = own.find(({ id }) => id === edited)?.raceOn;
     const [told, pictures] = await Promise.all([day && day <= today ? toldOf(personId, day, now) : null, picturesOf(db, shown.map((race) => race.personId), now)]);
-    return { own, shown, club: clubRacesOf(upcoming), described, profile: profile ?? null, picture, told, pictures };
+    return { own, shown, club: clubRacesOf(upcoming), described, profile: profile ?? null, plans, picture, told, pictures };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -141,6 +143,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
   }
 
   const { own, shown, club, described, profile, picture, told, pictures } = found;
+  const plans = parts.training ? found.plans : [];
   const ahead = own.filter((race) => race.raceOn >= today);
   const past = inOrder(
     own.filter((race) => race.raceOn < today),
@@ -184,7 +187,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
   const rows = (races: typeof own, ofYear = false) => (
     <Box component="ul" role="list" sx={ROWS_SX}>
       {races.map((race) => (
-        <OwnRaceRow key={race.id} race={race} today={today} before={beforeWords(past, race, tProfile)} ofYear={ofYear} readers={readers} locale={locale} t={t} tTraining={tTraining} tProfile={tProfile} />
+        <OwnRaceRow key={race.id} race={race} today={today} before={beforeWords(past, race, tProfile)} plans={plans} ofYear={ofYear} readers={readers} locale={locale} t={t} tTraining={tTraining} tProfile={tProfile} />
       ))}
     </Box>
   );
@@ -283,7 +286,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
           )}
           <SectionFold id="common-races" glyph={GroupsIcon} title={t("common.title")} count={common.length} line={t("common.intro")} open={query?.view === "all"} data-testid="races-common">
             {common.length > 0 ? (
-              <CommonRaces races={common} profiles={described} pictures={pictures} locale={locale} t={t} tProfile={tProfile} />
+              <CommonRaces races={common} profiles={described} pictures={pictures} plans={plans} locale={locale} t={t} tTraining={tTraining} tProfile={tProfile} />
             ) : (
               <Typography variant="body2" color="text.secondary" data-testid="common-empty">
                 {t("common.empty")}

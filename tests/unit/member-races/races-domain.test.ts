@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clubRacesOf } from "@/modules/member-races/club-races";
-import { groupRaces, parseGoalTime, runOfRace, sameNameKey } from "@/modules/member-races/domain/races";
+import { groupRaces, parseGoalTime, type RaceToChoose, racesToChoose, runOfRace, sameNameKey, sameRace } from "@/modules/member-races/domain/races";
 import { raceFieldsSchema } from "@/modules/member-races/fields";
 import { readRaceOutcome } from "@/modules/member-races/outcome";
 
@@ -25,6 +25,37 @@ describe("the members' races (§1162)", () => {
     ]);
     expect(groups.map((group) => group.people.map((one) => one.id))).toEqual([["1", "2"], ["4"], ["5", "6"]]);
     expect(sameNameKey("Cursa — Brașov 21 K")).toBe("cursabrasov21k");
+  });
+
+  const wanted = (id: string, personId: string, over: Partial<RaceToChoose> = {}): RaceToChoose => ({ id, personId, eventId: null, name: "Cursa Brașov", raceOn: "2027-04-11", metres: 21_100, cancelled: false, ...over });
+
+  it("two people's lines are one race by the club's event, or by the day and the name (§1199)", () => {
+    const ana = wanted("1", "ana");
+    expect(sameRace(ana, wanted("2", "dan", { name: "cursa brasov!" }))).toBe(true);
+    expect(sameRace(ana, wanted("2", "dan", { raceOn: "2027-04-12" }))).toBe(false);
+    expect(sameRace(ana, wanted("2", "dan", { name: "Crosul" }))).toBe(false);
+    expect(sameRace(wanted("1", "ana", { eventId: "event" }), wanted("2", "dan", { eventId: "event", name: "The Cross" }))).toBe(true);
+  });
+
+  it("a plan may lead to a race still ahead: the coach's own first, then each of the others' once (§1199)", () => {
+    const own = [wanted("mine", "coach"), wanted("run", "coach", { raceOn: "2026-10-04" }), wanted("off", "coach", { name: "Anulata", cancelled: true })];
+    const shown = [
+      wanted("mine", "coach"),
+      wanted("same", "ana", { name: "cursa brasov" }),
+      wanted("trail", "ana", { name: "Trail", raceOn: "2027-05-01" }),
+      wanted("trail-again", "dan", { name: "trail!", raceOn: "2027-05-01" }),
+      wanted("past", "dan", { name: "Crosul", raceOn: "2026-11-01" }),
+      wanted("off-too", "dan", { name: "Nu se mai ține", cancelled: true }),
+    ];
+    const chosen = (id: string | null) => {
+      const from = racesToChoose({ own, shown, today: "2027-01-02", chosen: id });
+      return [from.own, from.common].map((races) => races.map((one) => one.id));
+    };
+    expect(chosen(null)).toEqual([["mine"], ["trail"]]);
+    // The line it was chosen by stands for itself, or the save would choose another.
+    expect(chosen("trail-again")).toEqual([["mine"], ["trail-again"]]);
+    expect(chosen("same")).toEqual([["mine"], ["same", "trail"]]);
+    expect(chosen("past")).toEqual([["mine"], ["trail"]]);
   });
 
   it("takes a name and a day, and refuses a link that is not a whole https address", () => {

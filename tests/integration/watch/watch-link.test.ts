@@ -79,6 +79,7 @@ const { workoutSign } = await import("@/modules/watch/domain/sign");
 const { listWatchRuns } = await import("@/modules/watch/repository");
 const { sealAsk } = await import("@/modules/member-connections/ask");
 const { joinPlan, leavePlan, writeLog } = await import("@/modules/training/service");
+const { whenWords } = await import("@/modules/training/workout-words");
 const { insertLegalDocumentVersion } = await import("@/modules/legal-documents/repository");
 const { addDays, mondayOf } = await import("@/modules/training/domain/week");
 const { dayKey, monthGrid } = await import("@/modules/events/domain/calendar");
@@ -373,7 +374,8 @@ describe("a member's own watch (§1175)", () => {
       await own(dan, today, "A lui Dan");
       const inPlan = addDays(today, 3);
       const { planId, workoutId } = await planWith(inPlan);
-      const from = (day: string) => new RegExp(`^https?://[^ ]+/ro/zona-membri/antrenamente\\?day=${day}$`);
+      // The way back is the last of its words; the moment it left is on the line under them (§1199).
+      const from = (day: string) => new RegExp(`^https?://[^ ]+/ro/zona-membri/antrenamente\\?day=${day}\nActualizat: [^\n]* la \\d{2}:\\d{2}$`);
 
       expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(1);
       expect(maker.titles()).toEqual([`${today} Azi`, `${addDays(today, 2)} ${ro.Training.kind.easy}`, `${inPlan} 6 × 400 m`, `${addDays(today, 13)} Ultima zi`]);
@@ -387,18 +389,20 @@ describe("a member's own watch (§1175)", () => {
       const [words, origin] = sent.find((one) => typed(one) === "6 × 400 m")?.note?.split("\n\n") ?? [];
       expect(words).toBe("Pe pistă.");
       expect(origin).toMatch(/^Din planul tău de antrenament din zona membrilor/);
-      expect(origin.split(" ").at(-1)).toMatch(from(inPlan));
+      expect(origin.slice(origin.indexOf("http"))).toMatch(from(inPlan));
       expect(JSON.stringify(sent)).not.toMatch(/genunchiul/);
 
-      // Nothing differs: nothing is asked.
+      // Nothing differs: nothing is asked. What was sent says when it was, and the clock alone is no difference (§1199).
       maker.asked.length = 0;
       expect(await syncWatches(db, maker.adapter, now, JOB)).toBe(0);
       expect(maker.asked).toEqual([]);
+      const first = (await there()).find(({ day }) => day === today);
+      expect(theirs?.note?.split("\n").at(-1)).toBe(`Actualizat: ${whenWords(first?.sentAt ?? new Date(0), "ro")}`);
 
       await db.update(staffUsers).set({ preferredLocale: "en" }).where(eq(staffUsers.id, ana));
       await syncWatches(db, maker.adapter, now, JOB);
       expect(maker.titles()).toContain(`${inPlan} 6 × 400 m, fast`);
-      expect([...maker.calendar.values()].find((one) => typed(one) === "Azi")?.note).toMatch(/^Added by you in the [\s\S]*\/en\/[\w-]+\/[\w-]+\?day=/);
+      expect([...maker.calendar.values()].find((one) => typed(one) === "Azi")?.note).toMatch(/^Added by you in the [\s\S]*\/en\/[\w-]+\/[\w-]+\?day=\S+\nUpdated: /);
 
       // A plan hidden since is still theirs to run; one they left is not.
       await db.update(trainingPlans).set({ publishedAt: null }).where(eq(trainingPlans.id, planId));
@@ -462,6 +466,10 @@ describe("a member's own watch (§1175)", () => {
       expect(await press({ view: "week" })).toBe(`/ro/zona-membri/antrenamente?training=watchSent&view=week&day=${day}#training-outcome`);
       expect(maker.titles()).toEqual([`${day} Tâmpa`]);
       expect(await page({ day, training: "watchSent" })).toMatch(/Antrenamentul e în Garmin Connect\.[\s\S]*href="https:\/\/connect\.garmin\.com\/app\/calendar"[\s\S]*Vezi acolo[\s\S]*data-testid="send-to-watch"[\s\S]*Trimite din nou/);
+      // And since when it is there (§1199).
+      const [{ sentAt }] = await there();
+      expect(before).not.toContain("Trimis: ");
+      expect(await page({ day })).toContain(`Trimis: ${whenWords(sentAt, "ro")}<`);
       // One further than two weeks says when it goes; strength is no run and says nothing.
       const far = await page({ day: addDays(today, 14) });
       expect(far).not.toContain('data-testid="send-to-watch"');
@@ -480,7 +488,7 @@ describe("a member's own watch (§1175)", () => {
       maker.is.silent = false;
       await syncWatches(db, maker.adapter, now, JOB);
       expect(maker.titles()).toEqual([`${day} Tâmpa`]);
-      expect(await readWatchLink(db, ana, now)).toMatchObject({ there: [`own:${id}`], onTheWay: [] });
+      expect(await readWatchLink(db, ana, now)).toMatchObject({ there: [`own:${id}`], sentAt: new Map((await there()).map((row) => [row.source, row.sentAt])), onTheWay: [] });
     });
 
     it("go at nobody else's press, nor with the box for workouts unticked, nor when the workout is none a watch takes", async () => {
@@ -728,7 +736,7 @@ describe("a member's own watch (§1175)", () => {
       expect(maker.titles()).toEqual([`${day} Crosul Exemplu`, `${addDays(today, 6)} Fără obiectiv`, `${addDays(today, 7)} Crosul clubului`]);
       const sent = [...maker.calendar.values()].find((one) => typed(one) === "Crosul Exemplu");
       expect(sent).toMatchObject({ title: `${workoutSign(day)} Crosul Exemplu · 10 km`, metres: 10_000, seconds: null, steps: [{ type: "step", kind: "run", length: { by: "distance", metres: 10_000 }, pace: { from: 295, to: 305 }, note: null }] });
-      expect(sent?.note).toMatch(new RegExp(`^Cursa ta din zona membrilor [\\s\\S]*/ro/zona-membri/antrenamente\\?day=${day}$`));
+      expect(sent?.note).toMatch(new RegExp(`^Cursa ta din zona membrilor [\\s\\S]*/ro/zona-membri/antrenamente\\?day=${day}\nActualizat: [^\n]*$`));
       // On its day: what they want of it, its tick, and the way to it over there.
       const read = await page({ day });
       expect(read).toMatch(/data-testid="training-race"[\s\S]*data-testid="training-race-goal"[^>]*>Obiectiv: 50:00 · 5:00\/km<[\s\S]*Vezi acolo/);
@@ -762,12 +770,16 @@ describe("a member's own watch (§1175)", () => {
       expect(await bring(ran({ name: "Tâmpa, cu Dan" }))).toBe(200);
       expect(await runs()).toMatchObject([{ providerRef: "r-1", name: "Tâmpa, cu Dan", metres: 8240, day: today }]);
       expect(await page()).toMatch(/data-testid="watch-run"[\s\S]*Tâmpa, cu Dan[\s\S]*8,2 km · 45 min · 5:28\/km · Garmin Forerunner 255/);
+      // When it came is said under it, there and on the workout it did (§1199).
+      const came = async () => `Venit de la ceas: ${whenWords((await runs())[0].receivedAt, "ro")}<`;
+      expect(await page()).toContain(await came());
 
       // Written by hand as well: one run told twice, on one card (§1177), and still added up once.
       await own(ana, today, "Scrisă de mine", { outcome: "done", metres: 8000, plannedMetres: null });
       const read = await page();
       expect(read).toMatch(/data-testid="training-workout"[\s\S]*Scrisă de mine[\s\S]*data-testid="workout-run"[\s\S]*8,2 km · 45 min · 5:28\/km · Garmin Forerunner 255/);
       expect(read).not.toContain('data-testid="watch-run"');
+      expect(read).toContain(await came());
       expect(read).toMatch(/data-testid="my-record"[\s\S]*8,2 km[\s\S]*socotim suma mai mare[\s\S]*Insights derived in part from Garmin device-sourced data\./);
       expect(read).toMatch(/data-testid="my-week-total"[^>]*>8,2 km/);
 

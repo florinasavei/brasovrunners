@@ -15,17 +15,20 @@ import { dayKey } from "@/modules/events/domain/calendar";
 import { noticeDescribesOwnWorkoutsSeen } from "@/modules/legal-documents/repository";
 import { whyAWordNow } from "@/modules/training/domain/attention";
 import { addDays, toRepeat } from "@/modules/training/domain/week";
-import { listShownRaces } from "@/modules/member-races/repository";
+import { racesToChoose } from "@/modules/member-races/domain/races";
+import { listOwnRaces, listShownRaces } from "@/modules/member-races/repository";
 import { goalWords } from "@/modules/member-races/words";
 import { listSeenByCoach } from "@/modules/member-workouts/repository";
 import { seenOnDays } from "@/modules/member-workouts/seen";
 import { picturesOf } from "@/modules/runner-profile/picture";
+import { raceAtPlan, racesOfPlans } from "@/modules/training/plan-race";
 import { askedPlanView, askedPlanWeek, type PlanAt, planHref } from "@/modules/training/plan-views";
 import { coachOf, findPlan, listGroup, listWorkoutsOfPlan } from "@/modules/training/repository";
 import CoachedOne from "@/modules/training/ui/CoachedOne";
 import DayField from "@/modules/training/ui/DayField";
 import DayLine from "@/modules/training/ui/DayLine";
 import GroupWeek from "@/modules/training/ui/GroupWeek";
+import { RaceOnDay } from "@/modules/training/ui/OnTheDay";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
 import PlanAudience from "@/modules/training/ui/PlanAudience";
 import PlanCalendar from "@/modules/training/ui/PlanCalendar";
@@ -36,7 +39,8 @@ import PlanTree from "@/modules/training/ui/PlanTree";
 import { weekTotalWords } from "@/modules/training/ui/PlanWeek";
 import RunnersWord from "@/modules/training/ui/RunnersWord";
 import WeekNav, { dayName } from "@/modules/training/ui/WeekNav";
-import type { WholePlan } from "@/modules/training/ui/whole-plan";
+import { WhenLine } from "@/modules/training/ui/When";
+import { racesOnDays, type WholePlan, writtenOf } from "@/modules/training/ui/whole-plan";
 import WorkoutCard from "@/modules/training/ui/WorkoutCard";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
@@ -81,11 +85,16 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   const today = dayKey(now, CLUB_TIME_ZONE);
   // What they put in alone on the plan's days, of whoever ticked it (§1195): the gym counts when a week is written.
   const seen = group.length > 0 && (await noticeDescribesOwnWorkoutsSeen(db, now)) ? seenOnDays(await listSeenByCoach(db, account.id, { from: plan.startsOn, to: addDays(plan.startsOn, plan.weeks * 7 - 1) }), today, locale, t) : [];
+  const [tRaces, shown, own, led] = await Promise.all([
+    getTranslations("Races"),
+    parts.races && !another ? listShownRaces(db, locale, today) : [],
+    parts.races ? listOwnRaces(db, account.id, locale) : [],
+    parts.races ? racesOfPlans(db, [plan], account.id, locale) : null,
+  ]);
   // The next race each of them ticked to show to everybody in the zone (§1162) — a coach reads no other.
-  const [tRaces, coming] = await Promise.all([getTranslations("Races"), parts.races ? listShownRaces(db, locale, today, group.map((member) => member.id)) : []]);
   const races = new Map<string, string>();
-  for (const race of coming) {
-    if (race.cancelled || races.has(race.personId)) continue;
+  for (const race of shown) {
+    if (race.cancelled || races.has(race.personId) || !group.some(({ id }) => id === race.personId)) continue;
     races.set(race.personId, [race.name, formatCalendarDay(race.raceOn, { locale, position: "inline" }), goalWords(race, tRaces)].filter(Boolean).join(" · "));
   }
   const query = (await searchParams) ?? {};
@@ -98,7 +107,9 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   const href = (at: PlanAt) => planHref("/members-area/coach/[planId]", plan.id, { who, ...at }, locale);
   const dayHref = (day: number) => href({ week: Math.floor(day / 7), anchor: `day-${day}` });
   const alone = seen.filter((one) => one.personId === followed?.id);
-  const whole: WholePlan = { startsOn: plan.startsOn, weeks: plan.weeks, workouts, logs: followed?.logs ?? new Map(), seen: alone, followed: followed !== null, today, locale, t };
+  const race = raceAtPlan(led?.get(plan.raceId), own, { readerId: account.id, today, locale });
+  const onDays = racesOnDays([], race, { startsOn: plan.startsOn, workouts });
+  const whole: WholePlan = { startsOn: plan.startsOn, weeks: plan.weeks, workouts, logs: followed?.logs ?? new Map(), races: onDays, race, seen: alone, followed: followed !== null, today, locale, t };
   const addHref = another ? undefined : (day: number) => getPathname({ locale, href: { pathname: "/members-area/coach/workout", query: { plan: plan.id, day: String(day) } } });
   const changeHref = another ? undefined : (workoutId: string) => getPathname({ locale, href: { pathname: "/members-area/coach/workout", query: { id: workoutId } } });
   const title = locale === "en" ? plan.titleEn : plan.titleRo;
@@ -145,7 +156,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
           t={t}
         />
       )}
-      <PlanHead {...whole} view={view} viewHref={(one) => href({ week, view: one })} hrefOf={dayHref} />
+      <PlanHead {...whole} written={writtenOf(plan, workouts)} view={view} viewHref={(one) => href({ week, view: one })} hrefOf={dayHref} />
       {view === "weeks" ? (
         <Box sx={SECTION_SX}>
           <PlanTree {...whole} week={week} changeHref={changeHref} addHref={addHref} />
@@ -186,10 +197,16 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
                     )}
                   </Box>
                   <Box sx={{ display: "grid", gap: 1 }}>
+                    {onDays
+                      .filter(({ raceOn }) => raceOn === addDays(plan.startsOn, day))
+                      .map((one) => (
+                        <RaceOnDay key={one.id} race={one} locale={locale} t={t} />
+                      ))}
                     {workouts
                       .filter((workout) => workout.day === day)
                       .map((workout) => (
                         <WorkoutCard key={workout.id} workout={workout} outcome={followed?.logs.get(workout.id)?.outcome} locale={locale} t={t}>
+                          <WhenLine of={workout} locale={locale} t={t} />
                           {followed && workout.kind !== "rest" && (
                             <RunnersWord kind={workout.kind} log={followed.logs.get(workout.id)} past={addDays(plan.startsOn, day) < today} name={followed.name} readerId={account.id} back={{ planId: plan.id, week: String(week), who: followed.id }} locale={locale} t={t} />
                           )}
@@ -244,7 +261,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
               <EditIcon aria-hidden="true" sx={FOLD_GLYPH_SX} />
               {t("form.fold")}
             </Typography>
-            <PlanForm plan={plan} startsOn={plan.startsOn} locale={locale} t={t} />
+            <PlanForm plan={plan} startsOn={plan.startsOn} races={led && racesToChoose({ own, shown, today, chosen: plan.raceId })} race={led?.get(plan.raceId)} locale={locale} t={t} />
           </Box>
         )}
         <Box component="details" sx={PUBLIC_FOLD_SX}>

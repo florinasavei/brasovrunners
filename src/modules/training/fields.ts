@@ -100,6 +100,12 @@ export const planFieldsSchema = z
     descriptionEn: fewLines(PLAN_DESCRIPTION_MAX),
     startsOn: firstWeek,
     weeks: z.coerce.number().int().min(1).max(PLAN_WEEKS_MAX),
+    /** The race it leads to (§1199): empty is none; a form without the box leaves it as it was. */
+    raceId: z
+      .string()
+      .transform((value) => value.trim() || null)
+      .refine((value) => value === null || isUuid(value), "not a race")
+      .optional(),
   })
   .superRefine((fields, ctx) =>
     refuseOneLanguage(ctx, { ro: fields.descriptionRo, en: fields.descriptionEn }, { ro: ["descriptionRo"], en: ["descriptionEn"] }, "the plan's description"),

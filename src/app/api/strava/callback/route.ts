@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { allowsRuns, StravaError } from "@/infrastructure/strava/strava-client";
+import { allowsRuns, allowsWriting, StravaError } from "@/infrastructure/strava/strava-client";
 import { noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
 import { canOpenMembersZone } from "@/modules/staff-identity/domain/roles";
 import { getCurrentAccount } from "@/modules/staff-identity/session";
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     if (!allowsRuns(answer.get("scope"))) return "stravaUnticked";
     const db = getDb();
     try {
-      await linkStrava(db, strava, account, code, { noticeDescribes: await noticeDescribesStravaLink(db, now), now });
+      await linkStrava(db, strava, account, code, { noticeDescribes: await noticeDescribesStravaLink(db, now), writes: allowsWriting(answer.get("scope")), now });
       return "stravaLinked";
     } catch (error) {
       if (!(error instanceof StravaError) && !isDomainError(error)) throw error;

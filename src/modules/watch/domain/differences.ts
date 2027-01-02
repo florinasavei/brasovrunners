@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { Locale } from "@/i18n/routing";
 import { addDays } from "@/modules/training/domain/week";
 import type { WatchWorkout } from "../adapter";
 
@@ -12,13 +13,15 @@ export const KEPT_OUT = "off";
 /** How long a «no» outlives the day it was said for: the run may have been moved weeks ahead, where it is out of sight here until its days come. */
 const KEPT_OUT_DAYS = 366;
 
-/** A workout of theirs on one of those days, by its own `title` here. Not `open`: they wrote how it went, so whatever the watch says of it stays. */
-export type DueWorkout = { source: string; title: string; open: boolean; workout: WatchWorkout };
+/** A workout of theirs on one of those days, by its own `title` here and in their `locale`. Not `open`: they wrote how it went, so whatever the watch says of it stays. */
+export type DueWorkout = { source: string; title: string; locale: Locale; open: boolean; workout: WatchWorkout };
 /** One the watch's calendar already has, or one kept out of it, as `member_watch_workouts` keeps it. */
-export type WorkoutThere = { id: string; source: string; day: string; workoutRef: string; scheduleRef: string; fingerprint: string };
+export type WorkoutThere = { id: string; source: string; day: string; workoutRef: string; scheduleRef: string; fingerprint: string; sentAt: Date };
 export type Differences = { send: DueWorkout[]; takeBack: WorkoutThere[]; forget: WorkoutThere[] };
 
-export const fingerprintOf = (workout: WatchWorkout): string => createHash("sha256").update(JSON.stringify(workout)).digest("base64url");
+/** What is added to every workout as it leaves (`stamped`, §1199) is no part of what it says, so it is counted here: one more, and all that is ahead goes once again. */
+const STAMPS = 1;
+export const fingerprintOf = (workout: WatchWorkout): string => createHash("sha256").update(`${STAMPS}${JSON.stringify(workout)}`).digest("base64url");
 
 /**
  * What is left to do until the watch's calendar says what the site does (§1175): the soonest sent first; one deleted, moved or changed

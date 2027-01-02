@@ -12,6 +12,9 @@ import { RacePageLink } from "@/modules/runner-profile/ui/RaceLinks";
 import type { ProfileWords } from "@/modules/runner-profile/words";
 import ViewOnStrava from "@/modules/strava/ui/ViewOnStrava";
 import { daysBetween } from "@/modules/training/domain/week";
+import type { PlanToRace } from "@/modules/training/plan-race";
+import PlansTo from "@/modules/training/ui/PlansTo";
+import { WhenLine, type Written } from "@/modules/training/ui/When";
 import { howFarOff, type TrainingWords } from "@/modules/training/workout-words";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
@@ -28,9 +31,9 @@ type Words = { t: RaceWords; tTraining: TrainingWords; tProfile: ProfileWords };
 
 /**
  * One of their own races as a line (§1193): ahead, how far off it is and the time wanted under a flag; run, its time. Open, all that was written of
- * it, `before` — the last year they were at it —, who sees it (§1188) and the way to change it. `ofYear`: its year stands over the list.
+ * it, `before` — the last year they were at it —, the `plans` that lead to it and when it last changed (§1199), who sees it (§1188) and the way to change it. `ofYear`: its year stands over the list.
  */
-export default function OwnRaceRow({ race, today, before, ofYear = false, readers, locale, t, tTraining, tProfile }: { race: OwnRace & RaceResult; today: string; before: string | null; ofYear?: boolean; readers: Readers; locale: Locale } & Words) {
+export default function OwnRaceRow({ race, today, before, plans, ofYear = false, readers, locale, t, tTraining, tProfile }: { race: OwnRace & RaceResult & Written; today: string; before: string | null; plans: readonly PlanToRace[]; ofYear?: boolean; readers: Readers; locale: Locale } & Words) {
   const ahead = race.raceOn >= today;
   const time = ahead ? race.goalSeconds : race.resultSeconds;
   const pace = ahead ? time !== null && race.metres && (time * 1000) / race.metres : race.paceSeconds;
@@ -100,8 +103,10 @@ export default function OwnRaceRow({ race, today, before, ofYear = false, reader
       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 2, "&:empty": { display: "none" } }}>
         <RacePageLink race={race} locale={locale} t={tProfile} />
         {race.stravaLink && <ViewOnStrava href={race.stravaLink} of={race.name} />}
+        <PlansTo plans={plans} of={[race]} t={tTraining} />
       </Box>
       <WhoSees race={race} ahead={ahead} goal={goal !== null} readers={readers} locale={locale} t={t} />
+      <WhenLine of={race} locale={locale} t={tTraining} />
       <Box>
         <ButtonLink href={{ pathname: "/members-area/races", query: { edit: race.id } }} variant="outlined" aria-label={t("changeNamed", { race: race.name })} sx={{ ...TAP_TARGET, ...WITH_GLYPH_SX }}>
           <EditIcon aria-hidden="true" sx={glyphSx("medium")} />

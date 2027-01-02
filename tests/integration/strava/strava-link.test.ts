@@ -9,8 +9,12 @@ import { memberRaces } from "@/db/schema/member-races";
 import { memberWatchRuns } from "@/db/schema/member-watch";
 import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUsers } from "@/db/schema/staff-users";
+import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import { computeContentHash, type LegalDocumentBody } from "@/modules/legal-documents/domain/content-hash";
 import { privacyNoticeEn, privacyNoticeRo } from "@/modules/legal-documents/templates/privacy-notice";
+import { daysBetween, mondayOf } from "@/modules/training/domain/week";
+import { whenWords } from "@/modules/training/workout-words";
+import { CLUB_NAME, CLUB_SHORT_NAME } from "@/theme/brand";
 import en from "../../../messages/en.json";
 import ro from "../../../messages/ro.json";
 import { createTestDatabase, resetTables, type TestDatabase } from "../../helpers/db";
@@ -54,7 +58,7 @@ vi.mock("next-intl/server", () => ({
 const { default: TrainingPage } = await import("@/app/[locale]/members-area/training/page");
 const { default: SettingsPage } = await import("@/app/[locale]/members-area/settings/page");
 const { default: RacesPage } = await import("@/app/[locale]/members-area/races/page");
-const { linkStravaAction, unlinkStravaAction } = await import("@/app/[locale]/members-area/training/strava-actions");
+const { linkStravaAction, unlinkStravaAction, writeOnStravaAction } = await import("@/app/[locale]/members-area/training/strava-actions");
 const { GET } = await import("@/app/api/strava/callback/route");
 const { openKeys, sealAsk, sealKeys, stravaClient } = await import("@/modules/strava/keys");
 const { checkStravaLinks, readStravaRuns } = await import("@/modules/strava/service");
@@ -81,7 +85,7 @@ describe("a member's own Strava account (§1172)", () => {
   /** The made-up Strava: what it is asked, in order, and what it answers. */
   let asked: string[];
   let given: number;
-  let strava: { ended: boolean; silent: boolean; slow: boolean; runs: object[] };
+  let strava: { ended: boolean; silent: boolean; slow: boolean; runs: object[]; /** What stands under each activity. */ under: Record<string, string> };
 
   beforeAll(async () => {
     ({ db, close } = await createTestDatabase());
@@ -107,11 +111,11 @@ describe("a member's own Strava account (§1172)", () => {
     Object.assign(state, { cookie: ana, language: "ro", pair: true });
     asked = [];
     given = 0;
-    strava = { ended: false, silent: false, slow: false, runs: [TURN] };
+    strava = { ended: false, silent: false, slow: false, runs: [TURN], under: {} };
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       const what = new URL(url).pathname;
-      asked.push(what);
+      asked.push(init.method === "PUT" ? `PUT ${what}` : what);
       if (strava.silent) throw new TypeError("fetch failed");
       if (strava.slow) await new Promise((resolve) => setTimeout(resolve, 20));
       if (what === "/oauth/revoke") return new Response("");
@@ -121,6 +125,9 @@ describe("a member's own Strava account (§1172)", () => {
         return Response.json({ access_token: `access-${given}`, refresh_token: `refresh-${given}`, expires_at: seconds(new Date(Date.now() + 6 * HOUR)) });
       }
       if (strava.ended || !(init.headers as Record<string, string>).authorization.startsWith("Bearer access-")) return Response.json({}, { status: 401 });
+      const one = /^\/api\/v3\/activities\/(\d+)$/.exec(what)?.[1];
+      if (one && init.method === "PUT") strava.under[one] = (JSON.parse(init.body as string) as { description: string }).description;
+      if (one) return Response.json({ id: Number(one), description: strava.under[one] ?? null });
       return Response.json(strava.runs);
     });
   });
@@ -153,8 +160,8 @@ describe("a member's own Strava account (§1172)", () => {
   const landed = (outcome: string) => `/ro/zona-membri/setari?training=${outcome}#training-outcome`;
   const links = () => db.select().from(memberConnections);
   /** A link as it stands `hoursLeft` before its access key dies. */
-  const linkOf = (who: string, hoursLeft: number, checkedAt = now) =>
-    db.insert(memberConnections).values({ staffUserId: who, provider: "strava", sealedKeys: sealKeys({ access: `access-of-${who}`, refresh: "refresh-0", expiresAt: seconds(new Date(now.getTime() + hoursLeft * HOUR)) }), checkedAt });
+  const linkOf = (who: string, hoursLeft: number, checkedAt = now, writes = false) =>
+    db.insert(memberConnections).values({ staffUserId: who, provider: "strava", sealedKeys: sealKeys({ access: `access-of-${who}`, refresh: "refresh-0", expiresAt: seconds(new Date(now.getTime() + hoursLeft * HOUR)), writes }), checkedAt });
 
   it("the whole way: asked on «Setări», agreed at Strava, linked, read on «Antrenamente», ended on «Setări»", async () => {
     await approve();
@@ -165,7 +172,7 @@ describe("a member's own Strava account (§1172)", () => {
     const offer = await settings();
     expect(offer).toMatch(/id="my-strava"[\s\S]*Activitățile tale din Strava[\s\S]*Leagă contul de Strava/);
     expect(offer).not.toMatch(/data-testid="strava-(?:linked|unlink|settings)"/);
-    expect(offer).toMatch(/ziua, felul, numele, distanța, timpul, ceasul și cine o vede pe Strava[\s\S]*Nu le păstrăm[\s\S]*Dezleagă contul[\s\S]*Scrie-ne/);
+    expect(offer).toMatch(/ziua, felul, numele, distanța, timpul, ceasul și cine o vede pe Strava[\s\S]*Nu le păstrăm[\s\S]*Ce scriem: nimic de la sine[\s\S]*Dezleagă contul[\s\S]*Scrie-ne/);
 
     const away = new URL(await sentTo(linkStravaAction(pressed())));
     expect(away.origin).toBe("https://www.strava.com");
@@ -308,6 +315,8 @@ describe("a member's own Strava account (§1172)", () => {
     expect(rows.map(seen)).toEqual(["Privată", "Doar pentru urmăritorii tăi", "Publică", null]);
     expect(rows.map((row) => row.includes('data-testid="activity-there"'))).toEqual([false, true, false, false]);
     expect(read).toContain("Cele private, pe care le vezi doar tu pe Strava, nu apar aici");
+    // And when Strava was asked (§1199).
+    expect(read).toMatch(/Citite de la Strava: [^<]* la \d{2}:\d{2}\. Cele private/);
   });
 
   it("every sport they did stands there under its own name, the road's runs apart from the trail's (§1198), the runs alone ticked at first; what is not a run goes into the calendar by its day and kind, and says when it is there (§1195)", async () => {
@@ -412,6 +421,134 @@ describe("a member's own Strava account (§1172)", () => {
     const dans = await races({ edit: ran });
     expect(dans).not.toMatch(/race-day-runs|10,05 km|activities\/2/);
     expect(asked).toEqual([]);
+  });
+
+  /** «Scrie și pe Strava» as the page draws it: its words, who sees them, its boxes and its press. */
+  const fold = (read: string) => {
+    const drawn = read.match(/data-testid="strava-write"[\s\S]*?<\/details>/)?.[0];
+    if (!drawn) return null;
+    const plain = (text: string | undefined) => text?.replaceAll("&#x27;", "'").replaceAll("&quot;", '"').replaceAll("&amp;", "&") ?? null;
+    return {
+      drawn,
+      words: plain(drawn.match(/data-testid="strava-words"[^>]*>([^<]*)</)?.[1]),
+      seen: drawn.match(/data-testid="strava-words-seen"[^>]*>([^<]*)</)?.[1] ?? null,
+      boxes: Object.fromEntries([...drawn.matchAll(/<input(?=[^>]*type="hidden")(?=[^>]*name="(\w+)")[^>]*value="([^"]*)"/g)].map(([, name, value]) => [name, plain(value) as string])),
+    };
+  };
+  const press = (boxes: Record<string, string>) => {
+    const form = new FormData();
+    for (const [name, value] of Object.entries(boxes)) form.set(name, value);
+    return form;
+  };
+  const SIGNED = (day: string) => `[${CLUB_SHORT_NAME}-${day.split("-").reverse().join("-")}]`;
+
+  it("a workout's words go under its run there at its runner's press alone, as they were shown, and what they wrote there stays (§1199)", async () => {
+    await approve();
+    const today = dayKey(now, "Europe/Bucharest");
+    const wrote = new Date(now.getTime() - HOUR);
+    await db.insert(memberWorkouts).values({ staffUserId: ana, day: today, kind: "tempo", title: "Tempo \"4 × 2\"", outcome: "done", note: "Bine, ultimul mai greu.", updatedAt: wrote });
+    strava.runs = [{ ...TURN, id: 2, id_str: "2", name: "Dimineața", start_date_local: `${today}T07:10:00Z`, visibility: "everyone" }];
+    strava.under["2"] = "Frig, dar frumos.";
+    await linkOf(ana, 5, now, true);
+
+    const shown = fold(await page());
+    const words = `${SIGNED(today)} Tempo "4 × 2"\nBine, ultimul mai greu.\nActualizat: ${whenWords(wrote, "ro")} · ${CLUB_NAME}`;
+    expect(shown).toMatchObject({ words, seen: "Textul îl vede oricine: alergarea e publică pe Strava.", boxes: { activity: "2", words, mine: today } });
+    expect(shown?.drawn).toMatch(/Da, scrie pe Strava/);
+    // Drawing it asks Strava for nothing more, and writes nothing.
+    expect(asked).toEqual(["/api/v3/athlete/activities"]);
+
+    asked.length = 0;
+    // A browser sends a line's end as two characters.
+    const back = await sentTo(writeOnStravaAction(press({ ...shown?.boxes, words: words.replaceAll("\n", "\r\n") })));
+    expect(back).toMatch(new RegExp(`training=stravaWritten.*day=${today}|day=${today}.*training=stravaWritten`));
+    expect(asked).toEqual(["/api/v3/activities/2", "PUT /api/v3/activities/2"]);
+    expect(strava.under["2"]).toBe(`Frig, dar frumos.\n\n${words}`);
+    expect(await page({ training: "stravaWritten" })).toContain("Gata, textul e în descrierea alergării de pe Strava.");
+
+    // The comment changed: the new words take the place of the old ones, and nothing read there is kept here.
+    await db.update(memberWorkouts).set({ note: "De fapt, ușor.", updatedAt: now });
+    await sentTo(writeOnStravaAction(press(fold(await page())?.boxes ?? {})));
+    expect(strava.under["2"]).toBe(`Frig, dar frumos.\n\n${SIGNED(today)} Tempo "4 × 2"\nDe fapt, ușor.\nActualizat: ${whenWords(now, "ro")} · ${CLUB_NAME}`);
+    expect(await db.select().from(memberWorkouts)).toMatchObject([{ note: "De fapt, ușor.", stravaLink: null, metres: null }]);
+
+    // In the week and on the day it is the same; of a day to come, or of a workout skipped, there is none.
+    for (const view of ["week", "day"]) expect(fold(await page({ view }))?.boxes).toMatchObject({ activity: "2", view });
+    await db.update(memberWorkouts).set({ outcome: "skipped" });
+    expect(fold(await page())).toBeNull();
+    // A link they put on the workout themselves says which run it is, whatever its day.
+    strava.runs.push({ ...TURN, id: 7, id_str: "7", visibility: "followers_only" });
+    await db.update(memberWorkouts).set({ outcome: "done", stravaLink: "https://www.strava.com/activities/7" });
+    expect(fold(await page())).toMatchObject({ seen: "Textul îl văd urmăritorii tăi de pe Strava.", boxes: { activity: "7" } });
+  });
+
+  it("of a plan's workout its name and the runner's own comment go there, never the coach's words (§1199)", async () => {
+    await approve();
+    const today = dayKey(now, "Europe/Bucharest");
+    const monday = mondayOf(today);
+    const [plan] = await db.insert(trainingPlans).values({ titleRo: "Plan de probă", titleEn: "A made-up plan", startsOn: monday, weeks: 2, coachStaffUserId: dan, publishedAt: now }).returning();
+    const [workout] = await db.insert(trainingWorkouts).values({ planId: plan.id, day: daysBetween(monday, today), kind: "intervals", titleRo: "Intervale", titleEn: "Intervals", noteRo: "Cuvântul antrenorului", noteEn: "The coach's word", updatedAt: new Date(now.getTime() - 3 * HOUR) }).returning();
+    await db.insert(trainingEnrolments).values({ planId: plan.id, staffUserId: ana, consentedAt: now, joinedAt: now });
+    const said = new Date(now.getTime() - 2 * HOUR);
+    await db.insert(trainingLogs).values({ workoutId: workout.id, staffUserId: ana, outcome: "done", note: "Am dus-o.", reply: "Răspunsul antrenorului", repliedByStaffUserId: dan, repliedAt: now, updatedAt: said });
+    strava.runs = [{ ...TURN, id: 2, id_str: "2", start_date_local: `${today}T07:10:00Z` }];
+    await linkOf(ana, 5, now, true);
+    state.language = "en";
+    expect(fold(await page())).toMatchObject({ words: `${SIGNED(today)} Intervals\nAm dus-o.\nUpdated: ${whenWords(said, "en")} · ${CLUB_NAME}`, seen: "Whoever sees your run on Strava sees the text." });
+  });
+
+  it("whoever linked their account before is asked by Strava first; the permission lasts as long as the link, its new keys included (§1199)", async () => {
+    await approve();
+    const today = dayKey(now, "Europe/Bucharest");
+    await db.insert(memberWorkouts).values({ staffUserId: ana, day: today, kind: "easy", outcome: "done", note: "Bine." });
+    strava.runs = [{ ...TURN, id: 2, id_str: "2", start_date_local: `${today}T07:10:00Z` }];
+    await linkOf(ana, 5);
+    const asks = fold(await page());
+    expect(asks?.drawn).toMatch(/Strava îți cere întâi voie pentru asta[\s\S]*Dă voie în Strava/);
+    expect(asks?.boxes).toEqual({ uiLocale: "ro" });
+    // Pressed by a hand-made form, nothing goes.
+    const forged = { uiLocale: "ro", activity: "2", words: "Ceva", mine: today };
+    asked.length = 0;
+    expect(await sentTo(writeOnStravaAction(press(forged)))).toContain("training=gone");
+    expect(asked).toEqual([]);
+
+    const away = new URL(await sentTo(linkStravaAction(pressed())));
+    expect(away.searchParams.get("scope")).toBe("activity:read,activity:write");
+    // The second box unticked at Strava: linked, and still asked.
+    const agreed = { state: away.searchParams.get("state") as string, code: "the-code" };
+    expect(await answered({ ...agreed, scope: "read,activity:read" })).toBe(landed("stravaLinked"));
+    expect(openKeys((await links())[0].sealedKeys)?.writes).toBe(false);
+    expect(await answered({ ...agreed, scope: "read,activity:read,activity:write" })).toBe(landed("stravaLinked"));
+    expect(openKeys((await links())[0].sealedKeys)?.writes).toBe(true);
+    expect(fold(await page())?.drawn).toContain("Da, scrie pe Strava");
+
+    await db.delete(memberConnections);
+    await linkOf(ana, 0, now, true);
+    expect(await sentTo(writeOnStravaAction(press(forged)))).toContain("training=stravaWritten");
+    expect(asked.slice(-3)).toEqual(["/oauth/token", "/api/v3/activities/2", "PUT /api/v3/activities/2"]);
+    expect(openKeys((await links())[0].sealedKeys)?.writes).toBe(true);
+    // What is no activity, or no words, is refused before Strava hears of it; a silent Strava is said, and ends nothing.
+    asked.length = 0;
+    for (const over of [{ activity: "2/../3" }, { words: " " }, { words: "x".repeat(801) }]) expect(await sentTo(writeOnStravaAction(press({ ...forged, ...over })))).toContain("training=wrong");
+    expect(asked).toEqual([]);
+    strava.silent = true;
+    expect(await sentTo(writeOnStravaAction(press(forged)))).toContain("training=stravaSilent");
+    expect(await links()).toHaveLength(1);
+  });
+
+  it("under a notice that does not name it, Strava is not asked for it, and there is no press (§1199)", async () => {
+    await approve("stravaWriting");
+    const today = dayKey(now, "Europe/Bucharest");
+    await db.insert(memberWorkouts).values({ staffUserId: ana, day: today, kind: "easy", outcome: "done" });
+    strava.runs = [{ ...TURN, id: 2, id_str: "2", start_date_local: `${today}T07:10:00Z` }];
+    expect(new URL(await sentTo(linkStravaAction(pressed()))).searchParams.get("scope")).toBe("activity:read");
+    expect(await settings()).not.toContain("Ce scriem");
+    await linkOf(ana, 5, now, true);
+    const read = await page();
+    expect(read).toContain('data-testid="strava-on-day"');
+    expect(fold(read)).toBeNull();
+    await expect(writeOnStravaAction(press({ uiLocale: "ro", activity: "2", words: "Ceva" }))).rejects.toThrow("NOT_FOUND");
+    expect(strava.under).toEqual({});
   });
 
   it("the keys are changed only near their end, by one request however many ask at once", async () => {

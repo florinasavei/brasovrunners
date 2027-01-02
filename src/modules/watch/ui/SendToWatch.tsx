@@ -5,6 +5,8 @@ import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 import type { Press, Words } from "@/modules/member-connections/ui/LinkCard";
+import { UnderLine } from "@/modules/training/ui/When";
+import { whenWords } from "@/modules/training/workout-words";
 import SavedTick from "@/shared/ui/SavedTick";
 import { SR_ONLY_SX } from "@/shared/ui/sr-only";
 import SubmitButton from "@/shared/ui/SubmitButton";
@@ -13,8 +15,8 @@ import { WATCH_DAYS } from "../domain/differences";
 /** The person's own calendar on the maker's site; it asks them to sign in there if they are not. */
 export const CALENDAR_THERE = "https://connect.garmin.com/app/calendar";
 
-/** Which of their coming runs the watch's calendar has, by `source`, which they unticked, and the two presses: one sends one now, one chooses. */
-export type Sending = { there: ReadonlySet<string>; onTheWay: ReadonlySet<string>; off: ReadonlySet<string>; leaving: ReadonlySet<string>; send: Press; choose: Press };
+/** Which of their coming runs the watch's calendar has, by `source`, and since when (§1199), which they unticked, and the two presses: one sends one now, one chooses. */
+export type Sending = { there: ReadonlyMap<string, Date>; onTheWay: ReadonlySet<string>; off: ReadonlySet<string>; leaving: ReadonlySet<string>; send: Press; choose: Press };
 
 /** The tick that says whether one of their runs goes to the watch's calendar (§1188), the same on its day and in the watch's own card. */
 export function WatchTick({ source, goes, choose, locale, t, children }: { source: string; goes: boolean; choose: Press; children: ReactNode } & Words) {
@@ -32,8 +34,8 @@ export function WatchTick({ source, goes, choose, locale, t, children }: { sourc
  * needs to come back to this day.
  */
 export default function SendToWatch({ source, title, far, sending, back, locale, t }: { source: string; title: string; far: boolean; sending: Sending; back: Readonly<Record<string, string>> } & Words) {
-  const [there, off] = [sending.there.has(source), sending.off.has(source)];
-  const sendable = there || sending.onTheWay.has(source);
+  const [there, off] = [sending.there.get(source), sending.off.has(source)];
+  const sendable = there !== undefined || sending.onTheWay.has(source);
   if (!sendable && !off && !far) return null;
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1.5 }} data-testid="on-the-watch">
@@ -61,6 +63,11 @@ export default function SendToWatch({ source, title, far, sending, back, locale,
         <Typography variant="body2" color="text.secondary">
           {off ? t("watch.leaving") : t("watch.soon", { count: WATCH_DAYS })}
         </Typography>
+      )}
+      {there && (
+        <Box sx={{ flexBasis: "100%" }}>
+          <UnderLine>{t("when.sent", { when: whenWords(there, locale) })}</UnderLine>
+        </Box>
       )}
     </Box>
   );

@@ -1,0 +1,2 @@
+ALTER TABLE "training_plans" ADD COLUMN "race_id" uuid;--> statement-breakpoint
+ALTER TABLE "training_plans" ADD CONSTRAINT "training_plans_race_id_member_races_id_fk" FOREIGN KEY ("race_id") REFERENCES "public"."member_races"("id") ON DELETE set null ON UPDATE no action;

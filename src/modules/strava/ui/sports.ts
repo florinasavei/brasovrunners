@@ -2,8 +2,11 @@ import DirectionsBikeIcon from "@mui/icons-material/DirectionsBike";
 import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import DownhillSkiingIcon from "@mui/icons-material/DownhillSkiing";
 import FitnessCenterIcon from "@mui/icons-material/FitnessCenter";
+import GroupIcon from "@mui/icons-material/Group";
 import HikingIcon from "@mui/icons-material/Hiking";
+import LockIcon from "@mui/icons-material/Lock";
 import PoolIcon from "@mui/icons-material/Pool";
+import PublicIcon from "@mui/icons-material/Public";
 import SelfImprovementIcon from "@mui/icons-material/SelfImprovement";
 import SportsHandballIcon from "@mui/icons-material/SportsHandball";
 import TerrainIcon from "@mui/icons-material/Terrain";
@@ -23,6 +26,9 @@ export const SPORT_GLYPH = {
   ski: DownhillSkiingIcon,
   other: SportsHandballIcon,
 } as const;
+
+/** Who sees one on Strava (§1189; the owner: «și aici trebuie să văd dacă sunt private sau nu»); the word is always there, the glyph beside it. */
+export const SEEN_GLYPH = { everyone: PublicIcon, followers_only: GroupIcon, only_me: LockIcon } as const;
 
 /** What a sport is in the calendar. */
 const KIND = { run: "easy", trail: "easy", gym: "strength", yoga: "yoga", ride: "other", swim: "other", hike: "other", ski: "other", other: "other" } as const satisfies Record<Sport, WorkoutKind>;

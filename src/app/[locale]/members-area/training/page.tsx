@@ -11,7 +11,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { dayKey, monthGrid } from "@/modules/events/domain/calendar";
-import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescribesOwnWorkoutsSeen, noticeDescribesRunnerProfile, noticeDescribesStravaLink, noticeDescribesStravaSports } from "@/modules/legal-documents/repository";
+import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescribesOwnWorkoutsSeen, noticeDescribesRunnerProfile, noticeDescribesStravaLink, noticeDescribesStravaSports, noticeDescribesStravaWriting } from "@/modules/legal-documents/repository";
 import { listOwnRaces } from "@/modules/member-races/repository";
 import { recordSince, trainingRecord, withWatch } from "@/modules/member-workouts/domain/record";
 import { listOwnWorkouts, listRuns } from "@/modules/member-workouts/repository";
@@ -29,9 +29,11 @@ import { stravaClient } from "@/modules/strava/keys";
 import { hasStravaLink, readStravaRuns } from "@/modules/strava/service";
 import MyStrava, { StravaWaiting } from "@/modules/strava/ui/MyStrava";
 import { addDays, planPhase } from "@/modules/training/domain/week";
+import { type PlanRace, racesOfPlans } from "@/modules/training/plan-race";
 import { planLine } from "@/modules/training/plan-words";
 import { activePlansOf, coachOf, listOwnLogs, listPlansForMember, listWorkoutsOfPlan, type PlanCard } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
+import PlanRaceLine from "@/modules/training/ui/PlanRaceLine";
 import type { TrainingWords } from "@/modules/training/workout-words";
 import { watchAdapter } from "@/modules/watch/keys";
 import { listWatchRuns } from "@/modules/watch/repository";
@@ -44,6 +46,7 @@ import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import { softCard } from "@/theme/surfaces";
 import ZoneFrame, { frameParts, openZone } from "../zone";
+import { linkStravaAction, writeOnStravaAction } from "./strava-actions";
 import { chooseForWatchAction, removeWatchRunAction, sendToWatchAction } from "./watch-actions";
 
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Partial<Record<"training" | "day" | "week" | "view" | "edit", string | string[]>>> };
@@ -56,7 +59,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, {
   try {
     const db = getDb();
     const strava = stravaClient() !== null;
-    const [plans, mine, races, ownWorkouts, runs, measured, watch, mayLinkWatch, mayAdd, mayShowOwn, linkDescribed, mayLink, everySport, linked] = await Promise.all([
+    const [plans, mine, races, ownWorkouts, runs, measured, watch, mayLinkWatch, mayAdd, mayShowOwn, linkDescribed, mayLink, everySport, mayWrite, linked] = await Promise.all([
       listPlansForMember(db, personId),
       activePlansOf(db, personId),
       listOwnRaces(db, personId, locale),
@@ -70,8 +73,10 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, {
       noticeDescribesRunnerProfile(db, now),
       strava && noticeDescribesStravaLink(db, now),
       strava && noticeDescribesStravaSports(db, now),
+      strava && noticeDescribesStravaWriting(db, now),
       strava && hasStravaLink(db, personId),
     ]);
+    const ledTo = racesOfPlans(db, plans, personId, locale);
     const own = await Promise.all(
       plans
         .filter((plan) => mine.has(plan.id))
@@ -83,7 +88,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, {
     const coached = own.filter(({ plan }) => coachOf(plan) !== null);
     const ownSeen: OwnSeen = !mayShowOwn || coached.length === 0 ? null : coached.some(({ plan }) => mine.get(plan.id)?.ownSeen) ? "coach" : "you";
     const counted = measured.filter(({ day }) => day >= since).map(({ day, metres }) => ({ day, metres: metres ?? 0 }));
-    return { own, ownWorkouts, ownSeen, record: trainingRecord(withWatch(runs, counted), today), byWatch: counted.length > 0, measured, watch, mayLinkWatch, mayAdd, linkDescribed, mayLink, everySport, linked, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
+    return { own, ledTo: await ledTo, ownWorkouts, ownSeen, record: trainingRecord(withWatch(runs, counted), today), byWatch: counted.length > 0, measured, watch, mayLinkWatch, mayAdd, linkDescribed, mayLink, everySport, mayWrite, linked, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -136,9 +141,9 @@ export default async function TrainingPage({ params, searchParams }: Props) {
     stepsOpen: view !== "week",
     described: found.mayAdd,
     linkDescribed: found.linkDescribed,
-    sending: found.watch.state === "linked" && found.watch.grants.workouts ? { there: new Set(found.watch.there), onTheWay: new Set(found.watch.onTheWay), off: new Set(found.watch.off), leaving: new Set(found.watch.leaving), send: sendToWatchAction, choose: chooseForWatchAction } : null,
+    sending: found.watch.state === "linked" && found.watch.grants.workouts ? { there: found.watch.sentAt, onTheWay: new Set(found.watch.onTheWay), off: new Set(found.watch.off), leaving: new Set(found.watch.leaving), send: sendToWatchAction, choose: chooseForWatchAction } : null,
     runsCome: found.watch.state === "linked" && found.watch.grants.runs,
-    strava: reading && found.linked ? { reading, planned: plannedAmong(around) } : null,
+    strava: reading && found.linked ? { reading, planned: plannedAmong(around), writing: found.mayWrite ? { write: writeOnStravaAction, allow: linkStravaAction } : null } : null,
     locale,
     t,
   };
@@ -192,7 +197,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
                 </Typography>
                 <Box component="ul" sx={plansSx(1)}>
                   {found.own.map(({ plan }) => (
-                    <PlanChoice key={plan.id} plan={plan} mine locale={locale} t={t} today={today} />
+                    <PlanChoice key={plan.id} plan={plan} race={parts.races ? found.ledTo.get(plan.raceId) : undefined} mine locale={locale} t={t} today={today} />
                   ))}
                 </Box>
               </Box>
@@ -208,7 +213,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
               ) : (
                 <Box component="ul" sx={plansSx(inPlan ? 1 : 2)}>
                   {found.others.map((plan) => (
-                    <PlanChoice key={plan.id} plan={plan} locale={locale} t={t} today={today} />
+                    <PlanChoice key={plan.id} plan={plan} race={parts.races ? found.ledTo.get(plan.raceId) : undefined} locale={locale} t={t} today={today} />
                   ))}
                 </Box>
               )}
@@ -237,7 +242,7 @@ const ABOVE_NEXT = { mb: { xs: DENSITY.sectionGap, sm: 3 } } as const;
 const plansSx = (columns: 1 | 2) => ({ listStyle: "none", p: 0, m: 0, display: "grid", gap: 1.5, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: `repeat(${columns}, minmax(0, 1fr))` } }) as const;
 
 /** One plan's card: one to choose, or — `mine` — one they are in, whose workouts already stand on their week. */
-function PlanChoice({ plan, mine = false, locale, t, today }: { plan: PlanCard; mine?: boolean; locale: Locale; t: TrainingWords; today: string }) {
+function PlanChoice({ plan, race, mine = false, locale, t, today }: { plan: PlanCard; race: PlanRace | undefined; mine?: boolean; locale: Locale; t: TrainingWords; today: string }) {
   const description = locale === "en" ? plan.descriptionEn : plan.descriptionRo;
   return (
     <Card component="li" variant="outlined" sx={{ ...softCard, p: 2 }} data-testid={mine ? "training-own-plan" : "training-plan"}>
@@ -249,6 +254,7 @@ function PlanChoice({ plan, mine = false, locale, t, today }: { plan: PlanCard; 
       <Typography variant="body2" color="text.secondary">
         {planLine(plan, locale, t, today)}
       </Typography>
+      <PlanRaceLine race={race} today={today} locale={locale} t={t} />
       {mine && !plan.coachName && (
         <Typography variant="body2" sx={{ mt: 0.5 }} data-testid="training-no-coach">
           {t("noCoachNow")}

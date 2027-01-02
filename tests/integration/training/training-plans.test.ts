@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { auditLogs } from "@/db/schema/audit-logs";
 import { events } from "@/db/schema/events";
+import { memberRaces } from "@/db/schema/member-races";
 import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUserPermissions } from "@/db/schema/staff-user-permissions";
 import { type StaffUser, staffUsers } from "@/db/schema/staff-users";
@@ -9,6 +10,7 @@ import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } fro
 import { listSeenByCoach } from "@/modules/member-workouts/repository";
 import type { StaffPermission, StaffRole } from "@/modules/staff-identity/domain/roles";
 import { changeStaffRole, revokeStaffUser, setStaffPermission } from "@/modules/staff-identity/service";
+import { listPlansToRaces, racesOfPlans } from "@/modules/training/plan-race";
 import { activePlansOf, findPlan, listCoached, listGroup, listLibrary, listOwnLogs, listPlansForMember, listPlansOfCoach, listPlansOfOtherCoaches, listWorkoutsOfPlan } from "@/modules/training/repository";
 import { copyPlan, createPlan, createWorkout, deletePlan, deleteWorkout, joinPlan, leavePlan, releasePlansOf, repeatWeek, replyToLog, savePlan, saveWorkout, setOwnSeen, setPlanPublished, writeLog } from "@/modules/training/service";
 import { fillEnglish } from "@/modules/training/translate";
@@ -377,6 +379,88 @@ describe("the training plans (§1162)", () => {
     await setPlanPublished(db, coach, planId, false, NOW);
     expect(await findPlan(db, await copyPlan(db, otherCoach, planId, "2027-04-07", NOW))).toMatchObject({ startsOn: "2027-04-05", coachStaffUserId: otherCoach.id, publishedAt: null });
     await expect(copyPlan(db, member, planId, "2027-03-03", NOW)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  /** A race somebody wrote at «Curse», made up; theirs alone unless `shown`. */
+  async function race(who: Person, over: Partial<typeof memberRaces.$inferInsert> = {}): Promise<string> {
+    const [row] = await db.insert(memberRaces).values({ staffUserId: who.id, name: "Semimaratonul Exemplu", raceOn: "2027-03-07", metres: 21_100, ...over }).returning();
+    return row.id;
+  }
+  /** What a reader is told of the race a plan leads to. */
+  const ledTo = async (planId: string, who: Person) => {
+    const plan = await findPlan(db, planId);
+    return plan ? (await racesOfPlans(db, [plan], who.id, "ro")).get(plan.raceId) : undefined;
+  };
+
+  it("a plan leads to a race its coach may read, their own or one shown to the zone; nobody else's is taken, and none of it is told (§1199, BR-REQ-053-01)", async () => {
+    const own = await race(coach);
+    const planId = await createPlan(db, coach, { ...PLAN, raceId: own }, NOW);
+    expect(await findPlan(db, planId)).toMatchObject({ raceId: own });
+    const shown = await race(member, { name: "Crosul Exemplu", shown: true });
+    await savePlan(db, coach, planId, 1, { ...PLAN, raceId: shown }, NOW);
+    expect(await ledTo(planId, coach)).toMatchObject({ id: shown, name: "Crosul Exemplu", raceOn: "2027-03-07", metres: 21_100, cancelled: false });
+
+    const kept = await race(member, { name: "Cursa Tăinuită" });
+    for (const raceId of [kept, "6f1c2f0e-6a0f-4a57-9a43-3f1f0a1b2c3d", "not-an-id"]) {
+      await expect(savePlan(db, coach, planId, 2, { ...PLAN, raceId }, NOW), raceId).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["raceId"] });
+      await expect(createPlan(db, coach, { ...PLAN, raceId }, NOW), raceId).rejects.toMatchObject({ code: "VALIDATION_ERROR", fields: ["raceId"] });
+    }
+    // Shown no more, it stays at the plan that has it, told to its writer alone: a save of the other boxes is not refused for it.
+    await db.update(memberRaces).set({ shown: false }).where(eq(memberRaces.id, shown));
+    await savePlan(db, coach, planId, 2, { ...PLAN, weeks: "5", raceId: shown }, NOW);
+    expect(await findPlan(db, planId)).toMatchObject({ raceId: shown, weeks: 5 });
+    expect([await ledTo(planId, coach), await ledTo(planId, other)]).toEqual([undefined, undefined]);
+    expect(await ledTo(planId, member)).toMatchObject({ id: shown, shown: false });
+  });
+
+  it("what changes at the race is changed at the plan; a form without the box leaves it, an empty one takes it off, and a race deleted leaves the plan (§1199)", async () => {
+    const own = await race(coach);
+    const planId = await createPlan(db, coach, { ...PLAN, raceId: own }, NOW);
+    await db.update(memberRaces).set({ raceOn: "2027-03-14", metres: 10_000 }).where(eq(memberRaces.id, own));
+    expect(await ledTo(planId, coach)).toMatchObject({ raceOn: "2027-03-14", metres: 10_000 });
+    await savePlan(db, coach, planId, 1, { ...PLAN, weeks: "5" }, NOW);
+    expect(await findPlan(db, planId)).toMatchObject({ raceId: own, weeks: 5 });
+    await savePlan(db, coach, planId, 2, { ...PLAN, raceId: "" }, NOW);
+    expect(await findPlan(db, planId)).toMatchObject({ raceId: null });
+    await savePlan(db, coach, planId, 3, { ...PLAN, raceId: own }, NOW);
+    await db.delete(memberRaces).where(eq(memberRaces.id, own));
+    expect(await findPlan(db, planId)).toMatchObject({ raceId: null, titleRo: PLAN.titleRo });
+  });
+
+  it("from a race, a person is led to the plans they may find: the ones shown to every member, and the ones they lead or are in; and only of a race told to them (§1199)", async () => {
+    const own = await race(coach);
+    const planId = await createPlan(db, coach, { ...PLAN, raceId: own }, NOW);
+    const found = async (who: Person) => (await listPlansToRaces(db, who.id, "ro")).map(({ title, href, race: to }) => [title, href, to.id]);
+    const ways = { coach: [PLAN.titleRo, `/ro/zona-membri/antrenor/${planId}`, own], member: [PLAN.titleRo, `/ro/zona-membri/antrenamente/${planId}`, own] };
+    // Theirs alone, and the plan in nobody's list.
+    expect([await found(coach), await found(member)]).toEqual([[ways.coach], []]);
+    await joinPlan(db, member, planId, joining, NOW);
+    expect(await found(member)).toEqual([]);
+    await db.update(memberRaces).set({ shown: true }).where(eq(memberRaces.id, own));
+    expect([await found(member), await found(other), await found(otherCoach)]).toEqual([[ways.member], [], []]);
+    await setPlanPublished(db, coach, planId, true, NOW);
+    expect([await found(other), await found(otherCoach)]).toEqual([[ways.member], [ways.member]]);
+    await leavePlan(db, member, planId, false, NOW);
+    await setPlanPublished(db, coach, planId, false, NOW);
+    expect(await found(member)).toEqual([]);
+  });
+
+  it("a copy leads to the same race where its coach may read it and it is still ahead of the copy (§1199)", async () => {
+    const own = await race(coach);
+    const planId = await createPlan(db, coach, { ...PLAN, raceId: own }, NOW);
+    const copied = async (who: Person, startsOn: string) => (await findPlan(db, await copyPlan(db, who, planId, startsOn, NOW)))?.raceId;
+    expect([await copied(coach, "2027-02-01"), await copied(coach, "2027-03-08"), await copied(otherCoach, "2027-02-01")]).toEqual([own, null, null]);
+    await db.update(memberRaces).set({ shown: true }).where(eq(memberRaces.id, own));
+    expect(await copied(otherCoach, "2027-02-01")).toBe(own);
+  });
+
+  it("a workout put in, changed or taken out is a change of the plan, and says when (§1199)", async () => {
+    const at = (hours: number) => new Date(NOW.getTime() + hours * 3_600_000);
+    const { planId, workoutId } = await runningPlan();
+    await saveWorkout(db, coach, workoutId, 2, WORKOUT, { now: at(1) });
+    expect((await listWorkoutsOfPlan(db, planId))[0]).toMatchObject({ createdAt: NOW, updatedAt: at(1) });
+    await deleteWorkout(db, coach, workoutId, at(2));
+    expect(await findPlan(db, planId)).toMatchObject({ createdAt: NOW, updatedAt: at(2) });
   });
 
   it("a week is copied into the next one, on its free days: a second press adds nothing, what was written stays where it was, and it is the plan's own coach who does it (§1194)", async () => {

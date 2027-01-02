@@ -28,6 +28,7 @@ const cardColumns = {
   descriptionEn: trainingPlans.descriptionEn,
   startsOn: trainingPlans.startsOn,
   weeks: trainingPlans.weeks,
+  raceId: trainingPlans.raceId,
   publishedAt: trainingPlans.publishedAt,
   version: trainingPlans.version,
   createdAt: trainingPlans.createdAt,
@@ -36,19 +37,21 @@ const cardColumns = {
   members: activeMembers,
 } as const;
 
+/** Whether this person is in the plan now; joined with `training_plans`. */
+export const inPlanNow = (personId: string) => sql`exists (select 1 from ${trainingEnrolments} where ${trainingEnrolments.planId} = ${trainingPlans.id} and ${trainingEnrolments.staffUserId} = ${personId} and ${trainingEnrolments.leftAt} is null)`;
+
 /**
  * What a member's «Antrenamente» lists, the newest start first: the plans shown to every member, to choose from, and — shown or not —
  * every plan that still holds something of theirs: one they are in, and one they left with words in it (`wrote`), which they
  * alone may read and delete (§1167).
  */
 export async function listPlansForMember<T extends Record<string, unknown>>(db: Db<T>, personId: string): Promise<(PlanCard & { wrote: boolean })[]> {
-  const inIt = sql`exists (select 1 from ${trainingEnrolments} where ${trainingEnrolments.planId} = ${trainingPlans.id} and ${trainingEnrolments.staffUserId} = ${personId} and ${trainingEnrolments.leftAt} is null)`;
   const wrote = sql<boolean>`exists (select 1 from ${trainingLogs} inner join ${trainingWorkouts} on ${trainingWorkouts.id} = ${trainingLogs.workoutId} where ${trainingWorkouts.planId} = ${trainingPlans.id} and ${trainingLogs.staffUserId} = ${personId})`;
   return db
     .select({ ...cardColumns, wrote })
     .from(trainingPlans)
     .leftJoin(staffUsers, eq(staffUsers.id, trainingPlans.coachStaffUserId))
-    .where(or(isNotNull(trainingPlans.publishedAt), inIt, wrote))
+    .where(or(isNotNull(trainingPlans.publishedAt), inPlanNow(personId), wrote))
     .orderBy(desc(trainingPlans.startsOn), asc(trainingPlans.titleRo));
 }
 

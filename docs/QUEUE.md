@@ -140,6 +140,7 @@ way into the backoffice, not even to a colleague (§684).
 
 | Baseline | What |
 | --- | --- |
+| `BR-V6.52` | each workout, race and plan says when it last changed, what goes to the watch says when it left, a workout's words go under its run on Strava by a press; a training plan leads to a race of «Curse» (§1199) |
 | `BR-V6.51` | a training calendar's signs explained above its days; Strava's road runs apart from its trail runs (§1198) |
 | `BR-V6.50` | a change of screens alone is published before its browser tests, and every release is two minutes shorter (§1197) |
 | `BR-V6.49` | a member's own picture beside their name, and their latest workouts on their page by their own tick (§1196) |
