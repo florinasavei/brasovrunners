@@ -27,6 +27,7 @@ import {
   describesRaffle,
   describesStravaLink,
   describesStravaSports,
+  describesStravaWriting,
   describesGarminLink,
   describesRunnerProfile,
   describesWantedRaces,
@@ -429,6 +430,12 @@ export async function noticeDescribesStravaLink<T extends Record<string, unknown
 export async function noticeDescribesStravaSports<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesStravaSports(notice.body));
+}
+
+/** The same for what a member puts under a run of theirs there (§NNN, `describesStravaWriting`): the permission asked of Strava, the press and its action. */
+export async function noticeDescribesStravaWriting<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesStravaWriting(notice.body));
 }
 
 /** The same for a member's own watch (§1175, `describesGarminLink`): the card that offers the link, the press and the maker's answer. */

@@ -1,10 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
-import GroupIcon from "@mui/icons-material/Group";
 import LinkIcon from "@mui/icons-material/Link";
-import LockIcon from "@mui/icons-material/Lock";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
-import PublicIcon from "@mui/icons-material/Public";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
@@ -21,7 +18,7 @@ import { SeeActivity } from "@/modules/watch/ui/WatchRunOnDay";
 import CheckboxField from "@/shared/ui/CheckboxField";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import type { StravaRuns } from "../service";
-import { asWorkout, SPORT_GLYPH, sportWord } from "./sports";
+import { asWorkout, SEEN_GLYPH, SPORT_GLYPH, sportWord } from "./sports";
 import ViewOnStrava from "./ViewOnStrava";
 
 /** How many of each sport stand on the card; a workout finds its own among all (`StravaOnDay`, §1178). */
@@ -62,9 +59,10 @@ export default async function MyStrava({ reading, watch, calendar, mayLink, loca
 
 /**
  * The same account on «Setări» (§1191): linked there and unlinked there. What Strava's policy asks is said before the button — what is read,
- * how, how it ends. Strava itself is asked nothing: whether the account is linked is the site's own word.
+ * how, what is written there while the notice describes it (`mayWrite`, §NNN), how it ends. Strava itself is asked nothing: whether the account is
+ * linked is the site's own word.
  */
-export function StravaAccount({ linked, mayLink, link, unlink, locale, t }: { linked: boolean; mayLink: boolean; link: Press; unlink: Press } & Words) {
+export function StravaAccount({ linked, mayLink, mayWrite, link, unlink, locale, t }: { linked: boolean; mayLink: boolean; mayWrite: boolean; link: Press; unlink: Press } & Words) {
   if (!linked && !mayLink) return null;
   return (
     <LinkCard of="strava" linked={linked} t={t}>
@@ -78,7 +76,7 @@ export function StravaAccount({ linked, mayLink, link, unlink, locale, t }: { li
           <UnlinkFold of="strava" unlink={unlink} locale={locale} t={t} />
         </>
       ) : (
-        <Offer link={link} locale={locale} t={t} />
+        <Offer mayWrite={mayWrite} link={link} locale={locale} t={t} />
       )}
     </LinkCard>
   );
@@ -95,13 +93,13 @@ export function StravaWaiting({ t }: { t: TrainingWords }) {
   );
 }
 
-function Offer({ link, locale, t }: { link: Press } & Words) {
+function Offer({ mayWrite, link, locale, t }: { mayWrite: boolean; link: Press } & Words) {
   return (
     <>
       <Typography variant="body2" sx={{ mb: 1 }}>
         {t("strava.offer")}
       </Typography>
-      <LinkFacts facts={[t("strava.reads"), t("strava.how"), t("strava.ends")]} />
+      <LinkFacts facts={[t("strava.reads"), t("strava.how"), ...(mayWrite ? [t("strava.writes")] : []), t("strava.ends")]} />
       <Box component="form" action={link}>
         <input type="hidden" name="uiLocale" value={locale} />
         <SubmitButton label={t("strava.link")} pendingLabel={t("strava.linking")} variant="outlined" size="medium">
@@ -182,9 +180,6 @@ function Sports({ shown, t }: { shown: readonly { sport: Sport; latest: readonly
 }
 
 const UNTICKED_SX = Object.fromEntries(SPORTS.map((sport: Sport) => [`&:has([name='sport'][value='${sport}']:not(:checked)) [data-sport='${sport}']`, { display: "none" }]));
-
-/** Who sees one on Strava (§1189; the owner: «și aici trebuie să văd dacă sunt private sau nu»); the word is always there, the glyph beside it. */
-const SEEN_GLYPH = { everyone: PublicIcon, followers_only: GroupIcon, only_me: LockIcon } as const;
 
 function ActivityRow({ done, there, calendar, locale, t }: { done: StravaActivity; there: WatchRunRow | undefined; calendar: IntoCalendar | null } & Words) {
   const facts = [ranWords({ ...done, paced: isRun(done) }, locale), done.device].filter(Boolean).join(" · ");

@@ -2,21 +2,23 @@ import { z } from "zod";
 
 /**
  * Strava's API, for one athlete's own activities (§1172, §1195). Read from Strava's own pages (developers.strava.com and strava.com/legal,
- * 2026-12-30), not from memory:
+ * 2026-12-30 and 2027-01-02), not from memory:
  *
  * - The person agrees on `/oauth/authorize` and comes back with a `code`, changed once on `/oauth/token` for an access key that
  *   lives six hours and a refresh key. A new refresh key kills the old one at once.
  * - They may untick what we asked for, so the scope that came back is read (`allowsRuns`).
  * - `activity:read` is what they let their followers see, never one they keep to themselves.
+ * - `activity:write` changes what they let us see (§NNN): a description here, at its person's press, and nothing else.
  * - `/oauth/revoke`, with the application's own pair as Basic, ends the link; it answers 200 for a key it does not know too.
  *
  * Its agreement lets an activity be shown to that athlete and kept nowhere. So nothing here is stored or cached, and of all that Strava
- * sends of one only what the page says is read: never the route, the map or the pulse.
+ * sends of one only what the page says is read: never the route, the map or the pulse — and its description only on the way to adding to it.
  */
 const SITE = "https://www.strava.com";
 /** From 2027-01-04 Strava has another host for the same calls: `api-v3` in place of `www`, with no path before them. */
 const API = `${SITE}/api/v3`;
-const SCOPE = "activity:read";
+const READS = "activity:read";
+const WRITES = "activity:write";
 const TIMEOUT_MS = 6_000;
 /** Enough of a rider's week to find their runs in. */
 const ACTIVITIES_ASKED = 60;
@@ -44,9 +46,9 @@ export const STRAVA_APPS_URL = `${SITE}/settings/apps`;
 
 /** `expiresAt` in seconds, as Strava writes it. */
 export type StravaKeys = { access: string; refresh: string; expiresAt: number };
-/** Who sees one there, in Strava's own words; `SCOPE` brings none of the last. */
+/** Who sees one there, in Strava's own words; `READS` brings none of the last. */
 export const SEEN_BY = ["everyone", "followers_only", "only_me"] as const;
-export type StravaActivity = { sport: Sport; name: string; day: string; metres: number | null; seconds: number | null; device: string | null; url: string; /** Null when Strava does not say. */ seenBy: (typeof SEEN_BY)[number] | null };
+export type StravaActivity = { id: string; sport: Sport; name: string; day: string; metres: number | null; seconds: number | null; device: string | null; url: string; /** Null when Strava does not say. */ seenBy: (typeof SEEN_BY)[number] | null };
 
 /** `ended`: the key is dead — the person took their word back. `busy`: Strava's limit. `refused`: our own pair or the code. */
 export class StravaError extends Error {
@@ -76,9 +78,11 @@ const activity = z.object({
   visibility: z.enum(SEEN_BY).nullish().catch(null),
 });
 
-export function allowsRuns(scope: string | null): boolean {
-  return (scope ?? "").split(/[ ,]+/).includes(SCOPE);
-}
+const allows = (scope: string | null, one: string): boolean => (scope ?? "").split(/[ ,]+/).includes(one);
+export const allowsRuns = (scope: string | null): boolean => allows(scope, READS);
+export const allowsWriting = (scope: string | null): boolean => allows(scope, WRITES);
+
+const described = z.object({ description: z.string().nullish() });
 
 /** Tests hand a fake `fetchImpl`; the site uses the platform's own. */
 export function createStravaClient({ clientId, clientSecret, fetchImpl = fetch }: { clientId: string; clientSecret: string; fetchImpl?: typeof fetch }) {
@@ -112,10 +116,18 @@ export function createStravaClient({ clientId, clientSecret, fetchImpl = fetch }
     return { access: access_token, refresh: refresh_token, expiresAt: expires_at };
   }
 
+  /** One of the athlete's own activities, asked for or changed with their key. */
+  async function withKey(access: string, path: string, init: RequestInit = {}): Promise<Response> {
+    const answer = await ask(`${API}${path}`, { ...init, headers: { ...init.headers, authorization: `Bearer ${access}` } });
+    if (answer.status === 401) throw new StravaError("ended", "Strava does not know the access key (401)");
+    if (!answer.ok) throw new StravaError("unavailable", `Strava answered ${answer.status}`);
+    return answer;
+  }
+
   return {
-    /** Strava's own page, where the person signs in and agrees; `state` comes back with them, unread. */
-    authorizeUrl({ state, callback }: { state: string; callback: string }): string {
-      return `${SITE}/oauth/authorize?${new URLSearchParams({ client_id: clientId, redirect_uri: callback, response_type: "code", approval_prompt: "auto", scope: SCOPE, state })}`;
+    /** Strava's own page, where the person signs in and agrees; `state` comes back with them, unread. `writing` asks for the second permission too. */
+    authorizeUrl({ state, callback, writing = false }: { state: string; callback: string; writing?: boolean }): string {
+      return `${SITE}/oauth/authorize?${new URLSearchParams({ client_id: clientId, redirect_uri: callback, response_type: "code", approval_prompt: "auto", scope: writing ? `${READS},${WRITES}` : READS, state })}`;
     },
     exchange: (code: string) => keysFor({ grant_type: "authorization_code", code }),
     renew: (refresh: string) => keysFor({ grant_type: "refresh_token", refresh_token: refresh }),
@@ -129,24 +141,27 @@ export function createStravaClient({ clientId, clientSecret, fetchImpl = fetch }
     },
     /** The athlete's latest activities, of any sport, the newest first. */
     async activities(access: string): Promise<StravaActivity[]> {
-      const answer = await ask(`${API}/athlete/activities?per_page=${ACTIVITIES_ASKED}`, { headers: { authorization: `Bearer ${access}` } });
-      if (answer.status === 401) throw new StravaError("ended", "Strava does not know the access key (401)");
-      if (!answer.ok) throw new StravaError("unavailable", `Strava answered ${answer.status}`);
-      return (await read(answer, z.array(z.unknown())))
+      return (await read(await withKey(access, `/athlete/activities?per_page=${ACTIVITIES_ASKED}`), z.array(z.unknown())))
         .flatMap((one) => {
           const parsed = activity.safeParse(one);
-          return parsed.success ? [parsed.data] : [];
+          return parsed.success ? [{ ...parsed.data, id: parsed.data.id_str ?? String(parsed.data.id) }] : [];
         })
         .map((done) => ({
+          id: done.id,
           sport: sportOf(done.sport_type),
           name: done.name,
           day: done.start_date_local.slice(0, 10),
           metres: done.distance > 0 ? Math.round(done.distance) : null,
           seconds: done.moving_time > 0 ? Math.round(done.moving_time) : null,
           device: done.device_name?.trim() || null,
-          url: `${SITE}/activities/${done.id_str ?? done.id}`,
+          url: `${SITE}/activities/${done.id}`,
           seenBy: done.visibility ?? null,
         }));
+    },
+    /** What its person wrote under one of theirs (§NNN); "" for nothing. */
+    description: async (access: string, id: string): Promise<string> => (await read(await withKey(access, `/activities/${id}`), described)).description ?? "",
+    async describe(access: string, id: string, description: string): Promise<void> {
+      await withKey(access, `/activities/${id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ description }) });
     },
   };
 }

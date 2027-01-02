@@ -68,10 +68,11 @@ const RECORDED: Record<string, { ro: string; en: string; both: string }> = {
   // the workouts a member puts in alone, once they tick it ({{ownWorkoutsSeen}}).
   // And on purpose (§1196): in section 5's paragraph on a member's own page, the workouts they did, once they tick that ({{profileWorkouts}}), and
   // a picture of their own beside their name ({{memberPicture}}).
+  // And on purpose (§NNN): in section 5, what a member puts under a run of theirs on Strava by their own press ({{stravaWriting}}).
   PRIVACY_NOTICE: {
-    ro: "4b42820c8811a5cc32e5f3a83acbe23f368562754cbc3cae2597a8fef05ec0ce",
-    en: "89db35b90c0ee4c2db6d82601c03ad0aaee6bfe5cef36c9c08f1668cd2a3f221",
-    both: "3cfb4f4f116c45c0a39a765095d7e61f492a1bbe8d9dcc6419a136149854fb00",
+    ro: "d4a7a01c6a8a9e7bd424d627a1f3a3a0bb1e64b2904cfffcf681e18c1e60a96a",
+    en: "7705b84f0e9475c838357b6ccb2bec0c510c1ba2cc3279fed20f2b97e15339d0",
+    both: "070a2c4d3d62326895fb0bc94a330b0b0dde6b9be41e4cce8424c6d8f2dc1dcf",
   },
   // Edited on purpose (§1060): section 1 names the president who represents the association; section 7 keeps the
   // logo out of the copyright sentence and adds the club's name, «BVR» and signs as the association's.

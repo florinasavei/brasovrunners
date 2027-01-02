@@ -11,7 +11,7 @@ import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { dayKey, monthGrid } from "@/modules/events/domain/calendar";
-import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescribesOwnWorkoutsSeen, noticeDescribesRunnerProfile, noticeDescribesStravaLink, noticeDescribesStravaSports } from "@/modules/legal-documents/repository";
+import { noticeDescribesGarminLink, noticeDescribesMemberWorkouts, noticeDescribesOwnWorkoutsSeen, noticeDescribesRunnerProfile, noticeDescribesStravaLink, noticeDescribesStravaSports, noticeDescribesStravaWriting } from "@/modules/legal-documents/repository";
 import { listOwnRaces } from "@/modules/member-races/repository";
 import { recordSince, trainingRecord, withWatch } from "@/modules/member-workouts/domain/record";
 import { listOwnWorkouts, listRuns } from "@/modules/member-workouts/repository";
@@ -46,6 +46,7 @@ import { TAP_TARGET } from "@/shared/ui/tap-target";
 import { DENSITY } from "@/theme/density";
 import { softCard } from "@/theme/surfaces";
 import ZoneFrame, { frameParts, openZone } from "../zone";
+import { linkStravaAction, writeOnStravaAction } from "./strava-actions";
 import { chooseForWatchAction, removeWatchRunAction, sendToWatchAction } from "./watch-actions";
 
 type Props = { params: Promise<{ locale: string }>; searchParams?: Promise<Partial<Record<"training" | "day" | "week" | "view" | "edit", string | string[]>>> };
@@ -58,7 +59,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, {
   try {
     const db = getDb();
     const strava = stravaClient() !== null;
-    const [plans, mine, races, ownWorkouts, runs, measured, watch, mayLinkWatch, mayAdd, mayShowOwn, linkDescribed, mayLink, everySport, linked] = await Promise.all([
+    const [plans, mine, races, ownWorkouts, runs, measured, watch, mayLinkWatch, mayAdd, mayShowOwn, linkDescribed, mayLink, everySport, mayWrite, linked] = await Promise.all([
       listPlansForMember(db, personId),
       activePlansOf(db, personId),
       listOwnRaces(db, personId, locale),
@@ -72,6 +73,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, {
       noticeDescribesRunnerProfile(db, now),
       strava && noticeDescribesStravaLink(db, now),
       strava && noticeDescribesStravaSports(db, now),
+      strava && noticeDescribesStravaWriting(db, now),
       strava && hasStravaLink(db, personId),
     ]);
     const ledTo = racesOfPlans(db, plans, personId, locale);
@@ -86,7 +88,7 @@ async function trainingOrAway(personId: string, locale: Locale, today: string, {
     const coached = own.filter(({ plan }) => coachOf(plan) !== null);
     const ownSeen: OwnSeen = !mayShowOwn || coached.length === 0 ? null : coached.some(({ plan }) => mine.get(plan.id)?.ownSeen) ? "coach" : "you";
     const counted = measured.filter(({ day }) => day >= since).map(({ day, metres }) => ({ day, metres: metres ?? 0 }));
-    return { own, ledTo: await ledTo, ownWorkouts, ownSeen, record: trainingRecord(withWatch(runs, counted), today), byWatch: counted.length > 0, measured, watch, mayLinkWatch, mayAdd, linkDescribed, mayLink, everySport, linked, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
+    return { own, ledTo: await ledTo, ownWorkouts, ownSeen, record: trainingRecord(withWatch(runs, counted), today), byWatch: counted.length > 0, measured, watch, mayLinkWatch, mayAdd, linkDescribed, mayLink, everySport, mayWrite, linked, races: races.filter((race) => !race.cancelled), others: plans.filter((plan) => !mine.has(plan.id) && (plan.wrote || planPhase(plan.startsOn, plan.weeks, today) !== "ended")) };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -141,7 +143,7 @@ export default async function TrainingPage({ params, searchParams }: Props) {
     linkDescribed: found.linkDescribed,
     sending: found.watch.state === "linked" && found.watch.grants.workouts ? { there: found.watch.sentAt, onTheWay: new Set(found.watch.onTheWay), off: new Set(found.watch.off), leaving: new Set(found.watch.leaving), send: sendToWatchAction, choose: chooseForWatchAction } : null,
     runsCome: found.watch.state === "linked" && found.watch.grants.runs,
-    strava: reading && found.linked ? { reading, planned: plannedAmong(around) } : null,
+    strava: reading && found.linked ? { reading, planned: plannedAmong(around), writing: found.mayWrite ? { write: writeOnStravaAction, allow: linkStravaAction } : null } : null,
     locale,
     t,
   };

@@ -2,16 +2,17 @@ import { and, asc, eq, isNull, lt, or } from "drizzle-orm";
 import { type MemberConnection, memberConnections } from "@/db/schema/member-connections";
 import type { StaffUser } from "@/db/schema/staff-users";
 import type { Database } from "@/db/types";
-import { isRun, type StravaActivity, type StravaClient, StravaError, type StravaKeys } from "@/infrastructure/strava/strava-client";
+import { isRun, type StravaActivity, type StravaClient, StravaError } from "@/infrastructure/strava/strava-client";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
 import { DomainError } from "@/shared/errors/domain-error";
-import { openKeys, sealKeys } from "./keys";
+import { withWords } from "./described";
+import { type LinkKeys, openKeys, sealKeys } from "./keys";
 
 /**
  * A member's Strava account beside their training (§1172): linked by them, read when they open the page, ended by them. Only the
  * keys are kept; an activity goes from Strava to its owner's page and nowhere else — Strava's agreement forbids storing it, adding it
- * up or showing it to anybody else, so «Evidența mea» never counts one.
+ * up or showing it to anybody else, so «Evidența mea» never counts one. What goes the other way goes by its owner's press alone (§NNN).
  */
 type Db<T extends Record<string, unknown>> = Database<T>;
 type Link = Pick<MemberConnection, "id" | "sealedKeys">;
@@ -20,7 +21,7 @@ type Link = Pick<MemberConnection, "id" | "sealedKeys">;
  * `ended`: they took their word back at Strava, and the link here is gone with it. `away`: Strava did not answer. `all`: their runs and, while
  * the privacy notice in force describes them, every other sport (§1195), as Strava orders them.
  */
-export type StravaRuns = { state: "none" } | { state: "runs"; runs: StravaActivity[]; all: StravaActivity[]; /** When they were read (§NNN). */ readAt: Date } | { state: "ended" } | { state: "away" };
+export type StravaRuns = { state: "none" } | { state: "runs"; runs: StravaActivity[]; all: StravaActivity[]; /** When they were read (§NNN). */ readAt: Date; /** Whether their person let the site write there. */ writes: boolean } | { state: "ended" } | { state: "away" };
 
 /** Longer than one answer of Strava's may take (`strava-client.ts`). */
 const RENEWING_MS = 20_000;
@@ -35,10 +36,10 @@ export async function hasStravaLink<T extends Record<string, unknown>>(db: Db<T>
 }
 
 /** Their word given at Strava, changed for keys. Only while the privacy notice in force describes the link (BR-REQ-053-01). */
-export async function linkStrava<T extends Record<string, unknown>>(db: Db<T>, strava: StravaClient, actor: Pick<StaffUser, "id"> & StaffActor, code: string, { noticeDescribes, now }: { noticeDescribes: boolean; now: Date }): Promise<void> {
+export async function linkStrava<T extends Record<string, unknown>>(db: Db<T>, strava: StravaClient, actor: Pick<StaffUser, "id"> & StaffActor, code: string, { noticeDescribes, writes = false, now }: { noticeDescribes: boolean; /** They let the site write there too (§NNN). */ writes?: boolean; now: Date }): Promise<void> {
   if (!canOpenMembersZone(actor)) throw new DomainError("FORBIDDEN", "only the members' zone links accounts");
   if (!noticeDescribes) throw new DomainError("FORBIDDEN", "the privacy notice in force does not describe the link with Strava");
-  const fresh = { sealedKeys: sealKeys(await strava.exchange(code)), renewingUntil: null, connectedAt: now, checkedAt: now };
+  const fresh = { sealedKeys: sealKeys({ ...(await strava.exchange(code)), writes }), renewingUntil: null, connectedAt: now, checkedAt: now };
   await db
     .insert(memberConnections)
     .values({ ...fresh, staffUserId: actor.id, provider: "strava" })
@@ -64,7 +65,7 @@ export async function unlinkStrava<T extends Record<string, unknown>>(db: Db<T>,
  * New keys for old ones, asked by one request at a time: a refresh key dies when it is used, so a second request with the same one
  * would read its own refusal as the person's. No transaction is held while Strava answers. Null: the link is over, and deleted.
  */
-async function renewKeys<T extends Record<string, unknown>>(db: Db<T>, strava: StravaClient, link: Link, now: Date): Promise<StravaKeys | null> {
+async function renewKeys<T extends Record<string, unknown>>(db: Db<T>, strava: StravaClient, link: Link, now: Date): Promise<LinkKeys | null> {
   const mine = eq(memberConnections.id, link.id);
   const [claimed] = await db
     .update(memberConnections)
@@ -73,9 +74,9 @@ async function renewKeys<T extends Record<string, unknown>>(db: Db<T>, strava: S
     .returning({ id: memberConnections.id });
   if (!claimed) throw new StravaError("busy", "another request is renewing these keys");
   const old = openKeys(link.sealedKeys);
-  let keys: StravaKeys | null = null;
+  let keys: LinkKeys | null = null;
   try {
-    keys = old && (await strava.renew(old.refresh));
+    keys = old && { ...(await strava.renew(old.refresh)), writes: old.writes };
   } catch (error) {
     if (!(error instanceof StravaError && error.kind === "ended")) {
       await db.update(memberConnections).set({ renewingUntil: null }).where(mine);
@@ -90,32 +91,62 @@ async function renewKeys<T extends Record<string, unknown>>(db: Db<T>, strava: S
   return keys;
 }
 
+/** What Strava answers to somebody's own key, a new one where theirs is spent. Null: the link is over, and deleted. */
+async function withKeys<T extends Record<string, unknown>, Out>(db: Db<T>, strava: StravaClient, link: Link, now: Date, ask: (keys: LinkKeys) => Promise<Out>): Promise<Out | null> {
+  const kept = openKeys(link.sealedKeys);
+  if (kept && kept.expiresAt * 1000 > now.getTime() + SOON_MS) {
+    try {
+      return await ask(kept);
+    } catch (error) {
+      // A key refused before its hour: the person ended the link at Strava, and asking for new keys says so for certain.
+      if (!(error instanceof StravaError && error.kind === "ended")) throw error;
+    }
+  }
+  const keys = await renewKeys(db, strava, link, now);
+  return keys && ask(keys);
+}
+
+const linkOf = async <T extends Record<string, unknown>>(db: Db<T>, personId: string): Promise<Link | undefined> => (await db.select({ id: memberConnections.id, sealedKeys: memberConnections.sealedKeys }).from(memberConnections).where(theirs(personId)))[0];
+
+const told = (error: unknown) => console.error("[strava]", error instanceof StravaError ? `${error.kind}: ${error.message}` : "the database did not answer");
+
 /** The person's latest activities, asked of Strava now and kept nowhere. Whichever of the two is silent, the card says so and the page stands. */
 export async function readStravaRuns<T extends Record<string, unknown>>(db: Db<T>, strava: StravaClient | null, personId: string, now: Date, { everySport = false }: { everySport?: boolean } = {}): Promise<StravaRuns> {
-  const read = async (client: StravaClient, access: string): Promise<StravaRuns> => {
-    const all = await client.activities(access);
-    const runs = all.filter(isRun);
-    return { state: "runs", runs, all: everySport ? all : runs, readAt: now };
-  };
   try {
-    const [link] = await db.select({ id: memberConnections.id, sealedKeys: memberConnections.sealedKeys }).from(memberConnections).where(theirs(personId));
+    const link = await linkOf(db, personId);
     if (!link) return { state: "none" };
     if (!strava) return { state: "away" };
-    const kept = openKeys(link.sealedKeys);
-    if (kept && kept.expiresAt * 1000 > now.getTime() + SOON_MS) {
-      try {
-        return await read(strava, kept.access);
-      } catch (error) {
-        // A key refused before its hour: the person ended the link at Strava, and asking for new keys says so for certain.
-        if (!(error instanceof StravaError && error.kind === "ended")) throw error;
-      }
-    }
-    const keys = await renewKeys(db, strava, link, now);
-    return keys ? await read(strava, keys.access) : { state: "ended" };
+    const read = await withKeys(db, strava, link, now, async ({ access, writes }): Promise<StravaRuns> => {
+      const all = await strava.activities(access);
+      const runs = all.filter(isRun);
+      return { state: "runs", runs, all: everySport ? all : runs, readAt: now, writes };
+    });
+    return read ?? { state: "ended" };
   } catch (error) {
     if (!(error instanceof StravaError) && !isDatabaseAwayError(error)) throw error;
-    console.error("[strava]", error instanceof StravaError ? `${error.kind}: ${error.message}` : "the database did not answer");
+    told(error);
     return { state: "away" };
+  }
+}
+
+/**
+ * The words they were shown, into the description of a run of theirs on Strava (§NNN): only at their press, and only for whoever let the site write
+ * there. What they wrote there stays, so it is read first, and kept nowhere. Their key opens their own activities and no others. False when
+ * Strava did not take them; pressed again, they stand there once.
+ */
+export async function writeOnStrava<T extends Record<string, unknown>>(db: Db<T>, strava: StravaClient, personId: string, { activity, words }: { activity: string; words: string }, now: Date): Promise<boolean> {
+  const link = await linkOf(db, personId);
+  if (!link || !openKeys(link.sealedKeys)?.writes) throw new DomainError("FORBIDDEN", "this account does not let the site write on Strava");
+  try {
+    const written = await withKeys(db, strava, link, now, async ({ access }) => {
+      await strava.describe(access, activity, withWords(await strava.description(access, activity), words));
+      return true;
+    });
+    return written === true;
+  } catch (error) {
+    if (!(error instanceof StravaError)) throw error;
+    told(error);
+    return false;
   }
 }
 

@@ -3132,7 +3132,8 @@ right back.
 
 «Antrenamente» in the members' zone can show each member their own latest runs from Strava (`DECISIONS.md` §1172): asked when they open the page, shown
 to them alone, kept nowhere. It appears once both are there: the club's application at Strava, below, and a privacy notice in force that names
-`{{stravaLink}}`, approved in `/admin/legal` — the club's to approve, never an AI agent's.
+`{{stravaLink}}`, approved in `/admin/legal` — the club's to approve, never an AI agent's. «Scrie și pe Strava» on a workout done (§NNN) appears once the
+notice names `{{stravaWriting}}` too; whoever linked their account before is then asked by Strava, once, to let the site write there.
 
 1. **Make the application** at [strava.com/settings/api](https://www.strava.com/settings/api), signed in with an account that has Strava's paid
    subscription; Strava asks for one ([getting started](https://developers.strava.com/docs/getting-started/)). Its
@@ -3152,8 +3153,8 @@ to them alone, kept nowhere. It appears once both are there: the club's applicat
 3. **Tell the site**: «Client ID» and «Client Secret» go into the site's settings on App Service as `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET`, QA
    first; saving them restarts the site. The secret is a password: never in this repository, a message or a picture. With one of the two missing or
    mistyped the site works as before, with no Strava in it.
-4. **Look**, as a member: «Antrenamente» → «Alergările tale din Strava» → «Leagă contul de Strava» → Strava's page → back, with the latest runs; then
-   «Dezleagă contul». One person has one link at Strava, so whoever links on QA and on the live site keeps only the later one.
+4. **Look**, as a member: «Setări» → «Activitățile tale din Strava» → «Leagă contul de Strava» → Strava's page → back; the latest runs are on
+   «Antrenamente»; then «Dezleagă contul», on «Setări». One person has one link at Strava, so whoever links on QA and on the live site keeps only the later one.
 
 **What the agreement asks of the club**, beyond what the site already does:
 

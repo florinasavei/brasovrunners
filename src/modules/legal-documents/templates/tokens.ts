@@ -31,6 +31,7 @@ import {
   OWN_WORKOUTS_SEEN_MERGE_FIELD,
   STRAVA_LINK_MERGE_FIELD,
   STRAVA_SPORTS_MERGE_FIELD,
+  STRAVA_WRITING_MERGE_FIELD,
   GARMIN_LINK_MERGE_FIELD,
   RUNNER_PROFILE_MERGE_FIELD,
   WANTED_RACES_MERGE_FIELD,
@@ -73,7 +74,7 @@ import { feedbackFormsClause, feedbackFormsNamedClause, feedbackSafetyGmailClaus
 import { membersShopClause } from "@/modules/content/shop/notice-words";
 import { memberRacesClause } from "@/modules/member-races/notice-words";
 import { memberWorkoutsClause, ownWorkoutsSeenClause } from "@/modules/member-workouts/notice-words";
-import { stravaLinkClause, stravaSportsClause } from "@/modules/strava/notice-words";
+import { stravaLinkClause, stravaSportsClause, stravaWritingClause } from "@/modules/strava/notice-words";
 import { garminLinkClause } from "@/modules/watch/notice-words";
 import { memberPictureClause, profileWorkoutsClause, runnerProfileClause, wantedRacesClause } from "@/modules/runner-profile/notice-words";
 import { membershipRequestsClause } from "@/modules/membership/notice-words";
@@ -404,6 +405,12 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     token: `{{${STRAVA_SPORTS_MERGE_FIELD}}}`,
     messageKey: STRAVA_SPORTS_MERGE_FIELD,
     example: inBoth((locale) => stravaSportsClause(locale)),
+  },
+  // …and for what goes under a run there (§NNN): the press's own words, and the switch for it.
+  {
+    token: `{{${STRAVA_WRITING_MERGE_FIELD}}}`,
+    messageKey: STRAVA_WRITING_MERGE_FIELD,
+    example: inBoth((locale) => stravaWritingClause(locale)),
   },
   // The same for a member's own watch (§1175): the card's heading, and the switch for linking one.
   {

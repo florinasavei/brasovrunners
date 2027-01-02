@@ -13,6 +13,11 @@ export function stravaSportsClause(locale: string): string {
   return locale === "en" ? `“${en.Training.strava.show}”` : `„${ro.Training.strava.show}”`;
 }
 
-export function stravaLinkMergeValues(locale: string): { stravaLink: string; stravaSports: string } {
-  return { stravaLink: stravaLinkClause(locale), stravaSports: stravaSportsClause(locale) };
+/** …and its `{{stravaWriting}}` (§NNN): the press on a workout done. */
+export function stravaWritingClause(locale: string): string {
+  return locale === "en" ? `“${en.Training.strava.write.title}”` : `„${ro.Training.strava.write.title}”`;
+}
+
+export function stravaLinkMergeValues(locale: string): { stravaLink: string; stravaSports: string; stravaWriting: string } {
+  return { stravaLink: stravaLinkClause(locale), stravaSports: stravaSportsClause(locale), stravaWriting: stravaWritingClause(locale) };
 }
