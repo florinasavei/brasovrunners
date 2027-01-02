@@ -9,7 +9,6 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import type { ReactNode } from "react";
 import { formatCalendarDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import { isRun, SPORTS, type Sport, STRAVA_APPS_URL, type StravaActivity } from "@/infrastructure/strava/strava-client";
@@ -20,13 +19,12 @@ import { ranWords, type TrainingWords } from "@/modules/training/workout-words";
 import type { WatchRunRow } from "@/modules/watch/repository";
 import { SeeActivity } from "@/modules/watch/ui/WatchRunOnDay";
 import CheckboxField from "@/shared/ui/CheckboxField";
-import { FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import type { StravaRuns } from "../service";
 import { asWorkout, SPORT_GLYPH, sportWord } from "./sports";
 import ViewOnStrava from "./ViewOnStrava";
 
-/** How many of what Strava gives stand on the card: runs, road or trail, and of each other sport as many; a workout finds its own among all (`StravaOnDay`, §1178). */
+/** How many of each sport stand on the card; a workout finds its own among all (`StravaOnDay`, §1178). */
 const SHOWN = 5;
 
 /** The calendar a thing that is not a run can be put in: what it has already, as «day kind», and how the page is looked at. */
@@ -36,7 +34,8 @@ export type IntoCalendar = { has: ReadonlySet<string>; today: string; view: Trai
  * «Activitățile tale din Strava» (§1172) on «Antrenamente»: the latest ones, as Strava gives them now, and the way to where the account is
  * linked. Each leads back to Strava by its own words, and a run to the maker of the `watch` that sent the same one (§1189). Whoever does
  * other sports has a tick box for each (§1195; the owner: «să ai filtru pe alergare și trail running by default, dar vreau să îmi văd și alte
- * activități»), and `calendar` takes one of them in.
+ * activități»), and `calendar` takes one of them in. Each stands under its own name with its own latest, the road's runs apart from the
+ * trail's (§NNN; the owner: «vreau să fie separate, nu combinate»).
  */
 export default async function MyStrava({ reading, watch, calendar, mayLink, locale, t }: { reading: Promise<StravaRuns>; watch: readonly WatchRunRow[]; calendar: IntoCalendar | null; mayLink: boolean } & Words) {
   const found = await reading;
@@ -122,7 +121,8 @@ function Linked({ found, watch, calendar, locale, t }: { found: Extract<StravaRu
       </Typography>
     );
   }
-  const shown = [...Map.groupBy(found.all, (one) => (isRun(one) ? "run" : one.sport)).values()].flatMap((some) => some.slice(0, SHOWN));
+  const done = Map.groupBy(found.all, ({ sport }) => sport);
+  const shown = SPORTS.flatMap((sport) => ({ sport, latest: done.get(sport)?.slice(0, SHOWN) ?? [] })).filter(({ latest }) => latest.length > 0);
   if (shown.length === 0) {
     return (
       <Typography variant="body2" color="text.secondary">
@@ -134,16 +134,27 @@ function Linked({ found, watch, calendar, locale, t }: { found: Extract<StravaRu
     found.runs.map(({ url, day, metres }) => ({ id: url, day, metres })),
     watch,
   );
-  const rows = (
-    <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0 }}>
-      {found.all.filter((one) => shown.includes(one)).map((one) => (
-        <ActivityRow key={one.url} done={one} there={watch.find(({ id }) => id === same.get(one.url))} calendar={calendar} locale={locale} t={t} />
-      ))}
-    </Box>
-  );
   return (
     <>
-      {shown.every(isRun) ? rows : <BySport shown={shown} rows={rows} locale={locale} t={t} />}
+      <Box sx={UNTICKED_SX}>
+        {shown.length > 1 && <Sports shown={shown} t={t} />}
+        {shown.map(({ sport, latest }) => {
+          const Glyph = SPORT_GLYPH[sport];
+          return (
+            <Box key={sport} component="section" aria-labelledby={`strava-${sport}`} sx={{ "& + &": { mt: 2 } }} data-sport={sport} data-testid="strava-sport">
+              <Typography id={`strava-${sport}`} component="h3" sx={{ display: "flex", alignItems: "center", gap: 0.75, fontWeight: 700 }}>
+                <Glyph aria-hidden="true" sx={{ fontSize: 20, color: "primary.main" }} />
+                {sportWord(sport, t)}
+              </Typography>
+              <Box component="ul" role="list" sx={{ listStyle: "none", p: 0, m: 0 }}>
+                {latest.map((one) => (
+                  <ActivityRow key={one.url} done={one} there={watch.find(({ id }) => id === same.get(one.url))} calendar={calendar} locale={locale} t={t} />
+                ))}
+              </Box>
+            </Box>
+          );
+        })}
+      </Box>
       <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
         {t("strava.hidden")}
       </Typography>
@@ -152,26 +163,20 @@ function Linked({ found, watch, calendar, locale, t }: { found: Extract<StravaRu
 }
 
 /** A real tick box for each sport there is, the runs' own ticked at first. The page's style hides what is not ticked: no script, and nothing asked of Strava again. */
-function BySport({ shown, rows, locale, t }: { shown: readonly StravaActivity[]; rows: ReactNode } & Words) {
+function Sports({ shown, t }: { shown: readonly { sport: Sport; latest: readonly StravaActivity[] }[]; t: TrainingWords }) {
   return (
-    <Box sx={UNTICKED_SX}>
-      <Box role="group" aria-label={t("strava.show")} sx={{ display: "flex", flexWrap: "wrap", columnGap: 0.5, mb: 1 }} data-testid="strava-sports">
-        {SPORTS.map((sport) => {
-          const many = shown.filter((one) => one.sport === sport).length;
-          const Glyph = SPORT_GLYPH[sport];
-          return (
-            many > 0 && (
-              <CheckboxField key={sport} name="sport" value={sport} defaultChecked={isRun({ sport }) || !shown.some(isRun)}>
-                <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, fontSize: "0.875rem" }}>
-                  <Glyph aria-hidden="true" sx={{ fontSize: 18, color: "primary.main" }} />
-                  {`${sportWord(sport, t)} (${many})`}
-                </Box>
-              </CheckboxField>
-            )
-          );
-        })}
-      </Box>
-      {rows}
+    <Box role="group" aria-label={t("strava.show")} sx={{ display: "flex", flexWrap: "wrap", columnGap: 0.5, mb: 1 }} data-testid="strava-sports">
+      {shown.map(({ sport, latest }) => {
+        const Glyph = SPORT_GLYPH[sport];
+        return (
+          <CheckboxField key={sport} name="sport" value={sport} defaultChecked={isRun({ sport }) || !shown.some(isRun)}>
+            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, fontSize: "0.875rem" }}>
+              <Glyph aria-hidden="true" sx={{ fontSize: 18, color: "primary.main" }} />
+              {`${sportWord(sport, t)} (${latest.length})`}
+            </Box>
+          </CheckboxField>
+        );
+      })}
     </Box>
   );
 }
@@ -182,29 +187,25 @@ const UNTICKED_SX = Object.fromEntries(SPORTS.map((sport: Sport) => [`&:has([nam
 const SEEN_GLYPH = { everyone: PublicIcon, followers_only: GroupIcon, only_me: LockIcon } as const;
 
 function ActivityRow({ done, there, calendar, locale, t }: { done: StravaActivity; there: WatchRunRow | undefined; calendar: IntoCalendar | null } & Words) {
-  const facts = [done.sport !== "run" && sportWord(done.sport, t), ranWords({ ...done, paced: isRun(done) }, locale), done.device].filter(Boolean).join(" · ");
-  const Glyph = SPORT_GLYPH[done.sport];
+  const facts = [ranWords({ ...done, paced: isRun(done) }, locale), done.device].filter(Boolean).join(" · ");
   const SeenGlyph = done.seenBy && SEEN_GLYPH[done.seenBy];
   return (
-    <Box component="li" sx={{ display: "flex", gap: 1, py: 0.75, "&:not(:first-of-type)": { borderTop: 1, borderColor: "divider" } }} data-sport={done.sport} data-testid="strava-run">
-      <Glyph aria-hidden="true" sx={{ ...FOLD_GLYPH_SX, mt: 0.25 }} />
-      <Box sx={{ minWidth: 0 }}>
-        <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
-          {formatCalendarDay(done.day, { locale, position: "start" })}
-          {done.name && ` · ${done.name}`}
+    <Box component="li" sx={{ py: 0.75, "&:not(:first-of-type)": { borderTop: 1, borderColor: "divider" } }} data-testid="strava-run">
+      <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: "anywhere" }}>
+        {formatCalendarDay(done.day, { locale, position: "start" })}
+        {done.name && ` · ${done.name}`}
+      </Typography>
+      {facts && <Typography variant="body2">{facts}</Typography>}
+      {done.seenBy && SeenGlyph && (
+        <Typography variant="body2" color="text.secondary" sx={{ display: "flex", alignItems: "center", gap: 0.5 }} data-testid="strava-seen">
+          <SeenGlyph aria-hidden="true" sx={{ fontSize: "1rem" }} />
+          {t(`strava.seen.${done.seenBy}`)}
         </Typography>
-        {facts && <Typography variant="body2">{facts}</Typography>}
-        {done.seenBy && SeenGlyph && (
-          <Typography variant="body2" color="text.secondary" sx={{ display: "flex", alignItems: "center", gap: 0.5 }} data-testid="strava-seen">
-            <SeenGlyph aria-hidden="true" sx={{ fontSize: "1rem" }} />
-            {t(`strava.seen.${done.seenBy}`)}
-          </Typography>
-        )}
-        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 2.5 }}>
-          <ViewOnStrava href={done.url} of={done.name || undefined} />
-          {there && <SeeActivity run={there} of={done.name} t={t} />}
-          {calendar && !isRun(done) && <ToCalendar done={done} {...calendar} locale={locale} t={t} />}
-        </Box>
+      )}
+      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 2.5 }}>
+        <ViewOnStrava href={done.url} of={done.name || undefined} />
+        {there && <SeeActivity run={there} of={done.name} t={t} />}
+        {calendar && !isRun(done) && <ToCalendar done={done} {...calendar} locale={locale} t={t} />}
       </Box>
     </Box>
   );

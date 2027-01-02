@@ -12,8 +12,9 @@ import { groupRunTrailRo } from "@/modules/legal-documents/templates/group-run-d
  * BR-REQ-053-01, BR-REQ-053-02 (§564, amending §515, §523 and §556) — the owner, 2026-09-29: «let's
  * not call it "cursă montană" but "eveniment montan"; and don't use romgleză — don't use "trail" in a
  * Romanian document, use "teren accidentat"». The Romanian templates, their titles and every sentence
- * of the Romanian catalogue say «eveniment montan» and «teren accidentat»; the one «Trail» left is the
- * surface's own pill (`Event.surface.TRAIL`), UI and not a document. The code keeps its names
+ * of the Romanian catalogue say «eveniment montan» and «teren accidentat»; the «Trail» left is UI and not
+ * a document: the surface's own pill (`Event.surface.TRAIL`) and, on the Strava card of the members' zone,
+ * the owner's own «alergare trail» beside «alergare pe asfalt» (§NNN). The code keeps its names
  * (`EVENT_DECLARATION`, `TRAIL`), and English keeps "trail" as its word for the ground.
  */
 const TRAIL = /(^|[^\p{L}])trail($|[^\p{L}])/iu;
@@ -63,9 +64,9 @@ describe("the Romanian documents say «eveniment montan» and «teren accidentat
     expect(text(groupRunTrailRo)).toContain("un serviciu de ghidaj montan");
   });
 
-  it("leaves «Trail» in the Romanian catalogue only as the surface's own pill", () => {
+  it("leaves «Trail» in the Romanian catalogue only as the surface's own pill and the kind of run on the Strava card", () => {
     const withTrail = strings(ro).filter(([, value]) => TRAIL.test(value) || MOUNTAIN_RACE.test(value));
-    expect(withTrail.map(([path]) => path)).toEqual(["Event.surface.TRAIL"]);
+    expect(withTrail.map(([path]) => path)).toEqual(["Event.surface.TRAIL", "Training.strava.sports.trail"]);
   });
 
   it("names the race declarations' kinds as the titles do, in both languages", () => {
