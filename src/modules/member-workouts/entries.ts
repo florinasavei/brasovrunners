@@ -1,7 +1,7 @@
 import type { MemberWorkout } from "@/db/schema/member-workouts";
 import type { TrainingLog, TrainingWorkout } from "@/db/schema/training";
 import { addDays } from "@/modules/training/domain/week";
-import type { LogOutcome, WorkoutKind } from "@/modules/training/fields";
+import { isRunKind, type LogOutcome, type WorkoutKind } from "@/modules/training/fields";
 import { coachOf, type PlanCard } from "@/modules/training/repository";
 import type { DayState } from "@/modules/training/ui/CalendarParts";
 import type { DayRace } from "@/modules/training/ui/OnTheDay";
@@ -34,14 +34,12 @@ export type DayEntry = {
 /** Who put it there (§1190): a plan's is its coach's, for as long as the plan has one. */
 export const putBy = ({ from }: DayEntry): PutBy => (from.by === "plan" && coachOf(from.plan) ? "coach" : from.by);
 
-const RUNS: ReadonlySet<WorkoutKind> = new Set(["easy", "intervals", "tempo", "long", "race"]);
-
 /**
  * What a run from elsewhere may be (`pairToldTwice`): the workouts, one they say they skipped being nobody's run, and the runs only the watch
  * knows, each found by its own distance alone.
  */
 export const plannedAmong = (entries: readonly DayEntry[]): Planned[] =>
-  entries.flatMap(({ id, day, title, kind, state, run, from }) => (from.by === "race" ? [] : [{ id, day, title, runs: from.by !== "watch" && RUNS.has(kind) && state !== "skipped", run }]));
+  entries.flatMap(({ id, day, title, kind, state, run, from }) => (from.by === "race" ? [] : [{ id, day, title, runs: from.by !== "watch" && isRunKind(kind) && state !== "skipped", run }]));
 
 /** Everything between two days, in the order a day shows it: their races, their plans' workouts, their own, then the runs only the watch knows. */
 export function dayEntries({
@@ -77,29 +75,32 @@ export function dayEntries({
   // One they say they skipped is not what the watch measured that day.
   const pairs = pairRuns(
     [
-      ...inPlans.map(({ workout, day, title, log }) => ({ id: workout.id, day, title, runs: RUNS.has(workout.kind) && log?.outcome !== "skipped" })),
-      ...theirs.map(({ workout, title }) => ({ id: workout.id, day: workout.day, title, runs: RUNS.has(workout.kind) && workout.outcome !== "skipped" })),
+      ...inPlans.map(({ workout, day, title, log }) => ({ id: workout.id, day, title, runs: isRunKind(workout.kind) && log?.outcome !== "skipped" })),
+      ...theirs.map(({ workout, title }) => ({ id: workout.id, day: workout.day, title, runs: isRunKind(workout.kind) && workout.outcome !== "skipped" })),
     ],
     measured,
   );
   const runOf = (id: string) => measured.find((run) => run.id === pairs.get(id)) ?? null;
   const taken = new Set(pairs.values());
-  const stateOf = (outcome: LogOutcome | null | undefined, day: string, run: WatchRunRow | null): DayState => outcome ?? (run ? "done" : day < today ? "open" : "ahead");
+  // A ride's kilometres stand on its own line and in no sum of the run ones (§1195).
+  const sumOf = (kind: WorkoutKind, sum: DaySum) => (isRunKind(kind) ? sum : null);
+  // Nobody is asked how a rest went.
+  const stateOf = (kind: WorkoutKind, outcome: LogOutcome | null | undefined, day: string, run: WatchRunRow | null): DayState => outcome ?? (run ? "done" : kind !== "rest" && day < today ? "open" : "ahead");
   const metresOf = (state: DayState, written: number | null | undefined, planned: number, run: WatchRunRow | null) => (state === "done" || state === "partly" ? Math.max(written ?? 0, run?.metres ?? 0) || planned : planned);
   return [
     ...races.filter((race) => within(race.raceOn)).map((race): DayEntry => ({ id: race.id, day: race.raceOn, kind: "race", title: race.name, state: race.raceOn < today || race.resultSeconds !== null ? "done" : "ahead", metres: race.metres ?? 0, run: null, sum: null, from: { by: "race", race } })),
     ...inPlans.map(({ plan, workout, day, log, title }): DayEntry => {
       const run = runOf(workout.id);
-      const state = stateOf(log?.outcome, day, run);
+      const state = stateOf(workout.kind, log?.outcome, day, run);
       const planned = plannedMetres(workout);
-      return { id: workout.id, day, kind: workout.kind, title, state, metres: metresOf(state, log?.metres, planned, run), run, sum: { day, planned, written: log?.metres ?? 0 }, from: { by: "plan", plan, workout, log } };
+      return { id: workout.id, day, kind: workout.kind, title, state, metres: metresOf(state, log?.metres, planned, run), run, sum: sumOf(workout.kind, { day, planned, written: log?.metres ?? 0 }), from: { by: "plan", plan, workout, log } };
     }),
     ...theirs.map(({ workout, title }): DayEntry => {
       const run = runOf(workout.id);
-      const state = stateOf(workout.outcome, workout.day, run);
+      const state = stateOf(workout.kind, workout.outcome, workout.day, run);
       // Written as already done: there was no plan to keep to.
       const planned = workout.outcome !== null && workout.plannedMetres === null ? null : plannedMetres(workout);
-      return { id: workout.id, day: workout.day, kind: workout.kind, title, state, metres: metresOf(state, workout.metres, planned ?? 0, run), run, sum: { day: workout.day, planned, written: workout.metres ?? 0 }, from: { by: "own", workout } };
+      return { id: workout.id, day: workout.day, kind: workout.kind, title, state, metres: metresOf(state, workout.metres, planned ?? 0, run), run, sum: sumOf(workout.kind, { day: workout.day, planned, written: workout.metres ?? 0 }), from: { by: "own", workout } };
     }),
     ...measured.filter((run) => !taken.has(run.id)).map((run): DayEntry => ({ id: run.id, day: run.day, kind: "easy", title: run.name ?? t("watch.run"), state: "done", metres: run.metres ?? 0, run, sum: null, from: { by: "watch", run } })),
   ];

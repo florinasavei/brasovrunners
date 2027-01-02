@@ -4655,7 +4655,9 @@
         "trainingPlans": "Privacy notice only: the section name “Training”, in quotes. With it in the notice in force, the members' area shows the training plans",
         "memberRaces": "Privacy notice only: the section name “Races”, in quotes. With it in the notice in force, the members' area shows «Races»; without it the tab is not there.",
         "memberWorkouts": "Privacy notice only: the section name “My week”, in quotes. With it in the notice in force, members also put in workouts of their own; without it the button is not there.",
-        "stravaLink": "Privacy notice only: the section name “Your Strava runs”, in quotes. With it in the notice in force, members can link their Strava account; without it the button is not there.",
+        "ownWorkoutsSeen": "Privacy notice only: the mark “Added by the runner”, in quotes. With it in the notice in force, a member can tick that the coach also sees what they add; without it the tick is not there.",
+        "stravaLink": "Privacy notice only: the section name “Your Strava activities”, in quotes. With it in the notice in force, members can link their Strava account; without it the button is not there.",
+        "stravaSports": "Privacy notice only: the heading “What you want to see” of the Strava card, in quotes. With it in the notice in force, the gym, yoga, cycling and the rest show too; without it, runs alone.",
         "garminLink": "Privacy notice only: the section name “Your Garmin watch”, in quotes. With it in the notice in force, members can link their watch; without it the button is not there.",
         "runnerProfile": "Privacy notice only: the name “My runner profile”, in quotes. With it in the notice in force, members can add results, pictures and Strava links to their races and make themselves a profile.",
         "wantedRaces": "Privacy notice only: the name “Planned races”, in quotes. With it in the notice in force, ticked races are on the profile before they are run too; without it, only after.",
@@ -17465,7 +17467,7 @@
       "racesChoose": "Choose at each race",
       "racesClosed": "For now only you see them, the ticked ones too: your profile is not open to others.",
       "workouts": "My runs and workouts",
-      "workoutsHelp": "What you add, what comes from the watch and from Strava. Not even the coaches see them. When you press “Share”, whoever has the link sees the workout alone, not how it went.",
+      "workoutsHelp": "What you add, what comes from the watch and from Strava. When you press “Share”, whoever has the link sees the workout alone, not how it went.",
       "plans": "What I write at a training plan",
       "plansHelp": "The coach sees whether you did it, how many kilometres you write, how it felt and the line for them. What comes from the watch they do not see. Once you leave the plan they see nothing more.",
       "plansNone": "You are in no plan now.",
@@ -17993,7 +17995,9 @@
       "tempo": "Tempo",
       "long": "Long run",
       "race": "Race",
-      "strength": "Strength",
+      "strength": "Gym, strength",
+      "yoga": "Yoga, mobility",
+      "other": "Another sport",
       "rest": "Rest"
     },
     "steps": {
@@ -18021,6 +18025,11 @@
       "already": "{coach} also sees what you already wrote in this plan. If you would rather not, delete it first, below.",
       "consent": "I agree that {coach} may read what I write, including anything I write about my health.",
       "action": "I want this plan"
+    },
+    "ownSeen": {
+      "label": "{coach} also sees what I add to my calendar: gym, yoga, runs",
+      "on": "{coach} sees the day, the kind, the name, the kilometres, the time and whether you did it. Not your line, how it felt, or anything from the watch or Strava.",
+      "off": "For now only you see them. Tick it so that {coach} takes them into account when writing your plan."
     },
     "leave": {
       "fold": "Leave the plan",
@@ -18085,7 +18094,7 @@
       "wrong": "Something is not written right. Check it and try again.",
       "gone": "It is no longer here, or it is not yours.",
       "tooMany": "You have too many workouts saved. Delete some old ones and try again.",
-      "stravaLinked": "Done, your Strava account is linked. Your runs are under “Training”.",
+      "stravaLinked": "Done, your Strava account is linked. Your activities are under “Training”.",
       "stravaUnlinked": "Your Strava account is no longer linked. We deleted the link.",
       "stravaUnlinkedHere": "We deleted the link on our side, but Strava did not answer. Remove the site there too: in Strava, under Settings, My Apps.",
       "stravaDenied": "You did not agree in Strava, so nothing was linked.",
@@ -18249,12 +18258,14 @@
       "coach": "From the coach",
       "plan": "From a plan",
       "own": "Added by me",
+      "ownOfRunner": "Added by the runner",
       "watch": "From the watch",
       "race": "From my races",
       "coachNamed": "From the coach: {coach}",
       "coachYou": "From the coach: you",
       "legend": "Who added it and who sees it",
       "ownSeen": "only you see it",
+      "ownSeenCoach": "you and the plan's coach see it",
       "coachSeen": "the coach sees what you write at it"
     },
     "yourRace": "Your race:",
@@ -18327,7 +18338,7 @@
       "putIt": "Put it on your calendar too:",
       "plan": "Join the plan:",
       "forYou": "A workout for you",
-      "how": "Somebody sent you this workout. Choose the day and save it: it goes on your calendar and only you see it.",
+      "how": "Somebody sent you this workout. Choose the day and save it: it goes on your calendar, among the ones you added.",
       "broken": "The link is not whole. Ask for it again, or write the workout below."
     },
     "record": {
@@ -18345,28 +18356,37 @@
       "settings": "Settings: linked accounts"
     },
     "strava": {
-      "title": "Your Strava runs",
-      "standing": "You see your latest runs under “Training”. Only you see them.",
+      "title": "Your Strava activities",
+      "standing": "You see your latest activities under “Training”. Only you see them.",
       "waiting": "Asking Strava…",
-      "offer": "Link your Strava account and see your latest runs under “Training”. Only you see them.",
-      "reads": "What we take: the day, the name, the distance, the time, the watch you ran with and who sees it on Strava.",
+      "offer": "Link your Strava account and see your latest activities under “Training”. Only you see them.",
+      "reads": "What we take: the day, the kind, the name, the distance, the time, the watch and who sees it on Strava.",
       "how": "How: we ask Strava for them when you open “Training” or a race you have run. We do not keep them, and they do not count in “My record”.",
       "ends": "Changed your mind? Press “Unlink the account”, right here: we delete the link on the spot and tell you so.",
       "ask": "Questions? Write to us.",
       "link": "Link my Strava account",
       "linking": "Taking you to Strava…",
-      "ended": "Strava no longer lets us at your runs, so we deleted the link. You can make it again.",
+      "ended": "Strava no longer lets us at your activities, so we deleted the link. You can make it again.",
       "away": "Strava did not answer just now. Reload the page in a few minutes.",
-      "empty": "No recent run. The ones you keep to yourself in Strava do not show here.",
+      "empty": "Nothing recent. The ones you keep to yourself in Strava do not show here.",
       "seen": {
         "everyone": "Public",
         "followers_only": "Your followers only",
         "only_me": "Private"
       },
       "hidden": "Private ones, which only you see on Strava, do not show here: Strava does not send them to us.",
+      "show": "What you want to see",
+      "sports": {
+        "ride": "Bike ride",
+        "swim": "Swim",
+        "hike": "Hike, walk",
+        "ski": "Ski"
+      },
+      "put": "Add to my calendar",
+      "there": "In your calendar",
       "account": "Your Strava account",
       "unlink": "Unlink the account",
-      "unlinkBody": "You no longer see your runs on the site. Nothing is deleted in Strava.",
+      "unlinkBody": "You no longer see your activities on the site. Nothing is deleted in Strava.",
       "unlinkYes": "Yes, unlink it",
       "unlinking": "Unlinking…"
     },

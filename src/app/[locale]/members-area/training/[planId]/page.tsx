@@ -11,10 +11,12 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import { dayKey } from "@/modules/events/domain/calendar";
+import { noticeDescribesOwnWorkoutsSeen } from "@/modules/legal-documents/repository";
 import { listOwnRaces } from "@/modules/member-races/repository";
 import { askedPlanView, askedPlanWeek, type PlanAt, planHref } from "@/modules/training/plan-views";
-import { activePlanIdsOf, coachOf, findPlan, listOwnLogs, listWorkoutsOfPlan } from "@/modules/training/repository";
+import { activePlansOf, coachOf, findPlan, listOwnLogs, listWorkoutsOfPlan } from "@/modules/training/repository";
 import OutcomeAlert from "@/modules/training/ui/OutcomeAlert";
+import OwnSeenTick from "@/modules/training/ui/OwnSeenTick";
 import PlanCalendar from "@/modules/training/ui/PlanCalendar";
 import PlanHead from "@/modules/training/ui/PlanHead";
 import PlanSeenBy from "@/modules/training/ui/PlanSeenBy";
@@ -29,6 +31,7 @@ import CheckboxField from "@/shared/ui/CheckboxField";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
 import SubmitButton from "@/shared/ui/SubmitButton";
 import { DENSITY } from "@/theme/density";
+import { softCard } from "@/theme/surfaces";
 import ZoneFrame, { frameParts, openZone } from "../../zone";
 import { joinPlanAction, leavePlanAction } from "../actions";
 
@@ -52,7 +55,7 @@ export default async function PlanPage({ params, searchParams }: Props) {
   if (!isUuid(planId)) notFound();
   const now = new Date();
   const db = getDb();
-  const [t, tZone, parts, plan, mine, logs] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), findPlan(db, planId), activePlanIdsOf(db, account.id), listOwnLogs(db, planId, account.id)]);
+  const [t, tZone, parts, plan, mine, logs, mayShowOwn] = await Promise.all([getTranslations("Training"), getTranslations("Members"), frameParts(account, locale, now), findPlan(db, planId), activePlansOf(db, account.id), listOwnLogs(db, planId, account.id), noticeDescribesOwnWorkoutsSeen(db, now)]);
   const joined = mine.has(planId);
   // Somebody may come in while somebody leads it — the coach the tick names.
   const open = plan !== undefined && plan.coachStaffUserId !== null;
@@ -110,6 +113,11 @@ export default async function PlanPage({ params, searchParams }: Props) {
             <CheckboxField name="consent" required>
               {t("join.consent", { coach: coachName })}
             </CheckboxField>
+            {mayShowOwn && (
+              <CheckboxField name="ownSeen" help={t("ownSeen.on", { coach: coachName })}>
+                {t("ownSeen.label", { coach: coachName })}
+              </CheckboxField>
+            )}
             <Box>
               <SubmitButton label={t("join.action")} pendingLabel={t("saving")} size="medium">
                 <AddIcon />
@@ -139,6 +147,11 @@ export default async function PlanPage({ params, searchParams }: Props) {
           </>
         )}
       </Box>
+      {joined && plan.coachName && mayShowOwn && (
+        <Card variant="outlined" sx={{ ...softCard, px: 2, py: 1, mb: 2 }}>
+          <OwnSeenTick planId={plan.id} coach={plan.coachName} on={mine.get(plan.id)?.ownSeen ?? false} locale={locale} t={t} />
+        </Card>
+      )}
       {joined && (
         <Box component="details" sx={{ ...DISCLOSURE_SX, mb: 2 }} data-testid="training-leave">
           <Typography component="summary" variant="body2">

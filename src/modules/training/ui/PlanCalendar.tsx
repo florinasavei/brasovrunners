@@ -15,7 +15,7 @@ import { dayName } from "./WeekNav";
  * workout, for whoever writes the plan (`addHref`). `followed` is a plan its reader is in: then the looks say how each went.
  */
 export default function PlanCalendar({ label, week: chosen, hrefOf, addHref, ...plan }: WholePlan & { label: string; week: number; hrefOf: (day: number) => string; addHref?: (day: number) => string }) {
-  const { startsOn, weeks, workouts, logs, followed, today, locale, t } = plan;
+  const { startsOn, weeks, workouts, logs, seen = [], followed, today, locale, t } = plan;
   const monthToo = new Intl.DateTimeFormat(intlLocale(locale), { timeZone: "UTC", day: "numeric", month: "short" });
   const dayCell = (day: number) => {
     const date = addDays(startsOn, day);
@@ -35,7 +35,7 @@ export default function PlanCalendar({ label, week: chosen, hrefOf, addHref, ...
     );
     const marked = { "data-today": isToday || undefined };
     if (things.length > 0) {
-      const said = things.map(({ title, metres, kind, state }) => [title, ...(metres > 0 ? [distanceWords(metres, locale)] : []), ...(kind === "race" ? [t("kind.race")] : followed && kind !== "rest" ? [t(`state.${state}`)] : [])].join(", "));
+      const said = things.map(({ title, metres, kind, state, by }) => [title, ...(metres > 0 ? [distanceWords(metres, locale)] : []), ...(kind === "race" ? [t("kind.race")] : followed && kind !== "rest" ? [t(`state.${state}`)] : []), ...(by === "own" ? [t("by.ownOfRunner")] : [])].join(", "));
       return (
         <Link href={hrefOf(day)} prefetch={false} aria-label={`${name}: ${said.join("; ")}`} {...marked}>
           {face}
@@ -82,7 +82,7 @@ export default function PlanCalendar({ label, week: chosen, hrefOf, addHref, ...
           );
         })}
       </Box>
-      {followed && <DayLegend t={t} />}
+      {followed && <DayLegend by={seen.length > 0 ? ["ownOfRunner"] : []} t={t} />}
     </>
   );
 }

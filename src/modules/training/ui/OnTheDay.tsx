@@ -1,4 +1,3 @@
-import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import EventNoteIcon from "@mui/icons-material/EventNote";
 import NotesIcon from "@mui/icons-material/Notes";
 import ReplyIcon from "@mui/icons-material/Reply";
@@ -14,8 +13,8 @@ import type { Locale } from "@/i18n/routing";
 import GoalLine from "@/modules/member-races/ui/GoalLine";
 import { RunLine, type RunTold, TakeOutRun } from "@/modules/watch/ui/WatchRunOnDay";
 import { softCard } from "@/theme/surfaces";
-import { distanceWords, ranWords, type TrainingWords } from "../workout-words";
-import FactLine, { EffortLine } from "./FactLine";
+import { distanceWords, type TrainingWords } from "../workout-words";
+import FactLine, { DoneLine, EffortLine } from "./FactLine";
 import KindMark from "./KindMark";
 import LogForm from "./LogForm";
 import WorkoutCard from "./WorkoutCard";
@@ -56,7 +55,6 @@ export type PlanMember = { planId: string; coach: { id: string; name: string } |
  */
 export function PlanWorkout({ workout, log, run = null, ahead, member, plan, put, back, told, send, stepsOpen, locale, t }: { workout: TrainingWorkout; log: TrainingLog | undefined; run?: RunTold | null; ahead: boolean; member: PlanMember | null; plan?: string; put?: ReactNode; back?: Readonly<Record<string, string>>; told?: ReactNode; send?: ReactNode; stepsOpen?: boolean; locale: Locale; t: TrainingWords }) {
   const coach = member?.coach ?? null;
-  const ran = log ? ranWords(log, locale) : null;
   return (
     <WorkoutCard
       workout={workout}
@@ -92,11 +90,7 @@ export function PlanWorkout({ workout, log, run = null, ahead, member, plan, put
       )}
       {run && <RunLine run={run} on={back?.mine} locale={locale} />}
       {told}
-      {ran && (
-        <FactLine glyph={DirectionsRunIcon} strong testId="training-ran">
-          {ran}
-        </FactLine>
-      )}
+      {log && <DoneLine kind={workout.kind} done={log} locale={locale} />}
       <EffortLine effort={log?.effort ?? null} t={t} />
       {log?.note && (
         <FactLine glyph={NotesIcon}>

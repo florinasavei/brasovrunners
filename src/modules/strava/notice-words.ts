@@ -8,6 +8,11 @@ export function stravaLinkClause(locale: string): string {
   return locale === "en" ? `“${en.Training.strava.title}”` : `„${ro.Training.strava.title}”`;
 }
 
-export function stravaLinkMergeValues(locale: string): { stravaLink: string } {
-  return { stravaLink: stravaLinkClause(locale) };
+/** …and its `{{stravaSports}}` (§1195): the card's words over the choice of sports. */
+export function stravaSportsClause(locale: string): string {
+  return locale === "en" ? `“${en.Training.strava.show}”` : `„${ro.Training.strava.show}”`;
+}
+
+export function stravaLinkMergeValues(locale: string): { stravaLink: string; stravaSports: string } {
+  return { stravaLink: stravaLinkClause(locale), stravaSports: stravaSportsClause(locale) };
 }

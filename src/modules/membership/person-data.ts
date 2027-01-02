@@ -29,7 +29,7 @@ import { addDays } from "@/modules/training/domain/week";
 export type MembersZoneData = {
   accounts: Array<{ email: string; displayName: string; role: StaffUser["role"]; tier: string | null; preferredLocale: string; invitedAt: Date; firstSignedInAt: Date | null }>;
   requests: Array<{ email: string; displayName: string; tier: string | null; about: string | null; preferredLocale: string; createdAt: Date }>;
-  plans: Array<{ plan: string; consentedAt: Date; joinedAt: Date; leftAt: Date | null }>;
+  plans: Array<{ plan: string; consentedAt: Date; ownSeenAt: Date | null; joinedAt: Date; leftAt: Date | null }>;
   workouts: Array<{ plan: string; workout: string; day: string; outcome: string; metres: number | null; effort: number | null; note: string | null; reply: string | null; repliedAt: Date | null; createdAt: Date; updatedAt: Date }>;
   ownWorkouts: Array<Omit<MemberWorkout, "id" | "staffUserId">>;
   races: Array<Omit<MemberRace, "id" | "staffUserId" | "pictureAssetId"> & { picture: string | null }>;
@@ -94,7 +94,7 @@ export async function membersZoneDataOf<T extends Record<string, unknown>>(db: D
   if (ids.length === 0) return { accounts, requests, plans: [], workouts: [], ownWorkouts: [], races: [], profile: [], orders: [], links: [], watchRuns: [], watchWorkouts: [] };
 
   const plans = await db
-    .select({ plan: trainingPlans.titleRo, consentedAt: trainingEnrolments.consentedAt, joinedAt: trainingEnrolments.joinedAt, leftAt: trainingEnrolments.leftAt })
+    .select({ plan: trainingPlans.titleRo, consentedAt: trainingEnrolments.consentedAt, ownSeenAt: trainingEnrolments.ownSeenAt, joinedAt: trainingEnrolments.joinedAt, leftAt: trainingEnrolments.leftAt })
     .from(trainingEnrolments)
     .innerJoin(trainingPlans, eq(trainingPlans.id, trainingEnrolments.planId))
     .where(inArray(trainingEnrolments.staffUserId, ids))

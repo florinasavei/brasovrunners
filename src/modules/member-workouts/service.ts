@@ -6,7 +6,7 @@ import { memberWorkouts } from "@/db/schema/member-workouts";
 import { staffUsers, type StaffUser } from "@/db/schema/staff-users";
 import type { Database } from "@/db/types";
 import { canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
-import { WORKOUT_TITLE_MAX } from "@/modules/training/fields";
+import { isRunKind, WORKOUT_TITLE_MAX } from "@/modules/training/fields";
 import { watchLinkOf } from "@/modules/watch/repository";
 import { DomainError } from "@/shared/errors/domain-error";
 import { isUuid } from "@/shared/ids";
@@ -43,7 +43,7 @@ function wentAs({ outcome, km, time, effort, note, stravaLink }: z.output<typeof
 /** The form's one pair of boxes says what is planned while the workout is ahead, and what was run once it is over: then the plan stays as it was written. */
 function valuesOf(input: unknown, linkDescribed: boolean) {
   const { state, day, kind, surface, title, steps, ...facts } = parseOrThrow(ownWorkoutFieldsSchema, input);
-  const what = { day, kind, surface: kind === "strength" || kind === "rest" ? null : surface, title, steps };
+  const what = { day, kind, surface: isRunKind(kind) ? surface : null, title, steps };
   return state === "ahead"
     ? { ...what, plannedMetres: facts.km, plannedSeconds: facts.time, outcome: null, metres: null, seconds: null, effort: null, note: facts.note, stravaLink: null }
     : { ...what, ...wentAs({ ...facts, outcome: state }, linkDescribed) };

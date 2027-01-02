@@ -1,5 +1,6 @@
 import type { TrainingLog, TrainingWorkout } from "@/db/schema/training";
 import type { Locale } from "@/i18n/routing";
+import type { SeenOnDay } from "@/modules/member-workouts/seen";
 import { addDays, daysBetween } from "../domain/week";
 import type { TrainingWords } from "../workout-words";
 import type { DayState, OnDay } from "./CalendarParts";
@@ -8,9 +9,9 @@ import { plannedMetres } from "./PlanWeek";
 
 /**
  * What a whole plan is drawn from, as a calendar or as a tree (§1190): `logs` are its reader's own words in it, `races` their own races, and
- * `followed` says they are in it.
+ * `followed` says they are in it. Read by its coach, the words are those of whoever is followed, and `seen` what that person put in alone (§1195).
  */
-export type WholePlan = { startsOn: string; weeks: number; workouts: readonly TrainingWorkout[]; logs: ReadonlyMap<string, TrainingLog>; races?: readonly DayRace[]; followed: boolean; today: string; locale: Locale; t: TrainingWords };
+export type WholePlan = { startsOn: string; weeks: number; workouts: readonly TrainingWorkout[]; logs: ReadonlyMap<string, TrainingLog>; races?: readonly DayRace[]; seen?: readonly SeenOnDay[]; followed: boolean; today: string; locale: Locale; t: TrainingWords };
 
 export const titleOf = (workout: Pick<TrainingWorkout, "titleRo" | "titleEn">, locale: Locale): string => (locale === "en" ? workout.titleEn : workout.titleRo);
 
@@ -31,6 +32,7 @@ export function onPlanDay(day: number, plan: Omit<WholePlan, "t">): OnDay[] {
       const ran = state === "done" || state === "partly" ? plan.logs.get(workout.id)?.metres : null;
       return { id: workout.id, kind: workout.kind, title: titleOf(workout, plan.locale), metres: ran || plannedMetres(workout), state };
     }),
+    ...(plan.seen ?? []).filter((one) => one.day === addDays(plan.startsOn, day)),
   ];
 }
 

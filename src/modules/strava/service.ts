@@ -2,7 +2,7 @@ import { and, asc, eq, isNull, lt, or } from "drizzle-orm";
 import { type MemberConnection, memberConnections } from "@/db/schema/member-connections";
 import type { StaffUser } from "@/db/schema/staff-users";
 import type { Database } from "@/db/types";
-import { type StravaClient, StravaError, type StravaKeys, type StravaRun } from "@/infrastructure/strava/strava-client";
+import { isRun, type StravaActivity, type StravaClient, StravaError, type StravaKeys } from "@/infrastructure/strava/strava-client";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { canOpenMembersZone, type StaffActor } from "@/modules/staff-identity/domain/roles";
 import { DomainError } from "@/shared/errors/domain-error";
@@ -10,14 +10,17 @@ import { openKeys, sealKeys } from "./keys";
 
 /**
  * A member's Strava account beside their training (§1172): linked by them, read when they open the page, ended by them. Only the
- * keys are kept; a run goes from Strava to its owner's page and nowhere else — Strava's agreement forbids storing it, adding it
+ * keys are kept; an activity goes from Strava to its owner's page and nowhere else — Strava's agreement forbids storing it, adding it
  * up or showing it to anybody else, so «Evidența mea» never counts one.
  */
 type Db<T extends Record<string, unknown>> = Database<T>;
 type Link = Pick<MemberConnection, "id" | "sealedKeys">;
 
-/** `ended`: they took their word back at Strava, and the link here is gone with it. `away`: Strava did not answer. */
-export type StravaRuns = { state: "none" } | { state: "runs"; runs: StravaRun[] } | { state: "ended" } | { state: "away" };
+/**
+ * `ended`: they took their word back at Strava, and the link here is gone with it. `away`: Strava did not answer. `all`: their runs and, while
+ * the privacy notice in force describes them, every other sport (§1195), as Strava orders them.
+ */
+export type StravaRuns = { state: "none" } | { state: "runs"; runs: StravaActivity[]; all: StravaActivity[] } | { state: "ended" } | { state: "away" };
 
 /** Longer than one answer of Strava's may take (`strava-client.ts`). */
 const RENEWING_MS = 20_000;
@@ -87,8 +90,13 @@ async function renewKeys<T extends Record<string, unknown>>(db: Db<T>, strava: S
   return keys;
 }
 
-/** The person's latest runs, asked of Strava now and kept nowhere. Whichever of the two is silent, the card says so and the page stands. */
-export async function readStravaRuns<T extends Record<string, unknown>>(db: Db<T>, strava: StravaClient | null, personId: string, now: Date): Promise<StravaRuns> {
+/** The person's latest activities, asked of Strava now and kept nowhere. Whichever of the two is silent, the card says so and the page stands. */
+export async function readStravaRuns<T extends Record<string, unknown>>(db: Db<T>, strava: StravaClient | null, personId: string, now: Date, { everySport = false }: { everySport?: boolean } = {}): Promise<StravaRuns> {
+  const read = async (client: StravaClient, access: string): Promise<StravaRuns> => {
+    const all = await client.activities(access);
+    const runs = all.filter(isRun);
+    return { state: "runs", runs, all: everySport ? all : runs };
+  };
   try {
     const [link] = await db.select({ id: memberConnections.id, sealedKeys: memberConnections.sealedKeys }).from(memberConnections).where(theirs(personId));
     if (!link) return { state: "none" };
@@ -96,14 +104,14 @@ export async function readStravaRuns<T extends Record<string, unknown>>(db: Db<T
     const kept = openKeys(link.sealedKeys);
     if (kept && kept.expiresAt * 1000 > now.getTime() + SOON_MS) {
       try {
-        return { state: "runs", runs: await strava.runs(kept.access) };
+        return await read(strava, kept.access);
       } catch (error) {
         // A key refused before its hour: the person ended the link at Strava, and asking for new keys says so for certain.
         if (!(error instanceof StravaError && error.kind === "ended")) throw error;
       }
     }
     const keys = await renewKeys(db, strava, link, now);
-    return keys ? { state: "runs", runs: await strava.runs(keys.access) } : { state: "ended" };
+    return keys ? await read(strava, keys.access) : { state: "ended" };
   } catch (error) {
     if (!(error instanceof StravaError) && !isDatabaseAwayError(error)) throw error;
     console.error("[strava]", error instanceof StravaError ? `${error.kind}: ${error.message}` : "the database did not answer");

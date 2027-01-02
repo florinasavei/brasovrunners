@@ -291,7 +291,7 @@ function assertMember(actor: Actor): void {
  * was drawn in): on a page left open while the plan changed hands it agrees to nobody (§1167). A plan in nobody's list is joined the
  * same way: whoever names it has its link, its id being one nobody guesses (§1182). Pressed twice, it is one enrolment.
  */
-export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, input: { consented: boolean; coachId: string; noticeDescribes: boolean }, now: Date): Promise<void> {
+export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, input: { consented: boolean; coachId: string; noticeDescribes: boolean; /** The second tick (`setOwnSeen`), given at the door. */ ownSeen?: boolean }, now: Date): Promise<void> {
   assertMember(actor);
   if (!input.noticeDescribes) throw new DomainError("FORBIDDEN", "the privacy notice in force does not describe the training plans");
   if (!input.consented) throw new DomainError("VALIDATION_ERROR", "the tick about what the coach reads is required", ["consent"]);
@@ -302,9 +302,26 @@ export async function joinPlan<T extends Record<string, unknown>>(db: Db<T>, act
     if (plan.coachStaffUserId === null || plan.coachStaffUserId !== input.coachId) throw new DomainError("VALIDATION_ERROR", "the tick named another coach", ["consent"]);
     await tx
       .insert(trainingEnrolments)
-      .values({ planId: plan.id, staffUserId: actor.id, consentedAt: now, joinedAt: now })
+      .values({ planId: plan.id, staffUserId: actor.id, consentedAt: now, ownSeenAt: input.ownSeen ? now : null, joinedAt: now })
       .onConflictDoNothing({ target: [trainingEnrolments.planId, trainingEnrolments.staffUserId], where: isNull(trainingEnrolments.leftAt) });
   });
+}
+
+/**
+ * «Antrenorul vede și ce îmi pun singur» (§1195; the owner: «ca să le vadă antrenorul meu»), ticked or cleared by whoever is in the plan. Cleared at any
+ * time; ticked only while the privacy notice in force describes it (BR-REQ-053-01). Gone with the enrolment: the next coach is asked for again.
+ */
+export async function setOwnSeen<T extends Record<string, unknown>>(db: Db<T>, actor: Actor, planId: string, on: boolean, { noticeDescribes, now }: { noticeDescribes: boolean; now: Date }): Promise<void> {
+  assertMember(actor);
+  if (on && !noticeDescribes) throw new DomainError("FORBIDDEN", "the privacy notice in force does not say that a coach may see somebody's own workouts");
+  const changed = isUuid(planId)
+    ? await db
+        .update(trainingEnrolments)
+        .set({ ownSeenAt: on ? now : null })
+        .where(and(eq(trainingEnrolments.planId, planId), eq(trainingEnrolments.staffUserId, actor.id), isNull(trainingEnrolments.leftAt)))
+        .returning({ id: trainingEnrolments.id })
+    : [];
+  if (changed.length === 0) throw new DomainError("NOT_FOUND", "not in this plan");
 }
 
 /** Out of the plan. The coach reads nothing from now on; `erase` also deletes everything the person wrote in it — for somebody out already, it is the whole press (`left: false`). */

@@ -28,7 +28,9 @@ import {
   TRAINING_PLANS_MERGE_FIELD,
   MEMBER_RACES_MERGE_FIELD,
   MEMBER_WORKOUTS_MERGE_FIELD,
+  OWN_WORKOUTS_SEEN_MERGE_FIELD,
   STRAVA_LINK_MERGE_FIELD,
+  STRAVA_SPORTS_MERGE_FIELD,
   GARMIN_LINK_MERGE_FIELD,
   RUNNER_PROFILE_MERGE_FIELD,
   WANTED_RACES_MERGE_FIELD,
@@ -68,8 +70,8 @@ import { eventInvitationsClause } from "@/modules/registrations/invitation-words
 import { feedbackFormsClause, feedbackFormsNamedClause, feedbackSafetyGmailClause, relayQueueClause } from "@/modules/feedback/notice-words";
 import { membersShopClause } from "@/modules/content/shop/notice-words";
 import { memberRacesClause } from "@/modules/member-races/notice-words";
-import { memberWorkoutsClause } from "@/modules/member-workouts/notice-words";
-import { stravaLinkClause } from "@/modules/strava/notice-words";
+import { memberWorkoutsClause, ownWorkoutsSeenClause } from "@/modules/member-workouts/notice-words";
+import { stravaLinkClause, stravaSportsClause } from "@/modules/strava/notice-words";
 import { garminLinkClause } from "@/modules/watch/notice-words";
 import { runnerProfileClause, wantedRacesClause } from "@/modules/runner-profile/notice-words";
 import { membershipRequestsClause } from "@/modules/membership/notice-words";
@@ -383,11 +385,23 @@ export const DECLARATION_TOKENS: readonly DeclarationToken[] = [
     messageKey: MEMBER_WORKOUTS_MERGE_FIELD,
     example: inBoth((locale) => memberWorkoutsClause(locale)),
   },
+  // …and for a coach's sight of them (§1195): the mark they wear there, and the switch for the tick and for that sight.
+  {
+    token: `{{${OWN_WORKOUTS_SEEN_MERGE_FIELD}}}`,
+    messageKey: OWN_WORKOUTS_SEEN_MERGE_FIELD,
+    example: inBoth((locale) => ownWorkoutsSeenClause(locale)),
+  },
   // The same for a member's own Strava account (§1172): the card's heading, and the switch for linking one.
   {
     token: `{{${STRAVA_LINK_MERGE_FIELD}}}`,
     messageKey: STRAVA_LINK_MERGE_FIELD,
     example: inBoth((locale) => stravaLinkClause(locale)),
+  },
+  // …and for every sport of it (§1195): the words over the choice, and the switch for anything but a run.
+  {
+    token: `{{${STRAVA_SPORTS_MERGE_FIELD}}}`,
+    messageKey: STRAVA_SPORTS_MERGE_FIELD,
+    example: inBoth((locale) => stravaSportsClause(locale)),
   },
   // The same for a member's own watch (§1175): the card's heading, and the switch for linking one.
   {

@@ -11,6 +11,9 @@ import { getDb } from "@/db/client";
 import { CLUB_TIME_ZONE } from "@/i18n/dates";
 import type { Locale } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
+import { noticeDescribesOwnWorkoutsSeen } from "@/modules/legal-documents/repository";
+import { listSeenByCoach } from "@/modules/member-workouts/repository";
+import { seenOnDays } from "@/modules/member-workouts/seen";
 import { addDays, isDay, mondayOf } from "@/modules/training/domain/week";
 import { workoutTotals } from "@/modules/training/domain/workout";
 import { readWorkoutSteps } from "@/modules/training/domain/workout-schema";
@@ -77,6 +80,7 @@ export default async function CoachPage({ params, searchParams }: Props) {
   const nextMonday = addDays(mondayOf(today), 7);
   // Nobody's name or words before the notice in force describes the plans (BR-REQ-053-01).
   const people = parts.training && plans.length > 0 ? await listCoached(db, account.id, coachedDays(monday)) : null;
+  const seen = people && people.length > 0 && (await noticeDescribesOwnWorkoutsSeen(db, now)) ? seenOnDays(await listSeenByCoach(db, account.id, { from: monday, to: addDays(monday, 6) }), today, locale, t) : [];
   return (
     <ZoneFrame t={tZone} locale={locale} account={account} active="coach" parts={parts}>
       <OutcomeAlert value={query.training} t={t} />
@@ -85,7 +89,7 @@ export default async function CoachPage({ params, searchParams }: Props) {
           {t("notOpen")}
         </Alert>
       )}
-      {people && <CoachedWeek people={people} monday={monday} today={today} readerId={account.id} locale={locale} t={t} />}
+      {people && <CoachedWeek people={people} seen={seen} monday={monday} today={today} readerId={account.id} locale={locale} t={t} />}
       <Box component="section" aria-labelledby="coach-plans" sx={SECTION_SX}>
         <Typography id="coach-plans" variant="h2" sx={{ fontSize: "1.25rem", mb: 1 }}>
           {t("myPlans")}

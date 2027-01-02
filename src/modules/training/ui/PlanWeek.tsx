@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/routing";
 import { addDays } from "../domain/week";
 import { workoutTotals } from "../domain/workout";
 import { readWorkoutSteps } from "../domain/workout-schema";
+import { isRunKind } from "../fields";
 import { doneOfPlanned, type TrainingWords } from "../workout-words";
 import { type DayRace, type PlanMember, PlanWorkout, RaceOnDay } from "./OnTheDay";
 import { dayName } from "./WeekNav";
@@ -14,10 +15,12 @@ export function plannedMetres(workout: Pick<TrainingWorkout, "plannedMetres" | "
   return workout.plannedMetres ?? Math.round(workoutTotals(readWorkoutSteps(workout.steps)).metres);
 }
 
+/** The kilometres run and to run: a ride's are its own (§1195). */
 export function weekTotalWords(workouts: readonly TrainingWorkout[], logs: ReadonlyMap<string, TrainingLog>, locale: string, t: TrainingWords): string | null {
+  const runs = workouts.filter(({ kind }) => isRunKind(kind));
   return doneOfPlanned(
-    workouts.reduce((sum, workout) => sum + (logs.get(workout.id)?.metres ?? 0), 0),
-    workouts.reduce((sum, workout) => sum + plannedMetres(workout), 0),
+    runs.reduce((sum, workout) => sum + (logs.get(workout.id)?.metres ?? 0), 0),
+    runs.reduce((sum, workout) => sum + plannedMetres(workout), 0),
     locale,
     t,
   );

@@ -1,17 +1,17 @@
 import { z } from "zod";
 
 /**
- * Strava's API, for one athlete's own runs (§1172). Read from Strava's own pages (developers.strava.com and strava.com/legal,
+ * Strava's API, for one athlete's own activities (§1172, §1195). Read from Strava's own pages (developers.strava.com and strava.com/legal,
  * 2026-12-30), not from memory:
  *
  * - The person agrees on `/oauth/authorize` and comes back with a `code`, changed once on `/oauth/token` for an access key that
  *   lives six hours and a refresh key. A new refresh key kills the old one at once.
  * - They may untick what we asked for, so the scope that came back is read (`allowsRuns`).
- * - `activity:read` is what they let their followers see, never a run they keep to themselves.
+ * - `activity:read` is what they let their followers see, never one they keep to themselves.
  * - `/oauth/revoke`, with the application's own pair as Basic, ends the link; it answers 200 for a key it does not know too.
  *
- * Its agreement lets a run be shown to that athlete and kept nowhere. So nothing here is stored or cached, and of all that Strava
- * sends of a run only what the page says is read: never the route, the map or the pulse.
+ * Its agreement lets an activity be shown to that athlete and kept nowhere. So nothing here is stored or cached, and of all that Strava
+ * sends of one only what the page says is read: never the route, the map or the pulse.
  */
 const SITE = "https://www.strava.com";
 /** From 2027-01-04 Strava has another host for the same calls: `api-v3` in place of `www`, with no path before them. */
@@ -20,16 +20,33 @@ const SCOPE = "activity:read";
 const TIMEOUT_MS = 6_000;
 /** Enough of a rider's week to find their runs in. */
 const ACTIVITIES_ASKED = 60;
-const RUNS: ReadonlySet<string> = new Set(["Run", "TrailRun", "VirtualRun"]);
+
+/** What they did, in the site's own few words (§1195; the owner: «aș vrea să iau din Strava orice activitate»). */
+export const SPORTS = ["run", "trail", "gym", "yoga", "ride", "swim", "hike", "ski", "other"] as const;
+export type Sport = (typeof SPORTS)[number];
+/** Strava's names for them (its `SportType`, 2027-01-01). It has some sixty and adds to them: one that is not here is `other`. */
+const NAMES: Readonly<Record<Exclude<Sport, "other">, readonly string[]>> = {
+  run: ["Run", "VirtualRun"],
+  trail: ["TrailRun"],
+  gym: ["WeightTraining", "Workout", "Crossfit", "HighIntensityIntervalTraining", "HybridRacing", "Elliptical", "StairStepper"],
+  yoga: ["Yoga", "Pilates", "PhysicalTherapy"],
+  ride: ["Ride", "VirtualRide", "MountainBikeRide", "GravelRide", "EBikeRide", "EMountainBikeRide", "Velomobile", "Handcycle"],
+  swim: ["Swim"],
+  hike: ["Hike", "Walk", "Snowshoe"],
+  ski: ["AlpineSki", "BackcountrySki", "NordicSki", "RollerSki", "Snowboard"],
+};
+const sportOf = (name: string): Sport => SPORTS.find((sport) => sport !== "other" && NAMES[sport].includes(name)) ?? "other";
+/** On foot and running, on the road or off it: what a workout, a race and a watch's run are looked up among. */
+export const isRun = ({ sport }: { sport: Sport }): boolean => sport === "run" || sport === "trail";
 
 /** Where a person sees and ends what they linked: their own Strava account. */
 export const STRAVA_APPS_URL = `${SITE}/settings/apps`;
 
 /** `expiresAt` in seconds, as Strava writes it. */
 export type StravaKeys = { access: string; refresh: string; expiresAt: number };
-/** Who sees a run there, in Strava's own words; `SCOPE` brings none of the last. */
+/** Who sees one there, in Strava's own words; `SCOPE` brings none of the last. */
 export const SEEN_BY = ["everyone", "followers_only", "only_me"] as const;
-export type StravaRun = { name: string; day: string; metres: number | null; seconds: number | null; device: string | null; url: string; /** Null when Strava does not say. */ seenBy: (typeof SEEN_BY)[number] | null };
+export type StravaActivity = { sport: Sport; name: string; day: string; metres: number | null; seconds: number | null; device: string | null; url: string; /** Null when Strava does not say. */ seenBy: (typeof SEEN_BY)[number] | null };
 
 /** `ended`: the key is dead — the person took their word back. `busy`: Strava's limit. `refused`: our own pair or the code. */
 export class StravaError extends Error {
@@ -110,24 +127,25 @@ export function createStravaClient({ clientId, clientSecret, fetchImpl = fetch }
       });
       if (!answer.ok) throw new StravaError("unavailable", `Strava did not end the link (${answer.status})`);
     },
-    /** The athlete's latest runs, the newest first. */
-    async runs(access: string): Promise<StravaRun[]> {
+    /** The athlete's latest activities, of any sport, the newest first. */
+    async activities(access: string): Promise<StravaActivity[]> {
       const answer = await ask(`${API}/athlete/activities?per_page=${ACTIVITIES_ASKED}`, { headers: { authorization: `Bearer ${access}` } });
       if (answer.status === 401) throw new StravaError("ended", "Strava does not know the access key (401)");
       if (!answer.ok) throw new StravaError("unavailable", `Strava answered ${answer.status}`);
       return (await read(answer, z.array(z.unknown())))
         .flatMap((one) => {
           const parsed = activity.safeParse(one);
-          return parsed.success && RUNS.has(parsed.data.sport_type) ? [parsed.data] : [];
+          return parsed.success ? [parsed.data] : [];
         })
-        .map((run) => ({
-          name: run.name,
-          day: run.start_date_local.slice(0, 10),
-          metres: run.distance > 0 ? Math.round(run.distance) : null,
-          seconds: run.moving_time > 0 ? Math.round(run.moving_time) : null,
-          device: run.device_name?.trim() || null,
-          url: `${SITE}/activities/${run.id_str ?? run.id}`,
-          seenBy: run.visibility ?? null,
+        .map((done) => ({
+          sport: sportOf(done.sport_type),
+          name: done.name,
+          day: done.start_date_local.slice(0, 10),
+          metres: done.distance > 0 ? Math.round(done.distance) : null,
+          seconds: done.moving_time > 0 ? Math.round(done.moving_time) : null,
+          device: done.device_name?.trim() || null,
+          url: `${SITE}/activities/${done.id_str ?? done.id}`,
+          seenBy: done.visibility ?? null,
         }));
     },
   };

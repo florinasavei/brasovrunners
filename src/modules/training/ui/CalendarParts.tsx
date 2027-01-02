@@ -147,16 +147,23 @@ export function Legend({ label, looks, children }: { label: string; looks: reado
   );
 }
 
-export function DayLegend({ by = [], t }: { by?: readonly ("coach" | "own" | "watch")[]; t: TrainingWords }) {
+type PutLook = "coach" | "own" | "watch" | "ownOfRunner";
+
+export function DayLegend({ by = [], t }: { by?: readonly PutLook[]; t: TrainingWords }) {
   return (
     <Legend label={t("calendar.legend")} looks={[{ state: "done", word: t("state.done") }, { state: "ahead", word: t("state.ahead") }, { state: "race", word: t("kind.race") }]}>
-      {by.map((one) => (
-        <Box component="li" key={one} sx={{ display: { xs: "none !important", sm: "inline-flex !important" } }}>
-          <PutByGlyph by={one} size={14} /> {t(`by.${one}`)}
-        </Box>
-      ))}
+      <PutLooks by={by} t={t} />
     </Legend>
   );
+}
+
+/** Who put a thing on its day, in a legend: from `sm`, where the day has room for the glyph. `ownOfRunner` is how somebody's own reads to their coach (§1195). */
+export function PutLooks({ by, t }: { by: readonly PutLook[]; t: TrainingWords }) {
+  return by.map((one) => (
+    <Box component="li" key={one} sx={{ display: { xs: "none !important", sm: "inline-flex !important" } }}>
+      <PutByGlyph by={one === "ownOfRunner" ? "own" : one} size={14} /> {t(`by.${one}`)}
+    </Box>
+  ));
 }
 
 /** A race under a calendar (§1188): its cup, its name, what is said of it, all of it the way to its day. */
