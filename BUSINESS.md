@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.48-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.49-2027-01-02 -->
 
 # Brașov Runners — Business Guide
 
-**Baseline `BR-V6.48-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.49-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 **Audience:** Club organizers, event coordinators, content contributors, sponsors, and other non-technical stakeholders.
@@ -516,7 +516,8 @@ Rules:
 - Strava support is an outbound profile link only, not OAuth or activity synchronization.
 
 A club member with an account has a page of their own first (`DECISIONS.md` §1176): the past races they choose, each with its result, its
-links and one picture, shown to nobody but them, to the club's members, or to anyone with the link. The profile of a participant
+links and one picture, and by a tick of theirs their last workouts, shown to nobody but them, to the club's members, or to anyone with
+the link; a picture of their own stands beside their name (§1196). The profile of a participant
 without an account stays M4.
 
 ### BR-BUS-039 — Public participant list

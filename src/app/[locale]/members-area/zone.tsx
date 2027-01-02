@@ -30,7 +30,9 @@ import type { RichTextDoc } from "@/modules/content/rich-text/domain/schema";
 import RichText from "@/modules/content/rich-text/ui/RichText";
 import { memberHasOrders } from "@/modules/content/shop/repository";
 import { noticeDescribesMemberRaces, noticeDescribesMembershipRequests, noticeDescribesMembersShop, noticeDescribesRunnerProfile, noticeDescribesTrainingPlans } from "@/modules/legal-documents/repository";
+import { picturesOf } from "@/modules/runner-profile/picture";
 import { findOwnProfile } from "@/modules/runner-profile/repository";
+import OwnCircle from "@/modules/runner-profile/ui/OwnCircle";
 import { env } from "@/shared/config/env";
 import ButtonLink from "@/shared/ui/ButtonLink";
 import { glyphSx, WITH_GLYPH_SX } from "@/shared/ui/button-glyph";
@@ -171,7 +173,7 @@ async function ownTier(tierId: string | null, locale: Locale, now: Date): Promis
 }
 
 /** What the frame shows around a part: the club's words above the tabs and whether «Magazin» is one of them. `tier` is the member's own level (§1165, amending §817), theirs alone and only once the notice in force says they see it. */
-export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean; races: boolean; tier?: TierView | null; profile?: OwnPage };
+export type FrameParts = { words: RichTextDoc | null | "away"; shop: boolean; training: boolean; races: boolean; tier?: TierView | null; profile?: OwnPage; picture?: OwnPicture };
 
 /** «Setări» chooses about what the other tabs hold, so with neither of them there is nothing to choose. */
 export const settingsTabShown = ({ training, races }: Pick<FrameParts, "training" | "races">): boolean => training || races;
@@ -191,14 +193,28 @@ async function ownPage(accountId: string, now: Date): Promise<OwnPage> {
   }
 }
 
+/** Their own picture (§1196), or that they put none yet; null while the notice in force does not describe one. */
+type OwnPicture = { url: string | null } | null;
+
+async function ownPicture(accountId: string, now: Date): Promise<OwnPicture> {
+  try {
+    const pictures = await picturesOf(getDb(), [accountId], now);
+    return pictures && { url: pictures.get(accountId) ?? null };
+  } catch (error) {
+    unstable_rethrow(error);
+    if (!isDatabaseAwayError(error)) throw error;
+    return null;
+  }
+}
+
 /**
  * Read once per page, by the page, because the frame is drawn synchronously: the club's words for
  * its members (every tab shows them) and the tab list. The shop's own page passes `shop`: it reads
  * what decides the tab itself, in the same round as these (§715), so the frame does not ask twice.
  */
 export async function frameParts(account: Pick<Account, "id" | "memberTierId">, locale: Locale, now: Date, shop?: boolean): Promise<FrameParts> {
-  const [words, shown, training, races, tier, profile] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), trainingTabShown(now), describedTabShown(noticeDescribesMemberRaces, now), ownTier(account.memberTierId, locale, now), ownPage(account.id, now)]);
-  return { words, shop: shown, training, races, tier, profile };
+  const [words, shown, training, races, tier, profile, picture] = await Promise.all([zoneOrAway(locale), shop ?? shopTabShown(account.id, now), trainingTabShown(now), describedTabShown(noticeDescribesMemberRaces, now), ownTier(account.memberTierId, locale, now), ownPage(account.id, now), ownPicture(account.id, now)]);
+  return { words, shop: shown, training, races, tier, profile, picture };
 }
 
 /** Who it is, the club's words, the tabs, then the part, then the sign-out. */
@@ -223,7 +239,11 @@ export default function ZoneFrame({
   return (
     <Container id="main" component="main" maxWidth={PAGE_WIDTH} sx={{ py: { xs: DENSITY.pagePadY, sm: 3 } }}>
       <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 2, rowGap: 0.5, mb: { xs: DENSITY.gapSm, sm: 2 } }}>
-        <Initials of={account.displayName} />
+        {parts.picture && settingsTabShown(parts) ? (
+          <OwnCircle name={account.displayName} picture={parts.picture.url} label={t(parts.picture.url ? "ownPicture.change" : "ownPicture.add")} locale={locale} />
+        ) : (
+          <Initials of={account.displayName} picture={parts.picture?.url} />
+        )}
         <Box sx={{ minWidth: 0, flex: "1 1 200px" }}>
           <Typography variant="h1" sx={{ fontSize: { xs: "1.375rem", sm: "1.875rem" }, lineHeight: 1.2 }}>
             {t("zoneTitle")}

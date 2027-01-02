@@ -6,7 +6,7 @@ import FormHelperText from "@mui/material/FormHelperText";
 import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
-import { prepareImageUpload } from "@/modules/media/browser-shrink";
+import { sendMemberPicture } from "@/modules/media/send-member-picture";
 import FilePickButton from "@/shared/ui/FilePickButton";
 
 export type RacePictureWords = Record<"label" | "choose" | "change" | "takeOff" | "busy" | "kept" | "failed" | "tooMany" | "help", string>;
@@ -21,19 +21,10 @@ export default function RacePictureField({ picture, words }: { picture: { assetI
 
   async function send(file: File) {
     setState("busy");
-    try {
-      const prepared = await prepareImageUpload(file);
-      const body = new FormData();
-      body.append("file", prepared.blob, "picture.webp");
-      const response = await fetch("/api/members/race-picture", { method: "POST", body });
-      if (response.status === 429) return setState("tooMany");
-      if (!response.ok) return setState("failed");
-      const { assetId, src } = (await response.json()) as { assetId: string; src: string };
-      setChosen({ assetId, webUrl: src });
-      setState("kept");
-    } catch {
-      setState("failed");
-    }
+    const sent = await sendMemberPicture(file);
+    if (typeof sent === "string") return setState(sent);
+    setChosen(sent);
+    setState("kept");
   }
 
   return (

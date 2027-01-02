@@ -1,4 +1,5 @@
-import { and, asc, between, eq, exists, gte, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, exists, gte, inArray, isNotNull, isNull, lte, ne, sql } from "drizzle-orm";
+import { memberProfiles } from "@/db/schema/member-profiles";
 import { type MemberWorkout, memberWorkouts } from "@/db/schema/member-workouts";
 import { trainingEnrolments, trainingLogs, trainingPlans, trainingWorkouts } from "@/db/schema/training";
 import type { Database } from "@/db/types";
@@ -7,7 +8,7 @@ import type { Run } from "./domain/record";
 
 /**
  * A member's own workouts, read (§1171): every query names whose they are, and the caller passes the account that is signed in — but
- * `listSeenByCoach`, whose people said so themselves. There is no list of anybody else's, for a coach or for the team.
+ * `listSeenByCoach` and `listOnProfile`, whose people said so themselves. There is no list of anybody else's, for a coach or for the team.
  */
 type Db<T extends Record<string, unknown>> = Database<T>;
 
@@ -49,6 +50,23 @@ export async function listSeenByCoach<T extends Record<string, unknown>>(db: Db<
 }
 
 const RUN = ["done", "partly"] as const;
+
+export type WorkoutOnProfile = Pick<MemberWorkout, "id" | "day" | "kind" | "metres" | "seconds">;
+
+/**
+ * The latest workouts somebody did, for their own page (§1196), the last one first. Their tick is in the query, so that clearing it closes them at
+ * once and no caller can ask for anybody's without it. The day, the kind, the kilometres and the time as they typed them: never the name they gave
+ * it, their line, how it felt, a link, or anything a watch or Strava told. None still ahead: a page does not say where somebody is going to be.
+ */
+export async function listOnProfile<T extends Record<string, unknown>>(db: Db<T>, personId: string, today: string, most: number): Promise<WorkoutOnProfile[]> {
+  return db
+    .select({ id: memberWorkouts.id, day: memberWorkouts.day, kind: memberWorkouts.kind, metres: memberWorkouts.metres, seconds: memberWorkouts.seconds })
+    .from(memberWorkouts)
+    .innerJoin(memberProfiles, eq(memberProfiles.staffUserId, memberWorkouts.staffUserId))
+    .where(and(eq(memberWorkouts.staffUserId, personId), isNotNull(memberProfiles.workoutsShownAt), lte(memberWorkouts.day, today), inArray(memberWorkouts.outcome, [...RUN]), ne(memberWorkouts.kind, "rest")))
+    .orderBy(desc(memberWorkouts.day), desc(memberWorkouts.createdAt), desc(memberWorkouts.id))
+    .limit(most);
+}
 
 /** Everything this person trained from `since` on: their own workouts and what they wrote in their plans, the ones left since included. */
 export async function listRuns<T extends Record<string, unknown>>(db: Db<T>, personId: string, since: string): Promise<Run[]> {

@@ -1,18 +1,20 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
+import { noticeDescribesMemberPicture, noticeDescribesProfileWorkouts, noticeDescribesRunnerProfile } from "@/modules/legal-documents/repository";
 import { PROFILE_OUTCOME_ANCHOR, type ProfileOutcome } from "@/modules/runner-profile/outcome";
+import { saveOwnPicture } from "@/modules/runner-profile/picture";
 import { findProfile } from "@/modules/runner-profile/repository";
-import { moderateProfile, saveProfile } from "@/modules/runner-profile/service";
+import { moderateProfile, saveProfile, setWorkoutsShown } from "@/modules/runner-profile/service";
 import { getCurrentStaffUser } from "@/modules/staff-identity/session";
 import { isDomainError } from "@/shared/errors/domain-error";
 import { pressedBy } from "../members-area/training/pressed-by";
 
-/** The presses about a member's own page (§1176): its owner's choice of who sees it, and an Administrator's stop. Who presses is the session's word; the service asks again. */
+/** The presses about a member's own page (§1176): its owner's choice of who sees it and of what is on it, their picture (§1196), and an Administrator's stop. Who presses is the session's word; the service asks again. */
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
   return typeof value === "string" ? value : "";
@@ -44,6 +46,41 @@ export async function saveProfileAction(form: FormData): Promise<void> {
   }
   if (onSettings) toSettings(locale, "saved");
   back(locale, address, "saved");
+}
+
+/** «Arată pe profilul meu și ultimele antrenamente» (§1196), where it stands: the page drawn again is the answer, as at a race's «Publică» (§1188). */
+export async function setWorkoutsShownAction(form: FormData): Promise<void> {
+  const { account } = await pressedBy(form);
+  const db = getDb();
+  const now = new Date();
+  try {
+    await setWorkoutsShown(db, account, form.get("on") === "on", { noticeDescribes: await noticeDescribesProfileWorkouts(db, now), now });
+  } catch (error) {
+    if (!isDomainError(error)) throw error;
+  }
+  refresh();
+}
+
+/** Whether the picture that was sent is now theirs (§1196): the one answer the field that sent it waits for. */
+export async function putOwnPictureAction(form: FormData): Promise<boolean> {
+  const { account } = await pressedBy(form);
+  const db = getDb();
+  const now = new Date();
+  let kept = true;
+  try {
+    await saveOwnPicture(db, account, text(form, "pictureAssetId"), { noticeDescribes: await noticeDescribesMemberPicture(db, now), now });
+  } catch (error) {
+    if (!isDomainError(error)) throw error;
+    kept = false;
+  }
+  refresh();
+  return kept;
+}
+
+export async function takeOffOwnPictureAction(form: FormData): Promise<void> {
+  const { account } = await pressedBy(form);
+  await saveOwnPicture(getDb(), account, null, { noticeDescribes: true, now: new Date() });
+  refresh();
 }
 
 async function moderate(form: FormData, stop: boolean): Promise<void> {

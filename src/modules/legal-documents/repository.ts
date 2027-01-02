@@ -30,6 +30,8 @@ import {
   describesGarminLink,
   describesRunnerProfile,
   describesWantedRaces,
+  describesProfileWorkouts,
+  describesMemberPicture,
   describesMembersShop,
   describesMemberRaces,
   describesMemberWorkouts,
@@ -445,6 +447,18 @@ export async function noticeDescribesRunnerProfile<T extends Record<string, unkn
 export async function noticeDescribesWantedRaces<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
   const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
   return notices.every((notice) => notice !== undefined && describesWantedRaces(notice.body));
+}
+
+/** The same for their own workouts on that page (§1196, `describesProfileWorkouts`): the tick that puts them there, and the page that draws them. */
+export async function noticeDescribesProfileWorkouts<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesProfileWorkouts(notice.body));
+}
+
+/** The same for a member's own picture (§1196, `describesMemberPicture`): the card that takes it, and every place that draws it. */
+export async function noticeDescribesMemberPicture<T extends Record<string, unknown>>(db: Database<T>, now: Date): Promise<boolean> {
+  const notices = await Promise.all(routing.locales.map((locale) => findCurrentApprovedDocument(db, "PRIVACY_NOTICE", locale, now)));
+  return notices.every((notice) => notice !== undefined && describesMemberPicture(notice.body));
 }
 
 /** The same for a membership request (§1165, `describesMembershipRequests`): the sign-in, the page and every press, and the member's own level in the zone. */

@@ -311,6 +311,19 @@ export const RUNNER_PROFILE_MERGE_FIELD = "runnerProfile";
 export const WANTED_RACES_MERGE_FIELD = "wantedRaces";
 
 /**
+ * The privacy notice's marker for the workouts a member puts in alone, on that page (§1196): what the tick says the page shows of one, in the
+ * paragraph of `{{runnerProfile}}`, which then says by whose tick and what is never there. The same gate: no tick, and none drawn, before the
+ * notice in force names both in every language (`describesProfileWorkouts`).
+ */
+export const PROFILE_WORKOUTS_MERGE_FIELD = "profileWorkouts";
+
+/**
+ * …and for their own picture (§1196), in the same paragraph: where it stands and that they take it off whenever they like. The same gate: none is
+ * taken and none is drawn before the notice in force names both in every language (`describesMemberPicture`).
+ */
+export const MEMBER_PICTURE_MERGE_FIELD = "memberPicture";
+
+/**
  * The privacy notice's marker for a membership request (§1165): the request page's title, quoted, in section 12 — what somebody
  * who asks to become a member writes, who reads it, that the member sees their own level, and until when. The gate: no request is
  * taken, and no member is shown their level, before the notice in force names it in every language (`describesMembershipRequests`).
@@ -816,6 +829,8 @@ export const MERGE_FIELDS = [
   GARMIN_LINK_MERGE_FIELD,
   RUNNER_PROFILE_MERGE_FIELD,
   WANTED_RACES_MERGE_FIELD,
+  PROFILE_WORKOUTS_MERGE_FIELD,
+  MEMBER_PICTURE_MERGE_FIELD,
   MEMBERSHIP_REQUESTS_MERGE_FIELD,
   VOLUNTEERS_MERGE_FIELD,
   VOLUNTEER_AGREEMENT_NOTICE_MERGE_FIELD,
@@ -1135,6 +1150,16 @@ export function describesRunnerProfile(body: unknown): boolean {
 /** Whether a privacy notice describes the races still ahead on that page (§1183): it names `{{wantedRaces}}` beside `{{runnerProfile}}`. Pure. */
 export function describesWantedRaces(body: unknown): boolean {
   return describesRunnerProfile(body) && mergeFieldsIn(body).has(WANTED_RACES_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes their own workouts on that page (§1196): it names `{{profileWorkouts}}` beside `{{runnerProfile}}`. Pure. */
+export function describesProfileWorkouts(body: unknown): boolean {
+  return describesRunnerProfile(body) && mergeFieldsIn(body).has(PROFILE_WORKOUTS_MERGE_FIELD);
+}
+
+/** Whether a privacy notice describes a member's own picture (§1196): it names `{{memberPicture}}` beside `{{runnerProfile}}`. Pure. */
+export function describesMemberPicture(body: unknown): boolean {
+  return describesRunnerProfile(body) && mergeFieldsIn(body).has(MEMBER_PICTURE_MERGE_FIELD);
 }
 
 /** Whether a privacy notice describes a membership request (§1165): it names `{{membershipRequests}}`. Pure. */

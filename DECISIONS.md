@@ -1,8 +1,8 @@
-<!-- PROJECT_BASELINE: BR-V6.48-2027-01-02 -->
+<!-- PROJECT_BASELINE: BR-V6.49-2027-01-02 -->
 
 # Brașov Runners — Decision History and Agent Handoff
 
-**Baseline `BR-V6.48-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
+**Baseline `BR-V6.49-2027-01-02`** · versioned with the whole set · [changelog](./CHANGELOG.md)
 
 
 > This file summarizes the decisions made during planning so a freelancer or AI agent can understand **why** the current repository baseline looks the way it does. It is context, not a competing specification. If this file conflicts with `BUSINESS.md`, `SPECS.md`, `AGENTS.md`, or `SETUP.md`, the current authoritative documents win.
@@ -34496,3 +34496,25 @@ Baseline `BR-V6.47-2027-01-02`.
 **Refused.** Opening it to every coach of the club, or by the plan's own consent: joining a plan says nothing about what somebody does outside it. Saving the activity itself from Strava: its agreement forbids it. A page of its own for the other sports: the calendar is where a week is looked at whole.
 
 Baseline `BR-V6.48-2027-01-02`.
+
+## 1196. A member's own picture beside their name, and the workouts they did on their page, each by their own hand (amending §1171, §1176, §1191 and §1194)
+
+**The owner,** with the head of the members' zone in front of them and a ring around the two letters in it: «și vreau să-mi pot pune o poză de profil aici»; and, of everything that is theirs there: «și vreau să aleg cine vede alergările, profilul, și chestiile mele». Asked on 2 January 2027 about the two columns and the two sentences of the privacy notice, they said yes to both.
+
+**Why.** Beside every name of the zone stood a blue circle with two letters, and nothing could be done about it. And of all that is a member's, the runs and the workouts were the one thing with no choice: §1191 left it open, since the notice said that their owner alone sees them and there was no place to keep the choice.
+
+**Decided, the picture.** The circle is the way to it: a press leads to «Poza mea», the first of «Cine ce vede» on «Setări», and a small camera at its edge says that it can be pressed. The file is chosen and it is on, with no second button; «Scoate poza» takes it off. It stands for the letters wherever a name has its circle: the zone's head, «Cine unde merge», the coach's week and a plan read as one person's, and the runner's own page. Of a tall picture the circle shows the upper part, where a face is. It goes the way a race's picture goes (§1176, §1186): made smaller in the browser, kept at Microsoft, its file's own name not kept, and only whoever sent one may put it beside their name.
+
+**Who sees it.** The members, as they see the name; whoever opens the runner's page, when it is open to anybody. «Setări» says which of the two it is now. There is no choice of its own: whoever does not want to be seen puts none.
+
+**Decided, the workouts.** «Arată pe profilul meu și ultimele antrenamente făcute», a tick on «Setări», where who sees the workouts is said. Ticked, the runner's page has «Ultimele antrenamente», the last six: the day, the kind, the kilometres and the time. Who reads them is whoever the page is open to, so the choice of §1176 is the one choice and there is no second list of readers. Only what somebody put in alone and did: not what was skipped, not what is still ahead, since a page that says where somebody will run on Thursday evening is not a thing to offer. Never the name they gave it, their line, how it felt or a link; and nothing that came from Strava or from a watch, whose terms keep a person's data for that person. Nothing is reckoned from them either, not even a pace.
+
+**The notice.** Two sentences in the paragraph on a member's own page, each with a name of its own: `{{memberPicture}}` and `{{profileWorkouts}}`. Until the club approves a text with them, the letters stay, no tick is offered and nothing is shown; taking off and clearing work whatever the text says.
+
+**In the database.** `staff_users.picture_asset_id` and `member_profiles.workouts_shown_at`, both empty for everybody (migration `0247_own_picture_and_workouts_shown`). The first has no foreign key, as an event's cover has none: what keeps the file from the sweep of pictures nobody shows is one line in `references.ts`.
+
+**Refused:** cropping a picture by hand, a tool to keep for what one rule does well enough; a picture taken from the account somebody signs in with, which nobody asked them about; a tick on each workout, a question a day for what is asked once; the whole calendar on the page; and the coach's plan on it, whose words are the coach's.
+
+**Verified** with made-up people and a drawn face, on a phone and on a laptop, in both languages: the upload from the circle to the page somebody else opens, the week of a coach, the races of the others, and a page with the tick and without it.
+
+Baseline `BR-V6.49-2027-01-02`.

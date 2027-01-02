@@ -19,6 +19,7 @@ import { listShownRaces } from "@/modules/member-races/repository";
 import { goalWords } from "@/modules/member-races/words";
 import { listSeenByCoach } from "@/modules/member-workouts/repository";
 import { seenOnDays } from "@/modules/member-workouts/seen";
+import { picturesOf } from "@/modules/runner-profile/picture";
 import { askedPlanView, askedPlanWeek, type PlanAt, planHref } from "@/modules/training/plan-views";
 import { coachOf, findPlan, listGroup, listWorkoutsOfPlan } from "@/modules/training/repository";
 import CoachedOne from "@/modules/training/ui/CoachedOne";
@@ -93,6 +94,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
   // Somebody in the plan now, or nobody: `group` is read for its coach alone. One person's plan is that person's without being asked.
   const followed = group.length === 1 ? group[0] : (group.find(({ id }) => id === query.who) ?? null);
   const who = group.length > 1 ? followed?.id : undefined;
+  const picture = followed ? (await picturesOf(db, [followed.id], now))?.get(followed.id) : undefined;
   const href = (at: PlanAt) => planHref("/members-area/coach/[planId]", plan.id, { who, ...at }, locale);
   const dayHref = (day: number) => href({ week: Math.floor(day / 7), anchor: `day-${day}` });
   const alone = seen.filter((one) => one.personId === followed?.id);
@@ -136,6 +138,7 @@ export default async function CoachPlanPage({ params, searchParams }: Props) {
         <CoachedOne
           group={group}
           followed={followed}
+          picture={picture}
           why={followed && whyAWordNow(workouts.filter(({ kind }) => kind !== "rest").map((workout) => ({ day: addDays(plan.startsOn, workout.day ?? 0), log: followed.logs.get(workout.id) })), today)}
           race={followed ? races.get(followed.id) : undefined}
           hrefOf={(one) => href({ week, view, who: one })}

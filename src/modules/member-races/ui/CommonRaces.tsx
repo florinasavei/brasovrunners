@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import GlyphChip from "@/modules/events/ui/GlyphChip";
+import type { Pictures } from "@/modules/runner-profile/picture";
 import { RacePageLink } from "@/modules/runner-profile/ui/RaceLinks";
 import type { ProfileWords } from "@/modules/runner-profile/words";
 import { monthName } from "@/modules/training/ui/CalendarParts";
@@ -15,7 +16,7 @@ import GoToo from "./GoToo";
 import RaceRow, { ROWS_SX } from "./RaceRow";
 
 type Race = CommonRace<ShownMemberRace>;
-type With = { /** Whether a name may lead to its runner's page. */ profiles: boolean; locale: Locale; t: RaceWords; tProfile: ProfileWords };
+type With = { /** Whether a name may lead to its runner's page. */ profiles: boolean; /** By person, of those who put one (§1196). */ pictures: Pictures | null; locale: Locale; t: RaceWords; tProfile: ProfileWords };
 
 /** «Cine unde merge» (§1192, amended §1193): by month, each race once, as a line with whoever goes; open, their names and goals, and the way to go too. */
 export default function CommonRaces({ races, ...rest }: { races: readonly Race[] } & With) {
@@ -41,7 +42,7 @@ export default function CommonRaces({ races, ...rest }: { races: readonly Race[]
 /** How many of those who go a closed line shows before it counts the rest. */
 const FACES = 3;
 
-function CommonRow({ race, profiles, locale, t, tProfile }: { race: Race } & With) {
+function CommonRow({ race, profiles, pictures, locale, t, tProfile }: { race: Race } & With) {
   const { people } = race;
   return (
     <RaceRow
@@ -56,7 +57,7 @@ function CommonRow({ race, profiles, locale, t, tProfile }: { race: Race } & Wit
         people.length > 0 && (
           <Box component="span" title={people.map(({ personName }) => personName).join(", ")} sx={{ display: "flex", alignItems: "center", "& > div:not(:first-of-type)": { ml: -0.75 } }}>
             {people.slice(0, FACES).map((one) => (
-              <Initials key={one.id} of={one.personName} size="small" />
+              <Initials key={one.id} of={one.personName} picture={pictures?.get(one.personId)} size="small" />
             ))}
             {people.length > FACES && <small>{`\u00a0+${people.length - FACES}`}</small>}
           </Box>
@@ -73,7 +74,7 @@ function CommonRow({ race, profiles, locale, t, tProfile }: { race: Race } & Wit
       {people.length > 0 ? (
         <Box component="ul" role="list" aria-label={t("common.goes", { race: race.name })} sx={PEOPLE_SX}>
           {people.map((one) => (
-            <Person key={one.id} one={one} length={race.lengths.length > 1} profile={profiles ? one.profile : null} locale={locale} t={t} />
+            <Person key={one.id} one={one} picture={pictures?.get(one.personId)} length={race.lengths.length > 1} profile={profiles ? one.profile : null} locale={locale} t={t} />
           ))}
         </Box>
       ) : (
@@ -95,7 +96,7 @@ function CommonRow({ race, profiles, locale, t, tProfile }: { race: Race } & Wit
 }
 
 /** One who goes: their mark, their name — to their page, where it is open —, their own length where the race has several, their goal where they tick it. */
-function Person({ one, length, profile, locale, t }: { one: ShownMemberRace; length: boolean; profile: string | null; locale: Locale; t: RaceWords }) {
+function Person({ one, picture, length, profile, locale, t }: { one: ShownMemberRace; picture: string | undefined; length: boolean; profile: string | null; locale: Locale; t: RaceWords }) {
   const said = [length && one.metres !== null && kilometreWords(one.metres, locale), goalWords(one, t)].filter(Boolean).join(" · ");
   const words = (
     <>
@@ -105,7 +106,7 @@ function Person({ one, length, profile, locale, t }: { one: ShownMemberRace; len
   );
   return (
     <Box component="li" sx={PERSON_SX}>
-      <Initials of={one.personName} size="small" />
+      <Initials of={one.personName} picture={picture} size="small" />
       {profile ? (
         <MuiLink variant="body2" underline="none" href={getPathname({ locale, href: { pathname: "/runners/[address]", params: { address: profile } } })}>
           {words}

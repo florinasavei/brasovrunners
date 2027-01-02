@@ -4,6 +4,7 @@ import DirectionsRunIcon from "@mui/icons-material/DirectionsRun";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import EventNoteIcon from "@mui/icons-material/EventNote";
 import HandshakeIcon from "@mui/icons-material/Handshake";
+import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
@@ -18,7 +19,7 @@ import { CLUB_TIME_ZONE, formatCalendarDay } from "@/i18n/dates";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { dayKey } from "@/modules/events/domain/calendar";
-import { noticeDescribesGarminLink, noticeDescribesOwnWorkoutsSeen, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
+import { noticeDescribesGarminLink, noticeDescribesOwnWorkoutsSeen, noticeDescribesProfileWorkouts, noticeDescribesStravaLink } from "@/modules/legal-documents/repository";
 import { LINK_SX } from "@/modules/member-connections/ui/LinkCard";
 import SeenRow from "@/modules/member-connections/ui/SeenRow";
 import { listOwnRaces } from "@/modules/member-races/repository";
@@ -26,6 +27,8 @@ import { RaceTick } from "@/modules/member-races/ui/RaceSeen";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { PROFILE_OUTCOME_ANCHOR, readProfileOutcome } from "@/modules/runner-profile/outcome";
 import { findOwnProfile } from "@/modules/runner-profile/repository";
+import { OWN_PICTURE_ANCHOR } from "@/modules/runner-profile/ui/OwnCircle";
+import OwnPicture from "@/modules/runner-profile/ui/OwnPicture";
 import ProfileAudienceForm from "@/modules/runner-profile/ui/ProfileAudience";
 import { stravaClient } from "@/modules/strava/keys";
 import { hasStravaLink } from "@/modules/strava/service";
@@ -37,8 +40,10 @@ import { watchAdapter } from "@/modules/watch/keys";
 import { readWatchLink } from "@/modules/watch/service";
 import { WatchAccount } from "@/modules/watch/ui/MyWatch";
 import { DISCLOSURE_SX, FOLD_GLYPH_SX } from "@/shared/ui/disclosure";
+import SavedTick from "@/shared/ui/SavedTick";
 import { CLUB_SHORT_NAME } from "@/theme/brand";
 import { DENSITY } from "@/theme/density";
+import { setWorkoutsShownAction } from "../../runners/actions";
 import { linkStravaAction, unlinkStravaAction } from "../training/strava-actions";
 import { linkWatchAction, unlinkWatchAction } from "../training/watch-actions";
 import ZoneFrame, { frameParts, openZone, settingsTabShown } from "../zone";
@@ -53,7 +58,7 @@ async function settingsOrAway(personId: string, locale: Locale, now: Date) {
   try {
     const db = getDb();
     const strava = stravaClient() !== null;
-    const [watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile, plans, mine, mayShowOwn] = await Promise.all([
+    const [watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile, plans, mine, mayShowOwn, mayShowDone] = await Promise.all([
       readWatchLink(db, personId, now),
       watchAdapter() !== null && noticeDescribesGarminLink(db, now),
       strava && noticeDescribesStravaLink(db, now),
@@ -63,8 +68,9 @@ async function settingsOrAway(personId: string, locale: Locale, now: Date) {
       listPlansForMember(db, personId),
       activePlansOf(db, personId),
       noticeDescribesOwnWorkoutsSeen(db, now),
+      noticeDescribesProfileWorkouts(db, now),
     ]);
-    return { watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile: profile ?? null, plans: plans.filter((plan) => mine.has(plan.id)).map((plan) => ({ ...plan, ownSeen: mine.get(plan.id)?.ownSeen ?? false })), mayShowOwn };
+    return { watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile: profile ?? null, plans: plans.filter((plan) => mine.has(plan.id)).map((plan) => ({ ...plan, ownSeen: mine.get(plan.id)?.ownSeen ?? false })), mayShowOwn, mayShowDone };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -106,10 +112,12 @@ export default async function MemberSettingsPage({ params, searchParams }: Props
       </Alert>,
     );
   }
-  const { watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile, plans, mayShowOwn } = found;
+  const { watch, mayLinkWatch, mayLinkStrava, linkedStrava, races, profile, plans, mayShowOwn, mayShowDone } = found;
   const coached = plans.filter((plan) => coachOf(plan) !== null);
-  const workoutsSeen = mayShowOwn && coached.some((plan) => plan.ownSeen) ? "coach" : "you";
   const readers = profile && profile.stoppedAt === null ? profile.shownTo : "nobody";
+  const workoutsShown = mayShowDone && profile !== null && profile.workoutsShownAt !== null;
+  // The widest of the two they may have ticked: whoever their page is open to, or the coach of a plan.
+  const workoutsSeen = workoutsShown && readers !== "nobody" ? readers : mayShowOwn && coached.some((plan) => plan.ownSeen) ? "coach" : "you";
   const shown = races.filter((race) => race.shown).length;
   // The ones ahead, the nearest at the top, then the ones run, the latest at the top: as «Curse» has them.
   const ahead = races.filter((race) => race.raceOn >= today);
@@ -127,6 +135,14 @@ export default async function MemberSettingsPage({ params, searchParams }: Props
       )}
       <Section id="who-sees" title={t("settings.seen")} help={t("settings.seenHelp")}>
         <Box component="ul" role="list" sx={{ listStyle: "none", m: 0, p: 0, ...PAIRS_SX }}>
+          {parts.picture && (
+            <SeenRow id={OWN_PICTURE_ANCHOR} glyph={PhotoCameraIcon} title={t("settings.picture")} seen={readers === "anyone" ? "anyone" : "members"} who={who(readers === "anyone" ? "anyone" : "members")} testId="seen-picture">
+              <Typography variant="body2" color="text.secondary">
+                {t("settings.pictureHelp")}
+              </Typography>
+              <OwnPicture name={account.displayName} picture={parts.picture.url} kept={t("settings.pictureKept")} locale={locale} t={tRaces} />
+            </SeenRow>
+          )}
           {parts.profile !== null && (
             <SeenRow glyph={BadgeIcon} title={tProfile("title")} seen={readers === "nobody" ? "you" : readers} who={who(readers === "nobody" ? "you" : readers)} testId="seen-profile">
               {profile && profile.stoppedReason !== null && <Alert severity="warning">{tProfile("stopped", { reason: profile.stoppedReason })}</Alert>}
@@ -192,6 +208,11 @@ export default async function MemberSettingsPage({ params, searchParams }: Props
                 {t("settings.workoutsHelp")}
               </Typography>
               {mayShowOwn && coached.map((plan) => <OwnSeenTick key={plan.id} planId={plan.id} coach={coachOf(plan)?.name ?? ""} on={plan.ownSeen} locale={locale} t={tTraining} />)}
+              {mayShowDone && profile !== null && (
+                <SavedTick action={setWorkoutsShownAction} fields={{ uiLocale: locale }} name="on" on={workoutsShown} lines={{ on: tProfile("workouts.on", { shows: tProfile("workouts.shows") }), off: tProfile("workouts.off") }} words={{ saving: tTraining("saving"), unsent: tTraining("watch.unsent"), save: tTraining("watch.save") }} data-testid="workouts-shown">
+                  {tProfile("workouts.label")}
+                </SavedTick>
+              )}
             </SeenRow>
           )}
           {parts.training && (

@@ -38,6 +38,7 @@ import { resultClock } from "@/modules/member-races/words";
 import { isDatabaseAwayError } from "@/modules/resilience/domain/database-away";
 import { filterQuery, narrowed, readRaceFilter } from "@/modules/runner-profile/domain/filter";
 import { eachRaceOnce, isEditionOf, seriesOf, withoutEdition } from "@/modules/runner-profile/domain/history";
+import { picturesOf } from "@/modules/runner-profile/picture";
 import { findOwnProfile, findRacePicture } from "@/modules/runner-profile/repository";
 import ProfileAudienceForm from "@/modules/runner-profile/ui/ProfileAudience";
 import ProfileState from "@/modules/runner-profile/ui/ProfileState";
@@ -88,7 +89,8 @@ async function racesOrAway(personId: string, locale: Locale, today: string, now:
       typeof edited === "string" && isUuid(edited) ? findRacePicture(db, personId, edited) : null,
     ]);
     const day = own.find(({ id }) => id === edited)?.raceOn;
-    return { own, shown, club: clubRacesOf(upcoming), described, profile: profile ?? null, picture, told: day && day <= today ? await toldOf(personId, day, now) : null };
+    const [told, pictures] = await Promise.all([day && day <= today ? toldOf(personId, day, now) : null, picturesOf(db, shown.map((race) => race.personId), now)]);
+    return { own, shown, club: clubRacesOf(upcoming), described, profile: profile ?? null, picture, told, pictures };
   } catch (error) {
     unstable_rethrow(error);
     if (!isDatabaseAwayError(error)) throw error;
@@ -138,7 +140,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
     );
   }
 
-  const { own, shown, club, described, profile, picture, told } = found;
+  const { own, shown, club, described, profile, picture, told, pictures } = found;
   const ahead = own.filter((race) => race.raceOn >= today);
   const past = inOrder(
     own.filter((race) => race.raceOn < today),
@@ -281,7 +283,7 @@ export default async function RacesPage({ params, searchParams }: Props) {
           )}
           <SectionFold id="common-races" glyph={GroupsIcon} title={t("common.title")} count={common.length} line={t("common.intro")} open={query?.view === "all"} data-testid="races-common">
             {common.length > 0 ? (
-              <CommonRaces races={common} profiles={described} locale={locale} t={t} tProfile={tProfile} />
+              <CommonRaces races={common} profiles={described} pictures={pictures} locale={locale} t={t} tProfile={tProfile} />
             ) : (
               <Typography variant="body2" color="text.secondary" data-testid="common-empty">
                 {t("common.empty")}
